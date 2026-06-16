@@ -1,0 +1,34 @@
+# Edufy — local development infrastructure.
+# PostgreSQL only. Add Redis/object storage/etc. as separate services when needed.
+services:
+  pgsql:
+    image: postgres:16-alpine
+    container_name: edufy_pgsql
+    restart: unless-stopped
+    ports:
+      # Host loopback only — the DB is not published externally.
+      # 5440: avoids the ports already taken by other projects on this machine.
+      - "127.0.0.1:${PGSQL_PORT:-5440}:5432"
+    volumes:
+      - pgsql_data:/var/lib/postgresql/data
+      # init scripts run ONLY on first creation of an empty volume
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-edufy}
+      POSTGRES_USER: ${DB_USERNAME:-edufy}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-secret}
+    healthcheck:
+      # $$ — compose escaping: the variable is expanded inside the container
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - edufy
+
+networks:
+  edufy:
+    driver: bridge
+
+volumes:
+  pgsql_data:
