@@ -7,8 +7,10 @@ tags:
   - schema
   - postgresql
   - architecture
+  - tutoring
+  - v2
 created: 2026-05-30
-updated: 2026-06-10
+updated: 2026-06-17
 ---
 
 # 🗄️ Схема базы данных
@@ -17,9 +19,38 @@ updated: 2026-06-10
 > ← [[Архитектура и стек]] | → [[Аналитика ученика]] | → [[Открытые вопросы (Edufy)]]
 
 > [!note] Технологический стек БД
-> **PostgreSQL 16** — основная OLTP БД (профили, сессии, иерархия организаций)
-> **ClickHouse** — аналитическая БД (события сессий, потоковые логи)
+> **PostgreSQL 16** — основная OLTP БД (профили, сессии, иерархия организаций, учебный контент)
+> **pgvector** — векторные эмбеддинги учебных материалов (`lib_embeddings`) внутри PostgreSQL
+> **ClickHouse** — аналитическая БД (события уроков/сессий); запись через HTTP-интерфейс, **не** Laravel-миграциями
 > **Redis** — кеш и pub/sub (очереди событий, состояние сессии)
+
+> [!abstract] Версии и контуры схемы
+> **v1** (разделы 2–11) — школьный режим: помощь с ДЗ, классы, учителя; ИИ-сессия как первичная сущность.
+> **v2** (раздел 12) — двухрежимная платформа: + репетиторство, платформенные курсы, цифровые учебники, региональные программы с наследованием. Урок (`lessons`) становится ядром, `ai_sessions` — подчинённой сущностью.
+> Реализованы **справочный и операционный контуры** v2 (все 9 доменов, 39 PostgreSQL-таблиц). Роли/права — через AzGuard. `lesson_events` — в ClickHouse (вне Laravel-миграций).
+
+---
+
+## 0. Соглашение об именовании (префиксы → папки)
+
+Доменные таблицы используют **короткий префикс**, который маппится в **полное имя папки** моделей `App\Models\<Папка>` (зеркально — `App\Enums\<Папка>`, `Database\Factories\<Папка>`). Имя таблицы задаётся атрибутом `#[Table(name: '...')]` на модели; в миграциях имя берётся через `(new Model)->getTable()` — без хардкода строк. Framework/пакетные таблицы (`users`, `cache`, `jobs`, `plans`/`subscriptions`, полиморфная `embeddings`) — **без префикса**.
+
+| Префикс | Папка (`App\Models\…`) | Домен | Контур |
+|---|---|---|---|
+| `org_` | Organization | Министерства, регионы, школы, классы | справочный ✅ |
+| `edu_` | Education | Методики, дисциплины, материалы | справочный ✅ |
+| `prg_` | Program | Региональные программы и их состав | справочный ✅ |
+| `lib_` | Library | Цифровые учебники, страницы, эмбеддинги, оцифровка | справочный ✅ |
+| `crs_` | Course | Платформенные курсы, шаги, прогресс | операционный ✅ |
+| `tut_` | Tutoring | Регистрации, ученики, расписания, цели | операционный ✅ |
+| `lsn_` | Lesson | Уроки (ядро), задания, задачи, медиа, скриншоты | операционный ✅ |
+| `ai_` | AI | ИИ-сессии, VLM-результаты, кризисы | операционный ✅ |
+| `idt_` | Identity | Профили, карта знаний, связи родитель-ученик, согласия, штат школы | операционный ✅ |
+
+> Роли/права (RBAC) — через пакет **AzGuard** (как в flexcrm: `roles`, `model_has_roles`,
+> `model_has_scopes`), без собственных таблиц ролей. `idt_` покрывает только доменные сущности.
+
+> v1-разделы ниже описывают таблицы под старыми именами (`ministries`, `schools`, `ai_sessions`); в v2 они получают префиксы (`org_ministries`, `org_schools`, `ai_sessions`) и расширяются — см. раздел 12.
 
 ---
 
@@ -659,3 +690,149 @@ CREATE INDEX idx_invoices_pending ON invoices(created_at) WHERE status = 'pendin
 -- Аудит по объекту
 CREATE INDEX idx_audit_log_object ON audit_log(object_type, object_id, created_at DESC);
 ```
+
+---
+
+# 12. v2 — Репетиторство, курсы и цифровой контент
+
+Расширение схемы под двухрежимную модель (см. анализы в `_v2_analysis/`). Урок (`lessons`) — новое ядро, ИИ-сессия — подчинённая сущность. Все доменные таблицы — UUID PK (`HasUuids`), имена через `#[Table]`/`getTable()`.
+
+## 12.1 Education (`edu_`) — глобальный справочник · ✅ реализовано
+
+### `edu_methodologies` — педагогические методики
+Влияют на поведение ИИ-репетитора (стиль объяснений, подача подсказок, темп, реакция), не на UI.
+
+| Поле | Тип | Прим. |
+|---|---|---|
+| `id` | UUID PK | |
+| `code` | VARCHAR(80) UNIQUE | `vygotsky`, `socratic`, `fgos_2025` |
+| `name` · `description` · `author` | — | |
+| `scope` | VARCHAR(30) | `MethodologyScope`: global·ministry·regional·school·platform |
+| `ministry_id` | UUID → `org_ministries` | nullable |
+| `school_id` | UUID → `org_schools` | nullable, FK через ALTER (циклы) |
+| `is_active` · timestamps | | |
+
+### `edu_disciplines` — учебные предметы (иерархия)
+| Поле | Тип | Прим. |
+|---|---|---|
+| `id` | UUID PK | |
+| `code` | VARCHAR(80) UNIQUE | `mathematics`, `algebra` |
+| `name` | — | |
+| `parent_id` | UUID → `edu_disciplines` | самоссылка (FK отдельным ALTER) |
+| `grade_from` · `grade_to` | SMALLINT | |
+| `is_active` · `created_at` | | create-only |
+
+### `edu_materials` — каталог учебных материалов
+| Поле | Тип | Прим. |
+|---|---|---|
+| `id` | UUID PK | |
+| `discipline_id` | UUID → `edu_disciplines` | |
+| `type` | VARCHAR(30) | `MaterialType`: textbook·workbook·course·supplement·problem_set |
+| `title` · `author` · `publisher` · `edition_year` · `grade` | — | |
+| `scope` | VARCHAR(20) | `MaterialScope`: global·regional·school·platform |
+| `ministry_id` · `region_id` · `school_id` | UUID FK | nullable |
+| `is_digitized` | BOOL | |
+| `digital_textbook_id` | UUID → `lib_textbooks` | nullable, FK через ALTER (цикл) |
+| `is_active` · timestamps | | |
+
+## 12.2 Organization (`org_`) — иерархия · ✅ реализовано (v1-таблицы под префиксом)
+
+- `org_ministries` (=v1 `ministries`) — **+`region_id`** → `org_regions` (вместо строки `region`).
+- `org_regions` — **новая**: `code` UNIQUE (ISO `RU-MOW`), `name`, `country`, `ministry_id` (FK через ALTER — цикл с ministries).
+- `org_schools` (=v1 `schools`) — **+`region_id`**, **+`program_id`** → `prg_programs`; `type` (`SchoolType`) расширен `tutoring_center`; `plan` (`SchoolPlan`).
+- `org_classes` (=v1 `school_classes`) — `school_id`, `name`, `grade`, `year`; create-only. Модель `SchoolClass` (`Class` зарезервировано).
+
+## 12.3 Program (`prg_`) — региональные программы с наследованием · ✅ реализовано
+
+### `prg_programs` (=v1 `regional_programs`)
+Наследование: `parent_program_id` (самоссылка) + флаги `inherit_disciplines/materials/methodology` + `override_mode` (`ProgramOverrideMode`: extend·replace), поверх — `prg_overrides`.
+
+| Поле | Тип | Прим. |
+|---|---|---|
+| `id` | UUID PK | |
+| `region_id` | UUID → `org_regions` | |
+| `name` · `academic_year` · `grade_from` · `grade_to` | | |
+| `default_methodology_id` | UUID → `edu_methodologies` | nullable |
+| `ministry_approved` · `approved_at` | | |
+| `parent_program_id` | UUID → `prg_programs` | самоссылка (FK через ALTER) |
+| `inherit_*` (3×BOOL) · `override_mode` · `is_active` · timestamps | | |
+
+- `prg_disciplines` — junction (program × discipline): `hours_per_week`, `is_mandatory`; UNIQUE `(program_id, discipline_id)`; create-only.
+- `prg_materials` — материалы дисциплины программы: `program_discipline_id`, `material_id`, `is_primary`, `override_scope` (`ProgramMaterialOverrideScope`); create-only.
+- `prg_overrides` — явные правки наследования: `entity_type` (`OverrideEntityType`), `entity_id` (полиморфно, без FK), `override_action` (`OverrideAction`: add·disable·replace), `replacement_entity_id`, `comment`; create-only.
+
+## 12.4 Library (`lib_`) — цифровые учебники и оцифровка · ✅ реализовано
+
+Принцип: материал должен быть **оцифрован заранее**; рантайм-анализа произвольного учебника нет — только заявка через `lib_digitization_requests` → конвейер.
+
+- `lib_textbooks` (=v1 `digital_textbooks`) — `material_id`, `processing_status`/`vectorization_status` (`ProcessingStatus`), `total_pages`, `processed_pages`, `processing_model`, `*_at`, `source_file_url`, `last_embedded_at`.
+- `lib_pages` (=v1 `textbook_pages`) — `digital_textbook_id`, `page_number`, `content_text`, `content_json`/`tasks`/`topics` (jsonb), `section_title`, `has_formulas`/`has_figures`, `confidence_score`; UNIQUE `(digital_textbook_id, page_number)`; create-only.
+- `lib_embeddings` (=v1 `material_embeddings`) — **pgvector**: `material_id`, `textbook_page_id`?, `chunk_type` (`ChunkType`), `chunk_ref`, `content_text`, **`embedding vector(1536)`** + HNSW-индекс (`vector_cosine_ops`), `embedding_model`, `language`. Отличие от полиморфной `embeddings` (внешний store): здесь вектор лежит в PostgreSQL.
+- `lib_digitization_requests` — `requested_by`→`users`, `discipline_id`, `title`/`author`/`publisher`/`edition_year`, `region_id`?, `uploaded_file_url`, `status` (`DigitizationRequestStatus`), `review_comment`, `processed_material_id`?.
+- `lib_digitization_jobs` — `digital_textbook_id`, `job_type` (`DigitizationJobType`), `status` (`DigitizationJobStatus`), `queue_name`, `attempts`, `error_message`, `*_at`; create-only.
+
+> **Зависимости БД**: pgvector требует образа PostgreSQL с расширением (`pgvector/pgvector:pg16`) и миграции `CREATE EXTENSION vector` перед `lib_embeddings`.
+
+## 12.5 Операционный контур · ✅ реализовано
+
+- **Identity (`idt_`)**: `idt_student_profiles` (PK student_id, `active_methodology_id`), `idt_knowledge_map` (`discipline_id` вместо строки; уникальный функциональный индекс с COALESCE(subtopic)), `idt_school_staff`, `idt_class_subjects`, `idt_student_enrollments`, `idt_parent_links` (`consent_given` — кеш), `idt_consents` (append-only, ФЗ-152, ≥3 года). Роли/права — **AzGuard**, не таблицами idt_.
+- **Course (`crs_`)**: `crs_courses` (платформенные курсы, `target_weak_topics`, `scope`), `crs_steps` (theory·example·task·test·review), `crs_progress` (unique student+course).
+- **Tutoring (`tut_`)**: `tut_registrations` (взрослый-регистрант, `subscription_id`→subscriptions), `tut_students` (ученик + материал/курс + `primary_goal_id`), `tut_schedules` (recurring/one_time → генерируют уроки), `tut_goals` (метрика/прогресс/дедлайн). Цикл students ↔ goals закрыт ALTER-миграцией.
+- **Lesson (`lsn_`)**: `lsn_lessons` — **ядро** (school/tutoring; lifecycle scheduled→active→completed/missed/cancelled/interrupted), `lsn_assignments`, `lsn_tasks`, `lsn_media`, `lsn_screenshots`. Цикл lessons ↔ ai_sessions закрыт ALTER-миграцией.
+- **AI (`ai_`)**: `ai_sessions` (подчинена уроку: `lesson_id`, `discipline_id`, `methodology_id`, `current_textbook_page`, `textbook_id`), `ai_vlm_results` (только image_hash), `ai_crisis_events` (partial-индекс непроверенных, SLA ≤24ч). Полиморфная `embeddings` (внешний store) — рядом, отдельно от pgvector `lib_embeddings`.
+- **Analytics**: `parent_dashboards` (read-model дашборда родителя).
+- **ClickHouse**: `lesson_events` (append-only, MergeTree, партиции `toYYYYMM(ts)`, TTL 1 год) — **не** Laravel-миграция.
+
+## 12.6 Изменения существующих v1-таблиц (в v2)
+
+| Таблица | Изменение |
+|---|---|
+| `org_ministries` | +`region_id` |
+| `org_schools` | +`region_id`, +`program_id`; `type` +`tutoring_center` |
+| `student_profiles` | `active_methodology_id` → `edu_methodologies` (вместо строки) |
+| `knowledge_map` | `discipline_id` → `edu_disciplines` (вместо строки `subject`) |
+| `ai_sessions` | +`lesson_id`, +`discipline_id`, +`methodology_id`, +`textbook_id`, +`current_textbook_page` |
+| `assignments` | +`course_step_id`, +`material_id`, +`textbook_page_id` |
+| roles | +`parent`, +`tutor_admin` |
+
+## 12.7 Решённые открытые вопросы (v2)
+
+| Вопрос | Решение |
+|---|---|
+| Q-NEW-1 Отдельная `tut_schedules`? | **Да** — recurring/one-time расписание |
+| Q-NEW-2 Хранение целей родителя | **Отдельная `tut_goals`** с метрикой/прогрессом |
+| Q-NEW-3 Конвейер оцифровки | **Внутренний** (`lib_digitization_jobs`) |
+| Q-NEW-4 Наследование программ | **Да** — `parent_program_id` + `prg_overrides` |
+| Q-NEW-5 Учебник не оцифрован | **Заявка** `lib_digitization_requests` (не рантайм-фолбэк) |
+| Q-NEW-6 Хранение `lesson_events` | **ClickHouse** (MergeTree) |
+| Q-NEW-7 Дашборд родителя | **Да** — отдельный модуль/read-model |
+
+---
+
+## 12.8 Хранение данных (дополнение v2 к разделу 10)
+
+| Данные | Срок | Основание |
+|--------|------|-----------|
+| `lsn_media` (видео экрана/тетради) | ≤ 30 дней (настраивается) | Операционная необходимость |
+| `lsn_screenshots` (хеши) | вместе с занятием | Аудит |
+| `lesson_events` (диалог, ClickHouse) | ≤ 1 год → анонимизация | Педагогическая аналитика |
+| Скриншоты тетради (сами файлы) | ≤ 30 сек после VLM | Data minimization |
+| Голос ученика | ≤ 24 ч после транскрипции | Биометрия, ФЗ-152 |
+| `lib_pages` | бессрочно (пока материал активен) | Учебный контент |
+| `crs_progress`, `tut_students`, `tut_registrations` | до Right to Erasure | ФЗ-152 |
+| `idt_consents` | ≥ 3 года после удаления аккаунта | Правовое основание (РКН) |
+
+---
+
+# 13. Доступы — AzGuard (RBAC) · ✅ реализовано (core)
+
+Роли/права — пакет `axioma-studio/azguard-core` (без Filament; UI добавим вместе с Filament).
+Свои таблицы ролей не заводим — их даёт AzGuard.
+
+- **Таблицы пакета**: `roles`, `model_has_roles`, `model_has_scopes`, `az_guard_role_permissions`, `az_direct_grants` (миграции авто-loadMigrationsFrom). morph-колонки — **uuid** (`config/az-guard.php` → `morph_type=uuid`), т.к. users в edufy UUID.
+- **Панель** `app` ([app/Guards/AppPanelProvider.php](../../app/Guards/AppPanelProvider.php)): каталог прав (`App\Permissions\*`) + классы ролей (`App\Roles\*`).
+- **6 enum прав**: Lesson, Course, Student, Tutoring, Dashboard, Content (`#[RoleOnly]` где право только через роль).
+- **7 ролей**: `super-admin` (wildcard), `ministry-officer`, `school-director`, `tutor-admin`, `teacher`, `parent`, `student`. Синхронизация: `php artisan guard:sync-roles`.
+- **User**: трейты `HasAzGuard` + `HasScopedRoles` + `HasDirectGrants`. `users.role` (enum) остаётся лёгким primary-role, не для авторизации.
+- **Scoped-доступ**: учитель/директор привязываются к школе/классу через `assignScopedRole($role, $school)` (`model_has_scopes`); родитель видит ученика через `idt_parent_links`.
+- **Проверки**: `$user->hasPermission('app.lessons.create')`, `$user->hasRole('teacher')`, middleware `check.access:app.lessons.create`.
