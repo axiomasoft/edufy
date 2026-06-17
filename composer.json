@@ -5,8 +5,17 @@
     "description": "Edufy application.",
     "keywords": ["laravel", "edufy"],
     "license": "MIT",
+    "repositories": [
+        {
+            "comment": "AzGuard RBAC (локальный монорепозиторий). В Docker примонтирован в /opt/azguard (см. compose.yaml); symlink:false копирует пакет в vendor, чтобы рантайм был самодостаточным. composer запускать в контейнере: make composer ARGS=\"...\".",
+            "type": "path",
+            "url": "/opt/azguard/packages/core",
+            "options": { "symlink": false }
+        }
+    ],
     "require": {
         "php": "^8.3",
+        "axioma-studio/azguard-core": "@dev",
         "laravel/framework": "^13.8",
         "laravel/tinker": "^3.0",
         "revoltify/subscriptionify": "^1.0"
