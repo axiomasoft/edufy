@@ -1,0 +1,122 @@
+.PHONY: help up down build restart ps logs logs-core shell artisan composer npm \
+        db-migrate db-fresh db-seed db-create-test test test-preflight clear-cache \
+        queue-restart scheduler-restart image \
+        prod-up prod-down prod-restart prod-artisan prod-db-migrate prod-deploy-code prod-doctor
+
+# Dev compose читает .env (приложение) и .env.docker (порты/uid/gid).
+# При --env-file docker compose перестаёт авто-читать .env, поэтому передаём оба явно.
+DOCKER_COMPOSE_DEV := docker compose
+ifeq ($(wildcard .env.docker),.env.docker)
+DOCKER_COMPOSE_DEV := docker compose --env-file .env --env-file .env.docker
+endif
+
+COMPOSE_PROD := docker compose -f compose.prod.yaml --env-file .env --env-file .env.docker
+
+help:
+	@echo "DEV:"
+	@echo "  make up | down | build | restart | ps        — управление стеком"
+	@echo "  make logs | logs-core                         — логи app / app+queue+scheduler"
+	@echo "  make shell                                    — bash в контейнере app"
+	@echo "  make artisan ARGS=\"migrate\"                   — artisan в app"
+	@echo "  make composer ARGS=\"install\" | npm ARGS=\"i\"   — composer / npm"
+	@echo "  make db-migrate | db-fresh | db-seed          — миграции / сиды"
+	@echo "  make db-create-test                           — создать edufy_test + pgvector"
+	@echo "  make test | test-preflight                    — PHP-тесты / пре-флайт БД"
+	@echo "  make clear-cache                              — artisan optimize:clear"
+	@echo "  make image                                    — собрать edufy/app:latest"
+	@echo "PROD (compose.prod.yaml):"
+	@echo "  make prod-up | prod-down | prod-restart"
+	@echo "  make prod-artisan ARGS=\"...\" | prod-db-migrate | prod-deploy-code | prod-doctor"
+
+up:
+	$(DOCKER_COMPOSE_DEV) up -d
+
+down:
+	$(DOCKER_COMPOSE_DEV) down
+
+build:
+	$(DOCKER_COMPOSE_DEV) up -d --build
+
+restart:
+	$(DOCKER_COMPOSE_DEV) restart
+
+ps:
+	$(DOCKER_COMPOSE_DEV) ps
+
+logs:
+	$(DOCKER_COMPOSE_DEV) logs -f app
+
+logs-core:
+	$(DOCKER_COMPOSE_DEV) logs -f app queue scheduler
+
+shell:
+	$(DOCKER_COMPOSE_DEV) exec app bash
+
+artisan:
+	$(DOCKER_COMPOSE_DEV) exec app php artisan $(ARGS)
+
+composer:
+	$(DOCKER_COMPOSE_DEV) exec app composer $(ARGS)
+
+npm:
+	$(DOCKER_COMPOSE_DEV) exec vite npm $(ARGS)
+
+db-migrate:
+	$(DOCKER_COMPOSE_DEV) exec app php artisan migrate
+
+db-fresh:
+	$(DOCKER_COMPOSE_DEV) exec app php artisan migrate:fresh
+
+db-seed:
+	$(DOCKER_COMPOSE_DEV) exec app php artisan db:seed
+
+db-create-test:
+	bash docker/postgres/create-test-db.sh dev
+
+# Пре-флайт: контейнеры подняты и тестовая БД доступна (см. phpunit.xml: edufy_test).
+test-preflight:
+	$(DOCKER_COMPOSE_DEV) ps
+	$(DOCKER_COMPOSE_DEV) exec app php -r "new PDO('pgsql:host=pgsql;port=5432;dbname='.getenv('DB_DATABASE').'_test', getenv('DB_USERNAME'), getenv('DB_PASSWORD')); echo 'DB_OK'.PHP_EOL;"
+
+test:
+	@$(MAKE) test-preflight
+	$(DOCKER_COMPOSE_DEV) exec app php artisan test
+
+clear-cache:
+	$(DOCKER_COMPOSE_DEV) exec app php artisan optimize:clear
+
+queue-restart:
+	$(DOCKER_COMPOSE_DEV) restart queue
+
+scheduler-restart:
+	$(DOCKER_COMPOSE_DEV) restart scheduler
+
+image:
+	docker build -t edufy/app:latest -f docker/php/Dockerfile .
+
+# --- PROD (compose.prod.yaml) ---
+prod-up:
+	$(COMPOSE_PROD) up -d
+
+prod-down:
+	$(COMPOSE_PROD) down
+
+prod-restart:
+	$(COMPOSE_PROD) restart app queue scheduler
+
+prod-artisan:
+	$(COMPOSE_PROD) exec -T app php artisan $(ARGS)
+
+prod-db-migrate:
+	@$(MAKE) prod-artisan ARGS="migrate --force"
+
+prod-deploy-code:
+	@$(MAKE) prod-artisan ARGS="optimize:clear"
+	@$(MAKE) prod-restart
+
+prod-doctor:
+	@echo "== prod compose ps =="
+	@$(COMPOSE_PROD) ps
+	@echo ""
+	@echo "== app health (/up) =="
+	@$(COMPOSE_PROD) exec -T app sh -lc 'curl -fsS http://127.0.0.1:8080/up >/dev/null && echo "OK: /up" || echo "FAIL: /up"'
