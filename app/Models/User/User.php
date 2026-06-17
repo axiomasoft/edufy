@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Models\User;
 
 use App\Enums\User\UserRole;
+use AzGuard\Concerns\HasAzGuard;
+use AzGuard\Concerns\HasDirectGrants;
+use AzGuard\Concerns\HasScopedRoles;
 use Database\Factories\User\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -18,17 +21,21 @@ use Revoltify\Subscriptionify\Concerns\InteractsWithSubscriptions;
 use Revoltify\Subscriptionify\Contracts\Subscribable;
 
 /**
- * Application user: account, role (user/moderator/admin), locale.
- * Subscribable — carries the subscription and plan feature quotas (subscriptionify).
+ * Application user: account, primary role enum (user/moderator/admin), locale.
+ * RBAC (роли/права/scoped-доступ) — через AzGuard (HasAzGuard); `role` остаётся лёгким
+ * primary-role. Subscribable — подписка и квоты фич (subscriptionify).
  */
 #[Table(name: 'users')]
 #[Fillable(['name', 'email', 'password', 'role', 'locale', 'avatar_url'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements Subscribable
 {
+    use HasAzGuard;
+
+    use HasDirectGrants;
     /** @use HasFactory<UserFactory> */
     use HasFactory;
-
+    use HasScopedRoles;
     use HasUuids;
     use InteractsWithSubscriptions;
     use Notifiable;
