@@ -1,6 +1,7 @@
 <?php
 
 use App\Exceptions\Session\ConsentRequiredException;
+use App\Exceptions\Session\DisciplineNotResolvedException;
 use App\Exceptions\Session\SessionAlreadyActiveException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -24,9 +25,9 @@ return Application::configure(basePath: dirname(__DIR__))
         );
 
         // Доменные ошибки старта сессии отдаём в едином конверте {error:{code,message}}:
-        // фронту нужен машинный code (CONSENT_REQUIRED / SESSION_ALREADY_ACTIVE), чтобы решить,
-        // показать ли экран согласия или предложить закрыть прошлую сессию.
-        $exceptions->render(function (ConsentRequiredException|SessionAlreadyActiveException $e): JsonResponse {
+        // фронту нужен машинный code (CONSENT_REQUIRED / SESSION_ALREADY_ACTIVE / DISCIPLINE_NOT_RESOLVED),
+        // чтобы решить, показать ли экран согласия или предложить закрыть прошлую сессию.
+        $exceptions->render(function (ConsentRequiredException|SessionAlreadyActiveException|DisciplineNotResolvedException $e): JsonResponse {
             return new JsonResponse(
                 data: ['error' => ['code' => $e->errorCode(), 'message' => $e->getMessage()]],
                 status: $e->getStatusCode(),

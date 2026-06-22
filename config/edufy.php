@@ -20,6 +20,13 @@ return [
 
         // edge_ai_required всегда false в MVP — вычисления на сервере, не на устройстве.
         'edge_ai_required' => false,
+
+        // Карта subject запроса → code дисциплины в edu_disciplines. lsn_lessons.discipline_id и
+        // ai_sessions.discipline_id — NOT NULL, поэтому при старте сессии дисциплину обязательно
+        // нужно разрешить по предмету. В MVP единственный предмет — математика.
+        'subject_disciplines' => [
+            'mathematics' => 'mathematics',
+        ],
     ],
 
 ];

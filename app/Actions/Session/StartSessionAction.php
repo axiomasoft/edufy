@@ -13,6 +13,7 @@ use App\Exceptions\Session\ConsentRequiredException;
 use App\Exceptions\Session\SessionAlreadyActiveException;
 use App\Models\AI\Session;
 use App\Models\Lesson\Lesson;
+use App\Services\Education\SubjectDisciplineResolver;
 use App\Services\Identity\ActiveConsentResolver;
 use Illuminate\Support\Facades\DB;
 
@@ -31,6 +32,7 @@ final readonly class StartSessionAction
 {
     public function __construct(
         private ActiveConsentResolver $consentResolver,
+        private SubjectDisciplineResolver $disciplineResolver,
     ) {}
 
     public function execute(StartSessionCommand $command): Session
@@ -39,16 +41,22 @@ final readonly class StartSessionAction
             $this->guardNoActiveSession(studentId: $command->studentId);
             $this->guardConsent(studentId: $command->studentId);
 
+            // discipline_id у урока и ai-сессии — NOT NULL, поэтому дисциплину обязательно
+            // резолвим по предмету ещё до записи: без неё INSERT упадёт not-null violation.
+            $disciplineId = $this->disciplineResolver->resolveId(subject: $command->subject);
+
             $lesson = Lesson::query()->create([
                 'student_id' => $command->studentId,
                 'lesson_type' => LessonType::Tutoring,
                 'status' => LessonStatus::Active,
+                'discipline_id' => $disciplineId,
                 'started_at' => now(),
             ]);
 
             $session = Session::query()->create([
                 'lesson_id' => $lesson->getKey(),
                 'student_id' => $command->studentId,
+                'discipline_id' => $disciplineId,
                 'status' => SessionStatus::Active,
                 'started_at' => now(),
             ]);
