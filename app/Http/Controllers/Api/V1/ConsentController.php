@@ -36,11 +36,14 @@ final class ConsentController extends Controller
         $parent = $this->parent($request);
         $this->guardianGuard->ensureGuardianOf(parent: $parent, studentId: $student);
 
-        // DISTINCT ON (type) + сортировка по granted_at DESC => latest-per-type одним запросом.
+        // DISTINCT ON (type) + сортировка granted_at DESC, seq DESC => latest-per-type одним
+        // запросом. seq — детерминированный тайбрейкер: при совпадении granted_at до микросекунды
+        // (grant+revoke в одну секунду) «последней» гарантированно станет позже вставленная строка.
         $states = Consent::query()
             ->where('student_id', $student)
             ->orderBy('type')
             ->orderByDesc('granted_at')
+            ->orderByDesc('seq')
             ->distinct('type')
             ->get();
 
