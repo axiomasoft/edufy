@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Api\V1\ConsentController;
+use App\Http\Controllers\Api\V1\ErasureRequestController;
 use App\Http\Controllers\Api\V1\KnowledgeMapController;
 use App\Http\Controllers\Api\V1\SessionController;
 use App\Http\Controllers\Api\V1\SessionTaskController;
@@ -35,6 +36,11 @@ Route::prefix('v1')
         // Согласия ФЗ-152 (append-only выдача/отзыв + чтение активных)
         Route::get('students/{student}/consents', [ConsentController::class, 'index']);
         Route::post('students/{student}/consents', [ConsentController::class, 'store']);
+
+        // Право на забвение (ФЗ-152 / BRD §7.4): приём запроса опекуна на удаление ПД ученика.
+        // Факт пишется в audit_log, каскад стирания уходит в очередь (ExecuteErasureJob).
+        Route::post('students/{student}/erasure-requests', [ErasureRequestController::class, 'store'])
+            ->name('api.v1.students.erasure-requests.store');
 
         // Старт ИИ-сессии (consent-gate)
         Route::post('sessions', [SessionController::class, 'store'])->name('api.v1.sessions.store');
