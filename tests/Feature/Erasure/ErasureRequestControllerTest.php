@@ -45,7 +45,7 @@ final class ErasureRequestControllerTest extends TestCase
 
         // Rate-limit ведётся в общем хранилище RateLimiter — обнуляем между тестами,
         // иначе предыдущий прогон «съест» суточный лимит и happy-path упадёт в 429.
-        RateLimiter::clear("erasure-request:");
+        RateLimiter::clear('erasure-request:');
     }
 
     public function test_родитель_владелец_получает_202_пишет_аудит_и_диспатчит_job(): void
