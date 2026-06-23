@@ -17,9 +17,11 @@ use App\Models\Organization\School;
 use App\Models\Organization\SchoolClass;
 use App\Models\Tutoring\TutorStudent;
 use App\Models\User\User;
+use Carbon\CarbonInterface;
 use Database\Factories\Lesson\LessonFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -62,6 +64,20 @@ final class Lesson extends Model
             'planned_duration_min' => 'integer',
             'missed_reason' => MissedReason::class,
         ];
+    }
+
+    /**
+     * Просроченные плановые уроки: ещё в статусе scheduled, а плановое время прошло
+     * раньше, чем `$before` (= now минус окно ожидания). База для авто-перевода в missed.
+     *
+     * @param  Builder<Lesson>  $query
+     */
+    public function scopeOverdueScheduled(Builder $query, CarbonInterface $before): void
+    {
+        $query
+            ->where('status', LessonStatus::Scheduled)
+            ->whereNotNull('scheduled_at')
+            ->where('scheduled_at', '<', $before);
     }
 
     /** @return BelongsTo<User, $this> */

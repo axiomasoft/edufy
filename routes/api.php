@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\Admin\CrisisEventController;
 use App\Http\Controllers\Api\V1\ConsentController;
 use App\Http\Controllers\Api\V1\ErasureRequestController;
 use App\Http\Controllers\Api\V1\KnowledgeMapController;
+use App\Http\Controllers\Api\V1\LessonController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\SessionController;
 use App\Http\Controllers\Api\V1\SessionTaskController;
@@ -63,6 +64,10 @@ Route::prefix('v1')
 
         // Завершение ИИ-сессии владельцем (FSM active → completed + отчётный Job)
         Route::post('sessions/{session}/end', [SessionController::class, 'end'])->name('api.v1.sessions.end');
+
+        // Отмена урока родителем-опекуном (FSM scheduled/active → cancelled + lsn_event)
+        Route::post('lessons/{lesson}/cancel', [LessonController::class, 'cancel'])
+            ->name('api.v1.lessons.cancel');
 
         // Задачи сессии: создание из текста условия + подтверждение/правка статуса
         Route::post('sessions/{session}/tasks', [SessionTaskController::class, 'store']);

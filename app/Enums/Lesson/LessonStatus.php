@@ -19,9 +19,9 @@ enum LessonStatus: string
 
     /**
      * Единый граф допустимых переходов урока — единственный источник истины:
-     * scheduled → active/missed/cancelled; active → completed/interrupted.
+     * scheduled → active/missed/cancelled; active → completed/interrupted/cancelled.
      * Из терминальных статусов (completed/missed/cancelled/interrupted) переходов нет,
-     * поэтому повторный end уже завершённого урока отсекается на canTransitionTo().
+     * поэтому повторная отмена/завершение уже закрытого урока отсекается на canTransitionTo().
      *
      * @return array<string, list<self>>
      */
@@ -29,7 +29,7 @@ enum LessonStatus: string
     {
         return [
             self::Scheduled->value => [self::Active, self::Missed, self::Cancelled],
-            self::Active->value => [self::Completed, self::Interrupted],
+            self::Active->value => [self::Completed, self::Interrupted, self::Cancelled],
         ];
     }
 

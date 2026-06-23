@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\Lesson\LessonTransitionNotAllowedException;
 use App\Exceptions\Session\ConsentRequiredException;
 use App\Exceptions\Session\DisciplineNotResolvedException;
 use App\Exceptions\Session\SessionAlreadyActiveException;
@@ -42,6 +43,15 @@ return Application::configure(basePath: dirname(__DIR__))
         // (CONSENT_REQUIRED / SESSION_ALREADY_ACTIVE / DISCIPLINE_NOT_RESOLVED): фронт по коду
         // решает, показать ли экран согласия или предложить закрыть прошлую сессию.
         $exceptions->render(function (ConsentRequiredException|SessionAlreadyActiveException|DisciplineNotResolvedException|SessionAlreadyCompletedException $e): JsonResponse {
+            return new JsonResponse(
+                data: ['error' => ['code' => $e->errorCode(), 'message' => $e->getMessage()]],
+                status: $e->getStatusCode(),
+            );
+        });
+
+        // Недопустимый переход по графу жизненного цикла урока (LessonStatus) → 422 с кодом
+        // LESSON_TRANSITION_NOT_ALLOWED: фронт понимает, что урок в неподходящем статусе.
+        $exceptions->render(function (LessonTransitionNotAllowedException $e): JsonResponse {
             return new JsonResponse(
                 data: ['error' => ['code' => $e->errorCode(), 'message' => $e->getMessage()]],
                 status: $e->getStatusCode(),

@@ -6,7 +6,7 @@ namespace App\Enums\Lesson;
 
 /**
  * Что породило событие телеметрии: периодический автозамер, голосовой маркер,
- * пауза в письме или запрос родителя.
+ * пауза в письме, запрос родителя или фоновый процесс системы (scheduler).
  */
 enum LessonEventTrigger: string
 {
@@ -14,4 +14,5 @@ enum LessonEventTrigger: string
     case Speech = 'speech';
     case Pause = 'pause';
     case Parent = 'parent';
+    case System = 'system';
 }
