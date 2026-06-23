@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\Admin\CrisisEventController;
 use App\Http\Controllers\Api\V1\ConsentController;
 use App\Http\Controllers\Api\V1\ErasureRequestController;
 use App\Http\Controllers\Api\V1\KnowledgeMapController;
+use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\SessionController;
 use App\Http\Controllers\Api\V1\SessionTaskController;
 use App\Http\Controllers\Api\V1\StudentController;
@@ -54,6 +55,11 @@ Route::prefix('v1')
 
         // Карта знаний ученика (read-only: mastery/error_count/error_patterns) — сам ученик либо опекун
         Route::get('students/{student}/knowledge-map', [KnowledgeMapController::class, 'index'])->name('api.v1.students.knowledge-map');
+
+        // Родительские отчёты (read-only, anti-exfiltration): сводка последней сессии + агрегат за период.
+        // Сам ученик либо связанный опекун; строится строго из персистнутых структурных полей сессий.
+        Route::get('students/{student}/reports/latest', [ReportController::class, 'latest'])->name('api.v1.students.reports.latest');
+        Route::get('students/{student}/reports', [ReportController::class, 'index'])->name('api.v1.students.reports');
 
         // Завершение ИИ-сессии владельцем (FSM active → completed + отчётный Job)
         Route::post('sessions/{session}/end', [SessionController::class, 'end'])->name('api.v1.sessions.end');
