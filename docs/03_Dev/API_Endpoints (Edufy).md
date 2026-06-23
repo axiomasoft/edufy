@@ -37,18 +37,28 @@ created: 2026-06-10
 
 **Пагинация:** `?page=1&per_page=20` → `{"data": [...], "meta": {"page": 1, "per_page": 20, "total": 150, "total_pages": 8}}`
 
+> [!check] Конверт реализован как описано (MVP v1 ✅)
+> Дефолтная обёртка Laravel JsonResource: одиночный ресурс → `{"data": {...}}`,
+> коллекция → `{"data": [...], "links": {...}, "meta": {...}}`. Совпадает с контрактом.
+
 **Идемпотентность:** все POST с side effects принимают заголовок `Idempotency-Key` (обязателен для `/erasure-requests` и платёжных операций Фазы 2).
 
 ---
 
 ## 2. Аутентификация
 
-| Клиент | Схема | Детали |
-|:---|:---|:---|
-| Web (родитель, ученик) | Bearer JWT | Выдаёт [[AzGuard]]: access (15 мин) + refresh (30 дней, httpOnly cookie) |
-| WebSocket | JWT в query при handshake → upgrade | Токен одноразовый session-scoped (`POST /sessions/{id}/ws-ticket`), TTL 30 сек |
-| Камера-смартфон (WebRTC signaling) | Короткоживущий pairing-токен из QR | TTL 5 мин, привязан к сессии онбординга |
-| B2B интеграции (Фаза 2+) | API Key | Scoped per school |
+> [!note] MVP v1: session/web-guard
+> В v1 API ходит под middleware `['web', 'auth']` — тот же session/web-guard, что и
+> панель (сессия + CSRF), авторизация ролей/прав через [[AzGuard]]. Sanctum в проект
+> **не подключён**. Bearer JWT, WS-тикеты и B2B API Key — целевой контракт **Фазы 2**.
+
+| Клиент | Схема | Детали | Статус |
+|:---|:---|:---|:---|
+| Web (родитель, ученик) | Session/web-guard + [[AzGuard]] | Сессионная авторизация (cookie + CSRF), роли/права через AzGuard | MVP v1 ✅ |
+| Web (родитель, ученик) | Bearer JWT | access (15 мин) + refresh (30 дней, httpOnly cookie) | Phase 2 |
+| WebSocket | JWT в query при handshake → upgrade | Токен одноразовый session-scoped (`POST /sessions/{id}/ws-ticket`), TTL 30 сек | Phase 2 |
+| Камера-смартфон (WebRTC signaling) | Короткоживущий pairing-токен из QR | TTL 5 мин, привязан к сессии онбординга | Phase 2 |
+| B2B интеграции (Фаза 2+) | API Key | Scoped per school | Phase 2 |
 
 Родительский аккаунт: 2FA (email + SMS) при изменении согласий, удалении данных, смене платёжных данных.
 
@@ -58,14 +68,19 @@ created: 2026-06-10
 
 ### 3.1 Родитель и согласия
 
-| Метод | Путь | Описание | Авторизация |
-|:---|:---|:---|:---|
-| POST | `/parents/register` | Регистрация родителя (делегируется AzGuard) | Public |
-| POST | `/students` | Создать профиль ребёнка | parent |
-| GET | `/students/{id}` | Профиль ребёнка | parent (own), student (self) |
-| POST | `/students/{id}/consents` | Дать/отозвать согласие | parent (own) + re-auth |
-| GET | `/students/{id}/consents` | Активные согласия | parent (own) |
-| POST | `/students/{id}/erasure-requests` | Right to Erasure (US-003) | parent (own) + 2FA |
+| Метод | Путь | Описание | Авторизация | Статус |
+|:---|:---|:---|:---|:---|
+| POST | `/parents/register` | Регистрация родителя (делегируется AzGuard) | Public | Phase 2 (делегировано AzGuard) |
+| POST | `/students` | Создать профиль ребёнка | parent | MVP v1 ✅ |
+| GET | `/students/{id}` | Профиль ребёнка | parent (own), student (self) | MVP v1 ✅ |
+| POST | `/students/{id}/consents` | Дать/отозвать согласие | parent (own) + re-auth | MVP v1 ✅ |
+| GET | `/students/{id}/consents` | Активные согласия | parent (own) | MVP v1 ✅ |
+| POST | `/students/{id}/erasure-requests` | Right to Erasure (US-003) | parent (own) + 2FA | MVP v1 ✅ |
+
+> [!note] `POST /parents/register` — не в API v1
+> Регистрация родителя делегирована [[AzGuard]] (панель/UI или внешний Identity-сервис),
+> в `routes/api.php` v1 эндпоинта нет. Конкретный flow (AzGuard-панель, OAuth или
+> REST-обёртка над AzGuard) — **открытый вопрос Фазы 2**.
 
 #### POST /students/{id}/consents
 
@@ -79,15 +94,23 @@ created: 2026-06-10
 **Response 201:** `{"id": "...", "granted_at": "..."}` — append-only, отзыв создаёт новую запись.
 **Errors:** 401; 403 `NOT_GUARDIAN` (IDOR-защита: parent_links); 422 `POLICY_VERSION_OUTDATED`.
 
+#### POST /students/{id}/erasure-requests
+
+Приём запроса опекуна на удаление ПД ученика — **асинхронная операция**: факт пишется в
+`audit_log`, каскад стирания уходит в фоновую очередь (`ExecuteErasureJob`).
+
+**Response 202 Accepted:** `{"data": {"status": "accepted"}}`
+**Errors:** 401; 403 `NOT_GUARDIAN` (IDOR-защита: parent_links).
+
 ### 3.2 Сессии
 
-| Метод | Путь | Описание | Авторизация |
-|:---|:---|:---|:---|
-| POST | `/sessions` | Старт сессии (consent-gate внутри) | student |
-| POST | `/sessions/{id}/ws-ticket` | Одноразовый тикет для WS | student (owner) |
-| POST | `/sessions/{id}/end` | Завершение | student (owner) |
-| GET | `/sessions/{id}` | Состояние/итоги сессии | student (owner), parent (own child) |
-| GET | `/students/{id}/sessions` | История сессий (пагинация) | parent (own), student (self) |
+| Метод | Путь | Описание | Авторизация | Статус |
+|:---|:---|:---|:---|:---|
+| POST | `/sessions` | Старт сессии (consent-gate внутри) | student | MVP v1 ✅ |
+| POST | `/sessions/{id}/ws-ticket` | Одноразовый тикет для WS | student (owner) | Phase 2 |
+| POST | `/sessions/{id}/end` | Завершение | student (owner) | MVP v1 ✅ |
+| GET | `/sessions/{id}` | Состояние/итоги сессии | student (owner), parent (own child) | MVP v1 ✅ |
+| GET | `/students/{id}/sessions` | История сессий (пагинация) | parent (own), student (self) | MVP v1 ✅ |
 
 #### POST /sessions
 
@@ -97,12 +120,12 @@ created: 2026-06-10
 
 ### 3.3 Задания
 
-| Метод | Путь | Описание | Авторизация |
-|:---|:---|:---|:---|
-| POST | `/sessions/{id}/tasks` | Создать задачу (текст условия) | student (owner) |
-| POST | `/sessions/{id}/tasks/photo` | Фото учебника → распознавание условия (F-TASK-1a) | student (owner) |
-| PATCH | `/sessions/{id}/tasks/{task_id}` | Подтвердить/поправить условие, сменить статус | student (owner) |
-| POST | `/assignments` | Назначить ДЗ (B2B, Фаза 2) | teacher (class scope) |
+| Метод | Путь | Описание | Авторизация | Статус |
+|:---|:---|:---|:---|:---|
+| POST | `/sessions/{id}/tasks` | Создать задачу (текст условия) | student (owner) | MVP v1 ✅ |
+| POST | `/sessions/{id}/tasks/photo` | Фото учебника → распознавание условия (F-TASK-1a) | student (owner) | Phase 2 |
+| PATCH | `/sessions/{id}/tasks/{task_id}` | Подтвердить/поправить условие, сменить статус | student (owner) | MVP v1 ✅ |
+| POST | `/assignments` | Назначить ДЗ (B2B, Фаза 2) | teacher (class scope) | Phase 2 |
 
 #### POST /sessions/{id}/tasks/photo
 
@@ -112,19 +135,19 @@ created: 2026-06-10
 
 ### 3.4 Отчёты и дашборд родителя
 
-| Метод | Путь | Описание | Авторизация |
-|:---|:---|:---|:---|
-| GET | `/students/{id}/reports/latest` | Отчёт последней сессии | parent (own) |
-| GET | `/students/{id}/reports?period=week` | Сводка за период | parent (own) |
-| GET | `/students/{id}/knowledge-map` | Карта знаний | parent (own), teacher (Фаза 2) |
-| PUT | `/parents/me/notification-settings` | Каналы уведомлений (push/email/telegram) | parent |
+| Метод | Путь | Описание | Авторизация | Статус |
+|:---|:---|:---|:---|:---|
+| GET | `/students/{id}/reports/latest` | Отчёт последней сессии | parent (own) | MVP v1 ✅ |
+| GET | `/students/{id}/reports?period=week` | Сводка за период | parent (own) | MVP v1 ✅ |
+| GET | `/students/{id}/knowledge-map` | Карта знаний | parent (own), teacher (Фаза 2) | MVP v1 ✅ |
+| PUT | `/parents/me/notification-settings` | Каналы уведомлений (push/email/telegram) | parent | Phase 2 |
 
 ### 3.5 Кризисные события (внутр. админка)
 
-| Метод | Путь | Описание | Авторизация |
-|:---|:---|:---|:---|
-| GET | `/admin/crisis-events?reviewed=false` | Очередь ревью | super_admin |
-| POST | `/admin/crisis-events/{id}/review` | Verdict: true/false positive | super_admin |
+| Метод | Путь | Описание | Авторизация | Статус |
+|:---|:---|:---|:---|:---|
+| GET | `/admin/crisis-events?reviewed=false` | Очередь ревью | super-admin | MVP v1 ✅ |
+| POST | `/admin/crisis-events/{id}/review` | Verdict: true/false positive | super-admin | MVP v1 ✅ |
 
 ---
 

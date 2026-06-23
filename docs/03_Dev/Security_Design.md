@@ -54,10 +54,10 @@ created: 2026-06-10
 
 | Ресурс | Проверка |
 |:---|:---|
-| `/students/{id}/*` (parent) | `parent_links(parent_id, student_id)` + `is_active` — на каждый запрос |
+| `/students/{id}/*` (parent) | существование строки `idt_parent_links(parent_id, student_id)` — на каждый запрос (владение = сама связь; статус согласия здесь не проверяется) |
 | `/sessions/{id}` | `session.student_id == auth.user` ИЛИ parent_link |
 | `/students/{id}/reports` | parent_link; учитель — только при enrollment в его class scope (Фаза 2) |
-| `crisis_events` | только super_admin; родитель видит факт, не транскрипт-фрагмент других детей |
+| `crisis_events` | только `super-admin` (роль AzGuard); родитель видит факт, не транскрипт-фрагмент других детей |
 | B2B: директор школы | scope = только своя школа; **не** видит индивидуальные транскрипты — только агрегаты |
 
 Тест-инвариант: для каждого эндпоинта существует негативный тест «чужой ID → 403» ([[Test_Strategy]]).
@@ -112,7 +112,7 @@ created: 2026-06-10
 
 | Угроза | Сценарий | Митигация |
 |:---|:---|:---|
-| Spoofing | Бывший супруг получает доступ к данным ребёнка | parent_links + is_active; отзыв связи — step-up auth; аудит доступов |
+| Spoofing | Бывший супруг получает доступ к данным ребёнка | владение = существование строки `idt_parent_links(parent_id, student_id)` (нет строки → 403); отзыв связи = удаление строки под step-up auth; аудит доступов. Статус согласия хранится отдельно — денормализованный кеш `consent_given` (источник истины `idt_consents`), он не управляет доступом к ресурсу |
 | Elevation | student → parent privileges | Роли в AzGuard, scope-проверки, негативные тесты |
 | Repudiation | «Я не давал согласие» | consents: версия текста + evidence_hash + IP + timestamp, append-only |
 
