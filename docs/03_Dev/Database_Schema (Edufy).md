@@ -64,8 +64,6 @@ erDiagram
     school_classes ||--o{ student_enrollments : "включает"
     school_classes ||--o{ class_subjects : "ведёт"
 
-    users ||--o{ user_roles : "имеет"
-    roles ||--o{ user_roles : "назначена"
     users ||--o{ school_staff : "работает"
     users ||--o{ student_profiles : "является учеником"
     users ||--o{ parent_links : "является родителем"
@@ -85,6 +83,9 @@ erDiagram
     b2b_contracts ||--o{ invoices : "порождает"
     schools ||--o{ b2b_contracts : "заключает"
 ```
+
+> Роли и их назначение (`roles`, `model_has_roles`, `model_has_scopes`) — **таблицы пакета AzGuard**,
+> не edufy, поэтому в ER-диаграмме не показаны (см. §3.1 и §13). `users` связаны с ролями через AzGuard.
 
 ---
 
@@ -149,25 +150,30 @@ CREATE TABLE school_classes (
 
 ## 3. Пользователи и роли (RBAC)
 
-### 3.1 `roles` — Роли системы
+### 3.1 Роли — через AzGuard (своих таблиц нет)
 
-```sql
-CREATE TABLE roles (
-    id          SMALLSERIAL PRIMARY KEY,
-    code        VARCHAR(50) UNIQUE NOT NULL,  -- super_admin | ministry_officer | school_director | teacher | student | parent
-    name        VARCHAR(100) NOT NULL,
-    description TEXT
-);
+> [!important] RBAC делегирован пакету AzGuard
+> Роли/права edufy **не заводит** собственной таблицей `roles` — их даёт пакет
+> `axioma-studio/azguard-core` своими миграциями (`roles`, `model_has_roles`,
+> `model_has_scopes`, `az_guard_role_permissions`, `az_direct_grants`; авто-`loadMigrationsFrom`).
+> Полное описание — раздел 13 ниже. В edufy-миграциях таблицы `roles` нет.
 
--- Начальные данные
-INSERT INTO roles (code, name) VALUES
-    ('super_admin',        'Суперадминистратор платформы'),
-    ('ministry_officer',   'Сотрудник министерства'),
-    ('school_director',    'Директор школы'),
-    ('teacher',            'Учитель'),
-    ('student',            'Ученик'),
-    ('parent',             'Родитель');
-```
+**7 ролей AzGuard** (имена через дефис, `App\Roles\*`; синхронизация `php artisan guard:sync-roles`):
+
+| Код роли (AzGuard) | Назначение |
+|---|---|
+| `super-admin` | Суперадминистратор платформы (wildcard; встроенная роль AzGuard) |
+| `ministry-officer` | Сотрудник министерства |
+| `school-director` | Директор школы |
+| `tutor-admin` | Администратор репетиторства (v2) |
+| `teacher` | Учитель |
+| `parent` | Родитель |
+| `student` | Ученик |
+
+> [!note] `users.role` — лёгкий primary-role, не для авторизации
+> Колонка `users.role` хранит enum `App\Enums\User\UserRole` (только `user` · `moderator` · `admin`)
+> как простой признак для UI/служебной логики. Контроль доступа выполняется **только** через
+> AzGuard (`hasPermission` / `hasRole` / scoped-роли), не через эту колонку.
 
 ---
 
@@ -195,33 +201,22 @@ CREATE TABLE users (
 
 ---
 
-### 3.3 `user_roles` — Назначение ролей
+### 3.3 Назначение ролей — таблицы AzGuard (`model_has_roles` / `model_has_scopes`)
 
-```sql
-CREATE TABLE user_roles (
-    user_id     UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    role_id     SMALLINT NOT NULL REFERENCES roles(id),
-    scope_type  VARCHAR(50),   -- school | class | ministry | platform
-    scope_id    UUID,          -- ID объекта (школы, класса...) или NULL для глобальных ролей
-    granted_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    granted_by  UUID REFERENCES users(id)
-);
+> Своей таблицы `user_roles` edufy **не заводит**. Назначение ролей хранит AzGuard:
+> глобальные роли — `model_has_roles`, scoped (привязка к школе/классу) — `model_has_scopes`.
+> morph-колонки настроены на **uuid** (`config/az-guard.php` → `morph_type=uuid`), т.к. `users` в edufy — UUID.
+> Назначение из кода: `assignRole($role)` / `assignScopedRole($role, $school)` (трейты
+> `HasAzGuard` + `HasScopedRoles` + `HasDirectGrants` на модели `User`).
 
--- PostgreSQL не допускает выражения в PRIMARY KEY —
--- уникальность с NULL-able scope_id обеспечивается функциональным индексом:
-CREATE UNIQUE INDEX uq_user_roles_scope
-    ON user_roles (user_id, role_id,
-                   COALESCE(scope_id, '00000000-0000-0000-0000-000000000000'::uuid));
-```
+**Примеры назначений (концептуально):**
 
-**Примеры записей:**
-
-| user_id | role | scope_type | scope_id | Смысл |
+| user | роль (AzGuard) | scope | объект | Смысл |
 |:---|:---|:---|:---|:---|
-| usr_1 | school_director | school | sch_abc | Директор школы ABC |
+| usr_1 | school-director | school | sch_abc | Директор школы ABC |
 | usr_2 | teacher | class | cls_xyz | Учитель в классе XYZ |
 | usr_3 | student | school | sch_abc | Ученик школы ABC |
-| usr_4 | parent | — | — | Родитель (нет привязки к школе) |
+| usr_4 | parent | — | — | Родитель (доступ к ученику — через `idt_parent_links`) |
 
 ---
 
@@ -370,7 +365,7 @@ CREATE TABLE knowledge_map (
     updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- UNIQUE с NULL-able subtopic — через функциональный индекс (аналогично user_roles):
+-- UNIQUE с NULL-able subtopic — через функциональный индекс (COALESCE для NULL-able колонки):
 CREATE UNIQUE INDEX uq_knowledge_map_topic
     ON knowledge_map (student_id, subject, topic, COALESCE(subtopic, ''));
 ```
@@ -652,7 +647,19 @@ CREATE TABLE audit_log (
 | `consents`, `audit_log` | ≥ 3 года после удаления аккаунта | Защита при проверке РКН |
 | Остальные ПД | До Right to Erasure | F-CONSENT-3 |
 
-**Right to Erasure (F-CONSENT-3):** async-задача каскадно удаляет/анонимизирует `users`, `student_profiles`, `knowledge_map`, `ai_sessions` (анонимизация student_id), ClickHouse-партиции по student_id. **Не удаляются:** `consents`, `audit_log`, финансовые записи (`invoices` — налоговое законодательство, 5 лет).
+**Right to Erasure (F-CONSENT-3, BRD §7.4):** async-задача (`ExecuteErasureJob` → `App\Actions\Erasure\ExecuteErasureAction`, всё под одной транзакцией) выполняет каскад по ученику:
+
+- активные `ai_sessions` ученика переводятся в `interrupted` (FSM-переход `active → interrupted`); сами строки сессий **не удаляются и не зануляются** — нужны для аудита;
+- удаляются `student_profiles` (`idt_`), `knowledge_map` (`idt_`), `parent_links` (`idt_`), `student_enrollments` (`idt_`);
+- сам `users`-ученик **обезличивается** (имя/email/аватар затёрты, пароль перезаписан невосстановимым хэшем, `remember_token` сброшен) и **мягко удаляется** (SoftDeletes);
+- пишется строка `audit_log` с `action = 'erasure.completed'`.
+
+Действие идемпотентно: повторный прогон по уже стёртому/несуществующему ученику — безопасный no-op.
+
+**Не удаляются:** `consents` (`idt_consents`) и `audit_log` — правовое основание обработки и журнал значимых действий (retention ≥ 3 года); финансовые записи (`invoices` — налоговое законодательство, 5 лет).
+
+> [!note] `ai_sessions.student_id` НЕ зануляется
+> Колонка `ai_sessions.student_id` объявлена **NOT NULL** + `cascadeOnDelete` (migration `2026_06_17_000460`). Зануление `student_id` при стирании **не реализовано и не требуется**: User удаляется мягко (SoftDeletes), строка остаётся ради ссылочной целостности, а статистика сессий нужна для аудита. Очистка телеметрии вне Postgres (S3-медиа, ClickHouse-партиции по `student_id`) — вне зоны этого Action.
 
 ---
 
@@ -665,9 +672,7 @@ CREATE INDEX idx_ai_sessions_student_started ON ai_sessions(student_id, started_
 -- Карта знаний по ученику и предмету
 CREATE INDEX idx_knowledge_map_student_subject ON knowledge_map(student_id, subject);
 
--- Роли пользователя в контексте
-CREATE INDEX idx_user_roles_user ON user_roles(user_id);
-CREATE INDEX idx_user_roles_scope ON user_roles(scope_type, scope_id);
+-- Роли/scoped-доступ — индексы пакета AzGuard (model_has_roles / model_has_scopes), не edufy.
 
 -- Уведомления в очереди
 CREATE INDEX idx_notifications_pending ON notifications(user_id, is_sent, created_at)
@@ -793,7 +798,7 @@ CREATE INDEX idx_audit_log_object ON audit_log(object_type, object_id, created_a
 | `knowledge_map` | `discipline_id` → `edu_disciplines` (вместо строки `subject`) |
 | `ai_sessions` | +`lesson_id`, +`discipline_id`, +`methodology_id`, +`textbook_id`, +`current_textbook_page` |
 | `assignments` | +`course_step_id`, +`material_id`, +`textbook_page_id` |
-| roles | +`parent`, +`tutor_admin` |
+| роли (AzGuard) | набор ролей расширен: добавлены `parent`, `tutor-admin` (через дефис) — см. §13 |
 
 ## 12.7 Решённые открытые вопросы (v2)
 
