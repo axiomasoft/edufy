@@ -49,6 +49,39 @@ final readonly class LessonStoreRepository
     }
 
     /**
+     * Прерывает урок по техническому обрыву связи: статус interrupted, причина technical_issue,
+     * ended_at и duration_sec (частичная длительность до обрыва). Медиа/события не трогаем —
+     * инвариант «медиа не теряются»: прерванный урок сохраняет всё, что успел накопить.
+     */
+    public function interrupt(Lesson $lesson, CarbonInterface $endedAt, int $durationSec): Lesson
+    {
+        $lesson->update([
+            'status' => LessonStatus::Interrupted,
+            'missed_reason' => MissedReason::TechnicalIssue,
+            'ended_at' => $endedAt,
+            'duration_sec' => $durationSec,
+        ]);
+
+        return $lesson;
+    }
+
+    /**
+     * Пишет lifecycle-маркер прерывания в append-only ленту телеметрии урока (lsn_events).
+     * Триггер system — обрыв детектирует фоновый процесс (WS reconnect-таймаут), а не человек.
+     */
+    public function recordInterruptedEvent(Lesson $lesson, CarbonInterface $at): LessonEvent
+    {
+        return LessonEvent::query()->create([
+            'lesson_id' => $lesson->getKey(),
+            'ai_session_id' => $lesson->ai_session_id,
+            'student_id' => $lesson->student_id,
+            'ts' => $at,
+            'event_type' => LessonEventType::LessonInterrupted,
+            'trigger_type' => LessonEventTrigger::System,
+        ]);
+    }
+
+    /**
      * Авто-пропуск урока по таймауту: статус missed, причина student_absent (ученик
      * не вышел на занятие в окно ожидания).
      */

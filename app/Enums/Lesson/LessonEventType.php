@@ -19,4 +19,5 @@ enum LessonEventType: string
     case AnswerWrong = 'answer_wrong';
     case LessonCancelled = 'lesson_cancelled';
     case LessonMissed = 'lesson_missed';
+    case LessonInterrupted = 'lesson_interrupted';
 }
