@@ -12,6 +12,7 @@ use App\Models\AI\Session;
 use App\Models\Analytics\ParentDashboard;
 use App\Models\Identity\ParentLink;
 use App\Models\User\User;
+use App\Repositories\Report\ReportReadRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -228,7 +229,7 @@ final class GenerateSessionReportTest extends TestCase
         // Нет сессии с таким id (стёрта каскадом) → Job тихо выходит без исключения.
         (new GenerateSessionReportJob(sessionId: '00000000-0000-0000-0000-000000000000'))
             ->handle(
-                app(\App\Repositories\Report\ReportReadRepository::class),
+                app(ReportReadRepository::class),
                 app(GenerateSessionReportAction::class),
             );
 
@@ -302,7 +303,7 @@ final class GenerateSessionReportTest extends TestCase
     {
         (new GenerateSessionReportJob(sessionId: $session->getKey()))
             ->handle(
-                app(\App\Repositories\Report\ReportReadRepository::class),
+                app(ReportReadRepository::class),
                 app(GenerateSessionReportAction::class),
             );
     }
