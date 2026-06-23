@@ -9,8 +9,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Consent\StoreConsentRequest;
 use App\Http\Resources\ConsentResource;
 use App\Http\Resources\ConsentStateResource;
-use App\Models\Identity\Consent;
 use App\Models\User\User;
+use App\Repositories\Consent\ConsentReadRepository;
 use App\Support\Authorization\GuardianGuard;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -31,23 +31,17 @@ final class ConsentController extends Controller
     /**
      * Текущее состояние согласий: по одной (последней) записи на каждый существующий тип.
      */
-    public function index(Request $request, string $student): AnonymousResourceCollection
-    {
+    public function index(
+        Request $request,
+        string $student,
+        ConsentReadRepository $consents,
+    ): AnonymousResourceCollection {
         $parent = $this->parent($request);
         $this->guardianGuard->ensureGuardianOf(parent: $parent, studentId: $student);
 
-        // DISTINCT ON (type) + сортировка granted_at DESC, seq DESC => latest-per-type одним
-        // запросом. seq — детерминированный тайбрейкер: при совпадении granted_at до микросекунды
-        // (grant+revoke в одну секунду) «последней» гарантированно станет позже вставленная строка.
-        $states = Consent::query()
-            ->where('student_id', $student)
-            ->orderBy('type')
-            ->orderByDesc('granted_at')
-            ->orderByDesc('seq')
-            ->distinct('type')
-            ->get();
-
-        return ConsentStateResource::collection($states);
+        return ConsentStateResource::collection(
+            $consents->latestStatePerType($student),
+        );
     }
 
     /**
