@@ -8,6 +8,7 @@ use App\Enums\Lesson\LessonEventTrigger;
 use App\Enums\Lesson\LessonEventType;
 use App\Enums\Lesson\LessonStatus;
 use App\Enums\Lesson\MissedReason;
+use App\Models\Identity\StudentProfile;
 use App\Models\Lesson\Lesson;
 use App\Models\Lesson\LessonEvent;
 use Carbon\CarbonInterface;
@@ -45,5 +46,46 @@ final readonly class LessonStoreRepository
             'event_type' => LessonEventType::LessonCancelled,
             'trigger_type' => LessonEventTrigger::Parent,
         ]);
+    }
+
+    /**
+     * Авто-пропуск урока по таймауту: статус missed, причина student_absent (ученик
+     * не вышел на занятие в окно ожидания).
+     */
+    public function markMissed(Lesson $lesson): Lesson
+    {
+        $lesson->update([
+            'status' => LessonStatus::Missed,
+            'missed_reason' => MissedReason::StudentAbsent,
+        ]);
+
+        return $lesson;
+    }
+
+    /**
+     * Пишет lifecycle-маркер авто-пропуска в append-only ленту телеметрии урока.
+     * Триггер system — событие породил фоновый процесс (scheduler), а не человек.
+     */
+    public function recordMissedEvent(Lesson $lesson, CarbonInterface $at): LessonEvent
+    {
+        return LessonEvent::query()->create([
+            'lesson_id' => $lesson->getKey(),
+            'ai_session_id' => $lesson->ai_session_id,
+            'student_id' => $lesson->student_id,
+            'ts' => $at,
+            'event_type' => LessonEventType::LessonMissed,
+            'trigger_type' => LessonEventTrigger::System,
+        ]);
+    }
+
+    /**
+     * Обнуляет серию занятий ученика (streak_days=0) — пропуск рвёт ежедневную привычку.
+     * Профиль ученика 1:1 с users (PK=student_id); если профиля ещё нет — нечего сбрасывать.
+     */
+    public function resetStudentStreak(string $studentId): void
+    {
+        StudentProfile::query()
+            ->whereKey($studentId)
+            ->update(['streak_days' => 0]);
     }
 }
