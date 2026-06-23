@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Api\V1\ConsentController;
 use App\Http\Controllers\Api\V1\SessionController;
 use App\Http\Controllers\Api\V1\SessionTaskController;
+use App\Http\Controllers\Api\V1\StudentController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -26,6 +27,10 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')
     ->middleware(['web', 'auth'])
     ->group(function (): void {
+        // Профиль ученика (US-001): заведение родителем + чтение опекуном/самим учеником
+        Route::post('students', [StudentController::class, 'store']);
+        Route::get('students/{student}', [StudentController::class, 'show']);
+
         // Согласия ФЗ-152 (append-only выдача/отзыв + чтение активных)
         Route::get('students/{student}/consents', [ConsentController::class, 'index']);
         Route::post('students/{student}/consents', [ConsentController::class, 'store']);
