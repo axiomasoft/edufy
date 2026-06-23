@@ -10,6 +10,7 @@ use App\Jobs\Session\GenerateSessionReportJob;
 use App\Models\AI\Session;
 use App\Models\Lesson\Lesson;
 use App\Models\User\User;
+use Carbon\CarbonInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
@@ -188,7 +189,7 @@ final class EndSessionTest extends TestCase
      *
      * @return array{0: Session, 1: Lesson}
      */
-    private function activeSession(User $student, \Carbon\CarbonInterface $startedAt): array
+    private function activeSession(User $student, CarbonInterface $startedAt): array
     {
         $lesson = Lesson::factory()->create([
             'student_id' => $student->getKey(),

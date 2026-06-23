@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repositories\Student;
 
 use App\Enums\Identity\ParentRelation;
+use App\Enums\User\UserRole;
 use App\Models\Identity\ParentLink;
 use App\Models\Identity\StudentProfile;
 use App\Models\User\User;
@@ -26,7 +27,7 @@ final readonly class StudentStoreRepository
             'name' => $name,
             'email' => $email,
             'password' => Str::password(),
-            'role' => 'user',
+            'role' => UserRole::User,
         ]);
     }
 

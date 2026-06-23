@@ -31,10 +31,11 @@ use Revoltify\Subscriptionify\Contracts\Subscribable;
 class User extends Authenticatable implements Subscribable
 {
     use HasAzGuard;
-
     use HasDirectGrants;
+
     /** @use HasFactory<UserFactory> */
     use HasFactory;
+
     use HasScopedRoles;
     use HasUuids;
     use InteractsWithSubscriptions;

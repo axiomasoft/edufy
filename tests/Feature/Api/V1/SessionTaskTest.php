@@ -440,7 +440,7 @@ final class SessionTaskTest extends TestCase
         $session = Session::factory()->create(['student_id' => $owner->id]);
 
         $this->actingAs($owner)
-            ->patchJson("/api/v1/sessions/{$session->id}/tasks/" . fake()->uuid(), [
+            ->patchJson("/api/v1/sessions/{$session->id}/tasks/".fake()->uuid(), [
                 'status' => TaskStatus::Solved->value,
             ])
             ->assertNotFound();
@@ -455,7 +455,7 @@ final class SessionTaskTest extends TestCase
         $owner = User::factory()->create();
 
         $this->actingAs($owner)
-            ->postJson('/api/v1/sessions/' . fake()->uuid() . '/tasks', [
+            ->postJson('/api/v1/sessions/'.fake()->uuid().'/tasks', [
                 'task_text' => 'Задача в никуда',
                 'task_source' => TaskSource::StudentVoice->value,
             ])
