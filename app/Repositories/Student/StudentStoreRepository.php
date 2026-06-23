@@ -9,6 +9,7 @@ use App\Enums\User\UserRole;
 use App\Models\Identity\ParentLink;
 use App\Models\Identity\StudentProfile;
 use App\Models\User\User;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Str;
 
 /**
@@ -72,5 +73,62 @@ final readonly class StudentStoreRepository
             ->where('student_id', $studentId)
             ->where('is_primary', true)
             ->exists();
+    }
+
+    /**
+     * Инкрементирует детерминированные счётчики профиля по завершению сессии. Вызывается из
+     * EndSessionAction внутри его транзакции — только для уже подтверждённого перехода
+     * active → completed, поэтому повторный (идемпотентный) end сюда не доходит и не дублирует
+     * счётчики.
+     *
+     * streak_days: серия считается продолженной, если предыдущая сессия была в тот же или в
+     * предыдущий календарный день (по дате last_session_at) — тогда +1; иначе серия сбрасывается
+     * в 1. Первая в жизни сессия (last_session_at = null) даёт streak = 1.
+     *
+     * Профиля может не быть (сессия ученика без 1:1-профиля) — тогда инкремент пропускаем.
+     */
+    public function bumpProgress(string $studentId, int $durationSec, CarbonInterface $endedAt): ?StudentProfile
+    {
+        $profile = StudentProfile::query()->find($studentId);
+
+        if ($profile === null) {
+            return null;
+        }
+
+        $profile->total_sessions += 1;
+        $profile->total_study_minutes += (int) round($durationSec / 60);
+        $profile->streak_days = $this->resolveStreak(
+            previous: $profile->last_session_at,
+            currentStreak: $profile->streak_days ?? 0,
+            endedAt: $endedAt,
+        );
+        $profile->last_session_at = $endedAt;
+
+        $profile->save();
+
+        return $profile;
+    }
+
+    /**
+     * Новое значение серии по календарным дням (разумный дефолт, зафиксирован):
+     *  - предыдущей даты нет (первая сессия) → серия 1;
+     *  - предыдущая сессия в тот же день → серия не меняется (несколько сессий за день серию
+     *    не накручивают), минимум 1;
+     *  - предыдущая сессия вчера → серия продолжается (+1);
+     *  - разрыв в 2+ дня → серия сбрасывается в 1.
+     */
+    private function resolveStreak(?CarbonInterface $previous, int $currentStreak, CarbonInterface $endedAt): int
+    {
+        if ($previous === null) {
+            return 1;
+        }
+
+        $daysApart = (int) $previous->copy()->startOfDay()->diffInDays($endedAt->copy()->startOfDay(), absolute: true);
+
+        return match (true) {
+            $daysApart === 0 => max($currentStreak, 1),
+            $daysApart === 1 => max($currentStreak, 1) + 1,
+            default => 1,
+        };
     }
 }
