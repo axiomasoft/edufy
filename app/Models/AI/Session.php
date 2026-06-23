@@ -13,6 +13,7 @@ use App\Models\Library\DigitalTextbook;
 use App\Models\Organization\School;
 use App\Models\Organization\SchoolClass;
 use App\Models\User\User;
+use Carbon\CarbonImmutable;
 use Database\Factories\AI\SessionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -80,6 +81,29 @@ final class Session extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('status', SessionStatus::Active);
+    }
+
+    /**
+     * Завершённые сессии (штатно либо прерванные) — те, по которым уже есть итоговые метрики
+     * и которые попадают в родительский отчёт. Активные в отчёт не идут (ещё нет итогов).
+     *
+     * @param  Builder<Session>  $query
+     * @return Builder<Session>
+     */
+    public function scopeFinished(Builder $query): Builder
+    {
+        return $query->whereIn('status', [SessionStatus::Completed, SessionStatus::Interrupted]);
+    }
+
+    /**
+     * Сессии, стартовавшие не раньше границы окна — скользящий период отчёта.
+     *
+     * @param  Builder<Session>  $query
+     * @return Builder<Session>
+     */
+    public function scopeStartedSince(Builder $query, CarbonImmutable $since): Builder
+    {
+        return $query->where('started_at', '>=', $since);
     }
 
     /** @return BelongsTo<Lesson, $this> */
