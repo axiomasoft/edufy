@@ -38,6 +38,12 @@ Route::prefix('v1')
         // Старт ИИ-сессии (consent-gate)
         Route::post('sessions', [SessionController::class, 'store'])->name('api.v1.sessions.store');
 
+        // Чтение состояния/итогов сессии (владелец-ученик либо связанный опекун)
+        Route::get('sessions/{session}', [SessionController::class, 'show'])->name('api.v1.sessions.show');
+
+        // История сессий ученика с пагинацией (сам ученик либо опекун)
+        Route::get('students/{student}/sessions', [SessionController::class, 'index'])->name('api.v1.students.sessions');
+
         // Завершение ИИ-сессии владельцем (FSM active → completed + отчётный Job)
         Route::post('sessions/{session}/end', [SessionController::class, 'end'])->name('api.v1.sessions.end');
 
