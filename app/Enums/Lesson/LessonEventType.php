@@ -6,7 +6,9 @@ namespace App\Enums\Lesson;
 
 /**
  * Тип высокочастотного события урока в потоке телеметрии (lsn_events): обновление
- * внимания, снимок тетради, выданная подсказка, верный/неверный ответ.
+ * внимания, снимок тетради, выданная подсказка, верный/неверный ответ. Сюда же кладём
+ * редкие lifecycle-маркеры (отмена урока) — append-only лента остаётся единым журналом
+ * того, что происходило с уроком.
  */
 enum LessonEventType: string
 {
@@ -15,4 +17,5 @@ enum LessonEventType: string
     case HintGiven = 'hint_given';
     case AnswerCorrect = 'answer_correct';
     case AnswerWrong = 'answer_wrong';
+    case LessonCancelled = 'lesson_cancelled';
 }
