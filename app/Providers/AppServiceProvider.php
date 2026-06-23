@@ -2,7 +2,6 @@
 
 namespace App\Providers;
 
-use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -20,8 +19,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // API-контракт плоский: ответы вида {id, ws_url, ...} без обёртки data.
-        // Клиенты читают поля с верхнего уровня, поэтому глобально снимаем wrapping JsonResource.
-        JsonResource::withoutWrapping();
+        // API-конверт — дефолтный для Laravel: одиночные ресурсы и коллекции оборачиваются
+        // в {data: ...}, пагинация добавляет {data, meta} (см. API_Endpoints §1). Обёртку
+        // НЕ снимаем (JsonResource::withoutWrapping() не вызываем) — это единый контракт для
+        // всех срезов: согласия, старт сессии, задачи сессии читаются под ключом data.
     }
 }

@@ -74,7 +74,7 @@ final class StartSessionTest extends TestCase
         $this->assertSame($session->getKey(), $lesson->fresh()->ai_session_id);
     }
 
-    public function test_response_is_flat_with_static_ws_url_and_edge_ai_false(): void
+    public function test_response_is_wrapped_with_static_ws_url_and_edge_ai_false(): void
     {
         $this->mathematicsDiscipline();
         $student = $this->studentWithConsent();
@@ -86,14 +86,11 @@ final class StartSessionTest extends TestCase
 
         $session = Session::query()->where('student_id', $student->getKey())->sole();
 
-        // Контракт плоский (без обёртки data): поля читаются с верхнего уровня.
+        // Единый API-конверт {data: ...} (см. API_Endpoints §1): поля читаются под ключом data.
         $response->assertCreated()
-            ->assertJsonMissingPath('data')
-            ->assertJson([
-                'id' => $session->getKey(),
-                'ws_url' => config('edufy.session.ws_url'),
-                'edge_ai_required' => false,
-            ]);
+            ->assertJsonPath('data.id', $session->getKey())
+            ->assertJsonPath('data.ws_url', config('edufy.session.ws_url'))
+            ->assertJsonPath('data.edge_ai_required', false);
     }
 
     public function test_missing_consent_returns_403_and_creates_nothing(): void
