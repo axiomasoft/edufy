@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Http\Controllers\Api\V1\ConsentController;
+use App\Http\Controllers\Api\V1\SessionController;
+use App\Http\Controllers\Api\V1\SessionTaskController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| API v1
+|--------------------------------------------------------------------------
+|
+| Sanctum в проекте не подключён — API ходит под тем же session/web-гардом,
+| что и панель (middleware web + auth): сессия и CSRF работают, в тестах
+| достаточно actingAs($user). Транспорт авторизации для не-браузерных
+| клиентов (мобайл/SPA-токены) — открытый вопрос, см. NIGHTLY_REPORT.md.
+|
+| Доступ к ресурсам конкретного ученика/сессии дополнительно гейтится внутри
+| контроллеров (GuardianGuard / owner-guard): связь родитель↔ученик или
+| владение сессией, а не просто факт залогиненности.
+|
+*/
+
+Route::prefix('v1')
+    ->middleware(['web', 'auth'])
+    ->group(function (): void {
+        // Согласия ФЗ-152 (append-only выдача/отзыв + чтение активных)
+        Route::get('students/{student}/consents', [ConsentController::class, 'index']);
+        Route::post('students/{student}/consents', [ConsentController::class, 'store']);
+
+        // Старт ИИ-сессии (consent-gate)
+        Route::post('sessions', [SessionController::class, 'store'])->name('api.v1.sessions.store');
+
+        // Задачи сессии: создание из текста условия + подтверждение/правка статуса
+        Route::post('sessions/{session}/tasks', [SessionTaskController::class, 'store']);
+        Route::patch('sessions/{session}/tasks/{task}', [SessionTaskController::class, 'update']);
+    });
