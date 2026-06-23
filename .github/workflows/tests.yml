@@ -51,6 +51,26 @@ jobs:
           extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, pgsql, pdo_pgsql
           coverage: none
 
+      # Приватный пакет AzGuard подключён как composer path-repo (/opt/azguard/packages/core,
+      # см. composer.json) и на чистом раннере отсутствует — клонируем его ДО composer install.
+      # Нужен секрет AZGUARD_TOKEN (PAT / fine-grained token с read-доступом к
+      # axioma-studio/azguard-private). Ветку azguard можно переопределить переменной AZGUARD_REF.
+      - name: Vendor private AzGuard package
+        env:
+          AZGUARD_TOKEN: ${{ secrets.AZGUARD_TOKEN }}
+          AZGUARD_REF: ${{ vars.AZGUARD_REF || 'feat/core-morph-type' }}
+        run: |
+          if [ -z "${AZGUARD_TOKEN}" ]; then
+            echo "::error::Секрет AZGUARD_TOKEN не задан. Settings → Secrets and variables → Actions → New repository secret: AZGUARD_TOKEN = PAT с read-доступом к axioma-studio/azguard-private."
+            exit 1
+          fi
+          sudo mkdir -p /opt/azguard
+          sudo chown "$(id -un)" /opt/azguard
+          git clone --depth 1 --branch "${AZGUARD_REF}" \
+            "https://x-access-token:${AZGUARD_TOKEN}@github.com/axioma-studio/azguard-private.git" /opt/azguard
+          test -f /opt/azguard/packages/core/composer.json \
+            || { echo "::error::/opt/azguard/packages/core не найден после клона (проверь AZGUARD_REF=${AZGUARD_REF})"; exit 1; }
+
       - name: Install Composer dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
