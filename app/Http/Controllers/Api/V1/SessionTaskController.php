@@ -14,6 +14,7 @@ use App\Http\Requests\SessionTask\UpdateSessionTaskRequest;
 use App\Http\Resources\SessionTaskResource;
 use App\Models\AI\Session;
 use App\Models\Lesson\SessionTask;
+use App\Repositories\Session\SessionReadRepository;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -25,6 +26,10 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class SessionTaskController extends Controller
 {
+    public function __construct(
+        private readonly SessionReadRepository $sessions,
+    ) {}
+
     public function store(
         StoreSessionTaskRequest $request,
         string $session,
@@ -70,7 +75,7 @@ final class SessionTaskController extends Controller
      */
     private function ownedSessionOrFail(string $sessionId): Session
     {
-        $session = Session::query()->find($sessionId);
+        $session = $this->sessions->find($sessionId);
 
         abort_if(
             boolean: $session === null || $session->student_id !== auth()->id(),

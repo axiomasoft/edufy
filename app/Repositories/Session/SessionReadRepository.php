@@ -21,6 +21,15 @@ final readonly class SessionReadRepository
     }
 
     /**
+     * Найти сессию по id или null. Для owner-guard'а, где отсутствие сессии нужно отдать как
+     * 403 (а не 404 через findOrFail) — чтобы не раскрывать существование чужих сессий.
+     */
+    public function find(string $sessionId): ?Session
+    {
+        return Session::query()->find($sessionId);
+    }
+
+    /**
      * История сессий ученика, новые сверху. Постранично через стандартный
      * LengthAwarePaginator (?page&per_page разруливаются на уровне контроллера).
      *
