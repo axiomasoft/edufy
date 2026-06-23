@@ -71,6 +71,17 @@ final class Session extends Model
         return $query->where('student_id', $studentId);
     }
 
+    /**
+     * Только активные сессии — повторяемый предикат (каскад стирания обрывает их в interrupted).
+     *
+     * @param  Builder<Session>  $query
+     * @return Builder<Session>
+     */
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('status', SessionStatus::Active);
+    }
+
     /** @return BelongsTo<Lesson, $this> */
     public function lesson(): BelongsTo
     {
