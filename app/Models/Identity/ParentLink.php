@@ -9,6 +9,7 @@ use App\Models\User\User;
 use Database\Factories\Identity\ParentLinkFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -47,6 +48,17 @@ final class ParentLink extends Model
     public function parent(): BelongsTo
     {
         return $this->belongsTo(User::class, 'parent_id');
+    }
+
+    /**
+     * Связи конкретного ученика — повторяемый предикат каскада стирания.
+     *
+     * @param  Builder<ParentLink>  $query
+     * @return Builder<ParentLink>
+     */
+    public function scopeForStudent(Builder $query, string $studentId): Builder
+    {
+        return $query->where('student_id', $studentId);
     }
 
     /**

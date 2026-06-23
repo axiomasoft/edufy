@@ -16,6 +16,7 @@ use App\Models\User\User;
 use Database\Factories\AI\SessionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -57,6 +58,28 @@ final class Session extends Model
             'self_corrections' => 'integer',
             'status' => SessionStatus::class,
         ];
+    }
+
+    /**
+     * Сессии конкретного ученика — повторяемый предикат истории.
+     *
+     * @param  Builder<Session>  $query
+     * @return Builder<Session>
+     */
+    public function scopeForStudent(Builder $query, string $studentId): Builder
+    {
+        return $query->where('student_id', $studentId);
+    }
+
+    /**
+     * Только активные сессии — повторяемый предикат (каскад стирания обрывает их в interrupted).
+     *
+     * @param  Builder<Session>  $query
+     * @return Builder<Session>
+     */
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('status', SessionStatus::Active);
     }
 
     /** @return BelongsTo<Lesson, $this> */

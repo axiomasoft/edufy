@@ -25,7 +25,9 @@ jobs:
 
     services:
       postgres:
-        image: postgres:16-alpine
+        # pgvector/pgvector:pg16, не postgres:16-alpine — миграция enable_pgvector_extension
+        # делает CREATE EXTENSION vector (таблица lib_embeddings). В alpine расширения нет → CI падал.
+        image: pgvector/pgvector:pg16
         env:
           POSTGRES_DB: edufy_test
           POSTGRES_USER: edufy

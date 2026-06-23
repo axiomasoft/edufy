@@ -43,6 +43,8 @@ final class Consent extends Model
             'granted' => 'boolean',
             'granted_at' => 'datetime',
             'revoked_at' => 'datetime',
+            // seq назначает БД (GENERATED ALWAYS AS IDENTITY) — только читаем как тайбрейкер.
+            'seq' => 'integer',
         ];
     }
 

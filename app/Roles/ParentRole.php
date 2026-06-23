@@ -30,6 +30,7 @@ final class ParentRole extends BaseRole
             AppGuard::permission(TutoringPermission::Enroll),
             AppGuard::permission(TutoringPermission::ManageGoals),
             AppGuard::permission(StudentPermission::View),
+            AppGuard::permission(StudentPermission::Create),
             AppGuard::permission(DashboardPermission::View),
         ];
     }
