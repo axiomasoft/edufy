@@ -3,6 +3,7 @@
 use App\Exceptions\Session\ConsentRequiredException;
 use App\Exceptions\Session\DisciplineNotResolvedException;
 use App\Exceptions\Session\SessionAlreadyActiveException;
+use App\Exceptions\Session\SessionAlreadyCompletedException;
 use App\Support\Authorization\ApiError;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -40,7 +41,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Доменные ошибки старта сессии — отдельная иерархия исключений с errorCode()
         // (CONSENT_REQUIRED / SESSION_ALREADY_ACTIVE / DISCIPLINE_NOT_RESOLVED): фронт по коду
         // решает, показать ли экран согласия или предложить закрыть прошлую сессию.
-        $exceptions->render(function (ConsentRequiredException|SessionAlreadyActiveException|DisciplineNotResolvedException $e): JsonResponse {
+        $exceptions->render(function (ConsentRequiredException|SessionAlreadyActiveException|DisciplineNotResolvedException|SessionAlreadyCompletedException $e): JsonResponse {
             return new JsonResponse(
                 data: ['error' => ['code' => $e->errorCode(), 'message' => $e->getMessage()]],
                 status: $e->getStatusCode(),

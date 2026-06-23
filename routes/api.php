@@ -38,6 +38,9 @@ Route::prefix('v1')
         // Старт ИИ-сессии (consent-gate)
         Route::post('sessions', [SessionController::class, 'store'])->name('api.v1.sessions.store');
 
+        // Завершение ИИ-сессии владельцем (FSM active → completed + отчётный Job)
+        Route::post('sessions/{session}/end', [SessionController::class, 'end'])->name('api.v1.sessions.end');
+
         // Задачи сессии: создание из текста условия + подтверждение/правка статуса
         Route::post('sessions/{session}/tasks', [SessionTaskController::class, 'store']);
         Route::patch('sessions/{session}/tasks/{task}', [SessionTaskController::class, 'update']);
