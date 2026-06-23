@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Jobs\Session;
 
+use App\Actions\Report\GenerateSessionReportAction;
+use App\Repositories\Report\ReportReadRepository;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -11,9 +13,12 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 
 /**
- * Генерация отчёта по завершённой ИИ-сессии. В MVP — заглушка без реального LLM:
- * фиксируем сам факт постановки в очередь (см. US-012: сессии короче 3 минут отчёт
- * не получают — условие диспатча в EndSessionAction). Тело отчёта подключит отдельный срез.
+ * Генерация пост-сессионного отчёта по завершённой ИИ-сессии. Диспатчится из EndSessionAction
+ * только для сессий не короче 3 минут (US-012). Реальной LLM-сводки в MVP нет — собираем
+ * СТРУКТУРНУЮ сводку (счётчики сессии) и upsert'им её в родительский дашборд через Action.
+ *
+ * Сессию ищем по id read-репозиторием уже из очереди (а не сериализуем модель) — на момент
+ * исполнения она гарантированно finished. Если её нет (например, стёрта каскадом) — тихо выходим.
  */
 final class GenerateSessionReportJob implements ShouldQueue
 {
@@ -26,8 +31,16 @@ final class GenerateSessionReportJob implements ShouldQueue
         public readonly string $sessionId,
     ) {}
 
-    public function handle(): void
-    {
-        // MVP-заглушка: реальная генерация отчёта (LLM-сводка по сессии) — отдельный срез.
+    public function handle(
+        ReportReadRepository $reports,
+        GenerateSessionReportAction $generateReport,
+    ): void {
+        $session = $reports->finishedSession($this->sessionId);
+
+        if ($session === null) {
+            return;
+        }
+
+        $generateReport->execute($session);
     }
 }

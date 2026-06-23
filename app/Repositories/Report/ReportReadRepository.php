@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Repositories\Report;
 
 use App\Dto\Report\View\PeriodSummary;
+use App\Dto\Report\View\SessionMetrics;
 use App\Enums\Report\ReportPeriod;
 use App\Models\AI\Session;
+use App\Models\Identity\ParentLink;
 use Carbon\CarbonImmutable;
 
 /**
@@ -50,5 +52,43 @@ final readonly class ReportReadRepository
             tasksTotal: (int) $query->clone()->sum('tasks_total'),
             tasksCompleted: (int) $query->clone()->sum('tasks_completed'),
         );
+    }
+
+    /**
+     * Завершённая сессия по id для пост-сессионного отчёта (GenerateSessionReportAction).
+     * Только finished — активные итоговых метрик ещё не имеют. null → нечего отчитывать.
+     */
+    public function finishedSession(string $sessionId): ?Session
+    {
+        return Session::query()
+            ->whereKey($sessionId)
+            ->finished()
+            ->first();
+    }
+
+    /**
+     * Структурная сводка одной завершённой сессии — те же персистнутые счётчики, что и /latest
+     * (duration_sec, tasks_total, tasks_completed, hint_requests). Ни одного сырого LLM-поля.
+     */
+    public function sessionMetrics(Session $session): SessionMetrics
+    {
+        return new SessionMetrics(
+            durationSec: (int) $session->duration_sec,
+            tasksTotal: (int) $session->tasks_total,
+            tasksCompleted: (int) $session->tasks_completed,
+            hintRequests: (int) $session->hint_requests,
+        );
+    }
+
+    /**
+     * Опекун ученика для строки дашборда: основной (is_primary), иначе любой связанный.
+     * parent_dashboards.parent_id — NOT NULL FK, поэтому без связи дашборд не строим (null).
+     */
+    public function dashboardGuardianId(string $studentId): ?string
+    {
+        return ParentLink::query()
+            ->forStudent($studentId)
+            ->orderByDesc('is_primary')
+            ->value('parent_id');
     }
 }
