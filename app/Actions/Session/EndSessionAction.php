@@ -9,6 +9,7 @@ use App\Exceptions\Session\SessionAlreadyCompletedException;
 use App\Jobs\Session\GenerateSessionReportJob;
 use App\Models\AI\Session;
 use App\Repositories\Session\SessionStoreRepository;
+use App\Repositories\Student\StudentStoreRepository;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -32,6 +33,7 @@ final readonly class EndSessionAction
 
     public function __construct(
         private SessionStoreRepository $store,
+        private StudentStoreRepository $studentStore,
     ) {}
 
     public function execute(Session $session): Session
@@ -54,11 +56,22 @@ final readonly class EndSessionAction
                 durationSec: $lessonDuration,
             );
 
-            return $this->store->complete(
+            $completed = $this->store->complete(
                 session: $session,
                 endedAt: $endedAt,
                 durationSec: $sessionDuration,
             );
+
+            // Детерминированные счётчики профиля ученика растут в той же транзакции. Сюда мы
+            // попадаем только после успешного FSM-перехода active → completed, поэтому
+            // идемпотентный повторный end (бросает 409 выше) счётчики второй раз не двинет.
+            $this->studentStore->bumpProgress(
+                studentId: $completed->student_id,
+                durationSec: $sessionDuration,
+                endedAt: $endedAt,
+            );
+
+            return $completed;
         });
 
         // US-012: отчёт ставим в очередь только для сессий не короче 3 минут.
