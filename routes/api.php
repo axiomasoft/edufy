@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Api\V1\ConsentController;
+use App\Http\Controllers\Api\V1\KnowledgeMapController;
 use App\Http\Controllers\Api\V1\SessionController;
 use App\Http\Controllers\Api\V1\SessionTaskController;
 use App\Http\Controllers\Api\V1\StudentController;
@@ -43,6 +44,9 @@ Route::prefix('v1')
 
         // История сессий ученика с пагинацией (сам ученик либо опекун)
         Route::get('students/{student}/sessions', [SessionController::class, 'index'])->name('api.v1.students.sessions');
+
+        // Карта знаний ученика (read-only: mastery/error_count/error_patterns) — сам ученик либо опекун
+        Route::get('students/{student}/knowledge-map', [KnowledgeMapController::class, 'index'])->name('api.v1.students.knowledge-map');
 
         // Завершение ИИ-сессии владельцем (FSM active → completed + отчётный Job)
         Route::post('sessions/{session}/end', [SessionController::class, 'end'])->name('api.v1.sessions.end');

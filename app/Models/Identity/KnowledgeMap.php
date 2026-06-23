@@ -9,6 +9,7 @@ use App\Models\User\User;
 use Database\Factories\Identity\KnowledgeMapFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -42,6 +43,17 @@ final class KnowledgeMap extends Model
             'error_patterns' => 'array',
             'last_practiced_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Карта знаний конкретного ученика — повторяемый предикат чтения.
+     *
+     * @param  Builder<KnowledgeMap>  $query
+     * @return Builder<KnowledgeMap>
+     */
+    public function scopeForStudent(Builder $query, string $studentId): Builder
+    {
+        return $query->where('student_id', $studentId);
     }
 
     /**
