@@ -32,6 +32,21 @@ final readonly class SessionStoreRepository
     }
 
     /**
+     * Прерывает сессию по техническому обрыву: статус interrupted, ended_at и duration_sec
+     * (частичная длительность от started_at до обрыва). Существующие метрики/строки не трогаем.
+     */
+    public function interrupt(Session $session, CarbonInterface $endedAt, int $durationSec): Session
+    {
+        $session->update([
+            'status' => SessionStatus::Interrupted,
+            'ended_at' => $endedAt,
+            'duration_sec' => $durationSec,
+        ]);
+
+        return $session;
+    }
+
+    /**
      * Завершает урок: статус completed, ended_at и duration_sec (секунды от started_at).
      */
     public function completeLesson(Lesson $lesson, CarbonInterface $endedAt, int $durationSec): Lesson
