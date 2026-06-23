@@ -11,6 +11,7 @@ use App\Models\Identity\ParentLink;
 use App\Models\Identity\StudentEnrollment;
 use App\Models\Identity\StudentProfile;
 use App\Models\User\User;
+use Illuminate\Support\Str;
 
 /**
  * Write-side каскада Right-to-Erasure (BRD §7.4). Транзакцией не владеет — работает
@@ -69,15 +70,17 @@ final readonly class ErasureStoreRepository
 
     /**
      * Обезличивает и мягко удаляет самого ученика. ПД (имя, email, аватар) затираются,
-     * пароль и токен входа сбрасываются; строка остаётся ради ссылочной целостности
-     * (ai_sessions.student_id — NOT NULL с cascadeOnDelete; см. open_questions по анонимизации).
+     * пароль затирается случайным неизвестным хэшем (колонка users.password — NOT NULL,
+     * поэтому не null, а невосстановимое значение), токен входа сбрасывается; строка
+     * остаётся ради ссылочной целостности (ai_sessions.student_id — NOT NULL с
+     * cascadeOnDelete; см. open_questions по полной анонимизации FK).
      */
     public function anonymizeStudent(User $student): void
     {
         $student->forceFill([
             'name' => 'Удалённый пользователь',
             'email' => "erased+{$student->getKey()}@deleted.invalid",
-            'password' => null,
+            'password' => bcrypt(Str::random(40)),
             'remember_token' => null,
             'avatar_url' => null,
         ])->save();
