@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\V1\Admin\CrisisEventController;
 use App\Http\Controllers\Api\V1\ConsentController;
 use App\Http\Controllers\Api\V1\ErasureRequestController;
 use App\Http\Controllers\Api\V1\KnowledgeMapController;
@@ -60,4 +61,11 @@ Route::prefix('v1')
         // Задачи сессии: создание из текста условия + подтверждение/правка статуса
         Route::post('sessions/{session}/tasks', [SessionTaskController::class, 'store']);
         Route::patch('sessions/{session}/tasks/{task}', [SessionTaskController::class, 'update']);
+
+        // Админ-ревью кризис-событий (F-SAFE-1): очередь непроверенных + вынесение вердикта.
+        // Доступ — только супер-админ (AzGuard-роль super-admin), проверяется в контроллере.
+        Route::get('admin/crisis-events', [CrisisEventController::class, 'index'])
+            ->name('api.v1.admin.crisis-events.index');
+        Route::post('admin/crisis-events/{crisisEvent}/review', [CrisisEventController::class, 'review'])
+            ->name('api.v1.admin.crisis-events.review');
     });

@@ -12,6 +12,7 @@ use App\Models\User\User;
 use Database\Factories\AI\CrisisEventFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -50,6 +51,26 @@ final class CrisisEvent extends Model
             'reviewed_at' => 'datetime',
             'review_verdict' => CrisisVerdict::class,
         ];
+    }
+
+    /**
+     * Очередь ручного ревью: события без вынесенного вердикта (reviewed_at IS NULL).
+     *
+     * @param  Builder<CrisisEvent>  $query
+     */
+    public function scopeAwaitingReview(Builder $query): void
+    {
+        $query->whereNull('reviewed_at');
+    }
+
+    /**
+     * Уже отревьюенные события (reviewed_at заполнен).
+     *
+     * @param  Builder<CrisisEvent>  $query
+     */
+    public function scopeReviewed(Builder $query): void
+    {
+        $query->whereNotNull('reviewed_at');
     }
 
     /** @return BelongsTo<Session, $this> */
