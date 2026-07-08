@@ -10,7 +10,7 @@ tags:
   - tutoring
   - v2
 created: 2026-05-30
-updated: 2026-06-17
+updated: 2026-07-08
 ---
 
 # 🗄️ Схема базы данных
@@ -18,826 +18,1043 @@ updated: 2026-06-17
 > [!info] Связанные документы
 > ← [[Архитектура и стек]] | → [[Аналитика ученика]] | → [[Открытые вопросы (Edufy)]]
 
-> [!note] Технологический стек БД
-> **PostgreSQL 16** — основная OLTP БД (профили, сессии, иерархия организаций, учебный контент)
-> **pgvector** — векторные эмбеддинги учебных материалов (`lib_embeddings`) внутри PostgreSQL
-> **ClickHouse** — аналитическая БД (события уроков/сессий); запись через HTTP-интерфейс, **не** Laravel-миграциями
-> **Redis** — кеш и pub/sub (очереди событий, состояние сессии)
-
-> [!abstract] Версии и контуры схемы
-> **v1** (разделы 2–11) — школьный режим: помощь с ДЗ, классы, учителя; ИИ-сессия как первичная сущность.
-> **v2** (раздел 12) — двухрежимная платформа: + репетиторство, платформенные курсы, цифровые учебники, региональные программы с наследованием. Урок (`lessons`) становится ядром, `ai_sessions` — подчинённой сущностью.
-> Реализованы **справочный и операционный контуры** v2 (все 9 доменов, 39 PostgreSQL-таблиц). Роли/права — через AzGuard. `lesson_events` — в ClickHouse (вне Laravel-миграций).
-
----
-
-## 0. Соглашение об именовании (префиксы → папки)
-
-Доменные таблицы используют **короткий префикс**, который маппится в **полное имя папки** моделей `App\Models\<Папка>` (зеркально — `App\Enums\<Папка>`, `Database\Factories\<Папка>`). Имя таблицы задаётся атрибутом `#[Table(name: '...')]` на модели; в миграциях имя берётся через `(new Model)->getTable()` — без хардкода строк. Framework/пакетные таблицы (`users`, `cache`, `jobs`, `plans`/`subscriptions`, полиморфная `embeddings`) — **без префикса**.
-
-| Префикс | Папка (`App\Models\…`) | Домен | Контур |
-|---|---|---|---|
-| `org_` | Organization | Министерства, регионы, школы, классы | справочный ✅ |
-| `edu_` | Education | Методики, дисциплины, материалы | справочный ✅ |
-| `prg_` | Program | Региональные программы и их состав | справочный ✅ |
-| `lib_` | Library | Цифровые учебники, страницы, эмбеддинги, оцифровка | справочный ✅ |
-| `crs_` | Course | Платформенные курсы, шаги, прогресс | операционный ✅ |
-| `tut_` | Tutoring | Регистрации, ученики, расписания, цели | операционный ✅ |
-| `lsn_` | Lesson | Уроки (ядро), задания, задачи, медиа, скриншоты | операционный ✅ |
-| `ai_` | AI | ИИ-сессии, VLM-результаты, кризисы | операционный ✅ |
-| `idt_` | Identity | Профили, карта знаний, связи родитель-ученик, согласия, штат школы | операционный ✅ |
-
-> Роли/права (RBAC) — через пакет **AzGuard** (как в flexcrm: `roles`, `model_has_roles`,
-> `model_has_scopes`), без собственных таблиц ролей. `idt_` покрывает только доменные сущности.
-
-> v1-разделы ниже описывают таблицы под старыми именами (`ministries`, `schools`, `ai_sessions`); в v2 они получают префиксы (`org_ministries`, `org_schools`, `ai_sessions`) и расширяются — см. раздел 12.
-
----
-
-## 1. ER-диаграмма (общая схема)
-
-```mermaid
-erDiagram
-    ministries ||--o{ schools : "управляет"
-    schools ||--o{ school_classes : "имеет"
-    schools ||--o{ school_staff : "содержит"
-    school_classes ||--o{ student_enrollments : "включает"
-    school_classes ||--o{ class_subjects : "ведёт"
-
-    users ||--o{ school_staff : "работает"
-    users ||--o{ student_profiles : "является учеником"
-    users ||--o{ parent_links : "является родителем"
-    student_profiles ||--o{ parent_links : "связан с"
-    users ||--o{ consents : "фиксирует"
-
-    student_profiles ||--o{ ai_sessions : "проводит"
-    ai_sessions ||--o{ session_events : "генерирует"
-    ai_sessions ||--o{ vlm_analysis_results : "содержит"
-    ai_sessions ||--o{ session_tasks : "решает"
-    ai_sessions ||--o{ crisis_events : "может породить"
-    assignments ||--o{ session_tasks : "источник задач"
-
-    student_profiles ||--o{ knowledge_map : "имеет"
-
-    subscriptions ||--o{ invoices : "порождает"
-    b2b_contracts ||--o{ invoices : "порождает"
-    schools ||--o{ b2b_contracts : "заключает"
-```
-
-> Роли и их назначение (`roles`, `model_has_roles`, `model_has_scopes`) — **таблицы пакета AzGuard**,
-> не edufy, поэтому в ER-диаграмме не показаны (см. §3.1 и §13). `users` связаны с ролями через AzGuard.
-
----
-
-## 2. Иерархия организаций
-
-### 2.1 `ministries` — Министерства / Ведомства
-
-```sql
-CREATE TABLE ministries (
-    id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    name        VARCHAR(255) NOT NULL,           -- «Министерство просвещения РФ»
-    region      VARCHAR(100),                    -- «Москва», «Федеральный уровень»
-    code        VARCHAR(50) UNIQUE,              -- Код органа (для справочников)
-    is_active   BOOLEAN NOT NULL DEFAULT true,
-    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-```
-
-> Используется для B2G-направления (государственные школы). На старте (MVP) заполняется одной записью как заглушка.
-
----
-
-### 2.2 `schools` — Учебные заведения
-
-```sql
-CREATE TABLE schools (
-    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    ministry_id     UUID REFERENCES ministries(id),   -- NULL для частных школ
-    name            VARCHAR(255) NOT NULL,             -- «Частная школа "Солнечная"»
-    type            VARCHAR(50) NOT NULL,              -- private | state | center | online
-    city            VARCHAR(100),
-    address         TEXT,
-    inn             VARCHAR(12) UNIQUE,               -- ИНН для B2B-контрактов
-    contact_email   VARCHAR(255),
-    contact_phone   VARCHAR(20),
-    plan            VARCHAR(50) NOT NULL DEFAULT 'pilot',  -- pilot | school | enterprise
-    is_active       BOOLEAN NOT NULL DEFAULT true,
-    onboarded_at    TIMESTAMPTZ,
-    created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-```
-
----
-
-### 2.3 `school_classes` — Классы / Группы
-
-```sql
-CREATE TABLE school_classes (
-    id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    school_id   UUID NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
-    name        VARCHAR(50) NOT NULL,      -- «9А», «Группа математики»
-    grade       SMALLINT,                  -- 7, 8, 9... (NULL для кружков)
-    year        SMALLINT NOT NULL,         -- Учебный год: 2026
-    is_active   BOOLEAN NOT NULL DEFAULT true,
-    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-```
-
----
-
-## 3. Пользователи и роли (RBAC)
-
-### 3.1 Роли — через AzGuard (своих таблиц нет)
-
-> [!important] RBAC делегирован пакету AzGuard
-> Роли/права edufy **не заводит** собственной таблицей `roles` — их даёт пакет
-> `axioma-studio/azguard-core` своими миграциями (`roles`, `model_has_roles`,
-> `model_has_scopes`, `az_guard_role_permissions`, `az_direct_grants`; авто-`loadMigrationsFrom`).
-> Полное описание — раздел 13 ниже. В edufy-миграциях таблицы `roles` нет.
-
-**7 ролей AzGuard** (имена через дефис, `App\Roles\*`; синхронизация `php artisan guard:sync-roles`):
-
-| Код роли (AzGuard) | Назначение |
-|---|---|
-| `super-admin` | Суперадминистратор платформы (wildcard; встроенная роль AzGuard) |
-| `ministry-officer` | Сотрудник министерства |
-| `school-director` | Директор школы |
-| `tutor-admin` | Администратор репетиторства (v2) |
-| `teacher` | Учитель |
-| `parent` | Родитель |
-| `student` | Ученик |
-
-> [!note] `users.role` — лёгкий primary-role, не для авторизации
-> Колонка `users.role` хранит enum `App\Enums\User\UserRole` (только `user` · `moderator` · `admin`)
-> как простой признак для UI/служебной логики. Контроль доступа выполняется **только** через
-> AzGuard (`hasPermission` / `hasRole` / scoped-роли), не через эту колонку.
-
----
-
-### 3.2 `users` — Базовые учётные записи
-
-```sql
-CREATE TABLE users (
-    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    email           VARCHAR(255) UNIQUE,              -- NULL для учеников < 10 лет
-    phone           VARCHAR(20),
-    full_name       VARCHAR(255) NOT NULL,
-    birth_date      DATE,
-    avatar_url      TEXT,
-    locale          VARCHAR(10) NOT NULL DEFAULT 'ru',
-    is_active       BOOLEAN NOT NULL DEFAULT true,
-    email_verified  BOOLEAN NOT NULL DEFAULT false,
-    last_login_at   TIMESTAMPTZ,
-    created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-```
-
-> [!important] Авторизация
-> Хранение паролей, токенов, OAuth — делегировано пакету **[[AzGuard]]** (проект ролевой системы авторизации). Таблица `users` содержит только профильные данные, не учётные.
-
----
-
-### 3.3 Назначение ролей — таблицы AzGuard (`model_has_roles` / `model_has_scopes`)
-
-> Своей таблицы `user_roles` edufy **не заводит**. Назначение ролей хранит AzGuard:
-> глобальные роли — `model_has_roles`, scoped (привязка к школе/классу) — `model_has_scopes`.
-> morph-колонки настроены на **uuid** (`config/az-guard.php` → `morph_type=uuid`), т.к. `users` в edufy — UUID.
-> Назначение из кода: `assignRole($role)` / `assignScopedRole($role, $school)` (трейты
-> `HasAzGuard` + `HasScopedRoles` + `HasDirectGrants` на модели `User`).
-
-**Примеры назначений (концептуально):**
-
-| user | роль (AzGuard) | scope | объект | Смысл |
-|:---|:---|:---|:---|:---|
-| usr_1 | school-director | school | sch_abc | Директор школы ABC |
-| usr_2 | teacher | class | cls_xyz | Учитель в классе XYZ |
-| usr_3 | student | school | sch_abc | Ученик школы ABC |
-| usr_4 | parent | — | — | Родитель (доступ к ученику — через `idt_parent_links`) |
-
----
-
-### 3.4 `school_staff` — Сотрудники школы
-
-```sql
-CREATE TABLE school_staff (
-    id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id     UUID NOT NULL REFERENCES users(id),
-    school_id   UUID NOT NULL REFERENCES schools(id),
-    position    VARCHAR(100),   -- «Учитель математики», «Завуч»
-    hired_at    DATE,
-    fired_at    DATE,
-    is_active   BOOLEAN NOT NULL DEFAULT true,
-    UNIQUE (user_id, school_id)
-);
-```
-
----
-
-### 3.5 `class_subjects` — Привязка учителей к предметам в классе
-
-```sql
-CREATE TABLE class_subjects (
-    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    class_id        UUID NOT NULL REFERENCES school_classes(id),
-    subject         VARCHAR(50) NOT NULL,   -- mathematics | physics | russian | english
-    teacher_id      UUID REFERENCES users(id),   -- NULL = ведёт только ИИ
-    ai_enabled      BOOLEAN NOT NULL DEFAULT true,
-    created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-```
-
----
-
-## 4. Ученики и родители
-
-### 4.1 `student_enrollments` — Зачисление в класс
-
-```sql
-CREATE TABLE student_enrollments (
-    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    student_id      UUID NOT NULL REFERENCES users(id),
-    class_id        UUID NOT NULL REFERENCES school_classes(id),
-    enrolled_at     DATE NOT NULL,
-    left_at         DATE,
-    is_active       BOOLEAN NOT NULL DEFAULT true,
-    UNIQUE (student_id, class_id)
-);
-```
-
----
-
-### 4.2 `parent_links` — Связь родитель ↔ ученик
-
-```sql
-CREATE TABLE parent_links (
-    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    parent_id       UUID NOT NULL REFERENCES users(id),
-    student_id      UUID NOT NULL REFERENCES users(id),
-    relation        VARCHAR(50) NOT NULL DEFAULT 'parent',  -- parent | guardian | other
-    consent_given   BOOLEAN NOT NULL DEFAULT false,          -- ФЗ-152: согласие на обработку ПД
-    consent_at      TIMESTAMPTZ,
-    consent_ip      INET,
-    is_primary      BOOLEAN NOT NULL DEFAULT true,           -- Основной контакт
-    UNIQUE (parent_id, student_id)
-);
-```
-
-> [!caution] Обязательное поле `consent_given`
-> Без `consent_given = true` ИИ-сессии для данного ученика запускаться не должны. Проверяется на уровне бизнес-логики перед каждой сессией.
-> `consent_given` — **денормализованный кеш** актуального состояния. Источник истины — таблица `consents` (версии, отзыв, аудит).
-
----
-
-### 4.3 `consents` — Согласия на обработку ПД (источник истины, ФЗ-152)
-
-```sql
-CREATE TABLE consents (
-    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    parent_id       UUID NOT NULL REFERENCES users(id),
-    student_id      UUID NOT NULL REFERENCES users(id),
-    type            VARCHAR(50) NOT NULL,
-        -- pd_processing      — обработка ПД несовершеннолетнего (базовое)
-        -- voice_processing   — обработка голоса (биометрия)
-        -- camera_notebook    — камера тетради
-        -- camera_face        — камера лица (Edge AI, опционально)
-        -- marketing          — рассылки (отдельно, never bundled)
-    policy_version  VARCHAR(20) NOT NULL,    -- версия текста согласия/политики
-    granted         BOOLEAN NOT NULL,
-    granted_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    revoked_at      TIMESTAMPTZ,             -- отзыв согласия (новая строка, не UPDATE)
-    ip              INET,
-    user_agent      TEXT,
-    evidence_hash   VARCHAR(64)              -- SHA256 текста формы, который видел родитель
-);
-
-CREATE INDEX idx_consents_student ON consents(student_id, type, granted_at DESC);
-```
-
-> [!important] Append-only + retention 3 года
-> Согласия не редактируются и не удаляются — только добавляются (отзыв = новая запись с `granted = false`). При Right to Erasure (F-CONSENT-3) записи `consents` **сохраняются** минимум 3 года после удаления аккаунта — это правовое основание обработки, его уничтожение лишает компанию защиты при проверке РКН.
-
----
-
-## 5. Учебный процесс
-
-### 5.1 `student_profiles` — Образовательный профиль ученика
-
-```sql
-CREATE TABLE student_profiles (
-    student_id              UUID PRIMARY KEY REFERENCES users(id),
-    school_id               UUID REFERENCES schools(id),
-    grade                   SMALLINT,                    -- Текущий класс
-    psychotype_tags         TEXT[],                      -- ['anxious', 'visual', 'analytical']
-    motivation_type         VARCHAR(50),                 -- progress_bars | competition | stories
-    optimal_session_min     SMALLINT DEFAULT 40,
-    peak_hours              SMALLINT[],                  -- [16, 17, 18] — часы дня
-    subject_affinity        JSONB,                       -- {"mathematics": 0.8, "physics": 0.4}
-    active_methodology      VARCHAR(50),                 -- vygotsky | makarenko | socratic
-    profile_confidence      FLOAT DEFAULT 0.0,           -- 0–1, растёт с каждой сессией
-    total_sessions          INT DEFAULT 0,
-    total_study_minutes     INT DEFAULT 0,
-    streak_days             INT DEFAULT 0,
-    last_session_at         TIMESTAMPTZ,
-    updated_at              TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-```
-
----
-
-### 5.2 `knowledge_map` — Карта знаний ученика
-
-```sql
-CREATE TABLE knowledge_map (
-    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    student_id      UUID NOT NULL REFERENCES users(id),
-    subject         VARCHAR(50) NOT NULL,    -- mathematics
-    topic           VARCHAR(100) NOT NULL,   -- quadratic_equations
-    subtopic        VARCHAR(100),            -- discriminant
-    mastery         FLOAT NOT NULL DEFAULT 0.0,   -- 0.0 – 1.0
-    sessions_count  INT DEFAULT 0,
-    error_count     INT DEFAULT 0,
-    error_patterns  JSONB,                   -- {"arithmetic": 5, "sign_error": 3}
-    last_practiced_at TIMESTAMPTZ,
-    updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
--- UNIQUE с NULL-able subtopic — через функциональный индекс (COALESCE для NULL-able колонки):
-CREATE UNIQUE INDEX uq_knowledge_map_topic
-    ON knowledge_map (student_id, subject, topic, COALESCE(subtopic, ''));
-```
-
----
-
-### 5.3 `assignments` — Задания (источник условия задачи)
-
-> Закрывает дыру «откуда система знает условие задачи» (BRD F-TASK).
-
-```sql
-CREATE TABLE assignments (
-    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    source          VARCHAR(30) NOT NULL,
-        -- teacher        — задал учитель через B2B-панель
-        -- parent         — задал родитель
-        -- textbook_photo — ученик сфотографировал страницу учебника (VLM распознал условие)
-        -- ai_generated   — сгенерировано ИИ по карте знаний
-    created_by      UUID REFERENCES users(id),
-    class_id        UUID REFERENCES school_classes(id),  -- NULL для индивидуальных
-    student_id      UUID REFERENCES users(id),           -- NULL если на весь класс
-    subject         VARCHAR(50) NOT NULL,
-    title           VARCHAR(255),
-    description     TEXT NOT NULL,           -- условие задания (распознанный/введённый текст)
-    topics          TEXT[],                  -- привязка к темам карты знаний
-    due_at          TIMESTAMPTZ,
-    created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-```
-
----
-
-### 5.4 `session_tasks` — Задачи внутри сессии
-
-```sql
-CREATE TABLE session_tasks (
-    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    session_id      UUID NOT NULL REFERENCES ai_sessions(id),
-    assignment_id   UUID REFERENCES assignments(id),     -- NULL для ad-hoc задач
-    task_text       TEXT NOT NULL,           -- условие конкретной задачи
-    task_source     VARCHAR(30) NOT NULL,    -- assignment | student_photo | student_voice | ai_generated
-    status          VARCHAR(20) NOT NULL DEFAULT 'in_progress',
-        -- in_progress | solved | abandoned | needs_review
-    attempts        SMALLINT DEFAULT 0,
-    hints_used      SMALLINT DEFAULT 0,
-    started_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    completed_at    TIMESTAMPTZ
-);
-```
-
-> ИИ обязан **подтвердить понятое условие** перед началом решения («Итак, нужно найти X, верно?») — защита от VLM-ошибки в распознавании условия.
-
----
-
-## 6. ИИ-сессии
-
-### 6.1 `ai_sessions` — Сессии обучения
-
-```sql
-CREATE TABLE ai_sessions (
-    id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    student_id          UUID NOT NULL REFERENCES users(id),
-    school_id           UUID REFERENCES schools(id),
-    class_id            UUID REFERENCES school_classes(id),
-    subject             VARCHAR(50) NOT NULL,
-    started_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    ended_at            TIMESTAMPTZ,
-    duration_sec        INT,                      -- Вычисляется при закрытии
-    attention_avg       FLOAT,                    -- Среднее за сессию
-    tasks_total         SMALLINT DEFAULT 0,
-    tasks_completed     SMALLINT DEFAULT 0,
-    hint_requests       SMALLINT DEFAULT 0,
-    self_corrections    SMALLINT DEFAULT 0,
-    active_methodology  VARCHAR(50),
-    llm_model           VARCHAR(100),             -- Какая модель использовалась
-    vlm_model           VARCHAR(100),
-    stt_provider        VARCHAR(50),
-    status              VARCHAR(20) DEFAULT 'active',  -- active | completed | interrupted
-    created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-```
-
----
-
-### 6.2 `vlm_analysis_results` — Результаты анализа тетради
-
-```sql
-CREATE TABLE vlm_analysis_results (
-    id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    session_id          UUID NOT NULL REFERENCES ai_sessions(id),
-    triggered_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    trigger_type        VARCHAR(30) NOT NULL,   -- timeout | speech_marker | pause | parent_request
-    image_hash          VARCHAR(64),            -- SHA256 скриншота (не сам скриншот!)
-    recognized_text     TEXT,
-    current_step        TEXT,
-    progress_percent    SMALLINT,
-    errors              JSONB,                  -- [{step, type, severity, description}]
-    hint_type           VARCHAR(20),            -- gentle | direct | question
-    pedagogy_tag        VARCHAR(50),
-    vlm_confidence      FLOAT,                  -- 0–1
-    vlm_latency_ms      INT,
-    raw_response        JSONB                   -- Полный ответ модели для отладки
-);
-```
-
-> [!important] Скриншоты тетради не хранятся
-> В БД попадает только `image_hash` (отпечаток для аудита) и результаты анализа. Сами изображения удаляются с сервера сразу после обработки.
-
----
-
-### 6.3 `crisis_events` — Кризисные события (F-SAFE-1)
-
-> Каждое срабатывание детекции кризиса (суицидальные маркеры, насилие, тяжёлый стресс) фиксируется для аудита, уведомления родителя и ручного ревью.
-
-```sql
-CREATE TABLE crisis_events (
-    id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    session_id          UUID REFERENCES ai_sessions(id),
-    student_id          UUID NOT NULL REFERENCES users(id),
-    detected_at         TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    trigger_source      VARCHAR(30) NOT NULL,   -- speech | text | vlm
-    category            VARCHAR(50) NOT NULL,   -- self_harm | violence | abuse | severe_distress
-    confidence          FLOAT,                  -- 0–1 от классификатора
-    transcript_fragment TEXT,                   -- минимально необходимый фрагмент (data minimization)
-    action_taken        VARCHAR(50) NOT NULL,   -- session_paused | support_screen_shown | parent_notified
-    parent_notified_at  TIMESTAMPTZ,
-    reviewed_by         UUID REFERENCES users(id),  -- ручное ревью оператором
-    reviewed_at         TIMESTAMPTZ,
-    review_verdict      VARCHAR(30),            -- true_positive | false_positive
-    notes               TEXT
-);
-
-CREATE INDEX idx_crisis_events_unreviewed ON crisis_events(detected_at)
-    WHERE reviewed_at IS NULL;
-```
-
-> [!caution] SLA ревью
-> Каждое кризисное событие проходит ручное ревью ≤ 24 ч. `review_verdict` питает eval-набор детекции ([[Eval_Design]]) — false positive rate нужно снижать, не отключая чувствительность.
-
----
-
-## 7. События сессии (ClickHouse)
-
-> Высокочастотные события пишутся в **ClickHouse** для быстрой аналитики. PostgreSQL для них не подходит — слишком много вставок.
-
-```sql
--- ClickHouse DDL
-CREATE TABLE session_events (
-    session_id      UUID,
-    student_id      UUID,
-    ts              DateTime64(3) DEFAULT now(),
-    attention_score Float32,
-    gaze_on_screen  UInt8,          -- bool
-    is_writing      UInt8,          -- bool
-    writing_pause_sec UInt16,
-    pose            LowCardinality(String),    -- sitting | standing | absent
-    trigger_type    LowCardinality(String),    -- auto | speech | pause | parent
-    event_type      LowCardinality(String)     -- attention_update | screenshot_taken | hint_given | answer_correct | answer_wrong
-) ENGINE = MergeTree()
-ORDER BY (student_id, session_id, ts)
-PARTITION BY toYYYYMM(ts)
-TTL ts + INTERVAL 2 YEAR;
-```
-
----
-
-## 8. Уведомления и отчёты
-
-### 8.1 `notifications` — Очередь уведомлений
-
-```sql
-CREATE TABLE notifications (
-    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id         UUID NOT NULL REFERENCES users(id),
-    type            VARCHAR(50) NOT NULL,   -- session_complete | weekly_report | attention_alert
-    channel         VARCHAR(20) NOT NULL,   -- push | email | telegram
-    title           VARCHAR(255),
-    body            TEXT,
-    payload         JSONB,
-    is_sent         BOOLEAN DEFAULT false,
-    sent_at         TIMESTAMPTZ,
-    created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-```
-
----
-
-## 9. Финансы и подписки
-
-### 9.1 `subscriptions` — B2C Подписки
-
-```sql
-CREATE TABLE subscriptions (
-    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id         UUID NOT NULL REFERENCES users(id),
-    plan            VARCHAR(50) NOT NULL,   -- basic | standard | premium | family
-    status          VARCHAR(20) NOT NULL DEFAULT 'trial', -- trial | active | paused | cancelled
-    trial_ends_at   TIMESTAMPTZ,
-    current_period_start TIMESTAMPTZ,
-    current_period_end   TIMESTAMPTZ,
-    price_rub       INT NOT NULL,
-    payment_method  VARCHAR(50),            -- yookassa | tbank
-    external_id     VARCHAR(255),           -- ID в платёжной системе
-    created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-```
-
-### 9.2 `b2b_contracts` — B2B Контракты со школами
-
-```sql
-CREATE TABLE b2b_contracts (
-    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    school_id       UUID NOT NULL REFERENCES schools(id),
-    plan            VARCHAR(50) NOT NULL,       -- pilot | school | enterprise | white_label
-    seats           INT NOT NULL,               -- Кол-во лицензий
-    price_per_seat  INT NOT NULL,               -- Рублей в месяц
-    start_date      DATE NOT NULL,
-    end_date        DATE,
-    status          VARCHAR(20) DEFAULT 'active',
-    contract_file_url TEXT,                     -- Ссылка на PDF договора
-    signed_by       UUID REFERENCES users(id),
-    created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-```
-
-### 9.3 `invoices` — Счета и платежи
-
-> Была в ER-диаграмме, DDL отсутствовал. Единая таблица для B2C-подписок и B2B-контрактов.
-
-```sql
-CREATE TABLE invoices (
-    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    subscription_id UUID REFERENCES subscriptions(id),   -- B2C
-    contract_id     UUID REFERENCES b2b_contracts(id),   -- B2B
-    amount_rub      INT NOT NULL,
-    status          VARCHAR(20) NOT NULL DEFAULT 'pending',
-        -- pending | paid | failed | refunded
-    period_start    DATE,
-    period_end      DATE,
-    payment_method  VARCHAR(50),             -- yookassa | tbank | invoice_b2b
-    external_id     VARCHAR(255),            -- ID платежа в платёжной системе
-    paid_at         TIMESTAMPTZ,
-    created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    CHECK (num_nonnulls(subscription_id, contract_id) = 1)  -- ровно один источник
-);
-```
-
----
-
-## 10. Аудит и data retention
-
-### 10.1 `audit_log` — Журнал значимых действий
-
-```sql
-CREATE TABLE audit_log (
-    id          BIGSERIAL PRIMARY KEY,
-    actor_id    UUID REFERENCES users(id),   -- NULL = система
-    action      VARCHAR(100) NOT NULL,
-        -- consent.granted | consent.revoked | erasure.requested | erasure.completed
-        -- crisis.detected | crisis.reviewed | role.granted | session.force_closed
-        -- contract.signed | subscription.cancelled
-    object_type VARCHAR(50),
-    object_id   UUID,
-    payload     JSONB,
-    ip          INET,
-    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-```
-
-### 10.2 Политика retention (сводная)
-
-| Данные | Срок хранения | Основание |
-|:---|:---|:---|
-| Скриншоты тетради | ≤ 30 сек (только обработка) | Data minimization |
-| Голосовые фрагменты | ≤ 24 ч после транскрипции | ФЗ-152 (биометрия) |
-| Видео лица | 0 (не покидает устройство) | Edge AI by design |
-| `session_events` (ClickHouse) | 2 года (TTL) | Аналитика |
-| `consents`, `audit_log` | ≥ 3 года после удаления аккаунта | Защита при проверке РКН |
-| Остальные ПД | До Right to Erasure | F-CONSENT-3 |
-
-**Right to Erasure (F-CONSENT-3, BRD §7.4):** async-задача (`ExecuteErasureJob` → `App\Actions\Erasure\ExecuteErasureAction`, всё под одной транзакцией) выполняет каскад по ученику:
-
-- активные `ai_sessions` ученика переводятся в `interrupted` (FSM-переход `active → interrupted`); сами строки сессий **не удаляются и не зануляются** — нужны для аудита;
-- удаляются `student_profiles` (`idt_`), `knowledge_map` (`idt_`), `parent_links` (`idt_`), `student_enrollments` (`idt_`);
-- сам `users`-ученик **обезличивается** (имя/email/аватар затёрты, пароль перезаписан невосстановимым хэшем, `remember_token` сброшен) и **мягко удаляется** (SoftDeletes);
-- пишется строка `audit_log` с `action = 'erasure.completed'`.
-
-Действие идемпотентно: повторный прогон по уже стёртому/несуществующему ученику — безопасный no-op.
-
-**Не удаляются:** `consents` (`idt_consents`) и `audit_log` — правовое основание обработки и журнал значимых действий (retention ≥ 3 года); финансовые записи (`invoices` — налоговое законодательство, 5 лет).
-
-> [!note] `ai_sessions.student_id` НЕ зануляется
-> Колонка `ai_sessions.student_id` объявлена **NOT NULL** + `cascadeOnDelete` (migration `2026_06_17_000460`). Зануление `student_id` при стирании **не реализовано и не требуется**: User удаляется мягко (SoftDeletes), строка остаётся ради ссылочной целостности, а статистика сессий нужна для аудита. Очистка телеметрии вне Postgres (S3-медиа, ClickHouse-партиции по `student_id`) — вне зоны этого Action.
-
----
-
-## 11. Индексы (критичные для производительности)
-
-```sql
--- Быстрый поиск сессий ученика
-CREATE INDEX idx_ai_sessions_student_started ON ai_sessions(student_id, started_at DESC);
-
--- Карта знаний по ученику и предмету
-CREATE INDEX idx_knowledge_map_student_subject ON knowledge_map(student_id, subject);
-
--- Роли/scoped-доступ — индексы пакета AzGuard (model_has_roles / model_has_scopes), не edufy.
-
--- Уведомления в очереди
-CREATE INDEX idx_notifications_pending ON notifications(user_id, is_sent, created_at)
-    WHERE is_sent = false;
-
--- Зачисления активных учеников
-CREATE INDEX idx_enrollments_class_active ON student_enrollments(class_id)
-    WHERE is_active = true;
-
--- Задачи сессии
-CREATE INDEX idx_session_tasks_session ON session_tasks(session_id);
-CREATE INDEX idx_assignments_student ON assignments(student_id, due_at)
-    WHERE student_id IS NOT NULL;
-CREATE INDEX idx_assignments_class ON assignments(class_id, due_at)
-    WHERE class_id IS NOT NULL;
-
--- Счета по статусу
-CREATE INDEX idx_invoices_pending ON invoices(created_at) WHERE status = 'pending';
-
--- Аудит по объекту
-CREATE INDEX idx_audit_log_object ON audit_log(object_type, object_id, created_at DESC);
-```
-
----
-
-# 12. v2 — Репетиторство, курсы и цифровой контент
-
-Расширение схемы под двухрежимную модель (см. анализы в `_v2_analysis/`). Урок (`lessons`) — новое ядро, ИИ-сессия — подчинённая сущность. Все доменные таблицы — UUID PK (`HasUuids`), имена через `#[Table]`/`getTable()`.
-
-## 12.1 Education (`edu_`) — глобальный справочник · ✅ реализовано
-
-### `edu_methodologies` — педагогические методики
-Влияют на поведение ИИ-репетитора (стиль объяснений, подача подсказок, темп, реакция), не на UI.
-
-| Поле | Тип | Прим. |
-|---|---|---|
-| `id` | UUID PK | |
-| `code` | VARCHAR(80) UNIQUE | `vygotsky`, `socratic`, `fgos_2025` |
-| `name` · `description` · `author` | — | |
-| `scope` | VARCHAR(30) | `MethodologyScope`: global·ministry·regional·school·platform |
-| `ministry_id` | UUID → `org_ministries` | nullable |
-| `school_id` | UUID → `org_schools` | nullable, FK через ALTER (циклы) |
-| `is_active` · timestamps | | |
-
-### `edu_disciplines` — учебные предметы (иерархия)
-| Поле | Тип | Прим. |
-|---|---|---|
-| `id` | UUID PK | |
-| `code` | VARCHAR(80) UNIQUE | `mathematics`, `algebra` |
-| `name` | — | |
-| `parent_id` | UUID → `edu_disciplines` | самоссылка (FK отдельным ALTER) |
-| `grade_from` · `grade_to` | SMALLINT | |
-| `is_active` · `created_at` | | create-only |
-
-### `edu_materials` — каталог учебных материалов
-| Поле | Тип | Прим. |
-|---|---|---|
-| `id` | UUID PK | |
-| `discipline_id` | UUID → `edu_disciplines` | |
-| `type` | VARCHAR(30) | `MaterialType`: textbook·workbook·course·supplement·problem_set |
-| `title` · `author` · `publisher` · `edition_year` · `grade` | — | |
-| `scope` | VARCHAR(20) | `MaterialScope`: global·regional·school·platform |
-| `ministry_id` · `region_id` · `school_id` | UUID FK | nullable |
-| `is_digitized` | BOOL | |
-| `digital_textbook_id` | UUID → `lib_textbooks` | nullable, FK через ALTER (цикл) |
-| `is_active` · timestamps | | |
-
-## 12.2 Organization (`org_`) — иерархия · ✅ реализовано (v1-таблицы под префиксом)
-
-- `org_ministries` (=v1 `ministries`) — **+`region_id`** → `org_regions` (вместо строки `region`).
-- `org_regions` — **новая**: `code` UNIQUE (ISO `RU-MOW`), `name`, `country`, `ministry_id` (FK через ALTER — цикл с ministries).
-- `org_schools` (=v1 `schools`) — **+`region_id`**, **+`program_id`** → `prg_programs`; `type` (`SchoolType`) расширен `tutoring_center`; `plan` (`SchoolPlan`).
-- `org_classes` (=v1 `school_classes`) — `school_id`, `name`, `grade`, `year`; create-only. Модель `SchoolClass` (`Class` зарезервировано).
-
-## 12.3 Program (`prg_`) — региональные программы с наследованием · ✅ реализовано
-
-### `prg_programs` (=v1 `regional_programs`)
-Наследование: `parent_program_id` (самоссылка) + флаги `inherit_disciplines/materials/methodology` + `override_mode` (`ProgramOverrideMode`: extend·replace), поверх — `prg_overrides`.
-
-| Поле | Тип | Прим. |
-|---|---|---|
-| `id` | UUID PK | |
-| `region_id` | UUID → `org_regions` | |
-| `name` · `academic_year` · `grade_from` · `grade_to` | | |
-| `default_methodology_id` | UUID → `edu_methodologies` | nullable |
-| `ministry_approved` · `approved_at` | | |
-| `parent_program_id` | UUID → `prg_programs` | самоссылка (FK через ALTER) |
-| `inherit_*` (3×BOOL) · `override_mode` · `is_active` · timestamps | | |
-
-- `prg_disciplines` — junction (program × discipline): `hours_per_week`, `is_mandatory`; UNIQUE `(program_id, discipline_id)`; create-only.
-- `prg_materials` — материалы дисциплины программы: `program_discipline_id`, `material_id`, `is_primary`, `override_scope` (`ProgramMaterialOverrideScope`); create-only.
-- `prg_overrides` — явные правки наследования: `entity_type` (`OverrideEntityType`), `entity_id` (полиморфно, без FK), `override_action` (`OverrideAction`: add·disable·replace), `replacement_entity_id`, `comment`; create-only.
-
-## 12.4 Library (`lib_`) — цифровые учебники и оцифровка · ✅ реализовано
-
-Принцип: материал должен быть **оцифрован заранее**; рантайм-анализа произвольного учебника нет — только заявка через `lib_digitization_requests` → конвейер.
-
-- `lib_textbooks` (=v1 `digital_textbooks`) — `material_id`, `processing_status`/`vectorization_status` (`ProcessingStatus`), `total_pages`, `processed_pages`, `processing_model`, `*_at`, `source_file_url`, `last_embedded_at`.
-- `lib_pages` (=v1 `textbook_pages`) — `digital_textbook_id`, `page_number`, `content_text`, `content_json`/`tasks`/`topics` (jsonb), `section_title`, `has_formulas`/`has_figures`, `confidence_score`; UNIQUE `(digital_textbook_id, page_number)`; create-only.
-- `lib_embeddings` (=v1 `material_embeddings`) — **pgvector**: `material_id`, `textbook_page_id`?, `chunk_type` (`ChunkType`), `chunk_ref`, `content_text`, **`embedding vector(1536)`** + HNSW-индекс (`vector_cosine_ops`), `embedding_model`, `language`. Отличие от полиморфной `embeddings` (внешний store): здесь вектор лежит в PostgreSQL.
-- `lib_digitization_requests` — `requested_by`→`users`, `discipline_id`, `title`/`author`/`publisher`/`edition_year`, `region_id`?, `uploaded_file_url`, `status` (`DigitizationRequestStatus`), `review_comment`, `processed_material_id`?.
-- `lib_digitization_jobs` — `digital_textbook_id`, `job_type` (`DigitizationJobType`), `status` (`DigitizationJobStatus`), `queue_name`, `attempts`, `error_message`, `*_at`; create-only.
-
-> **Зависимости БД**: pgvector требует образа PostgreSQL с расширением (`pgvector/pgvector:pg16`) и миграции `CREATE EXTENSION vector` перед `lib_embeddings`.
-
-## 12.5 Операционный контур · ✅ реализовано
-
-- **Identity (`idt_`)**: `idt_student_profiles` (PK student_id, `active_methodology_id`), `idt_knowledge_map` (`discipline_id` вместо строки; уникальный функциональный индекс с COALESCE(subtopic)), `idt_school_staff`, `idt_class_subjects`, `idt_student_enrollments`, `idt_parent_links` (`consent_given` — кеш), `idt_consents` (append-only, ФЗ-152, ≥3 года). Роли/права — **AzGuard**, не таблицами idt_.
-- **Course (`crs_`)**: `crs_courses` (платформенные курсы, `target_weak_topics`, `scope`), `crs_steps` (theory·example·task·test·review), `crs_progress` (unique student+course).
-- **Tutoring (`tut_`)**: `tut_registrations` (взрослый-регистрант, `subscription_id`→subscriptions), `tut_students` (ученик + материал/курс + `primary_goal_id`), `tut_schedules` (recurring/one_time → генерируют уроки), `tut_goals` (метрика/прогресс/дедлайн). Цикл students ↔ goals закрыт ALTER-миграцией.
-- **Lesson (`lsn_`)**: `lsn_lessons` — **ядро** (school/tutoring; lifecycle scheduled→active→completed/missed/cancelled/interrupted), `lsn_assignments`, `lsn_tasks`, `lsn_media`, `lsn_screenshots`. Цикл lessons ↔ ai_sessions закрыт ALTER-миграцией.
-- **AI (`ai_`)**: `ai_sessions` (подчинена уроку: `lesson_id`, `discipline_id`, `methodology_id`, `current_textbook_page`, `textbook_id`), `ai_vlm_results` (только image_hash), `ai_crisis_events` (partial-индекс непроверенных, SLA ≤24ч). Полиморфная `embeddings` (внешний store) — рядом, отдельно от pgvector `lib_embeddings`.
-- **Analytics**: `parent_dashboards` (read-model дашборда родителя).
-- **ClickHouse**: `lesson_events` (append-only, MergeTree, партиции `toYYYYMM(ts)`, TTL 1 год) — **не** Laravel-миграция.
-
-## 12.6 Изменения существующих v1-таблиц (в v2)
-
-| Таблица | Изменение |
-|---|---|
-| `org_ministries` | +`region_id` |
-| `org_schools` | +`region_id`, +`program_id`; `type` +`tutoring_center` |
-| `student_profiles` | `active_methodology_id` → `edu_methodologies` (вместо строки) |
-| `knowledge_map` | `discipline_id` → `edu_disciplines` (вместо строки `subject`) |
-| `ai_sessions` | +`lesson_id`, +`discipline_id`, +`methodology_id`, +`textbook_id`, +`current_textbook_page` |
-| `assignments` | +`course_step_id`, +`material_id`, +`textbook_page_id` |
-| роли (AzGuard) | набор ролей расширен: добавлены `parent`, `tutor-admin` (через дефис) — см. §13 |
-
-## 12.7 Решённые открытые вопросы (v2)
-
-| Вопрос | Решение |
-|---|---|
-| Q-NEW-1 Отдельная `tut_schedules`? | **Да** — recurring/one-time расписание |
-| Q-NEW-2 Хранение целей родителя | **Отдельная `tut_goals`** с метрикой/прогрессом |
-| Q-NEW-3 Конвейер оцифровки | **Внутренний** (`lib_digitization_jobs`) |
-| Q-NEW-4 Наследование программ | **Да** — `parent_program_id` + `prg_overrides` |
-| Q-NEW-5 Учебник не оцифрован | **Заявка** `lib_digitization_requests` (не рантайм-фолбэк) |
-| Q-NEW-6 Хранение `lesson_events` | **ClickHouse** (MergeTree) |
-| Q-NEW-7 Дашборд родителя | **Да** — отдельный модуль/read-model |
-
----
-
-## 12.8 Хранение данных (дополнение v2 к разделу 10)
-
-| Данные | Срок | Основание |
-|--------|------|-----------|
-| `lsn_media` (видео экрана/тетради) | ≤ 30 дней (настраивается) | Операционная необходимость |
-| `lsn_screenshots` (хеши) | вместе с занятием | Аудит |
-| `lesson_events` (диалог, ClickHouse) | ≤ 1 год → анонимизация | Педагогическая аналитика |
-| Скриншоты тетради (сами файлы) | ≤ 30 сек после VLM | Data minimization |
-| Голос ученика | ≤ 24 ч после транскрипции | Биометрия, ФЗ-152 |
-| `lib_pages` | бессрочно (пока материал активен) | Учебный контент |
-| `crs_progress`, `tut_students`, `tut_registrations` | до Right to Erasure | ФЗ-152 |
-| `idt_consents` | ≥ 3 года после удаления аккаунта | Правовое основание (РКН) |
-
----
-
-# 13. Доступы — AzGuard (RBAC) · ✅ реализовано (core)
-
-Роли/права — пакет `axioma-studio/azguard-core` (без Filament; UI добавим вместе с Filament).
-Свои таблицы ролей не заводим — их даёт AzGuard.
-
-- **Таблицы пакета**: `roles`, `model_has_roles`, `model_has_scopes`, `az_guard_role_permissions`, `az_direct_grants` (миграции авто-loadMigrationsFrom). morph-колонки — **uuid** (`config/az-guard.php` → `morph_type=uuid`), т.к. users в edufy UUID.
-- **Панель** `app` ([app/Guards/AppPanelProvider.php](../../app/Guards/AppPanelProvider.php)): каталог прав (`App\Permissions\*`) + классы ролей (`App\Roles\*`).
-- **6 enum прав**: Lesson, Course, Student, Tutoring, Dashboard, Content (`#[RoleOnly]` где право только через роль).
-- **7 ролей**: `super-admin` (wildcard), `ministry-officer`, `school-director`, `tutor-admin`, `teacher`, `parent`, `student`. Синхронизация: `php artisan guard:sync-roles`.
-- **User**: трейты `HasAzGuard` + `HasScopedRoles` + `HasDirectGrants`. `users.role` (enum) остаётся лёгким primary-role, не для авторизации.
-- **Scoped-доступ**: учитель/директор привязываются к школе/классу через `assignScopedRole($role, $school)` (`model_has_scopes`); родитель видит ученика через `idt_parent_links`.
-- **Проверки**: `$user->hasPermission('app.lessons.create')`, `$user->hasRole('teacher')`, middleware `check.access:app.lessons.create`.
+> [!note] v2 (2026-07-08) — перенесено механически из vault-плана EDUFY (`plans/EDUFY/10_design/02_DATA_MODEL.md`, консолидация P4.1, фундамент-слой 2). Это точный контракт схемы v2 «на вырост», построенный ПОВЕРХ фактических as-is-миграций репозитория (57 шт.) — as-is-таблицы (перечислены §1 ниже) НЕ переописаны буквальным DDL в этом документе, а зафиксированы как реестр ролей/колонок с отсылкой к реальным миграциям `~/projects/edufy/database/migrations`. Предыдущая версия документа (конкретный SQL DDL v1/v2-справочного контура, разделы 0–13) — в истории git.
+
+# EDUFY v2 — Модель данных «на вырост»
+
+> **Версия v2** (консолидация P4.1, 2026-07-08) — свод дельт восьми доменных
+> проходов P3 (DP-01..08) в фундамент-слой 2 (Fable 5, 2026-07-07). История
+> версии v1 — в git (перезапись целиком, MD-only rule протокола — дубль
+> источника истины не хранится приложением). База — фактические миграции
+> `~/projects/edufy/database/migrations` (57 шт.) + концепция `01_CONCEPT.md`.
+> Внутренняя модель выровнена с Ed-Fi, внешняя поверхность — OneRoster 1.2
+> (§7). Итог v2: **49 новых таблиц** (44 v1 + 5 консолидации: `org_class_groups`,
+> `org_class_group_members`, `jrn_mark_disputes`, `jrn_parent_digest`,
+> `jrn_school_analytics_daily`) в 13 доменах + read-models-подсекция §3.13 +
+> **additive-изменения 13 существующих/v1-таблиц** (5 as-is + 8 v1-дизайна,
+> включая 3 консолидированных multi-delta блока: `ai_crisis_events`,
+> `bil_credit_entries`, `soc_posts`). Ни одна существующая таблица не
+> ломается (additive-only, D3). Решения доменных проходов P3 НЕ пересмотрены
+> в этой консолидации — дельты влиты как есть (Phase Context P4).
+
+## 0. Конвенции (выведены из as-is, обязательны для нового)
+
+- PK: `uuid` (`$table->uuid('id')->primary()`); биллинг as-is на `bigint id` — не трогаем.
+- Enum'ы: `string(N)` + PHP-enum в `app/Enums` (as-is паттерн `UserRole`), НЕ pg-enum.
+- Гибкие структуры: `jsonb`; высокочастотные фильтры — typed-колонки (урок Решения v2).
+- Префикс = домен. Новые: `set_` настройки, `sch_` расписание, `jrn_` журнал,
+  `msg_` мессенджер, `soc_` соцсеть, `mod_` модерация, `pub_` витрина, `att_` файлы,
+  `ntf_` уведомления, `tch_` учительские артефакты, `bil_` деньги/кредиты;
+  расширяются as-is `org_`, `ai_`.
+- **Configurability-first (D16)**: поведенческая развилка = настройка `set_` с
+  дефолтом и слоистым переопределением, не хардкод; схлопнуть можно потом.
+- Tenancy: `school_id` на каждой школьной таблице (денормализация допустима ради
+  скоупинга и индексов); `school_id NULL` = B2C-контур без школы.
+- Эволюция: **additive-only** (D3) — новые таблицы, nullable-колонки, новые
+  enum-значения. Запрещено: rename/drop/смена типа. Deprecated помечается в доке.
+- Высокочастотные события (телеметрия уроков, прочтения, презенс) — НЕ в PG:
+  `lsn_events` курсом на ClickHouse (Решения v2 Q-NEW-6), msg/soc-телеметрию
+  сразу проектировать туда же. В PG — только состояние и факты.
+- **`constraints.editable_by` (P4.2, DP-07 §4.2):** кто вправе ЗАПИСАТЬ значение
+  `set_` на уровне — политика по `category`, не список конкретных ключей.
+  `scope_levels` определяет, ГДЕ ключ виден/переопределим (user/class/school/
+  platform); `editable_by` определяет, КТО вправе там писать — это разные оси
+  (видимость на уровне ≠ право записи на этом уровне). Дефолт по категории:
+  `billing.*` и `privacy.*` — писать может только платформенная роль, даже если
+  `scope_levels` включает `school` (школа только ВИДИТ значение, платформа меняет
+  по договору — пример `billing.grant_rollover`: уровень `school`, но правит
+  платформа); прочие категории (`schedule.*`, `journal.*`, `msg.*`, `mod.*`,
+  `social.*`) — пишет любая роль школьного уровня из `scope_levels` без
+  дополнительного ограничения (`editable_by` не задан = наследует `scope_levels`).
+  Поле `constraints.editable_by` — опциональный jsonb-массив ролей
+  (`["platform_admin"]` и т.п.); отсутствие поля = разрешена запись любой ролью,
+  допустимой текущим `scope_levels`.
+- **Резолвер `set_` (DP-01 §2.3):** чтение эффективного значения — единственно
+  через сервис настроек, порядок `user → class → school → platform default`,
+  останов на первом найденном override, допустимом для ключа `scope_levels`
+  (уровни вне `scope_levels` ключа пропускаются). Инвариант 8 (§5) — «уровень
+  ниже не может ослабить платформенный минимум» — применим ТОЛЬКО когда у
+  ключа задан `constraints.platform_minimum`; для ключей без него (большинство
+  поведенческих настроек — нет шкалы «мягче/жёстче») школа свободно выбирает
+  любое значение из `constraints.enum`.
+- **Soft-delete / retention:** платформенный принцип — **ретроактивный
+  автокаскад не существует нигде** (инвариант 55, §5; каскадная матрица
+  «событие × контур» — DP-08 §2.3). Отзыв consent / санкция / erasure
+  управляют ТОЛЬКО будущим (блокируют новые действия); прошлые факты не
+  трогаются до явного ручного review или истечения настроенного
+  `retention_days`. Retention-purge (DP-08 §2.2) — НЕ физический DELETE:
+  tombstone-паттерн (`att_files.expires_at` + удаление контента у провайдера,
+  строка-метаданные остаётся; `msg_messages`/`soc_posts` — контент обнуляется
+  через as-is `deleted_at`, структура строки для целостности тредов
+  сохраняется). Guard-условия перед purge (активная модерация/investigation
+  hold/финализированный учебный архив) — блокируют, не пропускают.
+- **Enum-версионирование:** новые значения PHP-enum (`app/Enums`, §4) —
+  additive-only, как и колонки/таблицы; старые значения не удаляются и не
+  переименовываются (запись с устаревшим значением остаётся валидной историей).
+  Новая версия значения — новое имя (`v2`-суффикс или отдельное значение),
+  не replace существующего.
+
+## 1. As-is реестр (не меняется, опора)
+
+| Домен | Таблицы | Роль в v2 |
+|:--|:--|:--|
+| ядро | users (uuid, role, softDeletes), sessions, cache, jobs | глобальный аккаунт; роль — контекстная через членства+AzGuard, `users.role` = платформенный дефолт |
+| биллинг | plans, features, feature_plan (value, unit_price, reset), subscriptions (morphs subscribable), feature_usages (used/overage), feature_subscribables (per-клиент overrides) | ось A+C монетизации целиком; ручные toggles — `feature_subscribables` |
+| org_ | org_regions, org_ministries, org_schools (plan, inn), org_classes (grade, year) | расширяется M1 (§3.1) |
+| edu_/prg_ | edu_methodologies, edu_disciplines (дерево), edu_materials, prg_programs (наследование+overrides), prg_disciplines, prg_materials, prg_overrides | без изменений |
+| lib_ | lib_textbooks, lib_pages, lib_embeddings (pgvector 1536, HNSW), lib_digitization_requests/jobs, embeddings (morphs) | без изменений |
+| idt_ | idt_student_profiles (психотип, knowledge-статистика), idt_knowledge_map (mastery по темам), idt_school_staff, idt_class_subjects (класс×предмет×учитель, ai_enabled), idt_student_enrollments, idt_parent_links, idt_consents (версии политик, evidence_hash, seq) | ядро людей; consents расширяется значениями (§8) + additive `school_id` (§2, DP-01 D-A) |
+| crs_/tut_ | crs_courses/steps/progress, tut_registrations (subscription_id!), tut_students, tut_schedules, tut_goals | репетиторство as-is (M7) |
+| lsn_ | lsn_lessons (lesson_type, school/class/tutor-контексты), lsn_assignments (source, created_by, class/student), lsn_tasks, lsn_media, lsn_screenshots, lsn_events (BRIN, → ClickHouse) | уроки/ДЗ; assignments становится общей выдачей ДЗ (§3.3) |
+| ai_ | ai_sessions (метрики, модели), ai_vlm_results, ai_crisis_events (review-контур) | расширяется M8 (§3.10) + additive `source_type/source_id/ai_task_id` (§2, DP-04 D-1 + DP-06 D-2) |
+| прочее | parent_dashboards (read-model), audit_log (actor/action/object) | остаются; audit_log дополняется ai_tasks-аудитом |
+
+## 2. Additive-изменения существующих/v1-таблиц
+
+Свод P4.1: 13 целей (checklist A, `phases/P4.md` P4.1). Multi-delta таблицы
+(тронутые несколькими проходами) сведены в ОДИН блок с inline-пометкой
+источника у каждой добавленной колонки — трассировка для аудита P4.
+
+| Таблица | Новые/изменённые колонки | Зачем |
+|:--|:--|:--|
+| org_schools | `timezone str(50) default 'Europe/Moscow'` · `settings jsonb` · `public_slug str unique` | расписание/календарь; конфиг школы (вкл. дефолты видимости); адрес витрины *(v1)* |
+| org_classes | `academic_year_id → org_academic_years` · `homeroom_staff_id → idt_school_staff` · `room_id → org_rooms` | привязка к уч. году (сейчас голый smallint `year`), классный руководитель, закреплённый кабинет *(v1)* |
+| lsn_assignments | `class_session_id → jrn_class_sessions` · `due_visible_to_parent bool default true` | ДЗ, выданное на уроке класса; видимость в дневнике *(v1)* |
+| users | `phone str(20) unique` *(v1)* · **`merged_into_id uuid? → users (self, nullOnDelete)`** · **`merged_at ts?`** *(DP-01 D-C)* | контакт родителя (v1); слияние дублей аккаунтов — read-time redirect вместо write-time перезаписи FK в ~15+ доменных таблицах (DP-01 сценарий 9) |
+| idt_class_subjects | `hours_per_week smallint` *(v1)* · **`group_id uuid? → org_class_groups`** *(DP-02 D-5, cross-domain: owner idt_/P3.1)* | нагрузка → генерация расписания (v1); привязка конкретного преподавания к подгруппе класса (DP-02 сценарий 5 — параллельные учителя одной дисциплины) |
+| **idt_consents** | **`school_id uuid? → org_schools`** *(DP-01 D-A)* | school-scoped consent-типы (`messaging`/`social_participation`/`media_publication`/`ai_behavior_analysis`/`ai_parent_summary`) группируются по `(student_id, type, school_id)`; as-is типы (`pd_processing`/`voice_processing`/`camera_*`/`marketing`) остаются платформенными, `school_id=NULL` |
+| **idt_student_enrollments** | **`school_id uuid? → org_schools`** *(DP-01 D-B, денормализация из `class_id → org_classes.school_id`)* | школьный скоуп без join к `org_classes` — инвариант 7 фундамента («все школьные таблицы фильтруются по school_id») ещё не покрывал эту таблицу |
+| **org_calendar_days** | **`moved_from_weekday smallint?`** (1–7) *(DP-02 D-1)* | `day_type=study_moved`: без поля материализация не может выбрать применимые `sch_timetable_entries` («эта суббота учится по расписанию понедельника») — обязательно при этом `day_type` (инв. 17) |
+| **sch_lesson_changes** | **`moved_to_date date?`** (только при `change_type=moved`) *(DP-02 D-2)* | одна строка обязана нести обе даты переноса — откуда (`date`) и куда (`moved_to_date`); без этого перенос неоднозначен/не восстановим одной строкой |
+| **jrn_marks** | **`corrects_mark_id uuid? → jrn_marks`** (self-FK) *(DP-03 D-1)* | append-only коррекция: исправление ошибочной оценки создаёт НОВУЮ строку, исходная не трогается (паттерн `bil_credit_entries`, инв. 2) — аудируемость для спора родителя |
+| **ai_crisis_events** (as-is; **консолидация 3 изменений одним блоком**) | **`source_type str(60)?`** + **`source_id uuid?`** (полиморфный указатель, *DP-04 D-1*) + **`ai_task_id uuid? → ai_tasks`** (*DP-06 D-2*) | расширяет ревью-контур за пределы урока (переписка `msg_`/соцсеть `soc_`) — `NULL` = as-is поведение (кризис из урока) сохраняется без миграции данных; `ai_task_id` — чисто аудиторская связь «какой прогон агента детектировал», НЕ гейт (запись/уведомление кризиса не зависят от состояния task'а, инв. 39) |
+| **msg_policies** | **`min_target_age smallint?`** *(DP-04 D-2)* | age-gate DM ученик↔учитель; если задан — сервис проверяет возраст цели переписки перед `write`; платформенный floor `msg.teacher_student_dm_min_age_years=13` (min 10, §3.12) |
+| **soc_posts** (**консолидация 3 изменений одним блоком**) | **`about_student_id uuid? → users`** (*DP-05 D-1*, портфолио/достижение — «о ком», отдельно от `author_id`) + **`depicted_student_ids jsonb?`** (*DP-05 D-2*, консент-гейт `media_publication` при промоушене) + **`source_post_id uuid? → soc_posts`** self-FK (*DP-05 D-3*, promotion создаёт новую строку в `public_page`, не двигает оригинал) | портфолио без отдельной сущности (DP-05 §0); enforce инварианта 4 фундамента (несовершеннолетний в `visibility=public` только при активном `media_publication`) при переносе поста в публичный контур — самый опасный сценарий P3 |
+| **ai_tasks** | **`external_session_id str(100)?`** *(DP-06 D-1)* | корреляция голосового `ai_tasks` с Loqum `session_id` для аудита/дедупликации диктовки — нет FK, Loqum внешний сервис (паттерн `bil_payments.external_id`) |
+| **bil_credit_entries** (**консолидация 2 полей + уточнение reference-целей**) | **`period_key str(40)?`** (*DP-07 D-2*) + **`seq bigint generated always as identity unique`** (*DP-07 D-3*) | идемпотентность reset-job'а и plan-change-грантов на уровне БД по `period_key` (D-2); монотонный порядок проводок для валидации цепочки `balance_after` — uuid PK не монотонен, `created_at` секундной точности недостаточно (D-3). **Уточнение `uuidMorphs(reference)` §3.11**: `subscriptions` ИСКЛЮЧЕНА из reference-целей (`subscriptions.id` — bigint, несовместим с uuid-морфом); `plan_grant` идентифицируется `period_key`, не ссылкой на подписку (DP-07 §0.2) |
+| **notifications** (as-is Laravel morphs) | **`delivered_in_digest bool default false`** *(DP-08 D-2)* | различает «включено в отправленную сводку дайджеста» от `read_at` (пользователь мог не открыть письмо) — без этого дайджест-job не идемпотентен |
+
+Deprecated-направление (не удалять): `org_classes.year` — после раскатки
+`academic_year_id` новые записи заполняют оба поля.
+
+## 3. Новые домены
+
+Нотация: `колонка тип` · `?` = nullable · `→ таблица` = FK · `=x` = default ·
+`ts` = timestamps. У всех таблиц `id uuid PK`, если не сказано иное.
+
+### 3.1 Орг-ядро: здания, кабинеты, периоды, календарь, подгруппы (M1; Ed-Fi: Location/Session/GradingPeriod/CalendarDate)
+
+**org_buildings** — здания школы
+`school_id → org_schools · name str · address text? · is_active bool=true · ts`
+
+**org_rooms** — помещения
+`school_id → org_schools · building_id? → org_buildings · name str(100) · room_type str(30) · capacity smallint? · floor smallint? · equipment jsonb? · is_active bool=true · ts`
+`unique(school_id, name)`
+
+**org_academic_years** — учебный год школы
+`school_id → org_schools · name str(20) («2026/2027») · starts_on date · ends_on date · is_current bool=false · ts`
+`unique(school_id, name)`
+
+**org_terms** — учебные периоды (четверть/триместр/полугодие/модуль)
+`academic_year_id → org_academic_years · school_id → org_schools · term_type str(20) · number smallint · name str(50) · starts_on date · ends_on date`
+`unique(academic_year_id, number)`
+
+**org_calendar_days** — ИСКЛЮЧЕНИЯ календаря (не каждый день): праздник/каникулы/перенос
+`school_id → org_schools · academic_year_id → org_academic_years · date date · day_type str(20) (study_moved/holiday/vacation/exam/event) · moved_from_weekday smallint? (1–7, DP-02 D-1 — обязателен при day_type=study_moved, инв. 17) · comment str?`
+`unique(school_id, date)`
+
+**org_class_groups** — партиция класса на подгруппы (DP-02 D-3; сценарий 5 — иностранный язык, 2 учителя параллельно)
+`class_id → org_classes · name str(50) · kind str(20)? (language/level/elective/other) · is_active bool=true · ts`
+`unique(class_id, name)`
+
+**org_class_group_members** — состав подгруппы (DP-02 D-4)
+`group_id → org_class_groups · student_id → users · ts`
+`unique(group_id, student_id)`
+Дизъюнктность подгрупп (ученик — ровно в одной группе каждого `kind`) — правило
+приложения, не БД-инвариант (DP-02 §5.2). `sch_timetable_entries`/`jrn_class_sessions`
+делты не требуют — привязка к подгруппе выводится транзитивно через
+`idt_class_subjects.group_id`.
+
+### 3.2 Расписание `sch_` (M2; Ed-Fi: BellSchedule/ClassPeriod/Section-schedule)
+
+**sch_bell_schedules** — сетки звонков (у школы может быть несколько: будни/суббота/младшие)
+`school_id → org_schools · name str(100) · is_default bool=false · is_active bool=true · ts`
+
+**sch_periods** — уроки-слоты сетки
+`bell_schedule_id → sch_bell_schedules · number smallint · name str(50)? · starts_at time · ends_at time`
+`unique(bell_schedule_id, number)`
+
+**sch_timetable_entries** — недельная сетка: класс×предмет×слот
+`school_id → org_schools · class_id → org_classes · class_subject_id → idt_class_subjects · weekday smallint (1–7) · period_id → sch_periods · room_id? → org_rooms · teacher_id? → users (override учителя class_subjects) · week_parity str(10)=any (any/odd/even) · valid_from date · valid_to date? · is_active bool=true · ts`
+`index(class_id, weekday) · index(school_id, weekday)`
+
+**sch_lesson_changes** — точечные изменения дня: отмена/замена/перенос/добавление
+`school_id → org_schools · date date · timetable_entry_id? → sch_timetable_entries · change_type str(20) (cancelled/substituted/room_changed/moved/added) · moved_to_date date? (только при change_type=moved, DP-02 D-2 — дата, куда переносится) · substitute_teacher_id? → users · room_id? → org_rooms · period_id? → sch_periods · class_subject_id? → idt_class_subjects (для added) · comment str? · created_by → users · ts`
+`index(school_id, date)`
+
+### 3.3 Журнал/дневник `jrn_` (M3; Ed-Fi: Grade/AttendanceEvent; OneRoster: LineItem/Result/Category/ScoreScale)
+
+**jrn_grade_scales** — шкалы оценивания (`school_id NULL` = платформенные пресеты)
+`school_id? → org_schools · name str(100) · scale_type str(20) (numeric_5/numeric_10/numeric_100/percent/letter/pass_fail/custom) · config jsonb (значения, проходной, маппинг в balls) · is_active bool=true · ts`
+
+**jrn_grade_categories** — категории работ (контрольная/домашняя/ответ у доски) с весами
+`school_id → org_schools · name str(100) · weight decimal(5,2)=1 · color str(7)? · is_active bool=true · ts`
+
+**jrn_class_sessions** — проведённый/плановый урок класса = строка журнала
+`school_id → org_schools · class_id → org_classes · class_subject_id → idt_class_subjects · timetable_entry_id? → sch_timetable_entries · date date · period_id? → sch_periods · topic str? · conducted_by? → users · status str(20)=planned (planned/held/cancelled) · notes text? · ts`
+`unique(class_subject_id, date, period_id) · index(class_id, date)`
+Связь со школьными AI-уроками: `lsn_lessons.class_id/school_id` as-is; персональный
+lsn-урок может ссылаться на класс-урок через `lsn_lessons.ai_session_id`-контур — не
+дублируем, аналитика соединяет по (class_id, date).
+
+**jrn_marks** — оценки. ИНВАРИАНТ: строку создаёт ТОЛЬКО человек (учитель/админ).
+AI никогда не пишет сюда — его предложение живёт в `jrn_submissions.ai_*` /
+`ai_tasks` до подтверждения (Concept §5).
+`school_id → org_schools · student_id → users · class_subject_id → idt_class_subjects · class_session_id? → jrn_class_sessions · assignment_id? → lsn_assignments · submission_id? → jrn_submissions · term_id? → org_terms · mark_kind str(20) (current/homework/test/quiz/term/year/exam) · value str(10) · numeric_value decimal(6,2)? (для агрегатов) · scale_id → jrn_grade_scales · category_id? → jrn_grade_categories · weight decimal(5,2)=1 · comment str? · graded_by → users · source str(10)=manual (manual/ai_confirmed) · ai_task_id? → ai_tasks · corrects_mark_id? → jrn_marks self-FK (DP-03 D-1 — append-only коррекция, инв. 19) · ts`
+`index(student_id, class_subject_id, term_id) · index(class_session_id)`
+
+**jrn_attendance** — посещаемость (Ed-Fi StudentAttendanceEvent)
+`school_id → org_schools · class_session_id → jrn_class_sessions · student_id → users · status str(15) (present/absent/late/excused/remote) · minutes_late smallint? · excuse_type str(20)? (sick/family/school_event/other) · comment str? · marked_by → users · ts`
+`unique(class_session_id, student_id) · index(student_id, school_id)`
+
+**jrn_behavior_notes** — замечания/похвалы/наблюдения (видение: «учитель даёт отметки»)
+`school_id → org_schools · student_id → users · class_session_id? → jrn_class_sessions · author_id → users · kind str(15) (praise/remark/incident/observation) · severity str(10)? (info/minor/major) · text text · is_visible_to_parent bool=true · ai_task_id? → ai_tasks (создано диктовкой) · ts`
+`index(student_id, created_at)`
+
+**jrn_submissions** — сдача ДЗ + пайплайн автопроверки
+`assignment_id → lsn_assignments · student_id → users · attempt smallint=1 · status str(20)=assigned (assigned/submitted/ai_checked/teacher_reviewed/returned/late) · submitted_at ts? · content_text text? · answers jsonb? · ai_task_id? → ai_tasks · ai_feedback jsonb? (разбор ошибок по заданиям) · ai_suggested_value str(10)? · ai_confidence float? · teacher_feedback text? · reviewed_by? → users · reviewed_at ts? · mark_id? → jrn_marks · ts`
+`unique(assignment_id, student_id, attempt)`
+Файлы сдачи (фото тетради) — `att_files` morphs. Поток: submitted → агент
+«Проверка ДЗ» (ai_tasks, confirm) → учитель видит ai_feedback → правит/подтверждает
+→ создаётся jrn_marks (source=ai_confirmed) → returned.
+
+**jrn_mark_disputes** — спор по оценке (DP-03 D-2; сценарий 5 — родитель оспаривает)
+`school_id → org_schools · mark_id → jrn_marks · raised_by → users (родитель/ученик) · reason text · status str(15)=open (open/under_review/upheld/dismissed) · resolved_by? → users · resolution text? · resolved_at ts? · ts`
+`index(mark_id)`
+
+### 3.4 Мессенджер `msg_` (M4)
+
+**msg_conversations**
+`school_id? → org_schools · kind str(15) (direct/group/class/subject/announcement) · title str? · class_id? → org_classes · class_subject_id? → idt_class_subjects · created_by → users · is_readonly bool=false (announcement: пишут только owner/moderator) · settings jsonb? · last_message_at ts? · ts`
+`index(school_id, kind)`
+
+**msg_conversation_participants**
+`conversation_id → msg_conversations · user_id → users · role str(10)=member (member/owner/moderator/observer) · joined_at ts · left_at ts? · muted_until ts? · last_read_message_id? → msg_messages`
+`unique(conversation_id, user_id)`
+(`observer` — родитель, читающий канал класса без права письма.)
+
+**msg_messages**
+`conversation_id → msg_conversations · sender_id? → users (NULL=system) · kind str(10)=text (text/media/voice/system) · body text? · attachments jsonb? (att_files ids) · reply_to_id? → msg_messages · sent_at ts · edited_at ts? · deleted_at ts? · moderation_status str(10)=ok (ok/pending/flagged/hidden)`
+`index(conversation_id, sent_at)`
+Read-receipts per-user НЕ в PG (высокочастотное) — `last_read_message_id` достаточно.
+
+**msg_policies** — матрица «кто-кому» (Concept §4): платформенный минимум (`school_id NULL`, seed) + ужесточения школы
+`school_id? → org_schools · actor_role str(20) · target_role str(20) · permission str(15) (allowed/own_class_only/forbidden) · min_target_age smallint? (DP-04 D-2 — age-gate DM ученик↔учитель; платформенный floor msg.teacher_student_dm_min_age_years, §3.12) · updated_by? → users · ts`
+`unique(school_id, actor_role, target_role)`
+Инвариант (код): правило школы не может быть мягче платформенного минимума;
+проверяется при создании `msg_conversations`/добавлении `msg_conversation_participants`,
+НЕ только при отправке сообщения (уточнение точки enforcement, §5).
+
+### 3.5 Модерация `mod_` (общая для msg/soc/pub)
+
+**mod_reports** — жалобы + AI-prescreen
+`school_id? → org_schools · reporter_id? → users (NULL=AI-агент) · uuidMorphs(reportable) (msg_messages/soc_posts/soc_comments/users) · reason str(20) (spam/bullying/inappropriate/danger/other) · comment text? · ai_task_id? → ai_tasks · status str(15)=open (open/in_review/resolved/dismissed) · resolved_by? → users · resolution str(20)? (none/content_hidden/warning/sanction/escalated) · resolved_at ts? · ts`
+`index(reportable_type, reportable_id) · index(school_id, status)`
+
+**mod_sanctions**
+`school_id? → org_schools · user_id → users · kind str(20) (mute/post_ban/messaging_ban/community_ban/platform_ban) · uuidMorphs(scope)? (community/conversation; NULL=вся школа/платформа) · issued_by → users · report_id? → mod_reports · reason text · starts_at ts · ends_at ts? · revoked_at ts? · ts`
+`index(user_id, ends_at)`
+
+### 3.6 Соцсеть `soc_` (M5)
+
+**soc_communities** — контуры: класс/школа/кружок/предмет/публичная страница школы
+`school_id? → org_schools · kind str(15) (class/school/club/subject/public_page) · class_id? → org_classes · name str · description text? · avatar_file_id? → att_files · cover_file_id? → att_files · visibility str(10) (members/school/public) · join_policy str(10) (auto/approval/invite/closed) · owner_id → users · is_active bool=true · ts`
+Инвариант (код): kind=class/school создаются автоматически при онбординге школы;
+kind=public_page — ровно одна на школу; участие несовершеннолетних в
+visibility=public — только по согласию `media_publication`.
+
+**soc_community_members**
+`community_id → soc_communities · user_id → users · role str(10)=member (member/moderator/admin) · status str(10)=active (active/pending/banned) · joined_at ts`
+`unique(community_id, user_id)`
+
+**soc_posts**
+`community_id → soc_communities · author_id? → users (NULL=official от имени школы) · kind str(15)=post (post/news/blog/achievement/poll) · title str? · body text · media jsonb? (att_files ids) · poll jsonb? · about_student_id? → users (DP-05 D-1 — портфолио/достижение: «о ком» пост, отдельно от author_id) · depicted_student_ids jsonb? (DP-05 D-2 — массив user_id несовершеннолетних, узнаваемых на медиа; консент-гейт media_publication при promotion) · source_post_id? → soc_posts self-FK (DP-05 D-3 — promotion создаёт новую строку в public_page, traceability публичная копия↔оригинал) · status str(10)=published (draft/pending/published/hidden/removed) · moderation_status str(10)=ok (ok/pending/flagged) · is_pinned bool=false · comments_enabled bool=true · ai_task_id? → ai_tasks (AI-черновик новости) · published_at ts? · ts`
+`index(community_id, published_at)`
+
+**soc_comments**
+`post_id → soc_posts · author_id → users · parent_id? → soc_comments · body text · status str(10)=visible (visible/hidden/removed) · ts`
+`index(post_id, created_at)`
+
+**soc_reactions**
+`uuidMorphs(reactable) (soc_posts/soc_comments/msg_messages) · user_id → users · kind str(20)=like · created_at ts`
+`unique(reactable_type, reactable_id, user_id)`
+
+### 3.7 Публичная витрина `pub_` (M6)
+
+**pub_sites** — сайт школы (одна школа = один сайт)
+`school_id → org_schools unique · slug str(60) unique (поддомен) · custom_domain str? unique · title str · theme str(30)=default · settings jsonb? · is_published bool=false · published_at ts? · ts`
+
+**pub_pages** — страницы конструктора (blocks-json, не HTML)
+`site_id → pub_sites · slug str(80) · title str · blocks jsonb · status str(10)=draft (draft/published) · sort_order int=0 · published_at ts? · ts`
+`unique(site_id, slug)`
+Публичные новости = `soc_posts` community kind=public_page; витрина рендерит их.
+
+**pub_enrollment_requests** — заявки «записаться в школу» с витрины (лидген школы)
+`site_id → pub_sites · school_id → org_schools · parent_name str · phone str(20) · email str? · child_grade smallint? · comment text? · status str(15)=new (new/contacted/enrolled/rejected) · processed_by? → users · ts`
+
+### 3.8 Файлы `att_` (общий для msg/soc/jrn/pub/tch)
+
+**att_files**
+`school_id? → org_schools · uploaded_by → users · uuidMorphs(attachable)? (привязка может появиться после аплоада) · disk str(30) · storage_key str(500) · original_name str · mime str(100) · size_bytes bigint · kind str(10) (image/video/audio/document/other) · scan_status str(10)=pending (pending/clean/infected/skipped) · visibility str(15)=participants (private/participants/school/public) · expires_at ts? · ts`
+`index(attachable_type, attachable_id)`
+`lsn_media` остаётся своим контуром (retention-логика уроков as-is), не мигрирует.
+
+### 3.9 Уведомления `ntf_`
+
+**notifications** — стандартная Laravel morphs-таблица (id uuid, type, notifiable, data jsonb, read_at) + `delivered_in_digest bool default false` (DP-08 D-2 — различает «включено в отправленную сводку» от `read_at`; переводится в `true` ТОЛЬКО batch-job'ом дайджеста, §5 инв. 58).
+
+**ntf_preferences**
+`user_id → users · category str(30) (grades/homework/attendance/behavior/messages/social/billing/ai_summaries/crisis/enrollment/schedule/moderation) · channel str(10) (inapp/push/email/sms/telegram) · is_enabled bool=true · ts`
+`unique(user_id, category, channel)`
+Категория расширена тремя значениями (DP-08 D-1): `enrollment` (заявка с
+витрины), `schedule` (замена/перенос урока), `moderation` (разрешение жалобы
+подателю) — PHP-enum, additive. Инвариант (код): category=crisis не отключается
+(ни по каналу, ни по дайджест-таймлайну — §5 инв. 54).
+
+### 3.10 AI-агенты `ai_` расширение + `tch_` (M8; контракты — AgenTools, D4)
+
+**ai_agents** — реестр агентов платформы
+`code str(50) unique (homework_check/lesson_summary/report_dictation/recommendations/moderation/crisis/tutor/school_copilot) · name str · description text · autonomy str(10) (auto/confirm/assist) · default_enabled bool · credit_price decimal(12,4)=0 (базовая цена запуска; вариации — в config) · config jsonb (пины моделей, промпт-refs, лимиты) · is_active bool=true · ts`
+Включение агента школе — через `features`/`feature_subscribables` (slug=agent code),
+НЕ отдельным механизмом: биллинг и entitlements as-is.
+
+**ai_tasks** — единый журнал запусков агентов: аудит + подтверждение + биллинг + eval
+`agent_id → ai_agents · agent_code str(50) (денорм) · school_id? → org_schools · initiated_by? → users (NULL=система/расписание) · student_id? → users · uuidMorphs(subject)? (jrn_submissions/lsn_lessons/tch_reports/soc_posts/mod_reports/msg_messages…) · status str(25)=queued (queued/running/awaiting_confirmation/confirmed/rejected/completed/failed/cancelled) · input jsonb · output jsonb? · error text? · confirm_required bool · confirmed_by? → users · confirmed_at ts? · rejected_reason str? · model str(100)? · tokens_in int? · tokens_out int? · latency_ms int? · credits_cost decimal(12,4)=0 · credit_entry_id? → bil_credit_entries · external_session_id str(100)? (DP-06 D-1 — корреляция с Loqum session_id, без FK — внешний сервис) · started_at ts? · finished_at ts? · ts`
+`index(school_id, created_at) · index(agent_id, status) · index(subject_type, subject_id)`
+Частичный уникальный индекс: `unique(agent_code, subject_type, subject_id) WHERE
+status IN ('queued','running','awaiting_confirmation')` (DP-06 D-3 — не более
+одного нетерминального task'а на subject, инв. 40).
+Two-phase: агент с autonomy=confirm доводит task до `awaiting_confirmation`
+(output=preview) → человек confirmed → доменное действие исполняется тем же
+task'ом (паттерн AgenTools D4/FlexCRM). Списание кредитов — при completed.
+Вердикт достаточности 8 статусов подтверждён (DP-06 §2.1) — `awaiting_input`/
+`expired` рассмотрены и отклонены явно, расширения статус-набора не требуется.
+
+**ai_lesson_summaries** — выжимки занятий (видение: «родитель заходит и видит резюме»)
+`school_id? → org_schools · student_id → users · lesson_id? → lsn_lessons · class_session_id? → jrn_class_sessions · audience str(10) (parent/student/teacher) · summary text · highlights jsonb? (успехи/трудности/темы) · concerns jsonb? · ai_task_id → ai_tasks · visibility_status str(10)=published (draft/published/suppressed — управляется настройкой `ai.summary_publication`, §3.12; дефолт изменён в v2) · published_at ts? · viewed_at ts? (родителем) · ts`
+`index(student_id, created_at)`
+
+**ai_recommendations** — платные AI-рекомендации (видение: «как учится ваш ученик»)
+`student_id → users · school_id? → org_schools · kind str(20) (study_method/focus_topics/methodology_change/aptitude/schedule_adjust) · title str · body text · evidence jsonb (refs: knowledge_map/marks/attendance/summaries) · confidence float? · period_from date? · period_to date? · ai_task_id → ai_tasks · status str(10)=draft (draft/published/archived) · is_premium bool=true · published_at ts? · parent_viewed_at ts? · ts`
+`index(student_id, status)`
+
+**tch_reports** — отчёты учителя (в т.ч. диктовка: Loqum STT → структурирование → confirm)
+`school_id → org_schools · author_id → users · kind str(20) (lesson_report/period_report/incident/parent_meeting/custom) · class_id? → org_classes · class_subject_id? → idt_class_subjects · period_from date? · period_to date? · source str(10)=manual (manual/dictated) · raw_transcript text? · content_json jsonb? (структура) · content_text text · status str(10)=draft (draft/final) · ai_task_id? → ai_tasks · finalized_at ts? · ts`
+Диктовка может раскладываться не только сюда: ai_task «report_dictation» по
+подтверждении пишет в jrn_behavior_notes / soc_posts / tch_reports — куда
+распознан intent (как FlexCRM-сценарий «отчёт о работе»).
+
+### 3.11 Биллинг-расширение `bil_` (M10, ось B — AI-кредиты; as-is plans/features не трогаем)
+
+**bil_credit_accounts** — счёт AI-кредитов (школа / tut_registration / user-B2C)
+`uuidMorphs(holder) unique · balance decimal(14,4)=0 (кэш; истина — ledger) · low_balance_threshold decimal(14,4)? · auto_topup jsonb? (порог/пакет/платёжный метод) · ts`
+
+**bil_credit_entries** — append-only ledger. Запрещены UPDATE/DELETE (только INSERT; сторно = обратная запись)
+`account_id → bil_credit_accounts · delta decimal(14,4) (+грант/покупка, −расход) · balance_after decimal(14,4) · entry_type str(15) (purchase/plan_grant/consume/refund/adjustment/expiry) · uuidMorphs(reference)? (ai_tasks/bil_invoices — subscriptions ИСКЛЮЧЕНА из reference-целей: bigint PK несовместим с uuid-морфом, DP-07 §0.2) · period_key str(40)? (DP-07 D-2 — идемпотентность reset/plan-change: группировка `plan_grant` по периоду, а не по подписке) · seq bigint generated always as identity unique (DP-07 D-3 — монотонный порядок проводок; uuid PK не монотонен, `created_at` секундной точности недостаточно для валидации цепочки balance_after) · comment str? · created_at ts`
+`index(account_id, created_at)`
+Частичные уникальные индексы: `unique(reference_type, reference_id) WHERE
+entry_type='consume'` (DP-07 D-1 — инв. 6/46, ровно один consume на ai_task,
+гонка воркеров невозможна на уровне БД); `unique(account_id, entry_type,
+period_key) WHERE entry_type='plan_grant'` (DP-07 D-2 — идемпотентность
+reset-job'а и plan-change-грантов по `period_key`).
+Месячный грант кредитов тарифа — `feature_plan` (feature slug=ai_credits,
+reset_interval=month) порождает `plan_grant`-запись; расход `ai_tasks` порождает
+`consume` + инкремент `feature_usages` (единая точка — сервис списания).
+
+**bil_invoices** — счета (B2B школам, 44/223-ФЗ-закупки — постоплата по счёту)
+`uuidMorphs(customer) (org_schools/tut_registrations/users) · number str(30) unique · status str(10)=draft (draft/issued/paid/cancelled/overdue) · currency char(3)=RUB · amount decimal(14,2) · items jsonb (позиции: подписка/пакет кредитов/white-label) · due_at date? · issued_at ts? · paid_at ts? · ts`
+
+**bil_payments** — платежи + фискализация (54-ФЗ для B2C)
+`invoice_id? → bil_invoices · uuidMorphs(customer) · provider str(30) (yookassa/sbp/bank_transfer/manual) · external_id str? · amount decimal(14,2) · currency char(3)=RUB · status str(10)=pending (pending/succeeded/failed/refunded) · fiscal_receipt jsonb? · paid_at ts? · ts`
+`index(customer_type, customer_id) · index(provider, external_id)`
+
+### 3.12 Настройки `set_` (configurability-first, D16)
+
+Принцип основателя: любая поведенческая развилка — настройка с дефолтом, не
+хардкод и не вопрос. Первоклассный домен: платформенный реестр + слоистые
+значения. Резолюция: **user → class → school → platform default**, каждая
+ступень — только в рамках `constraints` (школа не может ослабить платформенный
+минимум — обобщение инварианта msg_policies; уточнение области действия —
+инв. 8/11, §5).
+
+**set_definitions** — реестр настроек платформы (seed + миграции)
+`key str(80) unique · category str(30) (ai/journal/messaging/social/privacy/schedule/billing/identity/moderation/notifications/attachments/showcase) · value_type str(10) (bool/enum/int/string/json/decimal) · default_value jsonb · constraints jsonb? (enum-варианты, min/max, платформенный минимум, allowed_scopes) · scope_levels jsonb (["school","class","user"] — где переопределяема) · description text · is_active bool=true · ts`
+
+**set_values** — значение на уровне
+`definition_key str(80) → set_definitions.key · uuidMorphs(scope) (org_schools/org_classes/users) · value jsonb · updated_by → users · ts`
+`unique(definition_key, scope_type, scope_id)`
+
+Seed-настройки v2 — стартовый реестр v1 (12 ключей) + 45 новых ключей P3-проходов
+(checklist D, `phases/P4.md` P4.1), сгруппированных по `category`:
+
+| key | category | тип | дефолт | уровни | примечание |
+|:--|:--|:--|:--|:--|:--|
+| ai.summary_publication | ai | enum(immediate/on_request/after_teacher_review/**draft_review_window**) | **изменён v1→v2: `immediate` → `draft_review_window`** | school, user(родитель: только сузить) | **изменено P4/DP-06 vs v1** — рыночный паттерн «draft, then edit» (R-03); companion `ai.summary_review_window_hours` |
+| ai.homework_check_mode | ai | enum(auto_on_submit/on_teacher_request/off) | auto_on_submit | school, class, **class_subject** (расширено DP-03 D-3) | scope_levels расширен на `class_subject` (override по предмету — зрелость автопроверки резко различается математика/эссе, R-03) |
+| ai.recommendation_frequency | ai | enum(weekly/monthly/on_demand) | monthly | school, user | v1 |
+| ai.report_dictation_enabled | ai | bool | true | school | v1 |
+| ai.task_running_timeout_minutes | ai | int (1–120) | 10 | school | DP-06 — порог зависания `running`-задачи до авто-fail (инв. 43) |
+| ai.summary_review_window_hours | ai | int (0–24) | 2 | school | DP-06 — companion к `ai.summary_publication=draft_review_window` |
+| ai.crisis_escalation_sla_minutes | ai | int (max 15) | 5 | school (только сужение) | DP-04 — целевой SLA эскалации кризис-события (инв. 27); платформенный потолок 15 мин |
+| jrn.behavior_note_parent_visible_default | journal | bool | true | school | v1 |
+| jrn.parent_sees_marks_delay_hours | journal | int (0–72) | 0 | school | v1 |
+| jrn.grade_rounding_mode | journal | enum(round_half_up/round_half_even/truncate) | round_half_up | school | DP-03 — округление numeric_value→value |
+| jrn.term_calculation_weighting | journal | enum(mark_and_category_weight/category_weight_only/simple_average) | mark_and_category_weight | school | DP-03 — формула агрегации в term |
+| jrn.pass_fail_term_rule | journal | enum(all_pass_required/majority_pass) | all_pass_required | school | DP-03 — расчёт term для нечисловой шкалы |
+| jrn.year_calculation_method | journal | enum(average_of_terms/exam_weighted) | average_of_terms | school | DP-03 — источник годовой оценки |
+| jrn.exam_weight_in_year | journal | decimal (0–1) | 0.2 | school | DP-03 — вес экзамена (только при exam_weighted) |
+| jrn.term_mark_finalization_mode | journal | enum(teacher_confirm/auto_publish) | teacher_confirm | school | DP-03 — явное подтверждение term/year человеком (инв. 21) |
+| jrn.retake_counting_rule | journal | enum(latest_attempt/best_attempt/average_attempts) | latest_attempt | school, class_subject | DP-03 — какая попытка пересдачи учитывается |
+| jrn.excused_absence_requires_proof | journal | bool | false | school | DP-03 — обязательность att_files для excused |
+| jrn.parent_sees_behavior_delay_hours | journal | int (0–72) | 0 | school | DP-03 — задержка показа замечания (независима от marks_delay) |
+| jrn.dispute_hides_mark_pending_review | journal | bool | false | school | DP-03 — скрывать спорную оценку от родителя на время спора |
+| msg.student_dm_enabled | messaging | bool (минимум: только свой класс) | true | school, class | v1 |
+| msg.parent_teacher_hours | messaging | json (окно времени) | 08:00–20:00 | school, user(учитель) | v1 |
+| msg.parent_teacher_hours_enforcement | messaging | enum(advisory/blocking) | advisory | school | DP-04 — строгость окна |
+| msg.teacher_student_dm_min_age_years | messaging | int (constraints: min=10, max=18) | 13 | school | DP-04 — age-gate DM (floor=10, инв. 28) |
+| msg.parent_to_parent_enabled | messaging | bool | false | school, class | DP-04 — родитель↔родитель opt-in |
+| msg.parent_visibility_of_child_dm | messaging | enum(off/on_request/always) | off | school | DP-04 — parent-visibility поверх приватности (`off`=private-by-default) |
+| msg.pending_review_hides_content | messaging | bool | true | school | DP-04 — видимость pending-сообщения другим участникам |
+| mod.ai_prescreen_thresholds | moderation | json (verdict-пороги по категориям риска) | платформенный дефолт-пресет | school (только ужесточение) | DP-04 — калибровка prescreen без хардкода в коде агента |
+| soc.student_posting | social | enum(free/premoderated/off) | premoderated | school, community | v1 |
+| soc.ai_moderation_enabled | social | bool (выкл ≠ выкл кризис-детекции) | true | school | v1 |
+| soc.achievement_publish_role | social | enum(teacher_of_student/homeroom_only/any_staff) | teacher_of_student | school | DP-05 — кто публикует достижение |
+| soc.showcase_promotion_role | social | enum(admin_only/any_staff) | admin_only | school | DP-05 — кто промоутит на витрину (узкий дефолт — опасная граница) |
+| soc.student_created_communities_enabled | social | bool | false | school | DP-05 — может ли ученик создать club |
+| soc.club_default_join_policy | social | enum(auto/approval/invite) | approval | school | DP-05 — дефолтная политика вступления в club |
+| soc.graduation_archive_mode | social | enum(auto_on_year_end/manual) | auto_on_year_end | school | DP-05 — момент архивации class-community |
+| pub.site_enabled | showcase | bool | false | school | v1 |
+| ntf.digest_mode | notifications | enum(realtime/daily_digest) | realtime | user | v1 |
+| ntf.digest_send_hour | notifications | int (0–23) | 8 | user | DP-08 — час отправки суточного дайджеста |
+| att.investigation_hold_days | attachments | int (0–365) | 90 | — (platform) | DP-08 — сдержка файла от purge после разрешения жалобы |
+| privacy.msg_retention_days | privacy | int (0=бессрочно) | 0 | — (platform, до юр-ответа) | DP-08 — срок хранения переписки (безопасный дефолт до юр-пакета §17.1) |
+| privacy.soc_retention_days | privacy | int (0=бессрочно) | 0 | — (platform, до юр-ответа) | DP-08 — срок хранения соцсети/витрины |
+| privacy.crisis_event_retention_years | privacy | int (0=бессрочно) | 0 | — (platform, до юр-ответа) | DP-08 — срок хранения кризис-событий (отдельно от общего msg/soc) |
+| idt.child_account_creation_mode | identity | enum(admin_only/parent_self_service/hybrid) | hybrid | school | DP-01 — кто создаёт аккаунты детей при онбординге |
+| idt.enrollment_auto_close_on_archive | identity | bool | true | school | DP-01 — автозакрытие enrollments при архивации класса |
+| idt.staff_termination_unassigns_subjects | identity | bool | false | school | DP-01 — снимать ли уволенного учителя с активной нагрузки |
+| sch.absence_short_term_threshold_days | schedule | int (1–30) | 5 | school | DP-02 — граница «разовая замена» vs «временная передача» |
+| sch.room_overlap_check_mode | schedule | enum(enforce/warn/off) | warn | school | DP-02 — двойное бронирование кабинета |
+| sch.week_parity_rule | schedule | enum(iso_calendar_week/term_relative) | iso_calendar_week | school | DP-02 — источник счёта номера недели |
+| sch.materialization_horizon_days | schedule | int (1–90) | 14 | school | DP-02 — окно материализации jrn_class_sessions |
+| sch.substitute_notice_highlight_hours | schedule | int (0–168) | 48 | school | DP-02 — длительность подсветки замены в UI |
+| billing.grant_rollover | billing | enum(none/full) | none | school (меняет платформа) | DP-07 — грант-пулы сгорают по умолчанию (рыночная практика) |
+| billing.purchased_expiry_months | billing | int (0=бессрочно) | 0 | — (platform) | DP-07 — сгорание купленных кредитов (безопасный дефолт для B2C РФ) |
+| billing.overdraft_buffer_credits | billing | decimal ≥0 | 0 | school (меняет платформа) | DP-07 — hard-stop дефолт (лучший guardrail) |
+| billing.plan_change_grant_mode | billing | enum(upgrade_immediate_delta/next_reset_only) | upgrade_immediate_delta | — (platform) | DP-07 — грант при апгрейде тарифа |
+| billing.burn_alert_thresholds | billing | json (проценты гранта) | [75,90,100] | school | DP-07 — burn-rate алерты (паттерн GitHub Copilot) |
+| billing.postpaid_invoicing | billing | bool | false | school (включает платформа по договору) | DP-07 — 44-ФЗ/223-ФЗ постоплата |
+| billing.overdue_policy | billing | enum(block_topup/block_new_ai/none) | block_topup | — (platform) | DP-07 — политика просрочки инвойса |
+| billing.auto_topup_allowed | billing | bool | true | school | DP-07 — платформенный рубильник авто-докупки |
+
+Разбросанные `settings jsonb` (org_schools, msg_conversations, soc_communities,
+pub_sites) остаются для НЕполитического локального конфига агрегата (тема,
+виджеты, интеграционные ключи); поведенческие тумблеры — только через `set_`
+(без дублирования). `msg_policies` остаётся таблицей: матрица ролей — не
+скалярная настройка, но подчиняется тому же принципу минимума.
+
+Конвенция `constraints.editable_by` (кто вправе менять денежные/чувствительные
+ключи) — финализируется P4.2, не этим item'ом (см. `phases/P4.md` P4.2).
+
+### 3.13 Read-models / аналитические витрины (DP-08 D-4/D-5)
+
+Денормализованный кэш, НЕ источник истины; источники перечислены явно у
+каждой витрины. Находка DP-08 §0.1: `parent_dashboards` (as-is, M7) —
+узкоспециализированный паттерн репетиторского контура, НЕ шаблон для
+расширения чужими доменами — новые школьные витрины заводятся отдельными
+узкими таблицами per-домен, не расширением `parent_dashboards`.
+
+**jrn_parent_digest** — узкий read-model родителя (школьный контур M3/M5/M8,
+отдельно от `parent_dashboards` M7)
+`parent_id → users · student_id → users · school_id? → org_schools · last_mark_at ts? · unread_summaries_count int=0 · open_disputes_count int=0 · pending_homework_count int=0 · latest_summary_id? → ai_lesson_summaries · latest_recommendation_id? → ai_recommendations · updated_at ts`
+`unique(parent_id, student_id)`
+Обновление: сервисный триггер на каждое релевантное событие (mark создан,
+submission returned, summary published) — НЕ nightly-job, родитель ждёт
+актуальность как в M7.
+
+**jrn_school_analytics_daily** — дневная агрегатная витрина директора/школьного админа
+`school_id → org_schools · date date · attendance_rate decimal(5,4)? · avg_mark decimal(5,2)? · at_risk_students_count int=0 · open_moderation_reports_count int=0 · ai_credits_burn_rate_pct decimal(5,2)? · enrollment_requests_pending_count int=0 · ts`
+`unique(school_id, date)`
+Обновление: nightly job (materialized-паттерн) — вычислительно дороже прямых
+запросов, дневная гранулярность достаточна для директора; НЕ ClickHouse (это
+состояние/факты, не высокочастотная телеметрия — граница D15 не про них).
+
+## 4. Каталог ключевых enum'ов (PHP-enums, `app/Enums`)
+
+| Enum | Значения |
+|:--|:--|
+| RoomType | classroom, lab, gym, library, assembly, office, other |
+| TermType | quarter, trimester, semester, module, year |
+| AttendanceStatus | present, absent, late, excused, remote |
+| MarkKind | current, homework, test, quiz, term, year, exam |
+| SubmissionStatus | assigned, submitted, ai_checked, teacher_reviewed, returned, late |
+| ConversationKind | direct, group, class, subject, announcement |
+| CommunityKind | class, school, club, subject, public_page |
+| Visibility | members, school, public (+ private/participants у файлов) |
+| AgentAutonomy | auto, confirm, assist |
+| AiTaskStatus | queued, running, awaiting_confirmation, confirmed, rejected, completed, failed, cancelled |
+| CreditEntryType | purchase, plan_grant, consume, refund, adjustment, expiry |
+| ConsentType (расширение as-is значений) | + messaging, social_participation, media_publication, ai_behavior_analysis, ai_parent_summary |
+| **ClassGroupKind** (новое, DP-02) | language, level, elective, other |
+| **MarkDisputeStatus** (новое, DP-03) | open, under_review, upheld, dismissed |
+
+## 5. Инварианты (enforce в коде/тестах, не в БД)
+
+1. `jrn_marks` создаёт только человек; `source=ai_confirmed` требует `ai_task_id`
+   со статусом confirmed (платформенный запрет, Concept §5).
+2. `bil_credit_entries` — append-only; `balance_after` последней записи ==
+   `bil_credit_accounts.balance` (инвариант-тест).
+3. `msg_policies` школы ⊆ платформенного минимума; DM взрослый↔чужой ребёнок —
+   forbidden всегда. **Уточнение точки enforcement (DP-04)**: проверяется при
+   создании `msg_conversations`/добавлении `msg_conversation_participants`, НЕ
+   только при отправке сообщения — иначе возможна беседа без права её заполнить.
+4. Несовершеннолетний в `visibility=public` контенте — только при действующем
+   `idt_consents(media_publication)`. **Enforcement-точка (DP-05, инв. 31)**:
+   проверяется сервисом publish/promotion в момент перехода `soc_posts.status →
+   published` внутри community с `visibility=public`, для каждого id в
+   `depicted_student_ids` и для `about_student_id` (kind=achievement).
+5. `ai_tasks.confirm_required=true` → доменное действие не исполняется до
+   `confirmed`; агент с autonomy=confirm не может создать task с confirm_required=false.
+6. Каждый `ai_tasks(completed)` с `credits_cost>0` имеет ровно одну `consume`-запись.
+7. Все школьные таблицы фильтруются по `school_id` на уровне query-скоупа (tenancy).
+8. `set_values` любого уровня валидируется против `constraints` определения при
+   записи (сервис настроек — единственная точка записи); значение уровня ниже
+   не может ослабить платформенный минимум. Чтение — только через резолвер
+   user→class→school→default (кэшируемый), не прямыми запросами.
+   **Уточнение (DP-01, инв. 11)**: применимо ТОЛЬКО к ключам с заданным
+   `constraints.platform_minimum`; для ключей без него понятие «ослабление» не
+   определено — школа свободно выбирает любое допустимое значение из
+   `constraints.enum` в рамках `scope_levels`.
+
+### Новые инварианты 9–58 (доменные проходы P3, консолидация P4.1)
+
+**DP-01 — identity/settings:**
+
+9. Переход ученика между разными `class_id` в `idt_student_enrollments` —
+   ВСЕГДА close старой строки (`left_at`/`is_active=false`) + open новой
+   (новый `class_id`); `UPDATE class_id` на существующей строке запрещён
+   (ломает историческую целостность `jrn_*`).
+10. «Текущее» состояние `idt_consents` — строка с максимальным
+    `(granted_at, seq)` в группе `(student_id, type[, school_id])`; поле
+    `revoked_at` — легаси, не читается и не пишется новым кодом (append-only
+    канон, единственный источник истины — факт INSERT).
+11. Инвариант 8 применяется только к ключам `set_definitions`, где задан
+    `constraints.platform_minimum`; ключи без него не имеют направления
+    «ослабления» — школа свободно выбирает любое значение из `constraints.enum`
+    в рамках своих `scope_levels`.
+12. `users.merged_into_id`, если задан, — точка read-time редиректа: доменный
+    код обязан резолвить эффективный `user_id` через него при чтении; запись
+    новых строк с `user_id`/`*_id → users` дублирующего (немёрженного как
+    canonical) аккаунта после слияния запрещена.
+
+**DP-02 — org/schedule:**
+
+13. Учитель (`teacher_id` эффективный: `sch_timetable_entries.teacher_id` ИЛИ
+    `idt_class_subjects.teacher_id`, если override не задан) не может иметь
+    двух активных `sch_timetable_entries` с пересекающимися
+    `(weekday, period_id, week_parity, valid_from..valid_to)` — сервис
+    создания/правки записи обязан проверять до INSERT/UPDATE.
+14. Класс (`class_id`) не может иметь двух активных пересекающихся
+    `sch_timetable_entries` в одном слоте (та же формула, что инв. 13), за
+    исключением случая, когда обе записи ссылаются на `idt_class_subjects` с
+    разными непустыми `group_id` (подгруппы) — сервис обязан различать это
+    исключение явно.
+15. Материализация `jrn_class_sessions` идемпотентна и НЕ перезаписывает
+    строки, чей `status` покинул `planned` — источник истины после
+    `held`/`cancelled` переходит от сетки к факту.
+16. `org_calendar_days(day_type ∈ {holiday, vacation})` — материализация НЕ
+    создаёт строк `jrn_class_sessions` за эту дату вовсе; точечная отмена
+    урока (`sch_lesson_changes(change_type=cancelled)`) на рабочий день,
+    напротив, ОБЯЗАНА материализовать строку со `status=cancelled`.
+17. `org_calendar_days(day_type=study_moved)` без заполненного
+    `moved_from_weekday` — невалидное состояние, сервис календаря обязан
+    требовать поле для этого `day_type` при записи.
+18. Сервис `sch_timetable_entries` отклоняет запись/правку с эффективным
+    `valid_from` раньше текущей даты школы (`org_schools.timezone`) — правка
+    прошлого расписания не проходит через сетку.
+
+**DP-03 — журнал:**
+
+19. `jrn_marks` — append-only per слот: исправление создаёт НОВУЮ строку с
+    `corrects_mark_id`, указывающим на исправляемую; исходная строка не
+    подвергается UPDATE/DELETE. «Действующая» оценка — последняя строка
+    цепочки коррекции, не являющаяся сама предметом более поздней коррекции.
+20. `jrn_marks(source=ai_confirmed)` создаётся АТОМАРНО с переходом
+    `jrn_submissions(teacher_reviewed → returned)` в одной транзакции сервиса;
+    сервис обязан проверить `ai_tasks.status=confirmed` для указанного
+    `ai_task_id` ДО INSERT (усиление инв. 1/5 применительно к ДЗ-пайплайну).
+21. `jrn_marks(mark_kind ∈ {term, year, exam})` — всегда результат явного
+    действия человека (подтверждение предзаполненного расчёта), сервис не
+    создаёт эти строки автономно; режим — `jrn.term_mark_finalization_mode`.
+22. Расчёт term/year ветвится по `jrn_grade_scales.scale_type`: `numeric_*`/
+    `percent` — взвешенное среднее; `pass_fail` — правило
+    `jrn.pass_fail_term_rule`; `letter`/`custom` без `config`-маппинга в
+    числовые эквиваленты — расчёт блокируется с явным «требуется ручной ввод».
+23. Term/year-расчёт для ученика скопирован по ВСЕМ `class_subject_id`, где он
+    был активно зачислен в периоде (история `idt_student_enrollments`, инв. 9),
+    не только по текущему — покрывает перевод в середине периода.
+24. Финализированная term/year-строка НЕ пересчитывается автоматически
+    появлением новых текущих/дз-оценок задним числом за уже закрытый период —
+    повторная финализация есть явная коррекция человека (цепочка инв. 19).
+
+**DP-04 — мессенджер/модерация:**
+
+25. Каждый `msg_messages` проходит синхронный AI-prescreen (агент
+    `moderation`) ДО создания строки; verdict определяет `moderation_status`
+    немедленно при INSERT — baseline-safety не отключается консентом.
+26. Verdict `queue_to_human`/`hard_block` АТОМАРНО создаёт `mod_reports`
+    (`reporter_id=NULL`, `ai_task_id`, `reason`, `status=open|in_review`) в
+    одной транзакции с созданием сообщения.
+27. Кризис-событие (`ai_crisis_events`) — независимая ветка от
+    `moderation_status` (сообщение может быть допущено к доставке И
+    одновременно породить кризис-сигнал); недоотключаемое уведомление обязано
+    быть инициировано в пределах `ai.crisis_escalation_sla_minutes` от
+    создания `ai_crisis_events`.
+28. `msg_policies.min_target_age`, если задан, проверяется сервисом по
+    возрасту ЦЕЛИ переписки перед разрешением `write`; для
+    `msg.teacher_student_dm_min_age_years` платформенный floor (10 лет) —
+    школа не может опустить ниже.
+29. `msg_messages.deleted_at` (мягкое удаление отправителем, скрывает контент
+    от ВСЕХ включая отправителя, tombstone) и `moderation_status=hidden`
+    (аудируемое скрытие модератором, контент сохраняется для разбора/санкций)
+    — независимые поля с разной семантикой, не взаимозаменяемы.
+30. Родитель становится `msg_conversation_participants` ТОЛЬКО после
+    подтверждённого `idt_parent_links` — беседа может ИНИЦИИРОВАТЬ поток
+    приглашения, но не создаёт «висящего» участника без верифицированной связи.
+
+**DP-05 — соцсеть/витрина:**
+
+31. См. §5 п.4 выше (enforcement-точка инварианта 4 фундамента).
+32. `soc_posts.about_student_id` заполняется только если целевой ученик имеет
+    активное (или историческое на дату поста) членство
+    `idt_student_enrollments` в той же школе, что и community поста.
+33. `soc_posts.author_id=NULL` (official-контент) допустим ТОЛЬКО в community
+    `kind∈{school, public_page}` и только действием сотрудника с
+    permission-грантом уровня admin/director/methodist — student/parent
+    никогда не публикуют official-контент от имени школы.
+34. Синхронный AI-prescreen резолвит `moderation_status` ДО перехода
+    `draft→{pending|published}` (тот же паттерн, что инв. 25); verdict,
+    эквивалентный `queue_to_human`/`hard_block`, форсирует `status=pending` и
+    атомарно создаёт `mod_reports` (переиспользование инв. 26). Пост с
+    `ai_task_id IS NOT NULL` дополнительно не может перейти в `published` без
+    явного действия человека.
+35. `soc_communities(kind=class)` архивируется (`is_active=false`) не ранее
+    завершения `academic_year` соответствующего класса и НИКОГДА не удаляется
+    физически — история постов/достижений остаётся запрашиваемой независимо
+    от `is_active`.
+36. Promotion поста в `public_page`-community ВСЕГДА создаёт `status=pending`
+    (никогда сразу `published`), независимо от verdict'а повторного
+    AI-prescreen.
+37. Членство (`soc_community_members`) несовершеннолетнего в community
+    `kind∈{club, subject}` требует активного `idt_consents(social_participation)`;
+    отсутствие — заявка не может перейти в `active` до согласия.
+38. `soc_reactions`/`soc_comments` наследуют `moderation_status`-контракт
+    родителя (пост скрыт → реакции/комментарии визуально скрываются вместе с
+    постом, без отдельного enforcement на уровне каждой реакции).
+
+**DP-06 — AI-агенты:**
+
+39. Кризис-детекция (`ai_crisis_events` запись + уведомление) НИКОГДА не
+    проходит через `awaiting_confirmation`: агент `code=crisis` либо не
+    создаёт `ai_tasks` вовсе (репетиторский контур), либо, если создаёт (для
+    аудита текстовых источников msg_/soc_), обязан иметь `confirm_required=false`
+    и завершаться `queued→running→completed` в одной непрерывной операции,
+    атомарной с записью `ai_crisis_events`.
+40. Не более одного нетерминального `ai_tasks`
+    (`status ∈ {queued,running,awaiting_confirmation}`) на
+    `(agent_code, subject_type, subject_id)` — enforced частичным уникальным
+    индексом; повторный запрос на активный subject возвращает существующий
+    task, не создаёт конкурирующий дубль.
+41. Списание (`bil_credit_entries entry_type=consume`) применяется В ТОЙ ЖЕ
+    транзакции, что и переход `ai_tasks → completed`, с backfill
+    `credit_entry_id`; `failed`/`cancelled`/`rejected` НИКОГДА не порождают
+    `consume`-запись; retry — НОВАЯ строка `ai_tasks` с независимым
+    `credits_cost`, не переиспользование/резюме старой.
+42. Для `autonomy=confirm` агентов домен-действие исполняется атомарно с
+    переходом `awaiting_confirmation → confirmed`; переход `confirmed →
+    completed` (+списание) следует в той же служебной операции для всех
+    зарегистрированных MVP-агентов.
+43. `running`-задачи старше `ai.task_running_timeout_minutes` переводятся
+    фоновым sweep'ом в `failed(error='timeout')`; `awaiting_confirmation`-задачи
+    НЕ имеют TTL и НЕ авто-истекают — ожидание человеческого решения —
+    легитимное долгоживущее состояние, эскалация — через напоминание `ntf_`.
+44. Отзыв/удаление subject'а при нетерминальном `ai_tasks` триггерит переход
+    в `cancelled` (без списания); ответственность за инициацию каскада — у
+    домен-сервиса, владеющего subject'ом (нет физического FK у `uuidMorphs` —
+    правило enforced в коде, не в схеме).
+45. Публикация premium-контента (`ai_recommendations`/`ai_lesson_summaries`
+    `draft → published`) перепроверяет entitlement держателя В МОМЕНТ
+    публикации, не в момент генерации.
+
+**DP-07 — биллинг/кредиты:**
+
+46. Ровно одна `consume`-запись на `ai_tasks` — enforced частичным уникальным
+    индексом; для `entry_type=consume` поле `reference` ОБЯЗАТЕЛЬНО и
+    указывает на `ai_tasks`.
+47. Конвенция «грант периода расходуется первым»: остаток гранта на reset =
+    `max(0, грант_периода − Σ|consume| периода)`; при
+    `billing.grant_rollover=none` сгорает `min(остаток_гранта, balance)` —
+    купленные кредиты не сгорают (кроме явно включённого
+    `billing.purchased_expiry_months`).
+48. Балансовый гейт — при СОЗДАНИИ `ai_tasks`: `estimate ≤ balance +
+    billing.overdraft_buffer_credits − Σ estimate(нетерминальных задач счёта)`
+    (мягкая резервация вычислением); уже созданные нетерминальные задачи
+    доводятся и списываются всегда — отрицательный баланс допустим и
+    блокирует только новые задачи.
+49. Reset идемпотентен: не более одной `plan_grant` на `(account, period_key)`;
+    `expiry` закрываемого периода предшествует `plan_grant` нового в той же
+    транзакции; сброс `feature_usages` — той же транзакцией.
+50. Для feature slug=ai_credits `unit_price=0` ВСЕГДА: per-unit auto-billed
+    overage не существует конструктивно; пополнение — только явная
+    `purchase`-запись.
+51. Постоплата: `purchase` при `issued`-инвойсе допустима только при
+    `billing.postpaid_invoicing=on`; при `overdue` применяется
+    `billing.overdue_policy`, но уже выданные кредиты не отзываются и
+    отрицательные «корректировки долга» в ledger не пишутся.
+52. `adjustment`/`refund` создаёт только платформенная роль (школьные роли не
+    имеют write-пути к ledger вообще); обязательны `comment` и `reference`;
+    любая ручная проводка — `audit_log`.
+53. Реконсиляция односторонняя: истина — ledger; `feature_usages` и
+    `ai_tasks.credit_entry_id` чинятся ПОД ledger, никогда наоборот; разрыв
+    цепочки `balance_after` — SEV-инцидент, а не автопочинка.
+
+**DP-08 — сквозные контуры:**
+
+54. `ntf_preferences(category=crisis)` — минимум ОДИН канал (`inapp`)
+    недоотключаем структурно И не подчиняется `ntf.digest_mode`.
+55. Ретроактивный автокаскад не существует: отзыв consent / санкция /
+    erasure-запрос управляют только созданием НОВЫХ строк с этого момента;
+    существующие данные не мутируются автоматически системой в ответ на эти
+    события — изменение прошлого состояния требует explicit действия человека
+    либо истечения explicit-настроенного retention-срока.
+56. Файл/сообщение/пост, являющийся вложением к финализированной
+    `jrn_marks`/`jrn_submissions` (учебный архив), не подлежит retention-purge
+    независимо от возраста — учебная история хранится на горизонте, отдельном
+    от коммуникационного/социального контента.
+57. Retention-purge — единственный писатель `att_files.expires_at` при
+    срабатывании; guard-условия (mod_reports/investigation_hold_days,
+    jrn-вложение) проверяются В ТОЙ ЖЕ операции, что и решение о purge.
+58. `delivered_in_digest` переводится в `true` ТОЛЬКО batch-job'ом дайджеста,
+    никогда синхронно при создании `notifications` — различение от
+    `read_at`, который переводится только действием пользователя.
+
+## 6. Волны миграций (порядок реализации; каждая волна самодостаточна)
+
+| Волна | Домены | Зависимости |
+|:--|:--|:--|
+| W1 | set_ (definitions/values — фундамент для всего) + org_ (buildings/rooms/years/terms/calendar) + additive org_schools/org_classes | — |
+| W2 | sch_ (bell/periods/timetable/changes) + additive idt_class_subjects + **`org_class_groups`/`org_class_group_members`** (DP-02 D-3/D-4, §3.1) + additive `idt_class_subjects.group_id` (DP-02 D-5) | W1 (org_classes создан ранее as-is/W1-контекст; `org_class_group_members` требует `org_class_groups` — создаётся в этой же волне первым) |
+| W3 | jrn_ (scales/categories/class_sessions/marks/attendance/behavior/submissions) + additive lsn_assignments + **`jrn_mark_disputes`** (DP-03 D-2, §3.3, FK → `jrn_marks` — создаётся в этой же волне после marks) | W1–W2 |
+| W4 | att_ + ntf_ + additive users.phone | — (параллельно W2–W3) |
+| W5 | msg_ + mod_ | W4 (файлы) |
+| W6 | soc_ + pub_ | W4–W5 (модерация) |
+| W7 | ai_ (agents/tasks/summaries/recommendations) + tch_ + partial unique `ai_tasks(agent_code,subject_type,subject_id) WHERE нетерминален` (DP-06 D-3) | W3 (submissions), W4 |
+| W8 | bil_ (credit accounts/entries/invoices/payments) + partial unique `bil_credit_entries` `consume(reference)` (DP-07 D-1) + `plan_grant(period_key)` (DP-07 D-2) | W7 (ai_tasks ссылается на credit_entry — FK добавляется отдельной миграцией после W8, паттерн as-is add_fk) |
+| W9 | **`jrn_parent_digest` + `jrn_school_analytics_daily`** (DP-08 D-4/D-5, §3.13 read-models) | FK-зависимости (форвард-referencing, строгая проверка): W1 (`org_schools`), W7 (`ai_lesson_summaries`/`ai_recommendations` — FK `jrn_parent_digest.latest_summary_id`/`latest_recommendation_id`). Дополнительно функционально читает (сервисный триггер / nightly job, БЕЗ FK-constraint) данные W3 (`jrn_marks`/`jrn_submissions`/`jrn_mark_disputes`), W5 (`mod_reports`), W6 (`pub_enrollment_requests`), W8 (`bil_credit_entries` burn — DP-07 §2.6) — сводная витрина директора агрегирует по всем контурам, поэтому размещена последней волной после W1–W8 целиком (не только W3+W7 по факту чтения, хотя единственные реальные FK — W1+W7). |
+
+Циклическая ссылка ai_tasks↔bil_credit_entries решается as-is-паттерном
+отложенного FK (`add_..._fk_to_...` отдельной миграцией), как ministry↔region.
+
+**Топологическая проверка (P4.2):** каждая новая таблица §3 имеет ровно одну
+волну; FK-цели — не позже собственной волны: `org_class_groups`→`org_classes`
+(as-is, доступен с W1) ✅; `org_class_group_members`→`org_class_groups`
+(та же волна W2, создаётся первой по порядку внутри волны) ✅; `jrn_mark_disputes`
+→`jrn_marks`+`org_schools` (та же волна W3 / W1) ✅; `jrn_parent_digest`→
+`users`(as-is)+`org_schools`(W1)+`ai_lesson_summaries`/`ai_recommendations`(W7)
+✅; `jrn_school_analytics_daily`→`org_schools`(W1) (остальные источники —
+не-FK агрегаты) ✅. Отложенных FK, кроме ai_tasks↔bil_credit_entries as-is-
+паттерна, не введено.
+
+## 7. Маппинг на стандарты (для будущего OneRoster-экспорта в госконтуры)
+
+| Edufy | Ed-Fi | OneRoster 1.2 |
+|:--|:--|:--|
+| org_schools | School | Org(school) |
+| org_academic_years / org_terms | Session / GradingPeriod | AcademicSession |
+| edu_disciplines / prg_programs | Course | Course |
+| org_classes + idt_class_subjects | Section (+CourseOffering) | Class |
+| idt_student_enrollments / idt_school_staff | StudentSectionAssociation / StaffSchoolAssociation | Enrollment |
+| users (+profiles) | Student/Staff/Contact | User (role) |
+| jrn_marks | Grade | LineItem+Result |
+| jrn_grade_scales / jrn_grade_categories | descriptors | ScoreScale / Category |
+| jrn_attendance | StudentAttendanceEvent | (нет в OneRoster — Ed-Fi-расширение) |
+| org_rooms / org_buildings | Location | — |
+| sch_bell_schedules / sch_periods | BellSchedule / ClassPeriod | — |
+| lsn_events → ClickHouse | — | xAPI/Caliper-совместимые события |
+| **org_class_groups / org_class_group_members** | нет прямого соответствия (ближайшее — Section/CourseOffering subgroup, не формализовано в стандарте) | — |
+| **jrn_mark_disputes** | — (внутренний процесс школы, нет аналога в стандартах) | — |
+| **jrn_parent_digest / jrn_school_analytics_daily** | — (аналитический read-model слой, не источник истины — нет аналога в Ed-Fi/OneRoster) | — |
+
+## 8. Открытые технические вопросы (не блокируют волны W1–W4)
+
+1. ~~Мессенджер: свой `msg_` vs синергия ChatomIo~~ — **решено (D-msg,
+   `plan.md` §5): свой `msg_`, ChatomIo НЕ интегрируется** (ChatomIo на стадии
+   «Проектирование/BRD», нет embeddable-ядра, якорный клиент — FlexCRM не
+   Edufy; `msg_` покрывает school-safety специфику, generic B2B-чат-PaaS её не
+   покрывает по определению). Совместимость модели на будущее сохранена
+   (conversation/participant/message — канон); пересмотр — только внешним
+   событием «ChatomIo объявляет embeddable-ядро готовым».
+2. Push-инфраструктура (FCM/APNS/RuStore) — вне схемы, W4 не блокирует.
+3. Шкала «балльной» аналитики: `numeric_value` маппится из `value` по `config`
+   шкалы — правила маппинга зафиксировать при реализации W3.
+4. Retention msg/soc для несовершеннолетних (сколько храним, право на забвение) —
+   вопрос юристу вместе с Concept §8.5; МЕХАНИЗМ (не срок) уже зафиксирован §0
+   (retention/soft-delete — tombstone-паттерн, DP-08 §2.2).
+
+## 9. Волна W9: контент-движок (post-P4 additive scope, консолидация P7.8)
+
+Единый append P7 (D25/D26/D27) — сбор ВСЕХ `(P7 D-x)`-дельт из `10_design/
+13_KNOWLEDGE_BASE.md` §7, `14_CONTENT_PIPELINE.md` §9, `15_REALTIME_TUTOR.md`
+§9 в одно место (правило единого автора append'а, P4.1). Полные DDL — в
+доках 13–15 §1 (не редизайн, только консолидация); здесь — реестр для
+топологии/аудита. §0–§8 этого файла НЕ редактированы.
+
+**Наименование волны:** заголовок раздела следует формулировке ТЗ P7.8
+(«Волна W9»); фактические порядковые номера в топологии §6 — **W10** (kb_)
+и **W11** (cnt_/vid_), т.к. `W9` уже закреплена за read-models P4.1
+(`jrn_parent_digest`/`jrn_school_analytics_daily`, §3.13/§6) — обнаружено
+при исполнении, зафиксировано как Known Deviation (не конфликт данных:
+разные таблицы, разные волны, только текстовая метка ТЗ устарела к моменту
+P7.8 относительно уже занятого W9).
+
+### 9.1 Новые домены (таблицы)
+
+**`kb_` — база знаний с наследованием** (`13_KNOWLEDGE_BASE.md` §1, педмодель
+0/1/2 §5), волна **W10**, после W1:
+
+| Таблица | Зависит от |
+|:--|:--|
+| `kb_sources` `(P7 D-1)` | `users` (W1) |
+| `kb_topics` `(P7 D-2)` | `edu_disciplines` (as-is) |
+| `kb_entries` `(P7 D-3)` | `kb_topics`, `kb_sources`, `org_regions`/`org_schools`/`org_classes` (as-is), `users` |
+| `kb_pretraining_completions` `(P7 D-4)` | `users`, `kb_topics`; `video_ref` — отложенная ссылка без FK (паттерн as-is `add_..._fk`, до появления `vid_`) |
+
+**`cnt_`/`vid_` — контент-продакшн пайплайн** (`14_CONTENT_PIPELINE.md` §1,
+FSM §3), волна **W11**, после W10 (`kb_`):
+
+| Таблица | Зависит от |
+|:--|:--|
+| `cnt_style_profiles` `(P7 D-6)` | `users`, `att_files` (as-is) |
+| `cnt_templates` `(P7 D-7)` | — |
+| `cnt_courses` `(P7 D-8)` | `kb_entries` (W10), `edu_disciplines` (as-is), `cnt_style_profiles` |
+| `cnt_modules` `(P7 D-9)` | `cnt_courses` |
+| `cnt_scripts` `(P7 D-10)` | `cnt_modules`, `cnt_templates`, `users`, `ai_tasks` (as-is) |
+| `vid_storyboards` `(P7 D-11)` | `cnt_modules`, `cnt_scripts`, `users`, `ai_tasks` |
+| `vid_scenes` `(P7 D-12)` | `vid_storyboards`, `att_files` |
+| `vid_generation_jobs` `(P7 D-13)` | `cnt_modules`, `vid_scenes`, `ai_tasks`, `vid_assets` (циклическая FK-очерёдность — `output_asset_id` nullable, заполняется после создания строки `vid_assets`; флаг на финальный аудит, см. §9.9) |
+| `vid_assets` `(P7 D-14)` | `cnt_modules`, `vid_scenes`, `vid_generation_jobs` (взаимная ссылка с предыдущей строкой) |
+| `cnt_qa_reviews` `(P7 D-15)` | `cnt_modules`, `users` |
+
+Real-time видео-tutor контур (`15_REALTIME_TUTOR.md`) **НЕ добавляет новых
+таблиц** (YAGNI, §9 дока 15) — только additive-колонки/domain-значения
+ниже (§9.2).
+
+### 9.2 Additive-колонки на as-is/v2-таблицах
+
+| Таблица | Колонка/значение | Источник |
+|:--|:--|:--|
+| `ai_sessions` | `kb_topic_id uuid? → kb_topics` | `(P7 D-5)`, `13_KNOWLEDGE_BASE.md` §7 |
+| `ai_sessions` | `realtime_media_mode str(20)? (hybrid/avatar_stream/library_assist/audio_only)` | `(P7 D-16)`, `15_REALTIME_TUTOR.md` §9 |
+| `ai_agents` | новое `code`-значение `tutor_realtime_media` | `(P7 D-17)`, `15_REALTIME_TUTOR.md` §9 |
+| `idt_consents` | новое допустимое значение `consent_type = ai_video_biometric` (domain-словарь, не DDL) | `(P7 D-18)`, `15_REALTIME_TUTOR.md` §7/§9, закрывает R-08 §c Pending Work |
+
+### 9.3 Новые `ai_agents.code` seed-строки (контент-продакшн)
+
+Регистрируются здесь как seed-данные (не DDL, `ai_agents` as-is-таблица);
+`credit_price` — кандидаты P6/P7.7, не значения этого append'а:
+`content_script_writer` · `content_video_gen` · `content_tts_gen` ·
+`content_consistency_check` · `content_assembly` (`14_CONTENT_PIPELINE.md`
+§6, §9) + `tutor_realtime_media` (§9.2 выше).
+
+### 9.4 Новые `set_`-ключи (кандидаты, реестр §3.12 не редактирован — регистрация здесь)
+
+| key | category | тип | дефолт | уровни | источник |
+|:--|:--|:--|:--|:--|:--|
+| kb.pretraining_gate_enabled | ai | bool | false | school | `13_KNOWLEDGE_BASE.md` §5/§7 |
+| content.template_rotation_window | content | int | 5 (кандидат) | school | `14_CONTENT_PIPELINE.md` §2/§9 |
+| content.default_video_provider | content | string | — (реализация) | school | `14_CONTENT_PIPELINE.md` §4/§9 |
+| content.default_tts_provider | content | string | — (реализация) | school | `14_CONTENT_PIPELINE.md` §4/§9 |
+| content.production_priority_scope | content | enum(platform_first/fifo) | platform_first (кандидат) | school | `14_CONTENT_PIPELINE.md` §6/§9 |
+| realtime_tutor.require_biometric_consent_for_avatar | ai | bool | true | school | `15_REALTIME_TUTOR.md` §7/§9 |
+| realtime_tutor.default_variant | ai | enum(hybrid/avatar_stream/library_assist) | library_assist (кандидат, R-06 §5) | school | `15_REALTIME_TUTOR.md` §3/§9 |
+
+Категория `content` — новая (не входила в перечень §3.12 на момент P4);
+регистрация новой категории — часть этого append'а, не редизайн §3.12.
+
+### 9.5 Новые enum'ы (кандидаты, каталог §4 не редактирован — регистрация здесь)
+
+| Enum | Значения | Источник |
+|:--|:--|:--|
+| KbSourceType | soviet_textbook, modern_textbook, extracted_methodology, hybrid | `13_KNOWLEDGE_BASE.md` §1.1 |
+| KbLegalStatus | unreviewed, legal_review_pending, approved, rejected | `13_KNOWLEDGE_BASE.md` §1.1 |
+| KbEntryStatus | draft, pending_moderation, published, archived | `13_KNOWLEDGE_BASE.md` §1.3 |
+| ContentModuleStatus | decomposed, scripted, storyboarded, generating, consistency_checked, assembled, qa_pending, published, rejected, archived | `14_CONTENT_PIPELINE.md` §1.4/§3 |
+| QaReviewVerdict | approved, rejected, needs_rework | `14_CONTENT_PIPELINE.md` §1.10/§3 |
+| RealtimeMediaMode | hybrid, avatar_stream, library_assist, audio_only | `15_REALTIME_TUTOR.md` §3.1 |
+
+### 9.6 Новые инварианты 59–73 (P7 — контент-движок, консолидация P7.8)
+
+Продолжение сквозной нумерации §5 (последний присвоенный номер — 58,
+DP-08). Формулировки — дословно из локальных schema-delta/«Инварианты»
+разделов доков 13–15 (не переформулированы, только пронумерованы):
+
+**`kb_` (`13_KNOWLEDGE_BASE.md` §6 a–d):**
+
+59. Легальный гейт публикации `kb_entries`: `kb_entries.status` не может
+    перейти в `published`, если связанный `kb_sources.source_type =
+    soviet_textbook` и `kb_sources.legal_status != approved` (R-08 L1/L3;
+    enforce в коде, не БД-констрейнтом).
+60. Сократ-инвариант уровня 2 (платформенный, аналог D13/`jrn_marks`): агент
+    `tutor` в режиме уровня 2 не формулирует готовое пошаговое решение —
+    только наводящие вопросы (enforcement-адресат — `11_EVAL_SAFETY.md`,
+    здесь декларация).
+61. Модерация перед публикацией: `kb_entries.status=published` требует
+    заполненных `moderated_by`+`moderated_at` — контент, читаемый детьми
+    через AI, не публикуется без ревью, даже если создан администратором
+    школы.
+62. Override не обходит 59–61: переопределение на уровне класса/школы
+    проходит те же гейты (легальность источника + модерация), что и
+    платформенный дефолт.
+
+**`cnt_`/`vid_` (`14_CONTENT_PIPELINE.md` §8 a–e):**
+
+63. Единство биллинга: ни одна `vid_generation_jobs` не существует без
+    связанного `ai_tasks` (`ai_task_id` NOT NULL) — паттерн инв. 41 (DP-06).
+64. Модерация обязательна перед публикацией: `cnt_modules.status` не
+    переходит в `published` без `cnt_qa_reviews` со `verdict=approved`
+    (enforce в сервисе FSM-перехода, child-safety-инвариант, аналог инв. 61).
+65. Консистентность через `style_profile`: любая генерационная джоба
+    (`video_gen`/`tts`) обязана резолвить `style_profile_id` через
+    `cnt_courses` — джоба без доступного style profile не стартует.
+66. Последовательность FSM не пропускается: переход `cnt_modules.status`
+    возможен только на соседний статус диаграммы (§9.1 `14_
+    CONTENT_PIPELINE.md` §3) — enforce в сервисе перехода.
+67. Легальный гейт `kb_` наследуется: курс, чей `kb_entry_id` не прошёл
+    легальный гейт публикации (инв. 59), не может производиться в
+    `published`-курс — двойной гейт (легальность источника + модерация
+    видео), оба обязательны независимо.
+
+**Real-time видео-tutor (`15_REALTIME_TUTOR.md` §8 a–f):**
+
+68. Аудио-приоритет деградации: порядок деградации всегда сохраняет
+    голосовую непрерывность первой — визуальный слой деградирует ДО того,
+    как деградирует аудио, никогда наоборот.
+69. Единство биллинга: real-time медиа-сессия без `ai_tasks`-записи
+    (`agent_code=tutor_realtime_media`) не существует как оплаченный
+    compute-расход (сессионная гранулярность, аналог инв. 63).
+70. Сократ-инвариант наследуется без изменений: видео не меняет инв. 60 —
+    агент `tutor` в real-time-режиме так же не выдаёт готовое решение по
+    шагам; видео — форма подачи, не смена педагогической философии.
+71. Лестница деградации не пропускает ступени: переход `media_mode`
+    возможен только на соседнюю ступень (`15_REALTIME_TUTOR.md` §3.2) —
+    аналог инв. 66.
+72. Биометрическое согласие — потолок на старте: сессия не стартует выше
+    `library_assist`, если `idt_consents(consent_type=ai_video_biometric)`
+    не подтверждено для ученика — независимо от тира/сети (согласие —
+    юридический гейт, проверяется ДО сетевой/стоимостной логики).
+73. Полный live-generative-video не реализуется: буквальное прочтение
+    «новый видеоряд под каждую реплику» — вне архитектуры контура (R-06
+    NO-GO-на-2026); попытка обойти через кастомную генерацию — нарушение
+    вердикта, эскалация, не тихая реализация.
+
+### 9.7 Топологическая проверка (P7.8, паттерн P4.2 §6)
+
+`kb_sources`/`kb_topics`→as-is (W1-доступно) ✅; `kb_entries`→`kb_topics`+
+`kb_sources` (та же волна W10, порядок внутри волны: sources/topics→entries)
+✅; `kb_pretraining_completions`→`kb_topics` (W10), `video_ref` без FK
+(отложенная ссылка, не нарушение) ✅; `cnt_style_profiles`→as-is (W11-старт)
+✅; `cnt_courses`→`kb_entries` (W10, предшествует W11) ✅; `cnt_modules`→
+`cnt_courses` (та же волна) ✅; `cnt_scripts`→`cnt_modules`+`cnt_templates`
+(та же волна) ✅; `vid_storyboards`→`cnt_scripts` (та же волна) ✅;
+`vid_scenes`→`vid_storyboards` (та же волна) ✅; `vid_generation_jobs`↔
+`vid_assets` — циклическая (флаг §9.9, не топологический разрыв — обе
+таблицы одной волны W11, порядок строк внутри транзакции — деталь
+реализации) ✅; `cnt_qa_reviews`→`cnt_modules` (та же волна) ✅. Additive-
+колонки §9.2 — все FK-цели (`kb_topics` W10, `ai_agents`/as-is, `idt_
+consents`/as-is) доступны к моменту миграции. 0 нарушений форвард-
+referencing среди новых целей P7.
+
+### 9.8 Маппинг на стандарты (дополнение §7)
+
+`kb_`/`cnt_`/`vid_` — прямого аналога в Ed-Fi/OneRoster 1.2 нет (контент-
+движок и производство видео — вне охвата стандартов учёта успеваемости);
+не блокирует §7 экспорт (маппинг §7 касается учётных сущностей, не
+контент-продакшна).
+
+### 9.9 Флаг на финальный аудит программы (паттерн P5.4/D24)
+
+Весь append §9 — новая целина без прецедента в v1/v2-схеме до P7, флагуется
+на финальный аудит (P8/G7, Fable/xhigh):
+
+1. Циклическая FK `vid_generation_jobs.output_asset_id ↔ vid_assets.
+   generation_job_id` — порядок создания строк в одной транзакции/
+   двухфазная запись (реализационная деталь, не архитектурный порок).
+2. Проверка резолюции `kb_` §2 (`13_KNOWLEDGE_BASE.md`) на непротиворечивость
+   с инв. 8/11 «платформенный минимум не ослабляется» — kb_ трактует минимум
+   иначе (два независимых измерения geo+возраст, не однородная иерархия
+   `set_`), нуждается в свежей проверке в контексте всей консолидированной
+   схемы.
+3. Механизм `bil_credit_accounts.holder_type`-расширения под платформенного
+   держателя batch-производства (P7.7 §6.1) — не решён, реализация.
+4. Известный label-конфликт волны W9 (§9, шапка раздела) — зафиксирован, не
+   исправлен переименованием заголовка (Known Deviation P7.8).
+5. Зависимость от нерешённого запроса-кандидата #7 к LOQUM-плану (транспорт
+   видео-трека, `15_REALTIME_TUTOR.md` §5) — ожидается не потребует пересмотра
+   `ai_sessions.realtime_media_mode`, финальный аудит должен подтвердить.
+
+## 10. Phasing impact для P8 (самодостаточный вход фазирования)
+
+Читается P8-исполнителем ВМЕСТЕ со Status Board (`plan.md` §4), без
+повторного чтения прозы P7.1–P7.7/доков 13–15 — эта секция самодостаточна.
+
+**Новые волны реализации, добавленные контент-движком:** W10 (`kb_`, база
+знаний с наследованием) и W11 (`cnt_`/`vid_`, контент-продакшн пайплайн) —
+§9.1/§9.7 выше. Real-time видео-tutor контур НЕ добавляет волну (только
+additive-колонки на as-is/v2 таблицах, §9.2) — реализуется как feature-флаг
+поверх `ai_sessions`/`ai_tasks`/`09_VOICE_LOOP.md`, не отдельная миграция-
+веха.
+
+**Зависимости между новыми волнами и existing W1–W9:**
+- W10 (`kb_`) зависит только от W1 (`set_`/`org_`) + as-is `edu_
+  disciplines`/`org_regions`/`org_schools`/`org_classes` — может начаться
+  СРАЗУ после W1, параллельно W2–W9 (не блокирует и не блокируется журналом/
+  биллингом).
+- W11 (`cnt_`/`vid_`) зависит от W10 (`kb_entries`) + W7 (`ai_tasks`, каждая
+  генерация-джоба = запись) — не может начаться раньше обеих.
+- Real-time tutor (additive) зависит от W11 (`vid_assets` — fallback-
+  библиотека для лестницы деградации `library_assist`), W7 (`ai_sessions`/
+  `ai_tasks`), as-is `idt_consents` (`ai_video_biometric`-значение) — самая
+  поздняя точка контент-движка по реализации.
+
+**Feasibility-гейты (из R-06), которые волны НЕ снимают:** W10/W11 (batch-
+производство) НЕ зависят от вердикта R-06 (batch, не real-time) — реализуемы
+независимо от judgement по real-time видео. Real-time tutor ЗАВИСИТ от R-06
+`GO-с-деградацией`: волна реализуется с `library_assist`-дефолтом (не
+блокируется отсутствием production-grade avatar-стриминга); `avatar_stream`/
+`hybrid`-режимы — future-веха за отдельным entitlement (P7.7 §6.3 п.1), не
+часть MVP-волны.
+
+**Порядок предлагаемой фазы реализации (не решение, вход для P8 plan-design):**
+(1) W10 kb_ (можно параллельно репетиторству/журналу) → (2) W11 cnt_/vid_
+batch-пайплайн (после W10 + W7) → (3) real-time tutor additive-features
+(после W11 + W7, `library_assist`-first, avatar/hybrid — отдельная веха
+after MVP) → (4) ценовые/entitlement-решения §5.8+§6.5 `12_MONETIZATION.md`
+эскалируются основателю ДО коммита сроков W11/real-time (COGS-риск §6.4 —
+`12_MONETIZATION.md`, avatar-режим количественно ломает §5.3 маржу при
+заметной utilization).
+
+**Открытые решения основателя, блокирующие финальный P8-график (не
+блокирующие сам факт волн W10/W11):** сводный список §5.8 `12_
+MONETIZATION.md` (14 позиций #1–14, включая #10–14 видео-специфичные) +
+4 юр-риска R-08 (L1/L3/L9/частично L6, внешний юрист) + holder-механизм
+платформенного account'а (§9.9 п.3 выше).
