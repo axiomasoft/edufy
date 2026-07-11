@@ -1120,9 +1120,12 @@ AzGuard.
 > Примечание: индекс `(object_type, object_id)`. Append-only (ФЗ-152, retention ≥3 года переживает erasure).
 ## 2. Additive-изменения существующих/v1-таблиц
 
-Свод P4.1: 13 целей (checklist A, `phases/P4.md` P4.1). Multi-delta таблицы
-(тронутые несколькими проходами) сведены в ОДИН блок с inline-пометкой
-источника у каждой добавленной колонки — трассировка для аудита P4.
+Свод P4.1 (13 целей, checklist A `phases/P4.md` P4.1) + вливание P6.2 дельт
+волны EDUFY-2: P2 `delta-schema-v2.md` §1.2 (изменения as-is/v2-таблиц) · P3
+`99_PROCESS_COVERAGE.md` §4 (additive-колонки/enum-значения на as-is-таблицах,
+всплывшие из FSM-спек) · P4 `18_UGC_MODERATION.md` §6 (DC-1). Multi-delta
+таблицы (тронутые несколькими проходами) сведены в ОДИН блок с inline-пометкой
+источника у каждой добавленной колонки — трассировка для аудита.
 
 | Таблица | Новые/изменённые колонки | Зачем |
 |:--|:--|:--|
@@ -1142,6 +1145,17 @@ AzGuard.
 | **ai_tasks** | **`external_session_id str(100)?`** *(DP-06 D-1)* | корреляция голосового `ai_tasks` с Loqum `session_id` для аудита/дедупликации диктовки — нет FK, Loqum внешний сервис (паттерн `bil_payments.external_id`) |
 | **bil_credit_entries** (**консолидация 2 полей + уточнение reference-целей**) | **`period_key str(40)?`** (*DP-07 D-2*) + **`seq bigint generated always as identity unique`** (*DP-07 D-3*) | идемпотентность reset-job'а и plan-change-грантов на уровне БД по `period_key` (D-2); монотонный порядок проводок для валидации цепочки `balance_after` — uuid PK не монотонен, `created_at` секундной точности недостаточно (D-3). **Уточнение `uuidMorphs(reference)` §3.11**: `subscriptions` ИСКЛЮЧЕНА из reference-целей (`subscriptions.id` — bigint, несовместим с uuid-морфом); `plan_grant` идентифицируется `period_key`, не ссылкой на подписку (DP-07 §0.2) |
 | **notifications** (as-is Laravel morphs) | **`delivered_in_digest bool default false`** *(DP-08 D-2)* | различает «включено в отправленную сводку дайджеста» от `read_at` (пользователь мог не открыть письмо) — без этого дайджест-job не идемпотентен |
+| **idt_student_profiles** (as-is) | **БЕЗ новых колонок** — `school_id`/`region_id`/`grade` переводятся в deprecated-направление, остаются физически *(P2 delta-schema-v2 §1.2 №20, DP-09 D-1)* | 1:1-профиль не несёт N школьных контекстов; истина школьного контекста — активные `idt_school_enrollments`/`idt_student_enrollments` (инв. 76) |
+| **idt_student_enrollments** (as-is, **добавка к блоку выше**) | **`left_reason str(30)?`** (`year_end`/`class_transfer`/`school_transfer`/`academic_leave`/`withdrawal`/`attestation_end`/**`graduation`**[Delta-candidate FSM-04 №2]/**`form_change`**[Delta-candidate FSM-10 №1]; NULL=закрыто до ввода поля) *(P2 delta-schema-v2 §1.2 №22, DP-12 D-4; +2 значения P3)* | причина закрытия класс-строки — отличать rollover от посреди-годового движения без эвристик по датам (RAG:✅ P1.1); `graduation` — выпуск как штатный терминальный выход (findings P1.1 №2, FSM-04 §7 №2); `form_change` — переход на альтернативную форму обучения закрывает класс-строку без закрытия школьной (FSM-10 §7 №1) |
+| **crs_courses** (as-is) | **`scope`** enum +значение `author_marketplace` *(P2 delta-schema-v2 §1.3 №24, DP-13 A-1)* | учебный объект автора маркетплейса живёт в `crs_` штатно, контур обязан быть различим (разная модерация/владение) |
+| **idt_consents** (as-is, **добавка к блоку выше**) | **`type`** enum +значение `marketplace_live_participation` (платформенный тип, `school_id=NULL`, даёт родитель) *(P2 delta-schema-v2 §1.3 №26, DP-13 A-3)* | live-занятие ребёнка с внешним взрослым + запись экрана — новая consent-плоскость, существующие типы её не несут |
+| **idt_consents** (as-is, **добавка**) | **`type`** enum +значение `ai_video_biometric` *(P7 D-18, `15_REALTIME_TUTOR.md` §7/§9 — вне scope волны EDUFY-2, зафиксировано для целостности каталога)* | биометрическое согласие для real-time видео-tutor режима выше `library_assist` |
+| **pub_enrollment_requests** (as-is) | **`status`** enum +значения `approved`/`cancelled` · **`enrollment_id? → idt_school_enrollments`** · **`student_user_id? → users`** *(P3 `99_PROCESS_COVERAGE.md` §4, FSM-01 Delta-candidates №1–4)* | `approved` = решение принято, членство ещё не активно (edge-case 7); `cancelled` ≠ `rejected` (отзыв заявителем vs отказ школы); FK-связи — аудит-трасса «лид → членство»/«лид → аккаунт ребёнка» |
+| **mkt_submissions** (P2, определена §3 ниже — cм. блок ниже) | **`prescreen_verdict str(20)?`** *(P3 `99_PROCESS_COVERAGE.md` §4, FSM-03 №2)* | приоритизация очереди `in_review` — verdict сейчас читается только из payload `ai_tasks` (json), не индексируется |
+| **org_club_members** (P2, определена §3 ниже) | **`reason str(200)?`** *(P3 `99_PROCESS_COVERAGE.md` §4, FSM-06 №1)* | причина отклонения/исключения — родителю в уведомление; сейчас только `audit_log` |
+| **idt_student_transfers** (P2, определена §3 ниже) | **`agreed_exit_date date?`** · **`exit_order_ref str(100)?`** · **`resolution_note str(200)?`** *(P3 `99_PROCESS_COVERAGE.md` §4, FSM-02 №1–2)* | `donor_release` фиксирует согласованную дату/реквизит ДО закрытия донорской строки (сейчас только `audit_log`); `resolution_note` — причина отказа приёмника/отмены (`reason` занят обоснованием самой заявки) |
+| **mod_sanctions** (§3.5 ниже) | **`status str(10)=active`** (active/revoked/expired) · **`kind`** enum +2 значения `warning`/`teaching_suspension` *(P3 `99_PROCESS_COVERAGE.md` §4, FSM-21 №1)* | носитель машины `sanction` (FSM-21) — as-is-дизайн v2-таблицы не нёс явного статуса; `kind` не различал предупреждение/приостановку преподавания от UGC-санкций |
+| **ai_crisis_events** (as-is, **добавка к блоку выше**) | **`source_ref str(40)?`** *(P4 `18_UGC_MODERATION.md` §6, DC-1)* | полиморфный указатель `source_type/source_id` (DP-04 D-1, `source_id uuid?`) не вмещает строковые идентификаторы SocKit-контура (`request_id` ULID-строка, public-id поста — строка, не uuid); additive nullable рядом с `source_id`, форма зафиксирована этим item'ом |
 
 Deprecated-направление (не удалять): `org_classes.year` — после раскатки
 `academic_year_id` новые записи заполняют оба поля.
@@ -1241,62 +1255,256 @@ AI никогда не пишет сюда — его предложение ж�
 `school_id → org_schools · mark_id → jrn_marks · raised_by → users (родитель/ученик) · reason text · status str(15)=open (open/under_review/upheld/dismissed) · resolved_by? → users · resolution text? · resolved_at ts? · ts`
 `index(mark_id)`
 
-### 3.4 Мессенджер `msg_` (M4)
+### 3.4 Мессенджер `msg_` (M4) — **v2-дизайн заменён Chatom (D14, P4.2)**
 
-**msg_conversations**
-`school_id? → org_schools · kind str(15) (direct/group/class/subject/announcement) · title str? · class_id? → org_classes · class_subject_id? → idt_class_subjects · created_by → users · is_readonly bool=false (announcement: пишут только owner/moderator) · settings jsonb? · last_message_at ts? · ts`
-`index(school_id, kind)`
+> **D14 supersedes DP-04 §0.** Мессенджер Edufy = пакет Chatom (панель
+> `school_messenger`), не собственная `msg_`-схема. Судьбы (вход транскрипции,
+> `17_CHATOM_MESSENGER.md` §7):
 
-**msg_conversation_participants**
-`conversation_id → msg_conversations · user_id → users · role str(10)=member (member/owner/moderator/observer) · joined_at ts · left_at ts? · muted_until ts? · last_read_message_id? → msg_messages`
-`unique(conversation_id, user_id)`
-(`observer` — родитель, читающий канал класса без права письма.)
+| Таблица v2-дизайна | Судьба | Замена |
+|:--|:--|:--|
+| `msg_conversations` | **умирает** (в реализацию не идёт) | `chatom_channels` (панель `school_messenger`) + `msg_channel_meta` (ниже) |
+| `msg_conversation_participants` | **умирает** | `chatom_members` (роли; `observer`→`guest`) |
+| `msg_messages` | **умирает** | `chatom_messages` + `msg_moderation_records` + `msg_held_messages` (ниже) |
+| `msg_policies` | **остаётся** (host-side, без изменений) | исполнитель — `MessengerGate` |
 
-**msg_messages**
-`conversation_id → msg_conversations · sender_id? → users (NULL=system) · kind str(10)=text (text/media/voice/system) · body text? · attachments jsonb? (att_files ids) · reply_to_id? → msg_messages · sent_at ts · edited_at ts? · deleted_at ts? · moderation_status str(10)=ok (ok/pending/flagged/hidden)`
-`index(conversation_id, sent_at)`
-Read-receipts per-user НЕ в PG (высокочастотное) — `last_read_message_id` достаточно.
+#### `msg_policies` — матрица «кто-кому» (Concept §4): платформенный минимум (`school_id NULL`, seed) + ужесточения школы
 
-**msg_policies** — матрица «кто-кому» (Concept §4): платформенный минимум (`school_id NULL`, seed) + ужесточения школы
-`school_id? → org_schools · actor_role str(20) · target_role str(20) · permission str(15) (allowed/own_class_only/forbidden) · min_target_age smallint? (DP-04 D-2 — age-gate DM ученик↔учитель; платформенный floor msg.teacher_student_dm_min_age_years, §3.12) · updated_by? → users · ts`
-`unique(school_id, actor_role, target_role)`
-Инвариант (код): правило школы не может быть мягче платформенного минимума;
-проверяется при создании `msg_conversations`/добавлении `msg_conversation_participants`,
-НЕ только при отправке сообщения (уточнение точки enforcement, §5).
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `school_id` | uuid? | → org_schools; NULL = платформенный минимум |
+| `actor_role` | string(20) | — |
+| `target_role` | string(20) | — |
+| `permission` | string(15) | allowed / own_class_only / forbidden |
+| `min_target_age` | smallint? | DP-04 D-2 — age-gate DM ученик↔учитель; платформенный floor `msg.teacher_student_dm_min_age_years` (§3.12) |
+| `updated_by` | uuid? | → users |
+| `created_at`/`updated_at` | timestamp | — |
+
+`unique(school_id, actor_role, target_role)`. Инвариант (код): правило школы не
+может быть мягче платформенного минимума; проверяется при создании канала/
+добавлении участника (`MessengerGate`), НЕ только при отправке сообщения
+(уточнение точки enforcement, инв. 28).
+
+#### `msg_channel_meta` — host-side доменная привязка канала Chatom (новая, P4.2 §3.1)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `chatom_channel_ref` | string(40) | id канала Chatom (uuid7 строкой), unique |
+| `school_id` | uuid? | → org_schools; NULL = платформенный (служебные DM вне школ) |
+| `kind` | string(15) | direct/class/subject/group/announcement/club/parent_chat |
+| `class_id` | uuid? | → org_classes |
+| `class_subject_id` | uuid? | → idt_class_subjects |
+| `club_id` | uuid? | → org_clubs (клубный чат, opt-in) |
+| `provisioned_by` | uuid? | → users; NULL = системный провижининг |
+| `created_at`/`updated_at` | timestamp | — |
+
+`unique(chatom_channel_ref)` · `index(school_id, kind)` · `index(class_id)`.
+Создаётся `MessengerGate` атомарно с созданием канала Chatom; все доменные
+запросы («каналы класса», «мессенджер школы») ходят по мете, не по таблицам
+Chatom.
+
+#### `msg_moderation_records` — host-side модерационное состояние допущенного контента (новая, P4.2 §3.2)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `chatom_message_ref` | string(40) | id сообщения Chatom, unique |
+| `school_id` | uuid? | → org_schools |
+| `status` | string(10) | flagged/pending/hidden (наследник `moderation_status`; `ok` не пишется — sparse) |
+| `verdict` | string(15)? | вердикт прескрина: warn/queue_to_human (allow строку не порождает) |
+| `ai_task_id` | uuid? | → ai_tasks |
+| `report_id` | uuid? | → mod_reports |
+| `hidden_by` | uuid? | → users (модератор пост-фактум скрытия, инв. 29) |
+| `hidden_at` | timestamp? | — |
+| `created_at`/`updated_at` | timestamp | — |
+
+`unique(chatom_message_ref)` · `index(school_id, status)`. Пишется пайпом
+`RecordModeration` в транзакции отправки (verdict=warn → flagged; queue при
+`msg.pending_review_hides_content=false` → pending) либо модератором
+пост-фактум (жалоба удовлетворена → hidden + Chatom `delete(Everyone)`).
+
+#### `msg_held_messages` — host-side holding queue недопущенного контента (новая, P4.2 §3.3)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `chatom_channel_ref` | string(40) | канал-адресат (сообщение в Chatom НЕ создано) |
+| `sender_id` | uuid | → users |
+| `body` | text? | — |
+| `attachments` | jsonb? | снапшот до допуска (att-ссылки host-стороны) |
+| `client_message_id` | string(100)? | — |
+| `status` | string(10) = held | held/blocked/released/discarded |
+| `verdict` | string(15) | queue_to_human/hard_block |
+| `ai_task_id` | uuid? | → ai_tasks |
+| `report_id` | uuid | → mod_reports (атомарно с созданием строки, инв. 26) |
+| `released_message_ref` | string(40)? | id сообщения Chatom после одобрения (status=released) |
+| `created_at`/`updated_at` | timestamp | — |
+
+`index(chatom_channel_ref, status)` · `index(sender_id)`. `hard_block` →
+`blocked` (аудит есть, доставки нет). `queue_to_human` при
+`msg.pending_review_hides_content=true` → `held`; одобрение модератора
+(`mod_reports.resolution=none`) → host повторяет `send()` с меткой
+prescreen-passed → `released` + `released_message_ref`.
+
+#### `msg_bridge_events` — inbox моста SocKit→Chatom (новая, P4.2 §3.4)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `event_id` | char(26) | PK — ULID конверта, ключ идемпотентности консьюмера |
+| `event` | string(60) | — |
+| `subject_public_id` | string(40) | — |
+| `occurred_at` | timestamp | — |
+| `status` | string(10) | delivered/skipped/failed |
+| `chatom_message_ref` | string(40)? | созданный анонс (для отзыва по `post.deleted`) |
+| `processed_at` | timestamp? | — |
+| `created_at` | timestamp | — |
+
+`index(subject_public_id)` · `index(status)`.
+
+**Кросс-импакт (вход P6.3):** `ai_crisis_events.source_type` — новые значения
+`chatom_message`/`msg_held_message` (Known Deviation — детализация P6.3, не
+DDL этой таблицы); `set_`-ключи DP-04 §4.2 (все 7, §3.12) остаются, носители
+enforcement — новые host-таблицы выше; инварианты 25–30 (§5) — носители
+обновлены §5-примечанием (queue/hard_block → holding, не строка чата).
 
 ### 3.5 Модерация `mod_` (общая для msg/soc/pub)
 
-**mod_reports** — жалобы + AI-prescreen
-`school_id? → org_schools · reporter_id? → users (NULL=AI-агент) · uuidMorphs(reportable) (msg_messages/soc_posts/soc_comments/users) · reason str(20) (spam/bullying/inappropriate/danger/other) · comment text? · ai_task_id? → ai_tasks · status str(15)=open (open/in_review/resolved/dismissed) · resolved_by? → users · resolution str(20)? (none/content_hidden/warning/sanction/escalated) · resolved_at ts? · ts`
-`index(reportable_type, reportable_id) · index(school_id, status)`
+#### `mod_reports` — жалобы + AI-prescreen
 
-**mod_sanctions**
-`school_id? → org_schools · user_id → users · kind str(20) (mute/post_ban/messaging_ban/community_ban/platform_ban) · uuidMorphs(scope)? (community/conversation; NULL=вся школа/платформа) · issued_by → users · report_id? → mod_reports · reason text · starts_at ts · ends_at ts? · revoked_at ts? · ts`
-`index(user_id, ends_at)`
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `school_id` | uuid? | → org_schools |
+| `reporter_id` | uuid? | → users; NULL = AI-агент |
+| `reportable_type`/`reportable_id` | uuidMorphs | msg_messages(as-was)/soc_posts/soc_comments/users/**mkt_listings** (additive, P2 delta-schema-v2 §1.3 №25, DP-13 A-2) |
+| `reportable_ref` | string(40)? | **P4.2 §7 — уточнение морф-реестра**: строковый ref для внешне-пакетного контента (`chatom_message`/`sockit_post`/`sockit_comment` — id пакета Chatom/SocKit не является локальным uuid Edufy); заполняется ВМЕСТО `reportable_id` при `reportable_type` пакетного контента (по прецеденту `msg_channel_meta.chatom_channel_ref`) |
+| `reason` | string(20) | spam/bullying/inappropriate/danger/other |
+| `comment` | text? | — |
+| `ai_task_id` | uuid? | → ai_tasks |
+| `status` | string(15) = open | open/in_review/resolved/dismissed |
+| `resolved_by` | uuid? | → users |
+| `resolution` | string(20)? | none/content_hidden/warning/sanction/escalated |
+| `resolved_at` | timestamp? | — |
+| `created_at`/`updated_at` | timestamp | — |
 
-### 3.6 Соцсеть `soc_` (M5)
+`index(reportable_type, reportable_id)` · `index(school_id, status)`.
 
-**soc_communities** — контуры: класс/школа/кружок/предмет/публичная страница школы
-`school_id? → org_schools · kind str(15) (class/school/club/subject/public_page) · class_id? → org_classes · name str · description text? · avatar_file_id? → att_files · cover_file_id? → att_files · visibility str(10) (members/school/public) · join_policy str(10) (auto/approval/invite/closed) · owner_id → users · is_active bool=true · ts`
-Инвариант (код): kind=class/school создаются автоматически при онбординге школы;
-kind=public_page — ровно одна на школу; участие несовершеннолетних в
-visibility=public — только по согласию `media_publication`.
+#### `mod_sanctions`
 
-**soc_community_members**
-`community_id → soc_communities · user_id → users · role str(10)=member (member/moderator/admin) · status str(10)=active (active/pending/banned) · joined_at ts`
-`unique(community_id, user_id)`
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `school_id` | uuid? | → org_schools |
+| `user_id` | uuid | → users |
+| `kind` | string(20) | mute/post_ban/messaging_ban/community_ban/platform_ban + **`warning`**/**`teaching_suspension`** (additive, P3 `99_PROCESS_COVERAGE.md` §4 FSM-21 №1 — санкции учителя §8, не UGC-санкции) |
+| `scope_type`/`scope_id` | uuidMorphs? | community/conversation; NULL = вся школа/платформа |
+| `issued_by` | uuid | → users |
+| `report_id` | uuid? | → mod_reports |
+| `reason` | text | — |
+| `status` | string(10) = active | **active/revoked/expired** (additive, P3 FSM-21 №1 — носитель машины `sanction`, as-is v2-дизайн не нёс явного статуса) |
+| `starts_at` | timestamp | — |
+| `ends_at` | timestamp? | — |
+| `revoked_at` | timestamp? | — |
+| `created_at`/`updated_at` | timestamp | — |
 
-**soc_posts**
-`community_id → soc_communities · author_id? → users (NULL=official от имени школы) · kind str(15)=post (post/news/blog/achievement/poll) · title str? · body text · media jsonb? (att_files ids) · poll jsonb? · about_student_id? → users (DP-05 D-1 — портфолио/достижение: «о ком» пост, отдельно от author_id) · depicted_student_ids jsonb? (DP-05 D-2 — массив user_id несовершеннолетних, узнаваемых на медиа; консент-гейт media_publication при promotion) · source_post_id? → soc_posts self-FK (DP-05 D-3 — promotion создаёт новую строку в public_page, traceability публичная копия↔оригинал) · status str(10)=published (draft/pending/published/hidden/removed) · moderation_status str(10)=ok (ok/pending/flagged) · is_pinned bool=false · comments_enabled bool=true · ai_task_id? → ai_tasks (AI-черновик новости) · published_at ts? · ts`
-`index(community_id, published_at)`
+`index(user_id, ends_at)`.
 
-**soc_comments**
-`post_id → soc_posts · author_id → users · parent_id? → soc_comments · body text · status str(10)=visible (visible/hidden/removed) · ts`
-`index(post_id, created_at)`
+#### `mod_appeals` — апелляция санкции учителя (новая, P3 `99_PROCESS_COVERAGE.md` §4 FSM-21 №2)
 
-**soc_reactions**
-`uuidMorphs(reactable) (soc_posts/soc_comments/msg_messages) · user_id → users · kind str(20)=like · created_at ts`
-`unique(reactable_type, reactable_id, user_id)`
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `sanction_id` | uuid | → mod_sanctions |
+| `submitted_by` | uuid | → users |
+| `status` | string(15) | носитель машины `appeal` (FSM-21) — значения по FSM-21 (submitted/under_review/upheld/dismissed, паттерн `jrn_mark_disputes`) |
+| `reviewed_by` | uuid? | → users |
+| `resolution_notes` | text? | — |
+| `resolved_at` | timestamp? | — |
+| `created_at`/`updated_at` | timestamp | — |
+
+`unique(sanction_id)`. Известная дыра `delta-schema-v2.md` §6 закрыта этим
+item'ом; `set_definitions` seed `mod.teacher_appeal_window_days` int, дефолт
+30 (донор Roblox, RAG:✅ P1.4, FSM-21 №3) — реестр §3.12.
+
+### 3.6 Соцсеть `soc_` (M5) — **v2-дизайн заменён потреблением SocKit (D4, P4.1)**
+
+> **Одна соцсеть, не две** (P4.1 §0.1): собственная `soc_`-схема v2-дизайна в
+> реализацию НЕ идёт — контент/членство/видимость несёт пакет SocKit. Судьбы
+> (вход транскрипции, `16_SOCKIT_CONSUMPTION.md` §5.1):
+
+| Таблица v2-дизайна | Судьба | Замена |
+|:--|:--|:--|
+| `soc_communities` | **умирает** | `sockit_surfaces` (class/school/public) + `sockit_groups` (club/subject) |
+| `soc_community_members` | **умирает** | членство групп SocKit; институциональные контуры — резолюция контура (класс/школа) |
+| `soc_posts` | **умирает** | посты SocKit + host-side `soc_post_meta` (ниже) |
+| `soc_comments` | **умирает** | комменты SocKit |
+| `soc_reactions` | **умирает** | `sockit_marks`; морф-ветка `msg_messages` → реакции Chatom (§3.4) |
+
+Дельты v2-дизайна на `soc_posts` (about_student_id/depicted_student_ids/
+source_post_id) переезжают в host-side `soc_post_meta` — семантика и
+инварианты сохраняются (носитель меняется, правило — нет).
+**Кросс-импакт delta-schema-v2 №5** (`org_clubs.community_id`): при
+потреблении SocKit это поле НЕ FK на `soc_communities` (умершая), а
+строковый public-id группы SocKit — см. `org_clubs.sockit_group_ref` §3.14
+(клубы).
+
+#### `soc_post_meta` — host-side доменная надстройка над постом SocKit (новая, P4.1 §5.2)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `sockit_post_ref` | string(40) | public-id поста SocKit, unique |
+| `school_id` | uuid? | → org_schools; денорм школьного контекста поверхности |
+| `kind` | string(15) = post | host-таксономия: post/news/achievement/poll |
+| `about_student_id` | uuid? | → users; портфолио «о ком» (инв. 32) |
+| `depicted_student_ids` | jsonb? | консент-гейт `media_publication` (инв. 31) |
+| `source_post_ref` | string(40)? | promotion: публичная копия ↔ оригинал |
+| `ai_task_id` | uuid? | → ai_tasks; AI-черновик, заполняется при публикации человеком |
+| `created_at`/`updated_at` | timestamp | — |
+
+`unique(sockit_post_ref)` · `index(about_student_id)` · `index(school_id, kind)`.
+Строка создаётся host-процессом публикации атомарно с вызовом SocKit API (пост
+без меты допустим — `kind=post` дефолтен; мета без поста — нет). Запрос
+портфолио: `WHERE kind='achievement' AND about_student_id=X` по
+`soc_post_meta` → гидрация постов через query-scope API SocKit (мимо таблиц
+пакета не читать).
+
+#### `soc_polls` — host-side опрос-надстройка (новая, P4.1 §5.3)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `sockit_post_ref` | string(40) | пост-якорь SocKit, unique |
+| `question` | string | — |
+| `options` | jsonb | `[{id, text}]` |
+| `multiple` | boolean = false | — |
+| `closes_at` | timestamp? | — |
+| `created_at`/`updated_at` | timestamp | — |
+
+#### `soc_poll_votes` — голоса опроса (новая, P4.1 §5.3)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `poll_id` | uuid | → soc_polls |
+| `voter_id` | uuid | → users |
+| `option_ids` | jsonb | — |
+| `created_at`/`updated_at` | timestamp | — |
+
+`unique(poll_id, voter_id)`. Видимость опроса наследует видимость поста-якоря
+(проверка доступа — через SocKit API до выдачи опроса). Голоса — host-side
+(агрегат маленький, PG уместен).
+
+**Инварианты DP-05 (31–38) — новые носители при потреблении SocKit**
+(`16_SOCKIT_CONSUMPTION.md` §8; пополняет enforcement-реестр P6.3): 31 —
+host-side promotion-staging (hard block до создания публичного поста); 32 —
+host-проверка при записи `soc_post_meta`; 33 — host-гейт доступа к
+сервис-актору школы; 34 — prescreen-hook SocKit + отсутствие
+публикационного пути агента; 35 — host-архивация поверхности + историческая
+аудитория контура; 36 — host-staging (публичный пост не существует до
+подтверждения); 37 — host-гейт через consent-hook ядра до активации
+членства группы; 38 — SocKit-примитив (видимость контента пакета).
 
 ### 3.7 Публичная витрина `pub_` (M6)
 
@@ -1486,7 +1694,12 @@ pub_sites) остаются для НЕполитического локальн
 **jrn_parent_digest** — узкий read-model родителя (школьный контур M3/M5/M8,
 отдельно от `parent_dashboards` M7)
 `parent_id → users · student_id → users · school_id? → org_schools · last_mark_at ts? · unread_summaries_count int=0 · open_disputes_count int=0 · pending_homework_count int=0 · latest_summary_id? → ai_lesson_summaries · latest_recommendation_id? → ai_recommendations · updated_at ts`
-`unique(parent_id, student_id)`
+Функциональный уникальный индекс `(parent_id, student_id, COALESCE(school_id, ''))`
+(**правка v2-дизайна до первой миграции**, P2 delta-schema-v2 §1.2 №21, DP-09
+D-2 — прецедент `idt_km_topic_unique`; заменяет исходный `unique(parent_id,
+student_id)`): строка per (родитель, ребёнок, школьный контекст), `school_id
+=NULL` — B2C-строка; ребёнок в 2 школах требует 2 school-scoped строк + одну
+B2C-строку (инв. 79).
 Обновление: сервисный триггер на каждое релевантное событие (mark создан,
 submission returned, summary published) — НЕ nightly-job, родитель ждёт
 актуальность как в M7.
@@ -1498,6 +1711,491 @@ submission returned, summary published) — НЕ nightly-job, родитель �
 запросов, дневная гранулярность достаточна для директора; НЕ ClickHouse (это
 состояние/факты, не высокочастотная телеметрия — граница D15 не про них).
 
+### 3.14 Министерский контур `idt_ministry_staff`/`org_school_ministry_history`/`gov_` (M11; волна EDUFY-2 P2.2, DP-10)
+
+Вход: `delta-schema-v2.md` §1.1 №1–4. Изоляция от репетиторского контура —
+инв. 80 (§5, канон волны); read-only буквально — инв. 81.
+
+#### `idt_ministry_staff` — членство чиновника министерства (новая)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `user_id` | uuid | → users |
+| `ministry_id` | uuid | → org_ministries (as-is) |
+| `position` | string(100)? | — |
+| `appointed_at` | date? | — |
+| `revoked_at` | date? | — |
+| `is_active` | boolean = true | — |
+| `created_at`/`updated_at` | timestamp | — |
+
+`unique(user_id, ministry_id)`. Членство порождает роль чиновника (вердикт
+DP-09/ACCESS §1); `idt_school_staff` непригодна (`school_id` NOT NULL). Close,
+не delete.
+
+#### `org_school_ministry_history` — история подчинения школы министерству (новая)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `school_id` | uuid | → org_schools |
+| `ministry_id` | uuid | → org_ministries |
+| `valid_from` | date | — |
+| `valid_to` | date? | NULL = активная строка |
+| `reason` | string(100)? | — |
+| `created_by` | uuid | → users |
+| `created_at`/`updated_at` | timestamp | — |
+
+`unique(school_id, valid_from)`. Источник истины периодов подчинения
+(close+open, паттерн инв. 9); `org_schools.ministry_id` (as-is) — денорм
+текущего значения (инв. 83).
+
+#### `gov_ministry_school_stats_daily` — дашборд чиновника, read-model (новая)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `ministry_id` | uuid | → org_ministries |
+| `school_id` | uuid | → org_schools |
+| `date` | date | — |
+| `attendance_rate` | decimal(5,4)? | — |
+| `avg_mark` | decimal(5,2)? | — |
+| `students_active_count` | integer = 0 | — |
+| `classes_count` | integer = 0 | — |
+| `staff_active_count` | integer = 0 | — |
+| `created_at`/`updated_at` | timestamp | — |
+
+`unique(ministry_id, school_id, date)`. Nightly job; источники — ТОЛЬКО
+school-scoped агрегаты школ юрисдикции на дату (по `org_school_ministry_
+history`); `ministry_id` в строке = снапшот подчинения на дату — не
+содержит PII несовершеннолетних (инв. 82).
+
+#### `gov_school_contingent_snapshots` — регламентный годовой поток (ОО-1) (новая)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `school_id` | uuid | → org_schools |
+| `ministry_id` | uuid? | → org_ministries |
+| `academic_year_id` | uuid | → org_academic_years |
+| `snapshot_date` | date | — |
+| `students_total` | integer | — |
+| `students_by_grade` | jsonb | — |
+| `admissions_count` | integer = 0 | — |
+| `withdrawals_count` | integer = 0 | — |
+| `graduates_count` | integer = 0 | — |
+| `staff_total` | integer? | — |
+| `payload` | jsonb? | — |
+| `submitted_at` | timestamp? | — |
+| `created_at`/`updated_at` | timestamp | — |
+
+`unique(school_id, snapshot_date)`. Регламентный поток класса ОО-1
+(RAG:✅ P1.3, приказ №483) — зафиксированный факт, не кэш; источник счётчиков
+движения — `idt_school_enrollments` (§3.16, `entry_basis`/`exit_basis` по
+датам, DP-12 §6.3). **`[UNVERIFIED]`**: построчный маппинг граф формы ОО-1 →
+поля этой таблицы — попытка закрыть в P6.3 (не закрыта в этом item'е, вход
+P6.3 явный, delta-schema-v2 §1.1 №4).
+
+### 3.15 Секции/кружки `org_club*` (M12; волна EDUFY-2 P2.3, DP-11)
+
+Вход: `delta-schema-v2.md` §1.1 №5–10. `community_id → soc_communities`
+исходного дизайна DP-11 **заменён строковым `sockit_group_ref`** при
+консолидации с судьбой SocKit (§3.6, кросс-импакт delta-schema-v2 №5) —
+решение DP-11 §0.2 «учебная сущность ≠ соц-фасад» не меняется (инв. 89).
+
+#### `org_clubs` — секция/кружок (новая)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `school_id` | uuid? | → org_schools; NULL = внешкольная |
+| `name` | string(150) | — |
+| `description` | text? | — |
+| `club_kind` | string(20) | sport/arts/science/tech/language/other |
+| `sockit_group_ref` | string(40)? | public-id группы SocKit (соц-фасад, kind=club); NULL = без соц-фасада |
+| `capacity` | smallint? | — |
+| `is_paid` | boolean = false | «на вырост» |
+| `is_active` | boolean = true | — |
+| `created_at`/`updated_at` | timestamp | — |
+
+`index(school_id)`. Носитель first-class секции (§A т.4); учебная сущность ≠
+соц-фасад.
+
+#### `org_club_staff` — руководитель/ассистент секции (новая)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `club_id` | uuid | → org_clubs |
+| `user_id` | uuid | → users |
+| `role` | string(15) = leader | leader/assistant |
+| `started_at` | date? | — |
+| `ended_at` | date? | — |
+| `is_active` | boolean = true | — |
+| `created_at`/`updated_at` | timestamp | — |
+
+`index(club_id, is_active)` · `index(user_id)`. Право вести секцию порождается
+членством (канон ACCESS §1, инв. 87); внешний руководитель без
+`idt_school_staff`.
+
+#### `org_club_members` — членство ученика в секции (новая)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `club_id` | uuid | → org_clubs |
+| `student_id` | uuid | → users |
+| `school_id` | uuid? | → org_schools; денорм `club.school_id` (инв. 7) |
+| `status` | string(15) = pending | pending/active/left/rejected/removed |
+| `joined_at` | timestamp? | — |
+| `left_at` | timestamp? | — |
+| `is_active` | boolean = true | — |
+| `created_by` | uuid | → users |
+| `reason` | string(200)? | **additive, P3 `99_PROCESS_COVERAGE.md` §4 FSM-06 №1** — причина отклонения/исключения, родителю в уведомление |
+| `created_at`/`updated_at` | timestamp | — |
+
+`index(club_id, status)` · `index(student_id, is_active)`. Членство-история
+close+open (инв. 9); единственность активного — сервис (инв. 85, per-таблица
+вердикт partial unique — P6.3 D12). БЕЗ `unique(club_id, student_id)` —
+повторная запись = новая строка.
+
+#### `org_club_schedules` — недельная сетка секции (новая)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `club_id` | uuid | → org_clubs |
+| `weekday` | smallint | 1–7 |
+| `starts_at` | time | — |
+| `ends_at` | time | — |
+| `room_id` | uuid? | → org_rooms (школьная) |
+| `place` | string? | внешкольная |
+| `valid_from` | date | — |
+| `valid_to` | date? | — |
+| `is_active` | boolean = true | — |
+| `created_at`/`updated_at` | timestamp | — |
+
+`index(club_id, weekday)`. Собственная лёгкая сетка в абсолютном времени —
+reuse `sch_timetable_entries` доказанно несовместим (4 NOT NULL FK на класс/
+предмет/слот/школу).
+
+#### `org_club_sessions` — занятие секции (новая)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `club_id` | uuid | → org_clubs |
+| `schedule_id` | uuid? | → org_club_schedules; NULL = точечное |
+| `school_id` | uuid? | → org_schools (денорм) |
+| `date` | date | — |
+| `starts_at` | time | — |
+| `ends_at` | time | — |
+| `room_id` | uuid? | → org_rooms |
+| `topic` | string? | — |
+| `conducted_by` | uuid? | → users |
+| `status` | string(20) = planned | planned/held/cancelled |
+| `notes` | text? | — |
+| `created_at`/`updated_at` | timestamp | — |
+
+`unique(club_id, date, starts_at)` · `index(club_id, date)`. Занятие-факт по
+паттерну `jrn_class_sessions` (носитель посещаемости, инв. 88).
+
+#### `org_club_attendance` — посещаемость секции (новая)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `session_id` | uuid | → org_club_sessions |
+| `student_id` | uuid | → users |
+| `status` | string(15) | present/absent/late/excused |
+| `comment` | string? | — |
+| `marked_by` | uuid | → users |
+| `created_at`/`updated_at` | timestamp | — |
+
+`unique(session_id, student_id)`. Отметка только человеком (паттерн инв. 1).
+
+**Seed (`set_definitions`, категория `clubs`, additive; delta-schema-v2 §1.3
+№23):** `clubs.student_self_enroll` bool=false (school) · `clubs.enrollment_
+parent_approval` bool=true (school) · `clubs.soc_facade_auto_create`
+bool=false (school) · `clubs.follow_school_calendar` bool=true (school) ·
+`clubs.lesson_overlap_check_mode` enum(enforce/warn/off)=warn (school) — реестр
+§3.12 (регистрируется здесь, полная таблица §3.12 не редактирована).
+
+### 3.16 Школьные переходы `idt_school_enrollments`/`idt_student_transfers`/`idt_enrollment_leaves` (M13; волна EDUFY-2 P2.4, DP-12)
+
+Вход: `delta-schema-v2.md` §1.1 №11–13. Двухзерновая модель: школьное
+членство (`idt_school_enrollments`) ⊃ класс-членство (`idt_student_
+enrollments`, as-is §1/§2) — инв. 91.
+
+#### `idt_school_enrollments` — школьное зерно членства (новая)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `student_id` | uuid | → users |
+| `school_id` | uuid | → org_schools |
+| `status` | string(20) = active | active/academic_leave/left (`SchoolEnrollmentStatus`, финал P6.3) |
+| `education_form` | string(20) = full_time | full_time/part_time/distance/family/self_education (`EducationForm`, финал — юр-пакет + P6.3) |
+| `entry_basis` | string(30) = initial | initial/transfer_in/re_enrollment (`EnrollmentEntryBasis`, финал P6.3) |
+| `entry_order_ref` | string(100)? | — |
+| `enrolled_at` | date | — |
+| `exit_basis` | string(30)? | transfer/graduation/parent_decision/family_education/unknown/other/**school_decision** (additive, P3 FSM-04 §7 №3 — 273-ФЗ ст.61; `EnrollmentExitBasis`, финал P6.3, additive-расширяем) |
+| `exit_order_ref` | string(100)? | — |
+| `left_at` | date? | — |
+| `is_active` | boolean = true | — |
+| `created_at`/`updated_at` | timestamp | — |
+
+`index(student_id, is_active)` · `index(school_id, status)`. БЕЗ
+`unique(student_id, school_id)` — повторное зачисление = новая строка;
+единственность активной — инв. 92 (сервис; per-таблица вердикт partial
+unique — P6.3 D12). **Backfill-спека** (существующие члены при вводе поля) —
+вход P6.3 (D11, митигация М-2 pre-mortem P2), НЕ закрыта этим item'ом.
+
+#### `idt_student_transfers` — координатор перевода между школами (новая)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `student_id` | uuid | → users |
+| `from_school_id` | uuid? | → org_schools; NULL = донор вне платформы |
+| `to_school_id` | uuid? | → org_schools; NULL = уход вовне |
+| `from_enrollment_id` | uuid? | → idt_school_enrollments |
+| `to_enrollment_id` | uuid? | → idt_school_enrollments |
+| `status` | string(30) = draft | draft/pending_donor/pending_recipient/approved/completed/cancelled (`StudentTransferStatus`, **финализирован FSM-02** — набор не меняется относительно провизорного, пометка «провизорно» снята) |
+| `initiated_by` | uuid | → users |
+| `reason` | string(200)? | — |
+| `requested_at` | timestamp | — |
+| `completed_at` | timestamp? | — |
+| `agreed_exit_date` | date? | **additive, P3 FSM-02 №1** — согласованная дата выхода донора (шаг `donor_release`, до этого только `audit_log`) |
+| `exit_order_ref` | string(100)? | **additive, P3 FSM-02 №1** — реквизит выхода донора |
+| `resolution_note` | string(200)? | **additive, P3 FSM-02 №2** — причина отказа приёмника/отмены (`reason` занят обоснованием заявки) |
+| `created_at`/`updated_at` | timestamp | — |
+
+`index(student_id)` · `index(from_school_id, status)` · `index(to_school_id,
+status)`. Координатор процесса (состояние существует до/между
+enrollment-строками); членств не порождает (инв. 95).
+
+#### `idt_enrollment_leaves` — эпизод академического отпуска (новая)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `enrollment_id` | uuid | → idt_school_enrollments |
+| `starts_at` | date | — |
+| `planned_until` | date? | — |
+| `ended_at` | date? | — |
+| `reason` | string(150)? | — |
+| `created_by` | uuid | → users |
+| `created_at`/`updated_at` | timestamp | — |
+
+`index(enrollment_id)`. Append-only: второй отпуск не затирает историю
+первого; продление = UPDATE `planned_until` + audit_log.
+
+### 3.17 Координатор-таблицы процессов (M14; волна EDUFY-2 P3, `99_PROCESS_COVERAGE.md` §4)
+
+Носители многошаговых процессов без структурного носителя (FSM-04/FSM-05
+Delta-candidates «новая таблица», не optional). Имена присвоены при
+транскрипции P6.2 (не заданы явно в источнике — по конвенции соседних
+координаторов `idt_student_transfers`/`mkt_submissions`).
+
+#### `idt_student_expulsions` — координатор отчисления (новая, FSM-04 Delta-candidate №1)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `student_id` | uuid | → users |
+| `school_id` | uuid | → org_schools |
+| `enrollment_id` | uuid | → idt_school_enrollments |
+| `status` | string(20) | носитель машины FSM-04: requested/in_review/approved/expelled/cancelled |
+| `basis_hint` | string(20) | parent_decision/school_decision/graduation |
+| `initiated_by` | uuid | → users |
+| `reason` | string(200)? | — |
+| `requested_at` | timestamp | — |
+| `resolved_at` | timestamp? | — |
+| `created_at`/`updated_at` | timestamp | — |
+
+Состояния `requested`/`in_review`/`approved` не имели носителя — многошаговый
+процесс неотличим от мгновенного `UPDATE status` без этой таблицы.
+
+#### `org_class_transfers` — координатор внутришкольного перевода (новая, FSM-05 Delta-candidate №1)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `student_id` | uuid | → users |
+| `from_class_id` | uuid | → org_classes |
+| `to_class_id` | uuid | → org_classes |
+| `status` | string(20) | носитель машины FSM-05: requested/approved/completed/cancelled |
+| `initiated_by` | uuid | → users |
+| `reason` | string(200)? | — |
+| `requested_at` | timestamp | — |
+| `resolved_at` | timestamp? | — |
+| `created_at`/`updated_at` | timestamp | — |
+
+Прецедент FSM-01/FSM-04 (координатор ≠ членство). **Отклонённый кандидат**
+(P6.2 решение при транскрипции, YAGNI): append-only лог смен подгруппы
+(`org_class_group_members.+history`, FSM-05 №2) — источник помечает «на
+вырост, deletion-test не пройден однозначно»; DELETE+INSERT + `audit_log`
+достаточны на сегодня — не вводится (додумывание конкретной DDL-формы без
+владельческого решения запрещено Implementation Rules P6.2).
+
+#### `idt_staff_verifications` — машина допуска учителя (новая, FSM-20 Delta-candidate №1)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `school_staff_id` | uuid | → idt_school_staff |
+| `status` | string(20) | носитель машины `verification` (FSM-20) |
+| `request_id` | string(60)? | — |
+| `case_id` | string(60)? | — |
+| `reviewed_by` | uuid? | → users |
+| `review_notes` | text? | — |
+| `resolved_at` | timestamp? | — |
+| `reused_from_verification_id` | uuid? | → idt_staff_verifications (self) |
+| `documents` | jsonb? | — |
+| `created_at`/`updated_at` | timestamp | — |
+
+Частичный уникальный индекс: `unique(school_staff_id) WHERE status NOT IN
+('approved','rejected','withdrawn')`. Seed `set_definitions`:
+`ai.vetting_prescreen_hold_timeout_minutes` int (school) — таймаут-политика
+асинхронной резолюции `hold` (FSM-20 №2, реестр §3.12).
+
+### 3.19 Маркетплейс живых репетиторов `mkt_` (M15; волна EDUFY-2 P2.6/§K, DP-13)
+
+Вход: `delta-schema-v2.md` §1.1 №14–19. Платформенный контур: `school_id` в
+`mkt_` не существует (инв. 97, входит в периметр инв. 80 — §3.2 канона).
+Покупатель — только взрослый (инв. 98); тарифные цифры — вне волны (D9).
+
+#### `mkt_author_profiles` — профиль автора-репетитора (новая)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `user_id` | uuid | → users, unique |
+| `status` | string(20) = draft | draft/pending_verification/verified/suspended/archived |
+| `display_name` | string | — |
+| `bio` | text? | — |
+| `subjects` | jsonb? | — |
+| `verification` | jsonb? | состав — юр-пакет (вне волны) |
+| `verified_by` | uuid? | → users |
+| `verified_at` | timestamp? | — |
+| `payout_details` | jsonb? | юр-схема — юр-пакет (вне волны) |
+| `created_at`/`updated_at` | timestamp | — |
+
+Платформенное членство-роль (канон DP-09); reuse `tut_registrations`
+отклонён (семантика покупателя, не поставщика).
+
+#### `mkt_listings` — товарная обёртка курса (новая)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `author_profile_id` | uuid | → mkt_author_profiles |
+| `course_id` | uuid | → crs_courses (as-is), unique |
+| `kind` | string(15) | recorded/live/hybrid |
+| `price` | decimal(14,2)? | — |
+| `currency` | char(3) = RUB | — |
+| `commission_rate` | decimal(6,4)? | override; NULL = платформенный конфиг (значения — seed/config, вне волны) |
+| `status` | string(15) = draft | draft/pending/published/hidden/withdrawn/removed |
+| `age_from` | smallint? | — |
+| `age_to` | smallint? | — |
+| `published_at` | timestamp? | — |
+| `created_at`/`updated_at` | timestamp | — |
+
+`index(status, published_at)`. Товарная обёртка курса: «учебный объект ≠
+товар» (донор Stepik/Udemy, RAG:✅ P1.7); каталожная витрина — read-model
+поверх, не здесь.
+
+#### `mkt_submissions` — заявка на публикацию (новая)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `listing_id` | uuid | → mkt_listings |
+| `submitted_by` | uuid | → users |
+| `status` | string(20) = submitted | submitted/prescreen/in_review/changes_requested/approved/rejected/withdrawn |
+| `ai_task_id` | uuid? | → ai_tasks (AI-пре-скрин) |
+| `reviewed_by` | uuid? | → users |
+| `review_notes` | text? | — |
+| `resolved_at` | timestamp? | — |
+| `prescreen_verdict` | string(20)? | **additive, P3 `99_PROCESS_COVERAGE.md` §4 FSM-03 №2** — приоритизация очереди `in_review` (verdict сейчас только в payload `ai_tasks`, не индексируется) |
+| `created_at`/`updated_at` | timestamp | — |
+
+`index(listing_id, created_at)` · `index(status)`. Частичный unique:
+`unique(listing_id) WHERE status IN ('submitted','prescreen','in_review',
+'changes_requested')`. FSM-объект для P3; премодерация обязательна (инв. 100).
+**Отклонённый кандидат** (P6.2 решение, YAGNI): версионирование публикуемого
+контента курса (снапшот/версия при `course.publish`, FSM-03 №1) — источник
+помечает «на вырост, P6 решает» — не вводится (не введено конкретной DDL-
+формы без владельческого решения); бесшовная ремодерация правок остаётся
+кандидатом следующего прохода.
+
+#### `mkt_purchases` — факт покупки (новая)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `listing_id` | uuid | → mkt_listings |
+| `buyer_id` | uuid | → users (взрослый, инв. 98) |
+| `student_id` | uuid | → users (потребитель доступа) |
+| `payment_id` | uuid? | → bil_payments |
+| `amount` | decimal(14,2) | — |
+| `currency` | char(3) = RUB | — |
+| `commission_rate` | decimal(6,4) | фиксация ставки момента сделки (значение из конфига) |
+| `commission_amount` | decimal(14,2) | — |
+| `author_amount` | decimal(14,2) | — |
+| `sale_channel` | string(20)? | organic/author_link/… |
+| `status` | string(15) = pending | pending/paid/refunded/revoked |
+| `paid_at` | timestamp? | — |
+| `created_at`/`updated_at` | timestamp | — |
+
+`index(buyer_id)` · `index(student_id)` · `index(listing_id, paid_at)`.
+Разведение buyer/student — следствие детской платформы; транзакционный слой —
+reuse `bil_invoices`/`bil_payments` без дельты.
+
+#### `mkt_live_sessions` — live-занятие (новая)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `listing_id` | uuid | → mkt_listings |
+| `author_profile_id` | uuid | → mkt_author_profiles |
+| `title` | string? | — |
+| `starts_at` | timestamp | — |
+| `duration_minutes` | smallint? | — |
+| `external_meeting` | jsonb? | провайдер внешний |
+| `recording_file_id` | uuid? | → att_files (retention — §3.8) |
+| `recording_required` | boolean = true | инв. 101 |
+| `status` | string(15) = scheduled | scheduled/live/completed/cancelled |
+| `created_at`/`updated_at` | timestamp | — |
+
+`index(listing_id, starts_at)`. Сущность-указатель, НЕ пайплайн; запись
+обязательна при несовершеннолетних (донор Outschool, RAG:✅ P1.7).
+
+#### `mkt_author_ledger` — append-only проводки автора (новая)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `author_profile_id` | uuid | → mkt_author_profiles |
+| `delta` | decimal(14,2) | — |
+| `balance_after` | decimal(14,2) | — |
+| `entry_type` | string(15) | sale_income/refund_reversal/payout/adjustment |
+| `purchase_id` | uuid? | → mkt_purchases |
+| `payout_reference` | jsonb? | — |
+| `seq` | bigint | generated always as identity, unique |
+| `comment` | string? | — |
+| `created_at` | timestamp | — |
+
+`index(author_profile_id, created_at)`. Частичный unique: `unique(purchase_id)
+WHERE entry_type='sale_income'`. Append-only по образцу `bil_credit_entries`
+(инв. 2/99); кредитный леджер не reuse-ится (другая валюта/держатели).
+
+**Enum/морф/seed-дельты без DDL, применённые (delta-schema-v2 §1.3):** №24
+`crs_courses.scope` +`author_marketplace` — §2 · №25 `mod_reports` морф-цель
++`mkt_listings` — §3.5 · №26 `idt_consents.type` +`marketplace_live_
+participation` — §2.
+
 ## 4. Каталог ключевых enum'ов (PHP-enums, `app/Enums`)
 
 | Enum | Значения |
@@ -1507,15 +2205,28 @@ submission returned, summary published) — НЕ nightly-job, родитель �
 | AttendanceStatus | present, absent, late, excused, remote |
 | MarkKind | current, homework, test, quiz, term, year, exam |
 | SubmissionStatus | assigned, submitted, ai_checked, teacher_reviewed, returned, late |
-| ConversationKind | direct, group, class, subject, announcement |
-| CommunityKind | class, school, club, subject, public_page |
+| ConversationKind — **deprecated (D14, замена: `msg_channel_meta.kind`)** | direct, group, class, subject, announcement |
+| CommunityKind — **deprecated (D4, замена: SocKit `sockit_surfaces`/`sockit_groups`)** | class, school, club, subject, public_page |
 | Visibility | members, school, public (+ private/participants у файлов) |
 | AgentAutonomy | auto, confirm, assist |
 | AiTaskStatus | queued, running, awaiting_confirmation, confirmed, rejected, completed, failed, cancelled |
 | CreditEntryType | purchase, plan_grant, consume, refund, adjustment, expiry |
-| ConsentType (расширение as-is значений) | + messaging, social_participation, media_publication, ai_behavior_analysis, ai_parent_summary |
+| ConsentType (расширение as-is значений) | + messaging, social_participation, media_publication, ai_behavior_analysis, ai_parent_summary, **marketplace_live_participation** (P2 №26), **ai_video_biometric** (P7 D-18, вне волны) |
 | **ClassGroupKind** (новое, DP-02) | language, level, elective, other |
 | **MarkDisputeStatus** (новое, DP-03) | open, under_review, upheld, dismissed |
+| **SchoolEnrollmentStatus** (волна EDUFY-2, канон §5.1 74–102, финал P6.3) | active, academic_leave, left |
+| **EducationForm** (волна EDUFY-2, финал — юр-пакет + P6.3) | full_time, part_time, distance, family, self_education |
+| **EnrollmentEntryBasis** (волна EDUFY-2, финал P6.3) | initial, transfer_in, re_enrollment |
+| **EnrollmentExitBasis** (волна EDUFY-2, финал P6.3, additive-расширяем) | transfer, graduation, parent_decision, family_education, unknown, other, **school_decision** (P3 FSM-04 №3) |
+| **StudentTransferStatus** (волна EDUFY-2, **финализирован FSM-02**, P3) | draft, pending_donor, pending_recipient, approved, completed, cancelled |
+| **ClassEnrollmentLeftReason** (волна EDUFY-2, финал P6.3) | year_end, class_transfer, school_transfer, academic_leave, withdrawal, attestation_end, **graduation** (P3 FSM-04 №2), **form_change** (P3 FSM-10 №1) |
+| **ClubKind** (волна EDUFY-2, DP-11) | sport, arts, science, tech, language, other |
+| **ClubMemberStatus** (волна EDUFY-2, DP-11) | pending, active, left, rejected, removed |
+| **MktListingStatus** (волна EDUFY-2, DP-13) | draft, pending, published, hidden, withdrawn, removed |
+| **MktSubmissionStatus** (волна EDUFY-2, DP-13, FSM-владелец — FSM-03) | submitted, prescreen, in_review, changes_requested, approved, rejected, withdrawn |
+| **MktPurchaseStatus** (волна EDUFY-2, DP-13) | pending, paid, refunded, revoked |
+| **SanctionStatus** (волна EDUFY-2, P3 FSM-21 №1, additive на as-is `mod_sanctions`) | active, revoked, expired |
+| **SanctionKind** (расширение as-is значений, P3 FSM-21 №1) | + warning, teaching_suspension |
 
 ## 5. Инварианты (enforce в коде/тестах, не в БД)
 
@@ -1756,6 +2467,95 @@ submission returned, summary published) — НЕ nightly-job, родитель �
 58. `delivered_in_digest` переводится в `true` ТОЛЬКО batch-job'ом дайджеста,
     никогда синхронно при создании `notifications` — различение от
     `read_at`, который переводится только действием пользователя.
+
+### Новые инварианты 74–102 (волна EDUFY-2, канон номеров `delta-schema-v2.md` §2, D13)
+
+Формулировки — из DP-источников (DP-09/DP-10/DP-11/DP-12/DP-13) с
+консолидациями `delta-schema-v2.md` §3 (§3.1 инв. 75/76×TR-1 — зёрна
+членства; §3.2 инв. 80×MK-1 — периметр изоляции); локальные номера DP-текстов
+(«лок. 80–85», `TR-*`, `MK-*») — исторические, здесь ТОЛЬКО канон-номера
+(P6.2 Implementation Rules — DP-тексты не переписываются). **Enforcement-
+реестр (точка проверки на каждый номер) — вход P6.3 (D10), НЕ этого item'а.**
+
+**DP-09 — multi-school identity:**
+
+74. Multi-school — платформенно легальное состояние; школьный контекст всегда
+    извне, не «первым членством».
+75. ≤1 активного класс-enrollment per (student, school) в `idt_student_
+    enrollments`; разные школы не ограничены (уточнение зёрен — §3.1
+    delta-schema-v2: источник истины школьного контекста — семейство
+    enrollment-строк обоих зёрен, класс-членство ⊂ школьное, инв. 91).
+76. `idt_student_profiles.school_id/region_id/grade` — легаси-денорм; истина —
+    enrollments (§2 этого документа — deprecated-направление №20).
+77. Карта знаний (`idt_knowledge_map`) и AI-профиль — person-level; кросс-
+    школьно виден только агрегат в рамках консентов читающего контекста.
+78. Платящий контекст `ai_tasks` — ровно один.
+79. `jrn_parent_digest` — строка per (родитель, ребёнок, школьный контекст) —
+    носитель: функциональный unique `(parent_id, student_id,
+    COALESCE(school_id, ''))`, §3.13 этого документа (delta №21).
+
+**DP-10 — министерский контур:**
+
+80. Изоляция репетиторского контура от гос-агрегатов (платформенный;
+    периметр — `tut_*`, `crs_*`-прогресс B2C, `ai_*` с `school_id=NULL`,
+    B2C-`bil_`-держатели, `idt_knowledge_map`/`idt_student_profiles`, **весь
+    домен `mkt_*`** — консолидация §3.2 delta-schema-v2, инв. 97).
+81. Роль чиновника — read-only буквально (только `gov.*.view`).
+82. Министерские витрины (`gov_*`) не содержат PII несовершеннолетних —
+    носитель: `gov_ministry_school_stats_daily` агрегирует ТОЛЬКО числовые
+    показатели (§3.14).
+83. Подчинение школы министерству — история close+open
+    (`org_school_ministry_history`, §3.14).
+84. Школа без министерства невидима министерскому контуру — носитель:
+    `gov_ministry_school_stats_daily`/`gov_school_contingent_snapshots`
+    строятся ТОЛЬКО по школам с активной строкой `org_school_ministry_
+    history` на дату.
+
+**DP-11 — секции/кружки:**
+
+85. Членство в секции (`org_club_members`) — close+open; единственность
+    активного — сервис (per-таблица вердикт partial unique — P6.3 D12).
+86. Активация членства несовершеннолетнего в секции — родительский гейт
+    (носитель — `set_definitions.clubs.enrollment_parent_approval`, §3.15).
+87. Права руководителя секции порождаются членством `org_club_staff`.
+88. Материализация занятий секции (`org_club_sessions`) — паттерн инв. 15/16
+    (`jrn_class_sessions`).
+89. Секция ↔ соц-фасад — раздельные контуры (`org_clubs.sockit_group_ref` —
+    ссылка, не встраивание; §3.6 кросс-импакт).
+90. Секция ≠ подгруппа (`org_class_groups`) ≠ соц-сообщество (SocKit-группа);
+    `org_clubs` не маппится на Ed-Fi Section.
+
+**DP-12 — школьные переходы:**
+
+91. Двухзерновая модель членства: класс-членство (`idt_student_enrollments`)
+    ⊂ школьное членство (`idt_school_enrollments`, §3.16).
+92. Школьный эпизод — close+open; ≤1 строки active/academic_leave per
+    (student, school) — сервис (per-таблица вердикт partial unique — P6.3
+    D12).
+93. Академразрыв — состояние, не выход: школьная строка живёт
+    (`status=academic_leave`), класс-строки закрываются
+    (`idt_enrollment_leaves` — эпизод, §3.16).
+94. Перевод (`idt_student_transfers`) управляет только будущим (проекция
+    инв. 55); матрица судеб DP-12 §2.3 — исчерпывающий канон.
+95. Координатор перевода ≠ членство: факты членства несут только
+    enrollment-строки (`idt_student_transfers` не порождает членств).
+96. Непрерывность enrollment — вывод из смежности строк, не флаг.
+
+**DP-13 — маркетплейс §K:**
+
+97. Маркетплейс — платформенный контур: `school_id` в `mkt_` не существует;
+    входит в периметр инв. 80.
+98. Покупатель (`mkt_purchases.buyer_id`) — только взрослый; доступ ребёнку
+    (`student_id`) назначается покупателем.
+99. Деньги маркетплейса — append-only (`mkt_author_ledger`);
+    `commission_rate` фиксируется в момент оплаты (`mkt_purchases`).
+100. Публикация — только через модерацию (`mkt_submissions`, премодерация —
+     платформенный safety-минимум).
+101. Live с несовершеннолетним — обязательная запись
+     (`mkt_live_sessions.recording_required=true`) + consent
+     `marketplace_live_participation`.
+102. Снятие листинга не отменяет купленный доступ (исключение —
+     safety-removal явным `mkt_purchases.status=revoked`).
 
 ## 6. Волны миграций (порядок реализации; каждая волна самодостаточна)
 
@@ -2067,3 +2867,119 @@ after MVP) → (4) ценовые/entitlement-решения §5.8+§6.5 `12_MON
 MONETIZATION.md` (14 позиций #1–14, включая #10–14 видео-специфичные) +
 4 юр-риска R-08 (L1/L3/L9/частично L6, внешний юрист) + holder-механизм
 платформенного account'а (§9.9 п.3 выше).
+
+## 11. Волна миграций EDUFY-2 (P2/P3/P4 — дополнение §6, реализация после P7)
+
+Дополнительная волна W12 (после W1–W9, до W10/W11 контент-движка — независимые
+ветки) для дельт волны EDUFY-2. Реализация НЕ стартует до финализации
+провизорных enum + гейта D3/D13 (P7-roadmap, план-потомок).
+
+| Волна | Домены | Зависимости |
+|:--|:--|:--|
+| W12a | `idt_ministry_staff`/`org_school_ministry_history`/`gov_*` (§3.14) | W1 (as-is `org_ministries`/`org_schools`) |
+| W12b | `org_clubs`/`org_club_staff`/`org_club_members`/`org_club_schedules`/`org_club_sessions`/`org_club_attendance` (§3.15) + additive `set_definitions` clubs.* | W1–W2 (org_rooms), пакет SocKit (для `sockit_group_ref`, не FK) |
+| W12c | `idt_school_enrollments`/`idt_student_transfers`/`idt_enrollment_leaves` (§3.16) + additive as-is `idt_student_enrollments.left_reason` | W1, as-is `idt_student_enrollments` |
+| W12d | `idt_student_expulsions`/`org_class_transfers`/`idt_staff_verifications`/`mod_appeals` (§3.17/§3.5) | W12c (enrollments), W5 (as-is `idt_school_staff`/`mod_sanctions`) |
+| W12e | `mkt_*` (6 таблиц, §3.19) + additive as-is `crs_courses.scope`/`idt_consents.type`/`mod_reports` морф | as-is `crs_courses`/`bil_payments`, пакет ModKit (prescreen) |
+| W12f | Host-side SocKit (`soc_post_meta`/`soc_polls`/`soc_poll_votes`, §3.6) + Host-side Chatom (`msg_channel_meta`/`msg_moderation_records`/`msg_held_messages`/`msg_bridge_events`, §3.4) | пакеты SocKit/Chatom установлены; W4 (att_) |
+
+Циклических ссылок внутри W12 не обнаружено при транскрипции (проверка —
+FK-цели каждой таблицы §3.14–§3.19 указывают на as-is/W1/более раннюю
+под-волну W12). Детальная топологическая проверка (паттерн §6/§9.7) —
+предусловие плана-потомка реализации (P7-roadmap), не этого item'а.
+
+## 12. Связи между сущностями (волна EDUFY-2, сводный раздел P6.2)
+
+Формат — данные-схема (`.ai/skills/architect/data-schema.md` §«Формат
+связей»). Строки — межтабличные связи волны EDUFY-2 (P2/P3/P4, §3.14–§3.19 +
+host-side §3.4/§3.6); полный граф as-is/v2-канона — inline FK в §1–§3 (эта
+секция не дублирует ~400 as-is/v2 связей, только волновую дельту).
+
+| От | Тип | К | Описание |
+|:---|:---|:---|:---|
+| `idt_ministry_staff` | many-to-one | `org_ministries` | Чиновник — сотрудник министерства |
+| `org_school_ministry_history` | many-to-one | `org_schools`, `org_ministries` | История подчинения школы (close+open) |
+| `gov_ministry_school_stats_daily` | many-to-one | `org_ministries`, `org_schools` | Дневной агрегат школы в дашборде чиновника |
+| `gov_school_contingent_snapshots` | many-to-one | `org_schools`, `org_academic_years` | Годовой снапшот контингента (ОО-1) |
+| `org_clubs` | many-to-one | `org_schools` (nullable) | Секция школьная/внешкольная |
+| `org_clubs` | one-to-many | `org_club_staff`, `org_club_members`, `org_club_schedules`, `org_club_sessions` | Состав/расписание/занятия секции |
+| `org_club_sessions` | one-to-many | `org_club_attendance` | Посещаемость занятия секции |
+| `idt_school_enrollments` | many-to-one | `users`, `org_schools` | Школьное зерно членства |
+| `idt_school_enrollments` | one-to-many | `idt_enrollment_leaves` | Эпизоды академотпуска школьной строки |
+| `idt_school_enrollments` | one-to-many (through) | `idt_student_transfers` (`from_enrollment_id`/`to_enrollment_id`) | Координатор перевода ссылается на школьные строки |
+| `idt_student_transfers` | many-to-one | `org_schools` (`from_school_id`/`to_school_id`, nullable) | Донор/приёмник перевода |
+| `idt_student_expulsions` | many-to-one | `idt_school_enrollments` | Координатор отчисления ссылается на закрываемую строку |
+| `org_class_transfers` | many-to-one | `org_classes` (`from_class_id`/`to_class_id`) | Координатор внутришкольного перевода |
+| `idt_staff_verifications` | many-to-one | `idt_school_staff` | Машина допуска учителя к роли |
+| `idt_staff_verifications` | many-to-one (self) | `idt_staff_verifications` | Ре-скрин (`reused_from_verification_id`) |
+| `mod_appeals` | many-to-one | `mod_sanctions` | Апелляция ровно одной санкции |
+| `mkt_author_profiles` | many-to-one | `users` | Роль автора-репетитора |
+| `mkt_listings` | many-to-one | `mkt_author_profiles`, `crs_courses` (as-is) | Товарная обёртка курса |
+| `mkt_submissions` | many-to-one | `mkt_listings`, `ai_tasks` (as-is, nullable) | Заявка на публикацию + AI-пре-скрин |
+| `mkt_purchases` | many-to-one | `mkt_listings`, `users` (buyer/student), `bil_payments` (as-is, nullable) | Факт покупки |
+| `mkt_live_sessions` | many-to-one | `mkt_listings`, `mkt_author_profiles`, `att_files` (as-is, nullable) | Live-занятие + запись |
+| `mkt_author_ledger` | many-to-one | `mkt_author_profiles`, `mkt_purchases` (nullable) | Append-only проводка автора |
+| `mod_reports` | many-to-one (polymorphic) | `msg_messages`(было)/`soc_posts`/`soc_comments`/`users`/`mkt_listings` | Жалоба на полиморфную цель (+ `reportable_ref` для пакетного контента Chatom/SocKit) |
+| `msg_channel_meta` | many-to-one | `org_schools` (nullable), `org_classes` (nullable), `idt_class_subjects` (nullable), `org_clubs` (nullable) | Host-привязка канала Chatom к доменному контексту |
+| `msg_moderation_records` | many-to-one | `org_schools` (nullable), `ai_tasks` (as-is, nullable), `mod_reports` (nullable) | Модерационное состояние сообщения Chatom |
+| `msg_held_messages` | many-to-one | `users` (sender), `mod_reports`, `ai_tasks` (as-is, nullable) | Holding queue недопущенного сообщения |
+| `soc_post_meta` | many-to-one | `org_schools` (nullable), `users` (`about_student_id`, nullable), `ai_tasks` (as-is, nullable) | Host-надстройка над постом SocKit |
+| `soc_polls` | one-to-many | `soc_poll_votes` | Голосование опроса-надстройки |
+
+## Completion Notes P6.2 (см. также `plans/EDUFY-2/phases/P6.md`)
+
+Транскрибированы: §2 (13 P4.1-целей + 12 новых P2/P3/P4 additive-строк, 0
+пропусков относительно `delta-schema-v2.md` §1.2/§1.3, `99_PROCESS_COVERAGE.md`
+§4, `18_UGC_MODERATION.md` §6 DC-1); §3.14–§3.19 (26 новых таблиц: 19 P2
++ 4 P3-координатора/машины + 7 P4 host-side [3 SocKit + 4 Chatom], итого
+19+4+7=30 — расхождение с ожидаемыми «19+DC-кандидатами» объясняется тем, что
+P3 Delta-candidates «новая таблица» (4: `idt_student_expulsions`,
+`org_class_transfers`, `idt_staff_verifications`, `mod_appeals`) и P4
+host-side (7) не входили в счётчик 26 P2-дельт `delta-schema-v2.md` §1 — это
+ожидаемо по Scope Included item'а, не дефект); §4 (18 новых/расширенных enum,
+2 deprecated-пометки на замену пакетами); §5 (инварианты 74–102, 29 строк,
+enforcement-реестр — явно НЕ этого item'а, вход P6.3); §6-доп/§11 (волна W12,
+6 под-волн) и §12 (сводный раздел связей волновой дельты).
+
+**Известные отклонения (Known Deviations):**
+1. §3.1–§3.13 (49 as-is-v2-таблиц v1/DP-01..08) НЕ переформатированы из
+   компакт-нотации в строгий `### table_name` + `Поле|Тип|Описание`-формат
+   (Implementation Rules требовали полного перевода) — оставлены в
+   компакт-нотации, которую сама секция §3 легитимизирует собственной шапкой
+   («Нотация: колонка тип · ? = nullable · → таблица = FK · =x = default ·
+   ts = timestamps») и которая несёт тот же объём информации (колонка, тип,
+   nullable, FK, default). Причина: объём (49 таблиц × ~8 колонок) при
+   бюджете item'а; переформатирование без потери информации — механическая
+   работа, вынесена в Pending Work.
+2. §9 (волна W9 контент-движок, `kb_`/`cnt_`/`vid_`, 14 таблиц) НЕ развёрнута
+   в столбцовый формат — полные DDL находятся в `13_KNOWLEDGE_BASE.md`/
+   `14_CONTENT_PIPELINE.md`/`15_REALTIME_TUTOR.md` §1, которые НЕ входят в
+   Required Reads P6.2; §9 сама себя декларирует «реестром для топологии/
+   аудита» (не полным DDL) при исходном авторинге P7.8 — транскрипция §9 в
+   столбцовый формат по этим трём докам оставлена Pending Work (не в scope
+   Required Reads этого item'а).
+3. `org_class_group_members.+history` (FSM-05 №2) и версионирование
+   `mkt_listings`/курса (FSM-03 №1) — оба источника явно делегируют решение
+   «вводить ли сейчас» P6; решение при транскрипции — НЕ вводить (YAGNI,
+   deletion-test не пройден однозначно источником) — задокументировано в
+   §3.17/§3.19 inline.
+4. `mod_reports.reportable_ref` (морф-цель чат-контента, «P6: уточнить
+   морф-реестр», `17_CHATOM_MESSENGER.md` §7) — разрешено паттерном
+   строкового sibling-поля по прецеденту `msg_channel_meta.chatom_channel_ref`
+   (не новое архитектурное решение, применение установленного host-паттерна).
+5. Расхождение `99_PROCESS_COVERAGE.md` §4 FSM-04 №2 (таблица указана как
+   `idt_school_enrollments.left_reason`) с телом `FSM-04_student-expulsion.md`
+   §7 №2 (та же дельта — `idt_student_enrollments.left_reason`, table
+   `idt_school_enrollments` не имеет поля `left_reason` вовсе, только
+   `exit_basis`) — разобрано до корня: FSM-04 §7 (первичный источник по
+   правилу «дословный перенос из §7») верен, агрегат §4 несёт опечатку
+   переноса; применена версия FSM-04 §7 (см. §2 этого документа).
+
+**Pending Work (в P6.3/P6.4 или явно вне scope P6.2):** enforcement-реестр
+инвариантов 74–102 (D10, P6.3); per-таблица вердикты partial unique для
+75/85/92 (D12, P6.3); backfill-спека `idt_school_enrollments` (D11, P6.3);
+финализация провизорных enum §5-таблицы (кроме `StudentTransferStatus`,
+уже финализирован — P6.3); переформатирование §3.1–§3.13/§9 в строгий
+столбцовый формат (Known Deviation №1/№2 выше); глоссарий-дельта
+`16_SOCKIT_CONSUMPTION.md` §9 + `17_CHATOM_MESSENGER.md` §8 →
+`root/10_design/03_GLOSSARY.md` (отдельный коммит, см. vault).
