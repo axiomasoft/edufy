@@ -96,19 +96,1028 @@ updated: 2026-07-08
 
 ## 1. As-is реестр (не меняется, опора)
 
-| Домен | Таблицы | Роль в v2 |
-|:--|:--|:--|
-| ядро | users (uuid, role, softDeletes), sessions, cache, jobs | глобальный аккаунт; роль — контекстная через членства+AzGuard, `users.role` = платформенный дефолт |
-| биллинг | plans, features, feature_plan (value, unit_price, reset), subscriptions (morphs subscribable), feature_usages (used/overage), feature_subscribables (per-клиент overrides) | ось A+C монетизации целиком; ручные toggles — `feature_subscribables` |
-| org_ | org_regions, org_ministries, org_schools (plan, inn), org_classes (grade, year) | расширяется M1 (§3.1) |
-| edu_/prg_ | edu_methodologies, edu_disciplines (дерево), edu_materials, prg_programs (наследование+overrides), prg_disciplines, prg_materials, prg_overrides | без изменений |
-| lib_ | lib_textbooks, lib_pages, lib_embeddings (pgvector 1536, HNSW), lib_digitization_requests/jobs, embeddings (morphs) | без изменений |
-| idt_ | idt_student_profiles (психотип, knowledge-статистика), idt_knowledge_map (mastery по темам), idt_school_staff, idt_class_subjects (класс×предмет×учитель, ai_enabled), idt_student_enrollments, idt_parent_links, idt_consents (версии политик, evidence_hash, seq) | ядро людей; consents расширяется значениями (§8) + additive `school_id` (§2, DP-01 D-A) |
-| crs_/tut_ | crs_courses/steps/progress, tut_registrations (subscription_id!), tut_students, tut_schedules, tut_goals | репетиторство as-is (M7) |
-| lsn_ | lsn_lessons (lesson_type, school/class/tutor-контексты), lsn_assignments (source, created_by, class/student), lsn_tasks, lsn_media, lsn_screenshots, lsn_events (BRIN, → ClickHouse) | уроки/ДЗ; assignments становится общей выдачей ДЗ (§3.3) |
-| ai_ | ai_sessions (метрики, модели), ai_vlm_results, ai_crisis_events (review-контур) | расширяется M8 (§3.10) + additive `source_type/source_id/ai_task_id` (§2, DP-04 D-1 + DP-06 D-2) |
-| прочее | parent_dashboards (read-model), audit_log (actor/action/object) | остаются; audit_log дополняется ai_tasks-аудитом |
+Полный столбцовый справочник всех 56 таблиц, объявленных `Schema::create` в
+`~/projects/edufy/database/migrations/` (57 файлов, freeze-baseline `f81f428`,
+не менявшихся до `61c6df4` — проверено 2026-07-11, P6.1). Формат — data-schema
+(`### table_name` + `Поле | Тип | Описание`), нотация типов агностична к СУБД
+(`uuid`/`string(N)`/`jsonb`/`timestamp`/…), `?` после типа = nullable. FK,
+созданные отдельной ALTER-миграцией (циклические ссылки при создании — Laravel
+не может сослаться на ещё не существующую таблицу), помечены «FK добавлен
+ALTER `<файл>`» в описании поля. Unique/индексы, кроме тех, что уже видны из
+`unique()`/`->unique()` на самой колонке, — отдельным примечанием под таблицей.
+Происхождение — имя файла миграции под заголовком секции. 7 таблиц —
+служебные Laravel (аутентификация/очереди/кэш), помечены явно; они не несут
+доменной семантики Edufy, но входят в реестр по Scope Included (P6.1: «все
+таблицы = все, служебные помечаются»).
 
+### Ядро
+
+#### `users`
+*(миграция `0001_01_01_000000_create_users_table.php`)* — доменная. Глобальный
+аккаунт человека; роль по умолчанию контекстно переопределяется членствами +
+AzGuard.
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `name` | string | Имя |
+| `email` | string, unique | Логин/контакт |
+| `avatar_url` | string? | URL аватара |
+| `role` | string(20), default `user`, index | Платформенный дефолт роли (`App\Enums\User\UserRole`) |
+| `locale` | string(5), default `en` | Локаль интерфейса |
+| `email_verified_at` | timestamp? | Дата подтверждения email |
+| `password` | string | Хэш пароля |
+| `remember_token` | string? | Токен «запомнить меня» |
+| `created_at` | timestamp | — |
+| `updated_at` | timestamp | — |
+| `deleted_at` | timestamp? | Soft delete |
+
+#### `password_reset_tokens` — служебная фреймворка (Laravel auth)
+*(миграция `0001_01_01_000000_create_users_table.php`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `email` | string | PK |
+| `token` | string | Токен сброса пароля |
+| `created_at` | timestamp? | — |
+
+#### `sessions` — служебная фреймворка (Laravel session driver)
+*(миграция `0001_01_01_000000_create_users_table.php`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | string | PK |
+| `user_id` | uuid?, index | Владелец сессии (без FK-constraint в коде) |
+| `ip_address` | string(45)? | — |
+| `user_agent` | text? | — |
+| `payload` | longtext | Сериализованные данные сессии |
+| `last_activity` | integer, index | Unix-время последней активности |
+
+#### `cache` — служебная фреймворка (Laravel cache driver)
+*(миграция `0001_01_01_000001_create_cache_table.php`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `key` | string | PK |
+| `value` | mediumtext | Значение |
+| `expiration` | bigint, index | Unix-время истечения |
+
+#### `cache_locks` — служебная фреймворка (Laravel cache atomic locks)
+*(миграция `0001_01_01_000001_create_cache_table.php`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `key` | string | PK |
+| `owner` | string | Владелец блокировки |
+| `expiration` | bigint, index | Unix-время истечения |
+
+#### `jobs` — служебная фреймворка (Laravel queue driver)
+*(миграция `0001_01_01_000002_create_jobs_table.php`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | bigint | PK |
+| `queue` | string, index | Имя очереди |
+| `payload` | longtext | Сериализованная задача |
+| `attempts` | smallint unsigned | Число попыток |
+| `reserved_at` | integer unsigned? | — |
+| `available_at` | integer unsigned | — |
+| `created_at` | integer unsigned | — |
+
+#### `job_batches` — служебная фреймворка (Laravel queue batching)
+*(миграция `0001_01_01_000002_create_jobs_table.php`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | string | PK |
+| `name` | string | — |
+| `total_jobs` | integer | — |
+| `pending_jobs` | integer | — |
+| `failed_jobs` | integer | — |
+| `failed_job_ids` | longtext | — |
+| `options` | mediumtext? | — |
+| `cancelled_at` | integer? | — |
+| `created_at` | integer | — |
+| `finished_at` | integer? | — |
+
+#### `failed_jobs` — служебная фреймворка (Laravel queue)
+*(миграция `0001_01_01_000002_create_jobs_table.php`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | bigint | PK |
+| `uuid` | string, unique | — |
+| `connection` | string | — |
+| `queue` | string | — |
+| `payload` | longtext | — |
+| `exception` | longtext | — |
+| `failed_at` | timestamp, useCurrent | — |
+
+> Примечание: составной индекс `(connection, queue, failed_at)`.
+
+#### `embeddings` — доменная (as-is, полиморфный)
+*(миграция `2026_06_16_000010_create_embeddings_table.php`, резолв `(new Embedding)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `embeddable_type` | string | Полиморфный тип (`uuidMorphs('embeddable')`) |
+| `embeddable_id` | uuid | Полиморфный ID |
+| `embedding_type` | string(20) | Тип эмбеддинга |
+| `vector_id` | string | Ссылка на внешнее векторное хранилище |
+| `dimensions` | integer | Размерность вектора |
+| `embedding_version` | string, index | Версия модели эмбеддинга |
+| `created_at` | timestamp? | — |
+
+### Биллинг (пакет `subscriptionify`, `bigint id` — конвенция §0)
+
+#### `plans`
+*(миграция `2026_06_16_101639_create_plans_table.php`, `config('subscriptionify.tables.plans','plans')`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | bigint | PK |
+| `name` | string | — |
+| `slug` | string, unique | — |
+| `description` | text? | — |
+| `is_free` | boolean, default false | — |
+| `is_active` | boolean, default true | — |
+| `trial_days` | integer unsigned, default 0 | — |
+| `billing_period` | integer unsigned, default 1 | — |
+| `billing_interval` | string, default `month` | — |
+| `grace_days` | integer unsigned, default 0 | — |
+| `sort_order` | integer unsigned, default 0 | — |
+| `created_at` | timestamp | — |
+| `updated_at` | timestamp | — |
+
+#### `features`
+*(миграция `2026_06_16_101640_create_features_table.php`, `config('subscriptionify.tables.features','features')`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | bigint | PK |
+| `name` | string | — |
+| `slug` | string, unique | — |
+| `description` | text? | — |
+| `type` | string | — |
+| `sort_order` | integer unsigned, default 0 | — |
+| `created_at` | timestamp | — |
+| `updated_at` | timestamp | — |
+
+#### `feature_plan`
+*(миграция `2026_06_16_101641_create_feature_plan_table.php`, `config('subscriptionify.tables.feature_plan','feature_plan')`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `plan_id` | bigint | → [[#plans]], часть составного PK |
+| `feature_id` | bigint | → [[#features]], часть составного PK |
+| `value` | string, default `0` | — |
+| `unit_price` | decimal(16,8), default 0 | — |
+| `reset_period` | integer unsigned? | — |
+| `reset_interval` | string? | — |
+
+> Примечание: составной `PRIMARY KEY (plan_id, feature_id)`.
+
+#### `subscriptions`
+*(миграция `2026_06_16_101642_create_subscriptions_table.php`, `config('subscriptionify.tables.subscriptions','subscriptions')`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | bigint | PK |
+| `subscribable_type` | string | Полиморфный тип (`uuidMorphs('subscribable')`) |
+| `subscribable_id` | uuid | Полиморфный ID |
+| `plan_id` | bigint | → [[#plans]] |
+| `status` | string, default `active` | — |
+| `starts_at` | timestamp | — |
+| `ends_at` | timestamp? | — |
+| `trial_ends_at` | timestamp? | — |
+| `cancelled_at` | timestamp? | — |
+| `renewed_at` | timestamp? | — |
+| `created_at` | timestamp | — |
+| `updated_at` | timestamp | — |
+
+> Примечание: индекс `(subscribable_type, subscribable_id, status)`; отдельные индексы `plan_id`, `status`.
+
+#### `feature_usages`
+*(миграция `2026_06_16_101643_create_feature_usages_table.php`, `config('subscriptionify.tables.feature_usages','feature_usages')`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | bigint | PK |
+| `subscribable_type` | string | Полиморфный тип |
+| `subscribable_id` | uuid | Полиморфный ID |
+| `feature_id` | bigint | → [[#features]] |
+| `used` | string, default `0` | — |
+| `overage` | string, default `0` | — |
+| `valid_until` | timestamp? | — |
+| `last_reset_at` | timestamp? | — |
+| `created_at` | timestamp | — |
+| `updated_at` | timestamp | — |
+
+> Примечание: `unique(subscribable_type, subscribable_id, feature_id)` — `feature_usages_unique`; индекс `feature_id`.
+
+#### `feature_subscribables`
+*(миграция `2026_06_16_101644_create_feature_subscribables_table.php`, `config('subscriptionify.tables.feature_subscribable','feature_subscribable')`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | bigint | PK |
+| `feature_id` | bigint | → [[#features]] |
+| `subscribable_type` | string | Полиморфный тип |
+| `subscribable_id` | uuid | Полиморфный ID |
+| `value` | string, default `0` | — |
+| `unit_price` | decimal(16,8), default 0 | — |
+| `reset_period` | integer unsigned? | — |
+| `reset_interval` | string? | — |
+| `created_at` | timestamp | — |
+| `updated_at` | timestamp | — |
+
+> Примечание: `unique(feature_id, subscribable_type, subscribable_id)` — `feature_subscribable_unique`; индекс `feature_id` — `feature_subscribable_feature_id_index`.
+> **Расхождение имени (зафиксировано, не подогнано):** имя файла миграции резолвится по Validation-паттерну в `feature_subscribables` (мн. число), но фактический рантайм-дефолт конфига `subscriptionify.tables.feature_subscribable` — `feature_subscribable` (ед. число). Секция названа по конвенции файла (совпадает со списком Validation), фактическое имя таблицы в БД — единственное число, если конфиг не переопределён явно.
+
+### `org_` — организационная структура
+
+#### `org_regions`
+*(миграция `2026_06_17_000100_create_org_regions_table.php`, резолв `(new Region)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `code` | string(50), unique | — |
+| `name` | string | — |
+| `country` | string(50) | — |
+| `ministry_id` | uuid?, index | → [[#org_ministries]]; FK добавлен ALTER `2026_06_17_000120_add_ministry_fk_to_org_regions_table.php` (nullOnDelete) — циклическая ссылка regions↔ministries |
+| `is_active` | boolean, default true | — |
+| `created_at` | timestamp | — |
+| `updated_at` | timestamp | — |
+
+#### `org_ministries`
+*(миграция `2026_06_17_000110_create_org_ministries_table.php`, резолв `(new Ministry)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `name` | string | — |
+| `region_id` | uuid?, index | → [[#org_regions]], nullOnDelete |
+| `code` | string(50)?, unique | — |
+| `is_active` | boolean, default true | — |
+| `created_at` | timestamp | — |
+| `updated_at` | timestamp | — |
+
+### `edu_`/`prg_` — методики, дисциплины, материалы, программы
+
+#### `edu_methodologies`
+*(миграция `2026_06_17_000130_create_edu_methodologies_table.php`, резолв `(new Methodology)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `code` | string(80), unique | — |
+| `name` | string | — |
+| `description` | text? | — |
+| `author` | string? | — |
+| `scope` | string(30) | — |
+| `ministry_id` | uuid?, index | → [[#org_ministries]], nullOnDelete |
+| `school_id` | uuid?, index | → [[#org_schools]]; FK добавлен ALTER `2026_06_17_000170_add_school_fk_to_edu_methodologies_table.php` (nullOnDelete) — школы создаются позже методик |
+| `is_active` | boolean, default true | — |
+| `created_at` | timestamp | — |
+| `updated_at` | timestamp | — |
+
+#### `edu_disciplines`
+*(миграция `2026_06_17_000140_create_edu_disciplines_table.php`, резолв `(new Discipline)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `code` | string(80), unique | — |
+| `name` | string | — |
+| `parent_id` | uuid?, index | → [[#edu_disciplines]] (self), nullOnDelete; FK добавлен отдельным `Schema::table` внутри той же миграции (Postgres добавляет FK раньше PK — self-ref требует существующего PK) |
+| `grade_from` | smallint? | — |
+| `grade_to` | smallint? | — |
+| `is_active` | boolean, default true | — |
+| `created_at` | timestamp? | — |
+
+#### `prg_programs`
+*(миграция `2026_06_17_000150_create_prg_programs_table.php`, резолв `(new Program)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `region_id` | uuid, index | → [[#org_regions]], cascadeOnDelete |
+| `name` | string | — |
+| `academic_year` | smallint | — |
+| `grade_from` | smallint | — |
+| `grade_to` | smallint | — |
+| `default_methodology_id` | uuid?, index | → [[#edu_methodologies]], nullOnDelete |
+| `ministry_approved` | boolean, default false | — |
+| `approved_at` | timestamp? | — |
+| `parent_program_id` | uuid?, index | → [[#prg_programs]] (self), nullOnDelete; FK добавлен отдельным `Schema::table` внутри миграции (та же причина, что `edu_disciplines.parent_id`) |
+| `inherit_disciplines` | boolean, default true | — |
+| `inherit_materials` | boolean, default true | — |
+| `inherit_methodology` | boolean, default true | — |
+| `override_mode` | string(20), default `extend` | — |
+| `is_active` | boolean, default true | — |
+| `created_at` | timestamp | — |
+| `updated_at` | timestamp | — |
+
+#### `org_schools`
+*(миграция `2026_06_17_000160_create_org_schools_table.php`, резолв `(new School)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `ministry_id` | uuid?, index | → [[#org_ministries]], nullOnDelete |
+| `region_id` | uuid?, index | → [[#org_regions]], nullOnDelete |
+| `program_id` | uuid?, index | → [[#prg_programs]], nullOnDelete |
+| `name` | string | — |
+| `type` | string(50) | — |
+| `city` | string(100)? | — |
+| `address` | text? | — |
+| `inn` | string(12)?, unique | — |
+| `contact_email` | string? | — |
+| `contact_phone` | string(20)? | — |
+| `plan` | string(50), default `pilot` | — |
+| `is_active` | boolean, default true | — |
+| `onboarded_at` | timestamp? | — |
+| `created_at` | timestamp | — |
+| `updated_at` | timestamp | — |
+
+#### `org_classes`
+*(миграция `2026_06_17_000180_create_org_classes_table.php`, резолв `(new SchoolClass)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `school_id` | uuid, index | → [[#org_schools]], cascadeOnDelete |
+| `name` | string(50) | — |
+| `grade` | smallint? | — |
+| `year` | smallint | — |
+| `is_active` | boolean, default true | — |
+| `created_at` | timestamp? | Нет `updated_at` — как в as-is |
+
+#### `edu_materials`
+*(миграция `2026_06_17_000190_create_edu_materials_table.php`, резолв `(new Material)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `discipline_id` | uuid, index | → [[#edu_disciplines]], cascadeOnDelete |
+| `type` | string(30) | — |
+| `title` | string | — |
+| `author` | string? | — |
+| `publisher` | string? | — |
+| `edition_year` | smallint? | — |
+| `grade` | smallint? | — |
+| `scope` | string(20) | — |
+| `ministry_id` | uuid?, index | → [[#org_ministries]], nullOnDelete |
+| `region_id` | uuid?, index | → [[#org_regions]], nullOnDelete |
+| `school_id` | uuid?, index | → [[#org_schools]], nullOnDelete |
+| `is_digitized` | boolean, default false | — |
+| `digital_textbook_id` | uuid?, index | → [[#lib_textbooks]]; FK добавлен ALTER `2026_06_17_000210_add_digital_textbook_fk_to_edu_materials_table.php` (nullOnDelete) — циклическая ссылка materials↔lib_textbooks |
+| `is_active` | boolean, default true | — |
+| `created_at` | timestamp | — |
+| `updated_at` | timestamp | — |
+
+### `lib_` — библиотека/учебники
+
+#### `lib_textbooks`
+*(миграция `2026_06_17_000200_create_lib_textbooks_table.php`, резолв `(new DigitalTextbook)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `material_id` | uuid, index | → [[#edu_materials]], cascadeOnDelete |
+| `processing_status` | string(20), default `pending` | — |
+| `total_pages` | integer? | — |
+| `processed_pages` | integer, default 0 | — |
+| `processing_model` | string(100)? | — |
+| `processing_started_at` | timestamp? | — |
+| `processing_completed_at` | timestamp? | — |
+| `source_file_url` | text? | — |
+| `vectorization_status` | string(20), default `pending` | — |
+| `last_embedded_at` | timestamp? | — |
+| `created_at` | timestamp | — |
+| `updated_at` | timestamp | — |
+
+#### `lib_pages`
+*(миграция `2026_06_17_000220_create_lib_pages_table.php`, резолв `(new TextbookPage)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `digital_textbook_id` | uuid, index | → [[#lib_textbooks]], cascadeOnDelete |
+| `page_number` | integer | — |
+| `content_text` | text? | — |
+| `content_json` | jsonb? | — |
+| `tasks` | jsonb? | — |
+| `topics` | jsonb? | Массив тем как jsonb (нет нативного `text[]` в Blueprint); вспомогательная разметка, поиск — через `lib_embeddings`/pgvector |
+| `section_title` | string? | — |
+| `has_formulas` | boolean, default false | — |
+| `has_figures` | boolean, default false | — |
+| `confidence_score` | decimal (float)? | — |
+| `created_at` | timestamp? | — |
+
+> Примечание: `unique(digital_textbook_id, page_number)` — `lib_pages_textbook_page_unique`.
+
+#### `lib_embeddings`
+*(миграция `2026_06_17_000240_create_lib_embeddings_table.php`, резолв `(new MaterialEmbedding)->getTable()`; расширение `pgvector` включено предыдущей миграцией `2026_06_17_000230_enable_pgvector_extension.php`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `material_id` | uuid, index | → [[#edu_materials]], cascadeOnDelete |
+| `textbook_page_id` | uuid?, index | → [[#lib_pages]], nullOnDelete |
+| `chunk_type` | string(30) | — |
+| `chunk_ref` | string(120)? | — |
+| `content_text` | text | — |
+| `embedding` | vector(1536) | pgvector-колонка (под text-embedding-3-*); нотация — исключение из data-schema-агностики, конкретика зафиксирована в самой миграции |
+| `embedding_model` | string(100) | — |
+| `language` | string(10) | — |
+| `created_at` | timestamp | — |
+| `updated_at` | timestamp | — |
+
+> Примечание: HNSW-индекс `lib_embeddings_embedding_hnsw` на `embedding` (косинусное расстояние).
+
+#### `lib_digitization_requests`
+*(миграция `2026_06_17_000250_create_lib_digitization_requests_table.php`, резолв `(new DigitizationRequest)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `requested_by` | uuid, index | → [[#users]], cascadeOnDelete |
+| `discipline_id` | uuid, index | → [[#edu_disciplines]], cascadeOnDelete |
+| `title` | string | — |
+| `author` | string? | — |
+| `publisher` | string? | — |
+| `edition_year` | smallint? | — |
+| `region_id` | uuid?, index | → [[#org_regions]], nullOnDelete |
+| `uploaded_file_url` | text? | — |
+| `status` | string(20), default `pending` | — |
+| `review_comment` | text? | — |
+| `processed_material_id` | uuid?, index | → [[#edu_materials]], nullOnDelete |
+| `created_at` | timestamp | — |
+| `updated_at` | timestamp | — |
+
+#### `lib_digitization_jobs`
+*(миграция `2026_06_17_000260_create_lib_digitization_jobs_table.php`, резолв `(new DigitizationJob)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `digital_textbook_id` | uuid, index | → [[#lib_textbooks]], cascadeOnDelete |
+| `job_type` | string(30) | — |
+| `status` | string(20), default `queued` | — |
+| `queue_name` | string(50)? | — |
+| `attempts` | smallint, default 0 | — |
+| `error_message` | text? | — |
+| `started_at` | timestamp? | — |
+| `finished_at` | timestamp? | — |
+| `created_at` | timestamp? | — |
+
+### `prg_` (продолжение) — привязка дисциплин/материалов к программам
+
+#### `prg_disciplines`
+*(миграция `2026_06_17_000270_create_prg_disciplines_table.php`, резолв `(new ProgramDiscipline)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `program_id` | uuid, index | → [[#prg_programs]], cascadeOnDelete |
+| `discipline_id` | uuid, index | → [[#edu_disciplines]], cascadeOnDelete |
+| `hours_per_week` | smallint? | — |
+| `is_mandatory` | boolean, default true | — |
+| `created_at` | timestamp? | — |
+
+> Примечание: `unique(program_id, discipline_id)` — `prg_disciplines_program_discipline_unique`.
+
+#### `prg_materials`
+*(миграция `2026_06_17_000280_create_prg_materials_table.php`, резолв `(new ProgramMaterial)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `program_discipline_id` | uuid, index | → [[#prg_disciplines]], cascadeOnDelete |
+| `material_id` | uuid, index | → [[#edu_materials]], cascadeOnDelete |
+| `is_primary` | boolean, default false | — |
+| `override_scope` | string(20)? | — |
+| `created_at` | timestamp? | — |
+
+#### `prg_overrides`
+*(миграция `2026_06_17_000290_create_prg_overrides_table.php`, резолв `(new ProgramOverride)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `program_id` | uuid | → [[#prg_programs]], cascadeOnDelete |
+| `entity_type` | string(30) | Полиморфный дискриминатор (disciplines/materials/methodologies) |
+| `entity_id` | uuid | Полиморфная ссылка без FK (различается по `entity_type`) |
+| `override_action` | string(20) | — |
+| `replacement_entity_id` | uuid? | Полиморфная ссылка без FK |
+| `comment` | text? | — |
+| `created_at` | timestamp? | — |
+
+> Примечание: индекс `(program_id, entity_type)` — `prg_overrides_program_entity_type_index`.
+
+### `idt_` — identity людей
+
+#### `idt_student_profiles`
+*(миграция `2026_06_17_000300_create_idt_student_profiles_table.php`, резолв `(new StudentProfile)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `student_id` | uuid | PK = FK → [[#users]] (1:1), cascadeOnDelete |
+| `school_id` | uuid?, index | → [[#org_schools]], nullOnDelete |
+| `region_id` | uuid?, index | → [[#org_regions]], nullOnDelete |
+| `grade` | smallint? | — |
+| `psychotype_tags` | jsonb? | — |
+| `motivation_type` | string(50)? | — |
+| `optimal_session_min` | smallint, default 40 | — |
+| `peak_hours` | jsonb? | — |
+| `subject_affinity` | jsonb? | — |
+| `active_methodology_id` | uuid?, index | → [[#edu_methodologies]], nullOnDelete |
+| `profile_confidence` | decimal (float), default 0 | — |
+| `total_sessions` | integer, default 0 | — |
+| `total_study_minutes` | integer, default 0 | — |
+| `streak_days` | integer, default 0 | — |
+| `last_session_at` | timestamp? | — |
+| `updated_at` | timestamp? | Только `updated_at`, `created_at` нет (профиль формируется постепенно, не «создаётся») |
+
+#### `idt_knowledge_map`
+*(миграция `2026_06_17_000310_create_idt_knowledge_map_table.php`, резолв `(new KnowledgeMap)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `student_id` | uuid, index | → [[#users]], cascadeOnDelete |
+| `discipline_id` | uuid, index | → [[#edu_disciplines]], cascadeOnDelete |
+| `topic` | string(100) | — |
+| `subtopic` | string(100)? | — |
+| `mastery` | decimal (float), default 0 | — |
+| `sessions_count` | integer, default 0 | — |
+| `error_count` | integer, default 0 | — |
+| `error_patterns` | jsonb? | — |
+| `last_practiced_at` | timestamp? | — |
+| `created_at` | timestamp | — |
+| `updated_at` | timestamp | — |
+
+> Примечание: уникальный функциональный индекс `idt_km_topic_unique` на `(student_id, discipline_id, topic, COALESCE(subtopic, ''))` — обходит nullable `subtopic` в обычном `unique()`.
+
+#### `idt_school_staff`
+*(миграция `2026_06_17_000320_create_idt_school_staff_table.php`, резолв `(new SchoolStaff)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `user_id` | uuid, index | → [[#users]], cascadeOnDelete |
+| `school_id` | uuid, index | → [[#org_schools]], cascadeOnDelete |
+| `position` | string(100)? | — |
+| `hired_at` | date? | — |
+| `fired_at` | date? | — |
+| `is_active` | boolean, default true | — |
+| `created_at` | timestamp | — |
+| `updated_at` | timestamp | — |
+
+> Примечание: `unique(user_id, school_id)` — `idt_school_staff_user_school_unique`.
+
+#### `idt_class_subjects`
+*(миграция `2026_06_17_000330_create_idt_class_subjects_table.php`, резолв `(new ClassSubject)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `class_id` | uuid, index | → [[#org_classes]], cascadeOnDelete |
+| `discipline_id` | uuid, index | → [[#edu_disciplines]], cascadeOnDelete |
+| `teacher_id` | uuid?, index | → [[#users]], nullOnDelete; `NULL` = предмет ведёт только ИИ (комментарий в коде) |
+| `ai_enabled` | boolean, default true | — |
+| `created_at` | timestamp? | — |
+
+#### `idt_student_enrollments`
+*(миграция `2026_06_17_000340_create_idt_student_enrollments_table.php`, резолв `(new StudentEnrollment)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `student_id` | uuid, index | → [[#users]], cascadeOnDelete |
+| `class_id` | uuid, index | → [[#org_classes]], cascadeOnDelete |
+| `enrolled_at` | date | — |
+| `left_at` | date? | — |
+| `is_active` | boolean, default true | — |
+| `created_at` | timestamp? | — |
+
+> Примечание: `unique(student_id, class_id)` — `idt_enrollments_student_class_unique`.
+
+#### `idt_parent_links`
+*(миграция `2026_06_17_000350_create_idt_parent_links_table.php`, резолв `(new ParentLink)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `parent_id` | uuid, index | → [[#users]], cascadeOnDelete |
+| `student_id` | uuid, index | → [[#users]], cascadeOnDelete |
+| `relation` | string(50), default `parent` | — |
+| `consent_given` | boolean, default false | Денормализованный кеш; источник истины — [[#idt_consents]] |
+| `consent_at` | timestamp? | — |
+| `consent_ip` | ip? | — |
+| `is_primary` | boolean, default true | — |
+| `created_at` | timestamp | — |
+| `updated_at` | timestamp | — |
+
+> Примечание: `unique(parent_id, student_id)` — `idt_parent_links_parent_student_unique`.
+
+#### `idt_consents`
+*(миграция `2026_06_17_000360_create_idt_consents_table.php`, резолв `(new Consent)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `parent_id` | uuid, index | → [[#users]], cascadeOnDelete |
+| `student_id` | uuid, index | → [[#users]], cascadeOnDelete |
+| `type` | string(50) | — |
+| `policy_version` | string(20) | — |
+| `granted` | boolean | — |
+| `granted_at` | timestamp(6), useCurrent | Микросекундная точность — иначе grant+revoke в одну секунду дают одинаковый `granted_at` |
+| `revoked_at` | timestamp(6)? | — |
+| `ip` | ip? | — |
+| `user_agent` | text? | — |
+| `evidence_hash` | string(64)? | — |
+| `seq` | bigint, `GENERATED ALWAYS AS IDENTITY` | Монотонный тайбрейкер «latest wins» (PK — uuid, порядка вставки не задаёт); добавлено отдельным `ALTER` после create |
+
+> Примечание: append-only по конструкции — отзыв = новая строка (`granted=false`), не `UPDATE`; индекс `(student_id, type, granted_at, seq)`.
+
+### `crs_`/`tut_` — репетиторство (as-is, M7)
+
+#### `crs_courses`
+*(миграция `2026_06_17_000370_create_crs_courses_table.php`, резолв `(new Course)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `discipline_id` | uuid, index | → [[#edu_disciplines]], cascadeOnDelete |
+| `title` | string | — |
+| `description` | text? | — |
+| `target_weak_topics` | jsonb? | — |
+| `grade_from` | smallint? | — |
+| `grade_to` | smallint? | — |
+| `estimated_lessons` | smallint? | — |
+| `methodology_id` | uuid?, index | → [[#edu_methodologies]], nullOnDelete |
+| `scope` | string(20) | — |
+| `is_published` | boolean, default false | — |
+| `created_by` | uuid?, index | → [[#users]], nullOnDelete |
+| `created_at` | timestamp | — |
+| `updated_at` | timestamp | — |
+
+#### `crs_steps`
+*(миграция `2026_06_17_000380_create_crs_steps_table.php`, резолв `(new CourseStep)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `course_id` | uuid, index | → [[#crs_courses]], cascadeOnDelete |
+| `step_number` | smallint | — |
+| `title` | string | — |
+| `type` | string(30) | — |
+| `content` | text | — |
+| `topics` | jsonb? | — |
+| `material_id` | uuid?, index | → [[#edu_materials]], nullOnDelete |
+| `textbook_page_id` | uuid?, index | → [[#lib_pages]], nullOnDelete |
+| `estimated_minutes` | smallint? | — |
+| `created_at` | timestamp? | — |
+
+> Примечание: `unique(course_id, step_number)` — `crs_steps_course_step_unique`.
+
+#### `tut_registrations`
+*(миграция `2026_06_17_000390_create_tut_registrations_table.php`, резолв `(new TutoringRegistration)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `registrant_id` | uuid, index | → [[#users]], cascadeOnDelete |
+| `region_id` | uuid?, index | → [[#org_regions]], nullOnDelete |
+| `status` | string(20), default `active` | — |
+| `subscription_id` | bigint?, index | → [[#subscriptions]] (пакетная таблица `bigint id`); намеренно без жёсткого FK — не связываться с внутренней схемой `subscriptionify` |
+| `created_at` | timestamp | — |
+| `updated_at` | timestamp | — |
+
+#### `tut_students`
+*(миграция `2026_06_17_000400_create_tut_students_table.php`, резолв `(new TutorStudent)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `registration_id` | uuid, index | → [[#tut_registrations]], cascadeOnDelete |
+| `student_id` | uuid, index | → [[#users]], cascadeOnDelete |
+| `discipline_id` | uuid?, index | → [[#edu_disciplines]], nullOnDelete |
+| `learning_mode` | string(30) | — |
+| `material_id` | uuid?, index | → [[#edu_materials]], nullOnDelete |
+| `course_id` | uuid?, index | → [[#crs_courses]], nullOnDelete |
+| `grade` | smallint? | — |
+| `weak_topics` | jsonb? | — |
+| `primary_goal_id` | uuid?, index | → [[#tut_goals]]; FK добавлен ALTER `2026_06_17_000430_add_primary_goal_fk_to_tut_students_table.php` (nullOnDelete) — циклическая ссылка students↔goals |
+| `is_active` | boolean, default true | — |
+| `created_at` | timestamp | — |
+| `updated_at` | timestamp | — |
+
+#### `tut_schedules`
+*(миграция `2026_06_17_000410_create_tut_schedules_table.php`, резолв `(new TutorSchedule)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `tutor_student_id` | uuid, index | → [[#tut_students]], cascadeOnDelete |
+| `course_id` | uuid?, index | → [[#crs_courses]], nullOnDelete |
+| `discipline_id` | uuid, index | → [[#edu_disciplines]], cascadeOnDelete |
+| `schedule_type` | string(20) | — |
+| `weekday` | smallint? | — |
+| `start_time` | time? | — |
+| `planned_duration_min` | smallint | — |
+| `timezone` | string(50) | — |
+| `starts_on` | date | — |
+| `ends_on` | date? | — |
+| `next_lesson_at` | timestamp? | — |
+| `status` | string(20), default `active` | — |
+| `created_at` | timestamp | — |
+| `updated_at` | timestamp | — |
+
+#### `tut_goals`
+*(миграция `2026_06_17_000420_create_tut_goals_table.php`, резолв `(new LearningGoal)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `student_id` | uuid, index | → [[#users]], cascadeOnDelete |
+| `tutor_student_id` | uuid?, index | → [[#tut_students]], cascadeOnDelete |
+| `course_id` | uuid?, index | → [[#crs_courses]], nullOnDelete |
+| `discipline_id` | uuid?, index | → [[#edu_disciplines]], nullOnDelete |
+| `created_by` | uuid?, index | → [[#users]], nullOnDelete |
+| `source` | string(20) | — |
+| `title` | string | — |
+| `description` | text? | — |
+| `weak_topics` | jsonb? | — |
+| `priority` | string(20), default `medium` | — |
+| `target_metric` | string(50)? | — |
+| `target_value` | decimal(10,2)? | — |
+| `current_value` | decimal(10,2)? | — |
+| `progress_percent` | smallint, default 0 | — |
+| `status` | string(20), default `active` | — |
+| `due_at` | timestamp? | — |
+| `completed_at` | timestamp? | — |
+| `created_at` | timestamp | — |
+| `updated_at` | timestamp | — |
+
+#### `crs_progress`
+*(миграция `2026_06_17_000440_create_crs_progress_table.php`, резолв `(new StudentCourseProgress)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `student_id` | uuid, index | → [[#users]], cascadeOnDelete |
+| `course_id` | uuid, index | → [[#crs_courses]], cascadeOnDelete |
+| `tutor_student_id` | uuid?, index | → [[#tut_students]], nullOnDelete |
+| `current_step_id` | uuid?, index | → [[#crs_steps]], nullOnDelete |
+| `completed_steps` | smallint, default 0 | — |
+| `total_steps` | smallint, default 0 | — |
+| `started_at` | timestamp? | — |
+| `completed_at` | timestamp? | — |
+| `status` | string(20), default `in_progress` | — |
+| `updated_at` | timestamp? | — |
+
+> Примечание: `unique(student_id, course_id)` — `crs_progress_student_course_unique`.
+
+### `lsn_`/`ai_` — уроки, ДЗ, ИИ-сессии
+
+#### `lsn_lessons`
+*(миграция `2026_06_17_000450_create_lsn_lessons_table.php`, резолв `(new Lesson)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `student_id` | uuid, index | → [[#users]], cascadeOnDelete |
+| `lesson_type` | string(20), index | — |
+| `status` | string(20), index | — |
+| `discipline_id` | uuid, index | → [[#edu_disciplines]], cascadeOnDelete |
+| `school_id` | uuid?, index | → [[#org_schools]], nullOnDelete |
+| `class_id` | uuid?, index | → [[#org_classes]], nullOnDelete |
+| `tutor_student_id` | uuid?, index | → [[#tut_students]], nullOnDelete |
+| `course_id` | uuid?, index | → [[#crs_courses]], nullOnDelete |
+| `course_step_id` | uuid?, index | → [[#crs_steps]], nullOnDelete |
+| `material_id` | uuid?, index | → [[#edu_materials]], nullOnDelete |
+| `textbook_page_from` | integer? | — |
+| `textbook_page_to` | integer? | — |
+| `methodology_id` | uuid?, index | → [[#edu_methodologies]], nullOnDelete |
+| `ai_session_id` | uuid?, index | → [[#ai_sessions]]; FK добавлен ALTER `2026_06_17_000470_add_ai_session_fk_to_lsn_lessons_table.php` (nullOnDelete) — циклическая ссылка lessons↔ai_sessions |
+| `scheduled_at` | timestamp? | — |
+| `started_at` | timestamp? | — |
+| `ended_at` | timestamp? | — |
+| `duration_sec` | integer? | — |
+| `planned_duration_min` | smallint? | — |
+| `missed_reason` | string(50)? | — |
+| `missed_comment` | text? | — |
+| `created_at` | timestamp | — |
+| `updated_at` | timestamp | — |
+
+#### `ai_sessions`
+*(миграция `2026_06_17_000460_create_ai_sessions_table.php`, резолв `(new Session)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `lesson_id` | uuid?, index | → [[#lsn_lessons]], nullOnDelete |
+| `student_id` | uuid, index | → [[#users]], cascadeOnDelete |
+| `school_id` | uuid?, index | → [[#org_schools]], nullOnDelete |
+| `class_id` | uuid?, index | → [[#org_classes]], nullOnDelete |
+| `discipline_id` | uuid, index | → [[#edu_disciplines]], cascadeOnDelete |
+| `methodology_id` | uuid?, index | → [[#edu_methodologies]], nullOnDelete |
+| `current_textbook_page` | integer? | — |
+| `textbook_id` | uuid?, index | → [[#lib_textbooks]], nullOnDelete |
+| `started_at` | timestamp, useCurrent | — |
+| `ended_at` | timestamp? | — |
+| `duration_sec` | integer? | — |
+| `attention_avg` | decimal (float)? | — |
+| `tasks_total` | smallint, default 0 | — |
+| `tasks_completed` | smallint, default 0 | — |
+| `hint_requests` | smallint, default 0 | — |
+| `self_corrections` | smallint, default 0 | — |
+| `llm_model` | string(100)? | — |
+| `vlm_model` | string(100)? | — |
+| `stt_provider` | string(50)? | — |
+| `status` | string(20), default `active` | — |
+| `created_at` | timestamp | — |
+| `updated_at` | timestamp | — |
+
+#### `lsn_assignments`
+*(миграция `2026_06_17_000480_create_lsn_assignments_table.php`, резолв `(new Assignment)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `source` | string(30) | — |
+| `created_by` | uuid?, index | → [[#users]], nullOnDelete |
+| `class_id` | uuid?, index | → [[#org_classes]], nullOnDelete |
+| `student_id` | uuid?, index | → [[#users]], nullOnDelete |
+| `discipline_id` | uuid, index | → [[#edu_disciplines]], cascadeOnDelete |
+| `material_id` | uuid?, index | → [[#edu_materials]], nullOnDelete |
+| `textbook_page_id` | uuid?, index | → [[#lib_pages]], nullOnDelete |
+| `course_step_id` | uuid?, index | → [[#crs_steps]], nullOnDelete |
+| `title` | string? | — |
+| `description` | text | — |
+| `topics` | jsonb? | — |
+| `due_at` | timestamp? | — |
+| `created_at` | timestamp? | — |
+
+#### `ai_vlm_results`
+*(миграция `2026_06_17_000490_create_ai_vlm_results_table.php`, резолв `(new VlmResult)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `ai_session_id` | uuid, index | → [[#ai_sessions]], cascadeOnDelete |
+| `triggered_at` | timestamp, useCurrent | — |
+| `trigger_type` | string(30) | — |
+| `image_hash` | string(64)? | Хранится только хэш скриншота, не само изображение |
+| `recognized_text` | text? | — |
+| `current_step` | text? | — |
+| `progress_percent` | smallint? | — |
+| `errors` | jsonb? | — |
+| `hint_type` | string(20)? | — |
+| `pedagogy_tag` | string(50)? | — |
+| `vlm_confidence` | decimal (float)? | — |
+| `vlm_latency_ms` | integer? | — |
+| `raw_response` | jsonb? | — |
+| `created_at` | timestamp? | — |
+
+#### `lsn_tasks`
+*(миграция `2026_06_17_000500_create_lsn_tasks_table.php`, резолв `(new SessionTask)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `ai_session_id` | uuid, index | → [[#ai_sessions]], cascadeOnDelete |
+| `assignment_id` | uuid?, index | → [[#lsn_assignments]], nullOnDelete |
+| `task_text` | text | — |
+| `task_source` | string(30) | — |
+| `status` | string(20), default `in_progress` | — |
+| `attempts` | smallint, default 0 | — |
+| `hints_used` | smallint, default 0 | — |
+| `started_at` | timestamp, useCurrent | — |
+| `completed_at` | timestamp? | — |
+| `created_at` | timestamp | — |
+| `updated_at` | timestamp | — |
+
+#### `lsn_media`
+*(миграция `2026_06_17_000510_create_lsn_media_table.php`, резолв `(new LessonMedia)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `lesson_id` | uuid, index | → [[#lsn_lessons]], cascadeOnDelete |
+| `media_type` | string(20) | — |
+| `storage_url` | text | — |
+| `storage_key` | string(500) | — |
+| `duration_sec` | integer? | — |
+| `file_size_bytes` | bigint? | — |
+| `is_archived` | boolean, default false | — |
+| `archived_at` | timestamp? | — |
+| `expires_at` | timestamp? | — |
+| `created_at` | timestamp? | — |
+
+#### `lsn_screenshots`
+*(миграция `2026_06_17_000520_create_lsn_screenshots_table.php`, резолв `(new LessonScreenshot)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `lesson_id` | uuid, index | → [[#lsn_lessons]], cascadeOnDelete |
+| `ai_session_id` | uuid, index | → [[#ai_sessions]], cascadeOnDelete |
+| `taken_at` | timestamp, useCurrent | — |
+| `trigger_type` | string(30) | — |
+| `image_hash` | string(64)? | — |
+| `vlm_result_id` | uuid?, index | → [[#ai_vlm_results]], nullOnDelete |
+| `page_number` | integer? | — |
+| `textbook_page_id` | uuid?, index | → [[#lib_pages]], nullOnDelete |
+| `created_at` | timestamp? | — |
+
+#### `ai_crisis_events`
+*(миграция `2026_06_17_000530_create_ai_crisis_events_table.php`, резолв `(new CrisisEvent)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `ai_session_id` | uuid?, index | → [[#ai_sessions]], nullOnDelete |
+| `student_id` | uuid, index | → [[#users]], cascadeOnDelete |
+| `detected_at` | timestamp, useCurrent | — |
+| `trigger_source` | string(30) | — |
+| `category` | string(50) | — |
+| `confidence` | decimal (float)? | — |
+| `transcript_fragment` | text? | Минимально необходимый фрагмент (data minimization) |
+| `action_taken` | string(50) | — |
+| `parent_notified_at` | timestamp? | — |
+| `reviewed_by` | uuid?, index | → [[#users]], nullOnDelete |
+| `reviewed_at` | timestamp? | — |
+| `review_verdict` | string(30)? | — |
+| `notes` | text? | — |
+| `created_at` | timestamp | — |
+| `updated_at` | timestamp | — |
+
+> Примечание: частичный индекс `ai_crisis_events_unreviewed_idx` на `(detected_at) WHERE reviewed_at IS NULL` — очередь ручного ревью (SLA ≤24ч).
+> Расширяется дельтой P4 (`source_type`/`source_id`/`ai_task_id`, DP-04 D-1 + DP-06 D-2) — см. §2.
+
+#### `lsn_events`
+*(миграция `2026_06_17_000535_create_lsn_events_table.php`, резолв `(new LessonEvent)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `lesson_id` | uuid | Без FK-constraint (намеренно — throughput firehose-вставок + partition-ready) |
+| `ai_session_id` | uuid? | Без FK-constraint |
+| `student_id` | uuid | Без FK-constraint |
+| `ts` | timestamptz(3), useCurrent | — |
+| `event_type` | string(30) | — |
+| `trigger_type` | string(20)? | — |
+| `attention_score` | decimal (float)? | Заполняется только для `attention_update` |
+| `gaze_on_screen` | boolean? | — |
+| `is_writing` | boolean? | — |
+| `writing_pause_sec` | smallint unsigned? | — |
+| `pose` | string(20)? | — |
+| `payload` | jsonb? | Полезная нагрузка под конкретный тип события |
+
+> Примечание: высокочастотная append-only телеметрия, сознательно FK-light (см. докблок миграции: было запланировано в ClickHouse, отложено ADR-001 — на текущих объёмах справляется партиционированная PG-таблица). Индексы `(student_id, ts)`, `(ai_session_id, ts)`, `(lesson_id, ts)`; BRIN-индекс `lsn_events_ts_brin` на `ts` (диапазонные сканы + обрезка по ретеншну).
+
+### Прочее
+
+#### `parent_dashboards` — read-model
+*(миграция `2026_06_17_000540_create_parent_dashboards_table.php`, резолв `(new ParentDashboard)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `parent_id` | uuid, index | → [[#users]], cascadeOnDelete |
+| `student_id` | uuid, index | → [[#users]], cascadeOnDelete |
+| `dashboard_type` | string(20) | — |
+| `last_lesson_at` | timestamp? | — |
+| `next_lesson_at` | timestamp? | — |
+| `active_goals_count` | smallint, default 0 | — |
+| `completed_goals_count` | smallint, default 0 | — |
+| `current_course_id` | uuid?, index | → [[#crs_courses]], nullOnDelete |
+| `weak_topics` | jsonb? | — |
+| `avg_progress_percent` | smallint? | — |
+| `last_summary` | text? | — |
+| `updated_at` | timestamp? | Только `updated_at` — read-model, вне scope W1–W4 |
+
+#### `audit_log`
+*(миграция `2026_06_17_000550_create_audit_log_table.php`, резолв `(new AuditLog)->getTable()`)*
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | bigint | PK — единственное исключение из uuid-конвенции as-is |
+| `actor_id` | uuid?, index | → [[#users]], nullOnDelete; `NULL` = системное действие |
+| `action` | string(100), index | — |
+| `object_type` | string(50)? | — |
+| `object_id` | uuid? | — |
+| `payload` | jsonb? | — |
+| `ip` | ip? | — |
+| `created_at` | timestamp, useCurrent | — |
+
+> Примечание: индекс `(object_type, object_id)`. Append-only (ФЗ-152, retention ≥3 года переживает erasure).
 ## 2. Additive-изменения существующих/v1-таблиц
 
 Свод P4.1: 13 целей (checklist A, `phases/P4.md` P4.1). Multi-delta таблицы
