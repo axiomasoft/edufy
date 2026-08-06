@@ -1,0 +1,50 @@
+{
+  "mcpServers": {
+    "maind": {
+      "command": "${MAIND_BIN:-maind}",
+      "args": [
+        "mcp",
+        "--scope",
+        "project:edufy"
+      ]
+    },
+    "serena": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/oraios/serena",
+        "serena",
+        "start-mcp-server",
+        "--context",
+        "ide-assistant",
+        "--project",
+        "<ABS_PATH_TO_PROJECT>",
+        "--enable-web-dashboard",
+        "false"
+      ]
+    },
+    "perplexity-web": {
+      "command": "${PERPLEXITY_WEB_MCP_BIN:-<HOME>/projects/packages/perplexity-web-mcp/start.sh}",
+      "args": [
+        "--pool=default"
+      ]
+    },
+    "context7": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://mcp.context7.com/mcp"
+      ]
+    },
+    "document-generator": {
+      "command": "npx",
+      "args": [
+        "--yes",
+        "--cache",
+        "/tmp/.npx-cache",
+        "document-generator-mcp@latest"
+      ]
+    }
+  }
+}

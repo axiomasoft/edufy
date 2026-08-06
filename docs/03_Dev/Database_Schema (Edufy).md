@@ -3062,7 +3062,7 @@ host-side §3.4/§3.6); полный граф as-is/v2-канона — inline F
 | `soc_post_meta` | many-to-one | `org_schools` (nullable), `users` (`about_student_id`, nullable), `ai_tasks` (as-is, nullable) | Host-надстройка над постом SocKit |
 | `soc_polls` | one-to-many | `soc_poll_votes` | Голосование опроса-надстройки |
 
-## Completion Notes P6.2 (см. также `plans/EDUFY-2/phases/P6.md`)
+## Completion Notes P6.2 (см. также `05-Projects/01-Products/Edufy/plans/EDUFY-2/phases/P6.md`)
 
 Транскрибированы: §2 (13 P4.1-целей + 12 новых P2/P3/P4 additive-строк, 0
 пропусков относительно `delta-schema-v2.md` §1.2/§1.3, `99_PROCESS_COVERAGE.md`
@@ -3120,7 +3120,7 @@ enforcement-реестр — явно НЕ этого item'а, вход P6.3); �
 `16_SOCKIT_CONSUMPTION.md` §9 + `17_CHATOM_MESSENGER.md` §8 →
 `root/10_design/03_GLOSSARY.md` (отдельный коммит, см. vault).
 
-## Completion Notes P6.3 (см. также `plans/EDUFY-2/phases/P6.md`)
+## Completion Notes P6.3 (см. также `05-Projects/01-Products/Edufy/plans/EDUFY-2/phases/P6.md`)
 
 Нормативный слой волны дописан в целевой файл: (а) **Enforcement-реестр
 инвариантов 74–102** — новый подраздел §5 «Enforcement-реестр инвариантов

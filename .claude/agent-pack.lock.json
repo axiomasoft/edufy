@@ -1,0 +1,205 @@
+{
+  "schema": 1,
+  "packs": {
+    "backend-laravel": {
+      "version": "0.12.2",
+      "source": "harness:configs/claude-code/agent-packs/backend-laravel",
+      "answers": {
+        "PACK_PREFIX": "edufy",
+        "PROJECT_DIR": "/home/vostrikov/projects/edufy",
+        "PHP_RUNNER": "php8.4",
+        "TEST_FRAMEWORK": "phpunit",
+        "TEST_RUNNER_CMD": "php8.4 artisan test",
+        "TEST_DB": "edufy_test",
+        "BASE_BRANCH": "main",
+        "CHECK_CMD": "vendor/bin/pint --parallel --test -q",
+        "ACCESS_LAYER": true,
+        "ACCESS_ROOT": "app",
+        "SCAFFOLDS_SCHEMA": false,
+        "DOCS_DIR": "docs/05_AI/guidelines",
+        "MODEL_REVIEWER": "opus",
+        "MODEL_SLICE_BUILDER": "sonnet",
+        "MODEL_TEST_WRITER": "sonnet",
+        "MODEL_SPEC_WRITER": "opus",
+        "MODEL_RECON": "haiku",
+        "GATE_COVERAGE_MIN": "80",
+        "GATE_MAX_CRITICAL": "0",
+        "GATE_MAX_COMPLEXITY": "10"
+      },
+      "files": [
+        {
+          "src": "agents/slice-builder.md",
+          "target": ".claude/agents/edufy-slice-builder.md",
+          "kind": "template",
+          "base_sha256": "d256be0f728a53039c4b98f93b37a2ce2b82e2f9476440c09f69c92fa131c9a0",
+          "local_modified": false,
+          "user_owned": false
+        },
+        {
+          "src": "agents/test-writer.md",
+          "target": ".claude/agents/edufy-test-writer.md",
+          "kind": "template",
+          "base_sha256": "109e0523279473e2ab8932b9aad2d509bf435c4225b457618b074ee89e86c88c",
+          "local_modified": false,
+          "user_owned": false
+        },
+        {
+          "src": "agents/reviewer.md",
+          "target": ".claude/agents/edufy-reviewer.md",
+          "kind": "template",
+          "base_sha256": "124ef664f27fdd6ced10fe094e9a06b4144760b0efc96d7578aceb60898d951e",
+          "local_modified": false,
+          "user_owned": false
+        },
+        {
+          "src": "agents/spec-writer.md",
+          "target": ".claude/agents/edufy-spec-writer.md",
+          "kind": "template",
+          "base_sha256": "5c36531c029893404dc95780b8c2562ca60e919fc7a8fe3e38122f9e352a23c5",
+          "local_modified": false,
+          "user_owned": false
+        },
+        {
+          "src": "agents/route-mapper.md",
+          "target": ".claude/agents/edufy-route-mapper.md",
+          "kind": "template",
+          "base_sha256": "7d13886e58cc72b8d4b6df658b2f476e9d044212e28b17cba13e21f3475da649",
+          "local_modified": false,
+          "user_owned": false
+        },
+        {
+          "src": "agents/db-impact.md",
+          "target": ".claude/agents/edufy-db-impact.md",
+          "kind": "template",
+          "base_sha256": "2856a5f934cef07ea4123c9f34d4ac9eb91fdc45b4a76c82881aa6a331c9a237",
+          "local_modified": false,
+          "user_owned": false
+        },
+        {
+          "src": "agents/blade-review.md",
+          "target": ".claude/agents/edufy-blade-review.md",
+          "kind": "template",
+          "base_sha256": "e9d12aedd3e6b2019461cb1fb648cc0da83703d609ecb1f0f973b85816963177",
+          "local_modified": false,
+          "user_owned": false
+        },
+        {
+          "src": "agents/test-verifier.md",
+          "target": ".claude/agents/edufy-test-verifier.md",
+          "kind": "template",
+          "base_sha256": "cc63cad2692fe3b706ca2a746f6e9b53c03487dfa2ad65aa6b18af0b4ca314fd",
+          "local_modified": false,
+          "user_owned": false
+        },
+        {
+          "src": "agents/security-review.md",
+          "target": ".claude/agents/edufy-security-review.md",
+          "kind": "template",
+          "base_sha256": "92f7c500ccf8e86640e174fb7418a3c2e1347f87e32ac2f9f62c4f4d860e3c9a",
+          "local_modified": false,
+          "user_owned": false
+        },
+        {
+          "src": "workflows/dev-loop.js",
+          "target": ".claude/workflows/edufy-dev-loop.js",
+          "kind": "template",
+          "base_sha256": "6f663ad250842733020644cfd9673aa68718509d527255d341ad0e1de8a37ccb",
+          "local_modified": false,
+          "user_owned": false
+        },
+        {
+          "src": "hooks/review-gate.sh",
+          "target": ".claude/hooks/review-gate.sh",
+          "kind": "verbatim",
+          "base_sha256": "ec7d117087ac63586adc9c3430434fb8a32831c1e92cee263a78ec12a16e5603",
+          "local_modified": false,
+          "user_owned": false
+        },
+        {
+          "src": "hooks/review-gate.env.ini",
+          "target": ".claude/review-gate.env.ini",
+          "kind": "template",
+          "base_sha256": "3faa18398a00f0ef4836bc54d0cc215d2d37706dc84d36bf159d8e181a3bb938",
+          "local_modified": true,
+          "user_owned": true
+        },
+        {
+          "src": "settings/settings.fragment.json",
+          "target": ".claude/settings.json",
+          "kind": "merge",
+          "base_sha256": "6e5a261a3995c56fe0b222d333d600c2f84432c76a584ed12620a32855d47009",
+          "local_modified": false,
+          "user_owned": false
+        },
+        {
+          "src": "docs/subagents-and-workflows.md",
+          "target": "docs/05_AI/guidelines/subagents-and-workflows.md",
+          "kind": "template",
+          "base_sha256": "e2ae01855f6fb69462d525aff15725a612ea6a812a3687872578983185d270cf",
+          "local_modified": true,
+          "user_owned": false
+        },
+        {
+          "src": "rules/api-controllers.md",
+          "target": ".claude/rules/api-controllers.md",
+          "kind": "verbatim",
+          "base_sha256": "367e429790b1782565827292a017da908f65e018c36f11eef39f039bc5cb81d2",
+          "local_modified": false,
+          "user_owned": false
+        },
+        {
+          "src": "rules/migrations.md",
+          "target": ".claude/rules/migrations.md",
+          "kind": "verbatim",
+          "base_sha256": "ae1a0080818950b0d5e2f3a3af548b781bd3b2acf0ee6d8306cac9dc3f2c519c",
+          "local_modified": false,
+          "user_owned": false
+        },
+        {
+          "src": "rules/tests.md",
+          "target": ".claude/rules/tests.md",
+          "kind": "template",
+          "base_sha256": "8c06c784f7cc1752dee8dd4f6b709a58a14f17413f5f7ea9dd4350cbfd1727f4",
+          "local_modified": false,
+          "user_owned": false
+        },
+        {
+          "src": "rules/reviewer-overrides.md",
+          "target": ".claude/rules/edufy-reviewer-overrides.md",
+          "kind": "template",
+          "base_sha256": "e481aa00d841b09c2a74fb242b56481dcdc919e7c6ec942cd032329f47c05249",
+          "local_modified": true,
+          "user_owned": true
+        }
+      ],
+      "removed_optional": []
+    },
+    "_common": {
+      "version": "0.5.0",
+      "source": "harness:configs/claude-code/agent-packs/_common",
+      "answers": {
+        "PACK_PREFIX": "edufy",
+        "MODEL_ORCHESTRATOR": "opus"
+      },
+      "files": [
+        {
+          "src": "agents/orchestrator.md",
+          "target": ".claude/agents/edufy-orchestrator.md",
+          "kind": "template",
+          "base_sha256": "d5c3fb4904208e31a7cfc862e4e86804ae98f46f727e652b28dd67b70ab08d17",
+          "local_modified": false,
+          "user_owned": false
+        },
+        {
+          "src": "rules/generated-assets.md",
+          "target": ".claude/rules/generated-assets.md",
+          "kind": "verbatim",
+          "base_sha256": "02a9217f324349f244bd2eba23b4b625a5e1c6521ffd3eb2a658aff42b97f57b",
+          "local_modified": false,
+          "user_owned": false
+        }
+      ],
+      "removed_optional": []
+    }
+  }
+}

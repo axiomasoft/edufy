@@ -3,7 +3,7 @@
 
 <!-- Сгенерировано scripts/generate-hub.sh из реестра swissknifeman. -->
 <!-- НЕ редактируйте вручную: перегенерация затрёт правки. -->
-<!-- swissknifeman:registry sha=7046e720edde skills=229 -->
+<!-- swissknifeman:registry sha=30e3606d5849 skills=231 -->
 
 ## Приоритет источников правил
 
@@ -46,3 +46,18 @@
 - **cross-project-coordinator** — Orchestrate cross-project code analysis: walk linked projects (via topology), find dups/divergence/shared-package candidates, emit prioritized unification recommendations. Read-only — no edits, no PRs. Run for broad cross-project work, not a single repo.
 - **shared-memory** — Constellation shared brain via hook ~/.claude/hooks/memory/ + mAInd daemon. Recall before work, remember after. Project canon = MODE=maind (daemon :4111, scope isolation maind-side): private project:<id> + tag-shared ns:<namespace> + global; recall unions them; SessionStart auto-injects digest (native memory off). Routing rule: one fact in one store. Swappable backend: maind|native|file|federation|off.
 <!-- swissknifeman:hub:end -->
+<!-- maind:healthcheck hash=d57d460c986f (managed by maind — не редактировать вручную) -->
+## ⚠ ПРИОРИТЕТ №1 — связь с mAInd (общая память + граф)
+
+Перед началом работы убедись, что проект подключён к хабу **mAInd**. Это критично:
+без связи изменения этой сессии **не попадут** в общую память и граф — в истории
+разработки появятся невосстановимые пробелы, и дальнейшие связи будет не вывести.
+
+1. Проверь связь: `maind health --cwd`
+2. Если статус `partial` / `standalone` — почини: `maind health --cwd --fix`
+   (поднимет демон памяти и допишет MCP-серверы хаба в этот проект).
+3. Приступай к задаче только при статусе `connected`.
+
+Память **общая** (демон mAInd), scope этого проекта — `project:edufy`; факты всей экосистемы — в
+scope `global`. Связи проекта с остальными: `maind graph --project edufy`.
+<!-- /maind:healthcheck -->
