@@ -2,7 +2,7 @@
 tags: [edufy, design, delta-schema, consolidation]
 created: 2026-07-11
 updated: 2026-08-07
-revised-by: 2026.08.06-EDUFY-BUILD P0.2 (§1.1 №5 — F-65)
+revised-by: 2026.08.06-EDUFY-BUILD P0.2 (§1.1 №5 — F-65); 2026.08.06-EDUFY-BUILD P0.7 (§1.4 №27–38 — F-36/F-37/F-38/F-40/F-41)
 status: draft
 plan: EDUFY-2
 item: P2.5
@@ -32,7 +32,10 @@ moved-from: plans/EDUFY-2/root/delta-schema-v2.md
   (`users`/`idt_*`/`crs_*`/`tut_*`/`bil_*`/`mod_*`) структурно не тронуты.
 - **Сверка счётчиков** (Validation P2.5): DP-09 — 2 дельты, DP-10 — 4,
   DP-11 — 7, DP-12 — 4, DP-13 — 9 (6 таблиц §2 + A-1..A-3). Итого 26 строк
-  в §1 (§1.1: 19, §1.2: 3, §1.3: 4).
+  в §1 (§1.1: 19, §1.2: 3, §1.3: 4) — счёт **волны EDUFY-2**.
+- **Реестр продолжен ревизией канона** (план `2026.08.06-EDUFY-BUILD`): §1.4 —
+  12 дельт `P0.7` (№27–38, контингент и аттестация). Нумерация сквозная,
+  счётчики волны EDUFY-2 выше не переписываются; итог реестра — **38 строк**.
 - **Нотация** — §3 канона: `id uuid PK` по умолчанию, `?` = nullable,
   `→` = FK, `ts` = timestamps, string+PHP-enum, jsonb для гибких структур.
 - **Новые префиксы волны:** `gov_` (гос-контур витрин/снапшотов, DP-10 —
@@ -56,7 +59,7 @@ moved-from: plans/EDUFY-2/root/delta-schema-v2.md
 | 8 | `org_club_schedules` | `club_id → org_clubs · weekday smallint (1–7) · starts_at time · ends_at time · room_id? → org_rooms (школьная) · place str? (внешкольная) · valid_from date · valid_to date? · is_active bool=true · ts` · `index(club_id, weekday)` | Собственная лёгкая сетка в абсолютном времени: reuse `sch_timetable_entries` доказанно несовместим (4 NOT NULL FK на класс/предмет/слот/школу) | DP-11 D-4 (сц.4/5) |
 | 9 | `org_club_sessions` | `club_id → org_clubs · schedule_id? → org_club_schedules (NULL = точечное) · school_id? → org_schools (денорм) · date date · starts_at time · ends_at time · room_id? → org_rooms · topic str? · conducted_by? → users · status str(20)=planned (planned/held/cancelled) · notes text? · ts` · `unique(club_id, date, starts_at)` · `index(club_id, date)` | Занятие-факт по паттерну `jrn_class_sessions` (носитель посещаемости); термин — «занятие секции» (ClubSession), не «урок» | DP-11 D-5 (сц.4/6) |
 | 10 | `org_club_attendance` | `session_id → org_club_sessions · student_id → users · status str(15) (present/absent/late/excused) · comment str? · marked_by → users · ts` · `unique(session_id, student_id)` | Посещаемость по паттерну `jrn_attendance` (reuse таблицы несовместим — класс-bound); отметка только человеком (паттерн инв. 1) | DP-11 D-6 (сц.6) |
-| 11 | `idt_school_enrollments` | `student_id → users · school_id → org_schools · status str(20)=active (active/academic_leave/left) · education_form str(20)=full_time · entry_basis str(30)=initial · entry_order_ref str(100)? · enrolled_at date · exit_basis str(30)? · exit_order_ref str(100)? · left_at date? · is_active bool=true · ts` · `index(student_id, is_active)` · `index(school_id, status)`. БЕЗ `unique(student_id, school_id)` — повторное зачисление = новая строка; единственность активной — инв. 92. Backfill при вводе — см. §6 (риск, митигация М-2 pre-mortem) | Школьное зерно членства (§0 DP-12): статус контингента, основания приёма/выбытия, форма обучения, непрерывность для отчётности; класс-зерно эти факты не несёт. Провизорные enum'ы — §5 | DP-12 D-1 (сц.1–5, 7–8, 10) |
+| 11 | `idt_school_enrollments` | `student_id → users · school_id → org_schools · status str(20)=active (active/academic_leave/left) · education_form str(20)=full_time · entry_basis str(30)=initial · entry_order_ref str(100)? · enrolled_at date · exit_basis str(30)? · exit_order_ref str(100)? · left_at date? · is_active bool=true · ts` · `index(student_id, is_active)` · `index(school_id, status)`. БЕЗ `unique(student_id, school_id)` — повторное зачисление = новая строка; единственность активной — инв. 92. Backfill при вводе — см. §6 (риск, митигация М-2 pre-mortem) | Школьное зерно членства (§0 DP-12): статус контингента, основания приёма/выбытия, форма обучения, непрерывность для отчётности; класс-зерно эти факты не несёт. Провизорные enum'ы — §5. **Форма исправлена `P0.7`/F-41 — см. §1.4 №35:** `entry_order_ref`/`exit_order_ref` СНЯТЫ, введены `entry_order_id`/`exit_order_id → idt_enrollment_orders` | DP-12 D-1 (сц.1–5, 7–8, 10) |
 | 12 | `idt_student_transfers` | `student_id → users · from_school_id? → org_schools (NULL = донор вне платформы) · to_school_id? → org_schools (NULL = уход вовне) · from_enrollment_id? → idt_school_enrollments · to_enrollment_id? → idt_school_enrollments · status str(30)=draft (провизорно, финализирует P3) · initiated_by → users · reason str(200)? · requested_at ts · completed_at ts? · ts` · `index(student_id)` · `index(from_school_id, status)` · `index(to_school_id, status)` | Координатор процесса перевода (состояние существует до/между enrollment-строками); первый носитель approval-под-паттерна; членств не порождает (инв. 95) | DP-12 D-2 (сц.1/10/12) |
 | 13 | `idt_enrollment_leaves` | `enrollment_id → idt_school_enrollments · starts_at date · planned_until date? · ended_at date? · reason str(150)? · created_by → users · ts` · `index(enrollment_id)` | Эпизоды академразрыва append-only: второй отпуск не затирает историю первого; продление = UPDATE `planned_until` + audit_log | DP-12 D-3 (сц.4) |
 | 14 | `mkt_author_profiles` | `user_id → users unique · status str(20)=draft (draft/pending_verification/verified/suspended/archived) · display_name str · bio text? · subjects jsonb? · verification jsonb? (состав — юр-пакет) · verified_by? → users · verified_at ts? · payout_details jsonb? (юр-схема — юр-пакет) · ts` | Автор-репетитор: платформенное членство-роль (канон DP-09); reuse `tut_registrations` отклонён (семантика покупателя, не поставщика) | DP-13 §2 (сц.1) |
@@ -82,6 +85,35 @@ moved-from: plans/EDUFY-2/root/delta-schema-v2.md
 | 24 | `crs_courses.scope` | additive значение enum — `author_marketplace` | Учебный объект автора живёт в `crs_` штатно, но контур обязан быть различим (разная модерация и владение) | DP-13 A-1 (сц.2) |
 | 25 | `mod_reports` `uuidMorphs(reportable)` | additive морф-цель — `mkt_listings` | Жалобы на опубликованный курс — общий модерационный контур, не параллельный механизм | DP-13 A-2 (сц.7) |
 | 26 | `idt_consents.type` | additive значение enum — `marketplace_live_participation` (платформенный тип, `school_id=NULL`, даёт родитель) | Live-занятие ребёнка с внешним взрослым + запись экрана — новая consent-плоскость, существующие типы её не несут | DP-13 A-3 (сц.8) |
+
+### 1.4 Дельты ревизии канона P0.7 — контингент и аттестация (12)
+
+Нумерация СКВОЗНАЯ с §1.1–§1.3 (двойной учёт дельт запрещён): волна EDUFY-2
+заняла 1–26, ревизия `P0.7` плана `2026.08.06-EDUFY-BUILD` занимает **27–38**.
+Источники — находки аудита канона F-36/F-37/F-38/F-40/F-41
+(`plans/2026.08.06-EDUFY-BUILD/findings/canon-revision-audit.md`); полный DDL с
+CHECK'ами и обоснованиями — канон `Database_Schema (Edufy).md` §3.18 (все формы
+проверены исполнением на PostgreSQL 16.14).
+
+| # | Таблица / изменение | Колонки / ключи | Зачем (находка) | Источник |
+|:-:|:--|:--|:--|:--|
+| 27 | `idt_enrollment_orders` (новая) | `school_id → org_schools · order_no str(50) · issued_on date · effective_on date? · order_type str(30) · subject_summary str(200)? · signed_by? → users · signer_position str(100)? · basis_ref str(200)? · is_external bool=false · external_issuer str(200)? · file_id? → att_files · signature_ref str(100)? · ts` · `unique(school_id, order_no, EXTRACT(YEAR FROM issued_on))` | Приказы жили свободными строками `str(100)`: ни документа, ни подписанта, ни типа акта — личное дело собрать не из чего, надзорная проверка не отвечается | F-41; канон §3.18 |
+| 28 | `idt_education_documents` (новая) | Книга регистрации выданных аттестатов/дубликатов: `level · doc_kind · with_honors · blank_number unique · registry_no · issued_on · order_id? · issued_by · receipt_kind? · received_at? · postal_ref? · replaces_document_id? (self) · file_id? · ts` · `unique(school_id, level, registry_no)` | Выдача документа об образовании не фиксировалась нигде; «доля получивших аттестаты» ОО-1 была невычислима. Состав — закрытый перечень пп. 17–18 приказа Минпросвещения № 546 | F-37/F-41; канон §3.18 |
+| 29 | `jrn_academic_debts` (новая) | `school_id · student_id · class_subject_id · academic_year_id · term_id? · origin_mark_id? · opened_on · deadline_on · status · resolution? · resolved_on? · attempts_used · created_by · ts` · `UNIQUE NULLS NOT DISTINCT (student_id, class_subject_id, academic_year_id, term_id)` | Условный перевод (273-ФЗ ст. 58 ч. 8) не имел носителя долга: «кто и когда обязан его закрыть» ответа не имело | F-36; канон §3.18 |
+| 30 | `jrn_academic_debt_attempts` (новая) | `debt_id · attempt_no (1..2) · scheduled_on · held_on? · by_commission · commission_ref? · result? · mark_id? · recorded_by? · ts` · `unique(debt_id, attempt_no)` · `CHECK (by_commission = (attempt_no = 2))` | «Не более двух раз, вторая — комиссией» (ст. 58 ч. 5/6) выражается только per-attempt строкой | F-36; канон §3.18 |
+| 31 | `jrn_gia_admissions` (новая) | `school_id · student_id · academic_year_id · level · status · no_academic_debt · curriculum_completed · annual_marks_ok · entrance_test_kind? · entrance_test_result? · decided_on? · order_id? · comment? · ts` · `unique(student_id, academic_year_id, level)` | Guard `promotion.graduate` проверял только «класс последний» — выпуск без допуска к ГИА был возможен | F-37; канон §3.18 |
+| 32 | `jrn_gia_results` (новая) | `school_id · student_id · admission_id · discipline_id · exam_form · attempt · held_on · score? · mark? · passed? · external_ref? · ts` · `unique(admission_id, discipline_id, attempt)` | Строка ОО-1 «результаты ГИА» была объявленным обязательством без источника | F-37/F-40; канон §3.18 |
+| 33 | `jrn_absence_episodes` (новая) | `school_id · student_id · starts_on · ends_on? · reason · excuse_kind? · document_file_id? · status · declared_by · confirmed_by? · confirmed_at? · comment? · ts` · partial unique открытого эпизода | Пропуск за период требовал ~60 строк `jrn_attendance` и файл на каждую; ретро-применение справки каноном не описывалось | F-38; канон §3.18 |
+| 34 | `idt_student_enrollments` | `+conditional_promotion bool=false` · `+entry_order_id? → idt_enrollment_orders` · `+exit_order_id? → idt_enrollment_orders` · новое значение `left_reason='debt_not_liquidated'` | Носитель условного перевода (снимок основания, не второй статус) и ссылки на распорядительные акты класс-зерна | F-36/F-41; канон §1 |
+| 35 | `idt_school_enrollments` | `entry_order_ref`/`exit_order_ref` **СНЯТЫ** → `entry_order_id`/`exit_order_id → idt_enrollment_orders`; `CHECK (exit_order_id IS NULL OR status='left')` | Один носитель факта (§0.5 п. 4): текст и ссылка одновременно расходятся молча. Висячие текстовые ссылки в FSM-01/02/04/08, `99_PROCESS_COVERAGE.md`, `30_roadmap/02_CHILD_PLANS.md` — долг класса A, адресат `P0.15` | F-41; канон §3.16 |
+| 36 | `idt_student_transfers` | `exit_order_ref` **СНЯТ** → `exit_order_id → idt_enrollment_orders`; `+personal_file_released_on date?` · `+study_period_certificate_file_id? → att_files` | Факт выдачи личного дела и справки о периоде обучения (п. 8 Порядка перевода, приказ Минпросвещения № 240) носителя не имел | F-41; канон §3.16 |
+| 37 | `jrn_attendance` | `+absence_episode_id? → jrn_absence_episodes` · `+source str(10)=manual (manual/episode)`; `marked_by` становится nullable; CHECK-пара происхождения строки | Строка, поставленная массово по справке, была неотличима от отметки учителя — обратное применение отменённой справки не имело за что зацепиться | F-38; канон §3.3 |
+| 38 | `idt_school_staff` · `gov_school_contingent_snapshots` | На `idt_school_staff`: `+education_level str(30)?` · `+qualification_category str(20)?` · `+category_assigned_on date?` · `+teaching_started_on date?` · `+weekly_load_hours decimal(5,2)?`. На снапшоте: `+gia_participants_count` · `+gia_passed_count` · `+certificates_issued_count` · `+certificates_with_honors_count` · `+staff_by_category jsonb?` | Раздел 3 ОО-1 требует по каждому педагогу образование/категорию/стаж/нагрузку; носителя не было, форма заполнялась вручную вне системы. Раздел 2 (МТБ) выведен из периметра явным вердиктом — DP-10 §5 п. 5, канон §3.14 | F-40; канон §1/§3.14 |
+
+**Инварианты ревизии** — канон §5, номера **106–113** (нумерация продолжает
+103–105 `P0.5`; `delta-schema-v2` §2 ниже фиксирует ТОЛЬКО номера волны
+EDUFY-2 74–102 и правилом сквозной нумерации не является для номеров,
+присвоенных ревизией).
 
 ## 2. Канон нумерации инвариантов волны (74–102)
 

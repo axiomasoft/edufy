@@ -36,9 +36,20 @@ D-4). FSM-09 не вводит новый носитель и не заменя�
   итогом последнего класса.
 
 **Носитель состояния (одна машина, класс-зерно):** `idt_student_enrollments`
-(delta-schema §1.2 №22 — `+left_reason`) + `org_classes.grade`/`academic_year_id`
+(delta-schema §1.2 №22 — `+left_reason`; `+conditional_promotion` — P0.7/F-36,
+delta-schema §1.4 №34) + `org_classes.grade`/`academic_year_id`
 (канон §3.1 v1); школьное зерно (`idt_school_enrollments`) трогается ТОЛЬКО
 веткой выпуска (Action ребра `promotion.graduate`).
+
+**Ревизия P0.7 (F-36/F-37).** Спека дополнена по двум находкам аудита канона:
+введено состояние **условного перевода** с академической задолженностью
+(273-ФЗ ст. 58 ч. 8–9) и его носитель (`jrn_academic_debts` + попытки
+ликвидации, канон §3.18), а на ребро `promotion.graduate` повешен **guard по
+допуску к ГИА** (`jrn_gia_admissions`, канон §3.18) — до ревизии выпуск был
+закрытием двух строк членства без единой проверки, а ГИА и аттестат не имели
+носителей нигде в каноне. Секции 3–8 переписаны по этим двум правкам; форма
+спеки — `00_FSM_PATTERN.md` (четыре разнесённых слоя), новых абстракций не
+вводится.
 
 **Источники:** DP-12 §0 сц.6/7 (RAG:✅ `P1-platform-process-inventory` №8/№9:
 PowerSchool/Infinite Campus — retention = новая enrollment-запись без
@@ -63,12 +74,24 @@ PowerSchool/Infinite Campus — retention = новая enrollment-запись �
 | `promoted` | закрытая строка (`left_reason=year_end`) + НОВАЯ класс-строка, `org_classes.grade` = предыдущий+1, новый `academic_year_id` | переведён в следующий класс | **да** (для годового цикла; новая строка снова становится `enrolled_current_year` следующего года) |
 | `retained` | закрытая строка (`left_reason=year_end`) + НОВАЯ класс-строка, `org_classes.grade` = ТОТ ЖЕ, новый `academic_year_id` | второй год в том же классе — retention ВЫВОДИМ сравнением grade двух смежных строк (DP-12 сц.6: «поле не заводится, деривация»), `left_reason` идентичен `promoted` | **да** |
 | `graduated` | школьная строка закрыта (`idt_school_enrollments.status=left`, `exit_basis=graduation`); класс-строка последнего класса закрыта (`left_reason=year_end`) | выпуск — терминальное завершение ОБОИХ зёрен | **да** (терминал школьного зерна — alumni, см. edge-case 5) |
+| `promoted_conditionally` | закрытая строка (`left_reason=year_end`) + НОВАЯ класс-строка `grade+1` с `conditional_promotion=true` И ≥1 строка `jrn_academic_debts` со `status='open'` того же ученика и учебного года (канон §3.18) | **условный перевод** (273-ФЗ ст. 58 ч. 8): ученик учится в следующем классе, задолженность не ликвидирована, срок не истёк | нет — промежуточное; выход рёбрами `promotion.clear_debt` / `promotion.reroute_after_debt` / `promotion.retain_after_debt` |
+
+Состояние `promoted_conditionally` носителя-статуса не получает намеренно:
+второй статус на класс-строке рассинхронился бы с реестром задолженностей ровно
+в момент ликвидации последней (класс дефекта F-22, канон §0.5 п. 4). Оно
+ЧИТАЕТСЯ как конъюнкция снимка основания (`conditional_promotion`) и факта
+существования открытого долга — то есть перестаёт быть истинным автоматически,
+без отдельного `UPDATE`.
 
 ```mermaid
 stateDiagram-v2
   enrolled_current_year --> promoted: promotion.promote
   enrolled_current_year --> retained: promotion.retain
   enrolled_current_year --> graduated: promotion.graduate
+  enrolled_current_year --> promoted_conditionally: promotion.promote_conditionally
+  promoted_conditionally --> promoted: promotion.clear_debt
+  promoted_conditionally --> promoted: promotion.reroute_after_debt
+  promoted_conditionally --> retained: promotion.retain_after_debt
   promoted --> [*]
   retained --> [*]
   graduated --> [*]
@@ -78,14 +101,41 @@ stateDiagram-v2
 
 | Имя | from → to | Guard (только subject) | Policy | Action |
 |:--|:--|:--|:--|:--|
-| `promotion.promote` | `enrolled_current_year` → `promoted` | (а) текущая класс-строка активна; (б) `org_classes.grade` текущего класса НЕ последний класс школы (для последнего — только `graduate`, не `promote`) | классный руководитель/школьный админ; либо batch-job (Policy = системная роль, не отдельный вид ребра) | close текущую класс-строку (`left_reason=year_end`); open НОВУЮ класс-строку следующего года, `grade+1` (комплектование конкретного `class_id` — административный шаг школы, вне Guard); школьная строка (`idt_school_enrollments`) НЕ трогается (TR-6 — непрерывность); `ntf_` `category=enrollment` родителю |
+| `promotion.promote` | `enrolled_current_year` → `promoted` | (а) текущая класс-строка активна; (б) `org_classes.grade` текущего класса НЕ последний класс школы (для последнего — только `graduate`, не `promote`); (в) **P0.7/F-36:** нет строк `jrn_academic_debts` со `status='open'` за текущий учебный год (иначе применимо только `promote_conditionally` — ст. 58 ч. 8) | классный руководитель/школьный админ; либо batch-job (Policy = системная роль, не отдельный вид ребра) | close текущую класс-строку (`left_reason=year_end`); open НОВУЮ класс-строку следующего года, `grade+1` (комплектование конкретного `class_id` — административный шаг школы, вне Guard); школьная строка (`idt_school_enrollments`) НЕ трогается (TR-6 — непрерывность); `ntf_` `category=enrollment` родителю |
 | `promotion.retain` | `enrolled_current_year` → `retained` | текущая класс-строка активна | классный руководитель + утверждение директора (педсовет — вне FSM, фиксируется `comment`/audit_log) | close текущую класс-строку (`left_reason=year_end` — ТОТ ЖЕ, что у `promote`, retention не отдельное значение, DP-12 сц.6); open НОВУЮ класс-строку, `grade` БЕЗ инкремента, новый `academic_year_id`; `ntf_` `category=enrollment` родителю |
-| `promotion.graduate` | `enrolled_current_year` → `graduated` | текущий класс — последний класс школы (`org_classes.grade` = максимальный уровень школы) | классный руководитель/школьный админ; утверждение приказом — вне FSM (аналог `exit_order_ref`) | close класс-строку (`left_reason=year_end`); close школьную строку (`idt_school_enrollments.status=left`, `exit_basis=graduation`, `left_at`); школьные секции — close шагом процесса (зеркалит `FSM-02` `transfer.complete`, DP-11 сц.8); `ntf_` `category=enrollment` родителю |
+| `promotion.graduate` | `enrolled_current_year` → `graduated` | (а) текущий класс — последний класс школы (`org_classes.grade` = максимальный уровень школы); (б) **P0.7/F-37:** есть строка `jrn_gia_admissions` со `status='admitted'` за текущий `academic_year_id` и уровень школы (канон §3.18, инв. 109); (в) **P0.7/F-36:** нет строк `jrn_academic_debts` со `status='open'` (следует из (б), но проверяется явно — допуск мог быть выдан ранее образования долга) | классный руководитель/школьный админ; акт о выпуске — строка `idt_enrollment_orders` (`order_type='graduation'`), внутришкольная цепочка подписания вне FSM | close класс-строку (`left_reason=year_end`); close школьную строку (`idt_school_enrollments.status=left`, `exit_basis=graduation`, `left_at`, `exit_order_id`); школьные секции — close шагом процесса (зеркалит `FSM-02` `transfer.complete`, DP-11 сц.8); выдача документа об образовании — строка `idt_education_documents` с приказом `order_type='certificate_issue'` (шаг процесса, не отдельное ребро); `ntf_` `category=enrollment` родителю |
+| `promotion.promote_conditionally` | `enrolled_current_year` → `promoted_conditionally` | (а) текущая класс-строка активна; (б) `org_classes.grade` НЕ последний класс школы; (в) есть ≥1 строка `jrn_academic_debts` со `status='open'` за текущий учебный год | классный руководитель/школьный админ + утверждение директора (решение педсовета — вне FSM, реквизит — `idt_enrollment_orders`, `order_type='promotion'`) | close текущую класс-строку (`left_reason=year_end`); open НОВУЮ класс-строку `grade+1` с `conditional_promotion=true` и `entry_order_id`; школьная строка НЕ трогается; `ntf_` `category=enrollment` родителю (уведомление несёт срок ликвидации `deadline_on`) |
+| `promotion.clear_debt` | `promoted_conditionally` → `promoted` | ВСЕ строки `jrn_academic_debts` ученика за учебный год образования долга имеют `status='liquidated'` | классный руководитель/школьный админ; либо системное закрытие по факту записи результата попытки (Policy = системная роль) | класс-строки НЕ трогаются (ученик уже в нужном классе — условность была свойством основания, не местом); `ntf_` `category=enrollment` родителю |
+| `promotion.reroute_after_debt` | `promoted_conditionally` → `promoted` | (а) срок `deadline_on` истёк хотя бы у одной строки `jrn_academic_debts`; (б) её `status='expired'`, `resolution ∈ {adapted_program, individual_plan}` | классный руководитель/школьный админ по решению родителей (законных представителей) — ст. 58 ч. 9; при `adapted_program` основание включает рекомендацию ПМПК (`basis_ref` приказа) | класс-строки НЕ трогаются: ученик остаётся в классе перевода, меняется ПРОГРАММА обучения; `idt_enrollment_orders` (`order_type='promotion'`) фиксирует решение; `ntf_` `category=enrollment` родителю |
+| `promotion.retain_after_debt` | `promoted_conditionally` → `retained` | (а) срок `deadline_on` истёк хотя бы у одной строки `jrn_academic_debts`; (б) её `status='expired'`, `resolution='repeat_year'` | классный руководитель + утверждение директора по решению родителей (ст. 58 ч. 9) | close класс-строку `grade+1` (`left_reason=debt_not_liquidated`); open НОВУЮ класс-строку ТОГО ЖЕ `grade`, что был до условного перевода, того же `academic_year_id`, `conditional_promotion=false`, `entry_order_id` (`order_type='retention'`); `ntf_` `category=enrollment` родителю |
 
-Выбор ребра per student (`promote`/`retain`/`graduate`) — решение школы, не
-Guard-детерминация; Guard'ы лишь ОТСЕКАЮТ невозможные комбинации (retain на
-последнем классе легален — второгодник выпускного класса это retain, не
-graduate; graduate на не-последнем классе — Guard отклоняет).
+Выбор ребра per student (`promote`/`retain`/`graduate`/`promote_conditionally`) —
+решение школы, не Guard-детерминация; Guard'ы лишь ОТСЕКАЮТ невозможные
+комбинации (retain на последнем классе легален — второгодник выпускного класса
+это retain, не graduate; graduate на не-последнем классе — Guard отклоняет;
+`promote` при открытой задолженности легален НЕ бывает — закон предписывает
+условный перевод, поэтому ветку выбирает `promote_conditionally`).
+
+**Прочтение директивы F-36 зафиксировано явно** (аудит написал «ребро
+"ликвидирована → retain"»): формулировка читается как **исход по истечении
+срока** — ликвидация ведёт в `promoted` (`clear_debt`), а в `retained` ведёт
+НЕликвидация в срок при родительском выборе «повторное обучение»
+(`retain_after_debt`). Буквальное «ликвидирована → retain» противоречило бы
+ст. 58 ч. 9, где повторное обучение — следствие НЕликвидации; исполнитель
+проверил норму по первоисточнику (RAG:✅ 273-ФЗ ст. 58 ч. 5/8/9,
+`consultant.ru/document/cons_doc_LAW_140174/85124c9196d691bcb8ae879146b0a2b60abef3f9/`,
+дата обращения 2026-08-07) и записал вердикт здесь, а не подогнал топологию под
+формулировку находки.
+
+**Три исхода ч. 9 разведены на два ребра, а не на три состояния.** Норма даёт
+родителям выбор: повторное обучение · перевод на адаптированную программу по
+рекомендации ПМПК · перевод на индивидуальный учебный план. Первый исход меняет
+МЕСТО ученика (обратно в тот же `grade`) — это `retained`; два других меняют
+ПРОГРАММУ, а не место, и топологически неотличимы от обычного перевода — это
+`promoted`. Носитель самого выбора — `jrn_academic_debts.resolution`
+(`repeat_year`/`adapted_program`/`individual_plan`, канон §3.18), а не новое
+состояние: состояние «учится по ИУП» принадлежит организации учебного процесса
+(`P0.8`), а не годовому переходу.
 
 ## 5. Edge-cases
 
@@ -131,6 +181,31 @@ graduate; graduate на не-последнем классе — Guard откл�
    решение не принято — платформенно легальное переходное состояние (аналог
    `FSM-02` edge-case 2), таймер/SLA не заводится (эскалация — административная,
    не структурная).
+8. **Условно переведённый ученик переводится в ДРУГУЮ школу до истечения срока
+   ликвидации** (P0.7/F-36) — процесс чужой (`FSM-02` `transfer.*`), но
+   задолженность person-level по конструкции не является: строки
+   `jrn_academic_debts` school-scoped (`school_id`) и остаются истории школы A,
+   как и `jrn_*` вообще (матрица судеб DP-12 §2.3). Школа B решает вопрос
+   аттестации заново по своему локальному акту; платформа переносом долга НЕ
+   занимается — «перенесём заодно» запрещено (инв. 94). Что школа B получает —
+   справка о периоде обучения (`idt_student_transfers.study_period_certificate_file_id`,
+   канон §3.16), где текущие отметки и результаты промежуточной аттестации уже
+   есть. **Вердикт: топологической дыры нет, дельты не требуется.**
+9. **Задолженность образовалась ПОСЛЕ выдачи допуска к ГИА** (P0.7/F-37) —
+   допуск выдан на дату педсовета, а позже вскрылось неаттестование. Guard
+   ребра `promotion.graduate` проверяет ОБА условия — и наличие
+   `admitted`-строки, и отсутствие открытых долгов (пункт (в) таблицы §4):
+   admitted-снимок не перезаписывается задним числом (он фиксирует решение на
+   свою дату), но выпуск через него не проходит. Отзыв допуска — переход
+   `jrn_gia_admissions.status → refused` решением педсовета, вне топологии
+   этого FSM (машина допуска принадлежит контуру аттестации).
+10. **Массовый rollover встречает условно переведённых** (P0.7/F-36) —
+    batch-job из edge-case 2 исполняет `promotion.promote` по умолчанию;
+    Guard (в) отклоняет его для учеников с открытой задолженностью, и такие
+    ученики остаются школе на ручное решение (`promote_conditionally`).
+    Это НЕ сбой batch'а, а его штатный отказ: массовая операция не вправе
+    молча перевести должника обычным переводом — результат был бы юридически
+    неотличим от аттестованного (ровно сценарий отказа F-36).
 
 ## 6. Данные
 
@@ -142,17 +217,32 @@ graduate; graduate на не-последнем классе — Guard откл�
 | Grade/год класса | `org_classes.grade`, `org_classes.academic_year_id` | канон §3.1 v1 |
 | Уведомления | `ntf_preferences.category=enrollment` | канон §3.9 |
 | Аудит | `audit_log` | канон §1 |
+| **Условность перевода** (P0.7/F-36) | `idt_student_enrollments.conditional_promotion` (снимок основания) | канон §1 + §3.18 |
+| **Академическая задолженность** (P0.7/F-36) | `jrn_academic_debts` (предмет, срок, статус, исход ч. 9) + `jrn_academic_debt_attempts` (попытка, комиссия, результат) | канон §3.18; delta-schema §1.4 №29/№30 |
+| **Допуск к ГИА** (P0.7/F-37) | `jrn_gia_admissions` (`status='admitted'` — guard `promotion.graduate`) | канон §3.18; delta-schema §1.4 №31 |
+| **Результаты ГИА** (P0.7/F-37) | `jrn_gia_results` | канон §3.18; delta-schema §1.4 №32 |
+| **Документ об образовании** (P0.7/F-37) | `idt_education_documents` (книга регистрации, приказ Минпросвещения № 546 пп. 17–18) | канон §3.18; delta-schema §1.4 №28 |
+| **Распорядительные акты** (P0.7/F-41) | `idt_enrollment_orders`; ссылки — `idt_student_enrollments.entry_order_id`/`exit_order_id`, `idt_school_enrollments.entry_order_id`/`exit_order_id` | канон §3.18/§3.16; delta-schema §1.4 №27 |
 
-Вердикт по провизорным enum'ам: `ClassEnrollmentLeftReason` (`year_end`) и
-`EnrollmentExitBasis` (`graduation`) этому процессу достаточны как есть —
-retention НЕ получает отдельного значения (DP-12 сц.6 — деривация, не поле;
-пройдено deletion-test).
+Вердикт по провизорным enum'ам: `EnrollmentExitBasis` (`graduation`) этому
+процессу достаточен как есть; `ClassEnrollmentLeftReason` получает **одно новое
+значение `debt_not_liquidated`** (P0.7/F-36) — закрытие класс-строки `grade+1`
+при откате условного перевода в повторное обучение; без него откат был бы
+неотличим от штатного `year_end`. Retention по-прежнему НЕ получает отдельного
+значения (DP-12 сц.6 — деривация сравнением `grade` двух смежных строк;
+deletion-test пройден, P0.7 его не пересматривал).
 
 ## 7. Delta-candidates (для P6)
 
 | # | Кандидат | Зачем | Тип |
 |:-:|:--|:--|:--|
 | 1 | Alumni-сущность/остаточный доступ выпускника | продуктовая функция (alumni-портал, доступ к архиву журнала) не имеет носителя — сейчас выпускник структурно неотличим от прочего `left`-контингента кроме как по `exit_basis`; edge-case 5 явно не постулирует это как потребность ТЕКУЩЕЙ волны | вне волны — кандидат следующего прохода, не D3-нарушение (зафиксировано, не спроектировано) |
+
+**Кандидаты 2–7 закрыты ревизией P0.7:** носители условного перевода,
+задолженности с попытками, допуска к ГИА, результатов экзаменов, документа об
+образовании и реестра приказов внесены в канон §3.18 этим же заходом —
+Delta-candidate'ами они не остаются, потому что схема уже правится (список — в
+секции 6 выше).
 
 ## 8. AC (Given / When / Then)
 
@@ -183,13 +273,53 @@ retention НЕ получает отдельного значения (DP-12 с�
   `promotion.retain` пытается исполнить сотрудник школы B (не входит в
   `idt_school_staff` школы A); Then Policy отклоняет, класс-строка не
   тронута, состояние остаётся `enrolled_current_year`, попытка — в audit_log.
+- **AC-7 (условный перевод, P0.7/F-36).** Given ученик 7-го класса имеет строку
+  `jrn_academic_debts` со `status='open'` по алгебре со сроком `deadline_on`;
+  When школа исполняет `promotion.promote_conditionally`; Then класс-строка
+  7-го класса закрыта (`left_reason=year_end`), открыта НОВАЯ строка 8-го
+  класса с `conditional_promotion=true` и `entry_order_id`, родителю ушло
+  `ntf_` `category=enrollment` со сроком ликвидации; состояние —
+  `promoted_conditionally`.
+- **AC-8 (отказ Guard — обычный перевод должника, P0.7/F-36).** Given у ученика
+  8-го класса есть открытая задолженность; When batch-job или сотрудник школы
+  пытается исполнить `promotion.promote`; Then Guard (в) отклоняет, класс-строки
+  не тронуты, состояние остаётся `enrolled_current_year` (единственный законный
+  путь — `promote_conditionally`).
+- **AC-9 (снятие условности, P0.7/F-36).** Given ученик в
+  `promoted_conditionally`, вторая попытка проведена комиссией и её `result` =
+  `passed`, все строки `jrn_academic_debts` года переведены в `liquidated`;
+  When исполняется `promotion.clear_debt`; Then класс-строки НЕ изменены ни
+  одним полем, состояние — `promoted`, родителю ушло `ntf_`.
+- **AC-10 (откат в повторное обучение, P0.7/F-36).** Given срок ликвидации
+  истёк, строка долга — `status='expired'`, `resolution='repeat_year'` по
+  решению родителей; When исполняется `promotion.retain_after_debt`; Then
+  строка 8-го класса закрыта с `left_reason='debt_not_liquidated'`, открыта
+  новая строка 7-го класса того же `academic_year_id` с
+  `conditional_promotion=false` и приказом `order_type='retention'`; состояние —
+  `retained`.
+- **AC-11 (отказ Guard — выпуск без допуска к ГИА, P0.7/F-37).** Given ученик
+  активен в 11-м (последнем) классе, строки `jrn_gia_admissions` со
+  `status='admitted'` за текущий год нет; When школа пытается исполнить
+  `promotion.graduate`; Then Guard (б) отклоняет, школьная строка НЕ закрыта,
+  документ об образовании не выдан, состояние остаётся
+  `enrolled_current_year`.
 
 ## 9. Открытые вопросы
 
 — (нет. Alumni-функциональность вне scope волны — зафиксировано Delta-candidate
 №1, не блокирует топологию; комплектование конкретного `class_id` при
 `promote`/`retain` — административный шаг школы вне Guard, решение планов-
-потомков.)
+потомков.
+
+**P0.7:** два вопроса решены разделами-решениями внутри спеки, а не оставлены
+открытыми: прочтение директивы F-36 про ребро «ликвидирована → retain» — §4,
+абзац «Прочтение директивы F-36»; разведение трёх исходов ст. 58 ч. 9 на два
+ребра — §4, абзац «Три исхода ч. 9». Величины сроков ликвидации задаёт локальный
+акт школы (закон даёт только годичный предел с исключениями), поэтому числом ни
+здесь, ни в схеме они не фиксируются — носитель `jrn_academic_debts.deadline_on`.
+Минимальные пороги ГИА и перечень предметов по выбору — ежегодные акты
+Рособрнадзора, в топологию не входят: guard читает `status='admitted'`, а не
+баллы.)
 
 ## 10. Отметки чек-листа самопроверки (`00_FSM_PATTERN.md` §7)
 
@@ -199,13 +329,13 @@ retention НЕ получает отдельного значения (DP-12 с�
 | 2 | Уникальные имена рёбер `<process>.<verb>`, единый slug `promotion` | ✅ |
 | 3 | Guard не упоминает акторов | ✅ |
 | 4 | Policy не дублирует топологию/Guard | ✅ |
-| 5 | Носитель каждого состояния — таблица.поле либо Delta-candidate | ✅ |
+| 5 | Носитель каждого состояния — таблица.поле либо Delta-candidate | ✅ — включая `promoted_conditionally` (конъюнкция `conditional_promotion` × открытая `jrn_academic_debts`, §3 + §6) |
 | 6 | Action перечисляет side-effects явно | ✅ |
-| 7 | Mermaid синхронен таблицам | ✅ |
-| 8 | Терминалы помечены; достижим терминал | ✅ (все 3 исхода терминальны за один шаг из входной точки) |
-| 9 | Multi-school прогон в Edge-cases | ✅ — edge-case 1 |
-| 10 | Комбинации — ссылками на рёбра других FSM, без вложенных машин | ✅ — edge-cases 4/6 ссылаются на `FSM-10`/`FSM-04` по именам |
-| 11 | ≥3 AC, happy-path + отказ Guard + отказ Policy | ✅ — AC-1/AC-2 happy-path, AC-3 отказ Guard, AC-6 отказ Policy; AC-4/AC-5 добавлены сверх минимума |
-| 12 | Несущие внешние факты RAG:✅ либо [UNVERIFIED] | ✅ — P1.1 №8/№9 (§1) |
+| 7 | Mermaid синхронен таблицам | ✅ — 5 состояний, 7 рёбер в диаграмме и в таблице §4 |
+| 8 | Терминалы помечены; достижим терминал | ✅ (`promoted_conditionally` — единственное нетерминальное; из него достижимы `promoted` двумя рёбрами и `retained` одним) |
+| 9 | Multi-school прогон в Edge-cases | ✅ — edge-case 1; перевод условно переведённого — edge-case 8 |
+| 10 | Комбинации — ссылками на рёбра других FSM, без вложенных машин | ✅ — edge-cases 4/6/8 ссылаются на `FSM-10`/`FSM-04`/`FSM-02` по именам |
+| 11 | ≥3 AC, happy-path + отказ Guard + отказ Policy | ✅ — AC-1/AC-2/AC-7/AC-9/AC-10 happy-path, AC-3/AC-8/AC-11 отказ Guard, AC-6 отказ Policy; AC-4/AC-5 сверх минимума |
+| 12 | Несущие внешние факты RAG:✅ либо [UNVERIFIED] | ✅ — P1.1 №8/№9 (§1); 273-ФЗ ст. 58 ч. 5/8/9 и Порядки ГИА № 232/551, № 233/552 — RAG:✅ с URL и датой (§4, канон §3.18) |
 | 13 | 0 маркеров-заглушек | ✅ |
-| 14 | Судьбы данных сверены с DP-12/канон §3.1, канон схемы не правился | ✅ |
+| 14 | Судьбы данных сверены с DP-12/канон §3.1 | ✅ — матрица DP-12 §2.3 дополнена строками P0.7 (долги, приказы, документы); канон схемы правится ЭТИМ ЖЕ item'ом (P0.7) осознанно, а не молча: раздел §3.18 и дельты §1.4 — его же Deliverables |

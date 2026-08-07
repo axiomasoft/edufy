@@ -517,7 +517,14 @@ retention», инв. 55/56): `users` · `org_schools` · `org_classes` ·
 `jrn_marks` · `jrn_attendance` · `att_files` · `mod_reports` · `mod_sanctions` ·
 `bil_credit_accounts` · `bil_credit_entries` · `bil_invoices` · `bil_payments` ·
 `mkt_author_profiles` · `mkt_purchases` · `mkt_author_ledger` ·
-`gov_school_contingent_snapshots` · `audit_log`.
+`gov_school_contingent_snapshots` · `audit_log` ·
+**`idt_enrollment_orders`** · **`idt_education_documents`** ·
+**`jrn_academic_debts`** · **`jrn_academic_debt_attempts`** ·
+**`jrn_gia_admissions`** · **`jrn_gia_results`** ·
+**`jrn_absence_episodes`** (семь позиций добавлены `P0.7`, §3.18: приказ,
+аттестат, задолженность, попытка её ликвидации, допуск к ГИА, результат
+экзамена и документально подтверждённый эпизод отсутствия — факты, которые
+нельзя переписать задним числом по определению реестра).
 
 **Allowlist `CASCADE`** (единственные места; всё прочее — `RESTRICT`):
 `ai_task_payloads.ai_task_id` · `org_class_group_members.group_id` ·
@@ -1382,6 +1389,11 @@ AzGuard.
 | `hired_at` | date? | — |
 | `fired_at` | date? | — |
 | `is_active` | boolean, default true | — |
+| `education_level` | string(30)? | **P0.7/F-40** — higher_pedagogical/higher_other/secondary_vocational_pedagogical/secondary_vocational_other/other (`StaffEducationLevel`); раздел 3 ОО-1 |
+| `qualification_category` | string(20)? | **P0.7/F-40** — none/first/highest/correspondence (`StaffQualificationCategory`); раздел 3 ОО-1 |
+| `category_assigned_on` | date? | **P0.7/F-40** — дата присвоения категории (категория срочная — снимок без даты не проверяем) |
+| `teaching_started_on` | date? | **P0.7/F-40** — начало педагогического стажа; стаж НЕ хранится числом (производная величина устаревает молча — тот же принцип, что `users.birth_date`, §0.5 п. 1) |
+| `weekly_load_hours` | decimal(5,2)? | **P0.7/F-40** — учебная нагрузка в неделю; фактическая нагрузка выводима из `idt_class_subjects.hours_per_week`, но приказная (тарификационная) ей не равна и носителя не имела |
 | `created_at` | timestamp | — |
 | `updated_at` | timestamp | — |
 
@@ -1390,6 +1402,31 @@ AzGuard.
 > **Связывающий CHECK состояния (P0.6/F-22, §0.5 п. 4).** `is_active` — носитель
 > состояния, `fired_at` — дата факта; рассинхрон запрещён структурно:
 > `CHECK (is_active = (fired_at IS NULL))`.
+>
+> **Кадровые атрибуты раздела 3 ОО-1 (P0.7/F-40).** Пять nullable-колонок выше —
+> минимальный носитель граф «образование / категория / стаж / нагрузка», которые
+> форма требует по КАЖДОМУ педагогу (RAG:✅ приказ Росстата № 483 от 16.09.2025,
+> разд. 3, трассировка — `plans/archive/EDUFY-2/findings/P1-gov-reporting-integrations.md`
+> стр. 55). До этого item'а таблица несла только `position`/`hired_at`/`is_active`, и
+> раздел 3 заполнялся вручную вне системы. Домены значений — CHECK по §0.5 п. 3,
+> текст собирается из PHP-enum'ов §4:
+>
+> ```sql
+> ALTER TABLE idt_school_staff ADD CONSTRAINT idt_school_staff_education_domain CHECK (
+>   education_level IS NULL OR education_level IN ('higher_pedagogical','higher_other',
+>     'secondary_vocational_pedagogical','secondary_vocational_other','other'));
+> ALTER TABLE idt_school_staff ADD CONSTRAINT idt_school_staff_category_domain CHECK (
+>   qualification_category IS NULL OR qualification_category IN ('none','first','highest','correspondence'));
+> ALTER TABLE idt_school_staff ADD CONSTRAINT idt_school_staff_category_date_sync CHECK (
+>   category_assigned_on IS NULL OR qualification_category IS NOT NULL);
+> ALTER TABLE idt_school_staff ADD CONSTRAINT idt_school_staff_load_range CHECK (
+>   weekly_load_hours IS NULL OR (weekly_load_hours > 0 AND weekly_load_hours <= 60));
+> ```
+>
+> Колонки nullable намеренно: школа заполняет их к отчётной дате, а не к моменту
+> приёма сотрудника; `NULL` = «не заполнено», и агрегат ОО-1 обязан считать
+> незаполненные отдельной строкой, а не молча включать их в «нет категории»
+> (инв. 113).
 
 #### `idt_class_subjects`
 *(миграция `2026_06_17_000330_create_idt_class_subjects_table.php`, резолв `(new ClassSubject)->getTable()`)*
@@ -1417,7 +1454,10 @@ AzGuard.
 | `school_id` | uuid?, index | → [[#org_schools]]; денорм из `class_id → org_classes.school_id` — школьный скоуп без join (инв. 7) *(дельта DP-01 D-B, влита F-69)* |
 | `enrolled_at` | date | — |
 | `left_at` | date? | — |
-| `left_reason` | string(30)? | `year_end`/`class_transfer`/`school_transfer`/`academic_leave`/`withdrawal`/`attestation_end`/`graduation`/`form_change` — причина закрытия класс-строки, отличает rollover от посреди-годового движения без эвристик по датам *(дельта DP-12 D-4 + FSM-04 №2/FSM-10 №1, влита F-69)* |
+| `left_reason` | string(30)? | `year_end`/`class_transfer`/`school_transfer`/`academic_leave`/`withdrawal`/`attestation_end`/`graduation`/`form_change`/**`debt_not_liquidated`** (P0.7/F-36) — причина закрытия класс-строки, отличает rollover от посреди-годового движения без эвристик по датам *(дельта DP-12 D-4 + FSM-04 №2/FSM-10 №1, влита F-69)* |
+| `conditional_promotion` | boolean, default false | **P0.7/F-36** — класс-строка открыта УСЛОВНЫМ переводом (273-ФЗ ст. 58 ч. 8). Историческая характеристика открытия строки (как `entry_basis` у школьного зерна), НЕ второй носитель состояния: условность снимается закрытием всех строк `jrn_academic_debts`, а не `UPDATE` этого флага |
+| `entry_order_id` | uuid? | **P0.7/F-41** → `idt_enrollment_orders` — распорядительный акт, которым строка открыта |
+| `exit_order_id` | uuid? | **P0.7/F-41** → `idt_enrollment_orders` — акт, которым строка закрыта |
 | `is_active` | boolean, default true | — |
 | `created_at` | timestamp | — |
 | `updated_at` | timestamp | *(F-70 — полные `timestamps`)* |
@@ -1450,6 +1490,18 @@ AzGuard.
 > запрещён структурно: `CHECK (is_active = (left_at IS NULL))` — иначе сервис,
 > проставивший `left_at` без сброса `is_active`, оставляет слот занятым при
 > отсутствии реального членства.
+>
+> **Условный перевод (P0.7/F-36, §3.18).** `conditional_promotion` — снимок
+> основания открытия строки; состояние `promoted_conditionally` FSM-09 читается
+> как «строка с `conditional_promotion=true` И ≥1 строка `jrn_academic_debts`
+> со `status='open'` того же ученика и учебного года». Отдельного статуса на
+> строке нет намеренно: он был бы вторым носителем (§0.5 п. 4) и рассинхронился
+> бы с реестром задолженностей ровно в момент ликвидации последней.
+>
+> **Приказы (P0.7/F-41, §3.18).** `entry_order_id`/`exit_order_id` — FK в реестр
+> распорядительных актов. Свободных текстовых реквизитов приказа на класс-зерне
+> не заводится (класс-строка открывается тем же актом, что школьная, либо актом
+> о внутришкольном переводе).
 
 #### `idt_parent_links`
 *(миграция `2026_06_17_000350_create_idt_parent_links_table.php`, резолв `(new ParentLink)->getTable()`)*
@@ -2147,12 +2199,27 @@ ALTER TABLE jrn_marks ADD CONSTRAINT jrn_marks_no_self_correction
 дублируется вручную): `CHECK (mark_kind IN ('current','homework','test','quiz','term','year','exam'))`.
 
 **jrn_attendance** — посещаемость (Ed-Fi StudentAttendanceEvent)
-`school_id → org_schools · class_session_id → jrn_class_sessions · student_id → users · date date (P0.4/F-11 — денормализована из jrn_class_sessions.date при материализации, тот же паттерн, что school_id) · status str(15) (present/absent/late/excused/remote) · minutes_late smallint? · excuse_type str(20)? (sick/family/school_event/other) · comment str? · marked_by → users · ts`
-`unique(class_session_id, student_id) · index(student_id, school_id) · index(school_id, date)`
+`school_id → org_schools · class_session_id → jrn_class_sessions · student_id → users · date date (P0.4/F-11 — денормализована из jrn_class_sessions.date при материализации, тот же паттерн, что school_id) · status str(15) (present/absent/late/excused/remote) · minutes_late smallint? · excuse_type str(20)? (sick/family/school_event/other) · comment str? · marked_by? → users · absence_episode_id? → jrn_absence_episodes (P0.7/F-38) · source str(10)=manual (manual/episode, P0.7/F-38) · ts`
+`unique(class_session_id, student_id) · index(student_id, school_id) · index(school_id, date) · index(absence_episode_id) WHERE absence_episode_id IS NOT NULL`
 **P0.4/F-11:** `date` денормализована (не через join `jrn_class_sessions` на
 каждый запрос) и `index(school_id, date)` закрывают «посещаемость за период
 по школе» — исходный набор индексов вырождал этот запрос в join без опорного
 индекса ни с одной стороны.
+**P0.7/F-38 — происхождение строки различимо.** До этого item'а строка,
+поставленная массово по справке, была неотличима от отметки учителя, и
+обратное применение (справка отозвана/эпизод отменён) не имело за что
+зацепиться. `marked_by` стала nullable: у выведенной строки человека-автора
+нет, есть эпизод.
+```sql
+ALTER TABLE jrn_attendance ADD CONSTRAINT jrn_attendance_source_domain
+  CHECK (source IN ('manual','episode'));
+ALTER TABLE jrn_attendance ADD CONSTRAINT jrn_attendance_episode_sync
+  CHECK ((source = 'episode') = (absence_episode_id IS NOT NULL));
+ALTER TABLE jrn_attendance ADD CONSTRAINT jrn_attendance_marked_by_sync
+  CHECK ((source = 'manual') = (marked_by IS NOT NULL));
+```
+Носитель эпизода и правило вывода — §3.18 (`jrn_absence_episodes`); семантика
+ретро-применения, приоритета источников и обратного применения — `P4.4`.
 
 **jrn_behavior_notes** — замечания/похвалы/наблюдения (видение: «учитель даёт отметки»)
 `school_id → org_schools · student_id → users · class_session_id? → jrn_class_sessions · author_id → users · kind str(15) (praise/remark/incident/observation) · severity str(10)? (info/minor/major) · text text · is_visible_to_parent bool=true · ai_task_id? → ai_tasks (создано диктовкой) · ts`
@@ -3066,6 +3133,11 @@ history`); `ministry_id` в строке = снапшот подчинения �
 | `withdrawals_count` | integer = 0 | — |
 | `graduates_count` | integer = 0 | — |
 | `staff_total` | integer? | — |
+| `gia_participants_count` | integer? | **P0.7/F-40** — допущенные к ГИА (источник — `jrn_gia_admissions` со `status='admitted'`, §3.18) |
+| `gia_passed_count` | integer? | **P0.7/F-40** — прошедшие ГИА (источник — `jrn_gia_results`) |
+| `certificates_issued_count` | integer? | **P0.7/F-40** — выданные аттестаты (источник — `idt_education_documents`, `doc_kind='certificate'`) |
+| `certificates_with_honors_count` | integer? | **P0.7/F-40** — из них с отличием |
+| `staff_by_category` | jsonb? | **P0.7/F-40** — раздел 3: разбивка педсостава по квалификационной категории/образованию (источник — `idt_school_staff`, §1); незаполненные атрибуты идут отдельной графой, а не сливаются с «нет категории» (инв. 113) |
 | `payload` | jsonb? | — |
 | `submitted_at` | timestamp? | — |
 | `created_at`/`updated_at` | timestamp | — |
@@ -3097,6 +3169,25 @@ history`); `ministry_id` в строке = снапшот подчинения �
 целевой для первого регламентного экспорта Edufy зависит от даты запуска
 интеграции (вне волны, решает P7-roadmap/юр-пакет). Передаётся в свод P6.4
 как открытая позиция.
+
+**Вердикт по покрытию ОО-1 (P0.7/F-40) — обязательство сужается ЧАСТИЧНО, по
+разделам поимённо.** Директива допускала два исхода («завести носители» либо
+«сузить до раздела 1»); ни один из них по отдельности не был бы правдой, потому
+что разделы формы имеют разную природу. Вердикт по каждому:
+
+| Раздел ОО-1 | Исход | Носитель / основание |
+|:--|:--|:--|
+| **1 — контингент** | покрыт | `gov_school_contingent_snapshots` + `idt_school_enrollments` (§3.16) — было и остаётся |
+| **строки ГИА / доля аттестатов** | покрыт (P0.7/F-37) | `jrn_gia_admissions` · `jrn_gia_results` · `idt_education_documents` (§3.18) + четыре счётчика в таблице выше. До P0.7 обязательство было объявлено без единого носителя |
+| **3 — кадры** | покрыт минимально | пять атрибутов на `idt_school_staff` (§1: образование, категория, дата присвоения, начало педстажа, недельная нагрузка) + `staff_by_category`. Кадровое делопроизводство (приказы по личному составу, аттестационные дела) платформа НЕ ведёт — граница названа |
+| **2 — материально-техническая база** | **обязательство СУЖЕНО** | Здания/кабинеты (`org_buildings`/`org_rooms`) и фонд учебников (`lib_textbooks`) существуют, но инвентарного учёта оснащения и обеспеченности учебниками платформа не ведёт и вести не будет: ни один продуктовый сценарий канона (`05_CAPABILITY_MAP`) её не требует, а таблицы «оснащение кабинета / выдача учебника ученику» без сценария не проходят deletion-test. Строки раздела 2 заполняются вне системы; `payload` остаётся catch-all для ручного ввода при экспорте |
+
+Следствие для потребителей: заявление «гос-контур покрывает ОО-1» читается как
+**«разделы 1 и 3 + строки ГИА/аттестатов — из данных платформы; раздел 2 — вне
+периметра»**. Зеркальная запись — `DP-10` §5 п. 5 (обязательство перед
+интеграционной волной). Синхронизация формулировки Scope в
+`30_roadmap/02_CHILD_PLANS.md` (WD-3) — долг класса A, адресат `P0.15`: файл вне
+`Files` этого item'а.
 
 ### 3.15 Секции/кружки `org_club*` (M12; волна EDUFY-2 P2.3, DP-11)
 
@@ -3279,10 +3370,10 @@ enrollments`, §1) — инв. 91.
 | `status` | string(20) = active | active/academic_leave/left (`SchoolEnrollmentStatus`, финал P6.3) |
 | `education_form` | string(20) = full_time | full_time/part_time/distance/family/self_education (`EducationForm`, финал — юр-пакет + P6.3) |
 | `entry_basis` | string(30) = initial | initial/transfer_in/re_enrollment (`EnrollmentEntryBasis`, финал P6.3) |
-| `entry_order_ref` | string(100)? | — |
+| `entry_order_id` | uuid? | **P0.7/F-41** → `idt_enrollment_orders` (§3.18) — распорядительный акт о приёме (273-ФЗ ст. 53 ч. 1). **Заменил `entry_order_ref string(100)?`** |
 | `enrolled_at` | date | — |
 | `exit_basis` | string(30)? | transfer/graduation/parent_decision/family_education/unknown/other/**school_decision** (additive, P3 FSM-04 §7 №3 — 273-ФЗ ст.61; `EnrollmentExitBasis`, финал P6.3, additive-расширяем) |
-| `exit_order_ref` | string(100)? | — |
+| `exit_order_id` | uuid? | **P0.7/F-41** → `idt_enrollment_orders` (§3.18) — распорядительный акт об отчислении (273-ФЗ ст. 61 ч. 4). **Заменил `exit_order_ref string(100)?`** |
 | `left_at` | date? | — |
 | `created_at`/`updated_at` | timestamp | — |
 
@@ -3304,6 +3395,23 @@ ALTER TABLE idt_school_enrollments ADD CONSTRAINT idt_school_enrollments_status_
   CHECK (status IN ('active','academic_leave','left'));
 ALTER TABLE idt_school_enrollments ADD CONSTRAINT idt_school_enrollments_state_sync
   CHECK ((status = 'left') = (left_at IS NOT NULL));
+```
+**P0.7/F-41 — свободные реквизиты приказов сняты, введены FK.**
+`entry_order_ref`/`exit_order_ref` `string(100)?` были единственным следом
+распорядительного акта: без реестра нельзя ни показать документ, ни назвать
+подписанта, ни собрать личное дело, а backfill-спека сама писала в это поле
+маркер `'backfill:<дата>'`. Держать ОБА носителя запрещено правилом «один
+носитель факта» (§0.5 п. 4, тот же класс дефекта, что `is_active` × `status`):
+одна и та же школа заполняла бы то текст, то ссылку. Приказ ВНЕШНЕЙ организации
+(приход из школы вне платформы) тоже заводит строку реестра — с
+`is_external=true` и `external_issuer`, без подписанта-пользователя.
+**Висячие текстовые ссылки на `*_order_ref`** в канон-документах вне `Files`
+этого item'а (FSM-01, FSM-02, FSM-04, FSM-08, `99_PROCESS_COVERAGE.md`,
+`30_roadmap/02_CHILD_PLANS.md`) — долг класса A, адресат `P0.15`: нормативно
+поле снято здесь, тексты синхронизируются пересборкой.
+```sql
+ALTER TABLE idt_school_enrollments ADD CONSTRAINT idt_school_enrollments_exit_order_sync
+  CHECK (exit_order_id IS NULL OR status = 'left');
 ```
 
 > **Backfill снят (F-64, D1 греенфилд).** Прежняя редакция несла подраздел
@@ -3332,13 +3440,48 @@ ALTER TABLE idt_school_enrollments ADD CONSTRAINT idt_school_enrollments_state_s
 | `requested_at` | timestamp | — |
 | `completed_at` | timestamp? | — |
 | `agreed_exit_date` | date? | **additive, P3 FSM-02 №1** — согласованная дата выхода донора (шаг `donor_release`, до этого только `audit_log`) |
-| `exit_order_ref` | string(100)? | **additive, P3 FSM-02 №1** — реквизит выхода донора |
+| `exit_order_id` | uuid? | **additive, P3 FSM-02 №1; форма исправлена P0.7/F-41** → `idt_enrollment_orders` — акт выхода донора. **Заменил `exit_order_ref string(100)?`** |
 | `resolution_note` | string(200)? | **additive, P3 FSM-02 №2** — причина отказа приёмника/отмены (`reason` занят обоснованием заявки) |
+| `personal_file_released_on` | date? | **P0.7/F-41** — дата выдачи личного дела и справки о периоде обучения |
+| `study_period_certificate_file_id` | uuid? | **P0.7/F-41** → `att_files` — справка о периоде обучения по форме школы |
 | `created_at`/`updated_at` | timestamp | — |
 
 `index(student_id)` · `index(from_school_id, status)` · `index(to_school_id,
 status)`. Координатор процесса (состояние существует до/между
 enrollment-строками); членств не порождает (инв. 95).
+
+**P0.7/F-41 — личное дело: выгрузка, а не таблица (вердикт).** Директива
+требовала «предусмотреть выгрузку личного дела». Носителя-таблицы личное дело
+НЕ получает, и это решение, а не пропуск: федеральной формы, состава и
+технологии ведения личного дела НЕ существует — п. 32 Порядка приёма (приказ
+Минпросвещения России от 02.09.2020 № 458) требует лишь ФОРМИРОВАТЬ дело из
+заявления и копий представленных документов, всё остальное школа закрепляет
+локальным актом (RAG:✅ `garant.ru/products/ipo/prime/doc/74526876/`, дата
+обращения 2026-08-07). Все составляющие уже имеют носителей: заявления и копии
+документов — `att_files` (морф на строку членства), согласия — `idt_consents`,
+приказы — `idt_enrollment_orders` (§3.18), успеваемость — `jrn_*`, движение —
+enrollment-строки обоих зёрен. Личное дело есть **композитная выгрузка** по
+этому перечню; заводить таблицу-контейнер значило бы копировать данные и
+получить второй расходящийся источник.
+**Факт выдачи дела при переводе фиксируется** двумя колонками выше: исходная
+школа обязана выдать личное дело и справку о периоде обучения в течение трёх
+рабочих дней со дня подачи заявления о переводе (RAG:✅ п. 8 Порядка перевода,
+приказ Минпросвещения России от 06.04.2023 № 240, Минюст № 73315 — заменил
+утративший силу приказ Минобрнауки России от 12.03.2014 № 177;
+`garant.ru/products/ipo/prime/doc/406782496/`, дата обращения 2026-08-07). Без
+этих колонок «выдали или нет» не восстанавливалось.
+**Алфавитная книга носителя не получает — вердикт с основанием.** Действующего
+федерального акта, устанавливающего её форму и порядок ведения, НЕТ: приказ
+Минпроса СССР от 27.12.1974 № 167 с Инструкцией о ведении школьной документации
+признан не действующим на территории РФ приказом Минобрнауки России от
+29.11.2013 № 1296; сейчас ведение алфавитной книги упомянуто лишь в
+квалификационной характеристике должности «секретарь учебной части» (ЕКС,
+приказ Минздравсоцразвития России от 26.08.2010 № 761н), а состав реквизитов,
+нумерацию и носитель школа задаёт локальным актом (RAG:✅ там же, дата
+обращения 2026-08-07). Алфавитная книга есть **выводимая проекция**
+`idt_school_enrollments` × `idt_enrollment_orders` (алфавитный список
+контингента со ссылкой на акт приёма/выбытия); при появлении школьного
+требования сквозного номера — additive-колонка, а не новая таблица.
 
 #### `idt_enrollment_leaves` — эпизод академического отпуска (новая)
 
@@ -3436,6 +3579,398 @@ Delta-candidates «новая таблица», не optional). Имена пр�
 ('approved','rejected','withdrawn')`. Seed `set_definitions`:
 `ai.vetting_prescreen_hold_timeout_minutes` int (school) — таймаут-политика
 асинхронной резолюции `hold` (FSM-20 №2, реестр §3.12).
+
+### 3.18 Контингент и аттестация: задолженности, ГИА, документы об образовании, приказы, эпизоды отсутствия (P0.7, F-36/F-37/F-38/F-40/F-41)
+
+Раздел закрывает один класс дефекта: **школа обязана вести процесс, а носителя
+процессу нет** — условный перевод с академической задолженностью (F-36), допуск
+к ГИА и выдача аттестата (F-37), пропуск по документу за период (F-38),
+кадровые атрибуты и результаты ГИА для ОО-1 (F-40), реестр приказов о движении
+контингента и личное дело (F-41). До этого раздела все пять процессов
+существовали в каноне словами, а в схеме — свободным текстом `str(100)` либо
+не существовали вовсе.
+
+**Все DDL-формы раздела проверены исполнением на живой PostgreSQL 16.14**
+(контейнер `edufy_pgsql`, образ `pgvector/pgvector:pg16`, база-черновик
+`p07_ddl_check`, 2026-08-07): 8 таблиц · 37 CHECK · 7 UNIQUE · 38 FK ·
+37 индексов; затем 30 проверок поведения — **21 негативная** (ограничение
+отвергло ровно тот сценарий, ради которого введено) и **9 позитивных**
+(легальный случай проходит: тот же номер приказа в следующем году, внешний
+приказ без подписанта, задолженность за период рядом с годовой, пересдача
+`attempt=2`, дубликат аттестата со ссылкой, закрытый эпизод рядом с открытым,
+строка посещаемости из эпизода). Протокол — Completion Notes `P0.7`.
+
+**Владельцы-модули** (запись `19_MODULE_MAP.md` — долг класса A, адресат
+`P0.15`, файл вне `Files` этого item'а): `idt_enrollment_orders` ·
+`idt_education_documents` → **`Contingent`** (движение контингента и его
+документы); `jrn_academic_debts` · `jrn_academic_debt_attempts` ·
+`jrn_gia_admissions` · `jrn_gia_results` · `jrn_absence_episodes` →
+**`Journal`** (аттестация — промежуточная и итоговая — журнальный контур).
+
+**`ON DELETE` — конвенция §0.5 п. 2 без отступлений:** все FK раздела
+`RESTRICT`; шесть новых таблиц внесены в реестр юридически значимых родителей
+(§0.5 п. 2) — физическое удаление приказа, аттестата, задолженности, допуска,
+результата ГИА и эпизода отсутствия не является операцией. Ни одна не входит
+в allowlist `CASCADE`: каждая несёт факт, который нельзя переписать задним
+числом.
+
+#### `idt_enrollment_orders` — реестр распорядительных актов школы (новая, F-41)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `school_id` | uuid | → org_schools |
+| `order_no` | string(50) | регистрационный номер приказа (ГОСТ Р 7.0.97-2016; федеральной формы нет) |
+| `issued_on` | date | дата приказа |
+| `effective_on` | date? | дата, с которой действует; ч. 1/4 ст. 53 и ч. 4 ст. 61 273-ФЗ — юридически значима дата в ТЕКСТЕ акта, она может отличаться от даты приказа |
+| `order_type` | string(30) | admission/admission_by_transfer/expulsion/expulsion_by_transfer/class_transfer/promotion/retention/gia_admission/graduation/certificate_issue/other (`EnrollmentOrderType`) |
+| `subject_summary` | string(200)? | заголовок акта («О зачислении на обучение») |
+| `signed_by` | uuid? | → users — подписант (руководитель либо уполномоченное лицо) |
+| `signer_position` | string(100)? | должность подписанта на момент издания (снимок: должность меняется, акт — нет) |
+| `basis_ref` | string(200)? | основание: заявление №/дата, решение педсовета/ПМПК |
+| `is_external` | boolean = false | акт издан ДРУГОЙ организацией (приход из школы вне платформы, приказ донора) |
+| `external_issuer` | string(200)? | наименование издавшей организации — только при `is_external` |
+| `file_id` | uuid? | → att_files — скан/подписанный файл |
+| `signature_ref` | string(100)? | реквизит электронной подписи |
+| `created_at`/`updated_at` | timestamp | — |
+
+```sql
+-- номер приказа уникален в пределах школы и ГОДА делопроизводства
+-- (нумерация начинается заново каждый год — обычная практика школьного ДОУ)
+CREATE UNIQUE INDEX idt_enrollment_orders_no_year_uniq
+  ON idt_enrollment_orders (school_id, order_no, EXTRACT(YEAR FROM issued_on));
+CREATE INDEX idt_enrollment_orders_school_issued_idx ON idt_enrollment_orders (school_id, issued_on);
+CREATE INDEX idt_enrollment_orders_type_idx ON idt_enrollment_orders (school_id, order_type, issued_on);
+
+ALTER TABLE idt_enrollment_orders ADD CONSTRAINT idt_enrollment_orders_type_domain
+  CHECK (order_type IN ('admission','admission_by_transfer','expulsion','expulsion_by_transfer',
+    'class_transfer','promotion','retention','gia_admission','graduation','certificate_issue','other'));
+-- внешний акт не имеет подписанта-пользователя платформы, но обязан назвать издателя
+ALTER TABLE idt_enrollment_orders ADD CONSTRAINT idt_enrollment_orders_external_sync CHECK (
+  (is_external AND signed_by IS NULL AND external_issuer IS NOT NULL)
+  OR (NOT is_external AND signed_by IS NOT NULL AND external_issuer IS NULL));
+```
+
+Ключ по году, а не по паре `(school_id, order_no)`: второй запрещал бы законный
+повтор номера в следующем году делопроизводства, а `unique(school_id, order_no,
+issued_on)` пропускал бы два приказа с одним номером в одном году, изданные в
+разные дни, — то есть ровно тот дефект, ради которого реестр заводится.
+`EXTRACT(YEAR FROM date)` immutable, индекс создаётся (проверено исполнением).
+
+**Реквизиты акта в схеме — минимальные и обоснованные.** Федеральная форма
+приказа и исчерпывающий перечень реквизитов НЕ установлены (RAG:✅
+`consultant.ru/document/cons_doc_LAW_140174/` — 273-ФЗ ст. 53 ч. 1/4 и ст. 61
+ч. 4: распорядительный акт — основание возникновения и прекращения
+образовательных отношений, форма не задана; общие реквизиты ОРД — ГОСТ Р
+7.0.97-2016; дата обращения 2026-08-07). Поэтому схема несёт то, без чего акт
+неидентифицируем (номер, дата, тип, подписант, основание, файл/подпись), а
+полный текст живёт в `file_id`; расширение состава — additive.
+
+#### `idt_education_documents` — выданный документ об образовании и книга регистрации (новая, F-37/F-41)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `school_id` | uuid | → org_schools |
+| `student_id` | uuid | → users |
+| `academic_year_id` | uuid | → org_academic_years |
+| `level` | string(20) | basic_general/secondary_general (`EducationLevel`) — книга регистрации ведётся ОТДЕЛЬНО по уровням |
+| `doc_kind` | string(20) = certificate | certificate/duplicate/appendix_duplicate (`EducationDocumentKind`) |
+| `with_honors` | boolean = false | аттестат с отличием |
+| `blank_number` | string(30) | нумерация бланка аттестата/дубликата (бланк — документ строгой отчётности) |
+| `registry_no` | integer | номер учётной записи по порядку в книге регистрации |
+| `issued_on` | date | дата выдачи |
+| `order_id` | uuid? | → idt_enrollment_orders — дата и номер приказа о выдаче |
+| `issued_by` | uuid | → users — уполномоченное лицо, выдавшее документ |
+| `receipt_kind` | string(20)? | personally/by_proxy/mail — как получен |
+| `received_at` | date? | дата получения |
+| `postal_ref` | string(60)? | дата/номер почтового отправления — обязателен при `receipt_kind='mail'` |
+| `replaces_document_id` | uuid? | → idt_education_documents (self) — замещаемый документ, только у дубликата |
+| `file_id` | uuid? | → att_files |
+| `created_at`/`updated_at` | timestamp | — |
+
+```sql
+ALTER TABLE idt_education_documents ADD CONSTRAINT idt_education_documents_registry_uniq
+  UNIQUE (school_id, level, registry_no);          -- книга ведётся отдельно по уровням
+ALTER TABLE idt_education_documents ADD CONSTRAINT idt_education_documents_blank_uniq
+  UNIQUE (blank_number);                            -- бланк строгой отчётности — глобально
+CREATE INDEX idt_education_documents_student_idx ON idt_education_documents (student_id, issued_on);
+
+ALTER TABLE idt_education_documents ADD CONSTRAINT idt_education_documents_level_domain
+  CHECK (level IN ('basic_general','secondary_general'));
+ALTER TABLE idt_education_documents ADD CONSTRAINT idt_education_documents_kind_domain
+  CHECK (doc_kind IN ('certificate','duplicate','appendix_duplicate'));
+ALTER TABLE idt_education_documents ADD CONSTRAINT idt_education_documents_receipt_domain
+  CHECK (receipt_kind IS NULL OR receipt_kind IN ('personally','by_proxy','mail'));
+ALTER TABLE idt_education_documents ADD CONSTRAINT idt_education_documents_duplicate_link
+  CHECK ((doc_kind = 'certificate') = (replaces_document_id IS NULL));
+ALTER TABLE idt_education_documents ADD CONSTRAINT idt_education_documents_mail_ref
+  CHECK (receipt_kind <> 'mail' OR postal_ref IS NOT NULL);
+```
+
+**Состав колонок — не изобретён, а взят из закрытого перечня книги
+регистрации** (RAG:✅ приказ Минпросвещения России от 05.10.2020 № 546 «Об
+утверждении Порядка заполнения, учёта и выдачи аттестатов об основном общем и
+среднем общем образовании и их дубликатов», зарегистрирован Минюстом 22.12.2020
+№ 61709, пп. 17–18; `consultant.ru/document/cons_doc_LAW_343689/`,
+`publication.pravo.gov.ru/Document/view/0001202012230042`, дата обращения
+2026-08-07): номер учётной записи · Ф.И.О. и дата рождения выпускника
+(`users`/`users.birth_date`, §0.5 п. 1 — не дублируются) · нумерация бланка ·
+итоговые отметки (выводятся из `jrn_marks`, не копируются) · дата и номер
+приказа о выдаче (`order_id`) · подпись выдавшего (`issued_by`) · подпись
+получателя либо реквизит почтового отправления (`receipt_kind`/`postal_ref`) ·
+дата выдачи. Отдельного реквизита «регистрационный номер аттестата» в перечне
+нет — в схеме его тоже нет.
+
+**Срок действия Порядка № 546 и его текущая редакция — `[UNVERIFIED]`:** два
+независимых RAG-прогона 2026-08-07 разошлись (один даёт «до 01.09.2032, ред.
+приказа № 378 от 29.05.2026», другой — «до 01.01.2027»); первичный текст
+редакции инструментами сессии не вскрыт. На форму схемы это не влияет — состав
+книги регистрации (пп. 17–18) в обоих прочтениях один, — но при реализации
+экспортов дату актуальности проверить обязательно. Адресат: юр-пакет `P0.13`.
+
+#### `jrn_academic_debts` — академическая задолженность (новая, F-36)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `school_id` | uuid | → org_schools (денорм, инв. 7) |
+| `student_id` | uuid | → users |
+| `class_subject_id` | uuid | → idt_class_subjects — задолженность per предмет-преподавание |
+| `academic_year_id` | uuid | → org_academic_years |
+| `term_id` | uuid? | → org_terms; NULL = годовая промежуточная аттестация |
+| `origin_mark_id` | uuid? | → jrn_marks — неудовлетворительная итоговая отметка; NULL = аттестация не пройдена вовсе (ч. 2 ст. 58) |
+| `opened_on` | date | дата образования задолженности — старт годичного срока ч. 5 ст. 58 |
+| `deadline_on` | date | срок ликвидации по локальному акту школы |
+| `status` | string(20) = open | open/liquidated/expired/cancelled (`AcademicDebtStatus`) |
+| `resolution` | string(20)? | repeat_year/adapted_program/individual_plan — исход по ч. 9 ст. 58, только при `status='expired'` |
+| `resolved_on` | date? | дата закрытия строки |
+| `attempts_used` | smallint = 0 | 0..2 — счётчик использованных попыток (ч. 5 ст. 58) |
+| `created_by` | uuid | → users |
+| `created_at`/`updated_at` | timestamp | — |
+
+```sql
+-- одна задолженность на (ученик, преподавание, год, период); NULLS NOT DISTINCT —
+-- потому что term_id nullable и годовая задолженность иначе задваивалась бы (§0.5 п. 6)
+ALTER TABLE jrn_academic_debts ADD CONSTRAINT jrn_academic_debts_scope_uniq
+  UNIQUE NULLS NOT DISTINCT (student_id, class_subject_id, academic_year_id, term_id);
+CREATE INDEX jrn_academic_debts_school_status_idx  ON jrn_academic_debts (school_id, status);
+CREATE INDEX jrn_academic_debts_student_status_idx ON jrn_academic_debts (student_id, status);
+CREATE INDEX jrn_academic_debts_deadline_idx       ON jrn_academic_debts (deadline_on) WHERE status = 'open';
+
+ALTER TABLE jrn_academic_debts ADD CONSTRAINT jrn_academic_debts_status_domain
+  CHECK (status IN ('open','liquidated','expired','cancelled'));
+ALTER TABLE jrn_academic_debts ADD CONSTRAINT jrn_academic_debts_resolution_domain
+  CHECK (resolution IS NULL OR resolution IN ('repeat_year','adapted_program','individual_plan'));
+ALTER TABLE jrn_academic_debts ADD CONSTRAINT jrn_academic_debts_resolution_scope
+  CHECK (resolution IS NULL OR status = 'expired');
+-- истёкший срок ОБЯЗАН нести исход ч. 9 — «просрочено и ничего не решено» не состояние
+ALTER TABLE jrn_academic_debts ADD CONSTRAINT jrn_academic_debts_expired_has_resolution
+  CHECK (status <> 'expired' OR resolution IS NOT NULL);
+ALTER TABLE jrn_academic_debts ADD CONSTRAINT jrn_academic_debts_state_sync
+  CHECK ((status <> 'open') = (resolved_on IS NOT NULL));
+ALTER TABLE jrn_academic_debts ADD CONSTRAINT jrn_academic_debts_deadline_order
+  CHECK (deadline_on > opened_on);
+ALTER TABLE jrn_academic_debts ADD CONSTRAINT jrn_academic_debts_attempts_range
+  CHECK (attempts_used BETWEEN 0 AND 2);
+```
+
+**Годичный предел ч. 5 CHECK'ом НЕ ставится — вердикт, а не пропуск.** Норма
+даёт год «с момента образования академической задолженности», но **в этот
+период не включаются время болезни, академический отпуск и отпуск по
+беременности и родам** (RAG:✅ 273-ФЗ ст. 58 ч. 5,
+`consultant.ru/document/cons_doc_LAW_140174/85124c9196d691bcb8ae879146b0a2b60abef3f9/`,
+дата обращения 2026-08-07). Значит фактический предел зависит от
+`jrn_absence_episodes` и `idt_enrollment_leaves` и постоянной формулой не
+выражается: `CHECK (deadline_on <= opened_on + INTERVAL '1 year')` отвергал бы
+законные строки. Предел проверяет сервис (инв. 106), CHECK держит только
+порядок границ.
+
+#### `jrn_academic_debt_attempts` — попытки ликвидации задолженности (новая, F-36)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `debt_id` | uuid | → jrn_academic_debts |
+| `attempt_no` | smallint | 1 или 2 — больше двух раз закон не допускает (ч. 5 ст. 58) |
+| `scheduled_on` | date | назначенная дата |
+| `held_on` | date? | фактическая дата проведения |
+| `by_commission` | boolean = false | вторая попытка проводится КОМИССИЕЙ (ч. 6 ст. 58) |
+| `commission_ref` | string(200)? | реквизит акта о создании комиссии |
+| `result` | string(15)? | passed/failed/no_show (`DebtAttemptResult`) |
+| `mark_id` | uuid? | → jrn_marks — выставленная по итогам отметка |
+| `recorded_by` | uuid? | → users |
+| `created_at`/`updated_at` | timestamp | — |
+
+```sql
+ALTER TABLE jrn_academic_debt_attempts ADD CONSTRAINT jrn_debt_attempts_uniq
+  UNIQUE (debt_id, attempt_no);
+ALTER TABLE jrn_academic_debt_attempts ADD CONSTRAINT jrn_debt_attempts_no_range
+  CHECK (attempt_no IN (1,2));
+-- «повторная промежуточная аттестация проводится комиссией» — не дисциплина сервиса
+ALTER TABLE jrn_academic_debt_attempts ADD CONSTRAINT jrn_debt_attempts_commission_rule
+  CHECK (by_commission = (attempt_no = 2));
+ALTER TABLE jrn_academic_debt_attempts ADD CONSTRAINT jrn_debt_attempts_result_domain
+  CHECK (result IS NULL OR result IN ('passed','failed','no_show'));
+ALTER TABLE jrn_academic_debt_attempts ADD CONSTRAINT jrn_debt_attempts_result_sync
+  CHECK ((result IS NOT NULL) = (held_on IS NOT NULL));
+```
+
+Пара `unique(debt_id, attempt_no)` + `CHECK (attempt_no IN (1,2))` делает
+«третью пересдачу» физически невозможной, а не запрещённой словами: обход через
+удаление строки закрыт `RESTRICT` (таблица — юр-значимый родитель) и
+append-only-дисциплиной раздела.
+
+#### `jrn_gia_admissions` — допуск к государственной итоговой аттестации (новая, F-37)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `school_id` | uuid | → org_schools |
+| `student_id` | uuid | → users |
+| `academic_year_id` | uuid | → org_academic_years |
+| `level` | string(20) | basic_general (ГИА-9) / secondary_general (ГИА-11) |
+| `status` | string(20) = pending | pending/admitted/refused (`GiaAdmissionStatus`) |
+| `no_academic_debt` | boolean = false | нет академической задолженности (выводится из `jrn_academic_debts`, фиксируется снимком решения) |
+| `curriculum_completed` | boolean = false | учебный план (в т.ч. индивидуальный) выполнен полностью |
+| `annual_marks_ok` | boolean = false | годовые отметки не ниже «3» за требуемые годы обучения |
+| `entrance_test_kind` | string(20)? | final_interview (итоговое собеседование, 9 кл.) / final_essay (итоговое сочинение, 11 кл.) |
+| `entrance_test_result` | string(10)? | pass/fail/retake |
+| `decided_on` | date? | дата решения педсовета |
+| `order_id` | uuid? | → idt_enrollment_orders (`order_type='gia_admission'`) |
+| `comment` | string(200)? | — |
+| `created_at`/`updated_at` | timestamp | — |
+
+```sql
+ALTER TABLE jrn_gia_admissions ADD CONSTRAINT jrn_gia_admissions_uniq
+  UNIQUE (student_id, academic_year_id, level);
+CREATE INDEX jrn_gia_admissions_school_status_idx
+  ON jrn_gia_admissions (school_id, academic_year_id, status);
+
+ALTER TABLE jrn_gia_admissions ADD CONSTRAINT jrn_gia_admissions_level_domain
+  CHECK (level IN ('basic_general','secondary_general'));
+ALTER TABLE jrn_gia_admissions ADD CONSTRAINT jrn_gia_admissions_status_domain
+  CHECK (status IN ('pending','admitted','refused'));
+ALTER TABLE jrn_gia_admissions ADD CONSTRAINT jrn_gia_admissions_test_kind_domain
+  CHECK (entrance_test_kind IS NULL OR entrance_test_kind IN ('final_interview','final_essay'));
+ALTER TABLE jrn_gia_admissions ADD CONSTRAINT jrn_gia_admissions_test_result_domain
+  CHECK (entrance_test_result IS NULL OR entrance_test_result IN ('pass','fail','retake'));
+-- итоговое собеседование — только 9 класс, итоговое сочинение — только 11
+ALTER TABLE jrn_gia_admissions ADD CONSTRAINT jrn_gia_admissions_test_kind_by_level CHECK (
+  entrance_test_kind IS NULL
+  OR (level = 'basic_general'     AND entrance_test_kind = 'final_interview')
+  OR (level = 'secondary_general' AND entrance_test_kind = 'final_essay'));
+-- допуск невозможен без ВСЕХ четырёх предусловий — это структура, не проверка сервиса
+ALTER TABLE jrn_gia_admissions ADD CONSTRAINT jrn_gia_admissions_prerequisites CHECK (
+  status <> 'admitted'
+  OR (no_academic_debt AND curriculum_completed AND annual_marks_ok
+      AND entrance_test_result = 'pass'));
+ALTER TABLE jrn_gia_admissions ADD CONSTRAINT jrn_gia_admissions_decided_sync
+  CHECK ((status = 'pending') = (decided_on IS NULL));
+```
+
+**Состав предусловий взят из действующих Порядков ГИА, а не выведен** (RAG:✅
+приказ Минпросвещения России и Рособрнадзора от 04.04.2023 № 232/551 (ГИА-9,
+Минюст № 73292) и № 233/552 (ГИА-11, ред. 12.04.2024, Минюст № 73314);
+`consultant.ru`, `obrnadzor.gov.ru`, дата обращения 2026-08-07): ГИА-9 —
+отсутствие академической задолженности, полное выполнение учебного (в т.ч.
+индивидуального) плана, годовые отметки за 9 класс не ниже «3», «зачёт» за
+итоговое собеседование по русскому языку; ГИА-11 — то же, но годовые отметки
+за КАЖДЫЙ год обучения в 10–11 классах и «зачёт» за итоговое сочинение
+(изложение). Четыре булевых снимка — не денормализация ради удобства: решение
+о допуске принимается НА ДАТУ педсовета и не должно переписываться задним
+числом при последующей правке журнала (тот же принцип, что «возраст на дату
+события», §0.5 п. 1).
+
+#### `jrn_gia_results` — результат экзамена ГИА (новая, F-37)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `school_id` | uuid | → org_schools |
+| `student_id` | uuid | → users |
+| `admission_id` | uuid | → jrn_gia_admissions |
+| `discipline_id` | uuid | → edu_disciplines |
+| `exam_form` | string(10) | oge/gve/ege (`GiaExamForm`) |
+| `attempt` | smallint = 1 | 1 — основной срок, >1 — резервный/пересдача |
+| `held_on` | date | дата экзамена |
+| `score` | smallint? | первичный/тестовый балл 0..100 (ЕГЭ) |
+| `mark` | smallint? | отметка 2..5 (ОГЭ/ГВЭ) |
+| `passed` | boolean? | преодолён ли минимальный порог |
+| `external_ref` | string(60)? | идентификатор работы в региональной информационной системе ГИА |
+| `created_at`/`updated_at` | timestamp | — |
+
+```sql
+ALTER TABLE jrn_gia_results ADD CONSTRAINT jrn_gia_results_uniq
+  UNIQUE (admission_id, discipline_id, attempt);
+CREATE INDEX jrn_gia_results_school_year_idx ON jrn_gia_results (school_id, held_on);
+ALTER TABLE jrn_gia_results ADD CONSTRAINT jrn_gia_results_form_domain
+  CHECK (exam_form IN ('oge','gve','ege'));
+ALTER TABLE jrn_gia_results ADD CONSTRAINT jrn_gia_results_attempt_range CHECK (attempt >= 1);
+ALTER TABLE jrn_gia_results ADD CONSTRAINT jrn_gia_results_mark_range
+  CHECK (mark IS NULL OR mark BETWEEN 2 AND 5);
+ALTER TABLE jrn_gia_results ADD CONSTRAINT jrn_gia_results_score_range
+  CHECK (score IS NULL OR score BETWEEN 0 AND 100);
+```
+
+**Точка расширения названа явно:** минимальные пороги, перечень предметов по
+выбору, правила пересдачи и сроки — предмет ежегодных актов Рособрнадзора и в
+схеме НЕ хардкодятся; таблица несёт факт результата, а порог хранится решением
+(`passed`) на момент его принятия. Шкалы ЕГЭ/ОГЭ различны по конструкции —
+поэтому `score` и `mark` разведены, а не слиты в одну «универсальную» колонку.
+
+#### `jrn_absence_episodes` — эпизод отсутствия ученика за период (новая, F-38)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `school_id` | uuid | → org_schools |
+| `student_id` | uuid | → users |
+| `starts_on` | date | первый день отсутствия |
+| `ends_on` | date? | последний день; NULL = эпизод открыт (болезнь продолжается) |
+| `reason` | string(20) | sick/family/school_event/competition/quarantine/other (`AbsenceReason`) |
+| `excuse_kind` | string(25)? | medical_certificate/parent_note/order/none — вид подтверждающего документа |
+| `document_file_id` | uuid? | → att_files — ОДИН файл на эпизод, а не на каждый урок |
+| `status` | string(20) = declared | declared/confirmed/rejected/cancelled (`AbsenceEpisodeStatus`) |
+| `declared_by` | uuid | → users |
+| `confirmed_by` | uuid? | → users |
+| `confirmed_at` | timestamp? | — |
+| `comment` | string(200)? | — |
+| `created_at`/`updated_at` | timestamp | — |
+
+```sql
+CREATE INDEX jrn_absence_episodes_student_idx ON jrn_absence_episodes (student_id, starts_on);
+CREATE INDEX jrn_absence_episodes_school_idx  ON jrn_absence_episodes (school_id, starts_on);
+-- открытый эпизод у ученика ровно один: второй «болеет с сегодня» при незакрытом первом —
+-- дефект ввода, а не легальное состояние
+CREATE UNIQUE INDEX jrn_absence_episodes_open_uniq
+  ON jrn_absence_episodes (student_id)
+  WHERE ends_on IS NULL AND status IN ('declared','confirmed');
+
+ALTER TABLE jrn_absence_episodes ADD CONSTRAINT jrn_absence_episodes_reason_domain
+  CHECK (reason IN ('sick','family','school_event','competition','quarantine','other'));
+ALTER TABLE jrn_absence_episodes ADD CONSTRAINT jrn_absence_episodes_excuse_domain
+  CHECK (excuse_kind IS NULL OR excuse_kind IN ('medical_certificate','parent_note','order','none'));
+ALTER TABLE jrn_absence_episodes ADD CONSTRAINT jrn_absence_episodes_status_domain
+  CHECK (status IN ('declared','confirmed','rejected','cancelled'));
+ALTER TABLE jrn_absence_episodes ADD CONSTRAINT jrn_absence_episodes_range
+  CHECK (ends_on IS NULL OR ends_on >= starts_on);
+ALTER TABLE jrn_absence_episodes ADD CONSTRAINT jrn_absence_episodes_confirm_sync
+  CHECK ((status = 'confirmed') = (confirmed_by IS NOT NULL AND confirmed_at IS NOT NULL));
+```
+
+**`jrn_attendance` выводится из эпизода, а не заменяется им.** Зерно «урок ×
+ученик» остаётся источником истины посещаемости (инв. 15/16, витрины §3.13,
+`gov_`-агрегаты): эпизод — ВХОД массового применения, а не второй носитель.
+Механика применения (ретро-применение после появления справки, приоритет
+источников при конфликте ручной отметки и эпизода, обратное применение при
+`status='cancelled'/'rejected'`) — **не выводится из формы носителя и
+проектируется `P4.4`**; здесь замораживаются ФОРМА эпизода и структурный крюк
+на `jrn_attendance` (`absence_episode_id` + `source`, §3.3), которого раньше не
+было вовсе. Причина разведения: перекрытие двух эпизодов разных причин
+(карантин класса поверх болезни) законно, поэтому `EXCLUDE`-ограничение по
+диапазонам здесь НЕ ставится — в отличие от close+open-таблиц §0.5 п. 5, где
+перекрытие есть дефект.
 
 ### 3.19 Маркетплейс живых репетиторов `mkt_` (M15; волна EDUFY-2 P2.6/§K, DP-13)
 
@@ -3670,6 +4205,20 @@ per валюта: «выплатить баланс автора» без ука
 | **MktPurchaseStatus** (волна EDUFY-2, DP-13) | pending, paid, refunded, revoked |
 | **SanctionStatus** (волна EDUFY-2, P3 FSM-21 №1, дельта на `mod_sanctions` §3.5) | active, revoked, expired |
 | **SanctionKind** (расширение исходного набора, P3 FSM-21 №1) | + warning, teaching_suspension |
+| **EnrollmentOrderType** (новое, P0.7/F-41, §3.18) | admission, admission_by_transfer, expulsion, expulsion_by_transfer, class_transfer, promotion, retention, gia_admission, graduation, certificate_issue, other |
+| **EducationLevel** (новое, P0.7/F-37, §3.18) | basic_general, secondary_general |
+| **EducationDocumentKind** (новое, P0.7/F-37, §3.18) | certificate, duplicate, appendix_duplicate |
+| **AcademicDebtStatus** (новое, P0.7/F-36, §3.18) | open, liquidated, expired, cancelled |
+| **AcademicDebtResolution** (новое, P0.7/F-36, §3.18 — исходы 273-ФЗ ст. 58 ч. 9) | repeat_year, adapted_program, individual_plan |
+| **DebtAttemptResult** (новое, P0.7/F-36, §3.18) | passed, failed, no_show |
+| **GiaAdmissionStatus** (новое, P0.7/F-37, §3.18) | pending, admitted, refused |
+| **GiaEntranceTestKind** (новое, P0.7/F-37, §3.18) | final_interview, final_essay |
+| **GiaExamForm** (новое, P0.7/F-37, §3.18) | oge, gve, ege |
+| **AbsenceReason** (новое, P0.7/F-38, §3.18) | sick, family, school_event, competition, quarantine, other |
+| **AbsenceEpisodeStatus** (новое, P0.7/F-38, §3.18) | declared, confirmed, rejected, cancelled |
+| **AttendanceSource** (новое, P0.7/F-38, §3.3) | manual, episode |
+| **StaffEducationLevel** (новое, P0.7/F-40, §1) | higher_pedagogical, higher_other, secondary_vocational_pedagogical, secondary_vocational_other, other |
+| **StaffQualificationCategory** (новое, P0.7/F-40, §1) | none, first, highest, correspondence |
 
 ### Реестр финализации провизорных enum'ов волны (P6.3, D13 гейт)
 
@@ -4101,7 +4650,62 @@ per валюта: «выплатить баланс автора» без ука
      инвариантом не ловится и остаётся предметом реконсиляции — граница
      названа явно, а не умолчана.
 
-### Enforcement-реестр инвариантов 74–102 (P6.3, D10) + 103–105 (P0.5)
+**P0.7 — контингент и аттестация (F-36/F-37/F-38/F-40/F-41; носители — §3.18):**
+
+106. **Условный перевод существует ровно столько, сколько существует
+     задолженность.** Класс-строка следующего года открывается с
+     `conditional_promotion=true` ТОЛЬКО при наличии ≥1 строки
+     `jrn_academic_debts` со `status='open'` того же ученика и учебного года;
+     условность снимается закрытием ВСЕХ таких строк, а не `UPDATE`
+     флага (флаг — исторический снимок основания, §1). Детектор:
+     `0 == count(idt_student_enrollments WHERE conditional_promotion AND is_active
+     AND НЕТ открытой строки jrn_academic_debts за тот же academic_year)`
+     после завершения годового цикла.
+107. **Ликвидация задолженности — не более двух попыток, вторая — комиссией**
+     (273-ФЗ ст. 58 ч. 5/6). Структурно: `unique(debt_id, attempt_no)` +
+     `CHECK (attempt_no IN (1,2))` + `CHECK (by_commission = (attempt_no = 2))`.
+     Годичный предел ч. 5 CHECK'ом НЕ выражается (из срока исключаются болезнь и
+     академотпуск — §3.18): его считает сервис по `jrn_absence_episodes` и
+     `idt_enrollment_leaves`, и это названная граница, а не умолчание.
+108. **Допуск к ГИА невозможен без всех четырёх предусловий** (нет
+     академической задолженности · учебный план выполнен · годовые отметки не
+     ниже «3» · «зачёт» за итоговое собеседование/сочинение). Структурно —
+     `CHECK` `jrn_gia_admissions_prerequisites`; вид входного испытания привязан
+     к уровню (`final_interview` — 9 класс, `final_essay` — 11).
+109. **`promotion.graduate` не исполняется без допуска к ГИА.** Guard ребра
+     требует строку `jrn_gia_admissions` со `status='admitted'` за текущий
+     `academic_year_id` и уровень школы. Детектор: `0 == count(школьных строк с
+     exit_basis='graduation' без соответствующей admitted-строки допуска)`.
+     До P0.7 выпуск был закрытием двух строк членства без единой проверки.
+110. **Книга регистрации выданных документов не допускает коллизий:**
+     номер учётной записи уникален в пределах (школа, уровень образования),
+     номер бланка — глобально (документ строгой отчётности), дубликат ОБЯЗАН
+     ссылаться на замещаемый документ, а оригинал — не ссылаться ни на что.
+     Структурно — три ключа/CHECK'а `idt_education_documents` (§3.18).
+111. **Распорядительный акт — строка реестра, а не текст.** Открытие и закрытие
+     enrollment-строк обоих зёрен ссылается на `idt_enrollment_orders`
+     (`entry_order_id`/`exit_order_id`); свободных колонок `*_order_ref` в схеме
+     не существует. Акт внешней организации — тоже строка реестра
+     (`is_external=true` + `external_issuer`, без подписанта платформы).
+     Enforcement: инвариант-тест схемы (колонок `*_order_ref` нет) + сервис
+     движения контингента как единственный write-путь.
+112. **Строка посещаемости знает своё происхождение.** `jrn_attendance.source`
+     различает отметку человека (`manual`, `marked_by` заполнен) и строку,
+     выведенную из эпизода отсутствия (`episode`, `absence_episode_id`
+     заполнен); третьего состояния нет (`CHECK`-пара §3.3). Ручная правка
+     выведенной строки переводит её в `manual` и отвязывает от эпизода —
+     иначе обратное применение отменённой справки затёрло бы решение учителя.
+113. **Гос-агрегаты ОО-1 считаются из носителей, а не вводятся руками.**
+     Счётчики `gia_participants_count`/`gia_passed_count`/
+     `certificates_issued_count`/`certificates_with_honors_count` и разбивка
+     `staff_by_category` строятся ТОЛЬКО из `jrn_gia_admissions`/
+     `jrn_gia_results`/`idt_education_documents`/`idt_school_staff` школ
+     юрисдикции (продолжение инв. 80/84); педагоги с незаполненными кадровыми
+     атрибутами попадают в отдельную графу разбивки, а не в «нет категории» —
+     иначе отчёт занижает квалификацию молча. Раздел 2 формы (МТБ) в периметр
+     не входит (вердикт §3.14) и в агрегаты не подставляется.
+
+### Enforcement-реестр инвариантов 74–102 (P6.3, D10) + 103–105 (P0.5) + 106–113 (P0.7)
 
 Каждому канон-номеру — явная точка проверки, механизм СТРОГО из закрытого
 набора D10 (сервис / partial unique index / инвариант-тест схемы / линтер
@@ -4146,6 +4750,14 @@ deprecated-полями** (F-29/F-99): структурное решение «�
 | 103 | сервис + инвариант-тест схемы | Переход `bil_payments.status→refunded` и INSERT `refund`-проводки — одна транзакция единого сервиса возврата; ночной детектор `0 == count(bil_payments WHERE status='refunded' AND НЕТ refund-проводки с reference=платёж)` |
 | 104 | сервис + partial unique index | `mkt_author_ledger(purchase_id) WHERE entry_type='refund_reversal'`; переход `mkt_purchases.status→refunded` и INSERT проводки — одна транзакция; детектор «`refunded` без `refund_reversal`» возвращает 0 |
 | 105 | partial unique index | `mkt_author_ledger(author_profile_id, payout_reference_key) WHERE entry_type='payout'` |
+| 106 | сервис + инвариант-тест схемы | Открытие класс-строки с `conditional_promotion=true` — только Action ребра `promotion.promote_conditionally` (FSM-09); ночной детектор «условная строка без открытой задолженности» возвращает 0 |
+| 107 | unique index + CHECK | `jrn_academic_debt_attempts`: `unique(debt_id, attempt_no)` · `CHECK (attempt_no IN (1,2))` · `CHECK (by_commission = (attempt_no = 2))`. Годичный предел ч. 5 — сервис (исключения из срока: `jrn_absence_episodes`, `idt_enrollment_leaves`) |
+| 108 | CHECK | `jrn_gia_admissions_prerequisites` + `jrn_gia_admissions_test_kind_by_level` (§3.18) — допуск без предусловий физически не записывается |
+| 109 | сервис (FSM-guard) + инвариант-тест схемы | Guard `promotion.graduate` читает `jrn_gia_admissions(status='admitted')`; детектор «`exit_basis='graduation'` без допуска» возвращает 0 |
+| 110 | unique index + CHECK | `idt_education_documents`: `unique(school_id, level, registry_no)` · `unique(blank_number)` · `CHECK ((doc_kind='certificate') = (replaces_document_id IS NULL))` |
+| 111 | инвариант-тест схемы + сервис | Schema-тест: ни одна миграция не создаёт колонок `entry_order_ref`/`exit_order_ref`; write-путь к enrollment-строкам — только сервис движения контингента, проставляющий `*_order_id` |
+| 112 | CHECK + сервис | `jrn_attendance_episode_sync` + `jrn_attendance_marked_by_sync` (§3.3); переход выведенной строки в `manual` при ручной правке — сервис журнала |
+| 113 | сервис + линтер периметра | Построение счётчиков ОО-1 — только из перечисленных носителей (продолжение 80б: grep-тест периметра `gov_*`); ручная запись счётчиков в `gov_school_contingent_snapshots` вне сервиса запрещена |
 
 ## 6. Волны миграций (порядок реализации; каждая волна самодостаточна)
 

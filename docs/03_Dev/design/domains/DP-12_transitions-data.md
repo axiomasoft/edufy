@@ -138,6 +138,11 @@ SLA и edge-cases — FSM P3 (эталон №1).
 | `ntf_preferences` | Не затрагиваются (user-level, school-скоупа нет — зафиксированное ограничение) | DP-08 С-14; DP-09 §5.2 |
 | `gov_`-витрины (DP-10) | Движение попадает в снапшоты обеих школ своих периодов (выбытие у A, приём у B) — источником счётчиков становится D-1 | DP-10 D-3/D-4; инв. 82 (агрегаты без PII) |
 | `audit_log` | Фиксирует операции перевода; сам не затрагивается ничем | платформенный прецедент §0.3 |
+| `idt_enrollment_orders` (`P0.7`/F-41) | Не переезжают: акт издан школой A и принадлежит её делопроизводству. Школа B издаёт СВОЙ акт о зачислении в порядке перевода (`order_type='admission_by_transfer'`, `is_external=false`); акт школы A, если она вне платформы, заводится приёмником строкой с `is_external=true` + `external_issuer` | инв. 111; принцип инв. 55 (управляется только будущее) |
+| `jrn_academic_debts` / `jrn_academic_debt_attempts` (`P0.7`/F-36) | Не переезжают и не пересчитываются: задолженность school-scoped, как и весь `jrn_*`. Школа B решает вопрос аттестации по своему локальному акту, опираясь на справку о периоде обучения (`study_period_certificate_file_id`) | инв. 9/94; FSM-09 edge-case 8 |
+| `jrn_gia_admissions` / `jrn_gia_results` (`P0.7`/F-37) | Не переезжают. Допуск выдаёт та школа, которая выпускает; при переводе в выпускном году решение принимает школа B заново | инв. 109; принцип инв. 55 |
+| `idt_education_documents` (`P0.7`/F-37) | Не затрагиваются: документ об образовании выдан за завершённый уровень и к текущему членству не привязан; книга регистрации школы A остаётся её документом строгой отчётности | инв. 110; инв. 55 |
+| `jrn_absence_episodes` (`P0.7`/F-38) | История школы A неприкосновенна (часть контура `jrn_*`); ОТКРЫТЫЙ эпизод закрывается шагом процесса вместе с донорскими членствами — иначе partial-unique «один открытый эпизод» школы B будет занят чужой школой | инв. 112; прецедент `idt_enrollment_leaves` (FSM-02 edge-case 8) |
 
 Общий принцип (наследует инв. 55): перевод управляет только БУДУЩИМ —
 единственные активные действия процесса: close членств донора + open членств
@@ -154,12 +159,41 @@ SLA и edge-cases — FSM P3 (эталон №1).
 | D-2 | `idt_student_transfers` (новая) | `student_id → users · from_school_id? → org_schools (NULL = донор вне платформы) · to_school_id? → org_schools (NULL = уход вовне) · from_enrollment_id? → idt_school_enrollments · to_enrollment_id? → idt_school_enrollments · status str(30)=draft (§4.3, провизорно — финал P3) · initiated_by → users · reason str(200)? · requested_at ts · completed_at ts? · ts` · `index(student_id)` · `index(from_school_id, status)` · `index(to_school_id, status)` | Сц.1/10/12: состояние процесса перевода существует до/между enrollment-строками; связь донор↔приёмник для отчётности движения; первый носитель approval-под-паттерна (P1.1 №17). Deletion-test: без таблицы FSM P3 №1 не на чем стоять (сц.12) | новая таблица, additive |
 | D-3 | `idt_enrollment_leaves` (новая) | `enrollment_id → idt_school_enrollments · starts_at date · planned_until date? · ended_at date? · reason str(150)? · created_by → users · ts` · `index(enrollment_id)` | Сц.4: эпизоды академразрыва append-only — второй отпуск не затирает историю первого; продление = UPDATE `planned_until` текущего эпизода (+audit_log); досрочный возврат = `ended_at` < `planned_until`. Deletion-test: без таблицы повторный отпуск теряет историю (плоские колонки на D-1 её не несут) | новая таблица, additive |
 | D-4 | `idt_student_enrollments` | `+left_reason str(30)?` (§4.3, провизорно; NULL = закрыто до ввода поля) | Сц.4/7: причина закрытия класс-строки (`year_end`/`class_transfer`/`school_transfer`/`academic_leave`/`withdrawal`/`attestation_end`) — отличать rollover от посреди-годового движения и отпуска без эвристик по датам; нужна гос-отчётности движения (СГО-класс, RAG:✅ P1.1) | additive nullable |
+| **D-5** (`P0.7`/F-36) | `idt_student_enrollments` | `+conditional_promotion bool=false` + новое значение `left_reason='debt_not_liquidated'` | Условный перевод (273-ФЗ ст. 58 ч. 8) не имел носителя: результат был неотличим от обычного перевода. Флаг — снимок ОСНОВАНИЯ открытия строки, состояние читается конъюнкцией с открытым долгом (второй статус запрещён — §0.5 п. 4 канона) | additive колонка + additive enum-значение |
+| **D-6** (`P0.7`/F-36) | `jrn_academic_debts` (новая) | Канон §3.18: предмет-преподавание, год, период, срок, статус, исход ч. 9, счётчик попыток | Носителя задолженности не было ни в §3.3, ни в §3.16, ни в §3.17 — «кто и когда обязан закрыть долг» ответа не имело | новая таблица |
+| **D-7** (`P0.7`/F-36) | `jrn_academic_debt_attempts` (новая) | Канон §3.18: попытка 1–2, комиссия на второй, результат, отметка | Ч. 5/6 ст. 58 (не более двух раз; вторая — комиссией) выражается только per-attempt строкой; колонкой-счётчиком «комиссия была» не проверяется | новая таблица |
+| **D-8** (`P0.7`/F-37) | `jrn_gia_admissions` (новая) | Канон §3.18: уровень, статус, четыре предусловия снимком, входное испытание, приказ | Guard `promotion.graduate` до ревизии проверял только «класс последний»; допуска к ГИА в каноне не существовало | новая таблица |
+| **D-9** (`P0.7`/F-37) | `jrn_gia_results` (новая) | Канон §3.18: форма экзамена, попытка, балл/отметка, порог, внешний идентификатор работы | Строка ОО-1 «результаты ГИА» была объявлена обязательством без источника данных | новая таблица |
+| **D-10** (`P0.7`/F-37) | `idt_education_documents` (новая) | Канон §3.18: книга регистрации выданных аттестатов и дубликатов (приказ Минпросвещения № 546 пп. 17–18) | Факт выдачи документа об образовании не фиксировался нигде; «доля получивших аттестаты» была невычислима | новая таблица |
+| **D-11** (`P0.7`/F-41) | `idt_enrollment_orders` (новая) | Канон §3.18: номер, дата, дата вступления в силу, тип, подписант, основание, файл/подпись, внешний издатель | `entry_order_ref`/`exit_order_ref` `str(100)` не отвечали ни на «покажи документ», ни на «кто подписал» (см. врезку §3) | новая таблица |
+| **D-12** (`P0.7`/F-41) | `idt_school_enrollments` · `idt_student_enrollments` · `idt_student_transfers` | `entry_order_ref`/`exit_order_ref` СНЯТЫ → `entry_order_id`/`exit_order_id → idt_enrollment_orders`; на координаторе перевода дополнительно `+personal_file_released_on date?`, `+study_period_certificate_file_id? → att_files` | Один носитель факта (§0.5 п. 4): держать текст и ссылку одновременно значило бы заполнять то одно, то другое. Факт выдачи личного дела и справки — п. 8 Порядка перевода (приказ № 240) | замена колонок + 2 additive nullable |
 
-Что явно НЕ постулируется (deletion-test): таблица «приказов» как сущность
-(сц.2 — `*_order_ref` достаточно); флаг «непрерывный enrollment» (сц.8 —
+Что явно НЕ постулируется (deletion-test): ~~таблица «приказов» как сущность
+(сц.2 — `*_order_ref` достаточно)~~ — **позиция ОТМЕНЕНА ревизией `P0.7`/F-41,
+см. врезку ниже**; флаг «непрерывный enrollment» (сц.8 —
 выводится); поле «повторный год» (сц.6 — выводится по grade); структуры
 смены города (сц.9 — частный случай перевода); event-log переходов (история
 = строки двух зёрен + D-2/D-3 + audit_log, event-sourcing не вводится).
+
+> **Ревизия `P0.7` (F-41): реестр приказов ВВЕДЁН, `*_order_ref` снят.**
+> Прохождение deletion-test здесь оказалось ошибочным, и причина названа: тест
+> проверял сценарий 2 («отчисление ≠ смена класса»), которому текстового
+> реквизита действительно достаточно, но не проверял сценарии, где приказ нужен
+> как ДОКУМЕНТ — запрос личного дела приёмной школой и надзорная проверка «кто
+> подписал». `string(100)` не отвечает ни на один из них: ни файла, ни
+> подписанта, ни типа акта. Дельта ревизии: новая таблица
+> `idt_enrollment_orders` (канон §3.18) + FK `entry_order_id`/`exit_order_id` на
+> обоих зёрнах и на `idt_student_transfers` вместо свободных колонок;
+> дополнительно `personal_file_released_on` и
+> `study_period_certificate_file_id` на координаторе перевода — п. 8 Порядка
+> перевода (приказ Минпросвещения России от 06.04.2023 № 240, RAG:✅
+> `garant.ru/products/ipo/prime/doc/406782496/`, дата обращения 2026-08-07)
+> обязывает исходную школу выдать личное дело и справку о периоде обучения в
+> течение трёх рабочих дней, и факт выдачи носителя не имел.
+> Личное дело как ТАБЛИЦА по-прежнему не постулируется — это композитная
+> выгрузка (обоснование и норма — канон §3.16).
+> Тела сценариев §1 и вердикт §0 НЕ переписываются (append-only провенанс
+> прохода); носитель отмены — эта врезка.
 
 ## 4. Инварианты и настройки
 
@@ -226,7 +260,10 @@ SLA и edge-cases — FSM P3 (эталон №1).
 | EnrollmentEntryBasis | initial, transfer_in, re_enrollment | D-1 `entry_basis` |
 | EnrollmentExitBasis | transfer, graduation, parent_decision, family_education, unknown, other | D-1 `exit_basis`; расширение значений — additive (конвенция §0) |
 | StudentTransferStatus | draft, pending_donor, pending_recipient, approved, completed, cancelled | D-2 `status`; ФИНАЛИЗИРУЕТ P3 (FSM №1) — здесь минимальный носитель |
-| ClassEnrollmentLeftReason | year_end, class_transfer, school_transfer, academic_leave, withdrawal, attestation_end | D-4 `left_reason` |
+| ClassEnrollmentLeftReason | year_end, class_transfer, school_transfer, academic_leave, withdrawal, attestation_end, **debt_not_liquidated** (`P0.7`/F-36) | D-4/D-5 `left_reason` |
+| EnrollmentOrderType (`P0.7`/F-41) | admission, admission_by_transfer, expulsion, expulsion_by_transfer, class_transfer, promotion, retention, gia_admission, graduation, certificate_issue, other | D-11 `order_type`; каталог §4 канона |
+| AcademicDebtStatus / AcademicDebtResolution / DebtAttemptResult (`P0.7`/F-36) | open, liquidated, expired, cancelled / repeat_year, adapted_program, individual_plan / passed, failed, no_show | D-6/D-7; исходы `resolution` — закрытый перечень ст. 58 ч. 9, additive-расширению не подлежит без правки нормы |
+| GiaAdmissionStatus / GiaEntranceTestKind / GiaExamForm / EducationLevel / EducationDocumentKind (`P0.7`/F-37) | pending, admitted, refused / final_interview, final_essay / oge, gve, ege / basic_general, secondary_general / certificate, duplicate, appendix_duplicate | D-8/D-9/D-10 |
 
 ## 5. Handoff для P3: «процесс → несущие структуры/статусы» (обязательная секция)
 
@@ -237,15 +274,18 @@ SLA и edge-cases — FSM P3 (эталон №1).
 | # (P1.6) | Процесс | Несущие структуры / статусы | Вердикт |
 |:-:|:--|:--|:--|
 | 1 | Перевод в другую школу (в т.ч. смена города; двойное членство; approval донор→приёмник) — **эталон FSM** | `idt_student_transfers.status` (провизорные значения §4.3 — P3 финализирует) + пара `idt_school_enrollments` (close/open, TR-2/TR-5) + класс-строки (инв. 9) + матрица судеб §2.3 как пост-шаги | готово, нужна дельта этого прохода (D-1/D-2) — сдана |
-| 2 | Зачисление первичное (приказ/основание, середина года, из другого региона) | `idt_school_enrollments` (`entry_basis=initial`, `entry_order_ref`, `enrolled_at`) + класс-строка; регион — от школы, не от ученика (сц.9) | готово (D-1) |
-| 3 | Отчисление/выбытие (коды основания, unknown destination) | `idt_school_enrollments` close (`exit_basis`, `exit_order_ref`); каскад по матрице §2.3 (секции/soc — шаги процесса) | готово (D-1) |
+| 2 | Зачисление первичное (приказ/основание, середина года, из другого региона) | `idt_school_enrollments` (`entry_basis=initial`, `entry_order_id` — форма исправлена `P0.7`/F-41, D-11/D-12, `enrolled_at`) + класс-строка; регион — от школы, не от ученика (сц.9) | готово (D-1/D-11) |
+| 3 | Отчисление/выбытие (коды основания, unknown destination) | `idt_school_enrollments` close (`exit_basis`, `exit_order_id` — форма исправлена `P0.7`/F-41, D-11/D-12); каскад по матрице §2.3 (секции/soc — шаги процесса) | готово (D-1/D-11) |
 | 4 | Модерация учителя §8 — **эталон FSM** | Контур `mod_` фундамента (`mod_reports`/`mod_sanctions` §3.5) + Сферум-паттерн маршрутизации (P1.6 «Входы для P4»); структуры ВНЕ DP-12. Известная дыра post-screen: сущности класса `mod_appeals` нет (P1.6) — носителя проектирует P3 вместе с FSM №4/№13 (дельта его прохода) | вне DP-12 (владелец — P3, контур `mod_`) |
 | 5 | Курс автора: черновик→модерация→публикация→продажа §K — **эталон FSM** | `mkt_`-эскиз DP-13 (P2.6) + `mod_`-контур | вне DP-12 (владелец — DP-13/P3) |
 | 6 | Академический отпуск (срок, продление, досрочный возврат) | `idt_school_enrollments.status=academic_leave` + `idt_enrollment_leaves` (эпизоды) + TR-3 (класс-строки) | готово (D-1/D-3) |
 | 7 | Восстановление после выбытия / re-enrollment (continuous vs interrupted) | Новая строка `idt_school_enrollments` (`entry_basis=re_enrollment`); непрерывность — вывод TR-6 | готово (D-1) |
 | 8 | Семейное обучение (переход на/с, периодическая аттестация) | `education_form=family/self_education` + короткое аттестационное класс-членство (`left_reason=attestation_end`); юр-грань → §5.1 | готово структурно; аттестационная механика — P3 + юр-сверка |
-| 9 | Повторный год (grade retention) | Новая класс-строка на класс той же `org_classes.grade`; retention — вывод, поля нет (сц.6) | готово (as-is + derivation) |
-| 10 | Летний/межгодовой перевод (rollover) | Массовый класс-close+open (DP-01 сц.10) с `left_reason=year_end`; школьная строка не трогается (TR-6) | готово (D-4) |
+| 9 | Повторный год (grade retention) | Новая класс-строка на класс той же `org_classes.grade`; retention — вывод, поля нет (сц.6). **`P0.7`/F-36:** откат условного перевода в повторное обучение закрывает строку `grade+1` значением `left_reason='debt_not_liquidated'` — иначе он неотличим от штатного `year_end` | готово (as-is + derivation + D-5) |
+| 10 | Летний/межгодовой перевод (rollover) | Массовый класс-close+open (DP-01 сц.10) с `left_reason=year_end`; школьная строка не трогается (TR-6). **`P0.7`/F-36:** batch отказывает по Guard для учеников с открытой задолженностью (FSM-09 edge-case 10) | готово (D-4/D-5) |
+| 17 | **Условный перевод с академической задолженностью** (`P0.7`/F-36; 273-ФЗ ст. 58 ч. 8–9) | `idt_student_enrollments.conditional_promotion` (D-5) + `jrn_academic_debts`/`jrn_academic_debt_attempts` (канон §3.18) + рёбра `promotion.promote_conditionally`/`clear_debt`/`reroute_after_debt`/`retain_after_debt` (FSM-09) | готово (D-5..D-7) |
+| 18 | **Допуск к ГИА, экзамены, выдача аттестата** (`P0.7`/F-37) | `jrn_gia_admissions` (guard `promotion.graduate`) + `jrn_gia_results` + `idt_education_documents` (книга регистрации, приказ № 546 пп. 17–18) | готово (D-8..D-10) |
+| 19 | **Приказы о движении контингента и личное дело** (`P0.7`/F-41) | `idt_enrollment_orders` + FK на обоих зёрнах и координаторе перевода; личное дело — композитная выгрузка, факт выдачи — `personal_file_released_on`/`study_period_certificate_file_id` | готово (D-11..D-12) |
 | 11 | Смена формы обучения (очная/заочная/дистант) | `education_form` UPDATE + audit_log (прецедент DP-01 сц.11 — без history-таблицы) | готово (D-1) |
 | 12 | Членство в секции (open/close, N секций, история) | `org_club_members` (DP-11 D-3, статусы pending/active/left/rejected/removed, инв. 80–81) | готово (DP-11) |
 | 13 | Апелляция решения модерации | Дыра `mod_appeals` (см. №4) — носитель проектирует P3 | вне DP-12 (владелец — P3, контур `mod_`) |
