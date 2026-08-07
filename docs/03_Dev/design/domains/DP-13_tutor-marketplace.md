@@ -109,6 +109,12 @@ uuid PK, string+PHP-enum, jsonb для гибких структур):
 **mkt_purchases** — факт покупки: листинг × покупатель × ученик × платёж (сц.5, 6, 9)
 `listing_id → mkt_listings · buyer_id → users (взрослый, MK-2) · student_id → users (потребитель доступа) · payment_id? → bil_payments · amount decimal(14,2) · currency char(3)=RUB · commission_rate decimal(6,4) (зафиксированная ставка момента сделки; значение из конфига) · commission_amount decimal(14,2) · author_amount decimal(14,2) · sale_channel str(20)? (organic/author_link/… — донор Stepik, влияет на ставку конфигом) · status str(15)=pending (pending/paid/refunded/revoked) · paid_at ts? · ts`
 `index(buyer_id) · index(student_id) · index(listing_id, paid_at)`
+Ключи идемпотентности сделки (`P0.5`/F-24): `unique(payment_id) WHERE
+payment_id IS NOT NULL` (повтор нотификации провайдера не создаёт вторую
+покупку) · `unique(listing_id, student_id) WHERE status='paid'` (у ученика не
+бывает двух действующих покупок одного листинга; `pending` и
+`refunded`/`revoked` намеренно вне ключа — брошенная попытка оплаты не должна
+блокировать повторную).
 
 **mkt_live_sessions** — live-занятие: сущность-указатель, НЕ пайплайн (сц.3)
 `listing_id → mkt_listings · author_profile_id → mkt_author_profiles · title str? · starts_at ts · duration_minutes smallint? · external_meeting jsonb? (провайдер/ссылка — внешний слой) · recording_file_id? → att_files (запись экрана/занятия; retention — контур att_ §3.8) · recording_required bool=true (MK-5) · status str(15)=scheduled (scheduled/live/completed/cancelled) · ts`
@@ -118,11 +124,19 @@ uuid PK, string+PHP-enum, jsonb для гибких структур):
 сценарий §1 без неё не падает).
 
 **mkt_author_ledger** — append-only проводки автора (сц.6; образец `bil_credit_entries`)
-`author_profile_id → mkt_author_profiles · delta decimal(14,2) (+доход с продажи, −выплата/сторно) · balance_after decimal(14,2) · entry_type str(15) (sale_income/refund_reversal/payout/adjustment) · purchase_id? → mkt_purchases · payout_reference jsonb? (платёжка выплаты; юр-схема — §5.1) · seq bigint generated always as identity unique (паттерн DP-07 D-3) · comment str? · created_at ts`
-`index(author_profile_id, created_at)`
-Частичный уникальный индекс: `unique(purchase_id) WHERE
+`author_profile_id → mkt_author_profiles · currency char(3) (P0.5/F-25 — валюта проводки, копируется из mkt_purchases; счёт автора — пара (автор, валюта)) · prev_entry_id uuid? → mkt_author_ledger (P0.5/F-6 — проводка, от balance_after которой посчитана эта) · delta decimal(14,2) (+доход с продажи, −выплата/сторно) · balance_after decimal(14,2) · entry_type str(15) (sale_income/refund_reversal/payout/adjustment) · purchase_id? → mkt_purchases · payout_reference_key str(100)? (P0.5/F-78 — внешний reference выплаты как типизированный ключ идемпотентности) · payout_reference jsonb? (платёжка выплаты целиком; юр-схема — §5.1) · comment str? · created_at ts`
+`index(author_profile_id, id)` (ключ курсора; `seq` снят `P0.3`/F-3 — порядок чтения по uuid v7 `id`)
+Уникальный индекс цепочки (`P0.5`/F-6, паттерн DP-07 D-5):
+`UNIQUE NULLS NOT DISTINCT (author_profile_id, currency, prev_entry_id)` —
+механизм сериализации проводок счёта автора; носитель цепочки — пара
+«автор × валюта».
+Частичные уникальные индексы: `unique(purchase_id) WHERE
 entry_type='sale_income'` — ровно одна доходная проводка на покупку
-(паттерн DP-07 D-1).
+(паттерн DP-07 D-1) · **`P0.5`/F-78:** `unique(purchase_id) WHERE
+entry_type='refund_reversal'` (ровно одна обратная проводка на покупку) ·
+`unique(author_profile_id, payout_reference_key) WHERE entry_type='payout'`
+(идемпотентность выплаты). Полный контракт целостности обоих леджеров —
+`Database_Schema (Edufy).md` §0.4.
 
 ## 3. Дельта к 02_DATA_MODEL (в сводную `delta-schema-v2.md`, P2.5)
 
@@ -158,6 +172,15 @@ definition). Дельты по существующим/v2 структурам:
   запрещены; сторно/возврат = новые записи — паттерн инв. 2).
   `commission_rate` фиксируется в строке покупки на момент оплаты из
   конфига; ретроактивный пересчёт ставки не существует.
+  **Достроено `P0.5` (F-6/F-25/F-78; канон-номера — `Database_Schema
+  (Edufy).md` §5 инв. 99/104/105):** (а) цепочка `balance_after` не смешивает
+  валюты — счёт автора есть пара «автор × валюта», валюта хранится на каждой
+  проводке; (б) сериализация проводок — `prev_entry_id` + unique-индекс
+  цепочки, а не дисциплина кода; (в) переход `mkt_purchases.status → refunded`
+  ОБЯЗАН породить `refund_reversal` в той же транзакции (иначе баланс автора
+  завышен на возвращённую покупку); (г) `payout` идемпотентен по внешнему
+  reference. Само правило «append-only» этих трёх дыр не закрывало —
+  их и вскрыл аудит канона.
 - **MK-4. Публикация — только через модерацию.** `mkt_listings.status =
   published` достигается единственно из терминально `approved`
   `mkt_submissions`; премодерация обязательна (платформенный

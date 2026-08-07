@@ -54,8 +54,9 @@ as-is биллинг — пакет subscriptionify, bigint id, конфиг-п�
 `bil_payments` (pending→succeeded, provider=yookassa) → в транзакции успеха:
 `bil_credit_entries` INSERT (`entry_type=purchase, delta=+500, reference=bil_invoices`),
 `bil_credit_accounts.balance` +500, invoice→paid. Повторный webhook провайдера —
-идемпотентен по `index(provider, external_id)` (уже в фундаменте) + проверке
-статуса. Модель закрывает сценарий без делт.
+идемпотентен по `unique(provider, external_id) WHERE external_id IS NOT NULL`
+(`P0.5`/F-24 — в фундаменте это был обычный `index`, то есть идемпотентности не
+было вовсе) + проверке статуса. Модель закрывает сценарий без делт.
 
 **С-2. Месячный грант тарифа (reset).** Планировщик на границе reset-периода
 feature_plan(slug=ai_credits): в одной транзакции per-account —
@@ -142,7 +143,8 @@ consume (пост-транзакционно, async); каналы/получа�
 **С-12. Реконсиляция нашла расхождение.** Ночной job прогнал уравнения §2.5:
 (а) `feature_usages.used` ≠ Σ consume периода → `used` перезаписывается из
 ledger (истина — ledger, решено фундаментом); (б) completed-task с
-`credits_cost>0` без `credit_entry_id` старше зазора → доспиcание consume
+`credits_cost>0`, на который не ссылается ни одна `consume`-проводка
+(`reference → ai_tasks`, связь односторонняя — `P0.2`/F-72), старше зазора → доспиcание consume
 (поздняя запись с comment=reconciliation) + инцидент; (в) consume-сирота без
 существующего task → компенсирующий adjustment + инцидент. Каждая починка —
 `audit_log` + `ntf_` платформенным операторам (инв. 53). Починка никогда не
@@ -160,19 +162,36 @@ sequenceDiagram
     AG->>LS: complete(task) — переход → completed (DP-06 инв. 41)
     LS->>DB: BEGIN
     LS->>DB: SELECT bil_credit_accounts FOR UPDATE (holder счёта)
-    Note over LS,DB: row-lock сериализует расчёт balance_after
-    LS->>DB: INSERT bil_credit_entries(consume, delta=-cost,<br/>balance_after=balance-cost, reference=ai_task)
+    Note over LS,DB: row-lock управляет ОЧЕРЕДЬЮ конкурентов<br/>(гарантия цепочки — не он, а D-5)
+    LS->>DB: SELECT хвост: (id, balance_after) последней проводки счёта
+    LS->>DB: INSERT bil_credit_entries(consume, delta=-cost,<br/>prev_entry_id=хвост.id, balance_after=хвост.balance_after-cost,<br/>reference=ai_task)
+    Note over LS,DB: конфликт на unique(account_id, prev_entry_id) ⇒<br/>ROLLBACK + повтор (billing.ledger_write_max_retries)
     LS->>DB: UPDATE bil_credit_accounts SET balance=balance-cost
     LS->>DB: UPDATE feature_usages SET used=used+cost (string-cast, §0.1)
-    LS->>DB: UPDATE ai_tasks SET status='completed', credit_entry_id=…
+    LS->>DB: UPDATE ai_tasks SET status='completed'
     LS->>DB: COMMIT
     LS--)LS: async: пороги С-10 (burn/low balance), auto-topup С-4
 ```
 
 Одна транзакция БД = инв. 41 (DP-06) + инв. 2/6 фундамента одновременно.
-D-1 (partial unique на consume) делает двойное списание невозможным на уровне
-БД даже при гонке двух воркеров: второй INSERT упадёт, транзакция откатится
-вместе со своим переходом статуса.
+D-1 (partial unique на consume) делает двойное списание ОДНОЙ задачи
+невозможным на уровне БД даже при гонке двух воркеров: второй INSERT упадёт,
+транзакция откатится вместе со своим переходом статуса.
+
+**Сериализация проводок счёта — вердикт `P0.5`/F-6 (D-5; полный контракт —
+`Database_Schema (Edufy).md` §0.4 п. 1).** Гарантию целостности цепочки
+`balance_after` даёт БД-ограничение `UNIQUE NULLS NOT DISTINCT (account_id,
+prev_entry_id)`, а не блокировка: две проводки, посчитанные от одного хвоста,
+не могут сосуществовать, поэтому lost update невозможен и при записи мимо
+сервиса. `SELECT … FOR UPDATE` в диаграмме СОХРАНЁН, но его роль названа
+точно — управление очередью (сервис всё равно обновляет кэш `balance` на той же
+строке); механизм-гарантия ровно один, и это индекс. Цена — конкурирующие
+списания одного счёта завершаются повтором, а не ожиданием; предел повторов —
+`billing.ledger_write_max_retries`, после него доменная ошибка (компенсирующего
+джоба нет). Прежняя формулировка «row-lock сериализует расчёт `balance_after`»
+описывала дисциплину кода как гарантию — это и была дыра F-6.
+`ai_tasks.credit_entry_id` в шаге списания снят ещё `P0.2`/F-72 (связь
+односторонняя: `bil_credit_entries.reference → ai_tasks`).
 
 ### 2.2 Reset-поток грантов (идемпотентный)
 
@@ -187,7 +206,10 @@ D-1 (partial unique на consume) делает двойное списание �
 4. `feature_usages`: `used='0'`, `last_reset_at=now()`. `COMMIT`.
 
 Порядок строгий: expiry старого периода ПЕРЕД грантом нового (детерминированная
-цепочка balance_after).
+цепочка balance_after). Обе проводки строятся по общему правилу цепочки
+(`P0.5`/F-6, D-5): каждая несёт `prev_entry_id` предыдущей, поэтому reset,
+попавший в один момент с обычным списанием, не «перепрыгнет» его — конфликт
+разрешит unique-индекс, а не порядок, в котором джобы взяли блокировку.
 
 ### 2.3 FSM: инвойс и платёж
 
@@ -225,17 +247,41 @@ stateDiagram-v2
 |:--|:--|:--|
 | `bil_credit_entries` (+`bil_credit_accounts.balance` кэш) | append-only ledger, деньги | **ДА** (решено фундаментом) |
 | `feature_usages` (as-is, string) | счётчик периода для entitlement-UI и reset-механики | нет — чинится под ledger |
-| `ai_tasks.credits_cost` + `credit_entry_id` | цена и связь запуска с проводкой | нет — доспиcание/инцидент |
+| `ai_tasks.credits_cost` (+ `estimate` — резервация гейта, `P0.5`/F-5) | цена запуска; связь с проводкой несёт СТОРОНА ЛЕДЖЕРА (`reference → ai_tasks`, `P0.2`/F-72) | нет — доспиcание/инцидент |
+
+**Вердикт `P0.5` о достаточности смягчения по `feature_usages` (D197/F-30).**
+Остаточный риск D197 — lost update по СТРОКОВОМУ `feature_usages.used` при
+параллельных списаниях (форма колонки принадлежит пакету `revoltify/
+subscriptionify`, изменить её миграцией Edufy нельзя). Смягчение признано
+ДОСТАТОЧНЫМ ровно при одном условии, которое здесь и фиксируется нормативно:
+**ни одно денежное решение не читает `feature_usages`.** Проверено по каждому:
+балансовый гейт (инв. 48) считает от `bil_credit_accounts.balance` и Σ estimate
+задач; остаток гранта при reset (инв. 47, §2.2) — от `Σ|consume|` периода ПО
+ЛЕДЖЕРУ, а не от `used`; инвойс/покупка ledger'ом же и порождаются. `used`
+остаётся счётчиком entitlement-UI и чинится под ledger уравнением C (инв. 53) —
+то есть его расхождение самоустраняется ближайшей ночью и не участвует ни в
+одном необратимом решении. Условие проверяемо grep'ом по коду волны P9
+(«чтение `feature_usages` вне UI/reset-сервиса — дефект»), поэтому вердикт не
+вакуумный. Смена типа колонки на `numeric` остаётся предложением донору
+(адресат `P0.14`), а не условием корректности денег.
 
 Уравнения (ночной job + on-demand; период = от `last_reset_at`):
 
-- **A (цепочка):** для каждого счёта, в порядке `id` (uuid v7 — `P0.3`, D-3 снята):
-  `balance_after[i] =
-  balance_after[i-1] + delta[i]`; последняя `balance_after` == `accounts.balance`;
-  Σ delta == `accounts.balance` (инв. 2, формализация ниже).
+- **A (цепочка):** для каждого счёта, по ссылкам `prev_entry_id` (`P0.5`/F-6,
+  D-5 — не по порядку `id`), **начиная с последнего чекпоинта, а не с начала
+  истории** (`P0.5`/F-10, D-6): `balance_after[i] = balance_after[i-1] +
+  delta[i]`, где `balance_after[0]` = `bil_credit_checkpoints.balance`
+  последнего чекпоинта счёта; последняя `balance_after` == `accounts.balance`;
+  `checkpoint.balance + Σ delta(хвоста)` == `accounts.balance` (инв. 2,
+  формализация ниже). Хвост сошёлся ⇒ джоб пишет НОВЫЙ чекпоинт на последней
+  проверенной проводке; чекпоинта у счёта нет (первый прогон) ⇒ хвостом
+  считается вся история, и это единственный штатный полный реплей. Полный
+  реплей по требованию (расследование инцидента) остаётся отдельным режимом —
+  запускается явно, не по расписанию.
 - **B (биекция):** Σ |consume-delta| за период == Σ `credits_cost` по
   `ai_tasks(status=completed, credits_cost>0)` держателя за период; каждый такой
-  task имеет `credit_entry_id`, каждый consume — существующий task-reference (инв. 46).
+  task имеет ровно одну ссылающуюся на него `consume`-проводку, каждый consume —
+  существующий task-reference (инв. 46; обратной колонки на `ai_tasks` нет — `P0.2`/F-72).
 - **C (счётчик):** `cast(feature_usages.used as decimal)` == Σ |consume-delta|
   за период (точное равенство — пишутся одной транзакцией §2.1).
 
@@ -249,8 +295,10 @@ stateDiagram-v2
 | # | Проверка (assert, псевдо-SQL) | Когда |
 |:--|:--|:--|
 | T-1 | `accounts.balance == (SELECT balance_after ORDER BY id DESC LIMIT 1)` per account | nightly + после reset |
-| T-2 | оконно по `id`: `balance_after − lag(balance_after) == delta` — нет разрывов цепочки | nightly |
-| T-3 | `0 == count(ai_tasks WHERE status='completed' AND credits_cost>0 AND credit_entry_id IS NULL AND finished_at < now()−5min)` | каждые 15 мин |
+| T-2 | по ссылке `prev_entry_id`: `entry.balance_after − prev.balance_after == entry.delta` для каждой проводки ХВОСТА после последнего чекпоинта; проводок без `prev_entry_id` у счёта не более одной (`P0.5`/F-6) | nightly |
+| T-2а | **тест на реальной БД (`P0.5`, Code Guidance):** две параллельные вставки проводок ОДНОГО счёта, посчитанные от одного хвоста, — ровно одна успешна, вторая падает на `unique(account_id, prev_entry_id)`; выполняется вставками МИМО сервиса (гарантия обязана держаться на схеме, а не на дисциплине кода) | CI |
+| T-7 | `0 == count(bil_payments WHERE status='refunded' AND НЕТ refund-проводки с reference=этот платёж)` (инв. 103) | nightly |
+| T-3 | `0 == count(ai_tasks completed, credits_cost>0, finished_at < now()−5min, LEFT JOIN bil_credit_entries ON reference → task WHERE entry IS NULL)` (`P0.2`/F-72 — проверка идёт со стороны леджера, колонки `credit_entry_id` не существует) | каждые 15 мин |
 | T-4 | `0 == count(consume-entries LEFT JOIN ai_tasks ON reference WHERE ai_tasks.id IS NULL)` | nightly |
 | T-5 | уравнение C per (account × период) | nightly |
 | T-6 | `0 == count(UPDATE/DELETE по bil_credit_entries в audit)` — append-only как негативный тест + отсутствие БД-прав на UPDATE/DELETE у app-роли | статически (право) + CI-тест |
@@ -291,7 +339,10 @@ plan_grant +1000 → 1040. Купленное не сгорает никогда
 | D-2 | `bil_credit_entries` | `+period_key str(40)?` + частичный уникальный индекс `unique(account_id, entry_type, period_key) WHERE entry_type='plan_grant'` | Идемпотентность reset-job (С-2) и plan-change-грантов (С-6) на уровне БД; заодно закрывает находку §0.2 — `plan_grant` идентифицируется ключом, НЕ ссылкой на `subscriptions` (bigint PK несовместим с uuid-морфом; `subscriptions` исключается из reference-целей §3.11 — уточнение спеки несозданной таблицы). | additive nullable + индекс |
 | D-3 | `bil_credit_entries` | ~~`+seq bigint generated always as identity unique`~~ → **СНЯТО `P0.3`/F-3.** Порядок проводок — по PK `id` | ~~«uuid PK не монотонен, `created_at` — секундная точность → цепочка `balance_after` (инв. 2, T-1/T-2) невалидируема при записях в одну секунду»~~ — **основание ложно.** PK есть uuid **v7** (`Database_Schema` §0: `HasUuids::newUniqueId()` → `Str::uuid7()`, laravel/framework v13.24.0 + ramsey/uuid 4.9.3): уникален и упорядочен по времени генерации. `identity` не сильнее — обе величины присваиваются до COMMIT'а, поэтому цепочку держит не тип ключа, а сериализация проводок счёта (вердикт `P0.5`, F-6). | снято `P0.3` |
 | D-3′ | `bil_credit_entries` | `+subscription_id bigint? → subscriptions` (типизированный FK ВНЕ `uuidMorphs`, имя таблицы — через `config('subscriptionify.tables.subscriptions')`) | `P0.3`/F-3: `plan_grant` не был привязан к подписке ничем, кроме текстового `period_key`. Оси разведены: `subscription_id` — ссылочная целостность, `period_key` — идемпотентность цикла гранта (циклы независимы, §0 п.3 выше, поэтому одна колонка обе роли не закрывает). `ON DELETE` — вердикт `P0.6`. | additive nullable + FK |
-| D-4 | `set_definitions` (seed, не схема) | 8 новых ключей категории `billing` (§4.2) | Каждое денежное правило прохода — настройка с дефолтом из практики R-05 (D16), не хардкод. Кросс-домен: owner `set_`/P2, консолидация P4 (паттерн DP-03 D-3 / DP-06 D-4). | seed, cross-domain |
+| D-4 | `set_definitions` (seed, не схема) | 8 новых ключей категории `billing` (§4.2) **+ 1 ключ `P0.5`** (`billing.ledger_write_max_retries`) | Каждое денежное правило прохода — настройка с дефолтом из практики R-05 (D16), не хардкод. Кросс-домен: owner `set_`/P2, консолидация P4 (паттерн DP-03 D-3 / DP-06 D-4). | seed, cross-domain |
+| D-5 | `bil_credit_entries` | `+prev_entry_id uuid? → bil_credit_entries` + `UNIQUE NULLS NOT DISTINCT (account_id, prev_entry_id)` | **`P0.5`/F-6 — механизм сериализации проводок счёта.** Цепочка `balance_after` (инв. 2) перестаёт зависеть от дисциплины кода: две проводки от одного хвоста физически несовместимы, lost update невозможен и при записи мимо сервиса. Снимает условие корректности, оставленное `P0.3` («`id` генерируется после взятия блокировки»). Контракт — `Database_Schema (Edufy).md` §0.4 п. 1 | additive nullable + unique-индекс |
+| D-6 | `bil_credit_checkpoints` (новая) | точка отсечения реконсиляции: `account_id · entry_id · balance · entries_count · verified_at`, `unique(account_id, entry_id)` | **`P0.5`/F-10 — реконсиляция только хвоста.** Уравнение A переставало закрывать ночное окно (~270 млн строк за 5 лет реплеились целиком); деградация джоба маскирует настоящие SEV. Чекпоинт — не денежная запись (в `Σ delta` не входит, восстановим пересчётом) | новая таблица |
+| D-7 | `bil_payments` | `index(provider, external_id)` → `unique(provider, external_id) WHERE external_id IS NOT NULL` + `CHECK (external_id IS NOT NULL OR provider IN ('bank_transfer','manual'))` | **`P0.5`/F-24 — ключ идемпотентности.** Повтор нотификации провайдера (штатное поведение при таймауте) создавал вторую строку платежа и вторую `purchase`-проводку; обычный индекс идемпотентности не даёт. Партиальная форма — из-за провайдеров без внешнего id; CHECK не даёт этой дыре расползтись на провайдеров, у которых id есть | индекс + CHECK |
 
 Схемных делт `bil_credit_accounts`/`bil_invoices`/`bil_payments` не требуется:
 С-4 (auto-topup) закрывается существующим `auto_topup jsonb`, С-8 (постоплата) —
@@ -314,9 +365,14 @@ ledger без колонки (YAGNI до включения настройки),
     (кроме явно включённого `billing.purchased_expiry_months`, С-9).
 48. Балансовый гейт — при СОЗДАНИИ `ai_tasks`: `estimate ≤ balance +
     billing.overdraft_buffer_credits − Σ estimate(нетерминальных задач счёта)`
-    (мягкая резервация вычислением, estimate = `ai_agents.credit_price`);
-    уже созданные нетерминальные задачи доводятся и списываются всегда —
-    отрицательный баланс допустим и блокирует только новые задачи (С-3).
+    (мягкая резервация вычислением, estimate = снимок `ai_agents.credit_price`
+    на строке задачи); уже созданные нетерминальные задачи доводятся и
+    списываются всегда — отрицательный баланс допустим и блокирует только
+    новые задачи (С-3). **`P0.5`/F-5:** агрегат берётся партиальным индексом по
+    денормализованным `ai_tasks.credit_account_id`/`estimate`, а резервация
+    задач в `awaiting_confirmation` перестаёт учитываться через
+    `ai.confirmation_reservation_ttl_hours` (статус при этом не меняется — инв.
+    43 в силе). Мягкость гейта — решение, а не дефект: истина денег — леджер.
 49. Reset идемпотентен: не более одной `plan_grant` на `(account, period_key)`
     — enforced D-2; `expiry` закрываемого периода предшествует `plan_grant`
     нового в той же транзакции; сброс `feature_usages` — той же транзакцией (§2.2).
@@ -333,11 +389,24 @@ ledger без колонки (YAGNI до включения настройки),
     имеют write-пути к ledger вообще); обязательны `comment` и `reference`
     (исходная проводка / платёж); любая ручная проводка — `audit_log`.
 53. Реконсиляция одностороння: истина — ledger; `feature_usages` и
-    `ai_tasks.credit_entry_id` чинятся ПОД ledger, никогда наоборот; разрыв
+    отсутствующие `consume`-проводки завершённых задач чинятся ПОД ledger, никогда наоборот; разрыв
     цепочки `balance_after` (T-2) — SEV-инцидент, а не автопочинка; каждая
     автопочинка — `audit_log` + `ntf_` операторам платформы (С-12).
+    **`P0.5`/F-10:** ночной прогон проверяет только хвост после последнего
+    `bil_credit_checkpoints` (D-6) и пишет новый чекпоинт при сошедшемся хвосте;
+    полный реплей — режим расследования по явному запросу, не расписание.
 
-### 4.2 Новые настройки `set_` (пополнение `02_DATA_MODEL.md §3.12`, счётчик: **8 новых ключей**, категория `billing`)
+**`P0.5` — возврат (F-78/D111; канон-номер присвоен в `Database_Schema
+(Edufy).md` §5):**
+
+103. Переход `bil_payments.status → refunded` и вставка `refund`-проводки
+     (−delta, `reference` = платёж) — ОДНА транзакция; `refund`-проводок на один
+     платёж не более одной; детектор «`refunded` без `refund`-проводки» (T-7)
+     обязан возвращать 0. Правило существовало в §2.3 как описание перехода, но
+     инварианта, требующего породить проводку, не было — отсюда завышенный
+     баланс при возврате.
+
+### 4.2 Новые настройки `set_` (пополнение `02_DATA_MODEL.md §3.12`, счётчик: **8 новых ключей** (проход DP-07) **+ 1 `P0.5`** = 9, категория `billing`)
 
 | key | тип | дефолт | уровни | почему такой дефолт |
 |:--|:--|:--|:--|:--|
@@ -349,6 +418,7 @@ ledger без колонки (YAGNI до включения настройки),
 | billing.postpaid_invoicing | bool | false | school (включает платформа по договору) | 44-ФЗ/223-ФЗ постоплата — сегментная необходимость, не дефолт всем (С-8) |
 | billing.overdue_policy | enum(block_topup/block_new_ai/none) | block_topup | — (platform) | долг не должен мгновенно останавливать учебный процесс (block_new_ai — жёстче, по решению) |
 | billing.auto_topup_allowed | bool | true | school | платформенный рубильник против злоупотребления сохранёнными методами (С-4) |
+| billing.ledger_write_max_retries (`P0.5`/F-6) | int (1–10) | 5 | — (platform) | предел повторов проводки после конфликта на unique-индексе цепочки (D-5): конкурирующие списания счёта завершаются повтором, а не ожиданием; исчерпание — доменная ошибка, компенсирующего джоба нет |
 
 Примечание к конвенции: для денежных ключей уровень school означает «виден
 школе, изменяем платформенной ролью» — авторитет записи задаётся `constraints`
