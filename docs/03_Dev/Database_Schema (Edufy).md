@@ -69,8 +69,11 @@ revised-by: 2026.08.06-EDUFY-BUILD P0.2 (greenfield-редакция)
   (`bigint`) — чужая схема, см. «Граница пакета» ниже; (3) `audit_log.id bigint`
   (§1) — **не по монотонности** (v7 её даёт), а по объёму: лента ~1 млрд строк/год,
   лист-таблица, на которую не ссылается ни один FK и ни один морф, 8 байт против 16
-  в строке и в каждом индексе. Основание (3) пересматривается в `P0.4` вместе с
-  партиционированием `audit_log`. **Биллинг Edufy (`bil_*`) и маркетплейс (`mkt_*`)
+  в строке и в каждом индексе. **Основание пересмотрено и подтверждено `P0.4`
+  вместе с партиционированием `audit_log`:** партиционный ключ — `created_at`,
+  не `id` — тип PK ортогонален партиционированию, довод об объёме не снят
+  партиционированием (число строк за окно хранения не меняется, меняется
+  только их физическое размещение). **Биллинг Edufy (`bil_*`) и маркетплейс (`mkt_*`)
   исключением НЕ являются — uuid v7 наравне со всеми.**
 - **Граница пакета `revoltify/subscriptionify` (F-30, greenfield-вердикт D1).**
   Таблицы `plans`/`features`/`feature_plan`/`subscriptions`/`feature_usages`/
@@ -188,6 +191,67 @@ PK-конвенции, и любое его локальное переопре�
 | **C-3** | **Гидрация — один батч на страницу**: ровно один вызов query-scope API пакета с `whereIn(id страницы)`, размер батча == размеру страницы (≤100 по K-7). Вызов пакета в цикле по элементам запрещён | тест: счётчик вызовов пакета на выдачу страницы == 1 |
 | **C-4** | **Пост-фильтрация после гидрации запрещена.** Если пакет вернул меньше элементов, чем id в батче (запись удалена/скрыта на стороне пакета), страница отдаётся **короче** — добивать её добором следующих строк запрещено (добор ломает курсор и порождает дубли). Курсор двигается по последнему **host**-ключу страницы, а не по последнему гидрированному элементу | тест: при отсутствующем в пакете элементе размер страницы уменьшается, курсор равен последнему host-`id` выборки |
 | **C-5** | `has_more` считается по **host**-запросу (выборка `limit+1`), не по числу гидрированных элементов — иначе «дыра» в конце страницы обрывает ленту досрочно | тест: лента с «дырой» в последнем элементе страницы продолжается следующим запросом |
+
+### 0.3 Контракт партиционирования и retention (P0.4, F-1/F-2/F-4/F-7/F-9/F-11/F-13/F-14/F-17)
+
+Пять таблиц несут декларативное `PARTITION BY RANGE` от момента создания —
+`lsn_events`, `audit_log`, `notifications`, `ai_task_payloads` (новая, F-9 —
+см. ниже), `msg_bridge_events`. Каждая специфицирована по ЧЕТЫРЁМ частям
+(партиционный ключ · гранулярность · механизм retention · носитель окна) в
+своём разделе (§1/§3.9/§3.10); здесь — правила, общие для всех пяти.
+
+**Почему партиционируется `ai_task_payloads`, а не `ai_tasks` (отклонение от
+буквального прочтения F-9).** `ai_tasks.id` — цель ВОСЬМИ входящих FK по
+всему канону (`jrn_marks`, `jrn_submissions`, `jrn_behavior_notes`,
+`ai_crisis_events`, `ai_lesson_summaries`, `ai_recommendations`,
+`tch_reports` — все внутри `Files` P0.4; плюс `msg_moderation_records`,
+`msg_held_messages`, `mod_reports`, `soc_post_meta`, `mkt_submissions` — ВНЕ
+`Files` этого item'а, §3.5/§3.6/§3.19). PostgreSQL требует, чтобы
+UNIQUE/PRIMARY KEY партиционированной таблицы включал партиционную колонку
+целиком — композитный PK `(id, created_at)` на `ai_tasks` делает
+одноколоночный FK `→ ai_tasks(id)` физически невозможным на ВСЕХ тринадцати
+местах разом, пять из которых (`mod_reports`/`soc_post_meta`/
+`mkt_submissions`/…) вне `Files` этого item'а — чинить их значило бы либо
+выйти за Files без права, либо оставить противоречивый канон (FK объявлен
+там, где физически невозможен) в разделах, которые я не трогаю. Вместо этого
+партиционируется НОВАЯ таблица `ai_task_payloads` (см. §3.10) — она не цель
+НИ ОДНОГО FK нигде в каноне, поэтому партиционируется без единого затронутого
+внешнего места. Это одновременно лучше закрывает исходный сценарий отказа
+F-9 (TOAST-раздутие от `input`/`output` jsonb) — тонкая `ai_tasks` без этих
+полей не растёт, тяжёлые payload'ы стареют и физически удаляются партициями
+независимо от аудиторской/биллинговой роли `ai_tasks`, которая остаётся
+навсегда (та же логика, что и у `audit_log`).
+
+- **Retention — только `DETACH PARTITION` + `DROP TABLE`** отсоединённой
+  партиции, НИКОГДА `DELETE` по диапазону: `DELETE` миллионов/миллиардов строк
+  на insert-heavy таблице держит транзакцию открытой, раздувает WAL и не
+  освобождает место без `VACUUM FULL`; `DETACH ... CONCURRENTLY` + `DROP` —
+  O(1) относительно объёма партиции.
+- **PK партиционированной таблицы — составной `(id, <партиционная колонка>)`**:
+  требование PostgreSQL — уникальный индекс/PK на партиционированной таблице
+  обязан включать партиционную колонку целиком. Уникальность `id` от этого
+  практически не страдает: партиционная колонка (`ts`/`created_at`) и `id`
+  (uuid v7, §0) генерируются в один момент вставки — значение `id` физически
+  не может попасть в чужую партицию.
+- **Носитель окна ретеншна — `set_`-ключ ЛИБО платформенная константа**, выбор
+  и обоснование — на каждой таблице отдельно (Implementation Rules P0.4).
+  Юридически регулируемые окна (переписка/соцконтент) сюда не относятся — они
+  остаются `privacy.*` (DP-08 §4.2), назначаются юр-пакетом (P0.13), не этим
+  item'ом.
+- **Гранулярность выбрана по объёму, не унифицирована**: понедельная — где
+  суточный объём приближается к firehose (`lsn_events`; `ai_task_payloads` —
+  messenger-scale по инв. 25, тот же профиль вставок, что у `ai_tasks`;
+  `msg_bridge_events` — окно retention короче месяца, крупная партиция не
+  даёт эффекта); помесячная — где объём на порядок ниже (`audit_log`,
+  `notifications`).
+- **Минимальная версия PostgreSQL — 16** (проектный пин D190, `plan.md` §0
+  Meta) — тот же минимум, на который уже опирается F-11 (`UNIQUE NULLS NOT
+  DISTINCT`, PG≥15, ниже).
+- **`ai_tasks` сам НЕ партиционируется** — обоснование выше (входящие FK).
+  Индекс sweep'а `(status, started_at)` и разделение контуров prescreen/
+  подтверждаемых задач (F-9) остаются на нём как на обычной (не
+  партиционированной) таблице — оба решаются индексами, партиционирование
+  не единственный инструмент против bloat, когда тяжёлые поля уже вынесены.
 
 ## 1. Базовые таблицы целевой схемы (нормативный справочник)
 
@@ -1260,6 +1324,18 @@ guard-условиях retention-purge.
 
 > Примечание: высокочастотная append-only телеметрия, сознательно FK-light (см. докблок миграции: было запланировано в ClickHouse, отложено ADR-001 — на текущих объёмах справляется партиционированная PG-таблица). Индексы `(student_id, ts)`, `(ai_session_id, ts)`, `(lesson_id, ts)`; BRIN-индекс `lsn_events_ts_brin` на `ts` (диапазонные сканы + обрезка по ретеншну).
 
+> **Партиционирование и retention (P0.4, F-1).** Ключ — `ts` · гранулярность —
+> понедельная (`PARTITION BY RANGE (ts)`, партиции `lsn_events_yYYYY_wWW`) ·
+> retention — `DETACH` + `DROP TABLE` (§0.3), НЕ `DELETE` · окно — `set_`-ключ
+> `ai.lsn_events_retention_days` (категория `ai`, платформенный уровень §3.12,
+> дефолт **90**; обоснование — буфер перед переносом на ClickHouse (D15, §0),
+> операционное решение, не юридическое — не `privacy.*`). PK — составной
+> `(id, ts)` (§0.3). BRIN `lsn_events_ts_brin` и три btree-индекса остаются
+> ЛОКАЛЬНЫМИ на каждой партиции (декларативное партиционирование создаёт
+> локальные индексы из индекса родителя автоматически) — обрезка по ретеншну
+> теперь идёт через `DROP PARTITION`, BRIN обслуживает диапазонные сканы
+> внутри партиции.
+
 ### Прочее
 
 #### `parent_dashboards` — read-model
@@ -1287,8 +1363,9 @@ guard-условиях retention-purge.
 
 | Поле | Тип | Описание |
 |:---|:---|:---|
-| `id` | bigint | PK — исключение из uuid-конвенции §0 (одно из трёх, закрытый список там же). **Основание переписано P0.3:** не «монотонный порядок» (uuid v7 его даёт), а объём — ~1 млрд строк/год на лист-таблице, которую не адресует ни один FK и ни один морф: 8 байт против 16 в строке и в каждом индексе. Пересматривается `P0.4` вместе с партиционированием |
+| `id` | bigint | PK составной `(id, created_at)` (§0.3) — исключение из uuid-конвенции §0 (одно из трёх, закрытый список там же). **Основание подтверждено P0.4** вместе с партиционированием (см. §0 выше): не «монотонный порядок» (uuid v7 его даёт), а объём — ~1 млрд строк/год на лист-таблице, которую не адресует ни один FK и ни один морф: 8 байт против 16 в строке и в каждом индексе |
 | `actor_id` | uuid?, index | → [[#users]], nullOnDelete; `NULL` = системное действие |
+| `school_id` | uuid?, index | → [[#org_schools]], nullOnDelete; `NULL` = системное/платформенное действие вне школьного контекста *(P0.4, F-4 — без колонки запрос «весь аудит школы X» был невыразим)* |
 | `action` | string(100), index | — |
 | `object_type` | string(50)? | — |
 | `object_id` | uuid? | — |
@@ -1296,7 +1373,19 @@ guard-условиях retention-purge.
 | `ip` | ip? | — |
 | `created_at` | timestamp, useCurrent | — |
 
-> Примечание: индекс `(object_type, object_id)`. Append-only (ФЗ-152, retention ≥3 года переживает erasure).
+> Примечание: индексы `(object_type, object_id)`, `(school_id, created_at)`. Append-only (ФЗ-152, retention ≥3 года переживает erasure).
+
+> **Партиционирование и retention (P0.4, F-4).** Ключ — `created_at` ·
+> гранулярность — помесячная (`PARTITION BY RANGE (created_at)`, партиции
+> `audit_log_yYYYY_mMM`) · retention — `DETACH` + `DROP TABLE` (§0.3), НЕ
+> `DELETE` · окно — `set_`-ключ `audit.retention_days` (категория `audit`
+> — новая, §3.12; уровень платформа-only; дефолт **1095** = легальный
+> минимум ФЗ-152 «≥3 года», уже зафиксированный в этом разделе выше;
+> `constraints.platform_minimum = 1095` запрещает опустить ниже закона —
+> школьный/платформенный админ может только УВЕЛИЧИТЬ окно). Это не
+> изобретение юридической цифры (запрет Code Guidance item'а на самовольные
+> retention-решения «переписка/соцконтент») — минимум уже назван самим
+> каноном строкой выше, ключ лишь делает его настраиваемым и enforced.
 ## 2. Реестр снятого нормативного слоя (greenfield, D1)
 
 > **Что это.** Раздел занимал место «Additive-изменения существующих/v1-таблиц» —
@@ -1462,7 +1551,8 @@ Code Guidance item'а требует по каждому отдельного в
 
 **jrn_class_sessions** — проведённый/плановый урок класса = строка журнала
 `school_id → org_schools · class_id → org_classes · class_subject_id → idt_class_subjects · timetable_entry_id? → sch_timetable_entries · date date · period_id? → sch_periods · topic str? · conducted_by? → users · status str(20)=planned (planned/held/cancelled) · notes text? · ts`
-`unique(class_subject_id, date, period_id) · index(class_id, date)`
+`unique nulls not distinct(class_subject_id, date, period_id) · index(class_id, date) · index(school_id, date)`
+**P0.4/F-11:** `unique` заменён на `UNIQUE NULLS NOT DISTINCT` (PG≥15, минимум проекта — PG16, D190, §0.3) — исходный `unique(class_subject_id, date, period_id)` с nullable `period_id` не блокировал дублей материализации (в Postgres `NULL ≠ NULL`, урок без слота звонков мог материализоваться дважды при ретрае job'а). `index(school_id, date)` закрывает «посещаемость/расписание за период по школе» (was join без опорного индекса).
 Связь со школьными AI-уроками: `lsn_lessons.class_id/school_id` (§1); персональный
 lsn-урок может ссылаться на класс-урок через `lsn_lessons.ai_session_id`-контур — не
 дублируем, аналитика соединяет по (class_id, date).
@@ -1471,11 +1561,16 @@ lsn-урок может ссылаться на класс-урок через `
 AI никогда не пишет сюда — его предложение живёт в `jrn_submissions.ai_*` /
 `ai_tasks` до подтверждения (Concept §5).
 `school_id → org_schools · student_id → users · class_subject_id → idt_class_subjects · class_session_id? → jrn_class_sessions · assignment_id? → lsn_assignments · submission_id? → jrn_submissions · term_id? → org_terms · mark_kind str(20) (current/homework/test/quiz/term/year/exam) · value str(10) · numeric_value decimal(6,2)? (для агрегатов) · scale_id → jrn_grade_scales · category_id? → jrn_grade_categories · weight decimal(5,2)=1 · comment str? · graded_by → users · source str(10)=manual (manual/ai_confirmed) · ai_task_id? → ai_tasks · corrects_mark_id? → jrn_marks self-FK (DP-03 D-1 — append-only коррекция, инв. 19) · ts`
-`index(student_id, class_subject_id, term_id) · index(class_session_id)`
+`index(student_id, class_subject_id, term_id) · index(class_session_id) · index(school_id, class_subject_id, term_id, student_id) · index(school_id, created_at)`
+**P0.4/F-2:** два новых индекса покрывают терм-агрегацию (расчёт итоговых по `class_subject_id`+`term_id`, инв. 21–23) и школьные агрегаты витрины `jrn_school_analytics_daily` (§3.13) — по вердикту судей исходные индексы покрывали только «журнал одного урока» через `class_session_id`, не терм/школьный срез.
 
 **jrn_attendance** — посещаемость (Ed-Fi StudentAttendanceEvent)
-`school_id → org_schools · class_session_id → jrn_class_sessions · student_id → users · status str(15) (present/absent/late/excused/remote) · minutes_late smallint? · excuse_type str(20)? (sick/family/school_event/other) · comment str? · marked_by → users · ts`
-`unique(class_session_id, student_id) · index(student_id, school_id)`
+`school_id → org_schools · class_session_id → jrn_class_sessions · student_id → users · date date (P0.4/F-11 — денормализована из jrn_class_sessions.date при материализации, тот же паттерн, что school_id) · status str(15) (present/absent/late/excused/remote) · minutes_late smallint? · excuse_type str(20)? (sick/family/school_event/other) · comment str? · marked_by → users · ts`
+`unique(class_session_id, student_id) · index(student_id, school_id) · index(school_id, date)`
+**P0.4/F-11:** `date` денормализована (не через join `jrn_class_sessions` на
+каждый запрос) и `index(school_id, date)` закрывают «посещаемость за период
+по школе» — исходный набор индексов вырождал этот запрос в join без опорного
+индекса ни с одной стороны.
 
 **jrn_behavior_notes** — замечания/похвалы/наблюдения (видение: «учитель даёт отметки»)
 `school_id → org_schools · student_id → users · class_session_id? → jrn_class_sessions · author_id → users · kind str(15) (praise/remark/incident/observation) · severity str(10)? (info/minor/major) · text text · is_visible_to_parent bool=true · ai_task_id? → ai_tasks (создано диктовкой) · ts`
@@ -1483,7 +1578,8 @@ AI никогда не пишет сюда — его предложение ж�
 
 **jrn_submissions** — сдача ДЗ + пайплайн автопроверки
 `assignment_id → lsn_assignments · student_id → users · attempt smallint=1 · status str(20)=assigned (assigned/submitted/ai_checked/teacher_reviewed/returned/late) · submitted_at ts? · content_text text? · answers jsonb? · ai_task_id? → ai_tasks · ai_feedback jsonb? (разбор ошибок по заданиям) · ai_suggested_value str(10)? · ai_confidence float? · teacher_feedback text? · reviewed_by? → users · reviewed_at ts? · mark_id? → jrn_marks · ts`
-`unique(assignment_id, student_id, attempt)`
+`unique(assignment_id, student_id, attempt) · index(student_id, status) · index(assignment_id, status)`
+**P0.4/F-14:** новые индексы покрывают «мои несданные ДЗ» (`student_id, status`) и очередь учителя по заданию (`assignment_id, status`) — исходный `unique` покрывал только точечный лукап конкретной попытки.
 Файлы сдачи (фото тетради) — `att_files` morphs. Поток: submitted → агент
 «Проверка ДЗ» (ai_tasks, confirm) → учитель видит ai_feedback → правит/подтверждает
 → создаётся jrn_marks (source=ai_confirmed) → returned.
@@ -1602,6 +1698,17 @@ prescreen-passed → `released` + `released_message_ref`.
 | `created_at` | timestamp | — |
 
 `index(subject_public_id)` · `index(status)`.
+
+> **Партиционирование и retention (P0.4, F-17).** Ключ — `created_at` ·
+> гранулярность — понедельная (`PARTITION BY RANGE (created_at)`, партиции
+> `msg_bridge_events_yYYYY_wWW`; недельная выбрана из-за короткого окна
+> retention — месячная партиция не даёт эффекта detach-drop) · retention —
+> `DETACH` + `DROP TABLE` (§0.3), НЕ `DELETE` · окно — **платформенная
+> константа 30 дней** (не `set_`-ключ: инбокс идемпотентности моста —
+> техническая дедупликация, не контент и не персональные данные для
+> школьного оверрайда; число — дословно из директивы аудита F-17). PK —
+> составной `(event_id, created_at)` (§0.3; `event_id` остаётся char(26) ULID
+> — ключ идемпотентности консьюмера).
 
 **Кросс-импакт (вход P6.3):** `ai_crisis_events.source_type` — новые значения
 `chatom_message`/`msg_held_message` (Known Deviation — детализация P6.3, не
@@ -1772,8 +1879,20 @@ host-проверка при записи `soc_post_meta`; 33 — host-гейт 
 ### 3.8 Файлы `att_` (общий для msg/soc/jrn/pub/tch)
 
 **att_files**
-`school_id? → org_schools · uploaded_by → users · uuidMorphs(attachable)? (привязка может появиться после аплоада) · disk str(30) · storage_key str(500) · original_name str · mime str(100) · size_bytes bigint · kind str(10) (image/video/audio/document/other) · scan_status str(10)=pending (pending/clean/infected/skipped) · visibility str(15)=participants (private/participants/school/public) · expires_at ts? · ts`
-`index(attachable_type, attachable_id)`
+`school_id? → org_schools · uploaded_by → users · uuidMorphs(attachable)? (привязка может появиться после аплоада) · disk str(30) · storage_key str(500) · original_name str · mime str(100) · size_bytes bigint · kind str(10) (image/video/audio/document/other) · scan_status str(10)=pending (pending/clean/infected/skipped) · visibility str(15)=participants (private/participants/school/public) · expires_at ts? · purge_guard_active bool=false (P0.4/F-13 — материализованный guard-признак) · ts`
+`index(attachable_type, attachable_id) · index(expires_at) · index(created_at, kind)`
+**P0.4/F-13:** retention-purge (DP-08 §2.2) перебирал кандидатов по
+`created_at` без индекса и проверял три guard-условия (активная модерация/
+investigation hold/финализированный учебный архив) подзапросом НА КАЖДОГО
+кандидата — `index(expires_at)`/`index(created_at, kind)` дают джобу опору
+на выборку, `purge_guard_active` материализует ИТОГ трёх guard-условий на
+самой строке файла (job проверяет один булев столбец, не три транзитивных
+подзапроса). **Обслуживание признака — вне этого item'а** (Scope Excluded
+P0.4: «реализация партиций/джобов»): кто и когда переключает
+`purge_guard_active` (триггер на изменение `mod_reports`/`mod_sanctions`
+статуса, appended при финализации `jrn_marks`/`jrn_submissions`, или сервис-
+слой при purge-джобе) — решение волновой фазы **P5.1** (владелец `att_files`
+DDL по §3 Routing).
 **Единственный файловый контур платформы (F-67).** Медиа уроков хранится здесь же
 (`attachable → lsn_lessons`); отдельная таблица `lsn_media` в целевой схеме НЕ
 создаётся — второй контур с собственной retention-логикой обходил erasure и
@@ -1785,6 +1904,33 @@ retention-purge, оставляя медиа несовершеннолетне�
 ### 3.9 Уведомления `ntf_`
 
 **notifications** — стандартная Laravel morphs-таблица (id uuid, type, notifiable, data jsonb, read_at) + `delivered_in_digest bool default false` (DP-08 D-2 — различает «включено в отправленную сводку» от `read_at`; переводится в `true` ТОЛЬКО batch-job'ом дайджеста, §5 инв. 58).
+`partial index (notifiable_id, created_at) WHERE read_at IS NULL AND delivered_in_digest = false`
+**P0.4/F-7:** таблица приписана модулю **Notifications** (единственная
+школьная-домена таблица без префикса `ntf_`, поэтому не была атрибутирована
+ни одному из 21 модуля картой кода — не совпадала с префиксным правилом §0
+ни у одной строки карты) — саму карту (`19_MODULE_MAP.md`) этот item не
+правит (вне `Files`), исправление вынесено в Pending Work.
+**P0.4/F-8:** частичный индекс выше покрывает запрос дайджест-джоба (DP-08
+§2.1 sequence: `user, read_at IS NULL, delivered_in_digest=false, окно
+created_at`) — штатный морф-индекс `(notifiable_type, notifiable_id)` его не
+покрывал, фильтрация шла в памяти.
+
+> **Партиционирование и retention (P0.4, F-7).** Ключ — `created_at` ·
+> гранулярность — помесячная (`PARTITION BY RANGE (created_at)`, партиции
+> `notifications_yYYYY_mMM`) · retention — `DETACH` + `DROP TABLE` (§0.3), НЕ
+> `DELETE` · окно — `set_`-ключ `ntf.retention_days` (категория
+> `notifications`, уровень школа §3.12, дефолт **365**; обоснование —
+> уведомление теряет операционную ценность через год, это не контент
+> переписки/соцсети — юр-пакет (`privacy.*`) сюда не относится). PK —
+> составной `(id, created_at)` (§0.3); входящих FK на `notifications.id`
+> в каноне нет (проверено — 0 совпадений `→ notifications`), партиционный
+> композитный PK ничего не ломает.
+> **Джиттер дайджеста (F-8):** `set_`-ключ `ntf.digest_send_jitter_minutes`
+> (категория `notifications`, уровень user, дефолт **30**, диапазон 0–59) —
+> детерминированный сдвиг от `ntf.digest_send_hour` (не случайный: сервис
+> вычисляет сдвиг как `hash(user_id) % jitter` — стабилен между запусками
+> одного джоба, что важно для идемпотентности и тестируемости), гасит
+> thundering herd при одинаковом дефолтном часе у всех пользователей.
 
 **ntf_preferences**
 `user_id → users · category str(30) (grades/homework/attendance/behavior/messages/social/billing/ai_summaries/crisis/enrollment/schedule/moderation) · channel str(10) (inapp/push/email/sms/telegram) · is_enabled bool=true · ts`
@@ -1802,11 +1948,29 @@ retention-purge, оставляя медиа несовершеннолетне�
 НЕ отдельным механизмом: биллинг и entitlements несёт пакет `subscriptionify` (§0 «Граница пакета»).
 
 **ai_tasks** — единый журнал запусков агентов: аудит + подтверждение + биллинг + eval
-`agent_id → ai_agents · agent_code str(50) (денорм) · school_id? → org_schools · initiated_by? → users (NULL=система/расписание) · student_id? → users · uuidMorphs(subject)? (jrn_submissions/lsn_lessons/tch_reports/soc_posts/mod_reports/msg_messages…) · status str(25)=queued (queued/running/awaiting_confirmation/confirmed/rejected/completed/failed/cancelled) · input jsonb · output jsonb? · error text? · confirm_required bool · confirmed_by? → users · confirmed_at ts? · rejected_reason str? · model str(100)? · tokens_in int? · tokens_out int? · latency_ms int? · credits_cost decimal(12,4)=0 · external_session_id str(100)? (DP-06 D-1 — корреляция с Loqum session_id, без FK — внешний сервис) · started_at ts? · finished_at ts? · ts`
-`index(school_id, created_at) · index(agent_id, status) · index(subject_type, subject_id)`
+`agent_id → ai_agents · agent_code str(50) (денорм) · school_id? → org_schools · initiated_by? → users (NULL=система/расписание) · student_id? → users · uuidMorphs(subject)? (jrn_submissions/lsn_lessons/tch_reports/soc_posts/mod_reports/msg_messages…) · status str(25)=queued (queued/running/awaiting_confirmation/confirmed/rejected/completed/failed/cancelled) · error text? · confirm_required bool · confirmed_by? → users · confirmed_at ts? · rejected_reason str? · model str(100)? · tokens_in int? · tokens_out int? · latency_ms int? · credits_cost decimal(12,4)=0 · external_session_id str(100)? (DP-06 D-1 — корреляция с Loqum session_id, без FK — внешний сервис) · started_at ts? · finished_at ts? · ts`
+`index(school_id, created_at) · index(agent_id, status) · index(subject_type, subject_id) · index(status, started_at)`
 Частичный уникальный индекс: `unique(agent_code, subject_type, subject_id) WHERE
 status IN ('queued','running','awaiting_confirmation')` (DP-06 D-3 — не более
 одного нетерминального task'а на subject, инв. 40).
+**P0.4/F-9:**
+- **`input`/`output` вынесены** в отдельную таблицу `ai_task_payloads` (ниже) —
+  они были самой тяжёлой частью строки (jsonb VLM/LLM-обменов), раздували
+  TOAST и делали дорогим любой `SELECT` списка задач, который сам payload не
+  читает (очередь, sweep, биллинг-агрегаты).
+- **`index(status, started_at)`** — sweep зависших задач (инв. 43, `status='
+  running' AND started_at < X`) не был покрыт ни одним из трёх исходных
+  индексов (ведущий `agent_id` не давал префикса под кросс-агентный sweep).
+- **Разделение контуров prescreen/подтверждаемых задач** — частичный индекс
+  `ai_tasks_prescreen_idx (subject_type, subject_id) WHERE agent_code IN
+  ('moderation','crisis')`: prescreen (инв. 25 — каждое сообщение чата
+  порождает task) и confirm-контур (`awaiting_confirmation`, human-in-the-
+  loop) читаются разными паттернами запросов и не должны конкурировать за
+  один и тот же индекс с общим агент-кодом.
+- **`ai_tasks` НЕ партиционируется** — обоснование в §0.3 (входящие FK из
+  восьми таблиц, пять из которых вне `Files` этого item'а); тонкая строка без
+  `input`/`output` растёт медленнее, retention для метаданных задач не
+  назначается этим item'ом (аудиторская/биллинговая роль, как у `audit_log`).
 **Связь с деньгами — односторонняя (F-72).** Колонки `credit_entry_id` НЕТ: цикл
 `ai_tasks ↔ bil_credit_entries` существовал по прецеденту легаси, где порядок создания
 таблиц был уже зафиксирован и разрывался отложенным FK отдельной миграцией. На
@@ -1820,6 +1984,27 @@ Two-phase: агент с autonomy=confirm доводит task до `awaiting_con
 task'ом (паттерн AgenTools D4/FlexCRM). Списание кредитов — при completed.
 Вердикт достаточности 8 статусов подтверждён (DP-06 §2.1) — `awaiting_input`/
 `expired` рассмотрены и отклонены явно, расширения статус-набора не требуется.
+
+**ai_task_payloads** — тяжёлый payload запуска агента, вынесен из `ai_tasks` (P0.4/F-9, новая)
+`ai_task_id → ai_tasks · input jsonb · output jsonb? · created_at ts`
+`unique(ai_task_id)` (one-to-one c `ai_tasks`, не морф — единственный владелец)
+Строка создаётся вместе со строкой `ai_tasks` в той же транзакции (сервис
+запуска агента пишет обе); читается ТОЛЬКО там, где нужен сам обмен
+(детальный просмотр задачи/эвал), не в списочных/агрегатных запросах — ради
+этого разделения колонки и вынесены.
+
+> **Партиционирование и retention (P0.4, F-9).** Ключ — `created_at` ·
+> гранулярность — понедельная (`PARTITION BY RANGE (created_at)`, партиции
+> `ai_task_payloads_yYYYY_wWW`; messenger-scale объём по инв. 25 — каждое
+> сообщение чата, прошедшее prescreen, создаёт запись) · retention —
+> `DETACH` + `DROP TABLE` (§0.3), НЕ `DELETE` · окно — `set_`-ключ
+> `ai.ai_task_payloads_retention_days` (категория `ai`, платформенный
+> уровень §3.12, дефолт **90**; обоснование — операционное (реплей/дебаг
+> окно), не юридическое: сама задача (`ai_tasks`) и её финансовый след
+> (`bil_credit_entries`) переживают удаление payload'а, содержимое обмена —
+> нет). PK — составной `(id, created_at)` (§0.3); FK `ai_task_id → ai_tasks`
+> остаётся полноценным (композитный PK здесь не на стороне `ai_tasks`,
+> ссылка идёт НА не-партиционированную таблицу — конфликта нет).
 
 **ai_lesson_summaries** — выжимки занятий (видение: «родитель заходит и видит резюме»)
 `school_id? → org_schools · student_id → users · lesson_id? → lsn_lessons · class_session_id? → jrn_class_sessions · audience str(10) (parent/student/teacher) · summary text · highlights jsonb? (успехи/трудности/темы) · concerns jsonb? · ai_task_id → ai_tasks · visibility_status str(10)=published (draft/published/suppressed — управляется настройкой `ai.summary_publication`, §3.12; дефолт изменён в v2) · published_at ts? · viewed_at ts? (родителем) · ts`
@@ -1894,7 +2079,7 @@ reset_interval=month) порождает `plan_grant`-запись; расход
 инв. 8/11, §5).
 
 **set_definitions** — реестр настроек платформы (seed + миграции)
-`key str(80) unique · category str(30) (ai/journal/messaging/social/privacy/schedule/billing/identity/moderation/notifications/attachments/showcase) · value_type str(10) (bool/enum/int/string/json/decimal) · default_value jsonb · constraints jsonb? (enum-варианты, min/max, платформенный минимум, allowed_scopes) · scope_levels jsonb (["school","class","user"] — где переопределяема) · description text · is_active bool=true · ts`
+`key str(80) unique · category str(30) (ai/journal/messaging/social/privacy/schedule/billing/identity/moderation/notifications/attachments/showcase/audit) · value_type str(10) (bool/enum/int/string/json/decimal) · default_value jsonb · constraints jsonb? (enum-варианты, min/max, платформенный минимум, allowed_scopes) · scope_levels jsonb (["school","class","user"] — где переопределяема) · description text · is_active bool=true · ts`
 
 **set_values** — значение на уровне
 `definition_key str(80) → set_definitions.key · uuidMorphs(scope) (org_schools/org_classes/users) · value jsonb · updated_by → users · ts`
@@ -1912,6 +2097,8 @@ Seed-настройки v2 — стартовый реестр v1 (12 ключе
 | ai.task_running_timeout_minutes | ai | int (1–120) | 10 | school | DP-06 — порог зависания `running`-задачи до авто-fail (инв. 43) |
 | ai.summary_review_window_hours | ai | int (0–24) | 2 | school | DP-06 — companion к `ai.summary_publication=draft_review_window` |
 | ai.crisis_escalation_sla_minutes | ai | int (max 15) | 5 | school (только сужение) | DP-04 — целевой SLA эскалации кризис-события (инв. 27); платформенный потолок 15 мин |
+| ai.lsn_events_retention_days | ai | int (0–365) | 90 | — (platform) | P0.4/F-1 — окно PG-буфера `lsn_events` перед `DETACH`+`DROP` партиции (курс на ClickHouse, D15/§0 — операционное, не юр-решение) |
+| ai.ai_task_payloads_retention_days | ai | int (0–365) | 90 | — (platform) | P0.4/F-9 — окно `ai_task_payloads` (input/output обмена агента) перед `DETACH`+`DROP`; `ai_tasks` (метаданные) и `bil_credit_entries` (деньги) переживают удаление payload'а |
 | jrn.behavior_note_parent_visible_default | journal | bool | true | school | v1 |
 | jrn.parent_sees_marks_delay_hours | journal | int (0–72) | 0 | school | v1 |
 | jrn.grade_rounding_mode | journal | enum(round_half_up/round_half_even/truncate) | round_half_up | school | DP-03 — округление numeric_value→value |
@@ -1942,6 +2129,9 @@ Seed-настройки v2 — стартовый реестр v1 (12 ключе
 | pub.site_enabled | showcase | bool | false | school | v1 |
 | ntf.digest_mode | notifications | enum(realtime/daily_digest) | realtime | user | v1 |
 | ntf.digest_send_hour | notifications | int (0–23) | 8 | user | DP-08 — час отправки суточного дайджеста |
+| ntf.digest_send_jitter_minutes | notifications | int (0–59) | 30 | user | P0.4/F-8 — детерминированный сдвиг (`hash(user_id) % jitter`) от `digest_send_hour`, гасит thundering herd одинакового дефолтного часа |
+| ntf.retention_days | notifications | int (0=бессрочно) | 365 | school | P0.4/F-7 — окно `notifications` перед `DETACH`+`DROP` партиции; операционная ценность, не контент переписки — не `privacy.*` |
+| audit.retention_days | audit | int (min 1095) | 1095 | — (platform) | P0.4/F-4 — окно `audit_log` перед `DETACH`+`DROP`; `constraints.platform_minimum=1095` — легальный пол ФЗ-152 «≥3 года» (уже в §0), ключ не может опустить ниже |
 | att.investigation_hold_days | attachments | int (0–365) | 90 | — (platform) | DP-08 — сдержка файла от purge после разрешения жалобы |
 | privacy.msg_retention_days | privacy | int (0=бессрочно) | 0 | — (platform, до юр-ответа) | DP-08 — срок хранения переписки (безопасный дефолт до юр-пакета §17.1) |
 | privacy.soc_retention_days | privacy | int (0=бессрочно) | 0 | — (platform, до юр-ответа) | DP-08 — срок хранения соцсети/витрины |
@@ -1972,6 +2162,30 @@ pub_sites) остаются для НЕполитического локальн
 Конвенция `constraints.editable_by` (кто вправе менять денежные/чувствительные
 ключи) — финализируется P4.2, не этим item'ом (см. `phases/P4.md` P4.2).
 
+#### Контракт кэша резолвера (P0.4, F-18)
+
+Резолвер `set_` — на горячем пути каждого доменного экрана (до 4 запроса на
+ключ, §0 инв. 8), не имел контракта кэша. Три части:
+
+- **Ключ:** `set:{definition_key}:{scope_type}:{scope_id}` (scope-часть —
+  РОВНО тот уровень, на котором резолюция остановилась — `user`/`class`/
+  `school`/`platform`; платформенный дефолт кэшируется под ключом без
+  `scope_id`, `set:{definition_key}:platform`).
+- **TTL: 60 секунд.** Короткий сознательно — значение админ-редактируемо
+  (school/class/user), а резолвер обслуживает поведенческие развилки, где
+  минута устаревания приемлема, но час — уже нет (пример: `ai.
+  homework_check_mode`, включённый учителем посреди урока).
+- **Инвалидация — ОБЯЗАТЕЛЬНА и синхронна с записью.** Сервис записи
+  `set_values` инвалидирует ключ(и) кэша В ТОЙ ЖЕ транзакции (после commit —
+  `afterCommit`-хук, не до: инвалидация до commit при откате транзакции
+  оставит кэш пустым для значения, которое так и не изменилось — лишний, но
+  не некорректный промах; инвалидация ПОСЛЕ commit при отсутствии хука —
+  окно рассинхрона, TTL молча маскирует его до 60 секунд). Инвалидируется
+  ТОЛЬКО changed-ключ на changed-scope — резолвер при промахе восстанавливает
+  цепочку `user → class → school → platform` заново, каскадная инвалидация
+  вверх/вниз по уровням не требуется (каждый уровень кэшируется под своим
+  собственным ключом).
+
 ### 3.13 Read-models / аналитические витрины (DP-08 D-4/D-5)
 
 Денормализованный кэш, НЕ источник истины; источники перечислены явно у
@@ -1996,12 +2210,44 @@ B2C-строку (инв. 79).
 submission returned, summary published) — НЕ nightly-job, родитель ждёт
 актуальность как в M7.
 
+#### Контракт инкрементальности ночных витрин (P0.4, F-12)
+
+Обе ночные витрины ниже (`jrn_school_analytics_daily` этого раздела,
+`gov_ministry_school_stats_daily` §3.14) были описаны как «nightly job» без
+окна пересчёта, backfill-режима, SLA свежести и правила неизменности прошлых
+строк — первая же реализация пересчитала бы всю историю, и на второй год
+прогон 300 школ × 365 дат не уложился бы в ночное окно (сценарий отказа
+аудита). Контракт, обязательный для ОБЕИХ:
+
+- **Окно пересчёта — только `D-1`.** Ночной job на дату `D` пересчитывает
+  РОВНО строки за `D-1` (вчера) по обеим витринам — не «всё, что изменилось»,
+  не скользящее окно N дней. Источник агрегатов для `D-1` — факты, известные
+  на момент запуска job'а (после полуночи, когда `D-1` уже закрыт).
+- **Backfill — отдельный режим, НЕ побочный эффект обычного прогона.**
+  Пересчёт диапазона дат (пропущенный прогон, найденная ошибка агрегации)
+  запускается ЯВНО указанным диапазоном `[from, to]` отдельной командой/
+  джобом — обычный nightly-job диапазон не принимает и backfill не
+  инициирует сам.
+- **SLA свежести:** строка витрины за `D-1` обязана существовать к 06:00 `D`
+  (часовой пояс школы/министерства — §0 «Время»). Отсутствие строки после
+  SLA — сигнал сбоя job'а, не «данных за день ещё нет» (агрегируемые факты
+  дня `D-1` уже закрыты и неизменны к моменту прогона).
+- **Неизменность прошлых строк.** Строка `(school_id, date)` / `(ministry_id,
+  school_id, date)`, однажды посчитанная обычным nightly-прогоном, НЕ
+  перезаписывается последующими обычными прогонами (её `date` уже не `D-1`
+  для них). Перезапись возможна ТОЛЬКО explicit backfill-режимом на явно
+  указанную дату — тихая правка прошлой строки обычным job'ом запрещена
+  структурно (уникальный ключ `(school_id, date)` защищает от дублей, не от
+  перезаписи — правило соблюдается дисциплиной job'а, а не БД-constraint'ом,
+  что и делает backfill/nightly разделение обязательным, а не опциональным).
+
 **jrn_school_analytics_daily** — дневная агрегатная витрина директора/школьного админа
 `school_id → org_schools · date date · attendance_rate decimal(5,4)? · avg_mark decimal(5,2)? · at_risk_students_count int=0 · open_moderation_reports_count int=0 · ai_credits_burn_rate_pct decimal(5,2)? · enrollment_requests_pending_count int=0 · ts`
 `unique(school_id, date)`
-Обновление: nightly job (materialized-паттерн) — вычислительно дороже прямых
-запросов, дневная гранулярность достаточна для директора; НЕ ClickHouse (это
-состояние/факты, не высокочастотная телеметрия — граница D15 не про них).
+Обновление: nightly job (materialized-паттерн, контракт инкрементальности —
+выше) — вычислительно дороже прямых запросов, дневная гранулярность
+достаточна для директора; НЕ ClickHouse (это состояние/факты, не
+высокочастотная телеметрия — граница D15 не про них).
 
 ### 3.14 Министерский контур `idt_ministry_staff`/`org_school_ministry_history`/`gov_` (M11; волна EDUFY-2 P2.2, DP-10)
 
@@ -2057,7 +2303,9 @@ DP-09/ACCESS §1); `idt_school_staff` непригодна (`school_id` NOT NULL
 | `staff_active_count` | integer = 0 | — |
 | `created_at`/`updated_at` | timestamp | — |
 
-`unique(ministry_id, school_id, date)`. Nightly job; источники — ТОЛЬКО
+`unique(ministry_id, school_id, date)`. Nightly job (контракт
+инкрементальности — §3.13: окно `D-1`, отдельный backfill-режим, SLA
+свежести 06:00, неизменность прошлых строк, P0.4/F-12); источники — ТОЛЬКО
 school-scoped агрегаты школ юрисдикции на дату (по `org_school_ministry_
 history`); `ministry_id` в строке = снапшот подчинения на дату — не
 содержит PII несовершеннолетних (инв. 82).
