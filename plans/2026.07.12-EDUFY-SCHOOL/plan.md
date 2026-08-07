@@ -19,7 +19,7 @@
 | Home | repo:~/projects/edufy |
 | visibility | private |
 | supersedes | — |
-| Paused By | — |
+| Paused By | 2026.08.06-EDUFY-BUILD, 2026-08-06 (план поглощён: фазы P0/P1 перенесены, D-лог перечитан — `plans/2026.08.06-EDUFY-BUILD/research/02-inherited-decisions.md`) |
 
 ## 1. Context
 
@@ -88,3 +88,4 @@
 | Дата | Кто (role/model) | Что |
 |:--|:--|:--|
 | 2026-07-12 | issue-planner/fable | План создан (bootstrap потомка №1 EDUFY-SCHOOL волны EDUFY-2); P0/P1 детализированы, P2–P6 — скелеты; findings/P1-invariants-enforcement.md |
+| 2026-08-06 | issue-planner/opus | План поглощён `2026.08.06-EDUFY-BUILD` (его D2): `Paused By` проставлен, ACTIVE перехвачен. 0 items исполнено; тела P0.1–P0.4 → фаза P1 приёмника, P1.1–P1.3 → фаза P2, P1.4 (backfill) отменён greenfield-сбросом. Вердикты по D1–D11 — `plans/2026.08.06-EDUFY-BUILD/research/02-inherited-decisions.md` §1; физическая архивация — item P0.1 приёмника |

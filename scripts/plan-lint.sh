@@ -9,37 +9,89 @@
 # Этот скрипт — единственная репо-локальная точка резолюции: items вызывают
 # `bash scripts/plan-lint.sh <путь-плана>`, путь остаётся относительным и разрешимым.
 #
-# Порядок поиска (первое найденное побеждает):
-#   1. $SWISSKNIFEMAN_HOME/packages/task/scripts/plan-lint.py — явное указание окружения
-#   2. свежая плагин-копия ~/.claude/plugins/cache/swissknifeman/task/*/scripts/plan-lint.py
-#   3. исходник по конвенции топологии ~/projects/packages/swissknifeman/packages/task/…
+# Выбор копии — по ПРОВЕРЯЕМОМУ признаку, а не по допущению (находка H2 аудита дизайна
+# 2026-08-07, заход 3; D196). Прежняя редакция брала лексикографически последнюю
+# плагин-копию и на этом останавливалась; допущение «плагин-копия свежее исходника»
+# оказалось ложным (плагин 0.9.0 — 27 июля, исходник — 2 августа), и гейты уходили на
+# ruleset, не несущий целого семейства проверок (`--conflicts` падал с
+# `error: the following arguments are required: path`). Теперь:
+#
+#   1. $SWISSKNIFEMAN_HOME/packages/task/scripts/plan-lint.py — явное указание окружения,
+#      побеждает БЕЗУСЛОВНО (это и есть проверяемый сигнал намерения оператора);
+#   2. иначе среди всех существующих кандидатов — плагин-копий
+#      ~/.claude/plugins/cache/swissknifeman/task/*/scripts/plan-lint.py и исходника по
+#      конвенции топологии ~/projects/packages/swissknifeman/packages/task/… — выбирается
+#      та, чей ДВИЖОК `<корень пакета>/lib/task/plan_lint.py` имеет наибольший mtime.
+#      Сравнивается именно движок, а не лаунчер: `scripts/plan-lint.py` — тонкий shim,
+#      его mtime про свежесть ruleset'а не говорит (обе копии — 1414 Б).
+#      Ничья по mtime → приоритет исходнику (он обновляется правкой, кэш — установкой).
 #
 # Аргументы пробрасываются как есть (--json, --conflicts, --baseline, --gate).
+# Диагностика выбора: `PLAN_LINT_VERBOSE=1 bash scripts/plan-lint.sh …` печатает на stderr
+# выбранного кандидата и mtime его движка — без этого деградация гейта снова стала бы молчаливой.
 # Коды возврата: код линтера; 2 — линтер не найден (диагностика на stderr).
 
 set -euo pipefail
 
+# Движок кандидата: <…>/packages/task/scripts/plan-lint.py -> <…>/packages/task/lib/task/plan_lint.py
+engine_of() {
+  printf '%s\n' "${1%/scripts/plan-lint.py}/lib/task/plan_lint.py"
+}
+
+# mtime движка в секундах эпохи; 0 — движка нет (копия битая, кандидатом не считаем).
+engine_mtime() {
+  local engine
+  engine="$(engine_of "$1")"
+  [[ -f "$engine" ]] || { printf '0\n'; return; }
+  stat -c %Y "$engine" 2>/dev/null || stat -f %m "$engine" 2>/dev/null || printf '0\n'
+}
+
 candidates=()
 
+# 1. Явное указание окружения — безусловный победитель.
 if [[ -n "${SWISSKNIFEMAN_HOME:-}" ]]; then
-  candidates+=("$SWISSKNIFEMAN_HOME/packages/task/scripts/plan-lint.py")
+  explicit="$SWISSKNIFEMAN_HOME/packages/task/scripts/plan-lint.py"
+  candidates+=("$explicit")
+  if [[ -f "$explicit" ]]; then
+    [[ -n "${PLAN_LINT_VERBOSE:-}" ]] && \
+      echo "plan-lint: выбран \$SWISSKNIFEMAN_HOME → $explicit" >&2
+    exec python3 "$explicit" "$@"
+  fi
 fi
 
-# Плагин-копии версионированы — берём лексикографически последнюю.
+# 2. Остальные кандидаты — сравниваются по mtime движка.
+#    Исходник идёт ПЕРВЫМ в списке: при равном mtime `>` не сработает и победит он.
+pool=("$HOME/projects/packages/swissknifeman/packages/task/scripts/plan-lint.py")
 while IFS= read -r plugin_copy; do
-  candidates+=("$plugin_copy")
-done < <(ls -1d "$HOME"/.claude/plugins/cache/swissknifeman/task/*/scripts/plan-lint.py 2>/dev/null | sort -r || true)
+  pool+=("$plugin_copy")
+done < <(ls -1d "$HOME"/.claude/plugins/cache/swissknifeman/task/*/scripts/plan-lint.py 2>/dev/null || true)
 
-candidates+=("$HOME/projects/packages/swissknifeman/packages/task/scripts/plan-lint.py")
-
-for candidate in "${candidates[@]}"; do
-  if [[ -f "$candidate" ]]; then
-    exec python3 "$candidate" "$@"
+best=""
+best_mtime=0
+for candidate in "${pool[@]}"; do
+  candidates+=("$candidate")
+  [[ -f "$candidate" ]] || continue
+  mtime="$(engine_mtime "$candidate")"
+  [[ "$mtime" -gt 0 ]] || continue
+  if [[ -z "$best" || "$mtime" -gt "$best_mtime" ]]; then
+    best="$candidate"
+    best_mtime="$mtime"
   fi
 done
 
+if [[ -n "$best" ]]; then
+  if [[ -n "${PLAN_LINT_VERBOSE:-}" ]]; then
+    echo "plan-lint: выбран по mtime движка ($best_mtime) → $best" >&2
+    for candidate in "${pool[@]}"; do
+      [[ -f "$candidate" ]] || continue
+      echo "  кандидат: $(engine_mtime "$candidate")  $candidate" >&2
+    done
+  fi
+  exec python3 "$best" "$@"
+fi
+
 {
-  echo "plan-lint: линтер план-протокола не найден."
+  echo "plan-lint: линтер план-протокола не найден (или найденные копии без движка lib/task/plan_lint.py)."
   echo "Проверены пути:"
   printf '  %s\n' "${candidates[@]}"
   echo

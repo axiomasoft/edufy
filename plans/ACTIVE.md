@@ -1,4 +1,4 @@
 # ACTIVE
 
-**Active:** 2026.07.12-EDUFY-SCHOOL
-**Updated:** 2026-07-12
+**Active:** 2026.08.06-EDUFY-BUILD
+**Updated:** 2026-08-06
