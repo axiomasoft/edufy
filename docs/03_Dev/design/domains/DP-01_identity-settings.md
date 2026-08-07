@@ -50,7 +50,7 @@ moved-from: plans/EDUFY-2/root/10_design/domains/DP-01_identity-settings.md
 stateDiagram-v2
   [*] --> Active: INSERT (class_id, enrolled_at=today, is_active=true)
   Active --> Left: UPDATE та же строка (left_at=дата, is_active=false)\n[переход в др. класс / школу / выпуск / отчисление]
-  Left --> Active: UPDATE та же строка (left_at=NULL, is_active=true)\n[повторное зачисление в ТОТ ЖЕ класс, тот же год —\nunique(student_id, class_id) требует reuse строки, не INSERT]
+  Left --> Active: INSERT НОВОЙ строки (тот же class_id, enrolled_at=дата возврата)\n[повторное зачисление в ТОТ ЖЕ класс — новый эпизод членства;\nзакрытая строка не переиспользуется]
   Active --> [*]: конец учебного года — класс архивируется,\nоткрывается новая строка на class_id СЛЕДУЮЩЕГО года (не переход этой FSM)
 ```
 
@@ -59,6 +59,18 @@ close старой строки + open новой строки, никогда `
 существующей записи (иначе исторические `jrn_*`, ссылающиеся на
 `class_subject_id` через старый класс, логически «переехали» бы вместе с
 учеником — грубое нарушение целостности журнала).
+
+> **Правка `P0.6`/F-33 (2026-08-07).** Ребро `Left → Active` раньше предписывало
+> **reuse-UPDATE** («`left_at=NULL, is_active=true` на той же строке») с
+> обоснованием «`unique(student_id, class_id)` требует reuse строки, не INSERT».
+> Обоснование снято вместе с ключом: безусловный `unique(student_id, class_id)`
+> заменён партиальным `unique(student_id, class_id) WHERE is_active`
+> (`Database_Schema (Edufy).md` §0.5 п. 6 / §1). Reuse-UPDATE был прямым
+> нарушением инварианта 9 внутри самого канона: возврат после академотпуска
+> затирал `left_at`/`left_reason` закрытого эпизода, и четвертная (инв. 23) с
+> контингент-счётчиками теряли период отсутствия. Теперь каждый цикл членства —
+> отдельная строка; эпизод отпуска дополнительно несёт собственный носитель
+> `idt_enrollment_leaves` (§3.16).
 
 ### 2.2 FSM: `idt_consents` (согласие, append-only per `(student_id, type[, school_id])`)
 

@@ -392,6 +392,368 @@ backfill», что §3.13 для витрин.
 порождение обратной проводки — ОДНА транзакция; выплата автора уникальна по
 внешнему reference. Формализация — инварианты 103–105 (§5).
 
+### 0.5 Контракт структурных ограничений схемы (P0.6, F-19/F-20/F-21/F-22/F-23/F-26/F-27/F-28/F-32/F-33)
+
+Раздел закрывает один класс дефекта: **ограничение объявлено, но физически не
+действует** — предикат не из чего вычислить (F-19), политика удаления не задана
+(F-20), домен значений не ограничен (F-21), состояние закодировано дважды
+(F-22), диапазон не защищён (F-23), ключ построен на `NULL` (F-26/F-27/F-33),
+указатель разложен на два несовместимых носителя (F-28), цепочка может
+разветвиться (F-32). Каждое правило ниже дано **точным текстом DDL**, а не
+описанием: вся суть F-26 в том, что описание выглядело правдоподобно, а
+`CREATE INDEX` падал.
+
+**Все DDL-формы этого раздела проверены исполнением на живой PostgreSQL 16.14**
+(контейнер `edufy_pgsql`, образ `pgvector/pgvector:pg16`, база-черновик
+`p06_ddl_check`, 2026-08-07): созданы 17 таблиц · 38 индексов · 19 CHECK ·
+4 exclusion-constraint · 5 FK + расширение `btree_gist` + тип `timerange`; затем
+19 проверок поведения — **15 негативных** (ограничение отвергло ровно тот
+сценарий отказа, ради которого введено) и **4 позитивных** (легальный случай
+проходит: смежные интервалы, school-scoped строка рядом с B2C, жалоба на контент
+пакета, неограниченные текущие оценки). Протокол — Completion Notes `P0.6`
+(`plans/2026.08.06-EDUFY-BUILD/phases/P0.md`).
+
+**Требования к инфраструктуре БД** (миграция-предусловие волны `P1`, до первой
+доменной таблицы):
+
+```sql
+CREATE EXTENSION IF NOT EXISTS btree_gist;   -- EXCLUDE ... (uuid WITH =, range WITH &&)
+CREATE TYPE timerange AS RANGE (subtype = time);  -- у PostgreSQL нет встроенного range для time
+```
+
+`btree_gist` нужен потому, что `EXCLUDE USING gist` требует gist-опкласса для
+КАЖДОГО операнда, включая скалярные `uuid`/`smallint`/`varchar` с оператором `=`;
+без расширения ни один темпоральный ключ п. 5 не создаётся. `timerange` нужен
+одной таблице (`org_club_schedules`, п. 5) — сетка секции живёт в абсолютном
+времени суток, а не в слотах звонков.
+
+#### 1. Носитель даты рождения (F-19)
+
+**`users.birth_date date?`** — единственный носитель возраста в схеме. Возраст
+НЕ хранится (производная величина устаревает молча) и НЕ денормализуется.
+
+```sql
+ALTER TABLE users ADD COLUMN birth_date date;
+ALTER TABLE users ADD CONSTRAINT users_birth_date_range CHECK (
+  birth_date IS NULL OR (birth_date >= DATE '1900-01-01' AND birth_date < DATE '2100-01-01')
+);
+```
+
+**Почему `users`, а не person-сущность identity-слоя и не
+`idt_student_profiles`.** Возрастные предикаты читают возраст не только ученика:
+инв. 98 («покупатель — только взрослый») спрашивает про `mkt_purchases.buyer_id`,
+инв. 28 — про возраст ЦЕЛИ переписки, которой может быть учитель. Носитель,
+существующий только у учеников, эти предикаты выразить не может; `users` —
+единственная таблица, строка которой есть у КАЖДОГО участника. Отдельная
+person-сущность добавила бы join и второй жизненный цикл ради одной колонки —
+`03_ARCHITECTURE` такого разделения не требует, и ни один потребитель ниже не
+получил бы от него ничего.
+
+**Возраст вычисляется НА ДАТУ СОБЫТИЯ, а не «на сегодня»** — правило схемы, не
+рекомендация: гейт, посчитанный «на сегодня», задним числом переоценивает
+прошлые факты (публикация, законная в момент публикации, становится
+незаконной в отчёте через год). Каноническое выражение:
+
+```sql
+date_part('year', age(<дата события>::date, u.birth_date))::int
+```
+
+**`NULL` = возраст неизвестен ⇒ гейт ЗАКРЫТ** (deny-by-default). Колонка
+nullable, потому что взрослый B2C-аккаунт может не сообщать дату рождения;
+но ни один детско-безопасный предикат не имеет права трактовать «неизвестно»
+как «взрослый». Правило формулируется в предикате явно
+(`u.birth_date IS NOT NULL AND date_part(...) >= <порог>`), а не подразумевается.
+
+**«Не в будущем» проверяет сервис, а не CHECK** — намеренно: `CURRENT_DATE` не
+immutable, CHECK с ним не переживает `pg_dump`/`restore` и не перепроверяется на
+уже записанных строках, то есть даёт видимость гарантии вместо гарантии.
+Диапазон 1900–2100 в CHECK ловит опечатку разряда, остальное — валидация ввода.
+
+**Порогов (чисел) этот раздел не назначает** — `18`, `14`, `13` суть юридические
+величины: адресат — `OQ-3` + юр-пакет `P0.13` (F-105/F-106: порог 13+ заимствован
+из COPPA/GDPR и федерального основания в РФ не имеет). Здесь замораживается
+ФОРМА предиката и его аргумент; число подставляется в момент вердикта владельца
+и не хардкодится (точка расширения — `P2.6`).
+
+**Привязка семьи возрастных инвариантов — поимённо** (обязательная самопроверка
+Code Guidance `P0.6`; вердикт по каждому из восьми, а не «носитель назначен»):
+
+| Инв. | Что требует | Вердикт |
+|:-:|:--|:--|
+| **4** | несовершеннолетний в `visibility=public` контенте — только при действующем консенте | **выразим** через `users.birth_date` каждого id из `soc_posts.depicted_student_ids`/`about_student_id`, возраст — на `published_at` |
+| **28** | `msg_policies.min_target_age` сравнивается с возрастом ЦЕЛИ | **выразим** — цель переписки есть строка `users`; возраст — на момент проверки права `write` |
+| **31** | точка enforcement инв. 4 (переход `soc_posts.status → published`) | **выразим** — тот же носитель и тот же аргумент, что инв. 4; собственного носителя не требует |
+| **37** | членство несовершеннолетнего в community `kind∈{club,subject}` требует консента | **выразим** — возраст `soc_community_members.user_id` на дату перехода заявки в `active` |
+| **72** | биометрическое согласие — потолок старта сессии | **не выразим и не требуется**: предикат инв. 72 возрастного аргумента НЕ содержит — он читает факт `idt_consents(ai_video_biometric)`. Возраст появляется не здесь, а в правиле «КТО вправе дать это согласие» (`OQ-3`); при закрытии `OQ-3` тот же `users.birth_date` станет его аргументом. В семье F-19 инвариант назван ошибочно — фиксируется как вердикт, а не молчаливо пропускается |
+| **82** | министерские витрины не содержат PII несовершеннолетних | **не выразим и не требуется**: enforcement — allowlist КОЛОНОК витрины (реестр §5 №82), структурная проверка состава, а не вычисление возраста строки. Возраст не потребуется ни при каком исходе: PII не фильтруется по возрасту, она не кладётся вовсе |
+| **98** | `mkt_purchases.buyer_id` — только взрослый | **выразим** — возраст покупателя на `paid_at`; `birth_date IS NULL` ⇒ покупка запрещена (deny-by-default) |
+| **101** | live с несовершеннолетним ⇒ запись + консент | **выразим** — возраст `mkt_live_sessions`-участника (`mkt_purchases.student_id`) на `starts_at` |
+
+Итог: **шесть из восьми** (4/28/31/37/98/101) выразимы через `users.birth_date`,
+**два** (72/82) возрастного аргумента не содержат — их присутствие в семье F-19
+опровергнуто здесь явно. Возрастной гейт вне реестра инвариантов, читающий тот
+же носитель: `FSM-03` guard «возраст `student_id` в диапазоне
+`mkt_listings.age_from..age_to`» (§3.19).
+
+#### 2. Конвенция `ON DELETE` (F-20)
+
+**Дефолт — `ON DELETE RESTRICT` для КАЖДОГО FK схемы.** Отступление допустимо
+только по одному из двух правил ниже; всё, что под них не подпадает, есть
+`RESTRICT`, и это проверяется schema-тестом, а не вычиткой.
+
+| Класс | Политика | Правило применения |
+|:--|:--|:--|
+| **Юридически значимый родитель** | `RESTRICT` + физический `DELETE` родителя не является операцией вовсе | Строка несёт факт, который нельзя переписать задним числом. Реестр — ниже |
+| **Чисто подчинённая строка** | `CASCADE` | Строка (а) не имеет смысла без родителя, (б) не несёт юр-значимого факта, (в) не является целью НИ ОДНОГО FK или морфа. Все три условия одновременно |
+| **Опциональная ссылка с доменным `NULL`** | `SET NULL` | Колонка уже nullable И её `NULL` имеет ОПРЕДЕЛЁННЫЙ доменный смысл (`idt_class_subjects.teacher_id` `NULL` = «ведёт только ИИ»; `users.merged_into_id` `NULL` = не мёржен). Если `NULL` значит «потеряно/неизвестно» — `SET NULL` ЗАПРЕЩЁН, ставится `RESTRICT` |
+
+**Реестр юридически значимых родителей** (физическое удаление запрещено;
+единственный способ «убрать» — tombstone/soft-delete по §0 «Soft-delete /
+retention», инв. 55/56): `users` · `org_schools` · `org_classes` ·
+`org_ministries` · `org_academic_years` · `org_terms` ·
+`idt_school_enrollments` · `idt_student_enrollments` · `idt_consents` ·
+`idt_student_transfers` · `idt_student_expulsions` · `org_class_transfers` ·
+`idt_staff_verifications` · `org_school_ministry_history` · `jrn_class_sessions` ·
+`jrn_marks` · `jrn_attendance` · `att_files` · `mod_reports` · `mod_sanctions` ·
+`bil_credit_accounts` · `bil_credit_entries` · `bil_invoices` · `bil_payments` ·
+`mkt_author_profiles` · `mkt_purchases` · `mkt_author_ledger` ·
+`gov_school_contingent_snapshots` · `audit_log`.
+
+**Allowlist `CASCADE`** (единственные места; всё прочее — `RESTRICT`):
+`ai_task_payloads.ai_task_id` · `org_class_group_members.group_id` ·
+`prg_disciplines.program_id` · `prg_materials.discipline_id` ·
+`prg_overrides.program_id` · `lib_embeddings.page_id` · `soc_poll_votes.poll_id`.
+
+**Пометки `cascadeOnDelete`/`nullOnDelete` в §1/§3 — НЕ источник политики.** Они
+унаследованы от снесённых миграций июньского MVP и в редакции greenfield
+читаются ровно как два факта: «FK существует» и «колонка nullable». Политику
+`ON DELETE` задаёт ЭТОТ раздел; при расхождении побеждает он. Перечислять
+политику построчно для ~80 таблиц запрещено (нечитаемо и рассинхронится) —
+в §3 отмечаются ТОЛЬКО отступления от дефолта. Проверяется schema-тестом:
+каждый FK, чья пара (таблица, колонка) не входит в allowlist `CASCADE` и не
+попадает под правило `SET NULL`, обязан иметь `RESTRICT`.
+
+**Полиморфные ссылки (`uuidMorphs`, `*_type`/`*_id`) FK не несут по конструкции,
+поэтому `ON DELETE` к ним НЕПРИМЕНИМ.** Целостность морфа держат сервис-владелец
+и запрет физического удаления держателя (реестр выше) — это и есть ответ на
+расхождение `H-15` фазы `P9` («что происходит с `bil_invoices`/`bil_payments`
+при erasure аккаунта»): строки не удаляются, потому что `users` не удаляется
+физически; erasure аккаунта — tombstone (§0), а не `DELETE`. Сроки хранения
+платёжных документов числом — юр-вопрос, адресат `P0.13` (54-ФЗ, `OQ-22`).
+
+**Три FK, введённые `P0.3`/`P0.5` и оставленные без политики адресно этому
+item'у:**
+
+| FK | Политика | Основание |
+|:--|:--|:--|
+| `bil_credit_entries.prev_entry_id → bil_credit_entries` | `RESTRICT` | Самоссылка append-only цепочки: удаление звена рвёт цепь безвозвратно; проводки не удаляются вовсе (инв. 2) |
+| `mkt_author_ledger.prev_entry_id → mkt_author_ledger` | `RESTRICT` | То же (инв. 99) |
+| `bil_credit_checkpoints.entry_id → bil_credit_entries` | `RESTRICT` | Чекпоинт подтверждает конкретную проводку; проводка-цель не удаляется. Обратное направление не симметрично: сам чекпоинт восстановим пересчётом и удаляется по окну (§3.11) |
+| `bil_credit_entries.subscription_id → subscriptions` (пакет) | `RESTRICT` | Денежный грант без основания хуже, чем отказ удаления подписки. **Цена названа:** если пакет `revoltify/subscriptionify` удаляет подписки физически (не проверено — «Граница пакета» §0), его `DELETE` упадёт. Это ЖЕЛАЕМОЕ поведение, а не дефект; если оно окажется несовместимым с пакетом — обратный поток через `package-contribution-protocol`, адресат `P0.14` |
+
+#### 3. CHECK-домены статусных колонок (F-21)
+
+**Правило.** Статусная колонка, значения которой участвуют в предикате
+партиального индекса, в предикате инвариант-детектора или в другом CHECK,
+ОБЯЗАНА нести `CHECK (<колонка> IN (…))`. Иначе любой путь записи вне PHP-enum
+(ручной SQL-фикс инцидента, опечатка `'Active'`) кладёт строку ВНЕ индекса — и у
+ученика появляются два активных школьных членства, обнаруживаемых только сверкой
+контингента. Правило распространяется на КАЖДЫЙ будущий партиальный индекс по
+статусной колонке, а не только на перечисленные ниже.
+
+**Единый источник значений — каталог PHP-enum'ов §4** (D8/D13), второго списка
+не заводится: текст CHECK'а в миграции СОБИРАЕТСЯ из enum-класса
+(`SchoolEnrollmentStatus::values()` и т.п.), а приведённый в §3 список — форма
+для чтения, не источник. Расширение enum'а additive (§0 «Enum-версионирование»)
+влечёт `DROP CONSTRAINT` + `ADD CONSTRAINT` тем же генератором.
+
+Носители (точный DDL — в разделах таблиц): `idt_school_enrollments.status` ·
+`org_club_members.status` · `ai_tasks.status` · `mkt_submissions.status` ·
+`mkt_purchases.status` · `bil_payments.status` · `bil_payments.provider` ·
+`bil_credit_entries.entry_type` · `mkt_author_ledger.entry_type` ·
+`jrn_marks.mark_kind`.
+
+**Валюта — тот же механизм** (`H-9` фазы `P9`, D115, `OQ-23`):
+`CHECK (currency = 'RUB')` на носителях расчёта `bil_invoices` · `bil_payments` ·
+`mkt_listings` · `mkt_purchases` · `mkt_author_ledger`. Это **продуктовое**
+ограничение, а не техническое: снятие CHECK'а при исходе «мультивалютность»
+additive и дёшево, обратное (обнаружение смешанных валют в append-only леджере
+постфактум) неисправимо. Форма самого леджера от исхода `OQ-23` не зависит
+(§0.4 п. 5) — CHECK ограничивает только допустимые значения на носителях
+расчёта.
+
+#### 4. Один носитель состояния строки (F-22)
+
+**Правило: состояние строки кодируется РОВНО ОДНИМ носителем.** Выбор носителя —
+по убыванию приоритета:
+
+1. есть `status` → носитель он; колонка `is_active` НЕ создаётся;
+2. `status` нет, но строка живёт периодом (`valid_from`/`valid_to`) → носитель —
+   `valid_to IS NULL`; `is_active` НЕ создаётся;
+3. ни того, ни другого → `is_active` допустим как единственный носитель.
+
+**Где второй носитель уже есть и его нельзя снять без потери индекса** — он
+связывается CHECK'ом, а не дисциплиной сервиса:
+
+```sql
+-- idt_student_enrollments: носитель — is_active (на нём инв. 75/F-33), left_at — дата факта
+ALTER TABLE idt_student_enrollments ADD CONSTRAINT idt_student_enrollments_state_sync
+  CHECK (is_active = (left_at IS NULL));
+```
+
+Сценарий, который это закрывает: сервис пишет `status='removed'`/`left_at`, но
+не обновляет второй носитель — строка остаётся «активной» в индексе, повторная
+запись падает на unique при отсутствии реального членства; либо наоборот, слот
+partial-unique освобождается и появляются два активных членства.
+
+Снятые вторые носители: `idt_school_enrollments.is_active`,
+`org_club_members.is_active`, `sch_timetable_entries.is_active`,
+`org_club_schedules.is_active` (правило 1 и 2 соответственно). Связаны CHECK'ом:
+`idt_student_enrollments`, `idt_school_staff`, `org_club_staff`,
+`idt_ministry_staff`.
+
+#### 5. Темпоральные ключи close+open (F-23)
+
+Для КАЖДОЙ close+open-таблицы — два ограничения: **partial unique «ровно одна
+открытая строка»** и **`EXCLUDE USING gist` «периоды не перекрываются»**. Первое
+без второго пропускает две закрытые перекрывающиеся строки, второе без первого
+— две открытые с разных дат не пропустит, но смысл «активной» останется
+неявным. Границы диапазонов — `'[)'` (полуинтервал): смежные периоды
+`…–01.01` и `01.01–…` перекрытием НЕ считаются.
+
+```sql
+-- org_school_ministry_history (§3.14)
+ALTER TABLE org_school_ministry_history ADD CONSTRAINT org_school_ministry_history_no_overlap
+  EXCLUDE USING gist (school_id WITH =, daterange(valid_from, valid_to, '[)') WITH &&);
+CREATE UNIQUE INDEX org_school_ministry_history_open_uniq
+  ON org_school_ministry_history (school_id) WHERE valid_to IS NULL;
+
+-- sch_timetable_entries (§3.2)
+ALTER TABLE sch_timetable_entries ADD CONSTRAINT sch_timetable_entries_no_overlap
+  EXCLUDE USING gist (
+    class_subject_id WITH =, weekday WITH =, period_id WITH =, week_parity WITH =,
+    daterange(valid_from, valid_to, '[)') WITH &&
+  );
+CREATE UNIQUE INDEX sch_timetable_entries_open_uniq
+  ON sch_timetable_entries (class_subject_id, weekday, period_id, week_parity)
+  WHERE valid_to IS NULL;
+
+-- org_club_schedules (§3.15) — два измерения перекрытия: время суток И период действия
+ALTER TABLE org_club_schedules ADD CONSTRAINT org_club_schedules_no_overlap
+  EXCLUDE USING gist (
+    club_id WITH =, weekday WITH =,
+    timerange(starts_at, ends_at, '[)') WITH &&,
+    daterange(valid_from, valid_to, '[)') WITH &&
+  );
+
+-- idt_enrollment_leaves (§3.16)
+ALTER TABLE idt_enrollment_leaves ADD CONSTRAINT idt_enrollment_leaves_no_overlap
+  EXCLUDE USING gist (enrollment_id WITH =, daterange(starts_at, ended_at, '[)') WITH &&);
+CREATE UNIQUE INDEX idt_enrollment_leaves_open_uniq
+  ON idt_enrollment_leaves (enrollment_id) WHERE ended_at IS NULL;
+```
+
+Открытая строка (`valid_to IS NULL` / `ended_at IS NULL`) даёт диапазон с
+неограниченной верхней границей — поэтому `EXCLUDE` сам по себе запрещает
+вторую строку, начатую позже открытой. Сопутствующие CHECK'и порядка границ
+(`valid_to IS NULL OR valid_to > valid_from`, `ends_at > starts_at`) обязательны:
+без них пустой диапазон `[a,a)` не пересекается ни с чем и обходит ограничение.
+
+**Enrollment-таблицы (`idt_school_enrollments`/`idt_student_enrollments`) в этот
+список НЕ входят — вердикт, а не пропуск.** «Ровно одна открытая строка» у них
+уже обеспечена партиальными unique инв. 75/92 (п. 6), а запрет перекрытия
+ЗАКРЫТЫХ эпизодов там не является инвариантом: ученик может числиться в двух
+школах одновременно (инв. 74, multi-school — платформенно легальное состояние),
+и перекрытие класс-эпизодов разных школ законно.
+
+#### 6. Уникальные ключи на nullable-колонках (F-26/F-27/F-33)
+
+**Правило.** Уникальный ключ, в кортеж которого входит nullable-колонка,
+объявляется ЛИБО `UNIQUE NULLS NOT DISTINCT` (PG ≥ 15; минимум платформы — 16,
+D190), ЛИБО партиальным с явным `IS NOT NULL`. Обычный `unique(...)` с
+nullable-компонентом ЗАПРЕЩЁН: в Postgres `NULL ≠ NULL`, ограничение молча не
+действует ровно для тех строк, ради которых заводилось.
+
+**`COALESCE(<uuid-колонка>, '')` ЗАПРЕЩЁН.** Форма физически неисполнима:
+`invalid input syntax for type uuid: ""` (проверено, п. «инфраструктура»).
+Прецедент, с которого её скопировали (`idt_km_topic_unique` на
+`COALESCE(subtopic,'')`), исполним только потому, что `subtopic` — строка;
+переносить его на uuid нельзя. Обе формы приведены к одной конвенции:
+
+```sql
+-- jrn_parent_digest (§3.13) — заменяет неисполнимый функциональный индекс (инв. 79)
+ALTER TABLE jrn_parent_digest ADD CONSTRAINT jrn_parent_digest_scope_uniq
+  UNIQUE NULLS NOT DISTINCT (parent_id, student_id, school_id);
+
+-- idt_knowledge_map (§1) — та же конвенция вместо COALESCE-формы
+ALTER TABLE idt_knowledge_map ADD CONSTRAINT idt_km_topic_unique
+  UNIQUE NULLS NOT DISTINCT (student_id, discipline_id, topic, subtopic);
+
+-- idt_student_enrollments (§1) — F-33: безусловный ключ делал повторное
+-- членство в ТОМ ЖЕ классе физически невозможным вопреки инв. 9
+CREATE UNIQUE INDEX idt_enrollments_student_class_active_uniq
+  ON idt_student_enrollments (student_id, class_id) WHERE is_active;
+```
+
+Семантическая разница `COALESCE(subtopic,'')` → `NULLS NOT DISTINCT` названа
+явно: первая склеивала `NULL` и пустую строку, вторая различает их и склеивает
+только `NULL` с `NULL`. Это уточнение, а не регресс: пустая тема — не то же
+самое, что отсутствие темы.
+
+**Уже приведено к правилу ранее:** `jrn_class_sessions` — `UNIQUE NULLS NOT
+DISTINCT (class_subject_id, date, period_id)` (`P0.4`/F-11) ·
+`bil_credit_entries` / `mkt_author_ledger` — цепочки проводок (`P0.5`/F-6) ·
+`bil_payments`, `mkt_purchases` — партиальные ключи идемпотентности (`P0.5`/F-24).
+
+**Уточнение F-27 по `org_club_schedules`** (судья зафиксировал неточность
+формулировки находки, проверено исполнителем: у таблицы `unique` нет вовсе,
+только `index(club_id, weekday)`): дефект там ИНОЙ — не «unique на nullable», а
+полное отсутствие ключа. Закрывается `EXCLUDE`-ограничением п. 5, а не
+`NULLS NOT DISTINCT`.
+
+#### 7. Полиморфные указатели: ровно один заполненный носитель (F-28)
+
+`uuidMorphs(<name>)` в Laravel создаёт пару **NOT NULL** — поэтому конструкция
+«`<name>_ref` заполняется ВМЕСТО `<name>_id`» физически неисполнима, а по
+`<name>_ref` нет индекса вовсе. Правило: тип цели — отдельная NOT NULL колонка,
+оба носителя ссылки nullable, XOR — CHECK'ом, индекс — на КАЖДЫЙ носитель.
+
+```sql
+-- mod_reports (§3.5)
+ALTER TABLE mod_reports ADD CONSTRAINT mod_reports_target_xor
+  CHECK ((reportable_id IS NULL) <> (reportable_ref IS NULL));
+CREATE INDEX mod_reports_target_ref_idx ON mod_reports (reportable_type, reportable_ref);
+
+-- ai_crisis_events (§1) — тройной указатель того же класса; NULL-тип легален
+-- (кризис из урока: источника за пределами урока нет вовсе)
+ALTER TABLE ai_crisis_events ADD CONSTRAINT ai_crisis_events_source_xor CHECK (
+  (source_type IS NULL AND source_id IS NULL AND source_ref IS NULL)
+  OR (source_type IS NOT NULL AND ((source_id IS NULL) <> (source_ref IS NULL)))
+);
+CREATE INDEX ai_crisis_events_source_ref_idx ON ai_crisis_events (source_type, source_ref);
+```
+
+#### 8. Цепочка коррекции оценок не ветвится (F-32)
+
+```sql
+-- ровно одна коррекция на исправляемую строку: «действующая оценка» (инв. 19) — единственная
+CREATE UNIQUE INDEX jrn_marks_correction_uniq
+  ON jrn_marks (corrects_mark_id) WHERE corrects_mark_id IS NOT NULL;
+
+-- ровно одна ИСХОДНАЯ терминальная оценка на (ученик, преподавание, период, вид)
+CREATE UNIQUE INDEX jrn_marks_terminal_uniq
+  ON jrn_marks (student_id, class_subject_id, term_id, mark_kind)
+  NULLS NOT DISTINCT
+  WHERE mark_kind IN ('term','year','exam') AND corrects_mark_id IS NULL;
+```
+
+Два решения в форме второго ключа названы явно, потому что оба неочевидны:
+`corrects_mark_id IS NULL` в предикате обязателен — без него append-only
+коррекция терминальной оценки падала бы на собственном ключе (цепочка целиком
+живёт в одном слоте); `NULLS NOT DISTINCT` обязателен потому, что у годовой и
+экзаменационной оценки `term_id` пуст — без него ключ не действовал бы ровно для
+них.
+
 ## 1. Базовые таблицы целевой схемы (нормативный справочник)
 
 **Статус раздела (F-60, редакция greenfield D1).** Это **нормативная часть целевой
@@ -400,6 +762,12 @@ backfill», что §3.13 для витрин.
 DDL-контракт, по которому таблицы СОЗДАЮТСЯ с нуля первичными миграциями волн.
 Freeze-baseline (`f81f428`) и статус «не меняется, опора» сняты; любая строка §1
 правится обычным порядком ревизии канона до первого прод-выката (§0 «Эволюция»).
+
+**Пометки `cascadeOnDelete`/`nullOnDelete` в колонке «Описание» — не политика
+удаления (P0.6/F-20).** Они унаследованы от снесённых миграций июньского MVP и
+читаются ровно как два факта: «FK существует» и «колонка nullable». Политику
+`ON DELETE` для КАЖДОГО FK схемы задаёт §0.5 п. 2 (дефолт `RESTRICT`, закрытый
+allowlist `CASCADE`, условие `SET NULL`); при расхождении побеждает §0.5.
 
 Формат — data-schema (`#### table_name` + `Поле | Тип | Описание`), нотация типов
 агностична к СУБД (`uuid`/`string(N)`/`jsonb`/`timestamp`/…), `?` после типа =
@@ -430,6 +798,7 @@ AzGuard.
 | `name` | string | Имя |
 | `email` | string, unique | Логин/контакт |
 | `avatar_url` | string? | URL аватара |
+| `birth_date` | date? | **Единственный носитель возраста в схеме (P0.6/F-19).** Возраст не хранится и не денормализуется; вычисляется НА ДАТУ СОБЫТИЯ (`date_part('year', age(<дата события>::date, birth_date))`). `NULL` = возраст неизвестен ⇒ детско-безопасный гейт ЗАКРЫТ (deny-by-default). `CHECK (birth_date IS NULL OR (birth_date >= DATE '1900-01-01' AND birth_date < DATE '2100-01-01'))`; «не в будущем» проверяет сервис — `CURRENT_DATE` не immutable и в CHECK даёт видимость гарантии вместо гарантии. Потребители — инв. 4/28/31/37/98/101 + guard FSM-03; полная привязка и вердикты по инв. 72/82 — §0.5 п. 1 |
 | `phone` | string(20)?, unique | Контакт родителя *(дельта v1, влита F-69)* |
 | `is_platform_admin` | boolean, default false | **Заменяет `users.role` (F-71).** Единственный глобальный признак; доменная роль НЕ хранится на аккаунте и резолвится ТОЛЬКО членствами (`idt_school_staff`/`idt_student_enrollments`/`idt_parent_links`/`idt_ministry_staff`) + AzGuard — `04_ACCESS_MODEL.md` §1/§2, инв. 74 |
 | `locale` | string(5), default `en` | Локаль интерфейса |
@@ -999,7 +1368,7 @@ AzGuard.
 | `created_at` | timestamp | — |
 | `updated_at` | timestamp | — |
 
-> Примечание: уникальный функциональный индекс `idt_km_topic_unique` на `(student_id, discipline_id, topic, COALESCE(subtopic, ''))` — обходит nullable `subtopic` в обычном `unique()`.
+> **Ключ (P0.6/F-26, §0.5 п. 6).** `ALTER TABLE idt_knowledge_map ADD CONSTRAINT idt_km_topic_unique UNIQUE NULLS NOT DISTINCT (student_id, discipline_id, topic, subtopic)`. Прежняя функциональная форма `COALESCE(subtopic, '')` исполнима (колонка строковая), но именно с неё был скопирован неисполнимый uuid-вариант `jrn_parent_digest` (§3.13) — обе приведены к одной конвенции. Семантическая разница названа: `COALESCE` склеивал `NULL` и пустую строку, `NULLS NOT DISTINCT` различает их и склеивает только `NULL` с `NULL` (пустая тема ≠ отсутствие темы).
 
 #### `idt_school_staff`
 *(миграция `2026_06_17_000320_create_idt_school_staff_table.php`, резолв `(new SchoolStaff)->getTable()`)*
@@ -1017,6 +1386,10 @@ AzGuard.
 | `updated_at` | timestamp | — |
 
 > Примечание: `unique(user_id, school_id)` — `idt_school_staff_user_school_unique`.
+>
+> **Связывающий CHECK состояния (P0.6/F-22, §0.5 п. 4).** `is_active` — носитель
+> состояния, `fired_at` — дата факта; рассинхрон запрещён структурно:
+> `CHECK (is_active = (fired_at IS NULL))`.
 
 #### `idt_class_subjects`
 *(миграция `2026_06_17_000330_create_idt_class_subjects_table.php`, резолв `(new ClassSubject)->getTable()`)*
@@ -1049,18 +1422,34 @@ AzGuard.
 | `created_at` | timestamp | — |
 | `updated_at` | timestamp | *(F-70 — полные `timestamps`)* |
 
-> **Ключи.** `unique(student_id, class_id)` — `idt_enrollments_student_class_unique`
-> (форма унаследована от снесённой миграции). **Безусловный ключ противоречит инв. 9**
-> (close+open вместо UPDATE делает повторное членство в том же классе новой строкой) —
-> F-33 `[Blocker]`; **форму ключа замораживает `P0.6`** (директива: партиальный
-> `unique(student_id, class_id) WHERE is_active=true`), этот item её не решает.
-> Основание «as-is-колонки не меняются» (§1 «не меняется, опора») как аргумент СНЯТО
-> греенфилдом (F-60): менять ключ теперь можно, вопрос только в том, какой он.
+> **Ключи (форма заморожена `P0.6`/F-33, §0.5 п. 6).** Безусловный
+> `unique(student_id, class_id)` СНЯТ: он делал физически невозможным повторное
+> членство в ТОМ ЖЕ классе (академотпуск → возврат), которого требует инв. 9
+> (close+open, `UPDATE` запрещён), и вынуждал канон разрешать reuse-UPDATE в
+> DP-01 §2.1 — то есть стирать эпизод отсутствия. Целевая форма:
+>
+> ```sql
+> CREATE UNIQUE INDEX idt_enrollments_student_class_active_uniq
+>   ON idt_student_enrollments (student_id, class_id) WHERE is_active;
+> ```
+>
+> Закрытые строки (`is_active = false`) вне индекса — история цикла membership'ов
+> сохраняется целиком. Зависимость, которую требовалось проверить перед снятием
+> ключа (Code Guidance `P0.6` §3): от него зависели инв. 9 (получает исполнимость,
+> а не теряет), инв. 75 (форма не меняется — ключ был и остаётся партиальным по
+> `is_active`) и ребро `Left → Active` FSM DP-01 §2.1 (переписано этим же item'ом
+> на INSERT). Иных потребителей у ключа нет — эскалация не требуется.
 >
 > **Enforcement инв. 75 (D12):** partial unique
 > `unique(student_id, school_id) WHERE is_active=true` — **в первичной миграции
 > таблицы** (F-29: partial unique инв. 75/92/85 вносятся сразу, а не отложенной
 > дельтой поверх «неизменяемого as-is»).
+>
+> **Один носитель состояния (P0.6/F-22, §0.5 п. 4).** `is_active` — носитель (на
+> нём оба партиальных ключа), `left_at` — дата факта закрытия. Рассинхрон
+> запрещён структурно: `CHECK (is_active = (left_at IS NULL))` — иначе сервис,
+> проставивший `left_at` без сброса `is_active`, оставляет слот занятым при
+> отсутствии реального членства.
 
 #### `idt_parent_links`
 *(миграция `2026_06_17_000350_create_idt_parent_links_table.php`, резолв `(new ParentLink)->getTable()`)*
@@ -1441,6 +1830,22 @@ guard-условиях retention-purge.
 | `updated_at` | timestamp | — |
 
 > Примечание: частичный индекс `ai_crisis_events_unreviewed_idx` на `(detected_at) WHERE reviewed_at IS NULL` — очередь ручного ревью (SLA ≤24ч).
+>
+> **Тройной указатель источника — XOR + индекс (P0.6/F-28, §0.5 п. 7).** Три
+> nullable-колонки без связывающего правила допускали строку, у которой заполнены
+> оба носителя ссылки (или ни одного при заданном типе), а по `source_ref` не было
+> индекса вовсе — «все кризис-сигналы по объекту SocKit» вырождалось в seq scan:
+>
+> ```sql
+> ALTER TABLE ai_crisis_events ADD CONSTRAINT ai_crisis_events_source_xor CHECK (
+>   (source_type IS NULL AND source_id IS NULL AND source_ref IS NULL)
+>   OR (source_type IS NOT NULL AND ((source_id IS NULL) <> (source_ref IS NULL)))
+> );
+> CREATE INDEX ai_crisis_events_source_ref_idx ON ai_crisis_events (source_type, source_ref);
+> ```
+>
+> Первая ветвь CHECK'а сохраняет легальное состояние «кризис из урока» (источника
+> за пределами урока нет вовсе), вторая требует ровно один заполненный носитель.
 
 #### `lsn_events`
 *(миграция `2026_06_17_000535_create_lsn_events_table.php`, резолв `(new LessonEvent)->getTable()`)*
@@ -1673,8 +2078,29 @@ Code Guidance item'а требует по каждому отдельного в
 `unique(bell_schedule_id, number)`
 
 **sch_timetable_entries** — недельная сетка: класс×предмет×слот
-`school_id → org_schools · class_id → org_classes · class_subject_id → idt_class_subjects · weekday smallint (1–7) · period_id → sch_periods · room_id? → org_rooms · teacher_id? → users (override учителя class_subjects) · week_parity str(10)=any (any/odd/even) · valid_from date · valid_to date? · is_active bool=true · ts`
+`school_id → org_schools · class_id → org_classes · class_subject_id → idt_class_subjects · weekday smallint (1–7) · period_id → sch_periods · room_id? → org_rooms · teacher_id? → users (override учителя class_subjects) · week_parity str(10)=any (any/odd/even) · valid_from date · valid_to date? · ts`
 `index(class_id, weekday) · index(school_id, weekday)`
+**P0.6/F-22 (§0.5 п. 4):** колонка `is_active` СНЯТА — строка живёт периодом,
+носитель состояния один: `valid_to IS NULL`. Два носителя расходились молча
+(запись «отключена» через `is_active=false` не закрывала период и продолжала
+конфликтовать по темпоральному ключу).
+**P0.6/F-23 (§0.5 п. 5) — темпоральные ключи:**
+```sql
+ALTER TABLE sch_timetable_entries ADD CONSTRAINT sch_timetable_entries_range
+  CHECK (valid_to IS NULL OR valid_to > valid_from);
+ALTER TABLE sch_timetable_entries ADD CONSTRAINT sch_timetable_entries_no_overlap
+  EXCLUDE USING gist (
+    class_subject_id WITH =, weekday WITH =, period_id WITH =, week_parity WITH =,
+    daterange(valid_from, valid_to, '[)') WITH &&
+  );
+CREATE UNIQUE INDEX sch_timetable_entries_open_uniq
+  ON sch_timetable_entries (class_subject_id, weekday, period_id, week_parity)
+  WHERE valid_to IS NULL;
+```
+Ключ перекрытия — «одно преподавание в одном слоте», а НЕ «один кабинет/учитель
+в одном слоте»: конфликты кабинета и учителя суть инв. 13/14, их предикат
+переформулирует `P0.8`/F-42 (пересечение интервалов `sch_periods`, а не
+равенство `period_id`) — здесь они намеренно не выражаются.
 
 **sch_lesson_changes** — точечные изменения дня: отмена/замена/перенос/добавление
 `school_id → org_schools · date date · timetable_entry_id? → sch_timetable_entries · change_type str(20) (cancelled/substituted/room_changed/moved/added) · moved_to_date date? (только при change_type=moved, DP-02 D-2 — дата, куда переносится) · substitute_teacher_id? → users · room_id? → org_rooms · period_id? → sch_periods · class_subject_id? → idt_class_subjects (для added) · comment str? · created_by → users · ts`
@@ -1702,6 +2128,23 @@ AI никогда не пишет сюда — его предложение ж�
 `school_id → org_schools · student_id → users · class_subject_id → idt_class_subjects · class_session_id? → jrn_class_sessions · assignment_id? → lsn_assignments · submission_id? → jrn_submissions · term_id? → org_terms · mark_kind str(20) (current/homework/test/quiz/term/year/exam) · value str(10) · numeric_value decimal(6,2)? (для агрегатов) · scale_id → jrn_grade_scales · category_id? → jrn_grade_categories · weight decimal(5,2)=1 · comment str? · graded_by → users · source str(10)=manual (manual/ai_confirmed) · ai_task_id? → ai_tasks · corrects_mark_id? → jrn_marks self-FK (DP-03 D-1 — append-only коррекция, инв. 19) · ts`
 `index(student_id, class_subject_id, term_id) · index(class_session_id) · index(school_id, class_subject_id, term_id, student_id) · index(school_id, created_at)`
 **P0.4/F-2:** два новых индекса покрывают терм-агрегацию (расчёт итоговых по `class_subject_id`+`term_id`, инв. 21–23) и школьные агрегаты витрины `jrn_school_analytics_daily` (§3.13) — по вердикту судей исходные индексы покрывали только «журнал одного урока» через `class_session_id`, не терм/школьный срез.
+**P0.6/F-32 (§0.5 п. 8) — цепочка коррекции не ветвится.** Без ключа две почти
+одновременные коррекции одной оценки давали два листа, и «действующая оценка»
+(инв. 19) становилась множеством: дневник и терм-агрегация видели разные
+значения в зависимости от `ORDER BY`.
+```sql
+CREATE UNIQUE INDEX jrn_marks_correction_uniq
+  ON jrn_marks (corrects_mark_id) WHERE corrects_mark_id IS NOT NULL;
+CREATE UNIQUE INDEX jrn_marks_terminal_uniq
+  ON jrn_marks (student_id, class_subject_id, term_id, mark_kind)
+  NULLS NOT DISTINCT
+  WHERE mark_kind IN ('term','year','exam') AND corrects_mark_id IS NULL;
+ALTER TABLE jrn_marks ADD CONSTRAINT jrn_marks_no_self_correction
+  CHECK (corrects_mark_id IS NULL OR corrects_mark_id <> id);
+```
+**P0.6/F-21 (§0.5 п. 3) — CHECK-домен `mark_kind`** (колонка стала носителем
+предиката партиального индекса выше; список собирается из PHP-enum §4, не
+дублируется вручную): `CHECK (mark_kind IN ('current','homework','test','quiz','term','year','exam'))`.
 
 **jrn_attendance** — посещаемость (Ed-Fi StudentAttendanceEvent)
 `school_id → org_schools · class_session_id → jrn_class_sessions · student_id → users · date date (P0.4/F-11 — денормализована из jrn_class_sessions.date при материализации, тот же паттерн, что school_id) · status str(15) (present/absent/late/excused/remote) · minutes_late smallint? · excuse_type str(20)? (sick/family/school_event/other) · comment str? · marked_by → users · ts`
@@ -1864,8 +2307,9 @@ enforcement — новые host-таблицы выше; инварианты 25
 | `id` | uuid | PK |
 | `school_id` | uuid? | → org_schools |
 | `reporter_id` | uuid? | → users; NULL = AI-агент |
-| `reportable_type`/`reportable_id` | uuidMorphs? | **Живые локальные цели: `users`, `mkt_listings`** (delta-schema-v2 §1.3 №25, DP-13 A-2). Мёртвые цели `msg_messages`/`soc_posts`/`soc_comments` из реестра сняты (F-65): таблиц не существует ни в легаси, ни в целевой схеме — мессенджер это Chatom (D14), соцсеть — SocKit (D4); жалоба на их контент идёт через `reportable_ref` |
-| `reportable_ref` | string(40)? | Строковый ref для контента внешних пакетов — `reportable_type ∈ {chatom_message, sockit_post, sockit_comment}` (id пакета не является локальным uuid Edufy); заполняется ВМЕСТО `reportable_id` (прецедент `msg_channel_meta.chatom_channel_ref`). Ровно один из `reportable_id`/`reportable_ref` заполнен — **форму CHECK и индекс замораживает `P0.6`** (F-28) |
+| `reportable_type` | string(60) | Тип цели жалобы; NOT NULL. **P0.6/F-28:** отдельная колонка, а НЕ часть `uuidMorphs` — хелпер Laravel создаёт пару NOT NULL, при которой «`reportable_ref` вместо `reportable_id`» физически неисполнимо |
+| `reportable_id` | uuid? | **Живые локальные цели: `users`, `mkt_listings`** (delta-schema-v2 §1.3 №25, DP-13 A-2). Мёртвые цели `msg_messages`/`soc_posts`/`soc_comments` из реестра сняты (F-65): таблиц не существует ни в легаси, ни в целевой схеме — мессенджер это Chatom (D14), соцсеть — SocKit (D4); жалоба на их контент идёт через `reportable_ref` |
+| `reportable_ref` | string(40)? | Строковый ref для контента внешних пакетов — `reportable_type ∈ {chatom_message, sockit_post, sockit_comment}` (id пакета не является локальным uuid Edufy); заполняется ВМЕСТО `reportable_id` (прецедент `msg_channel_meta.chatom_channel_ref`) |
 | `reason` | string(20) | spam/bullying/inappropriate/danger/other |
 | `comment` | text? | — |
 | `ai_task_id` | uuid? | → ai_tasks |
@@ -1876,6 +2320,17 @@ enforcement — новые host-таблицы выше; инварианты 25
 | `created_at`/`updated_at` | timestamp | — |
 
 `index(reportable_type, reportable_id)` · `index(school_id, status)`.
+**P0.6/F-28 (§0.5 п. 7) — ровно один носитель ссылки заполнен, и оба
+индексируются:**
+```sql
+ALTER TABLE mod_reports ADD CONSTRAINT mod_reports_target_xor
+  CHECK ((reportable_id IS NULL) <> (reportable_ref IS NULL));
+CREATE INDEX mod_reports_target_ref_idx ON mod_reports (reportable_type, reportable_ref);
+```
+Без этого первая же жалоба на сообщение Chatom падала на `NOT NULL`
+`reportable_id` (форма `uuidMorphs`), а после ослабления колонки до nullable
+запрос «все жалобы на объект пакета» вырождался в seq scan — по `reportable_ref`
+индекса не было.
 
 #### `mod_sanctions`
 
@@ -2095,6 +2550,12 @@ created_at`) — штатный морф-индекс `(notifiable_type, notifia
 Частичный уникальный индекс: `unique(agent_code, subject_type, subject_id) WHERE
 status IN ('queued','running','awaiting_confirmation')` (DP-06 D-3 — не более
 одного нетерминального task'а на subject, инв. 40).
+**P0.6/F-21 (§0.5 п. 3) — CHECK-домен `status`:** колонка несёт предикат ДВУХ
+партиальных индексов (гейт-индекс и ключ инв. 40), поэтому значение вне домена
+молча выпадало бы из обоих — гейт перестал бы видеть резервацию, а инв. 40
+пропустил бы второй нетерминальный прогон.
+`CHECK (status IN ('queued','running','awaiting_confirmation','confirmed','rejected','completed','failed','cancelled'))`
+— список собирается из PHP-enum §4, вторым источником значений не является.
 **P0.4/F-9:**
 - **`input`/`output` вынесены** в отдельную таблицу `ai_task_payloads` (ниже) —
   они были самой тяжёлой частью строки (jsonb VLM/LLM-обменов), раздували
@@ -2228,6 +2689,18 @@ entry_type='consume'` (DP-07 D-1 — инв. 6/46, ровно один consume �
 гонка воркеров невозможна на уровне БД); `unique(account_id, entry_type,
 period_key) WHERE entry_type='plan_grant'` (DP-07 D-2 — идемпотентность
 reset-job'а и plan-change-грантов по `period_key`).
+**P0.6/F-21 (§0.5 п. 3) — CHECK-домен `entry_type`** (колонка несёт предикат двух
+партиальных уникальных индексов выше):
+`CHECK (entry_type IN ('purchase','plan_grant','consume','refund','adjustment','expiry'))`.
+**P0.6/F-20 (§0.5 п. 2) — `ON DELETE` трёх FK, оставленных без политики
+`P0.3`/`P0.5`:** `account_id → bil_credit_accounts` — `RESTRICT` (дефолт
+конвенции; счёт с проводками не удаляется) · `prev_entry_id` (самоссылка) —
+`RESTRICT`: удаление звена рвёт append-only цепь безвозвратно · `subscription_id
+→ subscriptions` — `RESTRICT`: денежный грант без основания хуже, чем отказ
+удаления подписки. Цена последнего названа: если пакет `revoltify/subscriptionify`
+удаляет подписки физически (не проверено — «Граница пакета» §0), его `DELETE`
+упадёт; это желаемое поведение, а несовместимость решается обратным потоком
+через `package-contribution-protocol` (адресат `P0.14`), а не ослаблением FK.
 
 **bil_credit_checkpoints** — точка отсечения реконсиляции (P0.5/F-10; §0.4 п. 4)
 `account_id → bil_credit_accounts · entry_id → bil_credit_entries (проводка, на которой баланс подтверждён) · balance decimal(14,4) (значение balance_after подтверждённой проводки) · entries_count bigint (число проводок счёта до неё включительно — контроль полноты) · verified_at ts · created_at ts`
@@ -2238,6 +2711,11 @@ reset-job'а и plan-change-грантов по `period_key`).
 подчиняется append-only-запрету на UPDATE/DELETE в смысле инв. 2 (устаревшие
 чекпоинты можно физически удалять по окну — они восстановимы пересчётом, в
 отличие от проводок).
+**P0.6/F-20 (§0.5 п. 2) — `ON DELETE` обоих FK: `RESTRICT`.** Направление
+несимметрично и это намеренно: проводка-цель (`entry_id`) не удаляется никогда,
+поэтому `RESTRICT` здесь не ограничение, а страховка от ошибочного `DELETE` по
+леджеру; сам чекпоинт при этом удаляем по окну — удаление чекпоинта ничего не
+ломает, удаление подтверждённой им проводки ломает всё.
 
 **Порядок проводок — по PK `id` (P0.3/F-3).** Колонка `seq bigint generated always
 as identity` снята: её основание («uuid PK не монотонен, `created_at` секундной
@@ -2274,6 +2752,12 @@ reset_interval=month) порождает `plan_grant`-запись; расход
 
 **bil_invoices** — счета (B2B школам, 44/223-ФЗ-закупки — постоплата по счёту)
 `uuidMorphs(customer) (org_schools/tut_registrations/users) · number str(30) unique · status str(10)=draft (draft/issued/paid/cancelled/overdue) · currency char(3)=RUB · amount decimal(14,2) · items jsonb (позиции: подписка/пакет кредитов/white-label) · due_at date? · issued_at ts? · paid_at ts? · ts`
+**P0.6/F-21 (§0.5 п. 3), закрытие `H-9` фазы `P9`:** `CHECK (currency = 'RUB')` —
+продуктовое ограничение единственной валюты платформы (D115); `char(3)=RUB` был
+ДЕФОЛТОМ, а не единственным значением, и при не-RUB инвойсе цена пакета в
+кредитах не определена вовсе. Снятие CHECK'а при исходе `OQ-23`
+«мультивалютность» additive и дёшево; обратное — нет.
+`CHECK (status IN ('draft','issued','paid','cancelled','overdue'))`.
 
 **bil_payments** — платежи + фискализация (54-ФЗ для B2C)
 `invoice_id? → bil_invoices · uuidMorphs(customer) · provider str(30) (yookassa/sbp/bank_transfer/manual) · external_id str? · amount decimal(14,2) · currency char(3)=RUB · status str(10)=pending (pending/succeeded/failed/refunded) · fiscal_receipt jsonb? · paid_at ts? · ts`
@@ -2287,6 +2771,13 @@ WHERE external_id IS NOT NULL` — повторная нотификация п�
 из определения, а не из диалекта. Чтобы «нет external_id» не стало дырой
 идемпотентности у провайдеров, у которых он есть: `CHECK (external_id IS NOT
 NULL OR provider IN ('bank_transfer','manual'))`.
+**P0.6/F-21 (§0.5 п. 3) — CHECK-домены.** Предыдущий CHECK построен на литералах
+`provider`, ключ идемпотентности — партиальный по `external_id`, а инв. 103
+(детектор возврата) — на литерале `status='refunded'`: все три предиката молча
+не срабатывают на значении вне домена. Отсюда:
+`CHECK (provider IN ('yookassa','sbp','bank_transfer','manual'))` ·
+`CHECK (status IN ('pending','succeeded','failed','refunded'))` ·
+`CHECK (currency = 'RUB')` (D115/`OQ-23`/`H-9` — см. `bil_invoices` выше).
 
 ### 3.12 Настройки `set_` (configurability-first, D16)
 
@@ -2422,12 +2913,24 @@ pub_sites) остаются для НЕполитического локальн
 **jrn_parent_digest** — узкий read-model родителя (школьный контур M3/M5/M8,
 отдельно от `parent_dashboards` M7)
 `parent_id → users · student_id → users · school_id? → org_schools · last_mark_at ts? · unread_summaries_count int=0 · open_disputes_count int=0 · pending_homework_count int=0 · latest_summary_id? → ai_lesson_summaries · latest_recommendation_id? → ai_recommendations · updated_at ts`
-Функциональный уникальный индекс `(parent_id, student_id, COALESCE(school_id, ''))`
-(**правка v2-дизайна до первой миграции**, P2 delta-schema-v2 §1.2 №21, DP-09
-D-2 — прецедент `idt_km_topic_unique`; заменяет исходный `unique(parent_id,
-student_id)`): строка per (родитель, ребёнок, школьный контекст), `school_id
-=NULL` — B2C-строка; ребёнок в 2 школах требует 2 school-scoped строк + одну
-B2C-строку (инв. 79).
+**Ключ (P0.6/F-26, §0.5 п. 6).** Строка per (родитель, ребёнок, школьный
+контекст), `school_id=NULL` — B2C-строка; ребёнок в 2 школах требует 2
+school-scoped строк + одну B2C-строку (инв. 79):
+
+```sql
+ALTER TABLE jrn_parent_digest ADD CONSTRAINT jrn_parent_digest_scope_uniq
+  UNIQUE NULLS NOT DISTINCT (parent_id, student_id, school_id);
+```
+
+Прежняя нормативная форма — функциональный индекс
+`(parent_id, student_id, COALESCE(school_id, ''))` (P2 delta-schema-v2 §1.2 №21,
+DP-09 D-2, прецедент `idt_km_topic_unique`) — **физически неисполнима**:
+`school_id` есть `uuid`, `''` к нему не приводится, `CREATE UNIQUE INDEX` падает
+с `invalid input syntax for type uuid: ""` (проверено на PG 16.14, §0.5).
+Прецедент был скопирован со СТРОКОВОЙ колонки `subtopic`, где он исполним.
+Замена сохраняет ровно ту семантику, ради которой вводилась функциональная
+форма: `NULL` школьного контекста конфликтует сам с собой, поэтому двух
+B2C-строк на пару (родитель, ребёнок) не бывает.
 Обновление: сервисный триггер на каждое релевантное событие (mark создан,
 submission returned, summary published) — НЕ nightly-job, родитель ждёт
 актуальность как в M7.
@@ -2492,6 +2995,8 @@ submission returned, summary published) — НЕ nightly-job, родитель �
 `unique(user_id, ministry_id)`. Членство порождает роль чиновника (вердикт
 DP-09/ACCESS §1); `idt_school_staff` непригодна (`school_id` NOT NULL). Close,
 не delete.
+**P0.6/F-22 (§0.5 п. 4):** носитель состояния — `is_active`, `revoked_at` — дата
+факта; связаны структурно: `CHECK (is_active = (revoked_at IS NULL))`.
 
 #### `org_school_ministry_history` — история подчинения школы министерству (новая)
 
@@ -2509,6 +3014,20 @@ DP-09/ACCESS §1); `idt_school_staff` непригодна (`school_id` NOT NULL
 `unique(school_id, valid_from)`. Источник истины периодов подчинения
 (close+open, паттерн инв. 9); `org_schools.ministry_id` (§1) — денорм
 текущего значения (инв. 83).
+**P0.6/F-23 (§0.5 п. 5) — темпоральные ключи.** `unique(school_id, valid_from)`
+не запрещал ни перекрытия периодов, ни двух ОТКРЫТЫХ строк с разных дат:
+«активная строка = `valid_to IS NULL`» жило только словами, и две параллельные
+операции смены подчинения оставляли школу подчинённой двум министерствам
+одновременно — денорм `org_schools.ministry_id` становился произвольным, а
+`gov_ministry_school_stats_daily` задваивал школу в двух юрисдикциях.
+```sql
+ALTER TABLE org_school_ministry_history ADD CONSTRAINT org_school_ministry_history_range
+  CHECK (valid_to IS NULL OR valid_to > valid_from);
+ALTER TABLE org_school_ministry_history ADD CONSTRAINT org_school_ministry_history_no_overlap
+  EXCLUDE USING gist (school_id WITH =, daterange(valid_from, valid_to, '[)') WITH &&);
+CREATE UNIQUE INDEX org_school_ministry_history_open_uniq
+  ON org_school_ministry_history (school_id) WHERE valid_to IS NULL;
+```
 
 #### `gov_ministry_school_stats_daily` — дашборд чиновника, read-model (новая)
 
@@ -2620,6 +3139,9 @@ history`); `ministry_id` в строке = снапшот подчинения �
 `index(club_id, is_active)` · `index(user_id)`. Право вести секцию порождается
 членством (канон ACCESS §1, инв. 87); внешний руководитель без
 `idt_school_staff`.
+**P0.6/F-22 (§0.5 п. 4):** носитель состояния — `is_active` (на нём индекс),
+`ended_at` — дата факта; связаны структурно:
+`CHECK (is_active = (ended_at IS NULL))`.
 
 #### `org_club_members` — членство ученика в секции (новая)
 
@@ -2632,17 +3154,30 @@ history`); `ministry_id` в строке = снапшот подчинения �
 | `status` | string(15) = pending | pending/active/left/rejected/removed |
 | `joined_at` | timestamp? | — |
 | `left_at` | timestamp? | — |
-| `is_active` | boolean = true | — |
 | `created_by` | uuid | → users |
 | `reason` | string(200)? | **additive, P3 `99_PROCESS_COVERAGE.md` §4 FSM-06 №1** — причина отклонения/исключения, родителю в уведомление |
 | `created_at`/`updated_at` | timestamp | — |
 
-`index(club_id, status)` · `index(student_id, is_active)`. Членство-история
+`index(club_id, status)` · `index(student_id, status)`. Членство-история
 close+open (инв. 9). БЕЗ безусловного `unique(club_id, student_id)` —
-повторная запись (новый цикл членства) = новая строка. **Вердикт enforcement
-инв. 85 (P6.3, D12):** partial unique `unique(club_id, student_id) WHERE
-is_active=true` — единственность АКТИВНОГО членства на уровне БД, закрытые
-строки (`is_active=false`) вне индекса, совместимо с close+open.
+повторная запись (новый цикл членства) = новая строка.
+**P0.6/F-22 (§0.5 п. 4) — колонка `is_active` СНЯТА:** состояние кодировалось
+дважды (`status` И `is_active`) без связывающего правила, а partial-unique
+инв. 85 строился на `is_active`, тогда как у соседней `idt_school_enrollments`
+тот же по смыслу ключ строился на `status` — сервис исключения, писавший
+`status='removed'` без сброса `is_active`, оставлял строку активной в индексе.
+Носитель один — `status`.
+**Вердикт enforcement инв. 85 (P6.3, D12), форма ключа обновлена `P0.6`:**
+```sql
+ALTER TABLE org_club_members ADD CONSTRAINT org_club_members_status_domain
+  CHECK (status IN ('pending','active','left','rejected','removed'));   -- F-21, §0.5 п. 3
+CREATE UNIQUE INDEX org_club_members_open_uniq
+  ON org_club_members (club_id, student_id) WHERE status IN ('pending','active');
+```
+Границы предиката выбраны намеренно: `pending` ЗАНИМАЕТ слот (висящая заявка,
+ждущая родительского одобрения, не должна допускать вторую — тот же приём, что у
+инв. 92, где слот занимает `academic_leave`); `left`/`rejected`/`removed` —
+вне индекса, повторный цикл членства возможен.
 
 #### `org_club_schedules` — недельная сетка секции (новая)
 
@@ -2657,12 +3192,34 @@ is_active=true` — единственность АКТИВНОГО членст
 | `place` | string? | внешкольная |
 | `valid_from` | date | — |
 | `valid_to` | date? | — |
-| `is_active` | boolean = true | — |
 | `created_at`/`updated_at` | timestamp | — |
 
 `index(club_id, weekday)`. Собственная лёгкая сетка в абсолютном времени —
 reuse `sch_timetable_entries` доказанно несовместим (4 NOT NULL FK на класс/
 предмет/слот/школу).
+**P0.6/F-22 (§0.5 п. 4):** колонка `is_active` СНЯТА — строка живёт периодом,
+носитель состояния один: `valid_to IS NULL`.
+**P0.6/F-23 + уточнение F-27 (§0.5 п. 5/п. 6) — темпоральные ключи.** У таблицы
+не было НИ ОДНОГО уникального ключа (только `index(club_id, weekday)`) — это,
+а не «unique на nullable», и есть её дефект (формулировка F-27 в этой части
+неточна, подтверждено судьёй и перепроверено исполнителем). Перекрытие здесь
+двумерное: время суток И период действия.
+```sql
+ALTER TABLE org_club_schedules ADD CONSTRAINT org_club_schedules_time
+  CHECK (ends_at > starts_at);
+ALTER TABLE org_club_schedules ADD CONSTRAINT org_club_schedules_range
+  CHECK (valid_to IS NULL OR valid_to > valid_from);
+ALTER TABLE org_club_schedules ADD CONSTRAINT org_club_schedules_no_overlap
+  EXCLUDE USING gist (
+    club_id WITH =, weekday WITH =,
+    timerange(starts_at, ends_at, '[)') WITH &&,
+    daterange(valid_from, valid_to, '[)') WITH &&
+  );
+```
+`timerange` — пользовательский range-тип (`CREATE TYPE timerange AS RANGE
+(subtype = time)`, §0.5 «инфраструктура»): встроенного range для `time` в
+PostgreSQL нет. Смежные занятия (`15:00–16:30` и `16:30–18:00`) перекрытием не
+считаются — граница `'[)'`.
 
 #### `org_club_sessions` — занятие секции (новая)
 
@@ -2727,16 +3284,27 @@ enrollments`, §1) — инв. 91.
 | `exit_basis` | string(30)? | transfer/graduation/parent_decision/family_education/unknown/other/**school_decision** (additive, P3 FSM-04 §7 №3 — 273-ФЗ ст.61; `EnrollmentExitBasis`, финал P6.3, additive-расширяем) |
 | `exit_order_ref` | string(100)? | — |
 | `left_at` | date? | — |
-| `is_active` | boolean = true | — |
 | `created_at`/`updated_at` | timestamp | — |
 
-`index(student_id, is_active)` · `index(school_id, status)`. БЕЗ безусловного
+`index(student_id, status)` · `index(school_id, status)`. БЕЗ безусловного
 `unique(student_id, school_id)` — повторное зачисление (новый эпизод) = новая
 строка. **Enforcement инв. 92 (D12):** partial unique
 `unique(student_id, school_id) WHERE status IN ('active','academic_leave')` —
 единственность строки «активна ИЛИ в академотпуске» на уровне БД (`left`-строки
 вне индекса), совместимо с close+open; **вносится в первичную миграцию таблицы**
 (F-29), а не отложенной дельтой.
+**P0.6/F-22 (§0.5 п. 4) — колонка `is_active` СНЯТА:** носитель состояния один —
+`status` (на нём partial unique инв. 92). Прежняя пара расходилась молча:
+отчисление писало `status='left'` без сброса `is_active` (или наоборот),
+освобождая слот partial-unique при живом членстве.
+**P0.6/F-21 (§0.5 п. 3) — CHECK-домены** (значения `status` суть предикат
+инв. 92; список собирается из `SchoolEnrollmentStatus`, §4):
+```sql
+ALTER TABLE idt_school_enrollments ADD CONSTRAINT idt_school_enrollments_status_domain
+  CHECK (status IN ('active','academic_leave','left'));
+ALTER TABLE idt_school_enrollments ADD CONSTRAINT idt_school_enrollments_state_sync
+  CHECK ((status = 'left') = (left_at IS NOT NULL));
+```
 
 > **Backfill снят (F-64, D1 греенфилд).** Прежняя редакция несла подраздел
 > «Backfill-спека `idt_school_enrollments`» — восстановление школьного контингента по
@@ -2787,6 +3355,18 @@ enrollment-строками); членств не порождает (инв. 95
 
 `index(enrollment_id)`. Append-only: второй отпуск не затирает историю
 первого; продление = UPDATE `planned_until` + audit_log.
+**P0.6/F-23 (§0.5 п. 5) — темпоральные ключи.** Единственный `index(enrollment_id)`
+не запрещал ни двух ОТКРЫТЫХ отпусков одного членства, ни перекрытия закрытых
+эпизодов. Диапазон строится по ФАКТУ (`starts_at`..`ended_at`), а не по плану
+(`planned_until` — намерение, продлеваемое UPDATE'ом, ключом быть не может):
+```sql
+ALTER TABLE idt_enrollment_leaves ADD CONSTRAINT idt_enrollment_leaves_range
+  CHECK (ended_at IS NULL OR ended_at > starts_at);
+ALTER TABLE idt_enrollment_leaves ADD CONSTRAINT idt_enrollment_leaves_no_overlap
+  EXCLUDE USING gist (enrollment_id WITH =, daterange(starts_at, ended_at, '[)') WITH &&);
+CREATE UNIQUE INDEX idt_enrollment_leaves_open_uniq
+  ON idt_enrollment_leaves (enrollment_id) WHERE ended_at IS NULL;
+```
 
 ### 3.17 Координатор-таблицы процессов (M14; волна EDUFY-2 P3, `99_PROCESS_COVERAGE.md` §4)
 
@@ -2902,6 +3482,10 @@ Delta-candidates «новая таблица», не optional). Имена пр�
 `index(status, published_at)`. Товарная обёртка курса: «учебный объект ≠
 товар» (донор Stepik/Udemy, RAG:✅ P1.7); каталожная витрина — read-model
 поверх, не здесь.
+**P0.6/F-21 (§0.5 п. 3):** `CHECK (currency = 'RUB')` — продуктовое ограничение
+единственной валюты платформы (D115/`OQ-23`/`H-9`); `CHECK (age_to IS NULL OR
+age_from IS NULL OR age_to >= age_from)` — возрастная вилка листинга есть
+аргумент guard'а FSM-03, читающего `users.birth_date` (§0.5 п. 1).
 
 #### `mkt_submissions` — заявка на публикацию (новая)
 
@@ -2921,6 +3505,8 @@ Delta-candidates «новая таблица», не optional). Имена пр�
 `index(listing_id, created_at)` · `index(status)`. Частичный unique:
 `unique(listing_id) WHERE status IN ('submitted','prescreen','in_review',
 'changes_requested')`. FSM-объект для P3; премодерация обязательна (инв. 100).
+**P0.6/F-21 (§0.5 п. 3) — CHECK-домен носителя предиката этого ключа:**
+`CHECK (status IN ('submitted','prescreen','in_review','changes_requested','approved','rejected','withdrawn'))`.
 **Отклонённый кандидат** (P6.2 решение, YAGNI): версионирование публикуемого
 контента курса (снапшот/версия при `course.publish`, FSM-03 №1) — источник
 помечает «на вырост, P6 решает» — не вводится (не введено конкретной DDL-
@@ -2958,6 +3544,13 @@ Delta-candidates «новая таблица», не optional). Имена пр�
 этим), `refunded`/`revoked` — тоже (после возврата покупка возможна снова).
 Разведение buyer/student — следствие детской платформы; транзакционный слой —
 reuse `bil_invoices`/`bil_payments` без дельты.
+**P0.6/F-21 (§0.5 п. 3):** `CHECK (status IN ('pending','paid','refunded','revoked'))`
+— колонка несёт предикат партиального ключа выше и предикат детектора инв. 104;
+`CHECK (currency = 'RUB')` (D115/`OQ-23`/`H-9`).
+**P0.6/F-19 (§0.5 п. 1):** «покупатель — только взрослый» (инв. 98) читает
+`users.birth_date` покупателя на `paid_at`; `birth_date IS NULL` ⇒ покупка
+запрещена (deny-by-default). CHECK'ом это не выражается (кросс-табличный
+предикат) — механизм остаётся сервисным, но его АРГУМЕНТ теперь существует.
 
 #### `mkt_live_sessions` — live-занятие (новая)
 
@@ -3009,6 +3602,17 @@ entry_type='payout'` (идемпотентность выплаты по вне�
 инв. 105).
 Append-only по образцу `bil_credit_entries` (инв. 2/99); кредитный леджер не
 reuse-ится (другая валюта/держатели).
+**P0.6/F-21 (§0.5 п. 3) — CHECK-домены** (`entry_type` несёт предикат ТРЁХ
+партиальных уникальных индексов выше, `currency` — продуктовое ограничение
+D115/`OQ-23`/`H-9`):
+`CHECK (entry_type IN ('sale_income','refund_reversal','payout','adjustment'))` ·
+`CHECK (currency = 'RUB')` · `CHECK ((entry_type = 'payout') = (payout_reference_key IS NOT NULL))`
+— последний закрывает третий носитель того же класса: ключ идемпотентности
+выплаты пуст у не-выплат и обязан быть заполнен у выплат, иначе
+`unique(author_profile_id, payout_reference_key) WHERE entry_type='payout'`
+молча пропускает дубль (`NULL ≠ NULL`).
+**P0.6/F-20 (§0.5 п. 2):** `ON DELETE` самоссылки `prev_entry_id` — `RESTRICT`
+(удаление звена рвёт append-only цепь безвозвратно).
 
 **Валюта — колонка леджера, а не допущение (P0.5/F-25, §0.4 п. 5).**
 `mkt_listings.currency`/`mkt_purchases.currency` объявлены `char(3)` с дефолтом
@@ -3110,6 +3714,9 @@ per валюта: «выплатить баланс автора» без ука
    проверяется сервисом publish/promotion в момент перехода `soc_posts.status →
    published` внутри community с `visibility=public`, для каждого id в
    `depicted_student_ids` и для `about_student_id` (kind=achievement).
+   **Носитель возраста (P0.6/F-19, §0.5 п. 1):** `users.birth_date`; возраст
+   вычисляется на `published_at`, а не «на сегодня»; `birth_date IS NULL` ⇒
+   гейт закрыт. Порог совершеннолетия числом здесь не задаётся — `OQ-3`/`P0.13`.
 5. `ai_tasks.confirm_required=true` → доменное действие не исполняется до
    `confirmed`; агент с autonomy=confirm не может создать task с confirm_required=false.
 6. Каждый `ai_tasks(completed)` с `credits_cost>0` имеет ровно одну `consume`-запись.
@@ -3131,6 +3738,12 @@ per валюта: «выплатить баланс автора» без ука
    ВСЕГДА close старой строки (`left_at`/`is_active=false`) + open новой
    (новый `class_id`); `UPDATE class_id` на существующей строке запрещён
    (ломает историческую целостность `jrn_*`).
+   **Стал исполнимым `P0.6`/F-33 (§0.5 п. 6):** безусловный
+   `unique(student_id, class_id)` снят и заменён партиальным
+   `WHERE is_active` — возврат в ТОТ ЖЕ класс после академотпуска теперь
+   INSERT новой строки, а не reuse старой; ребро reuse-UPDATE убрано из
+   FSM DP-01 §2.1. До этой правки канон требовал close+open и одновременно
+   физически его запрещал.
 10. «Текущее» состояние `idt_consents` — строка с максимальным
     `(granted_at, id)` в группе `(student_id, type[, school_id])`;
     единственный источник истины — факт INSERT (append-only канон), отзыв —
@@ -3178,6 +3791,10 @@ per валюта: «выплатить баланс автора» без ука
     `corrects_mark_id`, указывающим на исправляемую; исходная строка не
     подвергается UPDATE/DELETE. «Действующая» оценка — последняя строка
     цепочки коррекции, не являющаяся сама предметом более поздней коррекции.
+    **Однозначность «последней» обеспечена структурно (P0.6/F-32, §0.5 п. 8):**
+    `unique(corrects_mark_id) WHERE corrects_mark_id IS NOT NULL` — цепочка не
+    ветвится, лист ровно один; без ключа предикат возвращал МНОЖЕСТВО при двух
+    почти одновременных коррекциях одной оценки.
 20. `jrn_marks(source=ai_confirmed)` создаётся АТОМАРНО с переходом
     `jrn_submissions(teacher_reviewed → returned)` в одной транзакции сервиса;
     сервис обязан проверить `ai_tasks.status=confirmed` для указанного
@@ -3213,6 +3830,9 @@ per валюта: «выплатить баланс автора» без ука
     возрасту ЦЕЛИ переписки перед разрешением `write`; для
     `msg.teacher_student_dm_min_age_years` платформенный floor (10 лет) —
     школа не может опустить ниже.
+    **Носитель возраста (P0.6/F-19, §0.5 п. 1):** `users.birth_date` строки-ЦЕЛИ
+    (целью может быть и взрослый — поэтому носитель на `users`, а не на
+    ученическом профиле); `birth_date IS NULL` ⇒ `write` не разрешается.
 29. `msg_messages.deleted_at` (мягкое удаление отправителем, скрывает контент
     от ВСЕХ включая отправителя, tombstone) и `moderation_status=hidden`
     (аудируемое скрытие модератором, контент сохраняется для разбора/санкций)
@@ -3247,6 +3867,9 @@ per валюта: «выплатить баланс автора» без ука
 37. Членство (`soc_community_members`) несовершеннолетнего в community
     `kind∈{club, subject}` требует активного `idt_consents(social_participation)`;
     отсутствие — заявка не может перейти в `active` до согласия.
+    **Носитель возраста (P0.6/F-19, §0.5 п. 1):** `users.birth_date` вступающего,
+    возраст — на дату перехода заявки в `active`; `birth_date IS NULL` ⇒ гейт
+    закрыт.
 38. `soc_reactions`/`soc_comments` наследуют `moderation_status`-контракт
     родителя (пост скрыт → реакции/комментарии визуально скрываются вместе с
     постом, без отдельного enforcement на уровне каждой реакции).
@@ -3434,6 +4057,8 @@ per валюта: «выплатить баланс автора» без ука
     входит в периметр инв. 80.
 98. Покупатель (`mkt_purchases.buyer_id`) — только взрослый; доступ ребёнку
     (`student_id`) назначается покупателем.
+    **Носитель возраста (P0.6/F-19, §0.5 п. 1):** `users.birth_date` покупателя,
+    возраст — на `paid_at`; `birth_date IS NULL` ⇒ покупка запрещена.
 99. Деньги маркетплейса — append-only (`mkt_author_ledger`);
     `commission_rate` фиксируется в момент оплаты (`mkt_purchases`).
     **Уточнения P0.5/F-6/F-25:** счёт автора — пара
@@ -3447,6 +4072,9 @@ per валюта: «выплатить баланс автора» без ука
 101. Live с несовершеннолетним — обязательная запись
      (`mkt_live_sessions.recording_required=true`) + consent
      `marketplace_live_participation`.
+     **Носитель возраста (P0.6/F-19, §0.5 п. 1):** `users.birth_date` участника
+     (`mkt_purchases.student_id`), возраст — на `mkt_live_sessions.starts_at`;
+     `birth_date IS NULL` ⇒ переход в `live` запрещён.
 102. Снятие листинга не отменяет купленный доступ (исключение —
      safety-removal явным `mkt_purchases.status=revoked`).
 
@@ -3491,13 +4119,13 @@ deprecated-полями** (F-29/F-99): структурное решение «�
 | 76 | инвариант-тест схемы | `idt_student_profiles` НЕ имеет колонок `school_id`/`region_id`/`grade` — структурная защита вместо статического линтера (F-29/F-99: в greenfield колонки не создаются, читать нечего) |
 | 77 | сервис | Агрегатор карты знаний/AI-профиля скоупирует кросс-школьный вывод только суммарным агрегатом, в рамках консентов читающего контекста |
 | 78 | инвариант-тест схемы | `ai_tasks` — ровно одно из полей платящего контекста (`school_id`/B2C-держатель) заполнено на строке (schema-тест на XOR) |
-| 79 | unique index (функциональный, уже заложен §3.13) | `jrn_parent_digest(parent_id, student_id, COALESCE(school_id, ''))` |
+| 79 | unique index (форма исправлена `P0.6`/F-26, §3.13) | `jrn_parent_digest` — `UNIQUE NULLS NOT DISTINCT (parent_id, student_id, school_id)`. Прежняя функциональная форма `COALESCE(school_id, '')` физически неисполнима на uuid-колонке (`invalid input syntax for type uuid: ""`) |
 | 80 | сервис (80а) + линтер периметра (80б) | 80а: query-scope guard — `gov_*`-агрегаты читают ТОЛЬКО school-scoped источники; 80б: grep-тест периметра (`tut_*`, `crs_*`-прогресс B2C, `ai_*` c `school_id=NULL`, B2C-`bil_`-держатели, `idt_knowledge_map`, `idt_student_profiles`, весь `mkt_*` — §3.2 delta-schema-v2) против кода `gov_*` |
 | 81 | каталог-тест роли | Permission-набор роли чиновника ⊆ `{gov.*.view}` — write-грантов нет ни одного |
 | 82 | инвариант-тест схемы | Allowlist колонок `gov_ministry_school_stats_daily`/`gov_school_contingent_snapshots` — только числовые агрегаты/справочные ID, PII-колонок несовершеннолетнего нет |
-| 83 | сервис + unique index (уже заложен §3.14) | Единая точка смены подчинения (close+open транзакция) поверх `org_school_ministry_history(school_id, valid_from)` |
+| 83 | сервис + exclusion constraint + partial unique (форма усилена `P0.6`/F-23, §3.14) | Единая точка смены подчинения (close+open транзакция) поверх `org_school_ministry_history(school_id, valid_from)`; гарантию «одно министерство на дату» держит `EXCLUDE USING gist (school_id WITH =, daterange(valid_from, valid_to, '[)') WITH &&)` + `unique(school_id) WHERE valid_to IS NULL`, а не дисциплина сервиса |
 | 84 | сервис | Построение `gov_*`-витрин фильтрует школы ТОЛЬКО по активной на дату строке `org_school_ministry_history` (join, не LEFT JOIN) |
-| 85 | partial unique index | `org_club_members(club_id, student_id) WHERE is_active=true` — **в первичной миграции таблицы** (F-29), см. также §3.15 |
+| 85 | partial unique index (предикат перенесён на `status` — `P0.6`/F-22, §3.15) | `org_club_members(club_id, student_id) WHERE status IN ('pending','active')` — **в первичной миграции таблицы** (F-29). Колонка `is_active` снята: состояние кодировалось дважды, и предикат этого ключа расходился с предикатом инв. 92 у соседней таблицы того же класса |
 | 86 | сервис | Активация членства несовершеннолетнего проверяет `set_values(clubs.enrollment_parent_approval)` до перехода `status→active` |
 | 87 | сервис | Право вести секцию резолвится через активную строку `org_club_staff`, отдельного permission-гранта нет |
 | 88 | сервис | Материализация `org_club_sessions` — тот же идемпотентный паттерн, что `jrn_class_sessions` (инв. 15/16) |
