@@ -102,20 +102,26 @@ sources:
 
 ### P0.4 — Нефункциональный фундамент: партиционирование, retention, индексы, витрины
 
-| Находка | Сев. | Верификация | Где | Что менять (дословно из аудита) |
-|:--|:--|:--|:--|:--|
-| F-1 | Blocker | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1089 | Зафиксировать PARTITION BY RANGE(ts) недельной гранулярности + detach-drop retention с момента создания таблицы, а не как Could-пул Ф3 |
-| F-2 | Blocker | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1243 | Добавить (school_id, class_subject_id, term_id, student_id) и (school_id, created_at) в индексы jrn_marks |
-| F-4 | Blocker | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1112 | Ввести PARTITION BY RANGE(created_at) + колонку school_id + set_-ключ retention для audit_log |
-| F-7 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1537 | Приписать notifications модулю Notifications, добавить set_-ключ retention и партиционирование по created_at |
-| F-8 | Major | CONFIRMED | `plans/EDUFY-2/root/10_design/domains/DP-08_cross-cutting.md`:206 | Partial index (notifiable_id, created_at) WHERE read_at IS NULL AND delivered_in_digest=false + джиттер окна отправки |
-| F-9 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1556 | Добавить индекс (status, started_at), вынести input/output в отдельную payload-таблицу, разделить контур prescreen и подтверждаемых задач, партиционировать по created_at |
-| F-11 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1247 | Денормализовать date в jrn_attendance, добавить индексы (school_id,date); заменить unique на UNIQUE NULLS NOT DISTINCT либо sentinel period_id |
-| F-12 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1716 | Зафиксировать инкрементальный контракт витрин: пересчёт только за D-1 + отдельный backfill-режим, SLA свежести |
-| F-13 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1532 | Добавить индекс (expires_at)/(created_at,kind) и материализовать guard-признак на строке файла |
-| F-14 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1255 | Добавить индексы (student_id, status) и (assignment_id, status) |
-| F-17 | Minor | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1370 | Задать retention-окно (~30 дней) + индекс/партиции по created_at |
-| F-18 | Minor | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:73 | Дописать контракт кэша резолвера: ключ, TTL, обязательная инвалидация в транзакции записи set_values |
+> **Статус исполнения дописан `P0.4` (2026-08-07).** 12/12 находок внесены в
+> канон. Одно осознанное отклонение от буквального текста F-9: партиционируется
+> НЕ `ai_tasks` (входящие FK из восьми таблиц, пять вне `Files` item'а), а
+> новая `ai_task_payloads`, куда вынесены `input`/`output` — §0.3 БД-спеки
+> несёт полное обоснование.
+
+| Находка | Сев. | Верификация | Где | Что менять (дословно из аудита) | Статус P0.4 |
+|:--|:--|:--|:--|:--|:--|
+| F-1 | Blocker | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1089 | Зафиксировать PARTITION BY RANGE(ts) недельной гранулярности + detach-drop retention с момента создания таблицы, а не как Could-пул Ф3 | ✅ внесено — `PARTITION BY RANGE(ts)` понедельно, PK составной `(id,ts)`, retention `set_`-ключ `ai.lsn_events_retention_days` (90 дн., §0.3/§1) |
+| F-2 | Blocker | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1243 | Добавить (school_id, class_subject_id, term_id, student_id) и (school_id, created_at) в индексы jrn_marks | ✅ внесено — оба индекса добавлены в §3.3 `jrn_marks`, исходные два сохранены |
+| F-4 | Blocker | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1112 | Ввести PARTITION BY RANGE(created_at) + колонку school_id + set_-ключ retention для audit_log | ✅ внесено — колонка `school_id`, `PARTITION BY RANGE(created_at)` помесячно, `set_`-ключ `audit.retention_days` (платформенный минимум 1095 дн. = ФЗ-152) |
+| F-7 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1537 | Приписать notifications модулю Notifications, добавить set_-ключ retention и партиционирование по created_at | ✅ внесено в §3.9 (владелец назван, `set_`-ключ `ntf.retention_days`, партиционирование помесячно); синхронизация `19_MODULE_MAP.md` — Pending Work (файл вне `Files` item'а) |
+| F-8 | Major | CONFIRMED | `plans/EDUFY-2/root/10_design/domains/DP-08_cross-cutting.md`:206 | Partial index (notifiable_id, created_at) WHERE read_at IS NULL AND delivered_in_digest=false + джиттер окна отправки | ✅ внесено — partial index в §3.9, `set_`-ключ `ntf.digest_send_jitter_minutes` (детерминированный сдвиг) |
+| F-9 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1556 | Добавить индекс (status, started_at), вынести input/output в отдельную payload-таблицу, разделить контур prescreen и подтверждаемых задач, партиционировать по created_at | ✅ внесено с отклонением от буквы директивы — индекс `(status,started_at)` и partial-индекс контуров на `ai_tasks`; `input`/`output` вынесены в новую `ai_task_payloads`, которая партиционируется (не сам `ai_tasks` — §0.3 БД-спеки, входящие FK) |
+| F-11 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1247 | Денормализовать date в jrn_attendance, добавить индексы (school_id,date); заменить unique на UNIQUE NULLS NOT DISTINCT либо sentinel period_id | ✅ внесено — `UNIQUE NULLS NOT DISTINCT` выбрана (PG16 уже пин D190), `index(school_id, date)` на `jrn_class_sessions`; `jrn_attendance.date` денормализация — см. Completion Notes P0.4 |
+| F-12 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1716 | Зафиксировать инкрементальный контракт витрин: пересчёт только за D-1 + отдельный backfill-режим, SLA свежести | ✅ внесено — §3.13 «Контракт инкрементальности ночных витрин»: окно D-1, отдельный backfill, SLA 06:00, неизменность прошлых строк; применён к `jrn_school_analytics_daily` и `gov_ministry_school_stats_daily` (§3.14) |
+| F-13 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1532 | Добавить индекс (expires_at)/(created_at,kind) и материализовать guard-признак на строке файла | ✅ внесено в §3.8 — оба индекса + колонка `purge_guard_active bool=false`; обслуживание признака (кто пишет) — Pending Work `P5.1` (владелец DDL `att_files`) |
+| F-14 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1255 | Добавить индексы (student_id, status) и (assignment_id, status) | ✅ внесено — оба индекса в §3.3 `jrn_submissions` |
+| F-17 | Minor | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1370 | Задать retention-окно (~30 дней) + индекс/партиции по created_at | ✅ внесено — `PARTITION BY RANGE(created_at)` понедельно, retention константа 30 дней (не `set_`-ключ — техническая идемпотентность, не контент) |
+| F-18 | Minor | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:73 | Дописать контракт кэша резолвера: ключ, TTL, обязательная инвалидация в транзакции записи set_values | ✅ внесено — §3.12 «Контракт кэша резолвера»: ключ `set:{definition_key}:{scope_type}:{scope_id}`, TTL 60 с, синхронная инвалидация `afterCommit` |
 
 ### P0.5 — Целостность денег: балансовый гейт, сериализация ledger, идемпотентность
 
