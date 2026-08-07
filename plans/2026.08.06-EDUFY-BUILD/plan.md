@@ -10,7 +10,7 @@
 | Status | 🟡 In progress |
 | Document Type | Executable Master Plan |
 | Authoring Model | frontier/high (opus) |
-| Last Updated | 2026-08-07 (P0.4 закрыт) |
+| Last Updated | 2026-08-07 (P0.5 закрыт) |
 | Repository | `~/projects/edufy` (Laravel 13 / PHP 8.3, **PostgreSQL 16**, AzGuard RBAC, Reverb) |
 | Database | **PostgreSQL 16** — минимальная и целевая версия, запинена D190. Основание: `docker/postgres/Dockerfile`:6 (`postgres:16-alpine`). Механизмы, на которые опирается план и которые версия обязана покрывать: декларативное партиционирование (P0.4), `EXCLUDE USING gist` и темпоральные ключи (P0.6/F-23/F-26/F-27), `UNIQUE NULLS NOT DISTINCT` (**PG ≥15**, P0.6/F-27), advisory-локи (P3.3), `SERIALIZABLE` (P0.5/P9.2). Прод/стенд ниже 16 = стоп-фактор миграций, а не «настройка». RAG:— (repo-grounded: `docker/postgres/Dockerfile`:6) |
 | Related Packages | azguard-core (RBAC) · statecraft (FSM) · SocKit (соцсеть) · Chatom (мессенджер) · ModKit (модерация) · AgenTools (AI-seam) · Loqum (голос) · ControLLM · Tariffler (биллинг) · `deptrac/deptrac` (`qossmic/deptrac` abandoned — D23) · pestphp/pest-plugin-arch (**зависит от вердикта P0.14(д)**) · corex (**статус доступности пересматривается — OQ-8**) |
@@ -532,6 +532,7 @@ DoR-свип 15/15 фаз, бриф-трассировка `research/00-user-int
 | 2026-08-07 | plan-run/opus-high | **P0.2 закрыт (🟢 Done):** греенфилд-редакция БД-спеки — 14 находок аудита внесены (§1 переквалифицирован, additive-only снята, §2 расформирован в реестр снятого, backfill §3.16 удалён), D197 по F-30 — детали см. `phases/P0.md` P0.2 Completion Notes |
 | 2026-08-07 | plan-run/opus-high | **P0.3 закрыт (🟢 Done):** §0 пинит PK `uuid v7` (посылка F-3 опровергнута проверкой по `vendor`), заведены §0.1 keyset- и §0.2 курсор-контракты, три `seq` сняты, введён FK `subscription_id`; D198–D200 — детали см. `phases/P0.md` P0.3 Completion Notes |
 | 2026-08-07 | plan-run/sonnet-high | **P0.4 закрыт (🟠 Done with deviations):** партиционирование/retention/индексы/контракты витрин — детали см. `phases/P0.md` P0.4 Completion Notes |
+| 2026-08-07 | plan-run/opus-high | **P0.5 закрыт (🟠 Done with deviations):** механизм сериализации проводок выбран один (`prev_entry_id` + unique-цепочка, §0.4 БД-спеки), чекпоинты реконсиляции, ключи идемпотентности, валюта авторского леджера, инв. 103–105 — детали см. `phases/P0.md` P0.5 Completion Notes |
 
 ## 7. Contracts
 
