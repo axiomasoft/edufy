@@ -10,7 +10,7 @@
 | Status | 🟡 In progress |
 | Document Type | Executable Master Plan |
 | Authoring Model | frontier/high (opus) |
-| Last Updated | 2026-08-07 |
+| Last Updated | 2026-08-07 (P0.1 закрыт) |
 | Repository | `~/projects/edufy` (Laravel 13 / PHP 8.3, **PostgreSQL 16**, AzGuard RBAC, Reverb) |
 | Database | **PostgreSQL 16** — минимальная и целевая версия, запинена D190. Основание: `docker/postgres/Dockerfile`:6 (`postgres:16-alpine`). Механизмы, на которые опирается план и которые версия обязана покрывать: декларативное партиционирование (P0.4), `EXCLUDE USING gist` и темпоральные ключи (P0.6/F-23/F-26/F-27), `UNIQUE NULLS NOT DISTINCT` (**PG ≥15**, P0.6/F-27), advisory-локи (P3.3), `SERIALIZABLE` (P0.5/P9.2). Прод/стенд ниже 16 = стоп-фактор миграций, а не «настройка». RAG:— (repo-grounded: `docker/postgres/Dockerfile`:6) |
 | Related Packages | azguard-core (RBAC) · statecraft (FSM) · SocKit (соцсеть) · Chatom (мессенджер) · ModKit (модерация) · AgenTools (AI-seam) · Loqum (голос) · ControLLM · Tariffler (биллинг) · `deptrac/deptrac` (`qossmic/deptrac` abandoned — D23) · pestphp/pest-plugin-arch (**зависит от вердикта P0.14(д)**) · corex (**статус доступности пересматривается — OQ-8**) |
@@ -251,7 +251,7 @@ bootstrap которого предписан по закрытии волнов
 
 | Phase | Title | Items 🟢/всего | Status |
 |:--|:--|:--|:--|
-| P0 | Ревизия дизайн-канона Edufy v2 (114 находок) + консолидация планов | 0/16 | ⬜ Not started |
+| P0 | Ревизия дизайн-канона Edufy v2 (114 находок) + консолидация планов | 0/16 | 🟡 In progress |
 | P1 | Greenfield-снос legacy + модульный скелет `Modules/<Name>` + enforcement | 0/6 | ⬜ Not started |
 | P2 | W1 + WD-1: identity, двухзерновые членства, инвариант-слой первым | 0/6 | ⬜ Not started |
 | P3 | W2: расписание `sch_` + материализация сетки | 0/4 | ⬜ Not started |
@@ -524,6 +524,7 @@ DoR-свип 15/15 фаз, бриф-трассировка `research/00-user-int
 | 2026-08-07 | issue-planner/frontier | Бухгалтерия того же захода: `index.md`, `roadmap.md`, `handoff.md` пересобраны; **тринадцать** (не «девять» — счёт исправлен в v0.18.0, `grep` = 13 на `f7b1441`) пунктов `Validation` переведены на `scripts/plan-lint.sh` (D192); 63 файла плана в git |
 | 2026-08-07 | issue-planner/frontier | Доработка дизайна по аудиту (заход 2): 11 находок RED закрыты (D193–D195), реестр класса A 45 → **54**, `Files` P0.15 +8 документов, запрет правки docs-проекций — в §2, fallback trigger-gate P14; v0.18.0 — детали см. `phases/P0.md` § `Audit design (заход 2)` |
 | 2026-08-07 | issue-planner/frontier | Мехпатч по аудиту дизайна (заход 3, ATTENTION) внутри v0.18.0: 8 находок H1–H8 закрыты, заведена **D196** (резолвер линтера по mtime движка) — детали см. `phases/P0.md` § `Audit design — 2026-08-07 (заход 3)` и §5 D196 |
+| 2026-08-07 | plan-exec/sonnet-medium | **P0.1 закрыт (🟠 Done with deviations):** канон синкнут в `docs/03_Dev/design/**` (D183), EDUFY-2/EDUFY-SCHOOL архивированы — детали см. `phases/P0.md` P0.1 Completion Notes |
 
 ## 7. Contracts
 
