@@ -1,0 +1,277 @@
+---
+type: research
+plan: 2026.08.06-EDUFY-BUILD
+created: 2026-08-06
+layer: 2
+sources:
+  - plans/2026.08.06-EDUFY-BUILD/findings/canon-revision-audit.md (114 находок, прогон wf_a871f3d1-ee5, коммит 35ad879)
+  - plans/2026.08.06-EDUFY-BUILD/brief/00-brief.md §5, §7.1
+---
+
+# 01 — Триаж аудита канона: 114 находок → items фазы P0
+
+> **Назначение.** Гарантия покрытия, требуемая брифом §5: *«каждый Blocker и Major
+> получает item фазы ревизии либо явный вердикт "не чиним, почему"»*. Таблица §3 —
+> нормативная маршрутизация; `Inputs` каждого item'а P0 ссылается на неё.
+>
+> **Синтез слоя 2** (`plan-protocol` §16): стоит на слое 1
+> `findings/canon-revision-audit.md`, ничего к его находкам не добавляет и не
+> переформулирует их — только маршрутизирует.
+
+## 1. Оговорка о статусах верификации
+
+Отчёт аудита фиксирует: **судья #1 из 3 упал (API error)**, консенсус считался по двум
+голосам, поэтому `REJECTED = 0`. Следствие для исполнителя:
+
+- `CONFIRMED` — оба уцелевших судьи воспроизвели находку;
+- `PLAUSIBLE` — **судьи не сошлись**, это НЕ «подтверждено». Item, забирающий
+  `PLAUSIBLE`-находку, обязан **сам перепроверить факт по указанному источнику** ДО
+  правки канона и зафиксировать вердикт в Completion Notes (подтверждена / отклонена /
+  переформулирована).
+
+`PLAUSIBLE`-находок 19 из 114. RAG:— (repo-grounded: `findings/canon-revision-audit.md`
+строки 12–16).
+
+## 2. Сводка распределения
+
+| Item P0 | Тема | Находок | Blocker | Major | Minor/Nit |
+|:--|:--|--:|--:|--:|--:|
+| P0.1 | Поглощение EDUFY-SCHOOL, архивация EDUFY-2, синк root/ → docs/ | 1 | 0 | 1 | 0 |
+| P0.2 | Greenfield-редакция БД-спеки: снос as-is-слоя (§0/§1/§2/§3.16/§6) | 14 | 3 | 6 | 5 |
+| P0.3 | PK uuid v7 + контракт keyset-пагинации + снятие seq-костылей | 2 | 1 | 1 | 0 |
+| P0.4 | Нефункциональный фундамент: партиционирование, retention, индексы, витрины | 12 | 3 | 7 | 2 |
+| P0.5 | Целостность денег: балансовый гейт, сериализация ledger, идемпотентность | 6 | 2 | 4 | 0 |
+| P0.6 | Ограничения схемы: дата рождения, ON DELETE, CHECK-домены, темпоральные/partial-unique | 10 | 3 | 6 | 1 |
+| P0.7 | Дыры домена I — контингент и аттестация | 5 | 0 | 5 | 0 |
+| P0.8 | Дыры домена II — организация учебного процесса | 8 | 0 | 4 | 4 |
+| P0.9 | Контракт доменных событий + transactional outbox + границы модулей | 8 | 2 | 4 | 2 |
+| P0.10 | Мультитенантность, иерархия set_, слияние AI-контуров | 5 | 0 | 4 | 1 |
+| P0.11 | Enforcement-реестр инвариантов: переформулировка носителей + достройка 1–73 | 10 | 2 | 4 | 4 |
+| P0.12 | Безопасность и изоляция контуров | 15 | 4 | 10 | 1 |
+| P0.13 | Юр-ревизия канона (RAG) | 15 | 3 | 10 | 2 |
+| P0.14 | Извлечение практик FlexCRM + вердикты по расхождениям | 0 | 0 | 0 | 0 |
+| P0.15 | Пересборка roadmap волн + карта модулей + закрытие фазы ревизии | 3 | 1 | 2 | 0 |
+| **Итого** | | **114** | **24** | **68** | **22** |
+
+Сверка с шапкой аудита: 24 Blocker · 68 Major · 20 Minor · 2 Nit = 114. Расхождений нет.
+
+**P0.14 (FlexCRM) находок аудита не забирает** — его вход межпроектный (бриф §6), он
+производит вердикты, а не чинит находки.
+
+## 3. Нормативная маршрутизация (114 строк)
+
+Колонка «Что менять» — **дословно** поле `Что менять` соответствующей находки аудита
+(не пересказ). Колонка «Где» — якорь правки из аудита.
+
+
+### P0.1 — Поглощение EDUFY-SCHOOL, архивация EDUFY-2, синк root/ → docs/
+
+| Находка | Сев. | Верификация | Где | Что менять (дословно из аудита) |
+|:--|:--|:--|:--|:--|
+| F-68 | Major | CONFIRMED | `plans/EDUFY-2/root/30_roadmap/02_CHILD_PLANS.md`:303 | Переписать §1/§2/§4 как фазы одного мастер-плана, §5/§7 как чек-лист входа каждой фазы |
+
+### P0.2 — Greenfield-редакция БД-спеки: снос as-is-слоя (§0/§1/§2/§3.16/§6)
+
+| Находка | Сев. | Верификация | Где | Что менять (дословно из аудита) |
+|:--|:--|:--|:--|:--|
+| F-29 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1154 | Удалить deprecated-колонки, двойное заполнение org_classes.year, revoked_at, backfill-спеку §3.16 и линтер инв.76 как артефакты as-is; partial unique инв.75/92/85 внести сразу в первичные миграции |
+| F-30 | Major | PLAUSIBLE | `docs/03_Dev/Database_Schema (Edufy).md`:311 | В greenfield привести биллинговые таблицы к uuid/uuidv7 PK и numeric-типам счётчиков, сняв §0-оговорку «bigint as-is не трогаем» |
+| F-31 | Major | PLAUSIBLE | `docs/03_Dev/Database_Schema (Edufy).md`:2240 | Конвенция §0: timestamptz для всех абсолютных моментов; локальные события — (date,time,timezone) с явным носителем зоны в mkt_ |
+| F-60 | Blocker | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:97 | Переписать §1 из реестра неизменяемого as-is в нормативную часть целевой схемы, удалить freeze-baseline и квалификаторы «as-is» |
+| F-61 | Blocker | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:53 | Заменить D3 на «схема свободна до первого прод-выката», снять guard из CI, убрать deprecated-направления |
+| F-62 | Blocker | CONFIRMED | `plans/EDUFY-2/root/30_roadmap/02_CHILD_PLANS.md`:272 | Переписать §6 в «carried-forward: ничего», удалить guard и его CI-шаг, пометить 00_INVENTORY.md superseded |
+| F-64 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1984 | Удалить §3.16 backfill-подраздел, D11 из 02_CHILD_PLANS §7, линтер инв.76 из enforcement-реестра |
+| F-65 | Major | CONFIRMED | `plans/EDUFY-2/root/delta-schema-v2.md`:50 | Заменить community_id→soc_communities на sockit_group_ref str, почистить морф-реестр mod_reports от dead-таблиц |
+| F-67 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1533 | Слить медиа уроков в att_files (единый scan/visibility/expires_at/erasure-контур) |
+| F-69 | Minor | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1127 | Влить §2 целиком в определения таблиц §1/§3, снять ложные пометки «(as-is)» |
+| F-70 | Minor | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:456 | Дать всем доменным таблицам полный timestamps; org_classes.year не создавать вовсе |
+| F-71 | Minor | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:126 | Не создавать users.role (или свести к is_platform_admin bool), роль резолвить только членствами |
+| F-72 | Minor | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:2710 | Разорвать цикл по существу: одно направление ссылки (bil_credit_entries.reference→ai_tasks) без обратной |
+| F-99 | Minor | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:2668 | При greenfield-старте не создавать deprecated-колонки вовсе, источник контекста — только enrollment-строки |
+
+### P0.3 — PK uuid v7 + контракт keyset-пагинации + снятие seq-костылей
+
+| Находка | Сев. | Верификация | Где | Что менять (дословно из аудита) |
+|:--|:--|:--|:--|:--|
+| F-3 | Blocker | PLAUSIBLE | `docs/03_Dev/Database_Schema (Edufy).md`:42 | Заменить конвенцию PK на монотонный uuid v7/ULID везде (включая биллинг), зафиксировать контракт keyset-пагинации, восстановить нормальный FK bil_credit_entries.subscription_id |
+| F-15 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1476 | Зафиксировать контракт единого курсора с батч-гидрацией и жёстким лимитом, запрет пост-фильтрации |
+
+### P0.4 — Нефункциональный фундамент: партиционирование, retention, индексы, витрины
+
+| Находка | Сев. | Верификация | Где | Что менять (дословно из аудита) |
+|:--|:--|:--|:--|:--|
+| F-1 | Blocker | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1089 | Зафиксировать PARTITION BY RANGE(ts) недельной гранулярности + detach-drop retention с момента создания таблицы, а не как Could-пул Ф3 |
+| F-2 | Blocker | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1243 | Добавить (school_id, class_subject_id, term_id, student_id) и (school_id, created_at) в индексы jrn_marks |
+| F-4 | Blocker | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1112 | Ввести PARTITION BY RANGE(created_at) + колонку school_id + set_-ключ retention для audit_log |
+| F-7 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1537 | Приписать notifications модулю Notifications, добавить set_-ключ retention и партиционирование по created_at |
+| F-8 | Major | CONFIRMED | `plans/EDUFY-2/root/10_design/domains/DP-08_cross-cutting.md`:206 | Partial index (notifiable_id, created_at) WHERE read_at IS NULL AND delivered_in_digest=false + джиттер окна отправки |
+| F-9 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1556 | Добавить индекс (status, started_at), вынести input/output в отдельную payload-таблицу, разделить контур prescreen и подтверждаемых задач, партиционировать по created_at |
+| F-11 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1247 | Денормализовать date в jrn_attendance, добавить индексы (school_id,date); заменить unique на UNIQUE NULLS NOT DISTINCT либо sentinel period_id |
+| F-12 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1716 | Зафиксировать инкрементальный контракт витрин: пересчёт только за D-1 + отдельный backfill-режим, SLA свежести |
+| F-13 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1532 | Добавить индекс (expires_at)/(created_at,kind) и материализовать guard-признак на строке файла |
+| F-14 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1255 | Добавить индексы (student_id, status) и (assignment_id, status) |
+| F-17 | Minor | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1370 | Задать retention-окно (~30 дней) + индекс/партиции по created_at |
+| F-18 | Minor | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:73 | Дописать контракт кэша резолвера: ключ, TTL, обязательная инвалидация в транзакции записи set_values |
+
+### P0.5 — Целостность денег: балансовый гейт, сериализация ledger, идемпотентность
+
+| Находка | Сев. | Верификация | Где | Что менять (дословно из аудита) |
+|:--|:--|:--|:--|:--|
+| F-5 | Blocker | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:2526 | Денормализовать account_id в ai_tasks + partial index под нетерминальный статус, ввести резервационную запись/advisory lock под гейт и TTL/эскалацию для awaiting_confirmation |
+| F-6 | Blocker | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1583 | Сделать balance производным от ledger (снапшот+хвост) вместо обязательного расчёта на горячем пути; ввести SELECT...FOR UPDATE строки счёта или unique(account_id, prev_entry_id) как условие вставки проводки |
+| F-10 | Major | CONFIRMED | `plans/EDUFY-2/root/10_design/domains/DP-07_billing-credits.md`:227 | Ввести периодические balance-чекпоинты и реконсилировать только хвост после последнего чекпоинта |
+| F-24 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1602 | unique(provider, external_id) на bil_payments; unique(payment_id) на mkt_purchases + partial unique на активную покупку listing×student |
+| F-25 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:2251 | currency char(3) на леджере с unique-счётом per (author,currency), либо CHECK на единственную валюту платформы |
+| F-78 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:2646 | Добавить инварианты автопорождения refund_reversal при status→refunded и идемпотентность payout по внешнему reference |
+
+### P0.6 — Ограничения схемы: дата рождения, ON DELETE, CHECK-домены, темпоральные/partial-unique
+
+| Находка | Сев. | Верификация | Где | Что менять (дословно из аудита) |
+|:--|:--|:--|:--|:--|
+| F-19 | Blocker | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:115 | Ввести users.birth_date date? (или person-атрибут identity-слоя) с CHECK и явно указать носителем всей семьи возрастных инвариантов |
+| F-20 | Blocker | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1171 | Ввести конвенцию RESTRICT/NO ACTION по умолчанию, cascade — только для чисто подчинённых сущностей; для юр-значимых — запрет физического удаления родителя |
+| F-21 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:2327 | Добавить CHECK (status IN (...)) на статусные колонки-носители partial-unique либо перевести их в справочные таблицы с FK |
+| F-22 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1974 | Оставить один носитель состояния и вывести второй как generated column/предикат, либо CHECK (is_active = (status IN (...))) |
+| F-23 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1755 | Partial unique WHERE valid_to IS NULL + EXCLUDE USING gist(key WITH =, daterange(valid_from,valid_to) WITH &&) для каждой close+open-таблицы |
+| F-26 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1703 | COALESCE(school_id, sentinel-uuid) либо UNIQUE NULLS NOT DISTINCT (PG15+) / два partial unique |
+| F-27 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1234 | UNIQUE NULLS NOT DISTINCT (PG15+) либо sentinel/функциональный индекс на COALESCE(period_id, sentinel) |
+| F-28 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1388 | Один текстовый носитель ссылки + CHECK «ровно один из reportable_id/reportable_ref заполнен» + индекс на (reportable_type, reportable_ref) |
+| F-32 | Minor | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:2404 | unique(corrects_mark_id) на jrn_marks WHERE corrects_mark_id IS NOT NULL; unique на (student_id,class_subject_id,term_id,mark_kind) для терминальных mark_kind |
+| F-33 | Blocker | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:707 | Заменить unique(student_id,class_id) на партиальный unique(student_id,class_id) WHERE is_active=true и убрать reuse-UPDATE паттерн из DP-01 §2.1 |
+
+### P0.7 — Дыры домена I — контингент и аттестация
+
+| Находка | Сев. | Верификация | Где | Что менять (дословно из аудита) |
+|:--|:--|:--|:--|:--|
+| F-36 | Major | CONFIRMED | `plans/EDUFY-2/root/10_design/processes/FSM-09_year-promotion.md`:61 | Ввести состояние promoted_conditionally + носитель задолженности (предмет, срок, попытки/комиссия) с ребром «ликвидирована → retain» |
+| F-37 | Major | CONFIRMED | `plans/EDUFY-2/root/10_design/processes/FSM-09_year-promotion.md`:80 | Завести носители допуска к ГИА, результатов экзаменов и выданного документа об образовании, повесить guard на ребро promotion.graduate |
+| F-38 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1245 | Ввести эпизод отсутствия (ученик, период, причина, документ) и выводить jrn_attendance из него, включая ретро-применение |
+| F-40 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1779 | Либо завести носители кадровых/МТБ-атрибутов и результатов ГИА, либо явно сузить обязательство до раздела 1 |
+| F-41 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1966 | Ввести реестр приказов (номер, дата, тип, подписант, файл/подпись) с FK из enrollment-строк, предусмотреть выгрузку личного дела |
+
+### P0.8 — Дыры домена II — организация учебного процесса
+
+| Находка | Сев. | Верификация | Где | Что менять (дословно из аудита) |
+|:--|:--|:--|:--|:--|
+| F-34 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1191 | Ввести скоуп исключения (nullable grade/class_id) и значения day_type quarantine/distance с правилом «уроки создаются, режим=дистант» |
+| F-35 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1187 | Добавить скоуп периода (grade_from/grade_to либо связь term↔параллель) и включить term_type в уникальный ключ |
+| F-39 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1195 | Сделать учебную группу school-scoped сущностью и разрешить idt_class_subjects висеть на группе, а не только на классе |
+| F-42 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:2378 | Сформулировать инварианты 13-14 и room-overlap по пересечению интервалов sch_periods.starts_at..ends_at, а не по равенству period_id |
+| F-43 | Minor | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1226 | Привязать шкалу к преподаванию (idt_class_subjects.scale_id) и валидировать jrn_marks.scale_id против неё |
+| F-44 | Minor | CONFIRMED | `plans/EDUFY-2/root/10_design/domains/DP-02_org-schedule.md`:28 | Пометить клон-запись признаком временного замещения (замещаемый учитель, период, причина) |
+| F-45 | Minor | CONFIRMED | `plans/EDUFY-2/root/10_design/05_CAPABILITY_MAP.md`:174 | Ввести school-scoped событие с участниками/явкой (по паттерну org_club_sessions), связать с ntf_ |
+| F-46 | Minor | CONFIRMED | `plans/EDUFY-2/root/10_design/05_CAPABILITY_MAP.md`:184 | Принять явное решение: Won't/«на вырост» с обоснованием либо минимальные носители (льгота/факт питания, медотвод) |
+
+### P0.9 — Контракт доменных событий + transactional outbox + границы модулей
+
+| Находка | Сев. | Верификация | Где | Что менять (дословно из аудита) |
+|:--|:--|:--|:--|:--|
+| F-47 | Blocker | PLAUSIBLE | `plans/EDUFY-2/root/10_design/08_AI_AGENT_LAYER.md`:189 | Ввести write-фасады Contracts модулей-владельцев; AiCore публикует событие, INSERT делает владелец |
+| F-48 | Blocker | CONFIRMED | `plans/EDUFY-2/root/10_design/19_MODULE_MAP.md`:147 | Спроектировать контракт доменного события + transactional outbox с relay-sweep и DLQ |
+| F-51 | Major | PLAUSIBLE | `plans/EDUFY-2/root/10_design/08_AI_AGENT_LAYER.md`:218 | Завести AiCore\Contracts\AgentRunner как единственную поверхность для доменных tools |
+| F-53 | Major | PLAUSIBLE | `plans/EDUFY-2/root/10_design/19_MODULE_MAP.md`:63 | Перевести категории уведомлений, морф-цели жалоб и реестр витрин в данные-реестры с регистрацией модулем-владельцем |
+| F-55 | Major | CONFIRMED | `plans/EDUFY-2/root/10_design/adr/ADR-mega-portal-architecture.md`:186 | Сделать реестр модулей машинно-читаемым, добавить arch-тест «карта==composer PSR-4==слои Deptrac», запрет uncovered tokens |
+| F-56 | Major | PLAUSIBLE | `docs/03_Dev/Database_Schema (Edufy).md`:1551 | Ввести AiCore\Contracts\AgentRegistry::register(AgentDefinition), autonomy — ключ set_ с платформенным минимумом |
+| F-58 | Minor | CONFIRMED | `plans/EDUFY-2/root/10_design/19_MODULE_MAP.md`:251 | Записать в ADR политику Contracts: SemVer-маркировка, обязательный alias-период при переносе владения |
+| F-59 | Minor | CONFIRMED | `plans/EDUFY-2/root/10_design/adr/ADR-mega-portal-architecture.md`:81 | CI-шаг проверки уникальности PSR-4 префикса против vendor/composer/installed.json |
+
+### P0.10 — Мультитенантность, иерархия set_, слияние AI-контуров
+
+| Находка | Сев. | Верификация | Где | Что менять (дословно из аудита) |
+|:--|:--|:--|:--|:--|
+| F-49 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1608 | Сделать список ступеней резолюции данными реестра (set_definitions.scope_levels), открыть морф set_values по этому реестру |
+| F-50 | Major | PLAUSIBLE | `docs/03_Dev/Database_Schema (Edufy).md`:1608 | Ввести scope-уровни school_type/network/region как данные единого реестра и слить kb-резолвер с set_ на общий механизм |
+| F-52 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:2345 | Отдать tenancy Platform как контракт (TenantContext + обязательный global scope) и добавить arch-тест «каждая модель с school_id применяет скоуп» |
+| F-54 | Major | CONFIRMED | `plans/EDUFY-2/root/10_design/19_MODULE_MAP.md`:264 | Слить контуры перед первой строкой кода (Loqum owner — только AiCore), убрать §7.4 и триггер слияния из Ф4 |
+| F-57 | Minor | CONFIRMED | `plans/EDUFY-2/root/10_design/19_MODULE_MAP.md`:241 | Оставить в Platform только бездоменный механизм; правило единственности держать в модуле-владельце с его partial-unique |
+
+### P0.11 — Enforcement-реестр инвариантов: переформулировка носителей + достройка 1–73
+
+| Находка | Сев. | Верификация | Где | Что менять (дословно из аудита) |
+|:--|:--|:--|:--|:--|
+| F-73 | Blocker | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:2428 | Переписать тела инв.3/25/26/29/30/32-38 на фактические носители (msg_channel_meta/msg_moderation_records, soc_post_meta+SocKit API) |
+| F-74 | Blocker | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:2489 | Расширить партиальный unique до всех нетерминальных статусов, включив confirmed |
+| F-75 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:2683 | Переформулировать инв.91 как экзистенциальный предикат «для каждой активной класс-строки существует активная школьная строка той же школы» |
+| F-76 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:2670 | Ввести на ai_tasks явный credit_account_id→bil_credit_accounts (NOT NULL при credits_cost>0) |
+| F-77 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:2656 | Достроить enforcement-реестр на 1-73 (минимум 1-8, 25-38, 46-58) с механизмом из набора D10 |
+| F-79 | Major | PLAUSIBLE | `docs/03_Dev/Database_Schema (Edufy).md`:2551 | Ввести инвариант «отзыв consent порождает обязательную задачу депубликации с SLA» как целевое исключение из инв.55 |
+| F-80 | Minor | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:2327 | Переименовать §5, физически перенести 59-73 перед 74-102, дать полный указатель диапазонов |
+| F-81 | Minor | CONFIRMED | `plans/EDUFY-2/root/10_design/domains/DP-11_sections.md`:124 | Проставить канон-номера inline (лок.80 = канон 85) либо префиксовать локальные номера |
+| F-82 | Nit | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:2453 | Слить 31 в 4 (пометив «зарезервирован») либо развернуть 31 в самостоятельную формулировку |
+| F-83 | Nit | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1290 | Исправить ссылку на «инв.3» в примечании §3.4 |
+
+### P0.12 — Безопасность и изоляция контуров
+
+| Находка | Сев. | Верификация | Где | Что менять (дословно из аудита) |
+|:--|:--|:--|:--|:--|
+| F-84 | Blocker | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:2216 | Guard course.purchase: buyer_id=student_id(18+) ИЛИ активная idt_parent_links(buyer_id,student_id); закрепить инвариантом в наборе 97-102 |
+| F-85 | Blocker | CONFIRMED | `plans/EDUFY-2/root/10_design/processes/FSM-03_tutor-course-lifecycle.md`:205 | Guard старта mkt_live_sessions: mkt_author_profiles.status=verified И отсутствие активной санкции автора |
+| F-86 | Blocker | CONFIRMED | `plans/EDUFY-2/root/10_design/domains/DP-11_sections.md`:84 | Ввести машину допуска club-staff по образцу FSM-20 + строку матрицы доступа и роль в msg_policies; до этого запретить клубный канал с несовершеннолетними |
+| F-87 | Blocker | PLAUSIBLE | `docs/03_Dev/Database_Schema (Edufy).md`:1112 | Внести в §3 таблицу аудита (actor/role/panel/action/object/scope/ip/ts) + инвариант «доступ к Sensitive-PII поверхностям пишет read-событие» |
+| F-88 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:2674 | Дописать k≥5 в формулировку инв.82 (подавление поля при students_active_count<5) и в enforcement-реестр |
+| F-89 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1794 | Запретить catch-all jsonb в домене gov_, ввести json-schema-валидацию payload |
+| F-90 | Major | CONFIRMED | `plans/EDUFY-2/root/delta-schema-v2.md`:144 | Переформулировать 80(б) как allowlist разрешённых источников gov_-витрин, явно внести lsn_*/ai_sessions/parent_dashboards в изолируемый B2C-периметр |
+| F-91 | Major | CONFIRMED | `plans/EDUFY-2/root/10_design/18_UGC_MODERATION.md`:266 | Ввести инвариант «снапшот доступен только по открытому ModerationCase с записью read-события и TTL» |
+| F-92 | Major | CONFIRMED | `plans/EDUFY-2/root/10_design/domains/DP-08_cross-cutting.md`:244 | Добавить в матрицу §2.3 столбец person-level AI-артефактов с явными действиями на отзыв consent/erasure |
+| F-93 | Major | PLAUSIBLE | `docs/03_Dev/Database_Schema (Edufy).md`:1663 | Заменить дефолт 0=бессрочно на конечный платформенный дефолт с явной целью обработки, сделать «бессрочно» недопустимым значением |
+| F-94 | Major | PLAUSIBLE | `docs/03_Dev/Database_Schema (Edufy).md`:1284 | Зафиксировать deny-by-default для неизвестных пар ролей, расширить seed платформенного минимума новыми ролями |
+| F-95 | Major | CONFIRMED | `plans/EDUFY-2/root/10_design/processes/FSM-06_section-enrollment.md`:89 | Добавить на org_club_members носитель родительской отмашки (parent_approved_by, parent_approved_at) |
+| F-96 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:2243 | Инвариант «переход mkt_live_sessions→completed требует непустого recording_file_id» + отдельный retention-ключ |
+| F-97 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1725 | Ввести машину допуска чиновника с автоистечением полномочий и обязательной аудит-записью создания членства |
+| F-98 | Minor | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1157 | Скоупить консент на автора/листинг либо требовать подтверждения на каждую сессию |
+
+### P0.13 — Юр-ревизия канона (RAG)
+
+| Находка | Сев. | Верификация | Где | Что менять (дословно из аудита) |
+|:--|:--|:--|:--|:--|
+| F-100 | Blocker | CONFIRMED | `docs/03_Dev/Legal_Compliance.md`:117 | Добавить в §6 блокирующий пункт «уведомление РКН до начала передачи + решение 10 РД», переопределить гейт G0, иначе primary VLM=GigaChat Vision |
+| F-101 | Blocker | PLAUSIBLE | `docs/03_Dev/Database_Schema (Edufy).md`:1541 | Убрать telegram из enum каналов для school-scoped категорий, переписать Legal_Compliance §5 |
+| F-102 | Blocker | CONFIRMED | `plans/EDUFY-2/root/10_design/17_CHATOM_MESSENGER.md`:13 | Завести раздел «Режим ОРИ» и инвариант «msg-retention ≥180 дней — платформенный пол, не настройка школы» |
+| F-103 | Major | CONFIRMED | `docs/03_Dev/Legal_Compliance.md`:129 | Заменить SLA «Доступ к данным» на «10 РД, продление ≤5 РД», оставить 30 дней только за «Удаление/Отзыв согласия» |
+| F-104 | Major | PLAUSIBLE | `docs/03_Dev/Legal_Compliance.md`:53 | Развести режимы «STT без идентификации — обычные ПДн» vs «голосовой вектор для идентификации — только ЕБС», снять безусловное «биометрия» |
+| F-105 | Major | CONFIRMED | `docs/03_Dev/BRD (Edufy).md`:201 | Заменить ссылку на «ст.28 ГК РФ + ст.9 ч.1 152-ФЗ», явно пометить отсутствие федерального возрастного порога |
+| F-106 | Major | PLAUSIBLE | `plans/EDUFY-2/root/30_roadmap/02_CHILD_PLANS.md`:139 | Убрать число 13 из OQ-4 и реестра потомков, оставить «порог — юр-вердикт, кандидат 14» без seed-дефолта |
+| F-107 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:2723 | Переименовать §7 в «маппинг на международные стандарты» и завести отдельный раздел «экспорт в госконтуры РФ = витрина+СМЭВ4+REST/JSON» |
+| F-108 | Major | PLAUSIBLE | `plans/EDUFY-2/root/30_roadmap/02_CHILD_PLANS.md`:179 | Дополнить D17 правилом complementary suppression и запретом публикации взаимно-восстановимых срезов |
+| F-109 | Major | PLAUSIBLE | `plans/EDUFY-2/20_research/R-08_content-legal.md`:88 | Переписать §b и L5 под принятый ФЗ-243 (ст.9/ст.10, переходный период до 2032), убрать ставки штрафов отклонённого законопроекта |
+| F-110 | Major | CONFIRMED | `docs/03_Dev/Legal_Compliance.md`:39 | Убрать «не UGC-платформа» из обоснования, добавить строки российского UGC-режима |
+| F-111 | Major | CONFIRMED | `plans/EDUFY-2/root/10_design/domains/DP-13_tutor-marketplace.md`:191 | Добавить в §5 DP-13 блокирующий вопрос «субъект образовательного договора — определяется лицензионным вердиктом» |
+| F-112 | Major | PLAUSIBLE | `plans/EDUFY-2/root/10_design/01_CONCEPT.md`:140 | Завести требования «неизменяемый слепок + слот УКЭП + архивные сроки 5/25 лет», отразить инвариантом в §5 |
+| F-113 | Minor | PLAUSIBLE | `plans/EDUFY-2/root/10_design/01_CONCEPT.md`:142 | Пересобрать опору на актуальные акты 2025, добавить оговорку про MAX/Сферум как обязательные по локальному акту каналы |
+| F-114 | Minor | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:30 | Указать в шапке §7 конкретные версии («Ed-Fi Data Standard 6.0, OneRoster 1.2») и дату сверки |
+
+### P0.14 — Извлечение практик FlexCRM + вердикты по расхождениям
+
+Находок аудита не забирает (вход — межпроектный, бриф §6).
+
+
+### P0.15 — Пересборка roadmap волн + карта модулей + закрытие фазы ревизии
+
+| Находка | Сев. | Верификация | Где | Что менять (дословно из аудита) |
+|:--|:--|:--|:--|:--|
+| F-16 | Major | CONFIRMED | `plans/EDUFY-2/root/30_roadmap/01_IMPL_ROADMAP.md`:203 | Добавить в Ф1 W-слой «нефункциональный фундамент» (партиции, retention-джобы, индексы витрин, нагрузочный прогон на 10× пилота) |
+| F-63 | Blocker | CONFIRMED | `plans/EDUFY-2/root/30_roadmap/01_IMPL_ROADMAP.md`:96 | Провести ревизию M7/M9/M11: либо явно исключить из MVP-скоупа, либо завести собственные волны с оценкой |
+| F-66 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:3009 | Пересобрать волны по bounded context'ам, а не по «as-is+дельта»: контингент — ранняя фаза, gov_ — после неё |
+
+## 4. Вердикты «не чиним»
+
+На момент авторинга (design pass 1/3) — **пусто**: все 24 Blocker и 68 Major получили
+item. Вердикт «не чиним, почему» — легальный исход ИСПОЛНЕНИЯ item'а (например, F-46
+питание/медкабинет: фикс-директива аудита сама предлагает выбор «Won't / на вырост с
+обоснованием ЛИБО минимальные носители»). Такой вердикт фиксируется в Completion Notes
+item'а + строкой D-лога и дописывается сюда в §4 при закрытии фазы.
+
+| Находка | Item | Вердикт | Обоснование | D# |
+|:--|:--|:--|:--|:--|
+| — | — | — | — | — |
+
+## 5. Как этим пользоваться исполнителю
+
+1. Открыть свой item в `phases/P0.md` → поле `Inputs` называет его находки.
+2. Найти их в §3 этого файла → получить `Где` (якорь) и `Что менять` (директива).
+3. Прочитать ПОЛНОЕ тело находки в `findings/canon-revision-audit.md` (разделы
+   «Сценарий отказа» и «Вердикт судей» несут смягчения и корректировки severity, которых
+   в этой таблице нет).
+4. `PLAUSIBLE` → перепроверить факт самому (§1).
+5. Правка канона — **точечная, по якорю** (бриф §2): документ не переписывается.
+
