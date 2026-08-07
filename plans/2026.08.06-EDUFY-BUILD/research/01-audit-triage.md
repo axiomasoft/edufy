@@ -72,22 +72,26 @@ sources:
 
 ### P0.2 — Greenfield-редакция БД-спеки: снос as-is-слоя (§0/§1/§2/§3.16/§6)
 
-| Находка | Сев. | Верификация | Где | Что менять (дословно из аудита) |
-|:--|:--|:--|:--|:--|
-| F-29 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1154 | Удалить deprecated-колонки, двойное заполнение org_classes.year, revoked_at, backfill-спеку §3.16 и линтер инв.76 как артефакты as-is; partial unique инв.75/92/85 внести сразу в первичные миграции |
-| F-30 | Major | PLAUSIBLE | `docs/03_Dev/Database_Schema (Edufy).md`:311 | В greenfield привести биллинговые таблицы к uuid/uuidv7 PK и numeric-типам счётчиков, сняв §0-оговорку «bigint as-is не трогаем» |
-| F-31 | Major | PLAUSIBLE | `docs/03_Dev/Database_Schema (Edufy).md`:2240 | Конвенция §0: timestamptz для всех абсолютных моментов; локальные события — (date,time,timezone) с явным носителем зоны в mkt_ |
-| F-60 | Blocker | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:97 | Переписать §1 из реестра неизменяемого as-is в нормативную часть целевой схемы, удалить freeze-baseline и квалификаторы «as-is» |
-| F-61 | Blocker | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:53 | Заменить D3 на «схема свободна до первого прод-выката», снять guard из CI, убрать deprecated-направления |
-| F-62 | Blocker | CONFIRMED | `plans/EDUFY-2/root/30_roadmap/02_CHILD_PLANS.md`:272 | Переписать §6 в «carried-forward: ничего», удалить guard и его CI-шаг, пометить 00_INVENTORY.md superseded |
-| F-64 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1984 | Удалить §3.16 backfill-подраздел, D11 из 02_CHILD_PLANS §7, линтер инв.76 из enforcement-реестра |
-| F-65 | Major | CONFIRMED | `plans/EDUFY-2/root/delta-schema-v2.md`:50 | Заменить community_id→soc_communities на sockit_group_ref str, почистить морф-реестр mod_reports от dead-таблиц |
-| F-67 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1533 | Слить медиа уроков в att_files (единый scan/visibility/expires_at/erasure-контур) |
-| F-69 | Minor | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1127 | Влить §2 целиком в определения таблиц §1/§3, снять ложные пометки «(as-is)» |
-| F-70 | Minor | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:456 | Дать всем доменным таблицам полный timestamps; org_classes.year не создавать вовсе |
-| F-71 | Minor | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:126 | Не создавать users.role (или свести к is_platform_admin bool), роль резолвить только членствами |
-| F-72 | Minor | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:2710 | Разорвать цикл по существу: одно направление ссылки (bil_credit_entries.reference→ai_tasks) без обратной |
-| F-99 | Minor | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:2668 | При greenfield-старте не создавать deprecated-колонки вовсе, источник контекста — только enrollment-строки |
+> **Статус исполнения дописан `P0.2` (2026-08-07).** 14/14 находок обработаны:
+> 13 внесены в канон, 1 (F-30) исполнена частично — директива упирается в границу
+> внешнего пакета, вердикт — §4 и `Database_Schema (Edufy).md` §2.2.
+
+| Находка | Сев. | Верификация | Где | Что менять (дословно из аудита) | Статус P0.2 |
+|:--|:--|:--|:--|:--|:--|
+| F-29 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1154 | Удалить deprecated-колонки, двойное заполнение org_classes.year, revoked_at, backfill-спеку §3.16 и линтер инв.76 как артефакты as-is; partial unique инв.75/92/85 внести сразу в первичные миграции | ✅ внесено — колонки `idt_student_profiles.school_id/region_id/grade`, `org_classes.year`, `idt_consents.revoked_at` не создаются; backfill §3.16 и линтер инв. 76 сняты; partial unique 75/85/92 — в первичные миграции |
+| F-30 | Major | PLAUSIBLE | `docs/03_Dev/Database_Schema (Edufy).md`:311 | В greenfield привести биллинговые таблицы к uuid/uuidv7 PK и numeric-типам счётчиков, сняв §0-оговорку «bigint as-is не трогаем» | 🟠 частично — оговорка «as-is не трогаем» снята, на её место поставлена граница пакета `revoltify/subscriptionify` (§0). Смена PK/типов счётчиков неисполнима каноном Edufy: схема чужого пакета → `package-contribution-protocol`, адресаты `P0.14`/`P0.5`. Вердикт `PLAUSIBLE` — §4 |
+| F-31 | Major | PLAUSIBLE | `docs/03_Dev/Database_Schema (Edufy).md`:2240 | Конвенция §0: timestamptz для всех абсолютных моментов; локальные события — (date,time,timezone) с явным носителем зоны в mkt_ | ✅ внесено — §0 «Время»: `timestamptz` для абсолютных моментов, `(date,time)`+`org_schools.timezone` для локальных школьных событий, явный носитель `mkt_live_sessions.timezone`. Вердикт `PLAUSIBLE`: подтверждена частично (сценарий отказа не воспроизводится, остаток — отсутствие конвенции) — §2.2 канона |
+| F-60 | Blocker | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:97 | Переписать §1 из реестра неизменяемого as-is в нормативную часть целевой схемы, удалить freeze-baseline и квалификаторы «as-is» | ✅ внесено — §1 переквалифицирован в «Базовые таблицы целевой схемы (нормативный справочник)», freeze-baseline снят, §6 получил греенфилд-оговорку «таблицы §1 создаются `Schema::create` волной первой необходимости» |
+| F-61 | Blocker | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:53 | Заменить D3 на «схема свободна до первого прод-выката», снять guard из CI, убрать deprecated-направления | ✅ внесено — §0 «Эволюция»: «схема свободна до первого прод-выката»; физическое удаление guard-скрипта и шага CI — фаза P1 (вне `Files` item'а) |
+| F-62 | Blocker | CONFIRMED | `plans/EDUFY-2/root/30_roadmap/02_CHILD_PLANS.md`:272 | Переписать §6 в «carried-forward: ничего», удалить guard и его CI-шаг, пометить 00_INVENTORY.md superseded | ✅ внесено — `02_CHILD_PLANS.md` §6 переписан в «carried-forward: ничего» (таблица четырёх артефактов и почему каждый не переносится); `00_INVENTORY.md` помечен `superseded` ранее, в P0.1 |
+| F-64 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1984 | Удалить §3.16 backfill-подраздел, D11 из 02_CHILD_PLANS §7, линтер инв.76 из enforcement-реестра | ✅ внесено — подраздел «Backfill-спека» §3.16 удалён (46 строк), обязательство D11 в `02_CHILD_PLANS.md` §7 п.2 снято, механизм инв. 76 в enforcement-реестре заменён с линтера на инвариант-тест схемы |
+| F-65 | Major | CONFIRMED | `plans/EDUFY-2/root/delta-schema-v2.md`:50 | Заменить community_id→soc_communities на sockit_group_ref str, почистить морф-реестр mod_reports от dead-таблиц | ✅ внесено — `delta-schema-v2.md` §1.1 №5: `community_id → soc_communities` → `sockit_group_ref str(40)?` (не FK); морф-реестр `mod_reports` очищен от `msg_messages`/`soc_posts`/`soc_comments` в §3.5 и §12 |
+| F-67 | Major | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1533 | Слить медиа уроков в att_files (единый scan/visibility/expires_at/erasure-контур) | ✅ внесено — `lsn_media` не создаётся, карта переноса полей в `att_files` в §1, §3.8 объявлен единственным файловым контуром платформы |
+| F-69 | Minor | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:1127 | Влить §2 целиком в определения таблиц §1/§3, снять ложные пометки «(as-is)» | ✅ внесено — раздел §2 расформирован, 25 дельт влиты в определения §1/§3 с inline-источником; ложные пометки «(as-is)» на `pub_enrollment_requests`/`notifications` исчезли вместе с носителем |
+| F-70 | Minor | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:456 | Дать всем доменным таблицам полный timestamps; org_classes.year не создавать вовсе | ✅ внесено — полные `timestamps` девяти доменным таблицам §1 (`org_classes`, `idt_student_profiles`, `parent_dashboards`, `idt_class_subjects`, `idt_student_enrollments`, `lsn_assignments`, `edu_disciplines`, `lib_pages`, `lib_digitization_jobs`, `prg_*`, `crs_steps`); четырём append-only (`embeddings`, `ai_vlm_results`, `lsn_screenshots`, `audit_log`) — явная пометка «`updated_at` не заводится осознанно»; `org_classes.year` не создаётся |
+| F-71 | Minor | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:126 | Не создавать users.role (или свести к is_platform_admin bool), роль резолвить только членствами | ✅ внесено — `users.role` не создаётся, заменён `is_platform_admin bool default false`; доменная роль резолвится только членствами |
+| F-72 | Minor | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:2710 | Разорвать цикл по существу: одно направление ссылки (bil_credit_entries.reference→ai_tasks) без обратной | ✅ внесено — `ai_tasks.credit_entry_id` не создаётся, ссылка односторонняя `bil_credit_entries.uuidMorphs(reference) → ai_tasks`; §6 и топологическая проверка обновлены, отложенных FK в §3 не осталось |
+| F-99 | Minor | CONFIRMED | `docs/03_Dev/Database_Schema (Edufy).md`:2668 | При greenfield-старте не создавать deprecated-колонки вовсе, источник контекста — только enrollment-строки | ✅ внесено — закрыто структурно тем же решением, что F-29: колонок нет → читать нечего; enforcement инв. 76 = инвариант-тест схемы «колонок не существует» |
 
 ### P0.3 — PK uuid v7 + контракт keyset-пагинации + снятие seq-костылей
 
@@ -263,7 +267,7 @@ item'а + строкой D-лога и дописывается сюда в §4 
 
 | Находка | Item | Вердикт | Обоснование | D# |
 |:--|:--|:--|:--|:--|
-| — | — | — | — | — |
+| F-30 | P0.2 | **Чиним частично** — снята оговорка §0 «биллинг as-is на `bigint id` — не трогаем»; смена PK на uuid и типов счётчиков на numeric НЕ вносится | Таблицы `plans`/`features`/`feature_plan`/`subscriptions`/`feature_usages`/`feature_subscribables` объявлены миграциями внешнего пакета `revoltify/subscriptionify` (`composer.json`; `vendor/revoltify/subscriptionify/database/`), а не приложением Edufy: greenfield-снос кода Edufy их не касается, и переопределить форму чужой схемы миграцией Edufy нельзя (`package-contribution-protocol`). Живое основание сохранения формы записано в §0 «Граница пакета» вместо мёртвого «as-is». Остаточный риск lost-update по строковому `feature_usages.used` признан, не закрыт; смягчение — `feature_usages` объявлен производным счётчиком, истина — ledger (инв. 53). Адресаты: `P0.14` (вердикты по пакетам экосистемы), `P0.5` (целостность денег) | D197 |
 
 ## 5. Как этим пользоваться исполнителю
 
