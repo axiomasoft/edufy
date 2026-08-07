@@ -10,7 +10,7 @@
 | Status | 🟡 In progress |
 | Document Type | Executable Master Plan |
 | Authoring Model | frontier/high (opus) |
-| Last Updated | 2026-08-07 (P0.7 закрыт) |
+| Last Updated | 2026-08-07 (P0.8 закрыт) |
 | Repository | `~/projects/edufy` (Laravel 13 / PHP 8.3, **PostgreSQL 16**, AzGuard RBAC, Reverb) |
 | Database | **PostgreSQL 16** — минимальная и целевая версия, запинена D190. Основание: `docker/postgres/Dockerfile`:6 (`postgres:16-alpine`). Механизмы, на которые опирается план и которые версия обязана покрывать: декларативное партиционирование (P0.4), `EXCLUDE USING gist` и темпоральные ключи (P0.6/F-23/F-26/F-27), `UNIQUE NULLS NOT DISTINCT` (**PG ≥15**, P0.6/F-27), advisory-локи (P3.3), `SERIALIZABLE` (P0.5/P9.2). Прод/стенд ниже 16 = стоп-фактор миграций, а не «настройка». RAG:— (repo-grounded: `docker/postgres/Dockerfile`:6) |
 | Related Packages | azguard-core (RBAC) · statecraft (FSM) · SocKit (соцсеть) · Chatom (мессенджер) · ModKit (модерация) · AgenTools (AI-seam) · Loqum (голос) · ControLLM · Tariffler (биллинг) · `deptrac/deptrac` (`qossmic/deptrac` abandoned — D23) · pestphp/pest-plugin-arch (**зависит от вердикта P0.14(д)**) · corex (**статус доступности пересматривается — OQ-8**) |
@@ -251,7 +251,7 @@ bootstrap которого предписан по закрытии волнов
 
 | Phase | Title | Items 🟢/всего | Status |
 |:--|:--|:--|:--|
-| P0 | Ревизия дизайн-канона Edufy v2 (114 находок) + консолидация планов | 3/16 | 🟡 In progress |
+| P0 | Ревизия дизайн-канона Edufy v2 (114 находок) + консолидация планов | 4/16 | 🟡 In progress |
 | P1 | Greenfield-снос legacy + модульный скелет `Modules/<Name>` + enforcement | 0/6 | ⬜ Not started |
 | P2 | W1 + WD-1: identity, двухзерновые членства, инвариант-слой первым | 0/6 | ⬜ Not started |
 | P3 | W2: расписание `sch_` + материализация сетки | 0/4 | ⬜ Not started |
@@ -535,6 +535,7 @@ DoR-свип 15/15 фаз, бриф-трассировка `research/00-user-int
 | 2026-08-07 | plan-run/opus-high | **P0.5 закрыт (🟠 Done with deviations):** механизм сериализации проводок выбран один (`prev_entry_id` + unique-цепочка, §0.4 БД-спеки), чекпоинты реконсиляции, ключи идемпотентности, валюта авторского леджера, инв. 103–105 — детали см. `phases/P0.md` P0.5 Completion Notes |
 | 2026-08-07 | plan-run/opus-high | **P0.6 закрыт (🟢 Done):** §0.5 БД-спеки — носитель возраста, конвенция `ON DELETE`, CHECK-домены, темпоральные ключи; DDL проверен исполнением на живой PG 16.14 — детали см. `phases/P0.md` P0.6 Completion Notes |
 | 2026-08-07 | plan-run/opus-high | **P0.7 закрыт (🟠 Done with deviations):** §3.18 БД-спеки — 7 носителей контингента и аттестации (задолженность, ГИА, аттестат, приказы, эпизод отсутствия), инв. 106–113, дельты №27–38, вердикт по ОО-1 — детали см. `phases/P0.md` P0.7 Completion Notes |
+| 2026-08-07 | plan-run/opus-high | **P0.8 закрыт (🟢 Done):** 8/8 находок — учебная группа обобщена («класс XOR группа»), скоуп периодов/календаря, интервальные инв. 13/14, инв. 114–117, дельты №39–46 — детали см. `phases/P0.md` P0.8 Completion Notes |
 
 ## 7. Contracts
 
