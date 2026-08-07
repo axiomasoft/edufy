@@ -11,6 +11,8 @@ created: 2026-06-10
 updated: 2026-07-08
 ---
 
+> Производная проекция канона (снимок 2026-07-08). Нормативный источник — docs/03_Dev/design/07_AI_AGENTS_REGISTRY.md, docs/03_Dev/design/08_AI_AGENT_LAYER.md, docs/03_Dev/design/09_VOICE_LOOP.md, docs/03_Dev/design/10_AI_DATA_CONTRACT.md.
+
 # 🤖 Agent Design — AI-агенты платформы v2
 
 > [!info] Связанные документы
