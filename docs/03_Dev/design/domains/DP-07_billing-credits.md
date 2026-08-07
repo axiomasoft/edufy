@@ -33,6 +33,10 @@ as-is биллинг — пакет subscriptionify, bigint id, конфиг-п�
    `plan_grant` идентифицируется НЕ ссылкой на подписку, а идемпотентси-ключом
    (D-2 ниже); `subscriptions` исключается из reference-целей (уточнение спеки
    ещё не созданной таблицы — additive-безопасно, таблиц `bil_` в 57 миграциях нет).
+   **Уточнено `P0.3`/F-3:** исключение из МОРФА остаётся в силе (bigint в uuid-морф
+   не помещается), но «без ссылочной целостности вообще» — не следствие этого:
+   типизированный FK `subscription_id bigint?` вне морфа возможен и введён (D-3′).
+   `period_key` при этом остаётся — он ключ ЦИКЛА гранта, а не подписки (п. 3 ниже).
 3. **Два независимых цикла**: период подписки (`plans.billing_period/interval`,
    м.б. год) и период гранта (`feature_plan.reset_interval`, месяц) — не совпадают
    и не обязаны. `period_key` гранта считается от reset-цикла feature_plan,
@@ -157,7 +161,7 @@ sequenceDiagram
     LS->>DB: BEGIN
     LS->>DB: SELECT bil_credit_accounts FOR UPDATE (holder счёта)
     Note over LS,DB: row-lock сериализует расчёт balance_after
-    LS->>DB: INSERT bil_credit_entries(consume, delta=-cost,<br/>balance_after=balance-cost, reference=ai_task, seq auto)
+    LS->>DB: INSERT bil_credit_entries(consume, delta=-cost,<br/>balance_after=balance-cost, reference=ai_task)
     LS->>DB: UPDATE bil_credit_accounts SET balance=balance-cost
     LS->>DB: UPDATE feature_usages SET used=used+cost (string-cast, §0.1)
     LS->>DB: UPDATE ai_tasks SET status='completed', credit_entry_id=…
@@ -225,7 +229,8 @@ stateDiagram-v2
 
 Уравнения (ночной job + on-demand; период = от `last_reset_at`):
 
-- **A (цепочка):** для каждого счёта, в порядке `seq` (D-3): `balance_after[i] =
+- **A (цепочка):** для каждого счёта, в порядке `id` (uuid v7 — `P0.3`, D-3 снята):
+  `balance_after[i] =
   balance_after[i-1] + delta[i]`; последняя `balance_after` == `accounts.balance`;
   Σ delta == `accounts.balance` (инв. 2, формализация ниже).
 - **B (биекция):** Σ |consume-delta| за период == Σ `credits_cost` по
@@ -243,8 +248,8 @@ stateDiagram-v2
 
 | # | Проверка (assert, псевдо-SQL) | Когда |
 |:--|:--|:--|
-| T-1 | `accounts.balance == (SELECT balance_after ORDER BY seq DESC LIMIT 1)` per account | nightly + после reset |
-| T-2 | оконно по seq: `balance_after − lag(balance_after) == delta` — нет разрывов цепочки | nightly |
+| T-1 | `accounts.balance == (SELECT balance_after ORDER BY id DESC LIMIT 1)` per account | nightly + после reset |
+| T-2 | оконно по `id`: `balance_after − lag(balance_after) == delta` — нет разрывов цепочки | nightly |
 | T-3 | `0 == count(ai_tasks WHERE status='completed' AND credits_cost>0 AND credit_entry_id IS NULL AND finished_at < now()−5min)` | каждые 15 мин |
 | T-4 | `0 == count(consume-entries LEFT JOIN ai_tasks ON reference WHERE ai_tasks.id IS NULL)` | nightly |
 | T-5 | уравнение C per (account × период) | nightly |
@@ -284,7 +289,8 @@ plan_grant +1000 → 1040. Купленное не сгорает никогда
 |:-:|:--|:--|:--|:--|
 | D-1 | `bil_credit_entries` | Частичный уникальный индекс `unique(reference_type, reference_id) WHERE entry_type='consume'` | Инв. 6/46 на уровне БД: ровно один consume на ai_task, гонка воркеров невозможна конструктивно (паттерн DP-06 D-3). | индекс (additive) |
 | D-2 | `bil_credit_entries` | `+period_key str(40)?` + частичный уникальный индекс `unique(account_id, entry_type, period_key) WHERE entry_type='plan_grant'` | Идемпотентность reset-job (С-2) и plan-change-грантов (С-6) на уровне БД; заодно закрывает находку §0.2 — `plan_grant` идентифицируется ключом, НЕ ссылкой на `subscriptions` (bigint PK несовместим с uuid-морфом; `subscriptions` исключается из reference-целей §3.11 — уточнение спеки несозданной таблицы). | additive nullable + индекс |
-| D-3 | `bil_credit_entries` | `+seq bigint generated always as identity unique` | Находка стресс-теста: uuid PK не монотонен, `created_at` — секундная точность → цепочка `balance_after` (инв. 2, T-1/T-2) невалидируема при записях в одну секунду. Identity-колонка даёт строгий порядок проводок без смены PK-конвенции. | additive |
+| D-3 | `bil_credit_entries` | ~~`+seq bigint generated always as identity unique`~~ → **СНЯТО `P0.3`/F-3.** Порядок проводок — по PK `id` | ~~«uuid PK не монотонен, `created_at` — секундная точность → цепочка `balance_after` (инв. 2, T-1/T-2) невалидируема при записях в одну секунду»~~ — **основание ложно.** PK есть uuid **v7** (`Database_Schema` §0: `HasUuids::newUniqueId()` → `Str::uuid7()`, laravel/framework v13.24.0 + ramsey/uuid 4.9.3): уникален и упорядочен по времени генерации. `identity` не сильнее — обе величины присваиваются до COMMIT'а, поэтому цепочку держит не тип ключа, а сериализация проводок счёта (вердикт `P0.5`, F-6). | снято `P0.3` |
+| D-3′ | `bil_credit_entries` | `+subscription_id bigint? → subscriptions` (типизированный FK ВНЕ `uuidMorphs`, имя таблицы — через `config('subscriptionify.tables.subscriptions')`) | `P0.3`/F-3: `plan_grant` не был привязан к подписке ничем, кроме текстового `period_key`. Оси разведены: `subscription_id` — ссылочная целостность, `period_key` — идемпотентность цикла гранта (циклы независимы, §0 п.3 выше, поэтому одна колонка обе роли не закрывает). `ON DELETE` — вердикт `P0.6`. | additive nullable + FK |
 | D-4 | `set_definitions` (seed, не схема) | 8 новых ключей категории `billing` (§4.2) | Каждое денежное правило прохода — настройка с дефолтом из практики R-05 (D16), не хардкод. Кросс-домен: owner `set_`/P2, консолидация P4 (паттерн DP-03 D-3 / DP-06 D-4). | seed, cross-domain |
 
 Схемных делт `bil_credit_accounts`/`bil_invoices`/`bil_payments` не требуется:
