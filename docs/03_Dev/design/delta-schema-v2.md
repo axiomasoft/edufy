@@ -2,7 +2,7 @@
 tags: [edufy, design, delta-schema, consolidation]
 created: 2026-07-11
 updated: 2026-08-07
-revised-by: 2026.08.06-EDUFY-BUILD P0.2 (§1.1 №5 — F-65); 2026.08.06-EDUFY-BUILD P0.7 (§1.4 №27–38 — F-36/F-37/F-38/F-40/F-41)
+revised-by: 2026.08.06-EDUFY-BUILD P0.2 (§1.1 №5 — F-65); 2026.08.06-EDUFY-BUILD P0.7 (§1.4 №27–38 — F-36/F-37/F-38/F-40/F-41); 2026.08.06-EDUFY-BUILD P0.8 (§1.5 №39–46 — F-34/F-35/F-39/F-42/F-43/F-44/F-45/F-46)
 status: draft
 plan: EDUFY-2
 item: P2.5
@@ -34,8 +34,9 @@ moved-from: plans/EDUFY-2/root/delta-schema-v2.md
   DP-11 — 7, DP-12 — 4, DP-13 — 9 (6 таблиц §2 + A-1..A-3). Итого 26 строк
   в §1 (§1.1: 19, §1.2: 3, §1.3: 4) — счёт **волны EDUFY-2**.
 - **Реестр продолжен ревизией канона** (план `2026.08.06-EDUFY-BUILD`): §1.4 —
-  12 дельт `P0.7` (№27–38, контингент и аттестация). Нумерация сквозная,
-  счётчики волны EDUFY-2 выше не переписываются; итог реестра — **38 строк**.
+  12 дельт `P0.7` (№27–38, контингент и аттестация); §1.5 — 8 дельт `P0.8`
+  (№39–46, организация учебного процесса). Нумерация сквозная, счётчики волны
+  EDUFY-2 выше не переписываются; итог реестра — **46 строк**.
 - **Нотация** — §3 канона: `id uuid PK` по умолчанию, `?` = nullable,
   `→` = FK, `ts` = timestamps, string+PHP-enum, jsonb для гибких структур.
 - **Новые префиксы волны:** `gov_` (гос-контур витрин/снапшотов, DP-10 —
@@ -110,10 +111,35 @@ CHECK'ами и обоснованиями — канон `Database_Schema (Eduf
 | 37 | `jrn_attendance` | `+absence_episode_id? → jrn_absence_episodes` · `+source str(10)=manual (manual/episode)`; `marked_by` становится nullable; CHECK-пара происхождения строки | Строка, поставленная массово по справке, была неотличима от отметки учителя — обратное применение отменённой справки не имело за что зацепиться | F-38; канон §3.3 |
 | 38 | `idt_school_staff` · `gov_school_contingent_snapshots` | На `idt_school_staff`: `+education_level str(30)?` · `+qualification_category str(20)?` · `+category_assigned_on date?` · `+teaching_started_on date?` · `+weekly_load_hours decimal(5,2)?`. На снапшоте: `+gia_participants_count` · `+gia_passed_count` · `+certificates_issued_count` · `+certificates_with_honors_count` · `+staff_by_category jsonb?` | Раздел 3 ОО-1 требует по каждому педагогу образование/категорию/стаж/нагрузку; носителя не было, форма заполнялась вручную вне системы. Раздел 2 (МТБ) выведен из периметра явным вердиктом — DP-10 §5 п. 5, канон §3.14 | F-40; канон §1/§3.14 |
 
-**Инварианты ревизии** — канон §5, номера **106–113** (нумерация продолжает
-103–105 `P0.5`; `delta-schema-v2` §2 ниже фиксирует ТОЛЬКО номера волны
-EDUFY-2 74–102 и правилом сквозной нумерации не является для номеров,
-присвоенных ревизией).
+### 1.5 Дельты ревизии канона P0.8 — организация учебного процесса (8)
+
+Нумерация продолжает §1.4: `P0.8` занимает **39–46**. Источники — находки
+F-34/F-35/F-39/F-42/F-43/F-44/F-45/F-46; полный DDL с CHECK'ами — канон
+§3.1/§3.2/§3.3/§1 (формы проверены исполнением на PostgreSQL 16.14, врезка
+«протокол `P0.8`» в начале §3.1).
+
+| # | Таблица / изменение | Колонки / ключи | Зачем (находка) | Источник |
+|:-:|:--|:--|:--|:--|
+| 39 | `org_terms` | `+grade_from smallint?` · `+grade_to smallint?`; ключ → `UNIQUE NULLS NOT DISTINCT (academic_year_id, term_type, number, grade_from, grade_to)` · `EXCLUDE USING gist (academic_year_id WITH =, term_type WITH <>, int4range(grade_from, grade_to, '[]') WITH &&)` · CHECK'и парности и порядка границ | Ровно одна схема периодов на год школы: совмещение четвертей 5–9 и полугодий 10–11 невыразимо, `term_type` в ключ не входил | F-35; канон §3.1 |
+| 40 | `org_calendar_days` | `+grade smallint?` · `+class_id? → org_classes`; `day_type` `+quarantine`/`+distance`; ключ → `UNIQUE NULLS NOT DISTINCT (school_id, date, grade, class_id)` · CHECK «уровень скоупа ровно один» | Исключение было атрибутом всей школы — вывести один класс из очного режима нечем; значений карантина/дистанта не существовало | F-34; канон §3.1 |
+| 41 | `org_class_groups` | `+school_id → org_schools` · `+academic_year_id → org_academic_years` · `class_id` → **nullable** · `kind` `+profile`/`+stream`; ключ → `UNIQUE NULLS NOT DISTINCT (school_id, academic_year_id, class_id, name)` · CHECK «партиционные виды требуют класса» | Учебная группа ОБОБЩЕНА до school-scoped, а не продублирована второй сущностью: профильное обучение 10–11 и межклассовый поток были структурно невыразимы | F-39; канон §3.1 |
+| 42 | `idt_class_subjects` | `class_id` → **nullable** · `+scale_id? → jrn_grade_scales` · CHECK `(class_id IS NULL) <> (group_id IS NULL)` | «Класс XOR группа» — один носитель аудитории (прежняя пара кодировала её дважды и лгала при межклассовой группе); шкала стала фактом преподавания | F-39/F-43; канон §1 |
+| 43 | `sch_timetable_entries` | `class_id` → **nullable** · `+group_id? → org_class_groups` · CHECK-XOR аудитории · `+substitution_for_teacher_id? → users` · `+substitution_reason str(100)?` + CHECK-пара · частичный индекс по замещению | Межклассовая группа не попадала в сетку (`class_id NOT NULL`); клон-запись длительной замены была неотличима от штатного назначения | F-39/F-44; канон §3.2 |
+| 44 | `jrn_class_sessions` | `class_id` → **nullable** · `+group_id? → org_class_groups` · CHECK-XOR аудитории · `+delivery_mode str(10)=onsite (onsite/remote)` | Третья таблица того же XOR; носитель правила «уроки создаются, режим = дистант» | F-39/F-34; канон §3.3 |
+| 45 | `org_school_events` + `org_school_event_participants` (новые) | Событие: `school_id · academic_year_id? · title · event_kind · date · starts_at? · ends_at? · room_id? · place? · scope_grade? · scope_class_id? · organizer_id · status · minutes_file_id? · ts`. Участник: `event_id · user_id · participant_role · about_student_id? · status · invited_at? · responded_at? · marked_by? · ts` · `UNIQUE NULLS NOT DISTINCT (event_id, user_id, about_student_id)` | Школьное мероприятие с участниками и явкой не имело носителя: `day_type=event` — маркер дня, `tch_reports.kind=parent_meeting` — отчёт учителя. Донор формы — `org_club_sessions`/`org_club_attendance` (№9/№10) | F-45; канон §3.1 |
+| 46 | Инварианты 13/14 + `sch.room_overlap_check_mode` | Предикат переформулирован: пересечение интервалов `sch_periods.starts_at..ends_at` вместо равенства `period_id`; инв. 14 — по пересечению АУДИТОРИЙ вместо равенства `class_id`. DDL-дельты нет — механизм: сервис + детектор-запрос | При нескольких сетках звонков конфликты не детектировались вовсе; после обобщения группы (№41) исключение «разные `group_id`» неверно в обе стороны | F-42; канон §5 |
+
+**Вердикт без дельты:** **F-46** (питание, медкабинет) — «на вырост» (Could) с
+обоснованием, записан в `05_CAPABILITY_MAP.md` §15 (строки 7/8 + врезка) и в
+`research/01-audit-triage.md` §4. Носителей не заводится: медсведения —
+спец-категория ПДн (152-ФЗ ст. 10), питание — самостоятельный учётный контур;
+минимальный носитель без контура даёт данные, которым нельзя доверять.
+
+**Инварианты ревизии** — канон §5, номера **106–113** (`P0.7`) и **114–117**
+(`P0.8`); нумерация продолжает 103–105 `P0.5`. Инварианты **13/14
+переформулированы** `P0.8` (номера сохранены — предикат заменён, не сущность).
+`delta-schema-v2` §2 ниже фиксирует ТОЛЬКО номера волны EDUFY-2 74–102 и
+правилом сквозной нумерации не является для номеров, присвоенных ревизией.
 
 ## 2. Канон нумерации инвариантов волны (74–102)
 

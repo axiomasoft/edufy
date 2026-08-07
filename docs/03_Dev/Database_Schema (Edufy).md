@@ -521,7 +521,8 @@ retention», инв. 55/56): `users` · `org_schools` · `org_classes` ·
 **`idt_enrollment_orders`** · **`idt_education_documents`** ·
 **`jrn_academic_debts`** · **`jrn_academic_debt_attempts`** ·
 **`jrn_gia_admissions`** · **`jrn_gia_results`** ·
-**`jrn_absence_episodes`** (семь позиций добавлены `P0.7`, §3.18: приказ,
+**`jrn_absence_episodes`** · **`org_school_events`** (`P0.8`, §3.1 — протокол
+собрания и явка) (семь позиций добавлены `P0.7`, §3.18: приказ,
 аттестат, задолженность, попытка её ликвидации, допуск к ГИА, результат
 экзамена и документально подтверждённый эпизод отсутствия — факты, которые
 нельзя переписать задним числом по определению реестра).
@@ -1438,10 +1439,40 @@ AzGuard.
 | `discipline_id` | uuid, index | → [[#edu_disciplines]], cascadeOnDelete |
 | `teacher_id` | uuid?, index | → [[#users]], nullOnDelete; `NULL` = предмет ведёт только ИИ (комментарий в коде) |
 | `hours_per_week` | smallint? | Нагрузка → генерация расписания *(дельта v1, влита F-69)* |
-| `group_id` | uuid?, index | → `org_class_groups` (§3.1); привязка конкретного преподавания к подгруппе класса — параллельные учителя одной дисциплины *(дельта DP-02 D-5, влита F-69)* |
+| `group_id` | uuid?, index | → `org_class_groups` (§3.1); аудитория преподавания, когда она — подгруппа класса ЛИБО межклассовая/профильная группа школы *(дельта DP-02 D-5, влита F-69; форма исправлена **P0.8/F-39**)* |
+| `scale_id` | uuid?, index | **P0.8/F-43** → `jrn_grade_scales` (§3.3) — шкала оценивания этого преподавания; `NULL` = школьный пресет по умолчанию |
 | `ai_enabled` | boolean, default true | — |
 | `created_at` | timestamp | — |
 | `updated_at` | timestamp | — |
+
+> **Аудитория преподавания — ровно один носитель (P0.8/F-39): «класс XOR группа».**
+> `class_id` стал nullable, и заполняется РОВНО ОДНА из двух колонок: `class_id` —
+> предмет ведётся у класса целиком; `group_id` — у подгруппы класса (у группы
+> заполнен свой `class_id`) либо у межклассовой/профильной группы школы (у группы
+> `class_id IS NULL`). Прежняя форма «`class_id` + `group_id` вместе» отменена
+> осознанно: она кодировала аудиторию ДВАЖДЫ, и при межклассовой группе второй
+> носитель становился ложью (какой из двух классов писать?). Класс подгруппы
+> выводится через `org_class_groups.class_id` — join вместо расхождения.
+>
+> ```sql
+> ALTER TABLE idt_class_subjects ADD CONSTRAINT idt_class_subjects_audience_xor
+>   CHECK ((class_id IS NULL) <> (group_id IS NULL));
+> ```
+>
+> **Тот же XOR замерзает на трёх таблицах** — `idt_class_subjects`,
+> `sch_timetable_entries` (§3.2), `jrn_class_sessions` (§3.3); на двух последних
+> `class_id`/`group_id` суть денорм аудитории преподавания и обязаны совпадать с
+> носителем `idt_class_subjects` (инв. 115). Реализация формы — волна `P3`
+> (`P3.1`/`P3.2` — их Routing это уже предписывает).
+>
+> **Шкала на преподавании (P0.8/F-43).** До правки `scale_id` жила ТОЛЬКО на
+> каждой отдельной строке `jrn_marks`: учитель физкультуры мог поставить часть
+> отметок по `pass_fail`, часть по `numeric_5` в одном `class_subject_id`, а
+> расчёт четвертной (инв. 22), ветвящийся по `scale_type`, на смешанном наборе не
+> определён. Теперь «каким по чему оценивают» — факт схемы; `jrn_marks.scale_id`
+> валидируется против него (инв. 116). Колонка nullable: школа может не задавать
+> шкалу явно, тогда действует пресет — но СМЕШАННЫЙ набор в одном преподавании
+> запрещён в обоих случаях.
 
 #### `idt_student_enrollments`
 *(миграция `2026_06_17_000340_create_idt_student_enrollments_table.php`, резолв `(new StudentEnrollment)->getTable()`)*
@@ -2087,7 +2118,22 @@ Code Guidance item'а требует по каждому отдельного в
 Нотация: `колонка тип` · `?` = nullable · `→ таблица` = FK · `=x` = default ·
 `ts` = timestamps. У всех таблиц `id uuid PK`, если не сказано иное.
 
-### 3.1 Орг-ядро: здания, кабинеты, периоды, календарь, подгруппы (M1; Ed-Fi: Location/Session/GradingPeriod/CalendarDate)
+### 3.1 Орг-ядро: здания, кабинеты, периоды, календарь, учебные группы, мероприятия (M1; Ed-Fi: Location/Session/GradingPeriod/CalendarDate)
+
+> **Протокол проверки форм `P0.8` (F-34/F-35/F-39/F-42/F-43/F-44/F-45).** Все DDL
+> раздела и правки §3.2/§3.3/§1, внесённые `P0.8`, **проверены исполнением на
+> живой PostgreSQL 16.14** (контейнер `edufy_pgsql`, образ
+> `pgvector/pgvector:pg16`, база-черновик `p08_ddl_check`, 2026-08-07): 18 таблиц
+> (10 целевых + 8 стабов-родителей) · 29 CHECK · 7 UNIQUE · **2 EXCLUDE** · 41 FK ·
+> 33 индекса созданы без ошибок; затем 30 проверок поведения — **19 негативных**
+> (ограничение отвергло сценарий отказа находки) и **11 позитивных** (легальный
+> случай прошёл: полугодие 10–11 рядом с четвертью 5–9, две четверти одной
+> параллели, карантин класса и дистант параллели в один день, межклассовая
+> профильная группа, преподавание на группе без класса, корректное замещение,
+> родитель на собрании по двум детям). Отдельно **проверен детектор инв. 13/14**:
+> интервальная формула находит конфликт двух сеток звонков, который старая
+> формула по равенству `period_id` не находит (0 попаданий на тех же данных).
+> Протокол — Completion Notes `P0.8`.
 
 **org_buildings** — здания школы
 `school_id → org_schools · name str · address text? · is_active bool=true · ts`
@@ -2101,24 +2147,155 @@ Code Guidance item'а требует по каждому отдельного в
 `unique(school_id, name)`
 
 **org_terms** — учебные периоды (четверть/триместр/полугодие/модуль)
-`academic_year_id → org_academic_years · school_id → org_schools · term_type str(20) · number smallint · name str(50) · starts_on date · ends_on date`
-`unique(academic_year_id, number)`
+`academic_year_id → org_academic_years · school_id → org_schools · term_type str(20) · number smallint · name str(50) · grade_from smallint? (P0.8/F-35) · grade_to smallint? (P0.8/F-35) · starts_on date · ends_on date`
+**P0.8/F-35 — скоуп схемы периодов.** `unique(academic_year_id, number)` допускал
+РОВНО ОДНУ схему периодов на год школы: полугодие №1 и четверть №1 одного
+`academic_year_id` конфликтовали по ключу, и совмещение четвертей 5–9 с
+полугодиями 10–11 было структурно невыразимо. `term_type` в ключ не входил
+вовсе. Скоуп задаётся парой `grade_from`/`grade_to` (`NULL` = вся школа):
+```sql
+ALTER TABLE org_terms ADD CONSTRAINT org_terms_scope_uniq
+  UNIQUE NULLS NOT DISTINCT (academic_year_id, term_type, number, grade_from, grade_to);
+ALTER TABLE org_terms ADD CONSTRAINT org_terms_grade_pair
+  CHECK ((grade_from IS NULL) = (grade_to IS NULL));       -- «полускоуп» невалиден
+ALTER TABLE org_terms ADD CONSTRAINT org_terms_grade_order
+  CHECK (grade_from IS NULL OR grade_to >= grade_from);
+ALTER TABLE org_terms ADD CONSTRAINT org_terms_range CHECK (ends_on > starts_on);
+-- одна параллель — ОДНА схема периодов: две РАЗНЫЕ схемы с пересекающимся
+-- диапазоном параллелей запрещены структурно (btree_gist даёт оператор `<>`)
+ALTER TABLE org_terms ADD CONSTRAINT org_terms_one_scheme_per_grade
+  EXCLUDE USING gist (
+    academic_year_id WITH =,
+    term_type WITH <>,
+    int4range(grade_from, grade_to, '[]') WITH &&
+  );
+CREATE INDEX org_terms_school_year_idx ON org_terms (school_id, academic_year_id);
+```
+`NULLS NOT DISTINCT` обязателен (§0.5 п. 6): `grade_from`/`grade_to` nullable, и
+обычный `unique` не действовал бы ровно для школ с ЕДИНОЙ схемой на всю школу —
+то есть для большинства. Оператор `<>` в `EXCLUDE` — не трюк ради краткости: без
+него ограничение запрещало бы и две четверти одной параллели (номера 1 и 2),
+что легально; конфликт возникает только между РАЗНЫМИ `term_type` на
+пересекающихся параллелях. Проверено исполнением (врезка «протокол `P0.8`» в начале раздела).
+Расчёт итоговых (инв. 21–24) читает `org_terms` уже со скоупом: границы дат
+полугодия 10-х и четверти 5-х больше не смешиваются.
 
-**org_calendar_days** — ИСКЛЮЧЕНИЯ календаря (не каждый день): праздник/каникулы/перенос
-`school_id → org_schools · academic_year_id → org_academic_years · date date · day_type str(20) (study_moved/holiday/vacation/exam/event) · moved_from_weekday smallint? (1–7, DP-02 D-1 — обязателен при day_type=study_moved, инв. 17) · comment str?`
-`unique(school_id, date)`
+**org_calendar_days** — ИСКЛЮЧЕНИЯ календаря (не каждый день): праздник/каникулы/перенос/карантин/дистант
+`school_id → org_schools · academic_year_id → org_academic_years · date date · day_type str(20) (study_moved/holiday/vacation/exam/event/**quarantine**/**distance** — P0.8/F-34) · grade smallint? (P0.8/F-34 — скоуп параллели) · class_id? → org_classes (P0.8/F-34 — скоуп класса) · moved_from_weekday smallint? (1–7, DP-02 D-1 — обязателен при day_type=study_moved, инв. 17) · comment str?`
+**P0.8/F-34 — скоуп исключения и режим дистанта.** `unique(school_id, date)`
+делал исключение атрибутом ВСЕЙ школы: вывести из очного режима один класс
+(карантин 7Б) было нечем — либо пустела материализация всех 24 классов, либо
+ученики 7Б штатно получали `absent` и уведомления о прогулах. Скоуп — ровно один
+уровень: школа (`grade`/`class_id` пусты) · параллель (`grade`) · класс
+(`class_id`).
+```sql
+ALTER TABLE org_calendar_days ADD CONSTRAINT org_calendar_days_scope_uniq
+  UNIQUE NULLS NOT DISTINCT (school_id, date, grade, class_id);
+ALTER TABLE org_calendar_days ADD CONSTRAINT org_calendar_days_scope_level
+  CHECK (NOT (grade IS NOT NULL AND class_id IS NOT NULL));  -- уровень ровно один
+ALTER TABLE org_calendar_days ADD CONSTRAINT org_calendar_days_type_domain
+  CHECK (day_type IN ('study_moved','holiday','vacation','exam','event','quarantine','distance'));
+ALTER TABLE org_calendar_days ADD CONSTRAINT org_calendar_days_grade_range
+  CHECK (grade IS NULL OR grade BETWEEN 1 AND 11);
+```
+**Правило «уроки создаются, режим = дистант» — поведение материализации, а не
+флаг урока.** `quarantine`/`distance` НЕ попадают в список инв. 16
+(`holiday`/`vacation`, пропуск материализации): строки `jrn_class_sessions` за
+такой день создаются в обычном объёме, но с `delivery_mode='remote'` (§3.3) —
+уроки состоялись, посещаемость ведётся, отчётность не теряет день. Разрешение
+скоупов при конфликте (класс > параллель > школа) и распространение режима —
+инв. 114. Значения `day_type` расширены additive (§0 «Enum-версионирование»):
+существующие пять значений не тронуты.
 
-**org_class_groups** — партиция класса на подгруппы (DP-02 D-3; сценарий 5 — иностранный язык, 2 учителя параллельно)
-`class_id → org_classes · name str(50) · kind str(20)? (language/level/elective/other) · is_active bool=true · ts`
-`unique(class_id, name)`
+**org_class_groups** — **учебная группа школы** (P0.8/F-39 — обобщение партиции класса; DP-02 D-3)
+`school_id → org_schools (P0.8/F-39) · academic_year_id → org_academic_years (P0.8/F-39) · class_id? → org_classes (P0.8/F-39 — NULL = межклассовая/профильная группа школы) · name str(50) · kind str(20)? (language/level/elective/**profile**/**stream**/other) · is_active bool=true · ts`
+**P0.8/F-39 — группа обобщена, а не продублирована.** Прежняя форма
+(`class_id NOT NULL`, `unique(class_id, name)`) выражала ТОЛЬКО партицию одного
+класса: профильное обучение 10–11 и межклассовый поток были структурно
+невыразимы, а обход через фиктивный класс упирался в partial unique инв. 75
+(второе активное членство). Вторая параллельная сущность рядом с этой НЕ
+заводится — два механизма деления учеников породили бы ту же болезнь, что два
+носителя состояния (F-22): вместо этого `class_id` стал nullable, а `school_id`
+и `academic_year_id` — обязательными.
+```sql
+ALTER TABLE org_class_groups ADD CONSTRAINT org_class_groups_scope_uniq
+  UNIQUE NULLS NOT DISTINCT (school_id, academic_year_id, class_id, name);
+ALTER TABLE org_class_groups ADD CONSTRAINT org_class_groups_kind_domain
+  CHECK (kind IS NULL OR kind IN ('language','level','elective','profile','stream','other'));
+-- партиционные виды (`language`/`level`) требуют класса-родителя;
+-- межклассовая группа может быть только profile/stream/elective/other
+ALTER TABLE org_class_groups ADD CONSTRAINT org_class_groups_kind_scope CHECK (
+  class_id IS NOT NULL OR kind IS NULL OR kind IN ('profile','stream','elective','other'));
+CREATE INDEX org_class_groups_school_idx ON org_class_groups (school_id, academic_year_id);
+CREATE INDEX org_class_groups_class_idx  ON org_class_groups (class_id) WHERE class_id IS NOT NULL;
+```
+`academic_year_id` обязателен потому, что состав профильной группы принадлежит
+учебному году: без него группа 10-х тянулась бы в 11-й класс с прошлогодним
+ростером. `school_id` — денорм для class-bound группы (равен
+`org_classes.school_id`) и прямой носитель для межклассовой; инв. 7 (tenancy)
+без него не выразим на группе без класса.
 
-**org_class_group_members** — состав подгруппы (DP-02 D-4)
+**org_class_group_members** — состав учебной группы (DP-02 D-4)
 `group_id → org_class_groups · student_id → users · ts`
 `unique(group_id, student_id)`
-Дизъюнктность подгрупп (ученик — ровно в одной группе каждого `kind`) — правило
-приложения, не БД-инвариант (DP-02 §5.2). `sch_timetable_entries`/`jrn_class_sessions`
-делты не требуют — привязка к подгруппе выводится транзитивно через
-`idt_class_subjects.group_id`.
+Дизъюнктность подгрупп (ученик — ровно в одной группе каждого `kind` внутри
+класса) — правило приложения, не БД-инвариант (DP-02 §5.2). **P0.8/F-39:** для
+межклассовой группы дизъюнктность НЕ требуется вовсе — ученик законно состоит
+и в профильной группе, и в языковой подгруппе своего класса; правило приложения
+остаётся привязанным к `kind` внутри класса, а не к группе вообще.
+
+**org_school_events** — школьное мероприятие с участниками (новая, P0.8/F-45)
+`school_id → org_schools · academic_year_id? → org_academic_years · title str(200) · event_kind str(25) (parent_meeting/assembly/excursion/olympiad/open_day/other) · date date · starts_at time? · ends_at time? · room_id? → org_rooms · place str(200)? (внешняя площадка) · scope_grade smallint? · scope_class_id? → org_classes · organizer_id → users · status str(20)=planned (planned/held/cancelled) · minutes_file_id? → att_files (протокол собрания) · ts`
+
+**org_school_event_participants** — участник и явка (новая, P0.8/F-45)
+`event_id → org_school_events · user_id → users · participant_role str(15) (student/parent/staff/guest) · about_student_id? → users (по какому ребёнку приглашён родитель) · status str(15)=invited (invited/confirmed/declined/present/absent) · invited_at ts? · responded_at ts? · marked_by? → users · ts`
+
+```sql
+ALTER TABLE org_school_events ADD CONSTRAINT org_school_events_kind_domain CHECK (
+  event_kind IN ('parent_meeting','assembly','excursion','olympiad','open_day','other'));
+ALTER TABLE org_school_events ADD CONSTRAINT org_school_events_status_domain
+  CHECK (status IN ('planned','held','cancelled'));
+ALTER TABLE org_school_events ADD CONSTRAINT org_school_events_time_order
+  CHECK (ends_at IS NULL OR starts_at IS NULL OR ends_at > starts_at);
+ALTER TABLE org_school_events ADD CONSTRAINT org_school_events_scope_level
+  CHECK (NOT (scope_grade IS NOT NULL AND scope_class_id IS NOT NULL));
+CREATE INDEX org_school_events_school_date_idx ON org_school_events (school_id, date);
+
+-- родитель двоих детей приглашается ДВУМЯ строками — по одной на ребёнка;
+-- NULLS NOT DISTINCT нужен, потому что about_student_id пуст у ученика и сотрудника
+ALTER TABLE org_school_event_participants ADD CONSTRAINT org_sep_uniq
+  UNIQUE NULLS NOT DISTINCT (event_id, user_id, about_student_id);
+ALTER TABLE org_school_event_participants ADD CONSTRAINT org_sep_role_domain
+  CHECK (participant_role IN ('student','parent','staff','guest'));
+ALTER TABLE org_school_event_participants ADD CONSTRAINT org_sep_status_domain
+  CHECK (status IN ('invited','confirmed','declined','present','absent'));
+ALTER TABLE org_school_event_participants ADD CONSTRAINT org_sep_about_student
+  CHECK (about_student_id IS NULL OR participant_role = 'parent');
+ALTER TABLE org_school_event_participants ADD CONSTRAINT org_sep_marked_by
+  CHECK ((status IN ('present','absent')) = (marked_by IS NOT NULL));
+```
+
+**Форма — донор `org_club_sessions`/`org_club_attendance` (§3.15), а не новый
+паттерн** (директива F-45 называет его дословно): событие-факт + строка явки на
+участника, отметку ставит человек (`marked_by`, паттерн инв. 1). Отличия
+продиктованы предметом, а не вкусом: участник мероприятия — не обязательно
+ученик (родитель, сотрудник, внешний гость), поэтому роль вынесена колонкой, а
+не выводится из членства; родитель приглашается ПО РЕБЁНКУ (`about_student_id`),
+иначе «кто был на собрании 10А» и «кто был на собрании 10Б» у родителя двоих
+детей сливаются в одну строку.
+**Связь с `ntf_`** — категория `schedule` существующего реестра §3.9 (расписание
+и школьные события): новая категория НЕ заводится (она была бы Delta-candidate
+без сценария). Приглашение и напоминание — уведомления этой категории по строкам
+участников; протокол решения хранится файлом (`minutes_file_id`), а не в
+переписке мессенджера, у которой свой retention (сценарий отказа находки).
+**Владельцы-модули** (запись `19_MODULE_MAP.md` — долг класса A, адресат
+`P0.15`, файл вне `Files` item'а): обе таблицы → **`SchoolOrg`** (префикс `org_`,
+орг-ядро школы); рассылка — через фасад `Notifications`.
+**`ON DELETE`** — конвенция §0.5 п. 2 без отступлений: `RESTRICT` у обеих;
+`org_school_events` внесена в реестр юридически значимых родителей (протокол
+собрания и явка — доказательство, которое нельзя переписать задним числом),
+`org_school_event_participants` в allowlist `CASCADE` не входит по тому же
+основанию.
 
 ### 3.2 Расписание `sch_` (M2; Ed-Fi: BellSchedule/ClassPeriod/Section-schedule)
 
@@ -2129,9 +2306,34 @@ Code Guidance item'а требует по каждому отдельного в
 `bell_schedule_id → sch_bell_schedules · number smallint · name str(50)? · starts_at time · ends_at time`
 `unique(bell_schedule_id, number)`
 
-**sch_timetable_entries** — недельная сетка: класс×предмет×слот
-`school_id → org_schools · class_id → org_classes · class_subject_id → idt_class_subjects · weekday smallint (1–7) · period_id → sch_periods · room_id? → org_rooms · teacher_id? → users (override учителя class_subjects) · week_parity str(10)=any (any/odd/even) · valid_from date · valid_to date? · ts`
+**sch_timetable_entries** — недельная сетка: аудитория×предмет×слот
+`school_id → org_schools · class_id? → org_classes (P0.8/F-39 — денорм аудитории) · group_id? → org_class_groups (P0.8/F-39) · class_subject_id → idt_class_subjects · weekday smallint (1–7) · period_id → sch_periods · room_id? → org_rooms · teacher_id? → users (override учителя class_subjects) · substitution_for_teacher_id? → users (P0.8/F-44) · substitution_reason str(100)? (P0.8/F-44) · week_parity str(10)=any (any/odd/even) · valid_from date · valid_to date? · ts`
 `index(class_id, weekday) · index(school_id, weekday)`
+**P0.8/F-39 — «класс XOR группа».** Денорм аудитории повторяет носитель
+`idt_class_subjects` (§1): `CHECK ((class_id IS NULL) <> (group_id IS NULL))`;
+согласованность денорма с носителем — инв. 115. Без этого межклассовая группа не
+могла попасть в сетку вовсе (`class_id NOT NULL` требовал выбрать один класс из
+нескольких).
+**P0.8/F-44 — временное замещение различимо.** Длительная замена оформляется
+клонированием записи с другим `teacher_id` и окном `valid_from..valid_to`
+(DP-02 сц. 3) — и до правки такой клон был НЕОТЛИЧИМ от штатного назначения:
+вопрос «сколько часов замен провёл Иванов» ответа не имел, признак `substituted`
+жил только у точечного `sch_lesson_changes`. Признак замещения — заполненный
+`substitution_for_teacher_id` (кого замещают); период замещения — уже
+существующее окно записи, отдельных дат не заводится.
+```sql
+ALTER TABLE sch_timetable_entries ADD CONSTRAINT sch_tte_audience_xor
+  CHECK ((class_id IS NULL) <> (group_id IS NULL));
+-- клон-замещение обязано нести И замещаемого, И собственного исполнителя, и они различны
+ALTER TABLE sch_timetable_entries ADD CONSTRAINT sch_tte_substitution_sync CHECK (
+  substitution_for_teacher_id IS NULL
+  OR (teacher_id IS NOT NULL AND teacher_id <> substitution_for_teacher_id));
+ALTER TABLE sch_timetable_entries ADD CONSTRAINT sch_tte_substitution_reason CHECK (
+  substitution_reason IS NULL OR substitution_for_teacher_id IS NOT NULL);
+CREATE INDEX sch_tte_substitution_idx
+  ON sch_timetable_entries (substitution_for_teacher_id, valid_from)
+  WHERE substitution_for_teacher_id IS NOT NULL;
+```
 **P0.6/F-22 (§0.5 п. 4):** колонка `is_active` СНЯТА — строка живёт периодом,
 носитель состояния один: `valid_to IS NULL`. Два носителя расходились молча
 (запись «отключена» через `is_active=false` не закрывала период и продолжала
@@ -2150,9 +2352,13 @@ CREATE UNIQUE INDEX sch_timetable_entries_open_uniq
   WHERE valid_to IS NULL;
 ```
 Ключ перекрытия — «одно преподавание в одном слоте», а НЕ «один кабинет/учитель
-в одном слоте»: конфликты кабинета и учителя суть инв. 13/14, их предикат
-переформулирует `P0.8`/F-42 (пересечение интервалов `sch_periods`, а не
-равенство `period_id`) — здесь они намеренно не выражаются.
+в одном слоте»: конфликты кабинета и учителя суть инв. 13/14; их предикат
+**переформулирован `P0.8`/F-42 через пересечение интервалов `sch_periods`**
+(§5, инв. 13/14) и структурным ограничением этой таблицы НЕ выражается —
+`EXCLUDE` не может читать `starts_at`/`ends_at` из чужой таблицы, а
+денормализовать время слота сюда значило бы завести второй носитель, который
+разойдётся при правке сетки звонков. Механизм — детектор-запрос и проверка
+сервиса (реестр §5).
 
 **sch_lesson_changes** — точечные изменения дня: отмена/замена/перенос/добавление
 `school_id → org_schools · date date · timetable_entry_id? → sch_timetable_entries · change_type str(20) (cancelled/substituted/room_changed/moved/added) · moved_to_date date? (только при change_type=moved, DP-02 D-2 — дата, куда переносится) · substitute_teacher_id? → users · room_id? → org_rooms · period_id? → sch_periods · class_subject_id? → idt_class_subjects (для added) · comment str? · created_by → users · ts`
@@ -2166,8 +2372,23 @@ CREATE UNIQUE INDEX sch_timetable_entries_open_uniq
 **jrn_grade_categories** — категории работ (контрольная/домашняя/ответ у доски) с весами
 `school_id → org_schools · name str(100) · weight decimal(5,2)=1 · color str(7)? · is_active bool=true · ts`
 
-**jrn_class_sessions** — проведённый/плановый урок класса = строка журнала
-`school_id → org_schools · class_id → org_classes · class_subject_id → idt_class_subjects · timetable_entry_id? → sch_timetable_entries · date date · period_id? → sch_periods · topic str? · conducted_by? → users · status str(20)=planned (planned/held/cancelled) · notes text? · ts`
+**jrn_class_sessions** — проведённый/плановый урок = строка журнала
+`school_id → org_schools · class_id? → org_classes (P0.8/F-39 — денорм аудитории) · group_id? → org_class_groups (P0.8/F-39) · class_subject_id → idt_class_subjects · timetable_entry_id? → sch_timetable_entries · date date · period_id? → sch_periods · topic str? · conducted_by? → users · status str(20)=planned (planned/held/cancelled) · delivery_mode str(10)=onsite (onsite/remote, P0.8/F-34) · notes text? · ts`
+**P0.8/F-39 — «класс XOR группа»** (третья из трёх таблиц, форма — §1
+`idt_class_subjects`): `CHECK ((class_id IS NULL) <> (group_id IS NULL))`;
+согласованность с носителем — инв. 115.
+**P0.8/F-34 — режим проведения.** `delivery_mode` — носитель правила «уроки
+создаются, режим = дистант» для `org_calendar_days.day_type ∈
+{quarantine, distance}` (§3.1). Отдельного флага на уроке НЕ заводится сверх
+этой колонки, и посещаемость своего значения не дублирует:
+`jrn_attendance.status='remote'` отвечает на «как присутствовал ученик»,
+`delivery_mode` — на «как проводился урок»; вопросы разные.
+```sql
+ALTER TABLE jrn_class_sessions ADD CONSTRAINT jrn_class_sessions_delivery_domain
+  CHECK (delivery_mode IN ('onsite','remote'));
+ALTER TABLE jrn_class_sessions ADD CONSTRAINT jrn_class_sessions_audience_xor
+  CHECK ((class_id IS NULL) <> (group_id IS NULL));
+```
 `unique nulls not distinct(class_subject_id, date, period_id) · index(class_id, date) · index(school_id, date)`
 **P0.4/F-11:** `unique` заменён на `UNIQUE NULLS NOT DISTINCT` (PG≥15, минимум проекта — PG16, D190, §0.3) — исходный `unique(class_subject_id, date, period_id)` с nullable `period_id` не блокировал дублей материализации (в Postgres `NULL ≠ NULL`, урок без слота звонков мог материализоваться дважды при ретрае job'а). `index(school_id, date)` закрывает «посещаемость/расписание за период по школе» (was join без опорного индекса).
 Связь со школьными AI-уроками: `lsn_lessons.class_id/school_id` (§1); персональный
@@ -2194,6 +2415,12 @@ CREATE UNIQUE INDEX jrn_marks_terminal_uniq
 ALTER TABLE jrn_marks ADD CONSTRAINT jrn_marks_no_self_correction
   CHECK (corrects_mark_id IS NULL OR corrects_mark_id <> id);
 ```
+**P0.8/F-43 — `scale_id` больше не свободен.** Шкала стала фактом преподавания
+(`idt_class_subjects.scale_id`, §1); `jrn_marks.scale_id` обязан ей
+соответствовать — межтабличная проверка, механизм — сервис + детектор (инв. 116).
+Колонка на оценке сохраняется (историчность: смена шкалы преподавания не
+переписывает уже выставленные отметки), но смешанный набор в одном
+`class_subject_id` перестаёт быть легальным состоянием.
 **P0.6/F-21 (§0.5 п. 3) — CHECK-домен `mark_kind`** (колонка стала носителем
 предиката партиального индекса выше; список собирается из PHP-enum §4, не
 дублируется вручную): `CHECK (mark_kind IN ('current','homework','test','quiz','term','year','exam'))`.
@@ -4190,7 +4417,13 @@ per валюта: «выплатить баланс автора» без ука
 | AiTaskStatus | queued, running, awaiting_confirmation, confirmed, rejected, completed, failed, cancelled |
 | CreditEntryType | purchase, plan_grant, consume, refund, adjustment, expiry |
 | ConsentType (расширение исходного набора) | + messaging, social_participation, media_publication, ai_behavior_analysis, ai_parent_summary, **marketplace_live_participation** (P2 №26), **ai_video_biometric** (P7 D-18, вне волны) |
-| **ClassGroupKind** (новое, DP-02) | language, level, elective, other |
+| **ClassGroupKind** (новое, DP-02; расширено **P0.8**/F-39) | language, level, elective, other, **profile**, **stream** (последние два — только для межклассовой группы, `class_id IS NULL`) |
+| **CalendarDayType** (новое — регистрация существующего домена, расширено **P0.8**/F-34) | study_moved, holiday, vacation, exam, event, **quarantine**, **distance** |
+| **LessonDeliveryMode** (новое, P0.8/F-34, §3.3) | onsite, remote |
+| **SchoolEventKind** (новое, P0.8/F-45, §3.1) | parent_meeting, assembly, excursion, olympiad, open_day, other |
+| **SchoolEventStatus** (новое, P0.8/F-45, §3.1) | planned, held, cancelled |
+| **EventParticipantRole** (новое, P0.8/F-45, §3.1) | student, parent, staff, guest |
+| **EventParticipantStatus** (новое, P0.8/F-45, §3.1) | invited, confirmed, declined, present, absent |
 | **MarkDisputeStatus** (новое, DP-03) | open, under_review, upheld, dismissed |
 | **SchoolEnrollmentStatus** (волна EDUFY-2, канон §5.1 74–102, финал P6.3) | active, academic_leave, left |
 | **EducationForm** (волна EDUFY-2, финал — юр-пакет + P6.3) | full_time, part_time, distance, family, self_education |
@@ -4310,16 +4543,57 @@ per валюта: «выплатить баланс автора» без ука
 
 **DP-02 — org/schedule:**
 
-13. Учитель (`teacher_id` эффективный: `sch_timetable_entries.teacher_id` ИЛИ
-    `idt_class_subjects.teacher_id`, если override не задан) не может иметь
-    двух активных `sch_timetable_entries` с пересекающимися
-    `(weekday, period_id, week_parity, valid_from..valid_to)` — сервис
-    создания/правки записи обязан проверять до INSERT/UPDATE.
-14. Класс (`class_id`) не может иметь двух активных пересекающихся
-    `sch_timetable_entries` в одном слоте (та же формула, что инв. 13), за
-    исключением случая, когда обе записи ссылаются на `idt_class_subjects` с
-    разными непустыми `group_id` (подгруппы) — сервис обязан различать это
-    исключение явно.
+13. **(переформулирован `P0.8`/F-42 — по ФИЗИЧЕСКОМУ ВРЕМЕНИ, не по
+    `period_id`.)** Учитель (`teacher_id` эффективный:
+    `sch_timetable_entries.teacher_id` ИЛИ `idt_class_subjects.teacher_id`, если
+    override не задан) не может иметь двух активных `sch_timetable_entries`, у
+    которых ОДНОВРЕМЕННО: совпадает `weekday` · совместимы `week_parity`
+    (хотя бы одна `any` либо равны) · пересекаются периоды действия
+    `valid_from..valid_to` · **пересекаются временные интервалы слотов
+    `sch_periods.starts_at..ends_at`**. Прежняя формулировка сравнивала
+    `period_id` на равенство и потому НЕ ловила конфликт между разными сетками
+    звонков: `sch_bell_schedules` у школы несколько («будни/суббота/младшие»,
+    §3.2), `period_id` уникален внутри своей сетки, и учитель, ведущий 3А по
+    «младшей» сетке (09:20–10:00) и 6Б по «основной» (09:00–09:45), проходил
+    проверку — конфликт обнаруживался в первый учебный день. Детектор-запрос
+    (обязан возвращать 0 строк):
+
+    ```sql
+    SELECT a.id, b.id
+    FROM sch_timetable_entries a
+    JOIN sch_timetable_entries b ON b.id > a.id
+    JOIN sch_periods pa ON pa.id = a.period_id
+    JOIN sch_periods pb ON pb.id = b.period_id
+    WHERE a.teacher_id = b.teacher_id
+      AND a.weekday = b.weekday
+      AND (a.week_parity = 'any' OR b.week_parity = 'any' OR a.week_parity = b.week_parity)
+      AND daterange(a.valid_from, a.valid_to, '[)') && daterange(b.valid_from, b.valid_to, '[)')
+      AND tsrange(DATE '2000-01-01' + pa.starts_at, DATE '2000-01-01' + pa.ends_at, '[)')
+       && tsrange(DATE '2000-01-01' + pb.starts_at, DATE '2000-01-01' + pb.ends_at, '[)');
+    ```
+
+    Запрос проверен исполнением (`P0.8`, §3.1 врезка): на данных с двумя сетками
+    он возвращает нарушителя, а старая формула по равенству `period_id` — 0
+    строк. Механизм — сервис создания/правки записи (проверка до INSERT/UPDATE)
+    + ночной детектор; структурным `EXCLUDE` не выражается (время слота лежит в
+    другой таблице, §3.2).
+14. **(переформулирован `P0.8`/F-42+F-39 — по УЧЕНИКУ, не по `class_id`.)**
+    Ученик не может оказаться одновременно на двух занятиях: та же интервальная
+    формула, что инв. 13, применённая к ПЕРЕСЕЧЕНИЮ АУДИТОРИЙ двух записей.
+    Аудитория записи (§1 «класс XOR группа») разворачивается в множество
+    учеников: `class_id` → активные `idt_student_enrollments` класса;
+    `group_id` → `org_class_group_members`. Записи конфликтуют, если множества
+    пересекаются. Прежняя формулировка сравнивала `class_id` на равенство с
+    исключением «разные непустые `group_id`» — после обобщения группы (F-39) она
+    неверна в обе стороны: не ловит конфликт «класс целиком × межклассовая
+    группа с учениками этого класса» и ложно срабатывала бы там, где составы не
+    пересекаются. Детектор — тот же запрос инв. 13 с заменой предиката
+    `a.teacher_id = b.teacher_id` на `EXISTS`-пересечение развёрнутых аудиторий;
+    механизм — сервис + ночной детектор.
+    **Room-overlap** (`sch.room_overlap_check_mode`, §3.12) наследует ТУ ЖЕ
+    интервальную формулу с предикатом `a.room_id = b.room_id` — вердикт
+    `enforce`/`warn`/`off` применяется к её результату, а не к сравнению
+    `period_id`.
 15. Материализация `jrn_class_sessions` идемпотентна и НЕ перезаписывает
     строки, чей `status` покинул `planned` — источник истины после
     `held`/`cancelled` переходит от сетки к факту.
@@ -4705,7 +4979,42 @@ per валюта: «выплатить баланс автора» без ука
      иначе отчёт занижает квалификацию молча. Раздел 2 формы (МТБ) в периметр
      не входит (вердикт §3.14) и в агрегаты не подставляется.
 
-### Enforcement-реестр инвариантов 74–102 (P6.3, D10) + 103–105 (P0.5) + 106–113 (P0.7)
+**P0.8 — организация учебного процесса (F-34/F-35/F-39/F-42/F-43/F-45; носители —
+§3.1/§3.2/§3.3/§1):**
+
+114. **Исключение календаря действует на своём уровне скоупа, и уровень ровно
+     один.** Разрешение при конфликте — от узкого к широкому: класс > параллель >
+     школа (`org_calendar_days`, §3.1); строка с обоими заполненными скоупами
+     невалидна структурно. Значения `day_type ∈ {quarantine, distance}` в
+     список инв. 16 НЕ входят: материализация за такой день создаёт строки
+     `jrn_class_sessions` в обычном объёме и проставляет `delivery_mode='remote'`
+     для аудиторий, попавших в скоуп исключения. «Уроки отменить» и «уроки
+     провести дистанционно» — разные решения школы, и схема их различает.
+115. **Аудитория преподавания кодируется ровно одним носителем — «класс XOR
+     группа» — и денорм её повторяет.** `idt_class_subjects` (носитель),
+     `sch_timetable_entries` и `jrn_class_sessions` (денорм) несут одинаковый
+     CHECK; пара `(class_id, group_id)` денорм-строки обязана совпадать с парой
+     носителя её `class_subject_id`. Детектор: `0 == count(строк, где денорм
+     расходится с носителем)`. Без этого межклассовая группа выражается на одной
+     таблице и теряется на двух других.
+116. **Шкала оценивания — факт преподавания, а не отдельной отметки.**
+     `jrn_marks.scale_id` обязан совпадать с `idt_class_subjects.scale_id`
+     своего преподавания, когда та задана; при `NULL` на преподавании все
+     отметки одного `class_subject_id` обязаны нести ОДНУ шкалу. Детектор:
+     `0 == count(class_subject_id, имеющих >1 различный scale_id среди своих
+     jrn_marks)`. Инв. 22 (расчёт итоговой, ветвящийся по `scale_type`) без
+     этого не определён на смешанном наборе.
+117. **Клон-запись временного замещения различима.** Заполненный
+     `sch_timetable_entries.substitution_for_teacher_id` — единственный признак
+     замещения на регулярной сетке; он обязан отличаться от `teacher_id` записи,
+     а `substitution_reason` без него невалиден (CHECK-пара, §3.2). Отчёт
+     «часы замен педагога за период» строится по этой колонке и окну
+     `valid_from..valid_to`; точечная замена по-прежнему живёт в
+     `sch_lesson_changes.change_type='substituted'` — два механизма не
+     смешиваются и покрывают разные длительности (порог —
+     `sch.absence_short_term_threshold_days`).
+
+### Enforcement-реестр инвариантов 74–102 (P6.3, D10) + 103–105 (P0.5) + 106–113 (P0.7) + 114–117 (P0.8)
 
 Каждому канон-номеру — явная точка проверки, механизм СТРОГО из закрытого
 набора D10 (сервис / partial unique index / инвариант-тест схемы / линтер
@@ -4758,6 +5067,11 @@ deprecated-полями** (F-29/F-99): структурное решение «�
 | 111 | инвариант-тест схемы + сервис | Schema-тест: ни одна миграция не создаёт колонок `entry_order_ref`/`exit_order_ref`; write-путь к enrollment-строкам — только сервис движения контингента, проставляющий `*_order_id` |
 | 112 | CHECK + сервис | `jrn_attendance_episode_sync` + `jrn_attendance_marked_by_sync` (§3.3); переход выведенной строки в `manual` при ручной правке — сервис журнала |
 | 113 | сервис + линтер периметра | Построение счётчиков ОО-1 — только из перечисленных носителей (продолжение 80б: grep-тест периметра `gov_*`); ручная запись счётчиков в `gov_school_contingent_snapshots` вне сервиса запрещена |
+| 114 | CHECK + сервис материализации | `org_calendar_days_scope_level` + `org_calendar_days_scope_uniq` (§3.1); разрешение скоупов (класс > параллель > школа) и проставление `delivery_mode='remote'` — шаг 1 потока материализации (DP-02 §2.2) |
+| 115 | CHECK (×3 таблицы) + инвариант-тест схемы | `idt_class_subjects_audience_xor` · `sch_tte_audience_xor` · `jrn_class_sessions_audience_xor`; кросс-табличный тест «денорм совпадает с носителем `class_subject_id`» |
+| 116 | сервис + инвариант-тест схемы | Сервис журнала проставляет `jrn_marks.scale_id` из `idt_class_subjects.scale_id`; детектор «>1 различный `scale_id` внутри одного `class_subject_id`» возвращает 0 |
+| 117 | CHECK + сервис | `sch_tte_substitution_sync` + `sch_tte_substitution_reason` (§3.2); порог «точечная замена vs клон-замещение» — `set_`-ключ `sch.absence_short_term_threshold_days`, не хардкод |
+| 13/14 (переформулированы `P0.8`) | сервис + ночной детектор-запрос | Интервальный предикат по `sch_periods.starts_at..ends_at` (§5, тело инв. 13) — структурным `EXCLUDE` не выражается: время слота лежит в `sch_periods`, денормализация в `sch_timetable_entries` завела бы второй носитель, расходящийся при правке сетки звонков |
 
 ## 6. Волны миграций (порядок реализации; каждая волна самодостаточна)
 
