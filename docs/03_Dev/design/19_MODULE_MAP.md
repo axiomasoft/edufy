@@ -40,29 +40,131 @@ moved-from: plans/EDUFY-2/root/10_design/19_MODULE_MAP.md
 
 ## 1. Реестр кодовых модулей (21)
 
-| Кодовый модуль | Ответственность | M# | Владение таблицами (префиксы/таблицы) | Потребляемые пакеты (owner) | Зависит от (Contracts) |
-|:--|:--|:--|:--|:--|:--|
-| `Platform` | shared kernel: настройки `set_` (резолвер платформа→школа→класс→user, D16), audit_log, конвенции доменных событий/шины, FSM-адаптер | сквозной (M0-опора) | `set_*`, `audit_logs` | **statecraft** | — |
-| `Identity` | персона/аккаунт: профили, согласия (append-only), родительские связи, merge дублей; регистрация/онбординг; RBAC-инфраструктура (роль порождается членством — ACCESS §1/§2) | M0 (кап.-карта) | `users`, `idt_student_profiles` (№20 — deprecated-денорм), `idt_parent_links`, `idt_consents` (№26), merge-структуры | **AzGuard** | Platform |
-| `SchoolOrg` | орг-ядро школы: школы/здания/кабинеты, классы, учебные годы/периоды, календарь, нагрузка, подгруппы, классрук | M1 | `org_*` (ядро; ИСКЛЮЧЕНИЯ: `org_club*` → Clubs; `org_ministries`, `org_school_ministry_history` → Government) | — | Platform, Identity |
-| `Contingent` | членства и движение контингента: staff-членства, класс- и школа-enrollments (двухзерновая модель, инв. 91–96), переводы/академразрывы (FSM-01..FSM-10), верификация учителя (FSM-20) | M0 (членства) + §B | `idt_school_staff`, `idt_student_enrollments` (№22), `idt_school_enrollments` (№11), `idt_student_transfers` (№12), `idt_enrollment_leaves` (№13), `idt_staff_verifications` (P3) | statecraft (через Platform) | Platform, Identity, SchoolOrg |
-| `Timetable` | недельная сетка, замены/переносы, вторая смена, материализация сетка→сессии | M2 | `sch_*` | — | Platform, Identity, SchoolOrg |
-| `Journal` | журнал/дневник: уроки-сессии, оценки/шкалы/итоговые, посещаемость, поведение, ДЗ-поток, споры по оценке | M3 | `jrn_*` (ИСКЛЮЧЕНИЯ: `jrn_parent_digest`, `jrn_school_analytics_daily` → Analytics), `lsn_assignments` (as-is ДЗ-ветка) | — | Platform, Identity, SchoolOrg, Timetable, Contingent, AiCore, Files |
-| `Clubs` | секции first-class (§A т.4): клубы, руководители, членства (инв. 85–90), сетка/занятия/посещаемость секций | §A (DP-11; в M-нумерацию не входит) | `org_clubs` (№5), `org_club_staff` (№6), `org_club_members` (№7), `org_club_schedules` (№8), `org_club_sessions` (№9), `org_club_attendance` (№10) | statecraft (через Platform) | Platform, Identity, SchoolOrg, Contingent, Social |
-| `Government` | министерский контур (§C): реестр министерств, членство чиновника, история подчинения школ, read-only витрины `gov_` (инв. 80–84 — изоляция) | §C (DP-10; вне M-нумерации) | `org_ministries`, `org_school_ministry_history` (№2), `idt_ministry_staff` (№1), `gov_ministry_school_stats_daily` (№3), `gov_school_contingent_snapshots` (№4) | — | Platform, Identity, SchoolOrg, Contingent, Analytics |
-| `Social` | соцсеть на SocKit (спека 16): tenant/actor/contour-резолюция, floor-конфиг, `soc_post_meta`, promotion закрытое→публичное | M5 | `soc_post_meta` (P4; легаси `soc_*` DP-05 умирает — 16 §5.1) | **SocKit** | Platform, Identity, SchoolOrg, Contingent, Moderation, AiCore |
-| `Messenger` | мессенджер на Chatom (спека 17, D14): панель `school_messenger`, `MessengerGate` (msg_policies ДО Chatom API), holding queue, bridge-inbox SocKit-событий | M4 (`msg_`-часть) | `msg_policies`, `msg_channel_meta`, `msg_moderation_records`, `msg_held_messages`, `msg_bridge_events` (легаси `msg_*` умирает — 17 §7) | **Chatom** | Platform, Identity, Contingent, Moderation, Social |
-| `Moderation` | единый модерационный контур (спека 18): PrescreenGate поверх ModKit, очередь HELD/resolution, жалобы/санкции/апелляции (FSM-21), кризис-поток (сигнал → AiCore) | M4 (`mod_`-часть) + сквозная safety | `mod_reports` (№25 — морф `mkt_listings`), `mod_sanctions`, `mod_appeals` (P3) | **ModKit** | Platform, Identity, AiCore, Files |
-| `AiCore` | AI-ядро: реестр агентов, `ai_tasks` lifecycle (two-phase confirm), кризис-события, голосовой seam, метеринг LLM | M8 | `ai_agents`, `ai_tasks`, `ai_crisis_events`, `tch_*` (ИСКЛЮЧЕНИЕ: `ai_sessions`/`ai_vlm_results` — as-is репетиторский контур → Tutoring, кандидат слияния — §7) | **AgenTools**, **Loqum**, **ControLLM** | Platform, Identity, Billing |
-| `Tutoring` | репетиторство/AI-уроки as-is (B2C-контур, инв. 80-изоляция) + M13 video-режим (additive на `ai_sessions`); person-level карта знаний | M7 + M13 | `tut_*`, `crs_*` (№24 — enum `author_marketplace`), `lsn_*` (кроме `lsn_assignments` → Journal), `ai_sessions`, `ai_vlm_results`, `idt_knowledge_map` | Loqum (as-is напрямую; целевой owner — AiCore, см. §7) | Platform, Identity, Billing, Library, AiCore |
-| `Marketplace` | маркетплейс авторов (§K): профили, листинги, заявки-модерация (FSM-03), покупки, live-сессии, леджер автора (инв. 97–102) | §K (DP-13; вне M-нумерации) | `mkt_author_profiles` (№14), `mkt_listings` (№15), `mkt_submissions` (№16), `mkt_purchases` (№17), `mkt_live_sessions` (№18), `mkt_author_ledger` (№19) | statecraft (через Platform) | Platform, Identity, Tutoring, Billing, Moderation, Files |
-| `Billing` | подписки/фичи as-is, AI-кредиты ledger, инвойсы/платежи, entitlements, реконсиляция трёх учётов | M10 | `bil_*` | **Tariffler** | Platform, Identity |
-| `Showcase` | публичная витрина: сайт школы, страницы/новости (из promotion Social), заявки-лидген | M6 | `pub_*` | — | Platform, Identity, SchoolOrg, Social, Files |
-| `Library` | учебники/оцифровка/эмбеддинги (pgvector) as-is | M11 | `lib_*` | — | Platform, Files |
-| `ContentStudio` | контент-движок: база знаний с наследованием, batch-производство видео-курсов (D25/D26) | M12 | `kb_*`, `cnt_*`, `vid_*` | — | Platform, Library, AiCore, Files |
-| `Analytics` | read-models: родительский дайджест (№21, инв. 79), директорская витрина, дашборды; граница ClickHouse-телеметрии (D15) | M9 | `jrn_parent_digest` (№21), `jrn_school_analytics_daily`, `parent_dashboards` (as-is) | — | Platform, Identity, SchoolOrg, Contingent, Journal, Clubs, Tutoring |
-| `Notifications` | уведомления по категориям/дайджест, crisis-floor (инв. 54 — недоотключаемо) | M12-сквозной (кап.-карта) / DP-08 | `ntf_*` | — | Platform + событийные контракты эмиттеров (leaf, §2) |
-| `Files` | файлы: антивирус-скан, visibility, investigation hold, retention | DP-08 (сквозной) | `att_*` (msg-ветка умирает — 17 §7) | — | Platform, Identity |
+| Кодовый модуль | `module_short` | Ответственность | M# | Владение таблицами (префиксы/таблицы) | Потребляемые пакеты (owner) | Зависит от (Contracts) |
+|:--|:--|:--|:--|:--|:--|:--|
+| `Platform` | `platform` | shared kernel: настройки `set_` (резолвер платформа→школа→класс→user, D16), `audit_log`, **шина доменных событий: outbox + relay-sweep + inbox потребителя** (контракт — `contracts/domain-events-v1.md`, P0.9/F-48), FSM-адаптер | сквозной (M0-опора) | `set_*`, `audit_log`, `domain_event_outbox`, `domain_event_inbox` | **statecraft** | — |
+| `Identity` | `identity` | персона/аккаунт: профили, согласия (append-only), родительские связи, merge дублей; регистрация/онбординг; RBAC-инфраструктура (роль порождается членством — ACCESS §1/§2) | M0 (кап.-карта) | `users`, `idt_student_profiles` (№20 — deprecated-денорм), `idt_parent_links`, `idt_consents` (№26), merge-структуры | **AzGuard** | Platform |
+| `SchoolOrg` | `schoolorg` | орг-ядро школы: школы/здания/кабинеты, классы, учебные годы/периоды, календарь, нагрузка, подгруппы, классрук | M1 | `org_*` (ядро; ИСКЛЮЧЕНИЯ: `org_club*` → Clubs; `org_ministries`, `org_school_ministry_history` → Government) | — | Platform, Identity |
+| `Contingent` | `contingent` | членства и движение контингента: staff-членства, класс- и школа-enrollments (двухзерновая модель, инв. 91–96), переводы/академразрывы (FSM-01..FSM-10), верификация учителя (FSM-20) | M0 (членства) + §B | `idt_school_staff`, `idt_student_enrollments` (№22), `idt_school_enrollments` (№11), `idt_student_transfers` (№12), `idt_enrollment_leaves` (№13), `idt_staff_verifications` (P3) | statecraft (через Platform) | Platform, Identity, SchoolOrg |
+| `Timetable` | `timetable` | недельная сетка, замены/переносы, вторая смена, материализация сетка→сессии | M2 | `sch_*` | — | Platform, Identity, SchoolOrg |
+| `Journal` | `journal` | журнал/дневник: уроки-сессии, оценки/шкалы/итоговые, посещаемость, поведение, ДЗ-поток, споры по оценке | M3 | `jrn_*` (ИСКЛЮЧЕНИЯ: `jrn_parent_digest`, `jrn_school_analytics_daily` → Analytics), `lsn_assignments` (as-is ДЗ-ветка) | — | Platform, Identity, SchoolOrg, Timetable, Contingent, AiCore, Files |
+| `Clubs` | `clubs` | секции first-class (§A т.4): клубы, руководители, членства (инв. 85–90), сетка/занятия/посещаемость секций | §A (DP-11; в M-нумерацию не входит) | `org_clubs` (№5), `org_club_staff` (№6), `org_club_members` (№7), `org_club_schedules` (№8), `org_club_sessions` (№9), `org_club_attendance` (№10) | statecraft (через Platform) | Platform, Identity, SchoolOrg, Contingent, Social |
+| `Government` | `gov` | министерский контур (§C): реестр министерств, членство чиновника, история подчинения школ, read-only витрины `gov_` (инв. 80–84 — изоляция) | §C (DP-10; вне M-нумерации) | `org_ministries`, `org_school_ministry_history` (№2), `idt_ministry_staff` (№1), `gov_ministry_school_stats_daily` (№3), `gov_school_contingent_snapshots` (№4) | — | Platform, Identity, SchoolOrg, Contingent, Analytics |
+| `Social` | `social` | соцсеть на SocKit (спека 16): tenant/actor/contour-резолюция, floor-конфиг, `soc_post_meta`, promotion закрытое→публичное | M5 | `soc_post_meta` (P4; легаси `soc_*` DP-05 умирает — 16 §5.1) | **SocKit** | Platform, Identity, SchoolOrg, Contingent, Moderation, AiCore |
+| `Messenger` | `messenger` | мессенджер на Chatom (спека 17, D14): панель `school_messenger`, `MessengerGate` (msg_policies ДО Chatom API), holding queue, bridge-inbox SocKit-событий | M4 (`msg_`-часть) | `msg_policies`, `msg_channel_meta`, `msg_moderation_records`, `msg_held_messages`, `msg_bridge_events` (легаси `msg_*` умирает — 17 §7) | **Chatom** | Platform, Identity, Contingent, Moderation, Social |
+| `Moderation` | `moderation` | единый модерационный контур (спека 18): PrescreenGate поверх ModKit, очередь HELD/resolution, жалобы/санкции/апелляции (FSM-21), кризис-поток (сигнал → AiCore) | M4 (`mod_`-часть) + сквозная safety | `mod_reports` (№25 — морф `mkt_listings`), `mod_sanctions`, `mod_appeals` (P3) | **ModKit** | Platform, Identity, AiCore, Files |
+| `AiCore` | `aicore` | AI-ядро: реестр агентов, `ai_tasks` lifecycle (two-phase confirm), кризис-события, голосовой seam, метеринг LLM | M8 | `ai_agents`, `ai_tasks`, `ai_crisis_events`, `tch_*` (ИСКЛЮЧЕНИЕ: `ai_sessions`/`ai_vlm_results` — as-is репетиторский контур → Tutoring, кандидат слияния — §7) | **AgenTools**, **Loqum**, **ControLLM** | Platform, Identity, Billing |
+| `Tutoring` | `tutoring` | репетиторство/AI-уроки as-is (B2C-контур, инв. 80-изоляция) + M13 video-режим (additive на `ai_sessions`); person-level карта знаний | M7 + M13 | `tut_*`, `crs_*` (№24 — enum `author_marketplace`), `lsn_*` (кроме `lsn_assignments` → Journal), `ai_sessions`, `ai_vlm_results`, `idt_knowledge_map` | Loqum (as-is напрямую; целевой owner — AiCore, см. §7) | Platform, Identity, Billing, Library, AiCore |
+| `Marketplace` | `marketplace` | маркетплейс авторов (§K): профили, листинги, заявки-модерация (FSM-03), покупки, live-сессии, леджер автора (инв. 97–102) | §K (DP-13; вне M-нумерации) | `mkt_author_profiles` (№14), `mkt_listings` (№15), `mkt_submissions` (№16), `mkt_purchases` (№17), `mkt_live_sessions` (№18), `mkt_author_ledger` (№19) | statecraft (через Platform) | Platform, Identity, Tutoring, Billing, Moderation, Files |
+| `Billing` | `billing` | подписки/фичи as-is, AI-кредиты ledger, инвойсы/платежи, entitlements, реконсиляция трёх учётов | M10 | `bil_*` | **Tariffler** | Platform, Identity |
+| `Showcase` | `showcase` | публичная витрина: сайт школы, страницы/новости (из promotion Social), заявки-лидген | M6 | `pub_*` | — | Platform, Identity, SchoolOrg, Social, Files |
+| `Library` | `library` | учебники/оцифровка/эмбеддинги (pgvector) as-is | M11 | `lib_*` | — | Platform, Files |
+| `ContentStudio` | `studio` | контент-движок: база знаний с наследованием, batch-производство видео-курсов (D25/D26) | M12 | `kb_*`, `cnt_*`, `vid_*` | — | Platform, Library, AiCore, Files |
+| `Analytics` | `analytics` | read-models: родительский дайджест (№21, инв. 79), директорская витрина, дашборды; граница ClickHouse-телеметрии (D15) | M9 | `jrn_parent_digest` (№21), `jrn_school_analytics_daily`, `parent_dashboards` (as-is) | — | Platform, Identity, SchoolOrg, Contingent, Journal, Clubs, Tutoring |
+| `Notifications` | `notify` | уведомления по категориям/дайджест, crisis-floor (инв. 54 — недоотключаемо) | M12-сквозной (кап.-карта) / DP-08 | `ntf_*` | — | Platform + событийные контракты эмиттеров (leaf, §2) |
+| `Files` | `files` | файлы: антивирус-скан, visibility, investigation hold, retention | DP-08 (сквозной) | `att_*` (msg-ветка умирает — 17 §7) | — | Platform, Identity |
+
+## 1.1 Машинно-читаемый реестр модулей (P0.9, F-55) — SSOT границ
+
+Таблица §1 — представление для человека; **источником истины для инструментов
+служит блок ниже**. Разбор: первый fenced-блок ```json после этого заголовка,
+`json.loads` без препроцессинга. Расхождение таблицы §1 и блока — дефект карты,
+чинится правкой обоих в одном коммите.
+
+**Почему реестр стал данными.** Обязательство «Deptrac-конфиг + Pest architecture
+tests» ADR §Обязательства п. 6 было адресовано «W-слою P0 КАЖДОГО реализационного
+плана-потомка». Восемь потомков слились в один мастер-план — адресат «каждого
+потомка» схлопнулся в одну итерацию, и модули поздних волн (`Clubs`, `Marketplace`,
+`Government`, `ContentStudio`) остались бы вне объявленных слоёв: конфиг завели бы
+на девять модулей первой волны, а импорт внутренностей чужого модуля прошёл бы ревью
+незамеченным (сценарий отказа F-55). Реестр-данные + arch-тест снимают зависимость
+от числа итераций: непокрытый модуль краснеет, а не забывается.
+
+**`module_short` заморожен этим item'ом** (обязательство вердикта `P0.14(г)`/D204):
+выводится из ИМЕНИ модуля, а не из префикса его таблиц; строчный,
+`[a-z][a-z0-9]{1,11}`, уникален среди 21; служит единым словарём для имён доменных
+событий (`<module_short>.<entity>.<verb>`, `contracts/domain-events-v1.md` §1) и
+ключей прав. Совпадение с префиксом таблиц допустимо (`gov`), но не требуется и не
+проверяется: у Edufy префикс↔модуль не 1:1 — `org_` принадлежит трём модулям, `jrn_`
+и `ai_` — двум каждый.
+
+```json
+{
+  "version": 1,
+  "frozen_by": "P0.9",
+  "module_root": "Modules/",
+  "namespace_wrapper": null,
+  "attribution_status": "partial",
+  "modules": [
+    {"name": "Platform", "module_short": "platform", "namespace": "Platform\\", "path": "Modules/Platform/src/", "depends_on": [], "owns_prefixes": ["set_"], "owns_tables": ["audit_log", "domain_event_outbox", "domain_event_inbox"], "not_owned": [], "packages": ["statecraft"]},
+    {"name": "Identity", "module_short": "identity", "namespace": "Identity\\", "path": "Modules/Identity/src/", "depends_on": ["Platform"], "owns_prefixes": [], "owns_tables": ["users", "idt_student_profiles", "idt_parent_links", "idt_consents"], "not_owned": [], "packages": ["AzGuard"]},
+    {"name": "Files", "module_short": "files", "namespace": "Files\\", "path": "Modules/Files/src/", "depends_on": ["Platform", "Identity"], "owns_prefixes": ["att_"], "owns_tables": [], "not_owned": [], "packages": []},
+    {"name": "Billing", "module_short": "billing", "namespace": "Billing\\", "path": "Modules/Billing/src/", "depends_on": ["Platform", "Identity"], "owns_prefixes": ["bil_"], "owns_tables": [], "not_owned": [], "packages": ["Tariffler"]},
+    {"name": "SchoolOrg", "module_short": "schoolorg", "namespace": "SchoolOrg\\", "path": "Modules/SchoolOrg/src/", "depends_on": ["Platform", "Identity"], "owns_prefixes": ["org_"], "owns_tables": [], "not_owned": ["org_clubs", "org_club_staff", "org_club_members", "org_club_schedules", "org_club_sessions", "org_club_attendance", "org_ministries", "org_school_ministry_history"], "packages": []},
+    {"name": "AiCore", "module_short": "aicore", "namespace": "AiCore\\", "path": "Modules/AiCore/src/", "depends_on": ["Platform", "Identity", "Billing"], "owns_prefixes": ["tch_"], "owns_tables": ["ai_agents", "ai_tasks", "ai_task_payloads", "ai_crisis_events"], "not_owned": ["ai_sessions", "ai_vlm_results"], "packages": ["AgenTools", "Loqum", "ControLLM"]},
+    {"name": "Library", "module_short": "library", "namespace": "Library\\", "path": "Modules/Library/src/", "depends_on": ["Platform", "Files"], "owns_prefixes": ["lib_"], "owns_tables": [], "not_owned": [], "packages": []},
+    {"name": "Contingent", "module_short": "contingent", "namespace": "Contingent\\", "path": "Modules/Contingent/src/", "depends_on": ["Platform", "Identity", "SchoolOrg"], "owns_prefixes": [], "owns_tables": ["idt_school_staff", "idt_student_enrollments", "idt_school_enrollments", "idt_student_transfers", "idt_enrollment_leaves", "idt_staff_verifications"], "not_owned": [], "packages": []},
+    {"name": "Timetable", "module_short": "timetable", "namespace": "Timetable\\", "path": "Modules/Timetable/src/", "depends_on": ["Platform", "Identity", "SchoolOrg"], "owns_prefixes": ["sch_"], "owns_tables": [], "not_owned": [], "packages": []},
+    {"name": "Moderation", "module_short": "moderation", "namespace": "Moderation\\", "path": "Modules/Moderation/src/", "depends_on": ["Platform", "Identity", "AiCore", "Files"], "owns_prefixes": ["mod_"], "owns_tables": [], "not_owned": [], "packages": ["ModKit"]},
+    {"name": "Tutoring", "module_short": "tutoring", "namespace": "Tutoring\\", "path": "Modules/Tutoring/src/", "depends_on": ["Platform", "Identity", "Billing", "Library", "AiCore"], "owns_prefixes": ["tut_", "crs_", "lsn_"], "owns_tables": ["ai_sessions", "ai_vlm_results", "idt_knowledge_map"], "not_owned": ["lsn_assignments"], "packages": []},
+    {"name": "Journal", "module_short": "journal", "namespace": "Journal\\", "path": "Modules/Journal/src/", "depends_on": ["Platform", "Identity", "SchoolOrg", "Timetable", "Contingent", "AiCore", "Files"], "owns_prefixes": ["jrn_"], "owns_tables": ["lsn_assignments"], "not_owned": ["jrn_parent_digest", "jrn_school_analytics_daily"], "packages": []},
+    {"name": "Social", "module_short": "social", "namespace": "Social\\", "path": "Modules/Social/src/", "depends_on": ["Platform", "Identity", "SchoolOrg", "Contingent", "Moderation", "AiCore"], "owns_prefixes": [], "owns_tables": ["soc_post_meta"], "not_owned": [], "packages": ["SocKit"]},
+    {"name": "Clubs", "module_short": "clubs", "namespace": "Clubs\\", "path": "Modules/Clubs/src/", "depends_on": ["Platform", "Identity", "SchoolOrg", "Contingent", "Social"], "owns_prefixes": [], "owns_tables": ["org_clubs", "org_club_staff", "org_club_members", "org_club_schedules", "org_club_sessions", "org_club_attendance"], "not_owned": [], "packages": []},
+    {"name": "Messenger", "module_short": "messenger", "namespace": "Messenger\\", "path": "Modules/Messenger/src/", "depends_on": ["Platform", "Identity", "Contingent", "Moderation", "Social"], "owns_prefixes": ["msg_"], "owns_tables": [], "not_owned": [], "packages": ["Chatom"]},
+    {"name": "Marketplace", "module_short": "marketplace", "namespace": "Marketplace\\", "path": "Modules/Marketplace/src/", "depends_on": ["Platform", "Identity", "Tutoring", "Billing", "Moderation", "Files"], "owns_prefixes": ["mkt_"], "owns_tables": [], "not_owned": [], "packages": []},
+    {"name": "Showcase", "module_short": "showcase", "namespace": "Showcase\\", "path": "Modules/Showcase/src/", "depends_on": ["Platform", "Identity", "SchoolOrg", "Social", "Files"], "owns_prefixes": ["pub_"], "owns_tables": [], "not_owned": [], "packages": []},
+    {"name": "ContentStudio", "module_short": "studio", "namespace": "ContentStudio\\", "path": "Modules/ContentStudio/src/", "depends_on": ["Platform", "Library", "AiCore", "Files"], "owns_prefixes": ["kb_", "cnt_", "vid_"], "owns_tables": [], "not_owned": [], "packages": []},
+    {"name": "Analytics", "module_short": "analytics", "namespace": "Analytics\\", "path": "Modules/Analytics/src/", "depends_on": ["Platform", "Identity", "SchoolOrg", "Contingent", "Journal", "Clubs", "Tutoring"], "owns_prefixes": [], "owns_tables": ["jrn_parent_digest", "jrn_school_analytics_daily", "parent_dashboards"], "not_owned": [], "packages": []},
+    {"name": "Government", "module_short": "gov", "namespace": "Government\\", "path": "Modules/Government/src/", "depends_on": ["Platform", "Identity", "SchoolOrg", "Contingent", "Analytics"], "owns_prefixes": ["gov_"], "owns_tables": ["org_ministries", "org_school_ministry_history", "idt_ministry_staff"], "not_owned": [], "packages": []},
+    {"name": "Notifications", "module_short": "notify", "namespace": "Notifications\\", "path": "Modules/Notifications/src/", "depends_on": ["Platform"], "owns_prefixes": ["ntf_"], "owns_tables": ["notifications"], "not_owned": [], "packages": []}
+  ]
+}
+```
+
+**Порядок элементов `modules` — топологический** (§2): каждый модуль стоит правее
+всех, от кого зависит. Это делает DAG-проверку разбором, а не чтением: индекс
+элемента больше индекса любого его `depends_on`.
+
+**Что блок НЕ утверждает (граница, зафиксированная явно).**
+`"attribution_status": "partial"` — приписка ТАБЛИЦ владельцам воспроизводит §1
+дословно и полной не является: новые таблицы `P0.7`/`P0.8` (семь + две) ещё не
+приписаны ни одной строке карты, их разносит реестр адресатов класса A `P0.15`.
+Arch-тест F-55 (ниже) этим не затронут — он сверяет МОДУЛИ, неймспейсы и слои, а
+не владение таблицами; владением занимается отдельное PHPStan-правило (инв. 122,
+механизм назначает `P0.11`), и до закрытия `P0.15` оно опирается на неполный
+реестр — это известное ограничение, а не молчаливый пропуск.
+Расхождение с §1, снятое здесь же: §1 писала владение `Platform` как `audit_logs`,
+фактическая таблица схемы — `audit_log` (§1 БД-спеки, «Прочее»); блок несёт
+фактическое имя.
+
+### Arch-тест «карта == composer PSR-4 == слои Deptrac» (спецификация для `P1.3`)
+
+Тест пишется в фазе `P1` без дополнительных вопросов — ниже названо всё, что он
+читает, с чем сверяет и что считает нарушением.
+
+**Читает три источника:**
+
+1. блок выше (`19_MODULE_MAP.md` §1.1) — 21 запись;
+2. `composer.json` корня, секция `autoload.psr-4` — карта «namespace-корень → путь»;
+3. `deptrac.yaml` — определения слоёв и правила `ruleset`.
+
+**Сверяет (каждый пункт — отдельный ассерт с внятным сообщением):**
+
+| # | Утверждение | Нарушение |
+|:-:|:--|:--|
+| 1 | Для КАЖДОЙ записи реестра в `psr-4` есть ровно одна пара `"<Name>\\" => "Modules/<Name>/src/"` | модуль объявлен картой, но не подключён composer'ом — код модуля не автозагружается либо лежит не там |
+| 2 | Обратно: каждая `psr-4`-запись вида `Modules/*/src/` имеет строку в реестре | модуль заведён в коде мимо карты (**uncovered module**) |
+| 3 | `namespace` записи — голое `<Name>\`, без обёртки `Modules\` (D18) | нарушение формы namespace-корня |
+| 4 | Каждому модулю реестра соответствует слой Deptrac с тем же именем, собранный по `Modules/<Name>/src/` | модуль вне слоёв — импорт его внутренностей чужим модулем не ловится (**uncovered token**) |
+| 5 | Deptrac запускается с `--report-uncovered --fail-on-uncovered` (вердикт `P0.14(д)`/D205) | непокрытый токен молча проходит |
+| 6 | Множество рёбер `ruleset` Deptrac ⊆ множеству `depends_on` реестра | модуль зависит от того, чего карта ему не разрешала |
+| 7 | Порядок `modules` топологичен: индекс каждого `depends_on` меньше индекса модуля | цикл в DAG либо рассинхрон карты (§2) |
+| 8 | `module_short` уникальны среди 21 и матчат `^[a-z][a-z0-9]{1,11}$` | коллизия неймспейсов событий/прав (инв. 123) |
+| 9 | Каталог `Modules/*/` без записи в реестре отсутствует | модуль на диске мимо карты и composer'а |
+
+**Что тест НЕ проверяет** (чтобы граница была явной): владение таблицами (инв. 122,
+`P0.11`), содержимое `Contracts/` (F-58, ADR), уникальность PSR-4-префикса против
+пакетов экосистемы (F-59 — отдельный CI-шаг, ADR-004).
 
 ## 2. DAG зависимостей
 
@@ -144,11 +246,34 @@ flowchart TD
    через фасад/read-model владельца, запись только владельцем. FK на уровне
    БД между модулями допустимы (один PostgreSQL, целостность дешевле), но
    FK ≠ право доступа из кода.
-3. **Восходящие связи — событиями.** Координатор процесса (напр., перевод в
-   `Contingent`) публикует доменные события шагов; домены-подписчики
-   (Clubs/Social/Messenger) исполняют СВОИ судьбы по матрице DP-12 §2.3
-   идемпотентными обработчиками. Это явный смоделированный шаг процесса,
-   не ретроактивный автокаскад (инв. 55 сохраняется).
+   **Владение определяет КАРТА, а не префикс имени таблицы** (P0.9, инв. 122):
+   строка §1/§1.1 с её поимёнными исключениями — единственный источник ответа
+   «чья таблица». Префиксное правило ложно на трёх префиксах сразу (`org_` —
+   три владельца, `jrn_` и `ai_` — по два).
+   **Write-фасад — форма записи в чужой домен (P0.9, F-47).** Модулю, которому
+   нужен эффект в чужой таблице, доступны ровно два пути: (а) публикация
+   доменного события — INSERT делает владелец своим идемпотентным обработчиком;
+   (б) вызов write-метода `Contracts`-фасада владельца, если эффект обязан быть
+   синхронным и подтверждённым вызывающему. Третьего («у меня есть модель, я
+   запишу сам») не существует. Каталог доменных tools AiCore приведён к этому
+   правилу построчно — `08_AI_AGENT_LAYER.md` §4.
+3. **Восходящие связи — событиями, и у событий есть контракт.** Координатор
+   процесса (напр., перевод в `Contingent`) публикует доменные события шагов;
+   домены-подписчики (Clubs/Social/Messenger) исполняют СВОИ судьбы по матрице
+   DP-12 §2.3 идемпотентными обработчиками. Это явный смоделированный шаг
+   процесса, не ретроактивный автокаскад (инв. 55 сохраняется).
+   **Нормативная форма механизма — `design/contracts/domain-events-v1.md`**
+   (P0.9, F-48): конверт события, `<module_short>.<entity>.<verb>`-имя,
+   версионирование схемы payload, гарантия **at-least-once** через transactional
+   outbox (`domain_event_outbox`, §3.20 БД-спеки), relay-sweep как ЕДИНСТВЕННЫЙ
+   владелец ретраев, dead-letter вместо бесконечных попыток, идемпотентность
+   потребителя через inbox-дедупликацию (`domain_event_inbox`), политика
+   депрекации `deprecate → alias → remove`. До `P0.9` ячейка «конвенции доменных
+   событий/шины» была за `Platform` записана и пуста (F-48 `[Blocker]`) —
+   формулировка «подписчики исполняют идемпотентными обработчиками» описывала
+   ОБЯЗАННОСТЬ подписчика, но не механизм, который вообще доставит ему событие.
+   «Используем Laravel Events» этот пункт НЕ закрывает: внутрипроцессное событие
+   теряется при откате транзакции и при падении процесса после коммита.
 4. **DAG-инвариант.** Направление зависимостей — только «влево» по
    топологическому порядку §2. Обнаруженный цикл = дефект дизайна:
    разруливается событием (инверсия) или переносом владения, решение
@@ -157,11 +282,19 @@ flowchart TD
    `corex/auth`→AzGuard, P5.1 (в)): адаптер пакета живёт РОВНО в одном
    модуле, остальные потребляют через его фасад. Размазывать SDK-вызовы
    пакета по модулям — запрещено.
-6. **Enforcement с первого дня:** Deptrac-слои per модуль + Pest architecture
-   tests («домен говорит с доменом только через Contracts») — входят в W-слой
-   P0 реализационных планов-потомков (несущая оговорка P5.1 (б-enf), RAG:✅
-   перенос из P1.5 §5, 2026-07-11 — без автоматических проверок границы
-   дрейфуют в ball of mud).
+6. **Enforcement с первого дня:** Deptrac-слои per модуль + architecture-тесты
+   сьюта `Arch` («домен говорит с доменом только через Contracts») — без
+   автоматических проверок границы дрейфуют в ball of mud (несущая оговорка
+   P5.1 (б-enf), RAG:✅ перенос из P1.5 §5, 2026-07-11).
+   **Адресат переназначен (P0.9, F-55):** прежняя формулировка «входят в W-слой
+   P0 КАЖДОГО реализационного плана-потомка» потеряла адресата, когда восемь
+   потомков слились в один мастер-план — обязательство исполнилось бы РОВНО ОДИН
+   раз, и модули поздних волн остались бы вне слоёв. Действующая форма: слои
+   заводятся по машинно-читаемому реестру §1.1, а не по списку модулей текущей
+   волны; непокрытый модуль краснеет arch-тестом (§1.1, ассерты 2/4/9) и
+   `deptrac --report-uncovered --fail-on-uncovered`. Носитель обязательства —
+   фаза `P1` (`P1.3`); инструментарий — `deptrac/deptrac` + Pest без
+   `pest-plugin-arch` (вердикт `P0.14(д)`/D205).
 7. **Замороженные контракты пакетов read-only:** дыра стыка → gap-register /
    contribution-proposal по package-contribution-protocol (прецедент P4.3),
    не самоправка и не обход в host-коде.
@@ -179,6 +312,35 @@ flowchart TD
 | **statecraft** | `Platform` | FSM-адаптер (Topology/Guard/Policy/именованные рёбра — радар §2 «FSM-DSL», Edufy — заявленный потребитель) | Contingent (FSM-01..10, 20), Marketplace (FSM-03, submissions), Clubs (членство), Moderation (FSM-21, апелляции) |
 | **ControLLM** | `AiCore` | метеринг LLM-потребления на Prism-уровне (радар: учёт+статистика, НЕ шлюз; append-only usage-события) | никто напрямую — метеринг прозрачен, агрегаты читает Billing/Analytics через фасад AiCore |
 | **Tariffler** | `Billing` | тарифы/entitlement/квоты (`canConsume/remaining`, БЕЗ биллинга — радар §2); тарифные планы и AI-лимиты поверх `bil_`-леджера | AiCore (гейт кредитов перед запуском `ai_tasks` — через фасад Billing), Marketplace (комиссионный конфиг) |
+
+### 3.3 Точки расширения сквозных модулей (P0.9, F-53)
+
+Сквозные модули (`Notifications`, `Moderation`, `Analytics`, `Platform`) обслуживают
+домены, которых на момент их проектирования не существовало. Пока их точки
+расширения были закрытыми enum'ами и фиксированными морфами, каждый новый домен
+(маркетплейс, гос-контур, секции) стоил правки ЧУЖОГО модуля — либо автор писал в
+чужую категорию, что тише и хуже. Форма исправления одна и та же: **реестр с
+колонкой владельца, куда модуль-владелец объекта регистрирует свою строку сам.**
+
+| Точка расширения | Носитель после `P0.9` | Кто регистрирует | Что было |
+|:--|:--|:--|:--|
+| Категория уведомления | таблица `ntf_categories` (§3.9 БД-спеки), FK из `ntf_preferences.category`, колонка `owner_module` | модуль-эмитент — INSERT в своей миграции/сидере | закрытый PHP-enum из 12 значений в `Notifications` |
+| Морф-цель жалобы | таблица `mod_reportable_types` (§3.5 БД-спеки), FK из `mod_reports.reportable_type`, колонки `owner_module`/`carrier` | модуль-владелец объекта | фиксированный список в теле `mod_reports` (дельта №25 добавляла `mkt_listings` правкой чужой таблицы) |
+| Реестр витрин (read-models) | **компилируемый code-реестр** `Platform\Contracts\ReadModelRegistry` — модуль объявляет: ключ, источники, режим обновления (`event_driven`/`nightly`), контракт курсора (§0.1 либо §0.2 БД-спеки), SLA свежести | модуль-владелец витрины в своём ServiceProvider | перечисление витрин прозой (§3.13 БД-спеки, DP-08 §2.4) |
+
+**Почему реестр витрин — код, а не таблица** (осознанное расхождение с буквой
+директивы F-53, которая просит «данные-реестры» для всех трёх). Витрина — это
+объект СХЕМЫ: её существование уже описано DDL и миграцией. Строка в таблице-реестре
+была бы вторым носителем истины о том же факте, расходящимся при первой же
+миграции, — ровно тот класс дефекта, против которого написаны инв. 115/116.
+Требование директивы («регистрация модулем-владельцем, а не перечисление в прозе»)
+исполнено компилируемым реестром: он так же машинно проверяем (arch-тест «каждая
+таблица-витрина §3.13 объявлена ровно одним модулем»), но не дублирует DDL.
+
+**Что эти реестры НЕ отменяют.** `crisis`-категория остаётся недоотключаемой
+(инв. 54) — регистрация категории даёт право её ЗАВЕСТИ, а не право ослабить
+платформенный floor; строка `ntf_categories.is_crisis_floor` — носитель этого
+свойства, а не настройка школы.
 
 ## 4. Маппинг DP-01..DP-13 → кодовые модули
 
@@ -292,3 +454,14 @@ Contingent; `mod_appeals` → Moderation; координатор-таблицы 
 - Пакеты экосистемы 9/9 с owner-модулем: ✅ — AzGuard, SocKit, Chatom, ModKit,
   AgenTools, Loqum, statecraft, ControLLM, Tariffler (§3.2); отклонение as-is
   по Loqum зафиксировано явно (§7.4).
+- **Машинно-читаемый реестр §1.1 (P0.9/F-55): ✅** — 21 запись, разбирается
+  `json.loads`, `module_short` уникальны и матчат `^[a-z][a-z0-9]{1,11}$`, порядок
+  топологичен (индекс каждого `depends_on` меньше индекса модуля).
+- **`module_short` заморожен на 21 модуль (P0.9, обязательство D204): ✅** — §1
+  (колонка) и §1.1 (поле) несут одни и те же значения.
+- **Механизм восходящих связей имеет контракт (P0.9/F-48): ✅** —
+  `design/contracts/domain-events-v1.md`, носители — `domain_event_outbox`/
+  `domain_event_inbox` (§3.20 БД-спеки), инварианты 118–125.
+- **Приписка таблиц владельцам — ⚠ ЧАСТИЧНА** (`attribution_status: partial`,
+  §1.1): девять таблиц, заведённых `P0.7`/`P0.8`, ещё не приписаны — адресат
+  `P0.15` (реестр адресатов класса A). Arch-тест F-55 этим не затронут.

@@ -147,6 +147,13 @@ D7 (`00_MASTER_PLAN.md`): `side_effect: read|draft|write|irreversible` ×
 `confirmation: none|confirm|double_confirm`. У Edufy сегодня **irreversible
 нет** (зафиксировано явно, не гипотетически).
 
+> **Чтение колонки «Действие» (уточнение `P0.9`/F-47).** Названная в ней таблица —
+> КОНЕЧНЫЙ ЭФФЕКТ действия, а не модуль, исполняющий запись: `jrn_marks` пишет
+> `Journal`, `mod_reports` — `Moderation`, `soc_posts` — `Social`, каждый своим
+> Action'ом после того, как САМ вызвал `AiCore\Contracts\AgentRunner`. Построчная
+> раскладка «эффект → исполнитель → путь инверсии» — §4; правило —
+> `19_MODULE_MAP.md` §3.1 п. 2.
+
 | Агент (P5.1) | Действие | `side_effect` (D7) | `confirmation` (D7) | Алиас `ai_tasks` | Автономия (P5.1 реестр) |
 |:--|:--|:--|:--|:--|:--|
 | `homework_check` | запись оценки в `jrn_marks` | write | confirm | `confirm_required=true` | confirm (hard-floor) |
@@ -185,17 +192,58 @@ double_confirm` в каталоге §4 не используется.
 чисто `read`-tool (не требует ai_tasks-confirm, но существует как вызываемый
 контракт).
 
-| Tool | Агент | `side_effect` | Capability-грант (панель `api`, ACCESS_MODEL §5) | Целевая таблица |
-|:--|:--|:--|:--|:--|
-| `journal.grade_homework` | `homework_check` | write/confirm | `api.journal.submissions.ai_review` *(пример из ACCESS_MODEL §5, уже зафиксирован)* | `jrn_submissions` → `jrn_marks` |
-| `lessons.summarize` | `lesson_summary` | draft/none | `api.lessons.summaries.ai_generate` *(новый слаг, предложен этим item'ом)* | `ai_lesson_summaries` |
-| `reports.dictate` | `report_dictation` | write/confirm (two-phase) | `api.reports.dictate` *(пример из ACCESS_MODEL §5)* | `tch_reports` / `jrn_behavior_notes` / `soc_posts` (routed) |
-| `recommendations.generate` | `recommendations` | draft/none | `api.recommendations.ai_generate` *(новый слаг)* | `ai_recommendations` |
-| `moderation.prescreen` | `moderation` (hide) | draft/none | `api.moderation.prescreen` *(новый слаг)* | `msg_messages`/`soc_posts`.`moderation_status` |
-| `moderation.apply_sanction` | `moderation` (sanction) | write/confirm | `api.moderation.sanction` *(новый слаг)* | `mod_reports` |
-| `crisis.alert` | `crisis` | write/none (исключение §3) | `api.crisis.alert` *(новый слаг — read-only детекция + insert-only событие, не доменное «действие над ребёнком» — ACCESS_MODEL §5 трактовка)* | `ai_crisis_events` |
-| `social.draft_news` | `school_copilot` (draft-write) | draft/confirm | `api.social.posts.ai_draft` *(новый слаг)* | `soc_posts` |
-| `copilot.query` | `school_copilot` (Q&A) | read/none | `api.copilot.query` *(новый слаг)* | нет (ephemeral, не пишет домен) |
+> **Правка `P0.9` (2026-08-07, F-47 `[Blocker]` `PLAUSIBLE`) — колонка «Целевая
+> таблица» разведена на ДВЕ.** Находка утверждала, что каталог назначает целевыми
+> таблицами чужие модули (`jrn_marks`, `mod_reports`, `soc_posts`) и создаёт циклы
+> в ацикличном DAG. **Перепроверка по источнику (обязательна для `PLAUSIBLE`,
+> `research/01-audit-triage.md` §1) — находка ПОДТВЕРЖДЕНА ЧАСТИЧНО и
+> переформулирована:** цикла в DAG нет (`19_MODULE_MAP.md` §2 уже несёт рёбра
+> `Journal → AiCore`, `Moderation → AiCore`, `Social → AiCore`, то есть чужие
+> модули зависят от AiCore, а не наоборот), и §6 ниже уже требовал, чтобы
+> принадлежность subject проверял ДОМЕННЫЙ сервис. **Дефект, который реально был:**
+> исполнитель записи нигде не назывался явно, а одноимённая колонка «Целевая
+> таблица» читалась как «сюда пишет AiCore» — при первой же реализации это дало бы
+> `use Journal\Models\Mark` внутри `AiCore` и красный Deptrac. Колонка разведена:
+> **что происходит** (эффект) и **кто это делает** (модуль-владелец + путь вызова).
+> Ни одна строка каталога не разрешает AiCore писать в чужую таблицу — правило
+> `19_MODULE_MAP.md` §3.1 п. 2 (write-фасад: событие ЛИБО `Contracts`-фасад
+> владельца) применено построчно.
+
+| Tool | Агент | `side_effect` | Capability-грант (панель `api`, ACCESS_MODEL §5) | Конечный эффект (таблица владельца) | Кто исполняет запись и как инвертируется |
+|:--|:--|:--|:--|:--|:--|
+| `journal.grade_homework` | `homework_check` | write/confirm | `api.journal.submissions.ai_review` *(пример из ACCESS_MODEL §5, уже зафиксирован)* | `jrn_submissions` → `jrn_marks` | **Journal** (владелец). Инициатор вызова — сам Journal: он зовёт `AiCore\Contracts\AgentRunner` (ребро `Journal → AiCore`, §2 карты), получает preview, и по подтверждению пишет `jrn_marks` СВОИМ Action'ом |
+| `lessons.summarize` | `lesson_summary` | draft/none | `api.lessons.summaries.ai_generate` *(новый слаг, предложен этим item'ом)* | `ai_lesson_summaries` | **AiCore** — собственная таблица, инверсия не нужна |
+| `reports.dictate` | `report_dictation` | write/confirm (two-phase) | `api.reports.dictate` *(пример из ACCESS_MODEL §5)* | `tch_reports` (AiCore) / `jrn_behavior_notes` (Journal) / `soc_posts` (Social) | **по маршруту**: `tch_reports` — AiCore сам; `jrn_behavior_notes` — Journal (зовёт `AgentRunner`, пишет сам); `soc_posts` — Social (то же) |
+| `recommendations.generate` | `recommendations` | draft/none | `api.recommendations.ai_generate` *(новый слаг)* | `ai_recommendations` | **AiCore** — собственная таблица |
+| `moderation.prescreen` | `moderation` (hide) | draft/none | `api.moderation.prescreen` *(новый слаг)* | `moderation_status` контента Chatom/SocKit | **Moderation**: `PrescreenGate` (спека 18 §1–§3) зовёт `AgentRunner` (ребро `Moderation → AiCore`), применяет вердикт сам. AiCore статуса не касается |
+| `moderation.apply_sanction` | `moderation` (sanction) | write/confirm | `api.moderation.sanction` *(новый слаг)* | `mod_reports` | **Moderation** — тот же путь: вызов `AgentRunner`, запись собственным Action'ом после `confirm` |
+| `crisis.alert` | `crisis` | write/none (исключение §3) | `api.crisis.alert` *(новый слаг — read-only детекция + insert-only событие, не доменное «действие над ребёнком» — ACCESS_MODEL §5 трактовка)* | `ai_crisis_events` | **AiCore** — собственная таблица; оповещение человека — доменное событие `aicore.crisis.detected`, подписчик `Notifications` (лист DAG, §2). Событие идёт через outbox; fail-open инв. 39 требует, чтобы crisis-подписчик обрабатывался вперёд общей очереди |
+| `social.draft_news` | `school_copilot` (draft-write) | draft/confirm | `api.social.posts.ai_draft` *(новый слаг)* | `soc_posts` (SocKit через Social) | **Social** — единственный owner-модуль SocKit (§3.2 карты): зовёт `AgentRunner`, черновик кладёт сам |
+| `copilot.query` | `school_copilot` (Q&A) | read/none | `api.copilot.query` *(новый слаг)* | нет (ephemeral, не пишет домен) | — |
+
+**Направление инверсии — от владельца к AiCore, а не наоборот (это и есть
+закрытие F-47).** AiCore стоит ЛЕВЕЕ `Journal`/`Moderation`/`Social` в
+топологическом порядке §2 карты, поэтому «AiCore зовёт `Journal\Contracts\*`»
+было бы ребром ВПРАВО — тем самым нарушением DAG, которое находка и предполагала.
+Легальных форм ровно две, обе — «влево»:
+
+1. **Владелец инициирует.** Модуль-владелец таблицы зовёт
+   `AiCore\Contracts\AgentRunner` (§5 п. 7), получает preview/результат и пишет в
+   СВОЮ таблицу собственным Action'ом. Ребро `Journal → AiCore` уже существует в
+   §2 карты — новых зависимостей не появляется. Это форма для всех
+   `confirm`-инструментов: результат нужен человеку синхронно, и провал обязан
+   откатить операцию целиком.
+2. **AiCore публикует событие.** Для эффектов, где владелец решает свою судьбу
+   асинхронно (оповещение о кризисе, производные витрины), AiCore публикует
+   доменное событие `aicore.*` через outbox (`contracts/domain-events-v1.md`), а
+   подписчик исполняет запись идемпотентным обработчиком. Подписка — тоже ребро
+   «влево»: подписчик знает контракт события эмитента, эмитент о подписчике не
+   знает ничего.
+
+Формы «AiCore импортирует Eloquent-модель чужого модуля» и «AiCore вызывает
+`Contracts` модуля, стоящего правее» не существует ни в одной строке каталога.
+Проверяемо: ни один `depends_on` строки `AiCore` реестра `19_MODULE_MAP.md` §1.1
+не содержит `Journal`/`Moderation`/`Social`, и Deptrac краснеет на такой импорт.
 
 `tutor` — вне каталога (DP-06 §0: параллельный as-is контур `ai_sessions`,
 слияние с `ai_tasks`/tools-моделью не в скоупе P5, не переоткрывается).
@@ -216,7 +264,7 @@ submissions.ai_review`, `api.reports.dictate`), **предложены этим 
 | 4 | MCP wire-протокол (D3) | НЕ используется — сегодня нет внешнего MCP-клиента, вызывающего Edufy-tools по сети; LLM-вызовы идут напрямую из доменного PHP-кода к провайдеру (аналог D5 AGENTOOLS: «напрямую через нативные шлюзы, не через MCP sampling») | Когда потребуется межпродуктовый доступ (напр. school_copilot дергается из другого продукта экосистемы) — обернуть каталог §4 в реальный MCP-сервер поверх PHP SDK; сегодня нет такого потребителя, реализация преждевременна (YAGNI) |
 | 5 | Scenario Schema (многошаговые цепочки) | НЕ используется — все 9 tools §4 однооперационны (LLM-шаг → опциональный confirm → domain-write), нет декларативных цепочек `extract→clarify→save` уровня FlexCRM `crm.daily_report@1` | Если появится многошаговый сценарий (напр. диктовка с доуточнением полей) — либо `ai_tasks` расширяется процессно (не схемно), либо ждать Scenario Runner SDK; сегодня не требуется (`report_dictation` — одна LLM-операция, не цепочка) |
 | 6 | Elicitation (уточняющие вопросы) | НЕ используется на уровне `ai_tasks` (DP-06 §2.1 вердикт) — ephemeral-уточнения `school_copilot` живут в UI-чате | AgenTools D4 (MCP elicitation form-mode) — кандидат для будущего Scenario Runner, вне скоупа текущих 9 tools |
-| 7 | Реализующий контур | Edufy — самостоятельный Laravel-код (не `corex/ai`, не `axioma_*`, см. §0) — тонкий внутренний адаптер = ЭТОТ документ + существующий доменный код `ai_tasks`-сервиса, БЕЗ отдельного класса-адаптера в коде сегодня (адаптер — архитектурное соглашение, не артефакт) | Прямая composer-зависимость на приватный `agentools/php`-пакет (после AgenTools P2); замена — точечная (доменный сервис начинает вызывать SDK-классы вместо собственных структур `ai_tasks`), не архитектурный слом (FSM/таблицы БД не меняются, это ADR для реализации, не для P5) |
+| 7 | Реализующий контур | Edufy — самостоятельный Laravel-код (не `corex/ai`, не `axioma_*`, см. §0). **Правка `P0.9`/F-51: адаптер получает ИМЯ — `AiCore\Contracts\AgentRunner`** (§5.1 ниже), единственная поверхность вызова доменных tools; «архитектурное соглашение без артефакта» отменено | Прямая composer-зависимость на приватный `agentools/php`-пакет (после AgenTools P2); замена — точечная: меняется РЕАЛИЗАЦИЯ `AgentRunner`, интерфейс и его девять потребителей не трогаются (FSM/таблицы БД не меняются) |
 | 8 | Идемпотентность | Реализовано СВОИМ индексом (DP-06 D-3: частичный уникальный `(agent_code, subject_type, subject_id)` на нетерминальные статусы) — уже эквивалент AgenTools Idempotency Model на уровне субъекта, без общего ключа `tenant:session:step:hash(args)` | SDK может предложить более общий idempotency-key формат для многошаговых сценариев — неприменимо, пока нет цепочек (см. п.5) |
 | 9 | Audit Event Schema | `ai_tasks` уже покрывает аудит (вход/выход/статус/подтверждение/токены/кредиты, ACCESS_MODEL §5) — своя схема, не формат AgenTools D6④ | Возможна конвертация в формат AgenTools Audit Event Schema, если появится кросс-продуктовый аудит-дашборд экосистемы (спекулятивно, не решается здесь) |
 
@@ -225,6 +273,95 @@ confirmation + idempotency + audit) собственным кодом уже с�
 словарь AgenTools (D7 side-effect, Lifecycle-имена) как понятийный МОСТ для
 будущей сверки — не как исполняемую зависимость. Ни второй `ToolRegistry`, ни
 обход AzGuard-грантов/`ai_tasks`-журнала не вводятся (запрет (а)/(б) ТЗ).
+
+## 5.1 Публичная поверхность AiCore: `AgentRunner` и `AgentRegistry` (P0.9, F-51/F-56)
+
+Оба интерфейса живут в `Modules/AiCore/src/Contracts/` — единственной публичной
+поверхности модуля (ADR-004 Decision п. 3), без суффиксов `Interface`/`Contract`
+(классовые конвенции, вердикт `P0.14(г)`/D204).
+
+### `AgentRunner` — единственная поверхность вызова доменных tools (F-51)
+
+**Перепроверка `PLAUSIBLE`-находки по источнику.** Цитата §5 п. 7 воспроизведена
+дословно и была верна: адаптер объявлялся «архитектурным соглашением, не
+артефактом». Сценарий отказа находки («метеринг/идемпотентность/two-phase
+растворяются в девяти доменных сервисах») **по тексту НЕ воспроизводится** — п. 2/8/9
+того же §5 называют единый носитель каждой оси (`ai_tasks` + партиальный unique
+индекс + журнал). **Вердикт: подтверждена в ослабленной форме** — дефект не в
+отсутствии носителя, а в отсутствии ИМЕНИ у поверхности: девять доменных вызовов
+не имели общей точки тестов и общей точки замены на SDK.
+
+Контракт (форма, сигнатуры финализирует `P7`):
+
+- `prepare(AgentInvocation): AgentPreview` — создаёт `ai_tasks`-строку, гоняет
+  LLM-шаг, возвращает preview; проверка балансового гейта и capability — здесь.
+- `confirm(TaskId, ConfirmedBy): AgentResult` / `reject(TaskId, Reason): void` —
+  переходы `awaiting_confirmation → confirmed|rejected` (§2).
+- `run(AgentInvocation): AgentResult` — сокращение для `confirm_required=false`.
+
+**Правило, ради которого интерфейс и заводится:** доменный модуль вызывает ТОЛЬКО
+эти методы; прямое создание строк `ai_tasks`, обращение к провайдеру LLM и
+самостоятельный метеринг из доменного кода запрещены (проверяемо Deptrac: `ai_*`
+таблицы принадлежат AiCore — карта §1.1, инв. 122). Второй `ToolRegistry` и обход
+AzGuard-грантов по-прежнему не вводятся (запрет (а)/(б) ТЗ P5.2).
+
+### `AgentRegistry::register(AgentDefinition)` — регистрация агента одной точкой (F-56)
+
+**Перепроверка `PLAUSIBLE`-находки по источнику.** Факт подтверждён: включение
+агента школе идёт «через `features`/`feature_subscribables` (slug=agent code)»
+(§3.10 БД-спеки), capability-слаг добавляется в AzGuard (§4 выше), реестр —
+`ai_agents`, eval-пороги — `11_EVAL_SAFETY`, автономия — колонка `ai_agents.autonomy`.
+Пять согласованных правок в четырёх модулях действительно требуются, и рассинхрон
+(агент есть, фича не выпущена) даёт рантайм-падение, а не ошибку сборки. **Вердикт:
+подтверждена в части регистрации.**
+
+`AiCore\Contracts\AgentRegistry::register(AgentDefinition $definition): void`
+вызывается в ServiceProvider модуля-владельца агента. `AgentDefinition` несёт ВСЕ
+оси разом, и рассинхрон становится ошибкой РЕГИСТРАЦИИ, а не рантайма:
+
+| Поле `AgentDefinition` | Что закрывает | Куда разворачивается |
+|:--|:--|:--|
+| `code`, `name`, `description` | реестр агентов | строка `ai_agents` |
+| `autonomy` | автономия (см. вердикт ниже) | `ai_agents.autonomy` |
+| `sideEffect`, `confirmation` | словарь D7 (§3) | `ai_agents.config` + `ai_tasks.confirm_required` |
+| `capabilitySlug` | грант панели `api` | сверка с реестром AzGuard при регистрации |
+| `featureSlug` | включение школе | сверка с `features` (`subscriptionify`) при регистрации |
+| `creditPrice` | метеринг | `ai_agents.credit_price` |
+| `evalThresholds` | пороги качества | `11_EVAL_SAFETY` |
+| `targetEffects` | конечные эффекты и владельцы (§4) | сверка: каждый эффект в чужой таблице объявлен инверсией (событие ЛИБО вызов владельцем), инв. 122 |
+
+**Нарушение = отказ регистрации на буте**, а не тихая рассинхронизация: агент с
+`featureSlug`, которого нет в `features`, или с `capabilitySlug` вне реестра AzGuard
+не поднимается. Это ровно то, чего просила находка — «ошибка сборки вместо
+рантайм-падения», в форме, доступной монолиту.
+
+### Отрицательный вердикт по второй половине директивы F-56: `autonomy` НЕ становится `set_`-ключом
+
+Директива триажа просит «autonomy — ключ `set_` с платформенным минимумом». **Не
+исполняется, и это вердикт, а не пропуск.** Основания — перепроверка по источникам,
+названным самой находкой:
+
+1. **Канон уже несёт явное отрицательное решение по этому вопросу.**
+   `07_AI_AGENTS_REGISTRY.md` §4: «`ai_agents.autonomy` остаётся полем
+   ПЛАТФОРМЕННОГО реестра, не school-level `set_`-ключом» — с обоснованием
+   (для `homework_check`/`moderation`/`crisis` это hard-floor; для остальных
+   пилотные школы релаксацию не запрашивали) и с явным триггером пересмотра.
+2. **Capability зарегистрирована как «на вырост», а не забыта.**
+   `05_CAPABILITY_MAP.md` §15 п. 6 — «School-level override `ai_agents.autonomy`»,
+   там же строка Won't-now (осознанно): «не запрошено ни одним пилотом; D16
+   закрывает реальные развилки, не гипотетические».
+3. **D16 (configurability-first) не отменяется, а применяется буквально:** он
+   требует настройку там, где развилка РЕАЛЬНА. Превращение hard-floor'ов в
+   настройку с платформенным минимумом дало бы шесть ключей, из которых три
+   принципиально неотключаемы, а три никем не запрошены.
+
+**Форма при этом подготовлена, чтобы срабатывание триггера не стоило переписки
+реестра:** `AgentDefinition.autonomy` объявляется как ПОЛ (минимум, ниже которого
+эффективная автономия не опускается ни при каких настройках). В день, когда пилот
+запросит school-override, вводится ключ `ai.agent_autonomy.<code>` с
+`constraints.platform_minimum = <autonomy пола>` — и инвариант 8 §5 БД-спеки
+(«уровень ниже не может ослабить платформенный минимум») начинает работать без
+единой правки `AgentDefinition`. Сегодня ключа нет.
 
 ## 6. Агент как субъект доступа per-run
 
@@ -246,8 +383,12 @@ confirmation + idempotency + audit) собственным кодом уже с�
   инструмента, а не MCP-сессией (соответствует D3 «stateless-ready», состояние
   — в БД приложения, не в MCP-сессии).
 - `jrn_marks` физически недоступен агенту напрямую (нет capability в реестре,
-  не «есть, но заблокирован») — `journal.grade_homework` (§4) пишет только
+  не «есть, но заблокирован») — `journal.grade_homework` (§4) даёт эффект только
   через `confirm→confirmed`-переход `ai_tasks`, что и есть единственный путь.
+  **Уточнение `P0.9`/F-47:** сам INSERT в этом переходе делает модуль-владелец
+  `Journal` собственным Action'ом (§4, «Направление инверсии»); ни `AiCore`, ни
+  агент к таблице не обращаются — недоступность держится и capability-реестром,
+  и границей модулей (Deptrac + инв. 122), а не одним из двух.
 
 ## 7. Открытые вопросы
 

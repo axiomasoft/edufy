@@ -2626,6 +2626,41 @@ CREATE INDEX mod_reports_target_ref_idx ON mod_reports (reportable_type, reporta
 запрос «все жалобы на объект пакета» вырождался в seq scan — по `reportable_ref`
 индекса не было.
 
+#### `mod_reportable_types` — реестр морф-целей жалобы (P0.9, F-53)
+
+Морф-цели были фиксированным списком в теле `mod_reports`: каждый новый домен,
+чей объект можно пожаловать (`mkt_listings` — дельта №25, а завтра секция или
+витрина), требовал правки таблицы ЧУЖОГО модуля `Moderation`. После правки цель
+регистрирует модуль-владелец объекта, `Moderation` не правится.
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `type` | string(60), unique | Значение `mod_reports.reportable_type` |
+| `owner_module` | string(20) | `module_short` модуля-владельца объекта (`19_MODULE_MAP.md` §1.1) |
+| `carrier` | string(12) | `local_id` (заполняется `reportable_id`) / `external_ref` (заполняется `reportable_ref` — контент пакета экосистемы) |
+| `target_table` | string(63)? | Таблица-цель для `carrier='local_id'`; `NULL` для `external_ref` (id пакета не является локальным uuid) |
+| `prescreen_policy` | string(20)? | Ключ политики ModKit per-surface (спека 18 §1–§3); `NULL` = дефолт |
+| `is_active` | bool = true | Снятие цели — `false`, не `DELETE`: прошлые жалобы остаются валидной историей |
+| `description` | text | — |
+| `created_at`/`updated_at` | timestamptz | — |
+
+```sql
+ALTER TABLE mod_reportable_types ADD CONSTRAINT mod_reportable_types_carrier_chk
+  CHECK (carrier IN ('local_id','external_ref'));
+ALTER TABLE mod_reportable_types ADD CONSTRAINT mod_reportable_types_table_sync
+  CHECK ((carrier = 'local_id') = (target_table IS NOT NULL));
+ALTER TABLE mod_reports ADD CONSTRAINT mod_reports_type_fk
+  FOREIGN KEY (reportable_type) REFERENCES mod_reportable_types (type) ON DELETE RESTRICT;
+```
+
+Стартовые строки — ровно живой набор §выше: `users` (`local_id`), `mkt_listings`
+(`local_id`), `chatom_message` / `sockit_post` / `sockit_comment` (`external_ref`).
+`carrier` реестра и XOR-констрейнт `mod_reports_target_xor` описывают ОДНО правило
+с двух сторон: реестр говорит, какой носитель ссылки легален для типа, констрейнт —
+что заполнен ровно один. Сверка «`carrier` строки реестра совпал с фактически
+заполненной колонкой» — сервис модерации (инв. 124).
+
 #### `mod_sanctions`
 
 | Поле | Тип | Описание |
@@ -2821,12 +2856,48 @@ created_at`) — штатный морф-индекс `(notifiable_type, notifia
 > thundering herd при одинаковом дефолтном часе у всех пользователей.
 
 **ntf_preferences**
-`user_id → users · category str(30) (grades/homework/attendance/behavior/messages/social/billing/ai_summaries/crisis/enrollment/schedule/moderation) · channel str(10) (inapp/push/email/sms/telegram) · is_enabled bool=true · ts`
+`user_id → users · category str(30) → ntf_categories.key · channel str(10) (inapp/push/email/sms/telegram) · is_enabled bool=true · ts`
 `unique(user_id, category, channel)`
 Категория расширена тремя значениями (DP-08 D-1): `enrollment` (заявка с
 витрины), `schedule` (замена/перенос урока), `moderation` (разрешение жалобы
-подателю) — PHP-enum, additive. Инвариант (код): category=crisis не отключается
+подателю) — additive. Инвариант (код): category=crisis не отключается
 (ни по каналу, ни по дайджест-таймлайну — §5 инв. 54).
+
+**ntf_categories** — реестр категорий уведомлений (P0.9, F-53: точка расширения —
+данные с регистрацией модулем-владельцем, а не закрытый PHP-enum)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK |
+| `key` | string(30), unique | Ключ категории (`grades`, `homework`, `attendance`, `behavior`, `messages`, `social`, `billing`, `ai_summaries`, `crisis`, `enrollment`, `schedule`, `moderation` — двенадцать стартовых) |
+| `owner_module` | string(20) | `module_short` модуля-владельца (`19_MODULE_MAP.md` §1.1) — тот, кто категорию РЕГИСТРИРУЕТ и эмитит |
+| `is_crisis_floor` | bool = false | `true` = категория недоотключаема (инв. 54); сегодня единственная строка — `crisis` |
+| `default_enabled` | bool = true | Дефолт для новой строки `ntf_preferences` |
+| `allowed_channels` | jsonb | Подмножество каналов, на которых категория имеет смысл |
+| `description` | text | — |
+| `is_active` | bool = true | Снятие категории — `false`, не `DELETE` (история `ntf_preferences` остаётся валидной) |
+| `created_at`/`updated_at` | timestamptz | — |
+
+```sql
+ALTER TABLE ntf_preferences ADD CONSTRAINT ntf_preferences_category_fk
+  FOREIGN KEY (category) REFERENCES ntf_categories (key) ON DELETE RESTRICT;
+CREATE INDEX ntf_categories_owner_idx ON ntf_categories (owner_module);
+```
+
+**Что именно чинится (F-53, сценарий отказа аудита).** Категория была закрытым
+списком из 12 значений PHP-enum: новый домен (маркетплейс, гос-контур, секции) не
+имел ни одной легальной категории и вынуждал автора либо писать в чужую
+(`moderation` вместо `marketplace`), либо править enum ЧУЖОГО модуля `Notifications`.
+После правки регистрация категории — INSERT модуля-владельца в его собственной
+миграции/сидере, `Notifications` при этом не правится ни строкой. `owner_module` —
+не декоративная колонка: она и есть ответ на вопрос «кто вправе эмитить в эту
+категорию» (проверяется сервисом уведомлений).
+
+**Enum `NotificationCategory` (§4) сохраняется как типизированная проекция**
+двенадцати СТАРТОВЫХ значений для кода ядра, но перестаёт быть источником истины:
+источник — таблица. Значения, зарегистрированные модулями позже, живут только в
+данных — enum их не знает и знать не обязан (обратное вернуло бы правку чужого
+модуля, ради снятия которой находка и заведена).
 
 ### 3.10 AI-агенты `ai_` расширение + `tch_` (M8; контракты — AgenTools, D4)
 
@@ -3083,7 +3154,7 @@ NULL OR provider IN ('bank_transfer','manual'))`.
 инв. 8/11, §5).
 
 **set_definitions** — реестр настроек платформы (seed + миграции)
-`key str(80) unique · category str(30) (ai/journal/messaging/social/privacy/schedule/billing/identity/moderation/notifications/attachments/showcase/audit) · value_type str(10) (bool/enum/int/string/json/decimal) · default_value jsonb · constraints jsonb? (enum-варианты, min/max, платформенный минимум, allowed_scopes) · scope_levels jsonb (["school","class","user"] — где переопределяема) · description text · is_active bool=true · ts`
+`key str(80) unique · category str(30) (ai/journal/messaging/social/privacy/schedule/billing/identity/moderation/notifications/attachments/showcase/audit/**platform**) · value_type str(10) (bool/enum/int/string/json/decimal) · default_value jsonb · constraints jsonb? (enum-варианты, min/max, платформенный минимум, allowed_scopes) · scope_levels jsonb (["school","class","user"] — где переопределяема) · description text · is_active bool=true · ts`
 
 **set_values** — значение на уровне
 `definition_key str(80) → set_definitions.key · uuidMorphs(scope) (org_schools/org_classes/users) · value jsonb · updated_by → users · ts`
@@ -3138,6 +3209,12 @@ Seed-настройки v2 — стартовый реестр v1 (12 ключе
 | ntf.digest_send_jitter_minutes | notifications | int (0–59) | 30 | user | P0.4/F-8 — детерминированный сдвиг (`hash(user_id) % jitter`) от `digest_send_hour`, гасит thundering herd одинакового дефолтного часа |
 | ntf.retention_days | notifications | int (0=бессрочно) | 365 | school | P0.4/F-7 — окно `notifications` перед `DETACH`+`DROP` партиции; операционная ценность, не контент переписки — не `privacy.*` |
 | audit.retention_days | audit | int (min 1095) | 1095 | — (platform) | P0.4/F-4 — окно `audit_log` перед `DETACH`+`DROP`; `constraints.platform_minimum=1095` — легальный пол ФЗ-152 «≥3 года» (уже в §0), ключ не может опустить ниже |
+| platform.outbox_relay_batch_size | platform | int (1–1000) | 100 | — (platform) | P0.9/F-48 — размер пачки, которую relay-sweep захватывает `FOR UPDATE SKIP LOCKED` за один проход (§3.20) |
+| platform.outbox_max_attempts | platform | int (1–20) | 8 | — (platform) | P0.9/F-48 — после этого числа попыток строка переходит в `dead` (dead-letter, инв. 121); relay — единственный владелец счётчика (инв. 119) |
+| platform.outbox_backoff_base_seconds | platform | int (1–300) | 5 | — (platform) | P0.9/F-48 — база экспоненциального backoff `base·2^(attempts−1)`, потолок 1 час; детерминирован, не случаен |
+| platform.outbox_delivered_retention_hours | platform | int (1–720) | 72 | — (platform) | P0.9/F-48 — окно удержания `delivered`-строк до физической очистки; `dead`-строки НЕ удаляются по времени (только после `acknowledged_at`) |
+| platform.outbox_dead_letter_alert_after_minutes | platform | int (1–1440) | 15 | — (platform) | P0.9/F-48 — возраст неподтверждённого dead-letter, поднимающий алерт (инв. 121: «мёртвое не молчит») |
+| platform.inbox_retention_days | platform | int (1–90) | 14 | — (platform) | P0.9/F-48 — окно удержания строк `domain_event_inbox`; обязано заведомо перекрывать максимальное окно ретраев (`max_attempts` × потолок backoff), иначе дедупликация протухает раньше последней попытки |
 | att.investigation_hold_days | attachments | int (0–365) | 90 | — (platform) | DP-08 — сдержка файла от purge после разрешения жалобы |
 | privacy.msg_retention_days | privacy | int (0=бессрочно) | 0 | — (platform, до юр-ответа) | DP-08 — срок хранения переписки (безопасный дефолт до юр-пакета §17.1) |
 | privacy.soc_retention_days | privacy | int (0=бессрочно) | 0 | — (platform, до юр-ответа) | DP-08 — срок хранения соцсети/витрины |
@@ -4401,6 +4478,109 @@ per валюта: «выплатить баланс автора» без ука
 морф-цель +`mkt_listings` — §3.5 · №26 `idt_consents.type`
 +`marketplace_live_participation` — §1 `idt_consents` + каталог §4.
 
+### 3.20 Шина доменных событий: transactional outbox + inbox потребителя (P0.9, F-48)
+
+Носитель гарантии доставки для механизма, который `19_MODULE_MAP.md` §3.1 п. 3
+объявляет ЕДИНСТВЕННЫМ способом восходящих связей между 21 модулем. Полный контракт
+(имя · версия · схема payload · гарантия доставки · идемпотентность · депрекация) —
+`docs/03_Dev/design/contracts/domain-events-v1.md`; здесь — только формы хранения.
+Модуль-владелец обеих таблиц — **`Platform`** (`19_MODULE_MAP.md` §1).
+
+**Именование без префикса — осознанно.** Обе таблицы платформенно-инфраструктурные,
+а не доменные: у `Platform` из доменных префиксов есть только `set_` (настройки),
+семантически чужой шине. Прецедент того же класса в схеме уже есть — `audit_log`
+(§1 «Прочее»), тоже владение `Platform` без префикса. Новый префикс НЕ заводится
+(правило `P0.7`/`P0.8`: новые сущности получают существующий префикс домена-владельца
+либо, как здесь, форму уже существующего платформенного носителя).
+
+#### `domain_event_outbox` — исходящие доменные события
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK. **Равен `eventId` конверта** (§3 контракта) — второго идентификатора события не существует, дедупликация потребителя ссылается ровно на него |
+| `name` | string(80), index | Имя события `<module_short>.<entity>.<verb>` (§1 контракта) |
+| `schema_version` | smallint = 1 | Версия схемы payload (§2 контракта); `CHECK (schema_version >= 1)` |
+| `owner_module` | string(20) | `module_short` модуля-эмитента; обязан быть первым сегментом `name` (инв. 123) |
+| `school_id` | uuid?, index | → [[#org_schools]], `nullOnDelete`; `NULL` = платформенный/B2C-контур (§0, tenancy) |
+| `actor_type` | string(10) | `user` / `system` / `agent`; `CHECK (actor_type IN ('user','system','agent'))` |
+| `actor_id` | uuid? | → [[#users]], `nullOnDelete`; `NULL` обязателен при `actor_type='system'` |
+| `payload` | jsonb | Тело события. Гигиена §3 контракта: uuid + enum-строки + числа/даты, БЕЗ ПДн (инв. 125) |
+| `occurred_at` | timestamptz | Момент доменного факта (не доставки) |
+| `status` | string(10) = `pending` | `pending` / `delivering` / `delivered` / `dead` |
+| `attempts` | smallint = 0 | Счётчик попыток; владелец — ТОЛЬКО relay-sweep (инв. 119) |
+| `next_attempt_at` | timestamptz, index | Момент следующей попытки; экспоненциальный backoff (§4 контракта) |
+| `claimed_at` | timestamptz? | Момент захвата пачки relay'ем |
+| `claimed_by` | string(60)? | Идентификатор воркера-владельца пачки |
+| `last_error` | text? | Текст последнего отказа доставки |
+| `delivered_at` | timestamptz? | Момент успешной доставки всем подписчикам |
+| `acknowledged_at` | timestamptz? | Явное решение оператора по dead-letter (§4 контракта) |
+| `created_at`/`updated_at` | timestamptz | — |
+
+```sql
+ALTER TABLE domain_event_outbox ADD CONSTRAINT domain_event_outbox_status_chk
+  CHECK (status IN ('pending','delivering','delivered','dead'));
+ALTER TABLE domain_event_outbox ADD CONSTRAINT domain_event_outbox_actor_sync
+  CHECK ((actor_type = 'system') = (actor_id IS NULL));
+ALTER TABLE domain_event_outbox ADD CONSTRAINT domain_event_outbox_delivered_sync
+  CHECK ((status = 'delivered') = (delivered_at IS NOT NULL));
+-- рабочий индекс relay-sweep: только «есть что доставлять»
+CREATE INDEX domain_event_outbox_due_idx ON domain_event_outbox (next_attempt_at, id)
+  WHERE status = 'pending';
+-- разбор dead-letter: неподтверждённые хвосты (инв. 121)
+CREATE INDEX domain_event_outbox_dead_idx ON domain_event_outbox (created_at)
+  WHERE status = 'dead' AND acknowledged_at IS NULL;
+CREATE INDEX domain_event_outbox_name_idx ON domain_event_outbox (name, created_at);
+```
+
+**CHECK-домен `status` обязателен (§0.5 п. 3, правило `P0.6`/F-21):** колонка несёт
+предикат ДВУХ партиальных индексов — значение вне домена молча выпало бы из обоих,
+и событие перестало бы существовать для relay'я, не будучи ни доставленным, ни мёртвым.
+
+**Партиционирование — НЕ применяется, и это решение, а не пропуск (§0.3).** Таблица
+не архив, а очередь: `delivered`-строки физически удаляются через
+`platform.outbox_delivered_retention_hours` (дефолт 72 ч), рабочее множество —
+недоставленный хвост, который на порядки меньше суточного объёма. Партиции по
+`created_at` дали бы `DETACH`+`DROP` на данных, которых к моменту отсоединения уже
+нет, и одновременно сломали бы точечный `UPDATE` строки по `id` (композитный PK
+`(id, created_at)` требует таскать дату в каждом обращении relay'я). `dead`-строки
+удалению по времени НЕ подлежат — только после `acknowledged_at` (иначе retention
+молча съедал бы нерасследованные потери).
+
+**Очистка** — тот же класс операции, что retention §0.3, но `DELETE` по предикату
+допустим осознанно: множество мало (часы удержания), таблица непартиционированная,
+альтернативы `DETACH` здесь нет.
+
+#### `domain_event_inbox` — идемпотентность потребителя
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK (uuid v7, §0) |
+| `event_id` | uuid | Идентичность события = `domain_event_outbox.id`. **FK не ставится** — см. ниже |
+| `consumer_key` | string(80) | Стабильный ключ подписчика `<module_short>.<listener>` |
+| `processed_at` | timestamptz, useCurrent | Момент успешной обработки |
+| `created_at` | timestamptz | — |
+
+```sql
+ALTER TABLE domain_event_inbox ADD CONSTRAINT domain_event_inbox_claim_uniq
+  UNIQUE (event_id, consumer_key);
+CREATE INDEX domain_event_inbox_gc_idx ON domain_event_inbox (processed_at);
+```
+
+**Ключ `UNIQUE (event_id, consumer_key)` — сам механизм, а не украшение** (инв. 120):
+claim делается `INSERT ... ON CONFLICT DO NOTHING` в ТОЙ ЖЕ транзакции, что и эффект
+потребителя; «прочитать и, если нет, вставить» гонится при параллельной доставке и
+пропускает дубль. Форма `INSERT`-claim'а — §5 контракта.
+
+**FK `event_id → domain_event_outbox.id` НЕ ставится осознанно:** outbox-строка
+живёт часы (retention выше), inbox-строка — дни (`platform.inbox_retention_days`,
+заведомо дольше максимального окна ретраев); FK превратил бы очистку очереди в
+каскадное стирание защиты от дублей. Это тот же класс решения, что
+`mod_reports.reportable_ref` (§3.5) — ссылка по значению там, где жизненные циклы
+сторон различны.
+
+**Очистка** — по `processed_at` старше `platform.inbox_retention_days`: после
+исчерпания окна ретраев дубль физически невозможен, и строка не нужна.
+
 ## 4. Каталог ключевых enum'ов (PHP-enums, `app/Enums`)
 
 | Enum | Значения |
@@ -5014,7 +5194,67 @@ per валюта: «выплатить баланс автора» без ука
      смешиваются и покрывают разные длительности (порог —
      `sch.absence_short_term_threshold_days`).
 
-### Enforcement-реестр инвариантов 74–102 (P6.3, D10) + 103–105 (P0.5) + 106–113 (P0.7) + 114–117 (P0.8)
+### Новые инварианты 118–125 (P0.9 — шина доменных событий и границы модулей)
+
+Полный контракт механизма — `docs/03_Dev/design/contracts/domain-events-v1.md`;
+здесь — проверяемые утверждения, на которые опирается схема.
+
+118. **Доменная запись и строка outbox коммитятся одной транзакцией.** Публикация
+     доменного события есть INSERT в `domain_event_outbox` (§3.20) ВНУТРИ той же
+     транзакции, что и доменный эффект; `event()`/`dispatch()` доменного события
+     внутри `DB::transaction` и запись в outbox «после коммита, best effort» —
+     запрещены. Детектор — статический (линтер периметра): 0 вызовов диспатчера
+     доменного события в теле транзакции. Без этого инварианта реализуется ровно
+     сценарий отказа F-48: агрегат закоммичен, событие потеряно, подписчик никогда
+     не узнал о факте.
+119. **Единственный владелец ретраев — relay-sweep.** Счётчик `attempts`,
+     `next_attempt_at` и переход в `dead` меняет ТОЛЬКО фоновый relay;
+     job-подписчика не ретраит себя сам (`release()`, `$tries > 1`, повторный
+     dispatch — запрещены), транспорт `LISTEN`/`NOTIFY` не используется. Два
+     владельца ретраев гонятся за одной строкой и дают двойную доставку.
+120. **Потребитель идемпотентен по `(event_id, consumer_key)`.** Обработка события
+     начинается claim'ом `INSERT ... ON CONFLICT DO NOTHING` в `domain_event_inbox`
+     (§3.20) В ТОЙ ЖЕ транзакции, что и эффект; форма `if (! exists) insert`
+     запрещена (гонится при параллельной доставке). Гарантия шины — at-least-once,
+     exactly-once не заявляется и не эмулируется.
+121. **Мёртвое событие не молчит.** Строка со `status='dead'` сохраняется целиком
+     (payload пригоден для повторной доставки), не удаляется retention'ом до явного
+     `acknowledged_at` и поднимает алерт по достижении возраста
+     `platform.outbox_dead_letter_alert_after_minutes`. Детектор:
+     `0 == count(domain_event_outbox WHERE status='dead' AND acknowledged_at IS NULL
+     AND created_at < now() - <окно>)`. «Молча выбросили» и «ретраим вечно» — оба
+     исхода запрещены, dead-letter есть третий.
+122. **Запись в таблицу — только модулем-владельцем по КАРТЕ.** Право записи
+     определяет строка `19_MODULE_MAP.md` §1.1 (владение с поимёнными исключениями),
+     а НЕ префикс имени таблицы: `org_*` принадлежит трём модулям, `jrn_*` — двум,
+     `ai_*` — двум. Чужая таблица меняется публикацией события владельцу либо
+     вызовом его `Contracts`-фасада, не прямым INSERT/UPDATE. Проверка — линтер
+     периметра против машинно-читаемой карты (механизм назначает `P0.11`).
+123. **Неймспейс имени события принадлежит модулю-владельцу.** Первый сегмент
+     `<module_short>` имени события обязан входить в замороженный реестр 21 модуля
+     (`19_MODULE_MAP.md` §1.1) И совпадать с `module_short` эмитента; пара
+     `(name, schema_version)` уникальна в реестре событий. Иначе колонка
+     «Подписчики» перестаёт быть контрактом: события трёх разных модулей получили бы
+     один неймспейс.
+124. **Точка расширения сквозного модуля — данные с владельцем, а не чужой enum.**
+     Категория уведомления (`ntf_categories`, §3.9) и морф-цель жалобы
+     (`mod_reportable_types`, §3.5) регистрируются модулем-владельцем объекта и
+     несут `owner_module`; эмитить в категорию и заводить цель вправе только её
+     владелец. Реестр витрин — компилируемый code-реестр (`19_MODULE_MAP.md` §3.3),
+     таблицей не дублируется: витрина сама есть объект схемы. Для
+     `mod_reportable_types` дополнительно: `carrier` строки реестра обязан совпасть
+     с фактически заполненным носителем ссылки (`reportable_id` XOR
+     `reportable_ref`, §3.5).
+125. **Payload события не несёт ПДн.** Тело — uuid'ы, enum-строки, числа и даты;
+     имена, контакты, тексты сообщений и свободные формулировки запрещены,
+     чувствительные значения маскируются. Потребитель дочитывает человекочитаемое
+     через `Contracts`-фасад владельца. Проверка — arch-тест реестра событий по
+     запретному списку имён полей; исключение вносится строкой реестра с
+     обоснованием, не молча. Основание: outbox-строка переживает транзакцию
+     эмитента и лежит в общей платформенной таблице — ПДн в ней есть теневая копия
+     вне контура владельца, вне retention DP-08 §2.2 и вне erasure-сервиса.
+
+### Enforcement-реестр инвариантов 74–102 (P6.3, D10) + 103–105 (P0.5) + 106–113 (P0.7) + 114–117 (P0.8) + 118–125 (P0.9)
 
 Каждому канон-номеру — явная точка проверки, механизм СТРОГО из закрытого
 набора D10 (сервис / partial unique index / инвариант-тест схемы / линтер
@@ -5071,6 +5311,14 @@ deprecated-полями** (F-29/F-99): структурное решение «�
 | 115 | CHECK (×3 таблицы) + инвариант-тест схемы | `idt_class_subjects_audience_xor` · `sch_tte_audience_xor` · `jrn_class_sessions_audience_xor`; кросс-табличный тест «денорм совпадает с носителем `class_subject_id`» |
 | 116 | сервис + инвариант-тест схемы | Сервис журнала проставляет `jrn_marks.scale_id` из `idt_class_subjects.scale_id`; детектор «>1 различный `scale_id` внутри одного `class_subject_id`» возвращает 0 |
 | 117 | CHECK + сервис | `sch_tte_substitution_sync` + `sch_tte_substitution_reason` (§3.2); порог «точечная замена vs клон-замещение» — `set_`-ключ `sch.absence_short_term_threshold_days`, не хардкод |
+| 118 | линтер периметра + инвариант-тест схемы | Линтер: 0 вызовов диспатчера доменного события внутри `DB::transaction`; инвариант-тест: `Platform\Contracts\EventOutbox::append()` — единственный write-путь к `domain_event_outbox` (§3.20) |
+| 119 | линтер периметра | Grep/PHPStan-тест: в job'ах-подписчиках нет `release()`/`$tries > 1`/повторного dispatch; в кодовой базе нет `LISTEN`/`NOTIFY` (паттерн донора `NoListenNotifyRule`). Счётчик `attempts` пишет только relay-sweep |
+| 120 | unique index + инвариант-тест схемы | `domain_event_inbox(event_id, consumer_key)` UNIQUE — **в первичной миграции таблицы** (F-29); тест: claim и эффект потребителя — одна транзакция, формы `if (! exists) insert` в подписчиках нет |
+| 121 | партиальный индекс + сервис (детектор) | `domain_event_outbox_dead_idx (created_at) WHERE status='dead' AND acknowledged_at IS NULL` (§3.20); детектор алерта — `0 == count(...)` старше `platform.outbox_dead_letter_alert_after_minutes`; retention НЕ удаляет `dead` до `acknowledged_at` |
+| 122 | линтер периметра | Сверка write-путей кода с машинно-читаемой картой владения (`19_MODULE_MAP.md` §1.1, `owns_prefixes` + `owns_tables` + `not_owned`), НЕ с префиксом имени таблицы; механизм и форма правила — `P0.11` |
+| 123 | каталог-тест (arch-тест реестра событий) | Первый сегмент `name` ∈ 21 значение `module_short` карты И равен `module_short` эмитента; `(name, schema_version)` уникальна; классов-событий вне реестра нет (`domain-events-v1.md` §7) |
+| 124 | инвариант-тест схемы + сервис | FK `ntf_preferences.category → ntf_categories.key` и `mod_reports.reportable_type → mod_reportable_types.type` (§3.9/§3.5); сервис уведомлений сверяет эмитента с `owner_module`, сервис модерации — `carrier` строки реестра с фактически заполненным носителем ссылки |
+| 125 | каталог-тест (arch-тест реестра событий) | `payload_fields` строки реестра против запретного списка имён (`*email*`, `*phone*`, `*full_name*`, `*text*`, `*content*`); исключение — только строкой реестра с обоснованием |
 | 13/14 (переформулированы `P0.8`) | сервис + ночной детектор-запрос | Интервальный предикат по `sch_periods.starts_at..ends_at` (§5, тело инв. 13) — структурным `EXCLUDE` не выражается: время слота лежит в `sch_periods`, денормализация в `sch_timetable_entries` завела бы второй носитель, расходящийся при правке сетки звонков |
 
 ## 6. Волны миграций (порядок реализации; каждая волна самодостаточна)
