@@ -1,8 +1,12 @@
 ---
 tags: [edufy, edufy-core, plan-artifact]
 created: 2026-07-08
-status: active
+status: superseded
 ---
+
+> **Superseded (D1, F-62, 2026-08-07).** Greenfield-сброс: продакшна и as-is-данных нет,
+> инвентарь as-is-таблиц не является опорой. Остаётся в архиве как провенанс, в `docs/` не
+> переносится (P0.1 плана `2026.08.06-EDUFY-BUILD`).
 
 # 00_INVENTORY — As-is-инвентаризация + freeze-baseline (P0.1)
 
