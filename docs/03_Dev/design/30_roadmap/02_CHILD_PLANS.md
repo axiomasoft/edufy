@@ -1,8 +1,8 @@
 ---
 tags: [edufy, roadmap, plan-artifact]
 created: 2026-07-08
-updated: 2026-07-11
-revised-by: EDUFY-2 P7.2
+updated: 2026-08-07
+revised-by: EDUFY-2 P7.2 · 2026.08.06-EDUFY-BUILD P0.2 (§6/§7 п.2 — greenfield)
 status: draft
 moved-from: plans/EDUFY-2/root/30_roadmap/02_CHILD_PLANS.md
 ---
@@ -270,36 +270,26 @@ plan-protocol 2.0, чеканится при создании; имена рее
 Статусы OQ-2/OQ-3/OQ-4 в `open-questions.md` помечены «переложен → <потомок>»
 этим же item'ом (P7.2).
 
-## 6. Carried-forward done-факты EDUFY-CORE (не переделывать — вход `EDUFY-SCHOOL`)
+## 6. Carried-forward done-факты: **ничего**
 
-Дословно по `05-Projects/01-Products/Edufy/plans/EDUFY-2/root/consolidation-map.md` §3 (источник —
-`plans/archive/EDUFY-CORE/handoff.md`, HANDOFF — 2026-07-08 — after P0.1):
+> **Редакция greenfield (2026-08-07, `P0.2` плана `2026.08.06-EDUFY-BUILD`, D1, F-62).**
+> Раздел закреплял четыре артефакта `EDUFY-CORE` как «готовое, не переделывать — вход
+> `EDUFY-SCHOOL`». Все четыре — производные от легаси, которое сносится (D1), поэтому
+> **carried-forward-набор пуст**.
 
-> Ветка `feat/edufy-core` создана в `~/projects/edufy` (от `chore/bootstrap-base`, 1 коммит
-> впереди `origin/main`). Additive-only guard-скрипт `scripts/check-additive-migrations.sh`
-> (POSIX sh) отвергает `dropColumn`/`renameColumn`/`->change()`/`dropForeign`/`ALTER...TYPE`
-> внутри `Schema::table(...)` на новых миграциях, пропускает `Schema::create(...)` и
-> nullable-добавления, поддерживает маркер-исключение `// additive-exempt:`; протестирован на
-> 4 фикстурах (bad/good/create/exempt). Guard подключён в CI
-> (`.github/workflows/tests.yml`, шаг `Additive-only migrations guard`, `fetch-depth: 0` +
-> `--baseline origin/main`). `plans/EDUFY-CORE/00_INVENTORY.md` создан — 11 as-is-таблиц с
-> фактическими колонками (users, org_schools, org_classes, idt_school_staff,
-> idt_class_subjects, idt_student_enrollments, idt_parent_links, idt_consents,
-> lsn_assignments, parent_dashboards, audit_log), freeze-baseline репо
-> `f81f4281b3e8c069e2a629e1a36dfb6ecd3c798f` и дизайн-дока `c193064`, 3 расхождения
-> дизайн↔код зафиксированы (`notifications`-таблицы физически нет — создаётся в W4;
-> `org_rooms`/`org_buildings`, `jrn_grade_scales` — новые таблицы волн, не as-is). Коммит
-> `61c6df4` в `~/projects/edufy` — только 2 файла плана; посторонние незакоммиченные
-> docs-sync правки рабочего дерева (35 файлов) не тронуты.
+| Бывший артефакт | Почему не переносится |
+|:--|:--|
+| Ветка `feat/edufy-core` (от `chore/bootstrap-base`) | Ветка существует и на ней ведётся работа, но она больше не «сделанный вход»: её содержимое (185 файлов `app/**`, 57 миграций) сносится фазой P1 |
+| Additive-only guard `scripts/check-additive-migrations.sh` + шаг CI `Additive-only migrations guard` (`.github/workflows/tests.yml`, `--baseline origin/main`) | Дисциплина additive-only отменена (F-61). На greenfield-ветке guard **вырождается**: после удаления 57 миграций сравнение с `origin/main` либо валит каждый PR, либо пропускает всё — новые файлы это `Schema::create(...)`, который guard игнорирует по конструкции. Скрипт и шаг CI удаляются вместе с легаси (фаза P1) |
+| `00_INVENTORY.md` — 11 as-is-таблиц, freeze-baseline `f81f4281`/`c193064`, 3 расхождения дизайн↔код | Описывает таблицы, которых в репозитории не будет. Помечен `status: superseded` (P0.1, F-62); живёт в архиве `plans/archive/EDUFY-2/root/00_INVENTORY.md` как провенанс, нормативной силы не имеет |
+| Реестр 56 as-is-таблиц как «неизменяемая опора» | §1 БД-спеки переквалифицирован в нормативную часть целевой схемы, freeze-baseline снят (F-60) |
 
-**Remaining (наследуется как открытые первые слои `EDUFY-SCHOOL`, не
-переделывать сделанное):** P0.2–P0.4 EDUFY-CORE — движок `set_`+резолвер,
-сид-реестр ключей, тест/фабрика-обвязка; затем волны W1→W2→W3→W4 (+WD-1/WD-2)
-по scope §1. Инвентарь `00_INVENTORY.md` живёт в `05-Projects/01-Products/Edufy/plans/EDUFY-2/root/00_INVENTORY.md`
-(перенесён P0.1 волны). Open risks наследуются без изменений из
-`05-Projects/01-Products/Edufy/plans/EDUFY-2/root/30_roadmap/03_FOUNDER_DECISIONS.md`; рабочее дерево
-`~/projects/edufy` несёт посторонние незакоммиченные docs-sync файлы — будущие
-exec-items коммитят явными путями, не `git add -A`.
+**Что реально наследуется — не «сделанное», а нормативный вход:** канон
+`docs/03_Dev/design/**` + `docs/03_Dev/Database_Schema (Edufy).md` (греенфилд-редакция).
+Первые слои реализации (`Modules/<Name>`-скелет, движок `set_`+резолвер, сид-реестр
+ключей, тест/фабрика-обвязка) исполняются заново фазой **P1** этого плана, волны —
+фазами **P2…P14**. Коммиты — только явными путями, никогда `git add -A`: рабочее дерево
+несёт посторонние docs-sync файлы.
 
 ## 7. Обязательства-предусловия потомков (сквозной чек-лист `plan-design`)
 
@@ -315,9 +305,13 @@ exec-items коммитят явными путями, не `git add -A`.
 1. **D10 — enforcement инвариантов:** каждый инвариант волны 74–102 имеет явную
    enforcement-точку (enforcement-реестр §5 БД-спеки P6); реализационные
    потомки пишут инвариант-тесты **первым слоем W1** своего scope.
-2. **D11 — backfill `idt_school_enrollments`:** правила восстановления, маркер
-   backfilled, ретро-история не для гос-сертификации — спека в БД-спеке P6;
-   исполняет **фаза P6 этого плана** (WD-1, было `EDUFY-SCHOOL`); единый сервис зачисления — проверка инв. 91.
+2. ~~**D11 — backfill `idt_school_enrollments`**~~ — **обязательство снято**
+   (2026-08-07, `P0.2`, D1 греенфилд, F-64): восстанавливать нечего, продакшна и
+   данных нет; скрипт обработал бы 0 строк, а маркер `entry_order_ref='backfill:…'`
+   и дисклеймер «ретро-история не для гос-сертификации» остались бы нормативными
+   навсегда. Backfill-спека удалена из §3.16 БД-спеки. Остаётся в силе то, что
+   обязательством не было и не отменяется: **единый сервис зачисления —
+   единственный write-путь к обоим зёрнам членства и носитель инв. 91/92** (фаза P6).
 3. **D12 — partial unique:** per-таблица вердикты БД-спеки P6 для инвариантов
    «единственности активного» (75/85/92) — `WHERE is_active`/`status IN …`
    вместо чисто сервисной проверки (гонки параллельных INSERT).
