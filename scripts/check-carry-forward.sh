@@ -54,7 +54,8 @@ while IFS= read -r line; do
 
     # Побайтной копии нет — ищем по имени файла (переехал + правился).
     base="$(basename "$path")"
-    cand="$(awk '{ $1=""; sub(/^ +/,""); print }' "$INDEX" | grep -m1 -F "/$base$")"
+    base_esc="$(printf '%s' "$base" | sed 's/[.[\*^$()+?{}|]/\\&/g')"
+    cand="$(awk '{ $1=""; sub(/^ +/,""); print }' "$INDEX" | grep -m1 -E "/${base_esc}\$")"
     if [ -n "$cand" ]; then
         renamed=$((renamed + 1))
         echo "RENAMED  $path -> $cand  (содержимое отличается — сверить вручную)"
