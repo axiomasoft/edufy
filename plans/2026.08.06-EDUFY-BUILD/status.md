@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-08-12
-inputs_sha256: fd641cb7cbefb27440b53753787c6d89716e4765afab6a3f393ff763cdfedec4
+inputs_sha256: a76e84eabe41f0ebf4b52a35bb6dff630019bd682057b9962e818e14c95e8da0
 generated_by: task plan-views status
 -->
 
@@ -54,7 +54,7 @@ generated_by: task plan-views status
 | P0.8 | Дыры домена II: организация учебного процесса | 🟢 Done | 1970-01-01 |
 | P0.9 | Контракт доменных событий + transactional outbox + границы модулей | 🟠 Done with deviations | 1970-01-01 |
 | P0.10 | Мультитенантность, иерархия `set_`, слияние AI-контуров | 🟠 Done with deviations | 2026-08-12 |
-| P0.11 | Enforcement-реестр инвариантов: носители + достройка 1–73 | ⬜ Not started | — |
+| P0.11 | Enforcement-реестр инвариантов: носители + достройка 1–73 | 🟠 Done with deviations | 2026-08-12 |
 | P0.12 | Безопасность и изоляция контуров | ⬜ Not started | — |
 | P0.13 | Юр-ревизия канона (RAG) | ⬜ Not started | — |
 | P0.14 | Извлечение практик FlexCRM + вердикты по пяти расхождениям | 🟠 Done with deviations | 1970-01-01 |
@@ -250,6 +250,9 @@ generated_by: task plan-views status
 | 2026-08-12 | unknown/unknown | plan-run · routing-rejected · route evidence gap: ROUTE_LAUNCH_UNAVAILABLE (CODEX_THREAD_ID absent) — D24 write-site недоступен в claude-code; product work не начиналась |
 | 2026-08-12 | opus/high | plan-run · in-progress · — |
 | 2026-08-12 | opus/high | plan-run · closed-deviations · 5 находок закрыты: инв.7 получил enforcement-точку и владельца Platform; лестница ступеней стала реестром set_scope_levels (§3.21), kb-резолвер — его подмножество; AI-контуры слиты у AiCore. Протокол: findings/P0-p0.10-tenancy-scope-registry.md |
+| 2026-08-12 | opus/high | plan-run · routing-rejected · route evidence gap: ROUTE_LAUNCH_UNAVAILABLE (CODEX_THREAD_ID absent) — нет claude-code адаптера launch-provenance; продолжение по авторизации владельца, product work не начиналась |
+| 2026-08-12 | opus/high | plan-run · in-progress · — |
+| 2026-08-12 | opus/high | plan-run · closed-deviations · note сокращена; полный текст: journal.jsonl:17 |
 
 ## Owner Gates
 
@@ -259,4 +262,5 @@ generated_by: task plan-views status
 - P0.7: known deviation
 - P0.9: known deviation
 - P0.10: known deviation
+- P0.11: known deviation
 - P0.14: known deviation
