@@ -31,7 +31,13 @@ DP-11 инв. 85: слово `section` в идентификаторах зап�
   членства как акта записи;
 - судьба членства при выбытии ученика из школы — `FSM-04`
   (`expulsion.finalize`, тот же приём: школьные секции close шагом
-  процесса, внешкольные не трогаются).
+  процесса, внешкольные не трогаются);
+- **допуск руководителя секции к работе с несовершеннолетними — `FSM-22`
+  (`club_vetting`, заведена `P0.12`/F-86 по образцу FSM-20)**: отдельный
+  процессный контур проверки ВЗРОСЛОГО, тогда как эта FSM — про членство
+  РЕБЁНКА. Стык односторонний: Guard `club.activate` читает исход
+  `FSM-22` (`org_club_staff_verifications.status='approved'`), обратной
+  зависимости нет.
 
 **Носитель состояния (одна машина):** `org_club_members.status`
 (delta-schema §1.1 №7 / DP-11 D-3, статусы `pending/active/left/rejected/
@@ -70,6 +76,7 @@ intra-school membership, ближайший донор паттерна «зап
 ```mermaid
 stateDiagram-v2
   [*] --> pending: club.request
+  pending --> pending: club.parent_approve
   pending --> active: club.activate
   pending --> rejected: club.reject
   pending --> left: club.withdraw
@@ -86,8 +93,9 @@ stateDiagram-v2
 
 | Имя | from → to | Guard (только subject) | Policy | Action |
 |:--|:--|:--|:--|:--|
-| `club.request` | `[*]` → `pending` | `org_clubs.is_active=true`; нет другой нетерминальной строки `org_club_members(status ∈ {pending, active})` той же пары (club, student) — инв. 80 | родитель (дефолт); ученик — если `clubs.student_self_enroll=true`; школьный/платформенный админ (по обращению семьи) | создать `org_club_members(status=pending, created_by)`; `ntf_` `category=enrollment` руководителю секции |
-| `club.activate` | `pending` → `active` | если `clubs.enrollment_parent_approval=true` И ученик несовершеннолетний — заявка создана родителем (`created_by ∈ idt_parent_links`) ИЛИ родительское подтверждение зафиксировано (инв. 81, носитель — `created_by`); если `org_clubs.capacity` задан — count(`status=active`) < `capacity` (Guard читает subject-секцию и её членства — легально: связанная с subject сущность, не актор) | руководитель секции (`org_club_staff`); школьный админ (для школьных секций) | `joined_at=now`; `ntf_` `category=enrollment` заявителю |
+| `club.request` | `[*]` → `pending` | `org_clubs.is_active=true`; нет другой нетерминальной строки `org_club_members(status ∈ {pending, active})` той же пары (club, student) — инв. 80 | родитель (дефолт); ученик — если `clubs.student_self_enroll=true`; школьный/платформенный админ (по обращению семьи) | создать `org_club_members(status=pending, created_by)`; **если заявку подал родитель из `idt_parent_links` — тем же действием проставить `parent_approved_by`/`parent_approved_at`** (`P0.12`/F-95: «создал родитель» — это и есть зафиксированная отмашка, отдельного шага не появляется); `ntf_` `category=enrollment` руководителю секции |
+| `club.parent_approve` | `pending` → `pending` (самопереход, `P0.12`/F-95) | членство в `pending`; `parent_approved_by IS NULL` | родитель ученика (`idt_parent_links`) | проставить `parent_approved_by`/`parent_approved_at`; `ntf_` `category=enrollment` руководителю секции («заявка ждала отмашки — можно активировать»). Ребро заведено потому, что при `clubs.student_self_enroll=true` заявку создаёт САМ ребёнок, и второй ветви предиката инв. 86 нужен собственный акт с носителем; состояние членства при этом не меняется — отмашка не есть активация |
+| `club.activate` | `pending` → `active` | если `clubs.enrollment_parent_approval=true` И ученик несовершеннолетний — **непустые `org_club_members.parent_approved_by`/`parent_approved_at`** (`P0.12`/F-95, инв. 86: носитель ФАКТА отмашки, а не `created_by` и не тумблер настройки; `parent_approved_by` обязан входить в `idt_parent_links` этого ученика, `users.birth_date IS NULL` ⇒ гейт закрыт); если `org_clubs.capacity` задан — count(`status=active`) < `capacity` (Guard читает subject-секцию и её членства — легально: связанная с subject сущность, не актор); **при несовершеннолетнем участнике — у КАЖДОЙ активной строки `org_club_staff` этой секции есть `approved`-верификация** (`P0.12`/F-86, инв. 129: активация первого ребёнка в секции без допущенного руководителя запрещена) | руководитель секции (`org_club_staff`); школьный админ (для школьных секций) | `joined_at=now`; `ntf_` `category=enrollment` заявителю |
 | `club.reject` | `pending` → `rejected` | — | руководитель секции; школьный/платформенный админ | причина — Delta-candidate №1 (`reason`)/audit_log; `ntf_` `category=enrollment` заявителю |
 | `club.withdraw` | `pending` → `left` | — | заявитель (родитель/ученик, если сам подавал) | `left_at=now` (запись отозвана до решения — отличие от `leave` по имени ребра, прецедент FSM-02 §6); `ntf_` `category=enrollment` руководителю |
 | `club.leave` | `active` → `left` | — | ученик (себя); родитель; руководитель секции (по обращению) | `left_at=now`; `ntf_` `category=enrollment` руководителю |
@@ -144,16 +152,31 @@ edge-case 4/FSM-04 edge-case 6.
 8. **Самозапись несовершеннолетнего** (`clubs.student_self_enroll=true`,
    `clubs.enrollment_parent_approval=true` одновременно) — заявку создаёт
    ученик (`created_by=student`), но `activate` Guard требует отдельного
-   родительского подтверждения (инв. 81 — «создал ИЛИ подтвердил родитель»),
-   носитель подтверждения структурно — тот же `created_by`/явная фиксация;
-   деталь механизма подтверждения (отдельная UI-форма для родителя) — вне
-   структуры этой FSM (реализационный слой, D3).
+   родительского подтверждения (инв. 81 = канон 86 — «создал ИЛИ подтвердил
+   родитель»). ~~Носитель подтверждения структурно — тот же `created_by`.~~
+   **Исправлено `P0.12` (F-95):** `created_by` при самозаписи равен САМОМУ
+   ученику, поэтому вторая ветвь предиката была невыразима — одиннадцатилетний
+   попадал в секцию без ведома родителей, и покраснеть было нечему. Носитель
+   введён: `org_club_members.parent_approved_by`/`parent_approved_at`,
+   проставляются ребром `club.parent_approve` (или тем же `club.request`, если
+   заявку подал родитель). Деталь UI остаётся вне структуры FSM, но ФАКТ
+   отмашки теперь структурен и детектируем.
+9. **Секция без допущенного руководителя** (`P0.12`/F-86, инв. 129) — активная
+   строка `org_club_staff` даёт права в контексте секции (инв. 82 = канон 87),
+   но НЕ является допуском взрослого к чужим детям: внешний руководитель без
+   `idt_school_staff` не проходил ни одной процедуры проверки. Пока у секции
+   нет руководителя с `approved`-верификацией (`FSM-22`), `club.activate`
+   несовершеннолетнего отклоняется Guard'ом, а клубный канал мессенджера с
+   несовершеннолетними не создаётся вовсе (`msg_policies`, инв. 135).
+   Совершеннолетних участников это не касается — секция взрослых работает без
+   допуска.
 
 ## 6. Данные
 
 | Элемент | Носитель | Источник канона |
 |:--|:--|:--|
-| Членство | `org_club_members`: `status`, `joined_at`, `left_at`, `created_by` | delta-schema §1.1 №7 (DP-11 D-3) |
+| Членство | `org_club_members`: `status`, `joined_at`, `left_at`, `created_by`, **`parent_approved_by`/`parent_approved_at`** (`P0.12`/F-95) | delta-schema §1.1 №7 (DP-11 D-3); §3.15 БД-спеки |
+| Допуск руководителя (Guard `activate` при несовершеннолетних) | `org_club_staff_verifications.status='approved'` | §3.15 БД-спеки; **инв. 129**, машина — `FSM-22` |
 | Вместимость (Guard `activate`) | `org_clubs.capacity` | delta-schema §1.1 №5 (DP-11 D-1) |
 | Права руководителя (Policy) | `org_club_staff.is_active=true` этой секции | delta-schema §1.1 №6 (DP-11 D-2); инв. 82 |
 | Настройки-развилки | `set_` `clubs.student_self_enroll`/`clubs.enrollment_parent_approval` | delta-schema §1.3 №23 (DP-11 D-7) |
@@ -183,11 +206,21 @@ left/rejected/removed) — финализирован проходом DP-11 (D-
   пытается исполнить `club.activate` для заявки в `pending`; Then Guard
   отклоняет, заявка остаётся `pending` (edge-case 2 — очередь), членство
   не активируется.
-- **AC-3 (отказ Guard — родительский гейт, инв. 81).** Given
+- **AC-3 (отказ Guard — родительский гейт, инв. 81 = канон 86).** Given
   `clubs.enrollment_parent_approval=true`, `clubs.student_self_enroll=true`,
-  заявку создал сам несовершеннолетний БЕЗ родительского подтверждения;
-  When руководитель исполняет `club.activate`; Then Guard отклоняет
-  (инв. 81), членство остаётся `pending`.
+  заявку создал сам несовершеннолетний БЕЗ родительского подтверждения
+  (`parent_approved_by IS NULL`); When руководитель исполняет
+  `club.activate`; Then Guard отклоняет, членство остаётся `pending`.
+  Обратный прогон (`P0.12`/F-95): после `club.parent_approve` родителем
+  та же активация проходит — гейт закрывает отсутствие ОТМАШКИ, а не
+  самозапись как таковую.
+- **AC-6 (отказ Guard — секция без допущенного руководителя, `P0.12`/F-86).**
+  Given секция, где активные `org_club_staff` не имеют
+  `approved`-верификации; When руководитель исполняет `club.activate` для
+  заявки несовершеннолетнего; Then Guard отклоняет (инв. 129), членство
+  остаётся `pending`; клубный канал с этим ребёнком не создаётся
+  (инв. 135). Обратный прогон: та же секция со взрослым заявителем —
+  активация проходит.
 - **AC-4 (отказ Policy).** Given заявка `pending` секции школы A; When
   `club.activate` пытается исполнить руководитель секции школы B (не
   член `org_club_staff` этой секции); Then Policy отклоняет, состояние не
@@ -208,7 +241,7 @@ left/rejected/removed) — финализирован проходом DP-11 (D-
 | # | Проверка | Отметка |
 |:-:|:--|:--|
 | 1 | 10 канонических секций в порядке | ✅ |
-| 2 | Уникальные имена рёбер `club.<verb>` | ✅ (request/activate/reject/withdraw/leave/remove) |
+| 2 | Уникальные имена рёбер `club.<verb>` | ✅ (request/**parent_approve**/activate/reject/withdraw/leave/remove — седьмое ребро заведено `P0.12`/F-95) |
 | 3 | Guard без акторов/ролей | ✅ |
 | 4 | Policy не дублирует топологию/Guard | ✅ |
 | 5 | Каждое состояние — носитель (готовый статусный набор DP-11 D-3) | ✅ |

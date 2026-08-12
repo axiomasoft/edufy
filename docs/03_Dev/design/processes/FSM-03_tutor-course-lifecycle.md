@@ -44,8 +44,14 @@ moved-from: plans/EDUFY-2/root/10_design/processes/FSM-03_tutor-course-lifecycle
   (морф-цель `mod_reports → mkt_listings`, delta №25);
 - live-занятия (`mkt_live_sessions.status`) — операционный календарь
   поставки, не жизненный цикл товара: scheduled/live/completed/cancelled —
-  статусы события, машину волна не заводит (тиражирование при необходимости —
-  P3.5 вердиктом).
+  статусы события. ~~Машину волна не заводит (тиражирование при необходимости —
+  P3.5 вердиктом).~~ **Пересмотрено `P0.12` (F-85/F-96):** машина заведена
+  ЗДЕСЬ же, четвёртой (§3.4/§4.4) — два Blocker'а детской безопасности требуют
+  guard'ов на переходах `scheduled → live` и `live → completed`, а guard без
+  ребра не enforce'ится. Природа сущности («указатель, не пайплайн») и состав
+  статусов не изменились; вынесение машины в отдельную спеку не потребовалось —
+  неймспейс процесса един, синхронизация с покупкой идёт через уже
+  существующие Action'ы.
 
 **Источники:** DP-13 (`domains/DP-13_tutor-marketplace.md`) §1–§2;
 `findings/P1-tutor-marketplace.md` §Процесс публикации (RAG:✅ там: 7 этапов;
@@ -144,6 +150,39 @@ stateDiagram-v2
   revoked --> [*]
 ```
 
+### 3.4 Машина session (`mkt_live_sessions.status`) — заведена `P0.12` (F-85/F-96)
+
+**Почему машина всё-таки заводится.** §1 фиксировал обратное решение: «live-занятия —
+операционный календарь поставки, не жизненный цикл товара: статусы события, машину волна
+не заводит (тиражирование при необходимости — P3.5 вердиктом)». Ревизия безопасности
+предъявила необходимость, которой у волны не было: **два Blocker'а требуют guard'ов
+именно на переходах этой сущности** — F-85 (приостановленный автор не должен провести уже
+запланированное занятие с ребёнком) и F-96 (сессия не должна завершиться без записи).
+Guard, не привязанный к ребру, не enforce'ится — «проверка в сервисе» здесь была бы
+повторением того же дефекта, который находки и обнаружили. Поэтому статусы `scheduled/
+live/completed/cancelled`, уже существовавшие в схеме (§3.19), получают топологию, а не
+меняются. Решение §1 не отменяется молча: оно ПЕРЕСМОТРЕНО с названным основанием
+(`P0.12`, детская безопасность), состав статусов и семантика «сущность-указатель, не
+пайплайн» сохранены — провайдер видео и записи остаётся внешним.
+
+| State | Носитель (значение) | Семантика | Терминал |
+|:--|:--|:--|:--|
+| `scheduled` | `status=scheduled` | занятие объявлено автором, время известно (`starts_at` + `timezone`) | нет |
+| `live` | `status=live` | занятие идёт | нет |
+| `completed` | `status=completed` | занятие проведено; при несовершеннолетнем участнике — с приложенной записью (инв. 136) | **да** |
+| `cancelled` | `status=cancelled` | занятие не состоялось (отмена автором, санкционный разбор, техсбой, отсутствие записи) | **да** |
+
+```mermaid
+stateDiagram-v2
+  [*] --> scheduled: session.schedule
+  scheduled --> live: session.start
+  live --> completed: session.complete
+  scheduled --> cancelled: session.cancel
+  live --> cancelled: session.cancel
+  completed --> [*]
+  cancelled --> [*]
+```
+
 ## 4. Рёбра
 
 Неймспейс процесса един для трёх машин; синхронизация — только через Action
@@ -179,10 +218,27 @@ stateDiagram-v2
 
 | Имя | from → to | Guard (только subject) | Policy | Action |
 |:--|:--|:--|:--|:--|
-| `course.purchase` | `[*]` → `pending` | листинг сделки `status=published`; возраст `student_id` в диапазоне `age_from..age_to` листинга; для `kind ∈ {live, hybrid}` — активный `idt_consents(type=marketplace_live_participation)` ученика (инв. 101) | совершеннолетний покупатель (инв. 98: несовершеннолетний стороной сделки не бывает; проверка возраста ПОКУПАТЕЛЯ — Policy, возраст УЧЕНИКА — Guard) | создать `mkt_purchases(buyer_id, student_id, amount, commission_rate — фиксация ставки из конфига в момент сделки, инв. 99)` + `bil_invoices`/`bil_payments` (reuse as-is, DP-13 сц.5) |
+| `course.purchase` | `[*]` → `pending` | листинг сделки `status=published`; возраст `student_id` в диапазоне `age_from..age_to` листинга; **связь покупателя с учеником (`P0.12`/F-84, инв. 127): `buyer_id = student_id` ЛИБО существует строка `idt_parent_links(parent_id = buyer_id, student_id = student_id)`**; для `kind ∈ {live, hybrid}` — действующий `idt_consents(type=marketplace_live_participation)` ученика **со `scope_type='author'`, `scope_id` = `mkt_listings.author_profile_id` этой сделки** (`P0.12`/F-98, инв. 101) | совершеннолетний покупатель (инв. 98: несовершеннолетний стороной сделки не бывает; проверка возраста ПОКУПАТЕЛЯ — Policy, возраст УЧЕНИКА и связь пары — Guard) | создать `mkt_purchases(buyer_id, student_id, amount, commission_rate — фиксация ставки из конфига в момент сделки, инв. 99)` + `bil_invoices`/`bil_payments` (reuse as-is, DP-13 сц.5) |
 | `course.confirm_payment` | `pending` → `paid` | связанный `bil_payments` успешен | система (вебхук платежа) | `paid_at`; проводка `mkt_author_ledger(entry_type=sale_income)` — ровно одна на покупку (частичный unique delta №19, инв. 99); выдать доступ ученику (`crs_progress`, reuse as-is); `ntf_` `category=billing` покупателю и автору |
 | `course.refund` | `paid` → `refunded` | возврат по `bil_payments` подтверждён | платформенный админ (биллинг) | сторно-проводка `mkt_author_ledger(entry_type=refund_reversal)` (append-only, инв. 99); закрыть доступ ученика; `ntf_` `category=billing` сторонам |
 | `course.revoke_access` | `paid` → `revoked` | подтверждённый safety-кейс в `mod_`-разборе | платформенный модератор | явный отзыв доступа (единственное исключение инв. 102; возврат денег — отдельной операцией `course.refund`-механики по решению платформы); `ntf_` `category=billing` покупателю |
+
+### 4.4 Машина session (`P0.12`, F-85/F-96)
+
+| Имя | from → to | Guard (только subject) | Policy | Action |
+|:--|:--|:--|:--|:--|
+| `session.schedule` | `[*]` → `scheduled` | листинг `kind ∈ {live, hybrid}` и `status=published`; `starts_at` в будущем по `timezone` строки (§0 «Время») | автор (владелец листинга) | создать `mkt_live_sessions(status=scheduled, recording_required=true)`; `ntf_` `category=billing` купившим |
+| `session.start` | `scheduled` → `live` | **`mkt_author_profiles.status='verified'`** И **НЕТ активной санкции автора** (`mod_sanctions(user_id автора, kind IN ('teaching_suspension','platform_ban'), status='active')`) — инв. 128, F-85; при несовершеннолетнем участнике дополнительно `recording_required=true` И действующий `idt_consents(marketplace_live_participation, scope_type='author', scope_id=author_profile_id)` (инв. 101); возраст участника — `users.birth_date` на `starts_at`, `NULL` ⇒ переход запрещён | автор (проводит занятие); система (автостарт по расписанию — те же Guard'ы) | зафиксировать фактический старт; `ntf_` участникам |
+| `session.complete` | `live` → `completed` | **непустой `recording_file_id`, если среди участников есть несовершеннолетний** (инв. 136, F-96); для сессии только со взрослыми — без условия | автор; система (закрытие по окончании) | привязать запись к `att_files` (retention — `privacy.mkt_live_recording_retention_days`); `ntf_` участникам |
+| `session.cancel` | `scheduled \| live` → `cancelled` | — | автор; платформенный модератор (санкционный разбор — явное гашение запланированных сессий приостановленного автора); система (техсбой) | причина обязательна (`audit_log`); занятие без записи завершается ТОЛЬКО этим ребром, не `completed`; `ntf_` `category=billing` участникам; денежная судьба — механикой `course.refund`, не этим ребром |
+
+**Санкция и уже запланированные сессии — граница с инв. 55.** Ребро `session.start` не
+мутирует ничего в ответ на санкцию: оно просто не срабатывает, пока автор
+`suspended`/забанен. Ретроактивного АВТОкаскада по-прежнему нет — судьбу висящих
+`scheduled`-сессий решает человек явным `session.cancel` в санкционном разборе (тот же
+приём, что `course.hide`/`course.remove` по листингам, edge-case 4). Разница с прежним
+состоянием канона в том, что до вердикта разбора занятие теперь **не может состояться**,
+а не «состоится, если разбор не успел».
 
 ## 5. Edge-cases
 
@@ -242,13 +298,17 @@ stateDiagram-v2
 | Учебный объект | `crs_courses` (`scope=author_marketplace`) + `crs_progress` (доступ) | delta №24; as-is `crs_` |
 | Пре-скрин | `ai_tasks(agent_code=moderation)` | канон §3.10, паттерн §3.5 |
 | Жалобы пост-публикации | `mod_reports` (морф-цель `mkt_listings`) | delta №25; DP-04 §2.2 |
-| Консент live | `idt_consents(type=marketplace_live_participation)` | delta №26 |
-| Live-событие | `mkt_live_sessions` (`recording_required`, `recording_file_id → att_files`) | delta-schema §1.1 №18 |
+| Консент live | `idt_consents(type=marketplace_live_participation`, **`scope_type='author'`, `scope_id`** — `P0.12`/F-98) | delta №26; §1 БД-спеки |
+| Связь покупателя с учеником (Guard `course.purchase`) | `idt_parent_links(parent_id, student_id)` — сама строка есть носитель факта | канон §1; **инв. 127** (`P0.12`/F-84) |
+| Live-событие | `mkt_live_sessions` (`recording_required`, `recording_file_id → att_files`, `status` — носитель машины §3.4) | delta-schema §1.1 №18 |
+| Санкции автора (Guard `session.start`) | `mod_sanctions(kind IN (teaching_suspension, platform_ban), status=active)` | `FSM-21_teacher-sanctions.md` §6; **инв. 128** |
+| Retention записи занятия | `privacy.mkt_live_recording_retention_days` | §3.12 БД-спеки; **инв. 136** |
 | Уведомления | `ntf_` `category=moderation` (модерация) / `category=billing` (сделки) | канон §3.9 |
 
 **Вердикт по статус-наборам (FSM-финализация, делегированная DP-13 §0 /
 delta-schema §5):** `mkt_submissions` (7 значений), `mkt_listings`
-(6 значений), `mkt_purchases` (4 значения) — **подтверждены без изменений**,
+(6 значений), `mkt_purchases` (4 значения), **`mkt_live_sessions` (4 значения —
+топология построена `P0.12`, набор подтверждён без изменений)** — **подтверждены без изменений**,
 топология построена на полных наборах, лишних/недостающих значений не
 обнаружено. `sale_channel` (organic/author_link — донор Stepik, RAG:✅
 `P1-tutor-marketplace`) — атрибут сделки, состоянием не является.
@@ -286,6 +346,30 @@ delta-schema §5):** `mkt_submissions` (7 значений), `mkt_listings`
   оплаченными покупками; When автор исполняет `course.withdraw`; Then листинг
   вне каталога, все `paid`-покупки и `crs_progress` живы (инв. 102), новые
   `course.purchase` невозможны (Guard).
+- **AC-7 (отказ Guard — покупка ребёнку без связи, `P0.12`/F-84).** Given
+  `published`-листинг и совершеннолетний покупатель A, у которого НЕТ строки
+  `idt_parent_links` с ребёнком B; When A исполняет `course.purchase` с
+  `student_id=B`; Then Guard отклоняет (инв. 127), `mkt_purchases` не
+  создаётся. Обратный прогон (обязателен): тот же A с существующей строкой
+  связи — сделка создаётся; A покупает СЕБЕ (`buyer_id=student_id`, 18+) —
+  создаётся. Guard, отклоняющий оба легальных случая, так же дефектен, как
+  пропускающий нелегальный.
+- **AC-8 (отказ Guard — старт занятия приостановленным автором,
+  `P0.12`/F-85).** Given `scheduled`-сессия с несовершеннолетним участником и
+  автор с активной `mod_sanctions(kind='teaching_suspension')`; When
+  исполняется `session.start` (автором или автостартом по расписанию); Then
+  Guard отклоняет (инв. 128), сессия остаётся `scheduled`, занятие не
+  начинается; закрыть её вправе только `session.cancel` санкционного разбора.
+- **AC-9 (отказ Guard — завершение без записи, `P0.12`/F-96).** Given сессия
+  в `live` с несовершеннолетним участником и `recording_file_id IS NULL`;
+  When исполняется `session.complete`; Then Guard отклоняет (инв. 136),
+  сессия остаётся `live` до приложения записи либо закрывается
+  `session.cancel` с причиной — «тихого `completed`» нет.
+- **AC-10 (скоуп консента, `P0.12`/F-98).** Given у ребёнка действует
+  `marketplace_live_participation` со `scope_id` = автор A; When родитель
+  покупает live-курс автора B; Then Guard `course.purchase` отклоняет
+  (инв. 101 в редакции `P0.12`) — одна отмашка не легализует всех авторов
+  маркетплейса.
 
 ## 9. Открытые вопросы
 
