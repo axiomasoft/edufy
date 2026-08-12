@@ -2,8 +2,8 @@
 projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
-through: 1970-01-01
-inputs_sha256: 9f3bcd795c1fe4102e2ba19963ad581e1a9fa67db9e4c46c17c6c102e7bd632b
+through: 2026-08-12
+inputs_sha256: fd641cb7cbefb27440b53753787c6d89716e4765afab6a3f393ff763cdfedec4
 generated_by: task plan-views status
 -->
 
@@ -17,7 +17,7 @@ generated_by: task plan-views status
 |:--|:--|
 | Version | 0.18.0 |
 | Status | 🟡 In progress |
-| Last Updated | 1970-01-01 |
+| Last Updated | 2026-08-12 |
 
 ## 4. Phase Index & Status Board
 
@@ -53,7 +53,7 @@ generated_by: task plan-views status
 | P0.7 | Дыры домена I: контингент и аттестация | 🟠 Done with deviations | 1970-01-01 |
 | P0.8 | Дыры домена II: организация учебного процесса | 🟢 Done | 1970-01-01 |
 | P0.9 | Контракт доменных событий + transactional outbox + границы модулей | 🟠 Done with deviations | 1970-01-01 |
-| P0.10 | Мультитенантность, иерархия `set_`, слияние AI-контуров | ⬜ Not started | — |
+| P0.10 | Мультитенантность, иерархия `set_`, слияние AI-контуров | 🟠 Done with deviations | 2026-08-12 |
 | P0.11 | Enforcement-реестр инвариантов: носители + достройка 1–73 | ⬜ Not started | — |
 | P0.12 | Безопасность и изоляция контуров | ⬜ Not started | — |
 | P0.13 | Юр-ревизия канона (RAG) | ⬜ Not started | — |
@@ -247,6 +247,9 @@ generated_by: task plan-views status
 | 1970-01-01 | migration/current-state-v1 | plan-run · closed-deviations · Layout v2 current-state import from legacy status 🟠 Done with deviations; chronology: artifacts/migration-source-v1/journal.jsonl |
 | 1970-01-01 | migration/current-state-v1 | plan-run · closed-deviations · Layout v2 current-state import from legacy status 🟠 Done with deviations; chronology: artifacts/migration-source-v1/journal.jsonl |
 | 1970-01-01 | migration/v2 | plan-design · in-progress · Layout v2 migration activation; source tree archived in artifacts/migration-source-v1. |
+| 2026-08-12 | unknown/unknown | plan-run · routing-rejected · route evidence gap: ROUTE_LAUNCH_UNAVAILABLE (CODEX_THREAD_ID absent) — D24 write-site недоступен в claude-code; product work не начиналась |
+| 2026-08-12 | opus/high | plan-run · in-progress · — |
+| 2026-08-12 | opus/high | plan-run · closed-deviations · 5 находок закрыты: инв.7 получил enforcement-точку и владельца Platform; лестница ступеней стала реестром set_scope_levels (§3.21), kb-резолвер — его подмножество; AI-контуры слиты у AiCore. Протокол: findings/P0-p0.10-tenancy-scope-registry.md |
 
 ## Owner Gates
 
@@ -255,4 +258,5 @@ generated_by: task plan-views status
 - P0.5: known deviation
 - P0.7: known deviation
 - P0.9: known deviation
+- P0.10: known deviation
 - P0.14: known deviation
