@@ -1,10 +1,72 @@
 <!-- Generated Codex runtime projection; do not edit as source.
 Canonical source: packages/task/commands/plan-audit.md
-Canonical SHA-256: sha256:7d7d987630ab91b064f5979ed8fc8493cb6a20730ec8e098687748b3746d2afa
-Adapter: task.codex-command/1.0.4
+Canonical SHA-256: sha256:eac4ee8d4212ddeefe1e1e6f19497203a2d69167edd5e734a60dae2a38e5abae
+Adapter: task.codex-command/1.0.5
 -->
+## Native Codex launch-block — mandatory for every handoff
+
+`$ task:…` is an invocation inside the **current** Codex session, not a fresh launch.
+When handing off a plan step, print a separate `Native Codex launch-block` which explicitly
+pins the repository cwd, the mapped model, reasoning effort, approval policy, and sandbox:
+
+```bash
+codex -C <repo-cwd> -m <model-selector> -c 'model_reasoning_effort="<effort-selector>"' -a never -s danger-full-access '$ task:<command> <arguments>'
+```
+
+Derive the class and effort from the next item's Routing before rendering it; for `plan-run`,
+do not reuse the preceding session's route. Current Codex mapping: economy=gpt-5.6-luna, implementation=gpt-5.6-terra, frontier=gpt-5.6-sol;
+low=low, medium=medium, high=high, xhigh=xhigh. Keep the provider-neutral launch-block too, but never hand off only
+`$ task:…` or an unpinned `codex` command.
+
 Это ADVERSARIAL-АУДИТ закрытой фазы мастер-плана (plan-протокол). Ввод пользователя: «$ARGUMENTS».
 Модель/effort запинены (frontier/xhigh) — не переключай вручную. Items НЕ трогай, код НЕ меняй.
+
+## DecisionRequest и isolated-child-return (P6.3)
+
+Свободная проза не является каналом уточнения или авторизации. Когда дальнейший шаг требует
+недостающего факта либо права действия, команда строит transient action по
+`decision-request` v1, передаёт его единственному резолверу `task.plan_authority.authorize()` и
+исполняет закрытый исход: `delegated` — продолжить только exact canonical action;
+`approval_required` — материализовать `DecisionRequest` через `plan-decisions.py request` и
+припарковать subject; `denied` — записать отказ и остановиться. Durable request всегда несёт
+continuation identity, timeout из authority frame и объявленные варианты `escalate`/`reject`.
+Уточнение авторазрешимо только закрытым allowlist систем-записей с provenance; после ответа intent
+канонизируется и классифицируется заново. Модельная память, чат и свободный текст не дают approval.
+
+Модельное суждение выполняется только как provider-neutral `isolated-child-return`: после risk
+trigger либо повторного durable fingerprint root строит закрытый capsule `return-judgement` v1,
+проверяет capability, независимо выбирает свежего reviewer с actor/context, отличными от executor,
+и делает ровно один вызов. Full parent transcript, unrelated history, self-review и второй sample
+запрещены. Capability absence даёт `cold-start-root: capability-missing`. Reviewer применяет
+неизменяемый ассет `return-judgement@1.0.0`
+(`packages/task/prompts/return-judgement-rubric-v1.md`,
+SHA-256 `63323e5565fa2c321354e36ebe47624f37f86c3c3372ba01efaedcc61b6c2e1e`); root валидирует schema,
+передаёт запись детерминированному reducer и продолжает исходный run. Неоткалиброванная пара
+`model_id × rubric_sha256` и order-sensitive swap трактуются как `INSUFFICIENT_EVIDENCE`.
+Raw provider flags допустимы только в additive adapter/projection.
+
+## Путь чтения по объявленной раскладке
+
+Сначала прочитай поле `Layout` в `## 0. Meta`; по дереву файлов раскладка НЕ выводится.
+`Layout` отсутствует → v1: `plan.md` (Context, Execution Rules, §3 Routing и Status Board) →
+`handoff.md` → `phases/Pn.md` (Phase Context + выбранный item) → Required Reads в объявленном
+порядке. `Layout: v2` → РОВНО пять обязательных слотов:
+
+1. `plans/<PLAN-ID>/plan.md` — identity, Context, Execution Rules и §3 Routing;
+2. `plans/<PLAN-ID>/phases/<Pn>/<Pn>.md` — только Phase Context;
+3. `plans/<PLAN-ID>/phases/<Pn>/<Pn.m>.md` — полное ТЗ выбранного item;
+4. `plans/<PLAN-ID>/bundles/<Pn.m>.json` — объявленные digest-qualified inputs;
+5. `plans/<PLAN-ID>/phases/<Pn>/<Pn.m>.state.md` — byte-fresh item state.
+
+В v2 `handoff.md` НЕ входит в обязательный путь: состояние выбранного item берётся только из
+fresh item state. Повторное чтение запрещено.
+
+**Layout v2 — production after audit (P6.2).** Journal append несёт session identity, затем
+команда регенерирует применимые `plan-views.py state|status|decisions|closure|bundle` и подтверждает
+их `--check`; в item-spec outcome-поля не дописываются. Если audit фиксирует terminal escalation,
+она оставляет return-evidence с одним из `new`/`repeat`/`unqualifiable`; `unqualifiable` никогда не
+маскируется как `new`. Для producer-closing evidence downstream outcome (`green`/`red`/`unknown`)
+записывается отдельным closing command, а audit только проверяет его item-scoped carrier.
 
 **Compiler (P2.7/P2.11).** `task:plan-exec`'s Pre-mutation (шаг 2) И Pre-final (шаг 7, штатный
 путь самозакрытия) — а для item'ов, закрытых реконсиляцией, `task:plan-close`'s Pre-final (шаг
@@ -64,11 +126,10 @@ material/process ниже. `plan_lint.py`'s tiered-portability находки �
    ПЕРВОЙ, самой дешёвой командой — **`plan-lint.py --conflicts`** (без аргумента-плана, roadmap
    `plan-audit-loop.md` §A.1, 2026.07.31-SKM-LEAN P5.9): сверяет реестры-константы `plan_lint.py`
    (шесть статусов, 16 полей item'а, закрытый enum форм `Next`, три значения `Context`, литералы
-   `i18n-keep`, регекс-носители формы launch-block'а) с их объявлениями в `SKILL.ru.md` — тот же класс
-   «канон ↔ EN-копия ↔ `plan_lint.py`», что дал БОЛЬШИНСТВО окупающихся находок трёх RED-раундов
+   `i18n-keep`, регекс-носители launch-block'а, v2-carriers) с их объявлениями в `SKILL.md` — тот же класс
+   «канон ↔ `plan_lint.py`», что дал БОЛЬШИНСТВО окупающихся находок трёх RED-раундов
    `plan-audit-loop.md` (слип перевода `Items 🟢/всего` → `Items 🟢/total`), ловится за секунды. Следом —
-   остальные ступени скана: `validate.sh` затронутых пакетов · тесты линтера · `check-translations.sh`
-   (фаза правила скилл — свежесть перевода и присутствие литералов, `--conflicts` их НЕ дублирует) ·
+   остальные ступени скана: `validate.sh` затронутых пакетов · тесты линтера · EN-only canon weight gate ·
    `plan-lint plans/<PLAN-ID> --baseline <sha до фазы>`. Затем — adversarial-чтение **свежим
    контекстом**: Completion Notes писал исполнитель сам себе — суди по git/коду (`git log`/`git diff` по
    `Files` каждого item'а: slice, не файлы целиком).
@@ -161,6 +222,7 @@ material/process ниже. `plan_lint.py`'s tiered-portability находки �
    **Журнал (D21, P1.1):** append ОДНУ запись (не правка markdown — не нарушает «единственная
    запись» выше) — `python3 -m task.journal append --plan-dir plans/<PLAN-ID> --plan <PLAN-ID>
    --item <Pn — режим фазы|design — режим design> --command plan-audit --actor frontier/xhigh
+   --session-id "$(python3 packages/task/scripts/plan-session.py current --id)"
    --result <audit-green|audit-red — GREEN даёт audit-green, ATTENTION/RED дают audit-red>
    --note "заход <N>, вердикт <вердикт>"`.
 

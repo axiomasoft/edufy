@@ -1,0 +1,258 @@
+<!-- plan-projection
+projection: status-view
+projection_version: v1
+source_scope: plan core + phases + journal
+through: 1970-01-01
+inputs_sha256: 9f3bcd795c1fe4102e2ba19963ad581e1a9fa67db9e4c46c17c6c102e7bd632b
+generated_by: task plan-views status
+-->
+
+# Статус плана
+
+> Не править руками: это генерируемый вид.
+
+## 0. Meta
+
+| Поле | Значение |
+|:--|:--|
+| Version | 0.18.0 |
+| Status | 🟡 In progress |
+| Last Updated | 1970-01-01 |
+
+## 4. Phase Index & Status Board
+
+| Phase | Title | Items 🟢/всего | Status |
+|:--|:--|:--|:--|
+| P0 | Ревизия дизайн-канона Edufy v2 (114 находок) + консолидация планов | 4/16 | 🟡 In progress |
+| P1 | Greenfield-снос legacy + модульный скелет `Modules/<Name>` + enforcement | 0/6 | ⬜ Not started |
+| P10 | W5/W6/W9: мессенджер на Chatom, соцсеть на SocKit, модерация, витрина, read-models | 0/9 | ⬜ Not started |
+| P11 | W10: база знаний `kb_` с наследованием | 0/6 | ⬜ Not started |
+| P12 | W11: контент-движок `cnt_`/`vid_` — схема, регуляторные поля, batch-пайплайн | 0/6 | ⬜ Not started |
+| P13 | WD-3 министерский контур `gov_` + WD-5 маркетплейс `mkt_` | 0/10 | ⬜ Not started |
+| P14 | Интерактивный AI-слой: протоколы общения уроков/курсов, real-time tutor, голос, биометрия | 0/8 | ⬜ Not started |
+| P15 | Вторая ревизия канона: свод отложенных долгов волн + сверка «реализация ↔ канон» + закрытие плана | 0/3 | ⬜ Not started |
+| P2 | W1 + WD-1: identity, двухзерновые членства, инвариант-слой первым | 0/6 | ⬜ Not started |
+| P3 | W2: расписание `sch_` + материализация сетки | 0/4 | ⬜ Not started |
+| P4 | W3: журнал/ДЗ-поток `jrn_` | 0/6 | ⬜ Not started |
+| P5 | W4: файлы `att_` + уведомления `ntf_` + erasure | 0/6 | ⬜ Not started |
+| P6 | Координаторы переходов (FSM-02/04/05/07/08/09/10) + верификация учителя FSM-20 | 0/7 | ⬜ Not started |
+| P7 | WD-2: секции first-class `org_club*` + FSM-06 | 0/5 | ⬜ Not started |
+| P8 | W7: AI-ядро — реестр агентов, `ai_tasks` lifecycle, `homework_check` | 0/7 | ⬜ Not started |
+| P9 | W8: биллинг AI-кредитов — ledger, резервация, реконсиляция | 0/7 | ⬜ Not started |
+
+## Phase P0
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P0.1 | Консолидация планов: поглощение EDUFY-SCHOOL, архивация EDUFY-2, синк канона в `docs/` | 🟠 Done with deviations | 1970-01-01 |
+| P0.2 | Greenfield-редакция БД-спеки: снос as-is-слоя (§0/§1/§2/§3.16/§6) | 🟢 Done | 1970-01-01 |
+| P0.3 | PK uuid v7 + контракт keyset-пагинации + снятие seq-костылей | 🟢 Done | 1970-01-01 |
+| P0.4 | Нефункциональный фундамент: партиционирование, retention, индексы, витрины | 🟠 Done with deviations | 1970-01-01 |
+| P0.5 | Целостность денег: балансовый гейт, сериализация ledger, идемпотентность | 🟠 Done with deviations | 1970-01-01 |
+| P0.6 | Ограничения схемы: дата рождения, ON DELETE, CHECK-домены, темпоральные ключи | 🟢 Done | 1970-01-01 |
+| P0.7 | Дыры домена I: контингент и аттестация | 🟠 Done with deviations | 1970-01-01 |
+| P0.8 | Дыры домена II: организация учебного процесса | 🟢 Done | 1970-01-01 |
+| P0.9 | Контракт доменных событий + transactional outbox + границы модулей | 🟠 Done with deviations | 1970-01-01 |
+| P0.10 | Мультитенантность, иерархия `set_`, слияние AI-контуров | ⬜ Not started | — |
+| P0.11 | Enforcement-реестр инвариантов: носители + достройка 1–73 | ⬜ Not started | — |
+| P0.12 | Безопасность и изоляция контуров | ⬜ Not started | — |
+| P0.13 | Юр-ревизия канона (RAG) | ⬜ Not started | — |
+| P0.14 | Извлечение практик FlexCRM + вердикты по пяти расхождениям | 🟠 Done with deviations | 1970-01-01 |
+| P0.15 | Пересборка roadmap волн + карта модулей + закрытие фазы ревизии | ⬜ Not started | — |
+| P0.16 | Ревизия API-спеки канона: снос мёртвого as-is-слоя + объявление периметра презентационного слоя | ⬜ Not started | — |
+
+## Phase P1
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P1.1 | Greenfield-снос legacy: `app/**`, миграции, старые тесты, additive-guard и его CI-шаг | ⬜ Not started | — |
+| P1.2 | Модульный скелет `Modules/<Name>` (21 модуль) + PSR-4 + скаффолд `make:module` | ⬜ Not started | — |
+| P1.3 | Enforcement границ модулей: Deptrac (42 слоя) + arch-инструмент по вердикту P0.14(д) + CI | ⬜ Not started | — |
+| P1.4 | Platform-ядро: `TenantContext` + резолвер `set_` с каскадом и кэшем + FSM-порт + аудит-контур v2 | ⬜ Not started | — |
+| P1.5 | Шина доменных событий: конверт, реестр, transactional outbox, relay-sweep, DLQ | ⬜ Not started | — |
+| P1.6 | Тест/фабрика-обвязка + сид-реестр `set_`-ключей (включая уровни `school_type`/`network`/`region`) | ⬜ Not started | — |
+
+## Phase P10
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P10.1 | Схема волны W5/W6/W9: шестнадцать host-таблиц, два расширенных enum'а, порядок волны | ⬜ Not started | — |
+| P10.2 | Мессенджер host-side: `MessengerGate`, deny-by-default `msg_policies`, holding queue, bridge-inbox | ⬜ Not started | — |
+| P10.3 | Соцсеть host-side: резолверы tenant/actor/contour, floor-матрица, `soc_post_meta`, `SocialPort` | ⬜ Not started | — |
+| P10.4 | Модерация: `PrescreenGate`, очередь HELD, FSM-21 (жалоба/санкция/апелляция), порты `SanctionGate`/`PrescreenPort` | ⬜ Not started | — |
+| P10.5 | Кризис-контур на фактических источниках: fork адаптера, read-события Sensitive-PII | ⬜ Not started | — |
+| P10.6 | Витрина `pub_`: сайт и страницы, фазы заявки FSM-01, write-фасад `Showcase\Contracts` | ⬜ Not started | — |
+| P10.7 | Read-models W9: родительский дайджест событийно, директорская витрина инкрементально | ⬜ Not started | — |
+| P10.8 | Инвариантный слой коммуникаций (19 номеров + 2 безномерных) + retention/erasure четырёх контуров | ⬜ Not started | — |
+| P10.9 | Драйвер Chatom: подключение пакета, панель `school_messenger`, host-пайпы, снятие релизного гейта | ⬜ Not started | — |
+
+## Phase P11
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P11.1 | Схема `kb_`: четыре таблицы, enum'ы, ключи `set_`, отложенные ссылки | ⬜ Not started | — |
+| P11.2 | `KbResolver` над общим реестром ступеней: geo × возраст, override/additive, трассировка, кэш, изоляция | ⬜ Not started | — |
+| P11.3 | Юр-workflow каталога: правообладательские метаданные, FSM `legal_status`, гейт G3 | ⬜ Not started | — |
+| P11.4 | Публикация `kb_entries`: FSM статуса, двойной гейт, переиспользование `PrescreenPort` | ⬜ Not started | — |
+| P11.5 | Привязка профиля обучения к материалам (D101) + порт предобучения + периметр инв. 77/80 | ⬜ Not started | — |
+| P11.6 | Инвариантный слой W10 + retention/erasure контура `kb_` + seed-корпус и приёмочный детектор | ⬜ Not started | — |
+
+## Phase P12
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P12.1 | Схема `cnt_`/`vid_`: десять таблиц, разрыв циклической FK, enum'ы, ключи `content.*`, FK `video_ref` | ⬜ Not started | — |
+| P12.2 | Регуляторные носители публикации: возрастная категория 436-ФЗ + производственный манифест | ⬜ Not started | — |
+| P12.3 | Provider-абстракция: адаптеры видео/TTS, реестр с признаком резидентности, гейт трансграничной генерации | ⬜ Not started | — |
+| P12.4 | FSM модуля и batch-пайплайн поверх `AgentRunner`: ротация шаблонов, джобы, повтор, деньги | ⬜ Not started | — |
+| P12.5 | Публикация модуля: тройной гейт (инв. 67 + инв. 64 + 436-ФЗ), инв. 45, снятие манифеста | ⬜ Not started | — |
+| P12.6 | Инвариантный слой W11 (63–67) + retention/erasure контура + приёмочный видео-курс | ⬜ Not started | — |
+
+## Phase P13
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P13.1 | Схема WD-3: реестры, история подчинения, членство чиновника, две витрины `gov_`, долги D25/D132 | ⬜ Not started | — |
+| P13.2 | Допуск чиновника: панель `gov`, каталог `gov.*.view`, автоистечение полномочий, единая точка смены подчинения | ⬜ Not started | — |
+| P13.3 | Гос-витрины: реестр источников и колонок, k-подавление с вторичным, nightly-джоб, фильтр юрисдикции | ⬜ Not started | — |
+| P13.4 | ОО-1: годовой снапшот контингента, реквизит редакции формы, две даты, json-schema payload, выгрузка | ⬜ Not started | — |
+| P13.5 | Инвариантный слой WD-3 (80–84) + retention/erasure гос-контура + приёмочный сценарий юрисдикции | ⬜ Not started | — |
+| P13.6 | Схема WD-5: шесть таблиц `mkt_`, partial-unique, enum- и морф-дельты, FK `bil_payments` | ⬜ Not started | — |
+| P13.7 | Верификация автора (машина класса FSM-20) и премодерация FSM-03 через `PrescreenPort` | ⬜ Not started | — |
+| P13.8 | Покупка и деньги автора: guard родства, леджер по механике P9.2, комиссия, носители 289-ФЗ | ⬜ Not started | — |
+| P13.9 | Live-сессии: guard санкций автора, обязательная запись с собственным retention, консент, состав участников | ⬜ Not started | — |
+| P13.10 | Инвариантный слой WD-5 (97–102) + retention/erasure контура `mkt_` + сквозной приёмочный сценарий | ⬜ Not started | — |
+
+## Phase P14
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P14.1 | Носители интерактива в `Modules/AiCore`: `ai_sessions`/`ai_vlm_results`, дельты enum'ов, ключи `set_` | ⬜ Not started | — |
+| P14.2 | Протокол интерактивного урока и курса: сессия за `AgentRunner`, kb-инъекция, сократ-гейт инв. 60 | ⬜ Not started | — |
+| P14.3 | Голосовой контур за `VoiceSessionPort` + раннер `report_dictation` + раскрытие «это ИИ» | ⬜ Not started | — |
+| P14.4 | Лестница деградации и `library_assist` на `vid_assets`: инв. 68/71/73, единство биллинга инв. 69 | ⬜ Not started | — |
+| P14.5 | Правовой контур: консент-лестница, инв. 72, машинная граница биометрии, вердикт по своему контуру | ⬜ Not started | — |
+| P14.6 | Трансграничный контур оператора: реестр получателей, уведомление РКН, DPA, письменное согласие | ⬜ Not started | — |
+| P14.7 | Урочный источник кризис-детекции + guardrails ребёнка: output-фильтры, consent-gate, аудит чтения | ⬜ Not started | — |
+| P14.8 | Инвариантный слой (60, 68–73) + retention/erasure интерактивного контура + приёмочный сценарий | ⬜ Not started | — |
+
+## Phase P15
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P15.1 | Свод шестнадцати долгов класса B: правка нормативного текста канона по якорям | ⬜ Not started | — |
+| P15.2 | Сверка «реализация ↔ канон» по позициям с двойным адресом + реестрам расхождений фаз | ⬜ Not started | — |
+| P15.3 | Свод исходов, финальный гейт сохранности, вердикт готовности плана к архивации | ⬜ Not started | — |
+
+## Phase P2
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P2.1 | Орг-ядро `org_`: школы, классы, здания/кабинеты, учебные годы, периоды, календарь | ⬜ Not started | — |
+| P2.2 | Identity-слой `idt_` и двухзерновые членства: таблицы, enum, partial-unique, CHECK, `ON DELETE` | ⬜ Not started | — |
+| P2.3 | Инвариант-тесты схемы первым слоем (W1-подмножество enforcement-реестра) | ⬜ Not started | — |
+| P2.4 | Школьный контекст и мультитенантность: AzGuard per-school, резолвер (инв. 74), покрытие скоупом (инв. 7) | ⬜ Not started | — |
+| P2.5 | Единый сервис зачисления: ребро `enrollment.activate` (FSM-01) + доменное событие | ⬜ Not started | — |
+| P2.6 | Согласия append-only + онбординг школы (`idt.child_account_creation_mode`) | ⬜ Not started | — |
+
+## Phase P3
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P3.1 | Предусловия W2: `edu_disciplines`, преподавание `idt_class_subjects`, school-scoped учебная группа | ⬜ Not started | — |
+| P3.2 | Схема `sch_`: сетки звонков и слоты, недельная сетка с потоком и признаком замещения, изменения дня | ⬜ Not started | — |
+| P3.3 | Материализация сетка → `jrn_class_sessions`: изменения дня, календарь, идемпотентность, событие | ⬜ Not started | — |
+| P3.4 | Интервальные инварианты 13/14, room-overlap, 15/16/18: детектор-запросы + негатив-ритуал на реальной БД | ⬜ Not started | — |
+
+## Phase P4
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P4.1 | Схема `jrn_` + носитель заданий + индексы горячих запросов + шкала, привязанная к преподаванию | ⬜ Not started | — |
+| P4.2 | Факт проведения урока, текущие оценки, append-only коррекция без ветвления, споры | ⬜ Not started | — |
+| P4.3 | Итоговые за период: формула весов, ветвление по шкале, агрегация по всем преподаваниям, финализация | ⬜ Not started | — |
+| P4.4 | Посещаемость: эпизод отсутствия за период → вывод `jrn_attendance` + ретро-применение | ⬜ Not started | — |
+| P4.5 | ДЗ-поток: выдача, сдачи, пересдачи, атомарная оценка; AI-звено за портом (замыкается в P8) | ⬜ Not started | — |
+| P4.6 | Инвариантный слой 19–24: детектор-запросы, негатив-ритуал, контракт-тест единственного пути записи | ⬜ Not started | — |
+
+## Phase P5
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P5.1 | Файлы `att_`: единый контур — скан, видимость, investigation hold, tombstone | ⬜ Not started | — |
+| P5.2 | Уведомления `ntf_`: целевая схема, резолвер доставки, структурный кризис-пол | ⬜ Not started | — |
+| P5.3 | Подписчики доменных событий + дайджест с детерминированным джиттером | ⬜ Not started | — |
+| P5.4 | Retention: реестр обработчиков, detach-drop и tombstone, конечные дефолты и пол | ⬜ Not started | — |
+| P5.5 | Erasure: заявка, оркестратор, полнота обхода контуров, person-level AI | ⬜ Not started | — |
+| P5.6 | Инвариантный слой 54–58: детектор-запросы, негатив-ритуал, контракт-тесты | ⬜ Not started | — |
+
+## Phase P6
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P6.1 | Фундамент переходов: координатор-таблицы, enum'ы, единственный write-путь, рантайм машин и события | ⬜ Not started | — |
+| P6.2 | Документы движения контингента: приказы, личное дело, ГИА/аттестат, условный перевод (гейт P0.7) | ⬜ Not started | — |
+| P6.3 | FSM-04 выбытие + FSM-05 внутришкольный перевод (две машины) | ⬜ Not started | — |
+| P6.4 | FSM-02 межшкольный перевод + FSM-07 маршрутизация переезда | ⬜ Not started | — |
+| P6.5 | FSM-08 академотпуск + FSM-09 годовой переход + FSM-10 смена формы | ⬜ Not started | — |
+| P6.6 | FSM-20 верификация учителя: пре-скрин и санкции за портами, deny-by-default | ⬜ Not started | — |
+| P6.7 | Инвариантный слой 91–96 (+ 9/74/75/7): детекторы, негатив-ритуал, контракт-тесты | ⬜ Not started | — |
+
+## Phase P7
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P7.1 | Схема `org_club*`: шесть таблиц, родительская отмашка, CHECK+partial-unique, tenancy, ключи `clubs.*` | ⬜ Not started | — |
+| P7.2 | Машина допуска руководителя секции `club_vetting` (образец FSM-20) + право из членства с deny-by-default | ⬜ Not started | — |
+| P7.3 | FSM-06 `club`: шесть рёбер, родительский гейт, capacity + подписчик событий переходов P6 | ⬜ Not started | — |
+| P7.4 | Сетка секции, идемпотентная материализация занятий, посещаемость, режим проверки пересечений | ⬜ Not started | — |
+| P7.5 | Инвариантный слой 85–90 (+ 1/7/9): детекторы, негатив-ритуал, контракт-тесты | ⬜ Not started | — |
+
+## Phase P8
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P8.1 | Схема волны W7: `ai_`/`tch_` в целевой редакции + носитель активного прогона + payload и партиции | ⬜ Not started | — |
+| P8.2 | Контракт регистрации агента `AgentRegistry` + autonomy через `set_` + entitlement-порт | ⬜ Not started | — |
+| P8.3 | Жизненный цикл `ai_tasks` на движке P1.4 + `AgentRunner` + LLM-порт + метеринг + гейт кредитов | ⬜ Not started | — |
+| P8.4 | `homework_check` end-to-end: инверсия записи владельцем, замыкание порта P4.5, инв. 20 полностью | ⬜ Not started | — |
+| P8.5 | Кризис-контур: fail-open инв. 39, SLA-эскалация, маршрутизация уведомлений, очередь ревью | ⬜ Not started | — |
+| P8.6 | Person-level AI-носители: профиль обучения, обработчики retention/erasure, периметр изоляции | ⬜ Not started | — |
+| P8.7 | Инвариантный слой 39–48/77/78 + инв. 1/5/20: детектор-запросы, негатив-ритуал, контракт-тесты | ⬜ Not started | — |
+
+## Phase P9
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P9.1 | Схема волны W8: семь таблиц `bil_*` + два отложенных FK `ai_tasks` | ⬜ Not started | — |
+| P9.2 | Append-only ledger: единственная точка записи, сериализация, цепочка `balance_after`, чекпоинты | ⬜ Not started | — |
+| P9.3 | Балансовый гейт инв. 48: `CreditGate`, истечение резервации и эскалация, снятие релизного гейта | ⬜ Not started | — |
+| P9.4 | Гранты и entitlement: reset/rollover/expiry, plan-change, `EntitlementPort` | ⬜ Not started | — |
+| P9.5 | Платёжный контур: FSM инвойса/платежа, inbox вебхуков, `purchase`/`refund`, авто-докупка | ⬜ Not started | — |
+| P9.6 | Реконсиляция по хвосту (A/B), отчёт расхода, bill-shock guardrails | ⬜ Not started | — |
+| P9.7 | Инвариантный слой денег (13 номеров + 2 безномерных) + retention/erasure контура `bil_` | ⬜ Not started | — |
+
+## 6. Update Log
+
+| Дата | Кто (role/model) | Что |
+|:--|:--|:--|
+| 1970-01-01 | migration/current-state-v1 | plan-run · closed-deviations · Layout v2 current-state import from legacy status 🟠 Done with deviations; chronology: artifacts/migration-source-v1/journal.jsonl |
+| 1970-01-01 | migration/current-state-v1 | plan-run · closed-green · Layout v2 current-state import from legacy status 🟢 Done; chronology: artifacts/migration-source-v1/journal.jsonl |
+| 1970-01-01 | migration/current-state-v1 | plan-run · closed-green · Layout v2 current-state import from legacy status 🟢 Done; chronology: artifacts/migration-source-v1/journal.jsonl |
+| 1970-01-01 | migration/current-state-v1 | plan-run · closed-deviations · Layout v2 current-state import from legacy status 🟠 Done with deviations; chronology: artifacts/migration-source-v1/journal.jsonl |
+| 1970-01-01 | migration/current-state-v1 | plan-run · closed-deviations · Layout v2 current-state import from legacy status 🟠 Done with deviations; chronology: artifacts/migration-source-v1/journal.jsonl |
+| 1970-01-01 | migration/current-state-v1 | plan-run · closed-green · Layout v2 current-state import from legacy status 🟢 Done; chronology: artifacts/migration-source-v1/journal.jsonl |
+| 1970-01-01 | migration/current-state-v1 | plan-run · closed-deviations · Layout v2 current-state import from legacy status 🟠 Done with deviations; chronology: artifacts/migration-source-v1/journal.jsonl |
+| 1970-01-01 | migration/current-state-v1 | plan-run · closed-green · Layout v2 current-state import from legacy status 🟢 Done; chronology: artifacts/migration-source-v1/journal.jsonl |
+| 1970-01-01 | migration/current-state-v1 | plan-run · closed-deviations · Layout v2 current-state import from legacy status 🟠 Done with deviations; chronology: artifacts/migration-source-v1/journal.jsonl |
+| 1970-01-01 | migration/current-state-v1 | plan-run · closed-deviations · Layout v2 current-state import from legacy status 🟠 Done with deviations; chronology: artifacts/migration-source-v1/journal.jsonl |
+| 1970-01-01 | migration/v2 | plan-design · in-progress · Layout v2 migration activation; source tree archived in artifacts/migration-source-v1. |
+
+## Owner Gates
+
+- P0.1: known deviation
+- P0.4: known deviation
+- P0.5: known deviation
+- P0.7: known deviation
+- P0.9: known deviation
+- P0.14: known deviation

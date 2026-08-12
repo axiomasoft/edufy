@@ -1,12 +1,77 @@
 <!-- Generated Codex runtime projection; do not edit as source.
 Canonical source: packages/task/commands/plan-close.md
-Canonical SHA-256: sha256:e60cc7ed7fdb63918464ac1e4f3905922e24f9d9f17ac719cc4aa8a21605f419
-Adapter: task.codex-command/1.0.4
+Canonical SHA-256: sha256:f267fcf72eebc692b4138cd7ebe18cdfa11cf19dc5a427aa3bba97a15c499fbe
+Adapter: task.codex-command/1.0.5
 -->
+## Native Codex launch-block — mandatory for every handoff
+
+`$ task:…` is an invocation inside the **current** Codex session, not a fresh launch.
+When handing off a plan step, print a separate `Native Codex launch-block` which explicitly
+pins the repository cwd, the mapped model, reasoning effort, approval policy, and sandbox:
+
+```bash
+codex -C <repo-cwd> -m <model-selector> -c 'model_reasoning_effort="<effort-selector>"' -a never -s danger-full-access '$ task:<command> <arguments>'
+```
+
+Derive the class and effort from the next item's Routing before rendering it; for `plan-run`,
+do not reuse the preceding session's route. Current Codex mapping: economy=gpt-5.6-luna, implementation=gpt-5.6-terra, frontier=gpt-5.6-sol;
+low=low, medium=medium, high=high, xhigh=xhigh. Keep the provider-neutral launch-block too, but never hand off only
+`$ task:…` or an unpinned `codex` command.
+
 Это РЕКОНСИЛЯЦИЯ/ЗАКРЫТИЕ по plan-протоколу. Ввод пользователя: «$ARGUMENTS».
 Модель/effort запинены (implementation/low — механическая сверка, thinking тут жжёт токены без
 пользы) — не переключай вручную. SSOT схем/статусов — скилл `plan-protocol`.
 Статусы — 6 канонических строк байт-в-байт; правки статусов ТОЛЬКО по фактам.
+
+## DecisionRequest и isolated-child-return (P6.3)
+
+Свободная проза не является каналом уточнения или авторизации. Когда дальнейший шаг требует
+недостающего факта либо права действия, команда строит transient action по
+`decision-request` v1, передаёт его единственному резолверу `task.plan_authority.authorize()` и
+исполняет закрытый исход: `delegated` — продолжить только exact canonical action;
+`approval_required` — материализовать `DecisionRequest` через `plan-decisions.py request` и
+припарковать subject; `denied` — записать отказ и остановиться. Durable request всегда несёт
+continuation identity, timeout из authority frame и объявленные варианты `escalate`/`reject`.
+Уточнение авторазрешимо только закрытым allowlist систем-записей с provenance; после ответа intent
+канонизируется и классифицируется заново. Модельная память, чат и свободный текст не дают approval.
+
+Модельное суждение выполняется только как provider-neutral `isolated-child-return`: после risk
+trigger либо повторного durable fingerprint root строит закрытый capsule `return-judgement` v1,
+проверяет capability, независимо выбирает свежего reviewer с actor/context, отличными от executor,
+и делает ровно один вызов. Full parent transcript, unrelated history, self-review и второй sample
+запрещены. Capability absence даёт `cold-start-root: capability-missing`. Reviewer применяет
+неизменяемый ассет `return-judgement@1.0.0`
+(`packages/task/prompts/return-judgement-rubric-v1.md`,
+SHA-256 `63323e5565fa2c321354e36ebe47624f37f86c3c3372ba01efaedcc61b6c2e1e`); root валидирует schema,
+передаёт запись детерминированному reducer и продолжает исходный run. Неоткалиброванная пара
+`model_id × rubric_sha256` и order-sensitive swap трактуются как `INSUFFICIENT_EVIDENCE`.
+Raw provider flags допустимы только в additive adapter/projection.
+
+## Путь чтения по объявленной раскладке
+
+Сначала прочитай поле `Layout` в `## 0. Meta`; по дереву файлов раскладка НЕ выводится.
+`Layout` отсутствует → v1: `plan.md` (Context, Execution Rules, §3 Routing и Status Board) →
+`handoff.md` → `phases/Pn.md` (Phase Context + выбранный item) → Required Reads в объявленном
+порядке. `Layout: v2` → РОВНО пять обязательных слотов:
+
+1. `plans/<PLAN-ID>/plan.md` — identity, Context, Execution Rules и §3 Routing;
+2. `plans/<PLAN-ID>/phases/<Pn>/<Pn>.md` — только Phase Context;
+3. `plans/<PLAN-ID>/phases/<Pn>/<Pn.m>.md` — полное ТЗ выбранного item;
+4. `plans/<PLAN-ID>/bundles/<Pn.m>.json` — объявленные digest-qualified inputs;
+5. `plans/<PLAN-ID>/phases/<Pn>/<Pn.m>.state.md` — byte-fresh item state.
+
+В v2 `handoff.md` НЕ входит в обязательный путь: состояние выбранного item берётся только из
+fresh item state. Повторное чтение запрещено.
+
+**Layout v2 — производство закрытия (P6.2).** После journal append закрывающая команда
+регенерирует `state`, `status`, `decisions`, `closure` и `bundle` через `plan-views.py`, а затем
+проверяет каждый применимый вид с `--check`; она не дописывает output-поля в стабильный item-spec.
+Для terminal producer она запускает `plan-downstream.py --record` на item-коммите: исходы
+`green`/`red`/`unknown` все оставляют item-scoped record, связанный парой consumer-spec SHA-256 и
+producer commit; `red` блокирует закрытие. Terminal escalation получает return-evidence с одним из
+`new`/`repeat`/`unqualifiable`, без схлопывания последнего в `new`. `closure/<Pn>.json` существует
+только при `Closure Protocol | v1`, а `<Pn>.closed.md` всегда генерируется как отдельный read-model.
+Ветка `Layout: v1` остаётся прежней дословно.
 
 **Правила handoff.Next (любой режим, записывающий handoff):**
 - **Заголовок — ДВЕ формы** (иная = ERROR `plan-lint`, D30): `# HANDOFF — <ISO-дата> —
@@ -81,7 +146,7 @@ status-rule ниже. Точная команда, лестница маршру
    маршрут сессии» И ЕСТЬ маршрут исполнителя, лестница схлопывается в п.1 тривиально.
 
    ```
-   PYTHONPATH="$(codex plugin list --json | python3 -c 'import json,sys; data=json.load(sys.stdin); roots=[item["source"]["path"] for item in data.get("installed", []) if item.get("pluginId")=="task@swissknifeman" and item.get("enabled")]; len(roots)==1 or sys.exit("task runtime unavailable: expected one enabled task@swissknifeman plugin"); print(roots[0])')/lib" python3 - <<'PY'
+   PYTHONPATH="$(codex plugin marketplace list --json | python3 -c 'import json,sys,pathlib; data=json.load(sys.stdin); roots=[item["root"] for item in data.get("marketplaces", []) if item.get("name")=="swissknifeman" and (pathlib.Path(item["root"])/"packages/task/lib/task").is_dir()]; len(roots)==1 or sys.exit("task runtime unavailable: expected one marketplace root with packages/task/lib/task"); print(roots[0]+"/packages/task")')/lib" python3 - <<'PY'
    import sys
    from task import task_contract, route_evidence
    contract = task_contract.build("plans/<PLAN-ID>", "<Pn.m>", actual_route=route_evidence.capture_actual(
@@ -147,17 +212,20 @@ status-rule ниже. Точная команда, лестница маршру
    `result["pre_mutation"]`/`result["pre_final"]` того же шага 4 (не вычисляй заново, не
    пересказывай прозой — `plan_lint.py` матчит только эту строку построчно).
    **Цитаты-доказательства (P11.6), на итоговом дереве (после перезаписи handoff'а выше):**
-   если вердикт шага 4 закрывает item `🟢`/`🟠` — `python3 plans/verify-citations.py
+   если вердикт шага 4 закрывает item `🟢`/`🟠` — `python3 packages/task/scripts/verify-plan-citations.py
    plans/<PLAN-ID> --strict`; счёт публикуется С АТРИБУЦИЕЙ: «цитаты: N находок — новых от
    диффа item'а: K» (baseline перечня `verify-citations-known-exceptions.json` чист — P11.5 —
    поэтому находка на итоговом дереве атрибутируется диффу ЭТОГО item'а). K > 0 — чинится
    ДО коммита реконсиляции; N − K > 0 (остаточные находки вне Scope item'а) — строка в
    Pending Work item'а + Open risks handoff'а, не молчаливое ослабление.
    **Журнал (D21, P1.1, хелпер `lib/task/journal.py`):** append ОДНУ запись —
-   `PYTHONPATH="$(codex plugin list --json | python3 -c 'import json,sys; data=json.load(sys.stdin); roots=[item["source"]["path"] for item in data.get("installed", []) if item.get("pluginId")=="task@swissknifeman" and item.get("enabled")]; len(roots)==1 or sys.exit("task runtime unavailable: expected one enabled task@swissknifeman plugin"); print(roots[0])')/lib" python3 -m task.journal append --plan-dir plans/<PLAN-ID>
-   --plan <PLAN-ID> --item <Pn.m> --command plan-close --actor implementation/low --result
+   `PYTHONPATH="$(codex plugin marketplace list --json | python3 -c 'import json,sys,pathlib; data=json.load(sys.stdin); roots=[item["root"] for item in data.get("marketplaces", []) if item.get("name")=="swissknifeman" and (pathlib.Path(item["root"])/"packages/task/lib/task").is_dir()]; len(roots)==1 or sys.exit("task runtime unavailable: expected one marketplace root with packages/task/lib/task"); print(roots[0]+"/packages/task")')/lib" python3 -m task.journal append --plan-dir plans/<PLAN-ID>
+   --plan <PLAN-ID> --item <Pn.m> --command plan-close --actor implementation/low
+   --session-id "$(python3 packages/task/scripts/plan-session.py current --id)" --result
    <closed-green|closed-deviations|blocked — по итоговому статусу шага 4> --note "<1 строка:
    что сверено>"` (реконсиляция атомарна — старт-запись не нужна, один прогон = один факт).
+   `--note` обязана быть не длиннее 300 символов; детали остаются в Completion Notes/findings,
+   writer отказывает до записи, а historical long note сохраняется по D141.
 
 ## Режим `Pn` — закрытие фазы
 
@@ -219,20 +287,21 @@ status-rule ниже. Точная команда, лестница маршру
    Закрывается ОДНА фаза, другие ещё нетерминальны — `plans/ACTIVE.md` НЕ трогай.
    `Last Updated` в `## 0. Meta` плана = дата закрытия фазы (машинного гейта нет, сверяет
    `plan-audit`).
-7. `python3 "$(codex plugin list --json | python3 -c 'import json,sys; data=json.load(sys.stdin); roots=[item["source"]["path"] for item in data.get("installed", []) if item.get("pluginId")=="task@swissknifeman" and item.get("enabled")]; len(roots)==1 or sys.exit("task runtime unavailable: expected one enabled task@swissknifeman plugin"); print(roots[0])')/scripts/plan-lint.py" plans/<PLAN-ID> --baseline HEAD`
+7. `python3 "$(codex plugin marketplace list --json | python3 -c 'import json,sys,pathlib; data=json.load(sys.stdin); roots=[item["root"] for item in data.get("marketplaces", []) if item.get("name")=="swissknifeman" and (pathlib.Path(item["root"])/"packages/task/lib/task").is_dir()]; len(roots)==1 or sys.exit("task runtime unavailable: expected one marketplace root with packages/task/lib/task"); print(roots[0]+"/packages/task")')/scripts/plan-lint.py" plans/<PLAN-ID> --baseline HEAD`
    — **ПОСЛЕ шага 5** (прогон ДО перезаписи handoff ЗАПРЕЩЁН: счёт «до» не описывает
    финальное дерево; нет переменной/скрипта — предупреждение и пропуск). Счёт с
    АТРИБУЦИЕЙ: `N ERROR / M WARN — новых от закрытия: K` (`--baseline HEAD`). K > 0 —
    чинится ДО коммита; N − K > 0 (остаточные ошибки вне этой фазы) — строка в Open risks
    `handoff.md`. Любое число в отчёте — с якорем дерева `<число> (на <git-ref>)`.
    Следом (та же граница — после перезаписи handoff, на итоговом дереве): `python3
-   plans/verify-citations.py plans/<PLAN-ID> --strict`; счёт с той же атрибуцией: «цитаты:
+   packages/task/scripts/verify-plan-citations.py plans/<PLAN-ID> --strict`; счёт с той же атрибуцией: «цитаты:
    N находок — новых от закрытия: K» (baseline перечня `verify-citations-known-exceptions.json`
    чист — P11.5). K > 0 — чинится ДО коммита закрытия фазы; N − K > 0 (остаточные находки вне
    этой фазы) — строка в Open risks `handoff.md`.
 8. **Журнал (D21, P1.1):** append ОДНУ запись для закрываемой ФАЗЫ (item_id = `Pn`) —
    `python3 -m task.journal append --plan-dir plans/<PLAN-ID> --plan <PLAN-ID> --item Pn
-   --command plan-close --actor implementation/low --result <closed-green — все items 🟢 |
+   --command plan-close --actor implementation/low
+   --session-id "$(python3 packages/task/scripts/plan-session.py current --id)" --result <closed-green — все items 🟢 |
    closed-deviations — хоть один 🟠> --note "фаза Pn закрыта"` — ДО коммита закрытия (шаг 9,
    `journal.jsonl` входит в `git add plans/<PLAN-ID>` того же коммита).
 9. **Коммит закрытия фазы — ОДИН** (только плановые пути + docs/, если правился шагом 3;

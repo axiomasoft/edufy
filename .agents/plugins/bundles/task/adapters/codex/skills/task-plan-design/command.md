@@ -1,13 +1,69 @@
 <!-- Generated Codex runtime projection; do not edit as source.
 Canonical source: packages/task/commands/plan-design.md
-Canonical SHA-256: sha256:bf844e475b3cf55ec4ac4ce715a15692ac53b21f315c585ff9696f30aa3cddf2
-Adapter: task.codex-command/1.0.4
+Canonical SHA-256: sha256:578601a6b011aa7da1fcda0fdc6ad37528902d2d01d97bf8fd4ed317642c4bb2
+Adapter: task.codex-command/1.0.5
 -->
+## Native Codex launch-block — mandatory for every handoff
+
+`$ task:…` is an invocation inside the **current** Codex session, not a fresh launch.
+When handing off a plan step, print a separate `Native Codex launch-block` which explicitly
+pins the repository cwd, the mapped model, reasoning effort, approval policy, and sandbox:
+
+```bash
+codex -C <repo-cwd> -m <model-selector> -c 'model_reasoning_effort="<effort-selector>"' -a never -s danger-full-access '$ task:<command> <arguments>'
+```
+
+Derive the class and effort from the next item's Routing before rendering it; for `plan-run`,
+do not reuse the preceding session's route. Current Codex mapping: economy=gpt-5.6-luna, implementation=gpt-5.6-terra, frontier=gpt-5.6-sol;
+low=low, medium=medium, high=high, xhigh=xhigh. Keep the provider-neutral launch-block too, but never hand off only
+`$ task:…` or an unpinned `codex` command.
+
 Это ПРОЕКТИРОВАНИЕ мастер-плана (plan-протокол). Ввод пользователя: «$ARGUMENTS».
 Модель/effort запинены (frontier/high) — не переключай вручную. SSOT протокола — скилл
 `plan-protocol` (general): схемы, статусы, эскалация, routing-матрица, refine-цикл (§7);
 шаблоны — его `snippets/{plan,phase,handoff,launch-block}-template.md`. Ты пишешь план,
 который дешёвая модель исполнит БЕЗ доступа к этому чату.
+
+## DecisionRequest и isolated-child-return (P6.3)
+
+Свободная проза не является каналом уточнения или авторизации. Когда дальнейший шаг требует
+недостающего факта либо права действия, команда строит transient action по
+`decision-request` v1, передаёт его единственному резолверу `task.plan_authority.authorize()` и
+исполняет закрытый исход: `delegated` — продолжить только exact canonical action;
+`approval_required` — материализовать `DecisionRequest` через `plan-decisions.py request` и
+припарковать subject; `denied` — записать отказ и остановиться. Durable request всегда несёт
+continuation identity, timeout из authority frame и объявленные варианты `escalate`/`reject`.
+Уточнение авторазрешимо только закрытым allowlist систем-записей с provenance; после ответа intent
+канонизируется и классифицируется заново. Модельная память, чат и свободный текст не дают approval.
+
+Модельное суждение выполняется только как provider-neutral `isolated-child-return`: после risk
+trigger либо повторного durable fingerprint root строит закрытый capsule `return-judgement` v1,
+проверяет capability, независимо выбирает свежего reviewer с actor/context, отличными от executor,
+и делает ровно один вызов. Full parent transcript, unrelated history, self-review и второй sample
+запрещены. Capability absence даёт `cold-start-root: capability-missing`. Reviewer применяет
+неизменяемый ассет `return-judgement@1.0.0`
+(`packages/task/prompts/return-judgement-rubric-v1.md`,
+SHA-256 `63323e5565fa2c321354e36ebe47624f37f86c3c3372ba01efaedcc61b6c2e1e`); root валидирует schema,
+передаёт запись детерминированному reducer и продолжает исходный run. Неоткалиброванная пара
+`model_id × rubric_sha256` и order-sensitive swap трактуются как `INSUFFICIENT_EVIDENCE`.
+Raw provider flags допустимы только в additive adapter/projection.
+
+## Путь чтения существующего плана
+
+Для режима, адресующего существующий item, сначала прочитай поле `Layout` в `## 0. Meta`; по
+дереву файлов раскладка НЕ выводится. `Layout` отсутствует → v1: `plan.md` (Context, Execution
+Rules, §3 Routing и Status Board) → `handoff.md` → `phases/Pn.md` (Phase Context + выбранный
+item) → Required Reads в объявленном порядке. `Layout: v2` → РОВНО пять обязательных слотов:
+
+1. `plans/<PLAN-ID>/plan.md` — identity, Context, Execution Rules и §3 Routing;
+2. `plans/<PLAN-ID>/phases/<Pn>/<Pn>.md` — только Phase Context;
+3. `plans/<PLAN-ID>/phases/<Pn>/<Pn.m>.md` — полное ТЗ выбранного item;
+4. `plans/<PLAN-ID>/bundles/<Pn.m>.json` — объявленные digest-qualified inputs;
+5. `plans/<PLAN-ID>/phases/<Pn>/<Pn.m>.state.md` — byte-fresh item state.
+
+В v2 `handoff.md` НЕ входит в обязательный путь: состояние выбранного item берётся только из
+fresh item state. Повторное чтение запрещено; режим `new` не имеет существующего plan input и
+начинается с брифа владельца.
 
 ## Режимы (по $ARGUMENTS)
 
@@ -66,7 +122,8 @@ Adapter: task.codex-command/1.0.4
    **Журнал (D21, P1.1):** append ОДНУ запись (item_id = `Pn` — фаза, не item; design-сессия
    не закрывает item'ы, `result` честно отражает это) — `python3 -m task.journal append
    --plan-dir plans/<PLAN-ID> --plan <PLAN-ID> --item Pn --command plan-design --actor
-   frontier/high --result in-progress --note "фаза детализирована до DoR"`.
+   frontier/high --session-id "$(python3 packages/task/scripts/plan-session.py current --id)"
+   --result in-progress --note "фаза детализирована до DoR"`.
    **Reconcile контракт-блока (contract-first, скилл `plan-protocol` §5):** если фаза несёт
    контракт-блок `> **Контракт фазы (contract-first).**`, при детализации сверь его `Потребляет`
    с `Производит` уже закрытых фаз; расхождение → обнови блок + D# (`supersedes D#` при отмене
@@ -81,6 +138,7 @@ Adapter: task.codex-command/1.0.4
    до уровня «implementation исполнит без вопросов». Финал режима — refine-цикл + DoR-чеклист (ниже).
    **Журнал (D21, P1.1):** append ОДНУ запись — `python3 -m task.journal append --plan-dir
    plans/<PLAN-ID> --plan <PLAN-ID> --item <Pn.m> --command plan-design --actor frontier/high
+   --session-id "$(python3 packages/task/scripts/plan-session.py current --id)"
    --result in-progress --note "ТЗ item'а доведено до DoR"`.
    **Историческое исключение (D51):** schema-invalid существующую journal-строку нельзя
    переписывать или компенсировать event'ом. Только explicit Owner D# может дописать
@@ -271,7 +329,7 @@ D-записью; **roadmap.md собран/обновлён**, если это�
 
 ## Финал
 
-Прогони линтер: `python3 "$(codex plugin list --json | python3 -c 'import json,sys; data=json.load(sys.stdin); roots=[item["source"]["path"] for item in data.get("installed", []) if item.get("pluginId")=="task@swissknifeman" and item.get("enabled")]; len(roots)==1 or sys.exit("task runtime unavailable: expected one enabled task@swissknifeman plugin"); print(roots[0])')/scripts/plan-lint.py" plans/<ID>`
+Прогони линтер: `python3 "$(codex plugin marketplace list --json | python3 -c 'import json,sys,pathlib; data=json.load(sys.stdin); roots=[item["root"] for item in data.get("marketplaces", []) if item.get("name")=="swissknifeman" and (pathlib.Path(item["root"])/"packages/task/lib/task").is_dir()]; len(roots)==1 or sys.exit("task runtime unavailable: expected one marketplace root with packages/task/lib/task"); print(roots[0]+"/packages/task")')/scripts/plan-lint.py" plans/<ID>`
 (переменная не задана или скрипта нет — предупреди и пропусти, не блокер).
 Красное линтера почини в созданных файлах.
 
