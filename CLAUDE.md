@@ -3,7 +3,7 @@
 
 <!-- Сгенерировано scripts/generate-hub.sh из реестра swissknifeman. -->
 <!-- НЕ редактируйте вручную: перегенерация затрёт правки. -->
-<!-- swissknifeman:registry sha=e47b57fb997d skills=231 -->
+<!-- swissknifeman:registry sha=e20d62d9d3bc skills=231 -->
 
 ## Приоритет источников правил
 
