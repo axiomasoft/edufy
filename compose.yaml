@@ -21,6 +21,11 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment: &app_env
+      # ВНИМАНИЕ: базовый образ НЕ обрабатывает PUID/PGID (в entrypoint.d нет ремапа,
+      # а 5-fpm-pool-user.sh / 20-init-storage-permissions.sh требуют root, которого
+      # рутлесс-контейнер не имеет). Переменные оставлены как совместимость с
+      # compose.prod.yaml и не влияют на dev. Права на bind-mount выдаёт `make perms`
+      # (ACL для uid 33) — без него `/up` отдаёт 500 и app уходит в unhealthy.
       PUID: ${PUID:-0}
       PGID: ${PGID:-0}
       APP_NAME: ${APP_NAME}
@@ -82,7 +87,14 @@ services:
     networks:
       - edufy_network
 
+  # queue/scheduler вынесены в профиль `workers` и НЕ поднимаются `make up`.
+  # Причина: оба драйвера — database (`QUEUE_CONNECTION`/`CACHE_STORE`), а схемы
+  # ещё не существует (greenfield D1: таблиц 0, первые миграции приходят фазой P1).
+  # Без таблиц `jobs`/`cache` воркеры падают с `SQLSTATE[42P01] relation "cache"
+  # does not exist` и уходят в бесконечный restart-loop. Поднимать после первых
+  # миграций: `make workers-up` (или `docker compose --profile workers up -d`).
   queue:
+    profiles: ["workers"]
     build:
       context: .
       dockerfile: docker/php/Dockerfile
@@ -104,6 +116,7 @@ services:
       - edufy_network
 
   scheduler:
+    profiles: ["workers"]
     build:
       context: .
       dockerfile: docker/php/Dockerfile

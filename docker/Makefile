@@ -1,4 +1,5 @@
-.PHONY: help up down build restart ps logs logs-core shell artisan composer npm \
+.PHONY: help up down build restart ps logs logs-core shell artisan composer npm perms \
+        workers-up workers-down \
         db-migrate db-fresh db-seed db-create-test test test-preflight clear-cache \
         queue-restart scheduler-restart image \
         prod-up prod-down prod-restart prod-artisan prod-db-migrate prod-deploy-code prod-doctor
@@ -23,18 +24,46 @@ help:
 	@echo "  make db-create-test                           — создать edufy_test + pgvector"
 	@echo "  make test | test-preflight                    — PHP-тесты / пре-флайт БД"
 	@echo "  make clear-cache                              — artisan optimize:clear"
+	@echo "  make perms                                    — ACL на storage/ и bootstrap/cache/ для uid 33"
+	@echo "  make workers-up | workers-down                — queue+scheduler (профиль workers, после миграций)"
 	@echo "  make image                                    — собрать edufy/app:latest"
 	@echo "PROD (compose.prod.yaml):"
 	@echo "  make prod-up | prod-down | prod-restart"
 	@echo "  make prod-artisan ARGS=\"...\" | prod-db-migrate | prod-deploy-code | prod-doctor"
 
+# Права на bind-mount для контейнера. Образ serversideup запускается РУТЛЕСС от
+# www-data (uid 33), а storage/ и bootstrap/cache/ на хосте принадлежат uid
+# разработчика с правами 775 — uid 33 не попадает ни в owner, ни в group и не может
+# писать. Симптом: `/up` отдаёт 500 («tempnam(): file created in the system's
+# temporary directory» → Blade не может скомпилировать вьюху), контейнер уходит в
+# `unhealthy`. PUID/PGID из compose это НЕ чинят: в базовом образе нет ремапа
+# (в entrypoint.d есть 5-fpm-pool-user.sh и 20-init-storage-permissions.sh, но
+# обработчика PUID нет), и оба скрипта требуют root, которого рутлесс-контейнер не имеет.
+# Лечим ACL'ом на хосте: uid 33 получает rwX точечно, ownership и права остальных
+# не меняются (chown сломал бы host-side composer/npm, chmod 777 — небезопасен).
+# ACL ставится ТОЛЬКО на каталоги и ТОЛЬКО на те, которыми владеет текущий
+# пользователь: файлы и подкаталоги, созданные контейнером, уже принадлежат uid 33
+# (писать в них он может), а `setfacl` на чужой inode возвращает
+# `Operation not permitted` — рекурсия по всему дереву падала бы после первого
+# прогона. `default:`-запись на каталоге покрывает всё, что появится в нём дальше.
+perms:
+	@if ! command -v setfacl >/dev/null 2>&1; then \
+		echo "perms: setfacl не найден — установите пакет acl либо выдайте uid 33 право записи вручную"; \
+		exit 0; \
+	fi; \
+	find storage bootstrap/cache -type d -user "$$(id -u)" -print0 \
+		| xargs -0 --no-run-if-empty setfacl -m u:33:rwX -m d:u:33:rwX; \
+	echo "perms: uid 33 (www-data) получил rwX на каталоги storage/ и bootstrap/cache/"
+
 up:
+	@$(MAKE) perms
 	$(DOCKER_COMPOSE_DEV) up -d
 
 down:
 	$(DOCKER_COMPOSE_DEV) down
 
 build:
+	@$(MAKE) perms
 	$(DOCKER_COMPOSE_DEV) up -d --build
 
 restart:
@@ -85,11 +114,19 @@ test:
 clear-cache:
 	$(DOCKER_COMPOSE_DEV) exec app php artisan optimize:clear
 
+# Воркеры живут в профиле `workers` (см. compose.yaml): до первых миграций
+# database-драйверы очереди и кэша не имеют таблиц, и воркер уходит в restart-loop.
+workers-up:
+	$(DOCKER_COMPOSE_DEV) --profile workers up -d queue scheduler
+
+workers-down:
+	$(DOCKER_COMPOSE_DEV) --profile workers stop queue scheduler
+
 queue-restart:
-	$(DOCKER_COMPOSE_DEV) restart queue
+	$(DOCKER_COMPOSE_DEV) --profile workers restart queue
 
 scheduler-restart:
-	$(DOCKER_COMPOSE_DEV) restart scheduler
+	$(DOCKER_COMPOSE_DEV) --profile workers restart scheduler
 
 image:
 	docker build -t edufy/app:latest -f docker/php/Dockerfile .
