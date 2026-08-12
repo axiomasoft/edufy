@@ -129,14 +129,29 @@ revised-by: 2026.08.06-EDUFY-BUILD P0.2 (greenfield-редакция)
   Поле `constraints.editable_by` — опциональный jsonb-массив ролей
   (`["platform_admin"]` и т.п.); отсутствие поля = разрешена запись любой ролью,
   допустимой текущим `scope_levels`.
-- **Резолвер `set_` (DP-01 §2.3):** чтение эффективного значения — единственно
-  через сервис настроек, порядок `user → class → school → platform default`,
-  останов на первом найденном override, допустимом для ключа `scope_levels`
-  (уровни вне `scope_levels` ключа пропускаются). Инвариант 8 (§5) — «уровень
+- **Резолвер `set_` (DP-01 §2.3; ступени — данные, `P0.10`/F-49):** чтение
+  эффективного значения — единственно через сервис настроек. **Лестница ступеней
+  НЕ зашита в код**: её несёт реестр `set_scope_levels` (§3.21), упорядоченный
+  колонкой `precedence` от самого частного уровня к самому общему. Резолвер идёт
+  по реестру сверху вниз, пропуская уровни вне `scope_levels` ключа, и
+  останавливается на первом найденном override; хвост лестницы — платформенный
+  `default_value` определения. Действующий порядок (данные seed'а, §3.21):
+  `user → class_subject → class → school → network → school_type → region →
+  platform`. Добавление ступени = строка реестра + носитель, НЕ правка резолвера
+  и НЕ расширение морфа `set_values` (§3.12). Инвариант 8 (§5) — «уровень
   ниже не может ослабить платформенный минимум» — применим ТОЛЬКО когда у
   ключа задан `constraints.platform_minimum`; для ключей без него (большинство
   поведенческих настроек — нет шкалы «мягче/жёстче») школа свободно выбирает
   любое значение из `constraints.enum`.
+- **Один реестр ступеней на весь портал (`P0.10`/F-50).** `set_scope_levels` —
+  ЕДИНСТВЕННЫЙ носитель ответа «какие уровни резолюции существуют и в каком
+  порядке они частнее друг друга». Любой слоистый резолвер портала (сегодня —
+  `set_` и база знаний `kb_`, `design/13_KNOWLEDGE_BASE.md` §2) обязан брать
+  лестницу оттуда: собственная иерархия уровней внутри домена = дефект схемы.
+  Форма РЕЗУЛЬТАТА резолюции при этом остаётся доменной: `set_` возвращает один
+  скаляр (первый найденный override), `kb_` — множество записей с режимами
+  `override`/`additive` поверх ТОЙ ЖЕ лестницы. Разведены семантики результата,
+  не лестница.
 - **Soft-delete / retention:** платформенный принцип — **ретроактивный
   автокаскад не существует нигде** (инвариант 55, §5; каскадная матрица
   «событие × контур» — DP-08 §2.3). Отзыв consent / санкция / erasure
@@ -1124,7 +1139,8 @@ AzGuard.
 | `region_id` | uuid?, index | → [[#org_regions]], nullOnDelete |
 | `program_id` | uuid?, index | → [[#prg_programs]], nullOnDelete |
 | `name` | string | — |
-| `type` | string(50) | — |
+| `type_id` | uuid?, index | → `org_school_types` (§3.21), `RESTRICT` (§0.5 п. 2: `NULL` здесь = «тип не назначен», т.е. неизвестно — `SET NULL` запрещён); **носитель уровня резолюции `school_type`** *(`P0.10`/F-50)*. Заменяет нетипизированную `type string(50)`: строка без справочника не резолвилась ни одной ступенью и не влияла на поведение |
+| `network_id` | uuid?, index | → `org_school_networks` (§3.21), `SET NULL` (§0.5 п. 2: `NULL` = «школа вне сети», определённый доменный смысл); **носитель уровня резолюции `network`** *(`P0.10`/F-50)* |
 | `city` | string(100)? | — |
 | `address` | text? | — |
 | `inn` | string(12)?, unique | — |
@@ -2076,6 +2092,31 @@ ledger (инв. 53), реконсиляция — уравнение C (DP-07 §
 абсолютных моментов, пару `date`+`time` без зоны для локальных школьных событий (зона —
 из `org_schools.timezone`) и явный носитель зоны `mkt_live_sessions.timezone` там, где
 школы нет.
+
+**F-50 — нет уровней «тип школы»/«сеть школ»/«регион», а `13_KNOWLEDGE_BASE`
+вводит второй независимый резолвер → «переформулирована» (`P0.10`).**
+Перепроверка проведена по тексту канона до правки, обе половины разобраны
+отдельно. **Первая половина подтверждена дословно:** `org_schools.type` —
+`string(50)` с пустым описанием, ни одного enum'а в §4, ни одной ссылки из
+`set_`-ключей и инвариантов; ступеней `school_type`/`network`/`region` резолвер §0
+не имел. **Вторая половина — «слить kb-резолвер с `set_`» — исполнена НЕ по букве
+директивы, и это вердикт, а не пропуск.** `13_KNOWLEDGE_BASE.md` §0 объявляет
+механизм `set_` «ПЕРЕИСПОЛЬЗУЕТСЯ, не изобретается заново», а §2 даёт осознанное
+разведение: `set_` резолвит ОДИН скаляр, `kb_` — МНОЖЕСТВО записей в режимах
+`override`/`additive`. Буквальное слияние стёрло бы это различие и противоречило
+бы уже зафиксированному решению канона. Разобрано, что именно в двух резолверах
+дублировалось: **не семантика результата, а лестница уровней** — kb несла
+собственную геосферу `platform → org_regions → org_schools → org_classes`,
+четвёртой ступени которой (`region`) в `set_` не существовало вовсе, и §9.9 п. 2
+сам флагует непротиворечивость двух механизмов как нерешённый вопрос. Исполнено
+по существу: лестница вынесена в ЕДИНЫЙ реестр `set_scope_levels` (§3.21,
+колонка `resolvers` называет обоих потребителей), kb-резолвер объявлен
+подмножеством этого реестра (`13_KNOWLEDGE_BASE.md` §2), а различие формы
+результата сохранено явной строкой §0. Уровни `school_type`/`network`/`region`
+введены как данные того же реестра с носителями `org_school_types`/
+`org_school_networks`/`org_regions`. Понижение судьи до `Minor` относилось
+именно к букве fix_hint'а — оно принято, дефект «две лестницы» подтверждён и
+закрыт.
 
 ### 2.3 Долги, вынесенные за периметр этого раздела
 
@@ -3148,17 +3189,40 @@ NULL OR provider IN ('bank_transfer','manual'))`.
 
 Принцип основателя: любая поведенческая развилка — настройка с дефолтом, не
 хардкод и не вопрос. Первоклассный домен: платформенный реестр + слоистые
-значения. Резолюция: **user → class → school → platform default**, каждая
-ступень — только в рамках `constraints` (школа не может ослабить платформенный
-минимум — обобщение инварианта msg_policies; уточнение области действия —
-инв. 8/11, §5).
+значения. Резолюция — по реестру ступеней `set_scope_levels` (§3.21, `P0.10`/F-49):
+**user → class_subject → class → school → network → school_type → region →
+platform default**; каждая ступень — только в рамках `constraints` (школа не может
+ослабить платформенный минимум — обобщение инварианта msg_policies; уточнение
+области действия — инв. 8/11, §5).
 
 **set_definitions** — реестр настроек платформы (seed + миграции)
-`key str(80) unique · category str(30) (ai/journal/messaging/social/privacy/schedule/billing/identity/moderation/notifications/attachments/showcase/audit/**platform**) · value_type str(10) (bool/enum/int/string/json/decimal) · default_value jsonb · constraints jsonb? (enum-варианты, min/max, платформенный минимум, allowed_scopes) · scope_levels jsonb (["school","class","user"] — где переопределяема) · description text · is_active bool=true · ts`
+`key str(80) unique · category str(30) (ai/journal/messaging/social/privacy/schedule/billing/identity/moderation/notifications/attachments/showcase/audit/**platform**) · value_type str(10) (bool/enum/int/string/json/decimal) · default_value jsonb · constraints jsonb? (enum-варианты, min/max, платформенный минимум, allowed_scopes) · scope_levels jsonb (массив `set_scope_levels.key` — где переопределяема; пустой массив = только платформенный дефолт) · description text · is_active bool=true · ts`
 
 **set_values** — значение на уровне
-`definition_key str(80) → set_definitions.key · uuidMorphs(scope) (org_schools/org_classes/users) · value jsonb · updated_by → users · ts`
-`unique(definition_key, scope_type, scope_id)`
+`definition_key str(80) → set_definitions.key · scope_level str(30) → set_scope_levels.key · uuidMorphs(scope) (`scope_type` = `set_scope_levels.carrier_table` строки `scope_level`; `NULL`/`NULL` = платформенный уровень) · value jsonb · updated_by → users · ts`
+`unique(definition_key, scope_type, scope_id)` (`NULLS NOT DISTINCT` — платформенная строка ключа одна, §0.5 п. 6)
+
+```sql
+-- морф открыт РЕЕСТРОМ, а не списком в теле таблицы (P0.10/F-49)
+ALTER TABLE set_values ADD CONSTRAINT set_values_scope_level_fk
+  FOREIGN KEY (scope_level) REFERENCES set_scope_levels (key);
+ALTER TABLE set_values ADD CONSTRAINT set_values_platform_scope_sync
+  CHECK ((scope_level = 'platform') = (scope_type IS NULL AND scope_id IS NULL));
+ALTER TABLE set_values ADD CONSTRAINT set_values_scope_uniq
+  UNIQUE NULLS NOT DISTINCT (definition_key, scope_type, scope_id);
+```
+
+**Почему морф больше не перечисляет три таблицы.** Прежняя форма
+`uuidMorphs(scope) (org_schools/org_classes/users)` допускала ровно три носителя,
+при том что реестр ключей той же секции уже заявлял уровни `class_subject`
+(`ai.homework_check_mode`, `jrn.retake_counting_rule`) и `community`
+(`soc.student_posting`) — записать такое значение было физически нельзя, и оно
+либо молча игнорировалось, либо порождало четвёртую ступень в коде резолвера
+(F-49 `[Major]`, сценарий отказа «автопроверка ДЗ только по математике»).
+Соответствие `scope_level → scope_type` держит строка реестра (§3.21), а
+**инвариант-тест схемы «носитель ступени»** (§3.21) проверяет, что каждое
+значение `set_values.scope_type` равно `carrier_table` своей ступени: расширение
+набора уровней стало INSERT'ом в реестр, а не правкой определения таблицы.
 
 Seed-настройки v2 — стартовый реестр v1 (12 ключей) + 45 новых ключей P3-проходов
 (checklist D, `phases/P4.md` P4.1), сгруппированных по `category`:
@@ -3166,7 +3230,7 @@ Seed-настройки v2 — стартовый реестр v1 (12 ключе
 | key | category | тип | дефолт | уровни | примечание |
 |:--|:--|:--|:--|:--|:--|
 | ai.summary_publication | ai | enum(immediate/on_request/after_teacher_review/**draft_review_window**) | **изменён v1→v2: `immediate` → `draft_review_window`** | school, user(родитель: только сузить) | **изменено P4/DP-06 vs v1** — рыночный паттерн «draft, then edit» (R-03); companion `ai.summary_review_window_hours` |
-| ai.homework_check_mode | ai | enum(auto_on_submit/on_teacher_request/off) | auto_on_submit | school, class, **class_subject** (расширено DP-03 D-3) | scope_levels расширен на `class_subject` (override по предмету — зрелость автопроверки резко различается математика/эссе, R-03) |
+| ai.homework_check_mode | ai | enum(auto_on_submit/on_teacher_request/off) | auto_on_submit | school, class, **class_subject** (расширено DP-03 D-3) | scope_levels расширен на `class_subject` (override по предмету — зрелость автопроверки резко различается математика/эссе, R-03). **Носитель ступени — `idt_class_subjects`** (`P0.10`/F-49): до реестра §3.21 уровень был необеспечен морфом |
 | ai.recommendation_frequency | ai | enum(weekly/monthly/on_demand) | monthly | school, user | v1 |
 | ai.report_dictation_enabled | ai | bool | true | school | v1 |
 | ai.task_running_timeout_minutes | ai | int (1–120) | 10 | school | DP-06 — порог зависания `running`-задачи до авто-fail (инв. 43) |
@@ -3184,7 +3248,7 @@ Seed-настройки v2 — стартовый реестр v1 (12 ключе
 | jrn.year_calculation_method | journal | enum(average_of_terms/exam_weighted) | average_of_terms | school | DP-03 — источник годовой оценки |
 | jrn.exam_weight_in_year | journal | decimal (0–1) | 0.2 | school | DP-03 — вес экзамена (только при exam_weighted) |
 | jrn.term_mark_finalization_mode | journal | enum(teacher_confirm/auto_publish) | teacher_confirm | school | DP-03 — явное подтверждение term/year человеком (инв. 21) |
-| jrn.retake_counting_rule | journal | enum(latest_attempt/best_attempt/average_attempts) | latest_attempt | school, class_subject | DP-03 — какая попытка пересдачи учитывается |
+| jrn.retake_counting_rule | journal | enum(latest_attempt/best_attempt/average_attempts) | latest_attempt | school, class_subject | DP-03 — какая попытка пересдачи учитывается; носитель ступени `class_subject` — `idt_class_subjects` (§3.21, `P0.10`/F-49) |
 | jrn.excused_absence_requires_proof | journal | bool | false | school | DP-03 — обязательность att_files для excused |
 | jrn.parent_sees_behavior_delay_hours | journal | int (0–72) | 0 | school | DP-03 — задержка показа замечания (независима от marks_delay) |
 | jrn.dispute_hides_mark_pending_review | journal | bool | false | school | DP-03 — скрывать спорную оценку от родителя на время спора |
@@ -3196,7 +3260,7 @@ Seed-настройки v2 — стартовый реестр v1 (12 ключе
 | msg.parent_visibility_of_child_dm | messaging | enum(off/on_request/always) | off | school | DP-04 — parent-visibility поверх приватности (`off`=private-by-default) |
 | msg.pending_review_hides_content | messaging | bool | true | school | DP-04 — видимость pending-сообщения другим участникам |
 | mod.ai_prescreen_thresholds | moderation | json (verdict-пороги по категориям риска) | платформенный дефолт-пресет | school (только ужесточение) | DP-04 — калибровка prescreen без хардкода в коде агента |
-| soc.student_posting | social | enum(free/premoderated/off) | premoderated | school, community | v1 |
+| soc.student_posting | social | enum(free/premoderated/off) | premoderated | school, **class** *(было `community` — `P0.10`/F-49)* | v1; уровень `community` снят: носителем общности владеет SocKit, а его contour-реестр — ровно `[class, school]` (`19_MODULE_MAP.md` §3.2), то есть «общность» в контуре Edufy резолвится классом либо школой. Ступень `community` не заводится: её носителем была бы таблица чужого пакета, FK/embed-обращения к которой запрещены (инв. 89) |
 | soc.ai_moderation_enabled | social | bool (выкл ≠ выкл кризис-детекции) | true | school | v1 |
 | soc.achievement_publish_role | social | enum(teacher_of_student/homeroom_only/any_staff) | teacher_of_student | school | DP-05 — кто публикует достижение |
 | soc.showcase_promotion_role | social | enum(admin_only/any_staff) | admin_only | school | DP-05 — кто промоутит на витрину (узкий дефолт — опасная граница) |
@@ -3251,10 +3315,11 @@ pub_sites) остаются для НЕполитического локальн
 Резолвер `set_` — на горячем пути каждого доменного экрана (до 4 запроса на
 ключ, §0 инв. 8), не имел контракта кэша. Три части:
 
-- **Ключ:** `set:{definition_key}:{scope_type}:{scope_id}` (scope-часть —
-  РОВНО тот уровень, на котором резолюция остановилась — `user`/`class`/
-  `school`/`platform`; платформенный дефолт кэшируется под ключом без
-  `scope_id`, `set:{definition_key}:platform`).
+- **Ключ:** `set:{definition_key}:{scope_level}:{scope_id}` (scope-часть —
+  РОВНО та ступень, на которой резолюция остановилась; `scope_level` — значение
+  `set_scope_levels.key`, а не фиксированная четвёрка: новая ступень реестра
+  §3.21 получает пространство ключей кэша без правки контракта. Платформенный
+  дефолт кэшируется под ключом без `scope_id` — `set:{definition_key}:platform`).
 - **TTL: 60 секунд.** Короткий сознательно — значение админ-редактируемо
   (school/class/user), а резолвер обслуживает поведенческие развилки, где
   минута устаревания приемлема, но час — уже нет (пример: `ai.
@@ -3266,7 +3331,7 @@ pub_sites) остаются для НЕполитического локальн
   не некорректный промах; инвалидация ПОСЛЕ commit при отсутствии хука —
   окно рассинхрона, TTL молча маскирует его до 60 секунд). Инвалидируется
   ТОЛЬКО changed-ключ на changed-scope — резолвер при промахе восстанавливает
-  цепочку `user → class → school → platform` заново, каскадная инвалидация
+  цепочку ступеней реестра §3.21 заново, каскадная инвалидация
   вверх/вниз по уровням не требуется (каждый уровень кэшируется под своим
   собственным ключом).
 
@@ -4581,6 +4646,130 @@ claim делается `INSERT ... ON CONFLICT DO NOTHING` в ТОЙ ЖЕ тра
 **Очистка** — по `processed_at` старше `platform.inbox_retention_days`: после
 исчерпания окна ретраев дубль физически невозможен, и строка не нужна.
 
+### 3.21 Реестр ступеней резолюции + носители уровней `school_type`/`network` (P0.10, F-49/F-50)
+
+Лестница резолюции перестаёт быть кодом и становится данными. До этой секции она
+существовала в ТРЁХ несогласованных видах: проза §0 (четыре фиксированные ступени),
+список в теле морфа `set_values` (три носителя) и собственная геосфера базы знаний
+(`design/13_KNOWLEDGE_BASE.md` §2 — `platform → org_regions → org_schools →
+org_classes`, четвёртая ступень которой в `set_` не существовала вовсе). Носитель
+ответа теперь один — `set_scope_levels`; оба резолвера портала читают его (§0,
+«Один реестр ступеней на весь портал»). Модуль-владелец — **`Platform`**
+(префикс `set_`, `19_MODULE_MAP.md` §1.1).
+
+#### `set_scope_levels` — реестр ступеней резолюции
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK (uuid v7, §0) |
+| `key` | string(30), unique | Идентификатор ступени: `user`/`class_subject`/`class`/`school`/`network`/`school_type`/`region`/`platform`. На него ссылаются `set_definitions.scope_levels` и `set_values.scope_level` |
+| `precedence` | smallint, unique | Порядок частности: **меньше = частнее**. Резолвер обходит ступени по возрастанию `precedence`. Уникальность — тотальность порядка: две ступени с одинаковым весом сделали бы результат зависимым от плана запроса |
+| `carrier_table` | string(63)? | Имя таблицы-носителя scope (значение `set_values.scope_type`). `NULL` — ровно у ступени `platform` (носителя нет, значение живёт в `set_definitions.default_value`) |
+| `owner_module` | string(20) | `module_short` модуля-владельца носителя (`19_MODULE_MAP.md` §1.1) — ступень регистрирует владелец таблицы, а не `Platform` за него (та же форма, что `ntf_categories.owner_module`, §3.3 карты) |
+| `resolvers` | jsonb | Какие резолверы используют ступень: подмножество `["set","kb"]`. Ступень, не входящая ни в один, — дефект реестра |
+| `description` | text | Что означает уровень и почему он частнее следующего |
+| `is_active` | boolean = true | Вывод ступени из обращения — флагом, не удалением строки (на неё ссылаются исторические `set_values`) |
+| `created_at`/`updated_at` | timestamptz | — |
+
+```sql
+ALTER TABLE set_scope_levels ADD CONSTRAINT set_scope_levels_key_uniq UNIQUE (key);
+ALTER TABLE set_scope_levels ADD CONSTRAINT set_scope_levels_precedence_uniq
+  UNIQUE (precedence);
+-- ровно у платформенной ступени нет носителя, и только у неё
+ALTER TABLE set_scope_levels ADD CONSTRAINT set_scope_levels_platform_carrier_sync
+  CHECK ((key = 'platform') = (carrier_table IS NULL));
+```
+
+**Seed реестра (нормативный; порядок строк = порядок резолюции):**
+
+| `precedence` | `key` | `carrier_table` | `owner_module` | `resolvers` | Почему эта ступень частнее следующей |
+|:-:|:--|:--|:--|:--|:--|
+| 10 | `user` | `users` | `identity` | `["set"]` | Персональная настройка адресована одному человеку |
+| 20 | `class_subject` | `idt_class_subjects` | `schoolorg` | `["set"]` | Предмет В классе ⊂ класс: зрелость автопроверки различается математика/эссе (DP-03 D-3, F-49) |
+| 30 | `class` | `org_classes` | `schoolorg` | `["set","kb"]` | Класс ⊂ школа |
+| 40 | `school` | `org_schools` | `schoolorg` | `["set","kb"]` | Школа ⊂ сеть/тип/регион |
+| 50 | `network` | `org_school_networks` | `schoolorg` | `["set"]` | Сеть — поимённое множество школ, назначенное конкретной школе (`org_schools.network_id`); строго уже категории |
+| 60 | `school_type` | `org_school_types` | `schoolorg` | `["set"]` | Тип — категория школ (гимназия/лицей/…): классифицирующий, не адресный признак |
+| 70 | `region` | `org_regions` | `schoolorg` | `["set","kb"]` | Регион — географическое множество школ любых типов и сетей |
+| 99 | `platform` | — | `platform` | `["set","kb"]` | Хвост лестницы: `set_definitions.default_value` |
+
+**Колонка `resolvers` — граница участия, а не украшение.** Ступень включается в
+резолвер только там, где у неё есть смысл: `user`/`class_subject`/`school_type`
+не входят в `kb` (знание адресуется общности, не персоне, не паре
+«класс×предмет» и не категории школ), `network` пока тоже — мотивация F-50 для
+сети и типа лежит в настройках (`иные дефолты журнала/расписания`), а не в базе
+знаний. Расширение участия — правка ОДНОЙ ячейки реестра плюс носитель scope в
+целевом резолвере; заводить ради этого вторую лестницу больше не требуется —
+ровно это и есть исполнение F-50.
+
+**Почему `network` частнее `school_type`, а `school_type` — `region`.** Ступени
+`network`/`school_type`/`region` не вложены друг в друга как множества (сеть может
+пересекать регионы, тип — и то и другое), поэтому порядок задан явным решением, а не
+выведен: адресная принадлежность (школа названа членом ЭТОЙ сети) частнее
+классифицирующей (школа принадлежит категории), а категория школ внутри страны
+частнее географического множества всех школ региона. Решение зафиксировано данными
+(`precedence`), а не прозой: спор о порядке правится строкой реестра.
+
+**Инвариант-тест схемы «носитель ступени».** Для каждой строки `set_values`:
+`scope_type` равен `carrier_table` строки `set_scope_levels` с `key =
+set_values.scope_level`, а `scope_level='platform'` ⇔ `scope_type IS NULL`
+(CHECK `set_values_platform_scope_sync`, §3.12). Тест держит соответствие,
+которое морфом не выражается; вместе с FK `set_values.scope_level →
+set_scope_levels.key` он делает невозможным значение на незарегистрированном
+уровне — ровно тот отказ, который описывает F-49.
+
+**Ступени, которые НЕ заводятся, и почему** (запрет уровней-заглушек):
+`community` — носителем общности владеет SocKit, FK/embed-обращения к его таблицам
+запрещены (инв. 89); contour-реестр пакета есть `[class, school]`
+(`19_MODULE_MAP.md` §3.2), поэтому единственный ключ уровня `community`
+(`soc.student_posting`) переведён на `class` (§3.12). `ministry` — не заводится по
+тому же основанию, что и в базе знаний (`13_KNOWLEDGE_BASE.md` §2): министерство —
+административный, а не образовательный масштаб, школы одного министерства лежат в
+разных регионах.
+
+#### `org_school_types` — справочник типов школ (носитель ступени `school_type`)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK (uuid v7, §0) |
+| `code` | string(50), unique | Машинный код типа (`gymnasium`, `lyceum`, `general`, `cadet`, …) |
+| `name` | string(255) | Отображаемое наименование |
+| `description` | text? | — |
+| `is_active` | boolean = true | — |
+| `created_at`/`updated_at` | timestamptz | — |
+
+**Справочник, а не PHP-enum (§4).** Тип школы — одновременно ступень резолюции:
+её носитель обязан иметь `id`, на который ссылается `set_values.scope_id`. Enum
+такого носителя не даёт, а «строка `type string(50)` как есть» не давала ни
+enforcement, ни ссылки — на этом и стоит F-50. Набор значений расширяется данными
+(INSERT), поэтому правило §0 «Enum-версионирование» к нему не применяется.
+
+#### `org_school_networks` — сети школ (носитель ступени `network`)
+
+| Поле | Тип | Описание |
+|:---|:---|:---|
+| `id` | uuid | PK (uuid v7, §0) |
+| `code` | string(50), unique | Машинный код сети |
+| `name` | string(255) | Наименование сети |
+| `region_id` | uuid?, index | → [[#org_regions]], `SET NULL`; `NULL` = межрегиональная сеть (определённый доменный смысл, §0.5 п. 2) |
+| `is_active` | boolean = true | — |
+| `created_at`/`updated_at` | timestamptz | — |
+
+**Границы носителя, объявленные явно.** `org_school_networks` — ступень резолюции
+настроек и ничего больше: **сеть НЕ является контуром изоляции**. Ни одна школьная
+таблица не получает `network_id`, ни один tenancy-скоуп (инв. 7) не резолвится по
+сети, и ни один `gov_`-агрегат сети не видит. Основание — пересечение с инв. 80
+(изоляция гос-контура) названо в Code Guidance item'а и разрешено самым узким
+способом: `set_values` на уровне `network` читает только резолвер настроек, а
+периметр изоляции остаётся школьным. Расширение сети до контура данных — отдельное
+решение с собственным пересмотром инв. 7/80, а не следствие этой строки.
+
+**Волна миграций.** Все три таблицы — фундамент резолвера, то есть W1 (§6, строка
+`set_` + `org_`-ядро). Физическая раскладка волн пересобирается `P0.15` (F-66);
+здесь фиксируется зависимость, а не номер: `set_scope_levels` создаётся ДО
+`set_values` (FK `scope_level`), `org_school_types`/`org_school_networks` — до
+`org_schools` (FK `type_id`/`network_id`).
+
 ## 4. Каталог ключевых enum'ов (PHP-enums, `app/Enums`)
 
 | Enum | Значения |
@@ -4683,10 +4872,19 @@ claim делается `INSERT ... ON CONFLICT DO NOTHING` в ТОЙ ЖЕ тра
    `confirmed`; агент с autonomy=confirm не может создать task с confirm_required=false.
 6. Каждый `ai_tasks(completed)` с `credits_cost>0` имеет ровно одну `consume`-запись.
 7. Все школьные таблицы фильтруются по `school_id` на уровне query-скоупа (tenancy).
+   **Механизм и владелец (P0.10, F-52)** — `Platform`: (а) `Platform\Contracts\
+   TenantContext` — единственный источник текущего школьного контекста (явный
+   параметр запроса/сессии, инв. 74); (б) **обязательный global scope** на КАЖДОЙ
+   модели, чья таблица несёт `school_id`: скоуп применяется по умолчанию, снятие —
+   только явным, поимённо разрешённым вызовом (платформенные/`gov_`-агрегаты);
+   (в) arch-тест «каждая модель с `school_id` применяет скоуп». Формулировка
+   «доменный сервис проверит» механизмом НЕ является: она описывает обязанность,
+   а не то, что её нарушение краснеет. Enforcement-точка — реестр ниже.
 8. `set_values` любого уровня валидируется против `constraints` определения при
    записи (сервис настроек — единственная точка записи); значение уровня ниже
    не может ослабить платформенный минимум. Чтение — только через резолвер
-   user→class→school→default (кэшируемый), не прямыми запросами.
+   по реестру ступеней `set_scope_levels` (§3.21, кэшируемый), не прямыми
+   запросами.
    **Уточнение (DP-01, инв. 11)**: применимо ТОЛЬКО к ключам с заданным
    `constraints.platform_minimum`; для ключей без него понятие «ослабление» не
    определено — школа свободно выбирает любое допустимое значение из
@@ -5254,7 +5452,7 @@ claim делается `INSERT ... ON CONFLICT DO NOTHING` в ТОЙ ЖЕ тра
      эмитента и лежит в общей платформенной таблице — ПДн в ней есть теневая копия
      вне контура владельца, вне retention DP-08 §2.2 и вне erasure-сервиса.
 
-### Enforcement-реестр инвариантов 74–102 (P6.3, D10) + 103–105 (P0.5) + 106–113 (P0.7) + 114–117 (P0.8) + 118–125 (P0.9)
+### Enforcement-реестр инвариантов 74–102 (P6.3, D10) + 7 (P0.10) + 103–105 (P0.5) + 106–113 (P0.7) + 114–117 (P0.8) + 118–125 (P0.9)
 
 Каждому канон-номеру — явная точка проверки, механизм СТРОГО из закрытого
 набора D10 (сервис / partial unique index / инвариант-тест схемы / линтер
@@ -5267,7 +5465,7 @@ deprecated-полями** (F-29/F-99): структурное решение «�
 
 | № | Механизм | Носитель (design-указание) |
 |:-:|:--|:--|
-| 74 | сервис | Резолвер школьного контекста — явный параметр запроса/сессии, не «первое активное членство» |
+| 7 | сервис + инвариант-тест схемы + линтер периметра (P0.10, F-52) | **Сервис:** `Platform\Contracts\TenantContext` — единственный источник текущего `school_id`; каждая Eloquent-модель, чья таблица несёт `school_id`, регистрирует **обязательный global scope**, читающий контекст (не «фильтр в репозитории»). **Инвариант-тест схемы:** для КАЖДОЙ таблицы схемы с колонкой `school_id` существует модель, и её `getGlobalScopes()` содержит tenancy-скоуп — тест обходит схему, а не список моделей, поэтому новая таблица с `school_id` без скоупа краснеет сама. **Линтер периметра:** снятие скоупа (`withoutGlobalScope`/`allTenants`) допускается только в поимённом allowlist (платформенные и `gov_`-агрегаты, инв. 80/84) — вызов вне списка красный. Владелец механизма — `Platform` (`19_MODULE_MAP.md` §1) |
 | 75 | partial unique index | `idt_student_enrollments(student_id, school_id) WHERE is_active=true` (`school_id` — денорм-колонка, DP-01 D-B) — **в первичной миграции таблицы** (F-29) |
 | 76 | инвариант-тест схемы | `idt_student_profiles` НЕ имеет колонок `school_id`/`region_id`/`grade` — структурная защита вместо статического линтера (F-29/F-99: в greenfield колонки не создаются, читать нечего) |
 | 77 | сервис | Агрегатор карты знаний/AI-профиля скоупирует кросс-школьный вывод только суммарным агрегатом, в рамках консентов читающего контекста |
@@ -5592,7 +5790,11 @@ referencing среди новых целей P7.
    с инв. 8/11 «платформенный минимум не ослабляется» — kb_ трактует минимум
    иначе (два независимых измерения geo+возраст, не однородная иерархия
    `set_`), нуждается в свежей проверке в контексте всей консолидированной
-   схемы.
+   схемы. **Сужено `P0.10`/F-50:** вопрос «два независимых МЕХАНИЗМА резолюции»
+   снят — лестница ступеней стала единым реестром `set_scope_levels` (§3.21),
+   kb-геосфера объявлена его подмножеством. Открытым остаётся ровно то, что
+   названо в первой фразе: трактовка платформенного минимума на возрастном
+   измерении, которого у `set_` нет. Форма инв. 8/11 — `P0.11`.
 3. Механизм `bil_credit_accounts.holder_type`-расширения под платформенного
    держателя batch-производства (P7.7 §6.1) — не решён, реализация.
 4. Известный label-конфликт волны W9 (§9, шапка раздела) — зафиксирован, не

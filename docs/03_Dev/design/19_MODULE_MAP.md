@@ -42,7 +42,7 @@ moved-from: plans/EDUFY-2/root/10_design/19_MODULE_MAP.md
 
 | Кодовый модуль | `module_short` | Ответственность | M# | Владение таблицами (префиксы/таблицы) | Потребляемые пакеты (owner) | Зависит от (Contracts) |
 |:--|:--|:--|:--|:--|:--|:--|
-| `Platform` | `platform` | shared kernel: настройки `set_` (резолвер платформа→школа→класс→user, D16), `audit_log`, **шина доменных событий: outbox + relay-sweep + inbox потребителя** (контракт — `contracts/domain-events-v1.md`, P0.9/F-48), FSM-адаптер | сквозной (M0-опора) | `set_*`, `audit_log`, `domain_event_outbox`, `domain_event_inbox` | **statecraft** | — |
+| `Platform` | `platform` | shared kernel: настройки `set_` (резолвер по реестру ступеней `set_scope_levels`, D16 + P0.10/F-49), **мультитенантность: `TenantContext` + обязательный global scope + arch-тест (инв. 7, P0.10/F-52)**, `audit_log`, **шина доменных событий: outbox + relay-sweep + inbox потребителя** (контракт — `contracts/domain-events-v1.md`, P0.9/F-48), FSM-адаптер | сквозной (M0-опора) | `set_*`, `audit_log`, `domain_event_outbox`, `domain_event_inbox` | **statecraft** | — |
 | `Identity` | `identity` | персона/аккаунт: профили, согласия (append-only), родительские связи, merge дублей; регистрация/онбординг; RBAC-инфраструктура (роль порождается членством — ACCESS §1/§2) | M0 (кап.-карта) | `users`, `idt_student_profiles` (№20 — deprecated-денорм), `idt_parent_links`, `idt_consents` (№26), merge-структуры | **AzGuard** | Platform |
 | `SchoolOrg` | `schoolorg` | орг-ядро школы: школы/здания/кабинеты, классы, учебные годы/периоды, календарь, нагрузка, подгруппы, классрук | M1 | `org_*` (ядро; ИСКЛЮЧЕНИЯ: `org_club*` → Clubs; `org_ministries`, `org_school_ministry_history` → Government) | — | Platform, Identity |
 | `Contingent` | `contingent` | членства и движение контингента: staff-членства, класс- и школа-enrollments (двухзерновая модель, инв. 91–96), переводы/академразрывы (FSM-01..FSM-10), верификация учителя (FSM-20) | M0 (членства) + §B | `idt_school_staff`, `idt_student_enrollments` (№22), `idt_school_enrollments` (№11), `idt_student_transfers` (№12), `idt_enrollment_leaves` (№13), `idt_staff_verifications` (P3) | statecraft (через Platform) | Platform, Identity, SchoolOrg |
@@ -53,8 +53,8 @@ moved-from: plans/EDUFY-2/root/10_design/19_MODULE_MAP.md
 | `Social` | `social` | соцсеть на SocKit (спека 16): tenant/actor/contour-резолюция, floor-конфиг, `soc_post_meta`, promotion закрытое→публичное | M5 | `soc_post_meta` (P4; легаси `soc_*` DP-05 умирает — 16 §5.1) | **SocKit** | Platform, Identity, SchoolOrg, Contingent, Moderation, AiCore |
 | `Messenger` | `messenger` | мессенджер на Chatom (спека 17, D14): панель `school_messenger`, `MessengerGate` (msg_policies ДО Chatom API), holding queue, bridge-inbox SocKit-событий | M4 (`msg_`-часть) | `msg_policies`, `msg_channel_meta`, `msg_moderation_records`, `msg_held_messages`, `msg_bridge_events` (легаси `msg_*` умирает — 17 §7) | **Chatom** | Platform, Identity, Contingent, Moderation, Social |
 | `Moderation` | `moderation` | единый модерационный контур (спека 18): PrescreenGate поверх ModKit, очередь HELD/resolution, жалобы/санкции/апелляции (FSM-21), кризис-поток (сигнал → AiCore) | M4 (`mod_`-часть) + сквозная safety | `mod_reports` (№25 — морф `mkt_listings`), `mod_sanctions`, `mod_appeals` (P3) | **ModKit** | Platform, Identity, AiCore, Files |
-| `AiCore` | `aicore` | AI-ядро: реестр агентов, `ai_tasks` lifecycle (two-phase confirm), кризис-события, голосовой seam, метеринг LLM | M8 | `ai_agents`, `ai_tasks`, `ai_crisis_events`, `tch_*` (ИСКЛЮЧЕНИЕ: `ai_sessions`/`ai_vlm_results` — as-is репетиторский контур → Tutoring, кандидат слияния — §7) | **AgenTools**, **Loqum**, **ControLLM** | Platform, Identity, Billing |
-| `Tutoring` | `tutoring` | репетиторство/AI-уроки as-is (B2C-контур, инв. 80-изоляция) + M13 video-режим (additive на `ai_sessions`); person-level карта знаний | M7 + M13 | `tut_*`, `crs_*` (№24 — enum `author_marketplace`), `lsn_*` (кроме `lsn_assignments` → Journal), `ai_sessions`, `ai_vlm_results`, `idt_knowledge_map` | Loqum (as-is напрямую; целевой owner — AiCore, см. §7) | Platform, Identity, Billing, Library, AiCore |
+| `AiCore` | `aicore` | AI-ядро: реестр агентов, `ai_tasks` lifecycle (two-phase confirm), **сессии AI-репетиторства `ai_sessions`/`ai_vlm_results` (слияние контуров, P0.10/F-54)**, кризис-события, голосовой seam, метеринг LLM | M8 | `ai_agents`, `ai_tasks`, `ai_crisis_events`, `ai_sessions`, `ai_vlm_results`, `tch_*` | **AgenTools**, **Loqum**, **ControLLM** | Platform, Identity, Billing |
+| `Tutoring` | `tutoring` | репетиторство/AI-уроки (B2C-контур, инв. 80-изоляция) + M13 video-режим; person-level карта знаний. **Сессию AI-репетиторства не владеет — читает/запускает через фасад AiCore** (P0.10/F-54) | M7 + M13 | `tut_*`, `crs_*` (№24 — enum `author_marketplace`), `lsn_*` (кроме `lsn_assignments` → Journal), `idt_knowledge_map` | — (Loqum — только через фасад AiCore, P0.10/F-54) | Platform, Identity, Billing, Library, AiCore |
 | `Marketplace` | `marketplace` | маркетплейс авторов (§K): профили, листинги, заявки-модерация (FSM-03), покупки, live-сессии, леджер автора (инв. 97–102) | §K (DP-13; вне M-нумерации) | `mkt_author_profiles` (№14), `mkt_listings` (№15), `mkt_submissions` (№16), `mkt_purchases` (№17), `mkt_live_sessions` (№18), `mkt_author_ledger` (№19) | statecraft (через Platform) | Platform, Identity, Tutoring, Billing, Moderation, Files |
 | `Billing` | `billing` | подписки/фичи as-is, AI-кредиты ledger, инвойсы/платежи, entitlements, реконсиляция трёх учётов | M10 | `bil_*` | **Tariffler** | Platform, Identity |
 | `Showcase` | `showcase` | публичная витрина: сайт школы, страницы/новости (из promotion Social), заявки-лидген | M6 | `pub_*` | — | Platform, Identity, SchoolOrg, Social, Files |
@@ -101,12 +101,12 @@ tests» ADR §Обязательства п. 6 было адресовано «W
     {"name": "Files", "module_short": "files", "namespace": "Files\\", "path": "Modules/Files/src/", "depends_on": ["Platform", "Identity"], "owns_prefixes": ["att_"], "owns_tables": [], "not_owned": [], "packages": []},
     {"name": "Billing", "module_short": "billing", "namespace": "Billing\\", "path": "Modules/Billing/src/", "depends_on": ["Platform", "Identity"], "owns_prefixes": ["bil_"], "owns_tables": [], "not_owned": [], "packages": ["Tariffler"]},
     {"name": "SchoolOrg", "module_short": "schoolorg", "namespace": "SchoolOrg\\", "path": "Modules/SchoolOrg/src/", "depends_on": ["Platform", "Identity"], "owns_prefixes": ["org_"], "owns_tables": [], "not_owned": ["org_clubs", "org_club_staff", "org_club_members", "org_club_schedules", "org_club_sessions", "org_club_attendance", "org_ministries", "org_school_ministry_history"], "packages": []},
-    {"name": "AiCore", "module_short": "aicore", "namespace": "AiCore\\", "path": "Modules/AiCore/src/", "depends_on": ["Platform", "Identity", "Billing"], "owns_prefixes": ["tch_"], "owns_tables": ["ai_agents", "ai_tasks", "ai_task_payloads", "ai_crisis_events"], "not_owned": ["ai_sessions", "ai_vlm_results"], "packages": ["AgenTools", "Loqum", "ControLLM"]},
+    {"name": "AiCore", "module_short": "aicore", "namespace": "AiCore\\", "path": "Modules/AiCore/src/", "depends_on": ["Platform", "Identity", "Billing"], "owns_prefixes": ["tch_"], "owns_tables": ["ai_agents", "ai_tasks", "ai_task_payloads", "ai_crisis_events", "ai_sessions", "ai_vlm_results"], "not_owned": [], "packages": ["AgenTools", "Loqum", "ControLLM"]},
     {"name": "Library", "module_short": "library", "namespace": "Library\\", "path": "Modules/Library/src/", "depends_on": ["Platform", "Files"], "owns_prefixes": ["lib_"], "owns_tables": [], "not_owned": [], "packages": []},
     {"name": "Contingent", "module_short": "contingent", "namespace": "Contingent\\", "path": "Modules/Contingent/src/", "depends_on": ["Platform", "Identity", "SchoolOrg"], "owns_prefixes": [], "owns_tables": ["idt_school_staff", "idt_student_enrollments", "idt_school_enrollments", "idt_student_transfers", "idt_enrollment_leaves", "idt_staff_verifications"], "not_owned": [], "packages": []},
     {"name": "Timetable", "module_short": "timetable", "namespace": "Timetable\\", "path": "Modules/Timetable/src/", "depends_on": ["Platform", "Identity", "SchoolOrg"], "owns_prefixes": ["sch_"], "owns_tables": [], "not_owned": [], "packages": []},
     {"name": "Moderation", "module_short": "moderation", "namespace": "Moderation\\", "path": "Modules/Moderation/src/", "depends_on": ["Platform", "Identity", "AiCore", "Files"], "owns_prefixes": ["mod_"], "owns_tables": [], "not_owned": [], "packages": ["ModKit"]},
-    {"name": "Tutoring", "module_short": "tutoring", "namespace": "Tutoring\\", "path": "Modules/Tutoring/src/", "depends_on": ["Platform", "Identity", "Billing", "Library", "AiCore"], "owns_prefixes": ["tut_", "crs_", "lsn_"], "owns_tables": ["ai_sessions", "ai_vlm_results", "idt_knowledge_map"], "not_owned": ["lsn_assignments"], "packages": []},
+    {"name": "Tutoring", "module_short": "tutoring", "namespace": "Tutoring\\", "path": "Modules/Tutoring/src/", "depends_on": ["Platform", "Identity", "Billing", "Library", "AiCore"], "owns_prefixes": ["tut_", "crs_", "lsn_"], "owns_tables": ["idt_knowledge_map"], "not_owned": ["lsn_assignments", "ai_sessions", "ai_vlm_results"], "packages": []},
     {"name": "Journal", "module_short": "journal", "namespace": "Journal\\", "path": "Modules/Journal/src/", "depends_on": ["Platform", "Identity", "SchoolOrg", "Timetable", "Contingent", "AiCore", "Files"], "owns_prefixes": ["jrn_"], "owns_tables": ["lsn_assignments"], "not_owned": ["jrn_parent_digest", "jrn_school_analytics_daily"], "packages": []},
     {"name": "Social", "module_short": "social", "namespace": "Social\\", "path": "Modules/Social/src/", "depends_on": ["Platform", "Identity", "SchoolOrg", "Contingent", "Moderation", "AiCore"], "owns_prefixes": [], "owns_tables": ["soc_post_meta"], "not_owned": [], "packages": ["SocKit"]},
     {"name": "Clubs", "module_short": "clubs", "namespace": "Clubs\\", "path": "Modules/Clubs/src/", "depends_on": ["Platform", "Identity", "SchoolOrg", "Contingent", "Social"], "owns_prefixes": [], "owns_tables": ["org_clubs", "org_club_staff", "org_club_members", "org_club_schedules", "org_club_sessions", "org_club_attendance"], "not_owned": [], "packages": []},
@@ -308,7 +308,7 @@ flowchart TD
 | **Chatom** | `Messenger` | панель `school_messenger`, кастомные channel types, `MessengerGate` (msg_policies ДО API), `PrescreenGate` в pipeline, host-таблицы (спека 17 §1/§3) | никто напрямую; каналы для чужих сценариев — фасад Messenger |
 | **ModKit** | `Moderation` | prescreen stage-engine по контракту `sockit-moderation-prescreen` v1.2, политика per-surface, premod-стадия (спека 18 §1–§3) | Social, Messenger, Marketplace — только через `PrescreenGate` |
 | **AgenTools** | `AiCore` | tool-контракты two-phase confirmation вокруг `ai_tasks` (DP-06, конвергенция подтверждена — кап.-карта §16) | Journal (ДЗ-проверка), Moderation (агент модерации), ContentStudio |
-| **Loqum** | `AiCore` (целевой) | голосовой seam: сессии репетитора + диктовка учителя (контракт A-03) | Tutoring, Journal (диктовка). As-is Tutoring потребляет Loqum напрямую — известное отклонение до слияния AI-контуров (§7.4) |
+| **Loqum** | `AiCore` | голосовой seam: сессии репетитора + диктовка учителя (контракт A-03) | Tutoring, Journal (диктовка) — **только через фасад AiCore**. Прежнее отклонение «Tutoring потребляет Loqum напрямую» снято `P0.10`/F-54 вместе с его единственным основанием (as-is-наследие), правило one-owner (§3.1 п. 5) выполняется без исключений |
 | **statecraft** | `Platform` | FSM-адаптер (Topology/Guard/Policy/именованные рёбра — радар §2 «FSM-DSL», Edufy — заявленный потребитель) | Contingent (FSM-01..10, 20), Marketplace (FSM-03, submissions), Clubs (членство), Moderation (FSM-21, апелляции) |
 | **ControLLM** | `AiCore` | метеринг LLM-потребления на Prism-уровне (радар: учёт+статистика, НЕ шлюз; append-only usage-события) | никто напрямую — метеринг прозрачен, агрегаты читает Billing/Analytics через фасад AiCore |
 | **Tariffler** | `Billing` | тарифы/entitlement/квоты (`canConsume/remaining`, БЕЗ биллинга — радар §2); тарифные планы и AI-лимиты поверх `bil_`-леджера | AiCore (гейт кредитов перед запуском `ai_tasks` — через фасад Billing), Marketplace (комиссионный конфиг) |
@@ -351,7 +351,7 @@ flowchart TD
 | DP-03 | журнал/ДЗ | `Journal` | |
 | DP-04 | мессенджер + модерация | `Messenger` + `Moderation` | D14: носитель — Chatom; safety-требования DP-04 живут в MessengerGate/PrescreenGate/host-таблицах (спека 17 §6) |
 | DP-05 | соцсеть + витрина | `Social` + `Showcase` | носитель контента — SocKit (спека 16 §5.1), host-надстройка `soc_post_meta` |
-| DP-06 | AI-агенты + Loqum | `AiCore` | репетиторский as-is контур — Tutoring (кандидат слияния §7.4) |
+| DP-06 | AI-агенты + Loqum | `AiCore` | контур един: `ai_sessions`/`ai_vlm_results` и адаптер Loqum принадлежат AiCore (`P0.10`/F-54); Tutoring — потребитель через фасад. Триггера слияния больше нет — слияние выполнено |
 | DP-07 | биллинг/кредиты | `Billing` | |
 | DP-08 | сквозные: уведомления/файлы/read-models | `Notifications` + `Files` + `Analytics` | audit/каскадная матрица — Platform (конвенции) + владельцы контуров |
 | DP-09 | multi-school identity | `Identity` (+ `Contingent`) | вердикт D5-R: ядро N:N, person-слой не вводится; деprecated-денорм №20 — Identity, digest №21 — Analytics |
@@ -401,7 +401,7 @@ Contingent; `mod_appeals` → Moderation; координатор-таблицы 
 | # | Кандидат | Потребители-факты | Вердикт-фиксация |
 |:-:|:--|:--|:--|
 | 1 | Резолвер иерархических настроек (`set_`: платформа→школа→класс→user) | Edufy (1) | N=1 — остаётся Platform-модулем; при появлении второго продукта с иерархией конфигов — proposal в ECOSYSTEM-трек |
-| 2 | Паттерн членства close+open + «единственность активного» (partial unique, инв. 75/85/92) | Contingent, Clubs, Government (внутри одного продукта) | внутрипродуктовый хелпер Platform, не пакет (общий код одного продукта — не cross-ecosystem) |
+| 2 | Паттерн членства close+open + «единственность активного» (partial unique, инв. 75/85/92) | Contingent, Clubs, Government (внутри одного продукта) | **Уточнено `P0.10`/F-57.** В `Platform` уходит ТОЛЬКО бездоменный механизм: транзакционная обёртка «закрыть текущую строку + открыть новую» — без знания о том, что такое членство, кто активен и по какому предикату. **Правило единственности активного остаётся у модуля-владельца** и держится ЕГО partial-unique-индексом (`Contingent` — инв. 75/92 на `is_active`/`status`, `Clubs` — инв. 85 на `status`), потому что предикаты у них разные и общими быть не могут. Пакетом не становится (общий код одного продукта — не cross-ecosystem) |
 | 3 | Host-safety-слой над embeddable-чатом (gate до API, holding queue, bridge-inbox) | Edufy (1); потенциально любой Chatom-хост с детской аудиторией | contribution-кандидаты CH-1/CH-2 уже поданы в Chatom (P4.3); остальное — Edufy-специфика |
 | 4 | Идемпотентный event-inbox потребителя контрактных событий (`msg_bridge_events`) | Edufy-Messenger (1) | паттерн описан в спеке 17 §5; второй потребитель контракта SocKit→Chatom появится вне Edufy — тогда proposal |
 
@@ -424,12 +424,20 @@ Contingent; `mod_appeals` → Moderation; координатор-таблицы 
    (регуляторика). Альтернатива «gov-витрины в Analytics» отклонена:
    Analytics — внутренние read-models школы, у Government иная модель доступа
    и PII-запрет (инв. 82).
-4. **`ai_sessions`/`ai_vlm_results` у Tutoring, а не AiCore.** Носитель —
-   as-is репетиторский контур, отдельный от `ai_tasks` (находка DP-06 §0).
-   Слияние контуров — capability-кандидат §15.5 кап.-карты с явным триггером
-   (бизнес-потребность единого аудита/eval); до слияния Loqum as-is
-   потребляется Tutoring напрямую — известное отклонение от правила
-   one-owner (§3.2), устраняется при слиянии, не «на глаз» сейчас.
+4. **`ai_sessions`/`ai_vlm_results` — у AiCore. Спор закрыт `P0.10`/F-54, не
+   отложен.** Прежняя редакция оставляла носители у `Tutoring` и держала слияние
+   capability-кандидатом с бизнес-триггером. **Единственным обоснованием
+   разделения было as-is-наследие**, которого при greenfield-сбросе (D1) не
+   существует: в целевой схеме обе таблицы создаются с нуля, и «отдельный
+   контур» пришлось бы писать намеренно. Цена разделения платится с первой
+   строки кода — два AI-контура, два адаптера Loqum, метеринг ControLLM только
+   на пути `ai_tasks`, то есть кредиты и eval репетиторских сессий считаются
+   отдельным кодом (сценарий отказа F-54). Действующая форма: владелец —
+   `AiCore` (§1, §1.1), `Tutoring` работает через его `Contracts`-фасад,
+   отклонение по Loqum снято (§3.2). Триггерная формулировка «слияние — на
+   вырост» в `05_CAPABILITY_MAP.md` §15 п. 5 к этому вердикту больше не
+   применяется; правка её текста лежит вне `Files` этого item'а — долг класса A
+   (реестр адресатов `P0.15`, D186/D193).
 5. **`Clubs` отдельно от SchoolOrg.** Секции — first-class (§A т.4) с
    собственной сеткой/занятиями/посещаемостью и внешкольным режимом
    (`school_id NULL`); внутри SchoolOrg они бы навязали школо-центричные
@@ -437,8 +445,14 @@ Contingent; `mod_appeals` → Moderation; координатор-таблицы 
    имён), владелец — Clubs (явная пере-приписка §1).
 6. **`Notifications`/`Files` — модули, а не «Platform-свалка».** У обоих свои
    таблицы, инварианты (инв. 54 crisis-floor; investigation hold) и релизный
-   ритм; Platform держит только бездоменные механизмы (set_/audit/события/FSM-
-   адаптер) — защита от деградации shared kernel в ball of mud.
+   ритм; Platform держит только бездоменные механизмы (set_/tenancy/audit/
+   события/FSM-адаптер) — защита от деградации shared kernel в ball of mud.
+   **Критерий «бездоменности», применённый `P0.10`/F-57:** механизм остаётся в
+   Platform, только если его код не знает ни одной доменной сущности и ни одного
+   доменного предиката. `TenantContext` и global scope проходят (знают колонку
+   `school_id`, но не знают, что такое ученик, членство или секция); «правило
+   единственности активного членства» не проходит — оно про членство, и его
+   предикат у каждого владельца свой (§6 п. 2).
 
 ## 8. Чеклист покрытия (самопроверка)
 
@@ -452,8 +466,17 @@ Contingent; `mod_appeals` → Moderation; координатор-таблицы 
   дельта-кандидаты P3/P4 приписаны там же.
 - Ацикличность DAG: ✅ — топологический порядок §2, ни одного ребра вправо.
 - Пакеты экосистемы 9/9 с owner-модулем: ✅ — AzGuard, SocKit, Chatom, ModKit,
-  AgenTools, Loqum, statecraft, ControLLM, Tariffler (§3.2); отклонение as-is
-  по Loqum зафиксировано явно (§7.4).
+  AgenTools, Loqum, statecraft, ControLLM, Tariffler (§3.2); **отклонений от
+  правила one-owner не осталось ни одного** — последнее (Loqum у Tutoring)
+  снято `P0.10`/F-54 вместе со слиянием AI-контуров.
+- **Мультитенантность имеет владельца и механизм (`P0.10`/F-52): ✅** —
+  `Platform` (§1): `TenantContext` + обязательный global scope + arch-тест
+  «каждая модель с `school_id` применяет скоуп»; enforcement-точка инв. 7 —
+  реестр `Database_Schema (Edufy).md` §5.
+- **Ступени резолюции — данные, лестница одна на портал (`P0.10`/F-49/F-50): ✅** —
+  реестр `set_scope_levels` (§3.21 БД-спеки), морф `set_values` открыт по нему,
+  kb-резолвер объявлен его подмножеством (`13_KNOWLEDGE_BASE.md` §2);
+  уровней-заглушек без носителя не осталось.
 - **Машинно-читаемый реестр §1.1 (P0.9/F-55): ✅** — 21 запись, разбирается
   `json.loads`, `module_short` уникальны и матчат `^[a-z][a-z0-9]{1,11}$`, порядок
   топологичен (индекс каждого `depends_on` меньше индекса модуля).

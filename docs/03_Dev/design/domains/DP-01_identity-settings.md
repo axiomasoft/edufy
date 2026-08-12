@@ -91,16 +91,29 @@ LIMIT 1` в рамках ключа группировки (см. делту D-A
 
 ### 2.3 Резолвер `set_` — трассировка на конкретном ключе
 
+> **Правка `P0.10`/F-49 (2026-08-12).** Трассировка ниже перечисляла ступени как
+> фиксированную четвёрку `user → class → school → platform`. Лестница стала
+> данными: её несёт реестр `set_scope_levels`
+> (`Database_Schema (Edufy).md` §3.21), резолвер обходит его строки по
+> возрастанию `precedence`. Шаги трассировки не изменились — изменился источник
+> их порядка: добавление ступени (`class_subject`, `network`, `school_type`,
+> `region`) больше не правит ни резолвер, ни морф `set_values`. Пропуск шага
+> по-прежнему определяется `scope_levels` самого ключа.
+
 Ключ `ai.homework_check_mode` (`02_DATA_MODEL.md §3.12`): `scope_levels:
-["school", "class"]`, `default_value: auto_on_submit`.
+["school", "class"]`, `default_value: auto_on_submit`. Реестр ступеней для этого
+ключа даёт обход `user → class_subject → class → school → network → school_type →
+region → platform`, из которого допустимы только `class` и `school`.
 
 | Шаг резолвера | Есть override? | Итог |
 |:--|:--|:--|
 | `user` | ключ не входит в `scope_levels` для `user` → шаг пропускается всегда | — |
+| `class_subject` | ключ не входит в `scope_levels` → шаг пропускается (ступень существует в реестре и носитель у неё есть — `idt_class_subjects`; ограничивает ключ, а не отсутствие уровня) | — |
 | `class` (7Б школы А) | `set_values(definition_key=ai.homework_check_mode, scope=org_classes/7Б, value=off)` — есть | **эффективное значение = `off`** (самый специфичный допустимый уровень найден — резолвер останавливается) |
 | `class` (7В школы А, override нет) | нет | переход на уровень выше |
 | `school` (А) | `set_values(…, scope=org_schools/А, value=on_teacher_request)` — есть | эффективное значение для 7В = `on_teacher_request` |
 | `school` (Б, override нет) | нет | переход на уровень выше |
+| `network` / `school_type` / `region` | ключ не входит в `scope_levels` → шаги пропускаются (ступени реестра с носителями `org_school_networks`/`org_school_types`/`org_regions` — `P0.10`/F-50) | — |
 | `platform default` | — | эффективное значение для любого класса школы Б = `auto_on_submit` |
 
 **Уточнение инварианта 8 (`02_DATA_MODEL.md §5`)** — найдено при трассировке:
