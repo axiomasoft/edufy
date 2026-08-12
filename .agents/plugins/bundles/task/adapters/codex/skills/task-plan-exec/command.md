@@ -1,7 +1,7 @@
 <!-- Generated Codex runtime projection; do not edit as source.
 Canonical source: packages/task/commands/plan-exec.md
-Canonical SHA-256: sha256:1d6d09f293924b891c7befae4609342714bf2ff116035c044b02cfe879f1202e
-Adapter: task.codex-command/1.0.5
+Canonical SHA-256: sha256:0dd9bb837f01cd038204128a40dd2f32014717a27df0ed471cb4f03b83633587
+Adapter: task.codex-command/1.0.7
 -->
 ## Native Codex launch-block — mandatory for every handoff
 
@@ -51,14 +51,28 @@ SHA-256 `63323e5565fa2c321354e36ebe47624f37f86c3c3372ba01efaedcc61b6c2e1e`); roo
 `model_id × rubric_sha256` и order-sensitive swap трактуются как `INSUFFICIENT_EVIDENCE`.
 Raw provider flags допустимы только в additive adapter/projection.
 
+## Continue-first block gate (v1)
+
+`Blocked` и escalation — не реакция на signal. Снача воспроизведи минимальный signal,
+классифицируй его и запиши nonterminal journal result: `routing-rejected`,
+`decision-pending`, `local-repair` или `block-candidate`. Procedural/transient/tool-noise,
+dependency-not-ready, unrelated-pre-existing и bounded local reversible defect автоматически
+чинятся в том же attempt; `local-repair` не меняет status/attempt, после него
+повторяется original Validation carrier.
+
+Если остался material block candidate, собери closed `block-candidate/v1` capsule.
+Для external-класса RAG обязателен в 100% случаев: `rag.status=verified` и непустые
+digest-qualified `evidence_ids`; без этого action — `gather-rag`, а не stop. Затем ровно один
+свежий reviewer в `isolated-child-return`, чьи actor/context отличаются от executor,
+применяет `prompts/block-confirmation-rubric-v1.md`. Root валидирует capsule и вызывает
+`task.plan_blocking.evaluate()`; reviewer даёт evidence, но не authorization. Только action
+`terminal-block` после `JUSTIFIED` разрешает 🔴/escalation. `AVOIDABLE` → local repair,
+`INSUFFICIENT_EVIDENCE` → сбор evidence, `OUT_OF_SCOPE|MALFORMED` → repair capsule; все три
+ветки nonterminal и продолжают owning root.
+
 1. **Порядок чтения — РОВНО такой, ничего сверх.** Сначала прочитай поле `Layout` в `## 0. Meta`;
-   по дереву файлов раскладка НЕ выводится. `Layout` отсутствует → v1:
-   1) `plans/<PLAN-ID>/plan.md` — Context, Execution Rules, **§3 Routing (читать ОБЯЗАТЕЛЬНО — п. 2)**,
-      Status Board;
-   2) `plans/<PLAN-ID>/handoff.md` — где мы;
-   3) `plans/<PLAN-ID>/phases/Pn.md` — Phase Context + твой item Pn.m целиком;
-   4) файлы из **Required Reads** item'а — в указанном порядке.
-   `Layout: v2` → РОВНО пять обязательных слотов:
+   исполняется только явный `Layout | v2` (отсутствующий или `v1` возвращает
+   `PLAN_LAYOUT_V1_RETIRED`). РОВНО пять обязательных слотов:
    1) `plans/<PLAN-ID>/plan.md` — identity, Context, Execution Rules и §3 Routing;
    2) `plans/<PLAN-ID>/phases/<Pn>/<Pn>.md` — только Phase Context;
    3) `plans/<PLAN-ID>/phases/<Pn>/<Pn.m>.md` — полное ТЗ выбранного item;
@@ -72,7 +86,13 @@ Raw provider flags допустимы только в additive adapter/projectio
    (в Brain/зеркале) — ошибка запуска: стоп и отчёт с правильным домом (голая команда перезапуска из
    `<путь>`); SSOT плана во время exec = репо, зеркало не исполняется (скилл `plan-protocol` §12).
    Статус item'а — `⬜ Not started` или `🟡 In progress`; иначе стоп и отчёт (терминальный item не
-   переисполняется). **Phase-first:** item фазы N+1 не исполняется, пока фаза N не терминальна
+   переисполняется), **кроме bounded audit repair-forward**. Это исключение действует только когда
+   фаза ещё не закрыта, последний `## Audit Pn` имеет `RED`/`ATTENTION`, его findings явно называют
+   этот item, стабильное ТЗ item'а не изменено, а обязательный Pre-mutation ниже возвращает `allow`
+   (`observed_rounds < audit_rounds_max`). Тогда это ровно один repair attempt под прежним ТЗ:
+   journal start с новым attempt возвращает item в `🟡 In progress`; `plan-design`/реопен фазы не
+   запускаются. После второго аудита Pre-mutation возвращает `LOOP_BUDGET_EXCEEDED`, поэтому третьего
+   repair/audit цикла нет. **Phase-first:** item фазы N+1 не исполняется, пока фаза N не терминальна
    (все её items 🟢/🟠/⛔) — иначе стоп + отчёт, какая фаза держит.
 
    **Routing-гейт (ДО п. 3 — заблокированный item в 🟡 не остаётся).** Найди строку item'а в `plan.md`
@@ -114,16 +134,19 @@ Raw provider flags допустимы только в additive adapter/projectio
    import sys
    from task import task_contract, route_evidence
    contract = task_contract.build("plans/<PLAN-ID>", "<Pn.m>", actual_route=route_evidence.capture_actual(
-       "implementation", "medium", source="self-attested", model="implementation"))
+       "<provider-attested model_class>", "<provider-attested effort>",
+       source="provider-doctor", model="<provider-attested model>"))
    result = task_contract.evaluate(contract)
    print(result)
    sys.exit(0 if result["pre_mutation"] == "allow" else 1)
    PY
    ```
 
-   `<PLAN-ID>`/`<Pn.m>` — те же, что «$ARGUMENTS»; `"implementation", "medium",
-   model="implementation"` — пин ЭТОЙ команды (frontmatter выше); `plan-run` подставляет
-   ФАКТИЧЕСКИЙ `model_class`/`effort`/`model` сессии (см. `plan-run.md`).
+   `<PLAN-ID>`/`<Pn.m>` — те же, что «$ARGUMENTS». Значения `actual_route` берутся ТОЛЬКО
+   из provider-attested environment API; command pin/selector/actor не являются actual evidence.
+   Если API не даёт модель или effort, вызови `capture_actual(None, None,
+   source="self-attested")`, напечатай `unknown/unknown` и остановись до мутации: selector
+   остаётся только частью fresh launch, а не подменой доказательства.
    **Зелёное:** `pre_mutation: 'allow'` (exit 0) — продолжай п. 3.
    **Отказ по коду** (`result["pre_mutation"]`, первый упавший — единственный):
 
@@ -131,7 +154,7 @@ Raw provider flags допустимы только в additive adapter/projectio
    |:--|:--|:--|
    | `ROUTE_UNDERSHOOT` | реальный (route ниже required) | СТОП: гейт п. 2 уже обязан был это поймать раньше — расхождение прозы и компилятора = D#-запись + `ROUTING-INCONSISTENT` |
    | `AUTHORITY_BOUNDARY` | реальный (owner-gate не выдан) | СТОП: эскалация п. 5 (owner-gate) |
-   | `LOOP_BUDGET_EXCEEDED` | реальный (аудит-cap исчерпан) | СТОП: `AUDIT-CAP`-путь, решение владельца |
+   | `LOOP_BUDGET_EXCEEDED` | реальный (финальный разрешённый аудит уже состоялся) | СТОП: `AUDIT-CAP`-путь, решение владельца; третий repair/audit не запускать |
    | `PORTABILITY_EXTERNAL_INPUT` / `PORTABILITY_INPUT_MISSING` | реальный (item несёт внешний/недостающий execution input) | СТОП: эскалация п. 5 (дефект спеки item'а), правит `plan-design` |
    | `VERSION_HASH_MISMATCH` / `CONFLICT_UNRESOLVED` / `CONFLICT_PRECEDENCE_VIOLATION` / `NEXT_CHANGED_WITHOUT_TRANSITION` / `CAPABILITY_UNSUPPORTED` / `SLICE_INCOMPLETE` / `COLD_START_INCOMPLETE` | структурный (`build()` этого не производит при корректной работе) | СТОП: D#-запись, реопен-кандидат P2.6 (владелец `build`), НЕ тихая правка здесь |
 
@@ -143,10 +166,12 @@ Raw provider flags допустимы только в additive adapter/projectio
 3. **До работы:** пометь `**Status:** 🟡 In progress` у item'а И строку в таблице
    `## Phase Status` (статусы — 6 канонических строк байт-в-байт, копируй из плана).
    **Журнал (D21, P1.1, хелпер `lib/task/journal.py`):** следом append старт-запись —
+   сначала один раз получи observed `session_id` через `plan-session.py current --id` и вычисли
+   `run_id = task.journal.derive_run_id(plan_id, item_id, attempt, session_id)`; затем
    `PYTHONPATH="$(codex plugin marketplace list --json | python3 -c 'import json,sys,pathlib; data=json.load(sys.stdin); roots=[item["root"] for item in data.get("marketplaces", []) if item.get("name")=="swissknifeman" and (pathlib.Path(item["root"])/"packages/task/lib/task").is_dir()]; len(roots)==1 or sys.exit("task runtime unavailable: expected one marketplace root with packages/task/lib/task"); print(roots[0]+"/packages/task")')/lib" python3 -m task.journal append --plan-dir plans/<PLAN-ID>
    --plan <PLAN-ID> --item <Pn.m> --command <plan-exec|plan-run — фактически вызванная
    команда> --actor <model>/<effort>
-   --session-id "$(python3 packages/task/scripts/plan-session.py current --id)" --result in-progress`
+   --session-id <session_id> --run-id <run_id> --attempt <N> --result in-progress`
    (`<model>/<effort>` — модель/effort
    ЭТОГО исполнения: pinned implementation/medium у `plan-exec`, фактическая сессии у `plan-run`).
    Хелпера/каталога плана нет (standalone-раскладка вне монорепо) — предупреди и пропусти
@@ -154,14 +179,16 @@ Raw provider flags допустимы только в additive adapter/projectio
 
 4. **Исполнение — СТРОГО в Scope Included.** Implementation Rules и Code Guidance item'а —
    жёсткие рамки, не рекомендации. Заметил «улучшить бы заодно» — запиши в **Pending Work**
-   item'а, НЕ делай. План разошёлся с реальным кодом (файла нет, сигнатура другая, якорь
-   не находится) → НЕ импровизировать, НЕ «чинить план на ходу» → эскалация (п. 5):
-   план правит plan-design, а не исполнитель. Recon/диагноз-deliverable item'а (если Deliverables
+   item'а, НЕ делай. Любой failure signal проходит `observe → minimal reproduce → classify → act → verify`.
+   Procedural/transient/dependency-not-ready/unrelated-pre-existing остаются в том же attempt:
+   safe fallback, локальная обратимая repair, bounded wait или независимое продолжение. Только
+   воспроизведённые acceptance/safety/authority границы останавливают затронутый item. Recon/диагноз-deliverable item'а (если Deliverables
    его декларируют) кладётся в `plans/<PLAN-ID>/findings/<Pn>-<slug>.md`.
 
-5. **Эскалация.** Триггеры (закрытый enum): многопакетный рефакторинг · неясная архитектура ·
+5. **Эскалация после block gate.** Material-триггеры (закрытый enum): многопакетный рефакторинг · неясная архитектура ·
    public contract/SemVer · protected generated assets · конфликт правил · неясные acceptance.
-   При срабатывании оставь ТРИ greppable-артефакта и остановись:
+   Сам триггер создаёт `block-candidate`, но не блок. Только `task.plan_blocking` action
+   `terminal-block` из раздела выше разрешает оставить ТРИ greppable-артефакта и остановиться:
    - blockquote в item: `> 🔴 ESCALATION Pn.m: <причина> | trigger: <из enum> | нужен: plan-design`;
    - `**Status:** 🔴 Blocked` у item'а (и в Phase Status) + `**Escalation Needed:** yes`;
    - **при `Closure Protocol | v1` (opt-in, D44/P8.3):** строка `Возобновление: <точная
@@ -172,7 +199,7 @@ Raw provider flags допустимы только в additive adapter/projectio
    - обнови `handoff.md` (Next: $ task:plan-design <PLAN-ID> Pn.m; причина — в Open risks);
    - финальная строка отчёта: `ESCALATION-REQUIRED: Pn.m — <причина>`.
    - **Журнал (D21, P1.1):** append финал-запись тем же вызовом, включая
-     `--session-id "$(python3 packages/task/scripts/plan-session.py current --id)"`: `--result escalated --friction escalation
+     теми же `--session-id <session_id> --run-id <run_id> --attempt <N>`: `--result escalated --friction escalation
      --note "<причина эскалации, ≤1 строка>"` (те же `--plan-dir/--plan/--item/--command/--actor`,
      что старт-запись п. 3).
 
@@ -189,8 +216,8 @@ Raw provider flags допустимы только в additive adapter/projectio
    **Pre-final — Task Contract (P2.2/P2.11, ОБЯЗАТЕЛЬНЫЙ шаг, штатный путь — М5).** `plan-exec`
    закрывает item САМ (эта топология) — граница pre-final ОБЯЗАНА пересекаться ЗДЕСЬ, а не только
    в реконсилирующем `task:plan-close Pn.m`, который на штатном пути exec'а не вызывается. Маршрут
-   `actual_route` — маршрут ИСПОЛНИТЕЛЯ item'а (D75): здесь это own pin ЭТОЙ команды
-   (`implementation`/`medium`), потому что команда сама исполнила item — сборка контракта одна на
+   `actual_route` — маршрут ИСПОЛНИТЕЛЯ item'а (D75), подтверждённый provider environment API;
+   own pin/selector ЭТОЙ команды не заменяет это доказательство. Одна сборка контракта покрывает
    оба предиката, `evaluate()` считает их за один вызов:
 
    ```
@@ -198,7 +225,8 @@ Raw provider flags допустимы только в additive adapter/projectio
    import sys
    from task import task_contract, route_evidence
    contract = task_contract.build("plans/<PLAN-ID>", "<Pn.m>", actual_route=route_evidence.capture_actual(
-       "implementation", "medium", source="self-attested", model="implementation"))
+       "<provider-attested model_class>", "<provider-attested effort>",
+       source="provider-doctor", model="<provider-attested model>"))
    result = task_contract.evaluate(contract)
    print(result)
    sys.exit(0 if result["pre_mutation"] == "allow" and result["pre_final"] == "allow" else 1)
@@ -237,12 +265,14 @@ Raw provider flags допустимы только в additive adapter/projectio
       статус фазы) · строка в `## 6. Update Log` («Что» ≤ 2 строк, формат `<item> закрыт: <1 строка
       сути> — детали см. phases/Pn.md <item> Completion Notes`; пересказ Completion Notes ЗАПРЕЩЁН) ·
       **`Last Updated`** в `## 0. Meta` = дата закрытия item'а · **Журнал (D21, P1.1)**: append
-      финал-запись (те же `--plan-dir/--plan/--item/--command/--actor/--session-id`, что старт-запись п. 3)
+      финал-запись (те же `--plan-dir/--plan/--item/--command/--actor/--session-id/--run-id`, что старт-запись п. 3)
       `--result <closed-green|closed-deviations — по статусу выше> --attempt <N — 1-based счётчик
       попыток ЭТОГО item'а> --friction <из закрытого списка §2.1: deviation при непустых Known
       Deviations, retry при attempt>1, no-op если прогон не сдвинул статус, иначе пусто> --note
       "<1 строка сути закрытия>"` — файл `journal.jsonl` входит в carve-out `plans/<PLAN-ID>/**`
       (коммитится тем же `git add plans/<PLAN-ID>` шага 6, отдельного коммита не даёт).
+      Terminal append идемпотентен: повтор с тем же run/fingerprint возвращает существующий
+      `journal.jsonl:<line>` и не добавляет вторую terminal строку.
    `--note` обязана быть не длиннее 300 символов: writer отказывает ДО записи; полный отчёт
       живёт в Completion Notes/findings. Historical long note не переписывается, а owner status
       проецирует её коротким указателем `journal.jsonl:<line>` (D141).
@@ -256,7 +286,7 @@ Raw provider flags допустимы только в additive adapter/projectio
       terminal escalation записывается return-evidence с `new`/`repeat`/`unqualifiable`, причём
       `unqualifiable` не читается как `new`. `closure/<Pn>.json` пишется только при `Closure
       Protocol | v1`; генерируемый `<Pn>.closed.md` регенерируется всегда — это два разных
-      носителя. При `Layout: v1` сохраняется прежний порядок этого шага дословно.
+      носителя.
 
       **Contracts (§11).** Item, бампающий ЗАМОРОЖЕННЫЙ контракт (semver-bump секции `## 7.
       Contracts` донора — секция опознаётся по ЗАГОЛОВКУ, не по номеру; плана без неё правило не
@@ -311,13 +341,22 @@ Raw provider flags допустимы только в additive adapter/projectio
    на закоммиченном дереве = **ложное утверждение**, даже если в момент написания было верным.
 
    **Схема `handoff.md`** (шаг 3): `# HANDOFF — <ISO-дата> — after Pn.m`, затем **Next:** (launch-block
-   п. 8 — таблица `Model / Thinking / Context / Суть` + голая команда ИЛИ голый промпт отдельным
+   п. 8 — таблица `Batch / Model / Thinking / Context / Суть` + голая команда ИЛИ голый промпт отдельным
    code-block'ом, копипаст без правок; самодостаточен из холодной сессии: plan-ID + cold-start reads;
    скелет — `snippets/launch-block-template.md` скилла) / **Done:** / **Remaining:** / **Sources of
    truth:** / **Open risks:** / **Workarounds/Deferred/Open questions:** (workarounds · deferred ·
    open_questions; «—» если нет).
 
-8. **Expected output — фиксированный формат (по блоку на item):**
+8. **Terminal delivery receipt — до `final`, без исключений.** После terminal journal
+   append, persisted state и перезаписи `handoff.md` выполни
+   `python3 "$(codex plugin marketplace list --json | python3 -c 'import json,sys,pathlib; data=json.load(sys.stdin); roots=[item["root"] for item in data.get("marketplaces", []) if item.get("name")=="swissknifeman" and (pathlib.Path(item["root"])/"packages/task/lib/task").is_dir()]; len(roots)==1 or sys.exit("task runtime unavailable: expected one marketplace root with packages/task/lib/task"); print(roots[0]+"/packages/task")')/scripts/plan-delivery.py" --plan-dir plans/<PLAN-ID>
+   --subject <Pn.m> --kind terminal`. Код `FINAL_BEFORE_TERMINAL_FORBIDDEN`, missing/stale
+   journal/state/handoff или ненулевой exit запрещают `final`: диспатч остаётся активным
+   и возвращается в repair/reconciliation. В `final` выведи строку
+   `Delivery receipt: <compact JSON>` и отдельно `Рекомендация следующего шага:` с exact
+   `recommendation` из receipt; сокращённое «Next Pn.m» не заменяет persisted recommendation.
+
+9. **Expected output — фиксированный формат (по блоку на item):**
    ```
    ### Pn.m — <Title>
    Status: 🟢 Done | 🟠 Done with deviations | 🔴 Blocked
@@ -333,6 +372,7 @@ Raw provider flags допустимы только в additive adapter/projectio
    Launch-block (следующий шаг):
    | Параметр | Значение |
    |:--|:--|
+   | Batch | <stable ID из Routing / solo> |
    | Model | <implementation|frontier|economy|frontier> |
    | Thinking | <effort> — <причина в 3–8 слов> |
    | Context | <РОВНО одно из трёх значений enum'а ниже> |
@@ -354,9 +394,11 @@ Raw provider flags допустимы только в additive adapter/projectio
 
    **Launch-block** — не статичный шаблон, а разовая оценка СЛЕДУЮЩЕГО шага по факту его текста в
    `phases/Pn.md` (уже прочитан в п. 1), `plan.md` §3 Routing И `plans/<PLAN-ID>/roadmap.md`
-   (SKILL §8): если roadmap существует и следующий шаг входит в batch/workflow-группу —
+   (SKILL §8): launch-block всегда показывает `Batch`; если roadmap существует и следующий шаг
+   входит в batch/workflow-группу —
    launch-block несёт КОМАНДУ ГРУППЫ (`$ task:plan-run <ID> Pn.a-Pn.b` / `native orchestration carrier for the referenced plan-owned workflow script`),
-   а не одиночный item; расхождение roadmap↔Routing — эскалация, не молчаливый выбор:
+   а не одиночный item. После закрытия item команда сохраняет тот же Batch и адресует только
+   оставшийся adjacent-суффикс; расхождение roadmap↔Routing — эскалация, не молчаливый выбор:
    - Следующий item, `Exec = plan-exec` → строка `Команда` = `$ task:plan-exec <PLAN-ID> Pn.k`
      (весь ответ, code-block не заводится); Model/Thinking — из Routing (дефолт `implementation/medium`).
    - Следующий item с **`Exec = manual`** (§9 скилла) → форма **«ЗАПУСК ВРУЧНУЮ»**: `Next` =
@@ -365,13 +407,18 @@ Raw provider flags допустимы только в additive adapter/projectio
      ОБЯЗАТЕЛЕН (не опционален для этого случая) и несёт **ГОЛЫЙ ПРОМПТ item'а** (копипаст без
      правок), а НЕ slash-команду (`$ task:plan-exec` пинит implementation/medium и по гейту п. 2 обязан
      такой item отклонить — команда в code-block'е была бы инструкцией нарушить гейт); `Context` =
-     `continue (reset the session context) — ручной item`. Либо: `select session model class <M>` + `select session effort <E>` + `$ task:plan-run <ID>
+     `continue-root`. Либо: `select session model class <M>` + `select session effort <E>` + `$ task:plan-run <ID>
      Pn.m` (D18) — тем же обязательным code-block'ом (три строки не умещаются в ячейку таблицы).
    - Следующая фаза ещё скелет (16 полей не заполнены) → `$ task:plan-design <PLAN-ID> Pn`, не
-     `plan-exec` (упадёт на предусловии). Фаза терминальна → `$ task:plan-close <PLAN-ID> Pn`.
-   - **`Context` — РОВНО одно из ТРЁХ значений** (`plan-protocol` §8): `continue (reset the session context) — ручной
-     item` (обычный item-by-item exec, в т.ч. manual — рестарт сессии ему не нужен) ·
-     `NEW SESSION — Workflow-оркестрован` (следующий шаг — Workflow-оркестрованный кусок: фоновый
-     payload растит контекст сессии быстрее самой работы, `reset the session context` этого не решает) ·
-     `NEW SESSION — шаг-не-item` (`plan-audit`/`plan-close`/`plan-design` — читают план с диска
-     заново; аудиту наследовать контекст исполнителя запрещено).
+     `plan-exec` (упадёт на предусловии). Если текущая фаза терминальна, НЕ используй
+     `plan-close` как пробную команду: вычисли `phase_candidate_fingerprint(...)`, затем единый
+     `task.plan_gates.phase_audit_policy(..., candidate_snapshot=candidate["snapshot"])`.
+     `audit_required=true` → `audit-phase: task:plan-audit <PLAN-ID> Pn`;
+     `audit_required=false` → `close: task:plan-close <PLAN-ID> Pn`. Handoff обязан копировать
+     `next_exact` и сохранить `code` политики; свободная оценка объёма или отклонений поверх
+     результата запрещена.
+   - **`Context` — РОВНО одно из ТРЁХ значений** (`plan-protocol` §8): `continue-root`
+     (authoritative root продолжает в текущем бюджете/capabilities) · `isolated-child-return`
+     (bounded reviewer/worker возвращает evidence; root остаётся authoritative) ·
+     `cold-start-root` (root не может безопасно продолжить; указывается ровно один canonical
+     reason). Тип команды сам по себе не является основанием для cold start.

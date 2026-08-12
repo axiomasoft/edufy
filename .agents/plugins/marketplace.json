@@ -77,18 +77,6 @@
       "category": "engineering"
     },
     {
-      "name": "operator",
-      "source": {
-        "source": "local",
-        "path": "./.agents/plugins/bundles/operator"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "operations"
-    },
-    {
       "name": "php",
       "source": {
         "source": "local",

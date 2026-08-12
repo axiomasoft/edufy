@@ -7,7 +7,6 @@
     "laravel-auth",
     "laravel-data-layer",
     "laravel-testing",
-    "operator",
     "php",
     "quality",
     "system"

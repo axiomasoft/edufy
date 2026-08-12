@@ -1,8 +1,11 @@
 # Шаблон plan.md — скопировать в plans/<PLAN-ID>/plan.md
 
-Скелет мастер-плана по протоколу `plan-protocol`. PLAN-ID — датовый
-`<ГГГГ>.<ММ>.<ДД>-<КОДОВОЕ-ИМЯ>` (предпочтительный, напр. `2026.07.10-SETTINGS-DOCTOR`)
-ИЛИ старый `[A-Z][A-Z0-9-]+` (back-compat), см. SKILL раздел 2.
+Скелет мастер-плана по протолу `plan-protocol`. PLAN-ID нового плана —
+`<ГГГГ>.<ММ>.<ДД>-№<N>-<КОДОВОЕ-ИМЯ>` (напр. `2026.08.12-№1-TASK-RESILIENCE`),
+где `N` — положительный номер, уникальный внутри даты; Title начинается с
+`План №N — …`. Старые датовые и `[A-Z][A-Z0-9-]+` IDs сохраняются только для
+back-compat. В кодовых/docstring/PR/review комментариях item ссылается полной
+формой `<PLAN-ID> Pn.m`; голый `Pn.m` допустим только внутри носителей самого плана.
 Хранимый формат — только Markdown с жёсткими маркерами; JSON — производный
 артефакт парсера, не источник истины.
 
@@ -13,14 +16,14 @@
 Неоднозначность в тексте — маркер `[NEEDS CLARIFICATION: <вопрос>]` (раздел 7).
 
 ```markdown
-# <PLAN-ID> — <Title>
+# <PLAN-ID> — План №N — <Title>
 
 ## 0. Meta
 
 | Поле | Значение |
 |:--|:--|
 | Plan ID | <PLAN-ID> |
-| Title | <краткое имя плана> |
+| Title | План №N — <краткое имя плана> |
 | Layout | v2 |
 | Version | 0.1.0 |
 | Document Type | Executable Master Plan |
@@ -51,12 +54,15 @@ plan-protocol; не копировать его целиком. Минимум:>
 
 ## 3. Routing
 
-<ТОЛЬКО отклонения от SSOT-матрицы plan-protocol §9. Пусто = дефолты SSOT-матрицы §9.>
+<ПОСТРОЧНОЕ покрытие всех items. Batch/Review обязательны: `solo` только с конкретной
+причиной; связные adjacent items одной фазы группировать, если общий контекст экономит
+повторное чтение/setup/validation. Группа не пересекает audit/close и не смешивает Exec.>
 
-| Items | Model class/effort | Exec | Почему |
-|:--|:--|:--|:--|
-| <Pn.m–Pn.k> | <frontier/high> | manual | <расфриз public-контракта: effort high+ MANDATORY> |
-| <Pn.m–Pn.k> | <implementation/low> | plan-exec | <doc-cleanup без новых решений> |
+| Batch | Items | Model class/effort | Exec | Review | Почему |
+|:--|:--|:--|:--|:--|:--|
+| B1 | <Pn.m> | <frontier/high> | manual | full | <общие reads/setup с Pn.(m+1)> |
+| B1 | <Pn.(m+1)> | <implementation/high> | manual | light | <producer→consumer, выгодно продолжить> |
+| solo | <Pn.k> | <implementation/medium> | plan-exec | full | <конкретный hard/owner/side-effect boundary> |
 
 ## 5. Decision Log
 

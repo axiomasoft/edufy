@@ -1,13 +1,11 @@
 # Plan layout v2 reference
 
-This reference expands the compact `plan-protocol` entry carrier. It is normative for rules
-tagged `[v2]`; layout v1 remains valid and keeps its monolithic phase/handoff paths.
+This reference expands the compact `plan-protocol` entry carrier for the sole executable layout.
 
 ## Selection and compatibility
 
-`plan.md` Meta `Layout | v2` selects v2. If `Layout` is absent, readers must select v1.
-Unknown values fail closed. A v2 reader must not silently fall back to v1 after seeing a v2
-declaration. Provider projections are adapters over these shared semantics.
+`plan.md` must declare `Layout | v2`. Missing, `v1`, and unknown declarations fail closed with
+`PLAN_LAYOUT_V1_RETIRED`; provider projections are adapters over these shared semantics.
 
 ## Carrier registry
 
@@ -105,7 +103,7 @@ source digests. It is produced at the terminal transition and checked against cu
 These carriers are orthogonal: the JSON explains evidentiary judgement; the Markdown view supplies
 the designer/owner closure contract. Neither can be inferred away from the other.
 
-## Context boundary
+## Context boundary and adaptive failure handling
 
 Context is chosen from the boundary predicate, not from command name:
 
@@ -121,10 +119,32 @@ Context is chosen from the boundary predicate, not from command name:
 - `capability-missing` — required capability cannot be added to the current root;
 - `owner-pause-no-resume` — owner paused and no resumable root exists;
 - `whole-plan-independent-audit` — adversarial audit of the whole plan requires independence.
+- `design-root-terminal` — a completed `task:plan-design` hands its recommendation to a separately
+  routed root and never executes or spawns the successor itself;
+- `audit-root-terminal` — a completed `task:plan-audit` must hand its successor to a fresh routed root.
 
-Ordinary item sequencing, local repair, plan close, or design finish does not itself justify a cold
-start. First eligible local failure is repaired in root; a repeated fingerprint or risk trigger
+Ordinary item sequencing, local repair, or plan close does not itself justify a cold start.
+Completed `task:plan-design` and `task:plan-audit` invocations are explicit terminal-root
+exceptions: neither root executes its successor, even when the successor is otherwise compatible.
+First eligible local failure is repaired in root; a repeated fingerprint or risk trigger
 permits one isolated reviewer. The child may report evidence but cannot close the root-owned item.
+
+The strict spec is the boundary, not a demand for fixed stages. Inside a sealed item, the root may
+group ready adjacent work, reorder local steps, and repair a reversible defect. It first applies
+`observe → minimal reproduce → classify → act → verify`:
+
+| Classification | Root response | Close outcome |
+|:--|:--|:--|
+| `procedural`, `transient`, `dependency-not-ready`, `unrelated-pre-existing` | safe fallback, bounded wait, local repair, or independent continuation | nonterminal |
+| `acceptance`, `safety`, `authority` | stop only the affected item after actual-impact evidence | terminal/gated |
+| unknown non-idempotent write | reconcile durable state before retry | safety pending reconciliation |
+
+Correct routing before the start event. Do not classify a missing future consumer as producer RED;
+record its dependency state. Reconcile PID/output/state before declaring an external process
+terminal. A prior review remains valid without a new material scope/SHA/risk trigger. Deterministic
+non-material state/view/navigation drift is repaired by its owner, regenerated once, and rerun in
+the same root; sealed-spec, acceptance, security, safety, authority, and material changes are not
+inline repair.
 
 ## Semantic Next extensions
 
@@ -151,7 +171,7 @@ Both forms carry the same provider-neutral meaning. Provider-native invocations 
 | unsupported capability | owner/capability gate; no silent solo fallback |
 | downstream red | keep item non-green and record finding |
 | downstream unknown/unqualifiable | record limitation; follow owning contract's closure rule |
-| repeated local failure fingerprint | one isolated reviewer, then authority/capability gate |
+| repeated local failure fingerprint | change tactic once; then one isolated reviewer or authority/capability gate |
 
 ## Projection order
 

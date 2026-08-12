@@ -1,7 +1,7 @@
 <!-- Generated Codex runtime projection; do not edit as source.
 Canonical source: packages/task/commands/plan-audit.md
-Canonical SHA-256: sha256:eac4ee8d4212ddeefe1e1e6f19497203a2d69167edd5e734a60dae2a38e5abae
-Adapter: task.codex-command/1.0.5
+Canonical SHA-256: sha256:b8b2f731f84106af81a1f525b305ebd5500969d7f23e92f1bf873364a07bcc20
+Adapter: task.codex-command/1.0.7
 -->
 ## Native Codex launch-block — mandatory for every handoff
 
@@ -18,8 +18,10 @@ do not reuse the preceding session's route. Current Codex mapping: economy=gpt-5
 low=low, medium=medium, high=high, xhigh=xhigh. Keep the provider-neutral launch-block too, but never hand off only
 `$ task:…` or an unpinned `codex` command.
 
-Это ADVERSARIAL-АУДИТ закрытой фазы мастер-плана (plan-протокол). Ввод пользователя: «$ARGUMENTS».
-Модель/effort запинены (frontier/xhigh) — не переключай вручную. Items НЕ трогай, код НЕ меняй.
+Это ADVERSARIAL-АУДИТ terminal phase candidate перед единственным phase close либо pre-exec
+review плана. Ввод пользователя: «$ARGUMENTS».
+Модель/effort запинены (frontier/xhigh) — не переключай вручную. Product items и код НЕ трогай;
+разрешена только D11 inline-repair детерминированного non-material plan bookkeeping через его owner.
 
 ## DecisionRequest и isolated-child-return (P6.3)
 
@@ -45,12 +47,21 @@ SHA-256 `63323e5565fa2c321354e36ebe47624f37f86c3c3372ba01efaedcc61b6c2e1e`); roo
 `model_id × rubric_sha256` и order-sensitive swap трактуются как `INSUFFICIENT_EVIDENCE`.
 Raw provider flags допустимы только в additive adapter/projection.
 
+## Continue-first block gate (v1)
+
+Не превращай finding в terminal stop по предположению. Deterministic non-material
+bookkeeping чини inline; процедурный/transient/dependency/tool signal пиши как
+nonterminal `local-repair` и повтори gate. Material block suspicion пиши как
+`block-candidate`, собери closed `block-candidate/v1`; external-класс в 100% случаев
+требует verified RAG. Затем один свежий reviewer, отличный от executor, в
+`isolated-child-return` применяет `block-confirmation-rubric-v1`; root вызывает
+`task.plan_blocking.evaluate()`. Только `terminal-block` после `JUSTIFIED` может дать
+terminal red/incident; все остальные actions возвращают owning root в repair/evidence.
+
 ## Путь чтения по объявленной раскладке
 
-Сначала прочитай поле `Layout` в `## 0. Meta`; по дереву файлов раскладка НЕ выводится.
-`Layout` отсутствует → v1: `plan.md` (Context, Execution Rules, §3 Routing и Status Board) →
-`handoff.md` → `phases/Pn.md` (Phase Context + выбранный item) → Required Reads в объявленном
-порядке. `Layout: v2` → РОВНО пять обязательных слотов:
+Сначала прочитай поле `Layout` в `## 0. Meta`; исполняется только явный `Layout | v2`
+(отсутствующий или `v1` возвращает `PLAN_LAYOUT_V1_RETIRED`). РОВНО пять обязательных слотов:
 
 1. `plans/<PLAN-ID>/plan.md` — identity, Context, Execution Rules и §3 Routing;
 2. `plans/<PLAN-ID>/phases/<Pn>/<Pn>.md` — только Phase Context;
@@ -99,6 +110,8 @@ material/process ниже. `plan_lint.py`'s tiered-portability находки �
    `Design Passes: k/N` — k≥N по Update Log-строкам «Design pass …» (недобор без D-записи
    владельца = Major).
 6. **Roadmap исполним (SKILL §8):** `roadmap.md` есть (план детализирован — иначе ERROR линтера),
+   §3 несёт обязательные `Batch`/`Review` и покрывает каждый item; batch phase-local/adjacent,
+   имеет единый Exec и доказанный reuse-выигрыш; `solo` называет конкретную hard/economy boundary;
    покрывает ВСЕ items без дыр, батчи обоснованы (сцепленный scope + одна модель), у каждого
    solo — причина «почему нельзя объединить», у batch/workflow-групп — готовые launch-block'и,
    гейты владельца — только там, где решение реально его; roadmap не противоречит §3 Routing.
@@ -108,7 +121,8 @@ material/process ниже. `plan_lint.py`'s tiered-portability находки �
    Protocol` (машинный `plan_lint.py`-гейт покрывает только подкласс при включённом протоколе
    и дате ≥ cutoff, SKILL §6); отсутствие — Minor находка design-ревью (дисциплина, не только
    машинный гейт).
-Находки НЕ чинишь — отчёт владельцу; после фиксов design-ревью повторяется до GREEN.
+В design-режиме findings возвращаются владельцу один раз; повторный review нужен только после
+material scope/SHA/risk change, а не из-за bookkeeping-правки.
 Остальные пункты ниже (git-сверка, no-op, Completion Notes) относятся к режиму `Pn` — в
 `design` их пропусти.
 
@@ -139,12 +153,17 @@ material/process ниже. `plan_lint.py`'s tiered-portability находки �
      «найди всё плохое в артефакте». Находка вне scope фазы законна, но идёт Minor/Nit и вердикт НЕ красит.
    - **Порог severity: severity НАХОДКИ ≠ вердикт ФАЗЫ.** `RED` — только когда сломан ПРОДУКТ фазы:
      правило/код, ломающие потребителей; no-op под 🟢; невоспроизводимая Validation; ложное утверждение о
-     факте. Дефект бухгалтерии плана (число, устаревший блок, формулировка, проза) → `ATTENTION` + строка
-     в Pending Work, НЕ реопен. «При сомнении ставь ВЫШЕ» (п. 4) — про severity НАХОДКИ, не про ВЕРДИКТ.
-   - **Потолок раундов — два аудита на фазу.** Номер захода = число блоков `## Audit Pn` в
-     `phases/Pn.md` + 1 (греп; печатается ВСЕГДА). Третий и далее → строка
-     `AUDIT-CAP: Pn — <N>-й заход, решение за владельцем`: реопен ты не назначаешь, варианты владельцу
-     — сдать фазу `🟠 Done with deviations` с НАЗВАННЫМ долгом либо убить фазу.
+     факте. Детерминированный non-material дефект бухгалтерии плана исправь inline текущим root,
+     регенерируй owner-carrier и один раз повтори узкий gate в том же attempt. Только неустранимый
+     или out-of-scope остаток → `ATTENTION`, НЕ реопен. «При сомнении ставь ВЫШЕ» (п. 4) — про
+     severity НАХОДКИ, не про ВЕРДИКТ.
+   - **Потолок — два аудита и один repair между ними.** Номер захода = число блоков
+     `## Audit Pn` в `phases/Pn.md` + 1 (греп; печатается ВСЕГДА). Первый non-GREEN разрешает
+     ровно один bounded repair-forward под неизменным ТЗ; второй аудит финальный. Если второй
+     снова non-GREEN, это `AUDIT-CAP: Pn — бюджет исчерпан, решение за владельцем`: третий audit,
+     repair или автоматический design-pass НЕ запускаются; варианты владельцу — сдать фазу `🟠 Done
+     with deviations` с НАЗВАННЫМ долгом либо остановить фазу. Команда, вызванная при уже двух
+     audit-блоках, ничего не дописывает в phase/journal и только возвращает этот cap-verdict.
    - **Дефолт ремедиации — follow-up items в СЛЕДУЮЩЕЙ фазе** (или отдельной фазе ремедиации). Реопен
      закрытой фазы (канон §3, 4 шага) — ТОЛЬКО если дефект в самом Deliverable этой фазы: каждый
      реопен растит число ручных отчётов, а с ним — поверхность следующего аудита.
@@ -219,22 +238,38 @@ material/process ниже. `plan_lint.py`'s tiered-portability находки �
    launch-block'ом (см. Expected output). Launch-block живёт ИМЕННО ЗДЕСЬ, а не только в чате:
    чат умирает вместе с сессией и машиной не проверяется — на диске его гейтит `plan-lint`.
    Статусы/поля items НЕ править — их разруливают plan-design/plan-close по твоему отчёту.
-   **Журнал (D21, P1.1):** append ОДНУ запись (не правка markdown — не нарушает «единственная
+   **Журнал (D21, P1.1):** для реально выполненного первого/второго аудита append ОДНУ запись
+   (preflight `AUDIT-CAP` при уже двух audit-блоках не пишет ничего; не правка markdown — не нарушает «единственная
    запись» выше) — `python3 -m task.journal append --plan-dir plans/<PLAN-ID> --plan <PLAN-ID>
    --item <Pn — режим фазы|design — режим design> --command plan-audit --actor frontier/xhigh
    --session-id "$(python3 packages/task/scripts/plan-session.py current --id)"
-   --result <audit-green|audit-red — GREEN даёт audit-green, ATTENTION/RED дают audit-red>
+   --result <audit-green|audit-attention|audit-red — три verdict'а не смешиваются>
+   --fingerprint <SHA-256 candidate scope + terminal item heads + material risk>
    --note "заход <N>, вердикт <вердикт>"`.
 
 6. Находка, достойная повышения в скилл/правило экосистемы (повторяемый анти-паттерн исполнителя, дыра
    протокола), — пометь `PROMOTE-CANDIDATE` в тексте finding'а.
 
+**Handoff delivery receipt.** После записи verdict и final handoff, но до `final`, вызови
+`python3 "$(codex plugin marketplace list --json | python3 -c 'import json,sys,pathlib; data=json.load(sys.stdin); roots=[item["root"] for item in data.get("marketplaces", []) if item.get("name")=="swissknifeman" and (pathlib.Path(item["root"])/"packages/task/lib/task").is_dir()]; len(roots)==1 or sys.exit("task runtime unavailable: expected one marketplace root with packages/task/lib/task"); print(roots[0]+"/packages/task")')/scripts/plan-delivery.py" --plan-dir plans/<PLAN-ID>
+--subject <design|Pn> --kind handoff`. Receipt связывает ответ с exact persisted `Next`;
+ненулевой exit запрещает `final` до repair. Финал печатает `Delivery receipt:
+<compact JSON>` и `Рекомендация следующего шага:` с exact `recommendation` receipt.
+
+**AUDIT-ROOT-TERMINAL (routing/cost boundary).** После записи terminal verdict и обязательных
+carrier'ов этот audit root ЗАВЕРШАЕТСЯ: он не исполняет successor command, даже если тот
+совместим по capability или уже ready. Для каждого runnable successor из audit launch-block
+ставь `Context: cold-start-root: audit-root-terminal`, сначала provider-neutral semantic Next,
+затем native fresh launch block с selector'ами маршрута successor. Это fresh routed root, а не
+просьба переключить модель внутри audit session. Граница не ограничивает автономность внутри
+совместимого execution route и не меняет семантику routing overshoot.
+
 **Expected output:** вердикт `GREEN` (расхождений нет) / `ATTENTION` (Minor/Nit либо дефект бухгалтерии
 плана) / `RED` (сломан ПРОДУКТ фазы — п. 2) + **номер захода** + фактический счёт линтера с якорем дерева
 (`N ERROR / M WARN (на <git-ref>)`) + findings (severity · confidence · item · `file:line` ·
-failure_scenario); третий
-и далее заход — строка `AUDIT-CAP:` (п. 2). Затем launch-block (форма канона §8): таблица `| Model |
-Thinking | Context | Суть | Команда |` — строка `Команда` несёт голую команду; `GREEN` без находок,
+failure_scenario); второй non-GREEN исчерпывает repair budget, а вызов при уже двух audit-блоках
+возвращает строку `AUDIT-CAP:` без нового блока/журнала (п. 2). Затем launch-block (форма канона §8): таблица `| Batch |
+Model | Thinking | Context | Суть | Команда |` — строка `Команда` несёт голую команду; `GREEN` без находок,
 чей следующий шаг выражается ОДНОЙ командой, — строка есть весь ответ, code-block не заводится.
 `RED`/`ATTENTION` несёт SCOPE-PAYLOAD (ниже) — там code-block ОБЯЗАТЕЛЕН дословно как раньше
 (четыре строки не умещаются в ячейку). Следующий item с `Exec = manual` — форма «ЗАПУСК ВРУЧНУЮ»:
@@ -250,9 +285,9 @@ item'а, не slash-команда, копипаст без правок. Тот
 code-block'е, четыре строки фиксированного порядка:
 
 ```
-$ task:plan-design <PLAN-ID> Pn
+<repair-command из Routing: $ task:plan-exec <PLAN-ID> Pn.m либо $ task:plan-run <PLAN-ID> Pn.m [Pn.k]>
 
-РЕЖИМ: реопен по §3 (4 шага), НЕ детализация
+РЕЖИМ: bounded audit repair-forward под текущим ТЗ item'а; НЕ детализация и НЕ реопен фазы
 ВХОД: plans/<PLAN-ID>/phases/Pn.md → блок `## Audit Pn — <дата>`; прочитать ПЕРВЫМ
 СКОУП: 1) <…> 2) <…> 3) <…>   — по одному пункту на находку/шаг, только то, что чинится
 НЕ ТРОГАТЬ: <ТЗ/Scope/Files/Validation закрытых items, чужие фазы — что оставить как есть>
@@ -265,14 +300,20 @@ $ task:plan-design <PLAN-ID> Pn
 твоём audit-блоке (датовые планы от 2026.07.16 — ERROR).
 
 Команду выбрать по вердикту:
-- `GREEN` / `ATTENTION` → движение ВПЕРЁД: `$ task:plan-exec <PLAN-ID> P(n+1).1` (следующая фаза — скелет
-  ⇒ `$ task:plan-design <PLAN-ID> P(n+1)`); находки ATTENTION идут в Pending Work items и в follow-up
-  СЛЕДУЮЩЕЙ фазы, не в реопен;
-- `RED` → `$ task:plan-design <PLAN-ID> Pn` (реопен, 4 шага §3) — ТОЛЬКО если дефект в Deliverable закрытой
-  фазы; иначе follow-up items: `$ task:plan-design <PLAN-ID> P(n+1)`;
-- `AUDIT-CAP` (третий и далее заход) → launch-block адресован ВЛАДЕЛЬЦУ: решение «сдать `🟠` с названным
-  долгом / убить фазу»; команду не назначаешь.
+- `GREEN` → `$ task:plan-close <PLAN-ID> Pn`; close сам проверяет свежесть того же candidate fingerprint;
+- первый `ATTENTION` / `RED` → один repair-forward в явно названные owning items под их текущим ТЗ:
+  `plan-exec` для `Exec=plan-exec`, `plan-run` для `Exec=manual`; несколько затронутых manual-items
+  передаются одной `plan-run` командой. Terminal status не отправляет в design: `plan-exec` владеет
+  bounded audit-repair exception. `plan-design` допустим только когда finding доказывает необходимость
+  изменить стабильные `Intent/Scope/Files/Validation`, public/frozen semantics либо authority, а не как
+  универсальная реакция на validation/evidence/state mismatch. Ordinary Next никогда не предлагает
+  `plan-close Pn.m`: это recovery reconciliation;
+- второй `ATTENTION` / `RED` → repair budget исчерпан; launch-block адресован ВЛАДЕЛЬЦУ: решение
+  «сдать `🟠` с названным долгом / остановить фазу», автоматическую команду не назначаешь;
+- `AUDIT-CAP` при уже двух блоках → тот же owner outcome без третьего audit block/journal event.
 
-Model/Thinking — из §3 Routing плана (канон §9). `Context` — РОВНО одно из ТРЁХ значений enum'а §8:
-`continue (reset the session context) — ручной item` (обычный item-by-item exec, в т.ч. manual) · `NEW SESSION —
-Workflow-оркестрован` · `NEW SESSION — шаг-не-item` (`plan-audit`/`plan-close`/`plan-design`).
+Model/Thinking — из §3 Routing плана (канон §9). В terminal audit successor Context всегда
+`cold-start-root: audit-root-terminal` по AUDIT-ROOT-TERMINAL выше; вне этого случая действуют
+три значения enum'а §8: `continue-root` (authoritative root может продолжить) ·
+`isolated-child-return` (bounded reviewer возвращает evidence в тот же root) ·
+`cold-start-root` (новый root перечитывает committed carriers; обязателен один reason из канона).

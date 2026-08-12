@@ -1,7 +1,7 @@
 <!-- Generated Codex runtime projection; do not edit as source.
 Canonical source: packages/task/commands/plan-close.md
-Canonical SHA-256: sha256:f267fcf72eebc692b4138cd7ebe18cdfa11cf19dc5a427aa3bba97a15c499fbe
-Adapter: task.codex-command/1.0.5
+Canonical SHA-256: sha256:7257d760627d06114a6e56f23211f79c50c2a8a861a319884b05cda83141dc2a
+Adapter: task.codex-command/1.0.7
 -->
 ## Native Codex launch-block — mandatory for every handoff
 
@@ -47,12 +47,21 @@ SHA-256 `63323e5565fa2c321354e36ebe47624f37f86c3c3372ba01efaedcc61b6c2e1e`); roo
 `model_id × rubric_sha256` и order-sensitive swap трактуются как `INSUFFICIENT_EVIDENCE`.
 Raw provider flags допустимы только в additive adapter/projection.
 
+## Continue-first block gate (v1)
+
+До любого 🔴/escalation примени общий gate: durable nonterminal
+`routing-rejected|decision-pending|local-repair|block-candidate`; автофикс малого reversible
+отклонения и повтор original carrier; closed `block-candidate/v1`; verified RAG для
+100% external-кандидатов; ровно один отличный от executor reviewer в
+`isolated-child-return`; deterministic `task.plan_blocking.evaluate()`. Только action
+`terminal-block` после `JUSTIFIED` разрешает terminal Blocked. `AVOIDABLE`,
+`INSUFFICIENT_EVIDENCE`, `OUT_OF_SCOPE` и `MALFORMED` не закрывают subject и возвращают
+его в local repair/evidence под authoritative root. Reviewer не выдаёт authorization.
+
 ## Путь чтения по объявленной раскладке
 
-Сначала прочитай поле `Layout` в `## 0. Meta`; по дереву файлов раскладка НЕ выводится.
-`Layout` отсутствует → v1: `plan.md` (Context, Execution Rules, §3 Routing и Status Board) →
-`handoff.md` → `phases/Pn.md` (Phase Context + выбранный item) → Required Reads в объявленном
-порядке. `Layout: v2` → РОВНО пять обязательных слотов:
+Сначала прочитай поле `Layout` в `## 0. Meta`; исполняется только явный `Layout | v2`
+(отсутствующий или `v1` возвращает `PLAN_LAYOUT_V1_RETIRED`). РОВНО пять обязательных слотов:
 
 1. `plans/<PLAN-ID>/plan.md` — identity, Context, Execution Rules и §3 Routing;
 2. `plans/<PLAN-ID>/phases/<Pn>/<Pn>.md` — только Phase Context;
@@ -71,7 +80,6 @@ fresh item state. Повторное чтение запрещено.
 producer commit; `red` блокирует закрытие. Terminal escalation получает return-evidence с одним из
 `new`/`repeat`/`unqualifiable`, без схлопывания последнего в `new`. `closure/<Pn>.json` существует
 только при `Closure Protocol | v1`, а `<Pn>.closed.md` всегда генерируется как отдельный read-model.
-Ветка `Layout: v1` остаётся прежней дословно.
 
 **Правила handoff.Next (любой режим, записывающий handoff):**
 - **Заголовок — ДВЕ формы** (иная = ERROR `plan-lint`, D30): `# HANDOFF — <ISO-дата> —
@@ -84,23 +92,23 @@ producer commit; `red` блокирует закрытие. Terminal escalation 
   | `$ task:plan-exec <ID> Pn.m` | следующий item детализирован, `Exec = plan-exec` (§9) |
   | `$ task:plan-design <ID> Pn` | следующая фаза — скелет |
   | `$ task:plan-design <ID> Pn.m` | item эскалирован (🔴) либо требует ре-дизайна |
-  | `$ task:plan-audit <ID> Pn` | фаза Pn закрыта (терминальна) — аудит перед следующей |
-  | `$ task:plan-close <ID> Pn[.m]` | items терминальны: закрыть фазу / сверить item |
+  | `$ task:plan-audit <ID> Pn` | `phase_audit_policy` требует audit для terminal phase candidate |
+  | `$ task:plan-close <ID> Pn` | policy разрешает direct close либо fresh GREEN audit совпадает с candidate fingerprint |
+  | `$ task:plan-close <ID> Pn.m` | только recovery legacy/incomplete journal/evidence mismatch; не normal Next |
   | `$ task:plan-close archive <ID>` | план терминален целиком |
   | «план закрыт» | все items терминальны, следующий шаг вне протокола |
   | «ЗАПУСК ВРУЧНУЮ: `<model/effort>`» | `Exec = manual` (§9): команды нет — launch-block несёт
   предписанную модель и голый промпт item'а отдельным code-block (либо `select the session model class`+`select the session effort`+`$ task:plan-run <ID> Pn.m`, D18) |
-- **Launch-block ОБЯЗАТЕЛЕН**: таблица `Model / Thinking / Context / Суть / Команда` — строка
+- **Launch-block ОБЯЗАТЕЛЕН**: таблица `Batch / Model / Thinking / Context / Суть / Команда` — строка
   `Команда` несёт голую команду и, когда она полностью выражает следующий шаг, является всем
   ответом; отдельный code-block ОПЦИОНАЛЕН и появляется, только когда шаг реально отличается от
   строки (у `Exec = manual` — строка `Команда` = `—`, code-block ОБЯЗАТЕЛЕН и несёт голый промпт
   item'а либо `select the session model class`+`select the session effort`+`$ task:plan-run <ID> Pn.m`, D18; копипаст без правок);
   самодостаточна из холодной сессии — plan-ID + cold-start reads, «эта сессия» —
   только как дополнение. Скелет — `snippets/launch-block-template.md` скилла `plan-protocol`.
-- **`Context` — РОВНО одно из трёх значений** (§8, статичное общее значение вне enum'а —
-  дефект): `continue (reset the session context) — ручной item` (обычный item-by-item exec, включая
-  `Exec = manual` — рестарт сессии не нужен) · `NEW SESSION — Workflow-оркестрован` ·
-  `NEW SESSION — шаг-не-item` (следующий шаг сам — `plan-audit`/`plan-close`/`plan-design`).
+- **`Context` — РОВНО одно из трёх layout-v2 значений** (§6): `continue-root` ·
+  `isolated-child-return` · `cold-start-root` с одной declared reason. Обычная последовательность,
+  локальная repair и phase close используют `continue-root`; имя команды не требует новой сессии.
 - **Сверка с Execution Rules плана**: команда в Next не должна противоречить
   `## 2. Execution Rules` — план запрещает `$ task:plan-exec` (программный план) →
   Next обязан указывать предписанную планом команду запуска делегатов, не plan-exec
@@ -150,14 +158,16 @@ status-rule ниже. Точная команда, лестница маршру
    import sys
    from task import task_contract, route_evidence
    contract = task_contract.build("plans/<PLAN-ID>", "<Pn.m>", actual_route=route_evidence.capture_actual(
-       "<ФАКТИЧЕСКИЙ model_class с шага лестницы D75 выше>", "<ФАКТИЧЕСКИЙ effort>",
-       source="self-attested", model="<ФАКТИЧЕСКАЯ модель>"))
+       "<provider-attested model_class с шага лестницы D75 выше>", "<provider-attested effort>",
+       source="provider-doctor", model="<provider-attested модель>"))
    result = task_contract.evaluate(contract)
    print(result)
    sys.exit(0 if result["pre_mutation"] == "allow" and result["pre_final"] == "allow" else 1)
    PY
    ```
 
+   Provider API не аттестует модель/effort → передай `capture_actual(None, None,
+   source="self-attested")`, запиши unknown и остановись: self-attestation не заменяет selector.
    **Гейт бинарен.** Зелёное — РОВНО `pre_mutation == "allow"` И `pre_final == "allow"`.
    `n/a`, любой `block:*` и любое иное значение — красное; формулировки «условно зелёное»,
    «предупреждение», «продолжай, если …» и синонимы ЗАПРЕЩЕНЫ (`plan-protocol` §6 прямо
@@ -229,6 +239,23 @@ status-rule ниже. Точная команда, лестница маршру
 
 ## Режим `Pn` — закрытие фазы
 
+0. Вычисли `candidate = task.plan_gates.phase_candidate_fingerprint(...)` из scope, terminal
+   item heads и material risk, затем вызови
+   `task.plan_gates.phase_audit_policy(..., candidate_snapshot=candidate["snapshot"])` и
+   `phase_close_gate(..., candidate_fingerprint=candidate["fingerprint"],
+   candidate_snapshot=candidate["snapshot"])`. Это ОДИН policy seam для handoff и close:
+   `full`, material risk, non-green terminal item или multi-item `light` требуют fresh GREEN
+   audit; `none` и single-item `light` при всех 🟢 и без material risk разрешают direct close.
+   Process-only deviation при 🟢 сам по себе audit не включает. Если policy требует audit,
+   отсутствующий, RED, ATTENTION или stale audit отказывает без phase mutation; если не требует —
+   gate возвращает `allow` без exploratory отказа. Audit сам фазу не закрывает.
+   **D26 direct-green-validation — узкий owner override для ветки, где policy требует audit.** Только explicit
+   `phase_close_gate(..., owner_decision="D26")` может заменить audit-путь, и только когда
+   carrier `decisions/D26-*.md` ровно один, `accepted`, не superseded, exact phase-scoped
+   (`item` и `items` содержат закрываемый `Pn`), supersedes прежний путь и несёт literal
+   `` `phase-close: direct-green-validation` ``. Любое отсутствие/несовпадение возвращает
+   named refusal без phase mutation; вызов без `owner_decision` сохраняет byte-semantically
+   прежний audit GREEN path.
 1. Все items фазы терминальны (`🟢`/`🟠`/`⛔`)? Нет — перечисли нетерминальные
    с их статусами и ОСТАНОВИСЬ (фаза не закрывается частично).
    Затем `git status --short`: файлы в дереве ВНЕ объединения Files всех item'ов фазы —
@@ -301,7 +328,8 @@ status-rule ниже. Точная команда, лестница маршру
 8. **Журнал (D21, P1.1):** append ОДНУ запись для закрываемой ФАЗЫ (item_id = `Pn`) —
    `python3 -m task.journal append --plan-dir plans/<PLAN-ID> --plan <PLAN-ID> --item Pn
    --command plan-close --actor implementation/low
-   --session-id "$(python3 packages/task/scripts/plan-session.py current --id)" --result <closed-green — все items 🟢 |
+   --session-id "$(python3 packages/task/scripts/plan-session.py current --id)" --run-id <derive_run_id для plan/Pn/attempt/session>
+   --attempt <N> --result <closed-green — все items 🟢 |
    closed-deviations — хоть один 🟠> --note "фаза Pn закрыта"` — ДО коммита закрытия (шаг 9,
    `journal.jsonl` входит в `git add plans/<PLAN-ID>` того же коммита).
 9. **Коммит закрытия фазы — ОДИН** (только плановые пути + docs/, если правился шагом 3;
@@ -333,9 +361,24 @@ status-rule ниже. Точная команда, лестница маршру
    ссылки на `plans/<ID>` в живых доках/реестрах → `plans/archive/<ID>`.
 5. **Чек-лист миграции** (что перенесено в docs — файл→файл, что осталось в архиве) —
    допиши в финальный `handoff.md` архивированного плана (уже в `plans/archive/<ID>/`).
-6. Миграционный дифф (docs + реестры + handoff) — вторым коммитом
+6. До второго коммита допиши в перенесённый journal terminal `item_id=archive`,
+   `command=plan-close`, `result=closed-green` с непустым `session_id` и derived
+   `run_id`; journal обязан войти во второй коммит, а не остаться незакоммиченным.
+7. Миграционный дифф (docs + реестры + handoff + terminal journal) — вторым коммитом
    `docs(plan): миграция root/ <ID> → docs`. Прогони plan-lint по `plans/archive/<ID>`
-   как в п. 6 режима `Pn` (счёт с атрибуцией `--baseline HEAD`).
+   как в п. 6 режима `Pn` (счёт с атрибуцией `--baseline HEAD`). После коммита собери receipt
+   `python3 "$(codex plugin marketplace list --json | python3 -c 'import json,sys,pathlib; data=json.load(sys.stdin); roots=[item["root"] for item in data.get("marketplaces", []) if item.get("name")=="swissknifeman" and (pathlib.Path(item["root"])/"packages/task/lib/task").is_dir()]; len(roots)==1 or sys.exit("task runtime unavailable: expected one marketplace root with packages/task/lib/task"); print(roots[0]+"/packages/task")')/scripts/plan-delivery.py" --plan-dir plans/archive/<ID>
+   --subject archive --kind terminal`. Ненулевой exit запрещает `final` и возвращает
+   к repair носителей.
+
+## Delivery receipt before final
+
+В режиме `Pn.m` вызови `plan-delivery.py --subject Pn.m --kind terminal`; в режиме
+`Pn` — `--subject Pn --kind terminal`; archive использует шаг 7. Receipt собирается
+ТОЛЬКО после terminal journal/state, final handoff и closure, где она есть.
+`FINAL_BEFORE_TERMINAL_FORBIDDEN`, stale digest, missing run_id или recommendation оставляют
+dispatch активным. Финал обязан вывести `Delivery receipt: <compact JSON>` и
+`Рекомендация следующего шага:` с exact `recommendation` receipt.
 
 **Expected output режима `archive`:** строка `PLAN-ARCHIVED: <ID>` + чек-лист миграции
 (перенесено → куда | осталось в архиве) + два sha коммитов. Next вне протокола —
@@ -356,14 +399,14 @@ launch-block не требуется, следующий план выбирае
 ```
 | Параметр | Значение |
 |:--|:--|
+| Batch | <stable ID из Routing / solo; n/a для close/archive> |
 | Model | <implementation | frontier | economy | frontier> |
 | Thinking | <effort> — <причина в 3–8 слов> |
 | Context | <РОВНО одно из трёх значений enum'а выше> |
 | Суть | <1 строка: что делает следующий шаг> |
-| Команда | `<голая команда>` — оценка по факту закрытой фазы: фаза 🟢 без Known
-  Deviations и без эскалаций по её items → `$ task:plan-exec <PLAN-ID> P(n+1).1`
-  (implementation/medium); была хоть одна `🟠`/эскалация → сперва `$ task:plan-audit <PLAN-ID>
-  Pn` (frontier/xhigh); план закрыт ЦЕЛИКОМ (п.5) → «план закрыт», следующий шаг —
+| Команда | `<голая команда>` — phase close уже означает свежий GREEN candidate audit:
+  следующая детализированная фаза → `$ task:plan-exec <PLAN-ID> P(n+1).1`; следующая
+  manual-фаза → `$ task:plan-run ...`; план закрыт ЦЕЛИКОМ (п.5) → «план закрыт», следующий шаг —
   `$ task:plan-close archive <PLAN-ID>` либо вне протокола; команда не должна
   противоречить Execution Rules плана — правила в шапке; у `Exec = manual` — `—`
   (нет single-command эквивалента) |

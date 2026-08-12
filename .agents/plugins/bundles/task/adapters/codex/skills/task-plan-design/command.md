@@ -1,7 +1,7 @@
 <!-- Generated Codex runtime projection; do not edit as source.
 Canonical source: packages/task/commands/plan-design.md
-Canonical SHA-256: sha256:578601a6b011aa7da1fcda0fdc6ad37528902d2d01d97bf8fd4ed317642c4bb2
-Adapter: task.codex-command/1.0.5
+Canonical SHA-256: sha256:fbf4a7a1f5a74ae49a6952e78a625e84402ed54f3c75ab5e4e55307203a03bc7
+Adapter: task.codex-command/1.0.7
 -->
 ## Native Codex launch-block — mandatory for every handoff
 
@@ -23,6 +23,17 @@ low=low, medium=medium, high=high, xhigh=xhigh. Keep the provider-neutral launch
 `plan-protocol` (general): схемы, статусы, эскалация, routing-матрица, refine-цикл (§7);
 шаблоны — его `snippets/{plan,phase,handoff,launch-block}-template.md`. Ты пишешь план,
 который дешёвая модель исполнит БЕЗ доступа к этому чату.
+
+## DESIGN-ROOT-TERMINAL (authoring/execution boundary)
+
+`task:plan-design` заканчивается после записи плана, final handoff и delivery
+receipt. Launch-block — только маршрутизированная рекомендация, а не авторизация
+на исполнение. Текущий design root НЕ вызывает successor command, НЕ спавнит
+исполнителя и НЕ начинает `plan-audit`/`plan-exec`/`plan-run`/Workflow — даже если
+successor уже ready или исходный бриф упоминал последующую реализацию. Исполнение
+начинается только отдельным routed invocation после design-result. Любой runnable
+successor из design handoff несёт `Context: cold-start-root: design-root-terminal`
+и native launch с моделью и effort именно successor'а.
 
 ## DecisionRequest и isolated-child-return (P6.3)
 
@@ -48,12 +59,23 @@ SHA-256 `63323e5565fa2c321354e36ebe47624f37f86c3c3372ba01efaedcc61b6c2e1e`); roo
 `model_id × rubric_sha256` и order-sensitive swap трактуются как `INSUFFICIENT_EVIDENCE`.
 Raw provider flags допустимы только в additive adapter/projection.
 
+## Continue-first block gate (v1)
+
+Небольшое отклонение не открывает новый design pass. Procedural/transient/dependency,
+tool-noise, stale projection и bounded local reversible defect чинятся inline и фиксируются
+nonterminal `local-repair`; original gate повторяется. Если после минимального
+воспроизведения остаётся material block candidate, запиши `block-candidate`, собери
+closed `block-candidate/v1`; для 100% external-кандидатов сначала verified RAG.
+Один свежий reviewer, отличный от executor, в `isolated-child-return` применяет
+`block-confirmation-rubric-v1`, после чего root вызывает `task.plan_blocking.evaluate()`. Только
+`terminal-block` после `JUSTIFIED` разрешает Blocked/escalation; неподтверждённый
+кандидат возвращается в repair/evidence без новой фазы дизайна.
+
 ## Путь чтения существующего плана
 
-Для режима, адресующего существующий item, сначала прочитай поле `Layout` в `## 0. Meta`; по
-дереву файлов раскладка НЕ выводится. `Layout` отсутствует → v1: `plan.md` (Context, Execution
-Rules, §3 Routing и Status Board) → `handoff.md` → `phases/Pn.md` (Phase Context + выбранный
-item) → Required Reads в объявленном порядке. `Layout: v2` → РОВНО пять обязательных слотов:
+Для режима, адресующего существующий item, сначала прочитай поле `Layout` в `## 0. Meta`;
+исполняется только явный `Layout | v2` (отсутствующий или `v1` возвращает
+`PLAN_LAYOUT_V1_RETIRED`). РОВНО пять обязательных слотов:
 
 1. `plans/<PLAN-ID>/plan.md` — identity, Context, Execution Rules и §3 Routing;
 2. `plans/<PLAN-ID>/phases/<Pn>/<Pn>.md` — только Phase Context;
@@ -185,10 +207,25 @@ fresh item state. Повторное чтение запрещено; режим
    полного свипа): после изменения/добавления/закрытия фаз, смены Routing или re-design'а.
    Шаги: гейт на скелеты (как в finish) → перечитать Status Board + Phase Status всех фаз →
    пересобрать `roadmap.md` по `snippets/roadmap-template.md` (закрытые items пометить,
-   батчи/workflow/solo с обоснованиями, гейты владельца, launch-block'и групп; roadmap не
+   батчи/workflow/solo с обоснованиями выгоды/границы, гейты владельца, launch-block'и групп;
+   сначала пробуй adjacent-группу одной фазы с общими reads/setup/validation и ставь `solo`
+   только при конкретной несовместимости/hard boundary/context-budget; roadmap не
    переопределяет Routing §3) → строка Update Log. Если с последнего `finish`/`audit design`
    менялись КОНТРАКТЫ фаз (не только статусы) — предупреди владельца, что нужен новый
    `finish`, а не только пересборка карты.
+
+## Conflict-impact assessment before a stop
+
+До `Blocked`/escalation/re-design исполнитель обязан сделать короткую оценку, а не считать
+любой конфликт новым дизайном: (1) воспроизвести signal на минимальном scope; (2) назвать
+затронутые package/file/contract surfaces и проверить current source, generators и focused
+tests; (3) классифицировать изменение как local reversible, cross-package, frozen/public,
+authority или acceptance/safety; (4) оценить rollback и validation. Local reversible repair,
+не меняющий declared scope/public or frozen semantics и укладывающийся в текущий item, выполняется
+в той же сессии и фиксируется в Completion Notes/Known Deviations с impact. `plan-design` или
+owner-gate допустимы только для доказанной cross-package/frozen/public/authority boundary,
+невыполнимого acceptance или отсутствующего safe rollback. Нельзя парковать item только из-за
+старой projection, tool-noise, generated-carrier mismatch или предположения о blast radius.
 
 **Compiler (P2.2).** `§3 Routing`, портируемость (D26/D47) и precedence/conflict-разрешение
 компилируются одним модулем — `packages/task/lib/task/task_contract.py`
@@ -203,9 +240,10 @@ fresh item state. Повторное чтение запрещено; режим
   Target Operator Models / Approval Owner; необязательные: `Home` — `brain`|`repo:<путь>`,
   `Paused By` — кто перехватил ACTIVE и когда) · `## 1. Context` (5–15 строк, самодостаточно) ·
   `## 2. Execution Rules` (выжимка ≤20 строк) · `## 3. Routing` — канон-таблица
-  `| Items | Model/effort | Exec | Почему |` (SKILL §9; опц. колонки `Batch` — id группы подфаз
-  одной сессии — и `Review` — глубина ревью `full`|`light`|`none` — для батчинга подфаз,
-  легаси-форма без них валидна); колонка **Exec** — enum `plan-exec` |
+  `| Batch | Items | Model class/effort | Exec | Review | Почему |` (SKILL §5): для нового
+  layout-v2 плана `Batch`/`Review` обязательны, каждый item получает stable batch ID или `solo`;
+  `solo` требует конкретной причины, а связные adjacent items одной фазы группируются при
+  экономии повторного чтения/setup/validation; колонка **Exec** — enum `plan-exec` |
   `manual` | `plan-design`; пустая ячейка = дефолт-деривация (`model ≤ implementation` И `effort ≤
   medium` → `plan-exec`, иначе `manual`); design/contract-item'ы получают `Exec = manual`
   явно; пустая секция = дефолты SSOT-матрицы ·
@@ -307,7 +345,10 @@ Perplexity. Полный канон RECOVERY-дисциплины + критер
 маркеры сняты; Scope Included/Excluded фазы заполнены; Alternatives несущих решений —
 в D-логе; Open Questions разнесены по статусам; несущие факты несут RAG-маркеры;
 внешние факт-классы фазы перечислены, у каждого — источник;
-**§3 Routing покрывает каждый item фазы ПОСТРОЧНО** (или явно сказано — действуют дефолты §9);
+**§3 Routing покрывает каждый item фазы ПОСТРОЧНО шестью обязательными колонками**;
+каждый item классифицирован как stable Batch либо `solo`; у `solo` названа граница, у batch —
+конкретный reuse-выигрыш, группа adjacent, phase-local и с единым Exec; launch использует
+максимум route/review и union capabilities;
 тир модели — по Tier policy §9 (верхний тир ТОЛЬКО при открытых design-решениях/необратимой
 цене ошибки; «effort high+» тир НЕ поднимает); диапазон-строка легальна лишь для однородных
 items (один риск-класс, одна фраза «почему» истинна для каждого — SKILL §9 «Гранулярность»),
@@ -332,11 +373,18 @@ D-записью; **roadmap.md собран/обновлён**, если это�
 Прогони линтер: `python3 "$(codex plugin marketplace list --json | python3 -c 'import json,sys,pathlib; data=json.load(sys.stdin); roots=[item["root"] for item in data.get("marketplaces", []) if item.get("name")=="swissknifeman" and (pathlib.Path(item["root"])/"packages/task/lib/task").is_dir()]; len(roots)==1 or sys.exit("task runtime unavailable: expected one marketplace root with packages/task/lib/task"); print(roots[0]+"/packages/task")')/scripts/plan-lint.py" plans/<ID>`
 (переменная не задана или скрипта нет — предупреди и пропусти, не блокер).
 Красное линтера почини в созданных файлах.
+После final handoff, но до `final`, собери
+`python3 "$(codex plugin marketplace list --json | python3 -c 'import json,sys,pathlib; data=json.load(sys.stdin); roots=[item["root"] for item in data.get("marketplaces", []) if item.get("name")=="swissknifeman" and (pathlib.Path(item["root"])/"packages/task/lib/task").is_dir()]; len(roots)==1 or sys.exit("task runtime unavailable: expected one marketplace root with packages/task/lib/task"); print(roots[0]+"/packages/task")')/scripts/plan-delivery.py" --plan-dir plans/<ID>
+--subject design --kind handoff`. Ненулевой exit означает stale/missing persisted Next:
+почини handoff и не выводи `final`. Финал печатает `Delivery receipt: <compact JSON>`
+и `Рекомендация следующего шага:` с exact `recommendation` receipt.
+После этих строк срабатывает `DESIGN-ROOT-TERMINAL`: верни управление владельцу и не
+исполняй напечатанную команду в этом root.
 
 **Expected output:** список созданных/изменённых файлов + число items + вердикт
 DoR-чеклиста (режимы `Pn`/`Pn.m`) + **финал сообщения — ПОЛНЫЙ launch-block следующего
 шага** (SKILL §8, форма `snippets/launch-block-template.md`): таблица
-`| Параметр | Значение |` с рядом строк `Model / Thinking / Context / Суть /` `| Команда |`
+`| Параметр | Значение |` с рядом строк `Batch / Model / Thinking / Context / Суть /` `| Команда |`
 (последней) — строка `| Команда |` несёт голую команду и, когда она выражает следующий шаг
 целиком, является всем ответом;
 отдельный code-block ОПЦИОНАЛЕН (появляется, когда шаг реально отличается от строки —
