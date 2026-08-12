@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-08-12
-inputs_sha256: a76e84eabe41f0ebf4b52a35bb6dff630019bd682057b9962e818e14c95e8da0
+inputs_sha256: e37f2a40e7b8e3849fe753655eb3dd6ed443381cd43c99304a4829391a590c3d
 generated_by: task plan-views status
 -->
 
@@ -55,7 +55,7 @@ generated_by: task plan-views status
 | P0.9 | Контракт доменных событий + transactional outbox + границы модулей | 🟠 Done with deviations | 1970-01-01 |
 | P0.10 | Мультитенантность, иерархия `set_`, слияние AI-контуров | 🟠 Done with deviations | 2026-08-12 |
 | P0.11 | Enforcement-реестр инвариантов: носители + достройка 1–73 | 🟠 Done with deviations | 2026-08-12 |
-| P0.12 | Безопасность и изоляция контуров | ⬜ Not started | — |
+| P0.12 | Безопасность и изоляция контуров | 🟠 Done with deviations | 2026-08-12 |
 | P0.13 | Юр-ревизия канона (RAG) | ⬜ Not started | — |
 | P0.14 | Извлечение практик FlexCRM + вердикты по пяти расхождениям | 🟠 Done with deviations | 1970-01-01 |
 | P0.15 | Пересборка roadmap волн + карта модулей + закрытие фазы ревизии | ⬜ Not started | — |
@@ -253,6 +253,9 @@ generated_by: task plan-views status
 | 2026-08-12 | opus/high | plan-run · routing-rejected · route evidence gap: ROUTE_LAUNCH_UNAVAILABLE (CODEX_THREAD_ID absent) — нет claude-code адаптера launch-provenance; продолжение по авторизации владельца, product work не начиналась |
 | 2026-08-12 | opus/high | plan-run · in-progress · — |
 | 2026-08-12 | opus/high | plan-run · closed-deviations · note сокращена; полный текст: journal.jsonl:17 |
+| 2026-08-12 | opus/high | plan-run · routing-rejected · route evidence gap: ROUTE_LAUNCH_UNAVAILABLE (CODEX_THREAD_ID absent) — нет claude-code адаптера launch-provenance; продолжение по авторизации владельца от 2026-08-12, product work не начиналась |
+| 2026-08-12 | opus/high | plan-run · in-progress · — |
+| 2026-08-12 | opus/high | plan-run · closed-deviations · 15 находок закрыты: инв. 127-137, машины допуска FSM-22/FSM-23, машина session в FSM-03, allowlist периметра, конечный retention, deny-by-default msg_policies. Протокол: findings/P0-p0.12-safety-isolation.md |
 
 ## Owner Gates
 
@@ -263,4 +266,5 @@ generated_by: task plan-views status
 - P0.9: known deviation
 - P0.10: known deviation
 - P0.11: known deviation
+- P0.12: known deviation
 - P0.14: known deviation
