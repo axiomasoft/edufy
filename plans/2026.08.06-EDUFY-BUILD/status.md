@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-08-13
-inputs_sha256: d2febcb6e376e544ff1e5c535e670bc4d5d2aeb31eb3a5e5bf0e8dd2e5e87419
+inputs_sha256: 2cbf32537a78a5fb4577f6c452dae185fd62b8f2b254008e9bbc70cfb77a0366
 generated_by: task plan-views status
 -->
 
@@ -24,7 +24,7 @@ generated_by: task plan-views status
 | Phase | Title | Items 🟢/всего | Status |
 |:--|:--|:--|:--|
 | P0 | Ревизия дизайн-канона Edufy v2 (114 находок) + консолидация планов | 4/16 | 🟠 Done with deviations |
-| P1 | Greenfield-снос legacy + модульный скелет `Modules/<Name>` + enforcement | 0/6 | ⬜ Not started |
+| P1 | Greenfield-снос legacy + модульный скелет `Modules/<Name>` + enforcement | 0/6 | 🟡 In progress |
 | P10 | W5/W6/W9: мессенджер на Chatom, соцсеть на SocKit, модерация, витрина, read-models | 0/9 | ⬜ Not started |
 | P11 | W10: база знаний `kb_` с наследованием | 0/6 | ⬜ Not started |
 | P12 | W11: контент-движок `cnt_`/`vid_` — схема, регуляторные поля, batch-пайплайн | 0/6 | ⬜ Not started |
@@ -65,7 +65,7 @@ generated_by: task plan-views status
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P1.1 | Greenfield-снос legacy: `app/**`, миграции, старые тесты, additive-guard и его CI-шаг | ⬜ Not started | — |
+| P1.1 | Greenfield-снос legacy: `app/**`, миграции, старые тесты, additive-guard и его CI-шаг | 🟠 Done with deviations | 2026-08-13 |
 | P1.2 | Модульный скелет `Modules/<Name>` (21 модуль) + PSR-4 + скаффолд `make:module` | ⬜ Not started | — |
 | P1.3 | Enforcement границ модулей: Deptrac (42 слоя) + arch-инструмент по вердикту P0.14(д) + CI | ⬜ Not started | — |
 | P1.4 | Platform-ядро: `TenantContext` + резолвер `set_` с каскадом и кэшем + FSM-порт + аудит-контур v2 | ⬜ Not started | — |
@@ -281,6 +281,11 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-08-13 | opus/high | plan-run · closed-deviations · note сокращена; полный текст: journal.jsonl:42 |
 | 2026-08-13 | opus/xhigh | plan-audit · audit-red · заход 2, вердикт RED |
 | 2026-08-13 | sonnet/low | plan-close · closed-deviations · AUDIT-CAP исход A: D227-D234, roadmap/OQ/54->56 сведены, фаза закрыта owner override D234 |
+| 2026-08-13 | sonnet/medium | plan-exec · in-progress · — |
+| 2026-08-13 | sonnet/medium | plan-exec · closed-deviations · Снос завершён GREEN; дифф вне Files (config/auth.php, tests/Unit/.gitkeep) — инвентарный пробел + бандлинг коммитов |
+| 2026-08-13 | sonnet/medium | plan-exec · in-progress · repair: attempt 1 terminal note не несла write-site-строку (регэксп-требование lint) |
+| 2026-08-13 | sonnet/medium | plan-exec · closed-deviations · Снос GREEN; дифф вне Files (config/auth.php инвентарный пробел, tests/Unit/.gitkeep); блок 1 расщепился на 2 коммита (git add pathspec)
+write-site: pre_mutation: allow · pre_final: allow |
 
 ## Owner Gates
 
@@ -296,3 +301,4 @@ write-site: pre_mutation: allow · pre_final: allow |
 - P0.14: known deviation
 - P0.15: known deviation
 - P0.16: known deviation
+- P1.1: known deviation

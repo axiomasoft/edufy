@@ -1,83 +1,85 @@
-# HANDOFF — 2026-08-13 — after P0
+# HANDOFF — 2026-08-13 — after P1.1
 
-**Next:** фаза `P0` закрыта `🟠 Done with deviations` через owner override `D234`
-(`AUDIT-CAP: P0` исход A) — второй adversarial-заход дал `RED`, репаир-бюджет
-исчерпан, владелец выбрал сдачу с названным долгом вместо третьего audit/repair.
-Находки 1–4 захода №2 перенесены в долговечные носители ДО закрытия (см. «Done» ниже).
-Следующий шаг — первый item фазы `P1` (`Exec = plan-exec`).
+**Next:** `P1.1` закрыт `🟠 Done with deviations` — снос завершён GREEN (все Validation-команды
+зелёные на итоговом дереве), но item-коммит несёт дифф вне `Files` (инвентарный пробел
+`research/04` §1 — `config/auth.php`, технический плейсхолдер `tests/Unit/.gitkeep`), а три
+смысловых блока по факту легли в три коммита неровно (первый блок довит вторым из-за частичного
+`git add`). Следующий шаг — `P1.2` (`Exec = plan-exec`, скаффолд 21 модуля).
 
 | Параметр | Значение |
 |:--|:--|
 | Batch | solo |
 | Model | sonnet |
-| Thinking | medium — снос по пофайловому периметру, решений нет, восстановимо из git (Routing `plan.md`:153) |
+| Thinking | medium — прескриптивный скаффолд по готовому ADR и карте, решений нет (Routing `plan.md`:154) |
 | Context | continue-root |
-| Суть | Снести legacy-код по пофайловому периметру (`research/04` §1, D19) — первая строка кода плана |
-| Команда | `/task:plan-exec 2026.08.06-EDUFY-BUILD P1.1` |
+| Суть | Скаффолдить `Modules/<Name>/src/{Domain,Application,Infrastructure,Presentation,Contracts}` для 21 модуля по `19_MODULE_MAP.md` и вердикту P0.14(а) |
+| Команда | `/task:plan-exec 2026.08.06-EDUFY-BUILD P1.2` |
 
 ```text
-/task:plan-exec 2026.08.06-EDUFY-BUILD P1.1
+/task:plan-exec 2026.08.06-EDUFY-BUILD P1.2
 ```
 
-**Done:** закрытие фазы `P0` (16/16 items терминальны) под `AUDIT-CAP`-исходом (A),
-владелец `D234`. Перед закрытием перенесены находки 1–4 второго захода аудита
-(`## Audit P0 — 2026-08-13 (заход №2)`) в долговечные носители:
+**Done:** `P1.1` — greenfield-снос legacy. Три коммита:
 
-1. **Находка 1 (roadmap ↔ факт P0.14).** `roadmap.md`:67/296 приведены к факту:
-   `P0.14` вынесла вердикт только по `OQ-8`; `OQ-18/19/25/26` вердикта не получили —
-   строки переписаны явно, ссылка на носители-D-записи добавлена.
-2. **Находка 2 (гейтящие OQ без носителя, класс дефекта).** Заведены D227–D233:
-   `OQ-19` (момент перехода на `agentools/sdk`), `OQ-25` (SocKit — целесообразность
-   ожидания), `OQ-26` (Chatom/Laravel 13 — донор), `OQ-27` (юр-ревьюер `kb_sources`,
-   гейт `G3`), `OQ-30` (держатель счёта batch-производства), `OQ-33` (тарифная модель
-   маркетплейса), `OQ-34` (биометрический контур, гейт `G-F`/`G4`). Карьер владельца
-   вырос с 10 до **17** открытых вопросов (`grep -c '^| D' open-questions.md` → 17).
-3. **Находка 3 (три долга transient-носителя).** Open risk «ссылки на `## Обсуждение`
-   в DoR семи фаз» и Open risk «`bundles/*.json` не верифицируемы» перенесены из
-   `handoff.md` в долговечный `## Phase Handoff` → «Открытые риски, переживающие фазу»
-   `phases/P0/P0.md` (пункты 5, 6). Третий долг («54» vs факт 56) не перенесён как
-   риск — устранён прямой правкой (см. п. 4).
-4. **Находка 4 (число 54 vs факт 56).** `plan.md`:151 и `:63`, Validation `P0.15`
-   (Code Guidance и Validation) — все вхождения «54» приведены к фактическому «56»
-   (`= 10+4+17+18+5+2`, D186+D193+D222).
+1. `8f7be0d` — удалён `app/{Actions,Dto,Enums,Exceptions,Guards,Http,Jobs,Models,Permissions,
+   Repositories,Roles,Services,Support}` (184 файла) + `MarkMissedLessonsCommand.php`;
+   `bootstrap/app.php`/`routes/{api,console}.php` НЕ вошли в этот коммит (частичный `git add` —
+   pathspec-ошибка на уже удалённом `app/Actions` оборвала остаток команды).
+2. `6fdd0d8` — снесены 57 миграций, 43 фабрики, `SubscriptionPlanSeeder.php` (`DatabaseSeeder::run()`
+   — пустое тело), 20 legacy-тестов `tests/Feature/**`/`tests/Unit/**`; добавлен единственный новый
+   файл `tests/Feature/HealthCheckTest.php` (`GET /up` → 200); довит недостающий дифф блока 1
+   (`bootstrap/app.php`, `routes/api.php`, `routes/console.php`).
+3. `c796711` — `config/az-guard.php` нейтрализован (`panels: []`, `models_namespace: ''`, импорт
+   `AppPanelProvider` снят); `config/edufy.php`/`config/subscriptionify.php` удалены;
+   `revoltify/subscriptionify` снят из `composer.json`/`composer.lock` через контейнер
+   (`make composer ARGS="remove revoltify/subscriptionify"`); additive-only guard
+   (`scripts/check-additive-migrations.sh` + CI-шаг) убран. **Инвентарный пробел** (не в `Files`
+   item'а): `config/auth.php` ссылался на снесённый `App\Models\User\User`
+   (`env('AUTH_MODEL', User::class)`) — валил Validation-grep; нейтрализован тем же паттерном, что
+   `az-guard.php` (комментарий «восстанавливает модуль Identity, фаза P2»). `tests/Unit/.gitkeep` —
+   технический плейсхолдер: `phpunit.xml` (канон, правит P1.6) декларирует testsuite `Unit` по
+   директории, которая после сноса физически исчезла (git не трекает пустые каталоги), и валила
+   `artisan test` до запуска любого теста.
 
-Owner override `D234` (`phase_close_gate(..., owner_decision="D234")` → `allow`)
-задокументирован как единственный легальный путь закрыть терминальную non-green фазу
-без третьего audit — политика `phase_audit_policy` в норме требовала
-`PHASE_AUDIT_REQUIRED_NON_GREEN`, а третий заход запрещён явно самим блоком
-`AUDIT-CAP`.
+**Docs:** не требуется — item не касается `docs/**`; гейт сохранности `bash
+scripts/check-carry-forward.sh` — GREEN до и после (156/156, 0 `MISSING`).
 
-**Docs:** не требуется — репаир правит только `plans/2026.08.06-EDUFY-BUILD/**`
-(decisions, roadmap.md, P0.md, P0.15.md, plan.md, open-questions.md); `docs/**` не
-тронут ни одной правкой (carve-out подтверждён `git show --stat` на дереве закрытия).
+**Remaining:** фаза `P1` — 5 items осталось (`P1.2`…`P1.6`), items строго последовательны по
+данным (P1.2 требует пустого дерева от P1.1 — получено).
 
-**Remaining:** фаза `P0` терминальна, items к исполнению в ней не осталось. Фазы
-P1–P15 стартуют по порядку `roadmap.md` § «Общая форма исполнения»; первый item —
-`P1.1`.
+**Sources of truth:** `phases/P1/P1.1.md` (ТЗ) · `phases/P1/P1.1.state.md` (проекция журнала,
+`🟠 Done with deviations`) · `journal.jsonl` (строки старт/финал этого attempt) ·
+`findings/P1.1-downstream-P1.5-*.md`, `findings/P1.1-downstream-P2.4-*.md` (downstream-гейт `green`)
+· коммиты `8f7be0d`/`6fdd0d8`/`c796711`.
 
-**Sources of truth:** `phases/P0/P0.md` §§ `Audit P0 — 2026-08-13` (оба захода) и
-`Phase Handoff` (17 открытых OQ, шесть открытых рисков) · `decisions/D227`…`D234` ·
-`open-questions.md` (17 открытых) · `roadmap.md`:67/296 (факт P0.14) ·
-`findings/P0.15-class-a-registry-outcomes.md` (56 позиций/60 строк) ·
-`journal.jsonl` (attempt 2 шести items + audit заход №2 + это закрытие).
-
-**Open risks (переживают закрытие фазы, полный список — `phases/P0/P0.md` §
-«Открытые риски, переживающие фазу»):**
-1. Адаптера `task/route_evidence_claude.py` не существует (D223) — инструментальный
-   долг `swissknifeman/packages/task`.
-2. Два модуля карты (`Tutoring`, `Library`) скаффолдятся пустыми (D219).
-3. `G9` не имеет носителя-item'а в плане (D220).
-4. Семнадцать открытых `OQ` владельца — срочность разная, см. `P0.md` п. 4.
-5. Ссылки на `## Обсуждение` остались в DoR семи фаз (13 строк) — механический долг,
-   адресат — ближайший заход, правящий эти фазы.
-6. `bundles/*.json` — вид устарел/`unresolvable_entry` у 16 из 16 items фазы —
-   адресат `plan-design`.
+**Open risks (переживают закрытие item, не фазы):**
+1. `config/auth.php` не был назван в инвентаре `research/04` §1 — та же категория (модель убрана
+   из конфига, требует восстановления модулем Identity в P2), что и уже известный `az-guard.php`;
+   стоит добавить строку в инвентарь при следующей правке `research/04`.
+2. `tests/Unit/.gitkeep` — временный артефакт до P1.6 (канон `phpunit.xml`/`Pest.php`); когда P1.6
+   переработает тестовую обвязку, решить, остаётся ли директория `tests/Unit` пустой нормой или
+   получает первый реальный юнит-тест.
+3. Коммит-гигиена: блок 1 расщепился на два коммита из-за частичного `git add` (pathspec-ошибка на
+   уже удалённом пути не прерывает сам `git rm`, но прерывает последующий `git add` тем же списком
+   путей) — process-отклонение, не material, зафиксировано в Known Deviations item'а.
+4. **plan-lint false-positive (не в Scope P1.1, инструментальный долг `swissknifeman/packages/task`).**
+   `plan_lint_checks/engine.py`:311 матчит `\[NEEDS CLARIFICATION` голым regex без учёта контекста —
+   ловит цитату маркера внутри DoR-чеклиста «Все `[NEEDS CLARIFICATION]` сняты (0 маркеров в фазе)»,
+   которая есть во ВСЕХ 17 файлах `phases/Pn/Pn.md` этого плана. WARN молчал, пока фаза `P1` была
+   `⬜ Not started`; переход в `🟡 In progress` (естественное следствие старта `P1.1`) впервые его
+   обнажил — то же самое произойдёт при старте первого item любой из оставшихся 14 нетронутых фаз.
+   `plan-lint --baseline HEAD` даёт `новых от рабочего дерева: 1` (WARN, не ERROR) — К не сведён к 0
+   по причине вне `Files` item'а (`P1.md` не в периметре, движок линтера — чужой пакет).
+   Ремедиация: regex нуждается в отрицательном контексте (обратные кавычки/цитата вокруг маркера,
+   либо соседство с «0 маркеров») — правка `plan_lint_checks/engine.py`/`common.py`, владелец
+   `swissknifeman/packages/task`, не этот план.
 
 **Workarounds/Deferred/Open questions:**
-**workarounds** — owner override `D234` применён для обхода `phase_audit_policy`
-(единственный легальный путь при исчерпанном audit-бюджете, задокументирован явно).
-**deferred** — Open risks 5, 6 выше (DoR-ссылки семи фаз · `bundles/*.json`); оба
-поимённо адресованы, ни один не растворён в прозе.
-**open_questions** — заведены семь: `OQ-19`, `OQ-25`, `OQ-26`, `OQ-27`, `OQ-30`,
-`OQ-33`, `OQ-34` (D227–D233). Ранее открытые `OQ-1`…`OQ-8`, `OQ-18`, `OQ-38`
-остаются открытыми. Итого **17**.
+**workarounds** — `setfacl -R -m u:33:rwX` на `composer.json`/`composer.lock`/`vendor/` для
+локального контейнера (uid `www-data`=33 не входит в группу владельца хоста) — реверсируемая
+ACL-правка окружения, не входит в `Files` item'а (инфраструктура, `docker/**` вне периметра); без
+неё `make composer ARGS="remove …"` падал на каждом шаге записи (`composer.json`, `installed.json`,
+удаление файлов пакета). Владельцу стоит решить, чинить ли это на уровне образа/`docker/Makefile`
+`perms`-цели.
+**deferred** — Open risks 1–3 выше.
+**open_questions** — нет новых.
