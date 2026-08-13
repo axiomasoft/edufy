@@ -6,7 +6,7 @@
 
 | Путь | Назначение |
 |:--|:--|
-| `plan.md` | мастер-план: Meta (`Design Passes 3/3`, PostgreSQL 16), Context, Rules, §3 Routing, Status Board 16 фаз / 112 items, D-лог D1–D196, `## Обсуждение` (48 развилок) |
+| `plan.md` | мастер-план: Meta (`Design Passes 3/3`, PostgreSQL 16), Context, Rules, §3 Routing, Status Board 16 фаз / 112 items, D-лог D1–D196. **48 развилок при миграции в Layout v2 переехали в `decisions/legacy-discussion.md`** — секции `## Обсуждение` в `plan.md` больше нет |
 | `phases/P0.md` | фаза ревизии канона — детализирована, 16 items (P0.16 — ревизия API-спеки, D189) |
 | `phases/P1.md` | greenfield-снос + модульный скелет + enforcement — детализирована, 6 items |
 | `phases/P2.md` | W1 + WD-1: identity, двухзерновые членства, инвариант-слой первым — детализирована, 6 items |

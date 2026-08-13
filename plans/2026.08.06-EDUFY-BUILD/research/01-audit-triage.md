@@ -66,12 +66,17 @@ sources:
 ```bash
 python3 - <<'EOF'
 import re, collections
-s = open('plans/2026.08.06-EDUFY-BUILD/research/01-audit-triage.md', encoding='utf-8').read()
-sec = s.split('## 3.')[1].split('## 4.')[0]
-rows = [l for l in sec.split('\n') if re.match(r'^\|\s*F-\d+\s*\|', l)]
+path = 'plans/2026.08.06-EDUFY-BUILD/research/01-audit-triage.md'
+lines = open(path, encoding='utf-8').read().split('\n')
+# Границы §3 берём по СТРОКЕ-ЗАГОЛОВКУ (^## 3.), а не по подстроке '## 3.':
+# подстрока встречается и внутри этого сниппета, поэтому старая форма отдавала код-блок.
+start = next(i for i, l in enumerate(lines) if re.match(r'^## 3\.', l))
+end = next(i for i, l in enumerate(lines) if i > start and re.match(r'^## 4\.', l))
+rows = [l for l in lines[start:end] if re.match(r'^\|\s*F-\d+\s*\|', l)]
 ids = [re.match(r'^\|\s*(F-\d+)', l).group(1) for l in rows]
 d = collections.Counter('✅' if '✅' in l else '🟠' if '🟠' in l else '🟡' if '🟡' in l else 'нет' for l in rows)
 print(len(rows), len(set(ids)), d)
+# ожидается: 114 114 Counter({'✅': 102, '🟠': 8, '🟡': 4})
 EOF
 ```
 

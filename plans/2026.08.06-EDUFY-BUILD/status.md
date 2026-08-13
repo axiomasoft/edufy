@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-08-13
-inputs_sha256: 99647a934ee7b18117bb6da0f69120aafa5e88aa556cf25f95abaa3b4c32824b
+inputs_sha256: 2d8ce3544db1ce6ced4291361924a6dc833d6e980e2a1d69589f007ca1b9b3a6
 generated_by: task plan-views status
 -->
 
@@ -23,7 +23,7 @@ generated_by: task plan-views status
 
 | Phase | Title | Items 🟢/всего | Status |
 |:--|:--|:--|:--|
-| P0 | Ревизия дизайн-канона Edufy v2 (114 находок) + консолидация планов | 4/16 | 🟡 In progress |
+| P0 | Ревизия дизайн-канона Edufy v2 (114 находок) + консолидация планов | 4/16 | 🟠 Done with deviations |
 | P1 | Greenfield-снос legacy + модульный скелет `Modules/<Name>` + enforcement | 0/6 | ⬜ Not started |
 | P10 | W5/W6/W9: мессенджер на Chatom, соцсеть на SocKit, модерация, витрина, read-models | 0/9 | ⬜ Not started |
 | P11 | W10: база знаний `kb_` с наследованием | 0/6 | ⬜ Not started |
@@ -53,12 +53,12 @@ generated_by: task plan-views status
 | P0.7 | Дыры домена I: контингент и аттестация | 🟠 Done with deviations | 1970-01-01 |
 | P0.8 | Дыры домена II: организация учебного процесса | 🟢 Done | 1970-01-01 |
 | P0.9 | Контракт доменных событий + transactional outbox + границы модулей | 🟠 Done with deviations | 1970-01-01 |
-| P0.10 | Мультитенантность, иерархия `set_`, слияние AI-контуров | 🟠 Done with deviations | 2026-08-12 |
-| P0.11 | Enforcement-реестр инвариантов: носители + достройка 1–73 | 🟠 Done with deviations | 2026-08-12 |
-| P0.12 | Безопасность и изоляция контуров | 🟠 Done with deviations | 2026-08-12 |
-| P0.13 | Юр-ревизия канона (RAG) | 🟠 Done with deviations | 2026-08-12 |
+| P0.10 | Мультитенантность, иерархия `set_`, слияние AI-контуров | 🟠 Done with deviations | 2026-08-13 |
+| P0.11 | Enforcement-реестр инвариантов: носители + достройка 1–73 | 🟠 Done with deviations | 2026-08-13 |
+| P0.12 | Безопасность и изоляция контуров | 🟠 Done with deviations | 2026-08-13 |
+| P0.13 | Юр-ревизия канона (RAG) | 🟠 Done with deviations | 2026-08-13 |
 | P0.14 | Извлечение практик FlexCRM + вердикты по пяти расхождениям | 🟠 Done with deviations | 1970-01-01 |
-| P0.15 | Пересборка roadmap волн + карта модулей + закрытие фазы ревизии | ⬜ Not started | 2026-08-13 |
+| P0.15 | Пересборка roadmap волн + карта модулей + закрытие фазы ревизии | 🟠 Done with deviations | 2026-08-13 |
 | P0.16 | Ревизия API-спеки канона: снос мёртвого as-is-слоя + объявление периметра презентационного слоя | 🟠 Done with deviations | 2026-08-13 |
 
 ## Phase P1
@@ -265,6 +265,20 @@ generated_by: task plan-views status
 | 2026-08-13 | opus/high | plan-run · routing-rejected · ROUTE-UNVERIFIABLE: ROUTE_LAUNCH_UNAVAILABLE (CODEX_THREAD_ID absent, нет claude-code адаптера); pre_mutation block:ROUTE_UNDERSHOOT от unknown-осей. Владелец 2026-08-13 отказал в продолжении: фикс — task.route_evidence_claude. Product work не начиналась. |
 | 2026-08-13 | opus/high | plan-run · in-progress · — |
 | 2026-08-13 | opus/high | plan-run · closed-deviations · Roadmap пересобран BC-0..BC-14+BC-НФ (F-66), 46/46 дельт приписаны; as-is снят у M7/M9/M11 с вердиктами (F-63); нефункц. фундамент разведён, гейт G9 (F-16); реестр класса A 56/56; 114/114 исходов ревизии; фаза P0 закрыта. Item-коммит 6a0d523 |
+| 2026-08-13 | opus/xhigh | plan-audit · audit-red · заход 1, вердикт RED |
+| 2026-08-13 | opus/high | plan-run · in-progress · — |
+| 2026-08-13 | opus/high | plan-run · in-progress · — |
+| 2026-08-13 | opus/high | plan-run · in-progress · — |
+| 2026-08-13 | opus/high | plan-run · in-progress · — |
+| 2026-08-13 | opus/high | plan-run · in-progress · — |
+| 2026-08-13 | opus/high | plan-run · closed-deviations · note сокращена; полный текст: journal.jsonl:36 |
+| 2026-08-13 | opus/high | plan-run · closed-deviations · note сокращена; полный текст: journal.jsonl:37 |
+| 2026-08-13 | opus/high | plan-run · closed-deviations · 15 находок закрыты: инв. 127-137, машины допуска FSM-22/FSM-23, машина session в FSM-03, allowlist периметра, конечный retention, deny-by-default msg_policies. Протокол: findings/P0-p0.12-safety-isolation.md
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-08-13 | opus/high | plan-run · closed-deviations · note сокращена; полный текст: journal.jsonl:39 |
+| 2026-08-13 | opus/high | plan-run · closed-deviations · note сокращена; полный текст: journal.jsonl:40 |
+| 2026-08-13 | opus/high | plan-run · in-progress · — |
+| 2026-08-13 | opus/high | plan-run · closed-deviations · note сокращена; полный текст: journal.jsonl:42 |
 
 ## Owner Gates
 
@@ -278,4 +292,5 @@ generated_by: task plan-views status
 - P0.12: known deviation
 - P0.13: known deviation
 - P0.14: known deviation
+- P0.15: known deviation
 - P0.16: known deviation
