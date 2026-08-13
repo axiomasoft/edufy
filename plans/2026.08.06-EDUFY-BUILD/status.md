@@ -2,8 +2,8 @@
 projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
-through: 2026-08-12
-inputs_sha256: 4a15c5c70ea2f2716ee822ea70a7cd779d6f385f316e60de677bde703426400b
+through: 2026-08-13
+inputs_sha256: 342491a9b18a3003280a0b23d85cb03827932f947b5e41b6ed91494b7acf2b71
 generated_by: task plan-views status
 -->
 
@@ -17,7 +17,7 @@ generated_by: task plan-views status
 |:--|:--|
 | Version | 0.18.0 |
 | Status | 🟡 In progress |
-| Last Updated | 2026-08-12 |
+| Last Updated | 2026-08-13 |
 
 ## 4. Phase Index & Status Board
 
@@ -59,7 +59,7 @@ generated_by: task plan-views status
 | P0.13 | Юр-ревизия канона (RAG) | 🟠 Done with deviations | 2026-08-12 |
 | P0.14 | Извлечение практик FlexCRM + вердикты по пяти расхождениям | 🟠 Done with deviations | 1970-01-01 |
 | P0.15 | Пересборка roadmap волн + карта модулей + закрытие фазы ревизии | ⬜ Not started | — |
-| P0.16 | Ревизия API-спеки канона: снос мёртвого as-is-слоя + объявление периметра презентационного слоя | ⬜ Not started | — |
+| P0.16 | Ревизия API-спеки канона: снос мёртвого as-is-слоя + объявление периметра презентационного слоя | 🟠 Done with deviations | 2026-08-13 |
 
 ## Phase P1
 
@@ -259,6 +259,9 @@ generated_by: task plan-views status
 | 2026-08-12 | opus/high | plan-run · routing-rejected · route evidence gap: ROUTE_LAUNCH_UNAVAILABLE (CODEX_THREAD_ID absent) — нет claude-code адаптера launch-provenance; продолжение по авторизации владельца от 2026-08-12, product work не начиналась |
 | 2026-08-12 | opus/high | plan-run · in-progress · — |
 | 2026-08-12 | opus/high | plan-run · closed-deviations · note сокращена; полный текст: journal.jsonl:23 |
+| 2026-08-13 | sonnet/high | plan-run · routing-rejected · route evidence gap: ROUTE_LAUNCH_UNAVAILABLE (CODEX_THREAD_ID absent) — нет claude-code адаптера launch-provenance; продолжение по авторизации владельца от 2026-08-13, product work не начиналась |
+| 2026-08-13 | sonnet/high | plan-run · in-progress · — |
+| 2026-08-13 | sonnet/high | plan-run · closed-deviations · note сокращена; полный текст: journal.jsonl:26 |
 
 ## Owner Gates
 
@@ -272,3 +275,4 @@ generated_by: task plan-views status
 - P0.12: known deviation
 - P0.13: known deviation
 - P0.14: known deviation
+- P0.16: known deviation
