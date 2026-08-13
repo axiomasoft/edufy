@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-08-13
-inputs_sha256: 2d8ce3544db1ce6ced4291361924a6dc833d6e980e2a1d69589f007ca1b9b3a6
+inputs_sha256: d2febcb6e376e544ff1e5c535e670bc4d5d2aeb31eb3a5e5bf0e8dd2e5e87419
 generated_by: task plan-views status
 -->
 
@@ -279,6 +279,8 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-08-13 | opus/high | plan-run · closed-deviations · note сокращена; полный текст: journal.jsonl:40 |
 | 2026-08-13 | opus/high | plan-run · in-progress · — |
 | 2026-08-13 | opus/high | plan-run · closed-deviations · note сокращена; полный текст: journal.jsonl:42 |
+| 2026-08-13 | opus/xhigh | plan-audit · audit-red · заход 2, вердикт RED |
+| 2026-08-13 | sonnet/low | plan-close · closed-deviations · AUDIT-CAP исход A: D227-D234, roadmap/OQ/54->56 сведены, фаза закрыта owner override D234 |
 
 ## Owner Gates
 
