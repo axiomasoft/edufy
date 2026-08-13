@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-08-13
-inputs_sha256: 342491a9b18a3003280a0b23d85cb03827932f947b5e41b6ed91494b7acf2b71
+inputs_sha256: 99647a934ee7b18117bb6da0f69120aafa5e88aa556cf25f95abaa3b4c32824b
 generated_by: task plan-views status
 -->
 
@@ -58,7 +58,7 @@ generated_by: task plan-views status
 | P0.12 | Безопасность и изоляция контуров | 🟠 Done with deviations | 2026-08-12 |
 | P0.13 | Юр-ревизия канона (RAG) | 🟠 Done with deviations | 2026-08-12 |
 | P0.14 | Извлечение практик FlexCRM + вердикты по пяти расхождениям | 🟠 Done with deviations | 1970-01-01 |
-| P0.15 | Пересборка roadmap волн + карта модулей + закрытие фазы ревизии | ⬜ Not started | — |
+| P0.15 | Пересборка roadmap волн + карта модулей + закрытие фазы ревизии | ⬜ Not started | 2026-08-13 |
 | P0.16 | Ревизия API-спеки канона: снос мёртвого as-is-слоя + объявление периметра презентационного слоя | 🟠 Done with deviations | 2026-08-13 |
 
 ## Phase P1
@@ -262,6 +262,9 @@ generated_by: task plan-views status
 | 2026-08-13 | sonnet/high | plan-run · routing-rejected · route evidence gap: ROUTE_LAUNCH_UNAVAILABLE (CODEX_THREAD_ID absent) — нет claude-code адаптера launch-provenance; продолжение по авторизации владельца от 2026-08-13, product work не начиналась |
 | 2026-08-13 | sonnet/high | plan-run · in-progress · — |
 | 2026-08-13 | sonnet/high | plan-run · closed-deviations · note сокращена; полный текст: journal.jsonl:26 |
+| 2026-08-13 | opus/high | plan-run · routing-rejected · ROUTE-UNVERIFIABLE: ROUTE_LAUNCH_UNAVAILABLE (CODEX_THREAD_ID absent, нет claude-code адаптера); pre_mutation block:ROUTE_UNDERSHOOT от unknown-осей. Владелец 2026-08-13 отказал в продолжении: фикс — task.route_evidence_claude. Product work не начиналась. |
+| 2026-08-13 | opus/high | plan-run · in-progress · — |
+| 2026-08-13 | opus/high | plan-run · closed-deviations · Roadmap пересобран BC-0..BC-14+BC-НФ (F-66), 46/46 дельт приписаны; as-is снят у M7/M9/M11 с вердиктами (F-63); нефункц. фундамент разведён, гейт G9 (F-16); реестр класса A 56/56; 114/114 исходов ревизии; фаза P0 закрыта. Item-коммит 6a0d523 |
 
 ## Owner Gates
 
