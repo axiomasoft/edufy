@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Guards\AppPanelProvider;
 use AzGuard\Models\DirectGrant;
 use AzGuard\Models\ModelHasScope;
 use AzGuard\Models\Role;
@@ -16,7 +15,8 @@ return [
         'direct_grant' => DirectGrant::class,
     ],
 
-    'models_namespace' => 'App\\Models\\',
+    // Пусто до восстановления модуля Identity (фаза P2).
+    'models_namespace' => '',
 
     'table_names' => [
         'roles' => 'roles',
@@ -34,9 +34,7 @@ return [
 
     // Панели AzGuard (группировка прав). Пока одна — app (ученик/учитель/родитель).
     // Админ/министерство панели добавим вместе с Filament-UI отдельной задачей.
-    'panels' => [
-        AppPanelProvider::class,
-    ],
+    'panels' => [],
 
     'default_panel' => 'app',
 

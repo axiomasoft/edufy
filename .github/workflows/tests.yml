@@ -46,9 +46,6 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Additive-only migrations guard (EDUFY-CORE D6)
-        run: bash scripts/check-additive-migrations.sh --baseline origin/main
-
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:

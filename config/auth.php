@@ -1,7 +1,5 @@
 <?php
 
-use App\Models\User\User;
-
 return [
 
     /*
@@ -64,7 +62,8 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            'model' => env('AUTH_MODEL', User::class),
+            // Дефолт снят greenfield-сносом; восстанавливает модуль Identity (фаза P2).
+            'model' => env('AUTH_MODEL'),
         ],
 
         // 'users' => [
