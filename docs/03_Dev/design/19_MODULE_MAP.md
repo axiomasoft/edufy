@@ -48,8 +48,8 @@ moved-from: plans/EDUFY-2/root/10_design/19_MODULE_MAP.md
 | `Contingent` | `contingent` | членства и движение контингента: staff-членства, класс- и школа-enrollments (двухзерновая модель, инв. 91–96), переводы/академразрывы (FSM-01..FSM-10), верификация учителя (FSM-20) | M0 (членства) + §B | `idt_school_staff`, `idt_student_enrollments` (№22), `idt_school_enrollments` (№11), `idt_student_transfers` (№12), `idt_enrollment_leaves` (№13), `idt_staff_verifications` (P3) | statecraft (через Platform) | Platform, Identity, SchoolOrg |
 | `Timetable` | `timetable` | недельная сетка, замены/переносы, вторая смена, материализация сетка→сессии | M2 | `sch_*` | — | Platform, Identity, SchoolOrg |
 | `Journal` | `journal` | журнал/дневник: уроки-сессии, оценки/шкалы/итоговые, посещаемость, поведение, ДЗ-поток, споры по оценке | M3 | `jrn_*` (ИСКЛЮЧЕНИЯ: `jrn_parent_digest`, `jrn_school_analytics_daily` → Analytics), `lsn_assignments` (as-is ДЗ-ветка) | — | Platform, Identity, SchoolOrg, Timetable, Contingent, AiCore, Files |
-| `Clubs` | `clubs` | секции first-class (§A т.4): клубы, руководители, членства (инв. 85–90), сетка/занятия/посещаемость секций | §A (DP-11; в M-нумерацию не входит) | `org_clubs` (№5), `org_club_staff` (№6), `org_club_members` (№7), `org_club_schedules` (№8), `org_club_sessions` (№9), `org_club_attendance` (№10) | statecraft (через Platform) | Platform, Identity, SchoolOrg, Contingent, Social |
-| `Government` | `gov` | министерский контур (§C): реестр министерств, членство чиновника, история подчинения школ, read-only витрины `gov_` (инв. 80–84 — изоляция) | §C (DP-10; вне M-нумерации) | `org_ministries`, `org_school_ministry_history` (№2), `idt_ministry_staff` (№1), `gov_ministry_school_stats_daily` (№3), `gov_school_contingent_snapshots` (№4) | — | Platform, Identity, SchoolOrg, Contingent, Analytics |
+| `Clubs` | `clubs` | секции first-class (§A т.4): клубы, руководители, членства (инв. 85–90), сетка/занятия/посещаемость секций | **§A (DP-11; в M-нумерацию НЕ входит — норма, P0.15/D91 H-13)**: «M12» в `Database_Schema (Edufy).md` §3.15 было ошибкой — номер M12 занят контент-движком по `01_CONCEPT.md` §4 и «сквозными контурами» по `05_CAPABILITY_MAP.md`; третьего значения у номера быть не может. Якорь §3.15 исправлен тем же item'ом | `org_clubs` (№5), `org_club_staff` (№6), `org_club_members` (№7), `org_club_schedules` (№8), `org_club_sessions` (№9), `org_club_attendance` (№10) | statecraft (через Platform) | Platform, Identity, SchoolOrg, Contingent, Social |
+| `Government` | `gov` | министерский контур (§C): реестр министерств, **реестр регионов**, членство чиновника, история подчинения школ, read-only витрины `gov_` (инв. 80–84 — изоляция) | §C (DP-10; вне M-нумерации) | `org_ministries`, **`org_regions`** (P0.15/D154 — прежде карта владельца не назначала вовсе; признак назначения: единственный потребитель домена, взаимный FK `org_regions ↔ org_ministries` разрывается ALTER-миграцией внутри ОДНОГО модуля), `org_school_ministry_history` (№2), `idt_ministry_staff` (№1), `idt_ministry_staff_verifications`, `gov_ministry_school_stats_daily` (№3), `gov_school_contingent_snapshots` (№4) | — | Platform, Identity, SchoolOrg, Contingent, Analytics |
 | `Social` | `social` | соцсеть на SocKit (спека 16): tenant/actor/contour-резолюция, floor-конфиг, `soc_post_meta`, promotion закрытое→публичное | M5 | `soc_post_meta` (P4; легаси `soc_*` DP-05 умирает — 16 §5.1) | **SocKit** | Platform, Identity, SchoolOrg, Contingent, Moderation, AiCore |
 | `Messenger` | `messenger` | мессенджер на Chatom (спека 17, D14): панель `school_messenger`, `MessengerGate` (msg_policies ДО Chatom API), holding queue, bridge-inbox SocKit-событий | M4 (`msg_`-часть) | `msg_policies`, `msg_channel_meta`, `msg_moderation_records`, `msg_held_messages`, `msg_bridge_events` (легаси `msg_*` умирает — 17 §7) | **Chatom** | Platform, Identity, Contingent, Moderation, Social |
 | `Moderation` | `moderation` | единый модерационный контур (спека 18): PrescreenGate поверх ModKit, очередь HELD/resolution, жалобы/санкции/апелляции (FSM-21), кризис-поток (сигнал → AiCore) | M4 (`mod_`-часть) + сквозная safety | `mod_reports` (№25 — морф `mkt_listings`), `mod_sanctions`, `mod_appeals` (P3) | **ModKit** | Platform, Identity, AiCore, Files |
@@ -100,7 +100,7 @@ tests» ADR §Обязательства п. 6 было адресовано «W
     {"name": "Identity", "module_short": "identity", "namespace": "Identity\\", "path": "Modules/Identity/src/", "depends_on": ["Platform"], "owns_prefixes": [], "owns_tables": ["users", "idt_student_profiles", "idt_parent_links", "idt_consents"], "not_owned": [], "packages": ["AzGuard"]},
     {"name": "Files", "module_short": "files", "namespace": "Files\\", "path": "Modules/Files/src/", "depends_on": ["Platform", "Identity"], "owns_prefixes": ["att_"], "owns_tables": [], "not_owned": [], "packages": []},
     {"name": "Billing", "module_short": "billing", "namespace": "Billing\\", "path": "Modules/Billing/src/", "depends_on": ["Platform", "Identity"], "owns_prefixes": ["bil_"], "owns_tables": [], "not_owned": [], "packages": ["Tariffler"]},
-    {"name": "SchoolOrg", "module_short": "schoolorg", "namespace": "SchoolOrg\\", "path": "Modules/SchoolOrg/src/", "depends_on": ["Platform", "Identity"], "owns_prefixes": ["org_"], "owns_tables": [], "not_owned": ["org_clubs", "org_club_staff", "org_club_members", "org_club_schedules", "org_club_sessions", "org_club_attendance", "org_ministries", "org_school_ministry_history"], "packages": []},
+    {"name": "SchoolOrg", "module_short": "schoolorg", "namespace": "SchoolOrg\\", "path": "Modules/SchoolOrg/src/", "depends_on": ["Platform", "Identity"], "owns_prefixes": ["org_"], "owns_tables": [], "not_owned": ["org_clubs", "org_club_staff", "org_club_members", "org_club_schedules", "org_club_sessions", "org_club_attendance", "org_club_staff_verifications", "org_ministries", "org_regions", "org_school_ministry_history"], "packages": []},
     {"name": "AiCore", "module_short": "aicore", "namespace": "AiCore\\", "path": "Modules/AiCore/src/", "depends_on": ["Platform", "Identity", "Billing"], "owns_prefixes": ["tch_"], "owns_tables": ["ai_agents", "ai_tasks", "ai_task_payloads", "ai_crisis_events", "ai_sessions", "ai_vlm_results"], "not_owned": [], "packages": ["AgenTools", "Loqum", "ControLLM"]},
     {"name": "Library", "module_short": "library", "namespace": "Library\\", "path": "Modules/Library/src/", "depends_on": ["Platform", "Files"], "owns_prefixes": ["lib_"], "owns_tables": [], "not_owned": [], "packages": []},
     {"name": "Contingent", "module_short": "contingent", "namespace": "Contingent\\", "path": "Modules/Contingent/src/", "depends_on": ["Platform", "Identity", "SchoolOrg"], "owns_prefixes": [], "owns_tables": ["idt_school_staff", "idt_student_enrollments", "idt_school_enrollments", "idt_student_transfers", "idt_enrollment_leaves", "idt_staff_verifications"], "not_owned": [], "packages": []},
@@ -115,7 +115,7 @@ tests» ADR §Обязательства п. 6 было адресовано «W
     {"name": "Showcase", "module_short": "showcase", "namespace": "Showcase\\", "path": "Modules/Showcase/src/", "depends_on": ["Platform", "Identity", "SchoolOrg", "Social", "Files"], "owns_prefixes": ["pub_"], "owns_tables": [], "not_owned": [], "packages": []},
     {"name": "ContentStudio", "module_short": "studio", "namespace": "ContentStudio\\", "path": "Modules/ContentStudio/src/", "depends_on": ["Platform", "Library", "AiCore", "Files"], "owns_prefixes": ["kb_", "cnt_", "vid_"], "owns_tables": [], "not_owned": [], "packages": []},
     {"name": "Analytics", "module_short": "analytics", "namespace": "Analytics\\", "path": "Modules/Analytics/src/", "depends_on": ["Platform", "Identity", "SchoolOrg", "Contingent", "Journal", "Clubs", "Tutoring"], "owns_prefixes": [], "owns_tables": ["jrn_parent_digest", "jrn_school_analytics_daily", "parent_dashboards"], "not_owned": [], "packages": []},
-    {"name": "Government", "module_short": "gov", "namespace": "Government\\", "path": "Modules/Government/src/", "depends_on": ["Platform", "Identity", "SchoolOrg", "Contingent", "Analytics"], "owns_prefixes": ["gov_"], "owns_tables": ["org_ministries", "org_school_ministry_history", "idt_ministry_staff"], "not_owned": [], "packages": []},
+    {"name": "Government", "module_short": "gov", "namespace": "Government\\", "path": "Modules/Government/src/", "depends_on": ["Platform", "Identity", "SchoolOrg", "Contingent", "Analytics"], "owns_prefixes": ["gov_"], "owns_tables": ["org_ministries", "org_regions", "org_school_ministry_history", "idt_ministry_staff", "idt_ministry_staff_verifications"], "not_owned": [], "packages": []},
     {"name": "Notifications", "module_short": "notify", "namespace": "Notifications\\", "path": "Modules/Notifications/src/", "depends_on": ["Platform"], "owns_prefixes": ["ntf_"], "owns_tables": ["notifications"], "not_owned": [], "packages": []}
   ]
 }
@@ -225,6 +225,24 @@ flowchart TD
     Notifications -. события .-> Messenger
     Notifications -. события .-> Moderation
 ```
+
+> ⚠ **Привязка профиля обучения к материалам — ребро НЕ заводится, порт инвертирован**
+> (`P0.15`, 2026-08-13, D137). Предмет: `idt_knowledge_map.kb_topic_id uuid? → kb_topics`
+> (`ON DELETE SET NULL`) — таблица принадлежит `AiCore`, цель FK — `ContentStudio`.
+> **D137 объявлял «появляется ребро `AiCore → ContentStudio\Contracts`, обратного ребра
+> нет».** Обратное ребро **есть**: `ContentStudio → AiCore` существует в реестре §1.1 с
+> момента заморозки (`ContentStudio` вызывает `AgentRunner` на каждой генерации).
+> Прямое исполнение буквы D137 создало бы **цикл** в DAG, который §2 объявляет ацикличным,
+> и первый же прогон arch-теста «рёбра ruleset ⊆ depends_on» покраснел бы.
+>
+> **Нормативная форма — инверсия зависимости (порт объявляет ПОТРЕБИТЕЛЬ).** Интерфейс
+> `AiCore\Contracts\TopicResolutionPort` объявляется **внутри `AiCore`** как требуемый
+> порт; адаптер, его реализующий, поставляет `ContentStudio` — то есть направление
+> импорта остаётся `ContentStudio → AiCore`, единственное и уже объявленное. Миграция
+> колонки физически размещается в `Modules/AiCore` (владелец таблицы), путь записи —
+> сервис профиля `AiCore`. Свойство «карта не несёт ребра `AiCore → ContentStudio`»
+> сохраняется как **тестируемое**: появление такого ребра в `deptrac.yaml` есть нарушение,
+> а не расширение. Расхождение с буквой D137 названо здесь, а не исполнено молча.
 
 Для читаемости на графе опущены: рёбра `* → Platform` (зависимость всех),
 большинство рёбер `* → Identity`/`* → Files` (ядро-сервисы) и часть
@@ -392,6 +410,63 @@ Contingent; `mod_appeals` → Moderation; координатор-таблицы 
 соответствующих FSM (§4); host-таблицы P4 — `soc_post_meta` → Social;
 `msg_channel_meta`/`msg_moderation_records`/`msg_held_messages`/
 `msg_bridge_events` → Messenger. Сирот нет.
+
+**Дельты 27–46 (ревизия канона `P0.7`/`P0.8`, `delta-schema-v2.md` §1.4/§1.5) — владельцы**
+(дописано `P0.15`, 2026-08-13; реестр вырос с 26 до 46 позиций): №27 `idt_enrollment_orders`,
+№28 `idt_education_documents`, №34–36 (условный перевод, `left_reason`, приказы) → **Contingent**;
+№29–32 `jrn_academic_debts`/`jrn_academic_debt_attempts`/`jrn_gia_admissions`/`jrn_gia_results`
+→ **Journal** (носители аттестации; координация переходов — Contingent, §4); №33
+`jrn_absence_episodes`, №37 `jrn_attendance` (крюк эпизода) → **Journal**; №38 кадровые
+атрибуты `idt_school_staff` → **Contingent**, реквизиты снапшота ОО-1 → **Government**;
+№39 `org_terms`, №40 `org_calendar_days`, №45 `org_school_events`/`org_school_event_participants`
+→ **SchoolOrg**; №41 `org_class_groups` (обобщение), №42 `idt_class_subjects` → **SchoolOrg**;
+№43 `sch_timetable_entries`, №46 инв. 13/14 + `sch.room_overlap_check_mode` → **Timetable**;
+№44 `jrn_class_sessions` → **Journal** (таблицу создаёт волна `BC-2` через write-фасад
+`Journal\Contracts`, D36 — владелец и создатель различаются осознанно). Сирот нет: 46/46.
+
+## 5.1 Волна-производитель каждого модуля (P0.15, 2026-08-13)
+
+> **Зачем.** Карта отвечала на вопрос «кто владеет таблицей», но не на вопрос «какая волна
+> её создаёт». После пересборки волн по bounded context'ам
+> (`30_roadmap/01_IMPL_ROADMAP.md` §0-Р2.1) ответ становится однозначным, и обе стороны
+> обязаны совпадать: модуль без волны-производителя = capability без исполнителя (класс
+> дефекта F-63/F-66), волна без модуля-владельца = таблица без права записи.
+
+| Модуль | Волна-производитель | Фаза плана `2026.08.06-EDUFY-BUILD` |
+|:--|:--|:--|
+| `Platform` | `BC-0` | P1 |
+| `Identity` · `SchoolOrg` | `BC-1` | P2 |
+| `Contingent` | `BC-1` (зёрна членства) → `BC-5` (переходы) | P2 → P6 |
+| `Timetable` | `BC-2` | P3 |
+| `Journal` | `BC-2` (`jrn_class_sessions` + фасад) → `BC-3` (остальное) | P3 → P4 |
+| `Files` · `Notifications` | `BC-4` | P5 |
+| `Clubs` | `BC-6` | P7 |
+| `AiCore` | `BC-7` (batch-контур) → `BC-14` (интерактивные носители) | P8 → P14 |
+| `Billing` | `BC-8` | P9 |
+| `Messenger` · `Social` · `Moderation` · `Showcase` · `Analytics` | `BC-9` | P10 |
+| `ContentStudio` | `BC-10` (`kb_`) → `BC-11` (`cnt_`/`vid_`) | P11 → P12 |
+| `Government` | `BC-12` | P13 (B-GOV) |
+| `Marketplace` | `BC-13` | P13 (B-MKT) |
+| **`Tutoring`** | **волны нет в периметре плана** | — |
+| **`Library`** | **волны нет в периметре плана** | — |
+
+**Два модуля реестра §1.1 остаются без волны-производителя, и это заявленная граница, а не
+пропуск** (вердикты `P0.15`/F-63, `01_IMPL_ROADMAP.md` §0-Р2.3/§0-Р2.6):
+
+- **`Tutoring`** — домен `tut_*`/`crs_*`/`lsn_*` (кроме `lsn_assignments` → Journal) вне
+  MVP: интерактив целиком отнесён приоритетом владельца **D32** в фазу P14, а сама фаза
+  trigger-gated (D182). Модуль **скаффолдится пустым** волной `BC-0` и остаётся объявленным
+  в реестре — это нужно, чтобы arch-тест «карта == PSR-4 == слои» не краснел непокрытым
+  токеном и чтобы будущая волна не заводила модуль мимо карты.
+- **`Library`** — домен `lib_*` вне MVP: единственный потребитель (`Tutoring`) вне периметра,
+  наполнение корпуса заблокировано гейтом **G3**. Скаффолдится пустым на тех же основаниях.
+  Ребро `ContentStudio → Library` (§2 DAG) остаётся **объявленным, но не нагруженным**: ни
+  одного вызова через него в периметре плана нет (D142 W10-10).
+
+Пустой модуль в реестре — не мёртвый код: `Modules/Tutoring/src/` и `Modules/Library/src/`
+содержат только `Contracts/`-заготовку своего bounded context'а. Удалять их из реестра
+запрещено: удаление сняло бы Deptrac-слой, и первый же импорт их внутренностей чужим модулем
+прошёл бы ревью незамеченным (сценарий отказа F-55).
 
 ## 6. Кандидаты на выделение (Rule of Three — факты, без решения)
 

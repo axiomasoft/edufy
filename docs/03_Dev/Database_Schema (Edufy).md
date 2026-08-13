@@ -2940,7 +2940,7 @@ ALTER TABLE mod_reports ADD CONSTRAINT mod_reports_type_fk
 | `id` | uuid | PK |
 | `sanction_id` | uuid | → mod_sanctions |
 | `submitted_by` | uuid | → users |
-| `status` | string(15) | носитель машины `appeal` (FSM-21) — значения по FSM-21 (submitted/under_review/upheld/dismissed, паттерн `jrn_mark_disputes`) |
+| `status` | string(15) | носитель машины `appeal` (FSM-21) — значения по FSM-21: `submitted`/`under_review`/`upheld`/**`overturned`**. ⛔ **Исправлено `P0.15`** (2026-08-13, D123 / D129 H-2): DDL нёс `dismissed`, скопированный из паттерна `jrn_mark_disputes`, тогда как FSM-21 называет терминалом **`overturned`**. Разница не косметическая: `dismissed` («жалоба отклонена») и `overturned` («решение модерации ОТМЕНЕНО») — противоположные исходы, и реализация по DDL закрыла бы апелляцию тем значением, которое машина считает победой заявителя. Источник истины — FSM-21; CHECK-домен колонки (§0.5 п. 3) собирается из PHP-enum `AppealStatus` §4 |
 | `reviewed_by` | uuid? | → users |
 | `resolution_notes` | text? | — |
 | `resolved_at` | timestamp? | — |
@@ -3043,7 +3043,23 @@ host-проверка при записи `soc_post_meta`; 33 — host-гейт 
 **pub_pages** — страницы конструктора (blocks-json, не HTML)
 `site_id → pub_sites · slug str(80) · title str · blocks jsonb · status str(10)=draft (draft/published) · sort_order int=0 · published_at ts? · ts`
 `unique(site_id, slug)`
-Публичные новости = `soc_posts` community kind=public_page; витрина рендерит их.
+~~Публичные новости = `soc_posts` community kind=public_page; витрина рендерит их.~~
+
+> ⛔ **Исправлено `P0.15` (2026-08-13, D129 H-3).** Таблицы `soc_posts` **не существует
+> ни в одной редакции схемы**: собственный `soc_`-стек DP-05 умер решением **D4**
+> (соцсеть = потребление пакета **SocKit**), и ни одна волна её не создаёт (§6). Строка
+> описывала носитель публичных новостей через мёртвую таблицу — исполнитель витрины
+> получил бы указание рендерить из ничего.
+>
+> **Нормативная форма.** Публичная новость школы — это **пост SocKit в контуре
+> `public_page`**, host-метаданные которого живут в `soc_post_meta` (§3.6, модуль
+> `Social`). Витрина (`Showcase`) читает их **через `SocialPort`**, а не через
+> собственную таблицу и не прямым обращением к API донора: порядок и фильтры страницы
+> принадлежат host-таблице `soc_post_meta`, гидрация содержимого — один батч на страницу
+> (контракт единого курсора §0.2, F-15). Переток «закрытое → публичное» проходит
+> consent-гейт (инв. 35 и матрица DP-08 §2.3) — витрина не является обходным путём
+> публикации. Волна-производитель обоих носителей одна — `BC-9`, поэтому окна
+> «витрина есть, источника нет» не возникает.
 
 **pub_enrollment_requests** — заявки «записаться в школу» с витрины (лидген школы)
 `site_id → pub_sites · school_id → org_schools · parent_name str · phone str(20) · email str? · child_grade smallint? · comment text? · status str(15)=new (new/contacted/approved/enrolled/rejected/cancelled) · processed_by? → users · enrollment_id? → idt_school_enrollments · student_user_id? → users · ts`
@@ -3193,7 +3209,7 @@ CREATE INDEX ntf_categories_owner_idx ON ntf_categories (owner_module);
 НЕ отдельным механизмом: биллинг и entitlements несёт пакет `subscriptionify` (§0 «Граница пакета»).
 
 **ai_tasks** — единый журнал запусков агентов: аудит + подтверждение + биллинг + eval
-`agent_id → ai_agents · agent_code str(50) (денорм) · school_id? → org_schools · credit_account_id? → bil_credit_accounts (денорм платящего счёта, P0.5/F-5 — см. ниже) · initiated_by? → users (NULL=система/расписание) · student_id? → users · uuidMorphs(subject)? (jrn_submissions/lsn_lessons/tch_reports/soc_posts/mod_reports/msg_messages…) · status str(25)=queued (queued/running/awaiting_confirmation/confirmed/rejected/completed/failed/cancelled) · error text? · confirm_required bool · confirmed_by? → users · confirmed_at ts? · rejected_reason str? · model str(100)? · tokens_in int? · tokens_out int? · latency_ms int? · estimate decimal(12,4)=0 (снимок `ai_agents.credit_price` НА МОМЕНТ создания — величина резервации гейта, P0.5/F-5) · credits_cost decimal(12,4)=0 (факт, известен после прогона) · external_session_id str(100)? (DP-06 D-1 — корреляция с Loqum session_id, без FK — внешний сервис) · started_at ts? · finished_at ts? · ts`
+`agent_id → ai_agents · agent_code str(50) (денорм) · school_id? → org_schools · credit_account_id? → bil_credit_accounts (денорм платящего счёта, P0.5/F-5 — см. ниже) · initiated_by? → users (NULL=система/расписание) · student_id? → users · uuidMorphs(subject)? — **закрытый морф-реестр, `P0.15`/D162**: `jrn_submissions` (`homework_check`, `BC-3`) · `tch_reports` (`report_dictation`, `BC-7`) · `mod_reports` (модерация, `BC-9`) · `soc_post_meta` (пре-скрин UGC — host-носитель, НЕ умерший `soc_posts`) · `msg_held_messages` (пре-скрин переписки — host-носитель, НЕ умерший `msg_messages`) · `mkt_submissions` (пре-скрин заявок маркетплейса, `BC-13` — цель отсутствовала вовсе, а именно на ней стоит идемпотентность инв. 40 для ветки B-MKT) · `kb_entries` (модерация методики, `BC-10`) · `cnt_modules`/`vid_assets` (контент-пайплайн, `BC-11`). **Умершие `lsn_lessons`/`soc_posts`/`msg_messages` изъяты** — морф писал бы в никуда; расширение реестра — только вместе с волной-владельцем цели · status str(25)=queued (queued/running/awaiting_confirmation/confirmed/rejected/completed/failed/cancelled) · error text? · confirm_required bool · confirmed_by? → users · confirmed_at ts? · rejected_reason str? · model str(100)? · tokens_in int? · tokens_out int? · latency_ms int? · estimate decimal(12,4)=0 (снимок `ai_agents.credit_price` НА МОМЕНТ создания — величина резервации гейта, P0.5/F-5) · credits_cost decimal(12,4)=0 (факт, известен после прогона) · external_session_id str(100)? (DP-06 D-1 — корреляция с Loqum session_id, без FK — внешний сервис) · started_at ts? · finished_at ts? · ts`
 `index(school_id, created_at) · index(agent_id, status) · index(subject_type, subject_id) · index(status, started_at)`
 Партиальный индекс балансового гейта (P0.5/F-5): `ai_tasks_gate_idx
 (credit_account_id, created_at) INCLUDE (estimate) WHERE status IN
@@ -3339,6 +3355,42 @@ task'ом (паттерн AgenTools D4/FlexCRM). Списание кредито
 
 ### 3.11 Биллинг-расширение `bil_` (M10, ось B — AI-кредиты; `plans`/`features` — схема пакета `subscriptionify`, §0 «Граница пакета»)
 
+> ⛔ **Три нормативные дыры, закрытые `P0.15`** (2026-08-13, D116 H-1/H-2/H-12 + D102 H-1).
+> Разведка фазы P9 показала: канон описывал грант, entitlement и включение агента через
+> таблицы, которых в периметре Edufy не существует, и объявлял третий учёт живым.
+>
+> **(1) Носитель гранта и entitlement — собственная `bil_entitlements`, а не `features`/
+> `feature_subscribables`** (D109 + D102 H-1). Прежняя редакция вешала грант периода и
+> признак включения агента на таблицы внешнего пакета `revoltify/subscriptionify`, форму
+> которых Edufy-миграцией переопределить нельзя (`package-contribution-protocol`, §0
+> «Граница пакета»). Форма собственного носителя — **per-holder override**, единственная,
+> что переживает отсутствие тарифного слоя: `account_id → bil_credit_accounts` ·
+> `feature_code str(40)` · `enabled bool` · `value decimal(14,4)?` (для `ai_credits` —
+> грант периода) · `reset_interval str(10)?` · `unique(account_id, feature_code)`.
+> **Одна таблица закрывает оба предмета:** грант (`feature_code='ai_credits'`) и включение
+> агента (`feature_code='agent:<code>'`), давая реализацию порту
+> `Billing\Contracts\EntitlementPort`. Волна-производитель — `BC-8`.
+>
+> **(2) Реконсиляция ДВУХучётная, а не трёхучётная** (D116 H-2). Канон (DP-07 §2.5)
+> сверял три учёта: ledger × `feature_usages` × `ai_tasks`. Третий учёт **вырожден**:
+> `feature_usages` — счётчик внешнего пакета, объявленный §0 **производным**, а не
+> источником истины; сверять производное с истиной значит сверять запись с самой собой.
+> Норма: уравнения A/B DP-07 §2.5 сверяют **ledger × `ai_tasks`** по хвосту после
+> последнего `bil_credit_checkpoints`; `feature_usages` остаётся entitlement-UI и
+> самоустраняется ближайшей ночью (вердикт `P0.5` по F-30, §4 `01-audit-triage.md`).
+> Ни одно денежное решение его не читает: гейт считает от баланса и Σ estimate, остаток
+> гранта при reset — от `Σ|consume|` по леджеру.
+>
+> **(3) Направление ребра `Billing ↔ AiCore`** (D116 H-12). Карта модулей объявляет DAG
+> ацикличным и даёт `AiCore → Billing`; при этом реконсиляция и отчёт расхода читают
+> `ai_tasks`, то есть выглядят обратным ребром. Норма: **обратного ребра нет.**
+> `Billing` не импортирует `AiCore\**` ни в одной точке — сверка идёт по
+> `bil_credit_entries.uuidMorphs(reference)` (морф БЕЗ FK-constraint, F-72) и по
+> денормализованным полям самой проводки. Там, где нужен факт из прогона, его приносит
+> **доменное событие** `aicore.task.completed` в конверте `domain-events-v1`, а не
+> синхронное чтение чужой таблицы. Deptrac-правило `Billing → AiCore` **отсутствует
+> осознанно**: его появление есть нарушение, а не расширение.
+
 **bil_credit_accounts** — счёт AI-кредитов (школа / tut_registration / user-B2C)
 `uuidMorphs(holder) unique · balance decimal(14,4)=0 (кэш; истина — ledger) · low_balance_threshold decimal(14,4)? · auto_topup jsonb? (порог/пакет/платёжный метод) · ts`
 
@@ -3455,7 +3507,7 @@ platform default**; каждая ступень — только в рамках
 области действия — инв. 8/11, §5).
 
 **set_definitions** — реестр настроек платформы (seed + миграции)
-`key str(80) unique · category str(30) (ai/journal/messaging/social/privacy/schedule/billing/identity/moderation/notifications/attachments/showcase/audit/**platform**) · value_type str(10) (bool/enum/int/string/json/decimal) · default_value jsonb · constraints jsonb? (enum-варианты, min/max, платформенный минимум, allowed_scopes) · scope_levels jsonb (массив `set_scope_levels.key` — где переопределяема; пустой массив = только платформенный дефолт) · description text · is_active bool=true · ts`
+`key str(80) unique · category str(30) (ai/journal/messaging/social/privacy/schedule/billing/identity/moderation/notifications/attachments/showcase/audit/**platform**/**clubs**/**content**/**gov**/**kb**) · value_type str(10) (bool/enum/int/string/json/decimal) · default_value jsonb · constraints jsonb? (enum-варианты, min/max, платформенный минимум, allowed_scopes) · scope_levels jsonb (массив `set_scope_levels.key` — где переопределяема; пустой массив = только платформенный дефолт) · description text · is_active bool=true · ts`
 
 **set_values** — значение на уровне
 `definition_key str(80) → set_definitions.key · scope_level str(30) → set_scope_levels.key · uuidMorphs(scope) (`scope_type` = `set_scope_levels.carrier_table` строки `scope_level`; `NULL`/`NULL` = платформенный уровень) · value jsonb · updated_by → users · ts`
@@ -3563,6 +3615,13 @@ Seed-настройки v2 — стартовый реестр v1 (12 ключе
 | mod.pending_snapshot_ttl_hours | moderation | int (1–720) | 72 | — (platform) | **`P0.12`/F-91** — окно, в течение которого нередактированный PENDING-снапшот доступен по ОТКРЫТОМУ кейсу (инв. 132). Платформенный, не школьный: снапшот с PII ребёнка — предмет платформенного разбора, школа доступа к нему не имеет вовсе |
 | privacy.ai_profile_revocation_review_sla_hours | privacy | int (1–720) | 72 | school | **`P0.12`/F-92** — срок разрешения задачи на исключение person-level AI-артефактов ребёнка из кросс-школьного агрегата после отзыва `consent(ai_behavior_analysis)` (инв. 133). Симметричен `soc.consent_revocation_review_sla_hours` (инв. 126) — тот же паттерн «обязательная задача вместо автокаскада» |
 | gov.appointment_max_months | gov | int (1–60) | 12 | — (platform) | **`P0.12`/F-97** — потолок срока полномочий чиновника: `idt_ministry_staff.expires_at` при активации не дальше этого горизонта. Продление — новая строка close+open с новой верификацией, не правка даты |
+| clubs.student_self_enroll | **clubs** | bool | false | school | **`P0.15`/D91 H-2** — регистрация ключа, объявленного только прозой §3.15 (`delta-schema-v2.md` №23). Самозапись ученика в секцию; при `true` ребро `club.parent_approve` FSM-06 обязательно |
+| clubs.enrollment_parent_approval | **clubs** | bool | true | school | **`P0.15`/D91 H-2**. Носитель ПОЛИТИКИ; носитель ФАКТА отмашки — `org_club_members.parent_approved_by`/`parent_approved_at` (`P0.12`/F-95, инв. 86). Настройка `false` не отменяет требования факта для несовершеннолетнего |
+| clubs.soc_facade_auto_create | **clubs** | bool | false | school | **`P0.15`/D91 H-2**. Авто-создание соц-фасада секции; носитель связи — `org_clubs.sockit_group_ref` (строка, не FK — инв. 89) |
+| clubs.follow_school_calendar | **clubs** | bool | true | school | **`P0.15`/D91 H-2**. Следуют ли занятия секции календарю исключений школы (`org_calendar_days`) |
+| clubs.lesson_overlap_check_mode | **clubs** | enum(enforce/warn/off) | warn | school | **`P0.15`/D91 H-2**. Проверка пересечения занятия секции с уроком сетки; читает `sch_`, поэтому доступен только после `BC-2` |
+| ai.knowledge_map_retention_days | ai | int (0–3650; `0` — недопустимое значение) | **1095** | — (platform) | **`P0.15`/D102 H-5** — окно хранения person-level профиля обучения `idt_knowledge_map` после утраты активного членства. **Цель обработки:** персонализация обучения в пределах пребывания ученика на платформе. Дыра названа разведкой P8: носитель несёт `#[PersonalData]` и обязан иметь зарегистрированный обработчик retention (D101/D53), а ключа срока не существовало ни одного |
+| ai.derived_artifacts_retention_days | ai | int (0–3650; `0` — недопустимое значение) | **1095** | — (platform) | **`P0.15`/D102 H-5** — окно хранения производных AI-артефактов ученика: `ai_recommendations`, `ai_lesson_summaries`. **Цель обработки:** обоснование учебных рекомендаций перед родителем и разбор претензий к качеству AI-выдачи. Один ключ на оба носителя осознанно: у них общий субъект, общая цель и общий обработчик erasure; раздельные ключи потребовали бы своего инварианта на согласованность |
 
 **«Бессрочно» как значение изъято из `privacy.*` (`P0.12`/F-93, инв. 134).** Дефолт
 `0 = бессрочно` подавался каноном как «безопасная сторона до юр-ответа» (необратимость
@@ -3689,7 +3748,7 @@ submission returned, summary published) — НЕ nightly-job, родитель �
 достаточна для директора; НЕ ClickHouse (это состояние/факты, не
 высокочастотная телеметрия — граница D15 не про них).
 
-### 3.14 Министерский контур `idt_ministry_staff`/`org_school_ministry_history`/`gov_` (M11; волна EDUFY-2 P2.2, DP-10)
+### 3.14 Министерский контур `idt_ministry_staff`/`org_school_ministry_history`/`gov_` (модуль `Government`, §C вне M-нумерации; волна `BC-12`, DP-10)
 
 Вход: `delta-schema-v2.md` §1.1 №1–4. Изоляция от репетиторского контура —
 инв. 80 (§5, канон волны); read-only буквально — инв. 81.
@@ -3955,7 +4014,7 @@ schema-тесте. Норма домена:
 `30_roadmap/02_CHILD_PLANS.md` (WD-3) — долг класса A, адресат `P0.15`: файл вне
 `Files` этого item'а.
 
-### 3.15 Секции/кружки `org_club*` (M12; волна EDUFY-2 P2.3, DP-11)
+### 3.15 Секции/кружки `org_club*` (модуль `Clubs`, §A вне M-нумерации; волна `BC-6`, DP-11)
 
 Вход: `delta-schema-v2.md` §1.1 №5–10. `community_id → soc_communities`
 исходного дизайна DP-11 **заменён строковым `sockit_group_ref`** при
@@ -4180,10 +4239,19 @@ PostgreSQL нет. Смежные занятия (`15:00–16:30` и `16:30–18
 №23):** `clubs.student_self_enroll` bool=false (school) · `clubs.enrollment_
 parent_approval` bool=true (school) · `clubs.soc_facade_auto_create`
 bool=false (school) · `clubs.follow_school_calendar` bool=true (school) ·
-`clubs.lesson_overlap_check_mode` enum(enforce/warn/off)=warn (school) — реестр
-§3.12 (регистрируется здесь, полная таблица §3.12 не редактирована).
+`clubs.lesson_overlap_check_mode` enum(enforce/warn/off)=warn (school) — ~~реестр
+§3.12 (регистрируется здесь, полная таблица §3.12 не редактирована)~~.
 
-### 3.16 Школьные переходы `idt_school_enrollments`/`idt_student_transfers`/`idt_enrollment_leaves` (M13; волна EDUFY-2 P2.4, DP-12)
+> ✅ **Внесено в реестр `P0.15` (2026-08-13, D91 H-1/H-2).** Пять ключей выше
+> **зарегистрированы построчно в §3.12**, а категория **`clubs` добавлена в enum
+> `set_definitions.category`** — прежде её там не было вовсе, то есть seed этих ключей
+> не прошёл бы собственный CHECK-домен колонки. Прозаическое объявление «регистрируется
+> здесь» больше не является носителем: SSOT ключей — таблица §3.12, как для всех
+> остальных категорий. Тем же основанием в enum добавлены категории **`content`**
+> (ключи §9.4, прежде тоже только прозой), **`kb`** (`kb.pretraining_gate_enabled`) и
+> **`gov`** (`gov.appointment_max_months`, введён `P0.12`/F-97 без расширения enum'а).
+
+### 3.16 Школьные переходы `idt_school_enrollments`/`idt_student_transfers`/`idt_enrollment_leaves` (модуль `Contingent`, M0-членства; волны `BC-1`/`BC-5`, DP-12)
 
 Вход: `delta-schema-v2.md` §1.1 №11–13. Двухзерновая модель: школьное
 членство (`idt_school_enrollments`) ⊃ класс-членство (`idt_student_
@@ -4340,7 +4408,7 @@ CREATE UNIQUE INDEX idt_enrollment_leaves_open_uniq
   ON idt_enrollment_leaves (enrollment_id) WHERE ended_at IS NULL;
 ```
 
-### 3.17 Координатор-таблицы процессов (M14; волна EDUFY-2 P3, `99_PROCESS_COVERAGE.md` §4)
+### 3.17 Координатор-таблицы процессов (модуль `Contingent`; волна `BC-5`, `99_PROCESS_COVERAGE.md` §4)
 
 Носители многошаговых процессов без структурного носителя (FSM-04/FSM-05
 Delta-candidates «новая таблица», не optional). Имена присвоены при
@@ -4801,7 +4869,7 @@ ALTER TABLE jrn_absence_episodes ADD CONSTRAINT jrn_absence_episodes_confirm_syn
 диапазонам здесь НЕ ставится — в отличие от close+open-таблиц §0.5 п. 5, где
 перекрытие есть дефект.
 
-### 3.19 Маркетплейс живых репетиторов `mkt_` (M15; волна EDUFY-2 P2.6/§K, DP-13)
+### 3.19 Маркетплейс живых репетиторов `mkt_` (модуль `Marketplace`, §K вне M-нумерации; волна `BC-13`, DP-13)
 
 Вход: `delta-schema-v2.md` §1.1 №14–19. Платформенный контур: `school_id` в
 `mkt_` не существует (инв. 97, входит в периметр инв. 80 — §3.2 канона).
@@ -5218,8 +5286,16 @@ ALTER TABLE set_scope_levels ADD CONSTRAINT set_scope_levels_platform_carrier_sy
 | 40 | `school` | `org_schools` | `schoolorg` | `["set","kb"]` | Школа ⊂ сеть/тип/регион |
 | 50 | `network` | `org_school_networks` | `schoolorg` | `["set"]` | Сеть — поимённое множество школ, назначенное конкретной школе (`org_schools.network_id`); строго уже категории |
 | 60 | `school_type` | `org_school_types` | `schoolorg` | `["set"]` | Тип — категория школ (гимназия/лицей/…): классифицирующий, не адресный признак |
-| 70 | `region` | `org_regions` | `schoolorg` | `["set","kb"]` | Регион — географическое множество школ любых типов и сетей |
+| 70 | `region` | `org_regions` | **`gov`** | `["set","kb"]` | Регион — географическое множество школ любых типов и сетей. **Владелец исправлен `P0.15`** (D154): карта модулей владельца `org_regions` не назначала вовсе, а `schoolorg` был подставлен по префиксу `org_` — признак ненадёжный (`org_` принадлежит трём модулям). Назначен `Government` по единственному потребителю домена и потому, что взаимный FK `org_regions ↔ org_ministries` разрывается ALTER-миграцией **внутри одного модуля**. **Строка реестра регистрируется волной `BC-12`, не `BC-0`** (D132): ступень без носителя не регистрируется — до появления `org_regions` резолверы `set_`/`kb` работают на лестнице без неё, и это НЕ деградация механизма, а отсутствие данных |
 | 99 | `platform` | — | `platform` | `["set","kb"]` | Хвост лестницы: `set_definitions.default_value` |
+
+> ⚠ **Встречное обязательство волны `BC-12`** (`P0.15`/D132, зафиксировано здесь, чтобы
+> долг был виден с доски): волна, создающая `org_regions`, обязана В ТОМ ЖЕ срезе
+> добавить строку `precedence=70` в `set_scope_levels`. Код `KbResolver`/`SettingsResolver`
+> при этом **не меняется** — ровно это и доказывает, что лестница стала данными (F-49/F-50).
+> Пока строки нет, заголовочная формулировка волны `BC-10` «наследование регион → школа →
+> класс» исполняется **механизмом полностью, а данными частично** — ограничение названо, а
+> не скрыто.
 
 **Колонка `resolvers` — граница участия, а не украшение.** Ступень включается в
 резолвер только там, где у неё есть смысл: `user`/`class_subject`/`school_type`
@@ -6726,10 +6802,10 @@ deprecated-полями** (F-29/F-99): структурное решение «�
 | 77 | сервис | Агрегатор карты знаний/AI-профиля скоупирует кросс-школьный вывод только суммарным агрегатом, в рамках консентов читающего контекста |
 | 78 | инвариант-тест схемы (CHECK) + сервис (`P0.11`, F-76) | **Структурно:** `ai_tasks.credit_account_id → bil_credit_accounts` (§3.10) + `CHECK (credits_cost = 0 OR credit_account_id IS NOT NULL)` — прогон, стоивший кредитов, обязан знать свой счёт. Единственность платящего контекста даёт `bil_credit_accounts.uuidMorphs(holder) unique` (§3.11): держатель у счёта ровно один. **Сервис:** списание берёт счёт ИЗ СТРОКИ задачи, эвристики выбора держателя в коде нет (детектор: `consume`-проводка ссылается на счёт, совпадающий с `ai_tasks.credit_account_id`). Прежняя редакция строила XOR над несуществующей колонкой B2C-держателя; `school_id` — контур исполнения, не платящий контекст |
 | 79 | unique index (форма исправлена `P0.6`/F-26, §3.13) | `jrn_parent_digest` — `UNIQUE NULLS NOT DISTINCT (parent_id, student_id, school_id)`. Прежняя функциональная форма `COALESCE(school_id, '')` физически неисполнима на uuid-колонке (`invalid input syntax for type uuid: ""`) |
-| 80 | сервис (80а) + линтер периметра (80б, форма — ALLOWLIST, `P0.12`/F-90) | 80а: query-scope guard — `gov_*`-агрегаты читают ТОЛЬКО school-scoped источники; **80б: линтер сверяет каждый источник кода `gov_*` с ALLOWLIST разрешённых** (`jrn_attendance`, `jrn_marks`, `idt_school_enrollments`, `idt_student_enrollments`, `idt_school_staff`, `org_classes`, `org_schools`, `org_school_ministry_history`, `jrn_gia_admissions`, `jrn_gia_results`, `idt_education_documents`) — источник вне списка красный по умолчанию. Прежняя форма (grep по перечню ЗАПРЕЩЁННЫХ префиксов) не видела `lsn_*`/`parent_dashboards`, а 80а их не отсекала: `lsn_lessons` формально school-scoped. Изолируемый B2C-периметр (для читаемости): `tut_*`, `crs_*`-прогресс B2C, `ai_*` c `school_id=NULL`, `ai_sessions`/`ai_vlm_results` поимённо, B2C-`bil_`-держатели, `idt_knowledge_map`, `idt_student_profiles`, `lsn_*`, `parent_dashboards`, весь `mkt_*`. **Негатив-проверка обязательна:** тест подкладывает чтение `lsn_lessons` из кода `gov_`-витрины и требует красного |
+| 80 | сервис (80а) + линтер периметра (80б, форма — ALLOWLIST, `P0.12`/F-90) | 80а: query-scope guard — `gov_*`-агрегаты читают ТОЛЬКО school-scoped источники; **80б: линтер сверяет каждый источник кода `gov_*` с ALLOWLIST разрешённых** (`jrn_attendance`, `jrn_marks`, `idt_school_enrollments`, `idt_student_enrollments`, `idt_school_staff`, `org_classes`, `org_schools`, `org_school_ministry_history`, `jrn_gia_admissions`, `jrn_gia_results`, `idt_education_documents`) — источник вне списка красный по умолчанию. Прежняя форма (grep по перечню ЗАПРЕЩЁННЫХ префиксов) не видела `lsn_*`/`parent_dashboards`, а 80а их не отсекала: `lsn_lessons` формально school-scoped. Изолируемый B2C-периметр (для читаемости): `tut_*`, `crs_*`-прогресс B2C, `ai_*` c `school_id=NULL`, `ai_sessions`/`ai_vlm_results` поимённо, B2C-`bil_`-держатели, `idt_knowledge_map`, `idt_student_profiles`, `lsn_*`, `parent_dashboards`, весь `mkt_*`, **`kb_pretraining_completions`** (дописано `P0.15`/D140: носитель person-level факта прохождения предобучения нёс `#[PersonalData(subject: student)]`, но в периметр не входил — префикс `kb_` не читается ни как B2C-контур, ни как школьный, поэтому ни 80а, ни прежняя форма 80б его не видели). **Линтер строится ПО СПИСКУ МОДЕЛЕЙ, а не по префиксу таблицы** (`P0.15`/D101): префиксный обход уже один раз пропустил `idt_knowledge_map`, и это тот же класс дефекта. **Негатив-проверка обязательна:** тест подкладывает чтение `lsn_lessons` из кода `gov_`-витрины и требует красного |
 | 81 | каталог-тест роли | Permission-набор роли чиновника ⊆ `{gov.*.view}` — write-грантов нет ни одного |
 | 82 | инвариант-тест схемы + CHECK (`P0.12`/F-88) | **Состав:** allowlist колонок `gov_ministry_school_stats_daily`/`gov_school_contingent_snapshots` — только числовые агрегаты/справочные ID, PII-колонок несовершеннолетнего нет. **Порог k≥5:** `CHECK gov_stats_k_anonymity` (§3.14) не пропускает строку с подавленным счётчиком и живыми производными; негатив-тест подкладывает школу с 3 учениками и требует `NULL` в `students_active_count`/`attendance_rate`/`avg_mark`. Порог — платформенная константа 5, `set_`-ключом не настраивается. **Комплементарное подавление (F-108) механизма НЕ получает:** на сегодняшней витрине (агрегаты «школа × дата», разбивок нет) правило не на чем исполнять — оно записано телом инв. 82 как обязательство item'а, заводящего первую разбивку; достаточность порога — `OQ-7` (владелец) |
-| 83 | сервис + exclusion constraint + partial unique (форма усилена `P0.6`/F-23, §3.14) | Единая точка смены подчинения (close+open транзакция) поверх `org_school_ministry_history(school_id, valid_from)`; гарантию «одно министерство на дату» держит `EXCLUDE USING gist (school_id WITH =, daterange(valid_from, valid_to, '[)') WITH &&)` + `unique(school_id) WHERE valid_to IS NULL`, а не дисциплина сервиса |
+| 83 | сервис + exclusion constraint + partial unique (форма усилена `P0.6`/F-23, §3.14) | Единая точка смены подчинения (close+open транзакция) поверх `org_school_ministry_history(school_id, valid_from)`; гарантию «одно министерство на дату» держит `EXCLUDE USING gist (school_id WITH =, daterange(valid_from, valid_to, '[)') WITH &&)` + `unique(school_id) WHERE valid_to IS NULL`, а не дисциплина сервиса. **Носитель механизма назван `P0.15`/D159: `Government\Contracts\SchoolJurisdictionService` — FSM смены подчинения НЕ заводится.** `DP-10` оставил машину кандидатом «для P3» и спеки не написал; enforcement-реестр при этом предписывал механизм буквально («сервис + unique index»), то есть два документа канона расходились. Норма: в одной транзакции close текущей строки, open новой и обновление денорма `org_schools.ministry_id`; **прямой UPDATE денорма запрещён контракт-тестом**. Упразднение и правопреемство министерства остаются вне периметра плана — канон их тоже не проектирует |
 | 84 | сервис | Построение `gov_*`-витрин фильтрует школы ТОЛЬКО по активной на дату строке `org_school_ministry_history` (join, не LEFT JOIN) |
 | 85 | partial unique index (предикат перенесён на `status` — `P0.6`/F-22, §3.15) | `org_club_members(club_id, student_id) WHERE status IN ('pending','active')` — **в первичной миграции таблицы** (F-29). Колонка `is_active` снята: состояние кодировалось дважды, и предикат этого ключа расходился с предикатом инв. 92 у соседней таблицы того же класса |
 | 86 | сервис (FSM-guard) + инвариант-тест схемы (носитель введён `P0.12`/F-95) | **Guard ребра `club.activate`** (FSM-06 §4) читает `set_values(clubs.enrollment_parent_approval)` И требует непустого `org_club_members.parent_approved_by`/`parent_approved_at` для несовершеннолетнего. **Детектор** (0 строк) — SQL в §3.15: активных членств несовершеннолетних с пустым `parent_approved_by` нет; `users.birth_date IS NULL` ⇒ гейт закрыт. Прежняя редакция называла носителем ТУМБЛЕР настройки, а вторую ветвь предиката проверяла через `created_by`, равный самому ученику при самозаписи |
@@ -6802,21 +6878,42 @@ deprecated-полями** (F-29/F-99): структурное решение «�
 > Колонок «additive» как отдельного класса больше нет: любая колонка таблицы
 > перечислена в её определении.
 >
-> **Сама карта волн ниже пересобирается `P0.15`** (F-66): текущая раскладка W1–W9
-> унаследована от as-is-эпохи, где §1 считался существующим. До пересборки она
-> читается как порядок ЗАВИСИМОСТЕЙ между доменами, не как список миграций.
+> **Карта волн ПЕРЕСОБРАНА `P0.15`** (2026-08-13, F-66): прежняя раскладка W1–W9
+> была унаследована от as-is-эпохи, где §1 считался существующим, описывала волны
+> W5/W6 через УМЕРШИЕ таблицы (`msg_conversations`, `soc_posts`…), не содержала
+> `gov_`/`mkt_` вовсе (WD-8) и выносила всю дельту в приставную волну §11 под снятым
+> гейтом (D118). Нормативная карта — **`30_roadmap/01_IMPL_ROADMAP.md` §0-Р2.1**
+> (волны `BC-0`…`BC-14` по bounded context'ам карты модулей); ниже — её проекция на
+> схему с зависимостями по FK. Прежние идентификаторы `W#` читаются через таблицу
+> соответствия §0-Р2.5 и не стираются (провенанс).
 
-| Волна | Домены | Зависимости |
+| Волна | Домены схемы | Зависимости (FK / порядок) |
 |:--|:--|:--|
-| W1 | базовые таблицы §1 первой необходимости (`users`, `org_regions`/`org_ministries`/`org_schools`/`org_classes`, `idt_*`-ядро) + `set_` (definitions/values — фундамент для всего) + `org_` (buildings/rooms/years/terms/calendar) | — |
-| W2 | sch_ (bell/periods/timetable/changes) + **`org_class_groups`/`org_class_group_members`** (DP-02 D-3/D-4, §3.1) + additive `idt_class_subjects.group_id` (DP-02 D-5) | W1 (`org_classes` создаётся в W1; `org_class_group_members` требует `org_class_groups` — создаётся в этой же волне первым) |
-| W3 | jrn_ (scales/categories/class_sessions/marks/attendance/behavior/submissions) + additive lsn_assignments + **`jrn_mark_disputes`** (DP-03 D-2, §3.3, FK → `jrn_marks` — создаётся в этой же волне после marks) | W1–W2 |
-| W4 | att_ + ntf_ + additive users.phone | — (параллельно W2–W3) |
-| W5 | msg_ + mod_ | W4 (файлы) |
-| W6 | soc_ + pub_ | W4–W5 (модерация) |
-| W7 | ai_ (agents/tasks/summaries/recommendations) + tch_ + partial unique `ai_tasks(agent_code,subject_type,subject_id) WHERE нетерминален` (DP-06 D-3) | W3 (submissions), W4 |
-| W8 | bil_ (credit accounts/entries/invoices/payments) + partial unique `bil_credit_entries` `consume(reference)` (DP-07 D-1) + `plan_grant(period_key)` (DP-07 D-2) | W7 (`bil_credit_entries.uuidMorphs(reference)` ссылается на `ai_tasks` — морф без FK-constraint; обратной ссылки нет, F-72) |
-| W9 | **`jrn_parent_digest` + `jrn_school_analytics_daily`** (DP-08 D-4/D-5, §3.13 read-models) | FK-зависимости (форвард-referencing, строгая проверка): W1 (`org_schools`), W7 (`ai_lesson_summaries`/`ai_recommendations` — FK `jrn_parent_digest.latest_summary_id`/`latest_recommendation_id`). Дополнительно функционально читает (сервисный триггер / nightly job, БЕЗ FK-constraint) данные W3 (`jrn_marks`/`jrn_submissions`/`jrn_mark_disputes`), W5 (`mod_reports`), W6 (`pub_enrollment_requests`), W8 (`bil_credit_entries` burn — DP-07 §2.6) — сводная витрина директора агрегирует по всем контурам, поэтому размещена последней волной после W1–W8 целиком (не только W3+W7 по факту чтения, хотя единственные реальные FK — W1+W7). |
+| `BC-0` | `set_definitions`/`set_values`/`set_scope_levels` (§3.12/§3.21) · `audit_log` · `domain_event_outbox`/`domain_event_inbox` (§3.20) | — |
+| `BC-1` | `users` + `idt_*`-ядро (§1) · `org_schools`/`org_school_types`/`org_school_networks`/`org_classes` · `org_` (buildings/rooms/years/terms/calendar, §3.1) · `org_school_events`/`org_school_event_participants` (§3.1) · `idt_school_staff`/`idt_student_enrollments`/`idt_school_enrollments` (§1/§3.16) | `BC-0` (`set_` — фундамент резолвера). `org_regions`/`org_ministries` **не создаются здесь** (D154 — владелец `Government`, волна `BC-12`); `org_schools.ministry_id`/`region_id`/`program_id` — отложенные колонки (D25) |
+| `BC-2` | `edu_disciplines` (§1, минимальный справочник) · `idt_class_subjects` · `org_class_groups`/`org_class_group_members` (§3.1) · `sch_` (bell/periods/timetable/changes, §3.2) · `jrn_class_sessions` (§3.3 — создаётся здесь, D36) | `BC-1`. `org_class_group_members` требует `org_class_groups` — создаётся в этой же волне первой |
+| `BC-3` | `jrn_` (scales/marks/attendance/behavior/submissions/disputes, §3.3) · `jrn_absence_episodes` (§3.18) · `lsn_assignments` в минимальной целевой редакции (D41) | `BC-2`. `jrn_mark_disputes` → `jrn_marks` — та же волна, после marks |
+| `BC-4` | `att_files` (§3.8) · `notifications`/`ntf_preferences`/`ntf_categories` (§3.9) · `erasure_requests` | `BC-1`; идёт **параллельно** `BC-2`/`BC-3` (критпуть не удлиняет) |
+| `BC-5` | `idt_student_transfers`/`idt_enrollment_leaves` (§3.16) · `org_class_transfers` (§3.17) · `idt_staff_verifications` · `idt_enrollment_orders`/`idt_education_documents`/`jrn_academic_debts`/`jrn_academic_debt_attempts`/`jrn_gia_admissions`/`jrn_gia_results` (§3.18) | `BC-1`, `BC-3` (аттестация читает оценки), `BC-4` (сканы приказов → `att_files`) |
+| `BC-6` | `org_club*` — 6 таблиц (§3.15) + `org_club_staff_verifications` | `BC-1`, `BC-4`, `BC-5` (образец машины допуска FSM-20) |
+| `BC-7` | `ai_agents`/`ai_tasks`/`ai_task_payloads`/`ai_crisis_events`/`ai_recommendations`/`ai_lesson_summaries` + `tch_` (§3.10) · `idt_knowledge_map` (§1) | `BC-3` (submissions), `BC-4` (файлы) |
+| `BC-8` | `bil_credit_accounts`/`bil_credit_entries`/`bil_credit_checkpoints`/`bil_entitlements`/`bil_invoices`/`bil_payments`/`bil_webhook_inbox` (§3.11) | `BC-7` (`bil_credit_entries.uuidMorphs(reference)` ссылается на `ai_tasks` — морф без FK-constraint; обратной ссылки нет, F-72) |
+| `BC-9` | **шестнадцать host-таблиц одной волной, порядок `mod_` → `msg_` → `soc_` → `pub_` → витрины** (D118): `mod_reports`/`mod_reportable_types`/`mod_sanctions`/`mod_appeals` (§3.5) · `msg_policies`/`msg_channel_meta`/`msg_moderation_records`/`msg_held_messages`/`msg_bridge_events` (§3.4) · `soc_post_meta` (§3.6) · `pub_pages`/`pub_enrollment_requests` (§3.7) · `jrn_parent_digest`/`jrn_school_analytics_daily`/`parent_dashboards` (§3.13) | `BC-4` (файлы), `BC-6` (клубный канал), `BC-7` (`ai_lesson_summaries`/`ai_recommendations` — FK `jrn_parent_digest.latest_summary_id`/`latest_recommendation_id`; `PrescreenGate`), `BC-8` (read-контракт ledger). Функционально (без FK) читает `BC-3`, `BC-5`, `BC-6` |
+| `BC-10` | `kb_entries`/`kb_sources`/`kb_topics`/`kb_pretraining_completions` (§9.1) | `BC-1` (может стартовать сразу после неё), `BC-9` (гейт модерации публикации). Ступень `region` **не регистрируется** до `BC-12` (D132) |
+| `BC-11` | `cnt_` (courses/modules/scripts/templates/style_profiles/qa_reviews) + `vid_` (assets/scenes/storyboards/generation_jobs) — §9.1 | `BC-10`, `BC-7`, `BC-8`. Циклическая FK `vid_generation_jobs ↔ vid_assets` разрывается двухфазной записью (§9.9) |
+| `BC-12` | `org_ministries` · **`org_regions`** · `org_school_ministry_history` · `idt_ministry_staff` · `idt_ministry_staff_verifications` · `gov_ministry_school_stats_daily` · `gov_school_contingent_snapshots` (§3.14) | `BC-1`, `BC-9` (Analytics — источник агрегатов). Взаимный FK `org_regions ↔ org_ministries` разрывается ALTER-миграцией второй стороны — обе внутри ОДНОГО модуля (D154). Закрывает отложенные колонки `org_schools.ministry_id`/`region_id` (D25) и регистрирует ступень `region` одной строкой реестра (D132) |
+| `BC-13` | `mkt_author_profiles`/`mkt_listings`/`mkt_submissions`/`mkt_purchases`/`mkt_live_sessions`/`mkt_author_ledger` (§3.19) + три носителя 289-ФЗ | `BC-1`, `BC-8` (`bil_invoices`/`bil_payments` переиспользуются без дельты), `BC-9` (`PrescreenPort`, `mod_reports` морф-цель). **`mkt_listings.course_id` — колонка БЕЗ FK**: волна `crs_` вне периметра плана (§0-Р2.6) |
+| `BC-14` | `ai_sessions`/`ai_vlm_results` внутри `Modules/AiCore` + возврат `ai_crisis_events.ai_session_id` additive-миграцией (D170) | `BC-7`, `BC-10`, `BC-11`, `BC-13`. Активация — trigger-gate D182, не готовность схемы |
+
+**Доменов схемы, не приписанных ни одной волне, три, и все три названы поимённо**
+(§0-Р2.6 roadmap): `crs_`/`tut_`/`lsn_*` (кроме `lsn_assignments`) — раздел §1
+«`crs_`/`tut_` — репетиторство (M7)» и часть «`lsn_`/`ai_`»; `lib_` — раздел §1
+«`lib_` — библиотека/учебники»; `edu_`/`prg_` сверх `edu_disciplines` — раздел §1
+«`edu_`/`prg_`». Их DDL остаётся в §1 как **нормативный справочник целевой схемы**, но
+волны-производителя в этом плане не имеет: адресат — план-преемник. Умершие таблицы
+(`msg_conversations`, `msg_conversation_participants`, `msg_messages`, `soc_communities`,
+`soc_posts`, `soc_comments`, `soc_reactions`, `soc_community_members`, `soc_polls`,
+`soc_poll_votes`, `lsn_media`) волне не приписываются вовсе — их судьба «не существует».
 
 **Цикла `ai_tasks ↔ bil_credit_entries` больше нет (F-72):** колонка
 `ai_tasks.credit_entry_id` не создаётся, ссылка односторонняя —
@@ -6825,15 +6922,38 @@ deprecated-полями** (F-29/F-99): структурное решение «�
 штатным приёмом только там, где цикл неустраним по существу (`org_ministries ↔
 org_regions`; `vid_generation_jobs ↔ vid_assets` — §9.9).
 
-**Топологическая проверка (P4.2):** каждая новая таблица §3 имеет ровно одну
-волну; FK-цели — не позже собственной волны: `org_class_groups`→`org_classes`
-(§1, доступен с W1) ✅; `org_class_group_members`→`org_class_groups`
-(та же волна W2, создаётся первой по порядку внутри волны) ✅; `jrn_mark_disputes`
-→`jrn_marks`+`org_schools` (та же волна W3 / W1) ✅; `jrn_parent_digest`→
-`users`(§1)+`org_schools`(W1)+`ai_lesson_summaries`/`ai_recommendations`(W7)
-✅; `jrn_school_analytics_daily`→`org_schools`(W1) (остальные источники —
-не-FK агрегаты) ✅. Отложенных FK в §3 не введено ни одного (пара
-ai_tasks↔bil_credit_entries разорвана по существу — F-72).
+**Топологическая проверка (P4.2, пересчитана `P0.15` на пересобранных волнах — WD-8:
+`gov_`/`mkt_` прежде в проверку не входили вовсе).** Каждая таблица §3 имеет ровно одну
+волну; FK-цели — не позже собственной волны:
+
+| Таблица | FK-цели | Волна цели | ✓ |
+|:--|:--|:--|:-:|
+| `org_class_groups` | `org_classes` | §1, `BC-1` | ✅ |
+| `org_class_group_members` | `org_class_groups` | та же `BC-2`, создаётся первой по порядку | ✅ |
+| `jrn_mark_disputes` | `jrn_marks` · `org_schools` | та же `BC-3` / `BC-1` | ✅ |
+| `jrn_parent_digest` | `users`(§1) · `org_schools`(`BC-1`) · `ai_lesson_summaries`/`ai_recommendations`(`BC-7`) | ранее `BC-9` | ✅ |
+| `jrn_school_analytics_daily` | `org_schools`(`BC-1`); остальные источники — не-FK агрегаты | ранее `BC-9` | ✅ |
+| `org_school_ministry_history` | `org_schools`(`BC-1`) · `org_ministries`(та же `BC-12`) | ✅ | ✅ |
+| `idt_ministry_staff` | `users`(§1) · `org_ministries`(та же `BC-12`) | ✅ | ✅ |
+| `gov_ministry_school_stats_daily` | `org_ministries`(та же) · `org_schools`(`BC-1`) | ✅ | ✅ |
+| `gov_school_contingent_snapshots` | `org_schools`(`BC-1`) · `org_ministries`(та же) | ✅ | ✅ |
+| `org_regions` ↔ `org_ministries` | **взаимный цикл** | обе `BC-12` | ⚠ разрывается ALTER-миграцией второй стороны ВНУТРИ одной волны и одного модуля |
+| `mkt_author_profiles` | `users`(§1) | `BC-1` | ✅ |
+| `mkt_listings` | `mkt_author_profiles`(та же) · **`crs_courses` — FK НЕ ставится** | волны `crs_` нет | ⚠ колонка без FK, названо §0-Р2.6 |
+| `mkt_submissions` | `mkt_listings`(та же) · `ai_tasks`(`BC-7`) | ✅ | ✅ |
+| `mkt_purchases` | `mkt_listings`(та же) · `users`(§1) · `bil_payments`(`BC-8`) | ✅ | ✅ |
+| `mkt_live_sessions` | `mkt_listings`(та же) · `att_files`(`BC-4`) | ✅ | ✅ |
+| `mkt_author_ledger` | `mkt_author_profiles`(та же) · `prev_entry_id` self | ✅ | ✅ |
+| `org_club*` (6) | `org_schools`(`BC-1`) · `users`(§1) · внутриволновые | ✅ | ✅ |
+| `kb_*` (4) | `users`(§1) · `edu_disciplines`(`BC-2`) · внутриволновые | ✅ | ✅ |
+| `cnt_*`/`vid_*` (10) | `kb_entries`(`BC-10`) · `ai_tasks`(`BC-7`) · **`vid_generation_jobs ↔ vid_assets` цикл** | ✅ | ⚠ двухфазная запись, §9.9 |
+| `ai_sessions`/`ai_vlm_results` | `users`(§1) · `kb_topics`(`BC-10`) · `cnt_modules`(`BC-11`); **FK на `lsn_lessons`/`edu_methodologies`/`lib_textbooks` НЕ ставятся** | волн нет | ⚠ колонки не создаются вовсе (D170), названо §0-Р2.6 |
+
+**Отложенных FK в §3 два, оба названы**: `ai_tasks.credit_account_id` и
+`ai_tasks.credit_entry_id` — `BC-7` создаёт колонки, `BC-8` ставит constraint (пара
+`ai_tasks ↔ bil_credit_entries` как ЦИКЛ разорвана по существу — F-72; отложенность
+здесь техническая, а не циклическая). Ни один из трёх ⚠-случаев не является скрытым:
+каждый несёт причину и адресата.
 
 ## 7. Маппинг на международные стандарты (Ed-Fi Data Standard 6.1.0 · OneRoster 1.2)
 
@@ -6943,7 +7063,7 @@ https://digital.gov.ru/uploaded/files/prilozhenie-16-k-protokolu-metodicheskie-r
    вопрос юристу вместе с Concept §8.5; МЕХАНИЗМ (не срок) уже зафиксирован §0
    (retention/soft-delete — tombstone-паттерн, DP-08 §2.2).
 
-## 9. Волна W9: контент-движок (post-P4 additive scope, консолидация P7.8)
+## 9. Волны `BC-10`/`BC-11`: база знаний и контент-движок (консолидация P7.8; метка волны исправлена P0.15)
 
 Единый append P7 (D25/D26/D27) — сбор ВСЕХ `(P7 D-x)`-дельт из `10_design/
 13_KNOWLEDGE_BASE.md` §7, `14_CONTENT_PIPELINE.md` §9, `15_REALTIME_TUTOR.md`
@@ -6951,13 +7071,16 @@ https://digital.gov.ru/uploaded/files/prilozhenie-16-k-protokolu-metodicheskie-r
 доках 13–15 §1 (не редизайн, только консолидация); здесь — реестр для
 топологии/аудита. §0–§8 этого файла НЕ редактированы.
 
-**Наименование волны:** заголовок раздела следует формулировке ТЗ P7.8
-(«Волна W9»); фактические порядковые номера в топологии §6 — **W10** (kb_)
-и **W11** (cnt_/vid_), т.к. `W9` уже закреплена за read-models P4.1
-(`jrn_parent_digest`/`jrn_school_analytics_daily`, §3.13/§6) — обнаружено
-при исполнении, зафиксировано как Known Deviation (не конфликт данных:
-разные таблицы, разные волны, только текстовая метка ТЗ устарела к моменту
-P7.8 относительно уже занятого W9).
+**Наименование волны — исправлено `P0.15` (2026-08-13, D142 W10-11 + D152 W11-1).**
+Заголовок раздела гласил «Волна W9», следуя формулировке ТЗ P7.8, тогда как `W9`
+уже была закреплена за read-models (`jrn_parent_digest`/`jrn_school_analytics_daily`,
+§3.13). Label-конфликт был зафиксирован как Known Deviation P7.8 и **не исправлен**
+переименованием — то есть жил в каноне двумя редакциями метки. Правка внесена по
+якорю: раздел описывает **две** волны, а не одну, и обе несут пересобранные
+идентификаторы — **`BC-10`** (`kb_`, база знаний) и **`BC-11`** (`cnt_`/`vid_`,
+контент-продакшн), см. `30_roadmap/01_IMPL_ROADMAP.md` §0-Р2.1/§0-Р2.5. Прежние
+`W10`/`W11` по тексту раздела читаются как `BC-10`/`BC-11` соответственно; строка 4
+списка §9.9 («известный label-конфликт») закрыта настоящей правкой.
 
 ### 9.1 Новые домены (таблицы)
 
@@ -7019,9 +7142,16 @@ Real-time видео-tutor контур (`15_REALTIME_TUTOR.md`) **НЕ доба
 | content.production_priority_scope | content | enum(platform_first/fifo) | platform_first (кандидат) | school | `14_CONTENT_PIPELINE.md` §6/§9 |
 | realtime_tutor.require_biometric_consent_for_avatar | ai | bool | true | school | `15_REALTIME_TUTOR.md` §7/§9 |
 | realtime_tutor.default_variant | ai | enum(hybrid/avatar_stream/library_assist) | library_assist (кандидат, R-06 §5) | school | `15_REALTIME_TUTOR.md` §3/§9 |
+| **content.rejected_assets_retention_days** | content | int (0–1825; `0` — недопустимое значение) | **365** | — (platform) | **`P0.15`/D150/W11-9** — окно хранения ассетов `rejected`/`archived`-модулей перед физическим удалением. **Цель обработки:** разбор претензий к качеству и доказательство работы QA-гейта. Канон не назначал retention сгенерированного видео **вовсе** (W11-9) — дыра, вскрытая разведкой P12. Ассеты `published`-модулей и человеческие атрибуции (`approved_by`/`reviewed_by`/`age_rated_by`/`created_by`) — действие **`retain`** по названному юр-основанию (доказательство прохождения гейтов 436-ФЗ и инв. 64), не удаляются этим ключом |
+| **content.production_priority_scope** — граница «инвариант vs мягкая настройка» | content | — | — | — | **`P0.15`/D152 W11-7 — граница проведена: это МЯГКАЯ настройка, не инвариант.** Ключ задаёт ПОРЯДОК выборки заданий из очереди производства (`platform_first` — платформенные модули вперёд школьных, `fifo` — строго по времени). Ни одно свойство корректности от него не зависит: при любом значении каждое задание рано или поздно исполняется, гейты публикации не ослабляются, деньги не теряются. Поэтому номера инварианта он **не получает**, `platform_minimum` не несёт, и школа вправе выставить любое значение. Отличие от `clubs.lesson_overlap_check_mode`, который выглядит похоже: там `off` СНИМАЕТ проверку, то есть меняет свойство данных, и потому имеет платформенный пол |
 
-Категория `content` — новая (не входила в перечень §3.12 на момент P4);
-регистрация новой категории — часть этого append'а, не редизайн §3.12.
+~~Категория `content` — новая (не входила в перечень §3.12 на момент P4);
+регистрация новой категории — часть этого append'а, не редизайн §3.12.~~
+
+> ✅ **Категории `content` и `kb` внесены в enum `set_definitions.category` §3.12
+> `P0.15`** (2026-08-13, тем же основанием, что `clubs` — D91 H-1): пока категория
+> объявлена только здесь, seed этих ключей не прошёл бы CHECK-домен колонки. SSOT
+> ключей — таблица §3.12; настоящий раздел остаётся описанием их происхождения.
 
 ### 9.5 Новые enum'ы (кандидаты, каталог §4 не редактирован — регистрация здесь)
 
@@ -7095,8 +7225,9 @@ referencing среди новых целей P7.
    На финальный аудит пункт больше не выносится.
 3. Механизм `bil_credit_accounts.holder_type`-расширения под платформенного
    держателя batch-производства (P7.7 §6.1) — не решён, реализация.
-4. Известный label-конфликт волны W9 (§9, шапка раздела) — зафиксирован, не
-   исправлен переименованием заголовка (Known Deviation P7.8).
+4. ~~Известный label-конфликт волны W9 (§9, шапка раздела)~~ — **ЗАКРЫТО `P0.15`**
+   (2026-08-13, D142 W10-11 / D152 W11-1): заголовок §9 переименован, раздел описывает
+   две волны `BC-10`/`BC-11`. На финальный аудит пункт больше не выносится.
 5. Зависимость от нерешённого запроса-кандидата #7 к LOQUM-плану (транспорт
    видео-трека, `15_REALTIME_TUTOR.md` §5) — ожидается не потребует пересмотра
    `ai_sessions.realtime_media_mode`, финальный аудит должен подтвердить.
@@ -7148,11 +7279,33 @@ MONETIZATION.md` (14 позиций #1–14, включая #10–14 видео-
 4 юр-риска R-08 (L1/L3/L9/частично L6, внешний юрист) + holder-механизм
 платформенного account'а (§9.9 п.3 выше).
 
-## 11. Волна миграций EDUFY-2 (P2/P3/P4 — дополнение §6, реализация после P7)
+## 11. ~~Волна миграций EDUFY-2 (W12)~~ — **РАСПУЩЕНА `P0.15`** (2026-08-13, D118/F-66)
 
-Дополнительная волна W12 (после W1–W9, до W10/W11 контент-движка — независимые
-ветки) для дельт волны EDUFY-2. Реализация НЕ стартует до финализации
-провизорных enum + гейта D3/D13 (P7-roadmap, план-потомок).
+> ⛔ **Приставная волна `W12` больше не существует.** Раздел сохранён как провенанс:
+> удалять его запрещено (append-only, D5), исполнять — тоже.
+>
+> **Почему распущена.** Конструкция «дополнительная волна поверх W1–W9» опиралась на две
+> посылки, снятые ревизией: (1) неизменяемый as-is-слой, поверх которого дельта кладётся
+> отдельной волной — снят greenfield-сбросом **D1**; (2) гейт «финализация провизорных
+> enum + D3/D13 (P7-roadmap, **план-потомок**)» — планов-потомков не существует, восемь
+> из них слиты в один план решением **D2**. Волна под снятым гейтом = работа, которую
+> никто не запустит (**F-66** `[Major]`).
+>
+> **Куда переехало содержимое** (нормативная карта — `30_roadmap/01_IMPL_ROADMAP.md`
+> §0-Р2.1, проекция на схему — §6 выше):
+>
+> | Прежняя под-волна | Пересобранная волна | Фаза |
+> |:--|:--|:--|
+> | `W12a` (`gov_`, министерский контур) | **`BC-12`** | P13 (B-GOV) |
+> | `W12b` (`org_club*`, секции) | **`BC-6`** | P7 |
+> | `W12c` (`idt_school_enrollments`/`idt_student_transfers`/`idt_enrollment_leaves`) | **`BC-1`** (зёрна) + **`BC-5`** (переходы) | P2, P6 |
+> | `W12d`/`W12f` (host-side носители `msg_`/`soc_`/`mod_`/`pub_`) | **`BC-9`** — шестнадцать таблиц ОДНОЙ волной, порядок `mod_` → `msg_` → `soc_` → `pub_` → витрины | P10 |
+> | `W12e` (`mkt_`, маркетплейс) | **`BC-13`** | P13 (B-MKT) |
+>
+> **Гейт «финализация провизорных enum» не исчезает, а переадресован:** он остаётся
+> обязательством **D13** входного чек-листа фазы (`30_roadmap/02_CHILD_PLANS.md` §7.1,
+> строка 4) — то есть проверяется на входе КАЖДОЙ волновой фазы, а не разово перед одной
+> приставной волной.
 
 | Волна | Домены | Зависимости |
 |:--|:--|:--|

@@ -15,7 +15,7 @@ moved-from: plans/EDUFY-2/root/10_design/processes/FSM-20_teacher-vetting.md
 Отдельный процессный контур допуска учителя к роли (§8 т.8, D-модерация учителей): заявитель
 подаёт заявку на школьное членство (`idt_school_staff`), проходит синхронный пре-скрин
 поданных материалов (документы/анкета) по замороженному контракту `sockit.moderation.prescreen`
-v1.1, затем — обязательную ручную проверку. Slug — `vetting`. Учитель — роль максимального
+**v1.2.0** (ссылка исправлена `P0.15`, 2026-08-13 — D122), затем — обязательную ручную проверку. Slug — `vetting`. Учитель — роль максимального
 риска (доступ к детям, инв.-класс §0 `04_ACCESS_MODEL.md`): контур НЕ сводится к общему
 `mod_`-слою UGC (DP-04 покрывает контент, не допуск человека к роли).
 
@@ -173,7 +173,7 @@ stateDiagram-v2
 |:--|:--|:--|
 | Заявка/цикл проверки | `idt_staff_verifications` (Delta-candidate №1) | §7 |
 | Школьное членство | `idt_school_staff` (as-is, `unique(user_id, school_id)`) | `02_DATA_MODEL.md` §2 (DP-01 сц.12) |
-| Пре-скрин материалов | `sockit.moderation.prescreen` v1.1 (запрос/ответ/резолюция) | `05-Projects/03-Packages/SocKit/plans/SOCKIT/artifacts/contract-sockit-moderation-prescreen.md` |
+| Пре-скрин материалов | `sockit.moderation.prescreen` **v1.2.0** (запрос/ответ/резолюция) | `05-Projects/03-Packages/SocKit/plans/SOCKIT/artifacts/contract-sockit-moderation-prescreen.md` |
 | Санкции (кросс-стык fast-track Guard) | `mod_sanctions` (as-is + Delta-candidate FSM-21) | `FSM-21_teacher-sanctions.md` §6 |
 | Уведомления | `ntf_` `category=moderation` | канон §3.9 |
 
@@ -187,10 +187,21 @@ stateDiagram-v2
 | `ModerationResolution.verdict=allow` | асинхронное закрытие hold | `vetting.prescreen_resolved_allow` |
 | `ModerationResolution.verdict=reject` | асинхронное закрытие hold | `vetting.prescreen_resolved_reject` |
 
-Дыр в контракте `sockit.moderation.prescreen` v1.1 НЕ найдено (согласуется с
+Дыр в контракте `sockit.moderation.prescreen` **v1.2.0** НЕ найдено (согласуется с
 `findings/P1-child-ugc-moderation.md` §«Карта покрытия ModKit vs процесс Edufy»: «явных дыр
 именно в замороженном контракте research НЕ нашёл») — все 5 значений двух enum'ов контракта
 имеют маппинг-строку, эскалация не требуется.
+
+> ✅ **Версия ссылки исправлена `P0.15`** (2026-08-13, D122 / D129 H-10). Спека ссылалась на
+> **v1.1**, тогда как план пинит **v1.2.0**, и физический артефакт донора на 2026-08-07
+> подтверждён именно в этой редакции (`findings/P10-packages-contracts-recon.md` §4).
+> **Ложная тревога снята явно:** enum'ы вердиктов в v1.1 и v1.2 **одинаковы**
+> (`allow`/`hold`/`reject` синхронно, `allow`/`reject` асинхронно) — «пять вердиктов» выше
+> суть пять строк МАППИНГА контракт→ребро, а не пять значений enum'а, поэтому таблица
+> маппинга правки не потребовала. Дельта v1.2 относительно v1.1: floor поверхности,
+> закрытие HELD без кейса, обязательность `reasons[]` при `reject` — ни одно из трёх не
+> меняет топологию FSM-20. Дыра в чужом контракте по-прежнему чинится **на стороне донора**
+> новым D# SOCKIT, не самоправкой Edufy.
 
 ## 7. Delta-candidates (для P6)
 

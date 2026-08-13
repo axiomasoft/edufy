@@ -156,7 +156,7 @@ job_type str(20) (video_gen/tts/consistency_check/assembly) · provider_adapter
 str(40) (имя ВНУТРЕННЕГО адаптера — «kling»/«veo»/«elevenlabs»/«yandex_
 speechkit» и т.п. как СТРОКОВОЕ значение поля, не имя вендора, зашитое в
 схему/структуру таблицы — таблица нейтральна к вендору, §4) · status str(15)
-=queued (queued/running/succeeded/failed/retrying) · attempt smallint=1 · ·
+=queued (queued/running/succeeded/failed/retrying) · attempt smallint=1 ·
 ai_task_id → ai_tasks · output_asset_id? → vid_assets · error text? ·
 started_at ts? · finished_at ts? · ts`
 `index(module_id, status) · index(job_type, status)`

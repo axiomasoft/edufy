@@ -81,7 +81,7 @@ moved-from: plans/EDUFY-2/root/10_design/17_CHATOM_MESSENGER.md
 | `channelType` (дефолт) | `edufy_group` | самый частый вид (предметные/родительские группы) |
 | `channelTypes` (allow-list) | `direct`, `edufy_group`, `edufy_announcement` | закрытое множество: другие типы в школьном мессенджере не создаются |
 | `policies` | `SchoolChannelPolicy` (extends ChannelPolicy), `SchoolMessagePolicy` (extends MessagePolicy) | вторая линия safety: аудит-view родителя (сц. 12), запрет addMember в обход шлюза |
-| `pipeline` | полная замена базового списка: `NormalizeContent → ParseMentions → AuthorizeSender → ValidateAttachments → ApplyContentFilters → EnforceRateLimit → PrescreenGate → PersistMessage → PersistMentions → RecordModeration → BroadcastMessage → TriggerWebhooks → NotifyOfflineMembers` | prescreen обязан стоять ДО границы персиста (инв. 25); штатная точка — `pipeline(...)` панели (extra pipes append только в хвост — для пре-персиста непригодны) |
+| `pipeline` | полная замена базового списка (**состав сверен с кодом донора `P0.15`**, 2026-08-13 — D129 H-11/D119): `ValidateContent → NormalizeContent → ParseMentions → AuthorizeSender → ValidateAttachments → ApplyContentFilters → EnforceRateLimit → **PrescreenGate** → PersistMessage → PersistMentions → PersistAttachments → AttachExtensions → **RecordModeration** → BroadcastMessage → TriggerWebhooks → NotifyOfflineMembers` (14 донорских стадий + 2 host-пайпа = **16**) | prescreen обязан стоять ДО границы персиста (инв. 25); штатная точка — `pipeline(...)` панели (extra pipes append только в хвост — для пре-персиста непригодны) |
 
 `PrescreenGate` и `RecordModeration` — host-пайпы Edufy (реализуют `MessagePipe`
 пакета), не правки ядра Chatom. `RecordModeration` — post-persist in-txn (позиция
@@ -372,7 +372,35 @@ ACCESS §3 стр. 2).
 путь create/direct/addMember, проверка `msg_policies` + консенты + set_-гейты);
 E-2 панельные policy-override (`SchoolChannelPolicy`/`SchoolMessagePolicy`);
 E-3 REST-маршрутизация (создание каналов/участников для клиентов не
-монтируется); E-4 `PrescreenGate` (пре-персист пайп); E-5 host-таблицы §3.
+монтируется — **форма исполнения уточнена, см. врезку ниже**); E-4 `PrescreenGate`
+(пре-персист пайп); E-5 host-таблицы §3.
+
+> ⛔ **Две правки `P0.15`** (2026-08-13, D129 H-11/H-12, основание — D119: состав берётся
+> из КОДА донора, а не из спеки).
+>
+> **(1) Состав пайплайна: было 11 донорских стадий, фактически 14** (§1.1 исправлен).
+> Прежний список опускал три пайпа донора — `ValidateContent`, `PersistAttachments`,
+> `AttachExtensions` — при этом объявляя себя ПОЛНОЙ ЗАМЕНОЙ базового списка. Полная
+> замена, собранная по неполному перечню, **физически удаляет** недостающие пайпы из
+> обработки. Для `ValidateContent` это не косметика: конфиг донора прямо квалифицирует его
+> удаление как **тот же класс опасности, что удаление `AuthorizeSender`** (обходятся
+> проверка структуры контента, allowlist разметки и allowlist протоколов ссылок) — то есть
+> школьный мессенджер детей поехал бы с отключённой санитизацией содержимого. Норма:
+> замена обязана нести **все 14 стадий донора** в его порядке, host-пайпы **вставляются**
+> двумя точками (`PrescreenGate` — строго перед `PersistMessage`, инв. 25; `RecordModeration`
+> — после персиста, in-txn, инв. 26). Сверка состава с кодом донора — **обязательный шаг
+> item'а P10.9** перед снятием гейта совместимости: список стареет вместе с версией пакета.
+>
+> **(2) `E-3` формулировалось как «REST-маршруты создания не монтируются» — технически
+> недостижимо.** Пакет **не даёт per-route выключателя**: маршруты регистрируются его
+> сервис-провайдером целиком, и «не смонтировать» отдельные из них средствами конфига
+> нельзя. Требование в прежней редакции было невыполнимо, а значит не проверяемо. Норма:
+> свойство «клиент не может создать канал/участника в обход `MessengerGate`» исполняется
+> **обходом HTTP-слоя пакета** (маршруты донора не публикуются наружу вовсе) **плюс
+> host-middleware** на школьном периметре. Проверяемая формулировка: интеграционный тест
+> обращается к маршруту создания канала донора с валидной сессией и требует отказа **до**
+> вызова API пакета. Само свойство (инв. 3 не обходится) не ослаблено — изменился носитель
+> и способ доказательства.
 
 | Требование | Носитель | Статус |
 |:--|:--|:--|
