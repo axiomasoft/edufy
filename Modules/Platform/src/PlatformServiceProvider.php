@@ -2,17 +2,44 @@
 
 namespace Platform;
 
+use Illuminate\Database\Events\ConnectionEstablished;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use Platform\Application\Settings\SettingsResolver;
+use Platform\Contracts\AuditPort;
+use Platform\Contracts\SettingsPort;
+use Platform\Contracts\StateMachinePort;
+use Platform\Contracts\TenantContext;
+use Platform\Domain\Settings\SettingsScopeRegistry;
+use Platform\Infrastructure\Audit\AuditRepository;
+use Platform\Infrastructure\StateMachine\NamedStateMachine;
+use Platform\Infrastructure\StateMachine\StateMachineRegistry;
+use Platform\Infrastructure\StateMachine\StateMachineSqlGuard;
+use Platform\Infrastructure\Tenancy\TenantContextResolver;
+use Platform\Infrastructure\Tenancy\TenantSqlGuard;
 use Platform\Presentation\Console\MakeModuleCommand;
 
 final class PlatformServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->scoped(abstract: TenantContext::class, concrete: TenantContextResolver::class);
+        $this->app->scoped(abstract: SettingsPort::class, concrete: SettingsResolver::class);
+        $this->app->scoped(abstract: StateMachinePort::class, concrete: NamedStateMachine::class);
+        $this->app->scoped(abstract: AuditPort::class, concrete: AuditRepository::class);
+        $this->app->singleton(SettingsScopeRegistry::class);
+        $this->app->singleton(StateMachineRegistry::class);
+        $this->app->singleton(TenantSqlGuard::class);
     }
 
     public function boot(): void
     {
+        Event::listen(ConnectionEstablished::class, function (ConnectionEstablished $event): void {
+            $event->connection->beforeExecuting(function (string $sql, array $bindings, $connection): void {
+                $this->app->make(StateMachineSqlGuard::class)->check($sql);
+                $this->app->make(TenantSqlGuard::class)->check(sql: $sql, bindings: $bindings, connection: $connection);
+            });
+        });
         $modulePath = dirname(__DIR__);
 
         if (is_file($modulePath.'/routes.php')) {

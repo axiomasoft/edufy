@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-12
-inputs_sha256: 217b146f13313e5ac4a28c5a4a6462039b2484570c97b3187d542ce0b88d5f65
+inputs_sha256: 339c574e4c93a31fdc4d079766b6af2b4a93595e7dc78562ce316e42a3545237
 generated_by: task plan-views status
 -->
 
@@ -24,7 +24,7 @@ generated_by: task plan-views status
 | Phase | Title | Items 🟢/всего | Status |
 |:--|:--|:--|:--|
 | P0 | Ревизия дизайн-канона Edufy v2 (114 находок) + консолидация планов | 4/16 | 🟠 Done with deviations |
-| P1 | Greenfield-снос legacy + модульный скелет `Modules/<Name>` + enforcement | 0/6 | 🟡 In progress |
+| P1 | Greenfield-снос legacy + модульный скелет `Modules/<Name>` + enforcement | 1/6 | 🟡 In progress |
 | P10 | W5/W6/W9: мессенджер на Chatom, соцсеть на SocKit, модерация, витрина, read-models | 0/9 | ⬜ Not started |
 | P11 | W10: база знаний `kb_` с наследованием | 0/6 | ⬜ Not started |
 | P12 | W11: контент-движок `cnt_`/`vid_` — схема, регуляторные поля, batch-пайплайн | 0/6 | ⬜ Not started |
@@ -68,7 +68,7 @@ generated_by: task plan-views status
 | P1.1 | Greenfield-снос legacy: `app/**`, миграции, старые тесты, additive-guard и его CI-шаг | 🟠 Done with deviations | 2026-08-13 |
 | P1.2 | Модульный скелет `Modules/<Name>` (21 модуль) + PSR-4 + скаффолд `make:module` | ⬜ Not started | — |
 | P1.3 | Enforcement границ модулей: Deptrac (42 слоя) + arch-инструмент по вердикту P0.14(д) + CI | ⬜ Not started | — |
-| P1.4 | Platform-ядро: `TenantContext` + резолвер `set_` с каскадом и кэшем + FSM-порт + аудит-контур v2 | ⬜ Not started | — |
+| P1.4 | Platform-ядро: `TenantContext` + резолвер `set_` с каскадом и кэшем + FSM-порт + аудит-контур v2 | 🟢 Done | 2026-09-12 |
 | P1.5 | Шина доменных событий: конверт, реестр, transactional outbox, relay-sweep, DLQ | ⬜ Not started | — |
 | P1.6 | Тест/фабрика-обвязка + сид-реестр `set_`-ключей (включая уровни `school_type`/`network`/`region`) | ⬜ Not started | — |
 
@@ -287,6 +287,11 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-08-13 | sonnet/medium | plan-exec · closed-deviations · Снос GREEN; дифф вне Files (config/auth.php инвентарный пробел, tests/Unit/.gitkeep); блок 1 расщепился на 2 коммита (git add pathspec)
 write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-12 | Codex / GPT-6; gpt-5.6-sol/high (ER-01) | plan-design · local-repair · D235: исправлены readiness-контракты, порядок bootstrap/FK, ownership/DAG, модели и критерии проверок; ER-01…ER-12 — findings/execution-readiness-2026-09-12.md. Product-items не исполнялись. |
+| 2026-09-12 | gpt-5.6-sol/high | plan-run · in-progress · P1.4: provider route, five-carrier context and pre_mutation admitted; implement A→B→C→D. |
+| 2026-09-12 | gpt-5.6-sol/high | plan-run · local-repair · Prerequisite P1.3 repair: добавлены safe test-artisan target/launcher; exact migrate:status GREEN. Platform DDL проверен с --path из-за стороннего AzGuard down(). artifacts/P1.4-validation/report.md |
+| 2026-09-12 | gpt-5.6-sol/high | plan-run · closed-green · A→B→C→D GREEN: Platform 22/67, Arch 5/168, negatives RED→GREEN, Deptrac 0/0; PG apply→rollback→apply + 2 partitions. Scoped commit; foreign baseline сохранён. FK→P2.2, actor-policy/cascade→P2.4. artifacts/P1.4-validation/report.md; pre_mutation/pre_final allow |
+| 2026-09-12 | gpt-5.6-sol/high | plan-run · local-repair · Projection repair: print terminal write-site codes in canonical syntax.
+write-site: pre_mutation: allow · pre_final: allow |
 
 ## Owner Gates
 

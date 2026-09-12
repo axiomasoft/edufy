@@ -1,6 +1,6 @@
 .PHONY: help up down build restart ps logs logs-core shell artisan composer npm perms \
         workers-up workers-down \
-        db-migrate db-fresh db-seed db-create-test test test-preflight clear-cache \
+        db-migrate db-fresh db-seed db-create-test test test-preflight test-artisan clear-cache \
         queue-restart scheduler-restart image \
         prod-up prod-down prod-restart prod-artisan prod-db-migrate prod-deploy-code prod-doctor
 
@@ -110,6 +110,10 @@ test-preflight:
 test:
 	@$(MAKE) test-preflight
 	$(DOCKER_COMPOSE_DEV) exec app php artisan test
+
+test-artisan:
+	@$(MAKE) test-preflight
+	$(DOCKER_COMPOSE_DEV) exec app php scripts/run-test-artisan.php $(ARGS)
 
 clear-cache:
 	$(DOCKER_COMPOSE_DEV) exec app php artisan optimize:clear

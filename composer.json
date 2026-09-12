@@ -65,7 +65,9 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Tests\\": "tests/"
+            "Tests\\": "tests/",
+            "Platform\\Database\\Factories\\": "Modules/Platform/database/factories/",
+            "Platform\\Database\\Seeders\\": "Modules/Platform/database/seeders/"
         }
     },
     "scripts": {

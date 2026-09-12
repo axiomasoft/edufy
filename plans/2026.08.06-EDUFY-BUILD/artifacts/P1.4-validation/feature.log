@@ -1,0 +1,35 @@
+docker compose --env-file .env --env-file .env.docker ps
+NAME          IMAGE                    COMMAND                  SERVICE   CREATED       STATUS                 PORTS
+edufy_app     edufy-app                "docker-php-serversi…"   app       2 hours ago   Up 2 hours (healthy)   8443/tcp, 9000/tcp, 0.0.0.0:8087->8080/tcp, [::]:8087->8080/tcp
+edufy_pgsql   pgvector/pgvector:pg16   "docker-entrypoint.s…"   pgsql     2 hours ago   Up 2 hours (healthy)   127.0.0.1:5440->5432/tcp
+edufy_redis   redis:7-alpine           "docker-entrypoint.s…"   redis     2 hours ago   Up 2 hours (healthy)   127.0.0.1:6385->6379/tcp
+docker compose --env-file .env --env-file .env.docker exec app php -r "new PDO('pgsql:host=pgsql;port=5432;dbname='.getenv('DB_DATABASE').'_test', getenv('DB_USERNAME'), getenv('DB_PASSWORD')); echo 'DB_OK'.PHP_EOL;"
+DB_OK
+docker compose --env-file .env --env-file .env.docker exec app php scripts/test-artisan.php tests/Feature/Platform
+
+   PASS  Tests\Feature\Platform\PlatformCoreTest
+  ✓ worker context is scoped and restored after exception                0.24s
+  ✓ cross tenant create and reassignment are rejected                    0.16s
+  ✓ raw tenant query is rejected                                         0.15s
+  ✓ class overrides school and missing override returns default          0.20s
+  ✓ scope filter and json override do not merge                          0.20s
+  ✓ platform minimum is validated on write and read                      0.21s
+  ✓ settings scope ids cannot cross school boundary                      0.17s
+  ✓ real commit invalidates cache but rollback keeps committed value     0.22s
+  ✓ cache key includes full scope chain and ttl is finite                0.19s
+  ✓ fsm named edge orders guard policy action and audits                 0.16s
+  ✓ fsm guard and policy reject without side effects                     0.17s
+  ✓ fsm action failure rolls back all database changes                   0.17s
+  ✓ direct status update is rejected even with a tenant predicate        0.15s
+  ✓ audit partition key disambiguates duplicate ids and blocks instance… 0.17s
+  ✓ sensitive read logs before returning pii                             0.17s
+  ✓ joined school alias requires its own tenant predicate                0.17s
+  ✓ aliased status update is rejected                                    0.17s
+  ✓ settings bulk write is rejected without context                      0.17s
+  ✓ privileged settings fail closed without actor policy                 0.17s
+  ✓ sensitive read rejects rollbackable audit before callback            0.16s
+  ✓ cache outage falls back to database and stale value expires          0.18s
+  ✓ platform models factories and registry round trip                    0.17s
+
+  Tests:    22 passed (67 assertions)
+  Duration: 3.95s
