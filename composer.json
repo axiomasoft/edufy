@@ -3,14 +3,19 @@
     "name": "edufy/edufy",
     "type": "project",
     "description": "Edufy application.",
-    "keywords": ["laravel", "edufy"],
+    "keywords": [
+        "laravel",
+        "edufy"
+    ],
     "license": "MIT",
     "repositories": [
         {
-            "comment": "AzGuard RBAC (локальный монорепозиторий). В Docker примонтирован в /opt/azguard (см. compose.yaml); symlink:false копирует пакет в vendor, чтобы рантайм был самодостаточным. composer запускать в контейнере: make composer ARGS=\"...\".",
+            "comment": "AzGuard RBAC (\u043b\u043e\u043a\u0430\u043b\u044c\u043d\u044b\u0439 \u043c\u043e\u043d\u043e\u0440\u0435\u043f\u043e\u0437\u0438\u0442\u043e\u0440\u0438\u0439). \u0412 Docker \u043f\u0440\u0438\u043c\u043e\u043d\u0442\u0438\u0440\u043e\u0432\u0430\u043d \u0432 /opt/azguard (\u0441\u043c. compose.yaml); symlink:false \u043a\u043e\u043f\u0438\u0440\u0443\u0435\u0442 \u043f\u0430\u043a\u0435\u0442 \u0432 vendor, \u0447\u0442\u043e\u0431\u044b \u0440\u0430\u043d\u0442\u0430\u0439\u043c \u0431\u044b\u043b \u0441\u0430\u043c\u043e\u0434\u043e\u0441\u0442\u0430\u0442\u043e\u0447\u043d\u044b\u043c. composer \u0437\u0430\u043f\u0443\u0441\u043a\u0430\u0442\u044c \u0432 \u043a\u043e\u043d\u0442\u0435\u0439\u043d\u0435\u0440\u0435: make composer ARGS=\"...\".",
             "type": "path",
             "url": "/opt/azguard/packages/core",
-            "options": { "symlink": false }
+            "options": {
+                "symlink": false
+            }
         }
     ],
     "require": {
@@ -33,8 +38,29 @@
     "autoload": {
         "psr-4": {
             "App\\": "app/",
+            "Platform\\": "Modules/Platform/src/",
             "Database\\Factories\\": "database/factories/",
-            "Database\\Seeders\\": "database/seeders/"
+            "Database\\Seeders\\": "database/seeders/",
+            "Identity\\": "Modules/Identity/src/",
+            "Files\\": "Modules/Files/src/",
+            "Billing\\": "Modules/Billing/src/",
+            "SchoolOrg\\": "Modules/SchoolOrg/src/",
+            "AiCore\\": "Modules/AiCore/src/",
+            "Library\\": "Modules/Library/src/",
+            "Contingent\\": "Modules/Contingent/src/",
+            "Timetable\\": "Modules/Timetable/src/",
+            "Moderation\\": "Modules/Moderation/src/",
+            "Tutoring\\": "Modules/Tutoring/src/",
+            "Journal\\": "Modules/Journal/src/",
+            "Social\\": "Modules/Social/src/",
+            "Clubs\\": "Modules/Clubs/src/",
+            "Messenger\\": "Modules/Messenger/src/",
+            "Marketplace\\": "Modules/Marketplace/src/",
+            "Showcase\\": "Modules/Showcase/src/",
+            "ContentStudio\\": "Modules/ContentStudio/src/",
+            "Analytics\\": "Modules/Analytics/src/",
+            "Government\\": "Modules/Government/src/",
+            "Notifications\\": "Modules/Notifications/src/"
         }
     },
     "autoload-dev": {
