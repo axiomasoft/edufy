@@ -2,8 +2,8 @@
 projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
-through: 2026-08-13
-inputs_sha256: 2cbf32537a78a5fb4577f6c452dae185fd62b8f2b254008e9bbc70cfb77a0366
+through: 2026-09-12
+inputs_sha256: 217b146f13313e5ac4a28c5a4a6462039b2484570c97b3187d542ce0b88d5f65
 generated_by: task plan-views status
 -->
 
@@ -17,7 +17,7 @@ generated_by: task plan-views status
 |:--|:--|
 | Version | 0.18.0 |
 | Status | 🟡 In progress |
-| Last Updated | 2026-08-13 |
+| Last Updated | 2026-09-12 |
 
 ## 4. Phase Index & Status Board
 
@@ -286,6 +286,7 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-08-13 | sonnet/medium | plan-exec · in-progress · repair: attempt 1 terminal note не несла write-site-строку (регэксп-требование lint) |
 | 2026-08-13 | sonnet/medium | plan-exec · closed-deviations · Снос GREEN; дифф вне Files (config/auth.php инвентарный пробел, tests/Unit/.gitkeep); блок 1 расщепился на 2 коммита (git add pathspec)
 write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-12 | Codex / GPT-6; gpt-5.6-sol/high (ER-01) | plan-design · local-repair · D235: исправлены readiness-контракты, порядок bootstrap/FK, ownership/DAG, модели и критерии проверок; ER-01…ER-12 — findings/execution-readiness-2026-09-12.md. Product-items не исполнялись. |
 
 ## Owner Gates
 

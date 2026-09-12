@@ -1,23 +1,49 @@
-# HANDOFF — 2026-08-13 — after P1.1
+# HANDOFF — 2026-09-12 — after P1.1
 
-**Next:** `P1.1` закрыт `🟠 Done with deviations` — снос завершён GREEN (все Validation-команды
-зелёные на итоговом дереве), но item-коммит несёт дифф вне `Files` (инвентарный пробел
-`research/04` §1 — `config/auth.php`, технический плейсхолдер `tests/Unit/.gitkeep`), а три
-смысловых блока по факту легли в три коммита неровно (первый блок довит вторым из-за частичного
-`git add`). Следующий шаг — `P1.2` (`Exec = plan-exec`, скаффолд 21 модуля).
+Обновление после аудита готовности дизайна D235; новый product-item не исполнялся.
+
+**Done:** завершён аудит и уточнение оставшегося дизайна. Результат и границы проверки —
+[findings/execution-readiness-2026-09-12.md](findings/execution-readiness-2026-09-12.md).
+История P0/P1.1 не переисполнялась; закрыто 17 из 112, осталось 95 items.
+Уточнены владельцы таблиц, порядок bootstrap/FK, модели/фабрики, tenant isolation,
+составной PK, outbox и DAG Timetable/Journal. Sol выполнил ограниченную нормализацию
+входов существующих карточек; бизнес-код не менялся.
+
+**Next:** exec-items: task:plan-exec 2026.08.06-EDUFY-BUILD P1.2
+
+Скаффолд 21 модуля. Routing — plan.md §3; порядок — roadmap.md.
 
 | Параметр | Значение |
-|:--|:--|
+|---|---|
 | Batch | solo |
-| Model | sonnet |
-| Thinking | medium — прескриптивный скаффолд по готовому ADR и карте, решений нет (Routing `plan.md`:154) |
-| Context | continue-root |
-| Суть | Скаффолдить `Modules/<Name>/src/{Domain,Application,Infrastructure,Presentation,Contracts}` для 21 модуля по `19_MODULE_MAP.md` и вердикту P0.14(а) |
-| Команда | `/task:plan-exec 2026.08.06-EDUFY-BUILD P1.2` |
+| Model class | implementation |
+| Model | gpt-5.6-terra |
+| Effort | medium |
+| Capabilities | — |
+| Context | cold-start-root: design-root-terminal |
+| Суть | Скаффолд 21 модуля по актуальным ADR и машинной карте |
 
-```text
-/task:plan-exec 2026.08.06-EDUFY-BUILD P1.2
+Semantic Next: exec-items: task:plan-exec 2026.08.06-EDUFY-BUILD P1.2
+
+```bash
+codex -C /home/vostrikov/projects/edufy -m gpt-5.6-terra -c 'model_reasoning_effort="medium"' -a never -s danger-full-access '$ task:plan-exec 2026.08.06-EDUFY-BUILD P1.2'
 ```
+
+**Remaining:** исполнить 95 items последовательно с gate-проверкой, не считать dry bundle
+доказательством готовности будущего producer. P1.3 исправляет test ARGS, добавляет безопасный
+test-artisan, PHPStan/инв.122 и согласует CI с lock (сейчас PHP ≥8.4.1, lane 8.3 несовместим).
+P2.2 восстанавливает auth model и замыкает bootstrap-FK. Реальный Chatom для P10.9 требует
+допуска OQ-26 и compatibility proof; остальные owner/release-gates — roadmap.md и plan.md §2.
+API/UI, реальные внешние интеграции и нагрузочная/операционная приёмка не появляются от
+редактирования плана: P15.3 передаёт остатки с владельцем, входом и критерием закрытия.
+
+**Docs:** D235 + plan.md §2 + исправленные карточки + три якорные правки канона.
+**Sources of truth:** plan.md; decisions/D235-execution-readiness.md; journal.jsonl;
+status.md; findings/execution-readiness-2026-09-12.md. Исторические сведения ниже —
+снимок закрытия P1.1, не текущие инструкции на запуск. Риск auth уже адресован P2.2;
+DoR false-positive снят формулировкой в неисполненных фазах, архивные результаты не менялись.
+
+## История закрытия P1.1 (2026-08-13)
 
 **Done:** `P1.1` — greenfield-снос legacy. Три коммита:
 

@@ -1,11 +1,11 @@
 ---
 id: D34
 date: 2026-08-06
-status: accepted
+status: superseded
 item: ''
 items: []
 supersedes: []
-superseded_by: null
+superseded_by: D235
 ---
 ## Решение
 

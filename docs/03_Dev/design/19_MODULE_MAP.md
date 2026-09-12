@@ -100,16 +100,16 @@ tests» ADR §Обязательства п. 6 было адресовано «W
     {"name": "Identity", "module_short": "identity", "namespace": "Identity\\", "path": "Modules/Identity/src/", "depends_on": ["Platform"], "owns_prefixes": [], "owns_tables": ["users", "idt_student_profiles", "idt_parent_links", "idt_consents"], "not_owned": [], "packages": ["AzGuard"]},
     {"name": "Files", "module_short": "files", "namespace": "Files\\", "path": "Modules/Files/src/", "depends_on": ["Platform", "Identity"], "owns_prefixes": ["att_"], "owns_tables": [], "not_owned": [], "packages": []},
     {"name": "Billing", "module_short": "billing", "namespace": "Billing\\", "path": "Modules/Billing/src/", "depends_on": ["Platform", "Identity"], "owns_prefixes": ["bil_"], "owns_tables": [], "not_owned": [], "packages": ["Tariffler"]},
-    {"name": "SchoolOrg", "module_short": "schoolorg", "namespace": "SchoolOrg\\", "path": "Modules/SchoolOrg/src/", "depends_on": ["Platform", "Identity"], "owns_prefixes": ["org_"], "owns_tables": [], "not_owned": ["org_clubs", "org_club_staff", "org_club_members", "org_club_schedules", "org_club_sessions", "org_club_attendance", "org_club_staff_verifications", "org_ministries", "org_regions", "org_school_ministry_history"], "packages": []},
-    {"name": "AiCore", "module_short": "aicore", "namespace": "AiCore\\", "path": "Modules/AiCore/src/", "depends_on": ["Platform", "Identity", "Billing"], "owns_prefixes": ["tch_"], "owns_tables": ["ai_agents", "ai_tasks", "ai_task_payloads", "ai_crisis_events", "ai_sessions", "ai_vlm_results"], "not_owned": [], "packages": ["AgenTools", "Loqum", "ControLLM"]},
+    {"name": "SchoolOrg", "module_short": "schoolorg", "namespace": "SchoolOrg\\", "path": "Modules/SchoolOrg/src/", "depends_on": ["Platform", "Identity"], "owns_prefixes": ["org_"], "owns_tables": ["edu_disciplines", "idt_class_subjects"], "not_owned": ["org_clubs", "org_club_staff", "org_club_members", "org_club_schedules", "org_club_sessions", "org_club_attendance", "org_club_staff_verifications", "org_ministries", "org_regions", "org_school_ministry_history", "org_class_transfers"], "packages": []},
+    {"name": "AiCore", "module_short": "aicore", "namespace": "AiCore\\", "path": "Modules/AiCore/src/", "depends_on": ["Platform", "Identity", "Billing"], "owns_prefixes": ["tch_"], "owns_tables": ["ai_agents", "ai_tasks", "ai_task_payloads", "ai_crisis_events", "ai_sessions", "ai_vlm_results", "ai_task_slots", "ai_lesson_summaries", "ai_recommendations"], "not_owned": [], "packages": ["AgenTools", "Loqum", "ControLLM"]},
     {"name": "Library", "module_short": "library", "namespace": "Library\\", "path": "Modules/Library/src/", "depends_on": ["Platform", "Files"], "owns_prefixes": ["lib_"], "owns_tables": [], "not_owned": [], "packages": []},
-    {"name": "Contingent", "module_short": "contingent", "namespace": "Contingent\\", "path": "Modules/Contingent/src/", "depends_on": ["Platform", "Identity", "SchoolOrg"], "owns_prefixes": [], "owns_tables": ["idt_school_staff", "idt_student_enrollments", "idt_school_enrollments", "idt_student_transfers", "idt_enrollment_leaves", "idt_staff_verifications"], "not_owned": [], "packages": []},
+    {"name": "Contingent", "module_short": "contingent", "namespace": "Contingent\\", "path": "Modules/Contingent/src/", "depends_on": ["Platform", "Identity", "SchoolOrg"], "owns_prefixes": [], "owns_tables": ["idt_school_staff", "idt_student_enrollments", "idt_school_enrollments", "idt_student_transfers", "idt_enrollment_leaves", "idt_staff_verifications", "idt_student_expulsions", "idt_enrollment_orders", "idt_education_documents", "org_class_transfers"], "not_owned": [], "packages": []},
     {"name": "Timetable", "module_short": "timetable", "namespace": "Timetable\\", "path": "Modules/Timetable/src/", "depends_on": ["Platform", "Identity", "SchoolOrg"], "owns_prefixes": ["sch_"], "owns_tables": [], "not_owned": [], "packages": []},
     {"name": "Moderation", "module_short": "moderation", "namespace": "Moderation\\", "path": "Modules/Moderation/src/", "depends_on": ["Platform", "Identity", "AiCore", "Files"], "owns_prefixes": ["mod_"], "owns_tables": [], "not_owned": [], "packages": ["ModKit"]},
     {"name": "Tutoring", "module_short": "tutoring", "namespace": "Tutoring\\", "path": "Modules/Tutoring/src/", "depends_on": ["Platform", "Identity", "Billing", "Library", "AiCore"], "owns_prefixes": ["tut_", "crs_", "lsn_"], "owns_tables": ["idt_knowledge_map"], "not_owned": ["lsn_assignments", "ai_sessions", "ai_vlm_results"], "packages": []},
     {"name": "Journal", "module_short": "journal", "namespace": "Journal\\", "path": "Modules/Journal/src/", "depends_on": ["Platform", "Identity", "SchoolOrg", "Timetable", "Contingent", "AiCore", "Files"], "owns_prefixes": ["jrn_"], "owns_tables": ["lsn_assignments"], "not_owned": ["jrn_parent_digest", "jrn_school_analytics_daily"], "packages": []},
     {"name": "Social", "module_short": "social", "namespace": "Social\\", "path": "Modules/Social/src/", "depends_on": ["Platform", "Identity", "SchoolOrg", "Contingent", "Moderation", "AiCore"], "owns_prefixes": [], "owns_tables": ["soc_post_meta"], "not_owned": [], "packages": ["SocKit"]},
-    {"name": "Clubs", "module_short": "clubs", "namespace": "Clubs\\", "path": "Modules/Clubs/src/", "depends_on": ["Platform", "Identity", "SchoolOrg", "Contingent", "Social"], "owns_prefixes": [], "owns_tables": ["org_clubs", "org_club_staff", "org_club_members", "org_club_schedules", "org_club_sessions", "org_club_attendance"], "not_owned": [], "packages": []},
+    {"name": "Clubs", "module_short": "clubs", "namespace": "Clubs\\", "path": "Modules/Clubs/src/", "depends_on": ["Platform", "Identity", "SchoolOrg", "Contingent", "Social"], "owns_prefixes": [], "owns_tables": ["org_clubs", "org_club_staff", "org_club_members", "org_club_schedules", "org_club_sessions", "org_club_attendance", "org_club_staff_verifications"], "not_owned": [], "packages": []},
     {"name": "Messenger", "module_short": "messenger", "namespace": "Messenger\\", "path": "Modules/Messenger/src/", "depends_on": ["Platform", "Identity", "Contingent", "Moderation", "Social"], "owns_prefixes": ["msg_"], "owns_tables": [], "not_owned": [], "packages": ["Chatom"]},
     {"name": "Marketplace", "module_short": "marketplace", "namespace": "Marketplace\\", "path": "Modules/Marketplace/src/", "depends_on": ["Platform", "Identity", "Tutoring", "Billing", "Moderation", "Files"], "owns_prefixes": ["mkt_"], "owns_tables": [], "not_owned": [], "packages": []},
     {"name": "Showcase", "module_short": "showcase", "namespace": "Showcase\\", "path": "Modules/Showcase/src/", "depends_on": ["Platform", "Identity", "SchoolOrg", "Social", "Files"], "owns_prefixes": ["pub_"], "owns_tables": [], "not_owned": [], "packages": []},
@@ -126,13 +126,15 @@ tests» ADR §Обязательства п. 6 было адресовано «W
 элемента больше индекса любого его `depends_on`.
 
 **Что блок НЕ утверждает (граница, зафиксированная явно).**
-`"attribution_status": "partial"` — приписка ТАБЛИЦ владельцам воспроизводит §1
-дословно и полной не является: новые таблицы `P0.7`/`P0.8` (семь + две) ещё не
-приписаны ни одной строке карты, их разносит реестр адресатов класса A `P0.15`.
+`"attribution_status": "partial"` — весь исторический каталог схемы включает домены вне
+активного плана. Для исполняемых таблиц приписка обязательна до их миграции. D235
+(2026-09-12) синхронизировал JSON с владельцами дельт §5: новые Contingent-таблицы,
+org_class_transfers, club verification, AI-носители и idt_class_subjects. Минимальный
+edu_disciplines принадлежит SchoolOrg (P3.1); edu_/prg_ целиком этим не вводятся.
 Arch-тест F-55 (ниже) этим не затронут — он сверяет МОДУЛИ, неймспейсы и слои, а
 не владение таблицами; владением занимается отдельное PHPStan-правило (инв. 122,
-механизм назначает `P0.11`), и до закрытия `P0.15` оно опирается на неполный
-реестр — это известное ограничение, а не молчаливый пропуск.
+механизм назначает `P0.11`), и поставляется в P1.3 до первой новой миграции. Неразрешённая или неоднозначная
+приписка активной таблицы — ошибка; молчаливого пропуска нет.
 Расхождение с §1, снятое здесь же: §1 писала владение `Platform` как `audit_logs`,
 фактическая таблица схемы — `audit_log` (§1 БД-спеки, «Прочее»); блок несёт
 фактическое имя.
@@ -421,8 +423,28 @@ Contingent; `mod_appeals` → Moderation; координатор-таблицы 
 №39 `org_terms`, №40 `org_calendar_days`, №45 `org_school_events`/`org_school_event_participants`
 → **SchoolOrg**; №41 `org_class_groups` (обобщение), №42 `idt_class_subjects` → **SchoolOrg**;
 №43 `sch_timetable_entries`, №46 инв. 13/14 + `sch.room_overlap_check_mode` → **Timetable**;
-№44 `jrn_class_sessions` → **Journal** (таблицу создаёт волна `BC-2` через write-фасад
-`Journal\Contracts`, D36 — владелец и создатель различаются осознанно). Сирот нет: 46/46.
+№44 `jrn_class_sessions` → **Journal** (таблицу создаёт волна `BC-2` через порт `Timetable\Contracts\ClassSessionWriter` с реализацией Journal, D235 — владелец и создатель различаются осознанно). Сирот нет: 46/46.
+
+
+### Уточнение D235: синхронная материализация без цикла
+
+`Timetable\Contracts\ClassSessionWriter` — контракт потребителя расписания; его
+реализует `Journal\Infrastructure\Timetable\ClassSessionWriter`, вызывая собственный
+write-путь Journal. Binding принадлежит JournalServiceProvider. Зависимость кода остаётся
+Journal → Timetable, Timetable не импортирует Journal. Синхронная транзакция и защита
+не-planned сессий сохраняются. Это узкое исключение из словесного правила «восходящее
+взаимодействие только событием»: разрешён обратный runtime-вызов через собственный
+порт, но не обратный импорт. Контракт и DTO не упоминают Eloquent-модели Journal.
+
+Та же граница применяется к P6.2: `Contingent\Contracts\GiaAdmission` и
+`Contingent\Contracts\StudentAcademicRecordReader` реализуются Journal-адаптерами
+и связываются JournalServiceProvider. Таблицы аттестации `jrn_*` остаются Journal;
+Contingent не импортирует Journal ради решения о выпуске или экспорта личного дела.
+
+Дополнение владельцев §1: SchoolOrg — edu_disciplines и idt_class_subjects; Contingent —
+org_class_transfers, idt_student_expulsions, idt_enrollment_orders, idt_education_documents;
+Clubs — org_club_staff_verifications; AiCore — ai_task_slots, ai_lesson_summaries,
+ai_recommendations. Эти явные исключения имеют приоритет над общим org_ префиксом.
 
 ## 5.1 Волна-производитель каждого модуля (P0.15, 2026-08-13)
 
@@ -560,6 +582,6 @@ Contingent; `mod_appeals` → Moderation; координатор-таблицы 
 - **Механизм восходящих связей имеет контракт (P0.9/F-48): ✅** —
   `design/contracts/domain-events-v1.md`, носители — `domain_event_outbox`/
   `domain_event_inbox` (§3.20 БД-спеки), инварианты 118–125.
-- **Приписка таблиц владельцам — ⚠ ЧАСТИЧНА** (`attribution_status: partial`,
-  §1.1): девять таблиц, заведённых `P0.7`/`P0.8`, ещё не приписаны — адресат
-  `P0.15` (реестр адресатов класса A). Arch-тест F-55 этим не затронут.
+- **Приписка таблиц активных волн — синхронизирована D235**; полнота всего исторического
+  каталога не заявляется (`attribution_status: partial`). P1.3 проверяет каждый write
+  и миграцию по реестру; новые таблицы дополняют карту до начала исполнения.
