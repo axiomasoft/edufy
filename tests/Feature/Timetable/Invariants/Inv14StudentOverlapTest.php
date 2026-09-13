@@ -40,3 +40,28 @@ it('Inv14 rejects a student shared by a class and a subgroup', function (): void
         expect(fn () => $writer->createEntry(attributes: $candidate))->toThrow(ValidationException::class);
     });
 });
+
+it('Inv14 permits distinct subgroups with no shared active students', function (): void {
+    $school = School::factory()->create();
+
+    app(abstract: TenantContext::class)->runForSchool(schoolId: invariantKey($school), operation: function () use ($school): void {
+        $first = invariantFixtures(school: $school, teacherId: null);
+        $second = invariantFixtures(school: $school, teacherId: null);
+        $firstGroup = ClassGroup::query()->where('class_id', invariantKey($first['class']))->sole();
+        $secondGroup = ClassGroup::query()->where('class_id', invariantKey($second['class']))->sole();
+        $first['subject']->update(['class_id' => null, 'group_id' => invariantKey($firstGroup)]);
+        $second['subject']->update(['class_id' => null, 'group_id' => invariantKey($secondGroup)]);
+        $schedule = BellSchedule::factory()->create(['school_id' => invariantKey($school)]);
+        $period = Period::factory()->create(['school_id' => invariantKey($school), 'bell_schedule_id' => invariantKey($schedule), 'starts_at' => '09:30:00', 'ends_at' => '10:15:00']);
+        $writer = app(abstract: TimetableWriter::class);
+        $firstAttributes = invariantEntryAttributes(fixtures: $first, school: $school, period: $first['period'], teacherId: null);
+        $firstAttributes['class_id'] = null;
+        $firstAttributes['group_id'] = invariantKey($firstGroup);
+        $writer->createEntry(attributes: $firstAttributes);
+        $candidate = invariantEntryAttributes(fixtures: $second, school: $school, period: $period, teacherId: null);
+        $candidate['class_id'] = null;
+        $candidate['group_id'] = invariantKey($secondGroup);
+
+        expect($writer->createEntry(attributes: $candidate))->toBeObject();
+    });
+});

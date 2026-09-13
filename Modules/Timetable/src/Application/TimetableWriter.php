@@ -168,7 +168,7 @@ final readonly class TimetableWriter implements TimetableWriterContract
     {
         $type = $this->stringAttribute(attributes: $attributes, key: 'change_type');
 
-        if (! in_array($type, ['added', 'moved'], true)) {
+        if (! in_array(needle: $type, haystack: ['added', 'moved'], strict: true)) {
             return;
         }
 
@@ -182,11 +182,17 @@ final readonly class TimetableWriter implements TimetableWriterContract
             : $this->stringAttribute(attributes: $attributes, key: 'date');
         $day = CarbonImmutable::parse($date);
 
+        $periodId = $attributes['period_id'] ?? $entry?->period_id;
+
+        if ($periodId === null) {
+            return;
+        }
+
         $this->rejectOverlaps(attributes: [
             'school_id' => $this->stringAttribute(attributes: $attributes, key: 'school_id'),
             'class_subject_id' => $subjectId,
             'weekday' => $day->dayOfWeekIso,
-            'period_id' => $attributes['period_id'] ?? $entry?->period_id,
+            'period_id' => $periodId,
             'room_id' => $attributes['room_id'] ?? $entry?->room_id,
             'teacher_id' => $attributes['substitute_teacher_id'] ?? $entry?->teacher_id ?? $subject->teacher_id,
             'week_parity' => 'any',

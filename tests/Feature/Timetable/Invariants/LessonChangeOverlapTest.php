@@ -43,3 +43,19 @@ it('rejects an added lesson in an occupied room', function (): void {
         ]))->toThrow(ValidationException::class);
     });
 });
+
+it('permits an added lesson without a timed period', function (): void {
+    $school = School::factory()->create();
+
+    app(abstract: TenantContext::class)->runForSchool(schoolId: invariantKey($school), operation: function () use ($school): void {
+        $fixtures = invariantFixtures(school: $school, teacherId: null);
+        $writer = app(abstract: TimetableWriter::class);
+
+        expect($writer->createLessonChange(attributes: [
+            'school_id' => invariantKey($school), 'date' => '2026-09-14', 'timetable_entry_id' => null,
+            'change_type' => 'added', 'moved_to_date' => null, 'substitute_teacher_id' => null,
+            'room_id' => null, 'period_id' => null, 'class_subject_id' => invariantKey($fixtures['subject']),
+            'comment' => null, 'created_by' => invariantKey(User::factory()->create()),
+        ]))->toBeObject();
+    });
+});
