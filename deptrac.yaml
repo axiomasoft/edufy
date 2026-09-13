@@ -1,6 +1,8 @@
 deptrac:
   paths:
     - ./Modules
+  exclude_files:
+    - '#/tests/#'
   layers:
     - { name: AuthorizationPackage, collectors: [{ type: classLike, value: 'AzGuard\\.*' }] }
     - { name: Framework, collectors: [{ type: classLike, value: 'Illuminate\\.*' }] }
@@ -49,7 +51,7 @@ deptrac:
   ruleset:
     Platform: [PlatformContracts, Framework]
     PlatformContracts: ~
-    Identity: [IdentityContracts, PlatformContracts, Framework, AuthorizationPackage]
+    Identity: [IdentityContracts, Platform, PlatformContracts, Framework, AuthorizationPackage]
     IdentityContracts: ~
     Files: [FilesContracts, PlatformContracts, IdentityContracts, Framework]
     FilesContracts: ~

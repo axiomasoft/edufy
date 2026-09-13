@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Identity\Contracts;
+
+final readonly class ConsentRequest
+{
+    public function __construct(
+        public string $actorId,
+        public string $studentId,
+        public string $type,
+        public ConsentScope $scope,
+        public ?string $schoolId,
+        public string $policyVersion,
+        public ?string $ip = null,
+        public ?string $userAgent = null,
+        public ?string $evidenceHash = null,
+        public ?int $selfConsentAge = null,
+    ) {}
+}

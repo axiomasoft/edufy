@@ -1,0 +1,113 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Identity\Application\Consents;
+
+use Identity\Contracts\ConsentRecord;
+use Identity\Contracts\ConsentRequest;
+use Identity\Contracts\ConsentScope;
+use Identity\Contracts\ConsentService;
+use Identity\Contracts\ConsentWriteAuthorizer;
+use Identity\Domain\Models\Consent;
+use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
+use Platform\Contracts\AuditPort;
+use Platform\Contracts\AuditRecord;
+use Platform\Contracts\TenantContext;
+
+final readonly class AppendOnlyConsentService implements ConsentService
+{
+    public function __construct(
+        private ConsentWriteAuthorizer $authorizer,
+        private AuditPort $audit,
+        private TenantContext $tenant,
+    ) {}
+
+    public function grant(ConsentRequest $request): ConsentRecord
+    {
+        return $this->record(request: $request, granted: true);
+    }
+
+    public function revoke(ConsentRequest $request): ConsentRecord
+    {
+        return $this->record(request: $request, granted: false);
+    }
+
+    public function current(string $studentId, string $type, ConsentScope $scope, ?string $schoolId): ?ConsentRecord
+    {
+        $this->assertScope(scope: $scope, schoolId: $schoolId);
+        $this->tenant->assertSchool($schoolId);
+
+        $consent = Consent::query()
+            ->where(column: 'student_id', operator: '=', value: $studentId)
+            ->where(column: 'type', operator: '=', value: $type)
+            ->where(column: 'school_id', operator: '=', value: $schoolId)
+            ->orderByDesc(column: 'granted_at')
+            ->orderByDesc(column: 'id')
+            ->first();
+
+        return $consent === null ? null : $this->recordFrom(model: $consent);
+    }
+
+    private function record(ConsentRequest $request, bool $granted): ConsentRecord
+    {
+        $this->assertScope(scope: $request->scope, schoolId: $request->schoolId);
+        $this->tenant->assertSchool($request->schoolId);
+        $this->authorizer->authorize(request: $request);
+
+        return DB::transaction(function () use ($request, $granted): ConsentRecord {
+            $consent = Consent::query()->create(attributes: [
+                'parent_id' => $request->actorId,
+                'student_id' => $request->studentId,
+                'school_id' => $request->schoolId,
+                'type' => $request->type,
+                'policy_version' => $request->policyVersion,
+                'granted' => $granted,
+                'granted_at' => now(),
+                'ip' => $request->ip,
+                'user_agent' => $request->userAgent,
+                'evidence_hash' => $request->evidenceHash,
+            ]);
+
+            $this->audit->write(record: new AuditRecord(
+                action: $granted ? 'identity.consent.granted' : 'identity.consent.revoked',
+                actorId: $request->actorId,
+                schoolId: $request->schoolId,
+                objectType: 'idt_consent',
+                objectId: $consent->id,
+                scopeType: $request->scope->value,
+                scopeId: $request->schoolId,
+                payload: ['student_id' => $request->studentId, 'type' => $request->type, 'policy_version' => $request->policyVersion],
+                ip: $request->ip,
+            ));
+
+            return $this->recordFrom(model: $consent);
+        });
+    }
+
+    private function assertScope(ConsentScope $scope, ?string $schoolId): void
+    {
+        if ($scope === ConsentScope::School && $schoolId === null) {
+            throw new InvalidArgumentException('school-scoped-consent-requires-school');
+        }
+
+        if ($scope === ConsentScope::Platform && $schoolId !== null) {
+            throw new InvalidArgumentException('platform-consent-must-not-have-school');
+        }
+    }
+
+    private function recordFrom(Consent $model): ConsentRecord
+    {
+        return new ConsentRecord(
+            id: $model->id,
+            actorId: $model->parent_id,
+            studentId: $model->student_id,
+            type: $model->type,
+            schoolId: $model->school_id,
+            policyVersion: $model->policy_version,
+            granted: $model->granted,
+            grantedAt: $model->granted_at->toAtomString(),
+        );
+    }
+}
