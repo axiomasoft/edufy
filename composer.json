@@ -71,6 +71,7 @@
             "Tests\\": "tests/",
             "Platform\\Database\\Factories\\": "Modules/Platform/database/factories/",
             "SchoolOrg\\Database\\Factories\\": "Modules/SchoolOrg/database/factories/",
+            "Journal\\Database\\Factories\\": "Modules/Journal/database/factories/",
             "Timetable\\Database\\Factories\\": "Modules/Timetable/database/factories/",
             "Identity\\Database\\Factories\\": "Modules/Identity/database/factories/",
             "Contingent\\Database\\Factories\\": "Modules/Contingent/database/factories/",

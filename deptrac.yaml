@@ -3,75 +3,78 @@ deptrac:
     - ./Modules
   exclude_files:
     - '#/tests/#'
+    - '#/database/#'
   layers:
-    - { name: AuthorizationPackage, collectors: [{ type: classLike, value: 'AzGuard\\.*' }] }
-    - { name: Framework, collectors: [{ type: classLike, value: 'Illuminate\\.*' }] }
-    - { name: Platform, collectors: [{ type: classLike, value: 'Platform\\(?!Contracts\\).*' }, { type: directory, value: 'Modules/Platform/src/(Domain|Application|Infrastructure|Presentation|PlatformServiceProvider\.php).*' }] }
-    - { name: PlatformContracts, collectors: [{ type: classLike, value: 'Platform\\Contracts\\.*' }, { type: directory, value: 'Modules/Platform/src/Contracts/.*' }] }
-    - { name: Identity, collectors: [{ type: classLike, value: 'Identity\\(?!Contracts\\).*' }, { type: directory, value: 'Modules/Identity/src/(Domain|Application|Infrastructure|Presentation|IdentityServiceProvider\.php).*' }] }
-    - { name: IdentityContracts, collectors: [{ type: classLike, value: 'Identity\\Contracts\\.*' }, { type: directory, value: 'Modules/Identity/src/Contracts/.*' }] }
-    - { name: Files, collectors: [{ type: classLike, value: 'Files\\(?!Contracts\\).*' }, { type: directory, value: 'Modules/Files/src/(Domain|Application|Infrastructure|Presentation|FilesServiceProvider\.php).*' }] }
-    - { name: FilesContracts, collectors: [{ type: classLike, value: 'Files\\Contracts\\.*' }, { type: directory, value: 'Modules/Files/src/Contracts/.*' }] }
-    - { name: Billing, collectors: [{ type: classLike, value: 'Billing\\(?!Contracts\\).*' }, { type: directory, value: 'Modules/Billing/src/(Domain|Application|Infrastructure|Presentation|BillingServiceProvider\.php).*' }] }
-    - { name: BillingContracts, collectors: [{ type: classLike, value: 'Billing\\Contracts\\.*' }, { type: directory, value: 'Modules/Billing/src/Contracts/.*' }] }
-    - { name: SchoolOrg, collectors: [{ type: classLike, value: 'SchoolOrg\\(?!Contracts\\).*' }, { type: directory, value: 'Modules/SchoolOrg/src/(Domain|Application|Infrastructure|Presentation|SchoolOrgServiceProvider\.php).*' }] }
-    - { name: SchoolOrgContracts, collectors: [{ type: classLike, value: 'SchoolOrg\\Contracts\\.*' }, { type: directory, value: 'Modules/SchoolOrg/src/Contracts/.*' }] }
-    - { name: AiCore, collectors: [{ type: classLike, value: 'AiCore\\(?!Contracts\\).*' }, { type: directory, value: 'Modules/AiCore/src/(Domain|Application|Infrastructure|Presentation|AiCoreServiceProvider\.php).*' }] }
-    - { name: AiCoreContracts, collectors: [{ type: classLike, value: 'AiCore\\Contracts\\.*' }, { type: directory, value: 'Modules/AiCore/src/Contracts/.*' }] }
-    - { name: Library, collectors: [{ type: classLike, value: 'Library\\(?!Contracts\\).*' }, { type: directory, value: 'Modules/Library/src/(Domain|Application|Infrastructure|Presentation|LibraryServiceProvider\.php).*' }] }
-    - { name: LibraryContracts, collectors: [{ type: classLike, value: 'Library\\Contracts\\.*' }, { type: directory, value: 'Modules/Library/src/Contracts/.*' }] }
-    - { name: Contingent, collectors: [{ type: classLike, value: 'Contingent\\(?!Contracts\\).*' }, { type: directory, value: 'Modules/Contingent/src/(Domain|Application|Infrastructure|Presentation|ContingentServiceProvider\.php).*' }] }
-    - { name: ContingentContracts, collectors: [{ type: classLike, value: 'Contingent\\Contracts\\.*' }, { type: directory, value: 'Modules/Contingent/src/Contracts/.*' }] }
-    - { name: Timetable, collectors: [{ type: classLike, value: 'Timetable\\(?!Contracts\\).*' }, { type: directory, value: 'Modules/Timetable/src/(Domain|Application|Infrastructure|Presentation|TimetableServiceProvider\.php).*' }] }
-    - { name: TimetableContracts, collectors: [{ type: classLike, value: 'Timetable\\Contracts\\.*' }, { type: directory, value: 'Modules/Timetable/src/Contracts/.*' }] }
-    - { name: Moderation, collectors: [{ type: classLike, value: 'Moderation\\(?!Contracts\\).*' }, { type: directory, value: 'Modules/Moderation/src/(Domain|Application|Infrastructure|Presentation|ModerationServiceProvider\.php).*' }] }
-    - { name: ModerationContracts, collectors: [{ type: classLike, value: 'Moderation\\Contracts\\.*' }, { type: directory, value: 'Modules/Moderation/src/Contracts/.*' }] }
-    - { name: Tutoring, collectors: [{ type: classLike, value: 'Tutoring\\(?!Contracts\\).*' }, { type: directory, value: 'Modules/Tutoring/src/(Domain|Application|Infrastructure|Presentation|TutoringServiceProvider\.php).*' }] }
-    - { name: TutoringContracts, collectors: [{ type: classLike, value: 'Tutoring\\Contracts\\.*' }, { type: directory, value: 'Modules/Tutoring/src/Contracts/.*' }] }
-    - { name: Journal, collectors: [{ type: classLike, value: 'Journal\\(?!Contracts\\).*' }, { type: directory, value: 'Modules/Journal/src/(Domain|Application|Infrastructure|Presentation|JournalServiceProvider\.php).*' }] }
-    - { name: JournalContracts, collectors: [{ type: classLike, value: 'Journal\\Contracts\\.*' }, { type: directory, value: 'Modules/Journal/src/Contracts/.*' }] }
-    - { name: Social, collectors: [{ type: classLike, value: 'Social\\(?!Contracts\\).*' }, { type: directory, value: 'Modules/Social/src/(Domain|Application|Infrastructure|Presentation|SocialServiceProvider\.php).*' }] }
-    - { name: SocialContracts, collectors: [{ type: classLike, value: 'Social\\Contracts\\.*' }, { type: directory, value: 'Modules/Social/src/Contracts/.*' }] }
-    - { name: Clubs, collectors: [{ type: classLike, value: 'Clubs\\(?!Contracts\\).*' }, { type: directory, value: 'Modules/Clubs/src/(Domain|Application|Infrastructure|Presentation|ClubsServiceProvider\.php).*' }] }
-    - { name: ClubsContracts, collectors: [{ type: classLike, value: 'Clubs\\Contracts\\.*' }, { type: directory, value: 'Modules/Clubs/src/Contracts/.*' }] }
-    - { name: Messenger, collectors: [{ type: classLike, value: 'Messenger\\(?!Contracts\\).*' }, { type: directory, value: 'Modules/Messenger/src/(Domain|Application|Infrastructure|Presentation|MessengerServiceProvider\.php).*' }] }
-    - { name: MessengerContracts, collectors: [{ type: classLike, value: 'Messenger\\Contracts\\.*' }, { type: directory, value: 'Modules/Messenger/src/Contracts/.*' }] }
-    - { name: Marketplace, collectors: [{ type: classLike, value: 'Marketplace\\(?!Contracts\\).*' }, { type: directory, value: 'Modules/Marketplace/src/(Domain|Application|Infrastructure|Presentation|MarketplaceServiceProvider\.php).*' }] }
-    - { name: MarketplaceContracts, collectors: [{ type: classLike, value: 'Marketplace\\Contracts\\.*' }, { type: directory, value: 'Modules/Marketplace/src/Contracts/.*' }] }
-    - { name: Showcase, collectors: [{ type: classLike, value: 'Showcase\\(?!Contracts\\).*' }, { type: directory, value: 'Modules/Showcase/src/(Domain|Application|Infrastructure|Presentation|ShowcaseServiceProvider\.php).*' }] }
-    - { name: ShowcaseContracts, collectors: [{ type: classLike, value: 'Showcase\\Contracts\\.*' }, { type: directory, value: 'Modules/Showcase/src/Contracts/.*' }] }
-    - { name: ContentStudio, collectors: [{ type: classLike, value: 'ContentStudio\\(?!Contracts\\).*' }, { type: directory, value: 'Modules/ContentStudio/src/(Domain|Application|Infrastructure|Presentation|ContentStudioServiceProvider\.php).*' }] }
-    - { name: ContentStudioContracts, collectors: [{ type: classLike, value: 'ContentStudio\\Contracts\\.*' }, { type: directory, value: 'Modules/ContentStudio/src/Contracts/.*' }] }
-    - { name: Analytics, collectors: [{ type: classLike, value: 'Analytics\\(?!Contracts\\).*' }, { type: directory, value: 'Modules/Analytics/src/(Domain|Application|Infrastructure|Presentation|AnalyticsServiceProvider\.php).*' }] }
-    - { name: AnalyticsContracts, collectors: [{ type: classLike, value: 'Analytics\\Contracts\\.*' }, { type: directory, value: 'Modules/Analytics/src/Contracts/.*' }] }
-    - { name: Government, collectors: [{ type: classLike, value: 'Government\\(?!Contracts\\).*' }, { type: directory, value: 'Modules/Government/src/(Domain|Application|Infrastructure|Presentation|GovernmentServiceProvider\.php).*' }] }
-    - { name: GovernmentContracts, collectors: [{ type: classLike, value: 'Government\\Contracts\\.*' }, { type: directory, value: 'Modules/Government/src/Contracts/.*' }] }
-    - { name: Notifications, collectors: [{ type: classLike, value: 'Notifications\\(?!Contracts\\).*' }, { type: directory, value: 'Modules/Notifications/src/(Domain|Application|Infrastructure|Presentation|NotificationsServiceProvider\.php).*' }] }
-    - { name: NotificationsContracts, collectors: [{ type: classLike, value: 'Notifications\\Contracts\\.*' }, { type: directory, value: 'Modules/Notifications/src/Contracts/.*' }] }
+    - { name: AuthorizationPackage, collectors: [{ type: classLike, value: '^AzGuard\\.*' }] }
+    - { name: Framework, collectors: [{ type: classLike, value: '^Illuminate\\.*' }] }
+    - { name: Platform, collectors: [{ type: bool, must: [{ type: classLike, value: '^Platform\\(?!Contracts\\).*' }], must_not: [{ type: classLike, value: '^Platform\\(?:Domain\\Models\\(?:BelongsToSchool|SchoolQueryBuilder)|Infrastructure\\Tenancy\\BelongsToSchoolScope)$' }] }] }
+    - { name: PlatformContracts, collectors: [{ type: classLike, value: '^Platform\\Contracts\\.*' }] }
+    - { name: Identity, collectors: [{ type: classLike, value: '^Identity\\(?!Contracts\\).*' }] }
+    - { name: IdentityContracts, collectors: [{ type: classLike, value: '^Identity\\Contracts\\.*' }] }
+    - { name: Files, collectors: [{ type: classLike, value: '^Files\\(?!Contracts\\).*' }] }
+    - { name: FilesContracts, collectors: [{ type: classLike, value: '^Files\\Contracts\\.*' }] }
+    - { name: Billing, collectors: [{ type: classLike, value: '^Billing\\(?!Contracts\\).*' }] }
+    - { name: BillingContracts, collectors: [{ type: classLike, value: '^Billing\\Contracts\\.*' }] }
+    - { name: SchoolOrg, collectors: [{ type: classLike, value: '^SchoolOrg\\(?!Contracts\\).*' }] }
+    - { name: SchoolOrgContracts, collectors: [{ type: classLike, value: '^SchoolOrg\\Contracts\\.*' }] }
+    - { name: AiCore, collectors: [{ type: classLike, value: '^AiCore\\(?!Contracts\\).*' }] }
+    - { name: AiCoreContracts, collectors: [{ type: classLike, value: '^AiCore\\Contracts\\.*' }] }
+    - { name: Library, collectors: [{ type: classLike, value: '^Library\\(?!Contracts\\).*' }] }
+    - { name: LibraryContracts, collectors: [{ type: classLike, value: '^Library\\Contracts\\.*' }] }
+    - { name: Contingent, collectors: [{ type: classLike, value: '^Contingent\\(?!Contracts\\).*' }] }
+    - { name: ContingentContracts, collectors: [{ type: classLike, value: '^Contingent\\Contracts\\.*' }] }
+    - { name: Timetable, collectors: [{ type: classLike, value: '^Timetable\\(?!Contracts\\).*' }] }
+    - { name: TimetableContracts, collectors: [{ type: classLike, value: '^Timetable\\Contracts\\.*' }] }
+    - { name: Moderation, collectors: [{ type: classLike, value: '^Moderation\\(?!Contracts\\).*' }] }
+    - { name: ModerationContracts, collectors: [{ type: classLike, value: '^Moderation\\Contracts\\.*' }] }
+    - { name: Tutoring, collectors: [{ type: classLike, value: '^Tutoring\\(?!Contracts\\).*' }] }
+    - { name: TutoringContracts, collectors: [{ type: classLike, value: '^Tutoring\\Contracts\\.*' }] }
+    - { name: Journal, collectors: [{ type: classLike, value: '^Journal\\(?!Contracts\\).*' }] }
+    - { name: JournalContracts, collectors: [{ type: classLike, value: '^Journal\\Contracts\\.*' }] }
+    - { name: Social, collectors: [{ type: classLike, value: '^Social\\(?!Contracts\\).*' }] }
+    - { name: SocialContracts, collectors: [{ type: classLike, value: '^Social\\Contracts\\.*' }] }
+    - { name: Clubs, collectors: [{ type: classLike, value: '^Clubs\\(?!Contracts\\).*' }] }
+    - { name: ClubsContracts, collectors: [{ type: classLike, value: '^Clubs\\Contracts\\.*' }] }
+    - { name: Messenger, collectors: [{ type: classLike, value: '^Messenger\\(?!Contracts\\).*' }] }
+    - { name: MessengerContracts, collectors: [{ type: classLike, value: '^Messenger\\Contracts\\.*' }] }
+    - { name: Marketplace, collectors: [{ type: classLike, value: '^Marketplace\\(?!Contracts\\).*' }] }
+    - { name: MarketplaceContracts, collectors: [{ type: classLike, value: '^Marketplace\\Contracts\\.*' }] }
+    - { name: Showcase, collectors: [{ type: classLike, value: '^Showcase\\(?!Contracts\\).*' }] }
+    - { name: ShowcaseContracts, collectors: [{ type: classLike, value: '^Showcase\\Contracts\\.*' }] }
+    - { name: ContentStudio, collectors: [{ type: classLike, value: '^ContentStudio\\(?!Contracts\\).*' }] }
+    - { name: ContentStudioContracts, collectors: [{ type: classLike, value: '^ContentStudio\\Contracts\\.*' }] }
+    - { name: Analytics, collectors: [{ type: classLike, value: '^Analytics\\(?!Contracts\\).*' }] }
+    - { name: AnalyticsContracts, collectors: [{ type: classLike, value: '^Analytics\\Contracts\\.*' }] }
+    - { name: Government, collectors: [{ type: classLike, value: '^Government\\(?!Contracts\\).*' }] }
+    - { name: GovernmentContracts, collectors: [{ type: classLike, value: '^Government\\Contracts\\.*' }] }
+    - { name: Notifications, collectors: [{ type: classLike, value: '^Notifications\\(?!Contracts\\).*' }] }
+    - { name: NotificationsContracts, collectors: [{ type: classLike, value: '^Notifications\\Contracts\\.*' }] }
+    # Общий tenancy-scope P1.4; не доступ к прочему Platform.
+    - { name: SchoolTenancy, collectors: [{ type: classLike, value: '^Platform\\(?:Domain\\Models\\(?:BelongsToSchool|SchoolQueryBuilder)|Infrastructure\\Tenancy\\BelongsToSchoolScope)$' }] }
   ruleset:
-    Platform: [PlatformContracts, Framework]
+    Platform: [PlatformContracts, Framework, SchoolTenancy]
     PlatformContracts: ~
-    Identity: [IdentityContracts, Platform, PlatformContracts, Framework, AuthorizationPackage]
+    Identity: [IdentityContracts, Platform, PlatformContracts, Framework, AuthorizationPackage, SchoolTenancy]
     IdentityContracts: ~
     Files: [FilesContracts, PlatformContracts, IdentityContracts, Framework]
     FilesContracts: ~
     Billing: [BillingContracts, PlatformContracts, IdentityContracts, Framework]
     BillingContracts: ~
-    SchoolOrg: [SchoolOrgContracts, Platform, PlatformContracts, IdentityContracts, Framework]
+    SchoolOrg: [SchoolOrgContracts, Platform, PlatformContracts, IdentityContracts, Framework, SchoolTenancy]
     SchoolOrgContracts: ~
     AiCore: [AiCoreContracts, PlatformContracts, IdentityContracts, BillingContracts, Framework]
     AiCoreContracts: ~
     Library: [LibraryContracts, PlatformContracts, FilesContracts, Framework]
     LibraryContracts: ~
-    Contingent: [ContingentContracts, Platform, PlatformContracts, IdentityContracts, SchoolOrgContracts, Framework]
+    Contingent: [ContingentContracts, Platform, PlatformContracts, IdentityContracts, SchoolOrgContracts, Framework, SchoolTenancy]
     ContingentContracts: ~
-    Timetable: [TimetableContracts, PlatformContracts, IdentityContracts, SchoolOrgContracts, Framework]
+    Timetable: [TimetableContracts, PlatformContracts, IdentityContracts, SchoolOrgContracts, Framework, SchoolTenancy]
     TimetableContracts: ~
     Moderation: [ModerationContracts, PlatformContracts, IdentityContracts, AiCoreContracts, FilesContracts, Framework]
     ModerationContracts: ~
     Tutoring: [TutoringContracts, PlatformContracts, IdentityContracts, BillingContracts, LibraryContracts, AiCoreContracts, Framework]
     TutoringContracts: ~
-    Journal: [JournalContracts, PlatformContracts, IdentityContracts, SchoolOrgContracts, TimetableContracts, ContingentContracts, AiCoreContracts, FilesContracts, Framework]
+    Journal: [JournalContracts, PlatformContracts, IdentityContracts, SchoolOrgContracts, TimetableContracts, ContingentContracts, AiCoreContracts, FilesContracts, Framework, SchoolTenancy]
     JournalContracts: ~
     Social: [SocialContracts, PlatformContracts, IdentityContracts, SchoolOrgContracts, ContingentContracts, ModerationContracts, AiCoreContracts, Framework]
     SocialContracts: ~
@@ -93,3 +96,4 @@ deptrac:
     NotificationsContracts: ~
     AuthorizationPackage: ~
     Framework: ~
+    SchoolTenancy: [PlatformContracts, Framework, Platform]

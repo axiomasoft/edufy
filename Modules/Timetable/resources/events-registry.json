@@ -1,0 +1,52 @@
+{
+    "phase": "P3",
+    "events": [
+        {
+            "name": "timetable.sessions.materialized",
+            "schema_version": 1,
+            "owner_module": "Timetable",
+            "class": "Timetable\\Domain\\Events\\SessionsMaterialized",
+            "payload_fields": [
+                {
+                    "name": "date",
+                    "type": "date",
+                    "required": true
+                },
+                {
+                    "name": "created",
+                    "type": "integer",
+                    "required": true
+                },
+                {
+                    "name": "updated",
+                    "type": "integer",
+                    "required": true
+                },
+                {
+                    "name": "cancelled",
+                    "type": "integer",
+                    "required": true
+                },
+                {
+                    "name": "removed",
+                    "type": "integer",
+                    "required": true
+                },
+                {
+                    "name": "skipped",
+                    "type": "integer",
+                    "required": true
+                }
+            ],
+            "emitters": [
+                "Timetable"
+            ],
+            "subscribers": [],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        }
+    ],
+    "handlers": {}
+}

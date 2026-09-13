@@ -91,7 +91,7 @@ stateDiagram-v2
 3. `sch_lesson_changes(date=D)` для затронутого `timetable_entry_id` —
    модифицирует кандидатную строку ДО записи (не создаёт дубль, кроме
    `change_type=added`, которая создаёт строку вне регулярной сетки):
-   `cancelled` → `status=cancelled`; `substituted` → `conducted_by`-кандидат
+   `cancelled` → `status=cancelled`; `substituted` → `planned_teacher_id`-кандидат (D241; `conducted_by` — только факт P4)
    меняется на `substitute_teacher_id` (факт проведения остаётся за P3.3);
    `room_changed` → `room_id`-кандидат переопределён; `moved` → создаёт
    строку НЕ на `date` (дата-источник), а на `moved_to_date` (см. делту D-2),

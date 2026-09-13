@@ -3,6 +3,8 @@
 namespace Journal;
 
 use Illuminate\Support\ServiceProvider;
+use Journal\Application\Sessions\SynchronizeSessions;
+use Journal\Contracts\ClassSessionWriter;
 
 // Contracts is the only public module surface. Actions are external entry points;
 // Services are internal. Use the Action and Service suffixes respectively.
@@ -10,6 +12,8 @@ final class JournalServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(abstract: ClassSessionWriter::class, concrete: SynchronizeSessions::class);
+        $this->app->bind(abstract: \Timetable\Contracts\ClassSessionWriter::class, concrete: Infrastructure\Timetable\ClassSessionWriter::class);
     }
 
     public function boot(): void

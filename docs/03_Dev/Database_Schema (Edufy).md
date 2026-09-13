@@ -2596,10 +2596,14 @@ CREATE UNIQUE INDEX sch_timetable_entries_open_uniq
 `school_id → org_schools · name str(100) · weight decimal(5,2)=1 · color str(7)? · is_active bool=true · ts`
 
 **jrn_class_sessions** — проведённый/плановый урок = строка журнала
-`school_id → org_schools · class_id? → org_classes (P0.8/F-39 — денорм аудитории) · group_id? → org_class_groups (P0.8/F-39) · class_subject_id → idt_class_subjects · timetable_entry_id? → sch_timetable_entries · date date · period_id? → sch_periods · topic str? · conducted_by? → users · status str(20)=planned (planned/held/cancelled) · delivery_mode str(10)=onsite (onsite/remote, P0.8/F-34) · notes text? · ts`
+`school_id → org_schools · class_id? → org_classes (P0.8/F-39 — денорм аудитории) · group_id? → org_class_groups (P0.8/F-39) · class_subject_id → idt_class_subjects · timetable_entry_id? → sch_timetable_entries · date date · period_id? → sch_periods · topic str? · conducted_by? → users · status str(20)=planned (planned/held/cancelled) · planned_teacher_id? → users (D241, плановый учитель) · room_id? → org_rooms (D241, плановый кабинет) · delivery_mode str(10)=onsite (onsite/remote, P0.8/F-34) · notes text? · ts`
 **P0.8/F-39 — «класс XOR группа»** (третья из трёх таблиц, форма — §1
 `idt_class_subjects`): `CHECK ((class_id IS NULL) <> (group_id IS NULL))`;
 согласованность с носителем — инв. 115.
+**D241 — план и факт.** `planned_teacher_id` и `room_id` материализуют назначение
+и изменение дня; `conducted_by` заполняет только журнал при фиксации факта (P4).
+Обе новые ссылки nullable с `RESTRICT`; повторный прогон не меняет фактов.
+
 **P0.8/F-34 — режим проведения.** `delivery_mode` — носитель правила «уроки
 создаются, режим = дистант» для `org_calendar_days.day_type ∈
 {quarantine, distance}` (§3.1). Отдельного флага на уроке НЕ заводится сверх
