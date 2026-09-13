@@ -3,8 +3,10 @@
 namespace SchoolOrg;
 
 use Illuminate\Support\ServiceProvider;
+use SchoolOrg\Contracts\HomeroomClassReader;
 use SchoolOrg\Contracts\SchoolClassReader;
 use SchoolOrg\Contracts\SchoolReader;
+use SchoolOrg\Infrastructure\HomeroomClassEloquentReader;
 use SchoolOrg\Infrastructure\SchoolClassEloquentReader;
 use SchoolOrg\Infrastructure\SchoolEloquentReader;
 
@@ -14,6 +16,7 @@ final class SchoolOrgServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(abstract: HomeroomClassReader::class, concrete: HomeroomClassEloquentReader::class);
         $this->app->bind(abstract: SchoolReader::class, concrete: SchoolEloquentReader::class);
         $this->app->bind(abstract: SchoolClassReader::class, concrete: SchoolClassEloquentReader::class);
     }

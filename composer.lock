@@ -4,15 +4,76 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4133aa7cda7b6a71d13a412ad49faa21",
+    "content-hash": "77d2fb8d60258ee18c05e3b08ba6f32a",
     "packages": [
         {
+            "name": "axioma-studio/azguard-context",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/opt/azguard/packages/context",
+                "reference": "541444cc9d130f0851247d76a55c8eb08c00f25e"
+            },
+            "require": {
+                "axioma-studio/azguard-core": "^0.3",
+                "illuminate/console": "^11.0|^12.0|^13.0",
+                "illuminate/contracts": "^11.0|^12.0|^13.0",
+                "illuminate/database": "^11.0|^12.0|^13.0",
+                "illuminate/http": "^11.0|^12.0|^13.0",
+                "illuminate/support": "^11.0|^12.0|^13.0",
+                "php": "^8.3"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.3.x-dev"
+                },
+                "laravel": {
+                    "providers": [
+                        "AzGuard\\Context\\AzGuardContextServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "AzGuard\\Context\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Multi-workspace / multi-site authorization context for AzGuard — context-scoped roles and pluggable merge strategies (opt-in).",
+            "homepage": "https://github.com/axioma-studio/azguard",
+            "keywords": [
+                "authorization",
+                "laravel",
+                "multi-tenancy",
+                "permissions",
+                "rbac",
+                "workspace"
+            ],
+            "support": {
+                "issues": "https://github.com/axioma-studio/azguard/issues",
+                "source": "https://github.com/axioma-studio/azguard"
+            },
+            "transport-options": {
+                "symlink": false,
+                "relative": false
+            }
+        },
+        {
             "name": "axioma-studio/azguard-core",
-            "version": "dev-feat/core-morph-type",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "/opt/azguard/packages/core",
-                "reference": "929693a05f0c51e8940e4af95d51a412db4b6679"
+                "reference": "bc51b4ddf136847b9f585e6bbc368e6abcc273ce"
             },
             "require": {
                 "illuminate/console": "^11.0|^12.0|^13.0",
@@ -27,6 +88,9 @@
             },
             "type": "library",
             "extra": {
+                "branch-alias": {
+                    "dev-main": "0.3.x-dev"
+                },
                 "laravel": {
                     "providers": [
                         "AzGuard\\AzGuardServiceProvider"
@@ -9959,6 +10023,7 @@
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
+        "axioma-studio/azguard-context": 20,
         "axioma-studio/azguard-core": 20
     },
     "prefer-stable": true,

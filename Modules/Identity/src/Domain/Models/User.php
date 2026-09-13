@@ -4,17 +4,18 @@ declare(strict_types=1);
 
 namespace Identity\Domain\Models;
 
+use AzGuard\Concerns\HasPermissions;
+use Identity\Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Identity\Database\Factories\UserFactory;
 
 #[Table(name: 'users')]
 final class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasUuids;
+    use HasFactory, HasPermissions, HasUuids;
 
     protected $guarded = [];
 

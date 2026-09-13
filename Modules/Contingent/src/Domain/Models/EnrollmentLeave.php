@@ -9,12 +9,18 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Platform\Domain\Models\BelongsToRelatedSchool;
 
 #[Table(name: 'idt_enrollment_leaves')]
 final class EnrollmentLeave extends Model
 {
     /** @use HasFactory<EnrollmentLeaveFactory> */
-    use HasFactory, HasUuids;
+    use BelongsToRelatedSchool, HasFactory, HasUuids;
+
+    protected static function schoolRelation(): array
+    {
+        return ['enrollment_id', SchoolEnrollment::class];
+    }
 
     protected $guarded = [];
 

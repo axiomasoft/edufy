@@ -10,12 +10,18 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Platform\Domain\Models\BelongsToRelatedSchool;
 
 #[Table(name: 'idt_student_transfers')]
 final class StudentTransfer extends Model
 {
     /** @use HasFactory<StudentTransferFactory> */
-    use HasFactory, HasUuids;
+    use BelongsToRelatedSchool, HasFactory, HasUuids;
+
+    protected static function schoolRelation(): array
+    {
+        return ['from_school_id', null];
+    }
 
     protected $guarded = [];
 

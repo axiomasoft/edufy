@@ -2,6 +2,10 @@
 
 namespace Identity;
 
+use AzGuard\Contracts\PermissionLayer;
+use Identity\Application\Authorization\ExplicitSchoolContextResolver;
+use Identity\Contracts\SchoolContextResolver;
+use Identity\Infrastructure\Authorization\MembershipPermissionLayer;
 use Illuminate\Support\ServiceProvider;
 
 // Contracts is the only public module surface. Actions are external entry points;
@@ -10,6 +14,8 @@ final class IdentityServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->scoped(abstract: SchoolContextResolver::class, concrete: ExplicitSchoolContextResolver::class);
+        $this->app->scoped(abstract: PermissionLayer::class, concrete: MembershipPermissionLayer::class);
     }
 
     public function boot(): void

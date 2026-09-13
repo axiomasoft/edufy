@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Platform\Domain\Models\BelongsToRelatedSchool;
 use SchoolOrg\Database\Factories\SchoolEventParticipantFactory;
 use SchoolOrg\Domain\Enums\EventParticipantRole;
 use SchoolOrg\Domain\Enums\EventParticipantStatus;
@@ -16,7 +17,12 @@ use SchoolOrg\Domain\Enums\EventParticipantStatus;
 final class SchoolEventParticipant extends Model
 {
     /** @use HasFactory<SchoolEventParticipantFactory> */
-    use HasFactory, HasUuids;
+    use BelongsToRelatedSchool, HasFactory, HasUuids;
+
+    protected static function schoolRelation(): array
+    {
+        return ['event_id', SchoolEvent::class];
+    }
 
     protected $guarded = [];
 

@@ -74,7 +74,73 @@ final class TenantSqlGuard
             }
 
             if (! $schoolTable) {
+                if (in_array($table, ['idt_enrollment_leaves', 'org_school_event_participants', 'idt_student_transfers'], true)) {
+                    $tenant = app(TenantContext::class);
+                    if ($tenant->schoolId() === null) {
+                        throw new LogicException('Related-school SQL requires a school.');
+                    }
+                    if (! preg_match('/^\s*insert/i', $sql)) {
+                        if (preg_match("/\\b(or|union|with)\\b|'/i", $sql)) {
+                            throw new LogicException('Ambiguous related-school SQL requires an owning repository.');
+                        }
+                        preg_match_all('/\b(?:from|join|update)\s+"?'.preg_quote($table, '/').'"?\b/i', $sql, $relatedOccurrences);
+                        if (count($relatedOccurrences[0]) !== 1) {
+                            throw new LogicException('Related-school SQL requires one scoped occurrence per carrier.');
+                        }
+                    }
+                    $modelWrite = false;
+                    $relatedBuilder = false;
+                    foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
+                        $relatedBuilder = $relatedBuilder || ($frame['class'] ?? '') === Builder::class;
+                        $modelWrite = $modelWrite || ($frame['class'] ?? '') === Model::class && in_array($frame['function'] ?? '', ['performInsert', 'performUpdate', 'performDeleteOnModel'], true);
+                    }
+                    $childFilter = match ($table) {
+                        'idt_enrollment_leaves' => '/"idt_enrollment_leaves"\."enrollment_id" in \(select "id" from "idt_school_enrollments"/i',
+                        'org_school_event_participants' => '/"org_school_event_participants"\."event_id" in \(select "id" from "org_school_events"/i',
+                        default => '/"idt_student_transfers"\."from_school_id" = \?/i',
+                    };
+                    if (! $relatedBuilder && ! $modelWrite || (! $modelWrite && ! preg_match('/^\s*insert/i', $sql) && ! preg_match($childFilter, $sql))) {
+                        throw new LogicException('Raw related-school access outside scoped models is forbidden.');
+                    }
+                    if ($table === 'idt_student_transfers' && ! $modelWrite && ! preg_match('/^\s*insert/i', $sql)) {
+                        preg_match($childFilter, $sql, $predicate, PREG_OFFSET_CAPTURE);
+                        $tenant->assertSchool($bindings[substr_count(substr($sql, 0, $predicate[0][1]), '?')] ?? null);
+                    }
+
+                }
+
                 continue;
+            }
+
+            // Каталог контекстов Identity: фиксированная проекция school_id для данного
+            // аккаунта/его детей. Не даёт чтения контингента или выбора школы по умолчанию.
+            foreach (debug_backtrace() as $frame) {
+                if (($frame['class'] ?? '') !== 'Contingent\\Infrastructure\\SchoolMembershipEloquentReader'
+                    || ($frame['function'] ?? '') !== 'schoolIds') {
+                    continue;
+                }
+                $userId = $frame['args'][0] ?? null;
+                $directoryPattern = '/^select distinct "school_id" from "(idt_school_enrollments|idt_student_enrollments|idt_school_staff)" where "(student_id|user_id)" (= \?|in \((?:\?, )*\?\)) and "(status|is_active)" (in \(\?, \?\)|= \?)$/i';
+                if (! is_string($userId) || ! preg_match($directoryPattern, $sql, $directory)) {
+                    throw new LogicException('Каталог школ допускает только фиксированную проекцию school_id.');
+                }
+                $staff = $directory[1] === 'idt_school_staff';
+                if ($directory[2] !== ($staff ? 'user_id' : 'student_id')
+                    || $directory[4] !== ($directory[1] === 'idt_school_enrollments' ? 'status' : 'is_active')) {
+                    throw new LogicException('Каталог школ требует корректное активное членство.');
+                }
+                $tail = $directory[1] === 'idt_school_enrollments' ? ['active', 'academic_leave'] : [true];
+                $subjects = array_slice($bindings, 0, -count($tail));
+                if (array_slice($bindings, -count($tail)) !== $tail) {
+                    throw new LogicException('Каталог школ требует активное членство.');
+                }
+                $children = $connection->table('idt_parent_links')->where(column: 'parent_id', operator: '=', value: $userId)->pluck('student_id')->all();
+                $allowed = $staff ? [$userId] : [$userId, ...$children];
+                if ($subjects === [] || array_diff($subjects, $allowed) !== []) {
+                    throw new LogicException('Каталог школ ограничен аккаунтом и его детьми.');
+                }
+
+                continue 2;
             }
 
             $tenant = app(TenantContext::class);

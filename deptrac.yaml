@@ -2,6 +2,7 @@ deptrac:
   paths:
     - ./Modules
   layers:
+    - { name: AuthorizationPackage, collectors: [{ type: classLike, value: 'AzGuard\\.*' }] }
     - { name: Framework, collectors: [{ type: classLike, value: 'Illuminate\\.*' }] }
     - { name: Platform, collectors: [{ type: classLike, value: 'Platform\\(?!Contracts\\).*' }, { type: directory, value: 'Modules/Platform/src/(Domain|Application|Infrastructure|Presentation|PlatformServiceProvider\.php).*' }] }
     - { name: PlatformContracts, collectors: [{ type: classLike, value: 'Platform\\Contracts\\.*' }, { type: directory, value: 'Modules/Platform/src/Contracts/.*' }] }
@@ -48,7 +49,7 @@ deptrac:
   ruleset:
     Platform: [PlatformContracts, Framework]
     PlatformContracts: ~
-    Identity: [IdentityContracts, PlatformContracts, Framework]
+    Identity: [IdentityContracts, PlatformContracts, Framework, AuthorizationPackage]
     IdentityContracts: ~
     Files: [FilesContracts, PlatformContracts, IdentityContracts, Framework]
     FilesContracts: ~
@@ -88,4 +89,5 @@ deptrac:
     GovernmentContracts: ~
     Notifications: [NotificationsContracts, PlatformContracts, Framework]
     NotificationsContracts: ~
+    AuthorizationPackage: ~
     Framework: ~

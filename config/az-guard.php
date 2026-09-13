@@ -5,6 +5,9 @@ declare(strict_types=1);
 use AzGuard\Models\DirectGrant;
 use AzGuard\Models\ModelHasScope;
 use AzGuard\Models\Role;
+use Identity\Infrastructure\Authorization\AdminPanelProvider;
+use Identity\Infrastructure\Authorization\ApiPanelProvider;
+use Identity\Infrastructure\Authorization\AppPanelProvider;
 
 return [
 
@@ -15,8 +18,8 @@ return [
         'direct_grant' => DirectGrant::class,
     ],
 
-    // Пусто до восстановления модуля Identity (фаза P2).
-    'models_namespace' => '',
+    // Модели аккаунтов принадлежат Identity.
+    'models_namespace' => 'Identity\\Domain\\Models\\',
 
     'table_names' => [
         'roles' => 'roles',
@@ -32,11 +35,10 @@ return [
         'morph_type' => env('AZ_GUARD_MORPH_TYPE', 'uuid'),
     ],
 
-    // Панели AzGuard (группировка прав). Пока одна — app (ученик/учитель/родитель).
-    // Админ/министерство панели добавим вместе с Filament-UI отдельной задачей.
-    'panels' => [],
+    // Школьная, платформенная и интеграционная панели; выбор панели явный.
+    'panels' => [AppPanelProvider::class, AdminPanelProvider::class, ApiPanelProvider::class],
 
-    'default_panel' => 'app',
+    'default_panel' => null,
 
     'middleware' => [
         'check_access_alias' => 'check.access',
@@ -49,15 +51,15 @@ return [
         'key' => 'azguard.permissions',
     ],
 
-    'grant_sources' => null,
+    'grant_sources' => [],
 
-    'fail_on_source_exception' => false,
+    'fail_on_source_exception' => true,
 
     'prune_expired_daily' => false,
 
     'features' => [
-        // Разрешаем wildcard '*' — нужен для super_admin (полный доступ).
-        'wildcard_permission' => true,
+        // Платформенный админ не получает wildcard школьных прав.
+        'wildcard_permission' => false,
         'teams' => false,
         'audit_log' => false,
         'direct_grants' => true,
