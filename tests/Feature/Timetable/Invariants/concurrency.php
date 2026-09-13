@@ -147,7 +147,8 @@ try {
         }
     }
     $persisted = $tenant->runForSchool(schoolId: $school->id, operation: fn (): int => TimetableEntry::query()->count());
-    if (array_count_values(array_column($results, 'result')) !== ['created' => 1, 'rejected' => 1] || $persisted !== 1) {
+    $outcomes = array_count_values(array_column($results, 'result'));
+    if (($outcomes['created'] ?? 0) !== 1 || ($outcomes['rejected'] ?? 0) !== 1 || $persisted !== 1) {
         throw new RuntimeException('Concurrent overlap writes must create one entry and reject one rival.');
     }
     echo json_encode(['database' => $database, 'barrier_connections' => array_column($waiting, 'pid'), 'workers' => $results, 'persisted' => $persisted], JSON_THROW_ON_ERROR).PHP_EOL;
