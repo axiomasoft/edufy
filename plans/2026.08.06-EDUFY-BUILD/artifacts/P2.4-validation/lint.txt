@@ -1,0 +1,2 @@
+plan-lint: OK (1 plan, 0 errors, 2 pre-existing P0 warnings)
+Standalone write-site carriers checked for P2.1/P2.2/P2.3/P2.4 after current task_contract recheck.
