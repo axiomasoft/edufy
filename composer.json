@@ -76,7 +76,8 @@
             "Identity\\Database\\Factories\\": "Modules/Identity/database/factories/",
             "Contingent\\Database\\Factories\\": "Modules/Contingent/database/factories/",
             "Platform\\Database\\Seeders\\": "Modules/Platform/database/seeders/",
-            "SchoolOrg\\Database\\Seeders\\": "Modules/SchoolOrg/database/seeders/"
+            "SchoolOrg\\Database\\Seeders\\": "Modules/SchoolOrg/database/seeders/",
+            "Journal\\Database\\Seeders\\": "Modules/Journal/database/seeders/"
         }
     },
     "scripts": {

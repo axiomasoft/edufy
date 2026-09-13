@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-13
-inputs_sha256: 11b4195aaf4fae2889d1e76de9d64dfcdc70f9f945e0312d3a5ba5d9701554f4
+inputs_sha256: f98cd897f59d8df7889094b6d0144f9ee669129644ee0eecdea43e9988a742bd
 generated_by: task plan-views status
 -->
 
@@ -32,8 +32,8 @@ generated_by: task plan-views status
 | P14 | Интерактивный AI-слой: протоколы общения уроков/курсов, real-time tutor, голос, биометрия | 0/8 | ⬜ Not started |
 | P15 | Вторая ревизия канона: свод отложенных долгов волн + сверка «реализация ↔ канон» + закрытие плана | 0/3 | ⬜ Not started |
 | P2 | W1 + WD-1: identity, двухзерновые членства, инвариант-слой первым | 6/6 | 🟢 Done |
-| P3 | W2: расписание `sch_` + материализация сетки | 3/4 | 🟡 In progress |
-| P4 | W3: журнал/ДЗ-поток `jrn_` | 0/6 | ⬜ Not started |
+| P3 | W2: расписание `sch_` + материализация сетки | 4/4 | 🟢 Done |
+| P4 | W3: журнал/ДЗ-поток `jrn_` | 1/6 | 🟡 In progress |
 | P5 | W4: файлы `att_` + уведомления `ntf_` + erasure | 0/6 | ⬜ Not started |
 | P6 | Координаторы переходов (FSM-02/04/05/07/08/09/10) + верификация учителя FSM-20 | 0/7 | ⬜ Not started |
 | P7 | WD-2: секции first-class `org_club*` + FSM-06 | 0/5 | ⬜ Not started |
@@ -162,13 +162,13 @@ generated_by: task plan-views status
 | P3.1 | Предусловия W2: `edu_disciplines`, преподавание `idt_class_subjects`, school-scoped учебная группа | 🟢 Done | 2026-09-13 |
 | P3.2 | Схема `sch_`: сетки звонков и слоты, недельная сетка с потоком и признаком замещения, изменения дня | 🟢 Done | 2026-09-13 |
 | P3.3 | Материализация сетка → `jrn_class_sessions`: изменения дня, календарь, идемпотентность, событие | 🟢 Done | 2026-09-13 |
-| P3.4 | Интервальные инварианты 13/14, room-overlap, 15/16/18: детектор-запросы + негатив-ритуал на реальной БД | ⬜ Not started | — |
+| P3.4 | Интервальные инварианты 13/14, room-overlap, 15/16/18: детектор-запросы + негатив-ритуал на реальной БД | 🟢 Done | 2026-09-13 |
 
 ## Phase P4
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P4.1 | Схема `jrn_` + носитель заданий + индексы горячих запросов + шкала, привязанная к преподаванию | ⬜ Not started | — |
+| P4.1 | Схема `jrn_` + носитель заданий + индексы горячих запросов + шкала, привязанная к преподаванию | 🟢 Done | 2026-09-13 |
 | P4.2 | Факт проведения урока, текущие оценки, append-only коррекция без ветвления, споры | ⬜ Not started | — |
 | P4.3 | Итоговые за период: формула весов, ветвление по шкале, агрегация по всем преподаваниям, финализация | ⬜ Not started | — |
 | P4.4 | Посещаемость: эпизод отсутствия за период → вывод `jrn_attendance` + ретро-применение | ⬜ Not started | — |
@@ -357,6 +357,12 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-13 | gpt-5.6-sol/high | plan-run · closed-green · D241; created=1, skipped=1 при повторе; 113 tests/876 assertions; PG barrier 2 connections. P3.3-validation/report.md; Deptrac own green, baseline 9. write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-13 | gpt-5.6-sol/high | plan-run · no-op · Формат границ для проекции Completion Notes, без изменения результата.
 write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-13 | gpt-5.6-terra/high | plan-run · in-progress · — |
+| 2026-09-13 | gpt-5.6-terra/high | plan-run · in-progress · Маршрут implementation/high подтверждён; bundle и evidence graph P3.4 приняты. |
+| 2026-09-13 | gpt-5.6-terra/high | plan-run · closed-green · P3.4 complete: interval predicate, writer serialization, room modes, lesson-change and race proof. artifacts/P3.4-validation/report.md. write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-13 | codex | plan-run · in-progress · — |
+| 2026-09-13 | gpt-5.6-terra/high | plan-run · closed-green · P4.1 GREEN: eight Journal/assignment carriers, PostgreSQL integrity keys, tenant scope, and idempotent platform scales. artifacts/P4.1-validation/report.md; 125 tests/926 assertions. write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-13 | gpt-5.6-terra/high | plan-run · no-op · write-site: pre_mutation: allow · pre_final: allow |
 
 ## Owner Gates
 

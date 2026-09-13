@@ -1,0 +1,59 @@
+{
+  "adapter_attestation": {
+    "canonical_command_sha256": "sha256:a5e403c8afd89b75360c31ec3705267c2df5a4824c70b280c0596dcc44b417da",
+    "command_id": "task:plan-run",
+    "package": "task",
+    "version": "0.16.1"
+  },
+  "commit_sha": "5b946e12af0c2d82bc77a1c78486f6665075fe83",
+  "continuity": {
+    "evidence": [
+      "bundle:P4.2",
+      "schema:P4.1"
+    ],
+    "outcome": "continue-root",
+    "reason": "context-telemetry-unavailable",
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "digests": {
+    "closure": null,
+    "handoff": "sha256:2f29a74e459ef42771b0fe884f41a3473b38b54f52f1adb686204d0f8a17d42c",
+    "plan": "sha256:ec823dfe74de7609ff1cd3cb2bbf1528184a62f098e8887ad3a8e16312d8ce83",
+    "state": "sha256:f2a68f11525599b903fb1f99ac95da2f99bc12304bd2aafb475abc9e8942266d"
+  },
+  "journal": {
+    "command": "plan-run",
+    "line": 110,
+    "result": "closed-green",
+    "run_id": "b8df54ff9a98b7dd637adb4bd891d3870a6db42421200f4a20790a4dba23a2a9",
+    "sha256": "sha256:ebc33101462eda14c9b1ff81ae1a9db6265aed7ff8e08a0f848de52634b642a3"
+  },
+  "next_exact": "run-items: task:plan-run 2026.08.06-EDUFY-BUILD P4.2",
+  "plan_id": "2026.08.06-EDUFY-BUILD",
+  "rationale": {
+    "open_risks": "OQ-11 сохраняется: P4.2 использует documented default resolver спора до решения",
+    "remaining": "P4.2 — факт проведения урока, текущие оценки, append-only коррекция, поведение,"
+  },
+  "recommendation": "**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P4.2\n\n| Параметр | Значение |\n|:--|:--|\n| Batch | solo |\n| Model | gpt-5.6-sol |\n| Model class | frontier |\n| Thinking | high |\n| Context | continue-root |\n| Суть | Реализовать факт проведения урока, текущие оценки и append-only коррекцию через публичный фасад Journal. |\n\n```session-continuity-decision/v1\n{\"outcome\":\"continue-root\",\"reason\":\"context-telemetry-unavailable\",\"evidence\":[\"bundle:P4.2\",\"schema:P4.1\"],\"runnable\":true,\"schema_version\":\"session-continuity-decision/v1\"}\n```\n\n**Native Codex command:**\n\n```bash\ncodex -C /home/vostrikov/projects/edufy -m gpt-5.6-sol -c 'model_reasoning_effort=\"high\"' -a never -s danger-full-access '$ task:plan-run 2026.08.06-EDUFY-BUILD P4.2'\n```",
+  "route": {
+    "batch": "solo",
+    "command": null,
+    "context": "continue-root",
+    "continuity": {
+      "evidence": [
+        "bundle:P4.2",
+        "schema:P4.1"
+      ],
+      "outcome": "continue-root",
+      "reason": "context-telemetry-unavailable",
+      "runnable": true,
+      "schema_version": "session-continuity-decision/v1"
+    },
+    "model": "gpt-5.6-sol",
+    "thinking": "high"
+  },
+  "schema_version": "terminal-delivery-receipt/v1",
+  "status": "🟢 Done",
+  "subject": "P4.1"
+}

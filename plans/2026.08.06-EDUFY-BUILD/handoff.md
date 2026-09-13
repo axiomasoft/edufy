@@ -1,40 +1,38 @@
-# HANDOFF — 2026-09-13 — after P3.3
+# HANDOFF — 2026-09-13 — after P4.1
 
-**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P3.4
+**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P4.2
 
 | Параметр | Значение |
 |:--|:--|
 | Batch | solo |
-| Model | gpt-5.6-terra |
-| Model class | implementation |
+| Model | gpt-5.6-sol |
+| Model class | frontier |
 | Thinking | high |
 | Context | continue-root |
-| Суть | Проверить инварианты расписания и общий предикат пересечения слотов. |
+| Суть | Реализовать факт проведения урока, текущие оценки и append-only коррекцию через публичный фасад Journal. |
 
 ```session-continuity-decision/v1
-{"outcome":"continue-root","reason":"context-telemetry-unavailable","evidence":["batch:9924b78fa746c6bbde3bc417a20ffa842cf89ed79a7253c03866da0707513777","loaded-inputs:reusable","cold-start-cost:0"],"runnable":true,"schema_version":"session-continuity-decision/v1"}
+{"outcome":"continue-root","reason":"context-telemetry-unavailable","evidence":["bundle:P4.2","schema:P4.1"],"runnable":true,"schema_version":"session-continuity-decision/v1"}
 ```
 
 **Native Codex command:**
 
 ```bash
-codex -C /home/vostrikov/projects/edufy -m gpt-5.6-terra -c 'model_reasoning_effort="high"' -a never -s danger-full-access '$ task:plan-run 2026.08.06-EDUFY-BUILD P3.4'
+codex -C /home/vostrikov/projects/edufy -m gpt-5.6-sol -c 'model_reasoning_effort="high"' -a never -s danger-full-access '$ task:plan-run 2026.08.06-EDUFY-BUILD P4.2'
 ```
 
-**Done:** P3.3 🟢; D241 согласован. Плановые сессии Journal, пять типов изменений,
-календарь и чётность, timezone/horizon, bounded recalculation и ночная очередь,
-атомарное событие outbox и аудит. created=1; повтор skipped=1.
-113 tests / 876 assertions; реальный барьер двух PostgreSQL-соединений.
+**Done:** P4.1 🟢; восемь носителей Journal/заданий, первичные hot-query индексы, FK шкалы
+преподавания, ключи целостности PostgreSQL, tenant scope и семь идемпотентных платформенных
+пресетов шкал. Полный регресс: 125 tests / 926 assertions.
 
-**Remaining:** P3.4 — инварианты расписания; P4 — проведение урока и остальные jrn_*.
+**Remaining:** P4.2 — факт проведения урока, текущие оценки, append-only коррекция, поведение,
+споры и read-политика видимости родителю; затем P4.3–P4.6.
 
-**Sources of truth:** phases/P3/P3.3.state.md · phases/P3/P3.4.md ·
-artifacts/P3.3-validation/report.md · decisions/D241-planned-session-fields.md.
+**Sources of truth:** phases/P4/P4.1.state.md · phases/P4/P4.2.md ·
+artifacts/P4.1-validation/report.md.
 
-**Open risks:** Полный Deptrac: 9 прежних нарушений трёх неизменённых классов
-P3.1/P3.2; новый/изменённый код P3.3 GREEN. Подробности и scoped-конфиг в отчёте.
+**Open risks:** OQ-11 сохраняется: P4.2 использует documented default resolver спора до решения
+владельца. Миграции P4.1 обратимы; `jrn_class_sessions` структурно не изменялась.
 
-**Workarounds/Deferred/Open questions:** H.9: term_relative для межклассового
-потока без параллели останавливает прогон; ISO поддерживается. Удаление сетки с
-историческими сессиями защищено FK RESTRICT; снятие — сокращением valid_to.
-Факт conducted_by остаётся P4; обходов для нового кода нет.
+**Workarounds/Deferred/Open questions:** `lsn_assignments.material_id`,
+`textbook_page_id` и `course_step_id` намеренно отсутствуют до волн-владельцев; AI FK остаются P8.
