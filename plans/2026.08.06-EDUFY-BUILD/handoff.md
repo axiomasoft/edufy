@@ -8,11 +8,11 @@
 | Model | gpt-5.6-terra |
 | Model class | implementation |
 | Thinking | high |
-| Context | cold-start-root: terminal successor |
+| Context | continue-root |
 | Суть | Создать четыре таблицы `sch_` поверх готовых class/group teaching recipients. |
 
 ```session-continuity-decision/v1
-{"outcome":"cold-start-root","reason":"terminal-successor","evidence":["P3.1:closed-green"],"runnable":true,"schema_version":"session-continuity-decision/v1"}
+{"outcome":"continue-root","reason":"compatible-active-work","evidence":["persisted-context:continue-root"],"runnable":true,"schema_version":"session-continuity-decision/v1"}
 ```
 
 **Native Codex command:**
