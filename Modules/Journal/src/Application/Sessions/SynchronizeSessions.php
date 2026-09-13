@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Journal\Application\Sessions;
 
 use Illuminate\Support\Facades\DB;
-use Journal\Contracts\ClassSessionWriter;
 use Journal\Contracts\PlannedSession;
 use Journal\Contracts\SessionWriteResult;
 use Journal\Domain\Models\ClassSession;
@@ -14,7 +13,7 @@ use Platform\Contracts\TenantContext;
 use SchoolOrg\Contracts\ScheduleSource;
 use Timetable\Contracts\ScheduleSlots;
 
-final readonly class SynchronizeSessions implements ClassSessionWriter
+final readonly class SynchronizeSessions
 {
     public function __construct(private TenantContext $tenant, private ScheduleSource $source, private ScheduleSlots $slots) {}
 

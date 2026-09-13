@@ -4,9 +4,10 @@ namespace Contingent;
 
 use Contingent\Application\Enrollment\ActivateEnrollment;
 use Contingent\Contracts\EnrollmentService;
+use Contingent\Contracts\JournalStudentReader;
 use Contingent\Domain\Fsm\EnrollmentMachine;
-use Contingent\Infrastructure\Enrollment\EnrollmentWriteGuard;
 use Contingent\Infrastructure\ActiveStudentRosterEloquentReader;
+use Contingent\Infrastructure\Enrollment\EnrollmentWriteGuard;
 use Contingent\Infrastructure\SchoolMembershipEloquentReader;
 use Identity\Contracts\SchoolMembershipReader;
 use Illuminate\Database\Events\ConnectionEstablished;
@@ -21,6 +22,7 @@ final class ContingentServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(abstract: JournalStudentReader::class, concrete: Infrastructure\JournalStudentReader::class);
         $this->app->bind(abstract: ActiveStudentRoster::class, concrete: ActiveStudentRosterEloquentReader::class);
         $this->app->bind(abstract: EnrollmentService::class, concrete: ActivateEnrollment::class);
         $this->app->bind(abstract: SchoolMembershipReader::class, concrete: SchoolMembershipEloquentReader::class);

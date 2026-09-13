@@ -3,8 +3,18 @@
 namespace Journal;
 
 use Illuminate\Support\ServiceProvider;
-use Journal\Application\Sessions\SynchronizeSessions;
+use Journal\Application\Disputes\MarkDisputeWriter;
+use Journal\Application\Lesson\ConductLessonAction;
+use Journal\Application\Marks\BehaviorNoteWriter;
+use Journal\Application\Marks\CurrentMarkWriter;
+use Journal\Application\Marks\ParentVisibilityPolicy;
+use Journal\Contracts\BehaviorWriter;
 use Journal\Contracts\ClassSessionWriter;
+use Journal\Contracts\DisputeResolver;
+use Journal\Contracts\DisputeWriter;
+use Journal\Contracts\MarkWriter;
+use Journal\Contracts\ParentVisibility;
+use Journal\Policies\AuthorOrHomeroomDisputeResolver;
 
 // Contracts is the only public module surface. Actions are external entry points;
 // Services are internal. Use the Action and Service suffixes respectively.
@@ -12,7 +22,12 @@ final class JournalServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(abstract: ClassSessionWriter::class, concrete: SynchronizeSessions::class);
+        $this->app->bind(abstract: ClassSessionWriter::class, concrete: ConductLessonAction::class);
+        $this->app->bind(abstract: MarkWriter::class, concrete: CurrentMarkWriter::class);
+        $this->app->bind(abstract: BehaviorWriter::class, concrete: BehaviorNoteWriter::class);
+        $this->app->bind(abstract: DisputeWriter::class, concrete: MarkDisputeWriter::class);
+        $this->app->bind(abstract: DisputeResolver::class, concrete: AuthorOrHomeroomDisputeResolver::class);
+        $this->app->bind(abstract: ParentVisibility::class, concrete: ParentVisibilityPolicy::class);
         $this->app->bind(abstract: \Timetable\Contracts\ClassSessionWriter::class, concrete: Infrastructure\Timetable\ClassSessionWriter::class);
     }
 

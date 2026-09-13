@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Model;
 use Journal\Database\Factories\MarkFactory;
 use Journal\Domain\Enums\MarkKind;
 use Journal\Domain\Enums\MarkSource;
+use Journal\Domain\Queries\MarkQueryBuilder;
+use LogicException;
 use Platform\Domain\Models\BelongsToSchool;
 
 #[Table(name: 'jrn_marks')]
@@ -20,6 +22,36 @@ final class Mark extends Model
     use BelongsToSchool, HasFactory, HasUuids;
 
     protected $guarded = [];
+
+    protected static function booted(): void
+    {
+        self::updating(fn () => throw new LogicException('Оценка неизменяема: создайте коррекцию через MarkWriter.'));
+        self::deleting(fn () => throw new LogicException('Оценки не удаляются.'));
+    }
+
+    public function update(array $attributes = [], array $options = [])
+    {
+        throw new LogicException('Оценка неизменяема: создайте коррекцию через MarkWriter.');
+    }
+
+    public function delete()
+    {
+        throw new LogicException('Оценки не удаляются.');
+    }
+
+    public function save(array $options = [])
+    {
+        if ($this->exists) {
+            throw new LogicException('Оценка неизменяема: создайте коррекцию через MarkWriter.');
+        }
+
+        return parent::save($options);
+    }
+
+    public function newEloquentBuilder($query): MarkQueryBuilder
+    {
+        return new MarkQueryBuilder($query);
+    }
 
     protected function casts(): array
     {

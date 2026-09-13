@@ -1,0 +1,23 @@
+{
+  "database": "edufy_test",
+  "barrier_connections": [
+    153157,
+    153158
+  ],
+  "workers": [
+    {
+      "pid": 153157,
+      "status": "corrected",
+      "id": "01a09c17-8972-70b0-999e-f898d53b2adc"
+    },
+    {
+      "pid": 153158,
+      "status": "rejected",
+      "reason": "Оценка уже исправлена. Обновите текущую версию."
+    }
+  ],
+  "persisted": {
+    "versions": 2,
+    "correction_events": 1
+  }
+}

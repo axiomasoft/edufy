@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-13
-inputs_sha256: f98cd897f59d8df7889094b6d0144f9ee669129644ee0eecdea43e9988a742bd
+inputs_sha256: 8ee4ed3b70078448ba12d7e2cfcc0bf305269f65b9f5e5e08b485ac49214ea90
 generated_by: task plan-views status
 -->
 
@@ -33,7 +33,7 @@ generated_by: task plan-views status
 | P15 | Вторая ревизия канона: свод отложенных долгов волн + сверка «реализация ↔ канон» + закрытие плана | 0/3 | ⬜ Not started |
 | P2 | W1 + WD-1: identity, двухзерновые членства, инвариант-слой первым | 6/6 | 🟢 Done |
 | P3 | W2: расписание `sch_` + материализация сетки | 4/4 | 🟢 Done |
-| P4 | W3: журнал/ДЗ-поток `jrn_` | 1/6 | 🟡 In progress |
+| P4 | W3: журнал/ДЗ-поток `jrn_` | 2/6 | 🟡 In progress |
 | P5 | W4: файлы `att_` + уведомления `ntf_` + erasure | 0/6 | ⬜ Not started |
 | P6 | Координаторы переходов (FSM-02/04/05/07/08/09/10) + верификация учителя FSM-20 | 0/7 | ⬜ Not started |
 | P7 | WD-2: секции first-class `org_club*` + FSM-06 | 0/5 | ⬜ Not started |
@@ -169,7 +169,7 @@ generated_by: task plan-views status
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
 | P4.1 | Схема `jrn_` + носитель заданий + индексы горячих запросов + шкала, привязанная к преподаванию | 🟢 Done | 2026-09-13 |
-| P4.2 | Факт проведения урока, текущие оценки, append-only коррекция без ветвления, споры | ⬜ Not started | — |
+| P4.2 | Факт проведения урока, текущие оценки, append-only коррекция без ветвления, споры | 🟢 Done | 2026-09-13 |
 | P4.3 | Итоговые за период: формула весов, ветвление по шкале, агрегация по всем преподаваниям, финализация | ⬜ Not started | — |
 | P4.4 | Посещаемость: эпизод отсутствия за период → вывод `jrn_attendance` + ретро-применение | ⬜ Not started | — |
 | P4.5 | ДЗ-поток: выдача, сдачи, пересдачи, атомарная оценка; AI-звено за портом (замыкается в P8) | ⬜ Not started | — |
@@ -363,6 +363,9 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-13 | codex | plan-run · in-progress · — |
 | 2026-09-13 | gpt-5.6-terra/high | plan-run · closed-green · P4.1 GREEN: eight Journal/assignment carriers, PostgreSQL integrity keys, tenant scope, and idempotent platform scales. artifacts/P4.1-validation/report.md; 125 tests/926 assertions. write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-13 | gpt-5.6-terra/high | plan-run · no-op · write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-13 | gpt-5.6-sol/high | plan-run · in-progress · — |
+| 2026-09-13 | gpt-5.6-sol/high | plan-run · closed-green · P4.2 GREEN: D242 root identity; lesson/marks/corrections/disputes/visibility; events 8/8. Journal 19/104, full 139/1031, PostgreSQL race GREEN. artifacts/P4.2-validation/report.md; write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-13 | gpt-5.6-sol/high | plan-run · no-op · write-site: pre_mutation: allow · pre_final: allow |
 
 ## Owner Gates
 

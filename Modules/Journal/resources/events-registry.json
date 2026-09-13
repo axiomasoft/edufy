@@ -1,0 +1,223 @@
+{
+    "phase": "P4",
+    "events": [
+        {
+            "name": "journal.lesson.conducted",
+            "schema_version": 1,
+            "owner_module": "Journal",
+            "class": "Journal\\Domain\\Events\\LessonConducted",
+            "payload_fields": [
+                {
+                    "name": "session_id",
+                    "type": "uuid",
+                    "required": true
+                }
+            ],
+            "emitters": [
+                "Journal"
+            ],
+            "subscribers": [],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
+            "name": "journal.lesson.amended",
+            "schema_version": 1,
+            "owner_module": "Journal",
+            "class": "Journal\\Domain\\Events\\LessonAmended",
+            "payload_fields": [
+                {
+                    "name": "session_id",
+                    "type": "uuid",
+                    "required": true
+                }
+            ],
+            "emitters": [
+                "Journal"
+            ],
+            "subscribers": [],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
+            "name": "journal.lesson.cancelled",
+            "schema_version": 1,
+            "owner_module": "Journal",
+            "class": "Journal\\Domain\\Events\\LessonCancelled",
+            "payload_fields": [
+                {
+                    "name": "session_id",
+                    "type": "uuid",
+                    "required": true
+                }
+            ],
+            "emitters": [
+                "Journal"
+            ],
+            "subscribers": [],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
+            "name": "journal.mark.published",
+            "schema_version": 1,
+            "owner_module": "Journal",
+            "class": "Journal\\Domain\\Events\\MarkRecorded",
+            "payload_fields": [
+                {
+                    "name": "mark_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "student_id",
+                    "type": "uuid",
+                    "required": true
+                }
+            ],
+            "emitters": [
+                "Journal"
+            ],
+            "subscribers": [],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
+            "name": "journal.mark.corrected",
+            "schema_version": 1,
+            "owner_module": "Journal",
+            "class": "Journal\\Domain\\Events\\MarkCorrected",
+            "payload_fields": [
+                {
+                    "name": "mark_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "corrects_mark_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "student_id",
+                    "type": "uuid",
+                    "required": true
+                }
+            ],
+            "emitters": [
+                "Journal"
+            ],
+            "subscribers": [],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
+            "name": "journal.behavior.recorded",
+            "schema_version": 1,
+            "owner_module": "Journal",
+            "class": "Journal\\Domain\\Events\\BehaviorRecorded",
+            "payload_fields": [
+                {
+                    "name": "note_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "student_id",
+                    "type": "uuid",
+                    "required": true
+                }
+            ],
+            "emitters": [
+                "Journal"
+            ],
+            "subscribers": [],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
+            "name": "journal.dispute.opened",
+            "schema_version": 1,
+            "owner_module": "Journal",
+            "class": "Journal\\Domain\\Events\\DisputeOpened",
+            "payload_fields": [
+                {
+                    "name": "dispute_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "mark_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "student_id",
+                    "type": "uuid",
+                    "required": true
+                }
+            ],
+            "emitters": [
+                "Journal"
+            ],
+            "subscribers": [],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
+            "name": "journal.dispute.resolved",
+            "schema_version": 1,
+            "owner_module": "Journal",
+            "class": "Journal\\Domain\\Events\\DisputeResolved",
+            "payload_fields": [
+                {
+                    "name": "dispute_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "mark_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "student_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "outcome",
+                    "type": "enum",
+                    "required": true,
+                    "values": [
+                        "upheld",
+                        "dismissed"
+                    ]
+                }
+            ],
+            "emitters": [
+                "Journal"
+            ],
+            "subscribers": [],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        }
+    ],
+    "handlers": {}
+}

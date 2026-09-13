@@ -10,6 +10,7 @@ use Identity\Application\Onboarding\SettingsSchoolOnboardingService;
 use Identity\Contracts\AccountReader;
 use Identity\Contracts\ConsentService;
 use Identity\Contracts\ConsentWriteAuthorizer;
+use Identity\Contracts\ParentRelationshipReader;
 use Identity\Contracts\SchoolContextResolver;
 use Identity\Contracts\SchoolOnboardingService;
 use Identity\Infrastructure\AccountEloquentReader;
@@ -22,6 +23,7 @@ final class IdentityServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(abstract: ParentRelationshipReader::class, concrete: Infrastructure\ParentRelationshipReader::class);
         $this->app->bind(abstract: AccountReader::class, concrete: AccountEloquentReader::class);
         $this->app->scoped(abstract: ConsentWriteAuthorizer::class, concrete: ParentOrEligibleStudentConsentAuthorizer::class);
         $this->app->scoped(abstract: ConsentService::class, concrete: AppendOnlyConsentService::class);

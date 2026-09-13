@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use SchoolOrg\Contracts\ClassSubjectStudentReader;
 use SchoolOrg\Contracts\HomeroomClassReader;
+use SchoolOrg\Contracts\JournalSubjectReader;
 use SchoolOrg\Contracts\ScheduleRecalculator;
 use SchoolOrg\Contracts\ScheduleSource;
 use SchoolOrg\Contracts\SchoolClassReader;
@@ -23,6 +24,7 @@ final class SchoolOrgServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(abstract: JournalSubjectReader::class, concrete: Infrastructure\JournalSubjectReader::class);
         $this->app->bind(abstract: ScheduleSource::class, concrete: ScheduleSourceReader::class);
         $this->app->bind(abstract: ClassSubjectStudentReader::class, concrete: ClassSubjectStudentEloquentReader::class);
         $this->app->bind(abstract: HomeroomClassReader::class, concrete: HomeroomClassEloquentReader::class);

@@ -1,0 +1,74 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Journal\Application\Marks;
+
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
+use Journal\Contracts\JournalException;
+use Journal\Contracts\MarkData;
+use Journal\Contracts\MarkInput;
+use Journal\Contracts\MarkWriter;
+use Journal\Domain\Events\MarkCorrected;
+use Journal\Domain\Events\MarkRecorded;
+use Journal\Domain\Models\Mark;
+use Journal\Domain\Queries\EffectiveMarkQuery;
+use Journal\Policies\JournalPolicy;
+
+final readonly class CurrentMarkWriter implements MarkWriter
+{
+    public function __construct(private MarkRules $rules, private JournalPolicy $policy, private EffectiveMarkQuery $query, private JournalEvents $events) {}
+
+    public function record(MarkInput $input, string $actorId): MarkData
+    {
+        return DB::transaction(callback: function () use ($input, $actorId): MarkData {
+            $subject = $this->policy->write(actorId: $actorId, subjectId: $input->classSubjectId);
+            $attributes = $this->rules->attributes(input: $input, subject: $subject);
+            $mark = Mark::query()->create(attributes: [...$attributes, 'school_id' => $subject->schoolId, 'graded_by' => $actorId, 'source' => 'manual']);
+            $this->events->publish(class: MarkRecorded::class, payload: ['mark_id' => $mark->id, 'student_id' => $mark->student_id], actorId: $actorId);
+
+            return $this->query->data(mark: $mark, rootId: $mark->id);
+        });
+    }
+
+    public function correct(string $markId, string $value, string $actorId, ?string $comment = null): MarkData
+    {
+        try {
+            return DB::transaction(callback: function () use ($markId, $value, $actorId, $comment): MarkData {
+                $mark = Mark::query()->whereKey($markId)->lockForUpdate()->firstOrFail();
+                if (! in_array($mark->mark_kind->value, ['current', 'homework', 'test', 'quiz'], true)) {
+                    throw new JournalException('Итоговые оценки корректируются отдельным сценарием.');
+                }
+                if ($comment !== null && mb_strlen($comment) > 255) {
+                    throw new JournalException('Комментарий не должен превышать 255 символов.');
+                }
+                $this->policy->write(actorId: $actorId, subjectId: $mark->class_subject_id);
+                if (Mark::query()->where(column: 'corrects_mark_id', operator: '=', value: $markId)->exists()) {
+                    throw new JournalException('Оценка уже исправлена. Обновите текущую версию.');
+                }
+                $root = $this->query->roots(markIds: [$markId])[$markId];
+                $attributes = $mark->getAttributes();
+                unset($attributes['id'], $attributes['created_at'], $attributes['updated_at']);
+                $attributes['value'] = $value;
+                $attributes['numeric_value'] = $this->rules->correctionValue(scaleId: $mark->scale_id, value: $value);
+                $attributes['comment'] = $comment;
+                $attributes['graded_by'] = $actorId;
+                $attributes['corrects_mark_id'] = $markId;
+                $attributes['source'] = 'manual';
+                $attributes['ai_task_id'] = null;
+                $correction = Mark::query()->create(attributes: $attributes);
+                $this->events->publish(class: MarkCorrected::class, payload: ['mark_id' => $correction->id, 'corrects_mark_id' => $markId, 'student_id' => $mark->student_id], actorId: $actorId);
+
+                return $this->query->data(mark: $correction, rootId: $root);
+            });
+        } catch (UniqueConstraintViolationException $exception) {
+            throw new JournalException('Оценка уже исправлена. Обновите текущую версию.', previous: $exception);
+        }
+    }
+
+    public function effective(array $rootIds): array
+    {
+        return $this->query->effective($rootIds);
+    }
+}

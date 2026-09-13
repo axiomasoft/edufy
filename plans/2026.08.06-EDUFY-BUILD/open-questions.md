@@ -2,8 +2,8 @@
 projection: decision-open-questions
 projection_version: v1
 source_scope: decisions/
-through: 2026-09-13/D241
-inputs_sha256: fca9fb7877f59c0816472596072e8e7203d1defaf4bf1bb62d83bbd5347d9b7f
+through: 2026-09-13/D242
+inputs_sha256: 5c3f6db9b9d20250ad9821edde075cc5e742f543b7201c81a4402838751d2f2f
 generated_by: task plan-views decisions
 -->
 
