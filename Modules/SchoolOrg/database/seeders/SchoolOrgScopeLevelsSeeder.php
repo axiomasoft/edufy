@@ -12,7 +12,7 @@ final class SchoolOrgScopeLevelsSeeder extends Seeder
     public function run(): void
     {
         SetScopeLevel::query()
-            ->whereIn(column: 'key', values: ['school', 'class', 'network', 'school_type'])
+            ->whereIn(column: 'key', values: ['school', 'class', 'class_subject', 'network', 'school_type'])
             ->update(values: ['is_active' => true]);
     }
 }
