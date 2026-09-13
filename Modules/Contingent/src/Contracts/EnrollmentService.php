@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Contingent\Contracts;
+
+interface EnrollmentService
+{
+    public function activate(
+        string $studentId,
+        string $schoolId,
+        string $educationForm,
+        string $enrolledAt,
+        string $actorId,
+        ?string $classId = null,
+        ?string $entryOrderId = null,
+    ): EnrollmentData;
+}

@@ -21,6 +21,7 @@ use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
 use SchoolOrg\Domain\Models\SchoolEvent;
 use SchoolOrg\Domain\Models\SchoolEventParticipant;
+use Tests\Support\EnrollmentFixture;
 
 it('isolates all eleven school_id carriers plus three related school carriers for reads and writes', function (): void {
     $tenant = app(TenantContext::class);
@@ -56,7 +57,7 @@ it('isolates all eleven school_id carriers plus three related school carriers fo
             foreach ($rows[$school] as $class => $row) {
                 expect($class::query()->pluck('id')->all())->toBe([$row->id]);
                 expect($class::query()->whereKey($rows[$other][$class]->id)->exists())->toBeFalse();
-                expect($class::query()->whereKey($rows[$other][$class]->id)->update(['id' => $rows[$other][$class]->id]))->toBe(0);
+                expect(EnrollmentFixture::run(fn () => $class::query()->whereKey($rows[$other][$class]->id)->update(['id' => $rows[$other][$class]->id])))->toBe(0);
             }
             foreach ($rows[$other] as $row) {
                 expect(fn () => $row->save())->toThrow(LogicException::class);

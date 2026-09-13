@@ -29,6 +29,7 @@ use Platform\Contracts\TenantContext;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
+use Tests\Support\EnrollmentFixture;
 
 beforeEach(function (): void {
     $this->schools = [School::factory()->create()->id, School::factory()->create()->id];
@@ -49,7 +50,7 @@ it('requires explicit context even for one or multiple active memberships and re
     expect($resolver->resolve(userId: $this->student->id, explicitSchoolId: $this->schools[1]))->toBe($this->schools[1]);
     $outsider = User::factory()->create();
     expect(fn () => $resolver->resolve(userId: $outsider->id, explicitSchoolId: $this->schools[0]))->toThrow(SchoolContextException::class);
-    app(TenantContext::class)->runForSchool(schoolId: $this->schools[1], operation: fn () => SchoolEnrollment::query()->delete());
+    app(TenantContext::class)->runForSchool(schoolId: $this->schools[1], operation: fn () => EnrollmentFixture::run(fn () => SchoolEnrollment::query()->delete()));
     expect(fn () => $resolver->resolve(userId: $this->student->id, explicitSchoolId: null))->toThrow(SchoolContextException::class);
 });
 it('derives parent, staff, both enrollment grains and entity homeroom roles per school', function (): void {

@@ -1,0 +1,58 @@
+{
+    "phase": "P2",
+    "events": [
+        {
+            "name": "contingent.enrollment.activated",
+            "schema_version": 1,
+            "owner_module": "Contingent",
+            "class": "Contingent\\Domain\\Events\\Enrolled",
+            "payload_fields": [
+                {
+                    "name": "enrollment_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "student_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "education_form",
+                    "type": "enum",
+                    "required": true,
+                    "values": [
+                        "full_time",
+                        "part_time",
+                        "distance",
+                        "family",
+                        "self_education"
+                    ]
+                },
+                {
+                    "name": "entry_basis",
+                    "type": "enum",
+                    "required": true,
+                    "values": [
+                        "initial",
+                        "re_enrollment"
+                    ]
+                },
+                {
+                    "name": "class_enrollment_id",
+                    "type": "uuid",
+                    "required": false
+                }
+            ],
+            "emitters": [
+                "Contingent"
+            ],
+            "subscribers": [],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        }
+    ],
+    "handlers": {}
+}

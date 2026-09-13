@@ -1,0 +1,19 @@
+{
+  "schema_version": "route-run-receipt/v1",
+  "plan_id": "2026.08.06-EDUFY-BUILD",
+  "item_id": "P2.5",
+  "attempt": 1,
+  "session_id": "01a09a09-7dbd-7e11-ad67-60e8018e3109",
+  "run_id": "a89cfe4a03fc8ae03c2b24d4b8c7a90e262add0dbc92022c8b3b20a54b927d91",
+  "evidence": {
+    "cwd": "/home/vostrikov/projects/edufy",
+    "effort": "high",
+    "invocation": "$ task:plan-run 2026.08.06-EDUFY-BUILD P2.5",
+    "model": "gpt-5.6-sol",
+    "model_class": "frontier",
+    "source": "provider-thread-state",
+    "source_version": "codex-turn-context-v1",
+    "thread_id": "01a09a09-7dbd-7e11-ad67-60e8018e3109",
+    "ts": "2026-09-13T09:13:38Z"
+  }
+}

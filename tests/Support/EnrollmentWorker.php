@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+use Contingent\Contracts\EnrollmentException;
+use Contingent\Contracts\EnrollmentService;
+use Identity\Contracts\SchoolContextResolver;
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Support\Facades\DB;
+
+if (getenv('APP_ENV') !== 'testing' || getenv('DB_DATABASE') !== 'edufy_test' || getenv('FILESYSTEM_DISK') !== 'testing') {
+    throw new LogicException('Unsafe enrollment worker process environment');
+}
+require __DIR__.'/../../vendor/autoload.php';
+$app = require __DIR__.'/../../bootstrap/app.php';
+$app->make(Kernel::class)->bootstrap();
+$input = json_decode(file_get_contents($argv[1]), true, flags: JSON_THROW_ON_ERROR);
+$role = $argv[2];
+if ($app->environment() !== 'testing' || DB::selectOne('select current_database() as name')->name !== 'edufy_test' || config('filesystems.default') !== 'testing') {
+    throw new LogicException('Unsafe enrollment worker environment');
+}
+DB::select("select set_config('application_name', ?, false)", ['edufy-enroll-p25-'.$role]);
+$activate = fn () => app(SchoolContextResolver::class)->runForSchool(userId: $input['actor'], schoolId: $input['school'], operation: fn () => app(EnrollmentService::class)->activate(studentId: $input['student'], schoolId: $input['school'], educationForm: 'full_time', enrolledAt: date('Y-m-d'), actorId: $input['actor'], classId: $input['class']));
+try {
+    if ($role === 'a') {
+        DB::transaction(function () use ($input, $activate): void {
+            DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['enrollment:'.$input['school'].':'.$input['student']]);
+            touch($input['barrier'].'.ready');
+            $deadline = microtime(true) + 15;
+            while (! is_file($input['barrier'].'.release')) {
+                if (microtime(true) > $deadline) {
+                    throw new RuntimeException('Enrollment release barrier timeout');
+                }
+                usleep(20000);
+            }
+            $activate();
+        });
+    } else {
+        $activate();
+    }
+    echo json_encode(['result' => 'activated'], JSON_THROW_ON_ERROR);
+} catch (EnrollmentException $e) {
+    echo json_encode(['result' => $e->reason], JSON_THROW_ON_ERROR);
+}

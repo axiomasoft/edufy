@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Platform\Infrastructure\StateMachine;
 
+use Closure;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use LogicException;
 use Platform\Contracts\AuditPort;
 use Platform\Contracts\AuditRecord;
@@ -23,6 +25,33 @@ final readonly class NamedStateMachine implements StateMachinePort
     public function register(string $subjectType, string $modelClass, array $edges): void
     {
         $this->registry->register(subjectType: $subjectType, modelClass: $modelClass, edges: $edges);
+    }
+
+    public function registerCreation(string $subjectType, string $edge, Closure $transitionFactory): void
+    {
+        $this->registry->registerCreation(subjectType: $subjectType, edge: $edge, transitionFactory: $transitionFactory);
+    }
+
+    public function create(string $edge, string $subjectType, array $payload, ?string $actorId = null): string
+    {
+        $this->tenant->schoolId();
+        $transition = $this->registry->creation(subjectType: $subjectType, edge: $edge);
+
+        return DB::transaction(function () use ($transition, $payload, $actorId, $subjectType): string {
+            if (($transition->guard)($payload) !== true) {
+                throw new LogicException('Guard отклонил создание.');
+            }
+            if (($transition->policy)($actorId, $payload) !== true) {
+                throw new LogicException('Policy отклонила создание.');
+            }
+            $id = ($transition->action)($payload, $actorId);
+            if (! is_string($id) || ! Str::isUuid($id)) {
+                throw new LogicException('Action создания должна вернуть UUID носителя.');
+            }
+            $this->audit->write(new AuditRecord(action: $transition->name, actorId: $actorId, schoolId: $this->tenant->schoolId(), objectType: $subjectType, objectId: $id, payload: ['from' => $transition->from, 'to' => $transition->to]));
+
+            return $id;
+        });
     }
 
     public function fire(string $edge, string $subjectType, string $subjectId, ?string $actorId = null, array $payload = []): string

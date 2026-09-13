@@ -425,14 +425,17 @@ final class DomainEventsTest extends TestCase
         }
     }
 
-    public function test_machine_registry_is_empty_with_no_unregistered_product_events(): void
+    public function test_machine_registry_contains_every_product_event(): void
     {
         $this->app->forgetInstance(EventRegistry::class);
-        self::assertSame([], app(EventRegistry::class)->all());
+        $registeredClasses = array_column(app(EventRegistry::class)->all(), 'class');
         $document = json_decode(file_get_contents(base_path('Modules/Platform/resources/events-registry.json')), true, flags: JSON_THROW_ON_ERROR);
         self::assertSame([], $document['events']);
         foreach (glob(base_path('Modules/*/src/Domain/Events/*.php')) as $file) {
-            self::fail('Незарегистрированное событие: '.$file);
+            $source = file_get_contents($file);
+            self::assertSame(1, preg_match('/namespace\s+([^;]+);/', $source, $namespace));
+            $class = $namespace[1].'\\'.pathinfo($file, PATHINFO_FILENAME);
+            self::assertContains($class, $registeredClasses, 'Незарегистрированное событие: '.$file);
         }
     }
 

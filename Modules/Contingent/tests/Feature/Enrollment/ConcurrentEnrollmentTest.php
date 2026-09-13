@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Enrollment;
+
+use Contingent\Domain\Models\SchoolEnrollment;
+use Contingent\Domain\Models\StudentEnrollment;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Platform\Contracts\TenantContext;
+use Platform\Domain\Models\AuditLog;
+use Platform\Domain\Models\DomainEventOutbox;
+use Symfony\Component\Process\Process;
+use Tests\TestCase;
+
+require_once __DIR__.'/bootstrap.php';
+
+final class ConcurrentEnrollmentTest extends TestCase
+{
+    use DatabaseMigrations;
+
+    public function test_parallel_activations_serialize_and_create_exactly_one_episode(): void
+    {
+        $fixture = enrollmentFixture();
+        $barrier = storage_path('framework/testing/enrollment-'.Str::uuid());
+        if (! is_dir(dirname($barrier))) {
+            mkdir(dirname($barrier), 0755, true);
+        }
+        file_put_contents($barrier.'.json', json_encode(['school' => $fixture['school']->id, 'student' => $fixture['student']->id, 'actor' => $fixture['actor']->id, 'class' => $fixture['class']->id, 'barrier' => $barrier], JSON_THROW_ON_ERROR));
+        $worker = base_path('tests/Support/EnrollmentWorker.php');
+        $first = new Process([PHP_BINARY, $worker, $barrier.'.json', 'a'], base_path(), timeout: 25);
+        $second = new Process([PHP_BINARY, $worker, $barrier.'.json', 'b'], base_path(), timeout: 25);
+        try {
+            $first->start();
+            $this->await(fn (): bool => is_file($barrier.'.ready'), $first);
+            $second->start();
+            // Prove the second real connection is waiting on the first one's lock.
+            $this->await(fn (): bool => DB::selectOne("select count(*) as count from pg_stat_activity where application_name = 'edufy-enroll-p25-b' and wait_event_type = 'Lock'")->count > 0, $second);
+            touch($barrier.'.release');
+            $first->wait();
+            $second->wait();
+            $this->assertTrue($first->isSuccessful(), $first->getErrorOutput());
+            $this->assertTrue($second->isSuccessful(), $second->getErrorOutput());
+            $this->assertSame('activated', json_decode($first->getOutput(), true, flags: JSON_THROW_ON_ERROR)['result']);
+            $this->assertSame('active-school-enrollment-exists', json_decode($second->getOutput(), true, flags: JSON_THROW_ON_ERROR)['result']);
+            app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: function (): void {
+                $this->assertSame(1, SchoolEnrollment::query()->count());
+                $this->assertSame(1, StudentEnrollment::query()->count());
+                $this->assertSame(1, AuditLog::query()->where('action', 'enrollment.activate')->count());
+                $this->assertSame(1, DomainEventOutbox::query()->where('name', 'contingent.enrollment.activated')->count());
+            });
+        } finally {
+            $first->stop();
+            $second->stop();
+            foreach (glob($barrier.'.*') as $path) {
+                unlink($path);
+            }
+        }
+    }
+
+    private function await(callable $condition, Process $process): void
+    {
+        $deadline = microtime(true) + 10;
+        while (! $condition()) {
+            if (! $process->isRunning() || microtime(true) > $deadline) {
+                $this->fail('Enrollment barrier failed: '.$process->getErrorOutput().$process->getOutput());
+            }
+            usleep(20000);
+        }
+    }
+}

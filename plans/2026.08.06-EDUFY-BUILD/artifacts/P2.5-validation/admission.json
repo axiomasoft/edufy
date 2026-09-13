@@ -1,0 +1,28 @@
+{
+  "batch": {
+    "verdict": "ALLOW",
+    "batch": {
+      "batch_id": "solo",
+      "items": [
+        "P2.5"
+      ],
+      "route": {
+        "model_class": "frontier",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "review": "full",
+      "routing_digest": "3006b101eaf06ba6dd854ae1267b10219f40a4a078402668cc429ead25b3a187",
+      "spec_digest": "07493fc9083e2915e79dd5ed5fbf10796df89eeb7d175bb47829a4f7bef01945",
+      "recommended": false
+    },
+    "requested": [
+      "P2.5"
+    ],
+    "canonical": [
+      "P2.5"
+    ]
+  },
+  "pre_mutation": "allow",
+  "graph_sha256": "1f014507155f2f16c7e7067b6a643ad3136c4878e780ecdd50dba2f3cc968cb5"
+}

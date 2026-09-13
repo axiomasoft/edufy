@@ -16,7 +16,7 @@ use Platform\Domain\Models\BelongsToSchool;
 final class StudentEnrollment extends Model
 {
     /** @use HasFactory<StudentEnrollmentFactory> */
-    use BelongsToSchool, HasFactory, HasUuids;
+    use BelongsToSchool, HasEnrollmentWritePath, HasFactory, HasUuids;
 
     protected $guarded = [];
 

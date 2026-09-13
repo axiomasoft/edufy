@@ -1,0 +1,34 @@
+docker compose --env-file .env --env-file .env.docker ps
+NAME          IMAGE                    COMMAND                  SERVICE   CREATED        STATUS                  PORTS
+edufy_app     edufy-app                "docker-php-serversi…"   app       16 hours ago   Up 16 hours (healthy)   8443/tcp, 9000/tcp, 0.0.0.0:8087->8080/tcp, [::]:8087->8080/tcp
+edufy_pgsql   pgvector/pgvector:pg16   "docker-entrypoint.s…"   pgsql     16 hours ago   Up 16 hours (healthy)   127.0.0.1:5440->5432/tcp
+edufy_redis   redis:7-alpine           "docker-entrypoint.s…"   redis     16 hours ago   Up 16 hours (healthy)   127.0.0.1:6385->6379/tcp
+docker compose --env-file .env --env-file .env.docker exec app php -r "new PDO('pgsql:host=pgsql;port=5432;dbname='.getenv('DB_DATABASE').'_test', getenv('DB_USERNAME'), getenv('DB_PASSWORD')); echo 'DB_OK'.PHP_EOL;"
+DB_OK
+docker compose --env-file .env --env-file .env.docker exec app php scripts/test-artisan.php --testsuite=Arch
+
+   PASS  Tests\Arch\Inv95CoordinatorIsNotMembershipTest
+  ✓ it inv95 keeps enrollment writes in Contingent Application and tran… 0.44s
+
+   PASS  Tests\Arch\TenantScopeCoverageTest
+  ✓ it requires a scoped model for every physical root table carrying s… 0.03s
+
+   PASS  Tests\Arch\NoImplicitSchoolResolutionTest
+  ✓ it rejects implicit membership school selection and scope bypass in… 0.04s
+
+   PASS  Tests\Arch\SingleWritePathTest
+  ✓ it permits enrollment creation only in the Action of the named acti… 0.04s
+
+   PASS  Tests\Arch\AppIsBootstrapOnlyTest
+  ✓ it keeps app limited to the bootstrap provider
+
+   PASS  Tests\Arch\ModuleRegistryConsistencyTest
+  ✓ it keeps the module dependency map topological
+  ✓ it keeps the module registry, PSR-4 entries, directories and Deptrac module layers aligned
+
+   PASS  Tests\Arch\TenantBypassTest
+  ✓ it allows tenancy bypass and raw settings access only at named Plat… 0.03s
+
+  Tests:    8 passed (196 assertions)
+  Duration: 0.63s
+  Random Order Seed: 1789294858

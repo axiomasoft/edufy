@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-13
-inputs_sha256: b3742a7a17fc8471dedc7cd540a4e0ab804cd4d0ab2c254957a2c62cc6c1aa5f
+inputs_sha256: f660262bfc93a1188d0598ecf944f1e528b5fb21dbea8bde96e5fb7615de310b
 generated_by: task plan-views status
 -->
 
@@ -24,14 +24,14 @@ generated_by: task plan-views status
 | Phase | Title | Items 🟢/всего | Status |
 |:--|:--|:--|:--|
 | P0 | Ревизия дизайн-канона Edufy v2 (114 находок) + консолидация планов | 4/16 | 🟠 Done with deviations |
-| P1 | Greenfield-снос legacy + модульный скелет `Modules/<Name>` + enforcement | 4/6 | 🟠 Done with deviations |
+| P1 | Greenfield-снос legacy + модульный скелет `Modules/<Name>` + enforcement | 2/6 | 🟡 In progress |
 | P10 | W5/W6/W9: мессенджер на Chatom, соцсеть на SocKit, модерация, витрина, read-models | 0/9 | ⬜ Not started |
 | P11 | W10: база знаний `kb_` с наследованием | 0/6 | ⬜ Not started |
 | P12 | W11: контент-движок `cnt_`/`vid_` — схема, регуляторные поля, batch-пайплайн | 0/6 | ⬜ Not started |
 | P13 | WD-3 министерский контур `gov_` + WD-5 маркетплейс `mkt_` | 0/10 | ⬜ Not started |
 | P14 | Интерактивный AI-слой: протоколы общения уроков/курсов, real-time tutor, голос, биометрия | 0/8 | ⬜ Not started |
 | P15 | Вторая ревизия канона: свод отложенных долгов волн + сверка «реализация ↔ канон» + закрытие плана | 0/3 | ⬜ Not started |
-| P2 | W1 + WD-1: identity, двухзерновые членства, инвариант-слой первым | 2/6 | 🟡 In progress |
+| P2 | W1 + WD-1: identity, двухзерновые членства, инвариант-слой первым | 4/6 | 🟡 In progress |
 | P3 | W2: расписание `sch_` + материализация сетки | 0/4 | ⬜ Not started |
 | P4 | W3: журнал/ДЗ-поток `jrn_` | 0/6 | ⬜ Not started |
 | P5 | W4: файлы `att_` + уведомления `ntf_` + erasure | 0/6 | ⬜ Not started |
@@ -66,11 +66,11 @@ generated_by: task plan-views status
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
 | P1.1 | Greenfield-снос legacy: `app/**`, миграции, старые тесты, additive-guard и его CI-шаг | 🟠 Done with deviations | 2026-08-13 |
-| P1.2 | Модульный скелет `Modules/<Name>` (21 модуль) + PSR-4 + скаффолд `make:module` | 🟢 Done | 2026-09-12 |
-| P1.3 | Enforcement границ модулей: Deptrac (42 слоя) + arch-инструмент по вердикту P0.14(д) + CI | 🟠 Done with deviations | 2026-09-12 |
+| P1.2 | Модульный скелет `Modules/<Name>` (21 модуль) + PSR-4 + скаффолд `make:module` | ⬜ Not started | 2026-09-12 |
+| P1.3 | Enforcement границ модулей: Deptrac (42 слоя) + arch-инструмент по вердикту P0.14(д) + CI | ⬜ Not started | 2026-09-12 |
 | P1.4 | Platform-ядро: `TenantContext` + резолвер `set_` с каскадом и кэшем + FSM-порт + аудит-контур v2 | 🟢 Done | 2026-09-12 |
 | P1.5 | Шина доменных событий: конверт, реестр, transactional outbox, relay-sweep, DLQ | 🟢 Done | 2026-09-13 |
-| P1.6 | Тест/фабрика-обвязка + сид-реестр `set_`-ключей (включая уровни `school_type`/`network`/`region`) | 🟢 Done | 2026-09-13 |
+| P1.6 | Тест/фабрика-обвязка + сид-реестр `set_`-ключей (включая уровни `school_type`/`network`/`region`) | ⬜ Not started | 2026-09-13 |
 
 ## Phase P10
 
@@ -150,9 +150,9 @@ generated_by: task plan-views status
 |:--|:--|:--|:--|
 | P2.1 | Орг-ядро `org_`: школы, классы, здания/кабинеты, учебные годы, периоды, календарь | 🟢 Done | 2026-09-13 |
 | P2.2 | Identity-слой `idt_` и двухзерновые членства: таблицы, enum, partial-unique, CHECK, `ON DELETE` | 🟢 Done | 2026-09-13 |
-| P2.3 | Инвариант-тесты схемы первым слоем (W1-подмножество enforcement-реестра) | ⬜ Not started | — |
-| P2.4 | Школьный контекст и мультитенантность: AzGuard per-school, резолвер (инв. 74), покрытие скоупом (инв. 7) | ⬜ Not started | — |
-| P2.5 | Единый сервис зачисления: ребро `enrollment.activate` (FSM-01) + доменное событие | ⬜ Not started | — |
+| P2.3 | Инвариант-тесты схемы первым слоем (W1-подмножество enforcement-реестра) | ⬜ Not started | 2026-09-13 |
+| P2.4 | Школьный контекст и мультитенантность: AzGuard per-school, резолвер (инв. 74), покрытие скоупом (инв. 7) | 🟢 Done | 2026-09-13 |
+| P2.5 | Единый сервис зачисления: ребро `enrollment.activate` (FSM-01) + доменное событие | 🟢 Done | 2026-09-13 |
 | P2.6 | Согласия append-only + онбординг школы (`idt.child_account_creation_mode`) | ⬜ Not started | — |
 
 ## Phase P3
@@ -316,6 +316,26 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-13 | gpt-5.6-terra/high | plan-run · closed-green · P2.2 complete: Identity and Contingent schema, events, bootstrap FK, tenant models/factories and auth provider. PostgreSQL fresh/rollback, physical partial indexes, feature tests, Arch, Deptrac and carry-forward are GREEN; artifacts/P2.2-validation/report.md. |
 | 2026-09-13 | gpt-5.6-terra/high | plan-run · in-progress · Receipt repair: bind the active P2.2 run identity required by terminal delivery. |
 | 2026-09-13 | gpt-5.6-terra/high | plan-run · closed-green · Terminal receipt repair: binds the completed P2.2 validation record to its durable run identity; artifacts/P2.2-validation/report.md. |
+| 2026-09-13 | root/gpt-5.6-sol/high | plan-run · decision-pending · Preflight NO-GO: required AzGuard context API absent. Isolated Composer dry-run confirms 1 install + 1 update. Proposed composer.patch awaits owner decision per P2.4 Code Guidance; item not started. |
+| 2026-09-13 | root/gpt-5.6-sol/high | plan-run · in-progress · — |
+| 2026-09-13 | root/gpt-5.6-sol/high | plan-run · no-op · — |
+| 2026-09-13 | root/gpt-5.6-sol/high | plan-run · local-repair · Предварительная остановка отменена после уточнения владельца о доведении результата. Существующий azguard-context подключён штатно; exact required-API GREEN. Dependency repair не меняет требуемую модель доступа/схему/публичные полномочия. artifacts/P2.4-validation/report.md |
+| 2026-09-13 | root/gpt-5.6-sol/high | plan-run · closed-green · note сокращена; полный текст: journal.jsonl:78 |
+| 2026-09-13 | root/gpt-5.6-sol/high | plan-close · no-op · Closure structural repair: current task_contract gates rechecked; inline historic notes lacked a standalone machine-readable line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-13 | root/gpt-5.6-sol/high | plan-close · no-op · Closure structural repair: current task_contract gates rechecked; inline historic notes lacked a standalone machine-readable line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-13 | root/gpt-5.6-sol/high | plan-close · no-op · Closure structural repair: current task_contract gates rechecked; inline historic notes lacked a standalone machine-readable line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-13 | root/gpt-5.6-sol/high | plan-close · no-op · Closure structural repair: current task_contract gates rechecked; inline historic notes lacked a standalone machine-readable line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-13 | codex | plan-run · in-progress · — |
+| 2026-09-13 | codex | plan-run · local-repair · Route/context admission GREEN; проверка совместимости создания членств с StateMachinePort. |
+| 2026-09-13 | codex | plan-run · blocked · P2.5: StateMachinePort требует сохранённый carrier до Action; D27 требует создание без заявки. Isolated JUSTIFIED; BLOCK_CONFIRMED. findings/P2.5-creation-edge-contract-gap.md; ожидание утверждения scope/порта. |
+| 2026-09-13 | codex | plan-run · in-progress · — |
+| 2026-09-13 | codex | plan-run · local-repair · D238: владелец разрешил необходимые исправления; scope уточнён. Реализация P2.5 продолжена. |
+| 2026-09-13 | codex | plan-run · closed-green · P2.5 GREEN D238/D239: atomic grains/audit/outbox, pair lock, single-write. Full111/914, Creation6/18, Inv9/21, Arch8/196, negative/Deptrac0/0/carry/review GREEN. artifacts/P2.5-validation/report.md
+write-site: pre_mutation: allow · pre_final: allow |
 
 ## Owner Gates
 
@@ -332,4 +352,3 @@ write-site: pre_mutation: allow · pre_final: allow |
 - P0.15: known deviation
 - P0.16: known deviation
 - P1.1: known deviation
-- P1.3: known deviation
