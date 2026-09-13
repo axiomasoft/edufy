@@ -5,7 +5,7 @@
     "package": "task",
     "version": "0.13.4"
   },
-  "commit_sha": "d0a3b54e545ae6b4c0327f0223c5aa69281f50b1",
+  "commit_sha": "045ad0dbc662d4f7beabb801c19f9ca72c45460b",
   "continuity": {
     "evidence": [
       "persisted-context:continue-root"

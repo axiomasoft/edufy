@@ -23,15 +23,16 @@
 - **Подавляющее большинство items — `Exec = manual`** (деривация SKILL §9: `effort > medium`), то
   есть запускаются командой `task:plan-run` под моделью/effort текущей сессии, выставленными по
   §3 Routing. Через `task:plan-exec` идут **ровно пять** item'ов с `implementation/medium` —
-  `P0.1`, `P1.1`, `P1.2`, `P1.6`, `P2.1` (счёт на дереве этого коммита; сверено построчно по §3
-  Routing).
+  `P0.1`, `P1.1`, `P1.2`, `P1.6`, `P2.1` (сверено построчно по §3 Routing). Из оставшихся
+  91 items через `plan-exec` идут **два**: P1.6, P2.1; через `plan-run` — **89**.
 - **Оркестрация (workflow) не заявлена ни одной фазой:** во всех фазах `Inputs` последующих items
   ссылаются на `Deliverables` предыдущих — критерий SKILL §7 «N≥3 items с независимым scope» не
   выполняется нигде. Каталог `workflows/` в плане отсутствует сознательно.
 - **Батчи** (одна сессия, несколько items): `B1`, `B2` в P0; `B4` в P3; `B-GOV`, `B-MKT` в P13.
-  Остальное — solo. **`B3` (P1.2 + P1.3) распущен D191:** items несовместимы по `Exec`
-  (`plan-exec` × `manual`) и по effort (`medium` × `high`) — критерий слияния SKILL §9 не
-  выполняется. **В батчах `B-GOV`/`B-MKT` тиры смешаны** (`implementation/high` × `frontier/high`):
+  Остальное — solo по историческому Routing. **`B3` (P1.2 + P1.3) остаётся распущенным
+  (D191 → D236):** разные `Exec` (`plan-exec` × `manual`) и effort (`medium` × `high`).
+  Solo задаёт отдельный invocation; контекст продолжения выбирается по фактической границе.
+  **В батчах `B-GOV`/`B-MKT` тиры смешаны** (`implementation/high` × `frontier/high`):
   сессия идёт по верхнему item'у батча, а исполнитель обязан записать tier-overshoot строкой
   `Known Deviations` по каждому implementation-item'у (`plan-protocol` §6 — процессное отклонение,
   статус остаётся `🟢`).
@@ -71,7 +72,7 @@
    смена модели/effort проверяется до product-журнала. Отсутствие телеметрии контекста
    само по себе не требует новой сессии. **После этого design —
    `cold-start-root: design-root-terminal`**; P1.6 здесь не исполняется.
-5. **B4:** P3.1 → P3.2, implementation/high. **B-GOV:** P13.1 → … → P13.5,
+5. **P3:** P3.1 → P3.2, отдельные `solo` invocations, implementation/high. **B-GOV:** P13.1 → … → P13.5,
    frontier/high. **B-MKT:** P13.6 → … → P13.10, frontier/high. Исторические группы
    сохраняют состав и порядок; `plan-run` исполняет manual-items отдельными вызовами
    в одной сессии, с gate-проверками между ними. Будущие группы ждут producers и owner-gates.
@@ -123,7 +124,8 @@
 | P2.1 | solo | plan-exec | implementation/medium | — | схема орг-ядра |
 | P2.2, P2.3, P2.6 | solo | plan-run (manual) | implementation/high | — | ключи и ограничения, инварианты W1, консенты (точка расширения порога — вход P14.5) |
 | P2.4, P2.5 | solo | plan-run (manual) | frontier/high | — | tenancy-резолвер и единственный write-путь членств |
-| P3.1, P3.2 | B4 | plan-run (manual) | implementation/high | — | одна сессия: предусловия SchoolOrg → схема `sch_`; материализация — P3.3 |
+| P3.1 | solo | plan-run (manual) | implementation/high | — | предусловия SchoolOrg; P3.2 стартует только после terminal-результата P3.1 |
+| P3.2 | solo | plan-run (manual) | implementation/high | — | схема `sch_`; материализация — P3.3 |
 | P3.3 | solo | plan-run (manual) | frontier/high | — | материализация сессий через consumer-owned порт; advisory-lock и атомарность |
 | P3.4 | solo | plan-run (manual) | implementation/high | — | инварианты волны W2 |
 | P4.1, P4.3–P4.6 | solo | plan-run (manual) | implementation/high | — | журнал/ДЗ; P4.5 — FSM сдачи, порт для P8.4 |
@@ -131,7 +133,7 @@
 | P5.1–P5.3, P5.6 | solo | plan-run (manual) | implementation/high | — | файлы, уведомления, реестр маршрутизации (вход P8.5/P14.7) |
 | P5.4, P5.5 | solo | plan-run (manual) | frontier/high | — | реестр сквозных операций и оркестратор erasure — вход всех retention-items |
 | P6.1, P6.4, P6.6 | solo | plan-run (manual) | frontier/high | — | координаторы переходов, FSM-20 верификация |
-| P6.2, P6.3, P6.5, P6.7 | solo | plan-run (manual) | implementation/high | — | P6.2 блокирован до вердикта P0.7 |
+| P6.2, P6.3, P6.5, P6.7 | solo | plan-run (manual) | implementation/high | — | P6.2 читает завершённый результат P0.7; конкретные носители и owners закреплены D235 |
 | P7.1, P7.3–P7.5 | solo | plan-run (manual) | implementation/high | — | секции first-class |
 | P7.2 | solo | plan-run (manual) | frontier/high | — | допуск club-staff; без канон-формы F-86 эскалирует |
 
@@ -143,13 +145,13 @@
 | P8.2, P8.3, P8.5, P8.6 | solo | plan-run (manual) | frontier/high | ⚠ **релизный гейт**: прод без LLM-драйвера и `CreditGate` запрещён | `AgentRunner` — единственная поверхность запуска для P12.4 и P14 |
 | P9.1, P9.4, P9.6, P9.7 | solo | plan-run (manual) | implementation/high | — | ledger-обвязка, гранты, реконсиляция, инварианты денег |
 | P9.2, P9.3, P9.5 | solo | plan-run (manual) | frontier/high | ⚠ **гейт 54-ФЗ** (OQ-22) блокирует платный B2C-эквайринг | P9.3 снимает релизный гейт кредитов для P8/P12/P14 |
-| P10.1, P10.4, P10.6–P10.8 | solo | plan-run (manual) | implementation/high | — | все три контура — за портами с фейками (пакетов нет, D119/D121/D122) |
+| P10.1, P10.4, P10.6–P10.8 | solo | plan-run (manual) | implementation/high | — | порты и фейки по D119/D121/D122; наличие/совместимость донора проверяет интеграционный item, а не эта карта |
 | P10.9 | solo | plan-run (manual) | implementation/high | ✅ OQ-26: допуск реального Chatom | Не fake-only: pin донора, чтение config/контрактов и реальный compatibility contract-test до приёмки драйвера |
 | P10.2, P10.3, P10.5 | solo | plan-run (manual) | frontier/high | ⚠ **гейт канона** (F-93/F-102): детская переписка и соцсеть не выкатываются | P10.5 даёт фактические источники кризиса (вход P14.7) |
 | P11.1, P11.4, P11.6 | solo | plan-run (manual) | implementation/high | — | схема `kb_`, публикация, инвариантный слой |
 | P11.2, P11.3, P11.5 | solo | plan-run (manual) | frontier/high | ⚠ **гейт G3** (OQ-27): каталог не наполняется инженерной работой | `KbResolver` и профиль на материалах — вход P14.2 |
 | P12.1, P12.4–P12.6 | solo | plan-run (manual) | implementation/high | ⚠ **OQ-30**: без держателя счёта производство не стартует | batch-пайплайн и публикация модулей — библиотека для P14.4 |
-| P12.2, P12.3 | solo | plan-run (manual) | frontier/high | ⚠ **нет российского text-to-video** (RAG) — дефолт `false` честно означает «видео не генерируется» | `ProviderRegistry` с резидентностью — вход P14.5/P14.6 |
+| P12.2, P12.3 | solo | plan-run (manual) | frontier/high | ⚠ без допущенного видео-провайдера дефолт `false`: видео не генерируется | `ProviderRegistry` с резидентностью — вход P14.5/P14.6; доступность провайдера проверяется при интеграции |
 
 ### P13 — гос-контур и маркетплейс (10 items, две trigger-gated ветки)
 
@@ -219,7 +221,7 @@ Semantic Next: exec-items: task:plan-exec 2026.08.06-EDUFY-BUILD P1.6
 
 Это новый execution-root после завершённого design. После P1.6 и фазовых gates
 закрывается P1; P2.1 ждёт её закрытия. Совместимые execution-шаги продолжаются в том
-же root; route проверяется при смене модели/effort. B4 — предусловия и схема P3.1/P3.2;
+же root; route проверяется при смене модели/effort. P3.1 и P3.2 — последовательные solo-items:
 материализатор — отдельный P3.3. B-GOV/B-MKT ждут owner-gates.
 Типизированное продолжение — artifacts/roadmap-continuity-2026-09-13.json.
 
@@ -249,4 +251,10 @@ Semantic Next: exec-items: task:plan-exec 2026.08.06-EDUFY-BUILD P1.6
 | Провайдер live-видео | live-сессии маркетплейса (P13.9, fail-closed) | конфигурация драйвера |
 | Голосовой драйвер | голосовой контур интерактива (P14.3/G-B) | Loqum P2.8🔑 (чужой гейт P0.6) |
 | Avatar-адаптер | ступени `avatar_stream`/`hybrid` (P14.4/G-G) | future-веха за entitlement |
+
+## Update Log
+
+| Дата | Кто (role/model) | Что |
+|:--|:--|:--|
+| 2026-09-12 | designer/gpt-5.6-sol/high | D236: сверены 112 items и текущие routes; 17 закрыто, 95 осталось; уточнены P1 bootstrap, manual-группы, continuity и закрытие фаз. Следующий запуск — P1.2. |
 | 2026-09-13 | designer/gpt-5.6-sol/high | D237: карта сверена после P1.5; 21 завершён, 91 остался (2 exec / 89 run). Следующий P1.6; P2.1 ждёт закрытия P1. CI P1.3 — отклонение владельца. |

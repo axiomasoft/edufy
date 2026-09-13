@@ -1,0 +1,37 @@
+{
+  "adapter_attestation": null,
+  "commit_sha": "fadaefe12edf3829a448e560554073ba345ef5b5",
+  "continuity": {
+    "evidence": [
+      "persisted-context:design-root-terminal"
+    ],
+    "outcome": "cold-start-root",
+    "reason": "design-root-terminal",
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "digests": {
+    "closure": null,
+    "handoff": "sha256:c0add45870b580126154cb459dcb03c340615099208e84eaf00f22b98bd90b5d",
+    "plan": "sha256:b6282f7e02c567ab3ee65d78ae1f7b7bb8e8c7a91f24b4f889dfb1ace12e72d0",
+    "state": null
+  },
+  "journal": null,
+  "next_exact": "exec-items: task:plan-exec 2026.08.06-EDUFY-BUILD P1.2",
+  "plan_id": "2026.08.06-EDUFY-BUILD",
+  "rationale": {
+    "open_risks": "OQ-26 и реальный compatibility proof Chatom остаются start-gate P10.9;",
+    "remaining": "выполнить P1.2–P15.3 по зависимостям и явным gates. P1.3 поставляет безопасный"
+  },
+  "recommendation": "**Next:** exec-items: task:plan-exec 2026.08.06-EDUFY-BUILD P1.2\n\n| Параметр | Значение |\n|:--|:--|\n| Batch | solo |\n| Model class | implementation |\n| Model | gpt-5.6-terra |\n| Effort | medium |\n| Capabilities | — |\n| Context | cold-start-root: design-root-terminal |\n| Суть | Скаффолд 21 модуля по карте и ADR |\n\n**Native Codex command:**\n\n```bash\ncodex -C /home/vostrikov/projects/edufy -m gpt-5.6-terra -c 'model_reasoning_effort=\"medium\"' -a never -s danger-full-access '$ task:plan-exec 2026.08.06-EDUFY-BUILD P1.2'\n```",
+  "route": {
+    "batch": "solo",
+    "command": null,
+    "context": "cold-start-root: design-root-terminal",
+    "model": "gpt-5.6-terra",
+    "thinking": null
+  },
+  "schema_version": "handoff-recommendation-receipt/v1",
+  "status": "handoff-persisted",
+  "subject": "design"
+}
