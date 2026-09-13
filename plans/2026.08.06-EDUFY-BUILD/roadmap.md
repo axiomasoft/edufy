@@ -1,7 +1,7 @@
 # Roadmap исполнения — 2026.08.06-EDUFY-BUILD
 
-**Обновлён:** 2026-09-12 · **Решение:** D235 · **Items:** 112 в 16 фазах; закрыто 17, осталось 95.
-**Точка продолжения:** P1.2. Живые статусы — status.md и журнал; P0 и P1.1 не повторять.
+**Обновлён:** 2026-09-13 · **Решения:** D235, D236, D237 · **Items:** 112 в 16 фазах; закрыто 21 (7 🟢, 14 🟠), осталось 91.
+**Точка продолжения:** P1.6. Живые статусы — status.md и журнал; P0 и P1.1–P1.5 не повторять.
 
 > Собран в заходе, завершившем детализацию всех фаз (P14, D169), пересверен режимом `finish`
 > 2026-08-07 (D183–D185: путь канона, порядок P0.14→P0.9, гейт волны `crs_`) и доработан **тремя**
@@ -46,6 +46,42 @@
   Итоговый порядок P0: P0.1 → P0.2 → … → P0.8 → **P0.14** → P0.9 → P0.10 → … → P0.13 → **P0.16** →
   P0.15. Итоговый порядок P14: P14.1 → **P14.5** → P14.2 → P14.3 → P14.4 → P14.6 → P14.7 → P14.8.
 
+## Как продолжать исполнение
+
+1. Следующий готовый item — **P1.6**. P1.2/P1.4/P1.5 завершены `🟢 Done`,
+   P1.1/P1.3 — `🟠 Done with deviations`; их не исполнять повторно. Проверить bundle
+   P1.6, результат P1.4, Required Reads и фактический route перед product-журналом.
+   Текущая проверка: `bash scripts/plan-lint.sh plans/2026.08.06-EDUFY-BUILD`.
+2. **P1.6** завершает уже существующие bootstrap, фабрики и seed. Частично готовые
+   phpunit.xml/TestCase/SetDefinitionsSeeder не доказывают завершения item: нужны
+   строгий общий прогон, повторный безопасный seed и счёт «N ключей канона: N засеяно,
+   N резолвится через SettingsPort». Юридические defaults за OQ-3 не изобретать;
+   будущие ступени оставлять неактивными до регистрации их владельцем (D235).
+3. **Закрытие P1 → P2.1 → P2.2 → P2.3 → P2.4 → P2.5 → P2.6**: после P1.6
+   проверить фазовые acceptance/safety/carry-forward gates и закрыть допустимую фазу
+   в том же invocation. P1.3 не поставляет CI по явному решению владельца: это
+   именованное отклонение, а не обещание будущего CI в P1.6. GREEN item не отменяет
+   незакрытый фазовый gate; RED возвращается его владельцу для исправления.
+   P2.1 ждёт фактического закрытия P1. Bootstrap-FK users/org_schools замыкает P2.2,
+   школьный actor-policy/cascade — P2.4; доменные фабрики и ограничения сдаёт владелец таблицы.
+4. Для каждого item сохраняется отдельный lifecycle: входные gates → исполнение →
+   заявленные Validation → scoped commit → journal/state/downstream → один Next.
+   Исходные чужие изменения фиксируются до работы; stage/commit — только явными
+   путями своего диффа (plan.md §2). После исполнения обычный выбор — `continue-root`;
+   смена модели/effort проверяется до product-журнала. Отсутствие телеметрии контекста
+   само по себе не требует новой сессии. **После этого design —
+   `cold-start-root: design-root-terminal`**; P1.6 здесь не исполняется.
+5. **B4:** P3.1 → P3.2, implementation/high. **B-GOV:** P13.1 → … → P13.5,
+   frontier/high. **B-MKT:** P13.6 → … → P13.10, frontier/high. Исторические группы
+   сохраняют состав и порядок; `plan-run` исполняет manual-items отдельными вызовами
+   в одной сессии, с gate-проверками между ними. Будущие группы ждут producers и owner-gates.
+6. `Review=full` не разрешает фазовый аудит: нужен отдельный актуальный owner
+   `audit-admission/v2`. Без него остаточный риск даёт рекомендацию, а не `audit-phase` Next.
+
+Маршруты и Review не снижены; новые группы не введены. Выполнение фаз P13/P14 и skip
+по-прежнему требуют названных ниже решений владельца. D195 описывает возможную ветку,
+а не автоматически выдаёт решение о пропуске.
+
 ## Карта исполнения
 
 ### P0 — Ревизия дизайн-канона (16 items) · завершена, справочная карта
@@ -69,16 +105,16 @@
 | P0.16 | solo | plan-run (manual) | implementation/high | — | **исполняется ПЕРЕД P0.15** (D189); ревизия `API_Endpoints (Edufy).md` + блок периметра презентационного слоя |
 | P0.15 | solo | plan-run (manual) | frontier/high | ✅ **пересборка roadmap + приём расхождений** | последний item фазы; исполняет **реестр класса A — 56 позиций** (D186 + D193: A1 волны · A2 адресаты контуров · A3 текст канона · A4 дыры разведки · A5 каркас); фиксирует периметр волн; `crs_` исключён из этого плана. **Класс B (16 записей) не берёт — их носитель фаза P15** |
 
-### P1 — Greenfield-снос + модульный скелет (6 items)
+### P1 — Greenfield-снос + модульный скелет (6 items) · P1.1–P1.5 завершены, осталось P1.6
 
 | Item | Batch | Запуск | Model class/Effort | Гейт владельца | Примечание |
 |---|---|---|---|---|---|
-| P1.1 | solo | plan-exec | implementation/medium | — | деструктивный снос по пофайловому периметру; гейт сохранности обязателен |
-| P1.2 | solo | plan-exec | implementation/medium | — | скаффолд 21 модуля; **батч B3 распущен D191** — с P1.3 несовместим по `Exec` и effort, порядок сохраняется; смена модели/effort — по Routing |
-| P1.3 | solo | plan-run (manual) | implementation/high | — | ruleset deptrac по DAG + негатив-проверка каждого гейта; читает результат P1.2 |
-| P1.4 | solo | plan-run (manual) | frontier/high | — | platform-ядро: tenancy, FSM-порт, настройки, аудит — читают все фазы |
-| P1.5 | solo | plan-run (manual) | frontier/high | — | outbox/relay/DLQ; шина событий замерзает как публичная поверхность |
-| P1.6 | solo | plan-exec | implementation/medium | — | сид ключей `set_` по реестру канона |
+| P1.1 | solo | plan-exec | implementation/medium | — | 🟠 завершён: снос; отклонения — item-state |
+| P1.2 | solo | plan-exec | implementation/medium | — | 🟢 завершён: 21 модуль, PSR-4 и make:module; B3 распущен (D191 → D236) |
+| P1.3 | solo | plan-run (manual) | implementation/high | — | 🟠 завершён: bootstrap, ARGS, Deptrac/PHPStan и негатив-проверки; CI исключён владельцем |
+| P1.4 | solo | plan-run (manual) | frontier/high | — | 🟢 завершён: tenancy, FSM-порт, настройки, аудит; FK→P2.2, actor-policy/cascade→P2.4 |
+| P1.5 | solo | plan-run (manual) | frontier/high | — | 🟢 завершён: transactional outbox, relay retry/DLQ, inbox и scheduler; внешний эффект требует durable intent |
+| P1.6 | solo | plan-exec | implementation/medium | — | следующий item: полный seed и строгий тестовый прогон; затем фазовые gates P1 |
 
 ### P2–P7 — ядро волн (34 items)
 
@@ -161,30 +197,31 @@
 > остатком, выносит вердикт готовности к архивации и переписывает `handoff.Remaining`. Бессрочное
 > `🟡` плана запрещено: вердикт терминальности выносится в ЛЮБОЙ ветке.
 
-## Следующий запуск — P1.2
+## Следующий запуск — P1.6
 
 | Параметр | Значение |
-|---|---|
+|:--|:--|
 | Batch | solo |
 | Model class | implementation |
 | Model | gpt-5.6-terra |
-| Effort | medium |
+| Thinking | medium |
 | Capabilities | — |
 | Context | cold-start-root: design-root-terminal |
-| Суть | Скаффолд 21 модуля по текущей карте; бизнес-код не писать |
+| Суть | Полный seed ключей настроек и проверка тестового фундамента; затем гейты закрытия P1 |
 
-Semantic Next: exec-items: task:plan-exec 2026.08.06-EDUFY-BUILD P1.2
+**Native Codex command:**
 
 ```bash
-codex -C /home/vostrikov/projects/edufy -m gpt-5.6-terra -c 'model_reasoning_effort="medium"' -a never -s danger-full-access '$ task:plan-exec 2026.08.06-EDUFY-BUILD P1.2'
+codex -C /home/vostrikov/projects/edufy -m gpt-5.6-terra -c 'model_reasoning_effort="medium"' -a never -s danger-full-access '$ task:plan-exec 2026.08.06-EDUFY-BUILD P1.6'
 ```
 
-Это новый execution-root после завершённого аудита дизайна. Далее совместимые шаги
-продолжаются в том же root; меняется модель/effort по Routing, а не автоматически
-создаётся отдельная холодная сессия на каждый item. Старые launch-block P0 удалены
-из текущей карты; исходная история сохранена в artifacts/migration-source-v1.
-B4 — предусловия и схема P3.1/P3.2; материализатор — отдельный P3.3.
-Группы B-GOV/B-MKT стартуют только после своих owner-gates.
+Semantic Next: exec-items: task:plan-exec 2026.08.06-EDUFY-BUILD P1.6
+
+Это новый execution-root после завершённого design. После P1.6 и фазовых gates
+закрывается P1; P2.1 ждёт её закрытия. Совместимые execution-шаги продолжаются в том
+же root; route проверяется при смене модели/effort. B4 — предусловия и схема P3.1/P3.2;
+материализатор — отдельный P3.3. B-GOV/B-MKT ждут owner-gates.
+Типизированное продолжение — artifacts/roadmap-continuity-2026-09-13.json.
 
 ## Гейты владельца (сводно)
 
@@ -212,3 +249,4 @@ B4 — предусловия и схема P3.1/P3.2; материализат�
 | Провайдер live-видео | live-сессии маркетплейса (P13.9, fail-closed) | конфигурация драйвера |
 | Голосовой драйвер | голосовой контур интерактива (P14.3/G-B) | Loqum P2.8🔑 (чужой гейт P0.6) |
 | Avatar-адаптер | ступени `avatar_stream`/`hybrid` (P14.4/G-G) | future-веха за entitlement |
+| 2026-09-13 | designer/gpt-5.6-sol/high | D237: карта сверена после P1.5; 21 завершён, 91 остался (2 exec / 89 run). Следующий P1.6; P2.1 ждёт закрытия P1. CI P1.3 — отклонение владельца. |

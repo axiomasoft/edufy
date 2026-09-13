@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-13
-inputs_sha256: e1fe532015e0c0c88123a220c9d58a4d41f61b6951558c976d02c2d0391ce108
+inputs_sha256: e5ff4f6cdac28ac0909940722654df347e8cb6cbac794411fdfb8b1dbf60d055
 generated_by: task plan-views status
 -->
 
@@ -295,6 +295,8 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-13 | gpt-5.6-sol/high | plan-run · in-progress · Маршрут и контекст подтверждены; pre_mutation: allow. Outbox/inbox → relay/jobs → негативные проверки. |
 | 2026-09-13 | gpt-5.6-sol/high | plan-run · closed-green · Events 21/111, Arch 5/170; Deptrac 0/0; scoped PHPStan GREEN; PG rollback/apply, relay 0→0, scheduler. Negative: broken→pending(1)→dead(2), второй подписчик once. Review закрыт; report.md.
 write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-13 | gpt-5.6-sol/high | plan-design · in-progress · Roadmap: сверка после P1.5; actual route frontier/high подтверждён provider-thread-state. Только roadmap и bookkeeping; product-items не исполняются. |
+| 2026-09-13 | gpt-5.6-sol/high | plan-design · local-repair · note сокращена; полный текст: journal.jsonl:57 |
 
 ## Owner Gates
 

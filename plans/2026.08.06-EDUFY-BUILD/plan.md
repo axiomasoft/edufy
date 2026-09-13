@@ -7,7 +7,7 @@
 | Plan ID | 2026.08.06-EDUFY-BUILD |
 | Title | Edufy v2 — ревизия дизайн-канона по 114 находкам аудита, greenfield-сброс legacy и сквозная реализация 12 волн мега-портала одним планом |
 | Document Type | Executable Master Plan |
-| Authoring Model | исходный дизайн: frontier/high (opus); аудит готовности и исправления 2026-09-12: Codex / GPT-6, механические ссылки: gpt-5.6-sol/high |
+| Authoring Model | исходный дизайн: frontier/high (opus); аудит готовности и исправления 2026-09-12: Codex / GPT-6, механические ссылки: gpt-5.6-sol/high; roadmap D237 от 2026-09-13: gpt-5.6-sol/high (provider-thread-state) |
 | Repository | `~/projects/edufy` (Laravel 13 / PHP 8.3, **PostgreSQL 16**, AzGuard RBAC, Reverb) |
 | Database | **PostgreSQL 16** — минимальная и целевая версия, запинена D190. Основание: `docker/postgres/Dockerfile`:6 (`postgres:16-alpine`). Механизмы, на которые опирается план и которые версия обязана покрывать: декларативное партиционирование (P0.4), `EXCLUDE USING gist` и темпоральные ключи (P0.6/F-23/F-26/F-27), `UNIQUE NULLS NOT DISTINCT` (**PG ≥15**, P0.6/F-27), advisory-локи (P3.3), `SERIALIZABLE` (P0.5/P9.2). Прод/стенд ниже 16 = стоп-фактор миграций, а не «настройка». RAG:— (repo-grounded: `docker/postgres/Dockerfile`:6) |
 | Related Packages | azguard-core (RBAC) · statecraft (FSM) · SocKit (соцсеть) · Chatom (мессенджер) · ModKit (модерация) · AgenTools (AI-seam) · Loqum (голос) · ControLLM · Tariffler (биллинг) · `deptrac/deptrac` (`qossmic/deptrac` abandoned — D23) · ~~pestphp/pest-plugin-arch~~ (**НЕ подключается — вердикт P0.14(д)/D205**) · corex (**в периметр плана не берётся — вердикт P0.14(б)/D202; OQ-8 остаётся владельцу, `P1` не блокирует**) |
