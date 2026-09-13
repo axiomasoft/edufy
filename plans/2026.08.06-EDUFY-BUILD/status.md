@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-13
-inputs_sha256: e5ff4f6cdac28ac0909940722654df347e8cb6cbac794411fdfb8b1dbf60d055
+inputs_sha256: d073b9e6000a2dba4c55a32f903eb73528c04212ebb2849b4458db012f989d9f
 generated_by: task plan-views status
 -->
 
@@ -297,6 +297,7 @@ write-site: pre_mutation: allow · pre_final: allow |
 write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-13 | gpt-5.6-sol/high | plan-design · in-progress · Roadmap: сверка после P1.5; actual route frontier/high подтверждён provider-thread-state. Только roadmap и bookkeeping; product-items не исполняются. |
 | 2026-09-13 | gpt-5.6-sol/high | plan-design · local-repair · note сокращена; полный текст: journal.jsonl:57 |
+| 2026-09-13 | gpt-5.6-sol/high | plan-design · closed-green · D237 roadmap-only terminal delivery: 21 завершён, 91 остался; bundle/decision/status structural checks GREEN. Product item state untouched. Next P1.6 сохранён; design-root-terminal. Сдача по явному запросу владельца. |
 
 ## Owner Gates
 
