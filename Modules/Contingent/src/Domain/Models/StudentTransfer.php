@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Contingent\Domain\Models;
+
+use Contingent\Database\Factories\StudentTransferFactory;
+use Contingent\Domain\Enums\StudentTransferStatus;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+#[Table(name: 'idt_student_transfers')]
+final class StudentTransfer extends Model
+{
+    /** @use HasFactory<StudentTransferFactory> */
+    use HasFactory, HasUuids;
+
+    protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return ['status' => StudentTransferStatus::class, 'requested_at' => 'immutable_datetime', 'completed_at' => 'immutable_datetime'];
+    }
+
+    protected static function newFactory(): StudentTransferFactory
+    {
+        return StudentTransferFactory::new();
+    }
+}

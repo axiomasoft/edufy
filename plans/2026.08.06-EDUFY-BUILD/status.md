@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-13
-inputs_sha256: d073b9e6000a2dba4c55a32f903eb73528c04212ebb2849b4458db012f989d9f
+inputs_sha256: b3742a7a17fc8471dedc7cd540a4e0ab804cd4d0ab2c254957a2c62cc6c1aa5f
 generated_by: task plan-views status
 -->
 
@@ -24,14 +24,14 @@ generated_by: task plan-views status
 | Phase | Title | Items 🟢/всего | Status |
 |:--|:--|:--|:--|
 | P0 | Ревизия дизайн-канона Edufy v2 (114 находок) + консолидация планов | 4/16 | 🟠 Done with deviations |
-| P1 | Greenfield-снос legacy + модульный скелет `Modules/<Name>` + enforcement | 2/6 | 🟡 In progress |
+| P1 | Greenfield-снос legacy + модульный скелет `Modules/<Name>` + enforcement | 4/6 | 🟠 Done with deviations |
 | P10 | W5/W6/W9: мессенджер на Chatom, соцсеть на SocKit, модерация, витрина, read-models | 0/9 | ⬜ Not started |
 | P11 | W10: база знаний `kb_` с наследованием | 0/6 | ⬜ Not started |
 | P12 | W11: контент-движок `cnt_`/`vid_` — схема, регуляторные поля, batch-пайплайн | 0/6 | ⬜ Not started |
 | P13 | WD-3 министерский контур `gov_` + WD-5 маркетплейс `mkt_` | 0/10 | ⬜ Not started |
 | P14 | Интерактивный AI-слой: протоколы общения уроков/курсов, real-time tutor, голос, биометрия | 0/8 | ⬜ Not started |
 | P15 | Вторая ревизия канона: свод отложенных долгов волн + сверка «реализация ↔ канон» + закрытие плана | 0/3 | ⬜ Not started |
-| P2 | W1 + WD-1: identity, двухзерновые членства, инвариант-слой первым | 0/6 | ⬜ Not started |
+| P2 | W1 + WD-1: identity, двухзерновые членства, инвариант-слой первым | 2/6 | 🟡 In progress |
 | P3 | W2: расписание `sch_` + материализация сетки | 0/4 | ⬜ Not started |
 | P4 | W3: журнал/ДЗ-поток `jrn_` | 0/6 | ⬜ Not started |
 | P5 | W4: файлы `att_` + уведомления `ntf_` + erasure | 0/6 | ⬜ Not started |
@@ -66,11 +66,11 @@ generated_by: task plan-views status
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
 | P1.1 | Greenfield-снос legacy: `app/**`, миграции, старые тесты, additive-guard и его CI-шаг | 🟠 Done with deviations | 2026-08-13 |
-| P1.2 | Модульный скелет `Modules/<Name>` (21 модуль) + PSR-4 + скаффолд `make:module` | ⬜ Not started | — |
-| P1.3 | Enforcement границ модулей: Deptrac (42 слоя) + arch-инструмент по вердикту P0.14(д) + CI | ⬜ Not started | — |
+| P1.2 | Модульный скелет `Modules/<Name>` (21 модуль) + PSR-4 + скаффолд `make:module` | 🟢 Done | 2026-09-12 |
+| P1.3 | Enforcement границ модулей: Deptrac (42 слоя) + arch-инструмент по вердикту P0.14(д) + CI | 🟠 Done with deviations | 2026-09-12 |
 | P1.4 | Platform-ядро: `TenantContext` + резолвер `set_` с каскадом и кэшем + FSM-порт + аудит-контур v2 | 🟢 Done | 2026-09-12 |
 | P1.5 | Шина доменных событий: конверт, реестр, transactional outbox, relay-sweep, DLQ | 🟢 Done | 2026-09-13 |
-| P1.6 | Тест/фабрика-обвязка + сид-реестр `set_`-ключей (включая уровни `school_type`/`network`/`region`) | ⬜ Not started | — |
+| P1.6 | Тест/фабрика-обвязка + сид-реестр `set_`-ключей (включая уровни `school_type`/`network`/`region`) | 🟢 Done | 2026-09-13 |
 
 ## Phase P10
 
@@ -148,8 +148,8 @@ generated_by: task plan-views status
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P2.1 | Орг-ядро `org_`: школы, классы, здания/кабинеты, учебные годы, периоды, календарь | ⬜ Not started | — |
-| P2.2 | Identity-слой `idt_` и двухзерновые членства: таблицы, enum, partial-unique, CHECK, `ON DELETE` | ⬜ Not started | — |
+| P2.1 | Орг-ядро `org_`: школы, классы, здания/кабинеты, учебные годы, периоды, календарь | 🟢 Done | 2026-09-13 |
+| P2.2 | Identity-слой `idt_` и двухзерновые членства: таблицы, enum, partial-unique, CHECK, `ON DELETE` | 🟢 Done | 2026-09-13 |
 | P2.3 | Инвариант-тесты схемы первым слоем (W1-подмножество enforcement-реестра) | ⬜ Not started | — |
 | P2.4 | Школьный контекст и мультитенантность: AzGuard per-school, резолвер (инв. 74), покрытие скоупом (инв. 7) | ⬜ Not started | — |
 | P2.5 | Единый сервис зачисления: ребро `enrollment.activate` (FSM-01) + доменное событие | ⬜ Not started | — |
@@ -287,6 +287,14 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-08-13 | sonnet/medium | plan-exec · closed-deviations · Снос GREEN; дифф вне Files (config/auth.php инвентарный пробел, tests/Unit/.gitkeep); блок 1 расщепился на 2 коммита (git add pathspec)
 write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-12 | Codex / GPT-6; gpt-5.6-sol/high (ER-01) | plan-design · local-repair · D235: исправлены readiness-контракты, порядок bootstrap/FK, ownership/DAG, модели и критерии проверок; ER-01…ER-12 — findings/execution-readiness-2026-09-12.md. Product-items не исполнялись. |
+| 2026-09-12 | gpt-5.6-sol/high | plan-design · in-progress · Roadmap: сверка текущего Routing и статусов; route source=provider-thread-state, model=gpt-5.6-sol, effort=high. Только карта запусков и её bookkeeping; product-items не исполняются. |
+| 2026-09-12 | gpt-5.6-sol/high | plan-design · local-repair · D236: roadmap обновлён; 112 items, 17 закрыто, 95 осталось (3 exec / 92 run). Continuity: artifacts/roadmap-continuity-2026-09-12.json. Product-items не исполнялись; Next в handoff.md — P1.2, cold-start-root: design-root-terminal. |
+| 2026-09-12 | gpt-5.6-terra/medium | plan-exec · closed-green · P1.2 GREEN: 21 Modules, PSR-4, providers, make:module; commit 07a1549. make composer/artisan/test GREEN. write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-12 | gpt-5.6-terra/high | plan-run · local-repair · Projection repair: print the terminal write-site evidence on its own canonical line.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-12 | gpt-5.6-terra/high | plan-run · in-progress · P1.3 started after bundle repair; executing safe test/DDL bootstrap, boundary enforcement, static ownership checks, and CI gates. |
+| 2026-09-12 | gpt-5.6-terra/high | plan-run · closed-deviations · P1.3: local module enforcement, safe test bootstrap and PHPStan ownership rule are GREEN; CI omitted by owner direction.
+write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-12 | gpt-5.6-sol/high | plan-run · in-progress · P1.4: provider route, five-carrier context and pre_mutation admitted; implement A→B→C→D. |
 | 2026-09-12 | gpt-5.6-sol/high | plan-run · local-repair · Prerequisite P1.3 repair: добавлены safe test-artisan target/launcher; exact migrate:status GREEN. Platform DDL проверен с --path из-за стороннего AzGuard down(). artifacts/P1.4-validation/report.md |
 | 2026-09-12 | gpt-5.6-sol/high | plan-run · closed-green · A→B→C→D GREEN: Platform 22/67, Arch 5/168, negatives RED→GREEN, Deptrac 0/0; PG apply→rollback→apply + 2 partitions. Scoped commit; foreign baseline сохранён. FK→P2.2, actor-policy/cascade→P2.4. artifacts/P1.4-validation/report.md; pre_mutation/pre_final allow |
@@ -296,8 +304,18 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-13 | gpt-5.6-sol/high | plan-run · closed-green · Events 21/111, Arch 5/170; Deptrac 0/0; scoped PHPStan GREEN; PG rollback/apply, relay 0→0, scheduler. Negative: broken→pending(1)→dead(2), второй подписчик once. Review закрыт; report.md.
 write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-13 | gpt-5.6-sol/high | plan-design · in-progress · Roadmap: сверка после P1.5; actual route frontier/high подтверждён provider-thread-state. Только roadmap и bookkeeping; product-items не исполняются. |
-| 2026-09-13 | gpt-5.6-sol/high | plan-design · local-repair · note сокращена; полный текст: journal.jsonl:57 |
+| 2026-09-13 | gpt-5.6-sol/high | plan-design · local-repair · note сокращена; полный текст: journal.jsonl:63 |
 | 2026-09-13 | gpt-5.6-sol/high | plan-design · closed-green · D237 roadmap-only terminal delivery: 21 завершён, 91 остался; bundle/decision/status structural checks GREEN. Product item state untouched. Next P1.6 сохранён; design-root-terminal. Сдача по явному запросу владельца. |
+| 2026-09-13 | gpt-5.6-terra/medium | plan-exec · in-progress · P1.6: маршрут implementation/medium подтверждён provider-thread-state; выполняется seed set_ и строгая валидация. |
+| 2026-09-13 | gpt-5.6-terra/medium | plan-exec · closed-green · note сокращена; полный текст: journal.jsonl:66 |
+| 2026-09-13 | gpt-5.6-terra/low | plan-close · closed-deviations · note сокращена; полный текст: journal.jsonl:67 |
+| 2026-09-13 | gpt-5.6-terra/low | plan-close · closed-green · Projection repair: preserve the terminal write-site result on its own canonical line.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-13 | gpt-5.6-terra/medium | plan-exec · closed-green · Recovered predecessor: P2.1 org core had completed implementation without a lifecycle terminal record. PostgreSQL fresh/rollback, SchoolOrg features, Arch and Deptrac are GREEN; artifacts/P2.1-validation/report.md. |
+| 2026-09-13 | gpt-5.6-terra/high | plan-run · in-progress · Route recovered after P2.1 terminal reconciliation; P2.2 implementation and validation are in progress. |
+| 2026-09-13 | gpt-5.6-terra/high | plan-run · closed-green · P2.2 complete: Identity and Contingent schema, events, bootstrap FK, tenant models/factories and auth provider. PostgreSQL fresh/rollback, physical partial indexes, feature tests, Arch, Deptrac and carry-forward are GREEN; artifacts/P2.2-validation/report.md. |
+| 2026-09-13 | gpt-5.6-terra/high | plan-run · in-progress · Receipt repair: bind the active P2.2 run identity required by terminal delivery. |
+| 2026-09-13 | gpt-5.6-terra/high | plan-run · closed-green · Terminal receipt repair: binds the completed P2.2 validation record to its durable run identity; artifacts/P2.2-validation/report.md. |
 
 ## Owner Gates
 
@@ -314,3 +332,4 @@ write-site: pre_mutation: allow · pre_final: allow |
 - P0.15: known deviation
 - P0.16: known deviation
 - P1.1: known deviation
+- P1.3: known deviation

@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Contingent\Domain\Models;
+
+use Contingent\Database\Factories\StudentEnrollmentFactory;
+use Contingent\Domain\Enums\ClassEnrollmentLeftReason;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Platform\Domain\Models\BelongsToSchool;
+
+#[Table(name: 'idt_student_enrollments')]
+final class StudentEnrollment extends Model
+{
+    /** @use HasFactory<StudentEnrollmentFactory> */
+    use BelongsToSchool, HasFactory, HasUuids;
+
+    protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return ['enrolled_at' => 'date', 'left_at' => 'date', 'left_reason' => ClassEnrollmentLeftReason::class, 'is_active' => 'boolean'];
+    }
+
+    protected static function newFactory(): StudentEnrollmentFactory
+    {
+        return StudentEnrollmentFactory::new();
+    }
+}

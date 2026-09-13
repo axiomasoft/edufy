@@ -62,8 +62,7 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            // Дефолт снят greenfield-сносом; восстанавливает модуль Identity (фаза P2).
-            'model' => env('AUTH_MODEL'),
+            'model' => env('AUTH_MODEL', Identity\Domain\Models\User::class),
         ],
 
         // 'users' => [

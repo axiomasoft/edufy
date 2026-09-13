@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Contingent\Domain\Models;
+
+use Contingent\Database\Factories\EnrollmentLeaveFactory;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+#[Table(name: 'idt_enrollment_leaves')]
+final class EnrollmentLeave extends Model
+{
+    /** @use HasFactory<EnrollmentLeaveFactory> */
+    use HasFactory, HasUuids;
+
+    protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return ['starts_at' => 'date', 'planned_until' => 'date', 'ended_at' => 'date'];
+    }
+
+    protected static function newFactory(): EnrollmentLeaveFactory
+    {
+        return EnrollmentLeaveFactory::new();
+    }
+}

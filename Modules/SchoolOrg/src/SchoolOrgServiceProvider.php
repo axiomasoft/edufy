@@ -3,6 +3,10 @@
 namespace SchoolOrg;
 
 use Illuminate\Support\ServiceProvider;
+use SchoolOrg\Contracts\SchoolClassReader;
+use SchoolOrg\Contracts\SchoolReader;
+use SchoolOrg\Infrastructure\SchoolClassEloquentReader;
+use SchoolOrg\Infrastructure\SchoolEloquentReader;
 
 // Contracts is the only public module surface. Actions are external entry points;
 // Services are internal. Use the Action and Service suffixes respectively.
@@ -10,6 +14,8 @@ final class SchoolOrgServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(abstract: SchoolReader::class, concrete: SchoolEloquentReader::class);
+        $this->app->bind(abstract: SchoolClassReader::class, concrete: SchoolClassEloquentReader::class);
     }
 
     public function boot(): void
