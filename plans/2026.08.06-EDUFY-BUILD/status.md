@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-13
-inputs_sha256: 96a52de34b0488ba99ef71f3806ab301c89bdc6c3d54c28a1589793d300491d5
+inputs_sha256: 8194c60841ca6cb1e9017eff7c72e3666d06e66c9ce503072a0234cffb1d8e05
 generated_by: task plan-views status
 -->
 
@@ -32,7 +32,7 @@ generated_by: task plan-views status
 | P14 | Интерактивный AI-слой: протоколы общения уроков/курсов, real-time tutor, голос, биометрия | 0/8 | ⬜ Not started |
 | P15 | Вторая ревизия канона: свод отложенных долгов волн + сверка «реализация ↔ канон» + закрытие плана | 0/3 | ⬜ Not started |
 | P2 | W1 + WD-1: identity, двухзерновые членства, инвариант-слой первым | 6/6 | 🟢 Done |
-| P3 | W2: расписание `sch_` + материализация сетки | 1/4 | 🟡 In progress |
+| P3 | W2: расписание `sch_` + материализация сетки | 2/4 | 🟡 In progress |
 | P4 | W3: журнал/ДЗ-поток `jrn_` | 0/6 | ⬜ Not started |
 | P5 | W4: файлы `att_` + уведомления `ntf_` + erasure | 0/6 | ⬜ Not started |
 | P6 | Координаторы переходов (FSM-02/04/05/07/08/09/10) + верификация учителя FSM-20 | 0/7 | ⬜ Not started |
@@ -160,7 +160,7 @@ generated_by: task plan-views status
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
 | P3.1 | Предусловия W2: `edu_disciplines`, преподавание `idt_class_subjects`, school-scoped учебная группа | 🟢 Done | 2026-09-13 |
-| P3.2 | Схема `sch_`: сетки звонков и слоты, недельная сетка с потоком и признаком замещения, изменения дня | ⬜ Not started | — |
+| P3.2 | Схема `sch_`: сетки звонков и слоты, недельная сетка с потоком и признаком замещения, изменения дня | 🟢 Done | 2026-09-13 |
 | P3.3 | Материализация сетка → `jrn_class_sessions`: изменения дня, календарь, идемпотентность, событие | ⬜ Not started | — |
 | P3.4 | Интервальные инварианты 13/14, room-overlap, 15/16/18: детектор-запросы + негатив-ритуал на реальной БД | ⬜ Not started | — |
 
@@ -348,6 +348,9 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-13 | codex | plan-run · in-progress · — |
 | 2026-09-13 | gpt-5.6-terra/high | plan-run · in-progress · Route receipt repair: provider-bound P3.1 receipt attached to the admitted run. |
 | 2026-09-13 | gpt-5.6-terra/high | plan-run · closed-green · P3.1 GREEN D240: canonical class groups, teaching XOR and active-roster contract. artifacts/P3.1-validation/report.md
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-13 | gpt-5.6-terra/high | plan-run · in-progress · — |
+| 2026-09-13 | gpt-5.6-terra/high | plan-run · closed-green · P3.2 GREEN: `sch_` schema, tenancy-scoped models, sole Timetable writer, timezone retroactive gate and marked long substitution clone. artifacts/P3.2-validation/report.md
 write-site: pre_mutation: allow · pre_final: allow |
 
 ## Owner Gates

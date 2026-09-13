@@ -3,6 +3,8 @@
 namespace Timetable;
 
 use Illuminate\Support\ServiceProvider;
+use Timetable\Application\TimetableWriter;
+use Timetable\Contracts\TimetableWriter as TimetableWriterContract;
 
 // Contracts is the only public module surface. Actions are external entry points;
 // Services are internal. Use the Action and Service suffixes respectively.
@@ -10,6 +12,7 @@ final class TimetableServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->scoped(abstract: TimetableWriterContract::class, concrete: TimetableWriter::class);
     }
 
     public function boot(): void
