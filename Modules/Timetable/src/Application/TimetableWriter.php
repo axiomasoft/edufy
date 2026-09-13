@@ -6,11 +6,15 @@ namespace Timetable\Application;
 
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Platform\Contracts\SettingsPort;
 use SchoolOrg\Domain\Models\ClassSubject;
 use SchoolOrg\Domain\Models\School;
 use Timetable\Contracts\TimetableWriter as TimetableWriterContract;
+use Timetable\Domain\Invariants\SlotOverlap;
+use Timetable\Domain\Invariants\SlotOverlapPredicate;
 use Timetable\Domain\Models\LessonChange;
 use Timetable\Domain\Models\TimetableEntry;
 
@@ -18,31 +22,43 @@ final readonly class TimetableWriter implements TimetableWriterContract
 {
     public function __construct(
         private SettingsPort $settings,
+        private SlotOverlapPredicate $overlaps,
     ) {}
 
     public function createEntry(array $attributes): TimetableEntry
     {
-        $this->rejectRetroactiveEntry(attributes: $attributes);
+        return DB::transaction(function () use ($attributes): TimetableEntry {
+            $this->lockSchool(attributes: $attributes);
+            $this->rejectRetroactiveEntry(attributes: $attributes);
+            $this->rejectOverlaps(attributes: $attributes);
 
-        return TimetableEntry::query()->create(attributes: $attributes);
+            return TimetableEntry::query()->create(attributes: $attributes);
+        });
     }
 
     public function updateEntry(TimetableEntry $entry, array $attributes): TimetableEntry
     {
-        if (array_key_exists('valid_from', $attributes)) {
+        return DB::transaction(function () use ($entry, $attributes): TimetableEntry {
             $candidate = array_replace($entry->getAttributes(), $attributes);
+            $this->lockSchool(attributes: $candidate);
             $this->rejectRetroactiveEntry(attributes: $candidate);
-        }
+            $this->rejectOverlaps(attributes: $candidate, ignoreEntryId: $entry->id);
 
-        $entry->fill($attributes);
-        $entry->save();
+            $entry->fill($attributes);
+            $entry->save();
 
-        return $entry;
+            return $entry;
+        });
     }
 
     public function createLessonChange(array $attributes): LessonChange
     {
-        return LessonChange::query()->create(attributes: $attributes);
+        return DB::transaction(function () use ($attributes): LessonChange {
+            $this->lockSchool(attributes: $attributes);
+            $this->rejectLessonChangeOverlap(attributes: $attributes);
+
+            return LessonChange::query()->create(attributes: $attributes);
+        });
     }
 
     public function cloneForSubstitution(
@@ -103,6 +119,80 @@ final readonly class TimetableWriter implements TimetableWriterContract
                 'valid_from' => 'Изменение сетки задним числом запрещено.',
             ]);
         }
+    }
+
+    /** @param array<string, mixed> $attributes */
+    private function lockSchool(array $attributes): void
+    {
+        DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ["timetable:{$this->stringAttribute(attributes: $attributes, key: 'school_id')}"]);
+    }
+
+    /** @param array<string, mixed> $attributes */
+    private function rejectOverlaps(array $attributes, ?string $ignoreEntryId = null): void
+    {
+        $overlaps = $this->overlaps->detect(attributes: $attributes, ignoreEntryId: $ignoreEntryId);
+
+        if ($overlaps->isEmpty()) {
+            return;
+        }
+
+        $blocking = $overlaps->filter(fn (SlotOverlap $overlap): bool => $overlap->teacher || $overlap->students);
+
+        if ($blocking->isNotEmpty()) {
+            throw ValidationException::withMessages([
+                'slot' => 'Учитель или ученики уже заняты в пересекающемся временном слоте.',
+            ]);
+        }
+
+        $mode = $this->settings->resolve(
+            key: 'sch.room_overlap_check_mode',
+            scopeIds: ['school' => $this->stringAttribute(attributes: $attributes, key: 'school_id')],
+        );
+
+        if ($mode === 'enforce') {
+            throw ValidationException::withMessages([
+                'room_id' => 'Кабинет уже занят в пересекающемся временном слоте.',
+            ]);
+        }
+
+        if ($mode === 'warn') {
+            Log::warning('Пересечение расписания по кабинету.', [
+                'school_id' => $this->stringAttribute(attributes: $attributes, key: 'school_id'),
+                'conflicting_entry_ids' => $overlaps->pluck('entryId')->all(),
+            ]);
+        }
+    }
+
+    /** @param array<string, mixed> $attributes */
+    private function rejectLessonChangeOverlap(array $attributes): void
+    {
+        $type = $this->stringAttribute(attributes: $attributes, key: 'change_type');
+
+        if (! in_array($type, ['added', 'moved'], true)) {
+            return;
+        }
+
+        $entry = $type === 'moved'
+            ? TimetableEntry::query()->findOrFail($this->stringAttribute(attributes: $attributes, key: 'timetable_entry_id'))
+            : null;
+        $subjectId = $entry?->class_subject_id ?? $this->stringAttribute(attributes: $attributes, key: 'class_subject_id');
+        $subject = ClassSubject::query()->findOrFail($subjectId);
+        $date = $type === 'moved'
+            ? $this->stringAttribute(attributes: $attributes, key: 'moved_to_date')
+            : $this->stringAttribute(attributes: $attributes, key: 'date');
+        $day = CarbonImmutable::parse($date);
+
+        $this->rejectOverlaps(attributes: [
+            'school_id' => $this->stringAttribute(attributes: $attributes, key: 'school_id'),
+            'class_subject_id' => $subjectId,
+            'weekday' => $day->dayOfWeekIso,
+            'period_id' => $attributes['period_id'] ?? $entry?->period_id,
+            'room_id' => $attributes['room_id'] ?? $entry?->room_id,
+            'teacher_id' => $attributes['substitute_teacher_id'] ?? $entry?->teacher_id ?? $subject->teacher_id,
+            'week_parity' => 'any',
+            'valid_from' => $day->toDateString(),
+            'valid_to' => $day->addDay()->toDateString(),
+        ]);
     }
 
     /** @param array<string, mixed> $attributes */

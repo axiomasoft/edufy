@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use LogicException;
 use Platform\Domain\Models\BelongsToSchool;
 use SchoolOrg\Domain\Models\ClassSubject;
@@ -29,6 +30,12 @@ final class TimetableEntry extends Model
             'valid_to' => 'immutable_date',
             'week_parity' => WeekParity::class,
         ];
+    }
+
+    /** @return BelongsTo<Period, $this> */
+    public function period(): BelongsTo
+    {
+        return $this->belongsTo(related: Period::class);
     }
 
     protected static function booted(): void
