@@ -2,8 +2,8 @@
 projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
-through: 2026-09-12
-inputs_sha256: 339c574e4c93a31fdc4d079766b6af2b4a93595e7dc78562ce316e42a3545237
+through: 2026-09-13
+inputs_sha256: e1fe532015e0c0c88123a220c9d58a4d41f61b6951558c976d02c2d0391ce108
 generated_by: task plan-views status
 -->
 
@@ -17,14 +17,14 @@ generated_by: task plan-views status
 |:--|:--|
 | Version | 0.18.0 |
 | Status | 🟡 In progress |
-| Last Updated | 2026-09-12 |
+| Last Updated | 2026-09-13 |
 
 ## 4. Phase Index & Status Board
 
 | Phase | Title | Items 🟢/всего | Status |
 |:--|:--|:--|:--|
 | P0 | Ревизия дизайн-канона Edufy v2 (114 находок) + консолидация планов | 4/16 | 🟠 Done with deviations |
-| P1 | Greenfield-снос legacy + модульный скелет `Modules/<Name>` + enforcement | 1/6 | 🟡 In progress |
+| P1 | Greenfield-снос legacy + модульный скелет `Modules/<Name>` + enforcement | 2/6 | 🟡 In progress |
 | P10 | W5/W6/W9: мессенджер на Chatom, соцсеть на SocKit, модерация, витрина, read-models | 0/9 | ⬜ Not started |
 | P11 | W10: база знаний `kb_` с наследованием | 0/6 | ⬜ Not started |
 | P12 | W11: контент-движок `cnt_`/`vid_` — схема, регуляторные поля, batch-пайплайн | 0/6 | ⬜ Not started |
@@ -69,7 +69,7 @@ generated_by: task plan-views status
 | P1.2 | Модульный скелет `Modules/<Name>` (21 модуль) + PSR-4 + скаффолд `make:module` | ⬜ Not started | — |
 | P1.3 | Enforcement границ модулей: Deptrac (42 слоя) + arch-инструмент по вердикту P0.14(д) + CI | ⬜ Not started | — |
 | P1.4 | Platform-ядро: `TenantContext` + резолвер `set_` с каскадом и кэшем + FSM-порт + аудит-контур v2 | 🟢 Done | 2026-09-12 |
-| P1.5 | Шина доменных событий: конверт, реестр, transactional outbox, relay-sweep, DLQ | ⬜ Not started | — |
+| P1.5 | Шина доменных событий: конверт, реестр, transactional outbox, relay-sweep, DLQ | 🟢 Done | 2026-09-13 |
 | P1.6 | Тест/фабрика-обвязка + сид-реестр `set_`-ключей (включая уровни `school_type`/`network`/`region`) | ⬜ Not started | — |
 
 ## Phase P10
@@ -291,6 +291,9 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-12 | gpt-5.6-sol/high | plan-run · local-repair · Prerequisite P1.3 repair: добавлены safe test-artisan target/launcher; exact migrate:status GREEN. Platform DDL проверен с --path из-за стороннего AzGuard down(). artifacts/P1.4-validation/report.md |
 | 2026-09-12 | gpt-5.6-sol/high | plan-run · closed-green · A→B→C→D GREEN: Platform 22/67, Arch 5/168, negatives RED→GREEN, Deptrac 0/0; PG apply→rollback→apply + 2 partitions. Scoped commit; foreign baseline сохранён. FK→P2.2, actor-policy/cascade→P2.4. artifacts/P1.4-validation/report.md; pre_mutation/pre_final allow |
 | 2026-09-12 | gpt-5.6-sol/high | plan-run · local-repair · Projection repair: print terminal write-site codes in canonical syntax.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-13 | gpt-5.6-sol/high | plan-run · in-progress · Маршрут и контекст подтверждены; pre_mutation: allow. Outbox/inbox → relay/jobs → негативные проверки. |
+| 2026-09-13 | gpt-5.6-sol/high | plan-run · closed-green · Events 21/111, Arch 5/170; Deptrac 0/0; scoped PHPStan GREEN; PG rollback/apply, relay 0→0, scheduler. Negative: broken→pending(1)→dead(2), второй подписчик once. Review закрыт; report.md.
 write-site: pre_mutation: allow · pre_final: allow |
 
 ## Owner Gates

@@ -10,6 +10,9 @@ use Illuminate\Database\Eloquent\Model;
 use LogicException;
 use Platform\Contracts\TenantContext;
 use Platform\Infrastructure\Audit\AuditRepository;
+use Platform\Infrastructure\Outbox\DeadLetterStore;
+use Platform\Infrastructure\Outbox\InboxDeduplicator;
+use Platform\Infrastructure\Outbox\OutboxRelay;
 use Platform\Infrastructure\Settings\CachedSettingsRepository;
 use Platform\Infrastructure\StateMachine\NamedStateMachine;
 
@@ -31,6 +34,21 @@ final class TenantSqlGuard
         preg_match_all('/\b(?:from|join|update|into)\s+(?:only\s+)?(?:"?\w+"?\.)?"?([a-z_][a-z0-9_]*)"?/i', $sql, $matches);
 
         foreach (array_unique($matches[1]) as $table) {
+            // Единственное межшкольное исключение outbox: инфраструктурные операции в явном platform-контексте.
+            if ($table === 'domain_event_outbox' && app(TenantContext::class)->isPlatform()) {
+                foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
+                    // Обработчик/afterCommit callback не наследуют право relay читать все школы.
+                    if (($frame['class'] ?? '') === InboxDeduplicator::class && ($frame['function'] ?? '') === 'process') {
+                        break;
+                    }
+                    if (($frame['class'] ?? '') === OutboxRelay::class
+                        && in_array($frame['function'] ?? '', ['sweep', 'deliver', 'acknowledge', 'fail', 'failLocked'], true)
+                        || ($frame['class'] ?? '') === DeadLetterStore::class
+                        && in_array($frame['function'] ?? '', ['replay', 'acknowledge', 'alertOverdue'], true)) {
+                        continue 2;
+                    }
+                }
+            }
             $this->inspecting = true;
 
             try {

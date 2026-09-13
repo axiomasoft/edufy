@@ -5,8 +5,12 @@ namespace Platform;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use Platform\Application\Events\EventRegistryReader;
+use Platform\Application\Events\PublishDomainEvent;
 use Platform\Application\Settings\SettingsResolver;
 use Platform\Contracts\AuditPort;
+use Platform\Contracts\EventBus;
+use Platform\Contracts\EventRegistry;
 use Platform\Contracts\SettingsPort;
 use Platform\Contracts\StateMachinePort;
 use Platform\Contracts\TenantContext;
@@ -18,6 +22,7 @@ use Platform\Infrastructure\StateMachine\StateMachineSqlGuard;
 use Platform\Infrastructure\Tenancy\TenantContextResolver;
 use Platform\Infrastructure\Tenancy\TenantSqlGuard;
 use Platform\Presentation\Console\MakeModuleCommand;
+use Platform\Presentation\Console\RelaySweepCommand;
 
 final class PlatformServiceProvider extends ServiceProvider
 {
@@ -30,6 +35,21 @@ final class PlatformServiceProvider extends ServiceProvider
         $this->app->singleton(SettingsScopeRegistry::class);
         $this->app->singleton(StateMachineRegistry::class);
         $this->app->singleton(TenantSqlGuard::class);
+        $this->app->scoped(abstract: EventBus::class, concrete: PublishDomainEvent::class);
+        $this->app->singleton(EventRegistry::class, function ($app): EventRegistryReader {
+            $map = file_get_contents(base_path('docs/03_Dev/design/19_MODULE_MAP.md'));
+            preg_match('/```json\s*(\{.*?\})\s*```/s', $map, $matches);
+            $modules = json_decode($matches[1], true, flags: JSON_THROW_ON_ERROR)['modules'];
+            $documents = [];
+            foreach ($modules as $module) {
+                $path = base_path('Modules/'.$module['name'].'/resources/events-registry.json');
+                if (is_file($path)) {
+                    $documents[$module['name']] = json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
+                }
+            }
+
+            return new EventRegistryReader(container: $app, documents: $documents, modules: $modules);
+        });
     }
 
     public function boot(): void
@@ -50,6 +70,6 @@ final class PlatformServiceProvider extends ServiceProvider
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
 
-        $this->commands(commands: [MakeModuleCommand::class]);
+        $this->commands(commands: [MakeModuleCommand::class, RelaySweepCommand::class]);
     }
 }
