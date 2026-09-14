@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-14
-inputs_sha256: 2464baea43c28e7d8aa097e3409f8dea23586503788102cf2b78398b1dff3101
+inputs_sha256: 3964c916702de48d9ce823e5a8ea62ebc72acfb505f0132eefe8667117b187ad
 generated_by: task plan-views status
 -->
 
@@ -33,8 +33,8 @@ generated_by: task plan-views status
 | P15 | Вторая ревизия канона: свод отложенных долгов волн + сверка «реализация ↔ канон» + закрытие плана | 0/3 | ⬜ Not started |
 | P2 | W1 + WD-1: identity, двухзерновые членства, инвариант-слой первым | 6/6 | 🟢 Done |
 | P3 | W2: расписание `sch_` + материализация сетки | 4/4 | 🟢 Done |
-| P4 | W3: журнал/ДЗ-поток `jrn_` | 3/6 | 🟡 In progress |
-| P5 | W4: файлы `att_` + уведомления `ntf_` + erasure | 0/6 | ⬜ Not started |
+| P4 | W3: журнал/ДЗ-поток `jrn_` | 6/6 | 🟢 Done |
+| P5 | W4: файлы `att_` + уведомления `ntf_` + erasure | 0/6 | 🟡 In progress |
 | P6 | Координаторы переходов (FSM-02/04/05/07/08/09/10) + верификация учителя FSM-20 | 0/7 | ⬜ Not started |
 | P7 | WD-2: секции first-class `org_club*` + FSM-06 | 0/5 | ⬜ Not started |
 | P8 | W7: AI-ядро — реестр агентов, `ai_tasks` lifecycle, `homework_check` | 0/7 | ⬜ Not started |
@@ -162,7 +162,7 @@ generated_by: task plan-views status
 | P3.1 | Предусловия W2: `edu_disciplines`, преподавание `idt_class_subjects`, school-scoped учебная группа | 🟢 Done | 2026-09-13 |
 | P3.2 | Схема `sch_`: сетки звонков и слоты, недельная сетка с потоком и признаком замещения, изменения дня | 🟢 Done | 2026-09-13 |
 | P3.3 | Материализация сетка → `jrn_class_sessions`: изменения дня, календарь, идемпотентность, событие | 🟢 Done | 2026-09-13 |
-| P3.4 | Интервальные инварианты 13/14, room-overlap, 15/16/18: детектор-запросы + негатив-ритуал на реальной БД | 🟢 Done | 2026-09-13 |
+| P3.4 | Интервальные инварианты 13/14, room-overlap, 15/16/18: детектор-запросы + негатив-ритуал на реальной БД | 🟢 Done | 2026-09-14 |
 
 ## Phase P4
 
@@ -170,16 +170,16 @@ generated_by: task plan-views status
 |:--|:--|:--|:--|
 | P4.1 | Схема `jrn_` + носитель заданий + индексы горячих запросов + шкала, привязанная к преподаванию | 🟢 Done | 2026-09-13 |
 | P4.2 | Факт проведения урока, текущие оценки, append-only коррекция без ветвления, споры | 🟢 Done | 2026-09-13 |
-| P4.3 | Итоговые за период: формула весов, ветвление по шкале, агрегация по всем преподаваниям, финализация | ⬜ Not started | — |
+| P4.3 | Итоговые за период: формула весов, ветвление по шкале, агрегация по всем преподаваниям, финализация | 🟢 Done | 2026-09-14 |
 | P4.4 | Посещаемость: эпизод отсутствия за период → вывод `jrn_attendance` + ретро-применение | 🟢 Done | 2026-09-14 |
-| P4.5 | ДЗ-поток: выдача, сдачи, пересдачи, атомарная оценка; AI-звено за портом (замыкается в P8) | ⬜ Not started | — |
-| P4.6 | Инвариантный слой 19–24: детектор-запросы, негатив-ритуал, контракт-тест единственного пути записи | ⬜ Not started | — |
+| P4.5 | ДЗ-поток: выдача, сдачи, пересдачи, атомарная оценка; AI-звено за портом (замыкается в P8) | 🟢 Done | 2026-09-14 |
+| P4.6 | Инвариантный слой 19–24: детектор-запросы, негатив-ритуал, контракт-тест единственного пути записи | 🟢 Done | 2026-09-14 |
 
 ## Phase P5
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P5.1 | Файлы `att_`: единый контур — скан, видимость, investigation hold, tombstone | ⬜ Not started | — |
+| P5.1 | Файлы `att_`: единый контур — скан, видимость, investigation hold, tombstone | 🟠 Done with deviations | 2026-09-14 |
 | P5.2 | Уведомления `ntf_`: целевая схема, резолвер доставки, структурный кризис-пол | ⬜ Not started | — |
 | P5.3 | Подписчики доменных событий + дайджест с детерминированным джиттером | ⬜ Not started | — |
 | P5.4 | Retention: реестр обработчиков, detach-drop и tombstone, конечные дефолты и пол | ⬜ Not started | — |
@@ -366,10 +366,32 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-13 | gpt-5.6-sol/high | plan-run · in-progress · — |
 | 2026-09-13 | gpt-5.6-sol/high | plan-run · closed-green · P4.2 GREEN: D242 root identity; lesson/marks/corrections/disputes/visibility; events 8/8. Journal 19/104, full 139/1031, PostgreSQL race GREEN. artifacts/P4.2-validation/report.md; write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-13 | gpt-5.6-sol/high | plan-run · no-op · write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-13 | codex | plan-run · in-progress · — |
+| 2026-09-13 | codex | plan-run · block-candidate · D44 group-history NO-GO; details: findings/P4.3-d44-group-history-block.md. Reducer requires isolated review. |
 | 2026-09-14 | codex | plan-run · in-progress · — |
 | 2026-09-14 | codex | plan-run · no-op · Provider-attested route/run binding; проверка противоречий замороженной формы до реализации. |
 | 2026-09-14 | codex | plan-run · closed-green · Attendance 14/60; 60 lessons; 2 PG races GREEN; review PASS. Report: artifacts/P4.4-validation/report.md. P5: att_files/proof enforcement D46. P4.3 baseline preserved. write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-14 | codex | plan-run · no-op · write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-14 | codex | plan-run · local-repair · NO-GO: evidence graph rejects backticked `AiCore\Contracts` in P4.5 Deliverables as an invalid file path (EVIDENCE_PATH_INVALID). No product/start write occurred. Continue by repairing the parser/declaration, rebuilding P4.5 bundle, then rerunning P4.5. |
+| 2026-09-14 | codex | plan-run · in-progress · — |
+| 2026-09-14 | codex | plan-run · no-op · Provider-attested route/run binding; P4.5 execution started. |
+| 2026-09-14 | codex | plan-run · block-candidate · NO-GO: lsn_assignments has no class_subject_id, but MarkWriter requires it for authorization and jrn_marks. Audience plus discipline is not a unique teaching key. Additive schema repair belongs to completed P4.1; awaiting scope decision. |
+| 2026-09-14 | codex | plan-run · closed-green · P4.5: homework flow, atomic mark return, AI degradation, late job, outbox and retakes; validations GREEN. |
+| 2026-09-14 | codex | plan-run · no-op · write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-14 | gpt-5.6-terra/high | plan-run · decision-pending · Нужно решение: принять существующие незакоммиченные SchoolOrg history changes как prerequisite P4.3; иначе P4.3 commit нельзя фиксировать. |
+| 2026-09-14 | gpt-5.6-terra/high | plan-run · closed-green · P4.3 GREEN: итоговые оценки, D44 history класса и группы, явная финализация, н/а, коррекции и outbox. commits fd9537b, ed55e8d. write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-14 | gpt-5.6-terra/high | plan-run · no-op · write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-14 | gpt-5.6-terra/high | plan-run · in-progress · — |
+| 2026-09-14 | gpt-5.6-terra/high | plan-run · no-op · Provider-attested route/run binding; P4.6 execution started. |
+| 2026-09-14 | gpt-5.6-terra/high | plan-run · block-candidate · P4.6 Journal validation GREEN; broad Inv carrier has 6 unrelated Timetable date-fixture failures. Report records exact evidence; no Timetable scope mutation. |
+| 2026-09-14 | gpt-5.6-terra/high | plan-run · closed-green · P4.6 GREEN: 5/5 detectors, direct-write negative RED, 3 PostgreSQL races; Inv carrier 22/63 GREEN. Commits 658c7d3, 624fdb3. |
+| 2026-09-14 | gpt-5.6-terra/high | plan-run · in-progress · — |
+| 2026-09-14 | gpt-5.6-terra/high | plan-run · no-op · Provider-attested route/run binding; P5.1 execution started. |
+| 2026-09-14 | gpt-5.6-terra/high | plan-run · local-repair · Attendance red: test fixture omits canonical set_ seed required by D46. Bounded test-topology repair will seed its existing Journal fixture, then rerun the exact carrier. |
+| 2026-09-14 | gpt-5.6-terra/high | plan-run · local-repair · Attendance carrier rerun GREEN: 15 passed, 61 assertions. The Journal fixture now seeds canonical set_ data before each graph; P5.1 repair resolved. |
+| 2026-09-14 | gpt-5.6-terra/high | plan-run · no-op · write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-14 | gpt-5.6-terra/high | plan-run · no-op · write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-14 | gpt-5.6-terra/high | plan-run · closed-deviations · note сокращена; полный текст: journal.jsonl:140 |
 
 ## Owner Gates
 
@@ -387,3 +409,4 @@ write-site: pre_mutation: allow · pre_final: allow |
 - P0.16: known deviation
 - P1.1: known deviation
 - P1.3: known deviation
+- P5.1: known deviation

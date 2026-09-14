@@ -1,6 +1,6 @@
-# HANDOFF — 2026-09-14 — after P4.4
+# HANDOFF — 2026-09-14 — after P5.1
 
-**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P4.5
+**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P5.2
 
 | Параметр | Значение |
 |:--|:--|
@@ -9,24 +9,24 @@
 | Model class | implementation |
 | Thinking | high |
 | Context | continue-root |
-| Суть | Реализовать ДЗ-поток, FSM сдачи, пересдачи и атомарную оценку; AI за портом. |
+| Суть | Реализовать контур уведомлений `ntf_`: целевую схему, структурный crisis floor, шину доставки и allowlist каналов. |
 
 ```session-continuity-decision/v1
-{"outcome": "continue-root", "reason": "context-telemetry-unavailable", "evidence": ["batch:2fb0e85ad3807dbf2cc8899a233b96b9c34d5a12d26fb7687e56034ad67aa7a5", "loaded-inputs:reusable", "cold-start-cost:0"], "runnable": true, "schema_version": "session-continuity-decision/v1"}
+{"outcome":"continue-root","reason":"context-telemetry-unavailable","evidence":["terminal:P5.1","bundle:P5.2:materialized","cold-start-cost:0"],"runnable":true,"schema_version":"session-continuity-decision/v1"}
 ```
 
 **Native Codex command:**
 
 ```bash
-codex -C /home/vostrikov/projects/edufy -m gpt-5.6-terra -c 'model_reasoning_effort="high"' -a never -s danger-full-access '$ task:plan-run 2026.08.06-EDUFY-BUILD P4.5'
+codex -C /home/vostrikov/projects/edufy -m gpt-5.6-terra -c 'model_reasoning_effort="high"' -a never -s danger-full-access '$ task:plan-run 2026.08.06-EDUFY-BUILD P5.2'
 ```
 
-**Done:** P4.4 — массовая ручная посещаемость, эпизод/ретро-применение/отмена/сокращение, приоритет ручных отметок, корневой след, детектор и три outbox-события. Attendance 14/60 GREEN, 60 уроков одним применением; две реальные PostgreSQL-гонки GREEN; Journal регресс 36/176 GREEN; независимое review PASS. Миграция apply/rollback/apply GREEN, Pint 27 GREEN, carry-forward 156/0 GREEN. P4.4 закрыт терминальным evidence текущего run.
+**Done:** P5.1 — единый контур `att_files`: целевая миграция с пятью индексами, tenancy-скоуп, Files Contracts, реестр `Submission`/`AbsenceEpisode`, deny-by-default scan, visibility только сужает доступ, hold/release и D46 proof gate. Product commit `13dc92d`.
 
-**Remaining:** P4.5 готов по post-closure plan_recovery/bundle/admission. P4.3 остаётся незавершённым отдельным run, его уже существующие изменения не присвоены. Затем P4.6 и закрытие P4.
+**Remaining:** P5.2 — реализовать `notifications`/`ntf_preferences`, crisis floor и delivery resolver. P5.1 закрыт с документированным техническим отклонением: `db:show --counts` не получает tenant-context; безопасный PostgreSQL schema proof выполнен, Platform guard не ослаблен.
 
-**Sources of truth:** phases/P4/P4.4.state.md · phases/P4/P4.5.md · bundles/P4.5.json · artifacts/P4.4-validation/report.md · findings/P4.4-frozen-episode-contract-gap.md.
+**Sources of truth:** phases/P5/P5.1.state.md · artifacts/P5.1-validation/report.md · bundles/P5.2.json · phases/P5/P5.2.md.
 
-**Open risks:** проверки P4.4 выполнены на текущей рабочей базе с существующей незакоммиченной дельтой P4.3 — interval history групп и расширенные classIdsOverlapping/activeTeachingIds read-порты. Исполнитель P4.3 должен завершить и закоммитить собственные изменения; старый HEAD плюс один P4.4-коммит отдельно не проверен. Общий Deptrac имеет 13 существующих Timetable-нарушений (P4.4: 0); PHPStan advisory RED, сырой промежуточный отчёт приложен. Эти проверки не являются заявленной Validation P4.4.
+**Open risks:** реальный antivirus/object-storage driver намеренно вне P5.1; статус остаётся `pending`, пока scanner не даст явный verdict. Platform-owned путь для безопасного `db:show` остаётся follow-up.
 
-**Workarounds/Deferred/Open questions:** P5 — настоящий att_files/FK/полиморфная привязка и enforcement jrn.excused_absence_requires_proof по D46. До P5 заявление реквизитов — строгий JSON в существующем comment200 + excuse_kind, document_file_id не подделывается. Открытый эпизод применяется до school-local today. Подтверждённый эпизод замещает declared; равные источники сохраняют первого владельца, manual present/late/remote/excused и subsequent overrides сохраняются. Rollback с derived marked_by=NULL отвергается атомарно, вместо удаления данных. Не исправлять чужую P4.3 baseline как часть P4.5 без его owning continuation.
+**Workarounds/Deferred/Open questions:** P5.2 не должен обходить Files registry или заводить `lsn_media`; будущие носители регистрируются через морф и Files Contracts.
