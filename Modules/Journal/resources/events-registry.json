@@ -219,6 +219,37 @@
             "replaced_by": null
         },
         {
+            "name": "journal.term.finalized",
+            "schema_version": 1,
+            "owner_module": "Journal",
+            "class": "Journal\\Domain\\Events\\TermFinalized",
+            "payload_fields": [
+                {
+                    "name": "mark_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "student_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "term_id",
+                    "type": "uuid",
+                    "required": true
+                }
+            ],
+            "emitters": [
+                "Journal"
+            ],
+            "subscribers": [],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
             "name": "journal.absence.marked",
             "schema_version": 1,
             "owner_module": "Journal",

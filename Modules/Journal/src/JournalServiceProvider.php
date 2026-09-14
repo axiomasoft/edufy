@@ -5,6 +5,7 @@ namespace Journal;
 use Illuminate\Support\ServiceProvider;
 use Journal\Application\Attendance\MarkAttendanceAction;
 use Journal\Application\Disputes\MarkDisputeWriter;
+use Journal\Application\Finalization\FinalizeTermAction;
 use Journal\Application\Lesson\ConductLessonAction;
 use Journal\Application\Marks\BehaviorNoteWriter;
 use Journal\Application\Marks\CurrentMarkWriter;
@@ -16,6 +17,7 @@ use Journal\Contracts\DisputeResolver;
 use Journal\Contracts\DisputeWriter;
 use Journal\Contracts\MarkWriter;
 use Journal\Contracts\ParentVisibility;
+use Journal\Contracts\TermMarkFinalizer;
 use Journal\Policies\AuthorOrHomeroomDisputeResolver;
 
 // Contracts is the only public module surface. Actions are external entry points;
@@ -31,6 +33,7 @@ final class JournalServiceProvider extends ServiceProvider
         $this->app->bind(abstract: DisputeWriter::class, concrete: MarkDisputeWriter::class);
         $this->app->bind(abstract: DisputeResolver::class, concrete: AuthorOrHomeroomDisputeResolver::class);
         $this->app->bind(abstract: ParentVisibility::class, concrete: ParentVisibilityPolicy::class);
+        $this->app->bind(abstract: TermMarkFinalizer::class, concrete: FinalizeTermAction::class);
         $this->app->bind(abstract: \Timetable\Contracts\ClassSessionWriter::class, concrete: Infrastructure\Timetable\ClassSessionWriter::class);
     }
 
