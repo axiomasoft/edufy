@@ -4,11 +4,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
+use Notifications\Domain\Models\NotificationPreference;
 use Platform\Infrastructure\Tenancy\BelongsToSchoolScope;
 
 uses(RefreshDatabase::class);
 
 it('requires a scoped model for every physical root table carrying school_id', function (): void {
+    $userLevelExceptions = [NotificationPreference::class];
     $tables = DB::select(<<<'SQL'
         SELECT DISTINCT c.table_name
         FROM information_schema.columns c
@@ -47,5 +50,10 @@ it('requires a scoped model for every physical root table carrying school_id', f
         foreach ($models[$table->table_name] ?? [] as $model) {
             $this->assertArrayHasKey(BelongsToSchoolScope::class, $model->getGlobalScopes(), $model::class.' не применяет tenancy scope');
         }
+    }
+
+    foreach ($userLevelExceptions as $exception) {
+        expect((new $exception)->getTable())->toBe('ntf_preferences');
+        expect(Schema::hasColumn('ntf_preferences', 'school_id'))->toBeFalse();
     }
 });

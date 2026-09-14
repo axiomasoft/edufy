@@ -74,6 +74,7 @@
             "Journal\\Database\\Factories\\": "Modules/Journal/database/factories/",
             "Timetable\\Database\\Factories\\": "Modules/Timetable/database/factories/",
             "Identity\\Database\\Factories\\": "Modules/Identity/database/factories/",
+            "Notifications\\Database\\Factories\\": "Modules/Notifications/database/factories/",
             "Contingent\\Database\\Factories\\": "Modules/Contingent/database/factories/",
             "Platform\\Database\\Seeders\\": "Modules/Platform/database/seeders/",
             "SchoolOrg\\Database\\Seeders\\": "Modules/SchoolOrg/database/seeders/",
