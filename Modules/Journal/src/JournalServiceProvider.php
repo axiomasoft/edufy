@@ -2,7 +2,9 @@
 
 namespace Journal;
 
+use Files\Contracts\AttachableRegistry;
 use Illuminate\Support\ServiceProvider;
+use Journal\Application\Attendance\JournalAttachmentVisibility;
 use Journal\Application\Attendance\MarkAttendanceAction;
 use Journal\Application\Disputes\MarkDisputeWriter;
 use Journal\Application\Finalization\FinalizeTermAction;
@@ -18,6 +20,8 @@ use Journal\Contracts\DisputeWriter;
 use Journal\Contracts\MarkWriter;
 use Journal\Contracts\ParentVisibility;
 use Journal\Contracts\TermMarkFinalizer;
+use Journal\Domain\Models\AbsenceEpisode;
+use Journal\Domain\Models\Submission;
 use Journal\Policies\AuthorOrHomeroomDisputeResolver;
 
 // Contracts is the only public module surface. Actions are external entry points;
@@ -39,6 +43,10 @@ final class JournalServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $attachments = $this->app->make(AttachableRegistry::class);
+        $attachments->register(attachableType: Submission::class, visibility: $this->app->make(JournalAttachmentVisibility::class));
+        $attachments->register(attachableType: AbsenceEpisode::class, visibility: $this->app->make(JournalAttachmentVisibility::class));
+
         $modulePath = dirname(__DIR__);
 
         if (is_file($modulePath.'/routes.php')) {

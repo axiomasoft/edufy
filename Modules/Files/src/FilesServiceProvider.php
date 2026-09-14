@@ -1,7 +1,26 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Files;
 
+use Files\Application\AttachFileAction;
+use Files\Application\HoldAction;
+use Files\Application\PublishFileAction;
+use Files\Application\ReleaseHoldAction;
+use Files\Application\ResolveDownloadAction;
+use Files\Application\UploadFileAction;
+use Files\Contracts\AntivirusScanner;
+use Files\Contracts\AttachableRegistry;
+use Files\Contracts\AttachFile;
+use Files\Contracts\HasAttachment;
+use Files\Contracts\Hold;
+use Files\Contracts\PublishFile;
+use Files\Contracts\ReleaseHold;
+use Files\Contracts\ResolveDownload;
+use Files\Contracts\UploadFile;
+use Files\Infrastructure\Registry\AttachableRegistryImpl;
+use Files\Infrastructure\Scan\PendingByDefaultScanner;
 use Illuminate\Support\ServiceProvider;
 
 // Contracts is the only public module surface. Actions are external entry points;
@@ -10,6 +29,15 @@ final class FilesServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->singleton(abstract: AttachableRegistry::class, concrete: AttachableRegistryImpl::class);
+        $this->app->bind(abstract: AntivirusScanner::class, concrete: PendingByDefaultScanner::class);
+        $this->app->bind(abstract: UploadFile::class, concrete: UploadFileAction::class);
+        $this->app->bind(abstract: AttachFile::class, concrete: AttachFileAction::class);
+        $this->app->bind(abstract: ResolveDownload::class, concrete: ResolveDownloadAction::class);
+        $this->app->bind(abstract: PublishFile::class, concrete: PublishFileAction::class);
+        $this->app->bind(abstract: Hold::class, concrete: HoldAction::class);
+        $this->app->bind(abstract: ReleaseHold::class, concrete: ReleaseHoldAction::class);
+        $this->app->bind(abstract: HasAttachment::class, concrete: AttachFileAction::class);
     }
 
     public function boot(): void

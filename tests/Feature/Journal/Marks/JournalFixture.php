@@ -8,6 +8,7 @@ use Contingent\Domain\Models\ParentLink;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
+use Database\Seeders\DatabaseSeeder;
 use Identity\Domain\Models\User;
 use Journal\Contracts\ClassSessionWriter;
 use Journal\Contracts\MarkInput;
@@ -26,6 +27,7 @@ final class JournalFixture
 {
     public static function make(bool $conduct = true): array
     {
+        app(DatabaseSeeder::class)->run();
         $school = School::factory()->create();
 
         return app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school, $conduct): array {

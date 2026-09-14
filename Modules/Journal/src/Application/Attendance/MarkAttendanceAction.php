@@ -21,7 +21,7 @@ use Journal\Policies\JournalPolicy;
 
 final readonly class MarkAttendanceAction implements AttendanceWriter
 {
-    public function __construct(private AttendanceService $service, private JournalPolicy $policy, private JournalEvents $events, private ApplyAbsenceEpisodeAction $applyEpisode, private RevertAbsenceEpisodeAction $revertEpisode) {}
+    public function __construct(private AttendanceService $service, private JournalPolicy $policy, private JournalEvents $events, private ApplyAbsenceEpisodeAction $applyEpisode, private RevertAbsenceEpisodeAction $revertEpisode, private AbsenceProofGate $proofs) {}
 
     public function mark(string $sessionId, array $marks, string $actorId): int
     {
@@ -74,6 +74,7 @@ final readonly class MarkAttendanceAction implements AttendanceWriter
                 throw new JournalException('Некорректный период или ученик не зачислен на его начало.');
             }
             $episode = AbsenceEpisode::query()->create(attributes: ['school_id' => $this->service->school(), 'student_id' => $input->studentId, 'starts_on' => $input->startsOn, 'ends_on' => $input->endsOn, 'reason' => $input->reason, 'excuse_kind' => $input->excuseKind, 'comment' => $input->document?->encode(), 'declared_by' => $actorId, 'status' => 'declared']);
+            $this->proofs->link(episode: $episode, fileId: $input->documentFileId);
             $this->applyEpisode->execute(episodeId: $episode->id, actorId: $actorId);
 
             return $episode->id;
