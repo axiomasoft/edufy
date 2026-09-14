@@ -39,6 +39,29 @@ beforeEach(function (): void {
     $this->tenant = app(TenantContext::class);
 });
 
+it('uses the approved ordinary attachment default and minimum with a stronger territorial floor', function (): void {
+    $key = 'privacy.att_retention_days';
+    $this->tenant->runPlatform(function () use ($key): void {
+        expect($this->settings->resolve(key: $key))->toBe(730);
+        foreach ([0, -1, 180, 364, '730'] as $value) {
+            expect(fn () => $this->settings->put(key: $key, level: 'country', scopeId: $this->country->id, value: $value))->toThrow(ValidationException::class);
+        }
+        $this->settings->put(key: $key, level: 'country', scopeId: $this->country->id, value: 365);
+    });
+    $this->tenant->runForSchool(schoolId: $this->school->id, operation: fn () => expect($this->settings->resolve(key: $key))->toBe(365));
+    $this->tenant->runPlatform(fn () => $this->settings->put(key: 'privacy.att_retention_floor_days', level: 'country', scopeId: $this->country->id, value: 800));
+    $this->tenant->runForSchool(schoolId: $this->school->id, operation: function () use ($key): void {
+        $value = $this->settings->explain(key: $key, authoritative: true);
+        expect($value['value'])->toBe(800)->and($value['raw_value'])->toBe(365);
+        expect($this->settings->resolveMany(keys: [$key])[$key])->toBe(800);
+    });
+    $this->tenant->runPlatform(function () use ($key): void {
+        expect(fn () => $this->settings->put(key: $key, level: 'country', scopeId: $this->country->id, value: 730))->toThrow(ValidationException::class);
+        $this->settings->forget(key: $key, level: 'country', scopeId: $this->country->id);
+    });
+    $this->tenant->runForSchool(schoolId: $this->school->id, operation: fn () => expect($this->settings->resolve(key: $key))->toBe(800));
+});
+
 it('enforces school territory consistency in the database and leaves legacy schools unassigned', function (): void {
     expect($this->other->country_id)->toBeNull()->and($this->other->region_id)->toBeNull();
     $country = Country::query()->create(['code' => 'BB', 'name' => 'Other country']);

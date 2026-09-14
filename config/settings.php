@@ -105,6 +105,8 @@ $definitions = [
     ['key' => 'ai.knowledge_map_retention_days', 'category' => 'ai', 'value_type' => 'int', 'default_value' => 1095, 'scope_levels' => [], 'constraints' => ['min' => 1, 'max' => 3650]],
     ['key' => 'ai.derived_artifacts_retention_days', 'category' => 'ai', 'value_type' => 'int', 'default_value' => 1095, 'scope_levels' => [], 'constraints' => ['min' => 1, 'max' => 3650]],
 ];
+$definitions[] = ['key' => 'privacy.att_retention_days', 'category' => 'privacy', 'value_type' => 'int', 'default_value' => 730, 'scope_levels' => ['school', 'region', 'country'], 'constraints' => ['min' => 365, 'platform_minimum' => 365], 'minimum_key' => 'privacy.att_retention_floor_days',
+    'value_schema' => ['$schema' => 'https://json-schema.org/draft/2020-12/schema', 'type' => 'integer', 'minimum' => 365]];
 $definitions[] = ['key' => 'privacy.att_retention_floor_days', 'category' => 'privacy', 'value_type' => 'int', 'default_value' => 0, 'scope_levels' => ['region', 'country'], 'constraints' => ['min' => 0], 'resolution' => 'maximum',
     'value_schema' => ['$schema' => 'https://json-schema.org/draft/2020-12/schema', 'type' => 'integer', 'minimum' => 0]];
 
