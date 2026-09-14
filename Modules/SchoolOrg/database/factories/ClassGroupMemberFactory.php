@@ -14,6 +14,6 @@ final class ClassGroupMemberFactory extends Factory
 
     public function definition(): array
     {
-        return ['school_id' => fake()->uuid(), 'group_id' => fake()->uuid(), 'student_id' => fake()->uuid()];
+        return ['school_id' => fake()->uuid(), 'group_id' => fake()->uuid(), 'student_id' => fake()->uuid(), 'joined_at' => now()->toDateString(), 'left_at' => null];
     }
 }

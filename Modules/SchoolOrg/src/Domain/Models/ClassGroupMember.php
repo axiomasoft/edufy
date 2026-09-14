@@ -20,9 +20,14 @@ final class ClassGroupMember extends Model
 
     protected $guarded = [];
 
+    protected function casts(): array
+    {
+        return ['joined_at' => 'date', 'left_at' => 'date'];
+    }
+
     protected static function booted(): void
     {
-        static::saving(function (self $member): void {
+        self::saving(function (self $member): void {
             $groupInSchool = ClassGroup::query()
                 ->whereKey($member->group_id)
                 ->where(column: 'school_id', operator: '=', value: $member->school_id)
@@ -30,6 +35,10 @@ final class ClassGroupMember extends Model
 
             if (! $groupInSchool) {
                 throw new LogicException('Состав группы должен принадлежать школе группы.');
+            }
+
+            if ($member->left_at !== null && $member->left_at->lessThanOrEqualTo($member->joined_at)) {
+                throw new LogicException('Окончание членства должно быть позднее начала.');
             }
         });
     }

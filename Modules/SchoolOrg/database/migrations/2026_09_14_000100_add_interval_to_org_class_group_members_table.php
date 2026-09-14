@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+use Platform\Contracts\TenantContext;
+use SchoolOrg\Domain\Models\ClassGroupMember;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table($this->table(), function (Blueprint $table): void {
+            $table->date('joined_at')->nullable()->after('student_id');
+            $table->date('left_at')->nullable()->after('joined_at');
+        });
+
+        app(TenantContext::class)->runPlatform(operation: fn () => ClassGroupMember::query()->each(function (ClassGroupMember $member): void {
+            $member->joined_at = $member->created_at->toDateString();
+            $member->save();
+        }));
+        Schema::table($this->table(), function (Blueprint $table): void {
+            $table->date('joined_at')->nullable(false)->change();
+            $table->index(['group_id', 'student_id', 'joined_at', 'left_at'], 'org_class_group_members_period_idx');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table($this->table(), function (Blueprint $table): void {
+            $table->dropIndex('org_class_group_members_period_idx');
+            $table->dropColumn(['joined_at', 'left_at']);
+        });
+    }
+
+    private function table(): string
+    {
+        return (new ClassGroupMember)->getTable();
+    }
+};

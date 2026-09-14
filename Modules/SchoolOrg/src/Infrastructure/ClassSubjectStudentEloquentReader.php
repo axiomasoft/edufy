@@ -23,6 +23,7 @@ final readonly class ClassSubjectStudentEloquentReader implements ClassSubjectSt
 
         $studentIds = ClassGroupMember::query()
             ->where(column: 'group_id', operator: '=', value: $subject->group_id)
+            ->whereNull('left_at')
             ->orderBy(column: 'student_id')
             ->pluck(column: 'student_id')
             ->all();
