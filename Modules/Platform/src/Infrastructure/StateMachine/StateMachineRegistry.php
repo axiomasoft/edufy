@@ -8,11 +8,12 @@ use Closure;
 use Illuminate\Database\Eloquent\Model;
 use LogicException;
 use Platform\Contracts\NamedCreationTransition;
+use Platform\Contracts\NamedStateCarrier;
 use Platform\Contracts\NamedTransition;
 
 final class StateMachineRegistry
 {
-    /** @var array<string, array{model: class-string<Model>, edges: array<string, NamedTransition>}> */
+    /** @var array<string, array{model: class-string<Model>, edges: array<string, NamedTransition>, carrier: NamedStateCarrier|null}> */
     private array $subjects = [];
 
     /** @var array<string, array<string, Closure>> */
@@ -37,15 +38,21 @@ final class StateMachineRegistry
         return $transition;
     }
 
-    /** @param list<NamedTransition> $edges */
-    public function register(string $subjectType, string $modelClass, array $edges): void
+    /**
+     * @param  class-string<Model>  $modelClass
+     * @param  list<NamedTransition>  $edges
+     */
+    public function register(string $subjectType, string $modelClass, array $edges, ?NamedStateCarrier $carrier = null): void
     {
-        if (isset($this->subjects[$subjectType]) || ! is_subclass_of($modelClass, Model::class)
-            || ! in_array(HasStateMachine::class, class_uses_recursive($modelClass), true)) {
+        if (! is_subclass_of($modelClass, Model::class)
+            || (($carrier === null || $carrier->changes !== null) && ! in_array(HasStateMachine::class, class_uses_recursive($modelClass), true))) {
             throw new LogicException('FSM-носитель требует HasStateMachine и единственную регистрацию.');
         }
 
-        $named = [];
+        if (isset($this->subjects[$subjectType]) && ($this->subjects[$subjectType]['model'] !== $modelClass || $carrier !== null)) {
+            throw new LogicException('A registered carrier cannot be replaced.');
+        }
+        $named = $this->subjects[$subjectType]['edges'] ?? [];
 
         foreach ($edges as $edge) {
             if (isset($named[$edge->name])) {
@@ -55,17 +62,31 @@ final class StateMachineRegistry
             $named[$edge->name] = $edge;
         }
 
-        $this->subjects[$subjectType] = ['model' => $modelClass, 'edges' => $named];
+        $this->subjects[$subjectType] = ['model' => $modelClass, 'edges' => $named, 'carrier' => $this->subjects[$subjectType]['carrier'] ?? $carrier];
     }
 
+    /** @return array{model: class-string<Model>, edges: array<string, NamedTransition>, carrier: NamedStateCarrier|null} */
     public function subject(string $type): array
     {
         return $this->subjects[$type] ?? throw new LogicException('FSM-носитель не зарегистрирован.');
     }
 
     /** @return list<string> */
+    public function fields(string $table): array
+    {
+        $fields = ['status'];
+        foreach ($this->subjects as $definition) {
+            if ((new $definition['model'])->getTable() === $table) {
+                $fields = [...$fields, ...($definition['carrier'] === null ? ['status'] : $definition['carrier']->fields)];
+            }
+        }
+
+        return array_values(array_unique($fields));
+    }
+
+    /** @return list<string> */
     public function tables(): array
     {
-        return array_map(fn (array $definition): string => (new $definition['model'])->getTable(), array_values($this->subjects));
+        return array_values(array_unique(array_map(fn (array $definition): string => (new $definition['model'])->getTable(), array_filter($this->subjects, fn (array $definition): bool => $definition['carrier'] === null || $definition['carrier']->changes !== null))));
     }
 }

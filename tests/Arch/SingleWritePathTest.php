@@ -24,6 +24,9 @@ it('permits enrollment creation only in the Action of the named activation edge'
             if ($path === 'Modules/Contingent/src/Application/Enrollment/ActivateEnrollment.php' && $method->name->toString() === 'persist') {
                 continue;
             }
+            if ($path === 'Modules/Contingent/src/Application/Enrollment/EnrollmentWriter.php' && in_array($method->name->toString(), ['closeSchoolEpisode', 'openSchoolEpisode', 'markSchoolStatus', 'closeClassEnrollment', 'openClassEnrollment', 'openLeaveEpisode', 'extendLeaveEpisode', 'closeLeaveEpisode', 'changeEducationForm'], true)) {
+                continue;
+            }
             foreach ($finder->findInstanceOf($method->stmts ?? [], Node\Expr::class) as $call) {
                 if (! $call instanceof Node\Expr\MethodCall && ! $call instanceof Node\Expr\StaticCall) {
                     continue;
@@ -45,7 +48,7 @@ it('permits enrollment creation only in the Action of the named activation edge'
                 if (! $root instanceof Node\Expr\StaticCall || ! $root->class instanceof Node\Name) {
                     continue;
                 }
-                $model = in_array($root->class->toString(), ['Contingent\Domain\Models\SchoolEnrollment', 'Contingent\Domain\Models\StudentEnrollment'], true);
+                $model = in_array($root->class->toString(), ['Contingent\Domain\Models\SchoolEnrollment', 'Contingent\Domain\Models\StudentEnrollment', 'Contingent\Domain\Models\EnrollmentLeave'], true);
                 $table = $root->name instanceof Node\Identifier && $root->name->toString() === 'table' && isset($root->args[0]) && $root->args[0]->value instanceof Node\Scalar\String_ && in_array($root->args[0]->value->value, ['idt_school_enrollments', 'idt_student_enrollments'], true);
                 if ($model || $table) {
                     $violations[] = $path.':'.$call->getStartLine();

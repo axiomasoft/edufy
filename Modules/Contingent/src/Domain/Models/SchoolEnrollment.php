@@ -13,9 +13,19 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Platform\Contracts\PersonalData;
 use Platform\Domain\Models\BelongsToSchool;
 
+/**
+ * @property string $id
+ * @property string $school_id
+ * @property EnrollmentEntryBasis $entry_basis
+ * @property string $student_id
+ * @property SchoolEnrollmentStatus $status
+ * @property EducationForm $education_form
+ * @property Carbon $enrolled_at
+ */
 #[PersonalData(subject: 'student_id')]
 #[Table(name: 'idt_school_enrollments')]
 final class SchoolEnrollment extends Model

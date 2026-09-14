@@ -1,0 +1,6 @@
+
+  ......................................✓........
+
+  ──────────────────────────────────────────────────────────────────── Laravel
+    FIXED   .................................... 47 files, 1 style issue fixed
+  ✓ tests/Feature/Contingent/Foundation/ContingentFoundationTest.php fully_qu…

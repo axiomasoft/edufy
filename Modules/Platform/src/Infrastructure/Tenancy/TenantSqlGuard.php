@@ -7,6 +7,7 @@ namespace Platform\Infrastructure\Tenancy;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Migrations\Migration;
 use LogicException;
 use Platform\Contracts\TenantContext;
 use Platform\Infrastructure\Audit\AuditRepository;
@@ -21,9 +22,20 @@ final class TenantSqlGuard
 {
     private bool $inspecting = false;
 
+    /** @param list<mixed> $bindings */
     public function check(string $sql, array $bindings, Connection $connection): void
     {
-        $sql = preg_replace('/\/\*.*?\*\/|--[^\r\n]*/s', '', $sql);
+        $sql = preg_replace('/\/\*.*?\*\/|--[^\r\n]*/s', '', $sql) ?? $sql;
+        if ($sql === 'UPDATE idt_enrollment_leaves AS l SET school_id = e.school_id FROM idt_school_enrollments AS e WHERE e.id = l.enrollment_id') {
+            foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
+                $class = $frame['class'] ?? '';
+                if (is_subclass_of($class, Migration::class)
+                    && ($frame['function']) === 'up'
+                    && (new \ReflectionClass($class))->getFileName() === base_path('Modules/Contingent/database/migrations/2026_09_14_060103_add_school_id_and_open_episode_unique_to_idt_enrollment_leaves.php')) {
+                    return;
+                }
+            }
+        }
 
         if ($this->inspecting || $connection->pretending() || ! preg_match('/^\s*(select|with|insert|update|delete)\b/i', $sql)) {
             return;
@@ -38,13 +50,13 @@ final class TenantSqlGuard
             if ($table === 'domain_event_outbox' && app(TenantContext::class)->isPlatform()) {
                 foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
                     // Обработчик/afterCommit callback не наследуют право relay читать все школы.
-                    if (($frame['class'] ?? '') === InboxDeduplicator::class && ($frame['function'] ?? '') === 'process') {
+                    if (($frame['class'] ?? '') === InboxDeduplicator::class && ($frame['function']) === 'process') {
                         break;
                     }
                     if (($frame['class'] ?? '') === OutboxRelay::class
-                        && in_array($frame['function'] ?? '', ['sweep', 'deliver', 'acknowledge', 'fail', 'failLocked'], true)
+                        && in_array($frame['function'], ['sweep', 'deliver', 'acknowledge', 'fail', 'failLocked'], true)
                         || ($frame['class'] ?? '') === DeadLetterStore::class
-                        && in_array($frame['function'] ?? '', ['replay', 'acknowledge', 'alertOverdue'], true)) {
+                        && in_array($frame['function'], ['replay', 'acknowledge', 'alertOverdue'], true)) {
                         continue 2;
                     }
                 }
@@ -53,12 +65,12 @@ final class TenantSqlGuard
             if (app(TenantContext::class)->isPlatform()) {
                 foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
                     if (($frame['class'] ?? '') === 'Files\\Infrastructure\\Lifecycle\\FileRetentionPolicy'
-                        && ($frame['function'] ?? '') === 'schoolIds'
+                        && ($frame['function']) === 'schoolIds'
                         && $sql === 'SELECT DISTINCT school_id FROM att_files WHERE school_id IS NOT NULL ORDER BY school_id') {
                         continue 2;
                     }
                     if (($frame['class'] ?? '') === 'Platform\\Infrastructure\\Lifecycle\\PartitionRetentionRepository'
-                        && in_array($frame['function'] ?? '', ['groups', 'accountGroups'], true)
+                        && in_array($frame['function'], ['groups', 'accountGroups'], true)
                         && preg_match('/^SELECT .* FROM "[a-z_][a-z0-9_]*" GROUP BY /', $sql)) {
                         continue 2;
                     }
@@ -88,14 +100,20 @@ final class TenantSqlGuard
                 }
             }
 
+            if ($table === 'idt_student_transfers') {
+                $this->checkTransfer(sql: $sql, bindings: $bindings);
+
+                continue;
+            }
+
             if (! $schoolTable) {
-                if (in_array($table, ['idt_enrollment_leaves', 'org_school_event_participants', 'idt_student_transfers'], true)) {
+                if (in_array($table, ['org_school_event_participants'], true)) {
                     $tenant = app(TenantContext::class);
                     if ($tenant->schoolId() === null) {
                         throw new LogicException('Related-school SQL requires a school.');
                     }
                     if (! preg_match('/^\s*insert/i', $sql)) {
-                        if (preg_match("/\\b(or|union|with)\\b|'/i", $sql)) {
+                        if (preg_match("/\b(or|union|with)\b|'/i", $sql)) {
                             throw new LogicException('Ambiguous related-school SQL requires an owning repository.');
                         }
                         preg_match_all('/\b(?:from|join|update)\s+"?'.preg_quote($table, '/').'"?\b/i', $sql, $relatedOccurrences);
@@ -107,19 +125,11 @@ final class TenantSqlGuard
                     $relatedBuilder = false;
                     foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
                         $relatedBuilder = $relatedBuilder || ($frame['class'] ?? '') === Builder::class;
-                        $modelWrite = $modelWrite || ($frame['class'] ?? '') === Model::class && in_array($frame['function'] ?? '', ['performInsert', 'performUpdate', 'performDeleteOnModel'], true);
+                        $modelWrite = $modelWrite || ($frame['class'] ?? '') === Model::class && in_array($frame['function'], ['performInsert', 'performUpdate', 'performDeleteOnModel'], true);
                     }
-                    $childFilter = match ($table) {
-                        'idt_enrollment_leaves' => '/"idt_enrollment_leaves"\."enrollment_id" in \(select "id" from "idt_school_enrollments"/i',
-                        'org_school_event_participants' => '/"org_school_event_participants"\."event_id" in \(select "id" from "org_school_events"/i',
-                        default => '/"idt_student_transfers"\."from_school_id" = \?/i',
-                    };
+                    $childFilter = '/"org_school_event_participants"\."event_id" in \(select "id" from "org_school_events"/i';
                     if (! $relatedBuilder && ! $modelWrite || (! $modelWrite && ! preg_match('/^\s*insert/i', $sql) && ! preg_match($childFilter, $sql))) {
                         throw new LogicException('Raw related-school access outside scoped models is forbidden.');
-                    }
-                    if ($table === 'idt_student_transfers' && ! $modelWrite && ! preg_match('/^\s*insert/i', $sql)) {
-                        preg_match($childFilter, $sql, $predicate, PREG_OFFSET_CAPTURE);
-                        $tenant->assertSchool($bindings[substr_count(substr($sql, 0, $predicate[0][1]), '?')] ?? null);
                     }
 
                 }
@@ -131,7 +141,7 @@ final class TenantSqlGuard
             // аккаунта/его детей. Не даёт чтения контингента или выбора школы по умолчанию.
             foreach (debug_backtrace() as $frame) {
                 if (($frame['class'] ?? '') !== 'Contingent\\Infrastructure\\SchoolMembershipEloquentReader'
-                    || ($frame['function'] ?? '') !== 'schoolIds') {
+                    || ($frame['function']) !== 'schoolIds') {
                     continue;
                 }
                 $userId = $frame['args'][0] ?? null;
@@ -166,10 +176,10 @@ final class TenantSqlGuard
 
             foreach ($frames as $frame) {
                 $class = $frame['class'] ?? '';
-                $method = $frame['function'] ?? '';
+                $method = $frame['function'];
                 $eloquent = $eloquent || $class === Builder::class || $class === Model::class;
                 $owner = $owner || ($class === AuditRepository::class && $method === 'write')
-                    || ($class === NamedStateMachine::class && $method === 'writeStatus');
+                    || ($class === NamedStateMachine::class && in_array($method, ['writeStatus', 'writeState'], true));
             }
 
             if (! $eloquent && ! $owner) {
@@ -229,5 +239,51 @@ final class TenantSqlGuard
                 throw new LogicException('AuditLog — append-only; raw UPDATE/DELETE запрещены.');
             }
         }
+    }
+
+    /** @param list<mixed> $bindings */
+    private function checkTransfer(string $sql, array $bindings): void
+    {
+        $tenant = app(TenantContext::class);
+        $school = $tenant->schoolId();
+        if ($school === null) {
+            throw new LogicException('Transfer SQL requires an explicit school.');
+        }
+        $eloquent = false;
+        foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
+            $eloquent = $eloquent || in_array($frame['class'] ?? '', [Builder::class, Model::class], true)
+                || (($frame['class'] ?? '') === NamedStateMachine::class && in_array($frame['function'], ['writeStatus', 'writeState'], true));
+        }
+        if (! $eloquent) {
+            throw new LogicException('Raw transfer access is forbidden.');
+        }
+        if (preg_match('/^\s*insert/i', $sql)) {
+            if (! preg_match('/^insert into "idt_student_transfers" \((.*?)\) values (.*)$/is', $sql, $insert)) {
+                throw new LogicException('Transfer insert requires bound VALUES.');
+            }
+            $columns = array_map(fn (string $column): string => trim($column, ' "'), explode(',', $insert[1]));
+            $from = array_search('from_school_id', $columns, true);
+            $to = array_search('to_school_id', $columns, true);
+            foreach (array_chunk($bindings, count($columns)) as $row) {
+                if (($from === false || ($row[$from] ?? null) !== $school) && ($to === false || ($row[$to] ?? null) !== $school)) {
+                    throw new LogicException('Transfer insert is outside both schools.');
+                }
+            }
+
+            return;
+        }
+        $pattern = '/\("idt_student_transfers"\."from_school_id" = \? or "idt_student_transfers"\."to_school_id" = \?\)/i';
+        if (preg_match_all($pattern, $sql, $predicates, PREG_OFFSET_CAPTURE) !== 1) {
+            throw new LogicException('Transfer requires its exact two-school scope.');
+        }
+        $remaining = preg_replace($pattern, '', $sql);
+        preg_match_all('/\b(?:from|join|update)\s+"?idt_student_transfers"?/i', $sql, $occurrences);
+        if (count($occurrences[0]) !== 1 || preg_match("/\b(or|union|with)\b|'/i", $remaining)) {
+            throw new LogicException('Ambiguous transfer SQL is forbidden.');
+        }
+        $offset = $predicates[0][0][1];
+        $binding = substr_count(substr($sql, 0, $offset), '?');
+        $tenant->assertSchool($bindings[$binding] ?? null);
+        $tenant->assertSchool($bindings[$binding + 1] ?? null);
     }
 }

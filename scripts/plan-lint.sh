@@ -18,7 +18,8 @@
 #
 #   1. $SWISSKNIFEMAN_HOME/packages/task/scripts/plan-lint.py — явное указание окружения,
 #      побеждает БЕЗУСЛОВНО (это и есть проверяемый сигнал намерения оператора);
-#   2. иначе среди всех существующих кандидатов — плагин-копий
+#   2. установленный и включённый native Task из Codex inventory;
+#   3. иначе среди всех существующих кандидатов — плагин-копий
 #      ~/.claude/plugins/cache/swissknifeman/task/*/scripts/plan-lint.py и исходника по
 #      конвенции топологии ~/projects/packages/swissknifeman/packages/task/… — выбирается
 #      та, чей ДВИЖОК `<корень пакета>/lib/task/plan_lint.py` имеет наибольший mtime.
@@ -28,7 +29,7 @@
 #
 # Аргументы пробрасываются как есть (--json, --conflicts, --baseline, --gate).
 # Диагностика выбора: `PLAN_LINT_VERBOSE=1 bash scripts/plan-lint.sh …` печатает на stderr
-# выбранного кандидата и mtime его движка — без этого деградация гейта снова стала бы молчаливой.
+# выбранного кандидата (для fallback — mtime движка).
 # Коды возврата: код линтера; 2 — линтер не найден (диагностика на stderr).
 
 set -euo pipefail
@@ -59,7 +60,27 @@ if [[ -n "${SWISSKNIFEMAN_HOME:-}" ]]; then
   fi
 fi
 
-# 2. Остальные кандидаты — сравниваются по mtime движка.
+# 2. Native Codex: версия из installed inventory, без выбора старой копии по mtime.
+if command -v codex >/dev/null 2>&1; then
+  native_copy="$(codex plugin list --json 2>/dev/null | python3 -c '
+import json, pathlib, sys
+try:
+    inventory = json.load(sys.stdin)
+except (ValueError, OSError):
+    sys.exit(0)
+plugins = [p for p in inventory.get("installed", []) if p.get("pluginId") == "task@swissknifeman" and p.get("enabled") and p.get("installed")]
+if len(plugins) == 1:
+    version = plugins[0].get("version", "")
+    if version and all(c.isdigit() or c == "." for c in version):
+        print(pathlib.Path.home() / ".codex/plugins/cache/swissknifeman/task" / version / "scripts/plan-lint.py")
+' || true)"
+  if [[ -n "$native_copy" && -f "$native_copy" && -f "$(engine_of "$native_copy")" ]]; then
+    [[ -n "${PLAN_LINT_VERBOSE:-}" ]] && echo "plan-lint: native Codex inventory → $native_copy" >&2
+    exec python3 "$native_copy" "$@"
+  fi
+fi
+
+# 3. Совместимый fallback — сравнение по mtime движка.
 #    Исходник идёт ПЕРВЫМ в списке: при равном mtime `>` не сработает и победит он.
 pool=("$HOME/projects/packages/swissknifeman/packages/task/scripts/plan-lint.py")
 while IFS= read -r plugin_copy; do

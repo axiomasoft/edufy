@@ -33,3 +33,5 @@ Thumbs.db
 .serena
 .swissknifeman-codex-links.json
 .swissknife
+/.agents/plugins/
+/.agents/.swissknifeman-codex-links.json

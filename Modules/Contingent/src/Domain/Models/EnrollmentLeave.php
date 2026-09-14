@@ -9,20 +9,24 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Platform\Contracts\PersonalData;
-use Platform\Domain\Models\BelongsToRelatedSchool;
+use Platform\Domain\Models\BelongsToSchool;
 
+/**
+ * @property string $id
+ * @property string $school_id
+ * @property string $enrollment_id
+ * @property Carbon $starts_at
+ * @property Carbon|null $planned_until
+ * @property Carbon|null $ended_at
+ */
 #[PersonalData(subject: 'enrollment_id')]
 #[Table(name: 'idt_enrollment_leaves')]
 final class EnrollmentLeave extends Model
 {
     /** @use HasFactory<EnrollmentLeaveFactory> */
-    use BelongsToRelatedSchool, HasFactory, HasUuids;
-
-    protected static function schoolRelation(): array
-    {
-        return ['enrollment_id', SchoolEnrollment::class];
-    }
+    use BelongsToSchool, HasEnrollmentWritePath, HasFactory, HasUuids;
 
     protected $guarded = [];
 

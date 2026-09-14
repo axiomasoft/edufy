@@ -1,0 +1,11 @@
+{
+  "model_class": "frontier",
+  "effort": "high",
+  "source": "provider-thread-state",
+  "ts": "2026-09-14T12:55:04Z",
+  "model": "gpt-5.6-sol",
+  "thread_id": "01a09fed-1c42-7ff3-9f3d-d706e257a7f5",
+  "source_version": "codex-turn-context-v1",
+  "cwd": "/home/vostrikov/projects/edufy",
+  "invocation": "$ task:plan-run 2026.08.06-EDUFY-BUILD P6.1"
+}

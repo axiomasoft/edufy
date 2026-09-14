@@ -8,6 +8,11 @@ use Illuminate\Database\Eloquent\Builder;
 use LogicException;
 use Platform\Contracts\TenantContext;
 
+/**
+ * @template TModel of \Illuminate\Database\Eloquent\Model
+ *
+ * @extends Builder<TModel>
+ */
 class SchoolQueryBuilder extends Builder
 {
     public function update(array $values)

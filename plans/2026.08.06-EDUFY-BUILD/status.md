@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-14
-inputs_sha256: a8d03af61a1fbd9c833a56f4dd148f8a14e3c2f8b7ef2931b043c9f9c8eed2ec
+inputs_sha256: 5d465d102de059619ccf7a137c46fac11c04808ac45d0afd4c39370b35ee1506
 generated_by: task plan-views status
 -->
 
@@ -34,8 +34,8 @@ generated_by: task plan-views status
 | P2 | W1 + WD-1: identity, двухзерновые членства, инвариант-слой первым | 6/6 | 🟢 Done |
 | P3 | W2: расписание `sch_` + материализация сетки | 4/4 | 🟢 Done |
 | P4 | W3: журнал/ДЗ-поток `jrn_` | 6/6 | 🟢 Done |
-| P5 | W4: файлы `att_` + уведомления `ntf_` + erasure | 2/6 | 🟡 In progress |
-| P6 | Координаторы переходов (FSM-02/04/05/07/08/09/10) + верификация учителя FSM-20 | 0/7 | ⬜ Not started |
+| P5 | W4: файлы `att_` + уведомления `ntf_` + erasure | 3/6 | 🟡 In progress |
+| P6 | Координаторы переходов (FSM-02/04/05/07/08/09/10) + верификация учителя FSM-20 | 1/7 | 🟡 In progress |
 | P7 | WD-2: секции first-class `org_club*` + FSM-06 | 0/5 | ⬜ Not started |
 | P8 | W7: AI-ядро — реестр агентов, `ai_tasks` lifecycle, `homework_check` | 0/7 | ⬜ Not started |
 | P9 | W8: биллинг AI-кредитов — ledger, резервация, реконсиляция | 0/7 | ⬜ Not started |
@@ -181,16 +181,16 @@ generated_by: task plan-views status
 |:--|:--|:--|:--|
 | P5.1 | Файлы `att_`: единый контур — скан, видимость, investigation hold, tombstone | 🟠 Done with deviations | 2026-09-14 |
 | P5.2 | Уведомления `ntf_`: целевая схема, резолвер доставки, структурный кризис-пол | 🟢 Done | 2026-09-14 |
-| P5.3 | Подписчики доменных событий + дайджест с детерминированным джиттером | ⬜ Not started | — |
-| P5.4 | Retention: реестр обработчиков, detach-drop и tombstone, конечные дефолты и пол | ⬜ Not started | — |
+| P5.3 | Подписчики доменных событий + дайджест с детерминированным джиттером | ⬜ Not started | 2026-09-14 |
+| P5.4 | Retention: реестр обработчиков, detach-drop и tombstone, конечные дефолты и пол | ⬜ Not started | 2026-09-14 |
 | P5.5 | Erasure: заявка, оркестратор, полнота обхода контуров, person-level AI | 🟢 Done | 2026-09-14 |
-| P5.6 | Инвариантный слой 54–58: детектор-запросы, негатив-ритуал, контракт-тесты | ⬜ Not started | — |
+| P5.6 | Инвариантный слой 54–58: детектор-запросы, негатив-ритуал, контракт-тесты | 🟢 Done | 2026-09-14 |
 
 ## Phase P6
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P6.1 | Фундамент переходов: координатор-таблицы, enum'ы, единственный write-путь, рантайм машин и события | ⬜ Not started | — |
+| P6.1 | Фундамент переходов: координатор-таблицы, enum'ы, единственный write-путь, рантайм машин и события | 🟢 Done | 2026-09-14 |
 | P6.2 | Документы движения контингента: приказы, личное дело, ГИА/аттестат, условный перевод (гейт P0.7) | ⬜ Not started | — |
 | P6.3 | FSM-04 выбытие + FSM-05 внутришкольный перевод (две машины) | ⬜ Not started | — |
 | P6.4 | FSM-02 межшкольный перевод + FSM-07 маршрутизация переезда | ⬜ Not started | — |
@@ -394,9 +394,35 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-14 | gpt-5.6-terra/high | plan-run · closed-deviations · note сокращена; полный текст: journal.jsonl:140 |
 | 2026-09-14 | gpt-5.6-terra/high | plan-run · in-progress · — |
 | 2026-09-14 | gpt-5.6-terra/high | plan-run · closed-green · P5.2 implemented and validated; full Pint reports 30 pre-existing violations outside this slice. |
+| 2026-09-14 | gpt-5.6-terra/high | plan-run · in-progress · — |
+| 2026-09-14 | gpt-5.6-terra/high | plan-run · no-op · Provider-attested route/run binding; P5.3 execution started. |
+| 2026-09-14 | gpt-5.6-terra/high | plan-run · no-op · Escalation: P5.3 Files omit producer event registries required to dispatch listeners. lesson.* and homework.issued lack recipient IDs; a public reader contract is absent and direct jrn_* reads are prohibited. No product write. |
+| 2026-09-14 | gpt-5.6-terra/high | plan-run · no-op · Owner authorized the necessary P5.3 scope expansion. Added producer registry subscriptions and narrow Identity/Journal public audience contracts; Notifications does not read jrn_* directly. |
+| 2026-09-14 | gpt-5.6-terra/high | plan-run · no-op · Metadata repair for P5.2 terminal projection: original green close used both permitted boundaries.\nwrite-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-14 | gpt-5.6-terra/high | plan-run · no-op · Metadata repair for P5.2 terminal projection: original green close used both permitted boundaries.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-14 | gpt-5.6-terra/high | plan-run · closed-green · P5.3 delivered: data-driven event routing via inbox relay, public recipient readers and D48 visibility; tenant-safe idempotent digest. 12 tests / 52 assertions GREEN.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-14 | gpt-5.6-sol/high | plan-run · in-progress · — |
+| 2026-09-14 | gpt-5.6-sol/high | plan-run · in-progress · Provider route привязан к durable run. |
+| 2026-09-14 | gpt-5.6-sol/high | plan-run · decision-pending · NO-GO: P0.12 не назначил privacy.att_retention_days; D59 запрещает самовольный дефолт. Ожидание решения владельца; artifacts/P5.4-preflight/report.md. |
+| 2026-09-14 | gpt-5.6-sol/high | plan-run · closed-green · Retention delivered; 14/79 tests GREEN, physical bytes/partitions verified. artifacts/P5.4-retention-implementation.md.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-14 | gpt-5.6-sol/high | plan-run · in-progress · Closure-only repair: pre-existing D243 prose used an unsupported spec field. Move unchanged decision under Intent; previous terminal remains append-only. Product execution and GREEN validation are reused. |
+| 2026-09-14 | gpt-5.6-sol/high | plan-run · closed-green · Retention delivered; 14/79 GREEN, physical bytes/partitions verified. artifacts/P5.4-retention-implementation.md.
+write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-14 | gpt-5.6-sol/high | plan-run · in-progress · — |
 | 2026-09-14 | gpt-5.6-sol/high | plan-run · in-progress · — |
 | 2026-09-14 | gpt-5.6-sol/high | plan-run · closed-green · P5.5: заявка/SLA, полный отчёт, аудит, tombstone/holds, anonymize/deactivate и retain. Feature 24/158, Arch 4/101, negative RED, DDL и ревью GREEN. Будущие AI-контуры — владельцам. Отчёт: artifacts/P5.5-execution/report.md.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-14 | gpt-5.6-terra/high | plan-run · in-progress · — |
+| 2026-09-14 | gpt-5.6-terra/high | plan-run · closed-green · P5.6: семь детекторов, Inv54–58/C-10/C-4 доказательства и bounded-read repair GREEN. report.md.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-14 | gpt-5.6-sol/high | plan-run · decision-pending · P6.1 preflight: design-required по frozen acceptance/runtime Files; proposal artifacts/P6.1-preflight/P6.1.proposed.patch. Product attempt не начат; waiting-owner. |
+| 2026-09-14 | gpt-5.6-sol/high | plan-run · in-progress · — |
+| 2026-09-14 | gpt-5.6-sol/high | plan-run · local-repair · D244: продолжение в той же сессии; inline-коррекция фундамента вместо недоказанного design-required. |
+| 2026-09-14 | gpt-5.6-sol/high | plan-run · closed-green · D244: P6.1 выполнен inline в той же сессии; 9 операций, 8 топологий/52 ребра, 9 событий/9 routes/3 категории; foundation 14/134, review APPROVE. Task/Core native 0.16.2. pre_mutation: allow · pre_final: allow. |
+| 2026-09-14 | gpt-5.6-sol/high | plan-run · no-op · Closure metadata correction: both verified allow codes retain their original evidence; print the exact required prefix.
 write-site: pre_mutation: allow · pre_final: allow |
 
 ## Owner Gates

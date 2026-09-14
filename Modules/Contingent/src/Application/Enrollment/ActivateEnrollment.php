@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Contingent\Application\Enrollment;
 
 use Contingent\Contracts\EnrollmentData;
-use Contingent\Contracts\EnrollmentService;
 use Contingent\Domain\Enums\EnrollmentEntryBasis;
 use Contingent\Domain\Events\Enrolled;
 use Contingent\Domain\Models\SchoolEnrollment;
@@ -15,7 +14,7 @@ use Platform\Contracts\EventRegistry;
 use Platform\Contracts\StateMachinePort;
 use Platform\Contracts\TenantContext;
 
-final readonly class ActivateEnrollment implements EnrollmentService
+final readonly class ActivateEnrollment
 {
     public function __construct(private StateMachinePort $machines, private EventBus $events, private EventRegistry $registry, private TenantContext $tenant) {}
 

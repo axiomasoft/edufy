@@ -43,8 +43,12 @@ trait BelongsToSchool
         return $this;
     }
 
+    /** @return SchoolQueryBuilder<static> */
     public function newEloquentBuilder($query): SchoolQueryBuilder
     {
-        return new SchoolQueryBuilder($query);
+        /** @var SchoolQueryBuilder<static> $builder */
+        $builder = new SchoolQueryBuilder($query);
+
+        return $builder;
     }
 }

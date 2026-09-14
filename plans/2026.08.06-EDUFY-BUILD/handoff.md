@@ -1,32 +1,31 @@
-# HANDOFF — 2026-09-14 — after P5.6
+# HANDOFF — 2026-09-14 — after P6.1
+
+**Next:** waiting: запрошенный solo P6.1 завершён; следующий самостоятельный item — task:plan-run 2026.08.06-EDUFY-BUILD P6.2
 
 ```session-continuity-decision/v1
-{"outcome": "waiting-owner", "reason": "owner-wait", "evidence": ["batch:a9b94b14d56657ce14f959bdf05689717fce550cd5d2de6c68189f41dd6f3566", "loaded-inputs:reusable", "cold-start-cost:1"], "runnable": false, "schema_version": "session-continuity-decision/v1"}
+{"outcome": "waiting-owner", "reason": "owner-wait", "evidence": ["batch:dc6193c9f996e6e45b7f2d553b8423f070b1d8332b6f7fe7ba34c3493c0eed2f", "loaded-inputs:reusable", "cold-start-cost:0"], "runnable": false, "schema_version": "session-continuity-decision/v1"}
 ```
-
-**Next:** waiting: после решения владельца по artifacts/P6.1-preflight/P6.1.proposed.patch; run-items: task:plan-run 2026.08.06-EDUFY-BUILD P6.1
 
 | Параметр | Значение |
 |:--|:--|
-| Batch | solo P6.1 |
-| Model | gpt-5.6-sol |
+| Batch | solo P6.2 |
+| Model | gpt-5.6-terra |
 | Thinking | high |
 | Context | waiting-owner |
-| Суть | Согласовать конкретную поправку приёмки и runtime Files P6.1; затем выполнить этот item. |
+| Суть | Документы движения контингента по принятому P0.7; P6.1 уже закрыт. |
 
 **Native Codex command:**
 
 ```bash
-# НЕ раньше: явного решения владельца по P6.1.proposed.patch
-codex -C /home/vostrikov/projects/edufy -m gpt-5.6-sol -c 'model_reasoning_effort="high"' -a never -s danger-full-access '$ task:plan-run 2026.08.06-EDUFY-BUILD P6.1'
+codex -C /home/vostrikov/projects/edufy -m gpt-5.6-terra -c 'model_reasoning_effort="high"' -a never -s danger-full-access '$ task:plan-run 2026.08.06-EDUFY-BUILD P6.2'
 ```
 
-**Done:** P5.6 остаётся закрыт. P6.1: route/context/batch preflight выполнен; mAInd connected, PostgreSQL healthy, carry-forward GREEN. Продуктовая реализация P6.1 не начата.
+**Done:** P6.1 закрыт GREEN в той же сессии; девять операций, восемь деклараций топологии, девять событий/routes, tenancy и named single-write path. Foundation 14/134, integration и HIGH-review GREEN. Native Task/Core 0.16.2. Отдельный дизайн не нужен, D244.
 
-**Remaining:** Решение владельца по P6.1.proposed.patch; owning D#, обновление согласованного ТЗ и bundle; затем продуктовая реализация и PostgreSQL-проверки P6.1.
+**Remaining:** P6.2 — носители документов и задолженности, затем потребляющие процессы P6.3–P6.6 и инварианты P6.7. Они вне запрошенного solo P6.1.
 
-**Open risks:** Frozen acceptance требует consumers из исключённых P6.3–P6.6; существующий status-only runtime и tenancy/single-write guards требуют файлов вне Files. Исполнимые process machines не подменяются разрешающими placeholders.
+**Open risks:** Supplemental max PHPStan RED (95 диагностик в проверенных путях); чистый checkout чужой незакоммиченной P5-базы не проверялся. Чужой P13.1 lint error сохранён, новых ERROR 0.
 
-**Sources of truth:** phases/P6/P6.1.md · artifacts/P6.1-preflight/report.md · artifacts/P6.1-preflight/repair-decision.json · artifacts/P6.1-preflight/repair-verdict.json · artifacts/P6.1-preflight/checkpoint.json · journal.jsonl.
+**Sources of truth:** phases/P6/P6.1.state.md · artifacts/P6.1-execution/report.md · artifacts/P6.1-execution/completed-checkpoint.json · decisions/D244-p61-inline-foundation.md · journal.jsonl.
 
-**Workarounds/Deferred/Open questions:** workarounds: —; deferred: процессы P6.3–P6.6 по прежней границе; open_questions: принять foundation-only поправку или явно перенести runtime/consumer acceptance в процессные items. Чужой dirty baseline сохранён.
+**Workarounds/Deferred/Open questions:** workarounds: —; deferred: production-процессы P6.3–P6.6, носители P6.2, канон P0.15 по прежней границе; open_questions: — для закрытого P6.1. Notifications-дельта сохранена отдельным patch поверх чужой untracked P5-базы, уже применена в рабочем дереве.

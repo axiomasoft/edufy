@@ -9,7 +9,7 @@ use Closure;
 interface StateMachinePort
 {
     /** @param list<NamedTransition> $edges $modelClass — имя носителя владельца, не Model/Builder через порт. */
-    public function register(string $subjectType, string $modelClass, array $edges): void;
+    public function register(string $subjectType, string $modelClass, array $edges, ?NamedStateCarrier $carrier = null): void;
 
     /** Фабрика разрешает текущие scoped зависимости при исполнении, не при boot. */
     public function registerCreation(string $subjectType, string $edge, Closure $transitionFactory): void;

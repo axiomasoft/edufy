@@ -12,16 +12,16 @@ final readonly class StateMachineSqlGuard
 
     public function check(string $sql): void
     {
-        $sql = preg_replace('/\/\*.*?\*\/|--[^\r\n]*/s', '', $sql);
+        $sql = preg_replace('/\/\*.*?\*\/|--[^\r\n]*/s', '', $sql) ?? $sql;
 
         foreach ($this->registry->tables() as $table) {
             if (! preg_match('/\bupdate\s+(?:only\s+)?(?:"?\w+"?\.)?"?'.preg_quote($table, '/').'"?(?:\s+(?:as\s+)?"?[a-z_][a-z0-9_]*"?)?\s+set\s+(.*?)(?:\bwhere\b|$)/is', $sql, $match)
-                || ! preg_match('/\bstatus\b/i', $match[1])) {
+                || ! preg_match('/\b('.implode('|', $this->registry->fields($table)).')\b/i', $match[1])) {
                 continue;
             }
 
             foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
-                if (($frame['class'] ?? null) === NamedStateMachine::class && ($frame['function'] ?? null) === 'writeStatus') {
+                if (($frame['class'] ?? null) === NamedStateMachine::class && in_array($frame['function'], ['writeStatus', 'writeState'], true)) {
                     return;
                 }
             }

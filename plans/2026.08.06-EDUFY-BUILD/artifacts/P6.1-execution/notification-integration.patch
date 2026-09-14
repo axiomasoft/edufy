@@ -1,0 +1,31 @@
+diff --git a/Modules/Notifications/resources/event-routing.php b/Modules/Notifications/resources/event-routing.php
+--- a/Modules/Notifications/resources/event-routing.php
++++ b/Modules/Notifications/resources/event-routing.php
+@@ -11,4 +11,13 @@
+     'journal.absence.marked' => ['category' => 'attendance', 'audience' => 'student'],
+     'journal.homework.issued' => ['category' => 'homework', 'audience' => 'assignment'],
+     'journal.homework.returned' => ['category' => 'homework', 'audience' => 'student'],
++    'contingent.school_enrollment.closed' => ['category' => 'enrollment', 'audience' => 'student'],
++    'contingent.school_enrollment.opened' => ['category' => 'enrollment', 'audience' => 'student'],
++    'contingent.transfer.completed' => ['category' => 'enrollment', 'audience' => 'student'],
++    'contingent.class_enrollment.reassigned' => ['category' => 'schedule', 'audience' => 'student'],
++    'contingent.leave.granted' => ['category' => 'enrollment', 'audience' => 'student'],
++    'contingent.leave.returned' => ['category' => 'enrollment', 'audience' => 'student'],
++    'contingent.promotion.applied' => ['category' => 'enrollment', 'audience' => 'student'],
++    'contingent.education_form.changed' => ['category' => 'enrollment', 'audience' => 'student'],
++    'contingent.staff_verification.resolved' => ['category' => 'moderation', 'audience' => 'user'],
+ ];
+diff --git a/Modules/Notifications/src/Application/Routing/ResolveRecipients.php b/Modules/Notifications/src/Application/Routing/ResolveRecipients.php
+--- a/Modules/Notifications/src/Application/Routing/ResolveRecipients.php
++++ b/Modules/Notifications/src/Application/Routing/ResolveRecipients.php
+@@ -24,6 +24,10 @@
+      */
+     public function resolve(EventEnvelopeData $event, array $route): array
+     {
++        if ($route['audience'] === 'user') {
++            return User::query()->whereKey($this->requiredPayload($event, 'user_id'))->get()->all();
++        }
++
+         $studentIds = match ($route['audience']) {
+             'student' => [$this->requiredPayload($event, 'student_id')],
+             'lesson' => $this->audience->studentsForLesson(sessionId: $this->requiredPayload($event, 'session_id')),

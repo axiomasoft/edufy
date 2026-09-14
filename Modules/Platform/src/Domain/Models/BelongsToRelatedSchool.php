@@ -66,9 +66,13 @@ trait BelongsToRelatedSchool
         }
     }
 
+    /** @return RelatedSchoolQueryBuilder<static> */
     public function newEloquentBuilder($query): RelatedSchoolQueryBuilder
     {
-        return new RelatedSchoolQueryBuilder($query);
+        /** @var RelatedSchoolQueryBuilder<static> $builder */
+        $builder = new RelatedSchoolQueryBuilder($query);
+
+        return $builder;
     }
 
     public function fresh($with = [])

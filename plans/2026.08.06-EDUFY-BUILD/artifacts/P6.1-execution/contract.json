@@ -1,0 +1,315 @@
+{
+  "schema_version": "task-contract/v1",
+  "contract_id": "2026.08.06-edufy-build-p6-1",
+  "version": {
+    "revision": 1,
+    "content_hash": "6d42899c6753adff1d62f7449a95f7167195c4b35bd46abc2053f8a09b53a0d3",
+    "supersedes": null
+  },
+  "goal": {
+    "outcome": "Положить общую опору восьми процессов: миграции трёх координатор-таблиц §3.17 с\n`school_id`, CHECK-доменами и индексами; три PHP-enum'а статусов; partial-unique открытого эпизода\nотпуска; расширение `Contingent\\Contracts\\EnrollmentService` до полного набора операций close/open\nобоих зёрен, эпизодов отпуска и смены формы; рантайм машин на `StateMachinePort` (регистрация\nтопологий, слои Guard/Policy/Action, единственный путь записи статуса); конверты доменных событий\nпереходов и строки реестра маршрутизации `ntf_`.",
+    "non_goals": [
+      "сами машины восьми процессов (P6.3–P6.6 — здесь только рантайм и регистрация\nтопологий)",
+      "`idt_school_enrollments`, `idt_student_transfers`, `idt_enrollment_leaves` и шесть\nenum'ов членства (создаёт **P2.2**)",
+      "ребро `enrollment.activate` (P2.5)",
+      "носители приказов/ГИА/\nаттестата (P6.2)",
+      "подписчики уведомлений и драйверы каналов (P5.2/P5.3 — фаза только дописывает\nстроки реестра)",
+      "инвариант-тесты и детекторы (P6.7)",
+      "правка каталога enum'ов §4 и значений §3.17 в\nканоне (**P0.15** — фаза фиксирует расхождения)",
+      "выбор владельца `org_class_transfers` (вердикт\nP0.9 — item его ЧИТАЕТ)."
+    ]
+  },
+  "must": [
+    {
+      "id": "M1",
+      "requirement": "(1) миграции координаторов §3.17 дословно: `idt_student_expulsions`\n(`student_id`, `school_id`, `enrollment_id`, `status`, `basis_hint`, `initiated_by`, `reason?`,\n`requested_at`, `resolved_at?`, ts), `org_class_transfers` (`student_id`, `from_class_id`,\n`to_class_id`, `status`, `initiated_by`, `reason?`, `requested_at`, `resolved_at?`, ts **+ денорм\n`school_id`**), `idt_staff_verifications` (`school_staff_id`, `status`, `request_id?`, `case_id?`,\n`reviewed_by?`, `review_notes?`, `resolved_at?`, `reused_from_verification_id?`, `documents jsonb?`,\nts **+ денорм `school_id`**) с partial unique `(school_staff_id) WHERE status NOT IN ('approved',\n'rejected','withdrawn')`",
+      "source_ref": "phases/P6.md:19"
+    },
+    {
+      "id": "M2",
+      "requirement": "индексы под запросы очередей (`(school_id, status)`, `(student_id)`)",
+      "source_ref": "phases/P6.md:19"
+    },
+    {
+      "id": "M3",
+      "requirement": "(2) **PHP-enum'ы D67**: `ExpulsionStatus` (5 значений FSM-04 §3), `ClassTransferStatus`\n(`requested`/`approved`/**`reassigned`**/`cancelled` — терминал по спеке, не `completed` §3.17),\n`StaffVerificationStatus` (8 значений FSM-20 §3.1) + CHECK-домены с замороженными SQL-литералами и тестом синхронизации enum, по D235",
+      "source_ref": "phases/P6.md:19"
+    },
+    {
+      "id": "M4",
+      "requirement": "(3) **`basis_hint` D68** — значения `EnrollmentExitBasis` минус\n`transfer` под CHECK `basis_hint <> 'transfer'`",
+      "source_ref": "phases/P6.md:19"
+    },
+    {
+      "id": "M5",
+      "requirement": "(4) additive-миграция `idt_enrollment_leaves`:\n`+school_id → org_schools` (D66) с сохранением уже применённых P2.2 partial unique и EXCLUDE (повторно не создаются)",
+      "source_ref": "phases/P6.md:19"
+    },
+    {
+      "id": "M6",
+      "requirement": "(5) tenancy: глобальный\nскоуп на трёх новых моделях и на `idt_enrollment_leaves`",
+      "source_ref": "phases/P6.md:19"
+    },
+    {
+      "id": "M7",
+      "requirement": "`idt_student_transfers` — **зарегистрированное\nисключение** allowlist'а инв. 7 с правилом видимости «`from_school_id` ∨ `to_school_id`» (D66,\nприём D52)",
+      "source_ref": "phases/P6.md:19"
+    },
+    {
+      "id": "M8",
+      "requirement": "(6) **расширение `Contingent\\Contracts\\EnrollmentService`** (D64) операциями\n`closeSchoolEpisode`, `openSchoolEpisode`, `markSchoolStatus`, `closeClassEnrollment`,\n`openClassEnrollment`, `openLeaveEpisode`, `extendLeaveEpisode`, `closeLeaveEpisode`,\n`changeEducationForm` — состав ровно по потребностям Action'ов восьми спек, ни одной операции сверх",
+      "source_ref": "phases/P6.md:19"
+    },
+    {
+      "id": "M9",
+      "requirement": "(7) рантайм машин: регистрация топологий рёбер `<process>.<verb>` в `StateMachinePort`, слои\nGuard/Policy/Action по `00_FSM_PATTERN` §1, композиция машин **только через Action** (§5 паттерна:\nребро машины A инициирует ребро машины B по имени, атомарно в одной транзакции)",
+      "source_ref": "phases/P6.md:19"
+    },
+    {
+      "id": "M10",
+      "requirement": "(8) конверты\nдоменных событий переходов (`Platform\\Contracts\\DomainEvent`, форма имени `<module_short>.<entity>.<verb>`\n— из словаря реестра P1.5 в редакции контракта P0.9) с payload'ом ПО матрице §2.3 (что нужно\nкаждому подписчику)",
+      "source_ref": "phases/P6.md:19"
+    },
+    {
+      "id": "M11",
+      "requirement": "(9) строки реестра маршрутизации `Modules/Notifications/resources/event-routing.php`\nдля категорий `enrollment`/`schedule`/`moderation` (D77 — реестр ДАННЫМИ, сервис `Notifications` не\nправится).",
+      "source_ref": "phases/P6.md:19"
+    }
+  ],
+  "never": [
+    {
+      "id": "N1",
+      "prohibition": "сами машины восьми процессов (P6.3–P6.6 — здесь только рантайм и регистрация\nтопологий)",
+      "source_ref": "phases/P6.md:46"
+    },
+    {
+      "id": "N2",
+      "prohibition": "`idt_school_enrollments`, `idt_student_transfers`, `idt_enrollment_leaves` и шесть\nenum'ов членства (создаёт **P2.2**)",
+      "source_ref": "phases/P6.md:46"
+    },
+    {
+      "id": "N3",
+      "prohibition": "ребро `enrollment.activate` (P2.5)",
+      "source_ref": "phases/P6.md:46"
+    },
+    {
+      "id": "N4",
+      "prohibition": "носители приказов/ГИА/\nаттестата (P6.2)",
+      "source_ref": "phases/P6.md:46"
+    },
+    {
+      "id": "N5",
+      "prohibition": "подписчики уведомлений и драйверы каналов (P5.2/P5.3 — фаза только дописывает\nстроки реестра)",
+      "source_ref": "phases/P6.md:46"
+    },
+    {
+      "id": "N6",
+      "prohibition": "инвариант-тесты и детекторы (P6.7)",
+      "source_ref": "phases/P6.md:46"
+    },
+    {
+      "id": "N7",
+      "prohibition": "правка каталога enum'ов §4 и значений §3.17 в\nканоне (**P0.15** — фаза фиксирует расхождения)",
+      "source_ref": "phases/P6.md:46"
+    },
+    {
+      "id": "N8",
+      "prohibition": "выбор владельца `org_class_transfers` (вердикт\nP0.9 — item его ЧИТАЕТ).",
+      "source_ref": "phases/P6.md:46"
+    }
+  ],
+  "done": {
+    "public_acceptance": [
+      {
+        "id": "A1",
+        "predicate": "три координатор-таблицы с денорм-`school_id`, CHECK-доменами и partial-unique;\nтри PHP-enum'а статусов; partial unique открытого эпизода отпуска; расширенный единственный\nwrite-путь членств; рантайм восьми машин на `StateMachinePort` с зарегистрированными топологиями;\nконверты доменных событий переходов и строки реестра маршрутизации. **Переиспользовано:** состав\nтаблиц — §3.17 канона дословно; паттерн слоёв и именования рёбер — `00_FSM_PATTERN`; порт FSM,\nшина и outbox — P1.4/P1.5; `EnrollmentService` и enum'ы членства — P2.2/P2.5; приём «денорм\n`school_id` ради попадания в arch-тест» — D37/D42; приём «зарегистрированное исключение вместо\nмолчаливой дыры» — D52; реестр маршрутизации ДАННЫМИ — P5.3. **Действительно ново:** три enum'а\nстатусов координаторов (каталог §4 их не содержит), CHECK-домены на них, денорм `school_id` и\nправило видимости строки перевода двум школам, partial unique открытого эпизода отпуска, состав\nрасширенного write-пути, конверты событий переходов.",
+        "scope": "public",
+        "check": "`make test-preflight` — PG-лейн поднят; `make test-artisan ARGS=\"migrate --pretend\"` —\nмиграции применимы; `make test ARGS=\"--testsuite=Feature --filter=ContingentFoundation\"` — зелёный,\nпоимённо: (1) вставка значения статуса вне enum'а отклонена БД (CHECK) на каждой из трёх таблиц;\n(2) второй открытый эпизод отпуска на том же членстве отклонён БД (partial unique), закрытый эпизод\n+ новый — приняты; (3) вторая нетерминальная верификация на том же `school_staff_id` отклонена;\n(4) школа A не видит координаторов школы B; (5) школа C не видит перевод A→B, а школы A и B — видят\n(правило исключения D66); (6) `grep -rn \"idt_school_enrollments\\|idt_student_enrollments\" Modules/Contingent/src/Domain/Fsm Modules/Contingent/src/Domain/Events | wc -l` → `0` (только через\n`EnrollmentService`); (7) прямой `UPDATE status` координатора вне ребра проваливает контракт-тест;\n(8) реестр маршрутизации содержит строку для каждого объявленного события фазы, и тест полноты\n`NotificationCategory` показывает `moderation` покрытой источником;\n`bash scripts/check-carry-forward.sh` — GREEN;\n`bash scripts/plan-lint.sh plans/2026.08.06-EDUFY-BUILD` — новых ERROR 0.",
+        "evidence_ref": "E9"
+      }
+    ]
+  },
+  "authority": {
+    "class": "routine",
+    "granted": true,
+    "granted_by": "phases/P6/P6.1.md:P6.1",
+    "auto_allowed": [
+      "write the item's declared Files",
+      "run the item's Validation",
+      "close the item with the two-commit topology"
+    ],
+    "stop_boundaries": [
+      "tag/push/release",
+      "fleet rollout",
+      "consumer repositories",
+      "FOREMAN outward parts"
+    ],
+    "loop_budget": {
+      "audit_rounds_max": 2,
+      "same_finding_max": 2
+    },
+    "observed_rounds": 0,
+    "audit_cap_remediation": false
+  },
+  "next": {
+    "form": "exec-items",
+    "carrier": "task:plan-exec 2026.08.06-EDUFY-BUILD P6.1",
+    "context": "continue-root",
+    "origin": "approved-goal",
+    "changed_by": null
+  },
+  "route": {
+    "required": {
+      "model_class": "frontier",
+      "effort": "high"
+    },
+    "actual": {
+      "model_class": "frontier",
+      "effort": "high"
+    },
+    "capabilities": []
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "path": "research/09-p6-transitions-and-coordinators.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E2",
+      "path": "research/09-p6-transitions-and-coordinators.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E3",
+      "path": "findings/P6-canon-w5-transitions-recon.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E4",
+      "path": "inputs/database-schema.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E5",
+      "path": "phases/P2/P2.2.state.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E6",
+      "path": "phases/P2/P2.5.state.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E7",
+      "path": "phases/P1/P1.4.state.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E8",
+      "path": "phases/P1/P1.5.state.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E9",
+      "path": "`make test-preflight` — PG-лейн поднят; `make test-artisan ARGS=\"migrate --pretend\"` —\nмиграции применимы; `make test ARGS=\"--testsuite=Feature --filter=ContingentFoundation\"` — зелёный,\nпоимённо: (1) вставка значения статуса вне enum'а отклонена БД (CHECK) на каждой из трёх таблиц;\n(2) второй открытый эпизод отпуска на том же членстве отклонён БД (partial unique), закрытый эпизод\n+ новый — приняты; (3) вторая нетерминальная верификация на том же `school_staff_id` отклонена;\n(4) школа A не видит координаторов школы B; (5) школа C не видит перевод A→B, а школы A и B — видят\n(правило исключения D66); (6) `grep -rn \"idt_school_enrollments\\|idt_student_enrollments\" Modules/Contingent/src/Domain/Fsm Modules/Contingent/src/Domain/Events | wc -l` → `0` (только через\n`EnrollmentService`); (7) прямой `UPDATE status` координатора вне ребра проваливает контракт-тест;\n(8) реестр маршрутизации содержит строку для каждого объявленного события фазы, и тест полноты\n`NotificationCategory` показывает `moderation` покрытой источником;\n`bash scripts/check-carry-forward.sh` — GREEN;\n`bash scripts/plan-lint.sh plans/2026.08.06-EDUFY-BUILD` — новых ERROR 0.",
+      "proof_class": "cross-checked",
+      "algorithm": "shell-command"
+    }
+  ],
+  "portability": {
+    "tier": "committed-bundle",
+    "execution_inputs": [
+      {
+        "path": "research/09-p6-transitions-and-coordinators.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "research/09-p6-transitions-and-coordinators.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "findings/P6-canon-w5-transitions-recon.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "inputs/database-schema.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "phases/P2/P2.2.state.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "phases/P2/P2.5.state.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "phases/P1/P1.4.state.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "phases/P1/P1.5.state.md",
+        "kind": "committed",
+        "producer": null
+      }
+    ],
+    "provenance_only": [],
+    "privacy": {
+      "minimized": true,
+      "excluded_classes": []
+    },
+    "semantic_carrier": "task:plan-exec",
+    "provider_renderers": {
+      "claude": "/task:plan-exec 2026.08.06-EDUFY-BUILD P6.1",
+      "codex": "$ task:plan-exec 2026.08.06-EDUFY-BUILD P6.1"
+    }
+  },
+  "conflicts": [],
+  "slice": {
+    "subagent_keys": [
+      "goal",
+      "must",
+      "never",
+      "done",
+      "authority",
+      "next",
+      "route",
+      "version"
+    ],
+    "root_only_keys": [
+      "evidence",
+      "portability",
+      "conflicts"
+    ]
+  },
+  "cold_start": {
+    "plan_id": "2026.08.06-EDUFY-BUILD",
+    "item_id": "P6.1",
+    "reads": [
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8"
+    ],
+    "carrier": "task:plan-exec 2026.08.06-EDUFY-BUILD P6.1"
+  }
+}
