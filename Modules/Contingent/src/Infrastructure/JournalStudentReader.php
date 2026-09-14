@@ -19,4 +19,20 @@ final readonly class JournalStudentReader implements Reader
         return (clone $query)->whereNull('left_at')->exists()
             || (clone $query)->where(column: 'left_at', operator: '>', value: $date)->exists();
     }
+
+    /**
+     * @param  list<string>  $studentIds
+     * @return list<string>
+     */
+    public function enrolledAmong(array $studentIds, string $date, ?string $classId = null): array
+    {
+        $ids = [];
+        foreach (array_chunk(array_values(array_unique($studentIds)), 200) as $batch) {
+            $query = $classId === null ? SchoolEnrollment::query() : StudentEnrollment::query()->where('class_id', $classId);
+            $query->whereIn('student_id', $batch)->where('enrolled_at', '<=', $date);
+            $ids = [...$ids, ...(clone $query)->whereNull('left_at')->pluck('student_id')->all(), ...(clone $query)->where('left_at', '>', $date)->pluck('student_id')->all()];
+        }
+
+        return array_values(array_unique($ids));
+    }
 }

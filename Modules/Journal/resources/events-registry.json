@@ -217,6 +217,94 @@
             "status": "active",
             "deprecated_since": null,
             "replaced_by": null
+        },
+        {
+            "name": "journal.absence.marked",
+            "schema_version": 1,
+            "owner_module": "Journal",
+            "class": "Journal\\Domain\\Events\\AbsenceMarked",
+            "payload_fields": [
+                {
+                    "name": "attendance_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "student_id",
+                    "type": "uuid",
+                    "required": true
+                }
+            ],
+            "emitters": [
+                "Journal"
+            ],
+            "subscribers": [],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
+            "name": "journal.absence_episode.applied",
+            "schema_version": 1,
+            "owner_module": "Journal",
+            "class": "Journal\\Domain\\Events\\AbsenceEpisodeApplied",
+            "payload_fields": [
+                {
+                    "name": "episode_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "student_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "affected_count",
+                    "type": "integer",
+                    "required": true
+                }
+            ],
+            "emitters": [
+                "Journal"
+            ],
+            "subscribers": [],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
+            "name": "journal.absence_episode.reverted",
+            "schema_version": 1,
+            "owner_module": "Journal",
+            "class": "Journal\\Domain\\Events\\AbsenceEpisodeReverted",
+            "payload_fields": [
+                {
+                    "name": "episode_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "student_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "affected_count",
+                    "type": "integer",
+                    "required": true
+                }
+            ],
+            "emitters": [
+                "Journal"
+            ],
+            "subscribers": [],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
         }
     ],
     "handlers": {}

@@ -15,4 +15,10 @@ interface JournalSubjectReader
     public function groupContains(string $groupId, string $studentId, string $date): bool;
 
     public function termContains(string $termId, string $subjectId, string $date): bool;
+
+    /**
+     * @param  list<string>  $studentIds
+     * @return list<string>
+     */
+    public function groupMembersAmong(string $groupId, array $studentIds, string $date): array;
 }

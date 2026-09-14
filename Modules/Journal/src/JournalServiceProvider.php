@@ -3,11 +3,13 @@
 namespace Journal;
 
 use Illuminate\Support\ServiceProvider;
+use Journal\Application\Attendance\MarkAttendanceAction;
 use Journal\Application\Disputes\MarkDisputeWriter;
 use Journal\Application\Lesson\ConductLessonAction;
 use Journal\Application\Marks\BehaviorNoteWriter;
 use Journal\Application\Marks\CurrentMarkWriter;
 use Journal\Application\Marks\ParentVisibilityPolicy;
+use Journal\Contracts\AttendanceWriter;
 use Journal\Contracts\BehaviorWriter;
 use Journal\Contracts\ClassSessionWriter;
 use Journal\Contracts\DisputeResolver;
@@ -22,6 +24,7 @@ final class JournalServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(abstract: AttendanceWriter::class, concrete: MarkAttendanceAction::class);
         $this->app->bind(abstract: ClassSessionWriter::class, concrete: ConductLessonAction::class);
         $this->app->bind(abstract: MarkWriter::class, concrete: CurrentMarkWriter::class);
         $this->app->bind(abstract: BehaviorWriter::class, concrete: BehaviorNoteWriter::class);

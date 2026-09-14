@@ -2,8 +2,8 @@
 projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
-through: 2026-09-13
-inputs_sha256: 8ee4ed3b70078448ba12d7e2cfcc0bf305269f65b9f5e5e08b485ac49214ea90
+through: 2026-09-14
+inputs_sha256: 2464baea43c28e7d8aa097e3409f8dea23586503788102cf2b78398b1dff3101
 generated_by: task plan-views status
 -->
 
@@ -17,7 +17,7 @@ generated_by: task plan-views status
 |:--|:--|
 | Version | 0.18.0 |
 | Status | 🟡 In progress |
-| Last Updated | 2026-09-13 |
+| Last Updated | 2026-09-14 |
 
 ## 4. Phase Index & Status Board
 
@@ -33,7 +33,7 @@ generated_by: task plan-views status
 | P15 | Вторая ревизия канона: свод отложенных долгов волн + сверка «реализация ↔ канон» + закрытие плана | 0/3 | ⬜ Not started |
 | P2 | W1 + WD-1: identity, двухзерновые членства, инвариант-слой первым | 6/6 | 🟢 Done |
 | P3 | W2: расписание `sch_` + материализация сетки | 4/4 | 🟢 Done |
-| P4 | W3: журнал/ДЗ-поток `jrn_` | 2/6 | 🟡 In progress |
+| P4 | W3: журнал/ДЗ-поток `jrn_` | 3/6 | 🟡 In progress |
 | P5 | W4: файлы `att_` + уведомления `ntf_` + erasure | 0/6 | ⬜ Not started |
 | P6 | Координаторы переходов (FSM-02/04/05/07/08/09/10) + верификация учителя FSM-20 | 0/7 | ⬜ Not started |
 | P7 | WD-2: секции first-class `org_club*` + FSM-06 | 0/5 | ⬜ Not started |
@@ -171,7 +171,7 @@ generated_by: task plan-views status
 | P4.1 | Схема `jrn_` + носитель заданий + индексы горячих запросов + шкала, привязанная к преподаванию | 🟢 Done | 2026-09-13 |
 | P4.2 | Факт проведения урока, текущие оценки, append-only коррекция без ветвления, споры | 🟢 Done | 2026-09-13 |
 | P4.3 | Итоговые за период: формула весов, ветвление по шкале, агрегация по всем преподаваниям, финализация | ⬜ Not started | — |
-| P4.4 | Посещаемость: эпизод отсутствия за период → вывод `jrn_attendance` + ретро-применение | ⬜ Not started | — |
+| P4.4 | Посещаемость: эпизод отсутствия за период → вывод `jrn_attendance` + ретро-применение | 🟢 Done | 2026-09-14 |
 | P4.5 | ДЗ-поток: выдача, сдачи, пересдачи, атомарная оценка; AI-звено за портом (замыкается в P8) | ⬜ Not started | — |
 | P4.6 | Инвариантный слой 19–24: детектор-запросы, негатив-ритуал, контракт-тест единственного пути записи | ⬜ Not started | — |
 
@@ -366,6 +366,10 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-13 | gpt-5.6-sol/high | plan-run · in-progress · — |
 | 2026-09-13 | gpt-5.6-sol/high | plan-run · closed-green · P4.2 GREEN: D242 root identity; lesson/marks/corrections/disputes/visibility; events 8/8. Journal 19/104, full 139/1031, PostgreSQL race GREEN. artifacts/P4.2-validation/report.md; write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-13 | gpt-5.6-sol/high | plan-run · no-op · write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-14 | codex | plan-run · in-progress · — |
+| 2026-09-14 | codex | plan-run · no-op · Provider-attested route/run binding; проверка противоречий замороженной формы до реализации. |
+| 2026-09-14 | codex | plan-run · closed-green · Attendance 14/60; 60 lessons; 2 PG races GREEN; review PASS. Report: artifacts/P4.4-validation/report.md. P5: att_files/proof enforcement D46. P4.3 baseline preserved. write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-14 | codex | plan-run · no-op · write-site: pre_mutation: allow · pre_final: allow |
 
 ## Owner Gates
 

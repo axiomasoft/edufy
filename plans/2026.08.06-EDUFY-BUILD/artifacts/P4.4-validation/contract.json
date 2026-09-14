@@ -1,0 +1,301 @@
+{
+  "schema_version": "task-contract/v1",
+  "contract_id": "2026.08.06-edufy-build-p4-4",
+  "version": {
+    "revision": 1,
+    "content_hash": "f382c251867ffcf2ed0680b26b958d20c8210894ba9d2e08fb48aac1d466aadb",
+    "supersedes": null
+  },
+  "goal": {
+    "outcome": "Реализовать посещаемость в двух зёрнах: поурочную отметку (`jrn_attendance`) и\n**эпизод отсутствия за период** (форма — вердикт P0.7/F-38), из которого строки посещаемости\nвыводятся одной операцией, включая ретро-применение справки, принесённой позже, с явным\nприоритетом ручной отметки учителя.",
+    "non_goals": [
+      "файловое хранилище и загрузка справок (`att_files` — P5)",
+      "включение\nобязательности документа (P5, D46)",
+      "уведомления родителям о пропусках (P5 — фаза публикует\nсобытие)",
+      "академотпуск `idt_enrollment_leaves` (школьное зерно членства — P2/P6",
+      "эпизод его не\nдублирует)",
+      "витрина посещаемости и `attendance_rate` в дайджесте (P10)",
+      "правка формы эпизода\n(P0.7 — фаза реализует вердикт, а не проектирует носитель)",
+      "инвариант-тесты как слой (P4.6)."
+    ]
+  },
+  "must": [
+    {
+      "id": "M1",
+      "requirement": "(1) поурочная отметка: `present`/`absent`/`late`(+`minutes_late`)/`excused`\n(+`excuse_type`)/`remote` через `Journal\\Contracts`, массовая отметка класса за урок одной\nоперацией",
+      "source_ref": "phases/P4.md:16"
+    },
+    {
+      "id": "M2",
+      "requirement": "(2) **эпизод отсутствия** — модель, миграция (если носитель принадлежит домену\n`Journal` по вердикту P0.7) и сервис: ученик, период `[from..to]`, причина, реквизит документа",
+      "source_ref": "phases/P4.md:16"
+    },
+    {
+      "id": "M3",
+      "requirement": "tenancy-скоуп и `school_id`",
+      "source_ref": "phases/P4.md:16"
+    },
+    {
+      "id": "M4",
+      "requirement": "(3) **вывод `jrn_attendance` из эпизода**: создание/обновление строк\nдля всех `jrn_class_sessions` ученика в окне эпизода — одной операцией",
+      "source_ref": "phases/P4.md:16"
+    },
+    {
+      "id": "M5",
+      "requirement": "(4) **ретро-применение**:\nэпизод, заведённый после отметок, перепроставляет `absent → excused` с сохранением следа (кто, на\nкаком основании, когда)",
+      "source_ref": "phases/P4.md:16"
+    },
+    {
+      "id": "M6",
+      "requirement": "(5) **приоритет источников**: строки `present`/`late` эпизодом НЕ\nперекрываются (факт присутствия сильнее документа)",
+      "source_ref": "phases/P4.md:16"
+    },
+    {
+      "id": "M7",
+      "requirement": "ручная отметка, сделанная ПОСЛЕ применения\nэпизода, побеждает и повторным применением не возвращается",
+      "source_ref": "phases/P4.md:16"
+    },
+    {
+      "id": "M8",
+      "requirement": "(6) отмена/сокращение эпизода —\nобратное применение в тех же границах (строки, выведенные эпизодом, возвращаются в исходное\nсостояние",
+      "source_ref": "phases/P4.md:16"
+    },
+    {
+      "id": "M9",
+      "requirement": "ручные — нет)",
+      "source_ref": "phases/P4.md:16"
+    },
+    {
+      "id": "M10",
+      "requirement": "(7) реквизит документа: ссылка на файл — полиморфная привязка\n`att_files` (P5)",
+      "source_ref": "phases/P4.md:16"
+    },
+    {
+      "id": "M11",
+      "requirement": "до P5 эпизод несёт факт «документ заявлен» (тип/номер/дата), **enforcement\nключа `jrn.excused_absence_requires_proof` не включается** (D46) и обязательство адресуется P5",
+      "source_ref": "phases/P4.md:16"
+    },
+    {
+      "id": "M12",
+      "requirement": "(8) доменные события «пропуск отмечен»/«эпизод применён» через outbox (потребитель рассылки —\nP5)",
+      "source_ref": "phases/P4.md:16"
+    },
+    {
+      "id": "M13",
+      "requirement": "(9) детектор расхождений «строки, выведенные эпизодом, разошлись с его границами» —\nзапросом.",
+      "source_ref": "phases/P4.md:16"
+    }
+  ],
+  "never": [
+    {
+      "id": "N1",
+      "prohibition": "файловое хранилище и загрузка справок (`att_files` — P5)",
+      "source_ref": "phases/P4.md:33"
+    },
+    {
+      "id": "N2",
+      "prohibition": "включение\nобязательности документа (P5, D46)",
+      "source_ref": "phases/P4.md:33"
+    },
+    {
+      "id": "N3",
+      "prohibition": "уведомления родителям о пропусках (P5 — фаза публикует\nсобытие)",
+      "source_ref": "phases/P4.md:33"
+    },
+    {
+      "id": "N4",
+      "prohibition": "академотпуск `idt_enrollment_leaves` (школьное зерно членства — P2/P6",
+      "source_ref": "phases/P4.md:33"
+    },
+    {
+      "id": "N5",
+      "prohibition": "эпизод его не\nдублирует)",
+      "source_ref": "phases/P4.md:33"
+    },
+    {
+      "id": "N6",
+      "prohibition": "витрина посещаемости и `attendance_rate` в дайджесте (P10)",
+      "source_ref": "phases/P4.md:33"
+    },
+    {
+      "id": "N7",
+      "prohibition": "правка формы эпизода\n(P0.7 — фаза реализует вердикт, а не проектирует носитель)",
+      "source_ref": "phases/P4.md:33"
+    },
+    {
+      "id": "N8",
+      "prohibition": "инвариант-тесты как слой (P4.6).",
+      "source_ref": "phases/P4.md:33"
+    }
+  ],
+  "done": {
+    "public_acceptance": [
+      {
+        "id": "A1",
+        "predicate": "сервис поурочной и массовой отметки, носитель эпизода отсутствия (по форме\nP0.7) с сервисом применения/отмены, ретро-применение с приоритетом источников, детектор\nрасхождений, доменные события посещаемости. **Переиспользовано:** состав `jrn_attendance` и\nзначения `excuse_type` — §3.3 канона; форма эпизода — вердикт P0.7/F-38; `att_files` как механизм\nпривязки документа — §3.8 (без дублирования); фасад и события — P4.2/P1.5. **Действительно ново:**\nвывод посещаемости из эпизода с ретро-применением, правило приоритета источников, обратное\nприменение эпизода.",
+        "scope": "public",
+        "check": "`make test-preflight`; `make test ARGS=\"--testsuite=Feature --filter=Attendance\"` —\nзелёный; поимённо на реальной PostgreSQL: (1) массовая отметка класса за урок — одна операция,\n`unique(class_session_id, student_id)` соблюдён; (2) эпизод на 10 учебных дней выводит строки по\nвсем сессиям ученика в окне (число названо); (3) ретро-применение: `absent → excused`,\n`present`/`late` не изменены; (4) ручная отметка после эпизода не откатывается повторным\nприменением; (5) отмена эпизода возвращает только выведенные строки; (6) повторное применение —\nno-op по снапшоту; (7) эпизод другой школы не виден (tenancy); (8) событие «эпизод применён»\nопубликовано в outbox в одной транзакции; (9) детектор расхождений возвращает строки на\nнамеренно испорченном срезе; `bash scripts/check-carry-forward.sh` — GREEN.",
+        "evidence_ref": "E7"
+      }
+    ]
+  },
+  "authority": {
+    "class": "routine",
+    "granted": true,
+    "granted_by": "phases/P4/P4.4.md:P4.4",
+    "auto_allowed": [
+      "write the item's declared Files",
+      "run the item's Validation",
+      "close the item with the two-commit topology"
+    ],
+    "stop_boundaries": [
+      "tag/push/release",
+      "fleet rollout",
+      "consumer repositories",
+      "FOREMAN outward parts"
+    ],
+    "loop_budget": {
+      "audit_rounds_max": 2,
+      "same_finding_max": 2
+    },
+    "observed_rounds": 0,
+    "audit_cap_remediation": false
+  },
+  "next": {
+    "form": "exec-items",
+    "carrier": "task:plan-exec 2026.08.06-EDUFY-BUILD P4.4",
+    "context": "continue-root",
+    "origin": "approved-goal",
+    "changed_by": null
+  },
+  "route": {
+    "required": {
+      "model_class": "implementation",
+      "effort": "high"
+    },
+    "actual": {
+      "model_class": "frontier",
+      "effort": "high"
+    },
+    "capabilities": []
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "path": "research/07-p4-journal-and-homework.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E2",
+      "path": "research/07-p4-journal-and-homework.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E3",
+      "path": "findings/P4-canon-w3-journal-recon.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E4",
+      "path": "phases/P0/P0.closed.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E5",
+      "path": "inputs/database-schema.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E6",
+      "path": "phases/P4/P4.1.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E7",
+      "path": "`make test-preflight`; `make test ARGS=\"--testsuite=Feature --filter=Attendance\"` —\nзелёный; поимённо на реальной PostgreSQL: (1) массовая отметка класса за урок — одна операция,\n`unique(class_session_id, student_id)` соблюдён; (2) эпизод на 10 учебных дней выводит строки по\nвсем сессиям ученика в окне (число названо); (3) ретро-применение: `absent → excused`,\n`present`/`late` не изменены; (4) ручная отметка после эпизода не откатывается повторным\nприменением; (5) отмена эпизода возвращает только выведенные строки; (6) повторное применение —\nno-op по снапшоту; (7) эпизод другой школы не виден (tenancy); (8) событие «эпизод применён»\nопубликовано в outbox в одной транзакции; (9) детектор расхождений возвращает строки на\nнамеренно испорченном срезе; `bash scripts/check-carry-forward.sh` — GREEN.",
+      "proof_class": "cross-checked",
+      "algorithm": "shell-command"
+    }
+  ],
+  "portability": {
+    "tier": "committed-bundle",
+    "execution_inputs": [
+      {
+        "path": "research/07-p4-journal-and-homework.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "research/07-p4-journal-and-homework.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "findings/P4-canon-w3-journal-recon.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "phases/P0/P0.closed.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "inputs/database-schema.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "phases/P4/P4.1.md",
+        "kind": "committed",
+        "producer": null
+      }
+    ],
+    "provenance_only": [],
+    "privacy": {
+      "minimized": true,
+      "excluded_classes": []
+    },
+    "semantic_carrier": "task:plan-exec",
+    "provider_renderers": {
+      "claude": "/task:plan-exec 2026.08.06-EDUFY-BUILD P4.4",
+      "codex": "$ task:plan-exec 2026.08.06-EDUFY-BUILD P4.4"
+    }
+  },
+  "conflicts": [],
+  "slice": {
+    "subagent_keys": [
+      "goal",
+      "must",
+      "never",
+      "done",
+      "authority",
+      "next",
+      "route",
+      "version"
+    ],
+    "root_only_keys": [
+      "evidence",
+      "portability",
+      "conflicts"
+    ]
+  },
+  "cold_start": {
+    "plan_id": "2026.08.06-EDUFY-BUILD",
+    "item_id": "P4.4",
+    "reads": [
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6"
+    ],
+    "carrier": "task:plan-exec 2026.08.06-EDUFY-BUILD P4.4"
+  }
+}
