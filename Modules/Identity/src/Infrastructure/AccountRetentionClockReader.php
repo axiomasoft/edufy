@@ -12,7 +12,7 @@ final readonly class AccountRetentionClockReader implements AccountRetentionCloc
 {
     public function deletedAt(string $accountId): ?CarbonImmutable
     {
-        $user = User::query()->whereKey($accountId)->sharedLock()->first();
+        $user = User::withTrashed()->whereKey($accountId)->sharedLock()->first();
 
         return $user?->deleted_at === null ? null : CarbonImmutable::parse($user->deleted_at);
     }

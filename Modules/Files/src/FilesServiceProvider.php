@@ -20,6 +20,7 @@ use Files\Contracts\ReleaseHold;
 use Files\Contracts\ResolveDownload;
 use Files\Contracts\UploadFile;
 use Files\Domain\Models\File;
+use Files\Infrastructure\Erasure\FileErasureHandler;
 use Files\Infrastructure\Lifecycle\FileRetentionPolicy;
 use Files\Infrastructure\Lifecycle\FileRetentionSqlGuard;
 use Files\Infrastructure\Registry\AttachableRegistryImpl;
@@ -54,6 +55,8 @@ final class FilesServiceProvider extends ServiceProvider
                 $this->app->make(FileRetentionSqlGuard::class)->check(sql: $sql);
             });
         });
+
+        $this->app->make(DataLifecycleRegistry::class)->registerErasure(contour: 'att_files', handler: FileErasureHandler::class, models: [File::class]);
         $modulePath = dirname(__DIR__);
 
         if (is_file($modulePath.'/routes.php')) {

@@ -10,11 +10,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use LogicException;
+use Platform\Contracts\PersonalData;
 use Platform\Domain\Models\BelongsToSchool;
 use SchoolOrg\Domain\Models\ClassSubject;
 use Timetable\Database\Factories\TimetableEntryFactory;
 use Timetable\Domain\Enums\WeekParity;
 
+#[PersonalData(subject: 'teacher_id')]
 #[Table(name: 'sch_timetable_entries')]
 final class TimetableEntry extends Model
 {

@@ -14,12 +14,18 @@ use Identity\Contracts\ParentRelationshipReader;
 use Identity\Contracts\SchoolContextResolver;
 use Identity\Contracts\SchoolMembershipReader;
 use Identity\Contracts\SchoolOnboardingService;
+use Identity\Domain\Models\AuthSession;
+use Identity\Domain\Models\Consent;
+use Identity\Domain\Models\ParentLink;
+use Identity\Domain\Models\PasswordResetToken;
 use Identity\Domain\Models\User;
 use Identity\Infrastructure\AccountEloquentReader;
 use Identity\Infrastructure\AccountRetentionClockReader;
 use Identity\Infrastructure\Authorization\MembershipPermissionLayer;
+use Identity\Infrastructure\Erasure\IdentityErasureHandler;
 use Illuminate\Support\ServiceProvider;
 use Platform\Contracts\AccountRetentionClock;
+use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\SettingsScopeRegistrar;
 
 // Contracts is the only public module surface. Actions are external entry points;
@@ -40,6 +46,8 @@ final class IdentityServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->app->make(DataLifecycleRegistry::class)->registerErasure(contour: 'identity', handler: IdentityErasureHandler::class, models: [AuthSession::class, PasswordResetToken::class, User::class, Consent::class, ParentLink::class], retentionBasis: 'DP-08 §2.3: каркас учётной записи и доказательства явной заявки на удаление.');
+
         $this->app->make(SettingsScopeRegistrar::class)->registerScope(level: 'user', authorize: function (?string $id, ?string $schoolId, bool $platform): bool {
             return $id !== null && User::query()->whereKey($id)->exists()
                 && ($platform || ($schoolId !== null && in_array($schoolId, $this->app->make(SchoolMembershipReader::class)->schoolIds(userId: $id), true)));

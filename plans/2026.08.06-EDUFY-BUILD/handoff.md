@@ -1,37 +1,37 @@
-# HANDOFF — 2026-09-14 — settings and retention values ready, resume P5.4
+# HANDOFF — 2026-09-14 — after P5.5
 
-**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P5.4
+**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P5.6
 
 | Параметр | Значение |
 |:--|:--|
-| Batch | solo |
-| Model | gpt-5.6-sol |
-| Model class | frontier |
+| Batch | solo P5.6 |
+| Model | gpt-5.6-terra |
 | Thinking | high |
 | Context | cold-start-root: owner-pause-no-resume |
-| Суть | Продолжить retention P5.4; D243 уже определяет дефолт 730 дней и минимум 365 дней. |
+| Суть | Инварианты 54–58 и 4/7, детекторы и фактический негатив-ритуал волны. |
 
 ```session-continuity-decision/v1
-{"outcome":"cold-start-root","reason":"owner-pause-no-resume","evidence":["owner-request:new-session","decision:D243","checkpoint:artifacts/P5.4-preflight/checkpoint.json"],"runnable":true,"schema_version":"session-continuity-decision/v1"}
+{"outcome": "cold-start-root", "reason": "owner-pause-no-resume", "evidence": ["batch:b96c3627825a0898022af7f090478425254a85fe3f257aa9f4d1a2ac62506d2c", "loaded-inputs:reusable", "cold-start-cost:1", "checkpoint:artifacts/P5.5-execution/completed-checkpoint.json"], "runnable": true, "schema_version": "session-continuity-decision/v1"}
 ```
 
 **Native Codex command:**
 
 ```bash
-codex -C /home/vostrikov/projects/edufy -m gpt-5.6-sol -c 'model_reasoning_effort="high"' -a never -s danger-full-access '$ task:plan-run 2026.08.06-EDUFY-BUILD P5.4'
+codex -C /home/vostrikov/projects/edufy -m gpt-5.6-terra -c 'model_reasoning_effort="high"' -a never -s danger-full-access '$ task:plan-run 2026.08.06-EDUFY-BUILD P5.6'
 ```
 
-**Done:** механизм настроек реализован и проверен по прямому запросу владельца: config catalog, схемы, полиморфные country/region/school переопределения, наследование, minimum, ревизии, аудит и пакетное чтение. Результат: artifacts/P5.4-settings-implementation.md. Read-only preflight P5.4: route/context/admission проверены, PG16 и edufy_test доступны. Далее владелец делегировал выбор чисел; принято D243: дефолт 730 дней, продуктовый минимум 365, ключ добавлен в каталог и входы P5.4. P5.3 сохраняет GREEN.
+**Done:** P5.5 — явная заявка, SLA 30 дней, полный отчёт зарегистрированных контуров,
+аудит, tombstone файлов с holds, очистка уведомлений, деактивация Identity и retain архива.
+Feature 24/158, Arch 4/101, две negative RED, DDL и независимое ревью GREEN.
 
-**Remaining:** весь Scope Included P5.4 и его Validation. Числовой owner gate снят D243; сам purge ещё не реализован.
+**Remaining:** P5.6 pending; bundle сформирован из post-closure P5.5. Фаза P5 открыта.
 
-**Sources of truth:** decisions/D243-ordinary-attachment-retention.md · artifacts/P5.4-preflight/retention-decision-resolution.json · artifacts/P5.4-settings-implementation.md · docs/03_Dev/Settings.md · phases/P5/P5.4.md · phases/P5/P5.4.state.md · decisions/D59-legacy.md · artifacts/P5.4-preflight/report.md · artifacts/P5.4-preflight/checkpoint.json.
+**Open risks:** будущие AI-контуры требуют регистрации у владельцев; полнота F-92 для
+будущих таблиц не объявляется доказанной. UI/step-up — P10. Deptrac baseline: 68 чужих
+нарушений, 0 Errors. Чужой dirty baseline сохранён, свои пересечения staged отдельно.
 
-**Open risks:** tombstone и partition purge ещё не реализованы; конкретный юридический пол ОРИ остаётся 0 до отдельного вердикта по D59 и не ослабляет продуктовый минимум 365.
+**Sources of truth:** phases/P5/P5.5.state.md · artifacts/P5.5-execution/report.md ·
+artifacts/P5.5-execution/validation-evidence.json · artifacts/P5.5-execution/continuity.json.
 
-**Workarounds/Deferred/Open questions:**
-- workarounds: —
-- deferred: до запуска P5.4 механически исправить исходные алфавитные селекторы/read-budget gap в bundle; P13.1 дополнить существующие org_regions и school territory FK, не создавать повторно. P5.5 ждёт реестр P5.4; значения других контуров остаются у волн-владельцев.
-- open_questions: — (730/365 выбраны по прямому делегированию владельца и записаны в D243).
-
-**Возобновление:** новая сессия повторно захватывает текущие пять носителей и проверяет admission: spec/bundle обновлены D243, старые снимки до решения не переиспользуются. Механически исправить оставшийся read-budget gap и продолжить durable run из checkpoint.json с учётом retention-decision-resolution.json. Повторная авторизация чисел и всего P5.4 не требуется.
+**Workarounds/Deferred/Open questions:** workarounds: —; deferred: будущие AI-обработчики,
+витрина заявки и step-up у волн-владельцев; open_questions: — для P5.5.

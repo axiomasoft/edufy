@@ -6,13 +6,22 @@ use Contingent\Application\Enrollment\ActivateEnrollment;
 use Contingent\Contracts\EnrollmentService;
 use Contingent\Contracts\JournalStudentReader;
 use Contingent\Domain\Fsm\EnrollmentMachine;
+use Contingent\Domain\Models\Consent;
+use Contingent\Domain\Models\EnrollmentLeave;
+use Contingent\Domain\Models\ParentLink;
+use Contingent\Domain\Models\SchoolEnrollment;
+use Contingent\Domain\Models\SchoolStaff;
+use Contingent\Domain\Models\StudentEnrollment;
+use Contingent\Domain\Models\StudentTransfer;
 use Contingent\Infrastructure\ActiveStudentRosterEloquentReader;
 use Contingent\Infrastructure\Enrollment\EnrollmentWriteGuard;
+use Contingent\Infrastructure\Erasure\ContingentRetainHandler;
 use Contingent\Infrastructure\SchoolMembershipEloquentReader;
 use Identity\Contracts\SchoolMembershipReader;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\StateMachinePort;
 use SchoolOrg\Contracts\ActiveStudentRoster;
 
@@ -30,6 +39,8 @@ final class ContingentServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->app->make(DataLifecycleRegistry::class)->registerErasure(contour: 'idt_archive', handler: ContingentRetainHandler::class, models: [Consent::class, ParentLink::class, SchoolEnrollment::class, StudentEnrollment::class, SchoolStaff::class, EnrollmentLeave::class, StudentTransfer::class], retentionBasis: 'DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён.');
+
         $this->app->make(StateMachinePort::class)->registerCreation(subjectType: 'enrollment', edge: 'enrollment.activate', transitionFactory: fn () => $this->app->make(EnrollmentMachine::class)->transition());
         Event::listen(ConnectionEstablished::class, function (ConnectionEstablished $event): void {
             $event->connection->beforeExecuting(fn (string $sql) => $this->app->make(EnrollmentWriteGuard::class)->check($sql));

@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-14
-inputs_sha256: 3964c916702de48d9ce823e5a8ea62ebc72acfb505f0132eefe8667117b187ad
+inputs_sha256: a8d03af61a1fbd9c833a56f4dd148f8a14e3c2f8b7ef2931b043c9f9c8eed2ec
 generated_by: task plan-views status
 -->
 
@@ -34,7 +34,7 @@ generated_by: task plan-views status
 | P2 | W1 + WD-1: identity, двухзерновые членства, инвариант-слой первым | 6/6 | 🟢 Done |
 | P3 | W2: расписание `sch_` + материализация сетки | 4/4 | 🟢 Done |
 | P4 | W3: журнал/ДЗ-поток `jrn_` | 6/6 | 🟢 Done |
-| P5 | W4: файлы `att_` + уведомления `ntf_` + erasure | 0/6 | 🟡 In progress |
+| P5 | W4: файлы `att_` + уведомления `ntf_` + erasure | 2/6 | 🟡 In progress |
 | P6 | Координаторы переходов (FSM-02/04/05/07/08/09/10) + верификация учителя FSM-20 | 0/7 | ⬜ Not started |
 | P7 | WD-2: секции first-class `org_club*` + FSM-06 | 0/5 | ⬜ Not started |
 | P8 | W7: AI-ядро — реестр агентов, `ai_tasks` lifecycle, `homework_check` | 0/7 | ⬜ Not started |
@@ -180,10 +180,10 @@ generated_by: task plan-views status
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
 | P5.1 | Файлы `att_`: единый контур — скан, видимость, investigation hold, tombstone | 🟠 Done with deviations | 2026-09-14 |
-| P5.2 | Уведомления `ntf_`: целевая схема, резолвер доставки, структурный кризис-пол | ⬜ Not started | — |
+| P5.2 | Уведомления `ntf_`: целевая схема, резолвер доставки, структурный кризис-пол | 🟢 Done | 2026-09-14 |
 | P5.3 | Подписчики доменных событий + дайджест с детерминированным джиттером | ⬜ Not started | — |
 | P5.4 | Retention: реестр обработчиков, detach-drop и tombstone, конечные дефолты и пол | ⬜ Not started | — |
-| P5.5 | Erasure: заявка, оркестратор, полнота обхода контуров, person-level AI | ⬜ Not started | — |
+| P5.5 | Erasure: заявка, оркестратор, полнота обхода контуров, person-level AI | 🟢 Done | 2026-09-14 |
 | P5.6 | Инвариантный слой 54–58: детектор-запросы, негатив-ритуал, контракт-тесты | ⬜ Not started | — |
 
 ## Phase P6
@@ -392,6 +392,12 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-14 | gpt-5.6-terra/high | plan-run · no-op · write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-14 | gpt-5.6-terra/high | plan-run · no-op · write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-14 | gpt-5.6-terra/high | plan-run · closed-deviations · note сокращена; полный текст: journal.jsonl:140 |
+| 2026-09-14 | gpt-5.6-terra/high | plan-run · in-progress · — |
+| 2026-09-14 | gpt-5.6-terra/high | plan-run · closed-green · P5.2 implemented and validated; full Pint reports 30 pre-existing violations outside this slice. |
+| 2026-09-14 | gpt-5.6-sol/high | plan-run · in-progress · — |
+| 2026-09-14 | gpt-5.6-sol/high | plan-run · in-progress · — |
+| 2026-09-14 | gpt-5.6-sol/high | plan-run · closed-green · P5.5: заявка/SLA, полный отчёт, аудит, tombstone/holds, anonymize/deactivate и retain. Feature 24/158, Arch 4/101, negative RED, DDL и ревью GREEN. Будущие AI-контуры — владельцам. Отчёт: artifacts/P5.5-execution/report.md.
+write-site: pre_mutation: allow · pre_final: allow |
 
 ## Owner Gates
 

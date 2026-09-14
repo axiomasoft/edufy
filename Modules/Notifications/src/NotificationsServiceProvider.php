@@ -47,6 +47,7 @@ final class NotificationsServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->app->make(DataLifecycleRegistry::class)->register(model: Notification::class, policy: NotificationRetentionPolicy::class);
+        $this->app->make(\Platform\Contracts\DataLifecycleRegistry::class)->registerErasure(contour: 'notifications', handler: \Notifications\Infrastructure\Erasure\NotificationErasureHandler::class, models: [\Notifications\Domain\Models\Notification::class, \Notifications\Domain\Models\NotificationPreference::class], retentionBasis: 'DP-08 §2.3: каркас учётной записи и доказательства явной заявки на удаление.');
         $modulePath = dirname(__DIR__);
 
         if (is_file($modulePath.'/routes.php')) {

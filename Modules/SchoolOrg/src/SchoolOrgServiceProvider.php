@@ -5,6 +5,8 @@ namespace SchoolOrg;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use Platform\Contracts\DataLifecycleRegistry;
+use Platform\Contracts\LifecycleSchoolDirectory;
 use Platform\Contracts\SettingsScopeRegistrar;
 use SchoolOrg\Contracts\ClassSubjectStudentReader;
 use SchoolOrg\Contracts\HomeroomClassReader;
@@ -14,12 +16,16 @@ use SchoolOrg\Contracts\ScheduleSource;
 use SchoolOrg\Contracts\SchoolClassReader;
 use SchoolOrg\Contracts\SchoolReader;
 use SchoolOrg\Domain\Models\CalendarDay;
+use SchoolOrg\Domain\Models\ClassGroupMember;
 use SchoolOrg\Domain\Models\ClassSubject;
 use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
+use SchoolOrg\Domain\Models\SchoolEventParticipant;
 use SchoolOrg\Domain\Models\SchoolNetwork;
 use SchoolOrg\Domain\Models\SchoolType;
 use SchoolOrg\Infrastructure\ClassSubjectStudentEloquentReader;
+use SchoolOrg\Infrastructure\Erasure\SchoolLifecycleDirectory;
+use SchoolOrg\Infrastructure\Erasure\SchoolOrgRetainHandler;
 use SchoolOrg\Infrastructure\HomeroomClassEloquentReader;
 use SchoolOrg\Infrastructure\ScheduleSourceReader;
 use SchoolOrg\Infrastructure\SchoolClassEloquentReader;
@@ -31,6 +37,7 @@ final class SchoolOrgServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(LifecycleSchoolDirectory::class, SchoolLifecycleDirectory::class);
         $this->app->bind(abstract: JournalSubjectReader::class, concrete: Infrastructure\JournalSubjectReader::class);
         $this->app->bind(abstract: ScheduleSource::class, concrete: ScheduleSourceReader::class);
         $this->app->bind(abstract: ClassSubjectStudentReader::class, concrete: ClassSubjectStudentEloquentReader::class);
@@ -41,6 +48,8 @@ final class SchoolOrgServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->app->make(DataLifecycleRegistry::class)->registerErasure(contour: 'org_archive', handler: SchoolOrgRetainHandler::class, models: [ClassSubject::class, ClassGroupMember::class, SchoolEventParticipant::class], retentionBasis: 'DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён.');
+
         $this->app->make(SettingsScopeRegistrar::class)->registerParents(
             level: 'school',
             parents: function (string $id): array {

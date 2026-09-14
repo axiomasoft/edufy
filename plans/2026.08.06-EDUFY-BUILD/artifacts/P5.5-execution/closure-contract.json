@@ -1,0 +1,306 @@
+{
+  "schema_version": "task-contract/v1",
+  "contract_id": "2026.08.06-edufy-build-p5-5",
+  "version": {
+    "revision": 1,
+    "content_hash": "fd9f17491cafbec54b0581f1f06b9736615f66cdc92b64adb05b9625a5425e26",
+    "supersedes": null
+  },
+  "goal": {
+    "outcome": "Реализовать право на забвение: носитель заявки `erasure_requests` с измеримым SLA,\nоркестратор в `Platform`, вызывающий зарегистрированные обработчики контуров, обработчики фазы\n(`Files`, `Notifications`, `Identity`, `Platform`), обязательную регистрацию контуров действием\n`retain` с юр-основанием и машинный тест полноты обхода, краснеющий по факту схемы.",
+    "non_goals": [
+      "обработчики контуров поздних волн (`msg_`/`soc_`/`ai_`/`mkt_`/`lsn_` — свои\nволны, здесь только реестр и тест полноты)",
+      "UI/endpoint подачи заявки и step-up 2FA\n(`Security_Design.md`:45 — presentation-слой, волна витрин P10)",
+      "значение SLA (вердикт P0.13/F-103",
+      "item исполняет)",
+      "содержательное решение «анонимизация автора против полного стирания тела\nсообщения» (юр-пакет DP-08 §5 п. 9 → P0.13",
+      "механизм готов на оба исхода)",
+      "retention как операция\n(P5.4 — тот же реестр)",
+      "правка Legal §7 и матрицы канона (P0.13/P0.12)",
+      "инвариант-тесты 55 (P5.6)."
+    ]
+  },
+  "must": [
+    {
+      "id": "M1",
+      "requirement": "(1) миграция `erasure_requests` (владелец `Platform`, D54): `subject_user_id →\nusers`, `requested_by → users`, `requested_at`, `sla_due_at`, `status`\n(`received/in_progress/completed/rejected`), `completed_at?`, `rejection_reason?`, `school_id?`,\n`timestamps`",
+      "source_ref": "phases/P5.md:17"
+    },
+    {
+      "id": "M2",
+      "requirement": "(2) оркестратор `Platform\\Application\\Erasure\\RunErasure`: обходит **все**\nзарегистрированные в `DataLifecycleRegistry` (P5.4) контуры, собирает отчёт по каждому, переводит\nзаявку в терминальный статус только при полном отчёте",
+      "source_ref": "phases/P5.md:17"
+    },
+    {
+      "id": "M3",
+      "requirement": "(3) обработчики фазы — `Files` (tombstone\nфайлов субъекта), `Notifications` (удаление `ntf_preferences`, анонимизация `notifications.data`),\n`Identity` (мягкая деактивация `users` + обнуление PII-полей)",
+      "source_ref": "phases/P5.md:17"
+    },
+    {
+      "id": "M4",
+      "requirement": "(4) **обработчики действия\n`retain`** с названным юр-основанием для контуров, которые НЕ удаляются: `jrn_*` (учебный архив,\nинв. 56), `bil_*` (append-only финансовый учёт), `audit_logs` (переживает erasure по конструкции,\n§0.3) — «контур не упомянут» и «контур сохраняется по закону» становятся разными состояниями",
+      "source_ref": "phases/P5.md:17"
+    },
+    {
+      "id": "M5",
+      "requirement": "(5) запись факта erasure и отчёта обработчиков в `audit_logs` (`AuditPort`, P1.4) — аудит-хвост\nпереживает удаление",
+      "source_ref": "phases/P5.md:17"
+    },
+    {
+      "id": "M6",
+      "requirement": "(6) **атрибут `#[PersonalData(subject: …)]`** на моделях с person-level ПДн +\narch-тест: модель с атрибутом обязана иметь зарегистрированный обработчик erasure (машинное\nзакрытие F-92 — тест краснеет, когда P8 создаст носитель AI-профиля без обработчика)",
+      "source_ref": "phases/P5.md:17"
+    },
+    {
+      "id": "M7",
+      "requirement": "(7) исполнение по **инв. 55** (D62): erasure не мутирует прошлые факты автоматически — оно\nисполняется явным запросом человека и по матрице DP-08 §2.3, а не FK-каскадом",
+      "source_ref": "phases/P5.md:17"
+    },
+    {
+      "id": "M8",
+      "requirement": "(8) детектор\n«заявки старше `sla_due_at` в нетерминальном статусе».",
+      "source_ref": "phases/P5.md:17"
+    }
+  ],
+  "never": [
+    {
+      "id": "N1",
+      "prohibition": "обработчики контуров поздних волн (`msg_`/`soc_`/`ai_`/`mkt_`/`lsn_` — свои\nволны, здесь только реестр и тест полноты)",
+      "source_ref": "phases/P5.md:35"
+    },
+    {
+      "id": "N2",
+      "prohibition": "UI/endpoint подачи заявки и step-up 2FA\n(`Security_Design.md`:45 — presentation-слой, волна витрин P10)",
+      "source_ref": "phases/P5.md:35"
+    },
+    {
+      "id": "N3",
+      "prohibition": "значение SLA (вердикт P0.13/F-103",
+      "source_ref": "phases/P5.md:35"
+    },
+    {
+      "id": "N4",
+      "prohibition": "item исполняет)",
+      "source_ref": "phases/P5.md:35"
+    },
+    {
+      "id": "N5",
+      "prohibition": "содержательное решение «анонимизация автора против полного стирания тела\nсообщения» (юр-пакет DP-08 §5 п. 9 → P0.13",
+      "source_ref": "phases/P5.md:35"
+    },
+    {
+      "id": "N6",
+      "prohibition": "механизм готов на оба исхода)",
+      "source_ref": "phases/P5.md:35"
+    },
+    {
+      "id": "N7",
+      "prohibition": "retention как операция\n(P5.4 — тот же реестр)",
+      "source_ref": "phases/P5.md:35"
+    },
+    {
+      "id": "N8",
+      "prohibition": "правка Legal §7 и матрицы канона (P0.13/P0.12)",
+      "source_ref": "phases/P5.md:35"
+    },
+    {
+      "id": "N9",
+      "prohibition": "инвариант-тесты 55 (P5.6).",
+      "source_ref": "phases/P5.md:35"
+    }
+  ],
+  "done": {
+    "public_acceptance": [
+      {
+        "id": "A1",
+        "predicate": "`erasure_requests` с измеримым SLA, оркестратор обхода контуров, четыре обработчика\nдействия и три обработчика `retain` с юр-основанием, аудит-хвост операции, атрибут `#[PersonalData]`\nс arch-тестом полноты, детектор просроченных заявок. **Переиспользовано:** каскадная матрица §2.3 и\nмеханизм С-15 — DP-08 дословно; реестр и раннер — P5.4; `AuditPort` — P1.4; прецедент «audit_log\nпереживает erasure» — §0.3 канона. **Действительно ново:** носитель заявки (в схеме отсутствует),\nобработчик `retain` как обязательное состояние контура, машинный тест полноты обхода по факту схемы\n(предложенное аудитом решение F-92 — текстовый столбец в матрице — не даёт enforcement'а).",
+        "scope": "public",
+        "check": "`make test-preflight`; `make test ARGS=\"--testsuite=Feature --filter=Erasure\"` —\nзелёный, поимённо: (1) заявка проходит все зарегистрированные контуры, отчёт по каждому;\n(2) `Files` — файлы субъекта tombstone'нуты (байты недоступны, строки есть); (3) `Notifications` —\n`ntf_preferences` удалены, `notifications.data` анонимизирован; (4) `Identity` — `users`\nдеактивирован, PII-поля обнулены, физического DELETE нет; (5) `jrn_*`/`bil_*`/`audit_logs` — не\nизменены, обработчик вернул `retain` с основанием; (6) `audit_logs` содержит факт заявки и отчёт;\n(7) заявка не переходит в `completed` при отсутствии отчёта хотя бы одного контура; (8) детектор\nпросроченных заявок возвращает нарушителей на подготовленном срезе; (9) arch-тест полноты — зелёный,\nнегатив-проверка (модель с `#[PersonalData]` без обработчика) — **красная**;\n`bash scripts/check-carry-forward.sh` — GREEN.",
+        "evidence_ref": "E9"
+      }
+    ]
+  },
+  "authority": {
+    "class": "routine",
+    "granted": true,
+    "granted_by": "phases/P5/P5.5.md:P5.5",
+    "auto_allowed": [
+      "write the item's declared Files",
+      "run the item's Validation",
+      "close the item with the two-commit topology"
+    ],
+    "stop_boundaries": [
+      "tag/push/release",
+      "fleet rollout",
+      "consumer repositories",
+      "FOREMAN outward parts"
+    ],
+    "loop_budget": {
+      "audit_rounds_max": 2,
+      "same_finding_max": 2
+    },
+    "observed_rounds": 0,
+    "audit_cap_remediation": false
+  },
+  "next": {
+    "form": "exec-items",
+    "carrier": "task:plan-exec 2026.08.06-EDUFY-BUILD P5.5",
+    "context": "continue-root",
+    "origin": "approved-goal",
+    "changed_by": null
+  },
+  "route": {
+    "required": {
+      "model_class": "frontier",
+      "effort": "high"
+    },
+    "actual": {
+      "model_class": "frontier",
+      "effort": "high"
+    },
+    "capabilities": []
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "path": "research/08-p5-files-notifications-erasure.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E2",
+      "path": "research/08-p5-files-notifications-erasure.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E3",
+      "path": "inputs/P5.5-erasure-recon-excerpt.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E4",
+      "path": "docs/03_Dev/design/domains/DP-08_cross-cutting.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E5",
+      "path": "phases/P0/P0.closed.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E6",
+      "path": "phases/P0/P0.closed.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E7",
+      "path": "phases/P0/P0.closed.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E8",
+      "path": "phases/P1/P1.4.state.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E9",
+      "path": "`make test-preflight`; `make test ARGS=\"--testsuite=Feature --filter=Erasure\"` —\nзелёный, поимённо: (1) заявка проходит все зарегистрированные контуры, отчёт по каждому;\n(2) `Files` — файлы субъекта tombstone'нуты (байты недоступны, строки есть); (3) `Notifications` —\n`ntf_preferences` удалены, `notifications.data` анонимизирован; (4) `Identity` — `users`\nдеактивирован, PII-поля обнулены, физического DELETE нет; (5) `jrn_*`/`bil_*`/`audit_logs` — не\nизменены, обработчик вернул `retain` с основанием; (6) `audit_logs` содержит факт заявки и отчёт;\n(7) заявка не переходит в `completed` при отсутствии отчёта хотя бы одного контура; (8) детектор\nпросроченных заявок возвращает нарушителей на подготовленном срезе; (9) arch-тест полноты — зелёный,\nнегатив-проверка (модель с `#[PersonalData]` без обработчика) — **красная**;\n`bash scripts/check-carry-forward.sh` — GREEN.",
+      "proof_class": "cross-checked",
+      "algorithm": "shell-command"
+    }
+  ],
+  "portability": {
+    "tier": "committed-bundle",
+    "execution_inputs": [
+      {
+        "path": "research/08-p5-files-notifications-erasure.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "research/08-p5-files-notifications-erasure.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "inputs/P5.5-erasure-recon-excerpt.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "docs/03_Dev/design/domains/DP-08_cross-cutting.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "phases/P0/P0.closed.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "phases/P0/P0.closed.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "phases/P0/P0.closed.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "phases/P1/P1.4.state.md",
+        "kind": "committed",
+        "producer": null
+      }
+    ],
+    "provenance_only": [],
+    "privacy": {
+      "minimized": true,
+      "excluded_classes": []
+    },
+    "semantic_carrier": "task:plan-exec",
+    "provider_renderers": {
+      "claude": "/task:plan-exec 2026.08.06-EDUFY-BUILD P5.5",
+      "codex": "$ task:plan-exec 2026.08.06-EDUFY-BUILD P5.5"
+    }
+  },
+  "conflicts": [],
+  "slice": {
+    "subagent_keys": [
+      "goal",
+      "must",
+      "never",
+      "done",
+      "authority",
+      "next",
+      "route",
+      "version"
+    ],
+    "root_only_keys": [
+      "evidence",
+      "portability",
+      "conflicts"
+    ]
+  },
+  "cold_start": {
+    "plan_id": "2026.08.06-EDUFY-BUILD",
+    "item_id": "P5.5",
+    "reads": [
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8"
+    ],
+    "carrier": "task:plan-exec 2026.08.06-EDUFY-BUILD P5.5"
+  }
+}

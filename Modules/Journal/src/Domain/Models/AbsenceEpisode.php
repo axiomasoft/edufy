@@ -13,8 +13,10 @@ use Journal\Database\Factories\AbsenceEpisodeFactory;
 use Journal\Domain\Enums\AbsenceEpisodeStatus;
 use Journal\Domain\Enums\AbsenceExcuseKind;
 use Journal\Domain\Enums\AbsenceReason;
+use Platform\Contracts\PersonalData;
 use Platform\Domain\Models\BelongsToSchool;
 
+#[PersonalData(subject: 'student_id')]
 #[Table(name: 'jrn_absence_episodes')]
 final class AbsenceEpisode extends Model
 {

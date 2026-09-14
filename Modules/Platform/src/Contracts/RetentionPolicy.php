@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace Platform\Contracts;
 
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Model;
 
 interface RetentionPolicy
 {
-    /** @return class-string<Model> */
+    /** @return class-string */
     public function model(): string;
 
     public function mechanism(): string;

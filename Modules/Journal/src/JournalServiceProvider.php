@@ -43,6 +43,8 @@ final class JournalServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->app->make(\Platform\Contracts\DataLifecycleRegistry::class)->registerErasure(contour: 'jrn_archive', handler: \Journal\Infrastructure\Erasure\JournalRetainHandler::class, models: [\Journal\Domain\Models\Mark::class, \Journal\Domain\Models\Attendance::class, \Journal\Domain\Models\AbsenceEpisode::class, \Journal\Domain\Models\AttendanceEpisodeEffect::class, \Journal\Domain\Models\BehaviorNote::class, \Journal\Domain\Models\MarkDispute::class, \Journal\Domain\Models\Submission::class, \Journal\Domain\Models\Assignment::class, \Journal\Domain\Models\ClassSession::class], retentionBasis: 'DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён.');
+
         $attachments = $this->app->make(AttachableRegistry::class);
         $attachments->register(attachableType: Submission::class, visibility: $this->app->make(JournalAttachmentVisibility::class));
         $attachments->register(attachableType: AbsenceEpisode::class, visibility: $this->app->make(JournalAttachmentVisibility::class));

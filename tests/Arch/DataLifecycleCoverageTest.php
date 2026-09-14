@@ -2,10 +2,16 @@
 
 declare(strict_types=1);
 
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
 use Platform\Contracts\DataLifecycleRegistry;
+use Platform\Contracts\ErasureHandler;
 use Platform\Contracts\PersonalData;
 use Platform\Infrastructure\Lifecycle\RegistryImpl;
+
+uses(DatabaseMigrations::class);
 
 function personalDataModels(): array
 {
@@ -47,3 +53,21 @@ it('fails coverage when any actual personal-data policy is removed', function ()
     }
     expect(fn () => $registry->policyFor($models[0]))->toThrow(LogicException::class, 'Missing retention policy');
 });
+
+it('covers every current personal-data model with an erasure handler and a real subject carrier', function (): void {
+    $registry = app(DataLifecycleRegistry::class);
+    foreach (personalDataModels() as $model) {
+        expect($registry->erasureFor($model))->toBeInstanceOf(ErasureHandler::class);
+        $attribute = (new ReflectionClass($model))->getAttributes(PersonalData::class)[0]->newInstance();
+        expect(Schema::hasColumn((new $model)->getTable(), $attribute->subject))->toBeTrue($model.' subject '.$attribute->subject);
+    }
+});
+
+it('fails erasure coverage when a registration is removed or an AI model has no handler', function (): void {
+    $registry = new RegistryImpl(container: app());
+    expect(fn () => $registry->erasureFor(personalDataModels()[0]))->toThrow(LogicException::class, 'Missing erasure handler');
+    expect(fn () => $registry->erasureFor(ErasureUnregisteredAiProfile::class))->toThrow(LogicException::class, 'Missing erasure handler');
+});
+
+#[PersonalData(subject: 'student_id')]
+class ErasureUnregisteredAiProfile extends Model {}

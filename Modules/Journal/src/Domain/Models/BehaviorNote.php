@@ -11,8 +11,10 @@ use Illuminate\Database\Eloquent\Model;
 use Journal\Database\Factories\BehaviorNoteFactory;
 use Journal\Domain\Enums\BehaviorNoteKind;
 use Journal\Domain\Enums\BehaviorSeverity;
+use Platform\Contracts\PersonalData;
 use Platform\Domain\Models\BelongsToSchool;
 
+#[PersonalData(subject: 'student_id')]
 #[Table(name: 'jrn_behavior_notes')]
 final class BehaviorNote extends Model
 {

@@ -4,6 +4,7 @@ namespace Timetable;
 
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use Platform\Contracts\DataLifecycleRegistry;
 use SchoolOrg\Contracts\ScheduleRecalculator;
 use Timetable\Application\Materialization\RecalculateSchedule;
 use Timetable\Application\Materialization\ScheduleSlotReader;
@@ -12,6 +13,7 @@ use Timetable\Contracts\ScheduleSlots;
 use Timetable\Contracts\TimetableWriter as TimetableWriterContract;
 use Timetable\Domain\Models\LessonChange;
 use Timetable\Domain\Models\TimetableEntry;
+use Timetable\Infrastructure\Erasure\TimetableRetainHandler;
 
 // Contracts is the only public module surface. Actions are external entry points;
 // Services are internal. Use the Action and Service suffixes respectively.
@@ -26,6 +28,8 @@ final class TimetableServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->app->make(DataLifecycleRegistry::class)->registerErasure(contour: 'sch_archive', handler: TimetableRetainHandler::class, models: [TimetableEntry::class, LessonChange::class], retentionBasis: 'DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён.');
+
         foreach (['saved', 'deleted'] as $verb) {
             foreach ([TimetableEntry::class, LessonChange::class] as $model) {
                 Event::listen('eloquent.'.$verb.': '.$model, function ($row): void {

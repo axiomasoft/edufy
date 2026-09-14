@@ -11,8 +11,10 @@ use Illuminate\Database\Eloquent\Model;
 use Journal\Database\Factories\AttendanceFactory;
 use Journal\Domain\Enums\AttendanceStatus;
 use Journal\Domain\Enums\ExcuseType;
+use Platform\Contracts\PersonalData;
 use Platform\Domain\Models\BelongsToSchool;
 
+#[PersonalData(subject: 'student_id')]
 #[Table(name: 'jrn_attendance')]
 final class Attendance extends Model
 {

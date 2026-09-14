@@ -10,8 +10,10 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Journal\Database\Factories\MarkDisputeFactory;
 use Journal\Domain\Enums\MarkDisputeStatus;
+use Platform\Contracts\PersonalData;
 use Platform\Domain\Models\BelongsToSchool;
 
+#[PersonalData(subject: 'raised_by')]
 #[Table(name: 'jrn_mark_disputes')]
 final class MarkDispute extends Model
 {

@@ -11,7 +11,9 @@ use Illuminate\Database\Eloquent\Model;
 use Notifications\Database\Factories\NotificationPreferenceFactory;
 use Notifications\Domain\Enums\NotificationCategory;
 use Notifications\Domain\Enums\NotificationChannel;
+use Platform\Contracts\PersonalData;
 
+#[PersonalData(subject: 'user_id')]
 #[Table(name: 'ntf_preferences')]
 final class NotificationPreference extends Model
 {

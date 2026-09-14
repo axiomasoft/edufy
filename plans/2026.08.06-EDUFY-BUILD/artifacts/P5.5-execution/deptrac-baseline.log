@@ -1,0 +1,279 @@
+ -------------------------- -----------------------------------------------------------------------------------------------------
+  Reason                     FilesContracts
+ -------------------------- -----------------------------------------------------------------------------------------------------
+  DependsOnDisallowedLayer   Files\Contracts\AntivirusScanner must not depend on Files\Domain\Models\File
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Files)
+                             /var/www/html/Modules/Files/src/Contracts/AntivirusScanner.php:12
+  DependsOnDisallowedLayer   Files\Contracts\AntivirusScanner must not depend on Files\Domain\Enums\ScanStatus
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Files)
+                             /var/www/html/Modules/Files/src/Contracts/AntivirusScanner.php:12
+  DependsOnDisallowedLayer   Files\Contracts\AttachFile must not depend on Files\Domain\Models\File
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Files)
+                             /var/www/html/Modules/Files/src/Contracts/AttachFile.php:11
+  DependsOnDisallowedLayer   Files\Contracts\AttachableVisibility must not depend on Files\Domain\Models\File
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Files)
+                             /var/www/html/Modules/Files/src/Contracts/AttachableVisibility.php:11
+  DependsOnDisallowedLayer   Files\Contracts\AttachableVisibility must not depend on Files\Domain\Models\File
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Files)
+                             /var/www/html/Modules/Files/src/Contracts/AttachableVisibility.php:13
+  DependsOnDisallowedLayer   Files\Contracts\Hold must not depend on Files\Domain\Models\File
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Files)
+                             /var/www/html/Modules/Files/src/Contracts/Hold.php:12
+  DependsOnDisallowedLayer   Files\Contracts\PublishFile must not depend on Files\Domain\Models\File
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Files)
+                             /var/www/html/Modules/Files/src/Contracts/PublishFile.php:11
+  DependsOnDisallowedLayer   Files\Contracts\ReleaseHold must not depend on Files\Domain\Models\File
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Files)
+                             /var/www/html/Modules/Files/src/Contracts/ReleaseHold.php:11
+  DependsOnDisallowedLayer   Files\Contracts\ResolveDownload must not depend on Files\Domain\Models\File
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Files)
+                             /var/www/html/Modules/Files/src/Contracts/ResolveDownload.php:11
+  DependsOnDisallowedLayer   Files\Contracts\UploadFile must not depend on Files\Domain\Enums\AttachmentKind
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Files)
+                             /var/www/html/Modules/Files/src/Contracts/UploadFile.php:12
+  DependsOnDisallowedLayer   Files\Contracts\UploadFile must not depend on Files\Domain\Models\File
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Files)
+                             /var/www/html/Modules/Files/src/Contracts/UploadFile.php:12
+ -------------------------- -----------------------------------------------------------------------------------------------------
+
+ -------------------------- -------------------------------------------------------------------------------------------------------------
+  Reason                     Files
+ -------------------------- -------------------------------------------------------------------------------------------------------------
+  DependsOnDisallowedLayer   Files\Domain\Models\File must not depend on Platform\Domain\Models\BelongsToSchool
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (SchoolTenancy)
+                             /var/www/html/Modules/Files/src/Domain/Models/File.php:34
+  DependsOnDisallowedLayer   Files\Domain\Models\File must not depend on Platform\Infrastructure\Tenancy\BelongsToSchoolScope
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (SchoolTenancy)
+                             Platform\Domain\Models\BelongsToSchool::34 ->
+                             Platform\Infrastructure\Tenancy\BelongsToSchoolScope::14
+                             /var/www/html/Modules/Platform/src/Domain/Models/BelongsToSchool.php:14
+  DependsOnDisallowedLayer   Files\Domain\Models\File must not depend on Platform\Domain\Models\SchoolQueryBuilder
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (SchoolTenancy)
+                             Platform\Domain\Models\BelongsToSchool::34 ->
+                             Platform\Domain\Models\SchoolQueryBuilder::48
+                             /var/www/html/Modules/Platform/src/Domain/Models/BelongsToSchool.php:48
+  DependsOnDisallowedLayer   Files\Domain\Models\File must not depend on Platform\Domain\Models\SchoolQueryBuilder
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (SchoolTenancy)
+                             Platform\Domain\Models\BelongsToSchool::34 ->
+                             Platform\Domain\Models\SchoolQueryBuilder::46
+                             /var/www/html/Modules/Platform/src/Domain/Models/BelongsToSchool.php:46
+ -------------------------- -------------------------------------------------------------------------------------------------------------
+
+ -------------------------- ------------------------------------------------------------------------------------------------------------------
+  Reason                     Journal
+ -------------------------- ------------------------------------------------------------------------------------------------------------------
+  DependsOnDisallowedLayer   Journal\Application\Attendance\JournalAttachmentVisibility must not depend on Files\Domain\Enums\FileVisibility
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Files)
+                             /var/www/html/Modules/Journal/src/Application/Attendance/JournalAttachmentVisibility.php:17
+  DependsOnDisallowedLayer   Journal\Application\Attendance\JournalAttachmentVisibility must not depend on Files\Domain\Models\File
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Files)
+                             /var/www/html/Modules/Journal/src/Application/Attendance/JournalAttachmentVisibility.php:15
+  DependsOnDisallowedLayer   Journal\Application\Attendance\JournalAttachmentVisibility must not depend on Files\Domain\Models\File
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Files)
+                             /var/www/html/Modules/Journal/src/Application/Attendance/JournalAttachmentVisibility.php:28
+  DependsOnDisallowedLayer   Journal\Application\Attendance\JournalAttachmentVisibility must not depend on Files\Domain\Models\File
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Files)
+                             /var/www/html/Modules/Journal/src/Application/Attendance/JournalAttachmentVisibility.php:33
+  DependsOnDisallowedLayer   Journal\Application\Homework\IssueAssignmentAction must not depend on Contingent\Domain\Models\StudentEnrollment
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Contingent)
+                             /var/www/html/Modules/Journal/src/Application/Homework/IssueAssignmentAction.php:71
+  DependsOnDisallowedLayer   Journal\Application\Homework\IssueAssignmentAction must not depend on SchoolOrg\Domain\Models\ClassGroupMember
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (SchoolOrg)
+                             /var/www/html/Modules/Journal/src/Application/Homework/IssueAssignmentAction.php:74
+  DependsOnDisallowedLayer   Journal\Application\Homework\IssueAssignmentAction must not depend on SchoolOrg\Domain\Models\ClassSubject
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (SchoolOrg)
+                             /var/www/html/Modules/Journal/src/Application/Homework/IssueAssignmentAction.php:98
+  DependsOnDisallowedLayer   Journal\Domain\Models\Submission must not depend on Platform\Infrastructure\StateMachine\HasStateMachine
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Platform)
+                             /var/www/html/Modules/Journal/src/Domain/Models/Submission.php:21
+  DependsOnDisallowedLayer   Journal\Application\Attendance\JournalAttachmentVisibility must not depend on Files\Domain\Models\File
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Files)
+                             Files\Contracts\AttachableVisibility::13 ->
+                             Files\Domain\Models\File::11
+                             /var/www/html/Modules/Files/src/Contracts/AttachableVisibility.php:11
+  DependsOnDisallowedLayer   Journal\Application\Attendance\JournalAttachmentVisibility must not depend on Files\Domain\Models\File
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Files)
+                             Files\Contracts\AttachableVisibility::13 ->
+                             Files\Domain\Models\File::13
+                             /var/www/html/Modules/Files/src/Contracts/AttachableVisibility.php:13
+ -------------------------- ------------------------------------------------------------------------------------------------------------------
+
+ -------------------------- -------------------------------------------------------------------------------------------------------
+  Reason                     JournalContracts
+ -------------------------- -------------------------------------------------------------------------------------------------------
+  DependsOnDisallowedLayer   Journal\Contracts\AssignmentWriter must not depend on Journal\Domain\Models\Assignment
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Journal)
+                             /var/www/html/Modules/Journal/src/Contracts/AssignmentWriter.php:12
+ -------------------------- -------------------------------------------------------------------------------------------------------
+
+ -------------------------- ---------------------------------------------------------------------------------------------------------------------
+  Reason                     Notifications
+ -------------------------- ---------------------------------------------------------------------------------------------------------------------
+  DependsOnDisallowedLayer   Notifications\Application\Digest\DigestJob must not depend on SchoolOrg\Domain\Models\School
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (SchoolOrg)
+                             /var/www/html/Modules/Notifications/src/Application/Digest/DigestJob.php:27
+  DependsOnDisallowedLayer   Notifications\Application\Digest\DigestJob must not depend on Identity\Domain\Models\User
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Identity)
+                             /var/www/html/Modules/Notifications/src/Application/Digest/DigestJob.php:66
+  DependsOnDisallowedLayer   Notifications\Application\Digest\DigestJob must not depend on Identity\Domain\Models\User
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Identity)
+                             /var/www/html/Modules/Notifications/src/Application/Digest/DigestJob.php:76
+  DependsOnDisallowedLayer   Notifications\Application\NotifyAction must not depend on Identity\Domain\Models\User
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Identity)
+                             /var/www/html/Modules/Notifications/src/Application/NotifyAction.php:33
+  DependsOnDisallowedLayer   Notifications\Application\ResolvePreferencesAction must not depend on Identity\Domain\Models\User
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Identity)
+                             /var/www/html/Modules/Notifications/src/Application/ResolvePreferencesAction.php:15
+  DependsOnDisallowedLayer   Notifications\Application\Routing\ResolveRecipients must not depend on Identity\Contracts\ParentRelationshipReader
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (IdentityContracts)
+                             /var/www/html/Modules/Notifications/src/Application/Routing/ResolveRecipients.php:16
+  DependsOnDisallowedLayer   Notifications\Application\Routing\ResolveRecipients must not depend on Journal\Contracts\NotificationAudienceReader
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (JournalContracts)
+                             /var/www/html/Modules/Notifications/src/Application/Routing/ResolveRecipients.php:17
+  DependsOnDisallowedLayer   Notifications\Application\Routing\ResolveRecipients must not depend on Journal\Contracts\ParentVisibility
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (JournalContracts)
+                             /var/www/html/Modules/Notifications/src/Application/Routing/ResolveRecipients.php:18
+  DependsOnDisallowedLayer   Notifications\Application\Routing\ResolveRecipients must not depend on Identity\Domain\Models\User
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Identity)
+                             /var/www/html/Modules/Notifications/src/Application/Routing/ResolveRecipients.php:43
+  DependsOnDisallowedLayer   Notifications\Application\Routing\ResolveRecipients must not depend on Identity\Domain\Models\User
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Identity)
+                             /var/www/html/Modules/Notifications/src/Application/Routing/ResolveRecipients.php:21
+  DependsOnDisallowedLayer   Notifications\Domain\Models\Notification must not depend on Platform\Domain\Models\BelongsToSchool
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (SchoolTenancy)
+                             /var/www/html/Modules/Notifications/src/Domain/Models/Notification.php:26
+  DependsOnDisallowedLayer   Notifications\Infrastructure\Channels\InAppChannelDriver must not depend on Identity\Domain\Models\User
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Identity)
+                             /var/www/html/Modules/Notifications/src/Infrastructure/Channels/InAppChannelDriver.php:19
+  DependsOnDisallowedLayer   Notifications\Infrastructure\Channels\UnconfiguredChannelDriver must not depend on Identity\Domain\Models\User
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Identity)
+                             /var/www/html/Modules/Notifications/src/Infrastructure/Channels/UnconfiguredChannelDriver.php:22
+  DependsOnDisallowedLayer   Notifications\Application\NotifyAction must not depend on Identity\Domain\Models\User
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Identity)
+                             Notifications\Contracts\NotificationBus::21 ->
+                             Identity\Domain\Models\User::14
+                             /var/www/html/Modules/Notifications/src/Contracts/NotificationBus.php:14
+  DependsOnDisallowedLayer   Notifications\Application\ResolvePreferencesAction must not depend on Identity\Domain\Models\User
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Identity)
+                             Notifications\Contracts\PreferenceResolver::13 ->
+                             Identity\Domain\Models\User::14
+                             /var/www/html/Modules/Notifications/src/Contracts/PreferenceResolver.php:14
+  DependsOnDisallowedLayer   Notifications\Domain\Models\Notification must not depend on Platform\Infrastructure\Tenancy\BelongsToSchoolScope
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (SchoolTenancy)
+                             Platform\Domain\Models\BelongsToSchool::26 ->
+                             Platform\Infrastructure\Tenancy\BelongsToSchoolScope::14
+                             /var/www/html/Modules/Platform/src/Domain/Models/BelongsToSchool.php:14
+  DependsOnDisallowedLayer   Notifications\Domain\Models\Notification must not depend on Platform\Domain\Models\SchoolQueryBuilder
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (SchoolTenancy)
+                             Platform\Domain\Models\BelongsToSchool::26 ->
+                             Platform\Domain\Models\SchoolQueryBuilder::48
+                             /var/www/html/Modules/Platform/src/Domain/Models/BelongsToSchool.php:48
+  DependsOnDisallowedLayer   Notifications\Domain\Models\Notification must not depend on Platform\Domain\Models\SchoolQueryBuilder
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (SchoolTenancy)
+                             Platform\Domain\Models\BelongsToSchool::26 ->
+                             Platform\Domain\Models\SchoolQueryBuilder::46
+                             /var/www/html/Modules/Platform/src/Domain/Models/BelongsToSchool.php:46
+  DependsOnDisallowedLayer   Notifications\Infrastructure\Channels\InAppChannelDriver must not depend on Identity\Domain\Models\User
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Identity)
+                             Notifications\Contracts\ChannelDriver::12 ->
+                             Identity\Domain\Models\User::15
+                             /var/www/html/Modules/Notifications/src/Contracts/ChannelDriver.php:15
+  DependsOnDisallowedLayer   Notifications\Infrastructure\Channels\UnconfiguredChannelDriver must not depend on Identity\Domain\Models\User
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Identity)
+                             Notifications\Contracts\ChannelDriver::13 ->
+                             Identity\Domain\Models\User::15
+                             /var/www/html/Modules/Notifications/src/Contracts/ChannelDriver.php:15
+ -------------------------- ---------------------------------------------------------------------------------------------------------------------
+
+ -------------------------- ---------------------------------------------------------------------------------------------------------------
+  Reason                     NotificationsContracts
+ -------------------------- ---------------------------------------------------------------------------------------------------------------
+  DependsOnDisallowedLayer   Notifications\Contracts\ChannelDriver must not depend on Notifications\Domain\Enums\NotificationChannel
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Notifications)
+                             /var/www/html/Modules/Notifications/src/Contracts/ChannelDriver.php:13
+  DependsOnDisallowedLayer   Notifications\Contracts\ChannelDriver must not depend on Identity\Domain\Models\User
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Identity)
+                             /var/www/html/Modules/Notifications/src/Contracts/ChannelDriver.php:15
+  DependsOnDisallowedLayer   Notifications\Contracts\ChannelDriver must not depend on Notifications\Domain\Models\Notification
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Notifications)
+                             /var/www/html/Modules/Notifications/src/Contracts/ChannelDriver.php:15
+  DependsOnDisallowedLayer   Notifications\Contracts\NotificationBus must not depend on Identity\Domain\Models\User
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Identity)
+                             /var/www/html/Modules/Notifications/src/Contracts/NotificationBus.php:14
+  DependsOnDisallowedLayer   Notifications\Contracts\NotificationBus must not depend on Notifications\Domain\Enums\NotificationCategory
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Notifications)
+                             /var/www/html/Modules/Notifications/src/Contracts/NotificationBus.php:14
+  DependsOnDisallowedLayer   Notifications\Contracts\NotificationBus must not depend on Notifications\Domain\Models\Notification
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Notifications)
+                             /var/www/html/Modules/Notifications/src/Contracts/NotificationBus.php:14
+  DependsOnDisallowedLayer   Notifications\Contracts\PreferenceResolver must not depend on Notifications\Domain\Enums\NotificationChannel
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Notifications)
+                             /var/www/html/Modules/Notifications/src/Contracts/PreferenceResolver.php:13
+  DependsOnDisallowedLayer   Notifications\Contracts\PreferenceResolver must not depend on Identity\Domain\Models\User
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Identity)
+                             /var/www/html/Modules/Notifications/src/Contracts/PreferenceResolver.php:14
+  DependsOnDisallowedLayer   Notifications\Contracts\PreferenceResolver must not depend on Notifications\Domain\Enums\NotificationCategory
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Notifications)
+                             /var/www/html/Modules/Notifications/src/Contracts/PreferenceResolver.php:14
+ -------------------------- ---------------------------------------------------------------------------------------------------------------
+
+ -------------------------- ----------------------------------------------------------------------------------------------------------
+  Reason                     Timetable
+ -------------------------- ----------------------------------------------------------------------------------------------------------
+  DependsOnDisallowedLayer   Timetable\Application\TimetableWriter must not depend on SchoolOrg\Domain\Models\ClassSubject
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (SchoolOrg)
+                             /var/www/html/Modules/Timetable/src/Application/TimetableWriter.php:83
+  DependsOnDisallowedLayer   Timetable\Application\TimetableWriter must not depend on SchoolOrg\Domain\Models\School
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (SchoolOrg)
+                             /var/www/html/Modules/Timetable/src/Application/TimetableWriter.php:113
+  DependsOnDisallowedLayer   Timetable\Application\TimetableWriter must not depend on SchoolOrg\Domain\Models\ClassSubject
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (SchoolOrg)
+                             /var/www/html/Modules/Timetable/src/Application/TimetableWriter.php:179
+  DependsOnDisallowedLayer   Timetable\Domain\Invariants\SlotOverlapPredicate must not depend on SchoolOrg\Domain\Models\ClassSubject
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (SchoolOrg)
+                             /var/www/html/Modules/Timetable/src/Domain/Invariants/SlotOverlapPredicate.php:25
+  DependsOnDisallowedLayer   Timetable\Domain\Invariants\SlotOverlapPredicate must not depend on SchoolOrg\Domain\Models\ClassSubject
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (SchoolOrg)
+                             /var/www/html/Modules/Timetable/src/Domain/Invariants/SlotOverlapPredicate.php:58
+  DependsOnDisallowedLayer   Timetable\Domain\Invariants\SlotOverlapPredicate must not depend on SchoolOrg\Domain\Models\ClassSubject
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (SchoolOrg)
+                             /var/www/html/Modules/Timetable/src/Domain/Invariants/SlotOverlapPredicate.php:68
+  DependsOnDisallowedLayer   Timetable\Domain\Models\TimetableEntry must not depend on SchoolOrg\Domain\Models\ClassSubject
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (SchoolOrg)
+                             /var/www/html/Modules/Timetable/src/Domain/Models/TimetableEntry.php:50
+ -------------------------- ----------------------------------------------------------------------------------------------------------
+
+ -------------------------- ---------------------------------------------------------------------------------------------------------
+  Reason                     TimetableContracts
+ -------------------------- ---------------------------------------------------------------------------------------------------------
+  DependsOnDisallowedLayer   Timetable\Contracts\TimetableWriter must not depend on Timetable\Domain\Models\TimetableEntry
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Timetable)
+                             /var/www/html/Modules/Timetable/src/Contracts/TimetableWriter.php:14
+  DependsOnDisallowedLayer   Timetable\Contracts\TimetableWriter must not depend on Timetable\Domain\Models\TimetableEntry
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Timetable)
+                             /var/www/html/Modules/Timetable/src/Contracts/TimetableWriter.php:17
+  DependsOnDisallowedLayer   Timetable\Contracts\TimetableWriter must not depend on Timetable\Domain\Models\TimetableEntry
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Timetable)
+                             /var/www/html/Modules/Timetable/src/Contracts/TimetableWriter.php:17
+  DependsOnDisallowedLayer   Timetable\Contracts\TimetableWriter must not depend on Timetable\Domain\Models\LessonChange
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Timetable)
+                             /var/www/html/Modules/Timetable/src/Contracts/TimetableWriter.php:20
+  DependsOnDisallowedLayer   Timetable\Contracts\TimetableWriter must not depend on Timetable\Domain\Models\TimetableEntry
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Timetable)
+                             /var/www/html/Modules/Timetable/src/Contracts/TimetableWriter.php:23
+  DependsOnDisallowedLayer   Timetable\Contracts\TimetableWriter must not depend on Timetable\Domain\Models\TimetableEntry
+                             You are depending on token that is a part of a layer that you are not allowed to depend on. (Timetable)
+                             /var/www/html/Modules/Timetable/src/Contracts/TimetableWriter.php:28
+ -------------------------- ---------------------------------------------------------------------------------------------------------
+
+
+ -------------------- ------
+  Report
+ -------------------- ------
+  Violations           68
+  Skipped violations   0
+  Uncovered            72
+  Allowed              1463
+  Warnings             0
+  Errors               0
+ -------------------- ------

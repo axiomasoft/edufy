@@ -10,14 +10,17 @@ use Identity\Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Platform\Contracts\PersonalData;
 
 /** @property CarbonImmutable|null $deleted_at */
+#[PersonalData(subject: 'id')]
 #[Table(name: 'users')]
 final class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasPermissions, HasUuids;
+    use HasFactory, HasPermissions, HasUuids, SoftDeletes;
 
     protected $guarded = ['deleted_at'];
 

@@ -23,6 +23,7 @@ use Platform\Contracts\TenantContext;
 use Platform\Domain\Models\AuditLog;
 use Platform\Domain\Settings\SettingsScopeRegistry;
 use Platform\Infrastructure\Audit\AuditRepository;
+use Platform\Infrastructure\Erasure\RegistryBinding;
 use Platform\Infrastructure\Lifecycle\AuditLogRetentionPolicy;
 use Platform\Infrastructure\Lifecycle\PartitionRetentionRepository;
 use Platform\Infrastructure\Lifecycle\RegistryImpl;
@@ -35,6 +36,7 @@ use Platform\Infrastructure\Tenancy\TenantSqlGuard;
 use Platform\Presentation\Console\MakeModuleCommand;
 use Platform\Presentation\Console\RelaySweepCommand;
 use Platform\Presentation\Console\RetentionPurgeCommand;
+use Platform\Presentation\Console\RunErasureCommand;
 
 final class PlatformServiceProvider extends ServiceProvider
 {
@@ -78,7 +80,9 @@ final class PlatformServiceProvider extends ServiceProvider
             });
         });
         $this->app->make(DataLifecycleRegistry::class)->register(model: AuditLog::class, policy: AuditLogRetentionPolicy::class);
-        $this->commands([RetentionPurgeCommand::class]);
+        $this->app->make(RegistryBinding::class)->register();
+        $this->commands([RetentionPurgeCommand::class, RunErasureCommand::class]);
+        $this->app->make(Schedule::class)->command('erasure:run')->everyFiveMinutes()->withoutOverlapping();
         $this->app->make(Schedule::class)->command('retention:purge')->dailyAt('03:00')->withoutOverlapping();
         $modulePath = dirname(__DIR__);
 

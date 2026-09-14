@@ -10,8 +10,10 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Platform\Contracts\PersonalData;
 use Platform\Domain\Models\BelongsToRelatedSchool;
 
+#[PersonalData(subject: 'student_id')]
 #[Table(name: 'idt_student_transfers')]
 final class StudentTransfer extends Model
 {

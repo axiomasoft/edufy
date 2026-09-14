@@ -12,6 +12,7 @@ use Journal\Database\Factories\SubmissionFactory;
 use Journal\Domain\Enums\SubmissionStatus;
 use Platform\Domain\Models\BelongsToSchool;
 
+#[\Platform\Contracts\PersonalData(subject: 'student_id')]
 #[Table(name: 'jrn_submissions')]
 final class Submission extends Model
 {

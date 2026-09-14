@@ -15,6 +15,7 @@ use Journal\Domain\Queries\MarkQueryBuilder;
 use LogicException;
 use Platform\Domain\Models\BelongsToSchool;
 
+#[\Platform\Contracts\PersonalData(subject: 'student_id')]
 #[Table(name: 'jrn_marks')]
 final class Mark extends Model
 {

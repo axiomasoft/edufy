@@ -13,6 +13,11 @@ use Notifications\Domain\Enums\NotificationCategory;
 use Platform\Contracts\PersonalData;
 use Platform\Domain\Models\BelongsToSchool;
 
+/**
+ * @property string $id
+ * @property string $notifiable_id
+ * @property array<string,mixed> $data
+ */
 #[PersonalData(subject: 'notifiable_id')]
 #[Table(name: 'notifications')]
 final class Notification extends Model

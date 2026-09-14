@@ -9,8 +9,10 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Journal\Database\Factories\AttendanceEpisodeEffectFactory;
+use Platform\Contracts\PersonalData;
 use Platform\Domain\Models\BelongsToSchool;
 
+#[PersonalData(subject: 'student_id')]
 #[Table(name: 'jrn_attendance_episode_effects')]
 final class AttendanceEpisodeEffect extends Model
 {

@@ -6,6 +6,7 @@ namespace Files\Infrastructure\Lifecycle;
 
 use Files\Application\HoldAction;
 use Files\Application\ReleaseHoldAction;
+use Files\Infrastructure\Erasure\FileErasureHandler;
 use LogicException;
 
 final readonly class FileRetentionSqlGuard
@@ -25,7 +26,7 @@ final readonly class FileRetentionSqlGuard
         }
         foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
             $class = $frame['class'] ?? '';
-            if ($expires && $class === FileRetentionPolicy::class || ! $expires && in_array($class, [HoldAction::class, ReleaseHoldAction::class], true)) {
+            if ($expires && in_array($class, [FileRetentionPolicy::class, FileErasureHandler::class], true) || ! $expires && in_array($class, [HoldAction::class, ReleaseHoldAction::class], true)) {
                 return;
             }
         }
