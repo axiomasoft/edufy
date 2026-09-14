@@ -424,8 +424,8 @@ it('ContingentFoundation executes a transfer status carrier with its exact dual-
     app(TenantContext::class)->runForSchool(schoolId: $f['school'], operation: function () use ($f, $otherSchool): void {
         $transfer = StudentTransfer::factory()->create(['from_school_id' => $f['school'], 'to_school_id' => $otherSchool, 'student_id' => $f['student'], 'initiated_by' => $f['actor']]);
         $machines = app(StateMachinePort::class);
-        $machines->register(subjectType: 'transfer', modelClass: StudentTransfer::class, edges: [new NamedTransition(name: 'transfer.submit', from: ['draft'], to: 'pending_donor', guard: fn () => true, policy: fn () => true, action: fn () => null)]);
-        expect($machines->fire(edge: 'transfer.submit', subjectType: 'transfer', subjectId: $transfer->id))->toBe('pending_donor');
+        $machines->register(subjectType: 'foundation_transfer', modelClass: StudentTransfer::class, edges: [new NamedTransition(name: 'transfer.submit', from: ['draft'], to: 'pending_donor', guard: fn () => true, policy: fn () => true, action: fn () => null)]);
+        expect($machines->fire(edge: 'transfer.submit', subjectType: 'foundation_transfer', subjectId: $transfer->id))->toBe('pending_donor');
         expect($transfer->fresh()->status->value)->toBe('pending_donor');
         expect(fn () => StudentTransfer::query()->whereKey($transfer->id)->update(['status' => 'approved']))->toThrow(LogicException::class);
     });

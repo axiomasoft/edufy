@@ -1,0 +1,68 @@
+{
+  "schema_version": "repair-decision/v1",
+  "plan_id": "2026.08.06-EDUFY-BUILD",
+  "item_id": "P6.4",
+  "origin": "validation",
+  "original_carrier": {
+    "command": "make test ARGS=\"--testsuite=Feature --filter=TransferSchema\"",
+    "digest": "f7d8e755c22f02d91b9a3169db0579686cd9ec2bc877d86226f3975638d6df60",
+    "result": "red"
+  },
+  "baseline": {
+    "reproduced": true,
+    "carrier": {
+      "command": "make test ARGS=\"--testsuite=Feature --filter=TransferSchema\"",
+      "digest": "f7d8e755c22f02d91b9a3169db0579686cd9ec2bc877d86226f3975638d6df60",
+      "result": "red"
+    }
+  },
+  "candidate": {
+    "delta_proved": true,
+    "evidence_ids": [
+      "artifacts/P6.4-execution/schema-baseline.txt",
+      "artifacts/P6.4-execution/schema-after.txt"
+    ]
+  },
+  "affected_paths": [
+    {
+      "path": "Modules/Contingent/database/migrations/2026_09_14_060400_add_agreed_date_and_resolution_to_idt_student_transfers.php",
+      "owner_item": "P6.4",
+      "declared_file": true
+    }
+  ],
+  "bounded_diff": {
+    "files_changed": 1,
+    "max_files": 1,
+    "reversible": true
+  },
+  "material_surface": {
+    "public": false,
+    "frozen": false,
+    "security": false,
+    "schema": true,
+    "dependency": false,
+    "authority": false,
+    "irreversible": false,
+    "product": false,
+    "test_topology": false
+  },
+  "pre_validation": [
+    {
+      "command": "make test ARGS=\"--testsuite=Feature --filter=TransferSchema\"",
+      "digest": "f7d8e755c22f02d91b9a3169db0579686cd9ec2bc877d86226f3975638d6df60",
+      "result": "red"
+    }
+  ],
+  "post_validation": [
+    {
+      "command": "make test ARGS=\"--testsuite=Feature --filter=TransferSchema\"",
+      "digest": "f7d8e755c22f02d91b9a3169db0579686cd9ec2bc877d86226f3975638d6df60",
+      "result": "green"
+    }
+  ],
+  "evidence_ids": [
+    "artifacts/P6.4-execution/schema-baseline.txt",
+    "artifacts/P6.4-execution/schema-after.txt"
+  ],
+  "design": null
+}

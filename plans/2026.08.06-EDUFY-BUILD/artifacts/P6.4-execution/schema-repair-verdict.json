@@ -1,0 +1,7 @@
+{
+  "action": "repair-in-current-attempt",
+  "terminal_allowed": false,
+  "reason_code": "BOUNDED_NONMATERIAL_REPAIR",
+  "repair_digest": "97917153fb63ffe48c2762b0662651279439c44e64e70b29d3d74bb5ba5a280d",
+  "post_validation_required": true
+}

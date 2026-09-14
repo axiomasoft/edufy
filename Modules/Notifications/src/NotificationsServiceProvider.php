@@ -2,6 +2,7 @@
 
 namespace Notifications;
 
+use Contingent\Contracts\TransferNotifier;
 use Illuminate\Support\ServiceProvider;
 use Notifications\Application\NotifyAction;
 use Notifications\Application\ResolvePreferencesAction;
@@ -24,6 +25,7 @@ final class NotificationsServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(abstract: TransferNotifier::class, concrete: Infrastructure\TransferNotifier::class);
         $this->app->bind(abstract: PreferenceResolver::class, concrete: ResolvePreferencesAction::class);
         $this->app->bind(NotificationBus::class, function (): NotifyAction {
             $drivers = [

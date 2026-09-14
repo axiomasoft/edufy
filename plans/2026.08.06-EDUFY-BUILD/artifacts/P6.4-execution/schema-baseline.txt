@@ -1,0 +1,33 @@
+docker compose --env-file .env --env-file .env.docker ps
+NAME          IMAGE                    COMMAND                  SERVICE   CREATED        STATUS                  PORTS
+edufy_app     edufy-app                "docker-php-serversi…"   app       47 hours ago   Up 47 hours (healthy)   8443/tcp, 9000/tcp, 0.0.0.0:8087->8080/tcp, [::]:8087->8080/tcp
+edufy_pgsql   pgvector/pgvector:pg16   "docker-entrypoint.s…"   pgsql     47 hours ago   Up 47 hours (healthy)   127.0.0.1:5440->5432/tcp
+edufy_redis   redis:7-alpine           "docker-entrypoint.s…"   redis     47 hours ago   Up 47 hours (healthy)   127.0.0.1:6385->6379/tcp
+docker compose --env-file .env --env-file .env.docker exec app php -r "new PDO('pgsql:host=pgsql;port=5432;dbname='.getenv('DB_DATABASE').'_test', getenv('DB_USERNAME'), getenv('DB_PASSWORD')); echo 'DB_OK'.PHP_EOL;"
+DB_OK
+docker compose --env-file .env --env-file .env.docker exec app php scripts/test-artisan.php --testsuite=Feature --filter=TransferSchema
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Feature\Contingent\Transfer\TransferSchemaTest[39m
+  [31;1m⨯[39;22m[90m [39m[90mit provides the canonical agreed date and resolution note on the tr[39m[90m…[39m [90m1.03s[39m  
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Contingent\Transfer\TransferSchemaTest[22m [90m>[39m it provide…   
+[39;1m  Failed asserting that false is true.[39;22m
+
+  at [32mtests/Feature/Contingent/Transfer/TransferSchemaTest.php[39m:[32m8[39m
+      4▕ 
+      5▕ use Illuminate\Support\Facades\Schema;
+      6▕ 
+      7▕ it('provides the canonical agreed date and resolution note on the transfer coordinator', function (): void {
+  ➜   8▕     expect(Schema::hasColumns(table: 'idt_student_transfers', columns: ['agreed_exit_date', 'resolution_note', 'exit_order_id']))->toBeTrue();
+      9▕ });
+     10▕
+
+  [33m1   [39m[39;1mtests/Feature/Contingent/Transfer/TransferSchemaTest.php[39;22m:[39;1m8[39;22m
+
+
+  [90mTests:[39m    [31;1m1 failed[39;22m[90m (1 assertions)[39m
+  [90mDuration:[39m [39m1.17s[39m
+  [90mRandom Order Seed:[39m [39m1789406229[39m
+
+make[1]: *** [docker/Makefile:112: test] Error 1
+make: *** [Makefile:9: test] Error 2

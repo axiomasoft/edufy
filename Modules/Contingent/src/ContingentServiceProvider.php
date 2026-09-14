@@ -38,15 +38,19 @@ final class ContingentServiceProvider extends ServiceProvider
         $this->app->bind(abstract: JournalStudentReader::class, concrete: Infrastructure\JournalStudentReader::class);
         $this->app->bind(abstract: ActiveStudentRoster::class, concrete: ActiveStudentRosterEloquentReader::class);
         $this->app->bind(abstract: EnrollmentService::class, concrete: EnrollmentWriter::class);
+        $this->app->bind(abstract: Contracts\TransferProcess::class, concrete: Application\Transfer\TransferProcessHandler::class);
+        $this->app->bind(abstract: Contracts\RelocationRouter::class, concrete: Application\Relocation\ClassifyRelocation::class);
         $this->app->bind(abstract: SchoolMembershipReader::class, concrete: SchoolMembershipEloquentReader::class);
     }
 
     public function boot(): void
     {
-        foreach (['transfer' => StudentTransfer::class, 'expulsion' => StudentExpulsion::class, 'class_transfer' => ClassTransfer::class, 'vetting' => StaffVerification::class] as $type => $model) {
+        $this->app->make(StateMachinePort::class)->register(subjectType: 'transfer', modelClass: StudentTransfer::class, edges: $this->app->make(Domain\Fsm\TransferMachine::class)->transitions());
+        foreach (['expulsion' => StudentExpulsion::class, 'class_transfer' => ClassTransfer::class, 'vetting' => StaffVerification::class] as $type => $model) {
             $this->app->make(StateMachinePort::class)->register(subjectType: $type, modelClass: $model, edges: []);
         }
         $this->app->singleton(MachineRegistry::class);
+        $this->app->make(StateMachinePort::class)->registerCreation(subjectType: 'transfer', edge: 'transfer.initiate', transitionFactory: fn () => $this->app->make(Domain\Fsm\TransferMachine::class)->creation());
 
         $this->app->make(DataLifecycleRegistry::class)->registerErasure(contour: 'idt_archive', handler: ContingentRetainHandler::class, models: [Consent::class, ParentLink::class, SchoolEnrollment::class, StudentEnrollment::class, SchoolStaff::class, EnrollmentLeave::class, StudentTransfer::class, StudentExpulsion::class, ClassTransfer::class, StaffVerification::class], retentionBasis: 'DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён.');
 

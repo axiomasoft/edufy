@@ -1,0 +1,16 @@
+{
+  "baseline": "1 failed, 12 passed, 384 assertions",
+  "current": "1 failed, 12 passed, 384 assertions",
+  "unchanged_violations": [
+    "Modules/Contingent/src/Domain/Models/StudentTransfer.php: getQuery outside tenancy allowlist",
+    "Modules/Files/src/Infrastructure/Erasure/FileErasureHandler.php: whereRaw outside tenancy allowlist",
+    "Modules/Files/src/Infrastructure/Erasure/FileErasureHandler.php: whereRaw outside tenancy allowlist",
+    "Modules/Journal/src/Domain/Queries/EpisodeDriftDetector.php: selectRaw outside tenancy allowlist",
+    "Modules/Notifications/src/Infrastructure/Erasure/NotificationErasureHandler.php: whereRaw outside tenancy allowlist",
+    "Modules/Notifications/src/Infrastructure/Erasure/NotificationErasureHandler.php: whereRaw outside tenancy allowlist",
+    "Modules/Notifications/src/Infrastructure/Erasure/NotificationErasureHandler.php: whereRaw outside tenancy allowlist",
+    "Modules/Notifications/src/Infrastructure/Erasure/NotificationErasureHandler.php: whereRaw outside tenancy allowlist"
+  ],
+  "introduced_violations": [],
+  "single_write_path": "GREEN after private notification helper renamed saveNotification; architecture test unchanged"
+}

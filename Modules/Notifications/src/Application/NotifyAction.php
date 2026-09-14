@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Notifications\Application;
 
+use Contingent\Contracts\TransferNotifier;
 use Identity\Domain\Models\User;
+use Illuminate\Support\Facades\DB;
 use Notifications\Contracts\ChannelDriver;
 use Notifications\Contracts\NotificationBus;
 use Notifications\Contracts\PreferenceResolver;
@@ -18,7 +20,7 @@ use Platform\Contracts\AuditRecord;
 use Platform\Contracts\SettingsPort;
 use Platform\Contracts\TenantContext;
 
-final readonly class NotifyAction implements NotificationBus
+final readonly class NotifyAction implements NotificationBus, TransferNotifier
 {
     /** @param array<string, ChannelDriver> $drivers */
     public function __construct(
@@ -30,7 +32,27 @@ final readonly class NotifyAction implements NotificationBus
         private array $drivers,
     ) {}
 
+    /**
+     * @param  list<string>  $userIds
+     * @param  array<string, string>  $payload
+     */
+    public function notifyRecipients(array $userIds, array $payload, string $schoolId): void
+    {
+        $this->tenant->assertSchool($schoolId);
+        foreach (User::query()->whereIn(column: 'id', values: array_values(array_unique($userIds)))->cursor() as $user) {
+            // This system-owned audience includes former school members and external initiators.
+            $dailyDigest = $this->tenant->runPlatform(operation: fn (): bool => $this->settings->resolve(key: 'ntf.digest_mode', scopeIds: ['user' => (string) $user->id]) === 'daily_digest') === true;
+            $this->saveNotification(user: $user, category: NotificationCategory::Enrollment, payload: $payload, schoolId: $schoolId, deferDelivery: true, dailyDigest: $dailyDigest);
+        }
+    }
+
     public function notify(User $user, NotificationCategory $category, array $payload, ?string $schoolId = null): Notification
+    {
+        return $this->saveNotification(user: $user, category: $category, payload: $payload, schoolId: $schoolId, deferDelivery: false);
+    }
+
+    /** @param array<string, mixed> $payload */
+    private function saveNotification(User $user, NotificationCategory $category, array $payload, ?string $schoolId, bool $deferDelivery, ?bool $dailyDigest = null): Notification
     {
         $resolvedSchoolId = $schoolId ?? $this->tenant->schoolId();
         $this->tenant->assertSchool($resolvedSchoolId);
@@ -45,14 +67,14 @@ final readonly class NotifyAction implements NotificationBus
             'delivered_in_digest' => false,
         ]);
 
-        $dailyDigest = $this->settings->resolve(
+        $dailyDigest ??= $this->settings->resolve(
             key: 'ntf.digest_mode',
-            scopeIds: ['user' => $user->id],
+            scopeIds: ['user' => (string) $user->id],
         ) === 'daily_digest';
 
         foreach ($this->preferences->resolve(user: $user, category: $category) as $channel) {
             if (! $this->allowlist->allows(category: $category, channel: $channel, schoolId: $resolvedSchoolId)) {
-                $this->auditRejectedChannel(notification: $notification, channel: $channel, schoolId: $resolvedSchoolId);
+                $this->auditRejectedChannel(notification: $notification, channel: $channel, schoolId: $resolvedSchoolId, category: $category);
 
                 continue;
             }
@@ -61,21 +83,29 @@ final readonly class NotifyAction implements NotificationBus
                 continue;
             }
 
-            ($this->drivers[$channel->value] ?? new UnconfiguredChannelDriver(channel: $channel))
-                ->deliver(user: $user, notification: $notification);
+            $driver = $this->drivers[$channel->value] ?? new UnconfiguredChannelDriver(channel: $channel);
+            if ($deferDelivery) {
+                // Fail an explicit configuration gate before committing the domain transition.
+                if ($driver instanceof UnconfiguredChannelDriver) {
+                    $driver->deliver(user: $user, notification: $notification);
+                }
+                DB::afterCommit(fn () => $driver->deliver(user: $user, notification: $notification));
+            } else {
+                $driver->deliver(user: $user, notification: $notification);
+            }
         }
 
         return $notification;
     }
 
-    private function auditRejectedChannel(Notification $notification, NotificationChannel $channel, ?string $schoolId): void
+    private function auditRejectedChannel(Notification $notification, NotificationChannel $channel, ?string $schoolId, NotificationCategory $category): void
     {
         $this->audit->write(record: new AuditRecord(
             action: 'notifications.channel_rejected',
             schoolId: $schoolId,
             objectType: Notification::class,
             objectId: $notification->id,
-            payload: ['category' => $notification->category->value, 'channel' => $channel->value],
+            payload: ['category' => $category->value, 'channel' => $channel->value],
         ));
     }
 }

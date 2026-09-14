@@ -1,0 +1,57 @@
+docker compose --env-file .env --env-file .env.docker ps
+NAME          IMAGE                    COMMAND                  SERVICE   CREATED        STATUS                  PORTS
+edufy_app     edufy-app                "docker-php-serversi…"   app       47 hours ago   Up 47 hours (healthy)   8443/tcp, 9000/tcp, 0.0.0.0:8087->8080/tcp, [::]:8087->8080/tcp
+edufy_pgsql   pgvector/pgvector:pg16   "docker-entrypoint.s…"   pgsql     47 hours ago   Up 47 hours (healthy)   127.0.0.1:5440->5432/tcp
+edufy_redis   redis:7-alpine           "docker-entrypoint.s…"   redis     47 hours ago   Up 47 hours (healthy)   127.0.0.1:6385->6379/tcp
+docker compose --env-file .env --env-file .env.docker exec app php -r "new PDO('pgsql:host=pgsql;port=5432;dbname='.getenv('DB_DATABASE').'_test', getenv('DB_USERNAME'), getenv('DB_PASSWORD')); echo 'DB_OK'.PHP_EOL;"
+DB_OK
+docker compose --env-file .env --env-file .env.docker exec app php scripts/test-artisan.php tests/Feature/Contingent/TenantIsolationTest.php tests/Feature/Contingent/Foundation/ContingentFoundationTest.php tests/Feature/Platform/PlatformCoreTest.php
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Contingent\Foundation\ContingentFoundationTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit ContingentFoundation backfills legacy leave rows reversibly and[39m[90m… [39m [90m1.00s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit ContingentFoundation adds exactly nine operations and executes e[39m[90m…[39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit ContingentFoundation refuses direct writer calls, writes from Gu[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit ContingentFoundation routes staff verification to the declared u[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit ContingentFoundation executes a transfer status carrier with its[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit ContingentFoundation declares eight processes and ten validated[39m[90m… [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit ContingentFoundation changes coordinator status only through a r[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit ContingentFoundation freezes three SQL status domains and reject[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit ContingentFoundation covers revised promotion declarations and c[39m[90m…[39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit ContingentFoundation reads actual enrollment form and leave stat[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit ContingentFoundation supports alternative and derived carriers a[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit ContingentFoundation isolates all coordinator roots and exposes[39m[90m… [39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit ContingentFoundation rolls back enrollment effects and prevents[39m[90m… [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit ContingentFoundation retains unique and exclusion constraints an[39m[90m…[39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Contingent\TenantIsolationTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit refuses cross-school parent reassignment and bulk insertion on r[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit isolates all eleven school_id carriers plus three related school[39m[90m…[39m [90m0.14s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Platform\PlatformCoreTest[39m
+  [32;1m✓[39;22m[90m [39m[90msensitive read rejects rollbackable audit before callback[39m[90m           [39m [90m1.29s[39m  
+  [32;1m✓[39;22m[90m [39m[90mfsm guard and policy reject without side effects[39m[90m                    [39m [90m1.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mjoined school alias requires its own tenant predicate[39m[90m               [39m [90m1.24s[39m  
+  [32;1m✓[39;22m[90m [39m[90mcache outage falls back to database and stale value expires[39m[90m         [39m [90m1.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90msettings scope ids cannot cross school boundary[39m[90m                     [39m [90m1.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mfsm named edge orders guard policy action and audits[39m[90m                [39m [90m1.18s[39m  
+  [32;1m✓[39;22m[90m [39m[90mworker context is scoped and restored after exception[39m[90m               [39m [90m1.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90msettings bulk write is rejected without context[39m[90m                     [39m [90m1.11s[39m  
+  [32;1m✓[39;22m[90m [39m[90mscope filter and json override do not merge[39m[90m                         [39m [90m1.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mclass overrides school and missing override returns default[39m[90m         [39m [90m1.25s[39m  
+  [32;1m✓[39;22m[90m [39m[90msensitive read logs before returning pii[39m[90m                            [39m [90m1.18s[39m  
+  [32;1m✓[39;22m[90m [39m[90mcache key includes full scope chain and ttl is finite[39m[90m               [39m [90m1.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mprivileged settings fail closed without actor policy[39m[90m                [39m [90m1.27s[39m  
+  [32;1m✓[39;22m[90m [39m[90mreal commit invalidates cache but rollback keeps committed value[39m[90m    [39m [90m1.22s[39m  
+  [32;1m✓[39;22m[90m [39m[90maliased status update is rejected[39m[90m                                   [39m [90m1.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90mplatform minimum is validated on write and read[39m[90m                     [39m [90m1.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mraw tenant query is rejected[39m[90m                                        [39m [90m1.18s[39m  
+  [32;1m✓[39;22m[90m [39m[90mplatform models factories and registry round trip[39m[90m                   [39m [90m1.23s[39m  
+  [32;1m✓[39;22m[90m [39m[90maudit partition key disambiguates duplicate ids and blocks instance[39m[90m…[39m [90m1.18s[39m  
+  [32;1m✓[39;22m[90m [39m[90mfsm action failure rolls back all database changes[39m[90m                  [39m [90m1.25s[39m  
+  [32;1m✓[39;22m[90m [39m[90mdirect status update is rejected even with a tenant predicate[39m[90m       [39m [90m1.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90mcross tenant create and reassignment are rejected[39m[90m                   [39m [90m1.21s[39m  
+
+  [90mTests:[39m    [32;1m38 passed[39;22m[90m (417 assertions)[39m
+  [90mDuration:[39m [39m27.99s[39m
+  [90mRandom Order Seed:[39m [39m1789407465[39m
+

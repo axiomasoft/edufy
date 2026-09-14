@@ -83,7 +83,7 @@ final class StudentTransfer extends Model
 
     protected function casts(): array
     {
-        return ['status' => StudentTransferStatus::class, 'requested_at' => 'immutable_datetime', 'completed_at' => 'immutable_datetime'];
+        return ['status' => StudentTransferStatus::class, 'requested_at' => 'immutable_datetime', 'agreed_exit_date' => 'immutable_date:Y-m-d', 'completed_at' => 'immutable_datetime'];
     }
 
     protected static function newFactory(): StudentTransferFactory
