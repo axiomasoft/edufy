@@ -9,6 +9,8 @@
   коррекцию, для финализации периода — один finalized и один rejected, для
   отсутствия доказаны сценарии `confirm/confirm` и `confirm/manual`.
 - `vendor/bin/pint` и `git diff --check`: GREEN.
+- `make test ARGS="--testsuite=Feature --filter=Inv"`: GREEN, **22 passed /
+  63 assertions**.
 - `bash scripts/check-carry-forward.sh`: GREEN, `MISSING 0`.
 
 ## Детекторы и отрицательные пробы
@@ -27,16 +29,11 @@
 срезе БД. Контрактная отрицательная проба: **1 из 1** выполнена физическим
 добавлением запрещённой прямой записи и дала RED до удаления пробы.
 
-## Нештатный общий прогон
+## Регрессия широкого carrier
 
-`make test ARGS="--testsuite=Feature --filter=Inv"` не является зелёным:
-**16 passed / 51 assertions, 6 failed**. Все шесть failures принадлежат
-`Tests\\Feature\\Timetable` (`TimetableWriterTest`, Inv13, две Inv14,
-`RoomOverlapModeTest`, `LessonChangeOverlapTest`) и одинаково прекращаются в
-`TimetableWriter` до собственной проверки с `Изменение сетки задним числом
-запрещено.` Это не путь Journal и не затронутая P4.6 область; правка
-date-fixtures Timetable не входит в данный item.
-
-Поэтому P4.6 **не закрыт** этой попыткой: целевые доказательства зелёные, но
-обязательный широкий carrier требует отдельного решения по внешнему
-date-dependent Timetable-сбою или его устранения в соответствующей области.
+Первый широкий запуск обнаружил шесть Timetable-тестов с устаревшим жёстким
+`valid_from=2026-09-13`: 14 сентября 2026 года они корректно попадали под
+доменный запрет ретроактивной смены сетки, не достигая собственных assertions.
+Общие test-fixtures теперь используют дату текущего тестового дня. Запрет в
+`TimetableWriter` не менялся. Узкий регрессионный набор: **12 passed / 26
+assertions**; повторный широкий carrier: **22 passed / 63 assertions**.

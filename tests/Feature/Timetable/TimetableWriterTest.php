@@ -221,7 +221,7 @@ function timetableFixtures(School $school, ?string $teacherId = null, bool $stre
  * @param  array{school: School, class: SchoolClass, group: ClassGroup, period: Period, room: Room, schedule: BellSchedule, subject: ClassSubject}  $fixtures
  * @return array<string, mixed>
  */
-function timetableEntryAttributes(array $fixtures, Period $period, int $weekday = 1, string $validFrom = '2026-09-13', ?string $teacherId = null): array
+function timetableEntryAttributes(array $fixtures, Period $period, int $weekday = 1, ?string $validFrom = null, ?string $teacherId = null): array
 {
     return [
         'school_id' => timetableKey($fixtures['school']),
@@ -235,7 +235,7 @@ function timetableEntryAttributes(array $fixtures, Period $period, int $weekday 
         'substitution_for_teacher_id' => null,
         'substitution_reason' => null,
         'week_parity' => 'any',
-        'valid_from' => $validFrom,
+        'valid_from' => $validFrom ?? now()->toDateString(),
         'valid_to' => null,
     ];
 }

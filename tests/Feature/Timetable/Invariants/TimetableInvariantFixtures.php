@@ -55,7 +55,7 @@ function invariantEntryAttributes(array $fixtures, School $school, Period $perio
         'substitution_for_teacher_id' => null,
         'substitution_reason' => null,
         'week_parity' => 'any',
-        'valid_from' => '2026-09-13',
+        'valid_from' => now()->toDateString(),
         'valid_to' => null,
     ];
 }
