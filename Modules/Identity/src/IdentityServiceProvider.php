@@ -12,10 +12,13 @@ use Identity\Contracts\ConsentService;
 use Identity\Contracts\ConsentWriteAuthorizer;
 use Identity\Contracts\ParentRelationshipReader;
 use Identity\Contracts\SchoolContextResolver;
+use Identity\Contracts\SchoolMembershipReader;
 use Identity\Contracts\SchoolOnboardingService;
+use Identity\Domain\Models\User;
 use Identity\Infrastructure\AccountEloquentReader;
 use Identity\Infrastructure\Authorization\MembershipPermissionLayer;
 use Illuminate\Support\ServiceProvider;
+use Platform\Contracts\SettingsScopeRegistrar;
 
 // Contracts is the only public module surface. Actions are external entry points;
 // Services are internal. Use the Action and Service suffixes respectively.
@@ -34,6 +37,10 @@ final class IdentityServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->app->make(SettingsScopeRegistrar::class)->registerScope(level: 'user', authorize: function (?string $id, ?string $schoolId, bool $platform): bool {
+            return $id !== null && User::query()->whereKey($id)->exists()
+                && ($platform || ($schoolId !== null && in_array($schoolId, $this->app->make(SchoolMembershipReader::class)->schoolIds(userId: $id), true)));
+        });
         $modulePath = dirname(__DIR__);
 
         if (is_file($modulePath.'/routes.php')) {

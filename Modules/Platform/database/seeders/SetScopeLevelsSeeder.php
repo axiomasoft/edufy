@@ -20,6 +20,7 @@ final class SetScopeLevelsSeeder extends Seeder
             ['network', 50, 'org_school_networks', 'schoolorg', ['set'], 'Поимённая сеть школ'],
             ['school_type', 60, 'org_school_types', 'schoolorg', ['set'], 'Категория школ'],
             ['region', 70, 'org_regions', 'gov', ['set', 'kb'], 'Географическое множество школ'],
+            ['country', 80, 'org_countries', 'gov', ['set'], 'Страна школы'],
             ['platform', 99, null, 'platform', ['set', 'kb'], 'Платформенный хвост каскада'],
         ] as [$key, $precedence, $carrier, $owner, $resolvers, $description]) {
             // Повторный bootstrap не отменяет активацию, выполненную владельцем волны.

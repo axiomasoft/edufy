@@ -10,9 +10,15 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Platform\Database\Factories\SetScopeLevelFactory;
 
+/**
+ * @property string $key
+ * @property string|null $carrier_table
+ * @property list<string> $resolvers
+ */
 #[Table(name: 'set_scope_levels')]
 final class SetScopeLevel extends Model
 {
+    /** @use HasFactory<SetScopeLevelFactory> */
     use HasFactory, HasUuids;
 
     protected $guarded = [];

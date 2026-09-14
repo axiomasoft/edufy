@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Platform\Events;
 
+use Database\Seeders\SetDefinitionsSeeder;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -17,10 +18,11 @@ use Platform\Contracts\DomainEvent;
 use Platform\Contracts\EventBus;
 use Platform\Contracts\EventEnvelopeData;
 use Platform\Contracts\EventRegistry;
+use Platform\Contracts\SettingsPort;
 use Platform\Contracts\TenantContext;
+use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\DomainEventInbox;
 use Platform\Domain\Models\DomainEventOutbox;
-use Platform\Domain\Models\SetDefinition;
 use Platform\Infrastructure\Outbox\DeadLetterStore;
 use Platform\Infrastructure\Outbox\DomainEventDeliveryJob;
 use Platform\Infrastructure\Outbox\InboxDeduplicator;
@@ -152,7 +154,9 @@ final class DomainEventsTest extends TestCase
 
     public function test_handler_failure_rolls_back_claim_and_effect_backoff_then_dead_letter(): void
     {
-        SetDefinition::factory()->create(['key' => 'platform.outbox_max_attempts', 'value_type' => 'int', 'default_value' => 2]);
+        $this->seed(SetScopeLevelsSeeder::class);
+        $this->seed(SetDefinitionsSeeder::class);
+        app(TenantContext::class)->runPlatform(fn () => app(SettingsPort::class)->put(key: 'platform.outbox_max_attempts', level: 'platform', scopeId: null, value: 2));
         $this->app->instance(FirstConsumer::class, new FirstConsumer(fail: true));
         $event = $this->publish();
         app(OutboxRelay::class)->sweep();

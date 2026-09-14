@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Platform;
+
+use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use Platform\Contracts\SettingsPort;
+use Platform\Contracts\TenantContext;
+use Platform\Database\Seeders\SetScopeLevelsSeeder;
+use Platform\Domain\Models\SetDefinition;
+use SchoolOrg\Domain\Models\School;
+use Tests\TestCase;
+
+final class SettingsMigrationTest extends TestCase
+{
+    use DatabaseMigrations;
+
+    public function test_apply_rollback_apply_preserves_legacy_ids_values_and_schools(): void
+    {
+        $this->assertSame('edufy_test', DB::connection()->getDatabaseName());
+        Artisan::call('migrate:rollback', ['--step' => 3, '--force' => true]);
+        $this->assertFalse(Schema::hasColumn('set_values', 'revision'));
+        $school = School::factory()->create();
+        $this->seed(SetScopeLevelsSeeder::class);
+        $definition = SetDefinition::factory()->create(['value_type' => 'int', 'default_value' => 200, 'scope_levels' => []]);
+        $id = (string) Str::uuid7();
+        // Simulate a pre-upgrade row through PDO, deliberately below the application guard.
+        DB::connection()->getPdo()->prepare("INSERT INTO set_values (id, definition_key, scope_level, scope_type, scope_id, value, created_at, updated_at) VALUES (?, ?, 'platform', NULL, NULL, '300', now(), now())")
+            ->execute([$id, $definition->key]);
+        foreach ([1, 2] as $iteration) {
+            $this->assertSame(0, Artisan::call('migrate', ['--force' => true]));
+            $this->assertSame($school->id, School::query()->findOrFail($school->id)->id);
+            app(TenantContext::class)->runPlatform(fn () => $this->assertSame(300, app(SettingsPort::class)->resolve(key: $definition->key)));
+            $this->assertSame($definition->id, SetDefinition::query()->where('key', $definition->key)->value('id'));
+            if ($iteration === 1) {
+                $this->assertSame(0, Artisan::call('migrate:rollback', ['--step' => 3, '--force' => true]));
+                $this->assertFalse(Schema::hasTable('org_countries'));
+            }
+        }
+    }
+}

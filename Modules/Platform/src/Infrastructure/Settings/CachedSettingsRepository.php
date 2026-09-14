@@ -5,12 +5,17 @@ declare(strict_types=1);
 namespace Platform\Infrastructure\Settings;
 
 use Illuminate\Contracts\Cache\Repository;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use LogicException;
+use Platform\Contracts\AuditPort;
+use Platform\Contracts\AuditRecord;
 use Platform\Contracts\TenantContext;
 use Platform\Domain\Models\SetDefinition;
 use Platform\Domain\Models\SetScopeLevel;
+use Platform\Domain\Settings\SettingsJsonCast;
 use Platform\Domain\Settings\SettingsScopeRegistry;
 use Platform\Domain\Settings\SettingsValueValidator;
 use Throwable;
@@ -25,17 +30,72 @@ final readonly class CachedSettingsRepository
         private SettingsScopeRegistry $scopes,
     ) {}
 
-    /** @param array<string, string> $scopeIds @return array{found: bool, value: mixed} */
-    public function value(string $key, SetScopeLevel $level, ?string $scopeId, array $scopeIds): array
+    /**
+     * @param  list<string>  $keys
+     * @param  iterable<SetScopeLevel>  $levels
+     * @param  array<string, string>  $scopeIds
+     * @return array<string, array{found: bool, value: mixed, revision: int, schema_version: int|null}>
+     */
+    public function values(array $keys, iterable $levels, array $scopeIds): array
+    {
+        $query = DB::table('set_values')->whereIn('definition_key', $keys)->where(function (Builder $query) use ($levels, $scopeIds): void {
+            foreach ($levels as $level) {
+                if ($level->key === 'platform' || isset($scopeIds[$level->key])) {
+                    $query->orWhere(function (Builder $query) use ($level, $scopeIds): void {
+                        $query->where('scope_level', $level->key)->where('scope_type', $level->carrier_table)
+                            ->where('scope_id', $level->key === 'platform' ? null : $scopeIds[$level->key]);
+                    });
+                }
+            }
+        });
+        $values = [];
+        foreach ($query->get() as $row) {
+            /** @var object{definition_key: string, scope_level: string, value: string, revision: int|string, schema_version: int|string} $row */
+            $values[$row->definition_key.':'.$row->scope_level] = ['found' => true, 'value' => SettingsJsonCast::decode(json: $row->value),
+                'revision' => (int) $row->revision, 'schema_version' => (int) $row->schema_version];
+        }
+
+        return $values;
+    }
+
+    /** @param list<array<string, mixed>> $entries */
+    public function assertCompatible(array $entries): void
+    {
+        $levels = SetScopeLevel::query()->get()->keyBy('key');
+        foreach ($entries as $entry) {
+            $definition = new SetDefinition($entry);
+            foreach (DB::table('set_values')->where('definition_key', $definition->key)->cursor() as $row) {
+                /** @var object{scope_level: string, scope_type: string|null, value: string, schema_version: int|string} $row */
+                $scope = $levels->get($row->scope_level);
+                if ($scope === null || $scope->carrier_table !== $row->scope_type
+                    || (int) $row->schema_version !== $definition->schema_version
+                    || ($row->scope_level !== 'platform' && ! in_array($row->scope_level, $definition->scope_levels, true))) {
+                    throw new LogicException("Settings overrides for {$definition->key} require an explicit migration before catalog sync.");
+                }
+                $this->validator->validate(definition: $definition, value: SettingsJsonCast::decode(json: $row->value));
+            }
+        }
+    }
+
+    /**
+     * @param  array<string, string>  $scopeIds
+     * @return array{found: bool, value: mixed, revision: int, schema_version: int|null}
+     */
+    public function value(string $key, SetScopeLevel $level, ?string $scopeId, array $scopeIds, ?string $catalogHash = null, bool $authoritative = false): array
     {
         $scopeKey = $this->keys->scope(key: $key, level: $level->key, scopeId: $scopeId);
         $cacheKey = null;
 
         // Нельзя публиковать незакоммиченные значения или читать старый кэш внутри транзакции.
-        if (DB::transactionLevel() === 0) {
+        if (! $authoritative && DB::transactionLevel() === 0) {
             try {
                 $generation = $this->cache->get($scopeKey.':generation', '0');
+                if (! is_string($generation)) {
+                    throw new LogicException('Invalid cache generation.');
+                }
                 $cacheKey = $this->keys->value(scopeKey: $scopeKey, scopeIds: $scopeIds, generation: $generation);
+                $cacheKey .= ':catalog:'.($catalogHash ?? 'module');
+                /** @var array{found: bool, value: mixed, revision: int, schema_version: int|null}|null $cached */
                 $cached = $this->cache->get($cacheKey);
 
                 if ($cached !== null) {
@@ -46,11 +106,13 @@ final readonly class CachedSettingsRepository
             }
         }
 
+        /** @var object{id: string, value: string, revision: int|string, schema_version: int|string}|null $row */
         $row = DB::table('set_values')->where(column: 'definition_key', operator: '=', value: $key)
             ->where(column: 'scope_level', operator: '=', value: $level->key)
             ->where(column: 'scope_type', operator: '=', value: $level->carrier_table)
             ->where(column: 'scope_id', operator: '=', value: $scopeId)->first();
-        $result = ['found' => $row !== null, 'value' => $row === null ? null : json_decode($row->value, true, flags: JSON_THROW_ON_ERROR)];
+        $result = ['found' => $row !== null, 'value' => $row === null ? null : SettingsJsonCast::decode(json: $row->value),
+            'revision' => $row === null ? 0 : (int) $row->revision, 'schema_version' => $row === null ? null : (int) $row->schema_version];
 
         if ($cacheKey !== null) {
             try {
@@ -63,10 +125,20 @@ final readonly class CachedSettingsRepository
         return $result;
     }
 
-    public function put(string $key, string $level, ?string $scopeId, mixed $value, ?string $updatedBy): void
+    public function mutate(string $key, string $level, ?string $scopeId, mixed $value, ?string $updatedBy,
+        ?int $expectedRevision, bool $forget, AuditPort $audit, callable $policy): void
     {
-        DB::transaction(function () use ($key, $level, $scopeId, $value, $updatedBy): void {
-            $definition = SetDefinition::query()->where('key', $key)->where('is_active', true)->lockForUpdate()->firstOrFail();
+        DB::transaction(function () use ($key, $level, $scopeId, $value, $updatedBy, $expectedRevision, $forget, $audit, $policy): void {
+            DB::select(query: 'SELECT pg_advisory_xact_lock_shared(hashtextextended(?, 0))', bindings: ['settings-catalog']);
+            $definition = app(SettingsCatalog::class)->definition(key: $key);
+            // Shared reads of the policy allow unrelated schools to write concurrently.
+            $policyKey = $definition->minimum_key ?? $key;
+            $lock = $definition->resolution === 'maximum' || (($definition->constraints['override'] ?? null) === 'tighten_only' && $level === 'platform')
+                ? 'pg_advisory_xact_lock' : 'pg_advisory_xact_lock_shared';
+            DB::select(query: "SELECT {$lock}(hashtextextended(?, 0))", bindings: ['settings-policy:'.$policyKey]);
+            DB::select(query: 'SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', bindings: ["settings-target:{$key}:{$level}:".($scopeId ?? 'platform')]);
+            SetDefinition::query()->where('key', $key)->sharedLock()->firstOrFail();
+            $definition = app(SettingsCatalog::class)->definition(key: $key);
             $scope = SetScopeLevel::query()->where('key', $level)->where('is_active', true)->firstOrFail();
 
             if (! in_array('set', $scope->resolvers, true)
@@ -81,20 +153,46 @@ final readonly class CachedSettingsRepository
 
             $this->scopes->authorize(level: $level, scopeId: $scopeId, tenant: $this->tenant);
 
-            if (! $this->tenant->isPlatform() && (in_array($definition->category, ['billing', 'privacy'], true) || isset($definition->constraints['editable_by']))) {
-                throw new \LogicException('Привилегированная настройка требует platform-контекст до подключения actor policy.');
+            if (in_array($level, ['country', 'region'], true) && ! $this->tenant->isPlatform()) {
+                throw new LogicException('Territory writes require platform context until actor policies are available.');
             }
 
-            $this->validator->validate(definition: $definition, value: $value);
+            if (! $this->tenant->isPlatform() && (in_array($definition->category, ['billing', 'privacy'], true) || isset($definition->constraints['editable_by']))) {
+                throw new LogicException('Привилегированная настройка требует platform-контекст до подключения actor policy.');
+            }
+
+            if (! $forget) {
+                $this->validator->validate(definition: $definition, value: $value);
+                $policy($definition, $value);
+            }
             $now = now();
             $target = DB::table('set_values')->where('definition_key', $key)->where('scope_type', $scope->carrier_table)->where('scope_id', $scopeId);
-            $values = ['scope_level' => $level, 'value' => json_encode($value, JSON_THROW_ON_ERROR), 'updated_by' => $updatedBy, 'updated_at' => $now];
+            /** @var object{id: string, revision: int|string}|null $existing */
+            $existing = $target->first();
+            if ($expectedRevision !== null && $expectedRevision !== ($existing === null ? 0 : (int) $existing->revision)) {
+                throw ValidationException::withMessages([$key => 'Settings revision conflict.']);
+            }
+            if ($forget && $existing === null) {
+                return;
+            }
+            $id = $existing->id ?? (string) Str::uuid7();
+            /** @var object{revision: int|string} $next */
+            $next = DB::selectOne("SELECT nextval('set_value_revisions') AS revision");
+            $revision = (int) $next->revision;
+            $values = ['scope_level' => $level, 'value' => json_encode($value, JSON_THROW_ON_ERROR), 'updated_by' => $updatedBy,
+                'updated_at' => $now, 'schema_version' => $definition->schema_version, 'revision' => $revision];
 
-            if ($target->exists()) {
+            if ($forget) {
+                $target->delete();
+            } elseif ($existing !== null) {
                 $target->update($values);
             } else {
-                DB::table('set_values')->insert($values + ['id' => (string) Str::uuid7(), 'definition_key' => $key, 'scope_type' => $scope->carrier_table, 'scope_id' => $scopeId, 'created_at' => $now]);
+                DB::table('set_values')->insert($values + ['id' => $id, 'definition_key' => $key, 'scope_type' => $scope->carrier_table, 'scope_id' => $scopeId, 'created_at' => $now]);
             }
+            $audit->write(record: new AuditRecord(action: $forget ? 'settings.forgotten' : 'settings.changed', actorId: $updatedBy,
+                schoolId: $this->tenant->schoolId(), objectType: 'set_values', objectId: $id, scopeType: $scope->carrier_table,
+                scopeId: $scopeId, payload: ['key' => $key, 'level' => $level, 'previous_revision' => $existing === null ? 0 : (int) $existing->revision,
+                    'revision' => $revision, 'schema_version' => $definition->schema_version]));
 
             $scopeKey = $this->keys->scope(key: $key, level: $level, scopeId: $scopeId);
             // Callback регистрируется внутри той же транзакции, откат его отменяет.

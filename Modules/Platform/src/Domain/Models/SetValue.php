@@ -12,17 +12,19 @@ use Illuminate\Database\Eloquent\Model;
 use LogicException;
 use Platform\Contracts\TenantContext;
 use Platform\Database\Factories\SetValueFactory;
+use Platform\Domain\Settings\SettingsJsonCast;
 
 #[Table(name: 'set_values')]
 final class SetValue extends Model
 {
+    /** @use HasFactory<SetValueFactory> */
     use HasFactory, HasUuids;
 
     protected $guarded = [];
 
     protected function casts(): array
     {
-        return ['value' => 'json', 'created_at' => 'immutable_datetime', 'updated_at' => 'immutable_datetime'];
+        return ['value' => SettingsJsonCast::class, 'revision' => 'integer', 'schema_version' => 'integer', 'created_at' => 'immutable_datetime', 'updated_at' => 'immutable_datetime'];
     }
 
     protected static function booted(): void

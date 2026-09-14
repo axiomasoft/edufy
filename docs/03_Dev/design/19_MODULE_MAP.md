@@ -96,7 +96,7 @@ tests» ADR §Обязательства п. 6 было адресовано «W
   "namespace_wrapper": null,
   "attribution_status": "partial",
   "modules": [
-    {"name": "Platform", "module_short": "platform", "namespace": "Platform\\", "path": "Modules/Platform/src/", "depends_on": [], "owns_prefixes": ["set_"], "owns_tables": ["audit_log", "domain_event_outbox", "domain_event_inbox"], "not_owned": [], "packages": ["statecraft"]},
+    {"name": "Platform", "module_short": "platform", "namespace": "Platform\\", "path": "Modules/Platform/src/", "depends_on": [], "owns_prefixes": ["set_"], "owns_tables": ["set_definitions", "set_values", "set_scope_levels", "audit_log", "domain_event_outbox", "domain_event_inbox"], "not_owned": [], "packages": ["statecraft"]},
     {"name": "Identity", "module_short": "identity", "namespace": "Identity\\", "path": "Modules/Identity/src/", "depends_on": ["Platform"], "owns_prefixes": [], "owns_tables": ["users", "idt_student_profiles", "idt_parent_links", "idt_consents"], "not_owned": [], "packages": ["AzGuard"]},
     {"name": "Files", "module_short": "files", "namespace": "Files\\", "path": "Modules/Files/src/", "depends_on": ["Platform", "Identity"], "owns_prefixes": ["att_"], "owns_tables": [], "not_owned": [], "packages": []},
     {"name": "Billing", "module_short": "billing", "namespace": "Billing\\", "path": "Modules/Billing/src/", "depends_on": ["Platform", "Identity"], "owns_prefixes": ["bil_"], "owns_tables": [], "not_owned": [], "packages": ["Tariffler"]},
@@ -115,7 +115,7 @@ tests» ADR §Обязательства п. 6 было адресовано «W
     {"name": "Showcase", "module_short": "showcase", "namespace": "Showcase\\", "path": "Modules/Showcase/src/", "depends_on": ["Platform", "Identity", "SchoolOrg", "Social", "Files"], "owns_prefixes": ["pub_"], "owns_tables": [], "not_owned": [], "packages": []},
     {"name": "ContentStudio", "module_short": "studio", "namespace": "ContentStudio\\", "path": "Modules/ContentStudio/src/", "depends_on": ["Platform", "Library", "AiCore", "Files"], "owns_prefixes": ["kb_", "cnt_", "vid_"], "owns_tables": [], "not_owned": [], "packages": []},
     {"name": "Analytics", "module_short": "analytics", "namespace": "Analytics\\", "path": "Modules/Analytics/src/", "depends_on": ["Platform", "Identity", "SchoolOrg", "Contingent", "Journal", "Clubs", "Tutoring"], "owns_prefixes": [], "owns_tables": ["jrn_parent_digest", "jrn_school_analytics_daily", "parent_dashboards"], "not_owned": [], "packages": []},
-    {"name": "Government", "module_short": "gov", "namespace": "Government\\", "path": "Modules/Government/src/", "depends_on": ["Platform", "Identity", "SchoolOrg", "Contingent", "Analytics"], "owns_prefixes": ["gov_"], "owns_tables": ["org_ministries", "org_regions", "org_school_ministry_history", "idt_ministry_staff", "idt_ministry_staff_verifications"], "not_owned": [], "packages": []},
+    {"name": "Government", "module_short": "gov", "namespace": "Government\\", "path": "Modules/Government/src/", "depends_on": ["Platform", "Identity", "SchoolOrg", "Contingent", "Analytics"], "owns_prefixes": ["gov_"], "owns_tables": ["org_countries", "org_ministries", "org_regions", "org_school_ministry_history", "idt_ministry_staff", "idt_ministry_staff_verifications"], "not_owned": [], "packages": []},
     {"name": "Notifications", "module_short": "notify", "namespace": "Notifications\\", "path": "Modules/Notifications/src/", "depends_on": ["Platform"], "owns_prefixes": ["ntf_"], "owns_tables": ["notifications"], "not_owned": [], "packages": []}
   ]
 }

@@ -25,6 +25,7 @@ use Platform\Domain\Models\AuditLog;
 use Platform\Domain\Models\SetDefinition;
 use Platform\Domain\Models\SetScopeLevel;
 use Platform\Domain\Models\SetValue;
+use Platform\Domain\Settings\SettingsScopeRegistry;
 use Platform\Infrastructure\Settings\SettingsCacheKey;
 use Tests\Feature\Platform\Fixtures\SchoolRecord;
 use Tests\TestCase;
@@ -67,6 +68,9 @@ final class PlatformCoreTest extends TestCase
 
     private function settingsFixture(array $constraints = [], string $type = 'enum', mixed $default = 'auto'): SetDefinition
     {
+        // This fixture deliberately uses fixture_school_records as its class carrier.
+        app()->instance(SettingsScopeRegistry::class, new SettingsScopeRegistry);
+        app()->forgetInstance(SettingsPort::class);
         foreach (['school', 'class'] as $level) {
             SetScopeLevel::query()->where('key', $level)->update(['is_active' => true]);
         }
@@ -435,7 +439,7 @@ final class PlatformCoreTest extends TestCase
     public function test_platform_models_factories_and_registry_round_trip(): void
     {
         $this->assertSame(['platform'], SetScopeLevel::query()->where('is_active', true)->pluck('key')->all());
-        $this->assertSame(8, SetScopeLevel::query()->count());
+        $this->assertSame(9, SetScopeLevel::query()->count());
         $this->tenant()->runPlatform(function (): void {
             $value = SetValue::factory()->create();
             $this->assertSame(['enabled' => false], SetValue::query()->findOrFail($value->id)->value);

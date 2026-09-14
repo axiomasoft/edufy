@@ -5,6 +5,7 @@ deptrac:
     - '#/tests/#'
     - '#/database/#'
   layers:
+    - { name: SettingsValidationLibraries, collectors: [{ type: classLike, value: '^(Opis\\JsonSchema|Brick\\Math)\\.*' }] }
     - { name: AuthorizationPackage, collectors: [{ type: classLike, value: '^AzGuard\\.*' }] }
     - { name: Framework, collectors: [{ type: classLike, value: '^Illuminate\\.*' }] }
     - { name: Platform, collectors: [{ type: bool, must: [{ type: classLike, value: '^Platform\\(?!Contracts\\).*' }], must_not: [{ type: classLike, value: '^Platform\\(?:Domain\\Models\\(?:BelongsToSchool|SchoolQueryBuilder)|Infrastructure\\Tenancy\\BelongsToSchoolScope)$' }] }] }
@@ -52,7 +53,7 @@ deptrac:
     # Общий tenancy-scope P1.4; не доступ к прочему Platform.
     - { name: SchoolTenancy, collectors: [{ type: classLike, value: '^Platform\\(?:Domain\\Models\\(?:BelongsToSchool|SchoolQueryBuilder)|Infrastructure\\Tenancy\\BelongsToSchoolScope)$' }] }
   ruleset:
-    Platform: [PlatformContracts, Framework, SchoolTenancy]
+    Platform: [PlatformContracts, Framework, SchoolTenancy, SettingsValidationLibraries]
     PlatformContracts: ~
     Identity: [IdentityContracts, Platform, PlatformContracts, Framework, AuthorizationPackage, SchoolTenancy]
     IdentityContracts: ~

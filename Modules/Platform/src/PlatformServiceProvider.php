@@ -12,6 +12,7 @@ use Platform\Contracts\AuditPort;
 use Platform\Contracts\EventBus;
 use Platform\Contracts\EventRegistry;
 use Platform\Contracts\SettingsPort;
+use Platform\Contracts\SettingsScopeRegistrar;
 use Platform\Contracts\StateMachinePort;
 use Platform\Contracts\TenantContext;
 use Platform\Domain\Settings\SettingsScopeRegistry;
@@ -33,6 +34,7 @@ final class PlatformServiceProvider extends ServiceProvider
         $this->app->scoped(abstract: StateMachinePort::class, concrete: NamedStateMachine::class);
         $this->app->scoped(abstract: AuditPort::class, concrete: AuditRepository::class);
         $this->app->singleton(SettingsScopeRegistry::class);
+        $this->app->singleton(SettingsScopeRegistrar::class, fn ($app): SettingsScopeRegistry => $app->make(SettingsScopeRegistry::class));
         $this->app->singleton(StateMachineRegistry::class);
         $this->app->singleton(TenantSqlGuard::class);
         $this->app->scoped(abstract: EventBus::class, concrete: PublishDomainEvent::class);

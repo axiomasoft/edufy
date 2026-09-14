@@ -20,6 +20,7 @@ use Platform\Contracts\AuditRecord;
 use Platform\Contracts\SettingsPort;
 use Platform\Contracts\TenantContext;
 use SchoolOrg\Domain\Models\School;
+use Tests\Support\ReadOnlySettings;
 
 uses(RefreshDatabase::class);
 
@@ -145,7 +146,7 @@ it('scopes notification reads to the current school', function (): void {
 
 function notificationSettings(array $allowlist, string $digestMode): SettingsPort
 {
-    return new class($allowlist, $digestMode) implements SettingsPort
+    return new class($allowlist, $digestMode) extends ReadOnlySettings
     {
         public function __construct(private array $allowlist, private string $digestMode) {}
 
@@ -157,10 +158,6 @@ function notificationSettings(array $allowlist, string $digestMode): SettingsPor
                 default => throw new InvalidArgumentException("Unexpected setting {$key}."),
             };
         }
-
-        public function put(string $key, string $level, ?string $scopeId, mixed $value, ?string $updatedBy = null): void {}
-
-        public function registerScope(string $level, callable $authorize): void {}
     };
 }
 

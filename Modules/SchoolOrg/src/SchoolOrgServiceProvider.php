@@ -2,8 +2,10 @@
 
 namespace SchoolOrg;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use Platform\Contracts\SettingsScopeRegistrar;
 use SchoolOrg\Contracts\ClassSubjectStudentReader;
 use SchoolOrg\Contracts\HomeroomClassReader;
 use SchoolOrg\Contracts\JournalSubjectReader;
@@ -12,6 +14,11 @@ use SchoolOrg\Contracts\ScheduleSource;
 use SchoolOrg\Contracts\SchoolClassReader;
 use SchoolOrg\Contracts\SchoolReader;
 use SchoolOrg\Domain\Models\CalendarDay;
+use SchoolOrg\Domain\Models\ClassSubject;
+use SchoolOrg\Domain\Models\School;
+use SchoolOrg\Domain\Models\SchoolClass;
+use SchoolOrg\Domain\Models\SchoolNetwork;
+use SchoolOrg\Domain\Models\SchoolType;
 use SchoolOrg\Infrastructure\ClassSubjectStudentEloquentReader;
 use SchoolOrg\Infrastructure\HomeroomClassEloquentReader;
 use SchoolOrg\Infrastructure\ScheduleSourceReader;
@@ -34,6 +41,35 @@ final class SchoolOrgServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->app->make(SettingsScopeRegistrar::class)->registerParents(
+            level: 'school',
+            parents: function (string $id): array {
+                $query = School::query();
+                if (DB::transactionLevel() > 0) {
+                    $query->sharedLock();
+                }
+                $school = $query->findOrFail($id);
+
+                return array_filter(['country' => $school->country_id, 'region' => $school->region_id,
+                    'network' => $school->network_id, 'school_type' => $school->type_id], fn ($id): bool => $id !== null);
+            },
+        );
+        foreach (['network' => SchoolNetwork::class, 'school_type' => SchoolType::class] as $level => $model) {
+            $this->app->make(SettingsScopeRegistrar::class)->registerScope(level: $level, authorize: function (?string $id, ?string $schoolId, bool $platform) use ($level, $model): bool {
+                $column = $level === 'network' ? 'network_id' : 'type_id';
+
+                return $id !== null && $model::query()->whereKey($id)->exists()
+                    && ($platform || School::query()->whereKey($schoolId)->where($column, $id)->exists());
+            });
+        }
+        $this->app->make(SettingsScopeRegistrar::class)->registerScope(
+            level: 'class',
+            authorize: fn (?string $id, ?string $schoolId, bool $platform): bool => $platform || SchoolClass::query()->whereKey($id)->where(column: 'school_id', operator: '=', value: $schoolId)->exists(),
+        );
+        $this->app->make(SettingsScopeRegistrar::class)->registerScope(
+            level: 'class_subject',
+            authorize: fn (?string $id, ?string $schoolId, bool $platform): bool => $platform || ClassSubject::query()->whereKey($id)->where(column: 'school_id', operator: '=', value: $schoolId)->exists(),
+        );
         foreach (['saved', 'deleted'] as $verb) {
             Event::listen('eloquent.'.$verb.': '.CalendarDay::class, function ($day): void {
                 $date = $day->date->toDateString();
