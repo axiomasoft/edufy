@@ -11,7 +11,7 @@ use SchoolOrg\Domain\Models\SchoolClass;
 use Tests\Feature\Journal\Marks\JournalFixture;
 use Tests\Support\EnrollmentFixture;
 
-it('includes a teaching attached to a group when membership overlapped the term', function (): void {
+it('Inv23 includes a teaching attached to a group when membership overlapped the term', function (): void {
     $f = JournalFixture::make(conduct: false);
     JournalFixture::run(fixture: $f, operation: function () use ($f): void {
         $group = ClassGroup::factory()->create(['school_id' => $f['school']->id, 'academic_year_id' => $f['year']->id]);
@@ -36,7 +36,7 @@ it('includes a teaching attached to a group when membership overlapped the term'
     });
 });
 
-it('includes teachings from both classes after a mid-term transfer', function (): void {
+it('Inv23 includes teachings from both classes after a mid-term transfer', function (): void {
     $f = JournalFixture::make(conduct: false);
     JournalFixture::run(fixture: $f, operation: function () use ($f): void {
         EnrollmentFixture::run(operation: fn () => StudentEnrollment::query()

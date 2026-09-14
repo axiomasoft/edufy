@@ -23,7 +23,7 @@ beforeEach(function (): void {
     app(TenantContext::class)->runPlatform(operation: fn () => $this->seed([SetScopeLevelsSeeder::class, SchoolOrgScopeLevelsSeeder::class, SetDefinitionsSeeder::class]));
 });
 
-it('finalizes only after a human call, publishes an outbox event and never recalculates the closed term', function (): void {
+it('Inv21 and Inv24 finalizes only after a human call, publishes an outbox event and never recalculates the closed term', function (): void {
     $f = JournalFixture::make();
     JournalFixture::run(fixture: $f, operation: function () use ($f): void {
         app(MarkWriter::class)->record(input: JournalFixture::input(fixture: $f, value: '4'), actorId: $f['teacher']->id);
