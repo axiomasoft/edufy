@@ -1,0 +1,13 @@
+{
+  "command": "bash scripts/plan-lint.sh plans/2026.08.06-EDUFY-BUILD --json",
+  "exit_code": 1,
+  "parsed_plan_sha256": "2adb5002ac5e0e2c1b1426fbf11bfe1eb8c0fd629be562e6c63ea6750965adb0",
+  "errors": [
+    "P13.1: неканоническое поле Ранее реализованная основа (2026-09-14)"
+  ],
+  "warnings": [
+    "P0 latest audit: нет provider-neutral Semantic Next",
+    "P0: исторические NEEDS CLARIFICATION маркеры"
+  ],
+  "new_errors": 0
+}

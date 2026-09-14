@@ -1,0 +1,11 @@
+{
+  "plan_id": "2026.08.06-EDUFY-BUILD",
+  "item_id": "P6.1",
+  "status": "waiting-owner",
+  "run_id": null,
+  "attempt_started": false,
+  "repair_digest": "3683d07bc1147209b081976c16a741c924a9569997ccdb9be610fa5936926702",
+  "proposal_sha256": "19bcd83500918393c6139d3d40d3ce21b13f03c9e1979b867a73aadcf9500f50",
+  "condition": "Явное решение владельца по P6.1.proposed.patch; после него accepted D#, обновление ТЗ и bundle.",
+  "continuation": "$ task:plan-run 2026.08.06-EDUFY-BUILD P6.1"
+}
