@@ -16,8 +16,10 @@ use Identity\Contracts\SchoolMembershipReader;
 use Identity\Contracts\SchoolOnboardingService;
 use Identity\Domain\Models\User;
 use Identity\Infrastructure\AccountEloquentReader;
+use Identity\Infrastructure\AccountRetentionClockReader;
 use Identity\Infrastructure\Authorization\MembershipPermissionLayer;
 use Illuminate\Support\ServiceProvider;
+use Platform\Contracts\AccountRetentionClock;
 use Platform\Contracts\SettingsScopeRegistrar;
 
 // Contracts is the only public module surface. Actions are external entry points;
@@ -26,6 +28,7 @@ final class IdentityServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->scoped(AccountRetentionClock::class, AccountRetentionClockReader::class);
         $this->app->bind(abstract: ParentRelationshipReader::class, concrete: Infrastructure\ParentRelationshipReader::class);
         $this->app->bind(abstract: AccountReader::class, concrete: AccountEloquentReader::class);
         $this->app->scoped(abstract: ConsentWriteAuthorizer::class, concrete: ParentOrEligibleStudentConsentAuthorizer::class);

@@ -10,8 +10,10 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Notifications\Database\Factories\NotificationFactory;
 use Notifications\Domain\Enums\NotificationCategory;
+use Platform\Contracts\PersonalData;
 use Platform\Domain\Models\BelongsToSchool;
 
+#[PersonalData(subject: 'notifiable_id')]
 #[Table(name: 'notifications')]
 final class Notification extends Model
 {

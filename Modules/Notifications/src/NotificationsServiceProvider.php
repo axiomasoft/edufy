@@ -8,10 +8,13 @@ use Notifications\Application\ResolvePreferencesAction;
 use Notifications\Contracts\NotificationBus;
 use Notifications\Contracts\PreferenceResolver;
 use Notifications\Domain\Enums\NotificationChannel;
+use Notifications\Domain\Models\Notification;
 use Notifications\Infrastructure\Channels\InAppChannelDriver;
 use Notifications\Infrastructure\Channels\UnconfiguredChannelDriver;
+use Notifications\Infrastructure\Lifecycle\NotificationRetentionPolicy;
 use Notifications\Infrastructure\Policy\ChannelAllowlist;
 use Platform\Contracts\AuditPort;
+use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\SettingsPort;
 use Platform\Contracts\TenantContext;
 
@@ -43,6 +46,7 @@ final class NotificationsServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->app->make(DataLifecycleRegistry::class)->register(model: Notification::class, policy: NotificationRetentionPolicy::class);
         $modulePath = dirname(__DIR__);
 
         if (is_file($modulePath.'/routes.php')) {

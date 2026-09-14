@@ -23,7 +23,12 @@ final class SettingsMigrationTest extends TestCase
     public function test_apply_rollback_apply_preserves_legacy_ids_values_and_schools(): void
     {
         $this->assertSame('edufy_test', DB::connection()->getDatabaseName());
-        Artisan::call('migrate:rollback', ['--step' => 3, '--force' => true]);
+        $settingsMigrations = [
+            'Modules/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php',
+            'Modules/Government/database/migrations/2026_09_14_051010_create_settings_territories.php',
+            'Modules/SchoolOrg/database/migrations/2026_09_14_051020_add_school_territory.php',
+        ];
+        $this->assertSame(0, Artisan::call('migrate:rollback', ['--path' => $settingsMigrations, '--force' => true]));
         $this->assertFalse(Schema::hasColumn('set_values', 'revision'));
         $school = School::factory()->create();
         $this->seed(SetScopeLevelsSeeder::class);
@@ -38,7 +43,7 @@ final class SettingsMigrationTest extends TestCase
             app(TenantContext::class)->runPlatform(fn () => $this->assertSame(300, app(SettingsPort::class)->resolve(key: $definition->key)));
             $this->assertSame($definition->id, SetDefinition::query()->where('key', $definition->key)->value('id'));
             if ($iteration === 1) {
-                $this->assertSame(0, Artisan::call('migrate:rollback', ['--step' => 3, '--force' => true]));
+                $this->assertSame(0, Artisan::call('migrate:rollback', ['--path' => $settingsMigrations, '--force' => true]));
                 $this->assertFalse(Schema::hasTable('org_countries'));
             }
         }

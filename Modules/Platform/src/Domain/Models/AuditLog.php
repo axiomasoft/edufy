@@ -8,8 +8,10 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use LogicException;
+use Platform\Contracts\PersonalData;
 use Platform\Database\Factories\AuditLogFactory;
 
+#[PersonalData(subject: 'actor_id')]
 #[Table(name: 'audit_log', keyType: 'int', incrementing: true, timestamps: false)]
 final class AuditLog extends Model
 {

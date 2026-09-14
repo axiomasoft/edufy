@@ -49,6 +49,21 @@ final class TenantSqlGuard
                     }
                 }
             }
+            // Retention owns a fixed streaming directory and aggregate reads of its partition carriers.
+            if (app(TenantContext::class)->isPlatform()) {
+                foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
+                    if (($frame['class'] ?? '') === 'Files\\Infrastructure\\Lifecycle\\FileRetentionPolicy'
+                        && ($frame['function'] ?? '') === 'schoolIds'
+                        && $sql === 'SELECT DISTINCT school_id FROM att_files WHERE school_id IS NOT NULL ORDER BY school_id') {
+                        continue 2;
+                    }
+                    if (($frame['class'] ?? '') === 'Platform\\Infrastructure\\Lifecycle\\PartitionRetentionRepository'
+                        && in_array($frame['function'] ?? '', ['groups', 'accountGroups'], true)
+                        && preg_match('/^SELECT .* FROM "[a-z_][a-z0-9_]*" GROUP BY /', $sql)) {
+                        continue 2;
+                    }
+                }
+            }
             $this->inspecting = true;
 
             try {

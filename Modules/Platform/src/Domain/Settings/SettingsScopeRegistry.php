@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Platform\Domain\Settings;
 
 use Closure;
+use Illuminate\Support\Facades\DB;
 use LogicException;
 use Platform\Contracts\SettingsScopeRegistrar;
 use Platform\Contracts\TenantContext;
@@ -43,6 +44,13 @@ final class SettingsScopeRegistry implements SettingsScopeRegistrar
         } elseif ($school !== null) {
             $ids['school'] = $school;
         }
+        if (DB::transactionLevel() > 0) {
+            foreach (['school', 'region'] as $level) {
+                if (isset($ids[$level])) {
+                    DB::select(query: 'SELECT pg_advisory_xact_lock_shared(hashtextextended(?, 0))', bindings: ['settings-ancestry:'.$level.':'.$ids[$level]]);
+                }
+            }
+        }
         foreach ($ids as $level => $id) {
             $this->authorize(level: $level, scopeId: $id, tenant: $tenant);
         }
@@ -52,6 +60,9 @@ final class SettingsScopeRegistry implements SettingsScopeRegistrar
                 throw new LogicException('Cyclic scope ancestry.');
             }
             $visited[$level] = true;
+            if (in_array($level, ['school', 'region'], true) && DB::transactionLevel() > 0) {
+                DB::select(query: 'SELECT pg_advisory_xact_lock_shared(hashtextextended(?, 0))', bindings: ['settings-ancestry:'.$level.':'.$id]);
+            }
             $parents = isset($this->parents[$level]) ? ($this->parents[$level])($id) : [];
             if ($level === 'school' && isset($this->parents[$level])) {
                 foreach (['country', 'region'] as $territory) {

@@ -19,9 +19,15 @@ use Files\Contracts\PublishFile;
 use Files\Contracts\ReleaseHold;
 use Files\Contracts\ResolveDownload;
 use Files\Contracts\UploadFile;
+use Files\Domain\Models\File;
+use Files\Infrastructure\Lifecycle\FileRetentionPolicy;
+use Files\Infrastructure\Lifecycle\FileRetentionSqlGuard;
 use Files\Infrastructure\Registry\AttachableRegistryImpl;
 use Files\Infrastructure\Scan\PendingByDefaultScanner;
+use Illuminate\Database\Events\ConnectionEstablished;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use Platform\Contracts\DataLifecycleRegistry;
 
 // Contracts is the only public module surface. Actions are external entry points;
 // Services are internal. Use the Action and Service suffixes respectively.
@@ -42,6 +48,12 @@ final class FilesServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->app->make(DataLifecycleRegistry::class)->register(model: File::class, policy: FileRetentionPolicy::class);
+        Event::listen(ConnectionEstablished::class, function (ConnectionEstablished $event): void {
+            $event->connection->beforeExecuting(function (string $sql): void {
+                $this->app->make(FileRetentionSqlGuard::class)->check(sql: $sql);
+            });
+        });
         $modulePath = dirname(__DIR__);
 
         if (is_file($modulePath.'/routes.php')) {
