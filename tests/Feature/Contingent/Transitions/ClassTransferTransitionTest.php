@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Contingent\Contracts\ClassGroupMembershipProcess;
 use Contingent\Contracts\ClassTransferProcess;
 use Contingent\Domain\Models\StudentEnrollment;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
 use Platform\Contracts\TenantContext;
 use Platform\Domain\Models\DomainEventOutbox;
@@ -51,6 +52,35 @@ it('enforces group kind disjointness and reassigns by closing the historical row
         expect(ClassGroupMember::query()->findOrFail($membershipId)->left_at)->toEqual(Carbon::parse('2026-09-10'))
             ->and(ClassGroupMember::query()->where('group_id', $second->id)->where('student_id', $f['student']->id)->whereNull('left_at')->exists())->toBeTrue()
             ->and(DomainEventOutbox::query()->where('name', 'contingent.class_group_membership.changed')->count())->toBe(1);
+    });
+});
+
+it('keeps completed group episodes and permits a student to return to the same group', function (): void {
+    $f = enrollmentFixture();
+    activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
+
+    app(TenantContext::class)->runForSchool(schoolId: $f['school']->id, operation: function () use ($f): void {
+        $group = ClassGroup::factory()->create(['school_id' => $f['school']->id, 'academic_year_id' => $f['class']->academic_year_id, 'class_id' => $f['class']->id, 'kind' => 'language']);
+        $process = app(ClassGroupMembershipProcess::class);
+        $firstId = $process->assign(['group_id' => $group->id, 'student_id' => $f['student']->id, 'joined_at' => '2026-09-01'], $f['actor']->id);
+        $process->unassign($firstId, ['left_at' => '2026-09-10'], $f['actor']->id);
+        $secondId = $process->assign(['group_id' => $group->id, 'student_id' => $f['student']->id, 'joined_at' => '2026-09-10'], $f['actor']->id);
+
+        expect(ClassGroupMember::query()->where('group_id', $group->id)->where('student_id', $f['student']->id)->count())->toBe(2)
+            ->and(ClassGroupMember::query()->findOrFail($firstId)->left_at)->toEqual(Carbon::parse('2026-09-10'))
+            ->and(ClassGroupMember::query()->findOrFail($secondId)->left_at)->toBeNull();
+    });
+});
+
+it('rejects overlapping historical episodes at the database boundary', function (): void {
+    $f = enrollmentFixture();
+    activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
+
+    app(TenantContext::class)->runForSchool(schoolId: $f['school']->id, operation: function () use ($f): void {
+        $group = ClassGroup::factory()->create(['school_id' => $f['school']->id, 'academic_year_id' => $f['class']->academic_year_id, 'class_id' => $f['class']->id, 'kind' => 'language']);
+        ClassGroupMember::factory()->create(['school_id' => $f['school']->id, 'group_id' => $group->id, 'student_id' => $f['student']->id, 'joined_at' => '2026-09-01', 'left_at' => '2026-09-15']);
+
+        expect(fn () => ClassGroupMember::factory()->create(['school_id' => $f['school']->id, 'group_id' => $group->id, 'student_id' => $f['student']->id, 'joined_at' => '2026-09-10', 'left_at' => '2026-09-20']))->toThrow(QueryException::class);
     });
 });
 

@@ -18,7 +18,7 @@ final readonly class ClassGroupMembershipEloquentWriter implements ClassGroupMem
     public function assign(string $groupId, string $studentId, string $joinedAt): string
     {
         return DB::transaction(function () use ($groupId, $studentId, $joinedAt): string {
-            $group = ClassGroup::query()->whereKey($groupId)->lockForUpdate()->firstOrFail();
+            $group = $this->lockGroupForMembership(groupId: $groupId, studentId: $studentId);
             $this->assertAvailable(group: $group, studentId: $studentId);
 
             return ClassGroupMember::query()->create([
@@ -33,6 +33,8 @@ final readonly class ClassGroupMembershipEloquentWriter implements ClassGroupMem
     public function unassign(string $membershipId, string $leftAt): void
     {
         DB::transaction(function () use ($membershipId, $leftAt): void {
+            $pending = ClassGroupMember::query()->whereKey($membershipId)->firstOrFail();
+            $this->lockGroupForMembership(groupId: $pending->group_id, studentId: $pending->student_id);
             $member = ClassGroupMember::query()->whereKey($membershipId)->lockForUpdate()->firstOrFail();
             if ($member->left_at !== null) {
                 throw new LogicException('Group membership is already closed.');
@@ -44,21 +46,23 @@ final readonly class ClassGroupMembershipEloquentWriter implements ClassGroupMem
     public function reassign(string $membershipId, string $groupId, string $leftAt, string $joinedAt): string
     {
         return DB::transaction(function () use ($membershipId, $groupId, $leftAt, $joinedAt): string {
+            $pending = ClassGroupMember::query()->whereKey($membershipId)->firstOrFail();
+            $target = $this->lockGroupForMembership(groupId: $groupId, studentId: $pending->student_id);
             $member = ClassGroupMember::query()->whereKey($membershipId)->lockForUpdate()->firstOrFail();
             if ($member->left_at !== null) {
                 throw new LogicException('Group membership is already closed.');
             }
-            $group = ClassGroup::query()->whereKey($groupId)->lockForUpdate()->firstOrFail();
+
             $source = ClassGroup::query()->whereKey($member->group_id)->lockForUpdate()->firstOrFail();
-            if ($source->school_id !== $group->school_id || $source->class_id !== $group->class_id || $source->kind !== $group->kind) {
+            if (! $this->sharesMembershipScope(source: $source, target: $target)) {
                 throw new LogicException('Group reassignment must stay within the same school, class, and kind.');
             }
-            $this->assertAvailable(group: $group, studentId: $member->student_id, exceptMembershipId: $member->id);
+            $this->assertAvailable(group: $target, studentId: $member->student_id, exceptMembershipId: $member->id);
             $member->update(['left_at' => $leftAt]);
 
             return ClassGroupMember::query()->create([
-                'school_id' => $group->school_id,
-                'group_id' => $group->id,
+                'school_id' => $target->school_id,
+                'group_id' => $target->id,
                 'student_id' => $member->student_id,
                 'joined_at' => $joinedAt,
             ])->id;
@@ -132,5 +136,28 @@ final readonly class ClassGroupMembershipEloquentWriter implements ClassGroupMem
         }
 
         return $query->exists();
+    }
+
+    private function lockGroupForMembership(string $groupId, string $studentId): ClassGroup
+    {
+        $group = ClassGroup::query()->whereKey($groupId)->firstOrFail();
+        $this->lockMembershipScope(group: $group, studentId: $studentId);
+
+        return ClassGroup::query()->whereKey($groupId)->lockForUpdate()->firstOrFail();
+    }
+
+    private function lockMembershipScope(ClassGroup $group, string $studentId): void
+    {
+        DB::selectOne(
+            'SELECT pg_advisory_xact_lock(hashtextextended(?, 0))',
+            [implode(':', [$group->school_id, $group->class_id, $studentId, $group->kind])],
+        );
+    }
+
+    private function sharesMembershipScope(ClassGroup $source, ClassGroup $target): bool
+    {
+        return $source->school_id === $target->school_id
+            && $source->class_id === $target->class_id
+            && $source->kind === $target->kind;
     }
 }

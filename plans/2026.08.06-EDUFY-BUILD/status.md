@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-15
-inputs_sha256: c6d543880ae0bf60b89188e7471713b1cd2361e04e5cd3471db93b4fe33d68fa
+inputs_sha256: e295cce92b70b670d7df45b8b5faf176153e8fcb06ac756698a71492bc8e62a4
 generated_by: task plan-views status
 -->
 
@@ -31,7 +31,7 @@ generated_by: task plan-views status
 | P13 | WD-3 министерский контур `gov_` + WD-5 маркетплейс `mkt_` | 0/10 | ⬜ Not started |
 | P14 | Интерактивный AI-слой: протоколы общения уроков/курсов, real-time tutor, голос, биометрия | 0/8 | ⬜ Not started |
 | P15 | Вторая ревизия канона: свод отложенных долгов волн + сверка «реализация ↔ канон» + закрытие плана | 0/3 | ⬜ Not started |
-| P16 | Ремонты реализованного объёма после аудита 2026-09-15 | 3/16 | 🟡 In progress |
+| P16 | Ремонты реализованного объёма после аудита 2026-09-15 | 4/16 | 🟡 In progress |
 | P2 | W1 + WD-1: identity, двухзерновые членства, инвариант-слой первым | 6/6 | 🟢 Done |
 | P3 | W2: расписание `sch_` + материализация сетки | 4/4 | 🟢 Done |
 | P4 | W3: журнал/ДЗ-поток `jrn_` | 6/6 | 🟢 Done |
@@ -152,7 +152,7 @@ generated_by: task plan-views status
 | P16.1 | Итоговые оценки: период, область преподавателя, year/exam | 🟢 Done | 2026-09-15 |
 | P16.2 | Расписание: эффективный день и атомарная длительная замена | 🟢 Done | 2026-09-15 |
 | P16.3 | Оценивание урока замещающим учителем | 🟢 Done | 2026-09-15 |
-| P16.4 | История и конкурентное назначение в подгруппы | ⬜ Not started | — |
+| P16.4 | История и конкурентное назначение в подгруппы | 🟢 Done | 2026-09-15 |
 | P16.5 | Повторная верификация и единое распознавание ролей | ⬜ Not started | — |
 | P16.6 | Детекторы истории переводов | ⬜ Not started | — |
 | P16.7 | Durable digest и отложенная родительская доставка | ⬜ Not started | — |
@@ -481,6 +481,8 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-15 | gpt-5.6-terra/high | plan-run · in-progress · — |
 | 2026-09-15 | gpt-5.6-terra/high | plan-run · closed-green · P16.3 append-only lifecycle repair: supersedes malformed evidence-only attempt 2; no product files changed. Acceptance remains Journal 93/344 GREEN; global diagnostics unchanged and assigned to P16.12/P16.13/P16.16.
 write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-15 | Codex / gpt-5.6-terra implementation/high | plan-run · in-progress · — |
+| 2026-09-15 | Codex / gpt-5.6-terra implementation/high | plan-run · closed-green · note сокращена; полный текст: journal.jsonl:199 |
 
 ## Owner Gates
 
