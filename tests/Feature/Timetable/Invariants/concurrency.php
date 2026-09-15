@@ -19,6 +19,7 @@ use SchoolOrg\Domain\Models\Discipline;
 use SchoolOrg\Domain\Models\Room;
 use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
+use Timetable\Contracts\TimetableEntryInput;
 use Timetable\Contracts\TimetableWriter;
 use Timetable\Domain\Models\BellSchedule;
 use Timetable\Domain\Models\Period;
@@ -52,7 +53,7 @@ if (($argv[1] ?? '') === 'worker') {
     try {
         $tenant->runForSchool(
             schoolId: $argv[2],
-            operation: fn (): TimetableEntry => app(TimetableWriter::class)->createEntry(attributes: $attributes),
+            operation: fn (): string => app(TimetableWriter::class)->createEntry(new TimetableEntryInput($attributes)),
         );
         $result = 'created';
     } catch (ValidationException) {

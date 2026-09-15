@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
+use Journal\Application\Jobs\MarkOverdueSubmissionsJob;
 use Platform\Contracts\TenantContext;
 use SchoolOrg\Contracts\ScheduleSource;
 use Timetable\Application\Jobs\MaterializeScheduleJob;
@@ -29,3 +30,20 @@ Artisan::command('timetable:materialize', function (): void {
 })->purpose('Материализовать расписание активных школ в сессии журнала');
 
 Schedule::command('timetable:materialize')->dailyAt('02:00')->withoutOverlapping();
+
+Artisan::command('journal:mark-overdue', function (): void {
+    $tenant = app(TenantContext::class);
+    $source = app(ScheduleSource::class);
+    $tenant->runPlatform(function () use ($source): void {
+        $afterId = null;
+        do {
+            $ids = $source->activeSchoolIds(afterId: $afterId, limit: 100);
+            foreach ($ids as $schoolId) {
+                MarkOverdueSubmissionsJob::dispatch(schoolId: $schoolId);
+            }
+            $afterId = $ids === [] ? null : $ids[array_key_last($ids)];
+        } while (count($ids) === 100);
+    });
+})->purpose('Перевести просроченные назначенные сдачи в late');
+
+Schedule::command('journal:mark-overdue')->everyMinute()->withoutOverlapping();

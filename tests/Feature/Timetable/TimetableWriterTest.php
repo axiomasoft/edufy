@@ -18,10 +18,11 @@ use SchoolOrg\Domain\Models\Discipline;
 use SchoolOrg\Domain\Models\Room;
 use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
-use Timetable\Contracts\TimetableWriter;
 use Timetable\Domain\Models\BellSchedule;
 use Timetable\Domain\Models\Period;
 use Timetable\Domain\Models\TimetableEntry;
+
+require_once __DIR__.'/TimetableWriterTestAdapter.php';
 
 beforeEach(function (): void {
     $this->seed(SetScopeLevelsSeeder::class);
@@ -44,7 +45,7 @@ it('writes entries for two bell schedules of one school', function (): void {
             'starts_at' => '10:00:00',
             'ends_at' => '10:45:00',
         ]);
-        $writer = app(TimetableWriter::class);
+        $writer = timetableWriter();
 
         $first = $writer->createEntry(attributes: timetableEntryAttributes(
             fixtures: $fixtures,
@@ -83,7 +84,7 @@ it('evaluates retroactive edits in the school timezone', function (): void {
     try {
         app(TenantContext::class)->runForSchool(schoolId: timetableKey($school), operation: function () use ($school): void {
             $fixtures = timetableFixtures(school: $school);
-            $writer = app(TimetableWriter::class);
+            $writer = timetableWriter();
 
             $todayInSchool = $writer->createEntry(attributes: timetableEntryAttributes(
                 fixtures: $fixtures,
@@ -111,7 +112,7 @@ it('marks a long substitution clone and rejects a short clone', function (): voi
 
     app(TenantContext::class)->runForSchool(schoolId: timetableKey($school), operation: function () use ($school, $originalTeacher, $substitute): void {
         $fixtures = timetableFixtures(school: $school, teacherId: timetableKey($originalTeacher));
-        $writer = app(TimetableWriter::class);
+        $writer = timetableWriter();
         $entry = $writer->createEntry(attributes: timetableEntryAttributes(
             fixtures: $fixtures,
             period: $fixtures['period'],
@@ -153,7 +154,7 @@ it('allows a future substitution for an already active grid entry', function ():
                 ['valid_from' => '2026-09-01'],
             ));
 
-            $clone = app(TimetableWriter::class)->cloneForSubstitution(
+            $clone = timetableWriter()->cloneForSubstitution(
                 entry: $entry,
                 teacherId: timetableKey($substitute),
                 reason: 'Medical leave',
@@ -176,7 +177,7 @@ it('rolls back closing the original grid entry when the substitution conflicts',
 
     app(TenantContext::class)->runForSchool(schoolId: timetableKey($school), operation: function () use ($school, $originalTeacher, $substitute): void {
         $first = timetableFixtures(school: $school, teacherId: timetableKey($originalTeacher));
-        $writer = app(TimetableWriter::class);
+        $writer = timetableWriter();
         $entry = $writer->createEntry(attributes: timetableEntryAttributes(
             fixtures: $first,
             period: $first['period'],
@@ -208,8 +209,8 @@ it('rolls back closing the original grid entry when the substitution conflicts',
             entry: $entry,
             teacherId: timetableKey($substitute),
             reason: 'Medical leave',
-            validFrom: CarbonImmutable::parse(now()->addDays(2)),
-            validTo: CarbonImmutable::parse(now()->addDays(6)),
+            validFrom: CarbonImmutable::parse(now($school->timezone)->addDays(2)),
+            validTo: CarbonImmutable::parse(now($school->timezone)->addDays(6)),
         ))->toThrow(ValidationException::class);
 
         expect($entry->fresh()->valid_to)->toBeNull();
@@ -221,7 +222,7 @@ it('supports a stream recipient and lets PostgreSQL reject an invalid audience p
 
     app(TenantContext::class)->runForSchool(schoolId: timetableKey($school), operation: function () use ($school): void {
         $fixtures = timetableFixtures(school: $school, stream: true);
-        $writer = app(TimetableWriter::class);
+        $writer = timetableWriter();
         $entry = $writer->createEntry(attributes: timetableEntryAttributes(
             fixtures: $fixtures,
             period: $fixtures['period'],
@@ -312,7 +313,7 @@ function timetableEntryAttributes(array $fixtures, Period $period, int $weekday 
         'substitution_for_teacher_id' => null,
         'substitution_reason' => null,
         'week_parity' => 'any',
-        'valid_from' => $validFrom ?? now()->toDateString(),
+        'valid_from' => $validFrom ?? now($fixtures['school']->timezone)->toDateString(),
         'valid_to' => null,
     ];
 }

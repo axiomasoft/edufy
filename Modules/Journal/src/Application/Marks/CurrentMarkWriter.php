@@ -43,7 +43,8 @@ final readonly class CurrentMarkWriter implements MarkWriter
                 if ($comment !== null && mb_strlen($comment) > 255) {
                     throw new JournalException('Комментарий не должен превышать 255 символов.');
                 }
-                $this->policy->write(actorId: $actorId, subjectId: $mark->class_subject_id);
+                $subject = $this->policy->write(actorId: $actorId, subjectId: $mark->class_subject_id);
+                $this->rules->validateReferences(input: new MarkInput(studentId: $mark->student_id, classSubjectId: $mark->class_subject_id, kind: $mark->mark_kind->value, value: $value, scaleId: $mark->scale_id, classSessionId: $mark->class_session_id, assignmentId: $mark->assignment_id, submissionId: $mark->submission_id), subject: $subject);
                 if (Mark::query()->where(column: 'corrects_mark_id', operator: '=', value: $markId)->exists()) {
                     throw new JournalException('Оценка уже исправлена. Обновите текущую версию.');
                 }

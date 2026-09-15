@@ -109,7 +109,7 @@ test-preflight:
 
 test:
 	@$(MAKE) test-preflight
-	$(DOCKER_COMPOSE_DEV) exec app php artisan test
+	$(DOCKER_COMPOSE_DEV) exec app php scripts/test-artisan.php $(ARGS)
 
 test-artisan:
 	@$(MAKE) test-preflight

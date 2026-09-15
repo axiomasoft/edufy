@@ -12,7 +12,6 @@ use Platform\Contracts\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\SetScopeLevel;
 use SchoolOrg\Domain\Models\School;
-use Timetable\Contracts\TimetableWriter;
 use Timetable\Domain\Models\BellSchedule;
 use Timetable\Domain\Models\Period;
 
@@ -31,7 +30,7 @@ it('allows or rejects room overlap according to the school mode', function (): v
         $third = invariantFixtures(school: $school, teacherId: null);
         $schedule = BellSchedule::factory()->create(['school_id' => invariantKey($school)]);
         $period = Period::factory()->create(['school_id' => invariantKey($school), 'bell_schedule_id' => invariantKey($schedule), 'starts_at' => '09:30:00', 'ends_at' => '10:15:00']);
-        $writer = app(abstract: TimetableWriter::class);
+        $writer = timetableWriter();
         $writer->createEntry(attributes: invariantEntryAttributes(fixtures: $first, school: $school, period: $first['period'], teacherId: null));
         $candidate = invariantEntryAttributes(fixtures: $second, school: $school, period: $period, teacherId: null);
         $candidate['room_id'] = invariantKey($first['room']);

@@ -8,11 +8,13 @@ use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use Journal\Application\Marks\JournalEvents;
 use Journal\Application\Marks\MarkValueValidator;
+use Journal\Contracts\FinalMarkInput;
 use Journal\Contracts\JournalException;
 use Journal\Contracts\MarkData;
 use Journal\Contracts\TermMarkCalculation;
 use Journal\Contracts\TermMarkFinalizer;
 use Journal\Domain\Calculation\TermMarkCalculator;
+use Journal\Domain\Events\FinalMarkFinalized;
 use Journal\Domain\Events\MarkCorrected;
 use Journal\Domain\Events\TermFinalized;
 use Journal\Domain\Models\GradeCategory;
@@ -23,6 +25,7 @@ use Journal\Domain\Queries\ActiveTeachingsQuery;
 use Journal\Domain\Queries\EffectiveMarkQuery;
 use Journal\Policies\JournalPolicy;
 use Platform\Contracts\SettingsPort;
+use SchoolOrg\Contracts\JournalSubjectReader;
 
 final readonly class FinalizeTermAction implements TermMarkFinalizer
 {
@@ -34,12 +37,13 @@ final readonly class FinalizeTermAction implements TermMarkFinalizer
         private SettingsPort $settings,
         private JournalEvents $events,
         private MarkValueValidator $values,
+        private JournalSubjectReader $subjects,
     ) {}
 
-    public function preview(string $studentId, string $termId, string $actorId): array
+    public function preview(string $studentId, string $termId, array $classSubjectIds, string $actorId): array
     {
         $result = [];
-        foreach ($this->teachings->ids(studentId: $studentId, termId: $termId) as $subjectId) {
+        foreach ($this->authorizedSubjectIds(studentId: $studentId, termId: $termId, classSubjectIds: $classSubjectIds, actorId: $actorId) as $subjectId) {
             $subject = $this->policy->write(actorId: $actorId, subjectId: $subjectId);
             $result[$subjectId] = $this->calculation(studentId: $studentId, termId: $termId, subjectId: $subjectId, scaleId: $subject->scaleId, schoolId: $subject->schoolId);
         }
@@ -47,11 +51,11 @@ final readonly class FinalizeTermAction implements TermMarkFinalizer
         return $result;
     }
 
-    public function finalize(string $studentId, string $termId, string $actorId, bool $confirmed = false): array
+    public function finalize(string $studentId, string $termId, array $classSubjectIds, string $actorId, bool $confirmed = false): array
     {
-        return DB::transaction(callback: function () use ($studentId, $termId, $actorId, $confirmed): array {
+        return DB::transaction(callback: function () use ($studentId, $termId, $classSubjectIds, $actorId, $confirmed): array {
             $result = [];
-            foreach ($this->teachings->ids(studentId: $studentId, termId: $termId) as $subjectId) {
+            foreach ($this->authorizedSubjectIds(studentId: $studentId, termId: $termId, classSubjectIds: $classSubjectIds, actorId: $actorId) as $subjectId) {
                 $subject = $this->policy->write(actorId: $actorId, subjectId: $subjectId);
                 $mode = $this->settings->resolve(key: 'jrn.term_mark_finalization_mode', scopeIds: ['school' => $subject->schoolId]);
                 if ($mode === 'teacher_confirm' && ! $confirmed) {
@@ -97,6 +101,65 @@ final readonly class FinalizeTermAction implements TermMarkFinalizer
             }
 
             return $result;
+        });
+    }
+
+    public function finalizeFinal(FinalMarkInput $input): MarkData
+    {
+        if (! in_array($input->kind, ['year', 'exam'], true)) {
+            throw new JournalException('Итоговая оценка может быть только годовой или экзаменационной.');
+        }
+
+        return DB::transaction(callback: function () use ($input): MarkData {
+            $subject = $this->policy->write(actorId: $input->actorId, subjectId: $input->classSubjectId);
+            if ($subject->academicYearId !== $input->academicYearId) {
+                throw new JournalException('Учебный год не соответствует преподаванию.');
+            }
+            $mode = $this->settings->resolve(key: 'jrn.term_mark_finalization_mode', scopeIds: ['school' => $subject->schoolId]);
+            if ($mode === 'teacher_confirm' && ! $input->confirmed) {
+                throw new JournalException('Расчёт должен быть явно подтверждён преподавателем.');
+            }
+            $existing = Mark::query()
+                ->where(column: 'student_id', operator: '=', value: $input->studentId)
+                ->where(column: 'class_subject_id', operator: '=', value: $input->classSubjectId)
+                ->where(column: 'academic_year_id', operator: '=', value: $input->academicYearId)
+                ->where(column: 'mark_kind', operator: '=', value: $input->kind)
+                ->whereNull('corrects_mark_id')
+                ->lockForUpdate()
+                ->exists();
+            if ($existing) {
+                throw new JournalException('Итог уже финализирован: изменение возможно только коррекцией.');
+            }
+
+            $calculation = $this->finalCalculation(input: $input, scale: GradeScale::query()->findOrFail($subject->scaleId), schoolId: $subject->schoolId);
+            if ($calculation->requiresManualInput && $input->manualValue === null) {
+                throw new JournalException($calculation->reason ?? 'Требуется ручной ввод.');
+            }
+            $value = $input->manualValue ?? $calculation->value;
+            $mark = Mark::query()->create(attributes: [
+                'school_id' => $subject->schoolId,
+                'student_id' => $input->studentId,
+                'class_subject_id' => $input->classSubjectId,
+                'class_session_id' => null,
+                'assignment_id' => null,
+                'submission_id' => null,
+                'term_id' => null,
+                'academic_year_id' => $input->academicYearId,
+                'mark_kind' => $input->kind,
+                'value' => $value,
+                'numeric_value' => $value === 'н/а' ? null : $this->values->numericValue(scaleId: $subject->scaleId, value: $value),
+                'scale_id' => $subject->scaleId,
+                'category_id' => null,
+                'weight' => 1,
+                'comment' => null,
+                'graded_by' => $input->actorId,
+                'source' => 'manual',
+                'ai_task_id' => null,
+                'corrects_mark_id' => null,
+            ]);
+            $this->events->publish(class: FinalMarkFinalized::class, payload: ['mark_id' => $mark->id, 'student_id' => $input->studentId, 'academic_year_id' => $input->academicYearId, 'kind' => $input->kind], actorId: $input->actorId);
+
+            return new MarkData(id: $mark->id, rootId: $mark->id, studentId: $input->studentId, value: $mark->value, correctsMarkId: null);
         });
     }
 
@@ -158,6 +221,63 @@ final readonly class FinalizeTermAction implements TermMarkFinalizer
         );
     }
 
+    private function finalCalculation(FinalMarkInput $input, GradeScale $scale, string $schoolId): TermMarkCalculation
+    {
+        if ($input->kind === 'exam') {
+            return $input->manualValue === null
+                ? TermMarkCalculation::blocked('Для экзамена требуется проверенный ручной ввод.')
+                : new TermMarkCalculation(value: $input->manualValue, numericValue: $this->values->numericValue(scaleId: $scale->id, value: $input->manualValue));
+        }
+        if ($input->termIds === []) {
+            return TermMarkCalculation::blocked('Для годовой оценки требуется непустой набор итогов периодов.');
+        }
+        foreach (array_values(array_unique($input->termIds)) as $termId) {
+            $term = $this->subjects->term(termId: $termId);
+            if ($term === null || $term->schoolId !== $schoolId || $term->academicYearId !== $input->academicYearId) {
+                throw new JournalException('Период не относится к школе и учебному году годовой оценки.');
+            }
+        }
+        $roots = Mark::query()
+            ->where(column: 'student_id', operator: '=', value: $input->studentId)
+            ->where(column: 'class_subject_id', operator: '=', value: $input->classSubjectId)
+            ->whereIn('term_id', $input->termIds)
+            ->where(column: 'mark_kind', operator: '=', value: 'term')
+            ->whereNull('corrects_mark_id')
+            ->pluck('id')
+            ->all();
+        $leaves = $this->effective->effective(rootIds: $roots);
+        if (count($leaves) !== count(array_unique($input->termIds))) {
+            return TermMarkCalculation::blocked('Для годовой оценки требуются действующие итоги всех выбранных периодов.');
+        }
+        $numerics = [];
+        foreach ($leaves as $leaf) {
+            $mark = Mark::query()->findOrFail($leaf->id);
+            if ($mark->numeric_value === null) {
+                return TermMarkCalculation::blocked('Для годовой оценки требуется числовой итог периода.');
+            }
+            $numerics[] = $mark->numeric_value;
+        }
+        $examNumeric = null;
+        if ($input->examMarkId !== null) {
+            $exam = Mark::query()->whereKey($input->examMarkId)
+                ->where(column: 'student_id', operator: '=', value: $input->studentId)
+                ->where(column: 'class_subject_id', operator: '=', value: $input->classSubjectId)
+                ->where(column: 'academic_year_id', operator: '=', value: $input->academicYearId)
+                ->where(column: 'mark_kind', operator: '=', value: 'exam')
+                ->first();
+            $examNumeric = $exam?->numeric_value;
+        }
+
+        return $this->calculator->year(
+            scale: $scale,
+            numerics: $numerics,
+            rounding: $this->settings->resolve(key: 'jrn.grade_rounding_mode', scopeIds: ['school' => $schoolId]),
+            method: $this->settings->resolve(key: 'jrn.year_calculation_method', scopeIds: ['school' => $schoolId]),
+            examNumericValue: $examNumeric,
+            examWeight: $this->settings->resolve(key: 'jrn.exam_weight_in_year', scopeIds: ['school' => $schoolId]),
+        );
+    }
+
     /**
      * @param  list<Mark>  $marks
      * @param  array<string, GradeCategory>  $categories
@@ -165,6 +285,9 @@ final readonly class FinalizeTermAction implements TermMarkFinalizer
      */
     private function applyRetakeRule(array $marks, array $categories, string $rule): array
     {
+        if (! in_array($rule, ['latest_attempt', 'best_attempt', 'average_attempts'], true)) {
+            throw new InvalidArgumentException('Неизвестное правило пересдачи.');
+        }
         $submissions = Submission::query()->whereIn('id', array_values(array_filter(array_map(fn (Mark $mark): ?string => $mark->submission_id, $marks))))->get()->keyBy('id');
         $groups = [];
         foreach ($marks as $mark) {
@@ -189,8 +312,6 @@ final readonly class FinalizeTermAction implements TermMarkFinalizer
                 if (! in_array(null, $numeric, true)) {
                     $numericValue = number_format(array_sum(array_map('floatval', $numeric)) / count($numeric), 2, '.', '');
                 }
-            } elseif ($rule !== 'latest_attempt' && $rule !== 'best_attempt') {
-                throw new InvalidArgumentException('Неизвестное правило пересдачи.');
             }
             $result[] = [
                 'value' => $selected->value,
@@ -201,5 +322,30 @@ final readonly class FinalizeTermAction implements TermMarkFinalizer
         }
 
         return $result;
+    }
+
+    /**
+     * @param  list<string>  $classSubjectIds
+     * @return list<string>
+     */
+    private function authorizedSubjectIds(string $studentId, string $termId, array $classSubjectIds, string $actorId): array
+    {
+        $selected = array_values(array_unique(array_filter($classSubjectIds, fn (mixed $id): bool => is_string($id) && $id !== '')));
+        if ($selected === []) {
+            throw new JournalException('Для финализации требуется непустая область преподаваний.');
+        }
+        $available = array_flip($this->teachings->ids(studentId: $studentId, termId: $termId));
+        foreach ($selected as $subjectId) {
+            if (! isset($available[$subjectId])) {
+                throw new JournalException('Выбранное преподавание не относится к ученику в этом периоде.');
+            }
+            // Validate every element before any terminal mark is created: an admin batch is atomic,
+            // and a teacher cannot smuggle a foreign subject through partial filtering.
+            $this->policy->write(actorId: $actorId, subjectId: $subjectId);
+        }
+
+        sort($selected);
+
+        return $selected;
     }
 }

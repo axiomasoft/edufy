@@ -8,7 +8,6 @@ use Identity\Domain\Models\User;
 use Illuminate\Validation\ValidationException;
 use Platform\Contracts\TenantContext;
 use SchoolOrg\Domain\Models\School;
-use Timetable\Contracts\TimetableWriter;
 use Timetable\Domain\Invariants\SlotOverlapPredicate;
 use Timetable\Domain\Models\BellSchedule;
 use Timetable\Domain\Models\Period;
@@ -27,7 +26,7 @@ it('Inv13 rejects an overlapping teacher slot from a different bell schedule', f
             'starts_at' => '09:30:00',
             'ends_at' => '10:15:00',
         ]);
-        $writer = app(abstract: TimetableWriter::class);
+        $writer = timetableWriter();
 
         $writer->createEntry(attributes: invariantEntryAttributes(
             fixtures: $first,

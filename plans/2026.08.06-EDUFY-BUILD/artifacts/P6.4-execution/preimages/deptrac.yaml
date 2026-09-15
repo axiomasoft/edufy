@@ -1,0 +1,100 @@
+deptrac:
+  paths:
+    - ./Modules
+  exclude_files:
+    - '#/tests/#'
+    - '#/database/#'
+  layers:
+    - { name: SettingsValidationLibraries, collectors: [{ type: classLike, value: '^(Opis\\JsonSchema|Brick\\Math)\\.*' }] }
+    - { name: AuthorizationPackage, collectors: [{ type: classLike, value: '^AzGuard\\.*' }] }
+    - { name: Framework, collectors: [{ type: classLike, value: '^Illuminate\\.*' }] }
+    - { name: Platform, collectors: [{ type: bool, must: [{ type: classLike, value: '^Platform\\(?!Contracts\\).*' }], must_not: [{ type: classLike, value: '^Platform\\(?:Domain\\Models\\(?:BelongsToSchool|SchoolQueryBuilder)|Infrastructure\\Tenancy\\BelongsToSchoolScope)$' }] }] }
+    - { name: PlatformContracts, collectors: [{ type: classLike, value: '^Platform\\Contracts\\.*' }] }
+    - { name: Identity, collectors: [{ type: classLike, value: '^Identity\\(?!Contracts\\).*' }] }
+    - { name: IdentityContracts, collectors: [{ type: classLike, value: '^Identity\\Contracts\\.*' }] }
+    - { name: Files, collectors: [{ type: classLike, value: '^Files\\(?!Contracts\\).*' }] }
+    - { name: FilesContracts, collectors: [{ type: classLike, value: '^Files\\Contracts\\.*' }] }
+    - { name: Billing, collectors: [{ type: classLike, value: '^Billing\\(?!Contracts\\).*' }] }
+    - { name: BillingContracts, collectors: [{ type: classLike, value: '^Billing\\Contracts\\.*' }] }
+    - { name: SchoolOrg, collectors: [{ type: classLike, value: '^SchoolOrg\\(?!Contracts\\).*' }] }
+    - { name: SchoolOrgContracts, collectors: [{ type: classLike, value: '^SchoolOrg\\Contracts\\.*' }] }
+    - { name: AiCore, collectors: [{ type: classLike, value: '^AiCore\\(?!Contracts\\).*' }] }
+    - { name: AiCoreContracts, collectors: [{ type: classLike, value: '^AiCore\\Contracts\\.*' }] }
+    - { name: Library, collectors: [{ type: classLike, value: '^Library\\(?!Contracts\\).*' }] }
+    - { name: LibraryContracts, collectors: [{ type: classLike, value: '^Library\\Contracts\\.*' }] }
+    - { name: Contingent, collectors: [{ type: classLike, value: '^Contingent\\(?!Contracts\\).*' }] }
+    - { name: ContingentContracts, collectors: [{ type: classLike, value: '^Contingent\\Contracts\\.*' }] }
+    - { name: Timetable, collectors: [{ type: classLike, value: '^Timetable\\(?!Contracts\\).*' }] }
+    - { name: TimetableContracts, collectors: [{ type: classLike, value: '^Timetable\\Contracts\\.*' }] }
+    - { name: Moderation, collectors: [{ type: classLike, value: '^Moderation\\(?!Contracts\\).*' }] }
+    - { name: ModerationContracts, collectors: [{ type: classLike, value: '^Moderation\\Contracts\\.*' }] }
+    - { name: Tutoring, collectors: [{ type: classLike, value: '^Tutoring\\(?!Contracts\\).*' }] }
+    - { name: TutoringContracts, collectors: [{ type: classLike, value: '^Tutoring\\Contracts\\.*' }] }
+    - { name: Journal, collectors: [{ type: classLike, value: '^Journal\\(?!Contracts\\).*' }] }
+    - { name: JournalContracts, collectors: [{ type: classLike, value: '^Journal\\Contracts\\.*' }] }
+    - { name: Social, collectors: [{ type: classLike, value: '^Social\\(?!Contracts\\).*' }] }
+    - { name: SocialContracts, collectors: [{ type: classLike, value: '^Social\\Contracts\\.*' }] }
+    - { name: Clubs, collectors: [{ type: classLike, value: '^Clubs\\(?!Contracts\\).*' }] }
+    - { name: ClubsContracts, collectors: [{ type: classLike, value: '^Clubs\\Contracts\\.*' }] }
+    - { name: Messenger, collectors: [{ type: classLike, value: '^Messenger\\(?!Contracts\\).*' }] }
+    - { name: MessengerContracts, collectors: [{ type: classLike, value: '^Messenger\\Contracts\\.*' }] }
+    - { name: Marketplace, collectors: [{ type: classLike, value: '^Marketplace\\(?!Contracts\\).*' }] }
+    - { name: MarketplaceContracts, collectors: [{ type: classLike, value: '^Marketplace\\Contracts\\.*' }] }
+    - { name: Showcase, collectors: [{ type: classLike, value: '^Showcase\\(?!Contracts\\).*' }] }
+    - { name: ShowcaseContracts, collectors: [{ type: classLike, value: '^Showcase\\Contracts\\.*' }] }
+    - { name: ContentStudio, collectors: [{ type: classLike, value: '^ContentStudio\\(?!Contracts\\).*' }] }
+    - { name: ContentStudioContracts, collectors: [{ type: classLike, value: '^ContentStudio\\Contracts\\.*' }] }
+    - { name: Analytics, collectors: [{ type: classLike, value: '^Analytics\\(?!Contracts\\).*' }] }
+    - { name: AnalyticsContracts, collectors: [{ type: classLike, value: '^Analytics\\Contracts\\.*' }] }
+    - { name: Government, collectors: [{ type: classLike, value: '^Government\\(?!Contracts\\).*' }] }
+    - { name: GovernmentContracts, collectors: [{ type: classLike, value: '^Government\\Contracts\\.*' }] }
+    - { name: Notifications, collectors: [{ type: classLike, value: '^Notifications\\(?!Contracts\\).*' }] }
+    - { name: NotificationsContracts, collectors: [{ type: classLike, value: '^Notifications\\Contracts\\.*' }] }
+    # Общий tenancy-scope P1.4; не доступ к прочему Platform.
+    - { name: SchoolTenancy, collectors: [{ type: classLike, value: '^Platform\\(?:Domain\\Models\\(?:BelongsToSchool|SchoolQueryBuilder)|Infrastructure\\Tenancy\\BelongsToSchoolScope)$' }] }
+  ruleset:
+    Platform: [PlatformContracts, Framework, SchoolTenancy, SettingsValidationLibraries]
+    PlatformContracts: ~
+    Identity: [IdentityContracts, Platform, PlatformContracts, Framework, AuthorizationPackage, SchoolTenancy]
+    IdentityContracts: ~
+    Files: [FilesContracts, PlatformContracts, IdentityContracts, Framework]
+    FilesContracts: ~
+    Billing: [BillingContracts, PlatformContracts, IdentityContracts, Framework]
+    BillingContracts: ~
+    SchoolOrg: [SchoolOrgContracts, Platform, PlatformContracts, IdentityContracts, Framework, SchoolTenancy]
+    SchoolOrgContracts: ~
+    AiCore: [AiCoreContracts, PlatformContracts, IdentityContracts, BillingContracts, Framework]
+    AiCoreContracts: ~
+    Library: [LibraryContracts, PlatformContracts, FilesContracts, Framework]
+    LibraryContracts: ~
+    Contingent: [ContingentContracts, Platform, PlatformContracts, IdentityContracts, SchoolOrgContracts, Framework, SchoolTenancy]
+    ContingentContracts: ~
+    Timetable: [TimetableContracts, PlatformContracts, IdentityContracts, SchoolOrgContracts, Framework, SchoolTenancy]
+    TimetableContracts: ~
+    Moderation: [ModerationContracts, PlatformContracts, IdentityContracts, AiCoreContracts, FilesContracts, Framework]
+    ModerationContracts: ~
+    Tutoring: [TutoringContracts, PlatformContracts, IdentityContracts, BillingContracts, LibraryContracts, AiCoreContracts, Framework]
+    TutoringContracts: ~
+    Journal: [JournalContracts, PlatformContracts, IdentityContracts, SchoolOrgContracts, TimetableContracts, ContingentContracts, AiCoreContracts, FilesContracts, Framework, SchoolTenancy]
+    JournalContracts: ~
+    Social: [SocialContracts, PlatformContracts, IdentityContracts, SchoolOrgContracts, ContingentContracts, ModerationContracts, AiCoreContracts, Framework]
+    SocialContracts: ~
+    Clubs: [ClubsContracts, PlatformContracts, IdentityContracts, SchoolOrgContracts, ContingentContracts, SocialContracts, Framework]
+    ClubsContracts: ~
+    Messenger: [MessengerContracts, PlatformContracts, IdentityContracts, ContingentContracts, ModerationContracts, SocialContracts, Framework]
+    MessengerContracts: ~
+    Marketplace: [MarketplaceContracts, PlatformContracts, IdentityContracts, TutoringContracts, BillingContracts, ModerationContracts, FilesContracts, Framework]
+    MarketplaceContracts: ~
+    Showcase: [ShowcaseContracts, PlatformContracts, IdentityContracts, SchoolOrgContracts, SocialContracts, FilesContracts, Framework]
+    ShowcaseContracts: ~
+    ContentStudio: [ContentStudioContracts, PlatformContracts, LibraryContracts, AiCoreContracts, FilesContracts, Framework]
+    ContentStudioContracts: ~
+    Analytics: [AnalyticsContracts, PlatformContracts, IdentityContracts, SchoolOrgContracts, ContingentContracts, JournalContracts, ClubsContracts, TutoringContracts, Framework]
+    AnalyticsContracts: ~
+    Government: [GovernmentContracts, PlatformContracts, IdentityContracts, SchoolOrgContracts, ContingentContracts, AnalyticsContracts, Framework]
+    GovernmentContracts: ~
+    Notifications: [NotificationsContracts, PlatformContracts, Framework]
+    NotificationsContracts: ~
+    AuthorizationPackage: ~
+    Framework: ~
+    SchoolTenancy: [PlatformContracts, Framework, Platform]

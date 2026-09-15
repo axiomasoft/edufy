@@ -13,9 +13,20 @@ use Journal\Domain\Enums\MarkKind;
 use Journal\Domain\Enums\MarkSource;
 use Journal\Domain\Queries\MarkQueryBuilder;
 use LogicException;
+use Platform\Contracts\PersonalData;
 use Platform\Domain\Models\BelongsToSchool;
 
-#[\Platform\Contracts\PersonalData(subject: 'student_id')]
+/**
+ * @property string $student_id
+ * @property string $class_subject_id
+ * @property string|null $class_session_id
+ * @property string|null $assignment_id
+ * @property string|null $submission_id
+ * @property string|null $academic_year_id
+ * @property string $scale_id
+ * @property MarkKind $mark_kind
+ */
+#[PersonalData(subject: 'student_id')]
 #[Table(name: 'jrn_marks')]
 final class Mark extends Model
 {
@@ -26,6 +37,11 @@ final class Mark extends Model
 
     protected static function booted(): void
     {
+        self::creating(function (self $mark): void {
+            if ($mark->source === MarkSource::AiConfirmed) {
+                throw new LogicException('AI-подтверждённая оценка требует подтверждённый ai_task_id из контура AiCore.');
+            }
+        });
         self::updating(fn () => throw new LogicException('Оценка неизменяема: создайте коррекцию через MarkWriter.'));
         self::deleting(fn () => throw new LogicException('Оценки не удаляются.'));
     }

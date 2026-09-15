@@ -1,0 +1,1316 @@
+--- before/Modules/Contingent/database/migrations/2026_09_15_080000_create_idt_promotion_facts_table.php
++++ after/Modules/Contingent/database/migrations/2026_09_15_080000_create_idt_promotion_facts_table.php
+@@ -0,0 +1,39 @@
++<?php
++
++declare(strict_types=1);
++
++use Contingent\Domain\Models\PromotionFact;
++use Contingent\Domain\Models\StudentEnrollment;
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\DB;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration
++{
++    public function up(): void
++    {
++        Schema::create((new PromotionFact)->getTable(), function (Blueprint $table): void {
++            $table->uuid('id')->primary();
++            $table->uuid('school_id')->index();
++            $table->uuid('student_id')->index();
++            $table->foreignUuid('from_enrollment_id')->constrained(table: (new StudentEnrollment)->getTable())->restrictOnDelete();
++            $table->foreignUuid('to_enrollment_id')->nullable()->index()->constrained(table: (new StudentEnrollment)->getTable())->restrictOnDelete();
++            // Historical source-year/grade snapshots, validated through SchoolOrg.
++            $table->uuid('academic_year_id');
++            $table->unsignedSmallInteger('source_grade');
++            $table->string('stage', 20);
++            $table->string('edge', 50);
++            $table->timestampsTz();
++            $table->unique(['from_enrollment_id', 'stage']);
++        });
++        $table = (new PromotionFact)->getTable();
++        DB::statement("ALTER TABLE {$table} ADD CONSTRAINT idt_promotion_facts_edge CHECK ((stage = 'annual' AND edge IN ('promotion.promote', 'promotion.retain', 'promotion.graduate', 'promotion.promote_conditionally')) OR (stage = 'debt_resolution' AND edge IN ('promotion.clear_debt', 'promotion.reroute_after_debt', 'promotion.retain_after_debt')))");
++        DB::statement("ALTER TABLE {$table} ADD CONSTRAINT idt_promotion_facts_target CHECK ((edge = 'promotion.graduate' AND to_enrollment_id IS NULL) OR (edge <> 'promotion.graduate' AND to_enrollment_id IS NOT NULL))");
++    }
++
++    public function down(): void
++    {
++        Schema::dropIfExists((new PromotionFact)->getTable());
++    }
++};
+--- before/Modules/Contingent/src/Application/Enrollment/EnrollmentWriter.php
++++ after/Modules/Contingent/src/Application/Enrollment/EnrollmentWriter.php
+@@ -103,6 +103,9 @@
+         }
+         $this->lockPair(studentId: $studentId, schoolId: $schoolId);
+         $episode = SchoolEnrollment::query()->where(column: 'student_id', operator: '=', value: $studentId)->whereIn(column: 'status', values: ['active', 'academic_leave'])->lockForUpdate()->firstOrFail();
++        if ($episode->status !== SchoolEnrollmentStatus::Active) {
++            throw new LogicException('Class enrollment requires an active school episode.');
++        }
+         if ($enrolledAt < $episode->enrolled_at->format('Y-m-d') || StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: $studentId)->where(column: 'is_active', operator: '=', value: true)->exists()) {
+             throw new LogicException('Class enrollment already open or predates the school episode.');
+         }
+--- before/Modules/Contingent/src/Application/Leave/LeaveProcessHandler.php
++++ after/Modules/Contingent/src/Application/Leave/LeaveProcessHandler.php
+@@ -51,8 +51,8 @@
+         $date = $this->date($payload['returned_at'] ?? null);
+         $leave = EnrollmentLeave::query()->where(column: 'enrollment_id', operator: '=', value: $subject['id'])->whereNull('ended_at')->lockForUpdate()->firstOrFail();
+         $this->machines->fire(edge: 'leave.close_episode', subjectType: 'leave_episode', subjectId: $leave->id, actorId: $this->actor($payload), payload: ['ended_at' => $date]);
++        $this->enrollments->markSchoolStatus(enrollmentId: $subject['id'], status: 'active');
+         $this->enrollments->openClassEnrollment(studentId: $subject['student_id'], schoolId: $subject['school_id'], classId: $this->classId($payload), enrolledAt: $date);
+-        $this->enrollments->markSchoolStatus(enrollmentId: $subject['id'], status: 'active');
+         $this->events->publish(new LeaveReturned(tenant: $this->tenant, registry: $this->registry, payload: ['enrollment_id' => $subject['id'], 'student_id' => $subject['student_id'], 'leave_id' => $leave->id, 'ended_at' => $date], actor: ['type' => 'user', 'id' => $this->actor($payload)]));
+     }
+ 
+--- before/Modules/Contingent/src/Application/Promotion/PromotionProcessHandler.php
++++ after/Modules/Contingent/src/Application/Promotion/PromotionProcessHandler.php
+@@ -7,16 +7,21 @@
+ use Contingent\Contracts\EnrollmentService;
+ use Contingent\Contracts\PromotionProcess;
+ use Contingent\Domain\Events\PromotionApplied;
++use Contingent\Domain\Fsm\PromotionState;
++use Contingent\Domain\Models\PromotionFact;
+ use Contingent\Domain\Models\SchoolEnrollment;
+ use LogicException;
+ use Platform\Contracts\EventBus;
+ use Platform\Contracts\EventRegistry;
+ use Platform\Contracts\StateMachinePort;
+ use Platform\Contracts\TenantContext;
++use SchoolOrg\Contracts\SchoolClassReader;
+ 
+ final readonly class PromotionProcessHandler implements PromotionProcess
+ {
+     public function __construct(
++        private SchoolClassReader $classes,
++        private PromotionState $state,
+         private StateMachinePort $machines,
+         private EnrollmentService $enrollments,
+         private EventBus $events,
+@@ -49,6 +54,7 @@
+         $this->enrollments->closeClassEnrollment(classEnrollmentId: $subject['id'], leftAt: $date, leftReason: 'year_end');
+         $school = SchoolEnrollment::query()->where(column: 'student_id', operator: '=', value: $subject['student_id'])->where(column: 'school_id', operator: '=', value: $subject['school_id'])->whereIn(column: 'status', values: ['active', 'academic_leave'])->firstOrFail();
+         $this->enrollments->closeSchoolEpisode(enrollmentId: $school->id, leftAt: $date, exitBasis: 'graduation');
++        $this->record(subject: $subject, edge: 'promotion.graduate');
+         $this->publish(subject: $subject, actorId: $this->actor($payload), outcome: 'graduated');
+ 
+         return 'graduated';
+@@ -63,6 +69,7 @@
+     /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
+     public function clearDebt(array $subject, array $payload): string
+     {
++        $this->record(subject: $subject, edge: 'promotion.clear_debt', toClassEnrollmentId: $this->id($subject, 'id'));
+         $this->publish(subject: $subject, actorId: $this->actor($payload), outcome: 'promoted');
+ 
+         return 'promoted';
+@@ -71,6 +78,7 @@
+     /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
+     public function rerouteAfterDebt(array $subject, array $payload): string
+     {
++        $this->record(subject: $subject, edge: 'promotion.reroute_after_debt', toClassEnrollmentId: $this->id($subject, 'id'));
+         $this->publish(subject: $subject, actorId: $this->actor($payload), outcome: 'promoted');
+ 
+         return 'promoted';
+@@ -80,8 +88,10 @@
+     public function retainAfterDebt(array $subject, array $payload): string
+     {
+         $date = $this->date($payload);
++        $target = $this->target(subject: $subject, classId: $this->class($payload, 'retained_class_id'), retain: true, afterDebt: true);
+         $this->enrollments->closeClassEnrollment(classEnrollmentId: $subject['id'], leftAt: $date, leftReason: 'debt_not_liquidated');
+-        $classEnrollmentId = $this->enrollments->openClassEnrollment(studentId: $subject['student_id'], schoolId: $subject['school_id'], classId: $this->class($payload, 'retained_class_id'), enrolledAt: $date);
++        $classEnrollmentId = $this->enrollments->openClassEnrollment(studentId: $subject['student_id'], schoolId: $subject['school_id'], classId: $target, enrolledAt: $date);
++        $this->record(subject: $subject, edge: 'promotion.retain_after_debt', toClassEnrollmentId: $classEnrollmentId);
+         $this->publish(subject: $subject, actorId: $this->actor($payload), outcome: 'retained', toClassEnrollmentId: $classEnrollmentId);
+ 
+         return 'retained';
+@@ -91,11 +101,78 @@
+     private function rollover(array $subject, array $payload, string $outcome, bool $conditionalPromotion = false): string
+     {
+         $date = $this->date($payload);
++        $target = $this->target(subject: $subject, classId: $this->class($payload, 'next_class_id'), retain: $outcome === 'retained');
+         $this->enrollments->closeClassEnrollment(classEnrollmentId: $subject['id'], leftAt: $date, leftReason: 'year_end');
+-        $classEnrollmentId = $this->enrollments->openClassEnrollment(studentId: $subject['student_id'], schoolId: $subject['school_id'], classId: $this->class($payload, 'next_class_id'), enrolledAt: $date, conditionalPromotion: $conditionalPromotion);
++        $classEnrollmentId = $this->enrollments->openClassEnrollment(studentId: $subject['student_id'], schoolId: $subject['school_id'], classId: $target, enrolledAt: $date, conditionalPromotion: $conditionalPromotion);
++        $edge = match ($outcome) {
++            'promoted' => 'promotion.promote',
++            'retained' => 'promotion.retain',
++            'promoted_conditionally' => 'promotion.promote_conditionally',
++            default => throw new LogicException('Unknown promotion outcome.'),
++        };
++        $this->record(subject: $subject, edge: $edge, toClassEnrollmentId: $classEnrollmentId);
+         $this->publish(subject: $subject, actorId: $this->actor($payload), outcome: $outcome, toClassEnrollmentId: $classEnrollmentId);
+ 
+         return $outcome;
++    }
++
++    /** @param array<string, mixed> $subject */
++    private function target(array $subject, string $classId, bool $retain, bool $afterDebt = false): string
++    {
++        $source = $this->source($subject);
++        $target = $this->classes->get(classId: $classId);
++        $basis = $afterDebt ? $this->state->basis($subject) : null;
++        $year = $afterDebt ? $source['academic_year_id'] : $this->classes->nextAcademicYearId(academicYearId: $source['academic_year_id']);
++        $grade = $afterDebt ? $basis?->source_grade : $source['grade'] + ($retain ? 0 : 1);
++        if ($target === null || $year === null || $grade === null
++            || ($target['school_id'] ?? null) !== $this->id($subject, 'school_id')
++            || ($target['academic_year_id'] ?? null) !== $year
++            || ($target['grade'] ?? null) !== $grade || ($target['is_active'] ?? false) !== true) {
++            throw new LogicException('Target class does not match the promotion year, grade or school.');
++        }
++
++        return $classId;
++    }
++
++    /** @param array<string, mixed> $subject
++     * @return array{academic_year_id: string, grade: int}
++     */
++    private function source(array $subject): array
++    {
++        $class = $this->classes->get(classId: $this->id($subject, 'class_id'));
++        if ($class === null || ($class['school_id'] ?? null) !== $this->id($subject, 'school_id')
++            || ! is_string($class['academic_year_id'] ?? null) || ! is_int($class['grade'] ?? null)) {
++            throw new LogicException('Source class is unavailable.');
++        }
++
++        return ['academic_year_id' => $class['academic_year_id'], 'grade' => $class['grade']];
++    }
++
++    /** @param array<string, mixed> $subject */
++    private function record(array $subject, string $edge, ?string $toClassEnrollmentId = null): void
++    {
++        $resolution = in_array($edge, ['promotion.clear_debt', 'promotion.reroute_after_debt', 'promotion.retain_after_debt'], true);
++        $source = $this->source($subject);
++        $basis = $resolution ? $this->state->basis($subject) : null;
++        if ($resolution && $basis === null) {
++            throw new LogicException('Conditional promotion basis is missing.');
++        }
++        PromotionFact::query()->create([
++            'school_id' => $this->id($subject, 'school_id'),
++            'student_id' => $this->id($subject, 'student_id'),
++            'from_enrollment_id' => $this->id($subject, 'id'),
++            'to_enrollment_id' => $toClassEnrollmentId,
++            'academic_year_id' => $basis->academic_year_id ?? $source['academic_year_id'],
++            'source_grade' => $basis->source_grade ?? $source['grade'],
++            'stage' => $resolution ? 'debt_resolution' : 'annual',
++            'edge' => $edge,
++        ]);
++    }
++
++    /** @param array<string, mixed> $values */
++    private function id(array $values, string $key): string
++    {
++        return is_string($values[$key] ?? null) ? $values[$key] : throw new LogicException('Missing promotion identity.');
+     }
+ 
+     /** @param array<string, mixed> $subject */
+--- before/Modules/Contingent/src/ContingentServiceProvider.php
++++ after/Modules/Contingent/src/ContingentServiceProvider.php
+@@ -34,6 +34,7 @@
+ use Contingent\Domain\Fsm\LeaveMachine;
+ use Contingent\Domain\Fsm\MachineRegistry;
+ use Contingent\Domain\Fsm\PromotionMachine;
++use Contingent\Domain\Fsm\PromotionState;
+ use Contingent\Domain\Fsm\VettingMachine;
+ use Contingent\Domain\Models\ClassTransfer;
+ use Contingent\Domain\Models\Consent;
+@@ -41,6 +42,7 @@
+ use Contingent\Domain\Models\EnrollmentLeave;
+ use Contingent\Domain\Models\EnrollmentOrder;
+ use Contingent\Domain\Models\ParentLink;
++use Contingent\Domain\Models\PromotionFact;
+ use Contingent\Domain\Models\SchoolEnrollment;
+ use Contingent\Domain\Models\SchoolStaff;
+ use Contingent\Domain\Models\StaffVerification;
+@@ -110,14 +112,14 @@
+         $machines->register(subjectType: 'transfer', modelClass: StudentTransfer::class, edges: $this->app->make(Domain\Fsm\TransferMachine::class)->transitions());
+         $machines->register(subjectType: 'leave', modelClass: SchoolEnrollment::class, edges: $this->app->make(LeaveMachine::class)->transitions(), carrier: new NamedStateCarrier(fields: ['status'], read: fn (array $snapshot): string => $snapshot['status']));
+         $machines->register(subjectType: 'leave_episode', modelClass: EnrollmentLeave::class, edges: $this->app->make(LeaveEpisodeMachine::class)->transitions(), carrier: new NamedStateCarrier(fields: ['ended_at'], read: fn (array $snapshot): string => $snapshot['ended_at'] === null ? 'open' : 'closed'));
+-        $machines->register(subjectType: 'promotion', modelClass: StudentEnrollment::class, edges: $this->app->make(PromotionMachine::class)->transitions(), carrier: new NamedStateCarrier(fields: ['is_active', 'left_reason', 'conditional_promotion'], read: fn (array $snapshot): string => ! $snapshot['is_active'] ? 'resolved' : ($snapshot['conditional_promotion'] ? 'promoted_conditionally' : 'enrolled_current_year'), verify: fn (mixed $result, array $snapshot, string $target): bool => $result === $target));
++        $machines->register(subjectType: 'promotion', modelClass: StudentEnrollment::class, edges: $this->app->make(PromotionMachine::class)->transitions(), carrier: new NamedStateCarrier(fields: ['is_active', 'left_reason', 'conditional_promotion'], read: fn (array $snapshot): string => $this->app->make(PromotionState::class)->read($snapshot), verify: fn (mixed $result, array $snapshot, string $target): bool => $this->app->make(PromotionState::class)->verify(subject: $snapshot, target: $target)));
+         $machines->register(subjectType: 'education_form', modelClass: SchoolEnrollment::class, edges: $this->app->make(EducationFormMachine::class)->transitions(), carrier: new NamedStateCarrier(fields: ['education_form'], read: fn (array $snapshot): string => $snapshot['education_form']));
+         $machines->register(subjectType: 'attestation', modelClass: StudentEnrollment::class, edges: $this->app->make(AttestationMachine::class)->transitions(), carrier: new NamedStateCarrier(fields: ['is_active'], read: fn (array $snapshot): string => $snapshot['is_active'] ? 'attestation_active' : 'attestation_closed'));
+         $machines->register(subjectType: 'vetting', modelClass: StaffVerification::class, edges: $this->app->make(VettingMachine::class)->transitions());
+         $this->app->singleton(MachineRegistry::class);
+         $machines->registerCreation(subjectType: 'transfer', edge: 'transfer.initiate', transitionFactory: fn () => $this->app->make(Domain\Fsm\TransferMachine::class)->creation());
+ 
+-        $this->app->make(DataLifecycleRegistry::class)->registerErasure(contour: 'idt_archive', handler: ContingentRetainHandler::class, models: [Consent::class, ParentLink::class, SchoolEnrollment::class, StudentEnrollment::class, SchoolStaff::class, EnrollmentLeave::class, StudentTransfer::class, StudentExpulsion::class, ClassTransfer::class, StaffVerification::class, EnrollmentOrder::class, EducationDocument::class], retentionBasis: 'DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён.');
++        $this->app->make(DataLifecycleRegistry::class)->registerErasure(contour: 'idt_archive', handler: ContingentRetainHandler::class, models: [Consent::class, ParentLink::class, SchoolEnrollment::class, StudentEnrollment::class, SchoolStaff::class, EnrollmentLeave::class, StudentTransfer::class, StudentExpulsion::class, ClassTransfer::class, StaffVerification::class, EnrollmentOrder::class, EducationDocument::class, PromotionFact::class], retentionBasis: 'DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён.');
+ 
+         $attachments = $this->app->make(AttachableRegistry::class);
+         $visibility = fn (): ContingentAttachmentVisibility => $this->app->make(ContingentAttachmentVisibility::class);
+--- before/Modules/Contingent/src/Contracts/StudentAcademicRecordReader.php
++++ after/Modules/Contingent/src/Contracts/StudentAcademicRecordReader.php
+@@ -10,6 +10,7 @@
+ 
+     public function hasOpenAcademicDebt(string $studentId, string $academicYearId): bool;
+ 
++    /** True only for a non-empty set of debts, all liquidated, in the current school and specified source year. */
+     public function allAcademicDebtsLiquidated(string $studentId, string $academicYearId): bool;
+ 
+     /** @param list<string> $resolutions */
+--- before/Modules/Contingent/src/Domain/Fsm/AttestationMachine.php
++++ after/Modules/Contingent/src/Domain/Fsm/AttestationMachine.php
+@@ -20,7 +20,7 @@
+ 
+     public function creation(): NamedCreationTransition
+     {
+-        return new NamedCreationTransition(name: 'form.attestation_open', from: '[*]', to: 'attestation_active', guard: fn (array $payload): bool => is_string($payload['class_id'] ?? null), policy: $this->policy->manage(...), action: $this->actions->openAttestation(...));
++        return new NamedCreationTransition(name: 'form.attestation_open', from: '[*]', to: 'attestation_active', guard: $this->guard->canOpenAttestation(...), policy: $this->policy->manage(...), action: $this->actions->openAttestation(...));
+     }
+ 
+     /** @return list<NamedTransition> */
+--- before/Modules/Contingent/src/Domain/Fsm/Guards/FormGuard.php
++++ after/Modules/Contingent/src/Domain/Fsm/Guards/FormGuard.php
+@@ -19,7 +19,8 @@
+     /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
+     public function canSwitchToAlternative(array $subject, array $payload): bool
+     {
+-        return $this->alternativeForm($payload['education_form'] ?? null)
++        return ($subject['status'] ?? null) === 'active'
++            && $this->alternativeForm($payload['education_form'] ?? null)
+             && ($payload['education_form'] ?? null) !== ($subject['education_form'] ?? null)
+             && is_string($payload['class_id'] ?? null);
+     }
+@@ -27,7 +28,8 @@
+     /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
+     public function canReturnToRegular(array $subject, array $payload): bool
+     {
+-        return $this->alternativeForm($subject['education_form'] ?? null)
++        return ($subject['status'] ?? null) === 'active'
++            && $this->alternativeForm($subject['education_form'] ?? null)
+             && is_string($payload['class_id'] ?? null);
+     }
+ 
+@@ -42,6 +44,17 @@
+             ->exists();
+     }
+ 
++    /** @param array<string, mixed> $payload */
++    public function canOpenAttestation(array $payload): bool
++    {
++        return is_string($payload['class_id'] ?? null)
++            && is_string($payload['student_id'] ?? null)
++            && is_string($payload['school_id'] ?? null)
++            && SchoolEnrollment::query()->where('student_id', $payload['student_id'])
++                ->where('school_id', $payload['school_id'])->where('status', 'active')
++                ->whereIn('education_form', ['family', 'self_education'])->exists();
++    }
++
+     private function regularForm(mixed $form): bool
+     {
+         return is_string($form) && in_array($form, [EducationForm::FullTime->value, EducationForm::PartTime->value, EducationForm::Distance->value], true);
+--- before/Modules/Contingent/src/Domain/Fsm/Guards/PromotionGuard.php
++++ after/Modules/Contingent/src/Domain/Fsm/Guards/PromotionGuard.php
+@@ -6,12 +6,14 @@
+ 
+ use Contingent\Contracts\GiaAdmission;
+ use Contingent\Contracts\StudentAcademicRecordReader;
++use Contingent\Domain\Fsm\PromotionState;
+ use Contingent\Domain\Predicates\SchoolMaxGrade;
+ use SchoolOrg\Contracts\SchoolClassReader;
+ 
+ final readonly class PromotionGuard
+ {
+     public function __construct(
++        private PromotionState $state,
+         private SchoolClassReader $classes,
+         private SchoolMaxGrade $maxGrade,
+         private GiaAdmission $gia,
+@@ -57,31 +59,31 @@
+     /** @param array<string, mixed> $subject */
+     public function canClearDebt(array $subject): bool
+     {
+-        $class = $this->class($subject);
++        $basis = $this->state->basis($subject);
+ 
+-        return $class !== null
++        return $basis !== null
+             && $this->isConditional($subject)
+-            && $this->records->allAcademicDebtsLiquidated(studentId: $subject['student_id'], academicYearId: $class['academic_year_id']);
++            && $this->records->allAcademicDebtsLiquidated(studentId: $basis->student_id, academicYearId: $basis->academic_year_id);
+     }
+ 
+     /** @param array<string, mixed> $subject */
+     public function canRerouteAfterDebt(array $subject): bool
+     {
+-        $class = $this->class($subject);
++        $basis = $this->state->basis($subject);
+ 
+-        return $class !== null
++        return $basis !== null
+             && $this->isConditional($subject)
+-            && $this->records->hasExpiredAcademicDebt(studentId: $subject['student_id'], academicYearId: $class['academic_year_id'], resolutions: ['adapted_program', 'individual_plan']);
++            && $this->records->hasExpiredAcademicDebt(studentId: $basis->student_id, academicYearId: $basis->academic_year_id, resolutions: ['adapted_program', 'individual_plan']);
+     }
+ 
+     /** @param array<string, mixed> $subject */
+     public function canRetainAfterDebt(array $subject): bool
+     {
+-        $class = $this->class($subject);
++        $basis = $this->state->basis($subject);
+ 
+-        return $class !== null
++        return $basis !== null
+             && $this->isConditional($subject)
+-            && $this->records->hasExpiredAcademicDebt(studentId: $subject['student_id'], academicYearId: $class['academic_year_id'], resolutions: ['repeat_year']);
++            && $this->records->hasExpiredAcademicDebt(studentId: $basis->student_id, academicYearId: $basis->academic_year_id, resolutions: ['repeat_year']);
+     }
+ 
+     /** @param array<string, mixed> $subject @return array{school_id: string, academic_year_id: string, grade: int}|null */
+--- before/Modules/Contingent/src/Domain/Fsm/PromotionMachine.php
++++ after/Modules/Contingent/src/Domain/Fsm/PromotionMachine.php
+@@ -21,13 +21,13 @@
+     public function transitions(): array
+     {
+         return [
+-            new NamedTransition(name: 'promotion.promote', from: ['enrolled_current_year'], to: 'promoted', guard: $this->guard->canPromote(...), policy: $this->policy->manage(...), action: $this->actions->promote(...)),
+-            new NamedTransition(name: 'promotion.retain', from: ['enrolled_current_year'], to: 'retained', guard: fn (): bool => true, policy: $this->policy->manage(...), action: $this->actions->retain(...)),
+-            new NamedTransition(name: 'promotion.graduate', from: ['enrolled_current_year'], to: 'graduated', guard: $this->guard->canGraduate(...), policy: $this->policy->manage(...), action: $this->actions->graduate(...)),
+-            new NamedTransition(name: 'promotion.promote_conditionally', from: ['enrolled_current_year'], to: 'promoted_conditionally', guard: $this->guard->canPromoteConditionally(...), policy: $this->policy->manage(...), action: $this->actions->promoteConditionally(...)),
+-            new NamedTransition(name: 'promotion.clear_debt', from: ['promoted_conditionally'], to: 'promoted', guard: $this->guard->canClearDebt(...), policy: $this->policy->manage(...), action: $this->actions->clearDebt(...)),
+-            new NamedTransition(name: 'promotion.reroute_after_debt', from: ['promoted_conditionally'], to: 'promoted', guard: $this->guard->canRerouteAfterDebt(...), policy: $this->policy->manage(...), action: $this->actions->rerouteAfterDebt(...)),
+-            new NamedTransition(name: 'promotion.retain_after_debt', from: ['promoted_conditionally'], to: 'retained', guard: $this->guard->canRetainAfterDebt(...), policy: $this->policy->manage(...), action: $this->actions->retainAfterDebt(...)),
++            new NamedTransition(name: 'promotion.promote', from: ['enrolled_current_year', 'promoted'], to: 'promoted', guard: $this->guard->canPromote(...), policy: $this->policy->manage(...), action: $this->actions->promote(...)),
++            new NamedTransition(name: 'promotion.retain', from: ['enrolled_current_year', 'promoted'], to: 'retained', guard: fn (): bool => true, policy: $this->policy->manage(...), action: $this->actions->retain(...)),
++            new NamedTransition(name: 'promotion.graduate', from: ['enrolled_current_year', 'promoted'], to: 'graduated', guard: $this->guard->canGraduate(...), policy: $this->policy->manage(...), action: $this->actions->graduate(...)),
++            new NamedTransition(name: 'promotion.promote_conditionally', from: ['enrolled_current_year', 'promoted'], to: 'promoted_conditionally', guard: $this->guard->canPromoteConditionally(...), policy: $this->policy->manage(...), action: $this->actions->promoteConditionally(...)),
++            new NamedTransition(name: 'promotion.clear_debt', from: ['debt_liquidated'], to: 'promoted', guard: $this->guard->canClearDebt(...), policy: $this->policy->manage(...), action: $this->actions->clearDebt(...)),
++            new NamedTransition(name: 'promotion.reroute_after_debt', from: ['promoted_conditionally', 'debt_resolution_required'], to: 'promoted', guard: $this->guard->canRerouteAfterDebt(...), policy: $this->policy->manage(...), action: $this->actions->rerouteAfterDebt(...)),
++            new NamedTransition(name: 'promotion.retain_after_debt', from: ['promoted_conditionally', 'debt_resolution_required'], to: 'retained', guard: $this->guard->canRetainAfterDebt(...), policy: $this->policy->manage(...), action: $this->actions->retainAfterDebt(...)),
+         ];
+     }
+ }
+--- before/Modules/Contingent/src/Domain/Fsm/PromotionState.php
++++ after/Modules/Contingent/src/Domain/Fsm/PromotionState.php
+@@ -0,0 +1,101 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Contingent\Domain\Fsm;
++
++use Contingent\Contracts\StudentAcademicRecordReader;
++use Contingent\Domain\Models\PromotionFact;
++use Contingent\Domain\Models\SchoolEnrollment;
++use Contingent\Domain\Models\StudentEnrollment;
++
++final readonly class PromotionState
++{
++    public function __construct(private StudentAcademicRecordReader $records) {}
++
++    /** @param array<string, mixed> $subject */
++    public function basis(array $subject): ?PromotionFact
++    {
++        if (! is_string($subject['id'] ?? null) || ! is_string($subject['student_id'] ?? null) || ! is_string($subject['school_id'] ?? null)) {
++            return null;
++        }
++
++        return PromotionFact::query()
++            ->where('to_enrollment_id', $subject['id'])
++            ->where('student_id', $subject['student_id'])
++            ->where('school_id', $subject['school_id'])
++            ->where('edge', 'promotion.promote_conditionally')
++            ->first();
++    }
++
++    /** @param array<string, mixed> $subject */
++    public function read(array $subject): string
++    {
++        if (($subject['is_active'] ?? false) !== true) {
++            return 'resolved';
++        }
++        if (($subject['conditional_promotion'] ?? false) !== true) {
++            return 'enrolled_current_year';
++        }
++        $basis = $this->basis($subject);
++        if ($basis === null) {
++            return 'missing_promotion_basis';
++        }
++        $resolution = PromotionFact::query()->where('from_enrollment_id', $subject['id'])->where('stage', 'debt_resolution')->first();
++        if (($resolution?->edge === 'promotion.clear_debt'
++                && $this->records->allAcademicDebtsLiquidated(studentId: $basis->student_id, academicYearId: $basis->academic_year_id))
++            || ($resolution?->edge === 'promotion.reroute_after_debt'
++                && $this->records->hasExpiredAcademicDebt(studentId: $basis->student_id, academicYearId: $basis->academic_year_id, resolutions: ['adapted_program', 'individual_plan']))) {
++            return 'promoted';
++        }
++        if ($this->records->hasOpenAcademicDebt(studentId: $basis->student_id, academicYearId: $basis->academic_year_id)) {
++            return 'promoted_conditionally';
++        }
++        if ($this->records->allAcademicDebtsLiquidated(studentId: $basis->student_id, academicYearId: $basis->academic_year_id)) {
++            return 'debt_liquidated';
++        }
++
++        return 'debt_resolution_required';
++    }
++
++    /** Verify persisted effects; the Action return value is deliberately irrelevant.
++     * @param  array<string, mixed>  $subject
++     */
++    public function verify(array $subject, string $target): bool
++    {
++        if (! is_string($subject['id'] ?? null)) {
++            return false;
++        }
++        $fact = PromotionFact::query()->where('from_enrollment_id', $subject['id'])
++            ->where('stage', ($subject['is_active'] ?? false) === true || ($subject['left_reason'] ?? null) === 'debt_not_liquidated' ? 'debt_resolution' : 'annual')->first();
++        if ($fact === null || $fact->student_id !== ($subject['student_id'] ?? null) || $fact->school_id !== ($subject['school_id'] ?? null)) {
++            return false;
++        }
++        $outcome = match ($fact->edge) {
++            'promotion.promote', 'promotion.clear_debt', 'promotion.reroute_after_debt' => 'promoted',
++            'promotion.retain', 'promotion.retain_after_debt' => 'retained',
++            'promotion.graduate' => 'graduated',
++            'promotion.promote_conditionally' => 'promoted_conditionally',
++            default => null,
++        };
++        if ($outcome !== $target) {
++            return false;
++        }
++        if ($fact->edge === 'promotion.graduate') {
++            return ($subject['is_active'] ?? true) === false && ($subject['left_reason'] ?? null) === 'year_end'
++                && SchoolEnrollment::query()->where('student_id', $fact->student_id)->where('school_id', $fact->school_id)
++                    ->where('status', 'left')->where('exit_basis', 'graduation')->where('left_at', $subject['left_at'])->exists();
++        }
++        $next = StudentEnrollment::query()->whereKey($fact->to_enrollment_id)->first();
++        if ($next === null || ! $next->is_active || $next->student_id !== $fact->student_id || $next->school_id !== $fact->school_id) {
++            return false;
++        }
++        if (in_array($fact->edge, ['promotion.clear_debt', 'promotion.reroute_after_debt'], true)) {
++            return $next->id === $subject['id'] && $this->read($subject) === 'promoted';
++        }
++
++        return ($subject['is_active'] ?? true) === false
++            && ($subject['left_reason'] ?? null) === ($fact->edge === 'promotion.retain_after_debt' ? 'debt_not_liquidated' : 'year_end')
++            && $next->conditional_promotion === ($fact->edge === 'promotion.promote_conditionally');
++    }
++}
+--- before/Modules/Contingent/src/Domain/Models/PromotionFact.php
++++ after/Modules/Contingent/src/Domain/Models/PromotionFact.php
+@@ -0,0 +1,39 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Contingent\Domain\Models;
++
++use Illuminate\Database\Eloquent\Attributes\Table;
++use Illuminate\Database\Eloquent\Concerns\HasUuids;
++use Illuminate\Database\Eloquent\Model;
++use Platform\Contracts\PersonalData;
++use Platform\Domain\Models\BelongsToSchool;
++
++/**
++ * An executed edge, not a mutable promotion status.
++ *
++ * @property string $id
++ * @property string $school_id
++ * @property string $student_id
++ * @property string $from_enrollment_id
++ * @property string|null $to_enrollment_id
++ * @property string $academic_year_id
++ * @property int $source_grade
++ * @property string $stage
++ * @property string $edge
++ */
++#[PersonalData(subject: 'student_id')]
++#[Table(name: 'idt_promotion_facts')]
++final class PromotionFact extends Model
++{
++    use BelongsToSchool, HasUuids;
++
++    protected $guarded = [];
++
++    /** @return array<string, string> */
++    protected function casts(): array
++    {
++        return ['source_grade' => 'integer'];
++    }
++}
+--- before/Modules/Contingent/src/Domain/Models/StudentEnrollment.php
++++ after/Modules/Contingent/src/Domain/Models/StudentEnrollment.php
+@@ -18,6 +18,7 @@
+  * @property string $id
+  * @property string $school_id
+  * @property string $student_id
++ * @property bool $conditional_promotion
+  * @property bool $is_active
+  * @property Carbon $enrolled_at
+  */
+--- before/Modules/Journal/src/Infrastructure/Contingent/JournalStudentAcademicRecordReader.php
++++ after/Modules/Journal/src/Infrastructure/Contingent/JournalStudentAcademicRecordReader.php
+@@ -35,11 +35,11 @@
+ 
+     public function allAcademicDebtsLiquidated(string $studentId, string $academicYearId): bool
+     {
+-        return AcademicDebt::query()
+-            ->where(column: 'student_id', operator: '=', value: $studentId)
+-            ->where(column: 'academic_year_id', operator: '=', value: $academicYearId)
+-            ->where(column: 'status', operator: '!=', value: 'liquidated')
+-            ->doesntExist();
++        $debts = AcademicDebt::query()
++            ->where('student_id', $studentId)->where('academic_year_id', $academicYearId);
++
++        return (clone $debts)->exists()
++            && $debts->where('status', '!=', 'liquidated')->doesntExist();
+     }
+ 
+     /** @param list<string> $resolutions */
+--- before/Modules/SchoolOrg/src/Contracts/SchoolClassReader.php
++++ after/Modules/SchoolOrg/src/Contracts/SchoolClassReader.php
+@@ -9,5 +9,8 @@
+     /** @return array<string, mixed>|null */
+     public function get(string $classId): ?array;
+ 
++    /** Returns the unambiguous immediately following school year, using calendar dates. */
++    public function nextAcademicYearId(string $academicYearId): ?string;
++
+     public function maxActiveGrade(string $schoolId): ?int;
+ }
+--- before/Modules/SchoolOrg/src/Domain/Models/AcademicYear.php
++++ after/Modules/SchoolOrg/src/Domain/Models/AcademicYear.php
+@@ -8,9 +8,16 @@
+ use Illuminate\Database\Eloquent\Concerns\HasUuids;
+ use Illuminate\Database\Eloquent\Factories\HasFactory;
+ use Illuminate\Database\Eloquent\Model;
++use Illuminate\Support\Carbon;
+ use Platform\Domain\Models\BelongsToSchool;
+ use SchoolOrg\Database\Factories\AcademicYearFactory;
+ 
++/**
++ * @property string $id
++ * @property string $school_id
++ * @property Carbon $starts_on
++ * @property Carbon $ends_on
++ */
+ #[Table(name: 'org_academic_years')]
+ final class AcademicYear extends Model
+ {
+--- before/Modules/SchoolOrg/src/Infrastructure/SchoolClassEloquentReader.php
++++ after/Modules/SchoolOrg/src/Infrastructure/SchoolClassEloquentReader.php
+@@ -5,6 +5,7 @@
+ namespace SchoolOrg\Infrastructure;
+ 
+ use SchoolOrg\Contracts\SchoolClassReader;
++use SchoolOrg\Domain\Models\AcademicYear;
+ use SchoolOrg\Domain\Models\SchoolClass;
+ 
+ final class SchoolClassEloquentReader implements SchoolClassReader
+@@ -12,6 +13,20 @@
+     public function get(string $classId): ?array
+     {
+         return SchoolClass::query()->find($classId)?->getAttributes();
++    }
++
++    public function nextAcademicYearId(string $academicYearId): ?string
++    {
++        $year = AcademicYear::query()->find($academicYearId);
++        if ($year === null) {
++            return null;
++        }
++        $next = AcademicYear::query()->where('school_id', $year->school_id)
++            ->whereYear('starts_on', $year->starts_on->year + 1)
++            ->where('starts_on', '>', $year->ends_on->toDateString())
++            ->limit(2)->get();
++
++        return $next->count() === 1 ? $next->sole()->id : null;
+     }
+ 
+     public function maxActiveGrade(string $schoolId): ?int
+--- before/docs/03_Dev/design/19_MODULE_MAP.md
++++ after/docs/03_Dev/design/19_MODULE_MAP.md
+@@ -103,7 +103,7 @@
+     {"name": "SchoolOrg", "module_short": "schoolorg", "namespace": "SchoolOrg\\", "path": "Modules/SchoolOrg/src/", "depends_on": ["Platform", "Identity"], "owns_prefixes": ["org_"], "owns_tables": ["org_school_types", "org_school_networks", "org_schools", "org_academic_years", "org_buildings", "org_rooms", "org_classes", "org_terms", "org_calendar_days", "edu_disciplines", "idt_class_subjects"], "not_owned": ["org_clubs", "org_club_staff", "org_club_members", "org_club_schedules", "org_club_sessions", "org_club_attendance", "org_club_staff_verifications", "org_ministries", "org_regions", "org_school_ministry_history", "org_class_transfers"], "packages": []},
+     {"name": "AiCore", "module_short": "aicore", "namespace": "AiCore\\", "path": "Modules/AiCore/src/", "depends_on": ["Platform", "Identity", "Billing"], "owns_prefixes": ["tch_"], "owns_tables": ["ai_agents", "ai_tasks", "ai_task_payloads", "ai_crisis_events", "ai_sessions", "ai_vlm_results", "ai_task_slots", "ai_lesson_summaries", "ai_recommendations"], "not_owned": [], "packages": ["AgenTools", "Loqum", "ControLLM"]},
+     {"name": "Library", "module_short": "library", "namespace": "Library\\", "path": "Modules/Library/src/", "depends_on": ["Platform", "Files"], "owns_prefixes": ["lib_"], "owns_tables": [], "not_owned": [], "packages": []},
+-    {"name": "Contingent", "module_short": "contingent", "namespace": "Contingent\\", "path": "Modules/Contingent/src/", "depends_on": ["Platform", "Identity", "SchoolOrg"], "owns_prefixes": [], "owns_tables": ["idt_school_staff", "idt_student_enrollments", "idt_school_enrollments", "idt_student_transfers", "idt_enrollment_leaves", "idt_staff_verifications", "idt_student_expulsions", "idt_enrollment_orders", "idt_education_documents", "org_class_transfers"], "not_owned": [], "packages": []},
++    {"name": "Contingent", "module_short": "contingent", "namespace": "Contingent\\", "path": "Modules/Contingent/src/", "depends_on": ["Platform", "Identity", "SchoolOrg"], "owns_prefixes": [], "owns_tables": ["idt_school_staff", "idt_student_enrollments", "idt_school_enrollments", "idt_student_transfers", "idt_enrollment_leaves", "idt_staff_verifications", "idt_student_expulsions", "idt_enrollment_orders", "idt_education_documents", "idt_promotion_facts", "org_class_transfers"], "not_owned": [], "packages": []},
+     {"name": "Timetable", "module_short": "timetable", "namespace": "Timetable\\", "path": "Modules/Timetable/src/", "depends_on": ["Platform", "Identity", "SchoolOrg"], "owns_prefixes": ["sch_"], "owns_tables": [], "not_owned": [], "packages": []},
+     {"name": "Moderation", "module_short": "moderation", "namespace": "Moderation\\", "path": "Modules/Moderation/src/", "depends_on": ["Platform", "Identity", "AiCore", "Files"], "owns_prefixes": ["mod_"], "owns_tables": [], "not_owned": [], "packages": ["ModKit"]},
+     {"name": "Tutoring", "module_short": "tutoring", "namespace": "Tutoring\\", "path": "Modules/Tutoring/src/", "depends_on": ["Platform", "Identity", "Billing", "Library", "AiCore"], "owns_prefixes": ["tut_", "crs_", "lsn_"], "owns_tables": ["idt_knowledge_map"], "not_owned": ["lsn_assignments", "ai_sessions", "ai_vlm_results"], "packages": []},
+--- before/docs/03_Dev/design/processes/FSM-09_year-promotion.md
++++ after/docs/03_Dev/design/processes/FSM-09_year-promotion.md
+@@ -339,3 +339,38 @@
+ | 12 | Несущие внешние факты RAG:✅ либо [UNVERIFIED] | ✅ — P1.1 №8/№9 (§1); 273-ФЗ ст. 58 ч. 5/8/9 и Порядки ГИА № 232/551, № 233/552 — RAG:✅ с URL и датой (§4, канон §3.18) |
+ | 13 | 0 маркеров-заглушек | ✅ |
+ | 14 | Судьбы данных сверены с DP-12/канон §3.1 | ✅ — матрица DP-12 §2.3 дополнена строками P0.7 (долги, приказы, документы); канон схемы правится ЭТИМ ЖЕ item'ом (P0.7) осознанно, а не молча: раздел §3.18 и дельты §1.4 — его же Deliverables |
++
++
++## 11. Уточнение исполнения C01–C04 — 2026-09-15
++
++Основание и исполненные рёбра сохраняются владельцем Contingent в
++`idt_promotion_facts`: `from_enrollment_id`, `to_enrollment_id`, школа/ученик,
++снимок `academic_year_id` и `source_grade` исходного класса, `edge` и `stage`.
++Это журнал фактов, не второй изменяемый статус класс-членства. UNIQUE
++`(from_enrollment_id, stage)` допускает одно годовое решение и одно разрешение
++долга на членство; FK на оба членства запрещают удаление его исторической опоры.
++Год и grade — снимки проверенных данных SchoolOrg; исходное членство позволяет
++восстановить класс и контекст. Автоматическая догадка об основании старых строк
++с одним `conditional_promotion=true` не выполняется: отсутствующее основание
++даёт `missing_promotion_basis` и запрещает переход до восстановления фактов.
++
++Эффективное состояние активного условного членства использует долги **года
++основания**, а не нового класса. Открытые долги дают `promoted_conditionally`;
++ликвидация непустого полного набора — вычисляемую готовность `debt_liquidated`
++для `clear_debt`; expired без открытых долгов — `debt_resolution_required`.
++Эти две готовности уточняют прежнее from-условие §4: факт ликвидации/истечения
++уже изменился до вызова Contingent. Guard разрешает только соответствующее
++решению ребро. Исполненный clear/reroute и подтверждающие его факты Journal
++дают `promoted`. Годовые рёбра принимают это состояние как вход нового цикла.
++Закрытое членство недоступно для повторного исполнения; его исход проверяется
++по факту ребра и связанным членствам/школьному эпизоду. Возвращённая Action
++строка не является доказательством. Флаг `conditional_promotion` не очищается;
++clear/reroute не меняют ни одного поля исходного класс-членства (AC-9).
++
++SchoolClassReader владельца SchoolOrg определяет однозначный следующий год
++по датам: начало в следующем календарном году и после окончания исходного.
++Название года и `is_current` не заменяют календарь. Назначение проверяет школу,
++активность и grade: promote/conditional — grade+1 следующего года; annual
++retain — прежний grade следующего года; retain_after_debt — снимок исходного
++grade в году текущего условного членства (AC-10). Решение, close/open, audit
++и outbox выполняются общей транзакцией FSM; отказ откатывает весь набор.
+--- before/plans/2026.08.06-EDUFY-BUILD/findings/implemented-scope-audit-2026-09-15.md
++++ after/plans/2026.08.06-EDUFY-BUILD/findings/implemented-scope-audit-2026-09-15.md
+@@ -1,7 +1,7 @@
+ # Аудит реализованной части EDUFY-BUILD — 2026-09-15
+ 
+-> После исходного аудита реализован пакет 1: C07, D01, B10, B11. Доказательства,
+-> текущие ограничения и команда следующей сессии — в дополнении в конце отчёта.
++> После исходного аудита реализованы пакет 1 (C07, D01, B10, B11) и пакет 2
++> (C01–C04). Доказательства и ограничения — в двух дополнениях в конце отчёта.
+ > Исходные находки и результаты первоначального аудита ниже сохранены.
+ 
+ ## Вывод
+@@ -323,6 +323,8 @@
+ 
+ ### C01 · Major · Выходы условного перевода проверяют долги нового года вместо года основания
+ 
++**Пакет 2:** исправлено на owner-путях; результаты и ограничения — в дополнении C01–C04 ниже.
++
+ **Место:** `Modules/Contingent/src/Domain/Fsm/Guards/PromotionGuard.php:64`, `:74`, `:84`.
+ 
+ После rollover активный класс уже относится к следующему году; долг остался в
+@@ -336,6 +338,8 @@
+ 
+ ### C02 · Major · Carrier условного перевода не отражает достигнутое состояние
+ 
++**Пакет 2:** исправлено на owner-путях; результаты и ограничения — в дополнении C01–C04 ниже.
++
+ **Места:** `Modules/Contingent/src/ContingentServiceProvider.php:113`,
+ `Application/Promotion/PromotionProcessHandler.php:64`, `:72`.
+ 
+@@ -350,6 +354,8 @@
+ 
+ ### C03 · Major · Годовой перевод принимает произвольный класс той же школы
+ 
++**Пакет 2:** исправлено на owner-путях; результаты и ограничения — в дополнении C01–C04 ниже.
++
+ **Место:** `Modules/Contingent/src/Application/Promotion/PromotionProcessHandler.php:91`.
+ 
+ Для next_class_id проверяется школа, но не целевой год, grade и активность.
+@@ -361,6 +367,8 @@
+ класс и корректные promote/retain.
+ 
+ ### C04 · Major · Смена формы создаёт класс-членство во время академического отпуска
++
++**Пакет 2:** исправлено на owner-путях; результаты и ограничения — в дополнении C01–C04 ниже.
+ 
+ **Места:** `Modules/Contingent/src/Domain/Fsm/Guards/FormGuard.php:20`,
+ `Application/EducationForm/EducationFormProcessHandler.php:45`,
+@@ -770,6 +778,8 @@
+   отдельными работами. Реальное AV-сканирование, нагрузка и coverage не измерялись.
+ 
+ ### Конкретный следующий пакет: C01–C04
++
++> Историческая подготовка пакета 1. Пакет исполнен следующей сессией; доказательства — в дополнении пакета 2 ниже.
+ 
+ Цель — согласовать историческое основание условного перевода, эффективное состояние
+ promotion и допустимость открытия классного членства. Пакет **подготовлен к новой
+@@ -820,3 +830,133 @@
+   -m gpt-6-astra -c 'model_reasoning_effort="high"' \
+   'Прочитай AGENTS.md и plans/2026.08.06-EDUFY-BUILD/findings/implemented-scope-audit-2026-09-15.md, включая дополнение пакета 1 и раздел «Конкретный следующий пакет: C01–C04». Реализуй только C01, C02, C03, C04. Сначала перепроверь находки по текущему коду и FSM-09/FSM-08/FSM-10. Сохрани историческое основание условного перевода и conditional_promotion, согласуй эффективный carrier, год и grade целевого класса, запрети открытие класса при academic_leave с сохранением атомарного leave.return. Используй контракты владельцев. Сохрани незакоммиченные изменения. Тесты запускай в действующем Docker только после проверки edufy_test и диска testing. Добавь положительные и отрицательные регрессии из отчёта, не ослабляй архитектурные проверки и отделяй прежние ошибки от новых. Доведи пакет до проверенного результата и обнови доказательства в отчёте. Следующие продуктовые фазы не запускай.'
+ ```
++
++
++## Дополнение: пакет 2 — C01–C04
++
++### Исходное состояние и границы
++
++Прямое поручение владельца исполнено поверх dirty tree HEAD `f4cef59`.
++Shell работал; действующие `edufy_app`/`edufy_pgsql` были healthy. Ошибка bwrap
++из предыдущей сессии не воспроизвелась. **До продуктовых изменений** сохранены
++HEAD, git status, staged/unstaged binary diff, архив tracked/untracked файлов
++и SHA-256 всех **2358** существовавших файлов в
++`/tmp/edufy-c01-c04-20260915-071732/`. Исходные незакоммиченные изменения
++сохранены. Файлы плана, journal/status фаз, allowlist, suppressions и конфигурация
++baseline не изменялись; следующие продуктовые фазы не запускались.
++
++Перепроверены текущие PromotionGuard/Machine/Handler, carrier provider,
++StudentAcademicRecordReader, SchoolClassReader, EnrollmentWriter, FormGuard,
++leave.return и FSM-09 §3/§6/AC-7–AC-10, FSM-08/FSM-10. Все четыре находки
++подтвердились. Восстанавливаемая связь и семантика эффективного carrier
++зафиксированы также в [FSM-09 §11](../../../docs/03_Dev/design/processes/FSM-09_year-promotion.md).
++
++### Реализованный контракт
++
++- **C01.** `idt_promotion_facts` у Contingent хранит исходное/новое членства,
++  школу и ученика, снимок исходного года и grade, исполненное ребро и его этап
++  (`annual` / `debt_resolution`). FK сохраняют опору на членства; UNIQUE
++  `(from_enrollment_id, stage)` препятствует дублированию решения. Год разрешения
++  долга читается из основания, не из нового класса. Пустой набор долгов больше
++  не считается ликвидированным. Факты зарегистрированы в ownership и lifecycle
++  как учебная история; неизменяемый факт ребра не подменяет состояние долга.
++- **C02.** Эффективный carrier использует основание, факты Journal и исполненное
++  разрешение. Открытый долг — `promoted_conditionally`; ликвидация — готовность
++  `debt_liquidated` для clear; expired — готовность к соответствующему решению.
++  После clear/reroute и при подтверждающих фактах — `promoted`, из которого
++  доступен следующий годовой цикл. Проверяются сохранённый факт и реальные
++  членства/школьный эпизод, а не строка Action. Clear/reroute не меняют ни одного
++  поля класс-членства; `conditional_promotion` сохраняется и после следующего
++  годового закрытия. Повтор отклоняется без новых фактов, audit и outbox.
++- **C03.** Контракт SchoolClassReader расширен определением однозначного
++  следующего учебного года по календарным датам в текущей школе. Назначение
++  проверяет школу, год, grade и активность. Promote/conditional требуют grade+1
++  следующего года, annual retain — прежний grade следующего года, retain_after_debt
++  — прежний grade **в году текущего условного членства**. Старые тестовые годы,
++  где менялось лишь название, получили согласованные starts_on/ends_on.
++- **C04.** Общий EnrollmentWriter допускает открытие класса только при школьном
++  `active`. FormGuard запрещает открывающие класс переходы во время отпуска;
++  отдельный attestation_open также проверяет active и альтернативную форму.
++  Не открывающий класс form.change остаётся доступным. В общей транзакции
++  leave.return закрывает эпизод, возвращает школьный active, затем открывает
++  класс. Ошибка открытия или публикации откатывает все эти изменения.
++
++### Проверки и доказательства
++
++До первого теста и повторно перед контрольными прогонами проверены фактическая
++`current_database() = edufy_test`, host `pgsql`, APP_ENV=testing, отсутствие config
++cache, `filesystems.default=testing`, driver local и realpath
++`/var/www/html/storage/framework/testing` без пересечения с local/public.
++`run-test-artisan.php migrate:status` прошёл; исходная тестовая схема имела pending
++миграции, последующее создание схемы выполнялось тестовым RefreshDatabase.
++Все тестовые запуски были **последовательными в действующем Docker**.
++
++| Проверка | Новый baseline до пакета | После пакета |
++|---|---|---|
++| Штатный `php scripts/test-artisan.php --compact` | **3 failed, 398 passed, 2478 assertions**, 215.30 s; seed `1789445936` | **3 failed, 450 passed, 2705 assertions**, 223.79 s; seed `1789446772` |
++| Targeted Contingent Transitions/Invariants + Journal Attestation | — | **91 passed, 329 assertions**, 7.80 s; seed `1789446715`; после контрольных red-прогонов **91/329**, seed `1789447152` |
++| Новые постоянные регрессии | — | **52 сценария** в двух новых файлах |
++| Arch в общем suite | 2 падения: TenantBypass и NoImplicitSchoolResolution | Те же 2 падения, без новых диагностик |
++| Строгий Deptrac `--report-uncovered --fail-on-uncovered --no-cache --formatter=json` | **117 violations / 80 uncovered**, exit 1 | **117 / 80**, exit 1; нормализованные диагностики совпадают |
++| PHPStan `analyse --no-progress --error-format=json`, level max | **1829 file errors**, exit 1 | **1835**, exit 1: **12 новых срабатываний**, 6 устранены; разбор ниже |
++| Pint `--test --format=json` по 20 PHP-файлам пакета | — | **PASS** |
++| PSR-4 uniqueness / `git diff --check` | — | **PASS / PASS** |
++
++Третье падение общего suite остаётся прежним:
++`tests/Feature/Timetable/Invariants/LessonChangeOverlapTest.php:43` — ожидаемый
++ValidationException не возникает. Две Arch-проверки падают в прежних местах:
++`TenantBypassTest.php:51` (те же 10 сообщений) и
++`NoImplicitSchoolResolutionTest.php:32` (те же 2 сообщения).
++
++**PHPStan не объявляется зелёным.** Из 12 новых срабатываний два находятся в новой
++миграции: прежнее правило A02 ошибочно считает константный `Model::getTable()`
++динамическим неизвестным владельцем. Ещё десять — новые инстанцирования прежних
++ошибок `Platform/Domain/Models/BelongsToSchool.php` в контексте PromotionFact
++(mixed в callbacks, типы fresh/with и generic builder). Аналогичные сообщения
++уже присутствуют в исходном snapshot для других моделей. Это **новые сообщения
++этого пакета с прежней причиной**, а не нулевая дельта. Они оставлены видимыми;
++общий trait и ownership-анализатор не переписывались в C01–C04. Шесть устранённых
++замечаний связаны с уточнённой типизацией. Никаких suppressions/allowlist/baseline
++для получения этого результата не добавлено.
++
++Контроль на **исходных классах из snapshot**, загруженных временным bootstrap
++без замены рабочих файлов: C01/C02 — **2 failed / 4 assertions** (немедленный
++и повторный clear_debt ошибочно разрешены), тот же probe на исправленных классах
++— **2 passed / 4 assertions**. C03/C04 — **21 failed, 3 passed / 30 assertions**:
++старый код разрешает неправильные классы и класс-членство во время отпуска;
++три проверки чужой школы уже проходили ранее. Первый технически неудачный
++red-запуск упал до assertions из-за относительного пути миграций перемещённого
++provider и **не использован как доказательство**. В исправленном harness сохранены
++точные исходные PHP-байты и восстановлена структура каталога provider.
++
++Покрыты год основания и независимый долг нового года; liquidated/оба program
++resolution/repeat_year; частичная ликвидация и DB-запрет expired без решения;
++исторический флаг и неизменность членства; отсутствие повторных фактов/событий;
++следующий promote/graduate; прежний/текущий/пропущенный и неоднозначный год,
++неверный grade, неактивный/чужой класс; rollback после close/open и при отказе
++outbox; ложная строка Action без эффекта; школы одного ученика и чужой актор;
++leave→form, form→leave→return, повторный return и общий writer с permissive
++тестовым guard. SHA-256 существовавших файлов вне пакета остались неизменными.
++
++Долговечные артефакты:
++[verification.json](critical-package-2-2026-09-15/verification.json),
++[baseline](critical-package-2-2026-09-15/baseline-tests.log),
++[общий suite](critical-package-2-2026-09-15/final-tests.log),
++[targeted](critical-package-2-2026-09-15/targeted-tests.log),
++[PHPStan delta](critical-package-2-2026-09-15/phpstan-delta.json),
++[Deptrac delta](critical-package-2-2026-09-15/deptrac-delta.json),
++[diff только пакета](critical-package-2-2026-09-15/package.patch),
++[исходные файлы пакета](critical-package-2-2026-09-15/package-preimages.tar.gz).
++
++### Ограничения результата
++
++Миграция аддитивная; исполнение доказано на **тестовой** БД. Dev/production-данные
++не мигрировались. Старые conditional-строки без доказуемой связи с исходным
++членством не исправляются догадкой: carrier возвращает `missing_promotion_basis`,
++требуется восстановление подтверждённого основания. Прямые изменения моделей/SQL
++в обход owner-контрактов остаются частью прежнего enforcement-долга A01/A02;
++автоматическое исправление накопленных данных в пакет не входит.
++
++Остальные **26 находок** исходного аудита остаются вне выполненных двух пакетов.
++Доставка внешних уведомлений, coverage, нагрузка и HTTP/UI здесь не проверялись.
++Общая архитектурная и статическая чистота проекта не заявляется.
+--- before/tests/Feature/Contingent/Transitions/LeaveFormRegressionTest.php
++++ after/tests/Feature/Contingent/Transitions/LeaveFormRegressionTest.php
+@@ -0,0 +1,107 @@
++<?php
++
++declare(strict_types=1);
++
++use Contingent\Contracts\EducationFormProcess;
++use Contingent\Contracts\EnrollmentService;
++use Contingent\Contracts\LeaveProcess;
++use Contingent\Domain\Fsm\Guards\FormGuard;
++use Contingent\Domain\Models\EnrollmentLeave;
++use Contingent\Domain\Models\SchoolEnrollment;
++use Contingent\Domain\Models\StudentEnrollment;
++use Illuminate\Support\Facades\DB;
++use Platform\Contracts\NamedCreationTransition;
++use Platform\Contracts\StateMachinePort;
++use Platform\Contracts\TenantContext;
++use Platform\Domain\Models\AuditLog;
++use Platform\Domain\Models\DomainEventOutbox;
++
++require_once __DIR__.'/../../../../Modules/Contingent/tests/Feature/Enrollment/bootstrap.php';
++
++function leaveFormEffects(): array
++{
++    return [StudentEnrollment::query()->get()->toArray(), SchoolEnrollment::query()->get()->toArray(), EnrollmentLeave::query()->get()->toArray(), AuditLog::query()->count(), DomainEventOutbox::query()->count()];
++}
++
++it('preserves inv93 for leave then form and rejects direct attestation opening', function (string $form): void {
++    $f = enrollmentFixture();
++    $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
++    app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active, $form): void {
++        app(LeaveProcess::class)->grant($active->enrollmentId, ['starts_at' => '2026-09-10'], $f['actor']->id);
++        $before = leaveFormEffects();
++        $payload = ['education_form' => $form, 'class_id' => $f['class']->id, 'transitioned_at' => '2026-09-15'];
++        expect(fn () => app(EducationFormProcess::class)->fire('form.switch_to_alternative', $active->enrollmentId, $payload, $f['actor']->id))->toThrow(LogicException::class)
++            ->and(fn () => app(StateMachinePort::class)->create('form.attestation_open', 'attestation', [...$payload, 'student_id' => $f['student']->id, 'school_id' => $f['school']->id], $f['actor']->id))->toThrow(LogicException::class)
++            ->and(leaveFormEffects())->toBe($before)
++            ->and(StudentEnrollment::query()->where('is_active', true)->count())->toBe(0);
++        // The non-roster form edge remains legal during leave.
++        app(EducationFormProcess::class)->fire('form.change', $active->enrollmentId, ['education_form' => 'distance'], $f['actor']->id);
++        expect(StudentEnrollment::query()->where('is_active', true)->count())->toBe(0)
++            ->and(SchoolEnrollment::query()->findOrFail($active->enrollmentId)->status->value)->toBe('academic_leave');
++    });
++})->with(['family', 'self_education']);
++
++it('enforces the leave rule at the shared writer even with a permissive creation guard', function (): void {
++    $f = enrollmentFixture();
++    $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
++    app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active): void {
++        app(LeaveProcess::class)->grant($active->enrollmentId, ['starts_at' => '2026-09-10'], $f['actor']->id);
++        $machines = app(StateMachinePort::class);
++        $machines->registerCreation('writer_leave_probe', 'form.attestation_open', fn () => new NamedCreationTransition(
++            name: 'form.attestation_open', from: '[*]', to: 'attestation_active', guard: fn () => true, policy: fn () => true,
++            action: fn () => app(EnrollmentService::class)->openClassEnrollment($f['student']->id, $f['school']->id, $f['class']->id, '2026-09-15'),
++        ));
++        $before = leaveFormEffects();
++        expect(fn () => $machines->create('form.attestation_open', 'writer_leave_probe', [], $f['actor']->id))->toThrow(LogicException::class, 'active school episode')
++            ->and(leaveFormEffects())->toBe($before);
++    });
++});
++
++it('preserves inv93 for form then leave then return without touching the other school', function (): void {
++    $f = enrollmentFixture();
++    $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
++    $b = enrollmentFixture(student: $f['student']);
++    $bActive = activateEnrollmentFixture($b, enrolledAt: '2026-09-01');
++    $bBefore = app(TenantContext::class)->runForSchool($b['school']->id, fn () => leaveFormEffects());
++    app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active): void {
++        $forms = app(EducationFormProcess::class);
++        $leaves = app(LeaveProcess::class);
++        $forms->fire('form.switch_to_alternative', $active->enrollmentId, ['education_form' => 'family', 'transitioned_at' => '2026-09-05', 'class_id' => $f['class']->id], $f['actor']->id);
++        $attestation = StudentEnrollment::query()->where('is_active', true)->sole();
++        $leaves->grant($active->enrollmentId, ['starts_at' => '2026-09-10'], $f['actor']->id);
++        expect($attestation->fresh()->left_reason->value)->toBe('academic_leave')->and(StudentEnrollment::query()->where('is_active', true)->count())->toBe(0);
++        $before = leaveFormEffects();
++        $school = SchoolEnrollment::query()->findOrFail($active->enrollmentId);
++        expect(app(FormGuard::class)->canReturnToRegular($school->attributesToArray(), ['class_id' => $f['class']->id]))->toBeFalse()
++            ->and(fn () => $forms->fire('form.return_to_regular', $active->enrollmentId, ['transitioned_at' => '2026-09-15', 'class_id' => $f['class']->id], $f['actor']->id))->toThrow(LogicException::class)
++            ->and(leaveFormEffects())->toBe($before);
++        $leaves->fire('leave.return', $active->enrollmentId, ['returned_at' => '2026-09-15', 'class_id' => $f['class']->id], $f['actor']->id);
++        expect($school->fresh()->status->value)->toBe('active')->and($school->fresh()->education_form->value)->toBe('family')
++            ->and(EnrollmentLeave::query()->whereNull('ended_at')->count())->toBe(0)->and(StudentEnrollment::query()->where('is_active', true)->count())->toBe(1);
++        $forms->fire('form.return_to_regular', $active->enrollmentId, ['transitioned_at' => '2026-09-16', 'class_id' => $f['class']->id], $f['actor']->id);
++        expect($school->fresh()->education_form->value)->toBe('full_time')->and(StudentEnrollment::query()->where('is_active', true)->count())->toBe(1);
++        $before = leaveFormEffects();
++        expect(fn () => $leaves->fire('leave.return', $active->enrollmentId, ['returned_at' => '2026-09-16', 'class_id' => $f['class']->id], $f['actor']->id))->toThrow(LogicException::class)->and(leaveFormEffects())->toBe($before);
++    });
++    app(TenantContext::class)->runForSchool($b['school']->id, fn () => expect(leaveFormEffects())->toBe($bBefore));
++});
++
++it('rolls back all leave return writes if opening or publication fails', function (string $failure): void {
++    $f = enrollmentFixture();
++    $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
++    $b = enrollmentFixture();
++    app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active, $b, $failure): void {
++        $leaves = app(LeaveProcess::class);
++        $leaves->grant($active->enrollmentId, ['starts_at' => '2026-09-10'], $f['actor']->id);
++        $before = leaveFormEffects();
++        if ($failure === 'outbox') {
++            DB::connection()->beforeExecuting(function (string $sql): void {
++                if (str_starts_with($sql, 'insert into "domain_event_outbox"')) {
++                    throw new RuntimeException('return publication failed');
++                }
++            });
++        }
++        expect(fn () => $leaves->fire('leave.return', $active->enrollmentId, ['returned_at' => '2026-09-15', 'class_id' => $failure === 'class' ? $b['class']->id : $f['class']->id], $f['actor']->id))->toThrow($failure === 'class' ? LogicException::class : RuntimeException::class)
++            ->and(leaveFormEffects())->toBe($before);
++    });
++})->with(['class', 'outbox']);
+--- before/tests/Feature/Contingent/Transitions/PromotionRegressionTest.php
++++ after/tests/Feature/Contingent/Transitions/PromotionRegressionTest.php
+@@ -0,0 +1,321 @@
++<?php
++
++declare(strict_types=1);
++
++use Contingent\Contracts\PromotionProcess;
++use Contingent\Contracts\StudentAcademicRecordReader;
++use Contingent\Domain\Fsm\PromotionState;
++use Contingent\Domain\Models\PromotionFact;
++use Contingent\Domain\Models\SchoolEnrollment;
++use Contingent\Domain\Models\StudentEnrollment;
++use Illuminate\Database\QueryException;
++use Illuminate\Support\Facades\DB;
++use Journal\Domain\Models\AcademicDebt;
++use Journal\Domain\Models\GiaAdmission;
++use Platform\Contracts\NamedStateCarrier;
++use Platform\Contracts\NamedTransition;
++use Platform\Contracts\StateMachinePort;
++use Platform\Contracts\TenantContext;
++use Platform\Domain\Models\AuditLog;
++use Platform\Domain\Models\DomainEventOutbox;
++use SchoolOrg\Domain\Models\AcademicYear;
++use SchoolOrg\Domain\Models\ClassSubject;
++use SchoolOrg\Domain\Models\Discipline;
++use SchoolOrg\Domain\Models\SchoolClass;
++use Tests\Support\EnrollmentFixture;
++
++require_once __DIR__.'/../../../../Modules/Contingent/tests/Feature/Enrollment/bootstrap.php';
++
++function promotionTestClass(array $fixture, int $year, int $grade): SchoolClass
++{
++    $academicYear = AcademicYear::query()->firstOrCreate(
++        ['school_id' => $fixture['school']->id, 'name' => $year.'/'.($year + 1)],
++        ['starts_on' => $year.'-09-01', 'ends_on' => ($year + 1).'-05-31', 'is_current' => false],
++    );
++
++    return SchoolClass::factory()->create(['school_id' => $fixture['school']->id, 'academic_year_id' => $academicYear->id, 'grade' => $grade]);
++}
++
++function promotionTestDebt(array $fixture, SchoolClass $class): AcademicDebt
++{
++    $subject = ClassSubject::factory()->create(['school_id' => $fixture['school']->id, 'class_id' => $class->id, 'group_id' => null, 'discipline_id' => Discipline::factory()]);
++
++    return AcademicDebt::factory()->create(['school_id' => $fixture['school']->id, 'student_id' => $fixture['student']->id, 'academic_year_id' => $class->academic_year_id, 'class_subject_id' => $subject->id, 'created_by' => $fixture['actor']->id]);
++}
++
++function promotionTestConditional(array $fixture, string $sourceId): array
++{
++    $next = promotionTestClass($fixture, 2027, $fixture['class']->grade + 1);
++    $debt = promotionTestDebt($fixture, $fixture['class']);
++    app(PromotionProcess::class)->fire(edge: 'promotion.promote_conditionally', classEnrollmentId: $sourceId, payload: ['transitioned_at' => '2027-06-01', 'next_class_id' => $next->id], actorId: $fixture['actor']->id);
++
++    return [StudentEnrollment::query()->where('student_id', $fixture['student']->id)->where('is_active', true)->firstOrFail(), $debt, $next];
++}
++
++function promotionTestEffects(): array
++{
++    return [PromotionFact::query()->count(), DomainEventOutbox::query()->count(), AuditLog::query()->count(), StudentEnrollment::query()->count()];
++}
++
++it('preserves the source membership and debt year and denies premature or wrong-year clearance', function (): void {
++    $f = enrollmentFixture();
++    $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
++    app(TenantContext::class)->runForSchool(schoolId: $f['school']->id, operation: function () use ($f, $active): void {
++        [$conditional, $debt, $next] = promotionTestConditional($f, $active->classEnrollmentId);
++        $basis = app(PromotionState::class)->basis($conditional->attributesToArray());
++        expect($basis->from_enrollment_id)->toBe($active->classEnrollmentId)
++            ->and($basis->academic_year_id)->toBe($f['class']->academic_year_id)
++            ->and($debt->fresh()->status->value)->toBe('open')
++            ->and(app(StudentAcademicRecordReader::class)->allAcademicDebtsLiquidated($f['student']->id, $next->academic_year_id))->toBeFalse();
++        $newDebt = promotionTestDebt($f, $next);
++        $newDebt->update(['status' => 'liquidated', 'resolved_on' => '2027-06-05']);
++        $before = promotionTestEffects();
++        foreach (['promotion.clear_debt', 'promotion.reroute_after_debt', 'promotion.retain_after_debt'] as $edge) {
++            expect(fn () => app(PromotionProcess::class)->fire($edge, $conditional->id, [], $f['actor']->id))->toThrow(LogicException::class);
++        }
++        expect(app(PromotionState::class)->read($conditional->attributesToArray()))->toBe('promoted_conditionally')
++            ->and(promotionTestEffects())->toBe($before);
++    });
++});
++
++it('opens only the matching resolution edge and preserves history without duplicate effects', function (string $resolution, string $allowed, string $state): void {
++    $f = enrollmentFixture();
++    $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
++    app(TenantContext::class)->runForSchool(schoolId: $f['school']->id, operation: function () use ($f, $active, $resolution, $allowed, $state): void {
++        [$conditional, $debt, $next] = promotionTestConditional($f, $active->classEnrollmentId);
++        $original = $conditional->getAttributes();
++        $newDebt = promotionTestDebt($f, $next); // New-year debt cannot block resolution of the original basis.
++        $debt->update($resolution === 'liquidated'
++            ? ['status' => 'liquidated', 'resolved_on' => '2027-06-05']
++            : ['status' => 'expired', 'resolution' => $resolution, 'resolved_on' => '2027-06-05']);
++        $retained = promotionTestClass($f, 2027, 7);
++        $payload = ['transitioned_at' => '2027-06-10', 'retained_class_id' => $retained->id];
++        foreach (array_diff(['promotion.clear_debt', 'promotion.reroute_after_debt', 'promotion.retain_after_debt'], [$allowed]) as $edge) {
++            $before = promotionTestEffects();
++            expect(fn () => app(PromotionProcess::class)->fire($edge, $conditional->id, $payload, $f['actor']->id))->toThrow(LogicException::class)
++                ->and(promotionTestEffects())->toBe($before);
++        }
++        app(PromotionProcess::class)->fire($allowed, $conditional->id, $payload, $f['actor']->id);
++        $fresh = $conditional->fresh();
++        $current = StudentEnrollment::query()->where('student_id', $f['student']->id)->where('is_active', true)->firstOrFail();
++        expect($fresh->conditional_promotion)->toBeTrue()
++            ->and(app(PromotionState::class)->read($current->attributesToArray()))->toBe($state)
++            ->and($newDebt->fresh()->status->value)->toBe('open')
++            ->and(PromotionFact::query()->where('from_enrollment_id', $conditional->id)->where('stage', 'debt_resolution')->count())->toBe(1);
++        if ($allowed === 'promotion.retain_after_debt') {
++            expect($fresh->left_reason->value)->toBe('debt_not_liquidated')->and($current->class_id)->toBe($retained->id)->and($current->conditional_promotion)->toBeFalse();
++        } else {
++            expect($fresh->getAttributes())->toBe($original);
++        }
++        $before = promotionTestEffects();
++        expect(fn () => app(PromotionProcess::class)->fire($allowed, $conditional->id, $payload, $f['actor']->id))->toThrow(LogicException::class)
++            ->and(promotionTestEffects())->toBe($before);
++    });
++})->with([
++    ['liquidated', 'promotion.clear_debt', 'promoted'],
++    ['adapted_program', 'promotion.reroute_after_debt', 'promoted'],
++    ['individual_plan', 'promotion.reroute_after_debt', 'promoted'],
++    ['repeat_year', 'promotion.retain_after_debt', 'enrolled_current_year'],
++]);
++
++it('makes the next annual cycle available after debt resolution', function (string $edge, string $resolution): void {
++    $f = enrollmentFixture();
++    app(TenantContext::class)->runForSchool($f['school']->id, fn () => $f['class']->update(['grade' => 8]));
++    $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
++    app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active, $edge, $resolution): void {
++        [$conditional, $debt, $next] = promotionTestConditional($f, $active->classEnrollmentId);
++        $debt->update($resolution === 'liquidated' ? ['status' => 'liquidated', 'resolved_on' => '2027-06-05'] : ['status' => 'expired', 'resolution' => $resolution, 'resolved_on' => '2027-06-05']);
++        app(PromotionProcess::class)->fire($resolution === 'liquidated' ? 'promotion.clear_debt' : 'promotion.reroute_after_debt', $conditional->id, [], $f['actor']->id);
++        $payload = ['transitioned_at' => '2028-06-01'];
++        if ($edge === 'promotion.promote') {
++            $payload['next_class_id'] = promotionTestClass($f, 2028, 10)->id;
++        } else {
++            GiaAdmission::factory()->admitted()->create(['school_id' => $f['school']->id, 'student_id' => $f['student']->id, 'academic_year_id' => $next->academic_year_id, 'level' => 'basic_general']);
++        }
++        app(PromotionProcess::class)->fire($edge, $conditional->id, $payload, $f['actor']->id);
++        expect($conditional->fresh()->is_active)->toBeFalse()->and($conditional->fresh()->conditional_promotion)->toBeTrue();
++        $before = promotionTestEffects();
++        expect(fn () => app(PromotionProcess::class)->fire($edge, $conditional->id, $payload, $f['actor']->id))->toThrow(LogicException::class)->and(promotionTestEffects())->toBe($before);
++    });
++})->with(['promotion.promote', 'promotion.graduate'])->with(['liquidated', 'individual_plan']);
++
++it('rejects an invalid annual target without closing the source', function (string $edge, string $invalid): void {
++    $f = enrollmentFixture();
++    $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
++    $other = enrollmentFixture();
++    app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active, $edge, $invalid, $other): void {
++        $grade = $edge === 'promotion.retain' ? 7 : 8;
++        $target = promotionTestClass($f, 2027, $grade);
++        SchoolClass::factory()->create(['school_id' => $f['school']->id, 'academic_year_id' => $target->academic_year_id, 'grade' => 11]);
++        if ($edge === 'promotion.promote_conditionally') {
++            promotionTestDebt($f, $f['class']);
++        }
++        $targetId = match ($invalid) {
++            'same_class' => $f['class']->id,
++            'school' => $other['class']->id,
++            'same_year' => promotionTestClass($f, 2026, $grade)->id,
++            'past_year' => promotionTestClass($f, 2025, $grade)->id,
++            'skipped_year' => promotionTestClass($f, 2028, $grade)->id,
++            default => $target->id,
++        };
++        if ($invalid === 'grade') {
++            $target->update(['grade' => $grade + 2]);
++        }
++        if ($invalid === 'inactive') {
++            $target->update(['is_active' => false]);
++        }
++        $before = promotionTestEffects();
++        expect(fn () => app(PromotionProcess::class)->fire($edge, $active->classEnrollmentId, ['transitioned_at' => '2027-06-01', 'next_class_id' => $targetId], $f['actor']->id))->toThrow(LogicException::class)
++            ->and(StudentEnrollment::query()->findOrFail($active->classEnrollmentId)->is_active)->toBeTrue()
++            ->and(promotionTestEffects())->toBe($before);
++    });
++})->with(['promotion.promote', 'promotion.retain', 'promotion.promote_conditionally'])->with(['same_class', 'same_year', 'past_year', 'skipped_year', 'grade', 'inactive', 'school']);
++
++it('retains annually in the same grade of the next year', function (): void {
++    $f = enrollmentFixture();
++    $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
++    app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active): void {
++        $target = promotionTestClass($f, 2027, 7);
++        app(PromotionProcess::class)->fire('promotion.retain', $active->classEnrollmentId, ['transitioned_at' => '2027-06-01', 'next_class_id' => $target->id], $f['actor']->id);
++        expect(StudentEnrollment::query()->where('is_active', true)->sole()->class_id)->toBe($target->id)
++            ->and(StudentEnrollment::query()->findOrFail($active->classEnrollmentId)->left_reason->value)->toBe('year_end');
++    });
++});
++
++it('rejects a debt retention target in a different year or grade', function (int $year, int $grade): void {
++    $f = enrollmentFixture();
++    $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
++    app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active, $year, $grade): void {
++        [$conditional, $debt] = promotionTestConditional($f, $active->classEnrollmentId);
++        $debt->update(['status' => 'expired', 'resolution' => 'repeat_year', 'resolved_on' => '2027-06-05']);
++        $target = promotionTestClass($f, $year, $grade);
++        $before = promotionTestEffects();
++        expect(fn () => app(PromotionProcess::class)->fire('promotion.retain_after_debt', $conditional->id, ['transitioned_at' => '2027-06-10', 'retained_class_id' => $target->id], $f['actor']->id))->toThrow(LogicException::class)
++            ->and($conditional->fresh()->is_active)->toBeTrue()->and(promotionTestEffects())->toBe($before);
++    });
++})->with([[2026, 7], [2028, 7], [2027, 8], [2027, 6]]);
++
++it('rolls back promotion memberships facts audit and outbox on publication failure', function (string $edge): void {
++    $f = enrollmentFixture();
++    $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
++    app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active, $edge): void {
++        $source = StudentEnrollment::query()->findOrFail($active->classEnrollmentId);
++        $target = promotionTestClass($f, 2027, 8);
++        if ($edge !== 'promotion.promote_conditionally') {
++            [$source, $debt] = promotionTestConditional($f, $active->classEnrollmentId);
++            $debt->update($edge === 'promotion.clear_debt' ? ['status' => 'liquidated', 'resolved_on' => '2027-06-05'] : ['status' => 'expired', 'resolution' => $edge === 'promotion.reroute_after_debt' ? 'individual_plan' : 'repeat_year', 'resolved_on' => '2027-06-05']);
++            $target = promotionTestClass($f, 2027, 7);
++        } else {
++            promotionTestDebt($f, $f['class']);
++        }
++        $before = promotionTestEffects();
++        $original = $source->getAttributes();
++        DB::connection()->beforeExecuting(function (string $sql): void {
++            if (str_starts_with($sql, 'insert into "domain_event_outbox"')) {
++                throw new RuntimeException('publication failed');
++            }
++        });
++        expect(fn () => app(PromotionProcess::class)->fire($edge, $source->id, ['transitioned_at' => '2027-06-10', 'next_class_id' => $target->id, 'retained_class_id' => $target->id], $f['actor']->id))->toThrow(RuntimeException::class, 'publication failed')
++            ->and($source->fresh()->getAttributes())->toBe($original)->and(promotionTestEffects())->toBe($before);
++    });
++})->with(['promotion.promote_conditionally', 'promotion.clear_debt', 'promotion.reroute_after_debt', 'promotion.retain_after_debt']);
++
++it('does not accept a lying promotion action as a reached state', function (): void {
++    $f = enrollmentFixture();
++    $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
++    app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active): void {
++        $machines = app(StateMachinePort::class);
++        $state = app(PromotionState::class);
++        $machines->register('promotion_no_effect', StudentEnrollment::class, [new NamedTransition(name: 'promotion.promote', from: ['enrolled_current_year'], to: 'promoted', guard: fn () => true, policy: fn () => true, action: fn () => 'promoted')], new NamedStateCarrier(fields: ['is_active'], read: $state->read(...), verify: fn ($result, $snapshot, $target) => $state->verify($snapshot, $target)));
++        $before = promotionTestEffects();
++        expect(fn () => $machines->fire('promotion.promote', 'promotion_no_effect', $active->classEnrollmentId, $f['actor']->id))->toThrow(LogicException::class, 'Owner Action did not reach')
++            ->and(promotionTestEffects())->toBe($before);
++    });
++});
++
++it('keeps debts facts and class memberships isolated between schools of the same student', function (): void {
++    $a = enrollmentFixture();
++    $aActive = activateEnrollmentFixture($a, enrolledAt: '2026-09-01');
++    $b = enrollmentFixture(student: $a['student']);
++    $bActive = activateEnrollmentFixture($b, enrolledAt: '2026-09-01');
++    $bBefore = app(TenantContext::class)->runForSchool($b['school']->id, function () use ($b, $bActive): array {
++        [$conditional, $debt] = promotionTestConditional($b, $bActive->classEnrollmentId);
++        $debt->update(['status' => 'liquidated', 'resolved_on' => '2027-06-05']);
++
++        return [StudentEnrollment::query()->get()->toArray(), SchoolEnrollment::query()->get()->toArray(), PromotionFact::query()->get()->toArray(), AcademicDebt::query()->get()->toArray(), promotionTestEffects()];
++    });
++    app(TenantContext::class)->runForSchool($a['school']->id, function () use ($a, $aActive, $b): void {
++        [$conditional, $debt] = promotionTestConditional($a, $aActive->classEnrollmentId);
++        $before = promotionTestEffects();
++        expect(fn () => app(PromotionProcess::class)->fire('promotion.clear_debt', $conditional->id, [], $a['actor']->id))->toThrow(LogicException::class)
++            ->and(promotionTestEffects())->toBe($before);
++        $debt->update(['status' => 'liquidated', 'resolved_on' => '2027-06-05']);
++        expect(fn () => app(PromotionProcess::class)->fire('promotion.clear_debt', $conditional->id, [], $b['actor']->id))->toThrow(LogicException::class);
++        app(PromotionProcess::class)->fire('promotion.clear_debt', $conditional->id, [], $a['actor']->id);
++        expect(app(PromotionState::class)->read($conditional->fresh()->attributesToArray()))->toBe('promoted');
++    });
++    app(TenantContext::class)->runForSchool($b['school']->id, function () use ($bBefore): void {
++        expect([StudentEnrollment::query()->get()->toArray(), SchoolEnrollment::query()->get()->toArray(), PromotionFact::query()->get()->toArray(), AcademicDebt::query()->get()->toArray(), promotionTestEffects()])->toBe($bBefore);
++    });
++});
++
++it('requires all original debts to be liquidated and never resolves an expired debt without a decision', function (): void {
++    $f = enrollmentFixture();
++    $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
++    app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active): void {
++        [$conditional, $first] = promotionTestConditional($f, $active->classEnrollmentId);
++        $second = promotionTestDebt($f, $f['class']);
++        $first->update(['status' => 'liquidated', 'resolved_on' => '2027-06-05']);
++        expect(fn () => app(PromotionProcess::class)->fire('promotion.clear_debt', $conditional->id, [], $f['actor']->id))->toThrow(LogicException::class);
++        expect(fn () => DB::transaction(fn () => $second->update(['status' => 'expired', 'resolved_on' => '2027-06-05'])))->toThrow(QueryException::class);
++        $second->refresh();
++        foreach (['promotion.clear_debt', 'promotion.reroute_after_debt', 'promotion.retain_after_debt'] as $edge) {
++            expect(fn () => app(PromotionProcess::class)->fire($edge, $conditional->id, [], $f['actor']->id))->toThrow(LogicException::class);
++        }
++        expect(PromotionFact::query()->where('stage', 'debt_resolution')->count())->toBe(0);
++    });
++});
++
++it('rejects foreign and inactive current-year debt retention classes', function (string $invalid): void {
++    $f = enrollmentFixture();
++    $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
++    $b = enrollmentFixture();
++    app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active, $b, $invalid): void {
++        [$conditional, $debt] = promotionTestConditional($f, $active->classEnrollmentId);
++        $debt->update(['status' => 'expired', 'resolution' => 'repeat_year', 'resolved_on' => '2027-06-05']);
++        $target = promotionTestClass($f, 2027, 7);
++        $target->update(['is_active' => false]);
++        $before = promotionTestEffects();
++        expect(fn () => app(PromotionProcess::class)->fire('promotion.retain_after_debt', $conditional->id, ['transitioned_at' => '2027-06-10', 'retained_class_id' => $invalid === 'school' ? $b['class']->id : $target->id], $f['actor']->id))->toThrow(LogicException::class)
++            ->and(promotionTestEffects())->toBe($before)->and($conditional->fresh()->is_active)->toBeTrue();
++    });
++})->with(['school', 'inactive']);
++
++it('does not invent a debt basis for an old conditional flag without a source fact', function (): void {
++    $f = enrollmentFixture();
++    $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
++    app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active): void {
++        EnrollmentFixture::run(fn () => StudentEnrollment::query()->whereKey($active->classEnrollmentId)->update(['conditional_promotion' => true]));
++        $row = StudentEnrollment::query()->findOrFail($active->classEnrollmentId);
++        expect(app(PromotionState::class)->read($row->attributesToArray()))->toBe('missing_promotion_basis');
++        expect(fn () => app(PromotionProcess::class)->fire('promotion.clear_debt', $row->id, [], $f['actor']->id))->toThrow(LogicException::class);
++    });
++});
++
++it('rejects ambiguous next-year calendars and facts contradicting the source debt', function (): void {
++    $f = enrollmentFixture();
++    $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
++    app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active): void {
++        $target = promotionTestClass($f, 2027, 8);
++        $ambiguous = AcademicYear::factory()->create(['school_id' => $f['school']->id, 'name' => 'duplicate-calendar', 'starts_on' => '2027-09-01', 'ends_on' => '2028-05-31']);
++        expect(fn () => app(PromotionProcess::class)->fire('promotion.promote', $active->classEnrollmentId, ['transitioned_at' => '2027-06-01', 'next_class_id' => $target->id], $f['actor']->id))->toThrow(LogicException::class);
++        $ambiguous->delete();
++        [$conditional, $debt] = promotionTestConditional($f, $active->classEnrollmentId);
++        $debt->update(['status' => 'liquidated', 'resolved_on' => '2027-06-05']);
++        app(PromotionProcess::class)->fire('promotion.clear_debt', $conditional->id, [], $f['actor']->id);
++        $debt->update(['status' => 'open', 'resolved_on' => null]);
++        expect(app(PromotionState::class)->read($conditional->fresh()->attributesToArray()))->toBe('promoted_conditionally');
++        $third = promotionTestClass($f, 2028, 9);
++        expect(fn () => app(PromotionProcess::class)->fire('promotion.promote', $conditional->id, ['transitioned_at' => '2028-06-01', 'next_class_id' => $third->id], $f['actor']->id))->toThrow(LogicException::class);
++    });
++});
+--- before/tests/Feature/Contingent/Transitions/PromotionTransitionTest.php
++++ after/tests/Feature/Contingent/Transitions/PromotionTransitionTest.php
+@@ -19,7 +19,7 @@
+     $fixture = enrollmentFixture();
+     $active = activateEnrollmentFixture($fixture, enrolledAt: '2026-09-01');
+     [$nextYear, $nextClass] = app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: function () use ($fixture): array {
+-        $year = AcademicYear::factory()->create(['school_id' => $fixture['school']->id, 'name' => '2027/2028']);
++        $year = AcademicYear::factory()->create(['school_id' => $fixture['school']->id, 'name' => '2027/2028', 'starts_on' => '2027-09-01', 'ends_on' => '2028-05-31']);
+ 
+         return [$year, SchoolClass::factory()->create(['school_id' => $fixture['school']->id, 'academic_year_id' => $year->id, 'grade' => 8])];
+     });
+@@ -61,7 +61,7 @@
+     $fixture = enrollmentFixture();
+     $active = activateEnrollmentFixture($fixture, enrolledAt: '2026-09-01');
+     [$nextClass, $debt] = app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: function () use ($fixture): array {
+-        $nextYear = AcademicYear::factory()->create(['school_id' => $fixture['school']->id, 'name' => '2027/2028']);
++        $nextYear = AcademicYear::factory()->create(['school_id' => $fixture['school']->id, 'name' => '2027/2028', 'starts_on' => '2027-09-01', 'ends_on' => '2028-05-31']);
+         $nextClass = SchoolClass::factory()->create(['school_id' => $fixture['school']->id, 'academic_year_id' => $nextYear->id, 'grade' => 8]);
+         $discipline = Discipline::factory()->create();
+         $subject = ClassSubject::factory()->create(['school_id' => $fixture['school']->id, 'class_id' => $fixture['class']->id, 'group_id' => null, 'discipline_id' => $discipline->id]);

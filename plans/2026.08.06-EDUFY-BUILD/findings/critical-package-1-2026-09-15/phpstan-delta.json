@@ -1,0 +1,353 @@
+{
+  "before": {
+    "errors": 0,
+    "file_errors": 1913
+  },
+  "after": {
+    "errors": 0,
+    "file_errors": 1829
+  },
+  "added": [],
+  "removed": [
+    {
+      "file": "Modules/Journal/src/Application/Homework/ReviewAndReturnAction.php",
+      "message": "Access to an undefined property Journal\\Domain\\Models\\Submission::$assignment_id.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/ReviewAndReturnAction.php",
+      "message": "Access to an undefined property Illuminate\\Database\\Eloquent\\Collection<(int|string), Journal\\Domain\\Models\\Assignment>|Journal\\Domain\\Models\\Assignment::$class_subject_id.",
+      "count": 2
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/ReviewAndReturnAction.php",
+      "message": "Parameter $subjectId of method Journal\\Policies\\JournalPolicy::write() expects string, mixed given.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/ReviewAndReturnAction.php",
+      "message": "Access to an undefined property Journal\\Domain\\Models\\Submission::$status.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/ReviewAndReturnAction.php",
+      "message": "Cannot access property $value on mixed.",
+      "count": 2
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/ReviewAndReturnAction.php",
+      "message": "Access to an undefined property Illuminate\\Database\\Eloquent\\Collection<(int|string), Journal\\Domain\\Models\\Assignment>|Journal\\Domain\\Models\\Assignment::$class_session_id.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/ReviewAndReturnAction.php",
+      "message": "Access to an undefined property Illuminate\\Database\\Eloquent\\Collection<(int|string), Journal\\Domain\\Models\\Assignment>|Journal\\Domain\\Models\\Assignment::$id.",
+      "count": 2
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/ReviewAndReturnAction.php",
+      "message": "Access to an undefined property Journal\\Domain\\Models\\Submission::$student_id.",
+      "count": 2
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/ReviewAndReturnAction.php",
+      "message": "Parameter $assignmentId of class Journal\\Contracts\\MarkInput constructor expects string|null, int given.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/ReviewAndReturnAction.php",
+      "message": "Parameter $classSessionId of class Journal\\Contracts\\MarkInput constructor expects string|null, mixed given.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/ReviewAndReturnAction.php",
+      "message": "Parameter $classSubjectId of class Journal\\Contracts\\MarkInput constructor expects string, mixed given.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/ReviewAndReturnAction.php",
+      "message": "Parameter $studentId of class Journal\\Contracts\\MarkInput constructor expects string, mixed given.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/ReviewAndReturnAction.php",
+      "message": "Parameter $submissionId of class Journal\\Contracts\\MarkInput constructor expects string|null, int given.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Marks/ParentVisibilityPolicy.php",
+      "message": "Access to an undefined property Journal\\Domain\\Models\\Mark::$student_id.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Domain/Queries/EffectiveMarkQuery.php",
+      "message": "Access to an undefined property Journal\\Domain\\Models\\Mark::$student_id.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Domain/Queries/EffectiveMarkQuery.php",
+      "message": "Parameter $studentId of class Journal\\Contracts\\MarkData constructor expects string, mixed given.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Infrastructure/NotificationAudienceReader.php",
+      "message": "Access to an undefined property Journal\\Domain\\Models\\Assignment::$student_id.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Infrastructure/NotificationAudienceReader.php",
+      "message": "Method Journal\\Infrastructure\\NotificationAudienceReader::studentsForAssignment() should return list<string> but returns array{mixed}.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Finalization/FinalizeTermAction.php",
+      "message": "Access to an undefined property Journal\\Domain\\Models\\Mark::$mark_kind.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Finalization/FinalizeTermAction.php",
+      "message": "Cannot access property $value on mixed.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Finalization/FinalizeTermAction.php",
+      "message": "Access to an undefined property Journal\\Domain\\Models\\Mark::$class_subject_id.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Finalization/FinalizeTermAction.php",
+      "message": "Parameter $subjectId of method Journal\\Policies\\JournalPolicy::write() expects string, mixed given.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Finalization/FinalizeTermAction.php",
+      "message": "Access to an undefined property Journal\\Domain\\Models\\Mark::$scale_id.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Finalization/FinalizeTermAction.php",
+      "message": "Parameter $scaleId of method Journal\\Application\\Marks\\MarkValueValidator::numericValue() expects string, mixed given.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Finalization/FinalizeTermAction.php",
+      "message": "Access to an undefined property Journal\\Domain\\Models\\Mark::$student_id.",
+      "count": 2
+    },
+    {
+      "file": "Modules/Journal/src/Application/Finalization/FinalizeTermAction.php",
+      "message": "Parameter $studentId of class Journal\\Contracts\\MarkData constructor expects string, mixed given.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Finalization/FinalizeTermAction.php",
+      "message": "Access to an undefined property Journal\\Domain\\Models\\Mark::$submission_id.",
+      "count": 2
+    },
+    {
+      "file": "Modules/Journal/src/Application/Finalization/FinalizeTermAction.php",
+      "message": "Anonymous function should return string|null but returns mixed.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Finalization/FinalizeTermAction.php",
+      "message": "Parameter #1 $key of method Illuminate\\Support\\Collection<(int|string),Journal\\Domain\\Models\\Submission>::get() expects int|string|null, mixed given.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Finalization/FinalizeTermAction.php",
+      "message": "Access to an undefined property Journal\\Domain\\Models\\Submission::$assignment_id.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Finalization/FinalizeTermAction.php",
+      "message": "Part $submission->assignment_id (mixed) of encapsed string cannot be cast to string.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Disputes/MarkDisputeWriter.php",
+      "message": "Access to an undefined property Journal\\Domain\\Models\\Mark::$student_id.",
+      "count": 2
+    },
+    {
+      "file": "Modules/Journal/src/Application/Disputes/MarkDisputeWriter.php",
+      "message": "Parameter $studentId of method Journal\\Policies\\JournalPolicy::dispute() expects string, mixed given.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Disputes/MarkDisputeWriter.php",
+      "message": "Parameter #1 $subjectId of method Journal\\Policies\\JournalPolicy::subject() expects string, mixed given.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/IssueAssignmentAction.php",
+      "message": "Access to an undefined property Journal\\Domain\\Models\\Assignment::$student_id.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/IssueAssignmentAction.php",
+      "message": "Method Journal\\Application\\Homework\\IssueAssignmentAction::recipients() should return list<string> but returns array{mixed}.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/IssueAssignmentAction.php",
+      "message": "Access to an undefined property Journal\\Domain\\Models\\Assignment::$class_id.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/IssueAssignmentAction.php",
+      "message": "Access to an undefined property Journal\\Domain\\Models\\Assignment::$study_group_id.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/SubmitAction.php",
+      "message": "Access to an undefined property Journal\\Domain\\Models\\Submission::$student_id.",
+      "count": 3
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/SubmitAction.php",
+      "message": "Access to an undefined property Journal\\Domain\\Models\\Submission::$assignment_id.",
+      "count": 4
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/SubmitAction.php",
+      "message": "Access to an undefined property Illuminate\\Database\\Eloquent\\Collection<(int|string), Journal\\Domain\\Models\\Assignment>|Journal\\Domain\\Models\\Assignment::$class_subject_id.",
+      "count": 2
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/SubmitAction.php",
+      "message": "Access to an undefined property Illuminate\\Database\\Eloquent\\Collection<(int|string), Journal\\Domain\\Models\\Assignment>|Journal\\Domain\\Models\\Assignment::$school_id.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/SubmitAction.php",
+      "message": "Parameter $scopeIds of method Platform\\Contracts\\SettingsPort::resolve() expects array<string, string>, array<string, mixed> given.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/SubmitAction.php",
+      "message": "Access to an undefined property Illuminate\\Database\\Eloquent\\Collection<(int|string), Journal\\Domain\\Models\\Assignment>|Journal\\Domain\\Models\\Assignment::$id.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/SubmitAction.php",
+      "message": "Parameter $subjectId of method Journal\\Policies\\JournalPolicy::write() expects string, mixed given.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/SubmitAction.php",
+      "message": "Access to an undefined property Journal\\Domain\\Models\\Submission::$status.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/SubmitAction.php",
+      "message": "Cannot access property $value on mixed.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/SubmitAction.php",
+      "message": "Anonymous function should return string but returns int.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/SubmitAction.php",
+      "message": "Access to an undefined property Journal\\Domain\\Models\\Submission::$school_id.",
+      "count": 2
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/SubmitAction.php",
+      "message": "Parameter $schoolId of class Platform\\Contracts\\AuditRecord constructor expects string|null, mixed given.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/SubmitAction.php",
+      "message": "Parameter $objectId of class Platform\\Contracts\\AuditRecord constructor expects string|null, int given.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/RequestAiCheckAction.php",
+      "message": "Access to an undefined property Journal\\Domain\\Models\\Submission::$assignment_id.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/RequestAiCheckAction.php",
+      "message": "Access to an undefined property Illuminate\\Database\\Eloquent\\Collection<(int|string), Journal\\Domain\\Models\\Assignment>|Journal\\Domain\\Models\\Assignment::$class_subject_id.",
+      "count": 2
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/RequestAiCheckAction.php",
+      "message": "Parameter $subjectId of method Journal\\Policies\\JournalPolicy::write() expects string, mixed given.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/RequestAiCheckAction.php",
+      "message": "Access to an undefined property Journal\\Domain\\Models\\Submission::$status.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/RequestAiCheckAction.php",
+      "message": "Cannot access property $value on mixed.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/RequestAiCheckAction.php",
+      "message": "Access to an undefined property Illuminate\\Database\\Eloquent\\Collection<(int|string), Journal\\Domain\\Models\\Assignment>|Journal\\Domain\\Models\\Assignment::$school_id.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/RequestAiCheckAction.php",
+      "message": "Parameter $scopeIds of method Platform\\Contracts\\SettingsPort::resolve() expects array<string, string>, array<string, mixed> given.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/RequestAiCheckAction.php",
+      "message": "Access to an undefined property Journal\\Domain\\Models\\Submission::$school_id.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/RequestAiCheckAction.php",
+      "message": "Parameter $schoolId of class Platform\\Contracts\\AuditRecord constructor expects string|null, mixed given.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Homework/RequestAiCheckAction.php",
+      "message": "Parameter $objectId of class Platform\\Contracts\\AuditRecord constructor expects string|null, int given.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Marks/CurrentMarkWriter.php",
+      "message": "Access to an undefined property Journal\\Domain\\Models\\Mark::$student_id.",
+      "count": 2
+    },
+    {
+      "file": "Modules/Journal/src/Application/Marks/CurrentMarkWriter.php",
+      "message": "Access to an undefined property Journal\\Domain\\Models\\Mark::$mark_kind.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Marks/CurrentMarkWriter.php",
+      "message": "Cannot access property $value on mixed.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Marks/CurrentMarkWriter.php",
+      "message": "Access to an undefined property Journal\\Domain\\Models\\Mark::$class_subject_id.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Marks/CurrentMarkWriter.php",
+      "message": "Parameter $subjectId of method Journal\\Policies\\JournalPolicy::write() expects string, mixed given.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Marks/CurrentMarkWriter.php",
+      "message": "Access to an undefined property Journal\\Domain\\Models\\Mark::$scale_id.",
+      "count": 1
+    },
+    {
+      "file": "Modules/Journal/src/Application/Marks/CurrentMarkWriter.php",
+      "message": "Parameter $scaleId of method Journal\\Application\\Marks\\MarkRules::correctionValue() expects string, mixed given.",
+      "count": 1
+    }
+  ]
+}

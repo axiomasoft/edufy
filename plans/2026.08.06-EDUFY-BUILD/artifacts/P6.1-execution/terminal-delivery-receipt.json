@@ -1,0 +1,61 @@
+{
+  "adapter_attestation": {
+    "canonical_command_sha256": "sha256:02e70af13deabbf348898e954a1b15b7de0efb4a923482a91bd483aa498e01f0",
+    "command_id": "task:plan-run",
+    "package": "task",
+    "version": "0.16.2"
+  },
+  "commit_sha": "b5457714a9553dea008048396cb205fb4d3f1e88",
+  "continuity": {
+    "evidence": [
+      "batch:dc6193c9f996e6e45b7f2d553b8423f070b1d8332b6f7fe7ba34c3493c0eed2f",
+      "loaded-inputs:reusable",
+      "cold-start-cost:0"
+    ],
+    "outcome": "waiting-owner",
+    "reason": "owner-wait",
+    "runnable": false,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "digests": {
+    "closure": null,
+    "handoff": "sha256:260f617ed2699240448d9aa53452e00227a5126f76e8d7383e518b54f407defd",
+    "plan": "sha256:ec823dfe74de7609ff1cd3cb2bbf1528184a62f098e8887ad3a8e16312d8ce83",
+    "state": "sha256:1162d3d796d18d0899f80837b79b2eb3d568a7542465a1198e959c2f54d20b84"
+  },
+  "journal": {
+    "command": "plan-run",
+    "line": 164,
+    "result": "closed-green",
+    "run_id": "34e00d29d02658bad2730c5e1a3f5232569fb7ef79ee846637edbba0bb9d8fda",
+    "sha256": "sha256:53b72ec0dbe72dba4795a22de388dcae586bab656859cbda6ed91d0090accde7"
+  },
+  "next_exact": "waiting: запрошенный solo P6.1 завершён; следующий самостоятельный item — task:plan-run 2026.08.06-EDUFY-BUILD P6.2",
+  "plan_id": "2026.08.06-EDUFY-BUILD",
+  "rationale": {
+    "open_risks": "Supplemental max PHPStan RED (95 диагностик в проверенных путях); чистый checkout чужой незакоммиченной P5-базы не проверялся. Чужой P13.1 lint error сохранён, новых ERROR 0.",
+    "remaining": "P6.2 — носители документов и задолженности, затем потребляющие процессы P6.3–P6.6 и инварианты P6.7. Они вне запрошенного solo P6.1."
+  },
+  "recommendation": "**Next:** waiting: запрошенный solo P6.1 завершён; следующий самостоятельный item — task:plan-run 2026.08.06-EDUFY-BUILD P6.2\n\n```session-continuity-decision/v1\n{\"outcome\": \"waiting-owner\", \"reason\": \"owner-wait\", \"evidence\": [\"batch:dc6193c9f996e6e45b7f2d553b8423f070b1d8332b6f7fe7ba34c3493c0eed2f\", \"loaded-inputs:reusable\", \"cold-start-cost:0\"], \"runnable\": false, \"schema_version\": \"session-continuity-decision/v1\"}\n```\n\n| Параметр | Значение |\n|:--|:--|\n| Batch | solo P6.2 |\n| Model | gpt-5.6-terra |\n| Thinking | high |\n| Context | waiting-owner |\n| Суть | Документы движения контингента по принятому P0.7; P6.1 уже закрыт. |\n\n**Native Codex command:**\n\n```bash\ncodex -C /home/vostrikov/projects/edufy -m gpt-5.6-terra -c 'model_reasoning_effort=\"high\"' -a never -s danger-full-access '$ task:plan-run 2026.08.06-EDUFY-BUILD P6.2'\n```",
+  "route": {
+    "batch": "solo P6.2",
+    "command": null,
+    "context": "waiting-owner",
+    "continuity": {
+      "evidence": [
+        "batch:dc6193c9f996e6e45b7f2d553b8423f070b1d8332b6f7fe7ba34c3493c0eed2f",
+        "loaded-inputs:reusable",
+        "cold-start-cost:0"
+      ],
+      "outcome": "waiting-owner",
+      "reason": "owner-wait",
+      "runnable": false,
+      "schema_version": "session-continuity-decision/v1"
+    },
+    "model": "gpt-5.6-terra",
+    "thinking": "high"
+  },
+  "schema_version": "terminal-delivery-receipt/v1",
+  "status": "🟢 Done",
+  "subject": "P6.1"
+}

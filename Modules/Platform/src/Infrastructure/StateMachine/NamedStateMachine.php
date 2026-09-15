@@ -84,20 +84,28 @@ final readonly class NamedStateMachine implements StateMachinePort
                 throw new LogicException('Guard отклонил переход.');
             }
 
-            if (($transition->policy)($actorId, $snapshot) !== true) {
+            if (($transition->policy)($actorId, $snapshot, $payload) !== true) {
                 throw new LogicException('Policy отклонила переход.');
             }
 
-            $this->runAction(action: $transition->action, arguments: [$snapshot, $payload]);
+            $target = $transition->target($snapshot, $payload);
+
+            $actionResult = $this->runAction(action: $transition->action, arguments: [$snapshot, $payload]);
+            $stateSubjectId = $carrier?->successorId === null
+                ? $subjectId
+                : ($carrier->successorId)($actionResult, $subjectId);
+            if (! is_string($stateSubjectId) || ! Str::isUuid($stateSubjectId)) {
+                throw new LogicException('State carrier successor must resolve to a UUID.');
+            }
             if ($carrier === null) {
-                $this->writeStatus(modelClass: $modelClass, subjectId: $subjectId, from: $currentStatus, to: $transition->to);
+                $this->writeStatus(modelClass: $modelClass, subjectId: $subjectId, from: $currentStatus, to: $target);
             } else {
-                $this->writeState(modelClass: $modelClass, subjectId: $subjectId, snapshot: $subject->getRawOriginal(), carrier: $carrier, target: $transition->to, payload: $payload);
+                $this->writeState(modelClass: $modelClass, subjectId: $stateSubjectId, snapshot: $subject->getRawOriginal(), carrier: $carrier, target: $target, payload: $payload, actionResult: $actionResult);
             }
 
-            $this->audit->write(new AuditRecord(action: $transition->name, actorId: $actorId, schoolId: $this->tenant->schoolId(), objectType: $subjectType, objectId: $subjectId, payload: ['from' => $currentStatus, 'to' => $transition->to]));
+            $this->audit->write(new AuditRecord(action: $transition->name, actorId: $actorId, schoolId: $this->tenant->schoolId(), objectType: $subjectType, objectId: $subjectId, payload: ['from' => $currentStatus, 'to' => $target]));
 
-            return $transition->to;
+            return $target;
         });
     }
 
@@ -138,10 +146,13 @@ final readonly class NamedStateMachine implements StateMachinePort
      * @param  array<string, mixed>  $snapshot
      * @param  array<string, mixed>  $payload
      */
-    private function writeState(string $modelClass, string $subjectId, array $snapshot, NamedStateCarrier $carrier, string $target, array $payload): void
+    private function writeState(string $modelClass, string $subjectId, array $snapshot, NamedStateCarrier $carrier, string $target, array $payload, mixed $actionResult): void
     {
         if ($carrier->changes === null) {
             $result = $modelClass::query()->whereKey($subjectId)->firstOrFail()->attributesToArray();
+            if ($carrier->verify !== null && ($carrier->verify)($actionResult, $result, $target)) {
+                return;
+            }
             if (($carrier->read)($result) !== $target) {
                 throw new LogicException('Owner Action did not reach the declared target.');
             }

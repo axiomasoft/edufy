@@ -94,7 +94,11 @@ Unit + integration + evals_l1 — обязательны до merge. E2E — pos
 
 30–40% времени фичи — на тесты; для consent/crisis/биллинга — 50%+. PR без тестов на domain-логику не ревьюится.
 
-## 9. Open questions
+## 9. Запуск PHP-тестов
+
+Используйте только существующий PostgreSQL test-лейн: сначала `make test-preflight`, затем `make test`.
 
 - Нагрузочный тест WS (100 одновременных сессий) — инструмент (k6 ws?) и стенд — спланировать до B2B-пилота
 - Браузерная матрица Edge AI (Chrome/Firefox/Edge/Safari 15+) — ручной прогон перед релизом или BrowserStack-бюджет
+
+## 10. Open questions

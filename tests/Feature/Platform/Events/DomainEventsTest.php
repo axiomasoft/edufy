@@ -28,6 +28,7 @@ use Platform\Infrastructure\Outbox\DomainEventDeliveryJob;
 use Platform\Infrastructure\Outbox\InboxDeduplicator;
 use Platform\Infrastructure\Outbox\OutboxRelay;
 use RuntimeException;
+use SchoolOrg\Domain\Models\School;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
@@ -71,6 +72,10 @@ final class DomainEventsTest extends TestCase
             documents: ['Platform' => ['phase' => $phase, 'events' => $events, 'handlers' => ['platform.first' => FirstConsumer::class, 'platform.second' => SecondConsumer::class]]],
             modules: [['name' => 'Platform', 'module_short' => 'platform']], previous: $previous,
         );
+        // Scoped services and the relay capture the registry in their constructors.
+        // Rebuild that graph whenever this fixture replaces the registry.
+        $this->app->forgetScopedInstances();
+        $this->app->forgetInstance(OutboxRelay::class);
         $this->app->instance(EventRegistry::class, $registry);
 
         return $registry;
@@ -92,6 +97,11 @@ final class DomainEventsTest extends TestCase
 
         return $school === null ? app(TenantContext::class)->runPlatform($operation)
             : app(TenantContext::class)->runForSchool(schoolId: $school, operation: $operation);
+    }
+
+    private function school(): string
+    {
+        return (string) School::factory()->create()->getKey();
     }
 
     private function row(FixtureEvent $event): DomainEventOutbox
@@ -129,7 +139,7 @@ final class DomainEventsTest extends TestCase
 
     public function test_crash_after_commit_without_callback_is_recovered_by_next_sweep_and_both_subscribers(): void
     {
-        $event = $this->publish((string) Str::uuid7());
+        $event = $this->publish($this->school());
         Queue::assertNothingPushed();
         self::assertSame('pending', $this->row($event)->status);
         self::assertSame(1, app(OutboxRelay::class)->sweep());
@@ -244,7 +254,7 @@ final class DomainEventsTest extends TestCase
 
     public function test_outbox_and_inbox_models_factories_round_trip_uuid7_casts_and_tenancy(): void
     {
-        $school = (string) Str::uuid7();
+        $school = $this->school();
         $row = app(TenantContext::class)->runForSchool(schoolId: $school, operation: fn () => DomainEventOutbox::factory()->create(['payload' => ['entity_id' => (string) Str::uuid7()]]));
         self::assertSame('7', $row->id[14]);
         self::assertIsArray($row->payload);
@@ -337,7 +347,7 @@ final class DomainEventsTest extends TestCase
     {
         $this->app->instance(FirstConsumer::class, new FirstConsumer(steal: true));
         $event = $this->publish();
-        $schoolEvent = $this->publish((string) Str::uuid7());
+        $schoolEvent = $this->publish($this->school());
         app(OutboxRelay::class)->sweep();
         $this->work();
         self::assertSame('pending', $this->row($event)->status);
@@ -431,15 +441,19 @@ final class DomainEventsTest extends TestCase
 
     public function test_machine_registry_contains_every_product_event(): void
     {
-        $this->app->forgetInstance(EventRegistry::class);
-        $registeredClasses = array_column(app(EventRegistry::class)->all(), 'class');
-        $document = json_decode(file_get_contents(base_path('Modules/Platform/resources/events-registry.json')), true, flags: JSON_THROW_ON_ERROR);
-        self::assertSame([], $document['events']);
-        foreach (glob(base_path('Modules/*/src/Domain/Events/*.php')) as $file) {
-            $source = file_get_contents($file);
-            self::assertSame(1, preg_match('/namespace\s+([^;]+);/', $source, $namespace));
-            $class = $namespace[1].'\\'.pathinfo($file, PATHINFO_FILENAME);
-            self::assertContains($class, $registeredClasses, 'Незарегистрированное событие: '.$file);
+        try {
+            $this->app->forgetInstance(EventRegistry::class);
+            $registeredClasses = array_column(app(EventRegistry::class)->all(), 'class');
+            $document = json_decode(file_get_contents(base_path('Modules/Platform/resources/events-registry.json')), true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame([], $document['events']);
+            foreach (glob(base_path('Modules/*/src/Domain/Events/*.php')) as $file) {
+                $source = file_get_contents($file);
+                self::assertSame(1, preg_match('/namespace\s+([^;]+);/', $source, $namespace));
+                $class = $namespace[1].'\\'.pathinfo($file, PATHINFO_FILENAME);
+                self::assertContains($class, $registeredClasses, 'Незарегистрированное событие: '.$file);
+            }
+        } finally {
+            $this->registry([$this->definition]);
         }
     }
 

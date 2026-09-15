@@ -4,6 +4,7 @@ namespace Tests\Feature\Platform;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Identity\Domain\Models\User;
 use Illuminate\Cache\ArrayStore;
 use Illuminate\Cache\Repository;
 use Illuminate\Database\Schema\Blueprint;
@@ -27,6 +28,7 @@ use Platform\Domain\Models\SetScopeLevel;
 use Platform\Domain\Models\SetValue;
 use Platform\Domain\Settings\SettingsScopeRegistry;
 use Platform\Infrastructure\Settings\SettingsCacheKey;
+use SchoolOrg\Domain\Models\School;
 use Tests\Feature\Platform\Fixtures\SchoolRecord;
 use Tests\TestCase;
 
@@ -38,12 +40,15 @@ final class PlatformCoreTest extends TestCase
 
     private string $schoolB;
 
+    private string $actor;
+
     protected function setUp(): void
     {
         parent::setUp();
         config(['cache.default' => 'array']);
-        $this->schoolA = (string) Str::uuid7();
-        $this->schoolB = (string) Str::uuid7();
+        $this->schoolA = (string) School::factory()->create()->getKey();
+        $this->schoolB = (string) School::factory()->create()->getKey();
+        $this->actor = (string) User::factory()->create()->getKey();
         $this->seed(SetScopeLevelsSeeder::class);
         Schema::create('fixture_school_records', function (Blueprint $table): void {
             $table->uuid('id')->primary();
@@ -240,7 +245,7 @@ final class PlatformCoreTest extends TestCase
         });
         $this->tenant()->runForSchool(schoolId: $this->schoolA, operation: function () use ($machine, &$called): void {
             $subject = SchoolRecord::query()->create(['school_id' => $this->schoolA]);
-            $actor = (string) Str::uuid7();
+            $actor = $this->actor;
             $this->assertSame('approved', $machine->fire(edge: 'fixture.approve', subjectType: 'fixture', subjectId: $subject->id, actorId: $actor));
             $this->assertTrue($called);
             $this->assertSame('approved', $subject->fresh()->status);
@@ -280,7 +285,7 @@ final class PlatformCoreTest extends TestCase
         $this->tenant()->runForSchool(schoolId: $this->schoolA, operation: function () use ($machine): void {
             $subject = SchoolRecord::query()->create(['school_id' => $this->schoolA]);
             try {
-                $machine->fire(edge: 'fixture.approve', subjectType: 'fixture', subjectId: $subject->id, actorId: (string) Str::uuid7());
+                $machine->fire(edge: 'fixture.approve', subjectType: 'fixture', subjectId: $subject->id, actorId: $this->actor);
                 $this->fail('action failure missing');
             } catch (LogicException) {
                 $this->assertSame('fixture', $subject->fresh()->name);
@@ -327,7 +332,7 @@ final class PlatformCoreTest extends TestCase
     public function test_sensitive_read_logs_before_returning_pii(): void
     {
         $this->tenant()->runForSchool(schoolId: $this->schoolA, operation: function (): void {
-            $actor = (string) Str::uuid7();
+            $actor = $this->actor;
             $result = app(AuditPort::class)->sensitiveRead(record: new AuditRecord(action: 'fixture.read', actorId: $actor, actorRole: 'teacher', panel: 'school', schoolId: $this->schoolA, accessKind: 'read', objectType: 'fixture_sensitive'), read: function (): string {
                 $this->assertSame(1, AuditLog::query()->where('access_kind', 'read')->count());
 
@@ -380,7 +385,7 @@ final class PlatformCoreTest extends TestCase
         $this->tenant()->runForSchool(schoolId: $this->schoolA, operation: function () use (&$called): void {
             DB::beginTransaction();
             try {
-                app(AuditPort::class)->sensitiveRead(record: new AuditRecord(action: 'fixture.read', actorId: (string) Str::uuid7(), actorRole: 'teacher', panel: 'school', schoolId: $this->schoolA, accessKind: 'read', objectType: 'fixture_sensitive'), read: function () use (&$called): void {
+                app(AuditPort::class)->sensitiveRead(record: new AuditRecord(action: 'fixture.read', actorId: $this->actor, actorRole: 'teacher', panel: 'school', schoolId: $this->schoolA, accessKind: 'read', objectType: 'fixture_sensitive'), read: function () use (&$called): void {
                     $called = true;
                 });
                 $this->fail('Rollbackable audit accepted');

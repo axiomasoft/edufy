@@ -16,7 +16,7 @@ interface EnrollmentService
         ?string $entryOrderId = null,
     ): EnrollmentData;
 
-    public function closeSchoolEpisode(string $enrollmentId, string $leftAt, string $exitBasis): void;
+    public function closeSchoolEpisode(string $enrollmentId, string $leftAt, string $exitBasis, ?string $exitOrderId = null): void;
 
     public function openSchoolEpisode(string $studentId, string $schoolId, string $educationForm, string $enrolledAt, string $entryBasis): string;
 
@@ -24,7 +24,7 @@ interface EnrollmentService
 
     public function closeClassEnrollment(string $classEnrollmentId, string $leftAt, string $leftReason): void;
 
-    public function openClassEnrollment(string $studentId, string $schoolId, string $classId, string $enrolledAt): string;
+    public function openClassEnrollment(string $studentId, string $schoolId, string $classId, string $enrolledAt, bool $conditionalPromotion = false): string;
 
     public function openLeaveEpisode(string $enrollmentId, string $startsAt, ?string $plannedUntil, string $actorId, ?string $reason = null): string;
 

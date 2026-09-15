@@ -13,4 +13,7 @@ interface JournalStudentReader
      * @return list<string>
      */
     public function enrolledAmong(array $studentIds, string $date, ?string $classId = null): array;
+
+    /** @return list<string> */
+    public function classIdsOverlapping(string $studentId, string $startsOn, string $endsOn): array;
 }

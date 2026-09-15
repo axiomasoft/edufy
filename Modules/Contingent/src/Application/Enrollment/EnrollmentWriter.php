@@ -12,6 +12,7 @@ use Contingent\Domain\Enums\EnrollmentEntryBasis;
 use Contingent\Domain\Enums\EnrollmentExitBasis;
 use Contingent\Domain\Enums\SchoolEnrollmentStatus;
 use Contingent\Domain\Models\EnrollmentLeave;
+use Contingent\Domain\Models\EnrollmentOrder;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
 use Contingent\Infrastructure\Enrollment\EnrollmentWriteGuard;
@@ -36,7 +37,7 @@ final readonly class EnrollmentWriter implements EnrollmentService
         return $this->activation->activate(studentId: $studentId, schoolId: $schoolId, educationForm: $educationForm, enrolledAt: $enrolledAt, actorId: $actorId, classId: $classId, entryOrderId: $entryOrderId);
     }
 
-    public function closeSchoolEpisode(string $enrollmentId, string $leftAt, string $exitBasis): void
+    public function closeSchoolEpisode(string $enrollmentId, string $leftAt, string $exitBasis, ?string $exitOrderId = null): void
     {
         $this->writes->assertOperation(__FUNCTION__);
         EnrollmentExitBasis::from($exitBasis);
@@ -45,7 +46,10 @@ final readonly class EnrollmentWriter implements EnrollmentService
         if ($row->status === SchoolEnrollmentStatus::Left || $leftAt < $row->enrolled_at->format('Y-m-d')) {
             throw new LogicException('Cannot close this school episode.');
         }
-        SchoolEnrollment::query()->whereKey($row->id)->update(['status' => 'left', 'left_at' => $leftAt, 'exit_basis' => $exitBasis]);
+        if ($exitOrderId !== null && ! EnrollmentOrder::query()->whereKey($exitOrderId)->where(column: 'school_id', operator: '=', value: $row->school_id)->exists()) {
+            throw new LogicException('Exit order must belong to the enrollment school.');
+        }
+        SchoolEnrollment::query()->whereKey($row->id)->update(['status' => 'left', 'left_at' => $leftAt, 'exit_basis' => $exitBasis, 'exit_order_id' => $exitOrderId]);
     }
 
     public function openSchoolEpisode(string $studentId, string $schoolId, string $educationForm, string $enrolledAt, string $entryBasis): string
@@ -88,7 +92,7 @@ final readonly class EnrollmentWriter implements EnrollmentService
         StudentEnrollment::query()->whereKey($row->id)->update(['is_active' => false, 'left_at' => $leftAt, 'left_reason' => $leftReason]);
     }
 
-    public function openClassEnrollment(string $studentId, string $schoolId, string $classId, string $enrolledAt): string
+    public function openClassEnrollment(string $studentId, string $schoolId, string $classId, string $enrolledAt, bool $conditionalPromotion = false): string
     {
         $this->writes->assertOperation(__FUNCTION__);
         $this->tenant->assertSchool($schoolId);
@@ -99,11 +103,21 @@ final readonly class EnrollmentWriter implements EnrollmentService
         }
         $this->lockPair(studentId: $studentId, schoolId: $schoolId);
         $episode = SchoolEnrollment::query()->where(column: 'student_id', operator: '=', value: $studentId)->whereIn(column: 'status', values: ['active', 'academic_leave'])->lockForUpdate()->firstOrFail();
+        if ($episode->status !== SchoolEnrollmentStatus::Active) {
+            throw new LogicException('Class enrollment requires an active school episode.');
+        }
         if ($enrolledAt < $episode->enrolled_at->format('Y-m-d') || StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: $studentId)->where(column: 'is_active', operator: '=', value: true)->exists()) {
             throw new LogicException('Class enrollment already open or predates the school episode.');
         }
 
-        return StudentEnrollment::query()->create(['student_id' => $studentId, 'school_id' => $schoolId, 'class_id' => $classId, 'enrolled_at' => $enrolledAt, 'is_active' => true])->id;
+        return StudentEnrollment::query()->create([
+            'student_id' => $studentId,
+            'school_id' => $schoolId,
+            'class_id' => $classId,
+            'enrolled_at' => $enrolledAt,
+            'is_active' => true,
+            'conditional_promotion' => $conditionalPromotion,
+        ])->id;
     }
 
     public function openLeaveEpisode(string $enrollmentId, string $startsAt, ?string $plannedUntil, string $actorId, ?string $reason = null): string

@@ -10,14 +10,25 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Journal\Database\Factories\SubmissionFactory;
 use Journal\Domain\Enums\SubmissionStatus;
+use Platform\Contracts\PersonalData;
 use Platform\Domain\Models\BelongsToSchool;
+use Platform\Infrastructure\StateMachine\HasStateMachine;
 
-#[\Platform\Contracts\PersonalData(subject: 'student_id')]
+/**
+ * @property string $id
+ * @property string $school_id
+ * @property string $student_id
+ * @property string $assignment_id
+ * @property string|null $mark_id
+ * @property string|null $reviewed_by
+ * @property SubmissionStatus $status
+ */
+#[PersonalData(subject: 'student_id')]
 #[Table(name: 'jrn_submissions')]
 final class Submission extends Model
 {
     /** @use HasFactory<SubmissionFactory> */
-    use BelongsToSchool, HasFactory, HasUuids;
+    use BelongsToSchool, HasFactory, HasStateMachine, HasUuids;
 
     protected $guarded = [];
 

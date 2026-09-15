@@ -1,0 +1,61 @@
+{
+  "adapter_attestation": {
+    "canonical_command_sha256": "sha256:a5e403c8afd89b75360c31ec3705267c2df5a4824c70b280c0596dcc44b417da",
+    "command_id": "task:plan-run",
+    "package": "task",
+    "version": "0.16.1"
+  },
+  "commit_sha": "82541abfc2e1ca8034087e11cf6683ef77d85c3c",
+  "continuity": {
+    "evidence": [
+      "batch:0000000000000000000000000000000000000000000000000000000000000000",
+      "loaded-inputs:reusable",
+      "cold-start-cost:0"
+    ],
+    "outcome": "continue-root",
+    "reason": "context-telemetry-unavailable",
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "digests": {
+    "closure": null,
+    "handoff": "sha256:fd72485fba4a92c592a6b4c4566d6bc22b426ac90d2174b8841c7974b085bdfe",
+    "plan": "sha256:ec823dfe74de7609ff1cd3cb2bbf1528184a62f098e8887ad3a8e16312d8ce83",
+    "state": "sha256:dc0f2323ade647a7e3d9513a0c4f39c0819fffa9e90243188f299415f4b7c726"
+  },
+  "journal": {
+    "command": "plan-run",
+    "line": 149,
+    "result": "closed-green",
+    "run_id": "77a363868de87e39dde45a731e335f06b97b358174820b9d14e67bbf7cd2c01d",
+    "sha256": "sha256:50a825f2af838b1a084279201191f0f57c16ee0f0c8a9fcaa93e7d8fd99d78c4"
+  },
+  "next_exact": "run-items: task:plan-run 2026.08.06-EDUFY-BUILD P5.4",
+  "plan_id": "2026.08.06-EDUFY-BUILD",
+  "rationale": {
+    "open_risks": "P5.4 handles irreversible deletion and must preserve legal holds, learning archives, and tenant isolation.",
+    "remaining": "P5.4 — retention/erasure registry and runner, protected tombstone and partition handling, and their acceptance evidence."
+  },
+  "recommendation": "**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P5.4\n\n| Параметр | Значение |\n|:--|:--|\n| Batch | solo |\n| Model | gpt-5.6-sol |\n| Model class | frontier |\n| Thinking | high |\n| Context | continue-root |\n| Суть | Реализовать retention и erasure без необратимой потери защищённых или активных данных. |\n\n```session-continuity-decision/v1\n{\"evidence\":[\"batch:0000000000000000000000000000000000000000000000000000000000000000\",\"loaded-inputs:reusable\",\"cold-start-cost:0\"],\"outcome\":\"continue-root\",\"reason\":\"context-telemetry-unavailable\",\"runnable\":true,\"schema_version\":\"session-continuity-decision/v1\"}\n```\n\n**Native Codex command:**\n\n```bash\ncodex -C /home/vostrikov/projects/edufy -m gpt-5.6-sol -c 'model_reasoning_effort=\"high\"' -a never -s danger-full-access '$ task:plan-run 2026.08.06-EDUFY-BUILD P5.4'\n```",
+  "route": {
+    "batch": "solo",
+    "command": null,
+    "context": "continue-root",
+    "continuity": {
+      "evidence": [
+        "batch:0000000000000000000000000000000000000000000000000000000000000000",
+        "loaded-inputs:reusable",
+        "cold-start-cost:0"
+      ],
+      "outcome": "continue-root",
+      "reason": "context-telemetry-unavailable",
+      "runnable": true,
+      "schema_version": "session-continuity-decision/v1"
+    },
+    "model": "gpt-5.6-sol",
+    "thinking": "high"
+  },
+  "schema_version": "terminal-delivery-receipt/v1",
+  "status": "🟢 Done",
+  "subject": "P5.3"
+}

@@ -29,8 +29,8 @@ it('Inv21 and Inv24 finalizes only after a human call, publishes an outbox event
         app(MarkWriter::class)->record(input: JournalFixture::input(fixture: $f, value: '4'), actorId: $f['teacher']->id);
         $finalizer = app(TermMarkFinalizer::class);
 
-        expect(fn () => $finalizer->finalize(studentId: $f['student']->id, termId: $f['term']->id, actorId: $f['teacher']->id))->toThrow(JournalException::class);
-        $result = $finalizer->finalize(studentId: $f['student']->id, termId: $f['term']->id, actorId: $f['teacher']->id, confirmed: true);
+        expect(fn () => $finalizer->finalize(studentId: $f['student']->id, termId: $f['term']->id, classSubjectIds: [$f['subject']->id], actorId: $f['teacher']->id))->toThrow(JournalException::class);
+        $result = $finalizer->finalize(studentId: $f['student']->id, termId: $f['term']->id, classSubjectIds: [$f['subject']->id], actorId: $f['teacher']->id, confirmed: true);
         $term = Mark::query()->findOrFail($result[$f['subject']->id]->id);
 
         expect($term->value)->toBe('4')->and($term->numeric_value)->toBe('4.00')
@@ -38,7 +38,7 @@ it('Inv21 and Inv24 finalizes only after a human call, publishes an outbox event
         app(MarkWriter::class)->record(input: new MarkInput(studentId: $f['student']->id, classSubjectId: $f['subject']->id, kind: 'current', value: '5', scaleId: $f['scale']->id, termId: $f['term']->id), actorId: $f['teacher']->id);
 
         expect(Mark::query()->findOrFail($term->id)->value)->toBe('4')
-            ->and(fn () => $finalizer->finalize(studentId: $f['student']->id, termId: $f['term']->id, actorId: $f['teacher']->id, confirmed: true))->toThrow(JournalException::class);
+            ->and(fn () => $finalizer->finalize(studentId: $f['student']->id, termId: $f['term']->id, classSubjectIds: [$f['subject']->id], actorId: $f['teacher']->id, confirmed: true))->toThrow(JournalException::class);
         $corrected = $finalizer->correct(markId: $term->id, value: '5', actorId: $f['teacher']->id);
 
         expect($corrected->rootId)->toBe($term->id)->and(Mark::query()->findOrFail($corrected->id)->value)->toBe('5');
@@ -48,7 +48,7 @@ it('Inv21 and Inv24 finalizes only after a human call, publishes an outbox event
 it('writes an explicit n/a terminal mark when there are no inputs', function (): void {
     $f = JournalFixture::make();
     JournalFixture::run(fixture: $f, operation: function () use ($f): void {
-        $result = app(TermMarkFinalizer::class)->finalize(studentId: $f['student']->id, termId: $f['term']->id, actorId: $f['teacher']->id, confirmed: true);
+        $result = app(TermMarkFinalizer::class)->finalize(studentId: $f['student']->id, termId: $f['term']->id, classSubjectIds: [$f['subject']->id], actorId: $f['teacher']->id, confirmed: true);
         $term = Mark::query()->findOrFail($result[$f['subject']->id]->id);
 
         expect($term->value)->toBe('н/а')->and($term->numeric_value)->toBeNull()->and($term->graded_by)->toBe($f['teacher']->id);
@@ -66,10 +66,10 @@ it('applies the configured retake rule at the class-subject scope', function ():
         }
         $settings = app(SettingsPort::class);
         $settings->put(key: 'jrn.retake_counting_rule', level: 'class_subject', scopeId: $f['subject']->id, value: 'latest_attempt');
-        expect(app(TermMarkFinalizer::class)->preview(studentId: $f['student']->id, termId: $f['term']->id, actorId: $f['teacher']->id)[$f['subject']->id]->value)->toBe('3');
+        expect(app(TermMarkFinalizer::class)->preview(studentId: $f['student']->id, termId: $f['term']->id, classSubjectIds: [$f['subject']->id], actorId: $f['teacher']->id)[$f['subject']->id]->value)->toBe('3');
         $settings->put(key: 'jrn.retake_counting_rule', level: 'class_subject', scopeId: $f['subject']->id, value: 'best_attempt');
-        expect(app(TermMarkFinalizer::class)->preview(studentId: $f['student']->id, termId: $f['term']->id, actorId: $f['teacher']->id)[$f['subject']->id]->value)->toBe('5');
+        expect(app(TermMarkFinalizer::class)->preview(studentId: $f['student']->id, termId: $f['term']->id, classSubjectIds: [$f['subject']->id], actorId: $f['teacher']->id)[$f['subject']->id]->value)->toBe('5');
         $settings->put(key: 'jrn.retake_counting_rule', level: 'class_subject', scopeId: $f['subject']->id, value: 'average_attempts');
-        expect(app(TermMarkFinalizer::class)->preview(studentId: $f['student']->id, termId: $f['term']->id, actorId: $f['teacher']->id)[$f['subject']->id]->value)->toBe('4');
+        expect(app(TermMarkFinalizer::class)->preview(studentId: $f['student']->id, termId: $f['term']->id, classSubjectIds: [$f['subject']->id], actorId: $f['teacher']->id)[$f['subject']->id]->value)->toBe('4');
     });
 });

@@ -5,13 +5,15 @@ declare(strict_types=1);
 namespace Timetable\Application;
 
 use Carbon\CarbonImmutable;
-use DateTimeInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Platform\Contracts\SettingsPort;
 use SchoolOrg\Domain\Models\ClassSubject;
 use SchoolOrg\Domain\Models\School;
+use Timetable\Contracts\LessonChangeInput;
+use Timetable\Contracts\SubstitutionInput;
+use Timetable\Contracts\TimetableEntryInput;
 use Timetable\Contracts\TimetableWriter as TimetableWriterContract;
 use Timetable\Domain\Invariants\SlotOverlap;
 use Timetable\Domain\Invariants\SlotOverlapPredicate;
@@ -25,20 +27,23 @@ final readonly class TimetableWriter implements TimetableWriterContract
         private SlotOverlapPredicate $overlaps,
     ) {}
 
-    public function createEntry(array $attributes): TimetableEntry
+    public function createEntry(TimetableEntryInput $input): string
     {
-        return DB::transaction(function () use ($attributes): TimetableEntry {
+        return DB::transaction(function () use ($input): string {
+            $attributes = $input->attributes;
             $this->lockSchool(attributes: $attributes);
             $this->rejectRetroactiveEntry(attributes: $attributes);
             $this->rejectOverlaps(attributes: $attributes);
 
-            return TimetableEntry::query()->create(attributes: $attributes);
+            return (string) TimetableEntry::query()->create(attributes: $attributes)->getKey();
         });
     }
 
-    public function updateEntry(TimetableEntry $entry, array $attributes): TimetableEntry
+    public function updateEntry(string $entryId, TimetableEntryInput $input): string
     {
-        return DB::transaction(function () use ($entry, $attributes): TimetableEntry {
+        return DB::transaction(function () use ($entryId, $input): string {
+            $entry = TimetableEntry::query()->lockForUpdate()->findOrFail($entryId);
+            $attributes = $input->attributes;
             $candidate = array_replace($entry->getAttributes(), $attributes);
             $this->lockSchool(attributes: $candidate);
             $this->rejectRetroactiveEntry(attributes: $candidate);
@@ -47,33 +52,29 @@ final readonly class TimetableWriter implements TimetableWriterContract
             $entry->fill($attributes);
             $entry->save();
 
-            return $entry;
+            return (string) $entry->getKey();
         });
     }
 
-    public function createLessonChange(array $attributes): LessonChange
+    public function createLessonChange(LessonChangeInput $input): string
     {
-        return DB::transaction(function () use ($attributes): LessonChange {
+        return DB::transaction(function () use ($input): string {
+            $attributes = $input->attributes;
             $this->lockSchool(attributes: $attributes);
             $this->rejectLessonChangeOverlap(attributes: $attributes);
 
-            return LessonChange::query()->create(attributes: $attributes);
+            return (string) LessonChange::query()->create(attributes: $attributes)->getKey();
         });
     }
 
-    public function cloneForSubstitution(
-        TimetableEntry $entry,
-        string $teacherId,
-        string $reason,
-        DateTimeInterface $validFrom,
-        ?DateTimeInterface $validTo,
-    ): TimetableEntry {
-        return DB::transaction(function () use ($entry, $teacherId, $reason, $validFrom, $validTo): TimetableEntry {
-            $entry = TimetableEntry::query()->lockForUpdate()->findOrFail($entry->id);
+    public function cloneForSubstitution(string $entryId, SubstitutionInput $input): string
+    {
+        return DB::transaction(function () use ($entryId, $input): string {
+            $entry = TimetableEntry::query()->lockForUpdate()->findOrFail($entryId);
             $schoolId = $this->stringAttribute(attributes: $entry->getAttributes(), key: 'school_id');
-            $replacementFrom = CarbonImmutable::instance($validFrom)->startOfDay();
+            $replacementFrom = CarbonImmutable::instance($input->validFrom)->startOfDay();
             $threshold = $this->settings->resolve(key: 'sch.absence_short_term_threshold_days', scopeIds: ['school' => $schoolId]);
-            $days = $replacementFrom->diffInDays(CarbonImmutable::instance($validTo ?? $validFrom)->startOfDay()) + 1;
+            $days = $replacementFrom->diffInDays(CarbonImmutable::instance($input->validTo ?? $input->validFrom)->startOfDay()) + 1;
 
             if (! is_int($threshold) || $days < $threshold) {
                 throw ValidationException::withMessages([
@@ -99,11 +100,11 @@ final readonly class TimetableWriter implements TimetableWriterContract
 
             $attributes = $entry->getAttributes();
             unset($attributes['id'], $attributes['created_at'], $attributes['updated_at']);
-            $attributes['teacher_id'] = $teacherId;
+            $attributes['teacher_id'] = $input->teacherId;
             $attributes['substitution_for_teacher_id'] = $substitutedTeacherId;
-            $attributes['substitution_reason'] = $reason;
+            $attributes['substitution_reason'] = $input->reason;
             $attributes['valid_from'] = $replacementFrom->toDateString();
-            $attributes['valid_to'] = $validTo === null ? null : CarbonImmutable::instance($validTo)->toDateString();
+            $attributes['valid_to'] = $input->validTo === null ? null : CarbonImmutable::instance($input->validTo)->toDateString();
 
             $this->lockSchool(attributes: $attributes);
             $this->rejectRetroactiveEntry(attributes: $attributes);
@@ -111,7 +112,7 @@ final readonly class TimetableWriter implements TimetableWriterContract
             $entry->update(['valid_to' => $replacementFrom->subDay()->toDateString()]);
             $this->rejectOverlaps(attributes: $attributes, ignoreEntryIds: [$entry->id]);
 
-            return TimetableEntry::query()->create(attributes: $attributes);
+            return (string) TimetableEntry::query()->create(attributes: $attributes)->getKey();
         });
     }
 
@@ -138,8 +139,8 @@ final readonly class TimetableWriter implements TimetableWriterContract
     }
 
     /**
-     * @param array<string, mixed> $attributes
-     * @param list<string> $ignoreEntryIds
+     * @param  array<string, mixed>  $attributes
+     * @param  list<string>  $ignoreEntryIds
      */
     private function rejectOverlaps(array $attributes, array $ignoreEntryIds = []): void
     {
@@ -228,8 +229,8 @@ final readonly class TimetableWriter implements TimetableWriterContract
     }
 
     /**
-     * @param array<string, mixed> $attributes
-     * @param list<string> $ignoreEntryIds
+     * @param  array<string, mixed>  $attributes
+     * @param  list<string>  $ignoreEntryIds
      */
     private function rejectEffectiveDayOverlaps(array $attributes, array $ignoreEntryIds = []): void
     {

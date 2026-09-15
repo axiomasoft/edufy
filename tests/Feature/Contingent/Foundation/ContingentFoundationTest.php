@@ -242,12 +242,11 @@ it('ContingentFoundation changes coordinator status only through a registered tr
         $expulsion->status = 'approved';
         expect(fn () => $expulsion->save())->toThrow(LogicException::class);
         $machines = app(StateMachinePort::class);
-        $machines->register(subjectType: 'vetting', modelClass: StaffVerification::class, edges: [new NamedTransition(name: 'vetting.start_prescreen', from: ['submitted'], to: 'prescreen', guard: fn () => true, policy: fn () => true, action: fn () => null)]);
-        $machines->register(subjectType: 'expulsion', modelClass: StudentExpulsion::class, edges: [new NamedTransition(name: 'expulsion.take_in_review', from: ['requested'], to: 'in_review', guard: fn () => true, policy: fn () => true, action: function () use ($machines, $verification): void {
+        $machines->register(subjectType: 'foundation_nested_expulsion', modelClass: StudentExpulsion::class, edges: [new NamedTransition(name: 'foundation.take_in_review', from: ['requested'], to: 'in_review', guard: fn () => true, policy: fn () => true, action: function () use ($machines, $verification): void {
             $machines->fire(edge: 'vetting.start_prescreen', subjectType: 'vetting', subjectId: $verification->id);
             throw new LogicException('inner action failed');
         })]);
-        expect(fn () => $machines->fire(edge: 'expulsion.take_in_review', subjectType: 'expulsion', subjectId: $expulsion->id))->toThrow(LogicException::class, 'inner action failed');
+        expect(fn () => $machines->fire(edge: 'foundation.take_in_review', subjectType: 'foundation_nested_expulsion', subjectId: $expulsion->id))->toThrow(LogicException::class, 'inner action failed');
         expect($expulsion->fresh()->status->value)->toBe('requested');
         expect($verification->fresh()->status->value)->toBe('submitted');
         expect(AuditLog::query()->count())->toBe(0);
@@ -255,11 +254,11 @@ it('ContingentFoundation changes coordinator status only through a registered tr
     });
 });
 
-it('ContingentFoundation declares eight processes and nine validated event envelopes with all route categories', function (): void {
+it('ContingentFoundation declares eight processes and ten validated event envelopes with all route categories', function (): void {
     expect(app(MachineRegistry::class)->topologies())->toHaveCount(8);
     $registry = json_decode(file_get_contents(base_path('Modules/Contingent/resources/events-registry.json')), true, flags: JSON_THROW_ON_ERROR);
     $events = array_filter($registry['events'], fn (array $event) => $event['name'] !== 'contingent.enrollment.activated');
-    expect($events)->toHaveCount(9);
+    expect($events)->toHaveCount(10);
     $routes = require base_path('Modules/Notifications/resources/event-routing.php');
     $school = School::factory()->create()->id;
     app(TenantContext::class)->runForSchool(schoolId: $school, operation: function () use ($events, $routes): void {

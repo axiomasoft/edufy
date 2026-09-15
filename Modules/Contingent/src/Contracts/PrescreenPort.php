@@ -1,0 +1,16 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Contingent\Contracts;
+
+interface PrescreenPort
+{
+    /**
+     * Invokes sockit.moderation.prescreen v1.2.
+     *
+     * @param  array<string, mixed>  $verification
+     * @return array{verdict?: 'allow'|'hold'|'reject', request_id?: string, case_id?: string, reasons?: list<string>, unconfigured?: bool}
+     */
+    public function start(array $verification): array;
+}

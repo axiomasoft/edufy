@@ -3,17 +3,22 @@
 namespace Notifications;
 
 use Contingent\Contracts\TransferNotifier;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
 use Notifications\Application\NotifyAction;
 use Notifications\Application\ResolvePreferencesAction;
+use Notifications\Application\Routing\EventRoutingRegistry;
 use Notifications\Contracts\NotificationBus;
 use Notifications\Contracts\PreferenceResolver;
 use Notifications\Domain\Enums\NotificationChannel;
 use Notifications\Domain\Models\Notification;
+use Notifications\Domain\Models\NotificationPreference;
 use Notifications\Infrastructure\Channels\InAppChannelDriver;
 use Notifications\Infrastructure\Channels\UnconfiguredChannelDriver;
+use Notifications\Infrastructure\Erasure\NotificationErasureHandler;
 use Notifications\Infrastructure\Lifecycle\NotificationRetentionPolicy;
 use Notifications\Infrastructure\Policy\ChannelAllowlist;
+use Notifications\Presentation\Console\SendDigestCommand;
 use Platform\Contracts\AuditPort;
 use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\SettingsPort;
@@ -26,6 +31,7 @@ final class NotificationsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(abstract: TransferNotifier::class, concrete: Infrastructure\TransferNotifier::class);
+        $this->app->singleton(EventRoutingRegistry::class, fn (): EventRoutingRegistry => new EventRoutingRegistry(routes: require dirname(__DIR__).'/resources/event-routing.php'));
         $this->app->bind(abstract: PreferenceResolver::class, concrete: ResolvePreferencesAction::class);
         $this->app->bind(NotificationBus::class, function (): NotifyAction {
             $drivers = [
@@ -49,7 +55,10 @@ final class NotificationsServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->app->make(DataLifecycleRegistry::class)->register(model: Notification::class, policy: NotificationRetentionPolicy::class);
-        $this->app->make(\Platform\Contracts\DataLifecycleRegistry::class)->registerErasure(contour: 'notifications', handler: \Notifications\Infrastructure\Erasure\NotificationErasureHandler::class, models: [\Notifications\Domain\Models\Notification::class, \Notifications\Domain\Models\NotificationPreference::class], retentionBasis: 'DP-08 §2.3: каркас учётной записи и доказательства явной заявки на удаление.');
+        $this->commands(commands: [SendDigestCommand::class]);
+        $this->app->make(Schedule::class)->command('notifications:send-digest')->everyMinute()->withoutOverlapping();
+
+        $this->app->make(DataLifecycleRegistry::class)->registerErasure(contour: 'notifications', handler: NotificationErasureHandler::class, models: [Notification::class, NotificationPreference::class], retentionBasis: 'DP-08 §2.3: каркас учётной записи и доказательства явной заявки на удаление.');
         $modulePath = dirname(__DIR__);
 
         if (is_file($modulePath.'/routes.php')) {

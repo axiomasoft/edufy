@@ -77,6 +77,12 @@ final class EnrollmentWriteGuard
             if ($class === NamedStateMachine::class && $method === 'runAction') {
                 $action = true;
             }
+            if ($class === NamedStateMachine::class && $method === 'writeStatus') {
+                $edge = $this->edgeFromMachineFrame();
+                if ($edge !== null && in_array($edge, ['leave.grant', 'leave.return'], true)) {
+                    return;
+                }
+            }
             // Stop at the nearest engine invocation: an inner Guard cannot inherit the outer Action.
             if ($class === NamedStateMachine::class && in_array($method, ['fire', 'create'], true)) {
                 $edge = $frame['args'][0] ?? null;
@@ -88,5 +94,16 @@ final class EnrollmentWriteGuard
             }
         }
         throw new LogicException('enrollment-write-outside-named-edge');
+    }
+
+    private function edgeFromMachineFrame(): ?string
+    {
+        foreach (debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT) as $frame) {
+            if (($frame['class'] ?? null) === NamedStateMachine::class && ($frame['function'] ?? null) === 'fire') {
+                return is_string($frame['args'][0] ?? null) ? $frame['args'][0] : null;
+            }
+        }
+
+        return null;
     }
 }

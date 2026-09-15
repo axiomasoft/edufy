@@ -11,4 +11,10 @@ interface ParentRelationshipReader
      * @return list<string>
      */
     public function childrenAmong(string $parentId, array $studentIds): array;
+
+    /**
+     * @param  list<string>  $studentIds
+     * @return array<string, list<string>> student ID => parent IDs
+     */
+    public function parentsForStudents(array $studentIds): array;
 }

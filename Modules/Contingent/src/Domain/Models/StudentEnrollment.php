@@ -18,6 +18,7 @@ use Platform\Domain\Models\BelongsToSchool;
  * @property string $id
  * @property string $school_id
  * @property string $student_id
+ * @property bool $conditional_promotion
  * @property bool $is_active
  * @property Carbon $enrolled_at
  */
@@ -32,7 +33,7 @@ final class StudentEnrollment extends Model
 
     protected function casts(): array
     {
-        return ['enrolled_at' => 'date', 'left_at' => 'date', 'left_reason' => ClassEnrollmentLeftReason::class, 'is_active' => 'boolean'];
+        return ['enrolled_at' => 'date', 'left_at' => 'date', 'left_reason' => ClassEnrollmentLeftReason::class, 'is_active' => 'boolean', 'conditional_promotion' => 'boolean'];
     }
 
     protected static function newFactory(): StudentEnrollmentFactory

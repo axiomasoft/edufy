@@ -6,6 +6,8 @@ namespace SchoolOrg\Infrastructure;
 
 use SchoolOrg\Contracts\JournalSubjectData;
 use SchoolOrg\Contracts\JournalSubjectReader as Reader;
+use SchoolOrg\Contracts\JournalTermData;
+use SchoolOrg\Contracts\JournalTermResolution;
 use SchoolOrg\Domain\Models\AcademicTerm;
 use SchoolOrg\Domain\Models\ClassGroup;
 use SchoolOrg\Domain\Models\ClassGroupMember;
@@ -19,7 +21,18 @@ final readonly class JournalSubjectReader implements Reader
         $result = [];
         foreach (array_chunk(array_values(array_unique($ids)), 200) as $batch) {
             foreach (ClassSubject::query()->whereIn(column: 'id', values: $batch)->get() as $row) {
-                $result[$row->id] = new JournalSubjectData(schoolId: $row->school_id, classId: $row->class_id, groupId: $row->group_id, teacherId: $row->teacher_id, scaleId: $row->scale_id);
+                $owner = $row->class_id === null
+                    ? ClassGroup::query()->findOrFail($row->group_id)
+                    : SchoolClass::query()->findOrFail($row->class_id);
+                $result[$row->id] = new JournalSubjectData(
+                    schoolId: $row->school_id,
+                    classId: $row->class_id,
+                    groupId: $row->group_id,
+                    teacherId: $row->teacher_id,
+                    scaleId: $row->scale_id,
+                    academicYearId: $owner->academic_year_id,
+                    grade: $owner instanceof SchoolClass ? $owner->grade : null,
+                );
             }
         }
 
@@ -80,20 +93,53 @@ final readonly class JournalSubjectReader implements Reader
 
     public function termPeriod(string $termId): array
     {
-        $term = AcademicTerm::query()->find($termId);
+        $term = $this->term(termId: $termId);
 
         if ($term === null) {
             return [];
         }
 
-        return ['startsOn' => $term->starts_on->toDateString(), 'endsOn' => $term->ends_on->toDateString()];
+        return ['startsOn' => $term->startsOn, 'endsOn' => $term->endsOn];
     }
 
-    public function termContains(string $termId, string $subjectId, string $date): bool
+    public function term(string $termId): ?JournalTermData
     {
-        $subject = ClassSubject::query()->findOrFail($subjectId);
-        $year = $subject->class_id !== null ? SchoolClass::query()->findOrFail($subject->class_id)->academic_year_id : ClassGroup::query()->findOrFail($subject->group_id)->academic_year_id;
+        $term = AcademicTerm::query()->find($termId);
 
-        return AcademicTerm::query()->whereKey($termId)->where(column: 'academic_year_id', operator: '=', value: $year)->where(column: 'starts_on', operator: '<=', value: $date)->where(column: 'ends_on', operator: '>=', value: $date)->exists();
+        return $term === null ? null : $this->termData(term: $term);
+    }
+
+    public function resolveTerms(string $subjectId, string $date): JournalTermResolution
+    {
+        $subject = $this->subjects(ids: [$subjectId])[$subjectId] ?? null;
+        if ($subject === null) {
+            return new JournalTermResolution(terms: []);
+        }
+        $terms = AcademicTerm::query()
+            ->where(column: 'school_id', operator: '=', value: $subject->schoolId)
+            ->where(column: 'academic_year_id', operator: '=', value: $subject->academicYearId)
+            ->where(column: 'starts_on', operator: '<=', value: $date)
+            ->where(column: 'ends_on', operator: '>=', value: $date)
+            ->when($subject->grade !== null, fn ($query) => $query->whereRaw(
+                sql: 'COALESCE(grade_from, ?) <= ? AND COALESCE(grade_to, ?) >= ?',
+                bindings: [-32768, $subject->grade, 32767, $subject->grade],
+            ))
+            ->orderBy('id')
+            ->get();
+
+        return new JournalTermResolution(terms: $terms->map(fn (AcademicTerm $term): JournalTermData => $this->termData(term: $term))->all());
+    }
+
+    private function termData(AcademicTerm $term): JournalTermData
+    {
+        return new JournalTermData(
+            id: $term->id,
+            schoolId: $term->school_id,
+            academicYearId: $term->academic_year_id,
+            startsOn: $term->starts_on->toDateString(),
+            endsOn: $term->ends_on->toDateString(),
+            gradeFrom: $term->grade_from,
+            gradeTo: $term->grade_to,
+        );
     }
 }

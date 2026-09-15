@@ -25,6 +25,7 @@ $definitions = [
     ['key' => 'ai.recommendation_frequency', 'category' => 'ai', 'value_type' => 'enum', 'default_value' => 'monthly', 'scope_levels' => ['school', 'user'], 'constraints' => ['enum' => ['weekly', 'monthly', 'on_demand']]],
     ['key' => 'ai.report_dictation_enabled', 'category' => 'ai', 'value_type' => 'bool', 'default_value' => true, 'scope_levels' => ['school'], 'constraints' => null],
     ['key' => 'ai.task_running_timeout_minutes', 'category' => 'ai', 'value_type' => 'int', 'default_value' => 10, 'scope_levels' => ['school'], 'constraints' => ['min' => 1, 'max' => 120]],
+    ['key' => 'ai.vetting_prescreen_hold_timeout_minutes', 'category' => 'ai', 'value_type' => 'int', 'default_value' => 60, 'scope_levels' => ['school'], 'constraints' => ['min' => 1, 'max' => 10080]],
     ['key' => 'ai.summary_review_window_hours', 'category' => 'ai', 'value_type' => 'int', 'default_value' => 2, 'scope_levels' => ['school'], 'constraints' => ['min' => 0, 'max' => 24]],
     ['key' => 'ai.crisis_escalation_sla_minutes', 'category' => 'ai', 'value_type' => 'int', 'default_value' => 5, 'scope_levels' => ['school'], 'constraints' => ['max' => 15]],
     ['key' => 'ai.lsn_events_retention_days', 'category' => 'ai', 'value_type' => 'int', 'default_value' => 90, 'scope_levels' => [], 'constraints' => ['min' => 0, 'max' => 365]],

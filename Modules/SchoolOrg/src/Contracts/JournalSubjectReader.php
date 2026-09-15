@@ -26,5 +26,11 @@ interface JournalSubjectReader
     /** @return array{startsOn: string, endsOn: string} */
     public function termPeriod(string $termId): array;
 
-    public function termContains(string $termId, string $subjectId, string $date): bool;
+    public function term(string $termId): ?JournalTermData;
+
+    /**
+     * Resolve every period applicable to a teaching on an assessment date.
+     * Callers must reject zero or multiple matches instead of choosing one.
+     */
+    public function resolveTerms(string $subjectId, string $date): JournalTermResolution;
 }

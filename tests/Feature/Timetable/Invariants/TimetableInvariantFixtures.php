@@ -14,6 +14,8 @@ use SchoolOrg\Domain\Models\SchoolClass;
 use Timetable\Domain\Models\BellSchedule;
 use Timetable\Domain\Models\Period;
 
+require_once dirname(__DIR__).'/TimetableWriterTestAdapter.php';
+
 /** @return array{class: SchoolClass, period: Period, room: Room, subject: ClassSubject} */
 function invariantFixtures(School $school, ?string $teacherId): array
 {
@@ -55,7 +57,7 @@ function invariantEntryAttributes(array $fixtures, School $school, Period $perio
         'substitution_for_teacher_id' => null,
         'substitution_reason' => null,
         'week_parity' => 'any',
-        'valid_from' => now()->toDateString(),
+        'valid_from' => now($school->timezone)->toDateString(),
         'valid_to' => null,
     ];
 }

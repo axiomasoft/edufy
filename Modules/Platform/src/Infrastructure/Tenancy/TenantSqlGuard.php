@@ -100,6 +100,17 @@ final class TenantSqlGuard
                 }
             }
 
+            // Operational invariant detectors are read-only, platform-owned audits.
+            // They deliberately inspect all schools to return violating rows, not a
+            // tenant-filtered green boolean; no write capability is delegated.
+            if (app(TenantContext::class)->isPlatform() && preg_match('/^\s*select\b/i', $sql)) {
+                foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
+                    if (str_starts_with($frame['class'] ?? '', 'Contingent\\Domain\\Detectors\\')) {
+                        continue 2;
+                    }
+                }
+            }
+
             if ($table === 'idt_student_transfers') {
                 $this->checkTransfer(sql: $sql, bindings: $bindings);
 
@@ -135,6 +146,17 @@ final class TenantSqlGuard
                 }
 
                 continue;
+            }
+
+            // FSM-20 may reuse only its own applicant's approved fact from a
+            // different school. The reader owns the fixed, non-mutating query;
+            // no general cross-school model access is granted.
+            foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
+                if (($frame['class'] ?? '') === 'Contingent\\Infrastructure\\Vetting\\ApprovedVettingReader'
+                    && ($frame['function'] ?? '') === 'forApplicantOutsideSchool'
+                    && in_array($table, ['idt_staff_verifications', 'idt_school_staff'], true)) {
+                    continue 2;
+                }
             }
 
             // Каталог контекстов Identity: фиксированная проекция school_id для данного

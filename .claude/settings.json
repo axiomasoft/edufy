@@ -67,5 +67,6 @@
       }
     ]
   },
-  "autoMemoryEnabled": false
+  "autoMemoryEnabled": false,
+  "plansDirectory": "plans"
 }

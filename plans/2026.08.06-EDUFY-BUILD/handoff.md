@@ -1,25 +1,25 @@
-# HANDOFF — 2026-09-14 — after P6.4
+# HANDOFF — 2026-09-15 — after P16.1
 
-**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P6.5
-
-```session-continuity-decision/v1
-{"outcome": "continue-root", "reason": "authorized-scope-complete", "evidence": ["batch:0cad528e386311f8c324ba469d67575cc61f1595ad4a1dc1b3a7513e48c5ded9", "loaded-inputs:reusable", "cold-start-cost:0", "lifecycle:scope-complete", "checkpoint:artifacts/P6.4-execution/completed-checkpoint.json"], "runnable": true, "schema_version": "session-continuity-decision/v1"}
-```
+**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P16.2
 
 | Параметр | Значение |
 |:--|:--|
-| Batch | solo: P6.5 |
+| Batch | solo: P16.2 |
 | Model | gpt-5.6-terra |
 | Thinking | high |
 | Context | continue-root |
-| Суть | P6.4 закрыт GREEN; следующий пункт — FSM-08/09/10. |
+| Суть | B04/B05/B06/A06: effective day и атомарная длительная замена расписания. |
 
-**Done:** P6.4 — девять рёбер transfer и audit-only relocation, Feature 282/1579 GREEN.
+```session-continuity-decision/v1
+{"evidence":["batch:sha256:20357561a81aebecc6066b8f4de32a74b97fb35194748e551a26d8d74c4ac1bd","loaded-inputs:reusable","cold-start-cost:0","lifecycle:scope-complete","checkpoint:P16.1:journal-line-190"],"outcome":"continue-root","reason":"authorized-scope-complete","runnable":true,"schema_version":"session-continuity-decision/v1"}
+```
 
-**Remaining:** P6.5–P6.7; исполнение судеб в P7/P10. Текущий scope P6.4 завершён, P6.5 не запускался.
+**Done:** P16.1 закрыт: период Journal стал однозначным owner-решением, finalization использует полный явный subject scope, а year/exam имеют typed academic-year context. Целевые Journal/Promotion проверки: 138 passed, 528 assertions.
 
-**Open risks:** Arch: прежние 8 tenant-замечаний; Deptrac: прежние forbidden pairs (90→92 usages). Физическая доставка P5 push/email/SMS не проверялась. Plan-lint сохраняет унаследованные нарушения P13.1, P6.2/P6.3 Completion write-site и предупреждения P0.
+**Remaining:** P16.2 — следующий готовый независимый срез. Глобальные PHPStan/Deptrac остаются долговым baseline для P16.12/P16.13/P16.16.
 
-**Sources of truth:** phases/P6/P6.4.state.md · artifacts/P6.4-execution/report.md · artifacts/P6.4-execution/continuity.json · journal.jsonl.
+**Sources of truth:** plan.md Routing; phases/P16/P16.1.md; phases/P16/P16.1.state.md; artifacts/P16.1/verification.md; journal.jsonl; bundles/P16.2.json.
 
-**Workarounds/Deferred/Open questions:** deferred: P6.5–P6.7, P7/P10; open_questions: приватность до завершения перевода по DP-12 §6 (P0.12/P10).
+**Open risks:** PHPStan: 1,889 file errors; Deptrac: 117 violations and 80 uncovered. P16.1 не создавал commit, поскольку общий worktree уже содержал чужие изменения в пересекающихся Journal/Homework-файлах.
+
+**Workarounds/Deferred/Open questions:** P16.2 запускается только по отдельному owner invocation и заново захватывает route/context evidence. Никаких rules/allowlist/suppression/baseline изменений P16.1 не делал.

@@ -29,7 +29,7 @@ CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-09-14 10:00:00', 'UTC')
 if (($argv[1] ?? '') === 'worker') {
     app(TenantContext::class)->runForSchool(schoolId: $argv[2], operation: function () use ($argv): void {
         try {
-            app(TermMarkFinalizer::class)->finalize(studentId: $argv[3], termId: $argv[4], actorId: $argv[5], confirmed: true);
+            app(TermMarkFinalizer::class)->finalize(studentId: $argv[3], termId: $argv[4], classSubjectIds: [$argv[6]], actorId: $argv[5], confirmed: true);
             echo json_encode(['status' => 'finalized'], JSON_THROW_ON_ERROR).PHP_EOL;
         } catch (Throwable) {
             echo json_encode(['status' => 'rejected'], JSON_THROW_ON_ERROR).PHP_EOL;
@@ -59,7 +59,7 @@ $workers = [];
 try {
     foreach (['A', 'B'] as $_) {
         $pipes = [];
-        $process = proc_open([PHP_BINARY, __FILE__, 'worker', $fixture['school']->id, $fixture['student']->id, $fixture['term']->id, $fixture['teacher']->id], [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $root);
+        $process = proc_open([PHP_BINARY, __FILE__, 'worker', $fixture['school']->id, $fixture['student']->id, $fixture['term']->id, $fixture['teacher']->id, $fixture['subject']->id], [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $root);
         if (! is_resource($process)) {
             throw new RuntimeException('Cannot start independent worker.');
         }

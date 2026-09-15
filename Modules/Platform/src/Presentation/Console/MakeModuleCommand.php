@@ -61,6 +61,7 @@ final class MakeModuleCommand extends Command
     private function registerAutoload(string $name): void
     {
         $composerPath = base_path(path: 'composer.json');
+        /** @var array{autoload: array{psr-4: array<string, string>}} $composer */
         $composer = json_decode(
             json: $this->files->get(path: $composerPath),
             associative: true,

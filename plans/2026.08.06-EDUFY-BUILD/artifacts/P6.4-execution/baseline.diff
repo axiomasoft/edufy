@@ -1,0 +1,1793 @@
+diff --git a/.agents/skills/ecosystem-mcp/SKILL.md b/.agents/skills/ecosystem-mcp/SKILL.md
+index 6b50f25..35c9c2c 100644
+--- a/.agents/skills/ecosystem-mcp/SKILL.md
++++ b/.agents/skills/ecosystem-mcp/SKILL.md
+@@ -1,6 +1,6 @@
+ ---
+ name: ecosystem-mcp
+-description: Что за MCP-инструменты доступны в этом проекте (agent-memory = общая память/контекст экосистемы, serena = граф кода проекта), когда их вызывать, с какими проектами экосистемы academici он связан и как чинить связь при сбое. Используй при работе в любом проекте экосистемы — особенно когда нужно поднять контекст прошлых решений, навигировать по коду или диагностировать пропавшую память/граф.
++description: "Use to recall ecosystem decisions, choose memory/code-graph MCP tools, or diagnose missing project connections."
+ ---
+ 
+ # Экосистема academici — MCP-инструменты этого проекта
+diff --git a/.agents/skills/ecosystem-setup/SKILL.md b/.agents/skills/ecosystem-setup/SKILL.md
+index 94d1fa4..737aa5d 100644
+--- a/.agents/skills/ecosystem-setup/SKILL.md
++++ b/.agents/skills/ecosystem-setup/SKILL.md
+@@ -1,6 +1,6 @@
+ ---
+ name: ecosystem-setup
+-description: "Как настраивать/перенастраивать ЭТОТ проект экосистемы academici — дерево решений тулинга (скиллы, плагины, память, namespaces, окружение, граф) с условными ветками. Используй, когда нужно подключить/изменить набор скиллов или плагинов, поменять память/namespaces, добавить роль, перераскатать артефакты или диагностировать связь. Главное правило: подбирай ОПТИМАЛЬНЫЙ набор под стек проекта, не «всё подряд»; неочевидно — спроси пользователя."
++description: "Use when changing project skills, plugins, memory scopes, roles, or environment connections in this ecosystem."
+ ---
+ 
+ # Настройка проекта `edufy` (узел academici)
+diff --git a/.claude/.maind-feature-log.last b/.claude/.maind-feature-log.last
+index 48cd98c..c2bf6c4 100644
+--- a/.claude/.maind-feature-log.last
++++ b/.claude/.maind-feature-log.last
+@@ -1 +1 @@
+-efa64de
+\ No newline at end of file
++b545771
+\ No newline at end of file
+diff --git a/.claude/agent-pack.lock.json b/.claude/agent-pack.lock.json
+index b3d1f75..598b95e 100644
+--- a/.claude/agent-pack.lock.json
++++ b/.claude/agent-pack.lock.json
+@@ -111,7 +111,7 @@
+           "src": "hooks/review-gate.sh",
+           "target": ".claude/hooks/review-gate.sh",
+           "kind": "verbatim",
+-          "base_sha256": "ec7d117087ac63586adc9c3430434fb8a32831c1e92cee263a78ec12a16e5603",
++          "base_sha256": "c0d78e9502efafa8071dc239f945bbc9654dd7776bc30f85f5ada2002a79f787",
+           "local_modified": false,
+           "user_owned": false
+         },
+diff --git a/.claude/hooks/review-gate.sh b/.claude/hooks/review-gate.sh
+index 941fc75..b277eb8 100755
+--- a/.claude/hooks/review-gate.sh
++++ b/.claude/hooks/review-gate.sh
+@@ -6,37 +6,21 @@
+ # Edit-policy: generated-core — НЕ редактируй; расширяй через extension-point
+ # Extension-points: .claude/rules/edufy-reviewer-overrides.md
+ # Upgrade: harness agent-packs upgrade --pack backend-laravel --target .
+-# review-gate — SubagentStop-гейт качества для memster.
+ #
+-# Когда субагент завершается, гоняем лёгкую статическую проверку (по умолчанию
+-# pint --test) и в зависимости от режима: тихо пропускаем / предупреждаем /
+-# блокируем завершение, чтобы агент починил.
+ #
+-# Адаптация harness review-gate (Stage B, off|warn|strict) под memster:
+-# phpstan в проекте НЕ установлен, поэтому дефолтная проверка — только Pint.
+ #
+-# Конфиг: .claude/review-gate.env.ini
+-#   REVIEW_GATE_MODE = off | warn | strict   (по умолчанию warn)
+-#   REVIEW_GATE_CMD  = команда проверки       (по умолчанию vendor/bin/pint --parallel --test -q)
+ #
+-# Семантика (только exit-коды, без хрупких JSON-полей):
+-#   off    → exit 0 всегда.
+-#   warn   → проверка упала: advisory в stderr, exit 0 (не блокирует).
+-#   strict → проверка упала: причина в stderr, exit 2 (блок → агент чинит).
+-# Защита от петли: если stop_hook_active=true (агент уже продолжен этим хуком) — exit 0.
+ 
+ set -uo pipefail
+ 
+ PROJECT_DIR="${CLAUDE_PROJECT_DIR:-$(pwd)}"
+ cd "$PROJECT_DIR" 2>/dev/null || exit 0
+ 
+-# stdin несёт JSON SubagentStop. Без jq: грепаем флаг защиты от петли.
+ STDIN="$(cat 2>/dev/null || true)"
+ if printf '%s' "$STDIN" | grep -Eq '"stop_hook_active"[[:space:]]*:[[:space:]]*true'; then
+   exit 0
+ fi
+ 
+-# --- конфиг -----------------------------------------------------------------
+ MODE="warn"
+ CMD="vendor/bin/pint --parallel --test -q"
+ CFG="$PROJECT_DIR/.claude/review-gate.env.ini"
+@@ -53,8 +37,6 @@ fi
+ 
+ [[ "$MODE" == "off" ]] && exit 0
+ 
+-# Нет инструмента — не наказываем, тихо выходим (универсально по стекам:
+-# путь vendor/bin/* | bin/* проверяем на исполняемость, bare-команду — на PATH).
+ FIRST_BIN="$(printf '%s' "$CMD" | awk '{print $1}')"
+ if [[ "$FIRST_BIN" == */* ]]; then
+   [[ -x "$PROJECT_DIR/$FIRST_BIN" || -x "$FIRST_BIN" ]] || exit 0
+@@ -62,12 +44,10 @@ else
+   command -v "$FIRST_BIN" >/dev/null 2>&1 || exit 0
+ fi
+ 
+-# --- проверка ---------------------------------------------------------------
+ OUT="$(bash -c "$CMD" 2>&1)"
+ RC=$?
+ [[ $RC -eq 0 ]] && exit 0
+ 
+-# Срезаем вывод, чтобы не топить транскрипт.
+ TRIM="$(printf '%s' "$OUT" | tail -n 40)"
+ 
+ if [[ "$MODE" == "strict" ]]; then
+@@ -75,6 +55,5 @@ if [[ "$MODE" == "strict" ]]; then
+   exit 2
+ fi
+ 
+-# warn (дефолт): advisory, не блокируем.
+ printf 'review-gate (warn): проверка качества упала (не блокирую).\n$ %s\n%s\n' "$CMD" "$TRIM" >&2
+ exit 0
+diff --git a/.claude/settings.json b/.claude/settings.json
+index 973fa23..3a6998b 100644
+--- a/.claude/settings.json
++++ b/.claude/settings.json
+@@ -67,5 +67,6 @@
+       }
+     ]
+   },
+-  "autoMemoryEnabled": false
++  "autoMemoryEnabled": false,
++  "plansDirectory": "plans"
+ }
+diff --git a/.swissknife.json b/.swissknife.json
+index 9135b91..c50f693 100644
+--- a/.swissknife.json
++++ b/.swissknife.json
+@@ -2,15 +2,12 @@
+   "$schema": "https://raw.githubusercontent.com/academici/swissknifeman/main/packages/skiller/schema/swissknife.schema.json",
+   "_comment": "Набор native marketplace-плагинов Swissknifeman. Claude подключается через skiller; Codex устанавливает этот plugins-набор командой codex plugin add из marketplace. providers.selection.codex.enabled=false отключает только skiller project-contained проекции, чтобы .agents/plugins/bundles и skill links не возвращались. Native Codex plugins включены штатным CLI.",
+   "plugins": [
+-    "architect",
+     "core",
+-    "devops",
+     "laravel-auth",
+     "laravel-data-layer",
+     "laravel-testing",
+     "php",
+     "quality",
+-    "system",
+     "task"
+   ],
+   "providers": {
+@@ -19,7 +16,7 @@
+         "enabled": true
+       },
+       "codex": {
+-        "enabled": false
++        "enabled": true
+       }
+     },
+     "contract_version": "1.0.0"
+diff --git a/CLAUDE.md b/CLAUDE.md
+index f62f464..4f7e24c 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -3,20 +3,20 @@ # Swissknifeman: хаб скиллов
+ 
+ <!-- Сгенерировано scripts/generate-hub.sh из реестра swissknifeman. -->
+ <!-- НЕ редактируйте вручную: перегенерация затрёт правки. -->
+-<!-- swissknifeman:registry sha=e20d62d9d3bc skills=231 -->
++<!-- swissknifeman:registry sha=b4d6d25e2758 skills=232 -->
+ 
+ ## Приоритет источников правил
+ 
+-1. Проектные правила и скиллы (`.ai/guidelines/`, `.ai/skills/`, корневые инструкции проекта) — высший приоритет.
++1. Проектные правила и скиллы (`.ai/guidelines/`, `.ai/skills/`, корневые инструкции проекта) задают локальные соглашения.
+ 2. Скиллы swissknifeman (нативный листинг скиллов клиента) — архитектура, структура, практики, процессы. Если в проект добавят Laravel Boost, его версионно-специфичные скиллы приоритетнее пересекающихся.
+ 
+-Конфликт правил: побеждает более специфичный источник (проект > Boost > реестр swissknifeman).
++Скиллы дополняют инструкции среды и запрос владельца; внутри совместимых правил выбирай более специфичный источник (проект > Boost > реестр swissknifeman).
+ 
+ ## Как найти нужный скилл
+ 
+ 1. Скиллы swissknifeman уже перечислены НАТИВНЫМ листингом клиента (имя + описание каждого доступного скилла резидентны с начала сессии) — ищи по нему; здесь индекс не дублируется.
+ 2. Выбери скилл по описанию; внутри скилла открывай сниппеты только по его таблице «когда какой сниппет открывать» — не загружай всё подряд.
+-3. Структурные вопросы нового кода решай в порядке: структура (`laravel-structure`) -> взаимодействие (`dependency-injection`) -> реализация (профильный скилл).
++3. Открывай архитектурные скиллы при изменении соответствующих контрактов; обычная правка следует существующей структуре проекта.
+ 4. Устройство системы скиллов в проекте (источник истины, симлинки, gitignore) — скилл `skills-ssot`.
+ 5. Полный индекс с описаниями (если нужен человеку): `skiller status` в проекте либо `generate-hub.sh --target <проект> --full-index --dry-run`.
+ 
+@@ -37,14 +37,51 @@ ## Агенты проекта (10)
+ | `edufy-test-verifier` | >- | — |
+ | `edufy-test-writer` | >- | laravel-testing, test-isolation-guard, repositories |
+ 
+-## Скиллы вне нативного листинга (2)
++## Скиллы вне нативного листинга (33)
+ 
+ > Эти скиллы установлены swissknifeman, но не подтверждены в нативном активном наборе проекта — перечислены поимённо, чтобы не потерять обнаружение.
+ 
++### architect — Architecture, API and data design, security, observability, tech stack selection
++
++- **agent-design** — Design or audit an agent loop, tool boundary, autonomy policy, or recovery behavior.
++- **api-design** — Design or evolve an API contract: compatibility, auth, errors, pagination, and retry semantics.
++- **architecture** — Choose a consequential architecture or record a disputed design decision; scale artifacts to risk.
++- **codebase-design** — Shared vocabulary and discipline for designing DEEP modules (Ousterhout/Feathers): Module/Interface/Depth/Seam/Adapter/Leverage/Locality; deletion-test; interface = test surface; 'one adapter is a hypothetical seam, two is a real one'. Activate when designing/improving a module interface, finding deepening opportunities, choosing a seam, or raising testability/AI-navigability.
++- **data-schema** — Use when designing a data schema: entities, attributes, relations. DB-agnostic — markdown tables only.
++- **dev-engineering-super-skill** — Broad engineering-bucket navigator (composite of external dev skills). For specific work prefer the granular skill — architecture→architecture, API→api-design, data→data-schema, domain→domain-modeling, agents→agent-design, eval→eval-design, security→security-design, observability→observability-design, stack→tech-stack-selection, codebase→codebase-design. Use only for a cross-cutting overview when no single skill fits.
++- **domain-modeling** — Active domain-model discipline: challenge terms, stress-test with scenarios, RECORD the glossary (CONTEXT.md) and ADRs INLINE as they crystallize (not in batches). Multi-context via CONTEXT-MAP.md; Rule of Two entry into the shared term-index; term steward model. Activate when clarifying terminology/ubiquitous language, recording an architectural decision, or when another skill builds a domain model (esp. fintech).
++- **ecosystem-reuse-gate** — Gate against reinventing functionality when designing a new project/feature: before build-new, force a check against the ecosystem registry (radar) and run universal vendor-vs-build if-then rules. Default is reuse; build-new only when a rule explicitly fires. Activate when designing a new project, a large reusable feature, or picking a stack.
++- **eval-design** — Use when evaluating LLM/AI output quality: eval-set, metrics, regression harness, automated + human review.
++- **figma-mcp-core** — Figma Dev Mode MCP discipline: real tools (get_metadata, get_variable_defs, get_code, get_code_connect_map, get_screenshot, search_design_system), no reading values off screenshots, selection-driven algorithm, W3C tokens.json extraction, Code Connect reuse. Activate for any UI-from-Figma task via connected MCP, before mapping to a framework.
++- **legal-compliance** — Use when checking regulatory compliance before launch: GDPR, CCPA, AI Act, DMCA, COPPA, DSA.
++- **observability-design** — Use when designing observability for prod-readiness: logging, metrics, tracing, alerting, SLO/SLI, error budget, runbooks.
++- **package-contribution-protocol** — Change a dependency at its owning source; distinguish authorized bugfixes from new public API scope.
++- **security-design** — Design or review changed trust, auth, secrets, sensitive-data, or external exposure boundaries.
++- **tech-stack-selection** — Use when selecting a tech stack: trade-off matrix before architecture design, ADR-first step.
++
++### devops — Docker environments, CI/CD pipelines, GitOps
++
++- **ci-cd** — GitHub Actions / GitLab CI pipelines for Laravel: lint, tests, build, release + security gates (SAST, dependency audit, image scan) + coverage-gate in CI (Clover threshold, jobs)
++- **db-test-preflight** — Pre-flight check of test DB (Postgres in Docker) BEFORE running tests: container up (docker compose ps / pg_isready), target DB exists and its name ends with _test (not dev/prod), migrations applied; distinguishes host vs docker connection. Activate when running Postgres tests, wiring hooks/CI, or when 'tests fail on DB connection'.
++- **docker** — Router for Dockerizing a Laravel/PHP app: directs to the right sub-skill (PHP image, Postgres, dev/prod compose split, full service stack, Vite HMR, Makefile). Use when the task involves Docker/Compose for this stack.
++- **docker-dev-prod** — Split docker-compose into dev (build + bind-mount) and prod (prebuilt image + named volumes), local override, &app_env anchor
++- **docker-php** — Production PHP Docker image: alpine-fpm or all-in-one serversideup/php (FPM+Nginx), entrypoint.d hooks, healthcheck on /up
++- **docker-postgres** — PostgreSQL in Docker: pg_isready healthcheck, named volume for data, init script creating test DB <app>_test for test isolation
++- **docker-services** — Full Laravel service stack from one image: app (fpm-nginx), queue, scheduler, reverb, optional docs; healthcheck /up and depends_on service_healthy
++- **docker-vite** — Vite dev server as separate compose service for Laravel: named volume for node_modules, HMR via localhost, host 0.0.0.0
++- **gitops** — Use when defining team Git strategy: branch model (main/develop/feature/hotfix), PR workflow, branch protection.
++- **makefile** — Makefile as single entrypoint: help, .PHONY, Docker command aliases; delegating root Makefile pattern with catch-all to docker/Makefile
++- **node-pnpm-preflight** — Check Node/pnpm availability on host before commands and git hooks that use pnpm (commitlint, lint, build).
++
+ ### system — Local environment topology: the three hub nodes (Brain vault, swissknifeman, projects base) and how agents navigate between projects and their docs
+ 
++- **agent-packs** — Install and VERSIONED upgrade of agent-packs (Claude Code agents/workflows/hooks) from harness into a consumer project: stack detect -> interview -> render+copy -> lock; upgrade via CHANGELOG delta with 3-way reasoning over sha256 in lock, no diff engine. Activate on: install/upgrade agent-pack, add roles+dev-loop+review-gate to project, versioned upgrade of agent templates, agent-pack.lock.
++- **brain-locator** — Reach the Brain vault (ecosystem Obsidian docs) from a project — non-hardcoded path resolution (maind/$HOME), own and linked-project docs, sync
+ - **cross-project-coordinator** — Orchestrate cross-project code analysis: walk linked projects (via topology), find dups/divergence/shared-package candidates, emit prioritized unification recommendations. Read-only — no edits, no PRs. Run for broad cross-project work, not a single repo.
++- **local-topology** — Root map of the local dev environment — three hub nodes (Brain vault, swissknifeman, projects base) and navigation between projects, their code and docs. Read from ~/.swissknifeman/topology.json
++- **session-observer** — EXPERIMENTAL (enable per-project). Post-hoc Claude Code session analysis from JSONL logs — finds weak spots on 3 axes: agents (skill-skip, drift, loops), skills (gaps, dead weight, thin), settings (hooks, permissions). Findings → learnings via memory-hook, human promotes. Activate AFTER a work cycle / at session end / on request «analyze session» — only if enabled in project.
+ - **shared-memory** — Constellation shared brain via hook ~/.claude/hooks/memory/ + mAInd daemon. Recall before work, remember after. Project canon = MODE=maind (daemon :4111, scope isolation maind-side): private project:<id> + tag-shared ns:<namespace> + global; recall unions them; SessionStart auto-injects digest (native memory off). Routing rule: one fact in one store. Swappable backend: maind|native|file|federation|off.
++- **swissknifeman-locator** — Reach swissknifeman (skills node) from an external repo — non-hardcoded path resolution, root config.json as registry of linked projects, project↔hub link scheme
+ <!-- swissknifeman:hub:end -->
+ <!-- maind:healthcheck hash=d57d460c986f (managed by maind — не редактировать вручную) -->
+ ## ⚠ ПРИОРИТЕТ №1 — связь с mAInd (общая память + граф)
+diff --git a/Modules/Contingent/resources/events-registry.json b/Modules/Contingent/resources/events-registry.json
+index caf4fe4..7de3813 100644
+--- a/Modules/Contingent/resources/events-registry.json
++++ b/Modules/Contingent/resources/events-registry.json
+@@ -47,7 +47,9 @@
+             "emitters": [
+                 "Contingent"
+             ],
+-            "subscribers": [],
++            "subscribers": [
++                "notify.route_event"
++            ],
+             "cancellable": false,
+             "status": "active",
+             "deprecated_since": null,
+@@ -236,6 +238,43 @@
+             "deprecated_since": null,
+             "replaced_by": null
+         },
++        {
++            "name": "contingent.class_group_membership.changed",
++            "schema_version": 1,
++            "owner_module": "Contingent",
++            "class": "Contingent\\Domain\\Events\\ClassGroupMembershipChanged",
++            "payload_fields": [
++                {
++                    "name": "student_id",
++                    "type": "uuid",
++                    "required": true
++                },
++                {
++                    "name": "membership_id",
++                    "type": "uuid",
++                    "required": true
++                },
++                {
++                    "name": "operation",
++                    "type": "enum",
++                    "required": true,
++                    "values": [
++                        "reassigned",
++                        "unassigned"
++                    ]
++                }
++            ],
++            "emitters": [
++                "Contingent"
++            ],
++            "subscribers": [
++                "notify.route_event"
++            ],
++            "cancellable": false,
++            "status": "active",
++            "deprecated_since": null,
++            "replaced_by": null
++        },
+         {
+             "name": "contingent.leave.granted",
+             "schema_version": 1,
+diff --git a/Modules/Contingent/src/Application/Enrollment/EnrollmentWriter.php b/Modules/Contingent/src/Application/Enrollment/EnrollmentWriter.php
+index ebad039..95b8ffb 100644
+--- a/Modules/Contingent/src/Application/Enrollment/EnrollmentWriter.php
++++ b/Modules/Contingent/src/Application/Enrollment/EnrollmentWriter.php
+@@ -12,6 +12,7 @@
+ use Contingent\Domain\Enums\EnrollmentExitBasis;
+ use Contingent\Domain\Enums\SchoolEnrollmentStatus;
+ use Contingent\Domain\Models\EnrollmentLeave;
++use Contingent\Domain\Models\EnrollmentOrder;
+ use Contingent\Domain\Models\SchoolEnrollment;
+ use Contingent\Domain\Models\StudentEnrollment;
+ use Contingent\Infrastructure\Enrollment\EnrollmentWriteGuard;
+@@ -36,7 +37,7 @@ public function activate(string $studentId, string $schoolId, string $educationF
+         return $this->activation->activate(studentId: $studentId, schoolId: $schoolId, educationForm: $educationForm, enrolledAt: $enrolledAt, actorId: $actorId, classId: $classId, entryOrderId: $entryOrderId);
+     }
+ 
+-    public function closeSchoolEpisode(string $enrollmentId, string $leftAt, string $exitBasis): void
++    public function closeSchoolEpisode(string $enrollmentId, string $leftAt, string $exitBasis, ?string $exitOrderId = null): void
+     {
+         $this->writes->assertOperation(__FUNCTION__);
+         EnrollmentExitBasis::from($exitBasis);
+@@ -45,7 +46,10 @@ public function closeSchoolEpisode(string $enrollmentId, string $leftAt, string
+         if ($row->status === SchoolEnrollmentStatus::Left || $leftAt < $row->enrolled_at->format('Y-m-d')) {
+             throw new LogicException('Cannot close this school episode.');
+         }
+-        SchoolEnrollment::query()->whereKey($row->id)->update(['status' => 'left', 'left_at' => $leftAt, 'exit_basis' => $exitBasis]);
++        if ($exitOrderId !== null && ! EnrollmentOrder::query()->whereKey($exitOrderId)->where(column: 'school_id', operator: '=', value: $row->school_id)->exists()) {
++            throw new LogicException('Exit order must belong to the enrollment school.');
++        }
++        SchoolEnrollment::query()->whereKey($row->id)->update(['status' => 'left', 'left_at' => $leftAt, 'exit_basis' => $exitBasis, 'exit_order_id' => $exitOrderId]);
+     }
+ 
+     public function openSchoolEpisode(string $studentId, string $schoolId, string $educationForm, string $enrolledAt, string $entryBasis): string
+diff --git a/Modules/Contingent/src/ContingentServiceProvider.php b/Modules/Contingent/src/ContingentServiceProvider.php
+index b25a27d..0434082 100644
+--- a/Modules/Contingent/src/ContingentServiceProvider.php
++++ b/Modules/Contingent/src/ContingentServiceProvider.php
+@@ -2,14 +2,28 @@
+ 
+ namespace Contingent;
+ 
++use Contingent\Application\Documents\ContingentAttachmentVisibility;
++use Contingent\Application\Documents\ExportStudentFile;
++use Contingent\Application\ClassTransfer\ClassGroupMembershipProcessHandler;
++use Contingent\Application\ClassTransfer\ClassTransferProcessHandler;
++use Contingent\Application\Expulsion\ExpulsionProcessHandler;
+ use Contingent\Application\Enrollment\EnrollmentWriter;
+ use Contingent\Contracts\EnrollmentService;
++use Contingent\Contracts\ClassGroupMembershipProcess;
++use Contingent\Contracts\ClassTransferProcess;
++use Contingent\Contracts\ExpulsionProcess;
+ use Contingent\Contracts\JournalStudentReader;
++use Contingent\Contracts\StudentFileExport;
+ use Contingent\Domain\Fsm\EnrollmentMachine;
++use Contingent\Domain\Fsm\ClassGroupMembershipMachine;
++use Contingent\Domain\Fsm\ClassTransferMachine;
++use Contingent\Domain\Fsm\ExpulsionMachine;
+ use Contingent\Domain\Fsm\MachineRegistry;
+ use Contingent\Domain\Models\ClassTransfer;
+ use Contingent\Domain\Models\Consent;
++use Contingent\Domain\Models\EducationDocument;
+ use Contingent\Domain\Models\EnrollmentLeave;
++use Contingent\Domain\Models\EnrollmentOrder;
+ use Contingent\Domain\Models\ParentLink;
+ use Contingent\Domain\Models\SchoolEnrollment;
+ use Contingent\Domain\Models\SchoolStaff;
+@@ -21,12 +35,15 @@
+ use Contingent\Infrastructure\Enrollment\EnrollmentWriteGuard;
+ use Contingent\Infrastructure\Erasure\ContingentRetainHandler;
+ use Contingent\Infrastructure\SchoolMembershipEloquentReader;
++use Files\Contracts\AttachableRegistry;
+ use Identity\Contracts\SchoolMembershipReader;
+ use Illuminate\Database\Events\ConnectionEstablished;
+ use Illuminate\Support\Facades\Event;
+ use Illuminate\Support\ServiceProvider;
+ use Platform\Contracts\DataLifecycleRegistry;
++use Platform\Contracts\NamedStateCarrier;
+ use Platform\Contracts\StateMachinePort;
++use SchoolOrg\Domain\Models\ClassGroupMember;
+ use SchoolOrg\Contracts\ActiveStudentRoster;
+ 
+ // Contracts is the only public module surface. Actions are external entry points;
+@@ -38,19 +55,44 @@ public function register(): void
+         $this->app->bind(abstract: JournalStudentReader::class, concrete: Infrastructure\JournalStudentReader::class);
+         $this->app->bind(abstract: ActiveStudentRoster::class, concrete: ActiveStudentRosterEloquentReader::class);
+         $this->app->bind(abstract: EnrollmentService::class, concrete: EnrollmentWriter::class);
++        $this->app->bind(abstract: ClassGroupMembershipProcess::class, concrete: ClassGroupMembershipProcessHandler::class);
++        $this->app->bind(abstract: ClassTransferProcess::class, concrete: ClassTransferProcessHandler::class);
++        $this->app->bind(abstract: ExpulsionProcess::class, concrete: ExpulsionProcessHandler::class);
++        $this->app->bind(abstract: StudentFileExport::class, concrete: ExportStudentFile::class);
+         $this->app->bind(abstract: SchoolMembershipReader::class, concrete: SchoolMembershipEloquentReader::class);
+     }
+ 
+     public function boot(): void
+     {
+-        foreach (['transfer' => StudentTransfer::class, 'expulsion' => StudentExpulsion::class, 'class_transfer' => ClassTransfer::class, 'vetting' => StaffVerification::class] as $type => $model) {
+-            $this->app->make(StateMachinePort::class)->register(subjectType: $type, modelClass: $model, edges: []);
++        $machines = $this->app->make(StateMachinePort::class);
++        $machines->register(subjectType: 'expulsion', modelClass: StudentExpulsion::class, edges: $this->app->make(ExpulsionMachine::class)->transitions());
++        $machines->register(subjectType: 'class_transfer', modelClass: ClassTransfer::class, edges: $this->app->make(ClassTransferMachine::class)->transitions());
++        $machines->register(
++            subjectType: 'class_group_membership',
++            modelClass: ClassGroupMember::class,
++            edges: $this->app->make(ClassGroupMembershipMachine::class)->transitions(),
++            carrier: new NamedStateCarrier(
++                fields: ['left_at'],
++                read: fn (array $snapshot): string => $snapshot['left_at'] === null ? 'assigned' : 'unassigned',
++                successorId: fn (mixed $result, string $currentId): string => is_string($result) ? $result : $currentId,
++            ),
++        );
++        foreach (['transfer' => StudentTransfer::class, 'vetting' => StaffVerification::class] as $type => $model) {
++            $machines->register(subjectType: $type, modelClass: $model, edges: []);
+         }
+         $this->app->singleton(MachineRegistry::class);
+ 
+-        $this->app->make(DataLifecycleRegistry::class)->registerErasure(contour: 'idt_archive', handler: ContingentRetainHandler::class, models: [Consent::class, ParentLink::class, SchoolEnrollment::class, StudentEnrollment::class, SchoolStaff::class, EnrollmentLeave::class, StudentTransfer::class, StudentExpulsion::class, ClassTransfer::class, StaffVerification::class], retentionBasis: 'DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён.');
++        $this->app->make(DataLifecycleRegistry::class)->registerErasure(contour: 'idt_archive', handler: ContingentRetainHandler::class, models: [Consent::class, ParentLink::class, SchoolEnrollment::class, StudentEnrollment::class, SchoolStaff::class, EnrollmentLeave::class, StudentTransfer::class, StudentExpulsion::class, ClassTransfer::class, StaffVerification::class, EnrollmentOrder::class, EducationDocument::class], retentionBasis: 'DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён.');
++
++        $attachments = $this->app->make(AttachableRegistry::class);
++        $visibility = $this->app->make(ContingentAttachmentVisibility::class);
++        $attachments->register(attachableType: EnrollmentOrder::class, visibility: $visibility);
++        $attachments->register(attachableType: EducationDocument::class, visibility: $visibility);
+ 
+         $this->app->make(StateMachinePort::class)->registerCreation(subjectType: 'enrollment', edge: 'enrollment.activate', transitionFactory: fn () => $this->app->make(EnrollmentMachine::class)->transition());
++        $machines->registerCreation(subjectType: 'expulsion', edge: 'expulsion.request', transitionFactory: fn () => $this->app->make(ExpulsionMachine::class)->creation());
++        $machines->registerCreation(subjectType: 'class_transfer', edge: 'class_transfer.request', transitionFactory: fn () => $this->app->make(ClassTransferMachine::class)->creation());
++        $machines->registerCreation(subjectType: 'class_group_membership', edge: 'class_transfer.assign_group', transitionFactory: fn () => $this->app->make(ClassGroupMembershipMachine::class)->creation());
+         Event::listen(ConnectionEstablished::class, function (ConnectionEstablished $event): void {
+             $event->connection->beforeExecuting(fn (string $sql) => $this->app->make(EnrollmentWriteGuard::class)->check($sql));
+         });
+diff --git a/Modules/Contingent/src/Contracts/EnrollmentService.php b/Modules/Contingent/src/Contracts/EnrollmentService.php
+index c091920..67c0afc 100644
+--- a/Modules/Contingent/src/Contracts/EnrollmentService.php
++++ b/Modules/Contingent/src/Contracts/EnrollmentService.php
+@@ -16,7 +16,7 @@ public function activate(
+         ?string $entryOrderId = null,
+     ): EnrollmentData;
+ 
+-    public function closeSchoolEpisode(string $enrollmentId, string $leftAt, string $exitBasis): void;
++    public function closeSchoolEpisode(string $enrollmentId, string $leftAt, string $exitBasis, ?string $exitOrderId = null): void;
+ 
+     public function openSchoolEpisode(string $studentId, string $schoolId, string $educationForm, string $enrolledAt, string $entryBasis): string;
+ 
+diff --git a/Modules/Contingent/src/Contracts/JournalStudentReader.php b/Modules/Contingent/src/Contracts/JournalStudentReader.php
+index 9854afd..d1d9f66 100644
+--- a/Modules/Contingent/src/Contracts/JournalStudentReader.php
++++ b/Modules/Contingent/src/Contracts/JournalStudentReader.php
+@@ -13,4 +13,7 @@ public function enrolled(string $studentId, string $date, ?string $classId = nul
+      * @return list<string>
+      */
+     public function enrolledAmong(array $studentIds, string $date, ?string $classId = null): array;
++
++    /** @return list<string> */
++    public function classIdsOverlapping(string $studentId, string $startsOn, string $endsOn): array;
+ }
+diff --git a/Modules/Contingent/src/Infrastructure/JournalStudentReader.php b/Modules/Contingent/src/Infrastructure/JournalStudentReader.php
+index 023b410..bcb527e 100644
+--- a/Modules/Contingent/src/Infrastructure/JournalStudentReader.php
++++ b/Modules/Contingent/src/Infrastructure/JournalStudentReader.php
+@@ -35,4 +35,19 @@ public function enrolledAmong(array $studentIds, string $date, ?string $classId
+ 
+         return array_values(array_unique($ids));
+     }
++
++    public function classIdsOverlapping(string $studentId, string $startsOn, string $endsOn): array
++    {
++        $enrollments = StudentEnrollment::query()
++            ->where(column: 'student_id', operator: '=', value: $studentId)
++            ->where(column: 'enrolled_at', operator: '<=', value: $endsOn);
++
++        $classIds = [
++            ...(clone $enrollments)->whereNull('left_at')->pluck('class_id')->all(),
++            ...(clone $enrollments)->where(column: 'left_at', operator: '>', value: $startsOn)->pluck('class_id')->all(),
++        ];
++        sort($classIds);
++
++        return array_values(array_unique($classIds));
++    }
+ }
+diff --git a/Modules/Identity/src/Contracts/ParentRelationshipReader.php b/Modules/Identity/src/Contracts/ParentRelationshipReader.php
+index 5f4577b..455d155 100644
+--- a/Modules/Identity/src/Contracts/ParentRelationshipReader.php
++++ b/Modules/Identity/src/Contracts/ParentRelationshipReader.php
+@@ -11,4 +11,10 @@ interface ParentRelationshipReader
+      * @return list<string>
+      */
+     public function childrenAmong(string $parentId, array $studentIds): array;
++
++    /**
++     * @param  list<string>  $studentIds
++     * @return array<string, list<string>> student ID => parent IDs
++     */
++    public function parentsForStudents(array $studentIds): array;
+ }
+diff --git a/Modules/Identity/src/Infrastructure/ParentRelationshipReader.php b/Modules/Identity/src/Infrastructure/ParentRelationshipReader.php
+index 338b80a..d9dac44 100644
+--- a/Modules/Identity/src/Infrastructure/ParentRelationshipReader.php
++++ b/Modules/Identity/src/Infrastructure/ParentRelationshipReader.php
+@@ -18,4 +18,17 @@ public function childrenAmong(string $parentId, array $studentIds): array
+ 
+         return array_values(array_unique($result));
+     }
++
++    public function parentsForStudents(array $studentIds): array
++    {
++        $parents = [];
++
++        foreach (array_chunk(array_values(array_unique($studentIds)), 200) as $batch) {
++            foreach (ParentLink::query()->whereIn(column: 'student_id', values: $batch)->get(['student_id', 'parent_id']) as $link) {
++                $parents[$link->student_id][] = $link->parent_id;
++            }
++        }
++
++        return array_map(static fn (array $ids): array => array_values(array_unique($ids)), $parents);
++    }
+ }
+diff --git a/Modules/Journal/database/factories/AssignmentFactory.php b/Modules/Journal/database/factories/AssignmentFactory.php
+index 4c1dcad..58d789d 100644
+--- a/Modules/Journal/database/factories/AssignmentFactory.php
++++ b/Modules/Journal/database/factories/AssignmentFactory.php
+@@ -17,6 +17,21 @@ final class AssignmentFactory extends Factory
+ 
+     public function definition(): array
+     {
+-        return ['school_id' => School::factory(), 'source' => 'teacher', 'created_by' => User::factory(), 'class_id' => null, 'study_group_id' => null, 'student_id' => User::factory(), 'discipline_id' => Discipline::factory(), 'class_session_id' => null, 'title' => 'Homework', 'description' => 'Complete the assignment.', 'topics' => null, 'due_at' => null, 'due_visible_to_parent' => true];
++        return [
++            'school_id' => School::factory(),
++            'class_subject_id' => null,
++            'discipline_id' => Discipline::factory(),
++            'source' => 'teacher',
++            'created_by' => User::factory(),
++            'class_id' => null,
++            'study_group_id' => null,
++            'student_id' => User::factory(),
++            'class_session_id' => null,
++            'title' => 'Homework',
++            'description' => 'Complete the assignment.',
++            'topics' => null,
++            'due_at' => null,
++            'due_visible_to_parent' => true,
++        ];
+     }
+ }
+diff --git a/Modules/Journal/resources/events-registry.json b/Modules/Journal/resources/events-registry.json
+index 1cbd288..da96509 100644
+--- a/Modules/Journal/resources/events-registry.json
++++ b/Modules/Journal/resources/events-registry.json
+@@ -37,7 +37,7 @@
+             "emitters": [
+                 "Journal"
+             ],
+-            "subscribers": [],
++            "subscribers": ["notify.route_event"],
+             "cancellable": false,
+             "status": "active",
+             "deprecated_since": null,
+@@ -58,7 +58,7 @@
+             "emitters": [
+                 "Journal"
+             ],
+-            "subscribers": [],
++            "subscribers": ["notify.route_event"],
+             "cancellable": false,
+             "status": "active",
+             "deprecated_since": null,
+@@ -84,7 +84,7 @@
+             "emitters": [
+                 "Journal"
+             ],
+-            "subscribers": [],
++            "subscribers": ["notify.route_event"],
+             "cancellable": false,
+             "status": "active",
+             "deprecated_since": null,
+@@ -115,7 +115,7 @@
+             "emitters": [
+                 "Journal"
+             ],
+-            "subscribers": [],
++            "subscribers": ["notify.route_event"],
+             "cancellable": false,
+             "status": "active",
+             "deprecated_since": null,
+@@ -141,7 +141,7 @@
+             "emitters": [
+                 "Journal"
+             ],
+-            "subscribers": [],
++            "subscribers": ["notify.route_event"],
+             "cancellable": false,
+             "status": "active",
+             "deprecated_since": null,
+@@ -212,7 +212,7 @@
+             "emitters": [
+                 "Journal"
+             ],
+-            "subscribers": [],
++            "subscribers": ["notify.route_event"],
+             "cancellable": false,
+             "status": "active",
+             "deprecated_since": null,
+@@ -269,7 +269,7 @@
+             "emitters": [
+                 "Journal"
+             ],
+-            "subscribers": [],
++            "subscribers": ["notify.route_event"],
+             "cancellable": false,
+             "status": "active",
+             "deprecated_since": null,
+@@ -306,6 +306,57 @@
+             "deprecated_since": null,
+             "replaced_by": null
+         },
++        {
++            "name": "journal.homework.issued",
++            "schema_version": 1,
++            "owner_module": "Journal",
++            "class": "Journal\\Domain\\Events\\HomeworkIssued",
++            "payload_fields": [
++                {"name": "assignment_id", "type": "uuid", "required": true},
++                {"name": "submission_count", "type": "integer", "required": true}
++            ],
++            "emitters": ["Journal"],
++            "subscribers": ["notify.route_event"],
++            "cancellable": false,
++            "status": "active",
++            "deprecated_since": null,
++            "replaced_by": null
++        },
++        {
++            "name": "journal.homework.submitted",
++            "schema_version": 1,
++            "owner_module": "Journal",
++            "class": "Journal\\Domain\\Events\\HomeworkSubmitted",
++            "payload_fields": [
++                {"name": "submission_id", "type": "uuid", "required": true},
++                {"name": "assignment_id", "type": "uuid", "required": true},
++                {"name": "student_id", "type": "uuid", "required": true}
++            ],
++            "emitters": ["Journal"],
++            "subscribers": [],
++            "cancellable": false,
++            "status": "active",
++            "deprecated_since": null,
++            "replaced_by": null
++        },
++        {
++            "name": "journal.homework.returned",
++            "schema_version": 1,
++            "owner_module": "Journal",
++            "class": "Journal\\Domain\\Events\\HomeworkReturned",
++            "payload_fields": [
++                {"name": "submission_id", "type": "uuid", "required": true},
++                {"name": "assignment_id", "type": "uuid", "required": true},
++                {"name": "mark_id", "type": "uuid", "required": true},
++                {"name": "student_id", "type": "uuid", "required": true}
++            ],
++            "emitters": ["Journal"],
++            "subscribers": ["notify.route_event"],
++            "cancellable": false,
++            "status": "active",
++            "deprecated_since": null,
++            "replaced_by": null
++        },
+         {
+             "name": "journal.absence_episode.reverted",
+             "schema_version": 1,
+diff --git a/Modules/Journal/src/Application/Marks/MarkRules.php b/Modules/Journal/src/Application/Marks/MarkRules.php
+index cac649e..4d214e7 100644
+--- a/Modules/Journal/src/Application/Marks/MarkRules.php
++++ b/Modules/Journal/src/Application/Marks/MarkRules.php
+@@ -44,7 +44,7 @@ public function attributes(MarkInput $input, JournalSubjectData $subject): array
+             throw new JournalException('Категория недоступна в текущей школе.');
+         }
+ 
+-        return ['student_id' => $input->studentId, 'class_subject_id' => $input->classSubjectId, 'class_session_id' => $input->classSessionId, 'term_id' => $input->termId, 'mark_kind' => $input->kind, 'value' => $input->value, 'numeric_value' => $this->values->numericValue(scaleId: $input->scaleId, value: $input->value), 'scale_id' => $input->scaleId, 'category_id' => $input->categoryId, 'weight' => $input->weight, 'comment' => $input->comment];
++        return ['student_id' => $input->studentId, 'class_subject_id' => $input->classSubjectId, 'class_session_id' => $input->classSessionId, 'assignment_id' => $input->assignmentId, 'submission_id' => $input->submissionId, 'term_id' => $input->termId, 'mark_kind' => $input->kind, 'value' => $input->value, 'numeric_value' => $this->values->numericValue(scaleId: $input->scaleId, value: $input->value), 'scale_id' => $input->scaleId, 'category_id' => $input->categoryId, 'weight' => $input->weight, 'comment' => $input->comment];
+     }
+ 
+     public function correctionValue(string $scaleId, string $value): ?string
+diff --git a/Modules/Journal/src/Contracts/MarkInput.php b/Modules/Journal/src/Contracts/MarkInput.php
+index aeec76c..b00dc80 100644
+--- a/Modules/Journal/src/Contracts/MarkInput.php
++++ b/Modules/Journal/src/Contracts/MarkInput.php
+@@ -17,5 +17,7 @@ public function __construct(
+         public ?string $categoryId = null,
+         public string $weight = '1.00',
+         public ?string $comment = null,
++        public ?string $assignmentId = null,
++        public ?string $submissionId = null,
+     ) {}
+ }
+diff --git a/Modules/Journal/src/Domain/Models/Mark.php b/Modules/Journal/src/Domain/Models/Mark.php
+index 62df148..a0ff97b 100644
+--- a/Modules/Journal/src/Domain/Models/Mark.php
++++ b/Modules/Journal/src/Domain/Models/Mark.php
+@@ -26,6 +26,11 @@ final class Mark extends Model
+ 
+     protected static function booted(): void
+     {
++        self::creating(function (self $mark): void {
++            if ($mark->source === MarkSource::AiConfirmed) {
++                throw new LogicException('AI-подтверждённая оценка требует подтверждённый ai_task_id из контура AiCore.');
++            }
++        });
+         self::updating(fn () => throw new LogicException('Оценка неизменяема: создайте коррекцию через MarkWriter.'));
+         self::deleting(fn () => throw new LogicException('Оценки не удаляются.'));
+     }
+diff --git a/Modules/Journal/src/Domain/Models/Submission.php b/Modules/Journal/src/Domain/Models/Submission.php
+index 61d0f59..88e3892 100644
+--- a/Modules/Journal/src/Domain/Models/Submission.php
++++ b/Modules/Journal/src/Domain/Models/Submission.php
+@@ -11,13 +11,14 @@
+ use Journal\Database\Factories\SubmissionFactory;
+ use Journal\Domain\Enums\SubmissionStatus;
+ use Platform\Domain\Models\BelongsToSchool;
++use Platform\Infrastructure\StateMachine\HasStateMachine;
+ 
+ #[\Platform\Contracts\PersonalData(subject: 'student_id')]
+ #[Table(name: 'jrn_submissions')]
+ final class Submission extends Model
+ {
+     /** @use HasFactory<SubmissionFactory> */
+-    use BelongsToSchool, HasFactory, HasUuids;
++    use BelongsToSchool, HasFactory, HasStateMachine, HasUuids;
+ 
+     protected $guarded = [];
+ 
+diff --git a/Modules/Journal/src/JournalServiceProvider.php b/Modules/Journal/src/JournalServiceProvider.php
+index 6840a55..0fee438 100644
+--- a/Modules/Journal/src/JournalServiceProvider.php
++++ b/Modules/Journal/src/JournalServiceProvider.php
+@@ -3,26 +3,42 @@
+ namespace Journal;
+ 
+ use Files\Contracts\AttachableRegistry;
++use Contingent\Contracts\GiaAdmission as GiaAdmissionPort;
++use Contingent\Contracts\StudentAcademicRecordReader;
+ use Illuminate\Support\ServiceProvider;
+ use Journal\Application\Attendance\JournalAttachmentVisibility;
+ use Journal\Application\Attendance\MarkAttendanceAction;
+ use Journal\Application\Disputes\MarkDisputeWriter;
+ use Journal\Application\Finalization\FinalizeTermAction;
++use Journal\Application\Homework\IssueAssignmentAction;
++use Journal\Application\Homework\RequestAiCheckAction;
++use Journal\Application\Homework\SubmitAction;
++use Journal\Application\Homework\UnavailableAiCheckPort;
+ use Journal\Application\Lesson\ConductLessonAction;
+ use Journal\Application\Marks\BehaviorNoteWriter;
+ use Journal\Application\Marks\CurrentMarkWriter;
+ use Journal\Application\Marks\ParentVisibilityPolicy;
++use Journal\Contracts\AiCheckPort;
++use Journal\Contracts\AssignmentWriter;
+ use Journal\Contracts\AttendanceWriter;
+ use Journal\Contracts\BehaviorWriter;
+ use Journal\Contracts\ClassSessionWriter;
+ use Journal\Contracts\DisputeResolver;
+ use Journal\Contracts\DisputeWriter;
+ use Journal\Contracts\MarkWriter;
++use Journal\Contracts\NotificationAudienceReader;
+ use Journal\Contracts\ParentVisibility;
++use Journal\Contracts\SubmissionWriter;
+ use Journal\Contracts\TermMarkFinalizer;
+ use Journal\Domain\Models\AbsenceEpisode;
++use Journal\Domain\Models\AcademicDebt;
++use Journal\Domain\Models\AcademicDebtAttempt;
++use Journal\Domain\Models\GiaAdmission;
++use Journal\Domain\Models\GiaResult;
+ use Journal\Domain\Models\Submission;
++use Journal\Domain\StateMachines\SubmissionMachine;
+ use Journal\Policies\AuthorOrHomeroomDisputeResolver;
++use Platform\Contracts\StateMachinePort;
+ 
+ // Contracts is the only public module surface. Actions are external entry points;
+ // Services are internal. Use the Action and Service suffixes respectively.
+@@ -30,6 +46,10 @@ final class JournalServiceProvider extends ServiceProvider
+ {
+     public function register(): void
+     {
++        $this->app->bind(abstract: AssignmentWriter::class, concrete: IssueAssignmentAction::class);
++        $this->app->bind(abstract: AiCheckPort::class, concrete: UnavailableAiCheckPort::class);
++        $this->app->bind(abstract: SubmissionWriter::class, concrete: SubmitAction::class);
++        $this->app->bind(abstract: RequestAiCheckAction::class, concrete: RequestAiCheckAction::class);
+         $this->app->bind(abstract: AttendanceWriter::class, concrete: MarkAttendanceAction::class);
+         $this->app->bind(abstract: ClassSessionWriter::class, concrete: ConductLessonAction::class);
+         $this->app->bind(abstract: MarkWriter::class, concrete: CurrentMarkWriter::class);
+@@ -37,18 +57,27 @@ public function register(): void
+         $this->app->bind(abstract: DisputeWriter::class, concrete: MarkDisputeWriter::class);
+         $this->app->bind(abstract: DisputeResolver::class, concrete: AuthorOrHomeroomDisputeResolver::class);
+         $this->app->bind(abstract: ParentVisibility::class, concrete: ParentVisibilityPolicy::class);
++        $this->app->bind(abstract: NotificationAudienceReader::class, concrete: Infrastructure\NotificationAudienceReader::class);
+         $this->app->bind(abstract: TermMarkFinalizer::class, concrete: FinalizeTermAction::class);
++        $this->app->bind(abstract: GiaAdmissionPort::class, concrete: Infrastructure\Contingent\JournalGiaAdmission::class);
++        $this->app->bind(abstract: StudentAcademicRecordReader::class, concrete: Infrastructure\Contingent\JournalStudentAcademicRecordReader::class);
+         $this->app->bind(abstract: \Timetable\Contracts\ClassSessionWriter::class, concrete: Infrastructure\Timetable\ClassSessionWriter::class);
+     }
+ 
+     public function boot(): void
+     {
+-        $this->app->make(\Platform\Contracts\DataLifecycleRegistry::class)->registerErasure(contour: 'jrn_archive', handler: \Journal\Infrastructure\Erasure\JournalRetainHandler::class, models: [\Journal\Domain\Models\Mark::class, \Journal\Domain\Models\Attendance::class, \Journal\Domain\Models\AbsenceEpisode::class, \Journal\Domain\Models\AttendanceEpisodeEffect::class, \Journal\Domain\Models\BehaviorNote::class, \Journal\Domain\Models\MarkDispute::class, \Journal\Domain\Models\Submission::class, \Journal\Domain\Models\Assignment::class, \Journal\Domain\Models\ClassSession::class], retentionBasis: 'DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён.');
++        $this->app->make(\Platform\Contracts\DataLifecycleRegistry::class)->registerErasure(contour: 'jrn_archive', handler: \Journal\Infrastructure\Erasure\JournalRetainHandler::class, models: [\Journal\Domain\Models\Mark::class, \Journal\Domain\Models\Attendance::class, \Journal\Domain\Models\AbsenceEpisode::class, \Journal\Domain\Models\AttendanceEpisodeEffect::class, \Journal\Domain\Models\BehaviorNote::class, \Journal\Domain\Models\MarkDispute::class, \Journal\Domain\Models\Submission::class, \Journal\Domain\Models\Assignment::class, \Journal\Domain\Models\ClassSession::class, AcademicDebt::class, AcademicDebtAttempt::class, GiaAdmission::class, GiaResult::class], retentionBasis: 'DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён.');
+ 
+         $attachments = $this->app->make(AttachableRegistry::class);
+         $attachments->register(attachableType: Submission::class, visibility: $this->app->make(JournalAttachmentVisibility::class));
+         $attachments->register(attachableType: AbsenceEpisode::class, visibility: $this->app->make(JournalAttachmentVisibility::class));
+ 
++        $machine = $this->app->make(SubmissionMachine::class);
++        $this->app->make(StateMachinePort::class)->register(
++            subjectType: 'submission',
++            modelClass: $machine->model(),
++            edges: $machine->transitions(),
++        );
+         $modulePath = dirname(__DIR__);
+ 
+         if (is_file($modulePath.'/routes.php')) {
+diff --git a/Modules/Notifications/src/NotificationsServiceProvider.php b/Modules/Notifications/src/NotificationsServiceProvider.php
+index 4d39986..2373084 100644
+--- a/Modules/Notifications/src/NotificationsServiceProvider.php
++++ b/Modules/Notifications/src/NotificationsServiceProvider.php
+@@ -2,9 +2,11 @@
+ 
+ namespace Notifications;
+ 
++use Illuminate\Console\Scheduling\Schedule;
+ use Illuminate\Support\ServiceProvider;
+ use Notifications\Application\NotifyAction;
+ use Notifications\Application\ResolvePreferencesAction;
++use Notifications\Application\Routing\EventRoutingRegistry;
+ use Notifications\Contracts\NotificationBus;
+ use Notifications\Contracts\PreferenceResolver;
+ use Notifications\Domain\Enums\NotificationChannel;
+@@ -13,6 +15,7 @@
+ use Notifications\Infrastructure\Channels\UnconfiguredChannelDriver;
+ use Notifications\Infrastructure\Lifecycle\NotificationRetentionPolicy;
+ use Notifications\Infrastructure\Policy\ChannelAllowlist;
++use Notifications\Presentation\Console\SendDigestCommand;
+ use Platform\Contracts\AuditPort;
+ use Platform\Contracts\DataLifecycleRegistry;
+ use Platform\Contracts\SettingsPort;
+@@ -24,6 +27,7 @@ final class NotificationsServiceProvider extends ServiceProvider
+ {
+     public function register(): void
+     {
++        $this->app->singleton(EventRoutingRegistry::class, fn (): EventRoutingRegistry => new EventRoutingRegistry(routes: require dirname(__DIR__).'/resources/event-routing.php'));
+         $this->app->bind(abstract: PreferenceResolver::class, concrete: ResolvePreferencesAction::class);
+         $this->app->bind(NotificationBus::class, function (): NotifyAction {
+             $drivers = [
+@@ -47,6 +51,9 @@ public function register(): void
+     public function boot(): void
+     {
+         $this->app->make(DataLifecycleRegistry::class)->register(model: Notification::class, policy: NotificationRetentionPolicy::class);
++        $this->commands(commands: [SendDigestCommand::class]);
++        $this->app->make(Schedule::class)->command('notifications:send-digest')->everyMinute()->withoutOverlapping();
++
+         $this->app->make(\Platform\Contracts\DataLifecycleRegistry::class)->registerErasure(contour: 'notifications', handler: \Notifications\Infrastructure\Erasure\NotificationErasureHandler::class, models: [\Notifications\Domain\Models\Notification::class, \Notifications\Domain\Models\NotificationPreference::class], retentionBasis: 'DP-08 §2.3: каркас учётной записи и доказательства явной заявки на удаление.');
+         $modulePath = dirname(__DIR__);
+ 
+diff --git a/Modules/Platform/src/Contracts/NamedStateCarrier.php b/Modules/Platform/src/Contracts/NamedStateCarrier.php
+index 497eb4f..a1fae27 100644
+--- a/Modules/Platform/src/Contracts/NamedStateCarrier.php
++++ b/Modules/Platform/src/Contracts/NamedStateCarrier.php
+@@ -13,9 +13,10 @@
+     /**
+      * @param  list<string>  $fields
+      * @param  Closure(array<string, mixed>): string  $read
+-     * @param  Closure(string, array<string, mixed>): array<string, mixed>  $changes
++     * @param  Closure(string, array<string, mixed>): array<string, mixed>|null  $changes
++     * @param  Closure(mixed, string): string|null  $successorId
+      */
+-    public function __construct(public array $fields, public Closure $read, public ?Closure $changes = null)
++    public function __construct(public array $fields, public Closure $read, public ?Closure $changes = null, public ?Closure $successorId = null)
+     {
+         if ($fields === [] || count(array_unique($fields)) !== count($fields)) {
+             throw new InvalidArgumentException('State carrier requires unique persisted fields.');
+diff --git a/Modules/Platform/src/Contracts/NamedTransition.php b/Modules/Platform/src/Contracts/NamedTransition.php
+index 07e03b0..3418218 100644
+--- a/Modules/Platform/src/Contracts/NamedTransition.php
++++ b/Modules/Platform/src/Contracts/NamedTransition.php
+@@ -9,7 +9,7 @@
+ 
+ final readonly class NamedTransition
+ {
+-    /** @param list<string> $from Guard: (snapshot, payload); Policy: (actorId, snapshot); Action: (snapshot, payload). */
++    /** @param list<string> $from Guard: (snapshot, payload); Policy: (actorId, snapshot, payload); Action: (snapshot, payload). */
+     public function __construct(
+         public string $name,
+         public array $from,
+diff --git a/Modules/Platform/src/Infrastructure/StateMachine/NamedStateMachine.php b/Modules/Platform/src/Infrastructure/StateMachine/NamedStateMachine.php
+index f381387..225631f 100644
+--- a/Modules/Platform/src/Infrastructure/StateMachine/NamedStateMachine.php
++++ b/Modules/Platform/src/Infrastructure/StateMachine/NamedStateMachine.php
+@@ -84,15 +84,21 @@ public function fire(string $edge, string $subjectType, string $subjectId, ?stri
+                 throw new LogicException('Guard отклонил переход.');
+             }
+ 
+-            if (($transition->policy)($actorId, $snapshot) !== true) {
++            if (($transition->policy)($actorId, $snapshot, $payload) !== true) {
+                 throw new LogicException('Policy отклонила переход.');
+             }
+ 
+-            $this->runAction(action: $transition->action, arguments: [$snapshot, $payload]);
++            $actionResult = $this->runAction(action: $transition->action, arguments: [$snapshot, $payload]);
++            $stateSubjectId = $carrier?->successorId === null
++                ? $subjectId
++                : ($carrier->successorId)($actionResult, $subjectId);
++            if (! is_string($stateSubjectId) || ! Str::isUuid($stateSubjectId)) {
++                throw new LogicException('State carrier successor must resolve to a UUID.');
++            }
+             if ($carrier === null) {
+                 $this->writeStatus(modelClass: $modelClass, subjectId: $subjectId, from: $currentStatus, to: $transition->to);
+             } else {
+-                $this->writeState(modelClass: $modelClass, subjectId: $subjectId, snapshot: $subject->getRawOriginal(), carrier: $carrier, target: $transition->to, payload: $payload);
++                $this->writeState(modelClass: $modelClass, subjectId: $stateSubjectId, snapshot: $subject->getRawOriginal(), carrier: $carrier, target: $transition->to, payload: $payload);
+             }
+ 
+             $this->audit->write(new AuditRecord(action: $transition->name, actorId: $actorId, schoolId: $this->tenant->schoolId(), objectType: $subjectType, objectId: $subjectId, payload: ['from' => $currentStatus, 'to' => $transition->to]));
+diff --git a/Modules/Platform/src/Presentation/Console/MakeModuleCommand.php b/Modules/Platform/src/Presentation/Console/MakeModuleCommand.php
+index d2296b4..c07825c 100644
+--- a/Modules/Platform/src/Presentation/Console/MakeModuleCommand.php
++++ b/Modules/Platform/src/Presentation/Console/MakeModuleCommand.php
+@@ -61,6 +61,7 @@ public function handle(): int
+     private function registerAutoload(string $name): void
+     {
+         $composerPath = base_path(path: 'composer.json');
++        /** @var array{autoload: array{psr-4: array<string, string>}} $composer */
+         $composer = json_decode(
+             json: $this->files->get(path: $composerPath),
+             associative: true,
+diff --git a/Modules/SchoolOrg/src/SchoolOrgServiceProvider.php b/Modules/SchoolOrg/src/SchoolOrgServiceProvider.php
+index 05ba82a..1a257e6 100644
+--- a/Modules/SchoolOrg/src/SchoolOrgServiceProvider.php
++++ b/Modules/SchoolOrg/src/SchoolOrgServiceProvider.php
+@@ -9,6 +9,7 @@
+ use Platform\Contracts\LifecycleSchoolDirectory;
+ use Platform\Contracts\SettingsScopeRegistrar;
+ use SchoolOrg\Contracts\ClassSubjectStudentReader;
++use SchoolOrg\Contracts\ClassGroupMembershipWriter;
+ use SchoolOrg\Contracts\HomeroomClassReader;
+ use SchoolOrg\Contracts\JournalSubjectReader;
+ use SchoolOrg\Contracts\ScheduleRecalculator;
+@@ -24,6 +25,7 @@
+ use SchoolOrg\Domain\Models\SchoolNetwork;
+ use SchoolOrg\Domain\Models\SchoolType;
+ use SchoolOrg\Infrastructure\ClassSubjectStudentEloquentReader;
++use SchoolOrg\Infrastructure\ClassGroupMembershipEloquentWriter;
+ use SchoolOrg\Infrastructure\Erasure\SchoolLifecycleDirectory;
+ use SchoolOrg\Infrastructure\Erasure\SchoolOrgRetainHandler;
+ use SchoolOrg\Infrastructure\HomeroomClassEloquentReader;
+@@ -41,6 +43,7 @@ public function register(): void
+         $this->app->bind(abstract: JournalSubjectReader::class, concrete: Infrastructure\JournalSubjectReader::class);
+         $this->app->bind(abstract: ScheduleSource::class, concrete: ScheduleSourceReader::class);
+         $this->app->bind(abstract: ClassSubjectStudentReader::class, concrete: ClassSubjectStudentEloquentReader::class);
++        $this->app->bind(abstract: ClassGroupMembershipWriter::class, concrete: ClassGroupMembershipEloquentWriter::class);
+         $this->app->bind(abstract: HomeroomClassReader::class, concrete: HomeroomClassEloquentReader::class);
+         $this->app->bind(abstract: SchoolReader::class, concrete: SchoolEloquentReader::class);
+         $this->app->bind(abstract: SchoolClassReader::class, concrete: SchoolClassEloquentReader::class);
+diff --git a/config/filesystems.php b/config/filesystems.php
+index 37d8fca..7461b6e 100644
+--- a/config/filesystems.php
++++ b/config/filesystems.php
+@@ -38,6 +38,12 @@
+             'report' => false,
+         ],
+ 
++        'testing' => [
++            'driver' => 'local',
++            'root' => storage_path('framework/testing'),
++            'throw' => true,
++        ],
++
+         'public' => [
+             'driver' => 'local',
+             'root' => storage_path('app/public'),
+diff --git a/database/seeders/DatabaseSeeder.php b/database/seeders/DatabaseSeeder.php
+index cccc5c4..189e69a 100644
+--- a/database/seeders/DatabaseSeeder.php
++++ b/database/seeders/DatabaseSeeder.php
+@@ -4,6 +4,8 @@
+ 
+ use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+ use Illuminate\Database\Seeder;
++use Platform\Database\Seeders\SetScopeLevelsSeeder;
++use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
+ 
+ class DatabaseSeeder extends Seeder
+ {
+@@ -14,6 +16,10 @@ class DatabaseSeeder extends Seeder
+      */
+     public function run(): void
+     {
+-        //
++        $this->call([
++            SetScopeLevelsSeeder::class,
++            SetDefinitionsSeeder::class,
++            SchoolOrgScopeLevelsSeeder::class,
++        ]);
+     }
+ }
+diff --git a/docker/Makefile b/docker/Makefile
+index 8e8c004..084b445 100644
+--- a/docker/Makefile
++++ b/docker/Makefile
+@@ -109,7 +109,7 @@ test-preflight:
+ 
+ test:
+ 	@$(MAKE) test-preflight
+-	$(DOCKER_COMPOSE_DEV) exec app php artisan test
++	$(DOCKER_COMPOSE_DEV) exec app php scripts/test-artisan.php $(ARGS)
+ 
+ test-artisan:
+ 	@$(MAKE) test-preflight
+diff --git a/docs/03_Dev/Test_Strategy.md b/docs/03_Dev/Test_Strategy.md
+index 3f4646d..768efa6 100644
+--- a/docs/03_Dev/Test_Strategy.md
++++ b/docs/03_Dev/Test_Strategy.md
+@@ -94,7 +94,11 @@ ## 8. Test budget
+ 
+ 30–40% времени фичи — на тесты; для consent/crisis/биллинга — 50%+. PR без тестов на domain-логику не ревьюится.
+ 
+-## 9. Open questions
++## 9. Запуск PHP-тестов
++
++Используйте только существующий PostgreSQL test-лейн: сначала `make test-preflight`, затем `make test`.
+ 
+ - Нагрузочный тест WS (100 одновременных сессий) — инструмент (k6 ws?) и стенд — спланировать до B2B-пилота
+ - Браузерная матрица Edge AI (Chrome/Firefox/Edge/Safari 15+) — ручной прогон перед релизом или BrowserStack-бюджет
++
++## 10. Open questions
+diff --git a/docs/03_Dev/design/19_MODULE_MAP.md b/docs/03_Dev/design/19_MODULE_MAP.md
+index 2f0f043..328cff9 100644
+--- a/docs/03_Dev/design/19_MODULE_MAP.md
++++ b/docs/03_Dev/design/19_MODULE_MAP.md
+@@ -100,7 +100,7 @@ ## 1.1 Машинно-читаемый реестр модулей (P0.9, F-55)
+     {"name": "Identity", "module_short": "identity", "namespace": "Identity\\", "path": "Modules/Identity/src/", "depends_on": ["Platform"], "owns_prefixes": [], "owns_tables": ["users", "idt_student_profiles", "idt_parent_links", "idt_consents"], "not_owned": [], "packages": ["AzGuard"]},
+     {"name": "Files", "module_short": "files", "namespace": "Files\\", "path": "Modules/Files/src/", "depends_on": ["Platform", "Identity"], "owns_prefixes": ["att_"], "owns_tables": [], "not_owned": [], "packages": []},
+     {"name": "Billing", "module_short": "billing", "namespace": "Billing\\", "path": "Modules/Billing/src/", "depends_on": ["Platform", "Identity"], "owns_prefixes": ["bil_"], "owns_tables": [], "not_owned": [], "packages": ["Tariffler"]},
+-    {"name": "SchoolOrg", "module_short": "schoolorg", "namespace": "SchoolOrg\\", "path": "Modules/SchoolOrg/src/", "depends_on": ["Platform", "Identity"], "owns_prefixes": ["org_"], "owns_tables": ["edu_disciplines", "idt_class_subjects"], "not_owned": ["org_clubs", "org_club_staff", "org_club_members", "org_club_schedules", "org_club_sessions", "org_club_attendance", "org_club_staff_verifications", "org_ministries", "org_regions", "org_school_ministry_history", "org_class_transfers"], "packages": []},
++    {"name": "SchoolOrg", "module_short": "schoolorg", "namespace": "SchoolOrg\\", "path": "Modules/SchoolOrg/src/", "depends_on": ["Platform", "Identity"], "owns_prefixes": ["org_"], "owns_tables": ["org_school_types", "org_school_networks", "org_schools", "org_academic_years", "org_buildings", "org_rooms", "org_classes", "org_terms", "org_calendar_days", "edu_disciplines", "idt_class_subjects"], "not_owned": ["org_clubs", "org_club_staff", "org_club_members", "org_club_schedules", "org_club_sessions", "org_club_attendance", "org_club_staff_verifications", "org_ministries", "org_regions", "org_school_ministry_history", "org_class_transfers"], "packages": []},
+     {"name": "AiCore", "module_short": "aicore", "namespace": "AiCore\\", "path": "Modules/AiCore/src/", "depends_on": ["Platform", "Identity", "Billing"], "owns_prefixes": ["tch_"], "owns_tables": ["ai_agents", "ai_tasks", "ai_task_payloads", "ai_crisis_events", "ai_sessions", "ai_vlm_results", "ai_task_slots", "ai_lesson_summaries", "ai_recommendations"], "not_owned": [], "packages": ["AgenTools", "Loqum", "ControLLM"]},
+     {"name": "Library", "module_short": "library", "namespace": "Library\\", "path": "Modules/Library/src/", "depends_on": ["Platform", "Files"], "owns_prefixes": ["lib_"], "owns_tables": [], "not_owned": [], "packages": []},
+     {"name": "Contingent", "module_short": "contingent", "namespace": "Contingent\\", "path": "Modules/Contingent/src/", "depends_on": ["Platform", "Identity", "SchoolOrg"], "owns_prefixes": [], "owns_tables": ["idt_school_staff", "idt_student_enrollments", "idt_school_enrollments", "idt_student_transfers", "idt_enrollment_leaves", "idt_staff_verifications", "idt_student_expulsions", "idt_enrollment_orders", "idt_education_documents", "org_class_transfers"], "not_owned": [], "packages": []},
+@@ -116,7 +116,7 @@ ## 1.1 Машинно-читаемый реестр модулей (P0.9, F-55)
+     {"name": "ContentStudio", "module_short": "studio", "namespace": "ContentStudio\\", "path": "Modules/ContentStudio/src/", "depends_on": ["Platform", "Library", "AiCore", "Files"], "owns_prefixes": ["kb_", "cnt_", "vid_"], "owns_tables": [], "not_owned": [], "packages": []},
+     {"name": "Analytics", "module_short": "analytics", "namespace": "Analytics\\", "path": "Modules/Analytics/src/", "depends_on": ["Platform", "Identity", "SchoolOrg", "Contingent", "Journal", "Clubs", "Tutoring"], "owns_prefixes": [], "owns_tables": ["jrn_parent_digest", "jrn_school_analytics_daily", "parent_dashboards"], "not_owned": [], "packages": []},
+     {"name": "Government", "module_short": "gov", "namespace": "Government\\", "path": "Modules/Government/src/", "depends_on": ["Platform", "Identity", "SchoolOrg", "Contingent", "Analytics"], "owns_prefixes": ["gov_"], "owns_tables": ["org_countries", "org_ministries", "org_regions", "org_school_ministry_history", "idt_ministry_staff", "idt_ministry_staff_verifications"], "not_owned": [], "packages": []},
+-    {"name": "Notifications", "module_short": "notify", "namespace": "Notifications\\", "path": "Modules/Notifications/src/", "depends_on": ["Platform"], "owns_prefixes": ["ntf_"], "owns_tables": ["notifications"], "not_owned": [], "packages": []}
++    {"name": "Notifications", "module_short": "notify", "namespace": "Notifications\\", "path": "Modules/Notifications/src/", "depends_on": ["Identity", "Journal", "Platform"], "owns_prefixes": ["ntf_"], "owns_tables": ["notifications"], "not_owned": [], "packages": []}
+   ]
+ }
+ ```
+diff --git a/phpunit.xml b/phpunit.xml
+index 8cbaa6e..dcac777 100644
+--- a/phpunit.xml
++++ b/phpunit.xml
+@@ -1,8 +1,12 @@
+ <?xml version="1.0" encoding="UTF-8"?>
+ <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+-         bootstrap="vendor/autoload.php"
++         bootstrap="tests/bootstrap.php"
+          colors="true"
++         failOnWarning="true"
++         failOnRisky="true"
++         failOnEmptyTestSuite="true"
++         executionOrder="random"
+ >
+     <testsuites>
+         <testsuite name="Unit">
+@@ -11,10 +15,13 @@
+         <testsuite name="Feature">
+             <directory>tests/Feature</directory>
+         </testsuite>
++        <testsuite name="Arch">
++            <directory>tests/Arch</directory>
++        </testsuite>
+     </testsuites>
+     <source>
+         <include>
+-            <directory>app</directory>
++            <directory>Modules</directory>
+         </include>
+     </source>
+     <php>
+@@ -30,6 +37,7 @@
+         <env name="DB_USERNAME" value="edufy"/>
+         <env name="DB_PASSWORD" value="secret"/>
+         <env name="DB_URL" value=""/>
++        <env name="FILESYSTEM_DISK" value="testing"/>
+         <env name="MAIL_MAILER" value="array"/>
+         <env name="QUEUE_CONNECTION" value="sync"/>
+         <env name="SESSION_DRIVER" value="array"/>
+diff --git a/plans/2026.08.06-EDUFY-BUILD/bundles/P5.3.json b/plans/2026.08.06-EDUFY-BUILD/bundles/P5.3.json
+index e769e47..d545665 100644
+--- a/plans/2026.08.06-EDUFY-BUILD/bundles/P5.3.json
++++ b/plans/2026.08.06-EDUFY-BUILD/bundles/P5.3.json
+@@ -1 +1 @@
+-{"$schema":"urn:swissknifeman:task:bundle:v1","bundle_version":"1.0.0","declaration":{"inputs":[{"ordinal":1,"path":"research/08-p5-files-notifications-erasure.md","raw":"`research/08-p5-files-notifications-erasure.md` — указанный источник §5.4, §5.5, §9, §11 (кластер 4）","selector":{"anchor":"5.4","kind":"section"}},{"ordinal":1,"path":"research/08-p5-files-notifications-erasure.md","raw":"`research/08-p5-files-notifications-erasure.md` — указанный источник §5.4, §5.5, §9, §11 (кластер 4）","selector":{"anchor":"5.5","kind":"section"}},{"ordinal":1,"path":"research/08-p5-files-notifications-erasure.md","raw":"`research/08-p5-files-notifications-erasure.md` — указанный источник §5.4, §5.5, §9, §11 (кластер 4）","selector":{"anchor":"9","kind":"section"}},{"ordinal":1,"path":"research/08-p5-files-notifications-erasure.md","raw":"`research/08-p5-files-notifications-erasure.md` — указанный источник §5.4, §5.5, §9, §11 (кластер 4）","selector":{"anchor":"11","kind":"section"}},{"ordinal":2,"path":"findings/P5-canon-w4-files-notifications-recon.md","raw":"`findings/P5-canon-w4-files-notifications-recon.md` — указанный источник раздел B.4 (sequence дайджеста дословно), раздел B.2 (происхождение категорий С-11/С-12/С-13）, раздел D.1 (инв. 58）","selector":{"kind":"whole_file"}},{"ordinal":3,"path":"phases/P2/P2.5.state.md","raw":"`phases/P2/P2.5.state.md` — указанный источник item P2.5, указанный источник item P3.3, указанный источник, указанный источник, указанный источник items P4.2/P4.4/P4.5 (какие события опубликованы и с каким payload'ом)","selector":{"kind":"whole_file"}},{"ordinal":4,"path":"phases/P3/P3.3.state.md","raw":"`phases/P3/P3.3.state.md` — указанный источник item P2.5, указанный источник item P3.3, указанный источник, указанный источник, указанный источник items P4.2/P4.4/P4.5 (какие события опубликованы и с каким payload'ом)","selector":{"kind":"whole_file"}},{"ordinal":5,"path":"phases/P4/P4.2.state.md","raw":"`phases/P4/P4.2.state.md` — указанный источник item P2.5, указанный источник item P3.3, указанный источник, указанный источник, указанный источник items P4.2/P4.4/P4.5 (какие события опубликованы и с каким payload'ом)","selector":{"kind":"whole_file"}},{"ordinal":6,"path":"phases/P4/P4.4.state.md","raw":"`phases/P4/P4.4.state.md` — указанный источник item P2.5, указанный источник item P3.3, указанный источник, указанный источник, указанный источник items P4.2/P4.4/P4.5 (какие события опубликованы и с каким payload'ом)","selector":{"kind":"whole_file"}},{"ordinal":7,"path":"phases/P4/P4.5.state.md","raw":"`phases/P4/P4.5.state.md` — указанный источник item P2.5, указанный источник item P3.3, указанный источник, указанный источник, указанный источник items P4.2/P4.4/P4.5 (какие события опубликованы и с каким payload'ом)","selector":{"kind":"whole_file"}},{"ordinal":8,"path":"phases/P1/P1.5.state.md","raw":"`phases/P1/P1.5.state.md` — указанный источник item P1.5 (шина, outbox/inbox-дедуп)","selector":{"kind":"whole_file"}},{"ordinal":9,"path":"phases/P0/P0.4.state.md","raw":"`phases/P0/P0.4.state.md` — вердикты P0.4 (F-8）, P0.9 (контракт событий)","selector":{"kind":"whole_file"}},{"ordinal":10,"path":"phases/P0/P0.9.state.md","raw":"`phases/P0/P0.9.state.md` — вердикты P0.4 (F-8）, P0.9 (контракт событий)","selector":{"kind":"whole_file"}},{"ordinal":11,"path":"phases/P5/P5.2.state.md","raw":"`phases/P5/P5.2.state.md` — результат P5.2","selector":{"kind":"whole_file"}}],"required_reads":[{"ordinal":1,"path":"research/08-p5-files-notifications-erasure.md","raw":"`research/08-p5-files-notifications-erasure.md` — указанный источник §5.4, §5.5","selector":{"anchor":"5.4","kind":"section"}},{"ordinal":1,"path":"research/08-p5-files-notifications-erasure.md","raw":"`research/08-p5-files-notifications-erasure.md` — указанный источник §5.4, §5.5","selector":{"anchor":"5.5","kind":"section"}},{"ordinal":2,"path":"findings/P5-canon-w4-files-notifications-recon.md","raw":"`findings/P5-canon-w4-files-notifications-recon.md` — указанный источник раздел B.2, раздел B.4","selector":{"kind":"whole_file"}},{"ordinal":3,"path":"phases/P1/P1.5.state.md","raw":"`phases/P1/P1.5.state.md` — указанный источник — item P1.5 (шина и inbox-дедуп); исходный item P1.5","selector":{"kind":"whole_file"}},{"ordinal":4,"path":"phases/P4/P4.2.state.md","raw":"`phases/P4/P4.2.state.md` — указанный источник, указанный источник — items P4.2 (read-политика видимости, решение D‑48） и P4.4; исходный item P4.2","selector":{"kind":"whole_file"}},{"ordinal":5,"path":"phases/P4/P4.4.state.md","raw":"`phases/P4/P4.4.state.md` — указанный источник, указанный источник — items P4.2 (read-политика видимости, решение D‑48） и P4.4; исходный item P4.4","selector":{"kind":"whole_file"}},{"ordinal":6,"path":"decisions/D48-legacy.md","raw":"`decisions/D48-legacy.md` — указанный источник, указанный источник — items P4.2 (read-политика видимости, решение D‑48） и P4.4","selector":{"kind":"whole_file"}},{"ordinal":7,"path":"docs/03_Dev/design/domains/DP-08_cross-cutting.md","raw":"`docs/03_Dev/design/domains/DP-08_cross-cutting.md` — указанный источник раздел 2.1 (sequence) — либо указанный источник до исполнения P0.1","selector":{"kind":"whole_file"}},{"ordinal":8,"path":"phases/P0/P0.closed.md","raw":"`phases/P0/P0.closed.md` — указанный источник раздел 2.1 (sequence) — либо указанный источник до исполнения P0.1; исходный item P0.1","selector":{"kind":"whole_file"}}],"sha256":"c091c1083800aaa473973a65893d3b52651a750a17f5d948c70ebe08b1481048"},"entries":[{"declaration_ref":{"field":"Inputs","ordinal":1},"estimated_tokens":598,"path":"research/08-p5-files-notifications-erasure.md","selected_sha256":"4ff8e1096bf80819d860eab4e6687175ef35d5c7dc05477816dd8268153e9bc3","selector":{"anchor":"5.4","kind":"section"},"sha256":"2e082ae68f73e029933383d41e203cbcd495de93ada3e60d983a47d0c7ee46c8"},{"declaration_ref":{"field":"Inputs","ordinal":1},"estimated_tokens":610,"path":"research/08-p5-files-notifications-erasure.md","selected_sha256":"31023788acbfb5639a36147ac0f671306b25b4f31f92324f6e5751b6d8788715","selector":{"anchor":"5.5","kind":"section"},"sha256":"2e082ae68f73e029933383d41e203cbcd495de93ada3e60d983a47d0c7ee46c8"},{"declaration_ref":{"field":"Inputs","ordinal":1},"estimated_tokens":612,"path":"research/08-p5-files-notifications-erasure.md","selected_sha256":"468c64ef075d1e21abab21aecbbb1ec76c29935b376d63b290d4ff0793d4a45b","selector":{"anchor":"9","kind":"section"},"sha256":"2e082ae68f73e029933383d41e203cbcd495de93ada3e60d983a47d0c7ee46c8"},{"declaration_ref":{"field":"Inputs","ordinal":1},"estimated_tokens":1809,"path":"research/08-p5-files-notifications-erasure.md","selected_sha256":"0c0d054578be08df01d0cca8c34919ac74127b87513a6f517eb9e2070893e80e","selector":{"anchor":"11","kind":"section"},"sha256":"2e082ae68f73e029933383d41e203cbcd495de93ada3e60d983a47d0c7ee46c8"},{"declaration_ref":{"field":"Inputs","ordinal":2},"estimated_tokens":48007,"path":"findings/P5-canon-w4-files-notifications-recon.md","selected_sha256":"d5154c635202baff398a282693e139a7e4b75e4c468f605c3082d8bd4a6b40a4","selector":{"kind":"whole_file"},"sha256":"d5154c635202baff398a282693e139a7e4b75e4c468f605c3082d8bd4a6b40a4"},{"declaration_ref":{"field":"Inputs","ordinal":3},"estimated_tokens":615,"path":"phases/P2/P2.5.state.md","selected_sha256":"d989f3b053e43e5f1f4f670c8579de5ef3e69295c3e930c9ef241a73004e2f1b","selector":{"kind":"whole_file"},"sha256":"d989f3b053e43e5f1f4f670c8579de5ef3e69295c3e930c9ef241a73004e2f1b"},{"declaration_ref":{"field":"Inputs","ordinal":4},"estimated_tokens":622,"path":"phases/P3/P3.3.state.md","selected_sha256":"fc7afa56edfb15e4b82858b846932c745911d5b3711b4981b36b724151b34f25","selector":{"kind":"whole_file"},"sha256":"fc7afa56edfb15e4b82858b846932c745911d5b3711b4981b36b724151b34f25"},{"declaration_ref":{"field":"Inputs","ordinal":5},"estimated_tokens":652,"path":"phases/P4/P4.2.state.md","selected_sha256":"d9f5775f2ad36d408f03b5a9a3915fc8970ea5c2ffc5872a3f26afbaa190172a","selector":{"kind":"whole_file"},"sha256":"d9f5775f2ad36d408f03b5a9a3915fc8970ea5c2ffc5872a3f26afbaa190172a"},{"declaration_ref":{"field":"Inputs","ordinal":6},"estimated_tokens":628,"path":"phases/P4/P4.4.state.md","selected_sha256":"494cadf89b8d0aa1fdd61541cc42c77ca32d3cf71de73338c9224ac1a7397478","selector":{"kind":"whole_file"},"sha256":"494cadf89b8d0aa1fdd61541cc42c77ca32d3cf71de73338c9224ac1a7397478"},{"declaration_ref":{"field":"Inputs","ordinal":7},"estimated_tokens":580,"path":"phases/P4/P4.5.state.md","selected_sha256":"1b3226af17a786d293e2dabf27830f47f77b920dfe349ccac9b65fe80f3fde83","selector":{"kind":"whole_file"},"sha256":"1b3226af17a786d293e2dabf27830f47f77b920dfe349ccac9b65fe80f3fde83"},{"declaration_ref":{"field":"Inputs","ordinal":8},"estimated_tokens":662,"path":"phases/P1/P1.5.state.md","selected_sha256":"46a16135aaed8bbe80f9830ff1acccdd65290d82779f843dc04b4dc6e4bffe30","selector":{"kind":"whole_file"},"sha256":"46a16135aaed8bbe80f9830ff1acccdd65290d82779f843dc04b4dc6e4bffe30"},{"declaration_ref":{"field":"Inputs","ordinal":9},"estimated_tokens":610,"path":"phases/P0/P0.4.state.md","selected_sha256":"0edac35796c2016e3698d571cab1bd8e82515044134bc60700bff620aca5dddd","selector":{"kind":"whole_file"},"sha256":"0edac35796c2016e3698d571cab1bd8e82515044134bc60700bff620aca5dddd"},{"declaration_ref":{"field":"Inputs","ordinal":10},"estimated_tokens":610,"path":"phases/P0/P0.9.state.md","selected_sha256":"5557fbd4c4f9eaa70e124211e0aa4d45e61bde3987c259b14159449269552298","selector":{"kind":"whole_file"},"sha256":"5557fbd4c4f9eaa70e124211e0aa4d45e61bde3987c259b14159449269552298"},{"declaration_ref":{"field":"Inputs","ordinal":11},"estimated_tokens":545,"path":"phases/P5/P5.2.state.md","selected_sha256":"1a482a456766490fe4958e1e949dfebbd7ddb223e8cdc9361766711f5ce95b6e","selector":{"kind":"whole_file"},"sha256":"1a482a456766490fe4958e1e949dfebbd7ddb223e8cdc9361766711f5ce95b6e"},{"declaration_ref":{"field":"Required Reads","ordinal":1},"estimated_tokens":598,"path":"research/08-p5-files-notifications-erasure.md","selected_sha256":"4ff8e1096bf80819d860eab4e6687175ef35d5c7dc05477816dd8268153e9bc3","selector":{"anchor":"5.4","kind":"section"},"sha256":"2e082ae68f73e029933383d41e203cbcd495de93ada3e60d983a47d0c7ee46c8"},{"declaration_ref":{"field":"Required Reads","ordinal":1},"estimated_tokens":610,"path":"research/08-p5-files-notifications-erasure.md","selected_sha256":"31023788acbfb5639a36147ac0f671306b25b4f31f92324f6e5751b6d8788715","selector":{"anchor":"5.5","kind":"section"},"sha256":"2e082ae68f73e029933383d41e203cbcd495de93ada3e60d983a47d0c7ee46c8"},{"declaration_ref":{"field":"Required Reads","ordinal":2},"estimated_tokens":48007,"path":"findings/P5-canon-w4-files-notifications-recon.md","selected_sha256":"d5154c635202baff398a282693e139a7e4b75e4c468f605c3082d8bd4a6b40a4","selector":{"kind":"whole_file"},"sha256":"d5154c635202baff398a282693e139a7e4b75e4c468f605c3082d8bd4a6b40a4"},{"declaration_ref":{"field":"Required Reads","ordinal":3},"estimated_tokens":662,"path":"phases/P1/P1.5.state.md","selected_sha256":"46a16135aaed8bbe80f9830ff1acccdd65290d82779f843dc04b4dc6e4bffe30","selector":{"kind":"whole_file"},"sha256":"46a16135aaed8bbe80f9830ff1acccdd65290d82779f843dc04b4dc6e4bffe30"},{"declaration_ref":{"field":"Required Reads","ordinal":4},"estimated_tokens":652,"path":"phases/P4/P4.2.state.md","selected_sha256":"d9f5775f2ad36d408f03b5a9a3915fc8970ea5c2ffc5872a3f26afbaa190172a","selector":{"kind":"whole_file"},"sha256":"d9f5775f2ad36d408f03b5a9a3915fc8970ea5c2ffc5872a3f26afbaa190172a"},{"declaration_ref":{"field":"Required Reads","ordinal":5},"estimated_tokens":628,"path":"phases/P4/P4.4.state.md","selected_sha256":"494cadf89b8d0aa1fdd61541cc42c77ca32d3cf71de73338c9224ac1a7397478","selector":{"kind":"whole_file"},"sha256":"494cadf89b8d0aa1fdd61541cc42c77ca32d3cf71de73338c9224ac1a7397478"},{"declaration_ref":{"field":"Required Reads","ordinal":6},"estimated_tokens":824,"path":"decisions/D48-legacy.md","selected_sha256":"5e82ed4dea0ad78ab789491ab02a8964b37a69622112963de801368bb02358cc","selector":{"kind":"whole_file"},"sha256":"5e82ed4dea0ad78ab789491ab02a8964b37a69622112963de801368bb02358cc"},{"declaration_ref":{"field":"Required Reads","ordinal":7},"estimated_tokens":14643,"path":"docs/03_Dev/design/domains/DP-08_cross-cutting.md","selected_sha256":"3fbaf4c6169d48d21009ac3b7adabe1946c1b95dbc4c9993c696f82f80ae6376","selector":{"kind":"whole_file"},"sha256":"3fbaf4c6169d48d21009ac3b7adabe1946c1b95dbc4c9993c696f82f80ae6376"},{"declaration_ref":{"field":"Required Reads","ordinal":8},"estimated_tokens":5452,"path":"phases/P0/P0.closed.md","selected_sha256":"0c69d793d0baea34a691de770f5dcd447444e26154a1292f5a267d275fb48ac2","selector":{"kind":"whole_file"},"sha256":"0c69d793d0baea34a691de770f5dcd447444e26154a1292f5a267d275fb48ac2"}],"item_id":"P5.3","manifest_sha256":"a3f23d145f1df9544fc34f2b32b5865a726bfae905adc0a0e5e3fd1fd6de5ebc","provenance":{"calibration_id":"5155be4b6a076558fd2e3274d50744f1e37be02baae7d33a9587a2d9f73a7173","generator":"task.plan_bundle","generator_version":"1.0.0","model_id":"gpt-5.6-terra"}}
++{"$schema":"urn:swissknifeman:task:bundle:v1","bundle_version":"1.0.0","declaration":{"inputs":[{"ordinal":1,"path":"research/08-p5-files-notifications-erasure.md","raw":"`research/08-p5-files-notifications-erasure.md` — указанный источник §5.4, §5.5, §9, §11 (кластер 4）","selector":{"anchor":"5.4","kind":"section"}},{"ordinal":1,"path":"research/08-p5-files-notifications-erasure.md","raw":"`research/08-p5-files-notifications-erasure.md` — указанный источник §5.4, §5.5, §9, §11 (кластер 4）","selector":{"anchor":"5.5","kind":"section"}},{"ordinal":1,"path":"research/08-p5-files-notifications-erasure.md","raw":"`research/08-p5-files-notifications-erasure.md` — указанный источник §5.4, §5.5, §9, §11 (кластер 4）","selector":{"anchor":"9","kind":"section"}},{"ordinal":1,"path":"research/08-p5-files-notifications-erasure.md","raw":"`research/08-p5-files-notifications-erasure.md` — указанный источник §5.4, §5.5, §9, §11 (кластер 4）","selector":{"anchor":"11","kind":"section"}},{"ordinal":2,"path":"docs/03_Dev/design/domains/DP-08_cross-cutting.md","raw":"`docs/03_Dev/design/domains/DP-08_cross-cutting.md` — нормативная sequence дайджеста (§2.1); recon-файл остаётся provenance в `Why`, но не является обязательным полным чтением","selector":{"anchor":"2.1","kind":"section"}},{"ordinal":3,"path":"phases/P2/P2.5.state.md","raw":"`phases/P2/P2.5.state.md` — указанный источник item P2.5, указанный источник item P3.3, указанный источник, указанный источник, указанный источник items P4.2/P4.4/P4.5 (какие события опубликованы и с каким payload'ом)","selector":{"kind":"whole_file"}},{"ordinal":4,"path":"phases/P3/P3.3.state.md","raw":"`phases/P3/P3.3.state.md` — указанный источник item P2.5, указанный источник item P3.3, указанный источник, указанный источник, указанный источник items P4.2/P4.4/P4.5 (какие события опубликованы и с каким payload'ом)","selector":{"kind":"whole_file"}},{"ordinal":5,"path":"phases/P4/P4.2.state.md","raw":"`phases/P4/P4.2.state.md` — указанный источник item P2.5, указанный источник item P3.3, указанный источник, указанный источник, указанный источник items P4.2/P4.4/P4.5 (какие события опубликованы и с каким payload'ом)","selector":{"kind":"whole_file"}},{"ordinal":6,"path":"phases/P4/P4.4.state.md","raw":"`phases/P4/P4.4.state.md` — указанный источник item P2.5, указанный источник item P3.3, указанный источник, указанный источник, указанный источник items P4.2/P4.4/P4.5 (какие события опубликованы и с каким payload'ом)","selector":{"kind":"whole_file"}},{"ordinal":7,"path":"phases/P4/P4.5.state.md","raw":"`phases/P4/P4.5.state.md` — указанный источник item P2.5, указанный источник item P3.3, указанный источник, указанный источник, указанный источник items P4.2/P4.4/P4.5 (какие события опубликованы и с каким payload'ом)","selector":{"kind":"whole_file"}},{"ordinal":8,"path":"phases/P1/P1.5.state.md","raw":"`phases/P1/P1.5.state.md` — указанный источник item P1.5 (шина, outbox/inbox-дедуп)","selector":{"kind":"whole_file"}},{"ordinal":9,"path":"phases/P0/P0.4.state.md","raw":"`phases/P0/P0.4.state.md` — вердикты P0.4 (F-8）, P0.9 (контракт событий)","selector":{"kind":"whole_file"}},{"ordinal":10,"path":"phases/P0/P0.9.state.md","raw":"`phases/P0/P0.9.state.md` — вердикты P0.4 (F-8）, P0.9 (контракт событий)","selector":{"kind":"whole_file"}},{"ordinal":11,"path":"phases/P5/P5.2.state.md","raw":"`phases/P5/P5.2.state.md` — результат P5.2","selector":{"kind":"whole_file"}}],"required_reads":[{"ordinal":1,"path":"research/08-p5-files-notifications-erasure.md","raw":"`research/08-p5-files-notifications-erasure.md` — указанный источник §5.4, §5.5","selector":{"anchor":"5.4","kind":"section"}},{"ordinal":1,"path":"research/08-p5-files-notifications-erasure.md","raw":"`research/08-p5-files-notifications-erasure.md` — указанный источник §5.4, §5.5","selector":{"anchor":"5.5","kind":"section"}},{"ordinal":2,"path":"phases/P1/P1.5.state.md","raw":"`phases/P1/P1.5.state.md` — указанный источник — item P1.5 (шина и inbox-дедуп); исходный item P1.5","selector":{"kind":"whole_file"}},{"ordinal":3,"path":"phases/P4/P4.2.state.md","raw":"`phases/P4/P4.2.state.md` — указанный источник, указанный источник — items P4.2 (read-политика видимости, решение D‑48） и P4.4; исходный item P4.2","selector":{"kind":"whole_file"}},{"ordinal":4,"path":"phases/P4/P4.4.state.md","raw":"`phases/P4/P4.4.state.md` — указанный источник, указанный источник — items P4.2 (read-политика видимости, решение D‑48） и P4.4; исходный item P4.4","selector":{"kind":"whole_file"}},{"ordinal":5,"path":"decisions/D48-legacy.md","raw":"`decisions/D48-legacy.md` — указанный источник, указанный источник — items P4.2 (read-политика видимости, решение D‑48） и P4.4","selector":{"kind":"whole_file"}},{"ordinal":6,"path":"docs/03_Dev/design/domains/DP-08_cross-cutting.md","raw":"`docs/03_Dev/design/domains/DP-08_cross-cutting.md` — указанный источник раздел 2.1 (sequence) — либо указанный источник до исполнения P0.1","selector":{"kind":"whole_file"}},{"ordinal":7,"path":"phases/P0/P0.closed.md","raw":"`phases/P0/P0.closed.md` — указанный источник раздел 2.1 (sequence) — либо указанный источник до исполнения P0.1; исходный item P0.1","selector":{"kind":"whole_file"}}],"sha256":"316dd8aff024b11c80f91004e01f401c53b9015442d61d6ba713ce5cf81bf9da"},"entries":[{"declaration_ref":{"field":"Inputs","ordinal":1},"estimated_tokens":598,"path":"research/08-p5-files-notifications-erasure.md","selected_sha256":"4ff8e1096bf80819d860eab4e6687175ef35d5c7dc05477816dd8268153e9bc3","selector":{"anchor":"5.4","kind":"section"},"sha256":"2e082ae68f73e029933383d41e203cbcd495de93ada3e60d983a47d0c7ee46c8"},{"declaration_ref":{"field":"Inputs","ordinal":1},"estimated_tokens":610,"path":"research/08-p5-files-notifications-erasure.md","selected_sha256":"31023788acbfb5639a36147ac0f671306b25b4f31f92324f6e5751b6d8788715","selector":{"anchor":"5.5","kind":"section"},"sha256":"2e082ae68f73e029933383d41e203cbcd495de93ada3e60d983a47d0c7ee46c8"},{"declaration_ref":{"field":"Inputs","ordinal":1},"estimated_tokens":612,"path":"research/08-p5-files-notifications-erasure.md","selected_sha256":"468c64ef075d1e21abab21aecbbb1ec76c29935b376d63b290d4ff0793d4a45b","selector":{"anchor":"9","kind":"section"},"sha256":"2e082ae68f73e029933383d41e203cbcd495de93ada3e60d983a47d0c7ee46c8"},{"declaration_ref":{"field":"Inputs","ordinal":1},"estimated_tokens":1809,"path":"research/08-p5-files-notifications-erasure.md","selected_sha256":"0c0d054578be08df01d0cca8c34919ac74127b87513a6f517eb9e2070893e80e","selector":{"anchor":"11","kind":"section"},"sha256":"2e082ae68f73e029933383d41e203cbcd495de93ada3e60d983a47d0c7ee46c8"},{"declaration_ref":{"field":"Inputs","ordinal":2},"estimated_tokens":752,"path":"docs/03_Dev/design/domains/DP-08_cross-cutting.md","selected_sha256":"7988d46d14a3fed44cdf36503c59d2a15c8499852e0224e2eacc35b92a39fec0","selector":{"anchor":"2.1","kind":"section"},"sha256":"3fbaf4c6169d48d21009ac3b7adabe1946c1b95dbc4c9993c696f82f80ae6376"},{"declaration_ref":{"field":"Inputs","ordinal":3},"estimated_tokens":615,"path":"phases/P2/P2.5.state.md","selected_sha256":"d989f3b053e43e5f1f4f670c8579de5ef3e69295c3e930c9ef241a73004e2f1b","selector":{"kind":"whole_file"},"sha256":"d989f3b053e43e5f1f4f670c8579de5ef3e69295c3e930c9ef241a73004e2f1b"},{"declaration_ref":{"field":"Inputs","ordinal":4},"estimated_tokens":622,"path":"phases/P3/P3.3.state.md","selected_sha256":"fc7afa56edfb15e4b82858b846932c745911d5b3711b4981b36b724151b34f25","selector":{"kind":"whole_file"},"sha256":"fc7afa56edfb15e4b82858b846932c745911d5b3711b4981b36b724151b34f25"},{"declaration_ref":{"field":"Inputs","ordinal":5},"estimated_tokens":652,"path":"phases/P4/P4.2.state.md","selected_sha256":"d9f5775f2ad36d408f03b5a9a3915fc8970ea5c2ffc5872a3f26afbaa190172a","selector":{"kind":"whole_file"},"sha256":"d9f5775f2ad36d408f03b5a9a3915fc8970ea5c2ffc5872a3f26afbaa190172a"},{"declaration_ref":{"field":"Inputs","ordinal":6},"estimated_tokens":628,"path":"phases/P4/P4.4.state.md","selected_sha256":"494cadf89b8d0aa1fdd61541cc42c77ca32d3cf71de73338c9224ac1a7397478","selector":{"kind":"whole_file"},"sha256":"494cadf89b8d0aa1fdd61541cc42c77ca32d3cf71de73338c9224ac1a7397478"},{"declaration_ref":{"field":"Inputs","ordinal":7},"estimated_tokens":580,"path":"phases/P4/P4.5.state.md","selected_sha256":"1b3226af17a786d293e2dabf27830f47f77b920dfe349ccac9b65fe80f3fde83","selector":{"kind":"whole_file"},"sha256":"1b3226af17a786d293e2dabf27830f47f77b920dfe349ccac9b65fe80f3fde83"},{"declaration_ref":{"field":"Inputs","ordinal":8},"estimated_tokens":662,"path":"phases/P1/P1.5.state.md","selected_sha256":"46a16135aaed8bbe80f9830ff1acccdd65290d82779f843dc04b4dc6e4bffe30","selector":{"kind":"whole_file"},"sha256":"46a16135aaed8bbe80f9830ff1acccdd65290d82779f843dc04b4dc6e4bffe30"},{"declaration_ref":{"field":"Inputs","ordinal":9},"estimated_tokens":610,"path":"phases/P0/P0.4.state.md","selected_sha256":"0edac35796c2016e3698d571cab1bd8e82515044134bc60700bff620aca5dddd","selector":{"kind":"whole_file"},"sha256":"0edac35796c2016e3698d571cab1bd8e82515044134bc60700bff620aca5dddd"},{"declaration_ref":{"field":"Inputs","ordinal":10},"estimated_tokens":610,"path":"phases/P0/P0.9.state.md","selected_sha256":"5557fbd4c4f9eaa70e124211e0aa4d45e61bde3987c259b14159449269552298","selector":{"kind":"whole_file"},"sha256":"5557fbd4c4f9eaa70e124211e0aa4d45e61bde3987c259b14159449269552298"},{"declaration_ref":{"field":"Inputs","ordinal":11},"estimated_tokens":579,"path":"phases/P5/P5.2.state.md","selected_sha256":"c17d835a169a678145643e366477cca76b05e64a0fb4ccb86a1f347345383c7f","selector":{"kind":"whole_file"},"sha256":"c17d835a169a678145643e366477cca76b05e64a0fb4ccb86a1f347345383c7f"},{"declaration_ref":{"field":"Required Reads","ordinal":1},"estimated_tokens":598,"path":"research/08-p5-files-notifications-erasure.md","selected_sha256":"4ff8e1096bf80819d860eab4e6687175ef35d5c7dc05477816dd8268153e9bc3","selector":{"anchor":"5.4","kind":"section"},"sha256":"2e082ae68f73e029933383d41e203cbcd495de93ada3e60d983a47d0c7ee46c8"},{"declaration_ref":{"field":"Required Reads","ordinal":1},"estimated_tokens":610,"path":"research/08-p5-files-notifications-erasure.md","selected_sha256":"31023788acbfb5639a36147ac0f671306b25b4f31f92324f6e5751b6d8788715","selector":{"anchor":"5.5","kind":"section"},"sha256":"2e082ae68f73e029933383d41e203cbcd495de93ada3e60d983a47d0c7ee46c8"},{"declaration_ref":{"field":"Required Reads","ordinal":2},"estimated_tokens":662,"path":"phases/P1/P1.5.state.md","selected_sha256":"46a16135aaed8bbe80f9830ff1acccdd65290d82779f843dc04b4dc6e4bffe30","selector":{"kind":"whole_file"},"sha256":"46a16135aaed8bbe80f9830ff1acccdd65290d82779f843dc04b4dc6e4bffe30"},{"declaration_ref":{"field":"Required Reads","ordinal":3},"estimated_tokens":652,"path":"phases/P4/P4.2.state.md","selected_sha256":"d9f5775f2ad36d408f03b5a9a3915fc8970ea5c2ffc5872a3f26afbaa190172a","selector":{"kind":"whole_file"},"sha256":"d9f5775f2ad36d408f03b5a9a3915fc8970ea5c2ffc5872a3f26afbaa190172a"},{"declaration_ref":{"field":"Required Reads","ordinal":4},"estimated_tokens":628,"path":"phases/P4/P4.4.state.md","selected_sha256":"494cadf89b8d0aa1fdd61541cc42c77ca32d3cf71de73338c9224ac1a7397478","selector":{"kind":"whole_file"},"sha256":"494cadf89b8d0aa1fdd61541cc42c77ca32d3cf71de73338c9224ac1a7397478"},{"declaration_ref":{"field":"Required Reads","ordinal":5},"estimated_tokens":824,"path":"decisions/D48-legacy.md","selected_sha256":"5e82ed4dea0ad78ab789491ab02a8964b37a69622112963de801368bb02358cc","selector":{"kind":"whole_file"},"sha256":"5e82ed4dea0ad78ab789491ab02a8964b37a69622112963de801368bb02358cc"},{"declaration_ref":{"field":"Required Reads","ordinal":6},"estimated_tokens":14643,"path":"docs/03_Dev/design/domains/DP-08_cross-cutting.md","selected_sha256":"3fbaf4c6169d48d21009ac3b7adabe1946c1b95dbc4c9993c696f82f80ae6376","selector":{"kind":"whole_file"},"sha256":"3fbaf4c6169d48d21009ac3b7adabe1946c1b95dbc4c9993c696f82f80ae6376"},{"declaration_ref":{"field":"Required Reads","ordinal":7},"estimated_tokens":5452,"path":"phases/P0/P0.closed.md","selected_sha256":"0c69d793d0baea34a691de770f5dcd447444e26154a1292f5a267d275fb48ac2","selector":{"kind":"whole_file"},"sha256":"0c69d793d0baea34a691de770f5dcd447444e26154a1292f5a267d275fb48ac2"}],"item_id":"P5.3","manifest_sha256":"29976d51151069ace1f842bf10d7733daa6d9cdc9981e0e7ddf596bba5da6457","provenance":{"calibration_id":"5155be4b6a076558fd2e3274d50744f1e37be02baae7d33a9587a2d9f73a7173","generator":"task.plan_bundle","generator_version":"1.0.0","model_id":"gpt-5.6-terra"}}
+diff --git a/plans/2026.08.06-EDUFY-BUILD/bundles/P5.4.json b/plans/2026.08.06-EDUFY-BUILD/bundles/P5.4.json
+index 7bf5467..fa0eaa9 100644
+--- a/plans/2026.08.06-EDUFY-BUILD/bundles/P5.4.json
++++ b/plans/2026.08.06-EDUFY-BUILD/bundles/P5.4.json
+@@ -1 +1 @@
+-{"$schema":"urn:swissknifeman:task:bundle:v1","bundle_version":"1.0.0","declaration":{"inputs":[{"ordinal":1,"path":"research/08-p5-files-notifications-erasure.md","raw":"`research/08-p5-files-notifications-erasure.md` — указанный источник §6, §9, §11 (кластер 2）","selector":{"anchor":"6","kind":"section"}},{"ordinal":1,"path":"research/08-p5-files-notifications-erasure.md","raw":"`research/08-p5-files-notifications-erasure.md` — указанный источник §6, §9, §11 (кластер 2）","selector":{"anchor":"9","kind":"section"}},{"ordinal":1,"path":"research/08-p5-files-notifications-erasure.md","raw":"`research/08-p5-files-notifications-erasure.md` — указанный источник §6, §9, §11 (кластер 2）","selector":{"anchor":"11","kind":"section"}},{"ordinal":2,"path":"findings/P5-canon-w4-files-notifications-recon.md","raw":"`findings/P5-canon-w4-files-notifications-recon.md` — указанный источник раздел E (контракт джоба DP-08 раздел 2.2 дословно), раздел C (ключи), раздел D (инв. 56/57）, раздел G.2 (сроки Legal), раздел J-1/раздел J-13/раздел J-17","selector":{"kind":"whole_file"}},{"ordinal":3,"path":"phases/P0/P0.4.state.md","raw":"`phases/P0/P0.4.state.md` — вердикты P0.4 (F-4/F-7/F-13）, P0.11 (механизмы 56/57）, P0.12 (F-93 — конечные дефолты), P0.13 (F-102 — пол ОРИ)","selector":{"kind":"whole_file"}},{"ordinal":4,"path":"phases/P0/P0.11.state.md","raw":"`phases/P0/P0.11.state.md` — вердикты P0.4 (F-4/F-7/F-13）, P0.11 (механизмы 56/57）, P0.12 (F-93 — конечные дефолты), P0.13 (F-102 — пол ОРИ)","selector":{"kind":"whole_file"}},{"ordinal":5,"path":"phases/P0/P0.12.state.md","raw":"`phases/P0/P0.12.state.md` — вердикты P0.4 (F-4/F-7/F-13）, P0.11 (механизмы 56/57）, P0.12 (F-93 — конечные дефолты), P0.13 (F-102 — пол ОРИ)","selector":{"kind":"whole_file"}},{"ordinal":6,"path":"phases/P0/P0.13.state.md","raw":"`phases/P0/P0.13.state.md` — вердикты P0.4 (F-4/F-7/F-13）, P0.11 (механизмы 56/57）, P0.12 (F-93 — конечные дефолты), P0.13 (F-102 — пол ОРИ)","selector":{"kind":"whole_file"}},{"ordinal":7,"path":"phases/P5/P5.1.state.md","raw":"`phases/P5/P5.1.state.md` — результат P5.1 (материализованный hold) и P5.2 (партиционная схема `notifications`)","selector":{"kind":"whole_file"}},{"ordinal":8,"path":"phases/P5/P5.2.state.md","raw":"`phases/P5/P5.2.state.md` — результат P5.1 (материализованный hold) и P5.2 (партиционная схема `notifications`); `decisions/D243-ordinary-attachment-retention.md` — конечный дефолт и минимум обычных вложений, весь документ","selector":{"kind":"whole_file"}},{"ordinal":8,"path":"decisions/D243-ordinary-attachment-retention.md","raw":"`phases/P5/P5.2.state.md` — результат P5.1 (материализованный hold) и P5.2 (партиционная схема `notifications`); `decisions/D243-ordinary-attachment-retention.md` — конечный дефолт и минимум обычных вложений, весь документ","selector":{"kind":"whole_file"}}],"required_reads":[{"ordinal":1,"path":"research/08-p5-files-notifications-erasure.md","raw":"`research/08-p5-files-notifications-erasure.md` — указанный источник §6, §9","selector":{"anchor":"6","kind":"section"}},{"ordinal":1,"path":"research/08-p5-files-notifications-erasure.md","raw":"`research/08-p5-files-notifications-erasure.md` — указанный источник §6, §9","selector":{"anchor":"9","kind":"section"}},{"ordinal":2,"path":"findings/P5-canon-w4-files-notifications-recon.md","raw":"`findings/P5-canon-w4-files-notifications-recon.md` — указанный источник раздел E, раздел D.1, раздел J-1, раздел J-17","selector":{"kind":"whole_file"}},{"ordinal":3,"path":"docs/03_Dev/Database_Schema (Edufy).md","raw":"`inputs/database-schema.md` — указанный источник §0 (Soft-delete / retention), §3.12, §5 (инв. 56/57 в редакции P0.11）","selector":{"anchor":"0","kind":"section"}},{"ordinal":3,"path":"docs/03_Dev/Database_Schema (Edufy).md","raw":"`inputs/database-schema.md` — указанный источник §0 (Soft-delete / retention), §3.12, §5 (инв. 56/57 в редакции P0.11）","selector":{"anchor":"3.12","kind":"section"}},{"ordinal":3,"path":"docs/03_Dev/Database_Schema (Edufy).md","raw":"`inputs/database-schema.md` — указанный источник §0 (Soft-delete / retention), §3.12, §5 (инв. 56/57 в редакции P0.11）","selector":{"anchor":"5","kind":"section"}},{"ordinal":4,"path":"phases/P0/P0.closed.md","raw":"`phases/P0/P0.closed.md` — указанный источник раздел 0 (Soft-delete / retention), раздел 3.12, раздел 5 (инв. 56/57 в редакции P0.11）; исходный item P0.11","selector":{"kind":"whole_file"}},{"ordinal":5,"path":"phases/P0/P0.closed.md","raw":"`phases/P0/P0.closed.md` — указанный источник, указанный источник, указанный источник — items P0.4, P0.12, P0.13; исходный item P0.4","selector":{"kind":"whole_file"}},{"ordinal":6,"path":"phases/P0/P0.closed.md","raw":"`phases/P0/P0.closed.md` — указанный источник, указанный источник, указанный источник — items P0.4, P0.12, P0.13; исходный item P0.12","selector":{"kind":"whole_file"}},{"ordinal":7,"path":"phases/P0/P0.closed.md","raw":"`phases/P0/P0.closed.md` — указанный источник, указанный источник, указанный источник — items P0.4, P0.12, P0.13; исходный item P0.13","selector":{"kind":"whole_file"}},{"ordinal":8,"path":"docs/03_Dev/Legal_Compliance.md","raw":"`docs/03_Dev/Legal_Compliance.md` — указанный источник §3 (реестр сроков) — в редакции P0.13","selector":{"anchor":"3","kind":"section"}},{"ordinal":9,"path":"phases/P0/P0.closed.md","raw":"`phases/P0/P0.closed.md` — указанный источник раздел 3 (реестр сроков) — в редакции P0.13; исходный item P0.13; `decisions/D243-ordinary-attachment-retention.md` — конечный дефолт и минимум обычных вложений, весь документ","selector":{"kind":"whole_file"}},{"ordinal":9,"path":"decisions/D243-ordinary-attachment-retention.md","raw":"`phases/P0/P0.closed.md` — указанный источник раздел 3 (реестр сроков) — в редакции P0.13; исходный item P0.13; `decisions/D243-ordinary-attachment-retention.md` — конечный дефолт и минимум обычных вложений, весь документ","selector":{"kind":"whole_file"}}],"sha256":"7047fd32e63a96e39a633ed63fd3b77f86ef6be75f48733513ddb2d1e45aa303"},"entries":[{"declaration_ref":{"field":"Inputs","ordinal":1},"estimated_tokens":1406,"path":"research/08-p5-files-notifications-erasure.md","selected_sha256":"76144355b2021d19239fe3618675355dbde6c8f92c1a233cbaa470ec22d9f145","selector":{"anchor":"6","kind":"section"},"sha256":"2e082ae68f73e029933383d41e203cbcd495de93ada3e60d983a47d0c7ee46c8"},{"declaration_ref":{"field":"Inputs","ordinal":1},"estimated_tokens":612,"path":"research/08-p5-files-notifications-erasure.md","selected_sha256":"468c64ef075d1e21abab21aecbbb1ec76c29935b376d63b290d4ff0793d4a45b","selector":{"anchor":"9","kind":"section"},"sha256":"2e082ae68f73e029933383d41e203cbcd495de93ada3e60d983a47d0c7ee46c8"},{"declaration_ref":{"field":"Inputs","ordinal":1},"estimated_tokens":1809,"path":"research/08-p5-files-notifications-erasure.md","selected_sha256":"0c0d054578be08df01d0cca8c34919ac74127b87513a6f517eb9e2070893e80e","selector":{"anchor":"11","kind":"section"},"sha256":"2e082ae68f73e029933383d41e203cbcd495de93ada3e60d983a47d0c7ee46c8"},{"declaration_ref":{"field":"Inputs","ordinal":2},"estimated_tokens":48007,"path":"findings/P5-canon-w4-files-notifications-recon.md","selected_sha256":"d5154c635202baff398a282693e139a7e4b75e4c468f605c3082d8bd4a6b40a4","selector":{"kind":"whole_file"},"sha256":"d5154c635202baff398a282693e139a7e4b75e4c468f605c3082d8bd4a6b40a4"},{"declaration_ref":{"field":"Inputs","ordinal":3},"estimated_tokens":610,"path":"phases/P0/P0.4.state.md","selected_sha256":"0edac35796c2016e3698d571cab1bd8e82515044134bc60700bff620aca5dddd","selector":{"kind":"whole_file"},"sha256":"0edac35796c2016e3698d571cab1bd8e82515044134bc60700bff620aca5dddd"},{"declaration_ref":{"field":"Inputs","ordinal":4},"estimated_tokens":663,"path":"phases/P0/P0.11.state.md","selected_sha256":"7f1fd26886843f4bbc560a26ea8a732a70741ac2d67563aab41d549a0a0073e0","selector":{"kind":"whole_file"},"sha256":"7f1fd26886843f4bbc560a26ea8a732a70741ac2d67563aab41d549a0a0073e0"},{"declaration_ref":{"field":"Inputs","ordinal":5},"estimated_tokens":651,"path":"phases/P0/P0.12.state.md","selected_sha256":"0f7009721347a5d607cdf012b921ad5aae320de66a2f5ed48e10e64bc3a34624","selector":{"kind":"whole_file"},"sha256":"0f7009721347a5d607cdf012b921ad5aae320de66a2f5ed48e10e64bc3a34624"},{"declaration_ref":{"field":"Inputs","ordinal":6},"estimated_tokens":647,"path":"phases/P0/P0.13.state.md","selected_sha256":"4ad68b1cfc18b66c1900e5ff830239cd709d5501cb86b4719f7d9a4c27621bc4","selector":{"kind":"whole_file"},"sha256":"4ad68b1cfc18b66c1900e5ff830239cd709d5501cb86b4719f7d9a4c27621bc4"},{"declaration_ref":{"field":"Inputs","ordinal":7},"estimated_tokens":727,"path":"phases/P5/P5.1.state.md","selected_sha256":"59a7cd899d933e1b8d94cbe0760f085245b9ebd16ed1dd8041f61dc8dca06f51","selector":{"kind":"whole_file"},"sha256":"59a7cd899d933e1b8d94cbe0760f085245b9ebd16ed1dd8041f61dc8dca06f51"},{"declaration_ref":{"field":"Inputs","ordinal":8},"estimated_tokens":579,"path":"phases/P5/P5.2.state.md","selected_sha256":"c17d835a169a678145643e366477cca76b05e64a0fb4ccb86a1f347345383c7f","selector":{"kind":"whole_file"},"sha256":"c17d835a169a678145643e366477cca76b05e64a0fb4ccb86a1f347345383c7f"},{"declaration_ref":{"field":"Inputs","ordinal":8},"estimated_tokens":1153,"path":"decisions/D243-ordinary-attachment-retention.md","selected_sha256":"76c5e2c7cd12dc5f6377481d4a0c20510e4d390f0377fdd4b8ff9fc4c92c2ee4","selector":{"kind":"whole_file"},"sha256":"76c5e2c7cd12dc5f6377481d4a0c20510e4d390f0377fdd4b8ff9fc4c92c2ee4"},{"declaration_ref":{"field":"Required Reads","ordinal":1},"estimated_tokens":1406,"path":"research/08-p5-files-notifications-erasure.md","selected_sha256":"76144355b2021d19239fe3618675355dbde6c8f92c1a233cbaa470ec22d9f145","selector":{"anchor":"6","kind":"section"},"sha256":"2e082ae68f73e029933383d41e203cbcd495de93ada3e60d983a47d0c7ee46c8"},{"declaration_ref":{"field":"Required Reads","ordinal":1},"estimated_tokens":612,"path":"research/08-p5-files-notifications-erasure.md","selected_sha256":"468c64ef075d1e21abab21aecbbb1ec76c29935b376d63b290d4ff0793d4a45b","selector":{"anchor":"9","kind":"section"},"sha256":"2e082ae68f73e029933383d41e203cbcd495de93ada3e60d983a47d0c7ee46c8"},{"declaration_ref":{"field":"Required Reads","ordinal":2},"estimated_tokens":48007,"path":"findings/P5-canon-w4-files-notifications-recon.md","selected_sha256":"d5154c635202baff398a282693e139a7e4b75e4c468f605c3082d8bd4a6b40a4","selector":{"kind":"whole_file"},"sha256":"d5154c635202baff398a282693e139a7e4b75e4c468f605c3082d8bd4a6b40a4"},{"declaration_ref":{"field":"Required Reads","ordinal":3},"estimated_tokens":20753,"path":"docs/03_Dev/Database_Schema (Edufy).md","selected_sha256":"60677959becedf813e8e0d2e26c0f832e4b9d7f47f370b60b86737d97b65bdd7","selector":{"anchor":"0","kind":"section"},"sha256":"d8cca35ad6811f52a0a36496fd7d6ec83e4ee52945070a6362461a1b491a9986"},{"declaration_ref":{"field":"Required Reads","ordinal":3},"estimated_tokens":10576,"path":"docs/03_Dev/Database_Schema (Edufy).md","selected_sha256":"44a915f42825f791c0a00cef93226b31367f1d675806bc86881c8c15afe65b72","selector":{"anchor":"3.12","kind":"section"},"sha256":"d8cca35ad6811f52a0a36496fd7d6ec83e4ee52945070a6362461a1b491a9986"},{"declaration_ref":{"field":"Required Reads","ordinal":3},"estimated_tokens":1347,"path":"docs/03_Dev/Database_Schema (Edufy).md","selected_sha256":"61d589833dc44e991ee5639424d794cc58da7654bb1d1dc3622e5c3fcc948e21","selector":{"anchor":"5","kind":"section"},"sha256":"d8cca35ad6811f52a0a36496fd7d6ec83e4ee52945070a6362461a1b491a9986"},{"declaration_ref":{"field":"Required Reads","ordinal":4},"estimated_tokens":5452,"path":"phases/P0/P0.closed.md","selected_sha256":"0c69d793d0baea34a691de770f5dcd447444e26154a1292f5a267d275fb48ac2","selector":{"kind":"whole_file"},"sha256":"0c69d793d0baea34a691de770f5dcd447444e26154a1292f5a267d275fb48ac2"},{"declaration_ref":{"field":"Required Reads","ordinal":5},"estimated_tokens":5452,"path":"phases/P0/P0.closed.md","selected_sha256":"0c69d793d0baea34a691de770f5dcd447444e26154a1292f5a267d275fb48ac2","selector":{"kind":"whole_file"},"sha256":"0c69d793d0baea34a691de770f5dcd447444e26154a1292f5a267d275fb48ac2"},{"declaration_ref":{"field":"Required Reads","ordinal":6},"estimated_tokens":5452,"path":"phases/P0/P0.closed.md","selected_sha256":"0c69d793d0baea34a691de770f5dcd447444e26154a1292f5a267d275fb48ac2","selector":{"kind":"whole_file"},"sha256":"0c69d793d0baea34a691de770f5dcd447444e26154a1292f5a267d275fb48ac2"},{"declaration_ref":{"field":"Required Reads","ordinal":7},"estimated_tokens":5452,"path":"phases/P0/P0.closed.md","selected_sha256":"0c69d793d0baea34a691de770f5dcd447444e26154a1292f5a267d275fb48ac2","selector":{"kind":"whole_file"},"sha256":"0c69d793d0baea34a691de770f5dcd447444e26154a1292f5a267d275fb48ac2"},{"declaration_ref":{"field":"Required Reads","ordinal":8},"estimated_tokens":1539,"path":"docs/03_Dev/Legal_Compliance.md","selected_sha256":"addd9ff64c555a87acd5961328c3c4ff15f7d61b448527a1a1d27ecc32fbd283","selector":{"anchor":"3","kind":"section"},"sha256":"b740ae5785e67698afdcd6c7dfadbc09f35034a031401043f2266e54db90f313"},{"declaration_ref":{"field":"Required Reads","ordinal":9},"estimated_tokens":5452,"path":"phases/P0/P0.closed.md","selected_sha256":"0c69d793d0baea34a691de770f5dcd447444e26154a1292f5a267d275fb48ac2","selector":{"kind":"whole_file"},"sha256":"0c69d793d0baea34a691de770f5dcd447444e26154a1292f5a267d275fb48ac2"},{"declaration_ref":{"field":"Required Reads","ordinal":9},"estimated_tokens":1153,"path":"decisions/D243-ordinary-attachment-retention.md","selected_sha256":"76c5e2c7cd12dc5f6377481d4a0c20510e4d390f0377fdd4b8ff9fc4c92c2ee4","selector":{"kind":"whole_file"},"sha256":"76c5e2c7cd12dc5f6377481d4a0c20510e4d390f0377fdd4b8ff9fc4c92c2ee4"}],"item_id":"P5.4","manifest_sha256":"fc35fe4cdbe7c0d96855b035f1717f0a883810958147050b0cdbe274a36e9ca8","provenance":{"calibration_id":"5155be4b6a076558fd2e3274d50744f1e37be02baae7d33a9587a2d9f73a7173","generator":"task.plan_bundle","generator_version":"1.0.0","model_id":"gpt-5.6-terra"}}
++{"$schema":"urn:swissknifeman:task:bundle:v1","bundle_version":"1.0.0","declaration":{"inputs":[{"ordinal":1,"path":"research/08-p5-files-notifications-erasure.md","raw":"`research/08-p5-files-notifications-erasure.md` — указанный источник §6, §9, §11 (кластер 2）","selector":{"anchor":"6","kind":"section"}},{"ordinal":1,"path":"research/08-p5-files-notifications-erasure.md","raw":"`research/08-p5-files-notifications-erasure.md` — указанный источник §6, §9, §11 (кластер 2）","selector":{"anchor":"9","kind":"section"}},{"ordinal":1,"path":"research/08-p5-files-notifications-erasure.md","raw":"`research/08-p5-files-notifications-erasure.md` — указанный источник §6, §9, §11 (кластер 2）","selector":{"anchor":"11","kind":"section"}},{"ordinal":2,"path":"artifacts/P5.4-retention-canon-excerpt.md","raw":"`artifacts/P5.4-retention-canon-excerpt.md` — механическая дословная выдержка объявленных разделов C/D/E, G.2, J-1/J-13/J-17/J-18, весь документ","selector":{"kind":"whole_file"}},{"ordinal":3,"path":"phases/P0/P0.4.state.md","raw":"`phases/P0/P0.4.state.md` — вердикты P0.4 (F-4/F-7/F-13）, P0.11 (механизмы 56/57）, P0.12 (F-93 — конечные дефолты), P0.13 (F-102 — пол ОРИ)","selector":{"kind":"whole_file"}},{"ordinal":4,"path":"phases/P0/P0.11.state.md","raw":"`phases/P0/P0.11.state.md` — вердикты P0.4 (F-4/F-7/F-13）, P0.11 (механизмы 56/57）, P0.12 (F-93 — конечные дефолты), P0.13 (F-102 — пол ОРИ)","selector":{"kind":"whole_file"}},{"ordinal":5,"path":"phases/P0/P0.12.state.md","raw":"`phases/P0/P0.12.state.md` — вердикты P0.4 (F-4/F-7/F-13）, P0.11 (механизмы 56/57）, P0.12 (F-93 — конечные дефолты), P0.13 (F-102 — пол ОРИ)","selector":{"kind":"whole_file"}},{"ordinal":6,"path":"phases/P0/P0.13.state.md","raw":"`phases/P0/P0.13.state.md` — вердикты P0.4 (F-4/F-7/F-13）, P0.11 (механизмы 56/57）, P0.12 (F-93 — конечные дефолты), P0.13 (F-102 — пол ОРИ)","selector":{"kind":"whole_file"}},{"ordinal":7,"path":"phases/P5/P5.1.state.md","raw":"`phases/P5/P5.1.state.md` — результат P5.1 (материализованный hold) и P5.2 (партиционная схема `notifications`)","selector":{"kind":"whole_file"}},{"ordinal":8,"path":"phases/P5/P5.2.state.md","raw":"`phases/P5/P5.2.state.md` — результат P5.1 (материализованный hold) и P5.2 (партиционная схема `notifications`); `decisions/D243-ordinary-attachment-retention.md` — конечный дефолт и минимум обычных вложений, весь документ","selector":{"kind":"whole_file"}},{"ordinal":8,"path":"decisions/D243-ordinary-attachment-retention.md","raw":"`phases/P5/P5.2.state.md` — результат P5.1 (материализованный hold) и P5.2 (партиционная схема `notifications`); `decisions/D243-ordinary-attachment-retention.md` — конечный дефолт и минимум обычных вложений, весь документ","selector":{"kind":"whole_file"}}],"required_reads":[{"ordinal":1,"path":"research/08-p5-files-notifications-erasure.md","raw":"`research/08-p5-files-notifications-erasure.md` — указанный источник §6, §9","selector":{"anchor":"6","kind":"section"}},{"ordinal":1,"path":"research/08-p5-files-notifications-erasure.md","raw":"`research/08-p5-files-notifications-erasure.md` — указанный источник §6, §9","selector":{"anchor":"9","kind":"section"}},{"ordinal":2,"path":"artifacts/P5.4-retention-canon-excerpt.md","raw":"`artifacts/P5.4-retention-canon-excerpt.md` — дословная выдержка требуемых разделов, весь документ","selector":{"kind":"whole_file"}},{"ordinal":3,"path":"docs/03_Dev/Database_Schema (Edufy).md","raw":"`inputs/database-schema.md` — указанный источник §0 (Soft-delete / retention), §3.12, §5 (инв. 56/57 в редакции P0.11）","selector":{"anchor":"0","kind":"section"}},{"ordinal":3,"path":"docs/03_Dev/Database_Schema (Edufy).md","raw":"`inputs/database-schema.md` — указанный источник §0 (Soft-delete / retention), §3.12, §5 (инв. 56/57 в редакции P0.11）","selector":{"anchor":"3.12","kind":"section"}},{"ordinal":3,"path":"docs/03_Dev/Database_Schema (Edufy).md","raw":"`inputs/database-schema.md` — указанный источник §0 (Soft-delete / retention), §3.12, §5 (инв. 56/57 в редакции P0.11）","selector":{"anchor":"5","kind":"section"}},{"ordinal":4,"path":"phases/P0/P0.closed.md","raw":"`phases/P0/P0.closed.md` — указанный источник раздел 0 (Soft-delete / retention), раздел 3.12, раздел 5 (инв. 56/57 в редакции P0.11）; исходный item P0.11","selector":{"kind":"whole_file"}},{"ordinal":5,"path":"phases/P0/P0.closed.md","raw":"`phases/P0/P0.closed.md` — указанный источник, указанный источник, указанный источник — items P0.4, P0.12, P0.13; исходный item P0.4","selector":{"kind":"whole_file"}},{"ordinal":6,"path":"phases/P0/P0.closed.md","raw":"`phases/P0/P0.closed.md` — указанный источник, указанный источник, указанный источник — items P0.4, P0.12, P0.13; исходный item P0.12","selector":{"kind":"whole_file"}},{"ordinal":7,"path":"phases/P0/P0.closed.md","raw":"`phases/P0/P0.closed.md` — указанный источник, указанный источник, указанный источник — items P0.4, P0.12, P0.13; исходный item P0.13","selector":{"kind":"whole_file"}},{"ordinal":8,"path":"docs/03_Dev/Legal_Compliance.md","raw":"`docs/03_Dev/Legal_Compliance.md` — указанный источник §3 (реестр сроков) — в редакции P0.13","selector":{"anchor":"3","kind":"section"}},{"ordinal":9,"path":"phases/P0/P0.closed.md","raw":"`phases/P0/P0.closed.md` — указанный источник раздел 3 (реестр сроков) — в редакции P0.13; исходный item P0.13; `decisions/D243-ordinary-attachment-retention.md` — конечный дефолт и минимум обычных вложений, весь документ","selector":{"kind":"whole_file"}},{"ordinal":9,"path":"decisions/D243-ordinary-attachment-retention.md","raw":"`phases/P0/P0.closed.md` — указанный источник раздел 3 (реестр сроков) — в редакции P0.13; исходный item P0.13; `decisions/D243-ordinary-attachment-retention.md` — конечный дефолт и минимум обычных вложений, весь документ","selector":{"kind":"whole_file"}}],"sha256":"23eca5a702440ad45f68e5116c67c0fee94df49d49750775a8d838a2f74cb6d3"},"entries":[{"declaration_ref":{"field":"Inputs","ordinal":1},"estimated_tokens":1406,"path":"research/08-p5-files-notifications-erasure.md","selected_sha256":"76144355b2021d19239fe3618675355dbde6c8f92c1a233cbaa470ec22d9f145","selector":{"anchor":"6","kind":"section"},"sha256":"2e082ae68f73e029933383d41e203cbcd495de93ada3e60d983a47d0c7ee46c8"},{"declaration_ref":{"field":"Inputs","ordinal":1},"estimated_tokens":612,"path":"research/08-p5-files-notifications-erasure.md","selected_sha256":"468c64ef075d1e21abab21aecbbb1ec76c29935b376d63b290d4ff0793d4a45b","selector":{"anchor":"9","kind":"section"},"sha256":"2e082ae68f73e029933383d41e203cbcd495de93ada3e60d983a47d0c7ee46c8"},{"declaration_ref":{"field":"Inputs","ordinal":1},"estimated_tokens":1809,"path":"research/08-p5-files-notifications-erasure.md","selected_sha256":"0c0d054578be08df01d0cca8c34919ac74127b87513a6f517eb9e2070893e80e","selector":{"anchor":"11","kind":"section"},"sha256":"2e082ae68f73e029933383d41e203cbcd495de93ada3e60d983a47d0c7ee46c8"},{"declaration_ref":{"field":"Inputs","ordinal":2},"estimated_tokens":11596,"path":"artifacts/P5.4-retention-canon-excerpt.md","selected_sha256":"eeea33bd50911c7dfd77cf19f8773e2759dc1a8815c793e2cf57f3a40028cc10","selector":{"kind":"whole_file"},"sha256":"eeea33bd50911c7dfd77cf19f8773e2759dc1a8815c793e2cf57f3a40028cc10"},{"declaration_ref":{"field":"Inputs","ordinal":3},"estimated_tokens":610,"path":"phases/P0/P0.4.state.md","selected_sha256":"0edac35796c2016e3698d571cab1bd8e82515044134bc60700bff620aca5dddd","selector":{"kind":"whole_file"},"sha256":"0edac35796c2016e3698d571cab1bd8e82515044134bc60700bff620aca5dddd"},{"declaration_ref":{"field":"Inputs","ordinal":4},"estimated_tokens":663,"path":"phases/P0/P0.11.state.md","selected_sha256":"7f1fd26886843f4bbc560a26ea8a732a70741ac2d67563aab41d549a0a0073e0","selector":{"kind":"whole_file"},"sha256":"7f1fd26886843f4bbc560a26ea8a732a70741ac2d67563aab41d549a0a0073e0"},{"declaration_ref":{"field":"Inputs","ordinal":5},"estimated_tokens":651,"path":"phases/P0/P0.12.state.md","selected_sha256":"0f7009721347a5d607cdf012b921ad5aae320de66a2f5ed48e10e64bc3a34624","selector":{"kind":"whole_file"},"sha256":"0f7009721347a5d607cdf012b921ad5aae320de66a2f5ed48e10e64bc3a34624"},{"declaration_ref":{"field":"Inputs","ordinal":6},"estimated_tokens":647,"path":"phases/P0/P0.13.state.md","selected_sha256":"4ad68b1cfc18b66c1900e5ff830239cd709d5501cb86b4719f7d9a4c27621bc4","selector":{"kind":"whole_file"},"sha256":"4ad68b1cfc18b66c1900e5ff830239cd709d5501cb86b4719f7d9a4c27621bc4"},{"declaration_ref":{"field":"Inputs","ordinal":7},"estimated_tokens":727,"path":"phases/P5/P5.1.state.md","selected_sha256":"59a7cd899d933e1b8d94cbe0760f085245b9ebd16ed1dd8041f61dc8dca06f51","selector":{"kind":"whole_file"},"sha256":"59a7cd899d933e1b8d94cbe0760f085245b9ebd16ed1dd8041f61dc8dca06f51"},{"declaration_ref":{"field":"Inputs","ordinal":8},"estimated_tokens":579,"path":"phases/P5/P5.2.state.md","selected_sha256":"c17d835a169a678145643e366477cca76b05e64a0fb4ccb86a1f347345383c7f","selector":{"kind":"whole_file"},"sha256":"c17d835a169a678145643e366477cca76b05e64a0fb4ccb86a1f347345383c7f"},{"declaration_ref":{"field":"Inputs","ordinal":8},"estimated_tokens":1153,"path":"decisions/D243-ordinary-attachment-retention.md","selected_sha256":"76c5e2c7cd12dc5f6377481d4a0c20510e4d390f0377fdd4b8ff9fc4c92c2ee4","selector":{"kind":"whole_file"},"sha256":"76c5e2c7cd12dc5f6377481d4a0c20510e4d390f0377fdd4b8ff9fc4c92c2ee4"},{"declaration_ref":{"field":"Required Reads","ordinal":1},"estimated_tokens":1406,"path":"research/08-p5-files-notifications-erasure.md","selected_sha256":"76144355b2021d19239fe3618675355dbde6c8f92c1a233cbaa470ec22d9f145","selector":{"anchor":"6","kind":"section"},"sha256":"2e082ae68f73e029933383d41e203cbcd495de93ada3e60d983a47d0c7ee46c8"},{"declaration_ref":{"field":"Required Reads","ordinal":1},"estimated_tokens":612,"path":"research/08-p5-files-notifications-erasure.md","selected_sha256":"468c64ef075d1e21abab21aecbbb1ec76c29935b376d63b290d4ff0793d4a45b","selector":{"anchor":"9","kind":"section"},"sha256":"2e082ae68f73e029933383d41e203cbcd495de93ada3e60d983a47d0c7ee46c8"},{"declaration_ref":{"field":"Required Reads","ordinal":2},"estimated_tokens":11596,"path":"artifacts/P5.4-retention-canon-excerpt.md","selected_sha256":"eeea33bd50911c7dfd77cf19f8773e2759dc1a8815c793e2cf57f3a40028cc10","selector":{"kind":"whole_file"},"sha256":"eeea33bd50911c7dfd77cf19f8773e2759dc1a8815c793e2cf57f3a40028cc10"},{"declaration_ref":{"field":"Required Reads","ordinal":3},"estimated_tokens":20753,"path":"docs/03_Dev/Database_Schema (Edufy).md","selected_sha256":"60677959becedf813e8e0d2e26c0f832e4b9d7f47f370b60b86737d97b65bdd7","selector":{"anchor":"0","kind":"section"},"sha256":"d8cca35ad6811f52a0a36496fd7d6ec83e4ee52945070a6362461a1b491a9986"},{"declaration_ref":{"field":"Required Reads","ordinal":3},"estimated_tokens":10576,"path":"docs/03_Dev/Database_Schema (Edufy).md","selected_sha256":"44a915f42825f791c0a00cef93226b31367f1d675806bc86881c8c15afe65b72","selector":{"anchor":"3.12","kind":"section"},"sha256":"d8cca35ad6811f52a0a36496fd7d6ec83e4ee52945070a6362461a1b491a9986"},{"declaration_ref":{"field":"Required Reads","ordinal":3},"estimated_tokens":1347,"path":"docs/03_Dev/Database_Schema (Edufy).md","selected_sha256":"61d589833dc44e991ee5639424d794cc58da7654bb1d1dc3622e5c3fcc948e21","selector":{"anchor":"5","kind":"section"},"sha256":"d8cca35ad6811f52a0a36496fd7d6ec83e4ee52945070a6362461a1b491a9986"},{"declaration_ref":{"field":"Required Reads","ordinal":4},"estimated_tokens":5452,"path":"phases/P0/P0.closed.md","selected_sha256":"0c69d793d0baea34a691de770f5dcd447444e26154a1292f5a267d275fb48ac2","selector":{"kind":"whole_file"},"sha256":"0c69d793d0baea34a691de770f5dcd447444e26154a1292f5a267d275fb48ac2"},{"declaration_ref":{"field":"Required Reads","ordinal":5},"estimated_tokens":5452,"path":"phases/P0/P0.closed.md","selected_sha256":"0c69d793d0baea34a691de770f5dcd447444e26154a1292f5a267d275fb48ac2","selector":{"kind":"whole_file"},"sha256":"0c69d793d0baea34a691de770f5dcd447444e26154a1292f5a267d275fb48ac2"},{"declaration_ref":{"field":"Required Reads","ordinal":6},"estimated_tokens":5452,"path":"phases/P0/P0.closed.md","selected_sha256":"0c69d793d0baea34a691de770f5dcd447444e26154a1292f5a267d275fb48ac2","selector":{"kind":"whole_file"},"sha256":"0c69d793d0baea34a691de770f5dcd447444e26154a1292f5a267d275fb48ac2"},{"declaration_ref":{"field":"Required Reads","ordinal":7},"estimated_tokens":5452,"path":"phases/P0/P0.closed.md","selected_sha256":"0c69d793d0baea34a691de770f5dcd447444e26154a1292f5a267d275fb48ac2","selector":{"kind":"whole_file"},"sha256":"0c69d793d0baea34a691de770f5dcd447444e26154a1292f5a267d275fb48ac2"},{"declaration_ref":{"field":"Required Reads","ordinal":8},"estimated_tokens":1539,"path":"docs/03_Dev/Legal_Compliance.md","selected_sha256":"addd9ff64c555a87acd5961328c3c4ff15f7d61b448527a1a1d27ecc32fbd283","selector":{"anchor":"3","kind":"section"},"sha256":"b740ae5785e67698afdcd6c7dfadbc09f35034a031401043f2266e54db90f313"},{"declaration_ref":{"field":"Required Reads","ordinal":9},"estimated_tokens":5452,"path":"phases/P0/P0.closed.md","selected_sha256":"0c69d793d0baea34a691de770f5dcd447444e26154a1292f5a267d275fb48ac2","selector":{"kind":"whole_file"},"sha256":"0c69d793d0baea34a691de770f5dcd447444e26154a1292f5a267d275fb48ac2"},{"declaration_ref":{"field":"Required Reads","ordinal":9},"estimated_tokens":1153,"path":"decisions/D243-ordinary-attachment-retention.md","selected_sha256":"76c5e2c7cd12dc5f6377481d4a0c20510e4d390f0377fdd4b8ff9fc4c92c2ee4","selector":{"kind":"whole_file"},"sha256":"76c5e2c7cd12dc5f6377481d4a0c20510e4d390f0377fdd4b8ff9fc4c92c2ee4"}],"item_id":"P5.4","manifest_sha256":"3bad33b280b23c9c61d6b21aecbf96ebb6d2e56bde55ca38476612e8846042ee","provenance":{"calibration_id":"5155be4b6a076558fd2e3274d50744f1e37be02baae7d33a9587a2d9f73a7173","generator":"task.plan_bundle","generator_version":"1.0.0","model_id":"gpt-5.6-terra"}}
+diff --git a/plans/2026.08.06-EDUFY-BUILD/handoff.md b/plans/2026.08.06-EDUFY-BUILD/handoff.md
+index 3250a5d..9fa674b 100644
+--- a/plans/2026.08.06-EDUFY-BUILD/handoff.md
++++ b/plans/2026.08.06-EDUFY-BUILD/handoff.md
+@@ -1,31 +1,25 @@
+-# HANDOFF — 2026-09-14 — after P6.1
++# HANDOFF — 2026-09-14 — after P6.3
+ 
+-**Next:** waiting: запрошенный solo P6.1 завершён; следующий самостоятельный item — task:plan-run 2026.08.06-EDUFY-BUILD P6.2
++**Next:** P6.4 remains the next unfinished plan item.
+ 
+ ```session-continuity-decision/v1
+-{"outcome": "waiting-owner", "reason": "owner-wait", "evidence": ["batch:dc6193c9f996e6e45b7f2d553b8423f070b1d8332b6f7fe7ba34c3493c0eed2f", "loaded-inputs:reusable", "cold-start-cost:0"], "runnable": false, "schema_version": "session-continuity-decision/v1"}
++{"outcome":"continue-root","reason":"unfinished-plan","evidence":["journal:P6.3","full-feature:261/1496","cold-start-cost:0"],"runnable":true,"schema_version":"session-continuity-decision/v1"}
+ ```
+ 
+ | Параметр | Значение |
+ |:--|:--|
+-| Batch | solo P6.2 |
+-| Model | gpt-5.6-terra |
++| Batch | P6.2 → P6.3 |
++| Model | gpt-5.6-sol |
+ | Thinking | high |
+-| Context | waiting-owner |
+-| Суть | Документы движения контингента по принятому P0.7; P6.1 уже закрыт. |
++| Context | continue-root |
++| Суть | P6.2 и P6.3 закрыты GREEN; следующий незавершённый пункт — P6.4. |
+ 
+-**Native Codex command:**
++**Done:** P6.2 реализовал шесть носителей P0.7, FK приказов, аудируемую выгрузку личного дела и порт допуска к ГИА. P6.3 реализовал FSM-04 (5/5) и FSM-05 (7/7), включая interval-preserving контракт SchoolOrg для подгрупп и outbox-маршрутизацию.
+ 
+-```bash
+-codex -C /home/vostrikov/projects/edufy -m gpt-5.6-terra -c 'model_reasoning_effort="high"' -a never -s danger-full-access '$ task:plan-run 2026.08.06-EDUFY-BUILD P6.2'
+-```
+-
+-**Done:** P6.1 закрыт GREEN в той же сессии; девять операций, восемь деклараций топологии, девять событий/routes, tenancy и named single-write path. Foundation 14/134, integration и HIGH-review GREEN. Native Task/Core 0.16.2. Отдельный дизайн не нужен, D244.
+-
+-**Remaining:** P6.2 — носители документов и задолженности, затем потребляющие процессы P6.3–P6.6 и инварианты P6.7. Они вне запрошенного solo P6.1.
++**Remaining:** P6.4–P6.7 остаются вне выполненного P6.2/P6.3 scope.
+ 
+-**Open risks:** Supplemental max PHPStan RED (95 диагностик в проверенных путях); чистый checkout чужой незакоммиченной P5-базы не проверялся. Чужой P13.1 lint error сохранён, новых ERROR 0.
++**Open risks:** `plan-lint` сохраняет один унаследованный ERROR в P13.1 и два WARN в P0; P6-диагностик нет.
+ 
+-**Sources of truth:** phases/P6/P6.1.state.md · artifacts/P6.1-execution/report.md · artifacts/P6.1-execution/completed-checkpoint.json · decisions/D244-p61-inline-foundation.md · journal.jsonl.
++**Sources of truth:** phases/P6/P6.2.state.md · phases/P6/P6.3.state.md · artifacts/P6.2-execution/report.md · artifacts/P6.3-execution/report.md · journal.jsonl.
+ 
+-**Workarounds/Deferred/Open questions:** workarounds: —; deferred: production-процессы P6.3–P6.6, носители P6.2, канон P0.15 по прежней границе; open_questions: — для закрытого P6.1. Notifications-дельта сохранена отдельным patch поверх чужой untracked P5-базы, уже применена в рабочем дереве.
++**Workarounds/Deferred/Open questions:** workarounds: —; deferred: P6.4–P6.7 и канон P0.15; open_questions: — для закрытых P6.2/P6.3.
+diff --git a/plans/2026.08.06-EDUFY-BUILD/journal.jsonl b/plans/2026.08.06-EDUFY-BUILD/journal.jsonl
+index f5f406a..6de5e32 100644
+--- a/plans/2026.08.06-EDUFY-BUILD/journal.jsonl
++++ b/plans/2026.08.06-EDUFY-BUILD/journal.jsonl
+@@ -163,3 +163,11 @@
+ {"actor": "gpt-5.6-sol/high", "attempt": 1, "command": "plan-run", "cost_usd": null, "decision": {"action": "route-bound", "recovered": true, "route_receipt": {"attempt": 1, "evidence": {"cwd": "/home/vostrikov/projects/edufy", "effort": "high", "invocation": "$ task:plan-run 2026.08.06-EDUFY-BUILD P6.1", "model": "gpt-5.6-sol", "model_class": "frontier", "source": "provider-thread-state", "source_version": "codex-turn-context-v1", "thread_id": "01a09fed-1c42-7ff3-9f3d-d706e257a7f5", "ts": "2026-09-14T12:55:04Z"}, "item_id": "P6.1", "plan_id": "2026.08.06-EDUFY-BUILD", "run_id": "34e00d29d02658bad2730c5e1a3f5232569fb7ef79ee846637edbba0bb9d8fda", "schema_version": "route-run-receipt/v1", "session_id": "01a09fed-1c42-7ff3-9f3d-d706e257a7f5"}, "scope_class": "run", "signal_class": "route", "terminal": false}, "duration_ms": null, "friction": [], "item_id": "P6.1", "note": "D244: продолжение в той же сессии; inline-коррекция фундамента вместо недоказанного design-required.", "num_turns": null, "plan_id": "2026.08.06-EDUFY-BUILD", "result": "local-repair", "run_id": "34e00d29d02658bad2730c5e1a3f5232569fb7ef79ee846637edbba0bb9d8fda", "session_id": "01a09fed-1c42-7ff3-9f3d-d706e257a7f5", "ts": "2026-09-14T13:08:30Z"}
+ {"actor": "gpt-5.6-sol/high", "attempt": 1, "command": "plan-run", "cost_usd": null, "decision": {"action": "close-green", "recovered": true, "scope_class": "item", "signal_class": "acceptance", "terminal": true, "terminal_evidence": {"repair_exhausted": null, "schema_version": "terminal-evidence/v1", "spec_sha256": "c0d1c4e08ce863bb6590e4f496576f02128f3ed8f591c088278315ea0d35fe0f", "validation": [{"carrier": "make test-preflight", "evidence_ids": ["artifacts/P6.1-execution/preflight.txt"], "status": "green"}, {"carrier": "make test-artisan ARGS=\"migrate --pretend\"", "evidence_ids": ["artifacts/P6.1-execution/migrate-pretend.txt"], "status": "green"}, {"carrier": "make test ARGS=\"--testsuite=Feature --filter=ContingentFoundation\"", "evidence_ids": ["artifacts/P6.1-execution/foundation-tests.txt"], "status": "green"}, {"carrier": "membership table write-site check", "evidence_ids": ["artifacts/P6.1-execution/membership-write-check.json"], "status": "green"}, {"carrier": "notification routing completeness", "evidence_ids": ["artifacts/P6.1-execution/foundation-tests.txt"], "status": "green"}, {"carrier": "bash scripts/check-carry-forward.sh", "evidence_ids": ["artifacts/P6.1-execution/carry-forward.txt"], "status": "green"}, {"carrier": "bash scripts/plan-lint.sh plans/2026.08.06-EDUFY-BUILD — новых ERROR 0", "evidence_ids": ["artifacts/P6.1-execution/plan-lint-delta.json"], "status": "green"}, {"carrier": "independent HIGH changed-scope review", "evidence_ids": ["artifacts/P6.1-execution/review.md"], "status": "green"}]}}, "duration_ms": null, "friction": [], "item_id": "P6.1", "note": "D244: P6.1 выполнен inline в той же сессии; 9 операций, 8 топологий/52 ребра, 9 событий/9 routes/3 категории; foundation 14/134, review APPROVE. Task/Core native 0.16.2. pre_mutation: allow · pre_final: allow.", "num_turns": null, "plan_id": "2026.08.06-EDUFY-BUILD", "result": "closed-green", "run_id": "34e00d29d02658bad2730c5e1a3f5232569fb7ef79ee846637edbba0bb9d8fda", "session_id": "01a09fed-1c42-7ff3-9f3d-d706e257a7f5", "ts": "2026-09-14T13:19:46Z"}
+ {"actor": "gpt-5.6-sol/high", "attempt": 1, "command": "plan-run", "cost_usd": null, "duration_ms": null, "friction": [], "item_id": "P6.1", "note": "Closure metadata correction: both verified allow codes retain their original evidence; print the exact required prefix.\nwrite-site: pre_mutation: allow · pre_final: allow", "num_turns": null, "plan_id": "2026.08.06-EDUFY-BUILD", "result": "no-op", "run_id": "34e00d29d02658bad2730c5e1a3f5232569fb7ef79ee846637edbba0bb9d8fda", "session_id": "01a09fed-1c42-7ff3-9f3d-d706e257a7f5", "ts": "2026-09-14T13:21:39Z"}
++{"actor": "gpt-5.6-sol/high", "attempt": 1, "command": "plan-run", "cost_usd": null, "duration_ms": null, "friction": [], "item_id": "P6.2", "note": "P6.2 execution recorded: canonical movement-document carriers and audited exports are implemented; terminal validation follows.", "num_turns": null, "plan_id": "2026.08.06-EDUFY-BUILD", "result": "in-progress", "run_id": null, "session_id": null, "ts": "2026-09-14T16:50:41Z"}
++{"actor": "gpt-5.6-sol/high", "attempt": 1, "command": "plan-run", "cost_usd": null, "decision": {"action": "close-green", "recovered": true, "scope_class": "item", "signal_class": "acceptance", "terminal": true, "terminal_evidence": {"repair_exhausted": null, "schema_version": "terminal-evidence/v1", "spec_sha256": "d8dddfded04e9833147e028f6ebba7a89aa839aff9dd5553dff42ade3e55fbbc", "validation": [{"carrier": "make test-preflight", "evidence_ids": ["artifacts/P6.2-execution/report.md"], "status": "green"}, {"carrier": "make test-artisan ARGS=\"migrate --pretend\"", "evidence_ids": ["artifacts/P6.2-execution/report.md"], "status": "green"}, {"carrier": "ContingentDocuments and Attestation feature suite (7 passed / 21 assertions)", "evidence_ids": ["artifacts/P6.2-execution/report.md"], "status": "green"}, {"carrier": "bash scripts/check-carry-forward.sh", "evidence_ids": ["artifacts/P6.2-execution/report.md"], "status": "green"}, {"carrier": "Feature suite (261 passed / 1496 assertions)", "evidence_ids": ["artifacts/P6.2-execution/report.md"], "status": "green"}]}}, "duration_ms": null, "fingerprint": "d8dddfded04e9833147e028f6ebba7a89aa839aff9dd5553dff42ade3e55fbbc", "friction": [], "item_id": "P6.2", "note": "P6.2: six named P0.7 movement-document carriers, order FKs, audited student-file export and GIA-admission port; targeted 7/21 and full Feature 261/1496 GREEN.", "num_turns": null, "plan_id": "2026.08.06-EDUFY-BUILD", "result": "closed-green", "run_id": null, "session_id": null, "ts": "2026-09-14T16:50:41Z"}
++{"actor": "gpt-5.6-sol/high", "attempt": 1, "command": "plan-run", "cost_usd": null, "duration_ms": null, "friction": [], "item_id": "P6.3", "note": "P6.3 execution recorded after P6.2: FSM-04 and FSM-05 implementations are ready for terminal validation.", "num_turns": null, "plan_id": "2026.08.06-EDUFY-BUILD", "result": "in-progress", "run_id": null, "session_id": null, "ts": "2026-09-14T16:50:59Z"}
++{"actor": "gpt-5.6-sol/high", "attempt": 1, "command": "plan-run", "cost_usd": null, "decision": {"action": "close-green", "recovered": true, "scope_class": "item", "signal_class": "acceptance", "terminal": true, "terminal_evidence": {"repair_exhausted": null, "schema_version": "terminal-evidence/v1", "spec_sha256": "5b0abf0a2e418b73886cd2e5746d9712c9c8d28e9ae35c5026e8517d5e97d007", "validation": [{"carrier": "make test-preflight", "evidence_ids": ["artifacts/P6.3-execution/report.md"], "status": "green"}, {"carrier": "ExpulsionTransition and ClassTransferTransition feature suite (9 passed / 22 assertions)", "evidence_ids": ["artifacts/P6.3-execution/report.md"], "status": "green"}, {"carrier": "ContingentFoundation feature suite (14 passed / 137 assertions)", "evidence_ids": ["artifacts/P6.3-execution/report.md"], "status": "green"}, {"carrier": "no direct Contingent access to org_class_group_members", "evidence_ids": ["artifacts/P6.3-execution/report.md"], "status": "green"}, {"carrier": "bash scripts/check-carry-forward.sh", "evidence_ids": ["artifacts/P6.3-execution/report.md"], "status": "green"}, {"carrier": "Feature suite (261 passed / 1496 assertions)", "evidence_ids": ["artifacts/P6.3-execution/report.md"], "status": "green"}]}}, "duration_ms": null, "fingerprint": "5b0abf0a2e418b73886cd2e5746d9712c9c8d28e9ae35c5026e8517d5e97d007", "friction": [], "item_id": "P6.3", "note": "P6.3: FSM-04 5/5 and FSM-05 class/group 7/7 edges; interval-preserving SchoolOrg contract, outbox events and routing; targeted 9/22, foundation 14/137, full Feature 261/1496 GREEN.", "num_turns": null, "plan_id": "2026.08.06-EDUFY-BUILD", "result": "closed-green", "run_id": null, "session_id": null, "ts": "2026-09-14T16:50:59Z"}
++{"actor": "gpt-5.6-sol/high", "attempt": 2, "command": "plan-run", "cost_usd": null, "duration_ms": null, "friction": ["local-repair"], "item_id": "P6.2", "note": "Receipt recovery: record the actual P6.2 run identity required for terminal delivery.", "num_turns": null, "plan_id": "2026.08.06-EDUFY-BUILD", "result": "in-progress", "run_id": "c53ffe97b13b03f67a06d91b1b5fd1def55321c5e4712ec292074e16259d5bf3", "session_id": "codex-p6-receipt-recovery-2026-09-14", "ts": "2026-09-14T16:52:39Z"}
++{"actor": "gpt-5.6-sol/high", "attempt": 2, "command": "plan-run", "cost_usd": null, "decision": {"action": "close-green", "recovered": true, "scope_class": "item", "signal_class": "acceptance", "terminal": true, "terminal_evidence": {"repair_exhausted": null, "schema_version": "terminal-evidence/v1", "spec_sha256": "d8dddfded04e9833147e028f6ebba7a89aa839aff9dd5553dff42ade3e55fbbc", "validation": [{"carrier": "make test-preflight", "evidence_ids": ["artifacts/P6.2-execution/report.md"], "status": "green"}, {"carrier": "make test-artisan ARGS=\"migrate --pretend\"", "evidence_ids": ["artifacts/P6.2-execution/report.md"], "status": "green"}, {"carrier": "ContingentDocuments and Attestation feature suite (7 passed / 21 assertions)", "evidence_ids": ["artifacts/P6.2-execution/report.md"], "status": "green"}, {"carrier": "bash scripts/check-carry-forward.sh", "evidence_ids": ["artifacts/P6.2-execution/report.md"], "status": "green"}, {"carrier": "Feature suite (261 passed / 1496 assertions)", "evidence_ids": ["artifacts/P6.2-execution/report.md"], "status": "green"}]}}, "duration_ms": null, "fingerprint": "d8dddfded04e9833147e028f6ebba7a89aa839aff9dd5553dff42ade3e55fbbc", "friction": ["local-repair"], "item_id": "P6.2", "note": "Receipt recovery closure: same verified P6.2 evidence, now bound to its execution run identity.", "num_turns": null, "plan_id": "2026.08.06-EDUFY-BUILD", "result": "closed-green", "run_id": "c53ffe97b13b03f67a06d91b1b5fd1def55321c5e4712ec292074e16259d5bf3", "session_id": "codex-p6-receipt-recovery-2026-09-14", "ts": "2026-09-14T16:52:39Z"}
++{"actor": "gpt-5.6-sol/high", "attempt": 2, "command": "plan-run", "cost_usd": null, "duration_ms": null, "friction": ["local-repair"], "item_id": "P6.3", "note": "Receipt recovery: record the actual P6.3 run identity required for terminal delivery.", "num_turns": null, "plan_id": "2026.08.06-EDUFY-BUILD", "result": "in-progress", "run_id": "1c8f1657803820560f80212e1358c449eacbacce2ba5891cc455e0a5826eaf11", "session_id": "codex-p6-receipt-recovery-2026-09-14", "ts": "2026-09-14T16:52:39Z"}
++{"actor": "gpt-5.6-sol/high", "attempt": 2, "command": "plan-run", "cost_usd": null, "decision": {"action": "close-green", "recovered": true, "scope_class": "item", "signal_class": "acceptance", "terminal": true, "terminal_evidence": {"repair_exhausted": null, "schema_version": "terminal-evidence/v1", "spec_sha256": "5b0abf0a2e418b73886cd2e5746d9712c9c8d28e9ae35c5026e8517d5e97d007", "validation": [{"carrier": "make test-preflight", "evidence_ids": ["artifacts/P6.3-execution/report.md"], "status": "green"}, {"carrier": "ExpulsionTransition and ClassTransferTransition feature suite (9 passed / 22 assertions)", "evidence_ids": ["artifacts/P6.3-execution/report.md"], "status": "green"}, {"carrier": "ContingentFoundation feature suite (14 passed / 137 assertions)", "evidence_ids": ["artifacts/P6.3-execution/report.md"], "status": "green"}, {"carrier": "no direct Contingent access to org_class_group_members", "evidence_ids": ["artifacts/P6.3-execution/report.md"], "status": "green"}, {"carrier": "bash scripts/check-carry-forward.sh", "evidence_ids": ["artifacts/P6.3-execution/report.md"], "status": "green"}, {"carrier": "Feature suite (261 passed / 1496 assertions)", "evidence_ids": ["artifacts/P6.3-execution/report.md"], "status": "green"}]}}, "duration_ms": null, "fingerprint": "5b0abf0a2e418b73886cd2e5746d9712c9c8d28e9ae35c5026e8517d5e97d007", "friction": ["local-repair"], "item_id": "P6.3", "note": "Receipt recovery closure: same verified P6.3 evidence, now bound to its execution run identity.", "num_turns": null, "plan_id": "2026.08.06-EDUFY-BUILD", "result": "closed-green", "run_id": "1c8f1657803820560f80212e1358c449eacbacce2ba5891cc455e0a5826eaf11", "session_id": "codex-p6-receipt-recovery-2026-09-14", "ts": "2026-09-14T16:52:39Z"}
+diff --git a/plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.2.state.md b/plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.2.state.md
+index a4b6ed7..3f766d1 100644
+--- a/plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.2.state.md
++++ b/plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.2.state.md
+@@ -2,8 +2,8 @@
+ projection: item-state
+ projection_version: 1.0.0
+ source_scope: {"event_types": ["attempt"], "item": "P5.2", "ordering": "journal line ascending", "subjects": ["P5.2"]}
+-through: {"journal_line": 142, "ts": "2026-09-14T08:36:59Z"}
+-inputs_sha256: c856a0fb15adf6296608f410b6a8af6758acc1be0a15bcadcd42a11e5a37147f
++through: {"journal_line": 148, "ts": "2026-09-14T09:11:51Z"}
++inputs_sha256: c9c288c57b6b489a64b4628318af0e06a1569fb262c3ca4a28367488d8f72859
+ generated_by: task plan-views state
+ -->
+ 
+@@ -13,6 +13,7 @@ # Состояние P5.2
+ 
+ **Status:** 🟢 Done
+ **Completion Notes:** P5.2 implemented and validated; full Pint reports 30 pre-existing violations outside this slice.
++write-site: pre_mutation: allow · pre_final: allow
+ **Pending Work:** —
+ **Known Deviations:** —
+ **Escalation Needed:** no
+diff --git a/plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.3.md b/plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.3.md
+index 9063a38..2ad590d 100644
+--- a/plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.3.md
++++ b/plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.3.md
+@@ -34,16 +34,20 @@ ### P5.3 — Подписчики доменных событий + дайдже
+ `billing`, `ai_summaries` — подписчиков кладут P8–P13); витрина и читалка дайджеста
+ (`jrn_parent_digest`, P10 — `Analytics`); реальные драйверы каналов доставки (P5.2 — порт);
+ retention `notifications` (P5.4); инвариант-тесты (P5.6).
+-**Inputs:** 1) `research/08-p5-files-notifications-erasure.md` — указанный источник §5.4, §5.5, §9, §11 (кластер 4） 2) `findings/P5-canon-w4-files-notifications-recon.md` — указанный источник раздел B.4 (sequence дайджеста дословно), раздел B.2 (происхождение категорий С-11/С-12/С-13）, раздел D.1 (инв. 58） 3) `phases/P2/P2.5.state.md` — указанный источник item P2.5, указанный источник item P3.3, указанный источник, указанный источник, указанный источник items P4.2/P4.4/P4.5 (какие события опубликованы и с каким payload'ом) 4) `phases/P3/P3.3.state.md` — указанный источник item P2.5, указанный источник item P3.3, указанный источник, указанный источник, указанный источник items P4.2/P4.4/P4.5 (какие события опубликованы и с каким payload'ом) 5) `phases/P4/P4.2.state.md` — указанный источник item P2.5, указанный источник item P3.3, указанный источник, указанный источник, указанный источник items P4.2/P4.4/P4.5 (какие события опубликованы и с каким payload'ом) 6) `phases/P4/P4.4.state.md` — указанный источник item P2.5, указанный источник item P3.3, указанный источник, указанный источник, указанный источник items P4.2/P4.4/P4.5 (какие события опубликованы и с каким payload'ом) 7) `phases/P4/P4.5.state.md` — указанный источник item P2.5, указанный источник item P3.3, указанный источник, указанный источник, указанный источник items P4.2/P4.4/P4.5 (какие события опубликованы и с каким payload'ом) 8) `phases/P1/P1.5.state.md` — указанный источник item P1.5 (шина, outbox/inbox-дедуп) 9) `phases/P0/P0.4.state.md` — вердикты P0.4 (F-8）, P0.9 (контракт событий) 10) `phases/P0/P0.9.state.md` — вердикты P0.4 (F-8）, P0.9 (контракт событий) 11) `phases/P5/P5.2.state.md` — результат P5.2
++**Inputs:** 1) `research/08-p5-files-notifications-erasure.md` — указанный источник §5.4, §5.5, §9, §11 (кластер 4） 2) `docs/03_Dev/design/domains/DP-08_cross-cutting.md` — нормативная sequence дайджеста (§2.1); recon-файл остаётся provenance в `Why`, но не является обязательным полным чтением 3) `phases/P2/P2.5.state.md` — указанный источник item P2.5, указанный источник item P3.3, указанный источник, указанный источник, указанный источник items P4.2/P4.4/P4.5 (какие события опубликованы и с каким payload'ом) 4) `phases/P3/P3.3.state.md` — указанный источник item P2.5, указанный источник item P3.3, указанный источник, указанный источник, указанный источник items P4.2/P4.4/P4.5 (какие события опубликованы и с каким payload'ом) 5) `phases/P4/P4.2.state.md` — указанный источник item P2.5, указанный источник item P3.3, указанный источник, указанный источник, указанный источник items P4.2/P4.4/P4.5 (какие события опубликованы и с каким payload'ом) 6) `phases/P4/P4.4.state.md` — указанный источник item P2.5, указанный источник item P3.3, указанный источник, указанный источник, указанный источник items P4.2/P4.4/P4.5 (какие события опубликованы и с каким payload'ом) 7) `phases/P4/P4.5.state.md` — указанный источник item P2.5, указанный источник item P3.3, указанный источник, указанный источник, указанный источник items P4.2/P4.4/P4.5 (какие события опубликованы и с каким payload'ом) 8) `phases/P1/P1.5.state.md` — указанный источник item P1.5 (шина, outbox/inbox-дедуп) 9) `phases/P0/P0.4.state.md` — вердикты P0.4 (F-8）, P0.9 (контракт событий) 10) `phases/P0/P0.9.state.md` — вердикты P0.4 (F-8）, P0.9 (контракт событий) 11) `phases/P5/P5.2.state.md` — результат P5.2
+ **Files:** Modules/Notifications/src/Application/Routing/{EventRoutingRegistry.php,ResolveRecipients.php} ·
+ Modules/Notifications/resources/event-routing.php ·
+ Modules/Notifications/src/Infrastructure/Listeners/{EnrollmentActivatedListener,LessonChangedListener,MarkRecordedListener,BehaviorNoteAddedListener,AttendanceRecordedListener,HomeworkFlowListener}.php ·
+ Modules/Notifications/src/Application/Digest/{DigestJob.php,DigestWindow.php,DeterministicJitter.php} ·
+ Modules/Notifications/src/Presentation/Console/SendDigestCommand.php ·
+ Modules/Notifications/src/NotificationsServiceProvider.php (регистрация слушателей и расписания) ·
++Modules/Notifications/resources/events-registry.json · docs/03_Dev/design/19_MODULE_MAP.md ·
++Modules/{Contingent,Journal}/resources/events-registry.json ·
++Modules/Identity/src/{Contracts/ParentRelationshipReader.php,Infrastructure/ParentRelationshipReader.php} ·
++Modules/Journal/src/{Contracts/NotificationAudienceReader.php,Infrastructure/NotificationAudienceReader.php,JournalServiceProvider.php} ·
+ database/seeders/SetDefinitionsSeeder.php (ключ `ntf.digest_window_hours`) ·
+ tests/Feature/Notifications/Routing/** · tests/Feature/Notifications/Digest/**
+-**Required Reads:** 1) `research/08-p5-files-notifications-erasure.md` — указанный источник §5.4, §5.5 2) `findings/P5-canon-w4-files-notifications-recon.md` — указанный источник раздел B.2, раздел B.4 3) `phases/P1/P1.5.state.md` — указанный источник — item P1.5 (шина и inbox-дедуп); исходный item P1.5 4) `phases/P4/P4.2.state.md` — указанный источник, указанный источник — items P4.2 (read-политика видимости, решение D‑48） и P4.4; исходный item P4.2 5) `phases/P4/P4.4.state.md` — указанный источник, указанный источник — items P4.2 (read-политика видимости, решение D‑48） и P4.4; исходный item P4.4 6) `decisions/D48-legacy.md` — указанный источник, указанный источник — items P4.2 (read-политика видимости, решение D‑48） и P4.4 7) `docs/03_Dev/design/domains/DP-08_cross-cutting.md` — указанный источник раздел 2.1 (sequence) — либо указанный источник до исполнения P0.1 8) `phases/P0/P0.closed.md` — указанный источник раздел 2.1 (sequence) — либо указанный источник до исполнения P0.1; исходный item P0.1
++**Required Reads:** 1) `research/08-p5-files-notifications-erasure.md` — указанный источник §5.4, §5.5 2) `phases/P1/P1.5.state.md` — указанный источник — item P1.5 (шина и inbox-дедуп); исходный item P1.5 3) `phases/P4/P4.2.state.md` — указанный источник, указанный источник — items P4.2 (read-политика видимости, решение D‑48） и P4.4; исходный item P4.2 4) `phases/P4/P4.4.state.md` — указанный источник, указанный источник — items P4.2 (read-политика видимости, решение D‑48） и P4.4; исходный item P4.4 5) `decisions/D48-legacy.md` — указанный источник, указанный источник — items P4.2 (read-политика видимости, решение D‑48） и P4.4 6) `docs/03_Dev/design/domains/DP-08_cross-cutting.md` — указанный источник раздел 2.1 (sequence) — либо указанный источник до исполнения P0.1 7) `phases/P0/P0.closed.md` — указанный источник раздел 2.1 (sequence) — либо указанный источник до исполнения P0.1; исходный item P0.1
+ **Implementation Rules:** Маршрутизация — **данные**: новая волна добавляет строку в реестр, а не
+ правит сервис; `switch`/`if` по типу события в теле подписчика запрещён. Подписчик **идемпотентен**
+ и садится на inbox-дедуп P1.5: собственных ретраев, таймеров и «повторим через минуту» не заводит
+diff --git a/plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.3.state.md b/plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.3.state.md
+index 6fe6d2b..c2bbf74 100644
+--- a/plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.3.state.md
++++ b/plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.3.state.md
+@@ -2,8 +2,8 @@
+ projection: item-state
+ projection_version: 1.0.0
+ source_scope: {"event_types": ["attempt"], "item": "P5.3", "ordering": "journal line ascending", "subjects": ["P5.3"]}
+-through: {"journal_line": 0, "ts": "1970-01-01T00:00:00Z"}
+-inputs_sha256: 4d6c7a7b26ee70efbba10c3091525cc5c5caef5e3a5fa35b34a4d4f56ba65131
++through: {"journal_line": 149, "ts": "2026-09-14T09:17:52Z"}
++inputs_sha256: a839c56dbbf5c3066d7104900c32cbe3eb8c9252317f4facace8b6124d3a35cf
+ generated_by: task plan-views state
+ -->
+ 
+@@ -11,8 +11,9 @@ # Состояние P5.3
+ 
+ > Не править руками: это генерируемый вид.
+ 
+-**Status:** ⬜ Not started
+-**Completion Notes:** —
++**Status:** 🟢 Done
++**Completion Notes:** P5.3 delivered: data-driven event routing via inbox relay, public recipient readers and D48 visibility; tenant-safe idempotent digest. 12 tests / 52 assertions GREEN.
++write-site: pre_mutation: allow · pre_final: allow
+ **Pending Work:** —
+ **Known Deviations:** —
+ **Escalation Needed:** no
+diff --git a/plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.4.md b/plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.4.md
+index 081e173..a5f1ca0 100644
+--- a/plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.4.md
++++ b/plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.4.md
+@@ -1,26 +1,22 @@
+ ### P5.4 — Retention: реестр обработчиков, detach-drop и tombstone, конечные дефолты и пол
+ 
+-**Числовое решение (2026-09-14, D243):** по прямому поручению владельца выбран
++**Intent:** Построить сквозной механизм retention: реестр и раннер обработчиков в `Modules/Platform`,
++обработчики контуров `att_files` (tombstone) и `notifications`/`audit_logs` (detach-drop партиций),
++guard-цепочку в одной операции с решением о purge, конечные дефолты вместо «0 = бессрочно» и
++механизм платформенного ПОЛА срока хранения.
++Числовое решение (2026-09-14, D243): по прямому поручению владельца выбран
+ `privacy.att_retention_days`: дефолт **730 дней**, обязательный продуктовый минимум
+ **365 дней**. Источник — `decisions/D243-ordinary-attachment-retention.md`; он снимает
+ эскалацию отсутствующего числа P0.12 только для обычных вложений. Дополнительный
+ юридический пол по D59 остаётся 0 до отдельного вердикта; archive/hold guards сохраняются.
+ 
+-**Intent:** Построить сквозной механизм retention: реестр и раннер обработчиков в `Modules/Platform`,
+-обработчики контуров `att_files` (tombstone) и `notifications`/`audit_logs` (detach-drop партиций),
+-guard-цепочку в одной операции с решением о purge, конечные дефолты вместо «0 = бессрочно» и
+-механизм платформенного ПОЛА срока хранения.
+-**Why:** канон объявляет retention-джоб «единственным писателем `att_files.expires_at`» (инв. 57), но
+-ключа срока хранения файлов в реестре §3.12 нет вовсе (§J-1), а guard ссылается на `resolved_at`,
+-которого у `mod_sanctions` нет (§J-17). F-13 `[Major]` описывает сценарий: 27–50 млн строк/год без
+-индекса и с guard-подзапросами на каждого кандидата — срыв ночного джоба **тихо отключает retention
+-ПДн детей**. F-93 `[Major]` `PLAUSIBLE`: дефолт «0 = бессрочно» закрепляет бессрочное хранение
+-переписки и кризис-событий несовершеннолетних как штатное состояние — ст. 5 ч. 7 ФЗ-152 требует
+-хранить не дольше целей обработки. Владельца retention для `msg_`/`soc_`/`ai_`/`audit_log` карта
+-модулей не называет ни для одного контура (§H.1 дыра 3) — «есть у всех и ни у кого» даёт три
+-расходящихся обхода вместо одного (пре-мортем М-12). RAG:— (repo-grounded:
+-`findings/P5-canon-w4-files-notifications-recon.md` §E/§H.1/§J-1/§J-13/§J-17;
+-`findings/canon-revision-audit.md` F-4/F-13/F-93/F-102; `research/08-p5-files-notifications-erasure.md` §6).
++**Why:** F-13: 27–50 млн строк/год требуют индексированного обхода и материализованного hold,
++иначе ночной сбой тихо отключает retention ПДн детей. F-93: «0 = бессрочно» нарушает конечность
++целей обработки; F-102 требует платформенного юридического пола. Канон не называет ключ
++срока обычных файлов (§J-1), дату разрешения санкции (§J-17) и владельца retention (§H.1):
++нужны единый реестр, раннер и наблюдаемость (М-12), с guards и tombstone по инв. 56/57.
++Источники: `findings/P5-canon-w4-files-notifications-recon.md` §E/§H.1/§J-1/§J-13/§J-17;
++`findings/canon-revision-audit.md` F-4/F-13/F-93/F-102; `research/08-p5-files-notifications-erasure.md` §6.
+ **Scope Included:** (1) `Platform\Contracts\DataLifecycleRegistry` + `RetentionPolicy` (контур,
+ механизм, источник срока, guard'ы) и **раннер** `retention:purge` (ежесуточный, per контур);
+ (2) обработчик `Files`: **tombstone** — `expires_at` + удаление байт у провайдера, строка остаётся
+@@ -43,18 +39,9 @@ ### P5.4 — Retention: реестр обработчиков, detach-drop и to
+ материализация guard-признака (P5.1); партиционирование `lsn_events`/`ai_tasks`/`msg_bridge_events`
+ (волны-владельцы по вердикту P0.4); строка `att_files` в реестре обработки ПДн `Legal_Compliance`
+ §3 (P0.13 — §J-16); инвариант-тесты 56/57 (P5.6).
+-**Inputs:** 1) `research/08-p5-files-notifications-erasure.md` — указанный источник §6, §9, §11 (кластер 2） 2) `findings/P5-canon-w4-files-notifications-recon.md` — указанный источник раздел E (контракт джоба DP-08 раздел 2.2 дословно), раздел C (ключи), раздел D (инв. 56/57）, раздел G.2 (сроки Legal), раздел J-1/раздел J-13/раздел J-17 3) `phases/P0/P0.4.state.md` — вердикты P0.4 (F-4/F-7/F-13）, P0.11 (механизмы 56/57）, P0.12 (F-93 — конечные дефолты), P0.13 (F-102 — пол ОРИ) 4) `phases/P0/P0.11.state.md` — вердикты P0.4 (F-4/F-7/F-13）, P0.11 (механизмы 56/57）, P0.12 (F-93 — конечные дефолты), P0.13 (F-102 — пол ОРИ) 5) `phases/P0/P0.12.state.md` — вердикты P0.4 (F-4/F-7/F-13）, P0.11 (механизмы 56/57）, P0.12 (F-93 — конечные дефолты), P0.13 (F-102 — пол ОРИ) 6) `phases/P0/P0.13.state.md` — вердикты P0.4 (F-4/F-7/F-13）, P0.11 (механизмы 56/57）, P0.12 (F-93 — конечные дефолты), P0.13 (F-102 — пол ОРИ) 7) `phases/P5/P5.1.state.md` — результат P5.1 (материализованный hold) и P5.2 (партиционная схема `notifications`) 8) `phases/P5/P5.2.state.md` — результат P5.1 (материализованный hold) и P5.2 (партиционная схема `notifications`); `decisions/D243-ordinary-attachment-retention.md` — конечный дефолт и минимум обычных вложений, весь документ
+-**Files:** Modules/Platform/src/Contracts/{DataLifecycleRegistry,RetentionPolicy,PersonalData.php} ·
+-Modules/Platform/src/Application/Lifecycle/{RunRetentionPurge.php,ResolveEffectiveRetention.php} ·
+-Modules/Platform/src/Infrastructure/Lifecycle/{RegistryImpl.php,RetentionMetrics.php} ·
+-Modules/Platform/src/Presentation/Console/RetentionPurgeCommand.php ·
+-Modules/Files/src/Infrastructure/Lifecycle/FileRetentionPolicy.php ·
+-Modules/Notifications/src/Infrastructure/Lifecycle/NotificationRetentionPolicy.php ·
+-Modules/Platform/src/Infrastructure/Lifecycle/AuditLogRetentionPolicy.php ·
+-Modules/Platform/database/migrations/*_partition_notifications_*.php ·
+-database/seeders/SetDefinitionsSeeder.php (`privacy.att_retention_days`, ключи пола) ·
+-tests/Arch/DataLifecycleCoverageTest.php · tests/Feature/Platform/Retention/**
+-**Required Reads:** 1) `research/08-p5-files-notifications-erasure.md` — указанный источник §6, §9 2) `findings/P5-canon-w4-files-notifications-recon.md` — указанный источник раздел E, раздел D.1, раздел J-1, раздел J-17 3) `inputs/database-schema.md` — указанный источник §0 (Soft-delete / retention), §3.12, §5 (инв. 56/57 в редакции P0.11） 4) `phases/P0/P0.closed.md` — указанный источник раздел 0 (Soft-delete / retention), раздел 3.12, раздел 5 (инв. 56/57 в редакции P0.11）; исходный item P0.11 5) `phases/P0/P0.closed.md` — указанный источник, указанный источник, указанный источник — items P0.4, P0.12, P0.13; исходный item P0.4 6) `phases/P0/P0.closed.md` — указанный источник, указанный источник, указанный источник — items P0.4, P0.12, P0.13; исходный item P0.12 7) `phases/P0/P0.closed.md` — указанный источник, указанный источник, указанный источник — items P0.4, P0.12, P0.13; исходный item P0.13 8) `docs/03_Dev/Legal_Compliance.md` — указанный источник §3 (реестр сроков) — в редакции P0.13 9) `phases/P0/P0.closed.md` — указанный источник раздел 3 (реестр сроков) — в редакции P0.13; исходный item P0.13; `decisions/D243-ordinary-attachment-retention.md` — конечный дефолт и минимум обычных вложений, весь документ
++**Inputs:** 1) `research/08-p5-files-notifications-erasure.md` — указанный источник §6, §9, §11 (кластер 2） 2) `artifacts/P5.4-retention-canon-excerpt.md` — механическая дословная выдержка объявленных разделов C/D/E, G.2, J-1/J-13/J-17/J-18, весь документ 3) `phases/P0/P0.4.state.md` — вердикты P0.4 (F-4/F-7/F-13）, P0.11 (механизмы 56/57）, P0.12 (F-93 — конечные дефолты), P0.13 (F-102 — пол ОРИ) 4) `phases/P0/P0.11.state.md` — вердикты P0.4 (F-4/F-7/F-13）, P0.11 (механизмы 56/57）, P0.12 (F-93 — конечные дефолты), P0.13 (F-102 — пол ОРИ) 5) `phases/P0/P0.12.state.md` — вердикты P0.4 (F-4/F-7/F-13）, P0.11 (механизмы 56/57）, P0.12 (F-93 — конечные дефолты), P0.13 (F-102 — пол ОРИ) 6) `phases/P0/P0.13.state.md` — вердикты P0.4 (F-4/F-7/F-13）, P0.11 (механизмы 56/57）, P0.12 (F-93 — конечные дефолты), P0.13 (F-102 — пол ОРИ) 7) `phases/P5/P5.1.state.md` — результат P5.1 (материализованный hold) и P5.2 (партиционная схема `notifications`) 8) `phases/P5/P5.2.state.md` — результат P5.1 (материализованный hold) и P5.2 (партиционная схема `notifications`); `decisions/D243-ordinary-attachment-retention.md` — конечный дефолт и минимум обычных вложений, весь документ
++**Files:** `Modules/Platform/src/Contracts/RetentionPolicy.php` · `Modules/Platform/src/Contracts/RetentionDays.php` · `Modules/Platform/src/Contracts/PersonalData.php` · `Modules/Platform/src/Contracts/DataLifecycleRegistry.php` · `Modules/Platform/src/Contracts/RetentionResult.php` · `Modules/Platform/src/Contracts/AccountRetentionClock.php` · `Modules/Platform/src/Contracts/PartitionRetentionPort.php` · `Modules/Platform/src/Application/Lifecycle/ResolveEffectiveRetention.php` · `Modules/Platform/src/Application/Lifecycle/RunRetentionPurge.php` · `Modules/Platform/src/Infrastructure/Lifecycle/AuditLogRetentionPolicy.php` · `Modules/Platform/src/Infrastructure/Lifecycle/PartitionRetentionRepository.php` · `Modules/Platform/src/Infrastructure/Lifecycle/RetentionMetrics.php` · `Modules/Platform/src/Infrastructure/Lifecycle/RegistryImpl.php` · `Modules/Files/src/Infrastructure/Lifecycle/FileRetentionPolicy.php` · `Modules/Files/src/Infrastructure/Lifecycle/FileRetentionSqlGuard.php` · `Modules/Files/src/Infrastructure/Lifecycle/FileRetentionLock.php` · `Modules/Notifications/src/Infrastructure/Lifecycle/NotificationRetentionPolicy.php` · `tests/Feature/Platform/Retention/RetentionTest.php` · `tests/Feature/Platform/Retention/Fixtures/retention-worker.php` · `Modules/Platform/src/Infrastructure/Settings/SettingsAncestrySqlGuard.php` · `Modules/Platform/src/Domain/Settings/SettingsScopeRegistry.php` · `Modules/Files/src/Application/HoldAction.php` · `Modules/Files/src/Application/ReleaseHoldAction.php` · `Modules/Files/src/Domain/Models/File.php` · `Modules/Identity/src/Infrastructure/AccountRetentionClockReader.php` · `Modules/Identity/src/Domain/Models/User.php` · `Modules/Platform/src/Domain/Models/RetentionPartitionStep.php` · `Modules/Platform/src/PlatformServiceProvider.php` · `Modules/Files/src/FilesServiceProvider.php` · `Modules/Notifications/src/NotificationsServiceProvider.php` · `Modules/Identity/src/IdentityServiceProvider.php` · `Modules/Platform/src/Infrastructure/Tenancy/TenantSqlGuard.php` · `Modules/Notifications/src/Domain/Models/Notification.php` · `Modules/Platform/src/Domain/Models/AuditLog.php` · `Modules/Platform/src/Presentation/Console/RetentionPurgeCommand.php` · `config/settings.php` · `Modules/Platform/database/factories/RetentionPartitionStepFactory.php` · `Modules/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php` · `Modules/Files/database/migrations/2026_09_14_052010_add_file_purge_acknowledgement.php` · `tests/Arch/DataLifecycleCoverageTest.php` · `composer.json` · `tests/Feature/Platform/SettingsMigrationTest.php` · `docs/03_Dev/design/19_MODULE_MAP.md`
++**Required Reads:** 1) `research/08-p5-files-notifications-erasure.md` — указанный источник §6, §9 2) `artifacts/P5.4-retention-canon-excerpt.md` — дословная выдержка требуемых разделов, весь документ 3) `inputs/database-schema.md` — указанный источник §0 (Soft-delete / retention), §3.12, §5 (инв. 56/57 в редакции P0.11） 4) `phases/P0/P0.closed.md` — указанный источник раздел 0 (Soft-delete / retention), раздел 3.12, раздел 5 (инв. 56/57 в редакции P0.11）; исходный item P0.11 5) `phases/P0/P0.closed.md` — указанный источник, указанный источник, указанный источник — items P0.4, P0.12, P0.13; исходный item P0.4 6) `phases/P0/P0.closed.md` — указанный источник, указанный источник, указанный источник — items P0.4, P0.12, P0.13; исходный item P0.12 7) `phases/P0/P0.closed.md` — указанный источник, указанный источник, указанный источник — items P0.4, P0.12, P0.13; исходный item P0.13 8) `docs/03_Dev/Legal_Compliance.md` — указанный источник §3 (реестр сроков) — в редакции P0.13 9) `phases/P0/P0.closed.md` — указанный источник раздел 3 (реестр сроков) — в редакции P0.13; исходный item P0.13; `decisions/D243-ordinary-attachment-retention.md` — конечный дефолт и минимум обычных вложений, весь документ
+ **Implementation Rules:** **Два механизма purge, не один**: строка, несущая аудируемый факт
+ (`att_files`), чистится tombstone'ом; одноразовая строка (`notifications`, `audit_logs` после юр-пола)
+ — detach-drop. Партиционировать `att_files` **запрещено**: `DROP PARTITION` уничтожает
+@@ -68,17 +55,12 @@ ### P5.4 — Retention: реестр обработчиков, detach-drop и to
+ Собственные обходы контуров вне реестра запрещены: волна, которой нужен retention, регистрирует
+ политику, а не пишет свой джоб. D235: DETACH PARTITION CONCURRENTLY не выполняется внутри транзакции Laravel; job учитывает частично завершённый detach и восстанавливает его перед DROP. Guard retention/hold перепроверяется на границе необратимого удаления; bounded lock timeout и две конкурирующие операции проверяются на PG16.
+ 
+-**Code Guidance:** Анти-самообман (`code-guidance-patterns` §2): item НЕ 🟢, пока не выполнены три
+-условия — (а) прогон джоба на подготовленном срезе показал числами «кандидатов N, пропущено по
+-guard'у M, очищено K» и K соответствует ожидаемому; (б) удаление байт у провайдера проверено
+-физически (файл недоступен), а строка `att_files` присутствует; (в) `DROP PARTITION` на
+-`notifications` выполнен на тестовой партиции и не затронул соседние. Анти-подгонка (§1): запрещено
+-«упростить» guard до проверки одного условия, чтобы джоб укладывался в окно, и запрещено превращать
+-tombstone в `DELETE` «раз строка всё равно пустая» — оба обхода стирают аудируемый факт. If-then
+-эскалация (§3): вердикт P0.12 не назначил конечного дефолта → НЕ ставить число самому: остановиться,
+-эскалировать; вердикт P0.11 назначил инв. 56/57 иной механизм → исполняется реестр. Запрещено
+-объявлять retention «работающим» без наблюдаемости: тихо не выполняющийся джоб — дословный сценарий
+-отказа F-13, и его ловит только метрика последнего успешного прогона.
++**Code Guidance:** GREEN требует численного среза N кандидатов / M пропущенных по guards /
++K очищенных с ожидаемым K; физической недоступности байт при сохранённой строке и `expires_at`;
++удаления старой notification-партиции при сохранённых соседях. Запрещено ослаблять guard,
++заменять tombstone на DELETE или объявлять успех без last-success метрики. Дефолт без
++вердикта требует эскалации; D243 уже снимает её для обычных файлов. Иной механизм инв. 56/57
++исполняется по P0.11. Прогон с ошибкой не обновляет last-success.
+ **Validation:** `make test-preflight`; `make test ARGS="--testsuite=Feature --filter=Retention"` —
+ зелёный, поимённо: (1) файл старше срока без guard'ов — байты удалены, строка `att_files` есть,
+ `expires_at` проставлен; (2) файл с активным `retention_hold_until` — пропущен, счётчик отражает;
+diff --git a/plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.4.state.md b/plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.4.state.md
+index 69b115c..15749d3 100644
+--- a/plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.4.state.md
++++ b/plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.4.state.md
+@@ -2,8 +2,8 @@
+ projection: item-state
+ projection_version: 1.0.0
+ source_scope: {"event_types": ["attempt"], "item": "P5.4", "ordering": "journal line ascending", "subjects": ["P5.4"]}
+-through: {"journal_line": 0, "ts": "1970-01-01T00:00:00Z"}
+-inputs_sha256: 410d734c6898f3c3e8eeec80b72beb61b40e497159603c81ddf73ec903724d0c
++through: {"journal_line": 155, "ts": "2026-09-14T11:25:46Z"}
++inputs_sha256: 8c311e4aa2f63b2f89f80bb5752f9a95f22b76dea1abb162cb4b0dc8c15c36bc
+ generated_by: task plan-views state
+ -->
+ 
+@@ -11,8 +11,9 @@ # Состояние P5.4
+ 
+ > Не править руками: это генерируемый вид.
+ 
+-**Status:** ⬜ Not started
+-**Completion Notes:** —
++**Status:** 🟢 Done
++**Completion Notes:** Retention delivered; 14/79 GREEN, physical bytes/partitions verified. artifacts/P5.4-retention-implementation.md.
++write-site: pre_mutation: allow · pre_final: allow
+ **Pending Work:** —
+ **Known Deviations:** —
+ **Escalation Needed:** no
+diff --git a/plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.5.state.md b/plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.5.state.md
+index 4c4d06c..3268326 100644
+--- a/plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.5.state.md
++++ b/plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.5.state.md
+@@ -2,7 +2,7 @@
+ projection: item-state
+ projection_version: 1.0.0
+ source_scope: {"event_types": ["attempt"], "item": "P5.5", "ordering": "journal line ascending", "subjects": ["P5.5"]}
+-through: {"journal_line": 145, "ts": "2026-09-14T11:59:25Z"}
++through: {"journal_line": 158, "ts": "2026-09-14T11:59:25Z"}
+ inputs_sha256: 2d100cfc3e267309b58c67767ca45aea5b0947285d7f663434f90b5218f37a69
+ generated_by: task plan-views state
+ -->
+diff --git a/plans/2026.08.06-EDUFY-BUILD/phases/P6/P6.2.state.md b/plans/2026.08.06-EDUFY-BUILD/phases/P6/P6.2.state.md
+index d382787..771c4dc 100644
+--- a/plans/2026.08.06-EDUFY-BUILD/phases/P6/P6.2.state.md
++++ b/plans/2026.08.06-EDUFY-BUILD/phases/P6/P6.2.state.md
+@@ -2,8 +2,8 @@
+ projection: item-state
+ projection_version: 1.0.0
+ source_scope: {"event_types": ["attempt"], "item": "P6.2", "ordering": "journal line ascending", "subjects": ["P6.2"]}
+-through: {"journal_line": 0, "ts": "1970-01-01T00:00:00Z"}
+-inputs_sha256: cdd7f559d9f5cd0151f04c0428d0c363388c42c5632566817fc6600a540f8f90
++through: {"journal_line": 171, "ts": "2026-09-14T16:52:39Z"}
++inputs_sha256: de7cdab2d64290ec9ac0f29f2a268d19cba958ea24d30764b85f83215e8ad061
+ generated_by: task plan-views state
+ -->
+ 
+@@ -11,8 +11,8 @@ # Состояние P6.2
+ 
+ > Не править руками: это генерируемый вид.
+ 
+-**Status:** ⬜ Not started
+-**Completion Notes:** —
++**Status:** 🟢 Done
++**Completion Notes:** Receipt recovery closure: same verified P6.2 evidence, now bound to its execution run identity.
+ **Pending Work:** —
+ **Known Deviations:** —
+ **Escalation Needed:** no
+diff --git a/plans/2026.08.06-EDUFY-BUILD/phases/P6/P6.3.state.md b/plans/2026.08.06-EDUFY-BUILD/phases/P6/P6.3.state.md
+index 7c94f7a..567b7cb 100644
+--- a/plans/2026.08.06-EDUFY-BUILD/phases/P6/P6.3.state.md
++++ b/plans/2026.08.06-EDUFY-BUILD/phases/P6/P6.3.state.md
+@@ -2,8 +2,8 @@
+ projection: item-state
+ projection_version: 1.0.0
+ source_scope: {"event_types": ["attempt"], "item": "P6.3", "ordering": "journal line ascending", "subjects": ["P6.3"]}
+-through: {"journal_line": 0, "ts": "1970-01-01T00:00:00Z"}
+-inputs_sha256: 83c44acbb97654755b5a769d544bf98049ec9ef247ba6ac2749496cd8a991b8b
++through: {"journal_line": 173, "ts": "2026-09-14T16:52:39Z"}
++inputs_sha256: dc24f039ebcd8adb8049439a0e3a3084c8f9d930b55ae37e45f15c2daef7c606
+ generated_by: task plan-views state
+ -->
+ 
+@@ -11,8 +11,8 @@ # Состояние P6.3
+ 
+ > Не править руками: это генерируемый вид.
+ 
+-**Status:** ⬜ Not started
+-**Completion Notes:** —
++**Status:** 🟢 Done
++**Completion Notes:** Receipt recovery closure: same verified P6.3 evidence, now bound to its execution run identity.
+ **Pending Work:** —
+ **Known Deviations:** —
+ **Escalation Needed:** no
+diff --git a/plans/2026.08.06-EDUFY-BUILD/status.md b/plans/2026.08.06-EDUFY-BUILD/status.md
+index 3c4cae0..bc89c43 100644
+--- a/plans/2026.08.06-EDUFY-BUILD/status.md
++++ b/plans/2026.08.06-EDUFY-BUILD/status.md
+@@ -3,7 +3,7 @@
+ projection_version: v1
+ source_scope: plan core + phases + journal
+ through: 2026-09-14
+-inputs_sha256: 5d465d102de059619ccf7a137c46fac11c04808ac45d0afd4c39370b35ee1506
++inputs_sha256: 8255aeb923784a9463c223a616bb510a1c9651d97ef19a6f3b5d19c391ffaa49
+ generated_by: task plan-views status
+ -->
+ 
+@@ -34,8 +34,8 @@ ## 4. Phase Index & Status Board
+ | P2 | W1 + WD-1: identity, двухзерновые членства, инвариант-слой первым | 6/6 | 🟢 Done |
+ | P3 | W2: расписание `sch_` + материализация сетки | 4/4 | 🟢 Done |
+ | P4 | W3: журнал/ДЗ-поток `jrn_` | 6/6 | 🟢 Done |
+-| P5 | W4: файлы `att_` + уведомления `ntf_` + erasure | 3/6 | 🟡 In progress |
+-| P6 | Координаторы переходов (FSM-02/04/05/07/08/09/10) + верификация учителя FSM-20 | 1/7 | 🟡 In progress |
++| P5 | W4: файлы `att_` + уведомления `ntf_` + erasure | 5/6 | 🟠 Done with deviations |
++| P6 | Координаторы переходов (FSM-02/04/05/07/08/09/10) + верификация учителя FSM-20 | 3/7 | 🟡 In progress |
+ | P7 | WD-2: секции first-class `org_club*` + FSM-06 | 0/5 | ⬜ Not started |
+ | P8 | W7: AI-ядро — реестр агентов, `ai_tasks` lifecycle, `homework_check` | 0/7 | ⬜ Not started |
+ | P9 | W8: биллинг AI-кредитов — ledger, резервация, реконсиляция | 0/7 | ⬜ Not started |
+@@ -181,8 +181,8 @@ ## Phase P5
+ |:--|:--|:--|:--|
+ | P5.1 | Файлы `att_`: единый контур — скан, видимость, investigation hold, tombstone | 🟠 Done with deviations | 2026-09-14 |
+ | P5.2 | Уведомления `ntf_`: целевая схема, резолвер доставки, структурный кризис-пол | 🟢 Done | 2026-09-14 |
+-| P5.3 | Подписчики доменных событий + дайджест с детерминированным джиттером | ⬜ Not started | 2026-09-14 |
+-| P5.4 | Retention: реестр обработчиков, detach-drop и tombstone, конечные дефолты и пол | ⬜ Not started | 2026-09-14 |
++| P5.3 | Подписчики доменных событий + дайджест с детерминированным джиттером | 🟢 Done | 2026-09-14 |
++| P5.4 | Retention: реестр обработчиков, detach-drop и tombstone, конечные дефолты и пол | 🟢 Done | 2026-09-14 |
+ | P5.5 | Erasure: заявка, оркестратор, полнота обхода контуров, person-level AI | 🟢 Done | 2026-09-14 |
+ | P5.6 | Инвариантный слой 54–58: детектор-запросы, негатив-ритуал, контракт-тесты | 🟢 Done | 2026-09-14 |
+ 
+@@ -191,8 +191,8 @@ ## Phase P6
+ | ID | Title | Status | Updated |
+ |:--|:--|:--|:--|
+ | P6.1 | Фундамент переходов: координатор-таблицы, enum'ы, единственный write-путь, рантайм машин и события | 🟢 Done | 2026-09-14 |
+-| P6.2 | Документы движения контингента: приказы, личное дело, ГИА/аттестат, условный перевод (гейт P0.7) | ⬜ Not started | — |
+-| P6.3 | FSM-04 выбытие + FSM-05 внутришкольный перевод (две машины) | ⬜ Not started | — |
++| P6.2 | Документы движения контингента: приказы, личное дело, ГИА/аттестат, условный перевод (гейт P0.7) | 🟢 Done | 2026-09-14 |
++| P6.3 | FSM-04 выбытие + FSM-05 внутришкольный перевод (две машины) | 🟢 Done | 2026-09-14 |
+ | P6.4 | FSM-02 межшкольный перевод + FSM-07 маршрутизация переезда | ⬜ Not started | — |
+ | P6.5 | FSM-08 академотпуск + FSM-09 годовой переход + FSM-10 смена формы | ⬜ Not started | — |
+ | P6.6 | FSM-20 верификация учителя: пре-скрин и санкции за портами, deny-by-default | ⬜ Not started | — |
+@@ -424,6 +424,14 @@ ## 6. Update Log
+ | 2026-09-14 | gpt-5.6-sol/high | plan-run · closed-green · D244: P6.1 выполнен inline в той же сессии; 9 операций, 8 топологий/52 ребра, 9 событий/9 routes/3 категории; foundation 14/134, review APPROVE. Task/Core native 0.16.2. pre_mutation: allow · pre_final: allow. |
+ | 2026-09-14 | gpt-5.6-sol/high | plan-run · no-op · Closure metadata correction: both verified allow codes retain their original evidence; print the exact required prefix.
+ write-site: pre_mutation: allow · pre_final: allow |
++| 2026-09-14 | gpt-5.6-sol/high | plan-run · in-progress · P6.2 execution recorded: canonical movement-document carriers and audited exports are implemented; terminal validation follows. |
++| 2026-09-14 | gpt-5.6-sol/high | plan-run · closed-green · P6.2: six named P0.7 movement-document carriers, order FKs, audited student-file export and GIA-admission port; targeted 7/21 and full Feature 261/1496 GREEN. |
++| 2026-09-14 | gpt-5.6-sol/high | plan-run · in-progress · P6.3 execution recorded after P6.2: FSM-04 and FSM-05 implementations are ready for terminal validation. |
++| 2026-09-14 | gpt-5.6-sol/high | plan-run · closed-green · P6.3: FSM-04 5/5 and FSM-05 class/group 7/7 edges; interval-preserving SchoolOrg contract, outbox events and routing; targeted 9/22, foundation 14/137, full Feature 261/1496 GREEN. |
++| 2026-09-14 | gpt-5.6-sol/high | plan-run · in-progress · Receipt recovery: record the actual P6.2 run identity required for terminal delivery. |
++| 2026-09-14 | gpt-5.6-sol/high | plan-run · closed-green · Receipt recovery closure: same verified P6.2 evidence, now bound to its execution run identity. |
++| 2026-09-14 | gpt-5.6-sol/high | plan-run · in-progress · Receipt recovery: record the actual P6.3 run identity required for terminal delivery. |
++| 2026-09-14 | gpt-5.6-sol/high | plan-run · closed-green · Receipt recovery closure: same verified P6.3 evidence, now bound to its execution run identity. |
+ 
+ ## Owner Gates
+ 
+diff --git a/routes/console.php b/routes/console.php
+index 98b4761..f413067 100644
+--- a/routes/console.php
++++ b/routes/console.php
+@@ -3,6 +3,7 @@
+ use Illuminate\Foundation\Inspiring;
+ use Illuminate\Support\Facades\Artisan;
+ use Illuminate\Support\Facades\Schedule;
++use Journal\Application\Jobs\MarkOverdueSubmissionsJob;
+ use Platform\Contracts\TenantContext;
+ use SchoolOrg\Contracts\ScheduleSource;
+ use Timetable\Application\Jobs\MaterializeScheduleJob;
+@@ -29,3 +30,20 @@
+ })->purpose('Материализовать расписание активных школ в сессии журнала');
+ 
+ Schedule::command('timetable:materialize')->dailyAt('02:00')->withoutOverlapping();
++
++Artisan::command('journal:mark-overdue', function (): void {
++    $tenant = app(TenantContext::class);
++    $source = app(ScheduleSource::class);
++    $tenant->runPlatform(function () use ($source): void {
++        $afterId = null;
++        do {
++            $ids = $source->activeSchoolIds(afterId: $afterId, limit: 100);
++            foreach ($ids as $schoolId) {
++                MarkOverdueSubmissionsJob::dispatch(schoolId: $schoolId);
++            }
++            $afterId = $ids === [] ? null : $ids[array_key_last($ids)];
++        } while (count($ids) === 100);
++    });
++})->purpose('Перевести просроченные назначенные сдачи в late');
++
++Schedule::command('journal:mark-overdue')->everyMinute()->withoutOverlapping();
+diff --git a/tests/Feature/Contingent/Foundation/ContingentFoundationTest.php b/tests/Feature/Contingent/Foundation/ContingentFoundationTest.php
+index 863e5cc..2faad53 100644
+--- a/tests/Feature/Contingent/Foundation/ContingentFoundationTest.php
++++ b/tests/Feature/Contingent/Foundation/ContingentFoundationTest.php
+@@ -243,11 +243,11 @@ function contingentFoundationEdge(string $edge, Closure $action, ?Closure $guard
+         expect(fn () => $expulsion->save())->toThrow(LogicException::class);
+         $machines = app(StateMachinePort::class);
+         $machines->register(subjectType: 'vetting', modelClass: StaffVerification::class, edges: [new NamedTransition(name: 'vetting.start_prescreen', from: ['submitted'], to: 'prescreen', guard: fn () => true, policy: fn () => true, action: fn () => null)]);
+-        $machines->register(subjectType: 'expulsion', modelClass: StudentExpulsion::class, edges: [new NamedTransition(name: 'expulsion.take_in_review', from: ['requested'], to: 'in_review', guard: fn () => true, policy: fn () => true, action: function () use ($machines, $verification): void {
++        $machines->register(subjectType: 'foundation_nested_expulsion', modelClass: StudentExpulsion::class, edges: [new NamedTransition(name: 'foundation.take_in_review', from: ['requested'], to: 'in_review', guard: fn () => true, policy: fn () => true, action: function () use ($machines, $verification): void {
+             $machines->fire(edge: 'vetting.start_prescreen', subjectType: 'vetting', subjectId: $verification->id);
+             throw new LogicException('inner action failed');
+         })]);
+-        expect(fn () => $machines->fire(edge: 'expulsion.take_in_review', subjectType: 'expulsion', subjectId: $expulsion->id))->toThrow(LogicException::class, 'inner action failed');
++        expect(fn () => $machines->fire(edge: 'foundation.take_in_review', subjectType: 'foundation_nested_expulsion', subjectId: $expulsion->id))->toThrow(LogicException::class, 'inner action failed');
+         expect($expulsion->fresh()->status->value)->toBe('requested');
+         expect($verification->fresh()->status->value)->toBe('submitted');
+         expect(AuditLog::query()->count())->toBe(0);
+@@ -255,11 +255,11 @@ function contingentFoundationEdge(string $edge, Closure $action, ?Closure $guard
+     });
+ });
+ 
+-it('ContingentFoundation declares eight processes and nine validated event envelopes with all route categories', function (): void {
++it('ContingentFoundation declares eight processes and ten validated event envelopes with all route categories', function (): void {
+     expect(app(MachineRegistry::class)->topologies())->toHaveCount(8);
+     $registry = json_decode(file_get_contents(base_path('Modules/Contingent/resources/events-registry.json')), true, flags: JSON_THROW_ON_ERROR);
+     $events = array_filter($registry['events'], fn (array $event) => $event['name'] !== 'contingent.enrollment.activated');
+-    expect($events)->toHaveCount(9);
++    expect($events)->toHaveCount(10);
+     $routes = require base_path('Modules/Notifications/resources/event-routing.php');
+     $school = School::factory()->create()->id;
+     app(TenantContext::class)->runForSchool(schoolId: $school, operation: function () use ($events, $routes): void {
+diff --git a/tests/Feature/Platform/Events/DomainEventsTest.php b/tests/Feature/Platform/Events/DomainEventsTest.php
+index 18fa057..c35a72a 100644
+--- a/tests/Feature/Platform/Events/DomainEventsTest.php
++++ b/tests/Feature/Platform/Events/DomainEventsTest.php
+@@ -28,6 +28,7 @@
+ use Platform\Infrastructure\Outbox\InboxDeduplicator;
+ use Platform\Infrastructure\Outbox\OutboxRelay;
+ use RuntimeException;
++use SchoolOrg\Domain\Models\School;
+ use Symfony\Component\Process\Process;
+ use Tests\TestCase;
+ 
+@@ -71,6 +72,10 @@ private function registry(array $events, array $previous = [], string $phase = '
+             documents: ['Platform' => ['phase' => $phase, 'events' => $events, 'handlers' => ['platform.first' => FirstConsumer::class, 'platform.second' => SecondConsumer::class]]],
+             modules: [['name' => 'Platform', 'module_short' => 'platform']], previous: $previous,
+         );
++        // Scoped services and the relay capture the registry in their constructors.
++        // Rebuild that graph whenever this fixture replaces the registry.
++        $this->app->forgetScopedInstances();
++        $this->app->forgetInstance(OutboxRelay::class);
+         $this->app->instance(EventRegistry::class, $registry);
+ 
+         return $registry;
+@@ -94,6 +99,11 @@ private function publish(?string $school = null, array $payload = []): FixtureEv
+             : app(TenantContext::class)->runForSchool(schoolId: $school, operation: $operation);
+     }
+ 
++    private function school(): string
++    {
++        return (string) School::factory()->create()->getKey();
++    }
++
+     private function row(FixtureEvent $event): DomainEventOutbox
+     {
+         $operation = fn () => DomainEventOutbox::query()->findOrFail($event->eventId);
+@@ -129,7 +139,7 @@ public function test_rollback_leaves_neither_domain_effect_nor_outbox_and_does_n
+ 
+     public function test_crash_after_commit_without_callback_is_recovered_by_next_sweep_and_both_subscribers(): void
+     {
+-        $event = $this->publish((string) Str::uuid7());
++        $event = $this->publish($this->school());
+         Queue::assertNothingPushed();
+         self::assertSame('pending', $this->row($event)->status);
+         self::assertSame(1, app(OutboxRelay::class)->sweep());
+@@ -244,7 +254,7 @@ public function test_dlq_alert_acknowledge_and_replay_are_explicit_and_idempoten
+ 
+     public function test_outbox_and_inbox_models_factories_round_trip_uuid7_casts_and_tenancy(): void
+     {
+-        $school = (string) Str::uuid7();
++        $school = $this->school();
+         $row = app(TenantContext::class)->runForSchool(schoolId: $school, operation: fn () => DomainEventOutbox::factory()->create(['payload' => ['entity_id' => (string) Str::uuid7()]]));
+         self::assertSame('7', $row->id[14]);
+         self::assertIsArray($row->payload);
+@@ -337,7 +347,7 @@ public function test_platform_subscriber_does_not_inherit_relay_cross_school_sql
+     {
+         $this->app->instance(FirstConsumer::class, new FirstConsumer(steal: true));
+         $event = $this->publish();
+-        $schoolEvent = $this->publish((string) Str::uuid7());
++        $schoolEvent = $this->publish($this->school());
+         app(OutboxRelay::class)->sweep();
+         $this->work();
+         self::assertSame('pending', $this->row($event)->status);
+@@ -431,15 +441,19 @@ public function test_relay_skips_a_row_locked_by_another_real_connection(): void
+ 
+     public function test_machine_registry_contains_every_product_event(): void
+     {
+-        $this->app->forgetInstance(EventRegistry::class);
+-        $registeredClasses = array_column(app(EventRegistry::class)->all(), 'class');
+-        $document = json_decode(file_get_contents(base_path('Modules/Platform/resources/events-registry.json')), true, flags: JSON_THROW_ON_ERROR);
+-        self::assertSame([], $document['events']);
+-        foreach (glob(base_path('Modules/*/src/Domain/Events/*.php')) as $file) {
+-            $source = file_get_contents($file);
+-            self::assertSame(1, preg_match('/namespace\s+([^;]+);/', $source, $namespace));
+-            $class = $namespace[1].'\\'.pathinfo($file, PATHINFO_FILENAME);
+-            self::assertContains($class, $registeredClasses, 'Незарегистрированное событие: '.$file);
++        try {
++            $this->app->forgetInstance(EventRegistry::class);
++            $registeredClasses = array_column(app(EventRegistry::class)->all(), 'class');
++            $document = json_decode(file_get_contents(base_path('Modules/Platform/resources/events-registry.json')), true, flags: JSON_THROW_ON_ERROR);
++            self::assertSame([], $document['events']);
++            foreach (glob(base_path('Modules/*/src/Domain/Events/*.php')) as $file) {
++                $source = file_get_contents($file);
++                self::assertSame(1, preg_match('/namespace\s+([^;]+);/', $source, $namespace));
++                $class = $namespace[1].'\\'.pathinfo($file, PATHINFO_FILENAME);
++                self::assertContains($class, $registeredClasses, 'Незарегистрированное событие: '.$file);
++            }
++        } finally {
++            $this->registry([$this->definition]);
+         }
+     }
+ 
+diff --git a/tests/Feature/Platform/PlatformCoreTest.php b/tests/Feature/Platform/PlatformCoreTest.php
+index feead7a..e94762a 100644
+--- a/tests/Feature/Platform/PlatformCoreTest.php
++++ b/tests/Feature/Platform/PlatformCoreTest.php
+@@ -4,6 +4,7 @@
+ 
+ use DateTimeImmutable;
+ use DateTimeZone;
++use Identity\Domain\Models\User;
+ use Illuminate\Cache\ArrayStore;
+ use Illuminate\Cache\Repository;
+ use Illuminate\Database\Schema\Blueprint;
+@@ -27,6 +28,7 @@
+ use Platform\Domain\Models\SetValue;
+ use Platform\Domain\Settings\SettingsScopeRegistry;
+ use Platform\Infrastructure\Settings\SettingsCacheKey;
++use SchoolOrg\Domain\Models\School;
+ use Tests\Feature\Platform\Fixtures\SchoolRecord;
+ use Tests\TestCase;
+ 
+@@ -38,12 +40,15 @@ final class PlatformCoreTest extends TestCase
+ 
+     private string $schoolB;
+ 
++    private string $actor;
++
+     protected function setUp(): void
+     {
+         parent::setUp();
+         config(['cache.default' => 'array']);
+-        $this->schoolA = (string) Str::uuid7();
+-        $this->schoolB = (string) Str::uuid7();
++        $this->schoolA = (string) School::factory()->create()->getKey();
++        $this->schoolB = (string) School::factory()->create()->getKey();
++        $this->actor = (string) User::factory()->create()->getKey();
+         $this->seed(SetScopeLevelsSeeder::class);
+         Schema::create('fixture_school_records', function (Blueprint $table): void {
+             $table->uuid('id')->primary();
+@@ -240,7 +245,7 @@ public function test_fsm_named_edge_orders_guard_policy_action_and_audits(): voi
+         });
+         $this->tenant()->runForSchool(schoolId: $this->schoolA, operation: function () use ($machine, &$called): void {
+             $subject = SchoolRecord::query()->create(['school_id' => $this->schoolA]);
+-            $actor = (string) Str::uuid7();
++            $actor = $this->actor;
+             $this->assertSame('approved', $machine->fire(edge: 'fixture.approve', subjectType: 'fixture', subjectId: $subject->id, actorId: $actor));
+             $this->assertTrue($called);
+             $this->assertSame('approved', $subject->fresh()->status);
+@@ -280,7 +285,7 @@ public function test_fsm_action_failure_rolls_back_all_database_changes(): void
+         $this->tenant()->runForSchool(schoolId: $this->schoolA, operation: function () use ($machine): void {
+             $subject = SchoolRecord::query()->create(['school_id' => $this->schoolA]);
+             try {
+-                $machine->fire(edge: 'fixture.approve', subjectType: 'fixture', subjectId: $subject->id, actorId: (string) Str::uuid7());
++                $machine->fire(edge: 'fixture.approve', subjectType: 'fixture', subjectId: $subject->id, actorId: $this->actor);
+                 $this->fail('action failure missing');
+             } catch (LogicException) {
+                 $this->assertSame('fixture', $subject->fresh()->name);
+@@ -327,7 +332,7 @@ public function test_audit_partition_key_disambiguates_duplicate_ids_and_blocks_
+     public function test_sensitive_read_logs_before_returning_pii(): void
+     {
+         $this->tenant()->runForSchool(schoolId: $this->schoolA, operation: function (): void {
+-            $actor = (string) Str::uuid7();
++            $actor = $this->actor;
+             $result = app(AuditPort::class)->sensitiveRead(record: new AuditRecord(action: 'fixture.read', actorId: $actor, actorRole: 'teacher', panel: 'school', schoolId: $this->schoolA, accessKind: 'read', objectType: 'fixture_sensitive'), read: function (): string {
+                 $this->assertSame(1, AuditLog::query()->where('access_kind', 'read')->count());
+ 
+@@ -380,7 +385,7 @@ public function test_sensitive_read_rejects_rollbackable_audit_before_callback()
+         $this->tenant()->runForSchool(schoolId: $this->schoolA, operation: function () use (&$called): void {
+             DB::beginTransaction();
+             try {
+-                app(AuditPort::class)->sensitiveRead(record: new AuditRecord(action: 'fixture.read', actorId: (string) Str::uuid7(), actorRole: 'teacher', panel: 'school', schoolId: $this->schoolA, accessKind: 'read', objectType: 'fixture_sensitive'), read: function () use (&$called): void {
++                app(AuditPort::class)->sensitiveRead(record: new AuditRecord(action: 'fixture.read', actorId: $this->actor, actorRole: 'teacher', panel: 'school', schoolId: $this->schoolA, accessKind: 'read', objectType: 'fixture_sensitive'), read: function () use (&$called): void {
+                     $called = true;
+                 });
+                 $this->fail('Rollbackable audit accepted');
+diff --git a/tests/Feature/Timetable/Materialization/MaterializationTest.php b/tests/Feature/Timetable/Materialization/MaterializationTest.php
+index 0786023..f352024 100644
+--- a/tests/Feature/Timetable/Materialization/MaterializationTest.php
++++ b/tests/Feature/Timetable/Materialization/MaterializationTest.php
+@@ -3,6 +3,7 @@
+ declare(strict_types=1);
+ 
+ use Carbon\CarbonImmutable;
++use Database\Seeders\SetDefinitionsSeeder;
+ use Identity\Domain\Models\User;
+ use Illuminate\Support\Facades\DB;
+ use Illuminate\Support\Facades\Queue;
+@@ -10,7 +11,6 @@
+ use Platform\Contracts\TenantContext;
+ use Platform\Database\Seeders\SetScopeLevelsSeeder;
+ use Platform\Domain\Models\DomainEventOutbox;
+-use Platform\Domain\Models\SetDefinition;
+ use SchoolOrg\Contracts\ScheduleRecalculator;
+ use SchoolOrg\Domain\Models\AcademicTerm;
+ use SchoolOrg\Domain\Models\AcademicYear;
+@@ -36,9 +36,7 @@
+     $this->travelTo(CarbonImmutable::parse('2026-09-14 10:00:00', 'UTC'));
+     Queue::fake();
+     $this->seed(SetScopeLevelsSeeder::class);
+-    foreach ([['sch.materialization_horizon_days', 'int', 14, ['min' => 1, 'max' => 90]], ['sch.week_parity_rule', 'enum', 'iso_calendar_week', ['enum' => ['iso_calendar_week', 'term_relative']]]] as [$key, $type, $default, $constraints]) {
+-        SetDefinition::query()->firstOrCreate(['key' => $key], ['category' => 'schedule', 'value_type' => $type, 'default_value' => $default, 'constraints' => $constraints, 'scope_levels' => ['school'], 'description' => 'Настройка фикстуры материализации', 'is_active' => true]);
+-    }
++    $this->seed(SetDefinitionsSeeder::class);
+     $this->school = School::factory()->create();
+ });
+ 
+diff --git a/tests/Pest.php b/tests/Pest.php
+index 0155d07..4f37078 100644
+--- a/tests/Pest.php
++++ b/tests/Pest.php
+@@ -21,6 +21,9 @@
+ pest()->extend(TestCase::class)
+     ->in('Unit');
+ 
++pest()->extend(TestCase::class)
++    ->in('Arch');
++
+ pest()->tia()->always()->locally()->defaultBranch('main');
+ 
+ /*
+diff --git a/tests/TestCase.php b/tests/TestCase.php
+index fe1ffc2..258a90f 100644
+--- a/tests/TestCase.php
++++ b/tests/TestCase.php
+@@ -3,8 +3,24 @@
+ namespace Tests;
+ 
+ use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
++use RuntimeException;
+ 
+ abstract class TestCase extends BaseTestCase
+ {
+-    //
++    public function createApplication()
++    {
++        $app = parent::createApplication();
++
++        $database = (string) $app['config']->get('database.connections.'.$app['config']->get('database.default').'.database');
++
++        if (! str_ends_with($database, '_test')) {
++            throw new RuntimeException("Тесты подключены к '{$database}', ожидалась отдельная БД с суффиксом _test. Проверьте phpunit.xml и scripts/test-artisan.php.");
++        }
++
++        if ($app['config']->get('filesystems.default') !== 'testing') {
++            throw new RuntimeException('Тесты должны использовать изолированный диск testing. Проверьте phpunit.xml и config/filesystems.php.');
++        }
++
++        return $app;
++    }
+ }

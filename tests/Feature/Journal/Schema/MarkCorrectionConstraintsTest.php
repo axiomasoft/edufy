@@ -14,7 +14,8 @@ it('allows terminal corrections but rejects duplicate roots including a null ter
         $attributes = ['school_id' => $f['school']->id, 'student_id' => $f['student']->id,
             'class_subject_id' => $f['subject']->id, 'scale_id' => $f['scale']->id,
             'graded_by' => $f['teacher']->id, 'mark_kind' => $kind,
-            'term_id' => $kind === 'term' ? $f['term']->id : null];
+            'term_id' => $kind === 'term' ? $f['term']->id : null,
+            'academic_year_id' => $kind === 'term' ? null : $f['term']->academic_year_id];
         $root = Mark::factory()->create($attributes);
         $second = Mark::factory()->create([...$attributes, 'corrects_mark_id' => $root->id]);
         Mark::factory()->create([...$attributes, 'corrects_mark_id' => $second->id]);
@@ -23,7 +24,10 @@ it('allows terminal corrections but rejects duplicate roots including a null ter
             DB::transaction(fn () => Mark::factory()->create($attributes));
             test()->fail('A terminal slot must have one root.');
         } catch (QueryException $e) {
-            expect($e->getCode())->toBe('23505')->and($e->getMessage())->toContain('jrn_marks_terminal_slot_uniq');
+            expect($e->getCode())
+                ->toBe('23505')
+                ->and($e->getMessage())
+                ->toContain($kind === 'term' ? 'jrn_marks_term_root_uniq' : 'jrn_marks_year_exam_root_uniq');
         }
     });
 })->with(['term', 'year', 'exam']);

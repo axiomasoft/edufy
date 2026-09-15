@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
+use Database\Seeders\SetDefinitionsSeeder;
 use Identity\Domain\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -10,7 +11,6 @@ use Journal\Domain\Models\ClassSession;
 use Platform\Contracts\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\DomainEventOutbox;
-use Platform\Domain\Models\SetDefinition;
 use SchoolOrg\Contracts\ScheduleRecalculator;
 use SchoolOrg\Domain\Models\AcademicTerm;
 use SchoolOrg\Domain\Models\AcademicYear;
@@ -36,9 +36,7 @@ beforeEach(function (): void {
     $this->travelTo(CarbonImmutable::parse('2026-09-14 10:00:00', 'UTC'));
     Queue::fake();
     $this->seed(SetScopeLevelsSeeder::class);
-    foreach ([['sch.materialization_horizon_days', 'int', 14, ['min' => 1, 'max' => 90]], ['sch.week_parity_rule', 'enum', 'iso_calendar_week', ['enum' => ['iso_calendar_week', 'term_relative']]]] as [$key, $type, $default, $constraints]) {
-        SetDefinition::query()->firstOrCreate(['key' => $key], ['category' => 'schedule', 'value_type' => $type, 'default_value' => $default, 'constraints' => $constraints, 'scope_levels' => ['school'], 'description' => 'Настройка фикстуры материализации', 'is_active' => true]);
-    }
+    $this->seed(SetDefinitionsSeeder::class);
     $this->school = School::factory()->create();
 });
 

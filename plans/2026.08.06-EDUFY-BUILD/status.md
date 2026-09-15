@@ -2,8 +2,8 @@
 projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
-through: 2026-09-14
-inputs_sha256: 5d465d102de059619ccf7a137c46fac11c04808ac45d0afd4c39370b35ee1506
+through: 2026-09-15
+inputs_sha256: 88ab9f0bbc2c723c1051d9f1e3d79ff3420ff98123bf201728256bf87db03ce6
 generated_by: task plan-views status
 -->
 
@@ -17,7 +17,7 @@ generated_by: task plan-views status
 |:--|:--|
 | Version | 0.18.0 |
 | Status | 🟡 In progress |
-| Last Updated | 2026-09-14 |
+| Last Updated | 2026-09-15 |
 
 ## 4. Phase Index & Status Board
 
@@ -31,12 +31,13 @@ generated_by: task plan-views status
 | P13 | WD-3 министерский контур `gov_` + WD-5 маркетплейс `mkt_` | 0/10 | ⬜ Not started |
 | P14 | Интерактивный AI-слой: протоколы общения уроков/курсов, real-time tutor, голос, биометрия | 0/8 | ⬜ Not started |
 | P15 | Вторая ревизия канона: свод отложенных долгов волн + сверка «реализация ↔ канон» + закрытие плана | 0/3 | ⬜ Not started |
+| P16 | Ремонты реализованного объёма после аудита 2026-09-15 | 1/16 | 🟡 In progress |
 | P2 | W1 + WD-1: identity, двухзерновые членства, инвариант-слой первым | 6/6 | 🟢 Done |
 | P3 | W2: расписание `sch_` + материализация сетки | 4/4 | 🟢 Done |
 | P4 | W3: журнал/ДЗ-поток `jrn_` | 6/6 | 🟢 Done |
-| P5 | W4: файлы `att_` + уведомления `ntf_` + erasure | 3/6 | 🟡 In progress |
-| P6 | Координаторы переходов (FSM-02/04/05/07/08/09/10) + верификация учителя FSM-20 | 1/7 | 🟡 In progress |
-| P7 | WD-2: секции first-class `org_club*` + FSM-06 | 0/5 | ⬜ Not started |
+| P5 | W4: файлы `att_` + уведомления `ntf_` + erasure | 5/6 | 🟠 Done with deviations |
+| P6 | Координаторы переходов (FSM-02/04/05/07/08/09/10) + верификация учителя FSM-20 | 7/7 | 🟢 Done |
+| P7 | WD-2: секции first-class `org_club*` + FSM-06 | 0/5 | 🟡 In progress |
 | P8 | W7: AI-ядро — реестр агентов, `ai_tasks` lifecycle, `homework_check` | 0/7 | ⬜ Not started |
 | P9 | W8: биллинг AI-кредитов — ledger, резервация, реконсиляция | 0/7 | ⬜ Not started |
 
@@ -144,6 +145,27 @@ generated_by: task plan-views status
 | P15.2 | Сверка «реализация ↔ канон» по позициям с двойным адресом + реестрам расхождений фаз | ⬜ Not started | — |
 | P15.3 | Свод исходов, финальный гейт сохранности, вердикт готовности плана к архивации | ⬜ Not started | — |
 
+## Phase P16
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P16.1 | Итоговые оценки: период, область преподавателя, year/exam | 🟢 Done | 2026-09-15 |
+| P16.2 | Расписание: эффективный день и атомарная длительная замена | ⬜ Not started | — |
+| P16.3 | Оценивание урока замещающим учителем | ⬜ Not started | — |
+| P16.4 | История и конкурентное назначение в подгруппы | ⬜ Not started | — |
+| P16.5 | Повторная верификация и единое распознавание ролей | ⬜ Not started | — |
+| P16.6 | Детекторы истории переводов | ⬜ Not started | — |
+| P16.7 | Durable digest и отложенная родительская доставка | ⬜ Not started | — |
+| P16.8 | Учебный archive hold из реального owner workflow | ⬜ Not started | — |
+| P16.9 | Именованные FK и morph-связь файлов | ⬜ Not started | — |
+| P16.10 | Восстановление ownership-анализатора | ⬜ Not started | — |
+| P16.11 | Один владелец ParentLink/Consent | ⬜ Not started | — |
+| P16.12 | Contracts-only и устранение реальных обходов tenant | ⬜ Not started | — |
+| P16.13 | Типы и форматирование: устранение диагностик в их владельцах | ⬜ Not started | — |
+| P16.14 | SQL guard: ограниченный кэш metadata и owner-регистрация | ⬜ Not started | — |
+| P16.15 | Полный test discovery и актуальные инструкции исполнения | ⬜ Not started | — |
+| P16.16 | Свод доказательств устранения 26 находок | ⬜ Not started | — |
+
 ## Phase P2
 
 | ID | Title | Status | Updated |
@@ -181,8 +203,8 @@ generated_by: task plan-views status
 |:--|:--|:--|:--|
 | P5.1 | Файлы `att_`: единый контур — скан, видимость, investigation hold, tombstone | 🟠 Done with deviations | 2026-09-14 |
 | P5.2 | Уведомления `ntf_`: целевая схема, резолвер доставки, структурный кризис-пол | 🟢 Done | 2026-09-14 |
-| P5.3 | Подписчики доменных событий + дайджест с детерминированным джиттером | ⬜ Not started | 2026-09-14 |
-| P5.4 | Retention: реестр обработчиков, detach-drop и tombstone, конечные дефолты и пол | ⬜ Not started | 2026-09-14 |
+| P5.3 | Подписчики доменных событий + дайджест с детерминированным джиттером | 🟢 Done | 2026-09-14 |
+| P5.4 | Retention: реестр обработчиков, detach-drop и tombstone, конечные дефолты и пол | 🟢 Done | 2026-09-14 |
 | P5.5 | Erasure: заявка, оркестратор, полнота обхода контуров, person-level AI | 🟢 Done | 2026-09-14 |
 | P5.6 | Инвариантный слой 54–58: детектор-запросы, негатив-ритуал, контракт-тесты | 🟢 Done | 2026-09-14 |
 
@@ -191,18 +213,18 @@ generated_by: task plan-views status
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
 | P6.1 | Фундамент переходов: координатор-таблицы, enum'ы, единственный write-путь, рантайм машин и события | 🟢 Done | 2026-09-14 |
-| P6.2 | Документы движения контингента: приказы, личное дело, ГИА/аттестат, условный перевод (гейт P0.7) | ⬜ Not started | — |
-| P6.3 | FSM-04 выбытие + FSM-05 внутришкольный перевод (две машины) | ⬜ Not started | — |
-| P6.4 | FSM-02 межшкольный перевод + FSM-07 маршрутизация переезда | ⬜ Not started | — |
-| P6.5 | FSM-08 академотпуск + FSM-09 годовой переход + FSM-10 смена формы | ⬜ Not started | — |
-| P6.6 | FSM-20 верификация учителя: пре-скрин и санкции за портами, deny-by-default | ⬜ Not started | — |
-| P6.7 | Инвариантный слой 91–96 (+ 9/74/75/7): детекторы, негатив-ритуал, контракт-тесты | ⬜ Not started | — |
+| P6.2 | Документы движения контингента: приказы, личное дело, ГИА/аттестат, условный перевод (гейт P0.7) | 🟢 Done | 2026-09-14 |
+| P6.3 | FSM-04 выбытие + FSM-05 внутришкольный перевод (две машины) | 🟢 Done | 2026-09-14 |
+| P6.4 | FSM-02 межшкольный перевод + FSM-07 маршрутизация переезда | 🟢 Done | 2026-09-14 |
+| P6.5 | FSM-08 академотпуск + FSM-09 годовой переход + FSM-10 смена формы | 🟢 Done | 2026-09-14 |
+| P6.6 | FSM-20 верификация учителя: пре-скрин и санкции за портами, deny-by-default | 🟢 Done | 2026-09-14 |
+| P6.7 | Инвариантный слой 91–96 (+ 9/74/75/7): детекторы, негатив-ритуал, контракт-тесты | 🟢 Done | 2026-09-14 |
 
 ## Phase P7
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P7.1 | Схема `org_club*`: шесть таблиц, родительская отмашка, CHECK+partial-unique, tenancy, ключи `clubs.*` | ⬜ Not started | — |
+| P7.1 | Схема `org_club*`: шесть таблиц, родительская отмашка, CHECK+partial-unique, tenancy, ключи `clubs.*` | 🟡 In progress | 2026-09-14 |
 | P7.2 | Машина допуска руководителя секции `club_vetting` (образец FSM-20) + право из членства с deny-by-default | ⬜ Not started | — |
 | P7.3 | FSM-06 `club`: шесть рёбер, родительский гейт, capacity + подписчик событий переходов P6 | ⬜ Not started | — |
 | P7.4 | Сетка секции, идемпотентная материализация занятий, посещаемость, режим проверки пересечений | ⬜ Not started | — |
@@ -424,6 +446,32 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-14 | gpt-5.6-sol/high | plan-run · closed-green · D244: P6.1 выполнен inline в той же сессии; 9 операций, 8 топологий/52 ребра, 9 событий/9 routes/3 категории; foundation 14/134, review APPROVE. Task/Core native 0.16.2. pre_mutation: allow · pre_final: allow. |
 | 2026-09-14 | gpt-5.6-sol/high | plan-run · no-op · Closure metadata correction: both verified allow codes retain their original evidence; print the exact required prefix.
 write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-14 | gpt-5.6-sol/high | plan-run · in-progress · P6.2 execution recorded: canonical movement-document carriers and audited exports are implemented; terminal validation follows. |
+| 2026-09-14 | gpt-5.6-sol/high | plan-run · closed-green · P6.2: six named P0.7 movement-document carriers, order FKs, audited student-file export and GIA-admission port; targeted 7/21 and full Feature 261/1496 GREEN. |
+| 2026-09-14 | gpt-5.6-sol/high | plan-run · in-progress · P6.3 execution recorded after P6.2: FSM-04 and FSM-05 implementations are ready for terminal validation. |
+| 2026-09-14 | gpt-5.6-sol/high | plan-run · closed-green · P6.3: FSM-04 5/5 and FSM-05 class/group 7/7 edges; interval-preserving SchoolOrg contract, outbox events and routing; targeted 9/22, foundation 14/137, full Feature 261/1496 GREEN. |
+| 2026-09-14 | gpt-5.6-sol/high | plan-run · in-progress · Receipt recovery: record the actual P6.2 run identity required for terminal delivery. |
+| 2026-09-14 | gpt-5.6-sol/high | plan-run · closed-green · Receipt recovery closure: same verified P6.2 evidence, now bound to its execution run identity. |
+| 2026-09-14 | gpt-5.6-sol/high | plan-run · in-progress · Receipt recovery: record the actual P6.3 run identity required for terminal delivery. |
+| 2026-09-14 | gpt-5.6-sol/high | plan-run · closed-green · Receipt recovery closure: same verified P6.3 evidence, now bound to its execution run identity. |
+| 2026-09-14 | gpt-5.6-sol/high | plan-run · in-progress · — |
+| 2026-09-14 | gpt-5.6-sol/high | plan-run · decision-pending · Маршрут текущей сессии подтверждён; P6.4 допущен solo. |
+| 2026-09-14 | gpt-5.6-sol/high | plan-run · local-repair · schema: bounded repair; exact original carrier rerun GREEN. artifacts/P6.4-execution/schema-baseline.txt, artifacts/P6.4-execution/schema-after.txt |
+| 2026-09-14 | gpt-5.6-sol/high | plan-run · local-repair · lazy-notifications: bounded repair; exact original carrier rerun GREEN. artifacts/P6.4-execution/regression-baseline.txt, artifacts/P6.4-execution/regression-current.txt, artifacts/P6.4-execution/regression-after.txt |
+| 2026-09-14 | gpt-5.6-sol/high | plan-run · closed-green · note сокращена; полный текст: journal.jsonl:178 |
+| 2026-09-14 | codex | plan-run · in-progress · — |
+| 2026-09-14 | codex | plan-run · closed-green · FSM-08/09/10: 13 базовых рёбер (5+3+5); P0.7 conditional branch реализована. Feature 291/1611 GREEN; scoped 9/32 GREEN. artifacts/P6.5-execution/report.md
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-14 | gpt-5.6-terra/high | plan-run · closed-green · P6.6: implementation and declared validation accepted; lifecycle closure reconciled. |
+| 2026-09-14 | gpt-5.6-terra/high | plan-run · closed-green · P6.7: implementation and declared validation accepted; lifecycle closure reconciled. |
+| 2026-09-14 | gpt-5.6-terra/high | plan-run · closed-green · P6.6: lifecycle closure reconciled; write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-14 | gpt-5.6-terra/high | plan-run · closed-green · P6.7: lifecycle closure reconciled; write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-14 | Codex / gpt-5.6-terra | plan-run · in-progress · — |
+| 2026-09-15 | Codex / gpt-6-astra (design; Task route mapping unavailable) | plan-design · local-repair · D245: уточнён остаток, добавлена P16 для 26 находок; сохранены пакеты 1/2 и P0–P6. Только design, product attempts не запускались. Evidence: artifacts/remainder-design-2026-09-15. |
+| 2026-09-15 | Codex / gpt-6-astra (design; Task route mapping unavailable) | plan-design · closed-green · D245 design завершён: 26 findings mapped; DAG 128/813 acyclic; first batch P16.1 ALLOW. 4 исторических lint errors сохранены. Продукт/история P0–P6 неизменны. Evidence: artifacts/remainder-design-2026-09-15/verification.md. |
+| 2026-09-15 | gpt-5.6-terra/high | plan-run · in-progress · — |
+| 2026-09-15 | gpt-5.6-terra/high | plan-run · in-progress · Route receipt bound to the already-open run before terminal validation. |
+| 2026-09-15 | gpt-5.6-terra/high | plan-run · closed-green · P16.1 completed: period boundary, explicit finalization scope, and year/exam context accepted. |
 
 ## Owner Gates
 

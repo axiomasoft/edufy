@@ -12,7 +12,6 @@ use Platform\Contracts\TenantContext;
 use SchoolOrg\Domain\Models\ClassGroup;
 use SchoolOrg\Domain\Models\ClassGroupMember;
 use SchoolOrg\Domain\Models\School;
-use Timetable\Contracts\TimetableWriter;
 use Timetable\Domain\Models\BellSchedule;
 use Timetable\Domain\Models\Period;
 
@@ -31,7 +30,7 @@ it('Inv14 rejects a student shared by a class and a subgroup', function (): void
         });
         $schedule = BellSchedule::factory()->create(['school_id' => invariantKey($school)]);
         $period = Period::factory()->create(['school_id' => invariantKey($school), 'bell_schedule_id' => invariantKey($schedule), 'starts_at' => '09:30:00', 'ends_at' => '10:15:00']);
-        $writer = app(abstract: TimetableWriter::class);
+        $writer = timetableWriter();
         $writer->createEntry(attributes: invariantEntryAttributes(fixtures: $first, school: $school, period: $first['period'], teacherId: null));
         $candidate = invariantEntryAttributes(fixtures: $second, school: $school, period: $period, teacherId: null);
         $candidate['class_id'] = null;
@@ -53,7 +52,7 @@ it('Inv14 permits distinct subgroups with no shared active students', function (
         $second['subject']->update(['class_id' => null, 'group_id' => invariantKey($secondGroup)]);
         $schedule = BellSchedule::factory()->create(['school_id' => invariantKey($school)]);
         $period = Period::factory()->create(['school_id' => invariantKey($school), 'bell_schedule_id' => invariantKey($schedule), 'starts_at' => '09:30:00', 'ends_at' => '10:15:00']);
-        $writer = app(abstract: TimetableWriter::class);
+        $writer = timetableWriter();
         $firstAttributes = invariantEntryAttributes(fixtures: $first, school: $school, period: $first['period'], teacherId: null);
         $firstAttributes['class_id'] = null;
         $firstAttributes['group_id'] = invariantKey($firstGroup);

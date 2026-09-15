@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Journal\Application\Homework;
+
+use Journal\Contracts\AiCheckPort;
+use Journal\Contracts\JournalException;
+use Journal\Domain\Models\Assignment;
+use Journal\Domain\Models\Submission;
+use Journal\Policies\JournalPolicy;
+use Platform\Contracts\AuditPort;
+use Platform\Contracts\AuditRecord;
+use Platform\Contracts\SettingsPort;
+
+final readonly class RequestAiCheckAction
+{
+    public function __construct(
+        private AiCheckPort $ai,
+        private SettingsPort $settings,
+        private AuditPort $audit,
+        private JournalPolicy $policy,
+    ) {}
+
+    public function request(string $submissionId, string $actorId): never
+    {
+        $submission = Submission::query()->whereKey($submissionId)->firstOrFail();
+        $assignment = Assignment::query()->findOrFail($submission->assignment_id);
+        $this->policy->write(actorId: $actorId, subjectId: $assignment->classSubjectId());
+        if ($submission->status->value !== 'submitted') {
+            throw new JournalException('AI-проверка доступна только для сданной работы.');
+        }
+        $mode = $this->settings->resolve(key: 'ai.homework_check_mode', scopeIds: ['school' => $assignment->school_id, 'class_subject' => $assignment->classSubjectId()]);
+        if ($mode !== 'on_teacher_request') {
+            throw new JournalException('Ручной запрос AI разрешён только в режиме on_teacher_request.');
+        }
+        try {
+            $this->ai->request(submissionId: $submissionId, actorId: $actorId);
+        } catch (JournalException $exception) {
+            $this->audit->write(new AuditRecord(
+                action: 'journal.homework.ai_unavailable',
+                actorId: $actorId,
+                schoolId: $submission->school_id,
+                objectType: 'submission',
+                objectId: $submission->id,
+                payload: ['mode' => $mode, 'reason' => $exception->getMessage()],
+            ));
+
+            throw $exception;
+        }
+    }
+}

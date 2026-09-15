@@ -125,7 +125,7 @@ it('Inv24 detector returns a finalized term whose input set was changed afterwar
 
     JournalFixture::run(fixture: $fixture, operation: function () use ($fixture): void {
         app(MarkWriter::class)->record(input: JournalFixture::input(fixture: $fixture, value: '4'), actorId: $fixture['teacher']->id);
-        $finalized = app(TermMarkFinalizer::class)->finalize(studentId: $fixture['student']->id, termId: $fixture['term']->id, actorId: $fixture['teacher']->id, confirmed: true);
+        $finalized = app(TermMarkFinalizer::class)->finalize(studentId: $fixture['student']->id, termId: $fixture['term']->id, classSubjectIds: [$fixture['subject']->id], actorId: $fixture['teacher']->id, confirmed: true);
         $term = $finalized[$fixture['subject']->id];
 
         $this->travelTo(now()->addSecond());

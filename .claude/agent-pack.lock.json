@@ -111,7 +111,7 @@
           "src": "hooks/review-gate.sh",
           "target": ".claude/hooks/review-gate.sh",
           "kind": "verbatim",
-          "base_sha256": "ec7d117087ac63586adc9c3430434fb8a32831c1e92cee263a78ec12a16e5603",
+          "base_sha256": "c0d78e9502efafa8071dc239f945bbc9654dd7776bc30f85f5ada2002a79f787",
           "local_modified": false,
           "user_owned": false
         },

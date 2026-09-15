@@ -7,9 +7,11 @@ namespace Tests\Feature\Identity;
 use AzGuard\Contracts\PermissionResolverInterface;
 use AzGuard\Registry\Values\PermissionSet;
 use Contingent\Domain\Models\SchoolEnrollment;
+use Contingent\Domain\Models\SchoolStaff;
 use Identity\Application\Authorization\AuditedContingentReadAction;
 use Identity\Application\Authorization\SchoolContextException;
 use Identity\Domain\Models\User;
+use Identity\Infrastructure\Authorization\MembershipPermissionReader;
 use Identity\Infrastructure\Authorization\MembershipRoleSource;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
@@ -29,11 +31,12 @@ final class AuditedContingentReadTest extends TestCase
         $user = User::factory()->create();
         $tenant = app(TenantContext::class);
         $permissions = \Mockery::mock(PermissionResolverInterface::class);
-        $permissions->shouldReceive('forUser')->andReturn(PermissionSet::fromKeys(['app.fixture.sensitive.read']), PermissionSet::empty(), PermissionSet::fromKeys(['app.fixture.sensitive.read']));
-        $action = new AuditedContingentReadAction(tenant: $tenant, audit: app(AuditPort::class), roles: app(MembershipRoleSource::class), permissions: $permissions);
+        $permissions->shouldReceive('forUser')->andReturn(PermissionSet::fromKeys(['app.contingent.documents.read']), PermissionSet::empty(), PermissionSet::fromKeys(['app.contingent.documents.read']));
+        $action = new AuditedContingentReadAction(tenant: $tenant, audit: app(AuditPort::class), permissions: new MembershipPermissionReader(tenant: $tenant, roles: app(MembershipRoleSource::class), permissions: $permissions));
         $tenant->runForSchool(schoolId: $school, operation: function () use ($school, $user, $action): void {
             SchoolEnrollment::factory()->create(['school_id' => $school, 'student_id' => $user->id]);
-            $result = $action->execute(actorId: $user->id, permission: 'app.fixture.sensitive.read', objectType: 'student', objectId: $user->id, read: function (): string {
+            SchoolStaff::factory()->create(['school_id' => $school, 'user_id' => $user->id, 'position' => 'admin']);
+            $result = $action->execute(actorId: $user->id, permission: 'app.contingent.documents.read', objectType: 'student', objectId: $user->id, read: function (): string {
                 $this->assertSame(1, AuditLog::query()->where('access_kind', 'read')->count());
 
                 return 'fixture PII';
@@ -41,7 +44,7 @@ final class AuditedContingentReadTest extends TestCase
             $this->assertSame('fixture PII', $result);
             $called = false;
             try {
-                $action->execute(actorId: $user->id, permission: 'app.fixture.sensitive.read', objectType: 'student', objectId: $user->id, read: function () use (&$called): void {
+                $action->execute(actorId: $user->id, permission: 'app.contingent.documents.read', objectType: 'student', objectId: $user->id, read: function () use (&$called): void {
                     $called = true;
                 });
                 $this->fail('permission denial was ignored');
@@ -51,7 +54,7 @@ final class AuditedContingentReadTest extends TestCase
             $this->assertFalse($called);
             $this->assertSame(1, AuditLog::query()->count());
             try {
-                $action->execute(actorId: $user->id, permission: 'app.fixture.sensitive.read', objectType: str_repeat('x', 1000), objectId: $user->id, read: function () use (&$called): void {
+                $action->execute(actorId: $user->id, permission: 'app.contingent.documents.read', objectType: str_repeat('x', 1000), objectId: $user->id, read: function () use (&$called): void {
                     $called = true;
                 });
                 $this->fail('failed audit permitted PII');

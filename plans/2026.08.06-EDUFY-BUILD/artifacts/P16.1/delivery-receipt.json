@@ -1,0 +1,65 @@
+{
+  "adapter_attestation": {
+    "canonical_command_sha256": "sha256:4fda4312ee96b6ee71a19efb3095cd79f64c7bde8d614bbb5f5ab2b15915ef07",
+    "command_id": "task:plan-run",
+    "package": "task",
+    "version": "0.18.0"
+  },
+  "commit_sha": "f4cef59871c3f2fc560e3d9a251c19a1d6a19a0c",
+  "continuity": {
+    "evidence": [
+      "batch:sha256:20357561a81aebecc6066b8f4de32a74b97fb35194748e551a26d8d74c4ac1bd",
+      "loaded-inputs:reusable",
+      "cold-start-cost:0",
+      "lifecycle:scope-complete",
+      "checkpoint:P16.1:journal-line-190"
+    ],
+    "outcome": "continue-root",
+    "reason": "authorized-scope-complete",
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "digests": {
+    "closure": null,
+    "handoff": "sha256:ba186fcab48f2049aad2634c9a97b98ff23b591640745ae8726d311f3d56f446",
+    "plan": "sha256:e43974c0d25d8ee01ee7b4e6a2dae9a54431e56f0364276e29f2f4d7f9f8ffaf",
+    "state": "sha256:d99c7a4f944f87cf73c369bb710ac68d8ebdfd575ebf03013b8b991a3798b1f7"
+  },
+  "journal": {
+    "command": "plan-run",
+    "line": 190,
+    "result": "closed-green",
+    "run_id": "2352b9a7ecc0b8a6e8d081276226e4ce98ae9e3ec17d8ba721e6ad930f6f98d1",
+    "sha256": "sha256:bebad734aed940e2989aee3461dbcd25c5200937ef0ddec9f68a1eb30061f6b4"
+  },
+  "next_exact": "run-items: task:plan-run 2026.08.06-EDUFY-BUILD P16.2",
+  "plan_id": "2026.08.06-EDUFY-BUILD",
+  "rationale": {
+    "open_risks": "PHPStan: 1,889 file errors; Deptrac: 117 violations and 80 uncovered. P16.1 не создавал commit, поскольку общий worktree уже содержал чужие изменения в пересекающихся Journal/Homework-файлах.",
+    "remaining": "P16.2 — следующий готовый независимый срез. Глобальные PHPStan/Deptrac остаются долговым baseline для P16.12/P16.13/P16.16."
+  },
+  "recommendation": "**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P16.2\n\n| Параметр | Значение |\n|:--|:--|\n| Batch | solo: P16.2 |\n| Model | gpt-5.6-terra |\n| Thinking | high |\n| Context | continue-root |\n| Суть | B04/B05/B06/A06: effective day и атомарная длительная замена расписания. |\n\n```session-continuity-decision/v1\n{\"evidence\":[\"batch:sha256:20357561a81aebecc6066b8f4de32a74b97fb35194748e551a26d8d74c4ac1bd\",\"loaded-inputs:reusable\",\"cold-start-cost:0\",\"lifecycle:scope-complete\",\"checkpoint:P16.1:journal-line-190\"],\"outcome\":\"continue-root\",\"reason\":\"authorized-scope-complete\",\"runnable\":true,\"schema_version\":\"session-continuity-decision/v1\"}\n```",
+  "route": {
+    "batch": "solo: P16.2",
+    "command": null,
+    "context": "continue-root",
+    "continuity": {
+      "evidence": [
+        "batch:sha256:20357561a81aebecc6066b8f4de32a74b97fb35194748e551a26d8d74c4ac1bd",
+        "loaded-inputs:reusable",
+        "cold-start-cost:0",
+        "lifecycle:scope-complete",
+        "checkpoint:P16.1:journal-line-190"
+      ],
+      "outcome": "continue-root",
+      "reason": "authorized-scope-complete",
+      "runnable": true,
+      "schema_version": "session-continuity-decision/v1"
+    },
+    "model": "gpt-5.6-terra",
+    "thinking": "high"
+  },
+  "schema_version": "terminal-delivery-receipt/v1",
+  "status": "🟢 Done",
+  "subject": "P16.1"
+}

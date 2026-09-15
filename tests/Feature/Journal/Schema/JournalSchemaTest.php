@@ -33,7 +33,8 @@ it('creates the eight journal and assignment carriers with their hot-query index
         'jrn_submissions_assignment_id_status_index',
         'jrn_attendance_school_date_idx',
         'jrn_marks_corrects_mark_uniq',
-        'jrn_marks_terminal_slot_uniq',
+        'jrn_marks_term_root_uniq',
+        'jrn_marks_year_exam_root_uniq',
     );
 });
 

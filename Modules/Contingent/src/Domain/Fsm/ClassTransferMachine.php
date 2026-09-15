@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Contingent\Domain\Fsm;
+
+use Contingent\Application\ClassTransfer\ClassTransferProcessHandler;
+use Contingent\Domain\Fsm\Policies\CanManageSchoolTransition;
+use Platform\Contracts\NamedCreationTransition;
+use Platform\Contracts\NamedTransition;
+
+final readonly class ClassTransferMachine
+{
+    public function __construct(private ClassTransferProcessHandler $handler, private CanManageSchoolTransition $policy) {}
+
+    public function creation(): NamedCreationTransition
+    {
+        return new NamedCreationTransition(name: 'class_transfer.request', from: 'enrolled', to: 'requested', guard: fn (array $payload): bool => isset($payload['from_class_enrollment_id'], $payload['to_class_id']), policy: $this->policy->request(...), action: $this->handler->create(...));
+    }
+
+    /** @return list<NamedTransition> */
+    public function transitions(): array
+    {
+        $noop = fn (array $snapshot, array $payload): null => null;
+
+        return [
+            new NamedTransition(name: 'class_transfer.approve', from: ['requested'], to: 'approved', guard: fn (array $snapshot, array $payload): bool => $this->handler->canApprove(snapshot: $snapshot), policy: $this->policy->staff(...), action: $noop),
+            new NamedTransition(name: 'class_transfer.execute', from: ['approved'], to: 'reassigned', guard: fn (array $snapshot, array $payload): bool => $this->handler->canExecute(snapshot: $snapshot), policy: $this->policy->staff(...), action: $this->handler->execute(...)),
+            new NamedTransition(name: 'class_transfer.cancel', from: ['requested', 'approved'], to: 'cancelled', guard: fn (array $snapshot, array $payload): bool => true, policy: $this->policy->cancel(...), action: $noop),
+        ];
+    }
+}

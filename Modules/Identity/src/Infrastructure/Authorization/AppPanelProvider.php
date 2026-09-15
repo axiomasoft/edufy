@@ -11,6 +11,6 @@ final class AppPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        return $panel->id('app')->label('Школьная панель')->roleClasses([StudentRole::class, ParentRole::class, TeacherRole::class, SchoolAdminRole::class, DirectorRole::class, MethodistRole::class, HomeroomTeacherRole::class]);
+        return $panel->id('app')->label('Школьная панель')->permissionEnums([ContingentPermission::class])->roleClasses([StudentRole::class, ParentRole::class, TeacherRole::class, SchoolAdminRole::class, DirectorRole::class, MethodistRole::class, HomeroomTeacherRole::class]);
     }
 }

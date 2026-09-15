@@ -4,6 +4,8 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Platform\Database\Seeders\SetScopeLevelsSeeder;
+use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -14,6 +16,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        //
+        $this->call([
+            SetScopeLevelsSeeder::class,
+            SetDefinitionsSeeder::class,
+            SchoolOrgScopeLevelsSeeder::class,
+        ]);
     }
 }

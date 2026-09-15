@@ -17,5 +17,7 @@ final readonly class MarkInput
         public ?string $categoryId = null,
         public string $weight = '1.00',
         public ?string $comment = null,
+        public ?string $assignmentId = null,
+        public ?string $submissionId = null,
     ) {}
 }

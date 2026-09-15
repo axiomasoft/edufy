@@ -2,15 +2,12 @@
   "$schema": "https://raw.githubusercontent.com/academici/swissknifeman/main/packages/skiller/schema/swissknife.schema.json",
   "_comment": "Набор native marketplace-плагинов Swissknifeman. Claude подключается через skiller; Codex устанавливает этот plugins-набор командой codex plugin add из marketplace. providers.selection.codex.enabled=false отключает только skiller project-contained проекции, чтобы .agents/plugins/bundles и skill links не возвращались. Native Codex plugins включены штатным CLI.",
   "plugins": [
-    "architect",
     "core",
-    "devops",
     "laravel-auth",
     "laravel-data-layer",
     "laravel-testing",
     "php",
     "quality",
-    "system",
     "task"
   ],
   "providers": {
@@ -19,7 +16,7 @@
         "enabled": true
       },
       "codex": {
-        "enabled": false
+        "enabled": true
       }
     },
     "contract_version": "1.0.0"

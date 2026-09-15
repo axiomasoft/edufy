@@ -1,0 +1,20 @@
+{
+  "before": {
+    "Violations": 117,
+    "Skipped violations": 0,
+    "Uncovered": 80,
+    "Allowed": 1980,
+    "Warnings": 0,
+    "Errors": 0
+  },
+  "after": {
+    "Violations": 117,
+    "Skipped violations": 0,
+    "Uncovered": 80,
+    "Allowed": 1999,
+    "Warnings": 0,
+    "Errors": 0
+  },
+  "added": [],
+  "removed": []
+}

@@ -17,6 +17,21 @@ final class AssignmentFactory extends Factory
 
     public function definition(): array
     {
-        return ['school_id' => School::factory(), 'source' => 'teacher', 'created_by' => User::factory(), 'class_id' => null, 'study_group_id' => null, 'student_id' => User::factory(), 'discipline_id' => Discipline::factory(), 'class_session_id' => null, 'title' => 'Homework', 'description' => 'Complete the assignment.', 'topics' => null, 'due_at' => null, 'due_visible_to_parent' => true];
+        return [
+            'school_id' => School::factory(),
+            'class_subject_id' => null,
+            'discipline_id' => Discipline::factory(),
+            'source' => 'teacher',
+            'created_by' => User::factory(),
+            'class_id' => null,
+            'study_group_id' => null,
+            'student_id' => User::factory(),
+            'class_session_id' => null,
+            'title' => 'Homework',
+            'description' => 'Complete the assignment.',
+            'topics' => null,
+            'due_at' => null,
+            'due_visible_to_parent' => true,
+        ];
     }
 }

@@ -14,6 +14,7 @@ use Identity\Contracts\ParentRelationshipReader;
 use Identity\Contracts\SchoolContextResolver;
 use Identity\Contracts\SchoolMembershipReader;
 use Identity\Contracts\SchoolOnboardingService;
+use Identity\Contracts\SchoolPermissionReader;
 use Identity\Domain\Models\AuthSession;
 use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\ParentLink;
@@ -22,6 +23,7 @@ use Identity\Domain\Models\User;
 use Identity\Infrastructure\AccountEloquentReader;
 use Identity\Infrastructure\AccountRetentionClockReader;
 use Identity\Infrastructure\Authorization\MembershipPermissionLayer;
+use Identity\Infrastructure\Authorization\MembershipPermissionReader;
 use Identity\Infrastructure\Erasure\IdentityErasureHandler;
 use Illuminate\Support\ServiceProvider;
 use Platform\Contracts\AccountRetentionClock;
@@ -41,6 +43,7 @@ final class IdentityServiceProvider extends ServiceProvider
         $this->app->scoped(abstract: ConsentService::class, concrete: AppendOnlyConsentService::class);
         $this->app->scoped(abstract: SchoolContextResolver::class, concrete: ExplicitSchoolContextResolver::class);
         $this->app->scoped(abstract: SchoolOnboardingService::class, concrete: SettingsSchoolOnboardingService::class);
+        $this->app->scoped(abstract: SchoolPermissionReader::class, concrete: MembershipPermissionReader::class);
         $this->app->scoped(abstract: PermissionLayer::class, concrete: MembershipPermissionLayer::class);
     }
 

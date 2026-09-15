@@ -35,4 +35,19 @@ final readonly class JournalStudentReader implements Reader
 
         return array_values(array_unique($ids));
     }
+
+    public function classIdsOverlapping(string $studentId, string $startsOn, string $endsOn): array
+    {
+        $enrollments = StudentEnrollment::query()
+            ->where(column: 'student_id', operator: '=', value: $studentId)
+            ->where(column: 'enrolled_at', operator: '<=', value: $endsOn);
+
+        $classIds = [
+            ...(clone $enrollments)->whereNull('left_at')->pluck('class_id')->all(),
+            ...(clone $enrollments)->where(column: 'left_at', operator: '>', value: $startsOn)->pluck('class_id')->all(),
+        ];
+        sort($classIds);
+
+        return array_values(array_unique($classIds));
+    }
 }

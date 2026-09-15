@@ -18,4 +18,17 @@ final readonly class ParentRelationshipReader implements Reader
 
         return array_values(array_unique($result));
     }
+
+    public function parentsForStudents(array $studentIds): array
+    {
+        $parents = [];
+
+        foreach (array_chunk(array_values(array_unique($studentIds)), 200) as $batch) {
+            foreach (ParentLink::query()->whereIn(column: 'student_id', values: $batch)->get(['student_id', 'parent_id']) as $link) {
+                $parents[$link->student_id][] = $link->parent_id;
+            }
+        }
+
+        return array_map(static fn (array $ids): array => array_values(array_unique($ids)), $parents);
+    }
 }

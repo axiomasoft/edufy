@@ -1,0 +1,83 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Notifications\Application\Routing;
+
+use Identity\Contracts\ParentRelationshipReader;
+use Identity\Domain\Models\User;
+use Journal\Contracts\NotificationAudienceReader;
+use Journal\Contracts\ParentVisibility;
+use Platform\Contracts\EventEnvelopeData;
+
+final readonly class ResolveRecipients
+{
+    public function __construct(
+        private ParentRelationshipReader $parents,
+        private NotificationAudienceReader $audience,
+        private ParentVisibility $visibility,
+    ) {}
+
+    /**
+     * @param  array{category: string, audience: string, entity_field?: string, visibility?: string}  $route
+     * @return list<User>
+     */
+    public function resolve(EventEnvelopeData $event, array $route): array
+    {
+        if ($route['audience'] === 'user') {
+            return User::query()->whereKey($this->requiredPayload($event, 'user_id'))->get()->all();
+        }
+
+        $studentIds = match ($route['audience']) {
+            'student' => [$this->requiredPayload($event, 'student_id')],
+            'lesson' => $this->audience->studentsForLesson(sessionId: $this->requiredPayload($event, 'session_id')),
+            'assignment' => $this->audience->studentsForAssignment(assignmentId: $this->requiredPayload($event, 'assignment_id')),
+        };
+        $recipientIds = $studentIds;
+        $entityId = isset($route['entity_field']) ? $this->requiredPayload($event, $route['entity_field']) : null;
+
+        foreach ($this->parents->parentsForStudents(studentIds: $studentIds) as $parentIds) {
+            foreach ($parentIds as $parentId) {
+                if ($this->isVisibleToParent(route: $route, entityId: $entityId, parentId: $parentId, event: $event)) {
+                    $recipientIds[] = $parentId;
+                }
+            }
+        }
+
+        return User::query()->whereIn(column: 'id', values: array_values(array_unique($recipientIds)))->get()->all();
+    }
+
+    /** @param array{category: string, audience: string, entity_field?: string, visibility?: string} $route */
+    private function isVisibleToParent(array $route, ?string $entityId, string $parentId, EventEnvelopeData $event): bool
+    {
+        return match ($route['visibility'] ?? null) {
+            null => true,
+            default => $entityId === null ? false : $this->isEntityVisibleToParent(
+                route: $route,
+                entityId: $entityId,
+                parentId: $parentId,
+                event: $event,
+            ),
+        };
+    }
+
+    /** @param array{category: string, audience: string, entity_field?: string, visibility?: string} $route */
+    private function isEntityVisibleToParent(array $route, string $entityId, string $parentId, EventEnvelopeData $event): bool
+    {
+        return match ($route['visibility']) {
+            'mark' => $this->visibility->marks(markIds: [$entityId], parentId: $parentId, at: $event->occurredAt)[$entityId] ?? false,
+            'behavior' => $this->visibility->behavior(noteIds: [$entityId], parentId: $parentId, at: $event->occurredAt)[$entityId] ?? false,
+        };
+    }
+
+    private function requiredPayload(EventEnvelopeData $event, string $key): string
+    {
+        $value = $event->payload[$key] ?? null;
+
+        if (! is_string($value) || $value === '') {
+            throw new \LogicException("Событие {$event->name} не содержит {$key}.");
+        }
+
+        return $value;
+    }
+}

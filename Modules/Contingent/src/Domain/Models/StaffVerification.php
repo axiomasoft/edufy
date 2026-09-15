@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Platform\Contracts\PersonalData;
 use Platform\Domain\Models\BelongsToSchool;
 use Platform\Infrastructure\StateMachine\HasStateMachine;
@@ -36,5 +37,11 @@ final class StaffVerification extends Model
     protected static function newFactory(): StaffVerificationFactory
     {
         return StaffVerificationFactory::new();
+    }
+
+    /** @return BelongsTo<SchoolStaff, $this> */
+    public function schoolStaff(): BelongsTo
+    {
+        return $this->belongsTo(related: SchoolStaff::class, foreignKey: 'school_staff_id');
     }
 }

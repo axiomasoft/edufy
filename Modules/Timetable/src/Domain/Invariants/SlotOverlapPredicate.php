@@ -85,8 +85,8 @@ final readonly class SlotOverlapPredicate
      * or moved lesson is absent; substitutions and room changes replace the
      * corresponding values before the conflict is evaluated.
      *
-     * @param array<string, mixed> $attributes
-     * @param list<string> $ignoreEntryIds
+     * @param  array<string, mixed>  $attributes
+     * @param  list<string>  $ignoreEntryIds
      * @return Collection<int, SlotOverlap>
      */
     public function detectOnDate(array $attributes, array $ignoreEntryIds = []): Collection
@@ -106,7 +106,7 @@ final readonly class SlotOverlapPredicate
             ->get()
             ->groupBy('timetable_entry_id');
 
-        return TimetableEntry::query()
+        $weeklyEntries = TimetableEntry::query()
             ->where(column: 'school_id', operator: '=', value: $this->string($attributes, 'school_id'))
             ->where(column: 'weekday', operator: '=', value: $day->dayOfWeekIso)
             ->where(column: 'valid_from', operator: '<=', value: $date)
@@ -135,20 +135,29 @@ final readonly class SlotOverlapPredicate
                     }
                 }
 
-                return compact('entry', 'subject', 'teacherId', 'roomId');
+                return [
+                    'entryId' => $entry->id,
+                    'subject' => $subject,
+                    'period' => $entry->period,
+                    'teacherId' => $teacherId,
+                    'roomId' => $roomId,
+                ];
             })
-            ->filter()
+            ->filter();
+
+        return $weeklyEntries
+            ->concat($this->oneOffEntries(date: $date, schoolId: $this->string($attributes, 'school_id')))
             ->filter(function (array $effective) use ($candidatePeriod, $candidateTeacherId, $candidateStudents, $candidateRoomId): bool {
-                /** @var TimetableEntry $entry */
-                $entry = $effective['entry'];
                 /** @var ClassSubject $subject */
                 $subject = $effective['subject'];
+                /** @var Period $period */
+                $period = $effective['period'];
 
                 return $this->timesOverlap(
                     leftStartsAt: $candidatePeriod->starts_at,
                     leftEndsAt: $candidatePeriod->ends_at,
-                    rightStartsAt: $entry->period->starts_at,
-                    rightEndsAt: $entry->period->ends_at,
+                    rightStartsAt: $period->starts_at,
+                    rightEndsAt: $period->ends_at,
                 ) && (
                     ($candidateTeacherId !== null && $candidateTeacherId === $effective['teacherId'])
                     || ($candidateRoomId !== null && $candidateRoomId === $effective['roomId'])
@@ -156,19 +165,88 @@ final readonly class SlotOverlapPredicate
                 );
             })
             ->map(function (array $effective) use ($candidateTeacherId, $candidateStudents, $candidateRoomId): SlotOverlap {
-                /** @var TimetableEntry $entry */
-                $entry = $effective['entry'];
                 /** @var ClassSubject $subject */
                 $subject = $effective['subject'];
 
                 return new SlotOverlap(
-                    entryId: $entry->id,
+                    entryId: $effective['entryId'],
                     teacher: $candidateTeacherId !== null && $candidateTeacherId === $effective['teacherId'],
                     students: array_intersect($candidateStudents, $this->students->studentIds(classSubjectId: $subject->id)) !== [],
                     room: $candidateRoomId !== null && $candidateRoomId === $effective['roomId'],
                 );
             })
             ->values();
+    }
+
+    /**
+     * @return Collection<int, array{entryId: string, subject: ClassSubject, period: Period, teacherId: ?string, roomId: ?string}>
+     */
+    private function oneOffEntries(string $date, string $schoolId): Collection
+    {
+        $added = LessonChange::query()
+            ->where(column: 'school_id', operator: '=', value: $schoolId)
+            ->where(column: 'date', operator: '=', value: $date)
+            ->where(column: 'change_type', operator: '=', value: 'added')
+            ->whereNotNull('period_id')
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->get()
+            ->map(function (LessonChange $change): array {
+                $subject = ClassSubject::query()->findOrFail($change->class_subject_id);
+
+                return [
+                    'entryId' => $change->id,
+                    'subject' => $subject,
+                    'period' => Period::query()->findOrFail($change->period_id),
+                    'teacherId' => $change->substitute_teacher_id ?? $subject->teacher_id,
+                    'roomId' => $change->room_id,
+                ];
+            });
+
+        $moved = LessonChange::query()
+            ->where(column: 'school_id', operator: '=', value: $schoolId)
+            ->where(column: 'moved_to_date', operator: '=', value: $date)
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->get()
+            ->map(function (LessonChange $move): ?array {
+                $entry = TimetableEntry::query()->with('period')->findOrFail($move->timetable_entry_id);
+                $changes = LessonChange::query()
+                    ->where(column: 'timetable_entry_id', operator: '=', value: $entry->id)
+                    ->where(column: 'date', operator: '=', value: $move->date->toDateString())
+                    ->orderBy('created_at')
+                    ->orderBy('id')
+                    ->get();
+
+                if ($changes->contains(fn (LessonChange $change): bool => $change->change_type->value === 'cancelled')) {
+                    return null;
+                }
+
+                $subject = ClassSubject::query()->findOrFail($entry->class_subject_id);
+                $teacherId = $entry->teacher_id ?? $subject->teacher_id;
+                $roomId = $entry->room_id;
+
+                foreach ($changes as $change) {
+                    if ($change->change_type->value === 'substituted') {
+                        $teacherId = $change->substitute_teacher_id;
+                    }
+
+                    if ($change->change_type->value === 'room_changed') {
+                        $roomId = $change->room_id;
+                    }
+                }
+
+                return [
+                    'entryId' => $move->id,
+                    'subject' => $subject,
+                    'period' => $move->period_id === null ? $entry->period : Period::query()->findOrFail($move->period_id),
+                    'teacherId' => $teacherId,
+                    'roomId' => $roomId,
+                ];
+            })
+            ->filter();
+
+        return $added->concat($moved)->values();
     }
 
     private function datesOverlap(CarbonImmutable $leftStart, ?CarbonImmutable $leftEnd, CarbonImmutable $rightStart, ?CarbonImmutable $rightEnd): bool
