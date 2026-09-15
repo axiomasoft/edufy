@@ -56,10 +56,12 @@ use Contingent\Infrastructure\Ports\DenyByDefaultSanctionGate;
 use Contingent\Infrastructure\Ports\UnconfiguredPrescreenPort;
 use Contingent\Infrastructure\SchoolMembershipEloquentReader;
 use Files\Contracts\AttachableRegistry;
+use Files\Contracts\NamedFileReference;
 use Identity\Contracts\SchoolMembershipReader;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use LogicException;
 use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\NamedStateCarrier;
 use Platform\Contracts\StateMachinePort;
@@ -123,7 +125,28 @@ final class ContingentServiceProvider extends ServiceProvider
 
         $attachments = $this->app->make(AttachableRegistry::class);
         $visibility = fn (): ContingentAttachmentVisibility => $this->app->make(ContingentAttachmentVisibility::class);
-        $attachments->register(attachableType: EnrollmentOrder::class, visibility: $visibility);
+        $attachments->register(
+            attachableType: EnrollmentOrder::class,
+            visibility: $visibility,
+            namedFileReferences: fn (): array => EnrollmentOrder::query()
+                ->whereNotNull('file_id')
+                ->get(columns: ['id', 'file_id'])
+                ->map(function (EnrollmentOrder $order): NamedFileReference {
+                    $orderId = $order->getKey();
+                    $fileId = $order->getAttribute(key: 'file_id');
+
+                    if (! is_string($orderId) || ! is_string($fileId)) {
+                        throw new LogicException('Именованная ссылка приказа должна содержать UUID приказа и файла.');
+                    }
+
+                    return new NamedFileReference(
+                        attachableType: EnrollmentOrder::class,
+                        attachableId: $orderId,
+                        fileId: $fileId,
+                    );
+                })
+                ->all(),
+        );
         $attachments->register(attachableType: EducationDocument::class, visibility: $visibility);
         $attachments->register(attachableType: StaffVerification::class, visibility: $visibility);
 

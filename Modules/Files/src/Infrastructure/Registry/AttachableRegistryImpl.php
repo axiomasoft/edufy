@@ -8,15 +8,19 @@ use Closure;
 use Files\Contracts\AttachableRegistry;
 use Files\Contracts\AttachableVisibility;
 use Files\Contracts\AttachmentArchivePolicy;
+use Files\Contracts\NamedFileReference;
 use LogicException;
 
 final class AttachableRegistryImpl implements AttachableRegistry
 {
-    /** @var array<string, array{visibility: AttachableVisibility|Closure(): AttachableVisibility, archive_policy: AttachmentArchivePolicy|null}> */
+    /** @var array<string, array{visibility: AttachableVisibility|Closure(): AttachableVisibility, archive_policy: AttachmentArchivePolicy|null, named_file_references: (Closure(): array<int, NamedFileReference>)|null}> */
     private array $entries = [];
 
-    /** @param AttachableVisibility|Closure(): AttachableVisibility $visibility */
-    public function register(string $attachableType, AttachableVisibility|Closure $visibility, ?AttachmentArchivePolicy $archivePolicy = null): void
+    /**
+     * @param AttachableVisibility|Closure(): AttachableVisibility $visibility
+     * @param Closure(): array<int, NamedFileReference>|null $namedFileReferences
+     */
+    public function register(string $attachableType, AttachableVisibility|Closure $visibility, ?AttachmentArchivePolicy $archivePolicy = null, ?Closure $namedFileReferences = null): void
     {
         if ($attachableType === '') {
             throw new LogicException('Тип носителя файла не может быть пустым.');
@@ -26,7 +30,11 @@ final class AttachableRegistryImpl implements AttachableRegistry
             throw new LogicException("Тип носителя {$attachableType} уже зарегистрирован.");
         }
 
-        $this->entries[$attachableType] = ['visibility' => $visibility, 'archive_policy' => $archivePolicy];
+        $this->entries[$attachableType] = [
+            'visibility' => $visibility,
+            'archive_policy' => $archivePolicy,
+            'named_file_references' => $namedFileReferences,
+        ];
     }
 
     public function has(string $attachableType): bool
@@ -47,5 +55,28 @@ final class AttachableRegistryImpl implements AttachableRegistry
         $entry = $this->entries[$attachableType] ?? throw new LogicException("Незарегистрированный тип носителя {$attachableType}.");
 
         return $entry['archive_policy']?->isArchived(attachableId: $attachableId) ?? false;
+    }
+
+    public function namedFileReferences(): array
+    {
+        $references = [];
+
+        foreach ($this->entries as $attachableType => $entry) {
+            $resolver = $entry['named_file_references'];
+
+            if ($resolver === null) {
+                continue;
+            }
+
+            foreach ($resolver() as $reference) {
+                if ($reference->attachableType !== $attachableType) {
+                    throw new LogicException("Некорректная именованная ссылка для типа {$attachableType}.");
+                }
+
+                $references[] = $reference;
+            }
+        }
+
+        return $references;
     }
 }
