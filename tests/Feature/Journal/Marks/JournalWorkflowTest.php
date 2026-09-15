@@ -24,10 +24,17 @@ use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\DomainEventOutbox;
 use Platform\Domain\Models\SetDefinition;
 use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
+use SchoolOrg\Domain\Models\ClassSubject;
+use SchoolOrg\Domain\Models\Discipline;
+use SchoolOrg\Domain\Models\Room;
 use SchoolOrg\Domain\Models\School;
 use Tests\Feature\Journal\Marks\JournalFixture;
 use Tests\Support\EnrollmentFixture;
 use Timetable\Application\Materialization\MaterializeSchedule;
+use Timetable\Domain\Models\BellSchedule;
+use Timetable\Domain\Models\LessonChange;
+use Timetable\Domain\Models\Period;
+use Timetable\Domain\Models\TimetableEntry;
 
 beforeEach(function (): void {
     $this->travelTo(CarbonImmutable::parse('2026-09-14 10:00:00', 'UTC'));
@@ -107,6 +114,47 @@ it('rejects a mismatched scale, invalid value and unrelated teacher while accept
         $admin = User::factory()->create();
         SchoolStaff::factory()->create(['school_id' => $f['school']->id, 'user_id' => $admin->id, 'position' => 'admin']);
         expect(app(MarkWriter::class)->record(input: JournalFixture::input($f), actorId: $admin->id)->value)->toBe('3');
+    });
+});
+
+it('allows the effective substitute to conduct and grade a lesson without moving corrections from its original session', function (): void {
+    $f = JournalFixture::make(conduct: false);
+    $otherSchool = School::factory()->create();
+    $otherSchoolTeacher = User::factory()->create();
+    app(TenantContext::class)->runForSchool(schoolId: $otherSchool->id, operation: function () use ($otherSchool, $otherSchoolTeacher): void {
+        SchoolStaff::factory()->create(['school_id' => $otherSchool->id, 'user_id' => $otherSchoolTeacher->id, 'position' => 'teacher']);
+    });
+    JournalFixture::run(fixture: $f, operation: function () use ($f, $otherSchoolTeacher): void {
+        $substitute = User::factory()->create();
+        $otherSubjectTeacher = User::factory()->create();
+        SchoolStaff::factory()->create(['school_id' => $f['school']->id, 'user_id' => $substitute->id, 'position' => 'teacher']);
+        SchoolStaff::factory()->create(['school_id' => $f['school']->id, 'user_id' => $otherSubjectTeacher->id, 'position' => 'teacher']);
+        ClassSubject::factory()->create(['school_id' => $f['school']->id, 'class_id' => $f['class']->id, 'group_id' => null, 'teacher_id' => $otherSubjectTeacher->id, 'scale_id' => $f['scale']->id, 'discipline_id' => Discipline::factory()]);
+        $schedule = BellSchedule::factory()->create(['school_id' => $f['school']->id]);
+        $period = Period::factory()->create(['school_id' => $f['school']->id, 'bell_schedule_id' => $schedule->id]);
+        $room = Room::factory()->create(['school_id' => $f['school']->id]);
+        $entry = TimetableEntry::factory()->create(['school_id' => $f['school']->id, 'class_id' => $f['class']->id, 'group_id' => null, 'class_subject_id' => $f['subject']->id, 'period_id' => $period->id, 'room_id' => $room->id, 'weekday' => 1, 'valid_from' => '2026-09-01']);
+        LessonChange::factory()->create(['school_id' => $f['school']->id, 'timetable_entry_id' => $entry->id, 'date' => '2026-09-14', 'change_type' => 'substituted', 'substitute_teacher_id' => $substitute->id, 'created_by' => $f['teacher']->id]);
+        $f['session']->delete();
+        app(MaterializeSchedule::class)->execute(schoolId: $f['school']->id, from: '2026-09-14', to: '2026-09-14');
+        $session = ClassSession::query()->sole();
+        $input = new MarkInput(studentId: $f['student']->id, classSubjectId: $f['subject']->id, kind: 'current', value: '3', scaleId: $f['scale']->id, classSessionId: $session->id, termId: $f['term']->id);
+
+        app(ClassSessionWriter::class)->conduct(sessionId: $session->id, actorId: $substitute->id, topic: 'Урок замены');
+
+        $writer = app(MarkWriter::class);
+        $mark = $writer->record(input: $input, actorId: $substitute->id);
+        $otherSubjectMark = $writer->record(input: new MarkInput(studentId: $f['student']->id, classSubjectId: $f['subject']->id, kind: 'current', value: '4', scaleId: $f['scale']->id, classSessionId: $session->id, termId: $f['term']->id), actorId: $substitute->id);
+        $otherSchoolMark = $writer->record(input: new MarkInput(studentId: $f['student']->id, classSubjectId: $f['subject']->id, kind: 'current', value: '2', scaleId: $f['scale']->id, classSessionId: $session->id, termId: $f['term']->id), actorId: $substitute->id);
+        $withoutSession = new MarkInput(studentId: $f['student']->id, classSubjectId: $f['subject']->id, kind: 'current', value: '5', scaleId: $f['scale']->id, termId: $f['term']->id);
+
+        expect(fn () => $writer->record(input: $input, actorId: $f['teacher']->id))->toThrow(JournalException::class);
+        expect(fn () => $writer->correct(markId: $otherSubjectMark->id, value: '3', actorId: $otherSubjectTeacher->id))->toThrow(JournalException::class);
+        expect(fn () => $writer->correct(markId: $otherSchoolMark->id, value: '3', actorId: $otherSchoolTeacher->id))->toThrow(JournalException::class);
+        $correction = $writer->correct(markId: $mark->id, value: '4', actorId: $substitute->id);
+
+        expect($writer->record(input: $withoutSession, actorId: $f['teacher']->id)->value)->toBe('5')
+            ->and(Mark::query()->findOrFail($correction->id)->class_session_id)->toBe($session->id);
     });
 });
 

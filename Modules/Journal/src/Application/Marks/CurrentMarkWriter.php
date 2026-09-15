@@ -12,9 +12,11 @@ use Journal\Contracts\MarkInput;
 use Journal\Contracts\MarkWriter;
 use Journal\Domain\Events\MarkCorrected;
 use Journal\Domain\Events\MarkRecorded;
+use Journal\Domain\Models\ClassSession;
 use Journal\Domain\Models\Mark;
 use Journal\Domain\Queries\EffectiveMarkQuery;
 use Journal\Policies\JournalPolicy;
+use SchoolOrg\Contracts\JournalSubjectData;
 
 final readonly class CurrentMarkWriter implements MarkWriter
 {
@@ -23,7 +25,7 @@ final readonly class CurrentMarkWriter implements MarkWriter
     public function record(MarkInput $input, string $actorId): MarkData
     {
         return DB::transaction(callback: function () use ($input, $actorId): MarkData {
-            $subject = $this->policy->write(actorId: $actorId, subjectId: $input->classSubjectId);
+            $subject = $this->authorizedSubject(actorId: $actorId, subjectId: $input->classSubjectId, sessionId: $input->classSessionId);
             $attributes = $this->rules->attributes(input: $input, subject: $subject);
             $mark = Mark::query()->create(attributes: [...$attributes, 'school_id' => $subject->schoolId, 'graded_by' => $actorId, 'source' => 'manual']);
             $this->events->publish(class: MarkRecorded::class, payload: ['mark_id' => $mark->id, 'student_id' => $mark->student_id], actorId: $actorId);
@@ -43,7 +45,7 @@ final readonly class CurrentMarkWriter implements MarkWriter
                 if ($comment !== null && mb_strlen($comment) > 255) {
                     throw new JournalException('Комментарий не должен превышать 255 символов.');
                 }
-                $subject = $this->policy->write(actorId: $actorId, subjectId: $mark->class_subject_id);
+                $subject = $this->authorizedSubject(actorId: $actorId, subjectId: $mark->class_subject_id, sessionId: $mark->class_session_id);
                 $this->rules->validateReferences(input: new MarkInput(studentId: $mark->student_id, classSubjectId: $mark->class_subject_id, kind: $mark->mark_kind->value, value: $value, scaleId: $mark->scale_id, classSessionId: $mark->class_session_id, assignmentId: $mark->assignment_id, submissionId: $mark->submission_id), subject: $subject);
                 if (Mark::query()->where(column: 'corrects_mark_id', operator: '=', value: $markId)->exists()) {
                     throw new JournalException('Оценка уже исправлена. Обновите текущую версию.');
@@ -71,5 +73,16 @@ final readonly class CurrentMarkWriter implements MarkWriter
     public function effective(array $rootIds): array
     {
         return $this->query->effective($rootIds);
+    }
+
+    private function authorizedSubject(string $actorId, string $subjectId, ?string $sessionId): JournalSubjectData
+    {
+        if ($sessionId === null) {
+            return $this->policy->write(actorId: $actorId, subjectId: $subjectId);
+        }
+
+        $session = ClassSession::query()->findOrFail($sessionId);
+
+        return $this->policy->writeSession(actorId: $actorId, session: $session);
     }
 }

@@ -7,6 +7,7 @@ namespace Journal\Policies;
 use Identity\Contracts\ParentRelationshipReader;
 use Identity\Contracts\SchoolMembershipReader;
 use Journal\Contracts\JournalException;
+use Journal\Domain\Models\ClassSession;
 use Platform\Contracts\TenantContext;
 use SchoolOrg\Contracts\JournalSubjectData;
 use SchoolOrg\Contracts\JournalSubjectReader;
@@ -32,6 +33,18 @@ final readonly class JournalPolicy
         }
 
         throw new JournalException('Запись разрешена учителю преподавания или администратору школы.');
+    }
+
+    public function writeSession(string $actorId, ClassSession $session): JournalSubjectData
+    {
+        $subjectId = $session->getAttribute('class_subject_id');
+        $plannedTeacherId = $session->getAttribute('planned_teacher_id');
+
+        if (! is_string($subjectId) || ($plannedTeacherId !== null && ! is_string($plannedTeacherId))) {
+            throw new JournalException('Сеанс урока содержит недопустимые данные ответственности.');
+        }
+
+        return $this->write(actorId: $actorId, subjectId: $subjectId, plannedTeacherId: $plannedTeacherId);
     }
 
     public function dispute(string $actorId, string $studentId): void
