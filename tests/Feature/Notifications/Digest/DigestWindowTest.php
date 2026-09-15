@@ -7,7 +7,10 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Notifications\Application\Digest\DeterministicJitter;
 use Notifications\Application\Digest\DigestJob;
 use Notifications\Application\Digest\DigestWindow;
+use Notifications\Contracts\NotificationBus;
+use Notifications\Contracts\PreferenceResolver;
 use Notifications\Domain\Enums\NotificationCategory;
+use Notifications\Domain\Enums\NotificationChannel;
 use Notifications\Domain\Models\Notification;
 use Platform\Contracts\TenantContext;
 use SchoolOrg\Domain\Models\School;
@@ -58,11 +61,49 @@ it('marks source notifications only when it atomically creates a digest', functi
             'data' => [], 'category' => NotificationCategory::Crisis, 'school_id' => $school->id,
         ]);
 
-        $job = new DigestJob(settings: $settings, jitter: $jitter, tenant: app(TenantContext::class));
+        $enqueued = [];
+        $bus = new class($enqueued) implements NotificationBus
+        {
+            /** @var list<array<string, mixed>> */
+            public array $enqueued;
+
+            public function __construct(array &$enqueued)
+            {
+                $this->enqueued = &$enqueued;
+            }
+
+            public function notify(User $user, NotificationCategory $category, array $payload, ?string $schoolId = null): Notification
+            {
+                throw new LogicException('Digest must not make an external notification call in its transaction.');
+            }
+
+            public function enqueueDigest(string $recipientId, ?string $schoolId, string $notificationId, DateTimeImmutable $notificationCreatedAt, DateTimeImmutable $windowStartsAt, DateTimeImmutable $windowEndsAt, array $channels): int
+            {
+                $this->enqueued[] = compact('recipientId', 'schoolId', 'notificationId', 'notificationCreatedAt', 'windowStartsAt', 'windowEndsAt', 'channels');
+
+                return 1;
+            }
+
+            public function sweepDigestIntents(int $limit = 100): int
+            {
+                return 0;
+            }
+
+            public function deferParentNotification(string $parentId, string $schoolId, NotificationCategory $category, array $payload, DateTimeImmutable $dueAt, string $visibility, string $entityId): void {}
+        };
+        $preferences = new class implements PreferenceResolver
+        {
+            public function resolve(User $user, NotificationCategory $category): array
+            {
+                return [NotificationChannel::InApp];
+            }
+        };
+        $job = new DigestJob(settings: $settings, jitter: $jitter, tenant: app(TenantContext::class), notifications: $bus, preferences: $preferences);
         expect($job->run(now: $now))->toBe(1);
         expect($source->fresh()->delivered_in_digest)->toBeTrue()
             ->and(Notification::query()->where('type', 'notifications.digest')->count())->toBe(1)
             ->and(Notification::query()->where('category', NotificationCategory::Crisis)->firstOrFail()->delivered_in_digest)->toBeFalse()
+            ->and($enqueued)->toHaveCount(1)
             ->and($job->run(now: $now))->toBe(0)
             ->and(Notification::query()->where('type', 'notifications.digest')->count())->toBe(1);
     });

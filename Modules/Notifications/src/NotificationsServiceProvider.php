@@ -5,6 +5,7 @@ namespace Notifications;
 use Contingent\Contracts\TransferNotifier;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
+use Journal\Contracts\ParentVisibility;
 use Notifications\Application\NotifyAction;
 use Notifications\Application\ResolvePreferencesAction;
 use Notifications\Application\Routing\EventRoutingRegistry;
@@ -18,6 +19,7 @@ use Notifications\Infrastructure\Channels\UnconfiguredChannelDriver;
 use Notifications\Infrastructure\Erasure\NotificationErasureHandler;
 use Notifications\Infrastructure\Lifecycle\NotificationRetentionPolicy;
 use Notifications\Infrastructure\Policy\ChannelAllowlist;
+use Notifications\Presentation\Console\RelayNotificationDeliveryIntentsCommand;
 use Notifications\Presentation\Console\SendDigestCommand;
 use Platform\Contracts\AuditPort;
 use Platform\Contracts\DataLifecycleRegistry;
@@ -47,6 +49,7 @@ final class NotificationsServiceProvider extends ServiceProvider
                 settings: $this->app->make(SettingsPort::class),
                 tenant: $this->app->make(TenantContext::class),
                 audit: $this->app->make(AuditPort::class),
+                visibility: $this->app->make(ParentVisibility::class),
                 drivers: $drivers,
             );
         });
@@ -55,8 +58,9 @@ final class NotificationsServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->app->make(DataLifecycleRegistry::class)->register(model: Notification::class, policy: NotificationRetentionPolicy::class);
-        $this->commands(commands: [SendDigestCommand::class]);
+        $this->commands(commands: [SendDigestCommand::class, RelayNotificationDeliveryIntentsCommand::class]);
         $this->app->make(Schedule::class)->command('notifications:send-digest')->everyMinute()->withoutOverlapping();
+        $this->app->make(Schedule::class)->command('notifications:relay-delivery-intents')->everyMinute()->withoutOverlapping();
 
         $this->app->make(DataLifecycleRegistry::class)->registerErasure(contour: 'notifications', handler: NotificationErasureHandler::class, models: [Notification::class, NotificationPreference::class], retentionBasis: 'DP-08 §2.3: каркас учётной записи и доказательства явной заявки на удаление.');
         $modulePath = dirname(__DIR__);

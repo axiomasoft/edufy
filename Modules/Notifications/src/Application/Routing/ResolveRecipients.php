@@ -47,6 +47,23 @@ final readonly class ResolveRecipients
         return User::query()->whereIn(column: 'id', values: array_values(array_unique($recipientIds)))->get()->all();
     }
 
+    /** @param array{audience: string} $route
+     * @return list<string>
+     */
+    public function potentialParentIds(EventEnvelopeData $event, array $route): array
+    {
+        if ($route['audience'] === 'user') {
+            return [];
+        }
+        $studentIds = match ($route['audience']) {
+            'student' => [$this->requiredPayload($event, 'student_id')],
+            'lesson' => $this->audience->studentsForLesson(sessionId: $this->requiredPayload($event, 'session_id')),
+            'assignment' => $this->audience->studentsForAssignment(assignmentId: $this->requiredPayload($event, 'assignment_id')),
+        };
+
+        return array_values(array_unique(array_merge(...array_values($this->parents->parentsForStudents(studentIds: $studentIds)))));
+    }
+
     /** @param array{category: string, audience: string, entity_field?: string, visibility?: string} $route */
     private function isVisibleToParent(array $route, ?string $entityId, string $parentId, EventEnvelopeData $event): bool
     {

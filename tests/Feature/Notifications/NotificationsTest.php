@@ -6,12 +6,14 @@ use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Journal\Contracts\ParentVisibility;
 use Notifications\Application\NotifyAction;
 use Notifications\Application\ResolvePreferencesAction;
 use Notifications\Contracts\ChannelDriver;
 use Notifications\Domain\Enums\NotificationCategory;
 use Notifications\Domain\Enums\NotificationChannel;
 use Notifications\Domain\Models\Notification;
+use Notifications\Domain\Models\NotificationDeliveryIntent;
 use Notifications\Domain\Models\NotificationPreference;
 use Notifications\Infrastructure\Policy\ChannelAllowlist;
 use Platform\Contracts\AuditKey;
@@ -144,6 +146,36 @@ it('scopes notification reads to the current school', function (): void {
     });
 });
 
+it('relays a durable digest intent once and stores the driver acknowledgement', function (): void {
+    $school = School::factory()->create();
+    $user = User::factory()->create();
+    $tenant = app(TenantContext::class);
+    $delivered = [];
+
+    $tenant->runForSchool(schoolId: $school->id, operation: function () use ($school, $tenant, $user, &$delivered): void {
+        $digest = Notification::query()->create([
+            'type' => 'notifications.digest', 'notifiable_type' => User::class, 'notifiable_id' => $user->id,
+            'data' => ['digest' => true], 'category' => NotificationCategory::Grades, 'school_id' => $school->id,
+            'delivered_in_digest' => true,
+        ]);
+        $action = notificationAction(
+            tenant: $tenant,
+            settings: notificationSettings(allowlist: [], digestMode: 'daily_digest'),
+            audit: notificationAudit(),
+            drivers: [NotificationChannel::InApp->value => notificationDriver(NotificationChannel::InApp, $delivered)],
+        );
+        $windowStart = now()->subDay()->toDateTimeImmutable();
+        $windowEnd = now()->subMinute()->toDateTimeImmutable();
+
+        expect($action->enqueueDigest(recipientId: $user->id, schoolId: $school->id, notificationId: $digest->id, notificationCreatedAt: $digest->created_at->toDateTimeImmutable(), windowStartsAt: $windowStart, windowEndsAt: $windowEnd, channels: [NotificationChannel::InApp]))->toBe(1);
+        expect($action->sweepDigestIntents())->toBe(1)
+            ->and($action->sweepDigestIntents())->toBe(0)
+            ->and(NotificationDeliveryIntent::query()->sole()->status)->toBe('delivered')
+            ->and(NotificationDeliveryIntent::query()->sole()->driver_ack)->toContain('ChannelDriver')
+            ->and($delivered)->toBe([NotificationChannel::InApp->value]);
+    });
+});
+
 function notificationSettings(array $allowlist, string $digestMode): SettingsPort
 {
     return new class($allowlist, $digestMode) extends ReadOnlySettings
@@ -222,6 +254,18 @@ function notificationAction(TenantContext $tenant, SettingsPort $settings, Audit
         settings: $settings,
         tenant: $tenant,
         audit: $audit,
+        visibility: new class implements ParentVisibility
+        {
+            public function marks(array $markIds, string $parentId, DateTimeImmutable $at): array
+            {
+                return array_fill_keys($markIds, true);
+            }
+
+            public function behavior(array $noteIds, string $parentId, DateTimeImmutable $at): array
+            {
+                return array_fill_keys($noteIds, true);
+            }
+        },
         drivers: $drivers,
     );
 }
