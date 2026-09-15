@@ -1,0 +1,69 @@
+{
+  "report": {
+    "Violations": 116,
+    "Skipped violations": 0,
+    "Uncovered": 79,
+    "Allowed": 2286,
+    "Warnings": 0,
+    "Errors": 0
+  },
+  "new_vetting_paths_violations": 0,
+  "legacy_shared_sites": {
+    "/var/www/html/Modules/Contingent/src/ContingentServiceProvider.php": {
+      "messages": [
+        {
+          "message": "Contingent\\ContingentServiceProvider must not depend on SchoolOrg\\Domain\\Models\\ClassGroupMember (Contingent on SchoolOrg)",
+          "line": 108,
+          "type": "error"
+        },
+        {
+          "message": "Contingent\\ContingentServiceProvider must not depend on Files\\Contracts\\AttachableRegistry (Contingent on FilesContracts)",
+          "line": 128,
+          "type": "error"
+        },
+        {
+          "message": "Contingent\\ContingentServiceProvider must not depend on Files\\Contracts\\NamedFileReference (Contingent on FilesContracts)",
+          "line": 144,
+          "type": "error"
+        },
+        {
+          "message": "Contingent\\ContingentServiceProvider must not depend on Files\\Contracts\\NamedFileReference (Contingent on FilesContracts)",
+          "line": 136,
+          "type": "error"
+        }
+      ],
+      "violations": 4
+    },
+    "/var/www/html/Modules/Notifications/src/Application/Routing/ResolveRecipients.php": {
+      "messages": [
+        {
+          "message": "Notifications\\Application\\Routing\\ResolveRecipients must not depend on Identity\\Contracts\\ParentRelationshipReader (Notifications on IdentityContracts)",
+          "line": 17,
+          "type": "error"
+        },
+        {
+          "message": "Notifications\\Application\\Routing\\ResolveRecipients must not depend on Journal\\Contracts\\NotificationAudienceReader (Notifications on JournalContracts)",
+          "line": 18,
+          "type": "error"
+        },
+        {
+          "message": "Notifications\\Application\\Routing\\ResolveRecipients must not depend on Journal\\Contracts\\ParentVisibility (Notifications on JournalContracts)",
+          "line": 19,
+          "type": "error"
+        },
+        {
+          "message": "Notifications\\Application\\Routing\\ResolveRecipients must not depend on Identity\\Domain\\Models\\User (Notifications on Identity)",
+          "line": 52,
+          "type": "error"
+        },
+        {
+          "message": "Notifications\\Application\\Routing\\ResolveRecipients must not depend on Identity\\Domain\\Models\\User (Notifications on Identity)",
+          "line": 23,
+          "type": "error"
+        }
+      ],
+      "violations": 5
+    }
+  },
+  "qualification": "Only existing Contingent provider edges and Notifications Identity/Journal dependencies remain. Club audience uses the original shared User lookup; no new implementation-layer edge or suppression was added."
+}

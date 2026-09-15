@@ -1,0 +1,6 @@
+{
+  "commit_sha": "fc97db627dc3c02d7bdd1bc3792a64cf8020cdfc",
+  "ownership": "44 P7.2 product paths plus handoff; three shared paths stage only own deltas; foreign product/journal/status/state inputs remain unstaged",
+  "validation_target": "actual same-session working tree including pre-existing producer inputs",
+  "release": "none"
+}

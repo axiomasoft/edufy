@@ -1,0 +1,96 @@
+docker compose --env-file .env --env-file .env.docker ps
+NAME          IMAGE                    COMMAND                  SERVICE   CREATED      STATUS                PORTS
+edufy_app     edufy-app                "docker-php-serversi…"   app       2 days ago   Up 2 days (healthy)   8443/tcp, 9000/tcp, 0.0.0.0:8087->8080/tcp, [::]:8087->8080/tcp
+edufy_pgsql   pgvector/pgvector:pg16   "docker-entrypoint.s…"   pgsql     2 days ago   Up 2 days (healthy)   127.0.0.1:5440->5432/tcp
+edufy_redis   redis:7-alpine           "docker-entrypoint.s…"   redis     2 days ago   Up 2 days (healthy)   127.0.0.1:6385->6379/tcp
+docker compose --env-file .env --env-file .env.docker exec app php -r "new PDO('pgsql:host=pgsql;port=5432;dbname='.getenv('DB_DATABASE').'_test', getenv('DB_USERNAME'), getenv('DB_PASSWORD')); echo 'DB_OK'.PHP_EOL;"
+DB_OK
+docker compose --env-file .env --env-file .env.docker exec app php scripts/test-artisan.php tests/Feature/Clubs/Vetting tests/Feature/Files/ClubVettingAttachmentsTest.php tests/Feature/Notifications/ClubVettingRoutingTest.php tests/Feature/Contingent/Vetting/VettingProcessTest.php tests/Feature/Files/FilesTest.php tests/Feature/Notifications/NotificationsTest.php
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Notifications\ClubVettingRoutingTest[39m
+  [32;1m✓[39;22m[90m [39m[90minvalid status resolution pair is rejected with data set "approved[39m[90m… [39m [90m1.18s[39m  
+  [32;1m✓[39;22m[90m [39m[90minvalid status resolution pair is rejected with data set "unknown s[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90minvalid status resolution pair is rejected with data set "reject ca[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90minvalid status resolution pair is rejected with data set "withdrawn[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90minvalid status resolution pair is rejected with data set "nontermin[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mexternal default moderator is denied and configured owner port supp[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mschool event routes actual candidate and reviewers without parents[39m[90m… [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mschool event routes actual candidate and reviewers without parents[39m[90m… [39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mschool event routes actual candidate and reviewers without parents[39m[90m… [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mschool event routes actual candidate and reviewers without parents[39m[90m… [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mschool event routes actual candidate and reviewers without parents[39m[90m… [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mschool event routes actual candidate and reviewers without parents[39m[90m… [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mschool event routes actual candidate and reviewers without parents[39m[90m… [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mschool event routes actual candidate and reviewers without parents[39m[90m… [39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mschool event routes actual candidate and reviewers without parents[39m[90m… [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mowner outbox has safe ids and real listener inbox duplicate deliver[39m[90m…[39m [90m0.05s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Notifications\NotificationsTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit scopes notification reads to the current school[39m[90m                  [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit relays a durable digest intent once and stores the driver acknow[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not expose a cross-border channel for crisis notifications[39m[90m  [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a disabled crisis in-app preference in PostgreSQL[39m[90m        [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit delivers crisis in-app immediately despite daily digest and disa[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects channels outside the category allowlist and audits the r[39m[90m…[39m [90m0.02s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Files\FilesTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit writes and releases retention holds only through the Files contr[39m[90m…[39m [90m0.27s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not let a public file expand a non-public owner visibility[39m[90m… [39m [90m0.27s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit enforces the 4 × 4 scan-status and file-visibility access matrix[39m[90m [39m [90m0.35s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects an unregistered attachable type and isolates a school fi[39m[90m…[39m [90m0.30s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit enforces an absence proof only when the school setting requires[39m[90m… [39m [90m0.34s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Clubs\Vetting\ClubVettingConcurrencyTest[39m
+  [32;1m✓[39;22m[90m [39m[90mcommitted owner events are relayed once and duplicate job does not[39m[90m… [39m [90m1.57s[39m  
+  [32;1m✓[39;22m[90m [39m[90mdirect files replacements serialize and leave only the last set[39m[90m     [39m [90m1.65s[39m  
+  [32;1m✓[39;22m[90m [39m[90mconcurrent first submissions have one staff and one nonterminal ver[39m[90m…[39m [90m1.62s[39m  
+  [32;1m✓[39;22m[90m [39m[90msource revoke and reuse serialize on the source row with data set "[39m[90m…[39m [90m1.74s[39m  
+  [32;1m✓[39;22m[90m [39m[90msource revoke and reuse serialize on the source row with data set "[39m[90m…[39m [90m1.61s[39m  
+  [32;1m✓[39;22m[90m [39m[90mteacher source is rechecked after concurrent staff deactivation[39m[90m     [39m [90m1.53s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Files\ClubVettingAttachmentsTest[39m
+  [32;1m✓[39;22m[90m [39m[90msubmit and resubmit deduplicate uuid scans and replace materials at[39m[90m…[39m [90m1.09s[39m  
+  [32;1m✓[39;22m[90m [39m[90munregistered morph replacement rejects without changing the file[39m[90m    [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90minvalid submit leaves no verification staff or outbox[39m[90m               [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mclean scan is private to candidate and own reviewer even when marke[39m[90m…[39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90minvalid replacement rolls back materials prior links state and even[39m[90m…[39m [90m0.08s[39m  
+  [32;1m✓[39;22m[90m [39m[90minvalid replacement rolls back materials prior links state and even[39m[90m…[39m [90m0.08s[39m  
+  [32;1m✓[39;22m[90m [39m[90minvalid replacement rolls back materials prior links state and even[39m[90m…[39m [90m0.07s[39m  
+  [32;1m✓[39;22m[90m [39m[90minvalid replacement rolls back materials prior links state and even[39m[90m…[39m [90m0.08s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Clubs\Vetting\ClubVettingProcessTest[39m
+  [32;1m✓[39;22m[90m [39m[90mhold timeout is scheduled and cleans context without granting appro[39m[90m…[39m [90m0.32s[39m  
+  [32;1m✓[39;22m[90m [39m[90mprescreen reject and held reject request new materials and reject s[39m[90m…[39m [90m0.08s[39m  
+  [32;1m✓[39;22m[90m [39m[90mdelayed provider response cannot apply to resubmitted materials[39m[90m     [39m [90m0.06s[39m  
+  [32;1m✓[39;22m[90m [39m[90mteacher reuse is id only and same school[39m[90m                            [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mfast track requires both sanction ports and never auto approves[39m[90m     [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mheld allow matches both request and case[39m[90m                            [39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mdifferent clubs of one user are independent and partial unique is p[39m[90m…[39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mended membership is never revived by new approval and other user cl[39m[90m…[39m [90m0.08s[39m  
+  [32;1m✓[39;22m[90m [39m[90mdefault and active sanction results deny ordinary approval[39m[90m          [39m [90m0.07s[39m  
+  [32;1m✓[39;22m[90m [39m[90mself approval and foreign school reviewer are denied[39m[90m                [39m [90m0.07s[39m  
+  [32;1m✓[39;22m[90m [39m[90mout of school admin has no moderator grant but configured moderator[39m[90m…[39m [90m0.07s[39m  
+  [32;1m✓[39;22m[90m [39m[90mmissing and unknown prescreen enter only incomplete human review[39m[90m    [39m [90m0.12s[39m  
+  [32;1m✓[39;22m[90m [39m[90mteacher of other school cannot be reused[39m[90m                            [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mwrong pointer is rejected by fk and resolver even without fk[39m[90m        [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mapproved own pointer grants leadership and revoke preserves members[39m[90m…[39m [90m0.11s[39m  
+  [32;1m✓[39;22m[90m [39m[90mcandidate cannot submit for another user or fire system edges[39m[90m       [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mreviewer requests changes then rejects without switching membership[39m[90m [39m [90m0.12s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Contingent\Vetting\VettingProcessTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit clears the school context when the all-schools expiry job fails[39m[90m  [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit sends an unconfigured prescreen to human review with an explicit[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps an applicant inactive until a school reviewer approves the[39m[90m…[39m [90m0.06s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit attaches submitted document scans to the verification morph targ[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit accepts an asynchronous moderation resolution only for the saved[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resubmits only corrected materials, clears an old prescreen corr[39m[90m…[39m [90m0.06s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit denies fast track while the sanction port has no configured impl[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit expires a prescreen hold into review without approving the appli[39m[90m…[39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reuses only the same applicant approved verification in another[39m[90m… [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns rejected prescreen materials for changes instead of reje[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a duplicate open verification for the same school staff[39m[90m… [39m [90m0.02s[39m  
+
+  [90mTests:[39m    [32;1m69 passed[39;22m[90m (385 assertions)[39m
+  [90mDuration:[39m [39m16.49s[39m
+  [90mRandom Order Seed:[39m [39m1789479624[39m
+

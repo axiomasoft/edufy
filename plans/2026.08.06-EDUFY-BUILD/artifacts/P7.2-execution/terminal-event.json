@@ -1,0 +1,116 @@
+{
+  "ts": "2026-09-15T13:43:22Z",
+  "plan_id": "2026.08.06-EDUFY-BUILD",
+  "item_id": "P7.2",
+  "command": "plan-run",
+  "session_id": "01a0a510-aa14-7af3-837b-7adb8f2e054d",
+  "run_id": "61541e91177a25582e139cf757d8ae887f9a9b23bfb21158bf683143aeea4cff",
+  "attempt": 1,
+  "actor": "gpt-5.6-sol/high",
+  "friction": [],
+  "result": "closed-green",
+  "cost_usd": null,
+  "num_turns": null,
+  "duration_ms": null,
+  "note": "P7.2 FSM-22: carrier/FK, 14 edges, mandatory leadership, private scans and atomic events/audience. 73 tests / 512 assertions; barriers/negative rituals GREEN. P10 drivers default-deny.\nwrite-site: pre_mutation: allow · pre_final: allow",
+  "decision": {
+    "signal_class": "acceptance",
+    "scope_class": "item",
+    "action": "close-green",
+    "recovered": true,
+    "terminal": true,
+    "terminal_evidence": {
+      "schema_version": "terminal-evidence/v1",
+      "spec_sha256": "42499270ccfd5ced08fb25054a926288e8d341d9e0e6259b8718ca92139e0743",
+      "validation": [
+        {
+          "carrier": "make test-preflight",
+          "status": "green",
+          "evidence_ids": [
+            "artifacts/P7.2-execution/test-preflight-final.txt"
+          ]
+        },
+        {
+          "carrier": "P7.2 declared Feature carrier with foreign load-warning qualification",
+          "status": "green",
+          "evidence_ids": [
+            "artifacts/P7.2-execution/feature-focused.txt:47-passed-286-assertions-exit-0",
+            "artifacts/P7.2-execution/feature-final.txt:69-passed-385-assertions-exit-0",
+            "artifacts/P7.2-execution/validation.md:raw-declared-exit-1-baseline-qualified"
+          ]
+        },
+        {
+          "carrier": "make test Arch ClubVettingContracts",
+          "status": "green",
+          "evidence_ids": [
+            "artifacts/P7.2-execution/arch-final.txt:4-passed-127-assertions-exit-0"
+          ]
+        },
+        {
+          "carrier": "P16.5 preserved VettingProcess donor",
+          "status": "green",
+          "evidence_ids": [
+            "artifacts/P7.2-execution/feature-final.txt:all-11-donor-tests-green",
+            "artifacts/P7.2-execution/donor-declared-with-baseline.txt:28-passed-120-assertions-baseline-qualified"
+          ]
+        },
+        {
+          "carrier": "PostgreSQL migrations, two-process barriers and negative rituals",
+          "status": "green",
+          "evidence_ids": [
+            "artifacts/P7.2-execution/ddl-apply.txt",
+            "artifacts/P7.2-execution/ddl-rollback.txt",
+            "artifacts/P7.2-execution/ddl-reapply.txt",
+            "artifacts/P7.2-execution/feature-final.txt:real-lock-wait-barriers-and-committed-relay",
+            "artifacts/P7.2-execution/negative-ritual.json:both-red-restored-green"
+          ]
+        },
+        {
+          "carrier": "independent own-item review and integrity/analysis delta",
+          "status": "green",
+          "evidence_ids": [
+            "artifacts/P7.2-execution/independent-review.json:all-five-Major-fixed-rechecked",
+            "artifacts/P7.2-execution/phpstan-delta.json:no-new-diagnostic",
+            "artifacts/P7.2-execution/deptrac-delta.json:no-new-vetting-edge",
+            "artifacts/P7.2-execution/pint-final.txt",
+            "artifacts/P7.2-execution/carry-forward-final.txt:MISSING-0",
+            "artifacts/P7.2-execution/write-sites-final.json:both-allow"
+          ]
+        }
+      ],
+      "repair_exhausted": null
+    },
+    "continuity": {
+      "outcome": "continue-root",
+      "reason": "authorized-scope-complete",
+      "evidence": [
+        "batch:42499270ccfd5ced08fb25054a926288e8d341d9e0e6259b8718ca92139e0743",
+        "loaded-inputs:reusable",
+        "cold-start-cost:0",
+        "lifecycle:scope-complete",
+        "checkpoint:P7.2:acceptance-green:73-tests:own-review-green"
+      ],
+      "runnable": true,
+      "schema_version": "session-continuity-decision/v1"
+    },
+    "route_run_receipt": {
+      "schema_version": "route-run-receipt/v1",
+      "plan_id": "2026.08.06-EDUFY-BUILD",
+      "item_id": "P7.2",
+      "attempt": 1,
+      "session_id": "01a0a510-aa14-7af3-837b-7adb8f2e054d",
+      "run_id": "61541e91177a25582e139cf757d8ae887f9a9b23bfb21158bf683143aeea4cff",
+      "evidence": {
+        "cwd": "/home/vostrikov/projects/edufy",
+        "effort": "high",
+        "invocation": "делай в этой же сессии!!!",
+        "model": "gpt-5.6-sol",
+        "model_class": "frontier",
+        "source": "provider-thread-state",
+        "source_version": "codex-turn-context-v1",
+        "thread_id": "01a0a510-aa14-7af3-837b-7adb8f2e054d",
+        "ts": "2026-09-15T13:10:43Z"
+      }
+    }
+  }
+}
