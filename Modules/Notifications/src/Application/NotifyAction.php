@@ -6,12 +6,14 @@ namespace Notifications\Application;
 
 use Contingent\Contracts\TransferNotifier;
 use DateTimeImmutable;
-use Identity\Domain\Models\User;
+use Identity\Contracts\AccountReader;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Journal\Contracts\ParentVisibility;
 use Notifications\Contracts\ChannelDriver;
 use Notifications\Contracts\NotificationBus;
+use Notifications\Contracts\NotificationData;
+use Notifications\Contracts\NotificationDeliveryData;
 use Notifications\Contracts\PreferenceResolver;
 use Notifications\Domain\Enums\NotificationCategory;
 use Notifications\Domain\Enums\NotificationChannel;
@@ -21,7 +23,7 @@ use Notifications\Infrastructure\Channels\UnconfiguredChannelDriver;
 use Notifications\Infrastructure\Policy\ChannelAllowlist;
 use Platform\Contracts\AuditPort;
 use Platform\Contracts\AuditRecord;
-use Platform\Contracts\SettingsPort;
+use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\TenantContext;
 
 final readonly class NotifyAction implements NotificationBus, TransferNotifier
@@ -30,11 +32,12 @@ final readonly class NotifyAction implements NotificationBus, TransferNotifier
     public function __construct(
         private PreferenceResolver $preferences,
         private ChannelAllowlist $allowlist,
-        private SettingsPort $settings,
         private TenantContext $tenant,
         private AuditPort $audit,
         private ParentVisibility $visibility,
         private array $drivers,
+        private AccountReader $accounts,
+        private RecipientSettings $recipientSettings,
     ) {}
 
     /**
@@ -44,35 +47,32 @@ final readonly class NotifyAction implements NotificationBus, TransferNotifier
     public function notifyRecipients(array $userIds, array $payload, string $schoolId): void
     {
         $this->tenant->assertSchool($schoolId);
-        foreach (User::query()->whereIn(column: 'id', values: array_values(array_unique($userIds)))->cursor() as $user) {
-            // This system-owned audience includes former school members and external initiators.
-            $dailyDigest = $this->tenant->runPlatform(operation: fn (): bool => $this->settings->resolve(key: 'ntf.digest_mode', scopeIds: ['user' => (string) $user->id]) === 'daily_digest') === true;
-            $this->saveNotification(user: $user, category: NotificationCategory::Enrollment, payload: $payload, schoolId: $schoolId, deferDelivery: true, dailyDigest: $dailyDigest);
+        foreach ($this->accounts->notificationRecipientIds(userIds: $userIds) as $recipientId) {
+            $this->saveNotification(recipientId: $recipientId, category: NotificationCategory::Enrollment, payload: $payload, schoolId: $schoolId, deferDelivery: true);
         }
     }
 
-    public function notify(User $user, NotificationCategory $category, array $payload, ?string $schoolId = null): Notification
+    public function notify(string $recipientId, NotificationCategory $category, array $payload, ?string $schoolId = null): NotificationData
     {
-        return $this->saveNotification(user: $user, category: $category, payload: $payload, schoolId: $schoolId, deferDelivery: false);
+        if ($this->accounts->notificationRecipientIds(userIds: [$recipientId]) === []) {
+            throw new \LogicException('Адресат недоступен.');
+        }
+
+        return $this->data(notification: $this->saveNotification(recipientId: $recipientId, category: $category, payload: $payload, schoolId: $schoolId, deferDelivery: false));
     }
 
     public function enqueueDigest(string $recipientId, ?string $schoolId, string $notificationId, DateTimeImmutable $notificationCreatedAt, DateTimeImmutable $windowStartsAt, DateTimeImmutable $windowEndsAt, array $channels): int
     {
         $this->tenant->assertSchool($schoolId);
-
         $created = 0;
         foreach ($channels as $channel) {
             $intent = NotificationDeliveryIntent::query()->firstOrCreate([
-                'recipient_id' => $recipientId,
-                'school_key' => $schoolId ?? 'platform',
-                'window_starts_at' => $windowStartsAt,
-                'window_ends_at' => $windowEndsAt,
-                'channel' => $channel->value,
+                'dedup_key' => hash('sha256', implode(':', ['digest', $recipientId, $schoolId ?? 'platform', $windowStartsAt->getTimestamp(), $windowEndsAt->getTimestamp(), $channel->value])),
             ], [
-                'notification_id' => $notificationId,
-                'notification_created_at' => $notificationCreatedAt,
-                'school_id' => $schoolId,
-                'due_at' => $windowEndsAt,
+                'recipient_id' => $recipientId, 'school_key' => $schoolId ?? 'platform',
+                'window_starts_at' => $windowStartsAt, 'window_ends_at' => $windowEndsAt, 'channel' => $channel,
+                'notification_id' => $notificationId, 'notification_created_at' => $notificationCreatedAt,
+                'school_id' => $schoolId, 'due_at' => $windowEndsAt, 'kind' => 'digest',
             ]);
             $created += $intent->wasRecentlyCreated ? 1 : 0;
         }
@@ -83,12 +83,28 @@ final readonly class NotifyAction implements NotificationBus, TransferNotifier
     public function sweepDigestIntents(int $limit = 100): int
     {
         $limit = min(max($limit, 1), 1000);
+        $count = 0;
+        app(DataLifecycleRegistry::class)->forEachContext(operation: function () use ($limit, &$count): void {
+            if ($count < $limit) {
+                $count += $this->relayCurrentTenant(limit: $limit - $count);
+            }
+        });
+
+        return $count;
+    }
+
+    private function relayCurrentTenant(int $limit): int
+    {
         $token = (string) Str::uuid7();
         $intents = DB::transaction(function () use ($limit, $token): array {
-            $rows = NotificationDeliveryIntent::query()->where('status', 'pending')->where('due_at', '<=', now())
-                ->orderBy('due_at')->orderBy('id')->limit($limit)->lock('FOR UPDATE SKIP LOCKED')->get();
+            $rows = NotificationDeliveryIntent::query()->where('status', 'delivering')->where('claimed_at', '<=', now()->subMinutes(5))
+                ->orderBy('claimed_at')->orderBy('id')->limit($limit)->lock('FOR UPDATE SKIP LOCKED')->get();
+            if ($rows->count() < $limit) {
+                $rows = $rows->concat(NotificationDeliveryIntent::query()->where('status', 'pending')->where('due_at', '<=', now())
+                    ->orderBy('due_at')->orderBy('id')->limit($limit - $rows->count())->lock('FOR UPDATE SKIP LOCKED')->get());
+            }
             foreach ($rows as $intent) {
-                $intent->update(['status' => 'delivering', 'claim_token' => $token, 'claimed_at' => now(), 'updated_at' => now()]);
+                $intent->update(['status' => 'delivering', 'claim_token' => $token, 'claimed_at' => now()]);
             }
 
             return $rows->all();
@@ -96,22 +112,48 @@ final readonly class NotifyAction implements NotificationBus, TransferNotifier
 
         foreach ($intents as $intent) {
             try {
-                /** @var User|null $user */
-                $user = User::withTrashed()->whereKey($intent->recipient_id)->first();
-                $notification = Notification::query()->where('id', $intent->notification_id)->where('created_at', $intent->notification_created_at)->first();
+                if ($this->accounts->notificationRecipientIds(userIds: [$intent->recipient_id]) === []) {
+                    $this->ackIntent(intent: $intent, token: $token, status: 'abandoned', ack: null);
+
+                    continue;
+                }
+                if (! $this->isCurrentlyVisible(intent: $intent, parentId: $intent->recipient_id)) {
+                    // Повторный policy check сохраняет намерение при изменении delay или временном споре.
+                    $this->retryIntent(intent: $intent, token: $token, policyWait: true);
+
+                    continue;
+                }
+                $notification = $intent->kind === 'parent' ? $this->materializeParent(intent: $intent, token: $token) : Notification::query()->where('id', $intent->notification_id)->where('created_at', $intent->notification_created_at)->first();
+                if ($notification === null) {
+                    $this->ackIntent(intent: $intent, token: $token, status: 'abandoned', ack: null);
+
+                    continue;
+                }
+                $payload = $this->deliveryPayload(notification: $notification, channel: $intent->channel);
+                if ($payload === null) {
+                    $this->retryIntent(intent: $intent, token: $token, policyWait: true);
+
+                    continue;
+                }
+                if ($intent->kind !== 'digest' && (! in_array($intent->channel, $this->preferences->resolve(recipientId: $intent->recipient_id, category: $notification->category), true)
+                    || ! $this->allowlist->allows(category: $notification->category, channel: $intent->channel, schoolId: $intent->school_id))) {
+                    $this->ackIntent(intent: $intent, token: $token, status: 'abandoned', ack: null);
+
+                    continue;
+                }
+                if ($intent->kind === 'parent' && $this->recipientSettings->resolve(key: 'ntf.digest_mode', recipientId: $intent->recipient_id) === 'daily_digest') {
+                    $this->ackIntent(intent: $intent, token: $token, status: 'digested', ack: null);
+
+                    continue;
+                }
                 $driver = $this->drivers[$intent->channel->value] ?? new UnconfiguredChannelDriver(channel: $intent->channel);
-                if ($user === null || $user->trashed() || $notification === null) {
-                    $this->ackIntent(intent: $intent, token: $token, status: 'abandoned', ack: 'recipient-or-notification-unavailable');
-
-                    continue;
+                $data = $this->data(notification: $notification, payload: $payload);
+                // Сеть вне транзакции; повтор после crash использует тот же idempotency key.
+                $ack = $driver->deliver(delivery: new NotificationDeliveryData(notification: $data, deliveryKey: $intent->dedup_key));
+                if ($ack === '' || strlen($ack) > 100) {
+                    throw new \LogicException('Драйвер должен вернуть короткое устойчивое подтверждение.');
                 }
-                if (! $this->isCurrentlyVisible(intent: $intent, parentId: (string) $user->id)) {
-                    $this->ackIntent(intent: $intent, token: $token, status: 'abandoned', ack: 'parent-policy-denied');
-
-                    continue;
-                }
-                $driver->deliver(user: $user, notification: $notification);
-                $this->ackIntent(intent: $intent, token: $token, status: 'delivered', ack: $driver::class);
+                $this->ackIntent(intent: $intent, token: $token, status: 'delivered', ack: $ack);
             } catch (\Throwable $exception) {
                 $this->retryIntent(intent: $intent, token: $token);
             }
@@ -123,104 +165,208 @@ final readonly class NotifyAction implements NotificationBus, TransferNotifier
     public function deferParentNotification(string $parentId, string $schoolId, NotificationCategory $category, array $payload, DateTimeImmutable $dueAt, string $visibility, string $entityId): void
     {
         $this->tenant->assertSchool($schoolId);
-        /** @var User|null $parent */
-        $parent = User::query()->whereKey($parentId)->first();
-        if ($parent === null) {
+        if ($this->accounts->notificationRecipientIds(userIds: [$parentId]) === []) {
             return;
         }
-        $notification = Notification::query()->create(['type' => $category->value, 'notifiable_type' => User::class, 'notifiable_id' => $parentId, 'data' => $payload, 'category' => $category, 'school_id' => $schoolId, 'delivered_in_digest' => false]);
-        foreach ($this->preferences->resolve(user: $parent, category: $category) as $channel) {
+        foreach ($this->preferences->resolve(recipientId: $parentId, category: $category) as $channel) {
             if (! $this->allowlist->allows(category: $category, channel: $channel, schoolId: $schoolId)) {
                 continue;
             }
-            NotificationDeliveryIntent::query()->create(['recipient_id' => $parentId, 'notification_id' => $notification->id, 'notification_created_at' => $notification->created_at, 'school_id' => $schoolId, 'school_key' => $schoolId, 'channel' => $channel, 'window_starts_at' => $dueAt, 'window_ends_at' => $dueAt, 'due_at' => $dueAt, 'parent_visibility' => $visibility, 'visibility_entity_id' => $entityId]);
+            $eventId = $payload['event_id'] ?? null;
+            if (! is_string($eventId) || $eventId === '') {
+                throw new \LogicException('Отложенное уведомление требует event_id.');
+            }
+            NotificationDeliveryIntent::query()->firstOrCreate([
+                'dedup_key' => hash('sha256', implode(':', ['parent', $parentId, $schoolId, $eventId, $visibility, $entityId, $channel->value])),
+            ], [
+                'recipient_id' => $parentId, 'school_id' => $schoolId, 'school_key' => $schoolId,
+                'channel' => $channel, 'window_starts_at' => $dueAt, 'window_ends_at' => $dueAt, 'due_at' => $dueAt,
+                'parent_visibility' => $visibility, 'visibility_entity_id' => $entityId,
+                'kind' => 'parent', 'payload' => $payload, 'category' => $category,
+            ]);
         }
+    }
+
+    private function materializeParent(NotificationDeliveryIntent $intent, string $token): ?Notification
+    {
+        return DB::transaction(function () use ($intent, $token): ?Notification {
+            $locked = NotificationDeliveryIntent::query()->whereKey($intent->id)->where('status', 'delivering')->where('claim_token', $token)->lockForUpdate()->first();
+            if ($locked === null) {
+                return null;
+            }
+            if ($locked->notification_id !== null) {
+                return Notification::query()->where('id', $locked->notification_id)->where('created_at', $locked->notification_created_at)->first();
+            }
+            $eventId = $locked->payload['event_id'] ?? null;
+            $category = $locked->category;
+            if (! is_string($eventId) || $eventId === '' || $category === null) {
+                throw new \LogicException('Неполный parent intent.');
+            }
+            DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['parent-notification:'.$locked->recipient_id.':'.$eventId]);
+            $notification = Notification::query()->where('notifiable_id', $locked->recipient_id)->whereJsonContains('data', ['event_id' => $eventId])->first();
+            $notification ??= Notification::query()->create([
+                'type' => $category->value, 'notifiable_type' => 'Identity\\Domain\\Models\\User', 'notifiable_id' => $locked->recipient_id,
+                'data' => [...$locked->payload, 'parent_visibility' => $locked->parent_visibility, 'visibility_entity_id' => $locked->visibility_entity_id],
+                'category' => $category, 'school_id' => $locked->school_id,
+            ]);
+            $locked->update(['notification_id' => $notification->id, 'notification_created_at' => $notification->created_at]);
+
+            return $notification;
+        });
     }
 
     private function isCurrentlyVisible(NotificationDeliveryIntent $intent, string $parentId): bool
     {
-        if ($intent->parent_visibility === null || $intent->visibility_entity_id === null) {
+        return $this->entityVisible(visibility: $intent->parent_visibility, entityId: $intent->visibility_entity_id, parentId: $parentId);
+    }
+
+    private function entityVisible(?string $visibility, ?string $entityId, string $parentId): bool
+    {
+        if ($visibility === null) {
             return true;
         }
-
-        if ($intent->school_id === null) {
+        if ($entityId === null || $this->tenant->schoolId() === null) {
             return false;
         }
 
-        return (bool) $this->tenant->runForSchool(schoolId: $intent->school_id, operation: fn (): bool => match ($intent->parent_visibility) {
-            'mark' => $this->visibility->marks(markIds: [$intent->visibility_entity_id], parentId: $parentId, at: new DateTimeImmutable)[$intent->visibility_entity_id] ?? false,
-            'behavior' => $this->visibility->behavior(noteIds: [$intent->visibility_entity_id], parentId: $parentId, at: new DateTimeImmutable)[$intent->visibility_entity_id] ?? false,
+        return match ($visibility) {
+            'mark' => $this->visibility->marks(markIds: [$entityId], parentId: $parentId, at: now()->toDateTimeImmutable())[$entityId] ?? false,
+            'behavior' => $this->visibility->behavior(noteIds: [$entityId], parentId: $parentId, at: now()->toDateTimeImmutable())[$entityId] ?? false,
             default => false,
-        });
+        };
     }
 
-    private function ackIntent(NotificationDeliveryIntent $intent, string $token, string $status, string $ack): void
+    private function notificationVisible(Notification $notification): bool
+    {
+        $visibility = $notification->data['parent_visibility'] ?? null;
+        $entityId = $notification->data['visibility_entity_id'] ?? null;
+        if ($visibility === null) {
+            $legacy = NotificationDeliveryIntent::query()->where('kind', 'parent')->where('notification_id', $notification->id)
+                ->where('notification_created_at', $notification->created_at)->first();
+            $visibility = $legacy?->parent_visibility;
+            $entityId = $legacy?->visibility_entity_id;
+        }
+        if (($visibility !== null && ! is_string($visibility)) || ($entityId !== null && ! is_string($entityId))) {
+            return false;
+        }
+
+        return $this->entityVisible(visibility: $visibility, entityId: $entityId, parentId: $notification->notifiable_id);
+    }
+
+    /** @return array<string, mixed>|null */
+    private function deliveryPayload(Notification $notification, NotificationChannel $channel): ?array
+    {
+        if ($notification->type !== 'notifications.digest') {
+            return $this->notificationVisible(notification: $notification) ? $notification->data : null;
+        }
+        // Старые подготовленные digest содержат только IDs: неоднозначную партицию не отправляем.
+        $keys = $notification->data['notification_keys'] ?? null;
+        if ($keys === null) {
+            $ids = $notification->data['notification_ids'] ?? [];
+            if (! is_array($ids)) {
+                throw new \LogicException('Неверные legacy digest IDs.');
+            }
+            $keys = [];
+            foreach ($ids as $id) {
+                if (! is_string($id)) {
+                    throw new \LogicException('Неверный legacy source ID.');
+                }
+                $sources = Notification::query()->where('id', $id)->where('notifiable_id', $notification->notifiable_id)
+                    ->where('type', '!=', 'notifications.digest')->limit(2)->get();
+                if ($sources->count() !== 1) {
+                    return null;
+                }
+                $source = $sources->sole();
+                $keys[] = ['id' => $source->id, 'created_at' => $source->created_at->format(DATE_ATOM)];
+            }
+        }
+        if (! is_array($keys)) {
+            throw new \LogicException('Неверный digest payload.');
+        }
+        $visible = [];
+        foreach ($keys as $key) {
+            if (! is_array($key) || ! isset($key['id'], $key['created_at']) || ! is_string($key['id']) || ! is_string($key['created_at'])) {
+                throw new \LogicException('Digest требует полный source key.');
+            }
+            $source = Notification::query()->where('id', $key['id'])->where('created_at', $key['created_at'])
+                ->where('notifiable_id', $notification->notifiable_id)->where('type', '!=', 'notifications.digest')->first();
+            if ($source === null || ! in_array($channel, $this->preferences->resolve(recipientId: $notification->notifiable_id, category: $source->category), true)
+                || ! $this->allowlist->allows(category: $source->category, channel: $channel, schoolId: $notification->school_id)) {
+                continue;
+            }
+            if ($this->notificationVisible(notification: $source)) {
+                $visible[] = $key;
+            }
+        }
+        if ($visible === []) {
+            return null;
+        }
+
+        return [...$notification->data, 'notification_keys' => $visible, 'notification_ids' => array_column($visible, 'id')];
+    }
+
+    private function ackIntent(NotificationDeliveryIntent $intent, string $token, string $status, ?string $ack): void
     {
         NotificationDeliveryIntent::query()->whereKey($intent->id)->where('status', 'delivering')->where('claim_token', $token)->update([
-            'status' => $status, 'delivered_at' => now(), 'driver_ack' => $ack, 'claim_token' => null, 'claimed_at' => null, 'updated_at' => now(),
+            'status' => $status, 'delivered_at' => $status === 'delivered' ? now() : null,
+            'driver_ack' => $ack, 'claim_token' => null, 'claimed_at' => null,
         ]);
     }
 
-    private function retryIntent(NotificationDeliveryIntent $intent, string $token): void
+    private function retryIntent(NotificationDeliveryIntent $intent, string $token, bool $policyWait = false): void
     {
-        DB::transaction(function () use ($intent, $token): void {
+        DB::transaction(function () use ($intent, $token, $policyWait): void {
             $locked = NotificationDeliveryIntent::query()->whereKey($intent->id)->where('status', 'delivering')->where('claim_token', $token)->lockForUpdate()->first();
             if ($locked === null) {
                 return;
             }
-            $attempts = $locked->attempts + 1;
+            $attempts = $locked->attempts + ($policyWait ? 0 : 1);
             $locked->update([
                 'status' => $attempts >= 8 ? 'dead' : 'pending', 'attempts' => $attempts,
-                'due_at' => now()->addSeconds(min(3600, 5 * 2 ** ($attempts - 1))), 'claim_token' => null, 'claimed_at' => null, 'updated_at' => now(),
+                'due_at' => now()->addSeconds($policyWait ? 300 : min(3600, 5 * 2 ** ($attempts - 1))),
+                'claim_token' => null, 'claimed_at' => null,
             ]);
         });
     }
 
     /** @param array<string, mixed> $payload */
-    private function saveNotification(User $user, NotificationCategory $category, array $payload, ?string $schoolId, bool $deferDelivery, ?bool $dailyDigest = null): Notification
+    private function saveNotification(string $recipientId, NotificationCategory $category, array $payload, ?string $schoolId, bool $deferDelivery): Notification
     {
         $resolvedSchoolId = $schoolId ?? $this->tenant->schoolId();
         $this->tenant->assertSchool($resolvedSchoolId);
-
         $notification = Notification::query()->create(attributes: [
-            'type' => $category->value,
-            'notifiable_type' => $user::class,
-            'notifiable_id' => $user->id,
-            'data' => $payload,
-            'category' => $category,
-            'school_id' => $resolvedSchoolId,
-            'delivered_in_digest' => false,
+            'type' => $category->value, 'notifiable_type' => 'Identity\\Domain\\Models\\User', 'notifiable_id' => $recipientId,
+            'data' => $payload, 'category' => $category, 'school_id' => $resolvedSchoolId, 'delivered_in_digest' => false,
         ]);
-
-        $dailyDigest ??= $this->settings->resolve(
-            key: 'ntf.digest_mode',
-            scopeIds: ['user' => (string) $user->id],
-        ) === 'daily_digest';
-
-        foreach ($this->preferences->resolve(user: $user, category: $category) as $channel) {
+        $dailyDigest = $this->recipientSettings->resolve(key: 'ntf.digest_mode', recipientId: $recipientId) === 'daily_digest';
+        foreach ($this->preferences->resolve(recipientId: $recipientId, category: $category) as $channel) {
             if (! $this->allowlist->allows(category: $category, channel: $channel, schoolId: $resolvedSchoolId)) {
                 $this->auditRejectedChannel(notification: $notification, channel: $channel, schoolId: $resolvedSchoolId, category: $category);
 
                 continue;
             }
-
             if ($category !== NotificationCategory::Crisis && $dailyDigest) {
                 continue;
             }
-
             $driver = $this->drivers[$channel->value] ?? new UnconfiguredChannelDriver(channel: $channel);
+            $delivery = new NotificationDeliveryData(notification: $this->data(notification: $notification), deliveryKey: $notification->id.':'.$notification->created_at->format(DATE_ATOM).':'.$channel->value);
             if ($deferDelivery) {
-                // Fail an explicit configuration gate before committing the domain transition.
                 if ($driver instanceof UnconfiguredChannelDriver) {
-                    $driver->deliver(user: $user, notification: $notification);
+                    $driver->deliver(delivery: $delivery);
                 }
-                DB::afterCommit(fn () => $driver->deliver(user: $user, notification: $notification));
+                DB::afterCommit(fn (): string => $driver->deliver(delivery: $delivery));
             } else {
-                $driver->deliver(user: $user, notification: $notification);
+                $driver->deliver(delivery: $delivery);
             }
         }
 
         return $notification;
+    }
+
+    /** @param array<string, mixed>|null $payload */
+    private function data(Notification $notification, ?array $payload = null): NotificationData
+    {
+        return new NotificationData(id: $notification->id, createdAt: $notification->created_at->toDateTimeImmutable(), recipientId: $notification->notifiable_id, category: $notification->category->value, payload: $payload ?? $notification->data, schoolId: $notification->school_id, deliveredInDigest: (bool) $notification->delivered_in_digest);
     }
 
     private function auditRejectedChannel(Notification $notification, NotificationChannel $channel, ?string $schoolId, NotificationCategory $category): void

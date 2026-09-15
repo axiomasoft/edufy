@@ -2,14 +2,18 @@
 
 declare(strict_types=1);
 
+use Identity\Contracts\AccountReader;
+use Identity\Contracts\SchoolMembershipReader;
 use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Journal\Contracts\ParentVisibility;
 use Notifications\Application\NotifyAction;
+use Notifications\Application\RecipientSettings;
 use Notifications\Application\ResolvePreferencesAction;
 use Notifications\Contracts\ChannelDriver;
+use Notifications\Contracts\NotificationDeliveryData;
 use Notifications\Domain\Enums\NotificationCategory;
 use Notifications\Domain\Enums\NotificationChannel;
 use Notifications\Domain\Models\Notification;
@@ -67,13 +71,13 @@ it('delivers crisis in-app immediately despite daily digest and disabled prefere
         );
 
         $notification = $action->notify(
-            user: $user,
+            recipientId: $user->id,
             category: NotificationCategory::Crisis,
             payload: ['student_id' => (string) str()->uuid()],
             schoolId: $school->id,
         );
 
-        expect($notification->delivered_in_digest)->toBeFalse();
+        expect($notification->deliveredInDigest)->toBeFalse();
     });
 
     expect($delivered)->toBe([NotificationChannel::InApp->value]);
@@ -102,7 +106,7 @@ it('rejects channels outside the category allowlist and audits the refusal', fun
         );
 
         $action->notify(
-            user: $user,
+            recipientId: $user->id,
             category: NotificationCategory::Grades,
             payload: ['mark' => 5],
             schoolId: $school->id,
@@ -153,14 +157,16 @@ it('relays a durable digest intent once and stores the driver acknowledgement', 
     $delivered = [];
 
     $tenant->runForSchool(schoolId: $school->id, operation: function () use ($school, $tenant, $user, &$delivered): void {
+        $source = Notification::query()->create(['type' => 'grades', 'notifiable_type' => User::class, 'notifiable_id' => $user->id,
+            'data' => [], 'category' => NotificationCategory::Grades, 'school_id' => $school->id]);
         $digest = Notification::query()->create([
             'type' => 'notifications.digest', 'notifiable_type' => User::class, 'notifiable_id' => $user->id,
-            'data' => ['digest' => true], 'category' => NotificationCategory::Grades, 'school_id' => $school->id,
+            'data' => ['digest' => true, 'notification_ids' => [$source->id]], 'category' => NotificationCategory::Grades, 'school_id' => $school->id,
             'delivered_in_digest' => true,
         ]);
         $action = notificationAction(
             tenant: $tenant,
-            settings: notificationSettings(allowlist: [], digestMode: 'daily_digest'),
+            settings: notificationSettings(allowlist: ['grades' => ['inapp']], digestMode: 'daily_digest'),
             audit: notificationAudit(),
             drivers: [NotificationChannel::InApp->value => notificationDriver(NotificationChannel::InApp, $delivered)],
         );
@@ -171,7 +177,7 @@ it('relays a durable digest intent once and stores the driver acknowledgement', 
         expect($action->sweepDigestIntents())->toBe(1)
             ->and($action->sweepDigestIntents())->toBe(0)
             ->and(NotificationDeliveryIntent::query()->sole()->status)->toBe('delivered')
-            ->and(NotificationDeliveryIntent::query()->sole()->driver_ack)->toContain('ChannelDriver')
+            ->and(NotificationDeliveryIntent::query()->sole()->driver_ack)->toStartWith('ack:')
             ->and($delivered)->toBe([NotificationChannel::InApp->value]);
     });
 });
@@ -238,9 +244,11 @@ function notificationDriver(NotificationChannel $channel, array &$delivered): Ch
             return $this->channel;
         }
 
-        public function deliver(User $user, Notification $notification): void
+        public function deliver(NotificationDeliveryData $delivery): string
         {
             $this->delivered[] = $this->channel->value;
+
+            return 'ack:'.$delivery->deliveryKey;
         }
     };
 }
@@ -251,7 +259,6 @@ function notificationAction(TenantContext $tenant, SettingsPort $settings, Audit
     return new NotifyAction(
         preferences: new ResolvePreferencesAction,
         allowlist: new ChannelAllowlist(settings: $settings),
-        settings: $settings,
         tenant: $tenant,
         audit: $audit,
         visibility: new class implements ParentVisibility
@@ -267,5 +274,7 @@ function notificationAction(TenantContext $tenant, SettingsPort $settings, Audit
             }
         },
         drivers: $drivers,
+        accounts: app(AccountReader::class),
+        recipientSettings: new RecipientSettings(settings: $settings, tenant: $tenant, memberships: app(SchoolMembershipReader::class)),
     );
 }

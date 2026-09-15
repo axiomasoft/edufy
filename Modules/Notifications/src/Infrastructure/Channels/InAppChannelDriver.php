@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Notifications\Infrastructure\Channels;
 
-use Identity\Domain\Models\User;
 use Notifications\Contracts\ChannelDriver;
+use Notifications\Contracts\NotificationDeliveryData;
 use Notifications\Domain\Enums\NotificationChannel;
-use Notifications\Domain\Models\Notification;
 
 final class InAppChannelDriver implements ChannelDriver
 {
@@ -16,5 +15,8 @@ final class InAppChannelDriver implements ChannelDriver
         return NotificationChannel::InApp;
     }
 
-    public function deliver(User $user, Notification $notification): void {}
+    public function deliver(NotificationDeliveryData $delivery): string
+    {
+        return $delivery->deliveryKey;
+    }
 }

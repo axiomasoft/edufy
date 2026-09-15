@@ -15,6 +15,8 @@ use Platform\Contracts\PersonalData;
 use Platform\Domain\Models\BelongsToSchool;
 
 /**
+ * @property string $type
+ * @property bool $delivered_in_digest
  * @property string $id
  * @property string $notifiable_id
  * @property array<string,mixed> $data

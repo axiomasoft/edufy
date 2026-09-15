@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Notifications\Application;
 
-use Identity\Domain\Models\User;
 use Notifications\Contracts\PreferenceResolver;
 use Notifications\Domain\Enums\NotificationCategory;
 use Notifications\Domain\Enums\NotificationChannel;
@@ -12,10 +11,10 @@ use Notifications\Domain\Models\NotificationPreference;
 
 final class ResolvePreferencesAction implements PreferenceResolver
 {
-    public function resolve(User $user, NotificationCategory $category): array
+    public function resolve(string $recipientId, NotificationCategory $category): array
     {
         $preferences = NotificationPreference::query()
-            ->where(column: 'user_id', operator: '=', value: $user->id)
+            ->where(column: 'user_id', operator: '=', value: $recipientId)
             ->where(column: 'category', operator: '=', value: $category->value)
             ->get()
             ->keyBy('channel');

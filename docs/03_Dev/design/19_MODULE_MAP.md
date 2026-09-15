@@ -116,7 +116,7 @@ tests» ADR §Обязательства п. 6 было адресовано «W
     {"name": "ContentStudio", "module_short": "studio", "namespace": "ContentStudio\\", "path": "Modules/ContentStudio/src/", "depends_on": ["Platform", "Library", "AiCore", "Files"], "owns_prefixes": ["kb_", "cnt_", "vid_"], "owns_tables": [], "not_owned": [], "packages": []},
     {"name": "Analytics", "module_short": "analytics", "namespace": "Analytics\\", "path": "Modules/Analytics/src/", "depends_on": ["Platform", "Identity", "SchoolOrg", "Contingent", "Journal", "Clubs", "Tutoring"], "owns_prefixes": [], "owns_tables": ["jrn_parent_digest", "jrn_school_analytics_daily", "parent_dashboards"], "not_owned": [], "packages": []},
     {"name": "Government", "module_short": "gov", "namespace": "Government\\", "path": "Modules/Government/src/", "depends_on": ["Platform", "Identity", "SchoolOrg", "Contingent", "Analytics"], "owns_prefixes": ["gov_"], "owns_tables": ["org_countries", "org_ministries", "org_regions", "org_school_ministry_history", "idt_ministry_staff", "idt_ministry_staff_verifications"], "not_owned": [], "packages": []},
-    {"name": "Notifications", "module_short": "notify", "namespace": "Notifications\\", "path": "Modules/Notifications/src/", "depends_on": ["Identity", "Journal", "Platform", "Clubs"], "owns_prefixes": ["ntf_"], "owns_tables": ["notifications"], "not_owned": [], "packages": []}
+    {"name": "Notifications", "module_short": "notify", "namespace": "Notifications\\", "path": "Modules/Notifications/src/", "depends_on": ["Identity", "Journal", "Platform", "Clubs"], "owns_prefixes": ["ntf_"], "owns_tables": ["notifications", "notification_delivery_intents"], "not_owned": [], "packages": []}
   ]
 }
 ```

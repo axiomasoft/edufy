@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Notifications\Application\Routing;
 
 use Clubs\Contracts\ClubVettingAudienceReader;
+use Identity\Contracts\AccountReader;
 use Identity\Contracts\ParentRelationshipReader;
-use Identity\Domain\Models\User;
 use Journal\Contracts\NotificationAudienceReader;
 use Journal\Contracts\ParentVisibility;
 use Platform\Contracts\EventEnvelopeData;
@@ -18,11 +18,12 @@ final readonly class ResolveRecipients
         private NotificationAudienceReader $audience,
         private ParentVisibility $visibility,
         private ?ClubVettingAudienceReader $clubVetting = null,
+        private ?AccountReader $accounts = null,
     ) {}
 
     /**
      * @param  array{category: string, audience: string, entity_field?: string, visibility?: string}  $route
-     * @return list<User>
+     * @return list<string>
      */
     public function resolve(EventEnvelopeData $event, array $route): array
     {
@@ -42,14 +43,14 @@ final readonly class ResolveRecipients
 
             foreach ($this->parents->parentsForStudents(studentIds: $studentIds) as $parentIds) {
                 foreach ($parentIds as $parentId) {
-                    if ($this->isVisibleToParent(route: $route, entityId: $entityId, parentId: $parentId, event: $event)) {
+                    if (! isset($route['visibility']) && $this->isVisibleToParent(route: $route, entityId: $entityId, parentId: $parentId, event: $event)) {
                         $recipientIds[] = $parentId;
                     }
                 }
             }
         }
 
-        return User::query()->whereIn(column: 'id', values: array_values(array_unique($recipientIds)))->get()->all();
+        return ($this->accounts ?? app(AccountReader::class))->notificationRecipientIds(userIds: array_values(array_unique($recipientIds)));
     }
 
     /** @param array{audience: string} $route
@@ -87,8 +88,8 @@ final readonly class ResolveRecipients
     private function isEntityVisibleToParent(array $route, string $entityId, string $parentId, EventEnvelopeData $event): bool
     {
         return match ($route['visibility']) {
-            'mark' => $this->visibility->marks(markIds: [$entityId], parentId: $parentId, at: $event->occurredAt)[$entityId] ?? false,
-            'behavior' => $this->visibility->behavior(noteIds: [$entityId], parentId: $parentId, at: $event->occurredAt)[$entityId] ?? false,
+            'mark' => $this->visibility->marks(markIds: [$entityId], parentId: $parentId, at: now()->toDateTimeImmutable())[$entityId] ?? false,
+            'behavior' => $this->visibility->behavior(noteIds: [$entityId], parentId: $parentId, at: now()->toDateTimeImmutable())[$entityId] ?? false,
         };
     }
 

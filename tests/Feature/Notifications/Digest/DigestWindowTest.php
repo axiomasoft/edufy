@@ -2,16 +2,22 @@
 
 declare(strict_types=1);
 
+use Identity\Contracts\AccountReader;
+use Identity\Contracts\SchoolMembershipReader;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Notifications\Application\Digest\DeterministicJitter;
 use Notifications\Application\Digest\DigestJob;
 use Notifications\Application\Digest\DigestWindow;
+use Notifications\Application\RecipientSettings;
 use Notifications\Contracts\NotificationBus;
+use Notifications\Contracts\NotificationData;
 use Notifications\Contracts\PreferenceResolver;
 use Notifications\Domain\Enums\NotificationCategory;
 use Notifications\Domain\Enums\NotificationChannel;
 use Notifications\Domain\Models\Notification;
+use Notifications\Infrastructure\Policy\ChannelAllowlist;
+use Platform\Contracts\LifecycleSchoolDirectory;
 use Platform\Contracts\TenantContext;
 use SchoolOrg\Domain\Models\School;
 use Tests\Support\ReadOnlySettings;
@@ -41,6 +47,7 @@ it('marks source notifications only when it atomically creates a digest', functi
         public function resolve(string $key, array $scopeIds = []): mixed
         {
             return match ($key) {
+                'ntf.channel_allowlist' => ['grades' => ['inapp']],
                 'ntf.digest_mode' => 'daily_digest',
                 'ntf.digest_send_hour' => 8,
                 'ntf.digest_send_jitter_minutes' => 30,
@@ -72,7 +79,7 @@ it('marks source notifications only when it atomically creates a digest', functi
                 $this->enqueued = &$enqueued;
             }
 
-            public function notify(User $user, NotificationCategory $category, array $payload, ?string $schoolId = null): Notification
+            public function notify(string $recipientId, NotificationCategory $category, array $payload, ?string $schoolId = null): NotificationData
             {
                 throw new LogicException('Digest must not make an external notification call in its transaction.');
             }
@@ -93,12 +100,14 @@ it('marks source notifications only when it atomically creates a digest', functi
         };
         $preferences = new class implements PreferenceResolver
         {
-            public function resolve(User $user, NotificationCategory $category): array
+            public function resolve(string $recipientId, NotificationCategory $category): array
             {
                 return [NotificationChannel::InApp];
             }
         };
-        $job = new DigestJob(settings: $settings, jitter: $jitter, tenant: app(TenantContext::class), notifications: $bus, preferences: $preferences);
+        $job = new DigestJob(jitter: $jitter, tenant: app(TenantContext::class), notifications: $bus, preferences: $preferences,
+            recipientSettings: new RecipientSettings(settings: $settings, tenant: app(TenantContext::class), memberships: app(SchoolMembershipReader::class)),
+            accounts: app(AccountReader::class), allowlist: new ChannelAllowlist(settings: $settings), schools: app(LifecycleSchoolDirectory::class));
         expect($job->run(now: $now))->toBe(1);
         expect($source->fresh()->delivered_in_digest)->toBeTrue()
             ->and(Notification::query()->where('type', 'notifications.digest')->count())->toBe(1)

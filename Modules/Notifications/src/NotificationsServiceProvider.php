@@ -3,6 +3,7 @@
 namespace Notifications;
 
 use Contingent\Contracts\TransferNotifier;
+use Identity\Contracts\AccountReader;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
 use Journal\Contracts\ParentVisibility;
@@ -13,6 +14,7 @@ use Notifications\Contracts\NotificationBus;
 use Notifications\Contracts\PreferenceResolver;
 use Notifications\Domain\Enums\NotificationChannel;
 use Notifications\Domain\Models\Notification;
+use Notifications\Domain\Models\NotificationDeliveryIntent;
 use Notifications\Domain\Models\NotificationPreference;
 use Notifications\Infrastructure\Channels\InAppChannelDriver;
 use Notifications\Infrastructure\Channels\UnconfiguredChannelDriver;
@@ -23,7 +25,6 @@ use Notifications\Presentation\Console\RelayNotificationDeliveryIntentsCommand;
 use Notifications\Presentation\Console\SendDigestCommand;
 use Platform\Contracts\AuditPort;
 use Platform\Contracts\DataLifecycleRegistry;
-use Platform\Contracts\SettingsPort;
 use Platform\Contracts\TenantContext;
 
 // Contracts is the only public module surface. Actions are external entry points;
@@ -46,11 +47,12 @@ final class NotificationsServiceProvider extends ServiceProvider
             return new NotifyAction(
                 preferences: $this->app->make(PreferenceResolver::class),
                 allowlist: $this->app->make(ChannelAllowlist::class),
-                settings: $this->app->make(SettingsPort::class),
                 tenant: $this->app->make(TenantContext::class),
                 audit: $this->app->make(AuditPort::class),
                 visibility: $this->app->make(ParentVisibility::class),
                 drivers: $drivers,
+                accounts: $this->app->make(AccountReader::class),
+                recipientSettings: $this->app->make(Application\RecipientSettings::class),
             );
         });
     }
@@ -62,7 +64,7 @@ final class NotificationsServiceProvider extends ServiceProvider
         $this->app->make(Schedule::class)->command('notifications:send-digest')->everyMinute()->withoutOverlapping();
         $this->app->make(Schedule::class)->command('notifications:relay-delivery-intents')->everyMinute()->withoutOverlapping();
 
-        $this->app->make(DataLifecycleRegistry::class)->registerErasure(contour: 'notifications', handler: NotificationErasureHandler::class, models: [Notification::class, NotificationPreference::class], retentionBasis: 'DP-08 §2.3: каркас учётной записи и доказательства явной заявки на удаление.');
+        $this->app->make(DataLifecycleRegistry::class)->registerErasure(contour: 'notifications', handler: NotificationErasureHandler::class, models: [Notification::class, NotificationPreference::class, NotificationDeliveryIntent::class], retentionBasis: 'DP-08 §2.3: каркас учётной записи и доказательства явной заявки на удаление.');
         $modulePath = dirname(__DIR__);
 
         if (is_file($modulePath.'/routes.php')) {

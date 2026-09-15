@@ -60,6 +60,11 @@ it('NotificationRouting includes a linked parent when the route has no entity vi
         },
         audience: new class implements NotificationAudienceReader
         {
+            public function parentVisibilityDueAt(string $visibility, string $entityId): ?DateTimeImmutable
+            {
+                return null;
+            }
+
             public function studentsForLesson(string $sessionId): array
             {
                 return [];
@@ -88,6 +93,6 @@ it('NotificationRouting includes a linked parent when the route has no entity vi
         occurredAt: new DateTimeImmutable, schoolId: null, actor: ['type' => 'system', 'id' => null], payload: ['student_id' => $student->id],
     );
 
-    expect(array_map(static fn (User $user): string => $user->id, $recipients->resolve(event: $event, route: ['category' => 'enrollment', 'audience' => 'student'])))
+    expect($recipients->resolve(event: $event, route: ['category' => 'enrollment', 'audience' => 'student']))
         ->toContain($student->id, $parent->id);
 });

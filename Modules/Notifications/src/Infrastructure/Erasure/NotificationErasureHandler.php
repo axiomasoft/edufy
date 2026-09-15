@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Notifications\Infrastructure\Erasure;
 
 use Notifications\Domain\Models\Notification;
+use Notifications\Domain\Models\NotificationDeliveryIntent;
 use Notifications\Domain\Models\NotificationPreference;
 use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\ErasureHandler;
@@ -19,7 +20,17 @@ final readonly class NotificationErasureHandler implements ErasureHandler
         /** @var int $preferences */
         $preferences = NotificationPreference::query()->where('user_id', $subjectUserId)->delete();
         $count = 0;
-        $this->registry->forEachContext(operation: function () use ($subjectUserId, $deadline, &$count): void {
+        $intents = 0;
+        $this->registry->forEachContext(operation: function () use ($subjectUserId, $deadline, &$count, &$intents): void {
+            foreach (['recipient', 'payload'] as $selection) {
+                $query = NotificationDeliveryIntent::query();
+                if ($selection === 'recipient') {
+                    $query->where('recipient_id', $subjectUserId);
+                } else {
+                    $query->where('recipient_id', '!=', $subjectUserId)->whereRaw(sql: 'payload::text ILIKE ?', bindings: ['%'.$subjectUserId.'%']);
+                }
+                $intents += $query->update(['status' => 'abandoned', 'payload' => '{}', 'claim_token' => null, 'claimed_at' => null, 'driver_ack' => null]);
+            }
             // Два целевых прохода: получатель и упоминание субъекта в payload.
             // Очищенные строки исключены: повтор продолжает с оставшегося хвоста.
             foreach (['recipient', 'payload'] as $selection) {
@@ -47,6 +58,6 @@ final readonly class NotificationErasureHandler implements ErasureHandler
             }
         });
 
-        return new ErasureReport(action: 'anonymize', counts: ['preferences_deleted' => $preferences, 'notifications_anonymized' => $count]);
+        return new ErasureReport(action: 'anonymize', counts: ['preferences_deleted' => $preferences, 'notifications_anonymized' => $count, 'delivery_intents_abandoned' => $intents]);
     }
 }

@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Mockery;
 use Notifications\Contracts\NotificationBus;
+use Notifications\Contracts\NotificationData;
 use Notifications\Domain\Enums\NotificationCategory;
 use Notifications\Domain\Models\Notification;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -108,11 +109,13 @@ final class ClubVettingConcurrencyTest extends TestCase
         $bus = Mockery::mock(NotificationBus::class);
         $bus->shouldNotReceive('deferParentNotification');
         // submitted(2), prescreen(1), in_review(2), approved(2), revoked(2).
-        $bus->shouldReceive('notify')->times(9)->andReturnUsing(function (User $user, NotificationCategory $category, array $payload, ?string $schoolId): Notification {
+        $bus->shouldReceive('notify')->times(9)->andReturnUsing(function (string $recipientId, NotificationCategory $category, array $payload, ?string $schoolId): NotificationData {
             self::assertSame(NotificationCategory::Moderation, $category);
             self::assertSame(['event_id', 'event_name'], array_keys($payload));
 
-            return Notification::query()->create(['type' => $category->value, 'notifiable_type' => User::class, 'notifiable_id' => $user->id, 'data' => $payload, 'category' => $category, 'school_id' => $schoolId]);
+            $notification = Notification::query()->create(['type' => $category->value, 'notifiable_type' => User::class, 'notifiable_id' => $recipientId, 'data' => $payload, 'category' => $category, 'school_id' => $schoolId]);
+
+            return new NotificationData(id: $notification->id, createdAt: $notification->created_at->toDateTimeImmutable(), recipientId: $recipientId, category: $category->value, payload: $payload, schoolId: $schoolId);
         });
         $this->app->instance(NotificationBus::class, $bus);
         app(TenantContext::class)->runForSchool(schoolId: $fixture['school_id'], operation: function () use ($fixture): void {

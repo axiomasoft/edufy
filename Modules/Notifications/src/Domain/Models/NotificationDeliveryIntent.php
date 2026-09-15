@@ -4,23 +4,34 @@ declare(strict_types=1);
 
 namespace Notifications\Domain\Models;
 
+use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Notifications\Domain\Enums\NotificationCategory;
 use Notifications\Domain\Enums\NotificationChannel;
+use Platform\Contracts\PersonalData;
 use Platform\Domain\Models\BelongsToSchool;
 
 /**
  * @property string $id
  * @property string $recipient_id
- * @property string $notification_id
- * @property \DateTimeImmutable $notification_created_at
+ * @property string|null $notification_id
+ * @property DateTimeImmutable|null $notification_created_at
  * @property string|null $school_id
  * @property NotificationChannel $channel
  * @property string|null $parent_visibility
  * @property string|null $visibility_entity_id
+ * @property DateTimeImmutable $window_starts_at
+ * @property DateTimeImmutable $window_ends_at
+ * @property string $kind
+ * @property string $dedup_key
+ * @property NotificationCategory|null $category
+ * @property array<string, mixed> $payload
+ * @property string $status
  * @property int $attempts
  */
+#[PersonalData(subject: 'recipient_id')]
 #[Table(name: 'notification_delivery_intents')]
 final class NotificationDeliveryIntent extends Model
 {
@@ -32,6 +43,8 @@ final class NotificationDeliveryIntent extends Model
     {
         return [
             'channel' => NotificationChannel::class,
+            'category' => NotificationCategory::class,
+            'payload' => 'array',
             'notification_created_at' => 'immutable_datetime',
             'window_starts_at' => 'immutable_datetime',
             'window_ends_at' => 'immutable_datetime',

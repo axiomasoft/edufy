@@ -5,117 +5,151 @@ declare(strict_types=1);
 namespace Notifications\Application\Digest;
 
 use DateTimeImmutable;
-use Identity\Domain\Models\User;
+use Identity\Contracts\AccountReader;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Notifications\Application\RecipientSettings;
 use Notifications\Contracts\NotificationBus;
 use Notifications\Contracts\PreferenceResolver;
 use Notifications\Domain\Enums\NotificationCategory;
 use Notifications\Domain\Models\Notification;
-use Platform\Contracts\SettingsPort;
+use Notifications\Domain\Models\NotificationDeliveryIntent;
+use Notifications\Infrastructure\Policy\ChannelAllowlist;
+use Platform\Contracts\LifecycleSchoolDirectory;
 use Platform\Contracts\TenantContext;
-use SchoolOrg\Domain\Models\School;
 
 final readonly class DigestJob
 {
     public function __construct(
-        private SettingsPort $settings,
         private DeterministicJitter $jitter,
         private TenantContext $tenant,
         private NotificationBus $notifications,
         private PreferenceResolver $preferences,
+        private RecipientSettings $recipientSettings,
+        private AccountReader $accounts,
+        private ChannelAllowlist $allowlist,
+        private LifecycleSchoolDirectory $schools,
     ) {}
 
     public function run(DateTimeImmutable $now): int
     {
         $count = 0;
-        foreach (School::query()->pluck('id') as $schoolId) {
-            $count += $this->tenant->runForSchool(
-                schoolId: $schoolId,
-                operation: fn (): int => $this->deliverForCurrentTenant(now: $now),
-            );
+        foreach ($this->schools->schoolIds() as $schoolId) {
+            $delivered = $this->tenant->runForSchool(schoolId: $schoolId, operation: fn (): int => $this->deliverForCurrentTenant(now: $now));
+            if (! is_int($delivered)) {
+                throw new \LogicException('Неверный результат tenant digest.');
+            }
+            $count += $delivered;
         }
 
-        return $count + $this->tenant->runPlatform(
-            operation: fn (): int => $this->deliverForCurrentTenant(now: $now),
-        );
+        $platform = $this->tenant->runPlatform(operation: fn (): int => $this->deliverForCurrentTenant(now: $now));
+        if (! is_int($platform)) {
+            throw new \LogicException('Неверный результат platform digest.');
+        }
+
+        return $count + $platform;
     }
 
     private function deliverForCurrentTenant(DateTimeImmutable $now): int
     {
         $count = 0;
-        $userIds = Notification::query()->whereNull('read_at')->where('delivered_in_digest', false)
-            ->where('category', '!=', NotificationCategory::Crisis->value)->distinct()->pluck('notifiable_id');
-
-        foreach ($userIds as $userId) {
-            $count += $this->deliverForUser(userId: $userId, now: $now) ? 1 : 0;
-        }
+        $after = null;
+        do {
+            $query = Notification::query()->whereNull('read_at')->where('delivered_in_digest', false)
+                ->where('category', '!=', NotificationCategory::Crisis->value)->where('created_at', '<=', $now);
+            if ($after !== null) {
+                $query->where('notifiable_id', '>', $after);
+            }
+            /** @var list<string> $userIds */
+            $userIds = $query->distinct()->orderBy('notifiable_id')->limit(100)->pluck('notifiable_id')->all();
+            foreach ($this->accounts->notificationRecipientIds(userIds: $userIds) as $userId) {
+                try {
+                    $count += $this->deliverForUser(userId: $userId, now: $now) ? 1 : 0;
+                } catch (\Throwable $exception) {
+                    Log::warning('Не удалось подготовить digest; продолжить остальных адресатов.', ['recipient_id' => $userId, 'exception' => $exception::class]);
+                }
+            }
+            $after = $userIds === [] ? null : $userIds[array_key_last($userIds)];
+        } while (count($userIds) === 100);
 
         return $count;
     }
 
     private function deliverForUser(string $userId, DateTimeImmutable $now): bool
     {
-        $user = $this->historicalRecipient($userId);
-        if ($user === null || $this->tenant->runPlatform(operation: fn (): mixed => $this->settings->resolve(key: 'ntf.digest_mode', scopeIds: ['user' => $userId])) !== 'daily_digest') {
+        if ($this->recipientSettings->resolve(key: 'ntf.digest_mode', recipientId: $userId) !== 'daily_digest') {
             return false;
         }
-        $sendHour = (int) $this->tenant->runPlatform(operation: fn (): mixed => $this->settings->resolve(key: 'ntf.digest_send_hour', scopeIds: ['user' => $userId]));
-        $jitter = (int) $this->tenant->runPlatform(operation: fn (): mixed => $this->settings->resolve(key: 'ntf.digest_send_jitter_minutes', scopeIds: ['user' => $userId]));
-        if ($now->format('G') !== (string) $sendHour || (int) $now->format('i') !== $this->jitter->minutes(userId: $userId, maximum: $jitter)) {
+        $sendHour = $this->recipientSettings->integer(key: 'ntf.digest_send_hour', recipientId: $userId);
+        $jitter = $this->recipientSettings->integer(key: 'ntf.digest_send_jitter_minutes', recipientId: $userId);
+        if ((int) $now->format('G') !== $sendHour || (int) $now->format('i') !== $this->jitter->minutes(userId: $userId, maximum: $jitter)) {
             return false;
         }
-        $hours = (int) $this->tenant->runPlatform(operation: fn (): mixed => $this->settings->resolve(key: 'ntf.digest_window_hours', scopeIds: ['user' => $userId]));
-        $window = DigestWindow::endingAt(endsAt: $now, hours: $hours);
+        $hours = $this->recipientSettings->integer(key: 'ntf.digest_window_hours', recipientId: $userId);
+        $window = DigestWindow::endingAt(endsAt: $now->setTime($sendHour, (int) $now->format('i'), 0), hours: $hours);
 
-        return DB::transaction(function () use ($user, $userId, $window): bool {
-            $notifications = Notification::query()->where('notifiable_type', User::class)->where('notifiable_id', $userId)
-                ->whereNull('read_at')->where('delivered_in_digest', false)->where('category', '!=', NotificationCategory::Crisis->value)
-                ->whereBetween('created_at', [$window->startsAt, $window->endsAt])->lockForUpdate()->get();
-            if ($notifications->isEmpty()) {
+        return DB::transaction(function () use ($userId, $window): bool {
+            $schoolId = $this->tenant->schoolId();
+            DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['digest:'.$userId.':'.($schoolId ?? 'platform').':'.$window->endsAt->getTimestamp()]);
+            if (NotificationDeliveryIntent::query()->where('kind', 'digest')->where('recipient_id', $userId)
+                ->where('window_starts_at', $window->startsAt)->where('window_ends_at', $window->endsAt)->exists()) {
                 return false;
             }
-
-            $first = $notifications->firstOrFail();
-            $channels = $this->preferences->resolve(user: $user, category: $first->category);
-            if ($channels === []) {
+            // Хвост после сбоя или ограниченной пачки сохраняется до следующего окна, включая старые unread.
+            $channels = [];
+            $selected = [];
+            $cursor = null;
+            do {
+                $query = Notification::query()->where('notifiable_type', 'Identity\\Domain\\Models\\User')->where('notifiable_id', $userId)
+                    ->whereNull('read_at')->where('delivered_in_digest', false)->where('category', '!=', NotificationCategory::Crisis->value)
+                    ->where('created_at', '<=', $window->endsAt)->orderBy('created_at')->orderBy('id')->limit(200);
+                if ($cursor !== null) {
+                    $query->whereRaw('(created_at, id) > (?, ?)', $cursor);
+                }
+                $sources = $query->get();
+                foreach ($sources as $source) {
+                    $cursor = [$source->getRawOriginal('created_at'), $source->id];
+                    if (NotificationDeliveryIntent::query()->where('kind', 'parent')->where('notification_id', $source->id)
+                        ->where('notification_created_at', $source->created_at)->whereIn('status', ['pending', 'delivering'])->exists()) {
+                        continue;
+                    }
+                    $eligible = false;
+                    foreach ($this->preferences->resolve(recipientId: $userId, category: $source->category) as $channel) {
+                        if ($this->allowlist->allows(category: $source->category, channel: $channel, schoolId: $schoolId)) {
+                            $channels[$channel->value] = $channel;
+                            $eligible = true;
+                        }
+                    }
+                    if ($eligible) {
+                        $selected[] = $source;
+                    }
+                    if (count($selected) === 200) {
+                        break;
+                    }
+                }
+            } while ($sources->count() === 200 && count($selected) < 200);
+            if ($selected === []) {
                 return false;
             }
             $digest = Notification::query()->create([
-                'type' => 'notifications.digest',
-                'notifiable_type' => User::class,
-                'notifiable_id' => $userId,
+                'type' => 'notifications.digest', 'notifiable_type' => 'Identity\\Domain\\Models\\User', 'notifiable_id' => $userId,
                 'data' => [
-                    'digest' => true,
-                    'window_start' => $window->startsAt->format(DATE_ATOM),
-                    'window_end' => $window->endsAt->format(DATE_ATOM),
-                    'notification_ids' => $notifications->modelKeys(),
+                    'digest' => true, 'window_start' => $window->startsAt->format(DATE_ATOM), 'window_end' => $window->endsAt->format(DATE_ATOM),
+                    'notification_ids' => array_map(static fn (Notification $source): string => $source->id, $selected),
+                    'notification_keys' => array_map(static fn (Notification $source): array => ['id' => $source->id, 'created_at' => $source->created_at->format(DATE_ATOM)], $selected),
                 ],
-                'category' => $first->category,
-                'school_id' => $first->school_id,
-                'delivered_in_digest' => true,
+                'category' => $selected[0]->category, 'school_id' => $schoolId, 'delivered_in_digest' => true,
             ]);
-            $intents = $this->notifications->enqueueDigest(
-                recipientId: $userId,
-                schoolId: $first->school_id,
-                notificationId: $digest->id,
-                notificationCreatedAt: $digest->created_at->toDateTimeImmutable(),
-                windowStartsAt: $window->startsAt,
-                windowEndsAt: $window->endsAt,
-                channels: $channels,
-            );
+            $intents = $this->notifications->enqueueDigest(recipientId: $userId, schoolId: $schoolId, notificationId: $digest->id,
+                notificationCreatedAt: $digest->created_at->toDateTimeImmutable(), windowStartsAt: $window->startsAt, windowEndsAt: $window->endsAt, channels: array_values($channels));
             if ($intents === 0) {
-                throw new \LogicException('Digest delivery intent already exists without a source transition.');
+                throw new \LogicException('Digest без durable intent не меняет источники.');
             }
-            Notification::query()->whereKey($notifications->modelKeys())->update(['delivered_in_digest' => true, 'updated_at' => now()]);
+            foreach ($selected as $source) {
+                Notification::query()->where('id', $source->id)->where('created_at', $source->created_at)->update(['delivered_in_digest' => true, 'updated_at' => now()]);
+            }
 
             return true;
         });
-    }
-
-    private function historicalRecipient(string $userId): ?User
-    {
-        $user = User::withTrashed()->find($userId);
-
-        return $user === null || $user->trashed() ? null : $user;
     }
 }

@@ -5,15 +5,13 @@ declare(strict_types=1);
 namespace Notifications\Contracts;
 
 use DateTimeImmutable;
-use Identity\Domain\Models\User;
 use Notifications\Domain\Enums\NotificationCategory;
 use Notifications\Domain\Enums\NotificationChannel;
-use Notifications\Domain\Models\Notification;
 
 interface NotificationBus
 {
     /** @param array<string, mixed> $payload */
-    public function notify(User $user, NotificationCategory $category, array $payload, ?string $schoolId = null): Notification;
+    public function notify(string $recipientId, NotificationCategory $category, array $payload, ?string $schoolId = null): NotificationData;
 
     /** @param list<NotificationChannel> $channels */
     public function enqueueDigest(string $recipientId, ?string $schoolId, string $notificationId, DateTimeImmutable $notificationCreatedAt, DateTimeImmutable $windowStartsAt, DateTimeImmutable $windowEndsAt, array $channels): int;

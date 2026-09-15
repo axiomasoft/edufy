@@ -20,6 +20,7 @@ use Mockery;
 use Notifications\Application\Routing\EventRoutingRegistry;
 use Notifications\Application\Routing\ResolveRecipients;
 use Notifications\Contracts\NotificationBus;
+use Notifications\Contracts\NotificationData;
 use Notifications\Domain\Enums\NotificationCategory;
 use Notifications\Domain\Models\Notification;
 use Notifications\Infrastructure\Listeners\RouteDomainEventListener;
@@ -63,7 +64,7 @@ final class ClubVettingRoutingTest extends TestCase
             $routing = app(EventRoutingRegistry::class)->routeFor(eventName: $event->name);
             self::assertSame(['category' => 'moderation', 'audience' => 'club_vetting'], $routing);
             $recipients = app(ResolveRecipients::class);
-            $ids = array_map(static fn (User $user): string => $user->id, $recipients->resolve(event: $event, route: $routing));
+            $ids = $recipients->resolve(event: $event, route: $routing);
             self::assertEqualsCanonicalizing($includeReviewer ? [$fixture['candidate'], $fixture['reviewer']] : [$fixture['candidate']], $ids);
             self::assertSame([], $recipients->potentialParentIds(event: $event, route: $routing));
             self::assertNotContains($fixture['parent'], $ids);
@@ -85,7 +86,7 @@ final class ClubVettingRoutingTest extends TestCase
             $default = app(PlatformModerationReader::class);
             self::assertFalse($default->canReviewClubVetting(userId: $moderator));
             self::assertSame([], $default->actorIdsForClubVetting());
-            self::assertSame([$candidate], array_map(static fn (User $u): string => $u->id, app(ResolveRecipients::class)->resolve(event: $event, route: $route)));
+            self::assertSame([$candidate], app(ResolveRecipients::class)->resolve(event: $event, route: $route));
 
             $this->app->instance(PlatformModerationReader::class, new class($moderator, $other) implements PlatformModerationReader
             {
@@ -105,11 +106,11 @@ final class ClubVettingRoutingTest extends TestCase
             // must not make this synthetic provider appear to be production-ready.
             $this->app->forgetInstance(ClubVettingAudienceReader::class);
             $this->app->forgetInstance(ResolveRecipients::class);
-            self::assertEqualsCanonicalizing([$candidate, $moderator], array_map(static fn (User $u): string => $u->id, app(ResolveRecipients::class)->resolve(event: $event, route: $route)));
+            self::assertEqualsCanonicalizing([$candidate, $moderator], app(ResolveRecipients::class)->resolve(event: $event, route: $route));
             $approved = $this->envelope($fixture, 'approved', 'approved');
-            self::assertSame([$candidate], array_map(static fn (User $u): string => $u->id, app(ResolveRecipients::class)->resolve(event: $approved, route: $route)));
+            self::assertSame([$candidate], app(ResolveRecipients::class)->resolve(event: $approved, route: $route));
             $revoked = $this->envelope($fixture, 'rejected', 'revoked');
-            self::assertEqualsCanonicalizing([$candidate, $moderator], array_map(static fn (User $u): string => $u->id, app(ResolveRecipients::class)->resolve(event: $revoked, route: $route)));
+            self::assertEqualsCanonicalizing([$candidate, $moderator], app(ResolveRecipients::class)->resolve(event: $revoked, route: $route));
         });
     }
 
@@ -150,12 +151,14 @@ final class ClubVettingRoutingTest extends TestCase
             $event = new EventEnvelopeData(eventId: $row->id, name: $row->name, schemaVersion: $row->schema_version, occurredAt: $row->occurred_at->toDateTimeImmutable(), schoolId: $row->school_id, actor: ['type' => $row->actor_type, 'id' => $row->actor_id], payload: $row->payload);
             $bus = Mockery::mock(NotificationBus::class);
             $bus->shouldNotReceive('deferParentNotification');
-            $bus->shouldReceive('notify')->twice()->andReturnUsing(function (User $user, NotificationCategory $category, array $payload, ?string $schoolId) use ($event): Notification {
+            $bus->shouldReceive('notify')->twice()->andReturnUsing(function (string $recipientId, NotificationCategory $category, array $payload, ?string $schoolId) use ($event): NotificationData {
                 self::assertSame(NotificationCategory::Moderation, $category);
                 self::assertSame(['event_id' => $event->eventId, 'event_name' => $event->name], $payload);
                 self::assertSame($event->schoolId, $schoolId);
 
-                return Notification::query()->create(['type' => $category->value, 'notifiable_type' => User::class, 'notifiable_id' => $user->id, 'data' => $payload, 'category' => $category, 'school_id' => $schoolId]);
+                $notification = Notification::query()->create(['type' => $category->value, 'notifiable_type' => User::class, 'notifiable_id' => $recipientId, 'data' => $payload, 'category' => $category, 'school_id' => $schoolId]);
+
+                return new NotificationData(id: $notification->id, createdAt: $notification->created_at->toDateTimeImmutable(), recipientId: $recipientId, category: $category->value, payload: $payload, schoolId: $schoolId);
             });
             $this->app->instance(NotificationBus::class, $bus);
             $this->app->forgetInstance(RouteDomainEventListener::class);
