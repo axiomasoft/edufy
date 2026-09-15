@@ -7,7 +7,7 @@
 | Plan ID | 2026.08.06-EDUFY-BUILD |
 | Title | Edufy v2 — ревизия дизайн-канона по 114 находкам аудита, greenfield-сброс legacy и сквозная реализация 12 волн мега-портала одним планом |
 | Document Type | Executable Master Plan |
-| Authoring Model | remainder D245: Codex / gpt-6-astra (Task mapping unavailable; no product execution); исходный дизайн: frontier/high (opus); аудит готовности и исправления 2026-09-12: Codex / GPT-6, механические ссылки: gpt-5.6-sol/high; roadmap D236: gpt-5.6-sol/high (provider-thread-state); roadmap D237 от 2026-09-13: gpt-5.6-sol/high (provider-thread-state) |
+| Authoring Model | P7.2 D246: Codex / gpt-5.6-sol/high (provider-thread-state, owner-approved scoped design); remainder D245: Codex / gpt-6-astra (Task mapping unavailable; no product execution); исходный дизайн: frontier/high (opus); аудит готовности и исправления 2026-09-12: Codex / GPT-6, механические ссылки: gpt-5.6-sol/high; roadmap D236: gpt-5.6-sol/high (provider-thread-state); roadmap D237 от 2026-09-13: gpt-5.6-sol/high (provider-thread-state) |
 | Repository | `~/projects/edufy` (Laravel 13 / PHP 8.3, **PostgreSQL 16**, AzGuard RBAC, Reverb) |
 | Database | **PostgreSQL 16** — минимальная и целевая версия, запинена D190. Основание: `docker/postgres/Dockerfile`:6 (`postgres:16-alpine`). Механизмы, на которые опирается план и которые версия обязана покрывать: декларативное партиционирование (P0.4), `EXCLUDE USING gist` и темпоральные ключи (P0.6/F-23/F-26/F-27), `UNIQUE NULLS NOT DISTINCT` (**PG ≥15**, P0.6/F-27), advisory-локи (P3.3), `SERIALIZABLE` (P0.5/P9.2). Прод/стенд ниже 16 = стоп-фактор миграций, а не «настройка». RAG:— (repo-grounded: `docker/postgres/Dockerfile`:6) |
 | Related Packages | azguard-core (RBAC) · statecraft (FSM) · SocKit (соцсеть) · Chatom (мессенджер) · ModKit (модерация) · AgenTools (AI-seam) · Loqum (голос) · ControLLM · Tariffler (биллинг) · `deptrac/deptrac` (`qossmic/deptrac` abandoned — D23) · ~~pestphp/pest-plugin-arch~~ (**НЕ подключается — вердикт P0.14(д)/D205**) · corex (**в периметр плана не берётся — вердикт P0.14(б)/D202; OQ-8 остаётся владельцу, `P1` не блокирует**) |
@@ -229,6 +229,13 @@ P0–P6 сохраняют историю. Восемь находок уже и
 не ждут всей P16. Обязательный вход остатка — `decisions/D245-remainder-after-implemented-audit.md`;
 карта 26 находок и причин зависимостей — `research/19-remainder-after-implemented-audit.md`.
 Следующий пакет P16.1; после design продукт здесь не исполняется.
+
+### Согласование P7.2 — D246, 2026-09-15
+
+Посекционный FSM-22/club_staff_id, independent membership/approval, mandatory
+approved D84 и finite owner APIs/events/Files/DAG уточнены по явному согласию
+владельца. Решение: decisions/D246-club-vetting-contract.md. Producer P16.5 GREEN;
+реальные P10 drivers остаются default-deny. Этот design продукт не исполняет.
 
 ## 3. Routing
 

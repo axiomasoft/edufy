@@ -51,6 +51,13 @@ process: club_vetting
 `04_ACCESS_MODEL.md` §0/§3 · инв. 87/129/135 (`Database_Schema (Edufy).md` §5) ·
 `findings/canon-revision-audit.md` F-86.
 
+> **Уточнение D246 (2026-09-15):** допуск посекционный, права process-операций
+> требуют approved даже для adult-only (D84). Членство и результат допуска независимы;
+> approve выбирает verification_id, revoke меняет результат, is_active/ended_at не меняются.
+> Approval санкции проверяет отдельный TeachingSanctionReader (default false),
+> fast-track дополнительно проверяет SanctionGate. Owner-порты/Files/event perimeter —
+> `plans/2026.08.06-EDUFY-BUILD/decisions/D246-club-vetting-contract.md`.
+
 ## 2. Роли / акторы
 
 | Актор | Откуда право (канон ACCESS §1) | Участие |
@@ -104,7 +111,7 @@ stateDiagram-v2
 
 | Имя | from → to | Guard (только subject) | Policy | Action |
 |:--|:--|:--|:--|:--|
-| `club_vetting.submit` | `[*]` → `submitted` | нет нетерминальной `org_club_staff_verifications` по `club_staff_id` (частичный unique, §3.15); обязательные поля анкеты заполнены (состав — юр-пакет `P0.13`, паттерн FSM-20) | кандидат | upsert `org_club_staff(is_active=false)` при отсутствии строки; создать `org_club_staff_verifications(status=submitted)`; `ntf_` `category=moderation` проверяющему |
+| `club_vetting.submit` | `[*]` → `submitted` | нет нетерминальной `org_club_staff_verifications` по `club_staff_id` (частичный unique, §3.15); обязательные поля анкеты заполнены (состав — юр-пакет `P0.13`, паттерн FSM-20) | кандидат | создать `org_club_staff(is_active=true, ended_at=NULL)` при отсутствии строки — факт без прав до approved; завершённую строку не реанимировать; создать `org_club_staff_verifications(status=submitted)`; `ntf_` `category=moderation` проверяющему |
 | `club_vetting.start_prescreen` | `submitted` → `prescreen` | — | система | синхронный `PrescreenRequest` (`content.kind=profile_field`, `media[]` — сканы документов, `actor.age_band=adult`) |
 | `club_vetting.prescreen_allow` | `prescreen` → `in_review` | `PrescreenResponse.verdict=allow` | система | при наличии `content_out` — заменить текст анкеты очищенным; очередь проверяющего, приоритет normal; `ntf_` |
 | `club_vetting.prescreen_hold` | `prescreen` → `prescreen_hold` | `PrescreenResponse.verdict=hold` | система | сохранить `case_id` |
@@ -113,16 +120,17 @@ stateDiagram-v2
 | `club_vetting.prescreen_resolved_reject` | `prescreen_hold` → `changes_requested` | получен `ModerationResolution(case_id, verdict=reject)` | система (вебхук) | `review_notes` из `reasons[]`; `ntf_` |
 | `club_vetting.request_changes` | `in_review` → `changes_requested` | — | школьный/платформенный проверяющий | `review_notes`; `ntf_` кандидату |
 | `club_vetting.resubmit` | `changes_requested` → `submitted` | — | кандидат | `ntf_` проверяющему |
-| `club_vetting.approve` | `in_review` → `approved` | НЕТ активной санкции кандидата (`mod_sanctions(kind IN ('teaching_suspension','platform_ban'), status='active')`) | школьный проверяющий (школьная секция); платформенный модератор (внешкольная) | `reviewed_by`, `resolved_at`; атомарно `org_club_staff.is_active=true` и `org_club_staff.verification_id`; `audit_log(access_kind='write')` — допуск взрослого к детям есть аудируемое событие; `ntf_` кандидату и владельцу секции |
-| `club_vetting.reject` | `in_review` → `rejected` | — | тот же проверяющий | `reviewed_by`, `review_notes`, `resolved_at`; `org_club_staff` остаётся `is_active=false` (запись — исторический факт отказа, не удаляется); `ntf_` |
-| `club_vetting.revoke` | `approved` → `rejected` | подтверждённая санкция либо решение разбора | платформенный модератор | `resolved_at`, `review_notes`; атомарно `org_club_staff.is_active=false`; клубные каналы с несовершеннолетними закрываются явным действием разбора (не автокаскадом — инв. 55); `audit_log`; `ntf_` |
-| `club_vetting.withdraw` | `submitted \| prescreen \| prescreen_hold \| in_review \| changes_requested` → `withdrawn` | — | кандидат | `resolved_at`; `org_club_staff` остаётся `is_active=false` |
-| `club_vetting.fast_track_from_existing` | `[*]` → `in_review` | у кандидата ЕСТЬ ≥1 `org_club_staff_verifications(status=approved)` по ДРУГОЙ секции ЛИБО `idt_staff_verifications(status=approved)` (пройденная школьная проверка, FSM-20); НЕТ активной санкции | кандидат | создать `org_club_staff_verifications(status=in_review, reused_from_verification_id)`, минуя `submitted`/`prescreen`; `ntf_` проверяющему — решение по КОНКРЕТНОЙ секции всё равно обязательно |
+| `club_vetting.approve` | `in_review` → `approved` | TeachingSanctionReader подтвердил отсутствие active teaching_suspension/platform_ban; неизвестно/нет провайдера → отказ | школьный проверяющий (школьная секция); PlatformModerationReader (внешкольная); самоодобрение запрещено | `reviewed_by`, `resolved_at`; атомарно выбрать `org_club_staff.verification_id` этой же строки staff, не меняя членства; `audit_log(access_kind='write')` — допуск взрослого к детям есть аудируемое событие; `ntf_` кандидату и владельцу секции |
+| `club_vetting.reject` | `in_review` → `rejected` | — | тот же проверяющий | `reviewed_by`, `review_notes`, `resolved_at`; членство `org_club_staff` не меняется; rejected не даёт права (D84); `ntf_` |
+| `club_vetting.revoke` | `approved` → `rejected` | подтверждённая санкция либо непустое решение/причина разбора | PlatformModerationReader | `resolved_at`, `review_notes`; допуск approved → rejected; pointer и `org_club_staff.is_active/ended_at` сохраняются, ClubLeadership отказывает; клубные каналы с несовершеннолетними закрываются явным действием разбора (не автокаскадом — инв. 55); `audit_log`; `ntf_` |
+| `club_vetting.withdraw` | `submitted \| prescreen \| prescreen_hold \| in_review \| changes_requested` → `withdrawn` | — | кандидат | `resolved_at`; членство `org_club_staff` не меняется, withdrawn права не даёт |
+| `club_vetting.fast_track_from_existing` | `[*]` → `in_review` | у кандидата ЕСТЬ ≥1 `org_club_staff_verifications(status=approved)` по ДРУГОЙ секции ЛИБО `idt_staff_verifications(status=approved)` своей школы через ApprovedStaffVerificationReader; TeachingSanctionReader и SanctionGate разрешили | кандидат | создать `org_club_staff_verifications(status=in_review)` с клубным `reused_from_verification_id` ЛИБО школьным `reused_from_staff_verification_id`, минуя `submitted`/`prescreen`; `ntf_` проверяющему — решение по КОНКРЕТНОЙ секции всё равно обязательно |
 
 ## 5. Edge-cases
 
-1. **Секция без несовершеннолетних.** Допуск не требуется: `verification_id` остаётся
-   `NULL`, канал разрешён, `club.activate` взрослых проходит. Предикат проверяется на
+1. **Секция без несовершеннолетних.** Возрастной гейт канала P10 допуска не требует:
+   `verification_id` может быть `NULL`. Права руководителя P7, включая `club.activate`
+   взрослых, всё равно требуют approved по D84/D246; канал сам по себе их не выдаёт. Предикат проверяется на
    КАЖДОМ добавлении участника — первый же несовершеннолетний закрывает канал и
    активацию до допуска. Это первое из трёх отличий от FSM-20 (там роль учителя
    рискованна всегда).
@@ -142,7 +150,8 @@ stateDiagram-v2
    edge-case 2: истечение `ai.vetting_prescreen_hold_timeout_minutes` переводит в
    `in_review` с пометкой «пре-скрин не завершён», НЕ в `approved`.
 6. **Санкция против допущенного руководителя.** `club_vetting.revoke` — явное ребро,
-   автокаскада нет (инв. 55). До `revoke` допуск действует: гасить его молча санкцией
+   автокаскада нет (инв. 55). После `revoke` членство руководителя остаётся историческим фактом, но право
+   закрыто rejected-результатом. До `revoke` допуск действует: гасить его молча санкцией
    означало бы менять прошлое, а не будущее.
 7. **Ребёнок уже в секции, а руководитель не допущен** (легально возможно до этой
    ревизии). Состояние не «чинится» задним числом автоматически: `club.activate` новых
@@ -157,10 +166,23 @@ stateDiagram-v2
 | Цикл допуска | `org_club_staff_verifications` | §3.15 БД-спеки (`P0.12`) |
 | Членство-роль | `org_club_staff` (`is_active`, `verification_id`) | §3.15; инв. 87 |
 | Пре-скрин | `sockit.moderation.prescreen` v1.2 | контракт донора SOCKIT (§7 плана, `Consumed`) |
-| Санкции (Guard `approve`/`fast_track`) | `mod_sanctions` | `FSM-21_teacher-sanctions.md` §6 |
+| Санкции (Guard `approve`/`fast_track`) | TeachingSanctionReader; дополнительно SanctionGate для fast-track | D246; реальный провайдер P10, default false |
 | Право на канал с несовершеннолетними | `msg_policies(club_leader × student)` + инв. 129/135 | §3.4 БД-спеки |
 | Аудит выдачи/отзыва допуска | `audit_log(access_kind='write')` | §1 БД-спеки |
 | Уведомления | `ntf_` `category=moderation` | канон §3.9 |
+
+**Event identities (D246, schema_version=1, owner=Clubs, subscriber notify.route_event):**
+
+| Имя | Класс | Required payload |
+|:--|:--|:--|
+| clubs.staff_verification.updated | Clubs\Domain\Events\ClubStaffVerificationUpdated | user_id/club_id/club_staff_id/verification_id UUID; status enum submitted/prescreen/prescreen_hold/in_review/changes_requested |
+| clubs.staff_verification.resolved | Clubs\Domain\Events\ClubStaffVerificationResolved | те же UUID; status enum approved/rejected/withdrawn; resolution_kind enum approved/rejected/revoked/withdrawn |
+
+Кодовый SSOT — Modules/Clubs/resources/events-registry.json при исполнении P7.2.
+Обе записи active/cancellable=false; тексты/сканы в event запрещены.
+Маршрут moderation/club_vetting; UUID-аудиторию проецирует ClubVettingAudienceReader
+по D246, родители не добавляются. Owner секции пока представлен проверяющими
+контура (OQ-15), для внешкольной секции нет неизвестных moderator-адресатов.
 
 Маппинг вердиктов контракта — дословно тот же, что FSM-20 §6 (пять значений двух
 enum'ов, каждому соответствует ребро выше); собственных значений эта машина не вводит.
@@ -176,7 +198,7 @@ enum'ов, каждому соответствует ребро выше); со�
 
 - **AC-1 (happy-path).** Given заявка кандидата на секцию с полными материалами; When
   `club_vetting.submit` → `start_prescreen` → `prescreen_allow` → `approve`; Then
-  верификация `approved`, `org_club_staff.is_active=true` c `verification_id`, в
+  верификация `approved`, активное членство сохранилось и выбран `verification_id`, в
   `audit_log` есть запись выдачи допуска, секция вправе активировать несовершеннолетних.
 - **AC-2 (отказ Guard — дубль заявки).** Given нетерминальная верификация по тому же
   `club_staff_id`; When повторный `club_vetting.submit`; Then Guard отклоняет (частичный
@@ -192,7 +214,7 @@ enum'ов, каждому соответствует ребро выше); со�
   же операция проходит.
 - **AC-6 (отзыв допуска).** Given допущенный руководитель и подтверждённая санкция;
   When платформенный модератор исполняет `club_vetting.revoke`; Then верификация
-  `rejected`, `org_club_staff.is_active=false`, запись в `audit_log`; существующие
+  `rejected`, членство/pointer сохранены, ClubLeadership=false, запись в `audit_log`; существующие
   членства детей автоматически НЕ закрываются (инв. 55) — их судьбу решает разбор.
 
 ## 9. Открытые вопросы

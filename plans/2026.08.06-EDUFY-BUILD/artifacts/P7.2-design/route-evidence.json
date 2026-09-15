@@ -1,0 +1,12 @@
+{
+  "model_class": "frontier",
+  "effort": "high",
+  "source": "provider-thread-state",
+  "ts": "2026-09-15T12:41:33Z",
+  "model": "gpt-5.6-sol",
+  "thread_id": "01a0a510-aa14-7af3-837b-7adb8f2e054d",
+  "source_version": "codex-turn-context-v1",
+  "cwd": "/home/vostrikov/projects/edufy",
+  "invocation": "да",
+  "owner_message_digest": "6f512e0a85564df1c23866902691935e246bb03269ddee75dcc5bbb541cac639"
+}
