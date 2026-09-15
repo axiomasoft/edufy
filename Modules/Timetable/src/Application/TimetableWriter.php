@@ -42,7 +42,7 @@ final readonly class TimetableWriter implements TimetableWriterContract
             $candidate = array_replace($entry->getAttributes(), $attributes);
             $this->lockSchool(attributes: $candidate);
             $this->rejectRetroactiveEntry(attributes: $candidate);
-            $this->rejectOverlaps(attributes: $candidate, ignoreEntryId: $entry->id);
+            $this->rejectOverlaps(attributes: $candidate, ignoreEntryIds: [$entry->id]);
 
             $entry->fill($attributes);
             $entry->save();
@@ -68,41 +68,51 @@ final readonly class TimetableWriter implements TimetableWriterContract
         DateTimeInterface $validFrom,
         ?DateTimeInterface $validTo,
     ): TimetableEntry {
-        $schoolId = $this->stringAttribute(attributes: $entry->getAttributes(), key: 'school_id');
-        $threshold = $this->settings->resolve(key: 'sch.absence_short_term_threshold_days', scopeIds: ['school' => $schoolId]);
-        $days = CarbonImmutable::instance($validFrom)
-            ->startOfDay()
-            ->diffInDays(CarbonImmutable::instance($validTo ?? $validFrom)->startOfDay()) + 1;
+        return DB::transaction(function () use ($entry, $teacherId, $reason, $validFrom, $validTo): TimetableEntry {
+            $entry = TimetableEntry::query()->lockForUpdate()->findOrFail($entry->id);
+            $schoolId = $this->stringAttribute(attributes: $entry->getAttributes(), key: 'school_id');
+            $replacementFrom = CarbonImmutable::instance($validFrom)->startOfDay();
+            $threshold = $this->settings->resolve(key: 'sch.absence_short_term_threshold_days', scopeIds: ['school' => $schoolId]);
+            $days = $replacementFrom->diffInDays(CarbonImmutable::instance($validTo ?? $validFrom)->startOfDay()) + 1;
 
-        if (! is_int($threshold) || $days < $threshold) {
-            throw ValidationException::withMessages([
-                'valid_to' => 'Короткая замена оформляется точечным изменением урока, а не клоном сетки.',
-            ]);
-        }
+            if (! is_int($threshold) || $days < $threshold) {
+                throw ValidationException::withMessages([
+                    'valid_to' => 'Короткая замена оформляется точечным изменением урока, а не клоном сетки.',
+                ]);
+            }
 
-        $substitutedTeacherId = $entry->teacher_id ?? ClassSubject::query()
-            ->whereKey($entry->class_subject_id)
-            ->value('teacher_id');
+            if ($replacementFrom->lte($entry->valid_from)) {
+                throw ValidationException::withMessages([
+                    'valid_from' => 'Длительная замена должна начинаться после начала исходной сетки.',
+                ]);
+            }
 
-        if (! is_string($substitutedTeacherId) || $substitutedTeacherId === '') {
-            throw ValidationException::withMessages([
-                'teacher_id' => 'Для временной замены нужен замещаемый учитель.',
-            ]);
-        }
+            $substitutedTeacherId = $entry->teacher_id ?? ClassSubject::query()
+                ->whereKey($entry->class_subject_id)
+                ->value('teacher_id');
 
-        $this->updateEntry(entry: $entry, attributes: [
-            'valid_to' => CarbonImmutable::instance($validFrom)->toDateString(),
-        ]);
+            if (! is_string($substitutedTeacherId) || $substitutedTeacherId === '') {
+                throw ValidationException::withMessages([
+                    'teacher_id' => 'Для временной замены нужен замещаемый учитель.',
+                ]);
+            }
 
-        $attributes = $entry->getAttributes();
-        unset($attributes['id'], $attributes['created_at'], $attributes['updated_at']);
-        $attributes['teacher_id'] = $teacherId;
-        $attributes['substitution_for_teacher_id'] = $substitutedTeacherId;
-        $attributes['substitution_reason'] = $reason;
-        $attributes['valid_from'] = CarbonImmutable::instance($validFrom)->toDateString();
-        $attributes['valid_to'] = $validTo === null ? null : CarbonImmutable::instance($validTo)->toDateString();
+            $attributes = $entry->getAttributes();
+            unset($attributes['id'], $attributes['created_at'], $attributes['updated_at']);
+            $attributes['teacher_id'] = $teacherId;
+            $attributes['substitution_for_teacher_id'] = $substitutedTeacherId;
+            $attributes['substitution_reason'] = $reason;
+            $attributes['valid_from'] = $replacementFrom->toDateString();
+            $attributes['valid_to'] = $validTo === null ? null : CarbonImmutable::instance($validTo)->toDateString();
 
-        return $this->createEntry(attributes: $attributes);
+            $this->lockSchool(attributes: $attributes);
+            $this->rejectRetroactiveEntry(attributes: $attributes);
+
+            $entry->update(['valid_to' => $replacementFrom->subDay()->toDateString()]);
+            $this->rejectOverlaps(attributes: $attributes, ignoreEntryIds: [$entry->id]);
+
+            return TimetableEntry::query()->create(attributes: $attributes);
+        });
     }
 
     /** @param array<string, mixed> $attributes */
@@ -127,10 +137,13 @@ final readonly class TimetableWriter implements TimetableWriterContract
         DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ["timetable:{$this->stringAttribute(attributes: $attributes, key: 'school_id')}"]);
     }
 
-    /** @param array<string, mixed> $attributes */
-    private function rejectOverlaps(array $attributes, ?string $ignoreEntryId = null): void
+    /**
+     * @param array<string, mixed> $attributes
+     * @param list<string> $ignoreEntryIds
+     */
+    private function rejectOverlaps(array $attributes, array $ignoreEntryIds = []): void
     {
-        $overlaps = $this->overlaps->detect(attributes: $attributes, ignoreEntryId: $ignoreEntryId);
+        $overlaps = $this->overlaps->detect(attributes: $attributes, ignoreEntryIds: $ignoreEntryIds);
 
         if ($overlaps->isEmpty()) {
             return;
@@ -168,12 +181,13 @@ final readonly class TimetableWriter implements TimetableWriterContract
     {
         $type = $this->stringAttribute(attributes: $attributes, key: 'change_type');
 
-        if (! in_array(needle: $type, haystack: ['added', 'moved'], strict: true)) {
+        if ($type === 'cancelled') {
             return;
         }
 
-        $entry = $type === 'moved'
-            ? TimetableEntry::query()->findOrFail($this->stringAttribute(attributes: $attributes, key: 'timetable_entry_id'))
+        $entryId = $attributes['timetable_entry_id'] ?? null;
+        $entry = is_string($entryId) && $entryId !== ''
+            ? TimetableEntry::query()->findOrFail($entryId)
             : null;
         $subjectId = $entry?->class_subject_id ?? $this->stringAttribute(attributes: $attributes, key: 'class_subject_id');
         $subject = ClassSubject::query()->findOrFail($subjectId);
@@ -188,7 +202,19 @@ final readonly class TimetableWriter implements TimetableWriterContract
             return;
         }
 
-        $this->rejectOverlaps(attributes: [
+        $ignoredEntryIds = LessonChange::query()
+            ->where(column: 'school_id', operator: '=', value: $this->stringAttribute(attributes: $attributes, key: 'school_id'))
+            ->where(column: 'date', operator: '=', value: $this->stringAttribute(attributes: $attributes, key: 'date'))
+            ->whereIn(column: 'change_type', values: ['cancelled', 'moved'])
+            ->whereNotNull('timetable_entry_id')
+            ->pluck('timetable_entry_id')
+            ->all();
+
+        if ($entry !== null) {
+            $ignoredEntryIds[] = $entry->id;
+        }
+
+        $this->rejectEffectiveDayOverlaps(attributes: [
             'school_id' => $this->stringAttribute(attributes: $attributes, key: 'school_id'),
             'class_subject_id' => $subjectId,
             'weekday' => $day->dayOfWeekIso,
@@ -197,8 +223,47 @@ final readonly class TimetableWriter implements TimetableWriterContract
             'teacher_id' => $attributes['substitute_teacher_id'] ?? $entry?->teacher_id ?? $subject->teacher_id,
             'week_parity' => 'any',
             'valid_from' => $day->toDateString(),
-            'valid_to' => $day->addDay()->toDateString(),
-        ]);
+            'valid_to' => $day->toDateString(),
+        ], ignoreEntryIds: $ignoredEntryIds);
+    }
+
+    /**
+     * @param array<string, mixed> $attributes
+     * @param list<string> $ignoreEntryIds
+     */
+    private function rejectEffectiveDayOverlaps(array $attributes, array $ignoreEntryIds = []): void
+    {
+        $overlaps = $this->overlaps->detectOnDate(attributes: $attributes, ignoreEntryIds: $ignoreEntryIds);
+
+        if ($overlaps->isEmpty()) {
+            return;
+        }
+
+        $blocking = $overlaps->filter(fn (SlotOverlap $overlap): bool => $overlap->teacher || $overlap->students);
+
+        if ($blocking->isNotEmpty()) {
+            throw ValidationException::withMessages([
+                'slot' => 'Учитель или ученики уже заняты в пересекающемся временном слоте.',
+            ]);
+        }
+
+        $mode = $this->settings->resolve(
+            key: 'sch.room_overlap_check_mode',
+            scopeIds: ['school' => $this->stringAttribute(attributes: $attributes, key: 'school_id')],
+        );
+
+        if ($mode === 'enforce') {
+            throw ValidationException::withMessages([
+                'room_id' => 'Кабинет уже занят в пересекающемся временном слоте.',
+            ]);
+        }
+
+        if ($mode === 'warn') {
+            Log::warning('Пересечение расписания по кабинету.', [
+                'school_id' => $this->stringAttribute(attributes: $attributes, key: 'school_id'),
+                'conflicting_entry_ids' => $overlaps->pluck('entryId')->all(),
+            ]);
+        }
     }
 
     /** @param array<string, mixed> $attributes */

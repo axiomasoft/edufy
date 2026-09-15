@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__.'/TimetableInvariantFixtures.php';
 
 use Database\Seeders\SetDefinitionsSeeder;
+use Carbon\CarbonImmutable;
 use Identity\Domain\Models\User;
 use Illuminate\Validation\ValidationException;
 use Platform\Contracts\SettingsPort;
@@ -17,9 +18,14 @@ use Timetable\Domain\Models\BellSchedule;
 use Timetable\Domain\Models\Period;
 
 beforeEach(function (): void {
+    CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-09-14 12:00:00', 'Europe/Moscow'));
     $this->seed(SetScopeLevelsSeeder::class);
     $this->seed(SetDefinitionsSeeder::class);
     SetScopeLevel::query()->where('key', 'school')->update(['is_active' => true]);
+});
+
+afterEach(function (): void {
+    CarbonImmutable::setTestNow();
 });
 
 it('rejects an added lesson in an occupied room', function (): void {
@@ -56,6 +62,61 @@ it('permits an added lesson without a timed period', function (): void {
             'change_type' => 'added', 'moved_to_date' => null, 'substitute_teacher_id' => null,
             'room_id' => null, 'period_id' => null, 'class_subject_id' => invariantKey($fixtures['subject']),
             'comment' => null, 'created_by' => invariantKey(User::factory()->create()),
+        ]))->toBeObject();
+    });
+});
+
+it('rejects an added lesson that conflicts with an already substituted teacher', function (): void {
+    $school = School::factory()->create();
+    $originalTeacher = User::factory()->create();
+    $substitute = User::factory()->create();
+
+    app(abstract: TenantContext::class)->runForSchool(schoolId: invariantKey($school), operation: function () use ($school, $originalTeacher, $substitute): void {
+        $first = invariantFixtures(school: $school, teacherId: invariantKey($originalTeacher));
+        $second = invariantFixtures(school: $school, teacherId: invariantKey($substitute));
+        $writer = app(abstract: TimetableWriter::class);
+        $entry = $writer->createEntry(attributes: invariantEntryAttributes(fixtures: $first, school: $school, period: $first['period'], teacherId: invariantKey($originalTeacher)));
+
+        $writer->createLessonChange(attributes: [
+            'school_id' => invariantKey($school), 'date' => '2026-09-14', 'timetable_entry_id' => invariantKey($entry),
+            'change_type' => 'substituted', 'moved_to_date' => null, 'substitute_teacher_id' => invariantKey($substitute),
+            'room_id' => null, 'period_id' => null, 'class_subject_id' => null, 'comment' => null,
+            'created_by' => invariantKey($originalTeacher),
+        ]);
+
+        expect(fn () => $writer->createLessonChange(attributes: [
+            'school_id' => invariantKey($school), 'date' => '2026-09-14', 'timetable_entry_id' => null,
+            'change_type' => 'added', 'moved_to_date' => null, 'substitute_teacher_id' => invariantKey($substitute),
+            'room_id' => invariantKey($second['room']), 'period_id' => invariantKey($first['period']),
+            'class_subject_id' => invariantKey($second['subject']), 'comment' => null,
+            'created_by' => invariantKey($originalTeacher),
+        ]))->toThrow(ValidationException::class);
+    });
+});
+
+it('lets a cancelled lesson free its room for an added lesson', function (): void {
+    $school = School::factory()->create();
+
+    app(abstract: TenantContext::class)->runForSchool(schoolId: invariantKey($school), operation: function () use ($school): void {
+        $first = invariantFixtures(school: $school, teacherId: null);
+        $second = invariantFixtures(school: $school, teacherId: null);
+        $writer = app(abstract: TimetableWriter::class);
+        $entry = $writer->createEntry(attributes: invariantEntryAttributes(fixtures: $first, school: $school, period: $first['period'], teacherId: null));
+        app(abstract: SettingsPort::class)->put(key: 'sch.room_overlap_check_mode', level: 'school', scopeId: invariantKey($school), value: 'enforce');
+
+        $writer->createLessonChange(attributes: [
+            'school_id' => invariantKey($school), 'date' => '2026-09-14', 'timetable_entry_id' => invariantKey($entry),
+            'change_type' => 'cancelled', 'moved_to_date' => null, 'substitute_teacher_id' => null,
+            'room_id' => null, 'period_id' => null, 'class_subject_id' => null, 'comment' => null,
+            'created_by' => invariantKey(User::factory()->create()),
+        ]);
+
+        expect($writer->createLessonChange(attributes: [
+            'school_id' => invariantKey($school), 'date' => '2026-09-14', 'timetable_entry_id' => null,
+            'change_type' => 'added', 'moved_to_date' => null, 'substitute_teacher_id' => null,
+            'room_id' => invariantKey($first['room']), 'period_id' => invariantKey($first['period']),
+            'class_subject_id' => invariantKey($second['subject']), 'comment' => null,
+            'created_by' => invariantKey(User::factory()->create()),
         ]))->toBeObject();
     });
 });

@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use SchoolOrg\Contracts\ClassSubjectStudentReader;
 use SchoolOrg\Domain\Models\ClassSubject;
+use Timetable\Domain\Models\LessonChange;
 use Timetable\Domain\Models\Period;
 use Timetable\Domain\Models\TimetableEntry;
 
@@ -17,9 +18,10 @@ final readonly class SlotOverlapPredicate
 
     /**
      * @param  array<string, mixed>  $attributes
+     * @param  list<string>  $ignoreEntryIds
      * @return Collection<int, SlotOverlap>
      */
-    public function detect(array $attributes, ?string $ignoreEntryId = null): Collection
+    public function detect(array $attributes, array $ignoreEntryIds = []): Collection
     {
         $candidatePeriod = Period::query()->findOrFail($this->string($attributes, 'period_id'));
         $candidateSubject = ClassSubject::query()->findOrFail($this->string($attributes, 'class_subject_id'));
@@ -31,7 +33,7 @@ final readonly class SlotOverlapPredicate
         return TimetableEntry::query()
             ->where(column: 'school_id', operator: '=', value: $this->string($attributes, 'school_id'))
             ->where(column: 'weekday', operator: '=', value: (int) $attributes['weekday'])
-            ->when($ignoreEntryId !== null, fn ($query) => $query->whereKeyNot($ignoreEntryId))
+            ->when($ignoreEntryIds !== [], fn ($query) => $query->whereKeyNot($ignoreEntryIds))
             ->with('period')
             ->get()
             ->filter(function (TimetableEntry $entry) use ($attributes, $candidatePeriod, $candidateTeacherId, $candidateStudents, $candidateStart, $candidateEnd): bool {
@@ -78,10 +80,101 @@ final readonly class SlotOverlapPredicate
             ->values();
     }
 
+    /**
+     * Compare a one-day change with the effective grid for that day. A cancelled
+     * or moved lesson is absent; substitutions and room changes replace the
+     * corresponding values before the conflict is evaluated.
+     *
+     * @param array<string, mixed> $attributes
+     * @param list<string> $ignoreEntryIds
+     * @return Collection<int, SlotOverlap>
+     */
+    public function detectOnDate(array $attributes, array $ignoreEntryIds = []): Collection
+    {
+        $date = $this->string($attributes, 'valid_from');
+        $candidatePeriod = Period::query()->findOrFail($this->string($attributes, 'period_id'));
+        $candidateSubject = ClassSubject::query()->findOrFail($this->string($attributes, 'class_subject_id'));
+        $candidateTeacherId = $this->nullableString($attributes, 'teacher_id') ?? $candidateSubject->teacher_id;
+        $candidateStudents = $this->students->studentIds(classSubjectId: $candidateSubject->id);
+        $candidateRoomId = $this->nullableString($attributes, 'room_id');
+        $day = CarbonImmutable::parse($date);
+        $changes = LessonChange::query()
+            ->where(column: 'school_id', operator: '=', value: $this->string($attributes, 'school_id'))
+            ->where(column: 'date', operator: '=', value: $date)
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->get()
+            ->groupBy('timetable_entry_id');
+
+        return TimetableEntry::query()
+            ->where(column: 'school_id', operator: '=', value: $this->string($attributes, 'school_id'))
+            ->where(column: 'weekday', operator: '=', value: $day->dayOfWeekIso)
+            ->where(column: 'valid_from', operator: '<=', value: $date)
+            ->when($ignoreEntryIds !== [], fn ($query) => $query->whereKeyNot($ignoreEntryIds))
+            ->with('period')
+            ->get()
+            ->filter(fn (TimetableEntry $entry): bool => $entry->valid_to === null || $entry->valid_to->toDateString() >= $date)
+            ->map(function (TimetableEntry $entry) use ($changes): ?array {
+                $entryChanges = $changes->get($entry->id, collect());
+
+                if ($entryChanges->contains(fn (LessonChange $change): bool => in_array($change->change_type->value, ['cancelled', 'moved'], true))) {
+                    return null;
+                }
+
+                $subject = ClassSubject::query()->findOrFail($entry->class_subject_id);
+                $teacherId = $entry->teacher_id ?? $subject->teacher_id;
+                $roomId = $entry->room_id;
+
+                foreach ($entryChanges as $change) {
+                    if ($change->change_type->value === 'substituted') {
+                        $teacherId = $change->substitute_teacher_id;
+                    }
+
+                    if ($change->change_type->value === 'room_changed') {
+                        $roomId = $change->room_id;
+                    }
+                }
+
+                return compact('entry', 'subject', 'teacherId', 'roomId');
+            })
+            ->filter()
+            ->filter(function (array $effective) use ($candidatePeriod, $candidateTeacherId, $candidateStudents, $candidateRoomId): bool {
+                /** @var TimetableEntry $entry */
+                $entry = $effective['entry'];
+                /** @var ClassSubject $subject */
+                $subject = $effective['subject'];
+
+                return $this->timesOverlap(
+                    leftStartsAt: $candidatePeriod->starts_at,
+                    leftEndsAt: $candidatePeriod->ends_at,
+                    rightStartsAt: $entry->period->starts_at,
+                    rightEndsAt: $entry->period->ends_at,
+                ) && (
+                    ($candidateTeacherId !== null && $candidateTeacherId === $effective['teacherId'])
+                    || ($candidateRoomId !== null && $candidateRoomId === $effective['roomId'])
+                    || array_intersect($candidateStudents, $this->students->studentIds(classSubjectId: $subject->id)) !== []
+                );
+            })
+            ->map(function (array $effective) use ($candidateTeacherId, $candidateStudents, $candidateRoomId): SlotOverlap {
+                /** @var TimetableEntry $entry */
+                $entry = $effective['entry'];
+                /** @var ClassSubject $subject */
+                $subject = $effective['subject'];
+
+                return new SlotOverlap(
+                    entryId: $entry->id,
+                    teacher: $candidateTeacherId !== null && $candidateTeacherId === $effective['teacherId'],
+                    students: array_intersect($candidateStudents, $this->students->studentIds(classSubjectId: $subject->id)) !== [],
+                    room: $candidateRoomId !== null && $candidateRoomId === $effective['roomId'],
+                );
+            })
+            ->values();
+    }
+
     private function datesOverlap(CarbonImmutable $leftStart, ?CarbonImmutable $leftEnd, CarbonImmutable $rightStart, ?CarbonImmutable $rightEnd): bool
     {
-        return ($leftEnd === null || $rightStart->lt($leftEnd))
-            && ($rightEnd === null || $leftStart->lt($rightEnd));
+        return ($leftEnd === null || $rightStart->lte($leftEnd))
+            && ($rightEnd === null || $leftStart->lte($rightEnd));
     }
 
     private function paritiesOverlap(string $left, string $right): bool
