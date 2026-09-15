@@ -12,8 +12,10 @@ use Contingent\Domain\Detectors\MultipleOpenLeavesDetector;
 use Contingent\Domain\Detectors\OrphanClassEnrollmentsDetector;
 use Contingent\Domain\Detectors\StatusFlagMismatchDetector;
 use Contingent\Domain\Detectors\UnverifiedActiveStaffDetector;
+use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
+use Contingent\Domain\Models\StudentTransfer;
 use Identity\Domain\Models\User;
 
 require_once __DIR__.'/../../../../Modules/Contingent/tests/Invariants/bootstrap.php';
@@ -59,4 +61,103 @@ it('runs all ten transition detectors and returns deliberately corrupted rows', 
         ->and($findings['leave_roster_leak'])->toBe([])
         ->and($findings['duplicate_verification'])->toBe([])
         ->and($findings['missing_tenant_scope'])->toBe([]);
+});
+
+it('treats completed transfers as historical endpoint facts', function (): void {
+    $a = invariantSchool();
+    $b = invariantSchool();
+    $c = invariantSchool();
+    $student = User::factory()->create();
+    $otherStudent = User::factory()->create();
+    $actor = User::factory()->create();
+
+    $aEpisode = invariantRunForSchool($a, fn (): SchoolEnrollment => SchoolEnrollment::factory()->create([
+        'student_id' => invariantModelKey($student),
+        'school_id' => invariantModelKey($a),
+        'status' => 'left',
+        'left_at' => '2026-09-15',
+    ]));
+    $bEpisode = invariantRunForSchool($b, fn (): SchoolEnrollment => SchoolEnrollment::factory()->create([
+        'student_id' => invariantModelKey($student),
+        'school_id' => invariantModelKey($b),
+        'status' => 'left',
+        'left_at' => '2026-10-01',
+    ]));
+    $cEpisode = invariantRunForSchool($c, fn (): SchoolEnrollment => SchoolEnrollment::factory()->create([
+        'student_id' => invariantModelKey($student),
+        'school_id' => invariantModelKey($c),
+    ]));
+    $foreignEpisode = invariantRunForSchool($c, fn (): SchoolEnrollment => SchoolEnrollment::factory()->create([
+        'student_id' => invariantModelKey($otherStudent),
+        'school_id' => invariantModelKey($c),
+    ]));
+
+    $externalInbound = invariantRunForSchool($b, fn (): StudentTransfer => StudentTransfer::factory()->create([
+        'student_id' => invariantModelKey($student),
+        'from_school_id' => null,
+        'to_school_id' => invariantModelKey($b),
+        'from_enrollment_id' => null,
+        'to_enrollment_id' => invariantModelKey($bEpisode),
+        'initiated_by' => invariantModelKey($actor),
+        'status' => 'completed',
+    ]));
+    $externalOutbound = invariantRunForSchool($a, fn (): StudentTransfer => StudentTransfer::factory()->create([
+        'student_id' => invariantModelKey($student),
+        'from_school_id' => invariantModelKey($a),
+        'to_school_id' => null,
+        'from_enrollment_id' => invariantModelKey($aEpisode),
+        'to_enrollment_id' => null,
+        'initiated_by' => invariantModelKey($actor),
+        'status' => 'completed',
+    ]));
+    $aToB = invariantRunForSchool($a, fn (): StudentTransfer => StudentTransfer::factory()->create([
+        'student_id' => invariantModelKey($student),
+        'from_school_id' => invariantModelKey($a),
+        'to_school_id' => invariantModelKey($b),
+        'from_enrollment_id' => invariantModelKey($aEpisode),
+        'to_enrollment_id' => invariantModelKey($bEpisode),
+        'initiated_by' => invariantModelKey($actor),
+        'status' => 'completed',
+    ]));
+    $bToC = invariantRunForSchool($b, fn (): StudentTransfer => StudentTransfer::factory()->create([
+        'student_id' => invariantModelKey($student),
+        'from_school_id' => invariantModelKey($b),
+        'to_school_id' => invariantModelKey($c),
+        'from_enrollment_id' => invariantModelKey($bEpisode),
+        'to_enrollment_id' => invariantModelKey($cEpisode),
+        'initiated_by' => invariantModelKey($actor),
+        'status' => 'completed',
+    ]));
+    $missingRecipient = invariantRunForSchool($a, fn (): StudentTransfer => StudentTransfer::factory()->create([
+        'student_id' => invariantModelKey($student),
+        'from_school_id' => invariantModelKey($a),
+        'to_school_id' => invariantModelKey($b),
+        'from_enrollment_id' => invariantModelKey($aEpisode),
+        'to_enrollment_id' => null,
+        'initiated_by' => invariantModelKey($actor),
+        'status' => 'completed',
+    ]));
+    $foreignStudent = invariantRunForSchool($a, fn (): StudentTransfer => StudentTransfer::factory()->create([
+        'student_id' => invariantModelKey($student),
+        'from_school_id' => invariantModelKey($a),
+        'to_school_id' => invariantModelKey($c),
+        'from_enrollment_id' => invariantModelKey($aEpisode),
+        'to_enrollment_id' => invariantModelKey($foreignEpisode),
+        'initiated_by' => invariantModelKey($actor),
+        'status' => 'completed',
+    ]));
+    $findings = invariantRunAsPlatform(fn (): array => [
+        'incomplete' => app(IncompleteTransferDetector::class)->ids(),
+        'mismatch' => app(CoordinatorMembershipMismatchDetector::class)->transferIds(),
+    ]);
+
+    expect($findings['incomplete'])->toBe([invariantModelKey($missingRecipient), invariantModelKey($foreignStudent)])
+        ->and($findings['mismatch'])->toBe([invariantModelKey($missingRecipient), invariantModelKey($foreignStudent)])
+        ->and($findings['incomplete'])->not->toContain(invariantModelKey($externalInbound))
+        ->and($findings['incomplete'])->not->toContain(invariantModelKey($externalOutbound))
+        ->and($findings['incomplete'])->not->toContain(invariantModelKey($aToB))
+        ->and($findings['mismatch'])->not->toContain(invariantModelKey($externalInbound))
+        ->and($findings['mismatch'])->not->toContain(invariantModelKey($externalOutbound))
+        ->and($findings['mismatch'])->not->toContain(invariantModelKey($aToB))
+        ->and($findings['mismatch'])->not->toContain(invariantModelKey($bToC));
 });

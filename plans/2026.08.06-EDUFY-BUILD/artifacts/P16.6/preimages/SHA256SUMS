@@ -1,0 +1,2 @@
+979e7c44dd11f348b36763bb9ea3fd5a4296f134d764c190f04a1af42c01e6de  Modules/Contingent/src/Domain/Detectors/CoordinatorMembershipMismatchDetector.php
+789f9f3af63d71bb8b11a17e9375e3b64141cd07737454889119c3cd23a19fac  Modules/Contingent/src/Domain/Detectors/IncompleteTransferDetector.php
