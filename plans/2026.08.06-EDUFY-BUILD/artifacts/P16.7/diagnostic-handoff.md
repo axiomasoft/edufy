@@ -1,0 +1,3 @@
+# P16.7 → P16.10/P16.12
+
+Сохранить семь новых Deptrac file+message instances из deptrac-delta.json открытыми diagnostic inputs. Минимальный RecipientProbe использует только Identity AccountReader и Journal NotificationAudienceReader; тот же неизменённый ruleset (paths заменены только на fixture) запрещает эти разрешённые owner Contracts. Сопоставить deptrac.yaml Notifications ruleset с 19_MODULE_MAP.md depends_on и P16.7 Scope Included. P16.10 получает минимальный analyser fixture; P16.12 владеет DAG/contracts convergence и общим strict zero. Это не предложение allowlist/suppression или foreign DB writes; root не изменял конфигурацию. Старые PHPStan 1995 и Deptrac96/79 остаются raw RED в logs, не маскируются.

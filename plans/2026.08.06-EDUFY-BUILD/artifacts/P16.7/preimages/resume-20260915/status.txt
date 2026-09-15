@@ -1,0 +1,50 @@
+ M .claude/.maind-feature-log.last
+ M Modules/Clubs/database/factories/ClubAttendanceFactory.php
+ M Modules/Clubs/database/factories/ClubFactory.php
+ M Modules/Clubs/database/factories/ClubMemberFactory.php
+ M Modules/Clubs/database/factories/ClubScheduleFactory.php
+ M Modules/Clubs/database/factories/ClubSessionFactory.php
+ M Modules/Clubs/database/factories/ClubStaffFactory.php
+ M Modules/Clubs/database/migrations/2026_09_15_010000_create_org_clubs_table.php
+ M Modules/Clubs/database/migrations/2026_09_15_010010_create_org_club_staff_table.php
+ M Modules/Clubs/database/migrations/2026_09_15_010020_create_org_club_members_table.php
+ M Modules/Clubs/database/migrations/2026_09_15_010030_create_org_club_schedules_table.php
+ M Modules/Clubs/database/migrations/2026_09_15_010040_create_org_club_sessions_table.php
+ M Modules/Clubs/database/migrations/2026_09_15_010050_create_org_club_attendance_table.php
+ M Modules/Clubs/src/ClubsServiceProvider.php
+ M Modules/Clubs/src/Contracts/ClubMembershipService.php
+ M Modules/Clubs/src/Domain/Enums/ClubAttendanceStatus.php
+ M Modules/Clubs/src/Domain/Enums/ClubMemberStatus.php
+ M Modules/Clubs/src/Domain/Enums/ClubSessionStatus.php
+ M Modules/Clubs/src/Domain/Enums/ClubStaffRole.php
+ M Modules/Clubs/src/Domain/Models/Club.php
+ M Modules/Clubs/src/Domain/Models/ClubAttendance.php
+ M Modules/Clubs/src/Domain/Models/ClubMember.php
+ M Modules/Clubs/src/Domain/Models/ClubSchedule.php
+ M Modules/Clubs/src/Domain/Models/ClubSession.php
+ M Modules/Clubs/src/Domain/Models/ClubStaff.php
+ M Modules/Platform/src/Infrastructure/Tenancy/BelongsToSchoolScope.php
+ M Modules/Platform/src/Infrastructure/Tenancy/TenantSqlGuard.php
+ M composer.json
+ M plans/2026.08.06-EDUFY-BUILD/bundles/P16.7.json
+ M plans/2026.08.06-EDUFY-BUILD/journal.jsonl
+ M plans/2026.08.06-EDUFY-BUILD/phases/P16/P16.7.state.md
+ M plans/2026.08.06-EDUFY-BUILD/phases/P16/P16.9.state.md
+ M plans/2026.08.06-EDUFY-BUILD/phases/P7/P7.1.state.md
+ M plans/2026.08.06-EDUFY-BUILD/phases/P7/P7.2.state.md
+ M plans/2026.08.06-EDUFY-BUILD/status.md
+ M tests/Feature/Clubs/Schema/ClubsSchemaTest.php
+?? Modules/Clubs/src/Application/Membership/
+?? Modules/Clubs/src/Domain/Models/Concerns/
+?? Modules/Clubs/src/Infrastructure/Erasure/
+?? plans/2026.08.06-EDUFY-BUILD/artifacts/P16.6/preimages/dirty-worktree-before.diff
+?? plans/2026.08.06-EDUFY-BUILD/artifacts/P16.7/preimages/resume-20260915/
+?? plans/2026.08.06-EDUFY-BUILD/artifacts/P7.1-execution/
+?? plans/2026.08.06-EDUFY-BUILD/artifacts/P7.2-design/delivery-receipt.json
+?? plans/2026.08.06-EDUFY-BUILD/artifacts/P7.2-design/final-recommendation.txt
+?? plans/2026.08.06-EDUFY-BUILD/artifacts/P7.2-design/input-ancestors.json
+?? plans/2026.08.06-EDUFY-BUILD/artifacts/P7.2-design/preimages/
+?? plans/2026.08.06-EDUFY-BUILD/artifacts/P7.2-execution/preimages/
+?? plans/2026.08.06-EDUFY-BUILD/bundles/P16.11.json
+?? plans/2026.08.06-EDUFY-BUILD/bundles/P16.9.json
+?? plans/2026.08.06-EDUFY-BUILD/bundles/P7.4.json

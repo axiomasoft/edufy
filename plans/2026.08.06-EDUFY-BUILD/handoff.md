@@ -1,25 +1,25 @@
-# HANDOFF — 2026-09-15 — after P7.2
+# HANDOFF — 2026-09-15 — after P16.7
 
-**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P16.7
+**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P7.3
 
 | Параметр | Значение |
 |:--|:--|
-| Batch | solo: P16.7 |
-| Model | gpt-5.6-sol |
+| Batch | solo: P7.3 |
+| Model | gpt-5.6-terra |
 | Thinking | high |
 | Context | continue-root |
-| Суть | P7.2 завершён; P7.3 зависит от незавершённого P16.7. Продолжение сохраняет текущую сессию. |
+| Суть | FSM-06: членство в секциях. P16.7 завершён, зависимости P7.3 готовы. |
 
 ```session-continuity-decision/v1
-{"evidence": ["batch:42499270ccfd5ced08fb25054a926288e8d341d9e0e6259b8718ca92139e0743", "loaded-inputs:reusable", "cold-start-cost:0", "lifecycle:scope-complete", "checkpoint:P7.2:acceptance-green:73-tests:own-review-green"], "outcome": "continue-root", "reason": "authorized-scope-complete", "runnable": true, "schema_version": "session-continuity-decision/v1"}
+{"evidence": ["batch:e70532b7b2c2c009ece315f103b7aecccb00cc26d6fc77c6c979c3d1b1bb600c", "loaded-inputs:reusable", "cold-start-cost:0", "lifecycle:scope-complete", "checkpoint:P16.7:c3ac57b:42-tests-208-assertions:independent-review-green"], "outcome": "continue-root", "reason": "authorized-scope-complete", "runnable": true, "schema_version": "session-continuity-decision/v1"}
 ```
 
-**Done:** P7.2 реализован и closed-green в исходной сессии: carrier/partial unique/composite pointer FK, 14 рёбер FSM-22, обязательный own approved ClubLeadership, отдельный moderator revoke, owner/default-deny Contracts, atomic/private Files replacement, точные v1 events и club_vetting audience. Пять Major собственного ревью исправлены и независимо перепроверены. 69 Feature tests / 385 assertions и 8 Arch/coverage tests / 257 assertions GREEN (77 tests / 642 assertions); реальные двухпроцессные барьеры, committed relay/inbox duplicates, оба negative rituals и apply→rollback→apply GREEN.
+**Done:** P16.7 closed-green: Notifications42/208, consumers16/147, real worker race, guarded history DDL round-trip и current parent visibility GREEN; independent review пять Major resolved. Product c3ac57b. ID/DTO ports, durable intents+source flags, separate stable driver ACK/retry, platform/historical recipient settings, delayed parent owner due_at и current policy/kinship; legacy replay/prepared digest защищены.
 
-**Remaining:** Рекомендация — восстановить текущий P16.7 до GREEN, затем P7.3 сможет потреблять ClubLeadership. P7.2 не имеет Pending Work. Production sanction/prescreen/platform-moderation drivers остаются P10.4; default TeachingSanctionReader false и PlatformModerationReader false/empty намеренно не выдают approved. Test doubles не объявляют production readiness. Исходные чужие P7.1/P16 dirty изменения сохранены.
+**Remaining:** Рекомендация P7.3 (FSM-06 membership); P16.7 Pending Work —. Исторические пакеты 1/2 и P0–P6 не переисполнялись. Scope P16.7 complete сохраняет continue-root/authorized-scope-complete; successor только рекомендован. Routing P7.3 implementation/high; plan-run наследует текущий фактический provider route.
 
-**Validation:** artifacts/P7.2-execution/validation.md и exact logs. Оба task write-sites allow; current route/capability receipt attested, context telemetry unavailable, typed lifecycle scope-complete → continue-root/authorized-scope-complete. Общие Feature discovery commands дают все assertions GREEN, exit 1 из двух чужих loadwarnings; equivalent explicit-path final run exit 0. Scoped Pint GREEN; PHPStan zero new diagnostics (17 vs baseline 18); deptrac no new vetting edge; carry-forward MISSING 0. Downstream Notifications 29/129 и Platform 96/638 GREEN; full Arch остаётся RED только из старых TenantBypassTest / NoImplicitSchoolResolutionTest вне own-delta, не назван GREEN и передан P16.12 (остальная P16 не gate по Implementation Rules P7.2). Shared journal/status/own-state projections сохранены вне product staging из-за исходной чужой ownership/digest boundary; собственного phase audit нет.
+**Validation:** artifacts/P16.7/verification.md, independent-review.md, normalized diagnostics и raw logs. Task write-sites allow. Pint32, carry-forward MISSING0, diff check GREEN. Global PHPStan1995 и Deptrac96/79 RED; ноль unexplained new diagnostics, семь разрешённых Contracts config-gap messages доказаны минимальным fixture и переданы P16.10/P16.12. Rules/allowlists/suppressions/baseline не менялись.
 
-**Sources of truth:** decisions/D246-club-vetting-contract.md; phases/P7/P7.2.md; phases/P7/P7.2.state.md; bundles/P7.2.json; fresh bundles/P16.7.json; journal.jsonl; artifacts/P7.2-execution.
+**Sources of truth:** phases/P16/P16.7.md; phases/P16/P16.7.state.md; journal.jsonl; bundles/P16.7.json; bundles/P7.3.json; artifacts/P16.7. Immutable execution snapshot и product/closure byte identity сохранены. Shared journal/status/state carriers остаются в worktree: исходная чужая дельта не коммитится автоматически.
 
-**Open risks:** До P10.4 production approval/moderator bindings default-deny. Старые глобальные lint/PHPStan/deptrac diagnostics перечислены в validation.md; проверенные изменения P7.2 не добавили runtime grant/bypass или незакрытую Major-находку.
+**Open risks:** Общая P16 не завершена, global analyzer zero остаётся P16.12/P16.13/P16.16; production external drivers и HTTP/UI вне P16.7. Чужие Clubs/Platform/composer и прежние plan bookkeeping dirty изменения сохранены. Phase audit не запускался.

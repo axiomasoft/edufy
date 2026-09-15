@@ -1,0 +1,177 @@
+{
+  "schema_version": "evidence-graph/v1",
+  "item_id": "P16.7",
+  "product_paths": [
+    "Contracts",
+    "Infrastructure",
+    "Infrastructure}/*Audience*.php",
+    "Infrastructure}/*Reader*.php",
+    "Modules/Identity/src/{Contracts",
+    "Modules/Journal/src/{Contracts",
+    "Modules/Notifications/database/migrations/*_notification_delivery_intents.php",
+    "Modules/Notifications/src/Domain/Models/**",
+    "Modules/Notifications/src/NotificationsServiceProvider.php",
+    "Modules/Notifications/src/{Application",
+    "Presentation/Console}/**",
+    "plans/2026.08.06-EDUFY-BUILD/artifacts/P16.7/**",
+    "routes/console.php",
+    "tests/Feature/Notifications/**",
+    "tests/Feature/Platform/Erasure/**"
+  ],
+  "digest_inputs": [
+    "Modules/Notifications/src/Application/Digest/DigestJob.php",
+    "Modules/Notifications/src/Application/Routing/ResolveRecipients.php",
+    "Modules/Notifications/src/Contracts/NotificationBus.php",
+    "plans/2026.08.06-EDUFY-BUILD/decisions/D245-remainder-after-implemented-audit.md",
+    "plans/2026.08.06-EDUFY-BUILD/findings/critical-package-1-2026-09-15/verification.json",
+    "plans/2026.08.06-EDUFY-BUILD/findings/critical-package-2-2026-09-15/verification.json",
+    "plans/2026.08.06-EDUFY-BUILD/findings/implemented-scope-audit-2026-09-15.md"
+  ],
+  "collisions": [],
+  "nodes": [
+    {
+      "id": "spec",
+      "kind": "item-spec",
+      "path": "phases/P16/P16.7.md",
+      "sha256": "1753736a9b053d23600255ab1066b8827a34ea01bb02d97c03ba739ffe366cd7"
+    },
+    {
+      "id": "bundle",
+      "kind": "bundle",
+      "sha256": "2ab083027d1c82b0a251b7fca7439bbfbc51f434c82abb9568a4cec223d9ee17",
+      "declaration_sha256": "ffab7622881c0446fb650af0a3cbaf4b6b87343d8cf27fdc57b73923dcbf505a"
+    },
+    {
+      "id": "product",
+      "kind": "declared-files",
+      "anchor": {
+        "paths": [
+          {
+            "path": "Contracts",
+            "state": "missing"
+          },
+          {
+            "path": "Infrastructure",
+            "state": "missing"
+          },
+          {
+            "path": "Infrastructure}/*Audience*.php",
+            "state": "missing"
+          },
+          {
+            "path": "Infrastructure}/*Reader*.php",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Identity/src/{Contracts",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Journal/src/{Contracts",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Notifications/database/migrations/*_notification_delivery_intents.php",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Notifications/src/Domain/Models/**",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Notifications/src/NotificationsServiceProvider.php",
+            "state": "file",
+            "sha256": "2f5417da272046739bd1b59fe03d19448e337ed02d5b9144de7371ff37b962e0"
+          },
+          {
+            "path": "Modules/Notifications/src/{Application",
+            "state": "missing"
+          },
+          {
+            "path": "Presentation/Console}/**",
+            "state": "missing"
+          },
+          {
+            "path": "plans/2026.08.06-EDUFY-BUILD/artifacts/P16.7/**",
+            "state": "missing"
+          },
+          {
+            "path": "routes/console.php",
+            "state": "file",
+            "sha256": "27d8928aeea38d48c2a03afdf8a916d71acd30772cf5bf5fcfd7d8a4911f2720"
+          },
+          {
+            "path": "tests/Feature/Notifications/**",
+            "state": "missing"
+          },
+          {
+            "path": "tests/Feature/Platform/Erasure/**",
+            "state": "missing"
+          }
+        ],
+        "sha256": "771dafcc87e00dfcffb24adfacc2c9554a48c5812e4fd6acf1885ab740150e88"
+      }
+    },
+    {
+      "id": "closure",
+      "kind": "closure-projections",
+      "paths": []
+    }
+  ],
+  "edges": [
+    {
+      "from": "spec",
+      "to": "product",
+      "kind": "precedes"
+    },
+    {
+      "from": "bundle",
+      "to": "product",
+      "kind": "digest-input"
+    },
+    {
+      "from": "product",
+      "to": "closure",
+      "kind": "byte-identity"
+    }
+  ],
+  "input_ancestors": [
+    {
+      "path": "Modules/Notifications/src/Application/Digest/DigestJob.php",
+      "commit": "2784e265ca7e2bcdbfed760a1ea15bc4d7b3ed28"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/Routing/ResolveRecipients.php",
+      "commit": "fc97db627dc3c02d7bdd1bc3792a64cf8020cdfc"
+    },
+    {
+      "path": "Modules/Notifications/src/Contracts/NotificationBus.php",
+      "commit": "2784e265ca7e2bcdbfed760a1ea15bc4d7b3ed28"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/bundles/P16.7.json",
+      "commit": "56c845e5cc7c66f768ff5d641f3a840088abd8ef"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/decisions/D245-remainder-after-implemented-audit.md",
+      "commit": "2c77f49effeed49fef9a4540c3b1c945f175df15"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/critical-package-1-2026-09-15/verification.json",
+      "commit": "2c77f49effeed49fef9a4540c3b1c945f175df15"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/critical-package-2-2026-09-15/verification.json",
+      "commit": "2c77f49effeed49fef9a4540c3b1c945f175df15"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/implemented-scope-audit-2026-09-15.md",
+      "commit": "2c77f49effeed49fef9a4540c3b1c945f175df15"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P16/P16.7.md",
+      "commit": "358761eaefc81795035e62c9dba7bcd9527ffb80"
+    }
+  ],
+  "sha256": "12d6ebcad6a437991d7056c3260c007b01a372eb395158cc35817dbb3af5ffc7"
+}
