@@ -7,7 +7,7 @@
 | Plan ID | 2026.08.06-EDUFY-BUILD |
 | Title | Edufy v2 — ревизия дизайн-канона по 114 находкам аудита, greenfield-сброс legacy и сквозная реализация 12 волн мега-портала одним планом |
 | Document Type | Executable Master Plan |
-| Authoring Model | P7.2 D246: Codex / gpt-5.6-sol/high (provider-thread-state, owner-approved scoped design); remainder D245: Codex / gpt-6-astra (Task mapping unavailable; no product execution); исходный дизайн: frontier/high (opus); аудит готовности и исправления 2026-09-12: Codex / GPT-6, механические ссылки: gpt-5.6-sol/high; roadmap D236: gpt-5.6-sol/high (provider-thread-state); roadmap D237 от 2026-09-13: gpt-5.6-sol/high (provider-thread-state) |
+| Authoring Model | P7.4 D248: Codex / gpt-5.6-sol/high (provider-thread-state, owner-authorized scoped design); P7.2 D246: Codex / gpt-5.6-sol/high (provider-thread-state, owner-approved scoped design); remainder D245: Codex / gpt-6-astra (Task mapping unavailable; no product execution); исходный дизайн: frontier/high (opus); аудит готовности и исправления 2026-09-12: Codex / GPT-6, механические ссылки: gpt-5.6-sol/high; roadmap D236: gpt-5.6-sol/high (provider-thread-state); roadmap D237 от 2026-09-13: gpt-5.6-sol/high (provider-thread-state) |
 | Repository | `~/projects/edufy` (Laravel 13 / PHP 8.3, **PostgreSQL 16**, AzGuard RBAC, Reverb) |
 | Database | **PostgreSQL 16** — минимальная и целевая версия, запинена D190. Основание: `docker/postgres/Dockerfile`:6 (`postgres:16-alpine`). Механизмы, на которые опирается план и которые версия обязана покрывать: декларативное партиционирование (P0.4), `EXCLUDE USING gist` и темпоральные ключи (P0.6/F-23/F-26/F-27), `UNIQUE NULLS NOT DISTINCT` (**PG ≥15**, P0.6/F-27), advisory-локи (P3.3), `SERIALIZABLE` (P0.5/P9.2). Прод/стенд ниже 16 = стоп-фактор миграций, а не «настройка». RAG:— (repo-grounded: `docker/postgres/Dockerfile`:6) |
 | Related Packages | azguard-core (RBAC) · statecraft (FSM) · SocKit (соцсеть) · Chatom (мессенджер) · ModKit (модерация) · AgenTools (AI-seam) · Loqum (голос) · ControLLM · Tariffler (биллинг) · `deptrac/deptrac` (`qossmic/deptrac` abandoned — D23) · ~~pestphp/pest-plugin-arch~~ (**НЕ подключается — вердикт P0.14(д)/D205**) · corex (**в периметр плана не берётся — вердикт P0.14(б)/D202; OQ-8 остаётся владельцу, `P1` не блокирует**) |
@@ -237,6 +237,16 @@ approved D84 и finite owner APIs/events/Files/DAG уточнены по явн�
 владельца. Решение: decisions/D246-club-vetting-contract.md. Producer P16.5 GREEN;
 реальные P10 drivers остаются default-deny. Этот design продукт не исполняет.
 
+### Согласование P7.4 — D248, 2026-09-15
+
+Владелец разрешил уточнить existing P7.4 без нового item: только Contracts-ребро
+Clubs→Journal в нормативной карте P0.9/Deptrac, typed Journal read и supporting
+Timetable owner read, tenant-safe scoped binding, школьная attendance Policy на
+Identity SchoolMembershipReader и негативные тесты. Решение:
+`decisions/D248-club-journal-attendance-boundaries.md`. D89 режимы/default и слепые
+зоны, D246 canLead и separate admin fallback сохранены. P0/P3/P4/P16 не реопенятся;
+правки product owner-путей выполняет отдельный P7.4 plan-run, design их не исполняет.
+
 ## 3. Routing
 
 Отклонения от SSOT-матрицы `plan-protocol` §9. Историческая раскладка до D245 — items **шестнадцати фаз**
@@ -306,7 +316,7 @@ approved D84 и finite owner APIs/events/Files/DAG уточнены по явн�
 | solo | P7.1 | implementation/high | manual | full | Состав шести таблиц — §3.15 канона дословно, формы ключей и CHECK приходят вердиктами P0.6/P0.12 (прескриптивно → implementation); effort high+ MANDATORY: конфликтующие требования (close+open × partial-unique на `is_active`, CHECK-связка двух носителей состояния), денорм `school_id` и правило видимости «школа ∨ NULL». `Exec = manual` — деривация SKILL §9 (`effort > medium`) |
 | solo | P7.2 | frontier/high | manual | full | Допуск взрослого к детям: форма собственного носителя верификации, переиспользование портов и граница «тиражировать образец vs абстрагировать» — открытые design-решения на стыке модулей; ошибка необратима и тиха (непроверенный руководитель с ПДн чужих детей, F-86 `[Blocker]`) |
 | solo | P7.3 | implementation/high | manual | full | Рёбра, Guard, Policy и AC — FSM-06 дословно, форма носителя родительской отмашки — вердикт P0.12 → implementation; effort high+ MANDATORY: конфликтующие требования (fail-closed возрастной предикат × самозапись, судьбы школьных секций событием × неприкосновенность внешкольных) |
-| solo | P7.4 | implementation/high | manual | full | Контракт материализации прескриптивен (P3.3 + инв. 88), форма темпорального ключа — вердикт P0.6/F-23 → implementation; effort high — идемпотентность на реальном календаре, межмодульный read-порт под гейтом карты P0.9 и честная деградация проверки пересечений |
+| solo | P7.4 | implementation/high | manual | full | Контракт материализации прескриптивен (P3.3 + инв. 88), форма темпорального ключа — вердикт P0.6/F-23 → implementation; effort high — идемпотентность на реальном календаре, межмодульные typed read/bindings и attendance Policy по конечному D248, честная unknown/mode матрица и проверка Contracts DAG |
 | solo | P7.5 | implementation/high | manual | full | Инварианты (SKILL §9 — effort high+ MANDATORY); механизм каждого номера приходит enforcement-реестром P0.11 → тир implementation. Детектор-запрос и негатив-ритуал на каждом номере, два номера — линтеры периметра |
 | solo | P8.1 | implementation/high | manual | full | Составы таблиц прескриптивны §3.10 дословно, формы партиций/payload/резервационной записи приходят вердиктами P0.4/P0.5, ключи и CHECK — P0.6/P0.11 → implementation; effort high+ MANDATORY: конфликтующие требования (партиционирование `ai_tasks` × partial-unique инв. 40, H-2) и точный DDL девяти носителей с отложенными FK. `Exec = manual` — деривация SKILL §9 (`effort > medium`) |
 | solo | P8.2 | frontier/high | manual | full | Контракт регистрации агента замерзает как публичная поверхность всех модулей-потребителей (Journal, Moderation, Social, ContentStudio, Tutoring), а autonomy через `set_` идёт ПРОТИВ явного отрицательного вердикта канона (H-3) — открытое design-решение на стыке модулей |

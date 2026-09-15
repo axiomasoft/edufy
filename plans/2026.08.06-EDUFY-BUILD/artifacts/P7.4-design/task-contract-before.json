@@ -1,0 +1,295 @@
+{
+  "schema_version": "task-contract/v1",
+  "contract_id": "2026.08.06-edufy-build-p7-4",
+  "version": {
+    "revision": 1,
+    "content_hash": "991d287367595a72ee9a02a2cbd3f5363807a2d8e8fea1cf9d28b1176f605ed2",
+    "supersedes": null
+  },
+  "goal": {
+    "outcome": "Замкнуть учебный цикл секции: недельная сетка в абсолютном времени с темпоральным\nключом, идемпотентный материализатор занятий по контракту P3.3 (planned-only перезапись,\nшкольный календарь по настройке), отметка посещаемости человеком и режим проверки пересечений\nзанятия с уроками ученика через read-порт `Journal\\Contracts`.",
+    "non_goals": [
+      "таблицы `sch_*`/`jrn_*` и их правка (**P3/P4** — потребляется ПАТТЕРН и\nread-порт, не таблицы)",
+      "оценки, ДЗ и любые учебные факты кроме посещаемости (канон их для секций\nне заводит)",
+      "родительский дайджест/дашборд с посещаемостью секции (**P10** — `Analytics`)",
+      "клубный канал и уведомления мессенджера (**P10**)",
+      "правка карты модулей ради ребра `Clubs→Journal`\n(**P0.9** — item читает карту, дописать её сам не вправе)",
+      "инвариант-тесты и детекторы как слой\n(**P7.5** — здесь реализация поведения)",
+      "партиционирование/retention занятий (**P0.4** — канон не\nназначает)."
+    ]
+  },
+  "must": [
+    {
+      "id": "M1",
+      "requirement": "(1) **темпоральный ключ сетки (D87)** тремя слоями: DB-ключ по форме вердикта\nP0.6/F-23 (при внедрённом `btree_gist` — `EXCLUDE USING gist` на перекрытие\n`(club_id, weekday, интервал времени, интервал дат)`",
+      "source_ref": "phases/P7.md:18"
+    },
+    {
+      "id": "M2",
+      "requirement": "иначе partial unique\n`(club_id, weekday, starts_at) WHERE is_active = true`, а `EXCLUDE` — в Pending Work) + сервисный\nпредикат пересечения при записи + детектор-запрос перекрытий",
+      "source_ref": "phases/P7.md:18"
+    },
+    {
+      "id": "M3",
+      "requirement": "(2) write-операции сетки (открытие,\nзакрытие строки `valid_to`, деактивация) — close+open, реанимация закрытой строки запрещена",
+      "source_ref": "phases/P7.md:18"
+    },
+    {
+      "id": "M4",
+      "requirement": "(3) **материализатор занятий (D88)** в `Modules/Clubs`: применимые строки сетки → UPSERT\n`org_club_sessions` в окне `sch.materialization_horizon_days` (существующий ключ через\n`SettingsPort` — свой НЕ заводится, DP-11 §2), идемпотентность (повторный прогон = no-op),\n**planned-only перезапись** (строки `held`/`cancelled` неприкосновенны, инв. 88 = инв. 15),\nкалендарные исключения `holiday`/`vacation` пропускаются ТОЛЬКО при\n`clubs.follow_school_calendar = true` И заданном `school_id` (для внешкольных школьный календарь\nне применяется вовсе), точечное занятие вне сетки — INSERT с `schedule_id = NULL`",
+      "source_ref": "phases/P7.md:18"
+    },
+    {
+      "id": "M5",
+      "requirement": "«сегодня» — в\nTZ школы, для внешкольной — платформенная TZ",
+      "source_ref": "phases/P7.md:18"
+    },
+    {
+      "id": "M6",
+      "requirement": "(4) перевод занятия в `held`/`cancelled` с\n`conducted_by`/`topic`/`notes` — руководителем через резолвер права P7.2",
+      "source_ref": "phases/P7.md:18"
+    },
+    {
+      "id": "M7",
+      "requirement": "(5) **посещаемость**:\n`org_club_attendance` — строка per (занятие, ученик), `unique(session_id, student_id)`,\n`marked_by → users` NOT NULL (паттерн инв. 1 — AI не отмечает, AI-колонок нет по конструкции)",
+      "source_ref": "phases/P7.md:18"
+    },
+    {
+      "id": "M8",
+      "requirement": "отметить вправе только допущенный руководитель занятия или школьный админ своей школы",
+      "source_ref": "phases/P7.md:18"
+    },
+    {
+      "id": "M9",
+      "requirement": "(6) **режим проверки пересечений (D89)**: уроки ученика читаются ТОЛЬКО через read-поверхность\n`Journal\\Contracts`",
+      "source_ref": "phases/P7.md:18"
+    },
+    {
+      "id": "M10",
+      "requirement": "`enforce` — отказ записи/материализации, `warn` — предупреждение в ответе и\nаудит, `off` — проверка не выполняется",
+      "source_ref": "phases/P7.md:18"
+    },
+    {
+      "id": "M11",
+      "requirement": "**структурно недетектируемые пары** (уроки другой школы,\nвнешкольная секция) дают запись в аудит «проверка неприменима», а не «конфликтов нет»",
+      "source_ref": "phases/P7.md:18"
+    },
+    {
+      "id": "M12",
+      "requirement": "(7) событие\nматериализации и строки реестра маршрутизации категории `attendance` для отметки посещаемости\n(D77)",
+      "source_ref": "phases/P7.md:18"
+    },
+    {
+      "id": "M13",
+      "requirement": "(8) аудит прогона материализации (окно, секция, счётчики) — без per-строки.",
+      "source_ref": "phases/P7.md:18"
+    }
+  ],
+  "never": [
+    {
+      "id": "N1",
+      "prohibition": "таблицы `sch_*`/`jrn_*` и их правка (**P3/P4** — потребляется ПАТТЕРН и\nread-порт, не таблицы)",
+      "source_ref": "phases/P7.md:42"
+    },
+    {
+      "id": "N2",
+      "prohibition": "оценки, ДЗ и любые учебные факты кроме посещаемости (канон их для секций\nне заводит)",
+      "source_ref": "phases/P7.md:42"
+    },
+    {
+      "id": "N3",
+      "prohibition": "родительский дайджест/дашборд с посещаемостью секции (**P10** — `Analytics`)",
+      "source_ref": "phases/P7.md:42"
+    },
+    {
+      "id": "N4",
+      "prohibition": "клубный канал и уведомления мессенджера (**P10**)",
+      "source_ref": "phases/P7.md:42"
+    },
+    {
+      "id": "N5",
+      "prohibition": "правка карты модулей ради ребра `Clubs→Journal`\n(**P0.9** — item читает карту, дописать её сам не вправе)",
+      "source_ref": "phases/P7.md:42"
+    },
+    {
+      "id": "N6",
+      "prohibition": "инвариант-тесты и детекторы как слой\n(**P7.5** — здесь реализация поведения)",
+      "source_ref": "phases/P7.md:42"
+    },
+    {
+      "id": "N7",
+      "prohibition": "партиционирование/retention занятий (**P0.4** — канон не\nназначает).",
+      "source_ref": "phases/P7.md:42"
+    }
+  ],
+  "done": {
+    "public_acceptance": [
+      {
+        "id": "A1",
+        "predicate": "темпоральный ключ сетки тремя слоями; идемпотентный материализатор занятий с\nокном из существующего ключа и календарём по настройке; перевод занятия в `held`/`cancelled`;\nпосещаемость с человеческим `marked_by` и правом от резолвера допуска; режим проверки пересечений\nчерез read-порт с честной деградацией на недетектируемых парах; события материализации и отметки\n+ строки реестра маршрутизации; аудит прогона. **Переиспользовано:** контракт материализации\n(идемпотентность, planned-only, порядок источников) — P3.3; паттерн посещаемости — P4.4/`jrn_attendance`;\nключ окна `sch.materialization_horizon_days` — канон §3.12 (свой не заводится); `org_rooms`/\n`org_calendar_days` — P2.1 без изменений; резолвер права — P7.2; реестр маршрутизации — P5.3.",
+        "scope": "public",
+        "check": "`make test-preflight`; `make test ARGS=\"--testsuite=Feature --filter=ClubSchedule|ClubMaterialization|ClubAttendance\"`\n— зелёный, поимённо: (1) двойной прогон материализации — снапшот `org_club_sessions` идентичен;\n(2) `held`-строка не изменена повторным прогоном, `cancelled` — тоже; (3) при\n`follow_school_calendar=true` дата `holiday` даёт 0 занятий, при `false` — занятия созданы;\n(4) для секции `school_id IS NULL` школьный календарь не применён ни при каком значении ключа;\n(5) точечное занятие (`schedule_id=NULL`) создаётся и переживает прогон; (6) перекрывающаяся\nстрока сетки отклонена (БД либо сервис — по вердикту P0.6), непересекающиеся приняты;\n(7) `unique(session_id, student_id)` — вторая отметка того же ученика на том же занятии отклонена;\n(8) отметку ставит только допущенный руководитель занятия/админ своей школы, иначе отказ;\n(9) режим `enforce` отклоняет запись при пересечении с уроком, `warn` — пишет предупреждение и\nаудит, `off` — не проверяет; недетектируемая пара даёт запись «проверка неприменима»;\n(10) `grep -rn \"jrn_\\|sch_\" Modules/Clubs/src --include=*.php | grep -v \"Journal\\\\\\\\Contracts\\|sch.materialization_horizon_days\" | wc -l`\n→ `0`; (11) школа A не видит занятия и посещаемость школы B; `bash scripts/check-carry-forward.sh`\n— GREEN.",
+        "evidence_ref": "E7"
+      }
+    ]
+  },
+  "authority": {
+    "class": "routine",
+    "granted": true,
+    "granted_by": "phases/P7/P7.4.md:P7.4",
+    "auto_allowed": [
+      "write the item's declared Files",
+      "run the item's Validation",
+      "close the item with the two-commit topology"
+    ],
+    "stop_boundaries": [
+      "tag/push/release",
+      "fleet rollout",
+      "consumer repositories",
+      "FOREMAN outward parts"
+    ],
+    "loop_budget": {
+      "audit_rounds_max": 2,
+      "same_finding_max": 2
+    },
+    "observed_rounds": 0,
+    "audit_cap_remediation": false
+  },
+  "next": {
+    "form": "run-items",
+    "carrier": "task:plan-exec 2026.08.06-EDUFY-BUILD P7.4",
+    "context": "continue-root",
+    "origin": "approved-goal",
+    "changed_by": null
+  },
+  "route": {
+    "required": {
+      "model_class": "implementation",
+      "effort": "high"
+    },
+    "actual": {
+      "model_class": "frontier",
+      "effort": "high"
+    },
+    "capabilities": []
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "path": "research/10-p7-clubs-and-sections.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E2",
+      "path": "research/10-p7-clubs-and-sections.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E3",
+      "path": "findings/P7-canon-wd2-clubs-recon.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E4",
+      "path": "phases/P3/P3.3.state.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E5",
+      "path": "inputs/database-schema.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E6",
+      "path": "phases/P4/P4.4.state.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E7",
+      "path": "`make test-preflight`; `make test ARGS=\"--testsuite=Feature --filter=ClubSchedule|ClubMaterialization|ClubAttendance\"`\n— зелёный, поимённо: (1) двойной прогон материализации — снапшот `org_club_sessions` идентичен;\n(2) `held`-строка не изменена повторным прогоном, `cancelled` — тоже; (3) при\n`follow_school_calendar=true` дата `holiday` даёт 0 занятий, при `false` — занятия созданы;\n(4) для секции `school_id IS NULL` школьный календарь не применён ни при каком значении ключа;\n(5) точечное занятие (`schedule_id=NULL`) создаётся и переживает прогон; (6) перекрывающаяся\nстрока сетки отклонена (БД либо сервис — по вердикту P0.6), непересекающиеся приняты;\n(7) `unique(session_id, student_id)` — вторая отметка того же ученика на том же занятии отклонена;\n(8) отметку ставит только допущенный руководитель занятия/админ своей школы, иначе отказ;\n(9) режим `enforce` отклоняет запись при пересечении с уроком, `warn` — пишет предупреждение и\nаудит, `off` — не проверяет; недетектируемая пара даёт запись «проверка неприменима»;\n(10) `grep -rn \"jrn_\\|sch_\" Modules/Clubs/src --include=*.php | grep -v \"Journal\\\\\\\\Contracts\\|sch.materialization_horizon_days\" | wc -l`\n→ `0`; (11) школа A не видит занятия и посещаемость школы B; `bash scripts/check-carry-forward.sh`\n— GREEN.",
+      "proof_class": "cross-checked",
+      "algorithm": "shell-command"
+    }
+  ],
+  "portability": {
+    "tier": "committed-bundle",
+    "execution_inputs": [
+      {
+        "path": "research/10-p7-clubs-and-sections.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "research/10-p7-clubs-and-sections.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "findings/P7-canon-wd2-clubs-recon.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "phases/P3/P3.3.state.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "inputs/database-schema.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "phases/P4/P4.4.state.md",
+        "kind": "committed",
+        "producer": null
+      }
+    ],
+    "provenance_only": [],
+    "privacy": {
+      "minimized": true,
+      "excluded_classes": []
+    },
+    "semantic_carrier": "task:plan-exec",
+    "provider_renderers": {
+      "claude": "/task:plan-exec 2026.08.06-EDUFY-BUILD P7.4",
+      "codex": "$ task:plan-exec 2026.08.06-EDUFY-BUILD P7.4"
+    }
+  },
+  "conflicts": [],
+  "slice": {
+    "subagent_keys": [
+      "goal",
+      "must",
+      "never",
+      "done",
+      "authority",
+      "next",
+      "route",
+      "version"
+    ],
+    "root_only_keys": [
+      "evidence",
+      "portability",
+      "conflicts"
+    ]
+  },
+  "cold_start": {
+    "plan_id": "2026.08.06-EDUFY-BUILD",
+    "item_id": "P7.4",
+    "reads": [
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6"
+    ],
+    "carrier": "task:plan-exec 2026.08.06-EDUFY-BUILD P7.4"
+  }
+}

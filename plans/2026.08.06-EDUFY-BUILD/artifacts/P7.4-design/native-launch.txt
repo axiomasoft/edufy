@@ -1,0 +1,1 @@
+codex -C /home/vostrikov/projects/edufy -m gpt-5.6-terra -c 'model_reasoning_effort="high"' -a never -s danger-full-access '$ task:plan-run 2026.08.06-EDUFY-BUILD P7.4'

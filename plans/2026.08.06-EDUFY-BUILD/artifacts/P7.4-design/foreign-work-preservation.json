@@ -1,0 +1,17 @@
+{
+  "initial_changed_untracked_files": 100,
+  "unchanged_files": 92,
+  "changed_shared_owned_plan_carriers": [
+    "plans/2026.08.06-EDUFY-BUILD/bundles/P7.4.json",
+    "plans/2026.08.06-EDUFY-BUILD/decisions/_archive.md",
+    "plans/2026.08.06-EDUFY-BUILD/decisions/_current.md",
+    "plans/2026.08.06-EDUFY-BUILD/decisions/_index.md",
+    "plans/2026.08.06-EDUFY-BUILD/handoff.md",
+    "plans/2026.08.06-EDUFY-BUILD/journal.jsonl",
+    "plans/2026.08.06-EDUFY-BUILD/open-questions.md",
+    "plans/2026.08.06-EDUFY-BUILD/status.md"
+  ],
+  "unexpected_changes": [],
+  "preimages_preserved": true,
+  "original_journal_byte_prefix_preserved": true
+}

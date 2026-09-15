@@ -1,25 +1,33 @@
-# HANDOFF — 2026-09-15 — after P16.7
+# HANDOFF — 2026-09-15 — after P7.4
 
-**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P7.3
+**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P7.4
 
 | Параметр | Значение |
 |:--|:--|
-| Batch | solo: P7.3 |
+| Batch | solo: P7.4 |
+| Model class | implementation |
 | Model | gpt-5.6-terra |
 | Thinking | high |
-| Context | continue-root |
-| Суть | FSM-06: членство в секциях. P16.7 завершён, зависимости P7.3 готовы. |
+| Capabilities | repository skills, filesystem read/write, git, isolated testing |
+| Context | cold-start-root: design-root-terminal |
+| Суть | Выполнить D248/P7.4: Contracts-ребро Clubs→Journal, typed owner lesson read/binding, школьная attendance Policy и полный учебный цикл секции с fail-closed границами. |
 
-```session-continuity-decision/v1
-{"evidence": ["batch:e70532b7b2c2c009ece315f103b7aecccb00cc26d6fc77c6c979c3d1b1bb600c", "loaded-inputs:reusable", "cold-start-cost:0", "lifecycle:scope-complete", "checkpoint:P16.7:c3ac57b:42-tests-208-assertions:independent-review-green"], "outcome": "continue-root", "reason": "authorized-scope-complete", "runnable": true, "schema_version": "session-continuity-decision/v1"}
+**Native Codex command:**
+
+```bash
+codex -C /home/vostrikov/projects/edufy -m gpt-5.6-terra -c 'model_reasoning_effort="high"' -a never -s danger-full-access '$ task:plan-run 2026.08.06-EDUFY-BUILD P7.4'
 ```
 
-**Done:** P16.7 closed-green: Notifications42/208, consumers16/147, real worker race, guarded history DDL round-trip и current parent visibility GREEN; independent review пять Major resolved. Product c3ac57b. ID/DTO ports, durable intents+source flags, separate stable driver ACK/retry, platform/historical recipient settings, delayed parent owner due_at и current policy/kinship; legacy replay/prepared digest защищены.
+```session-continuity-decision/v1
+{"evidence": ["batch:daa74f34ac0e9984e3d162c3a5059ad9167e55751bde02a260280138677709f5", "loaded-inputs:reusable", "cold-start-cost:0", "checkpoint:D248:P7.4-design:typed-boundaries-green"], "outcome": "cold-start-root", "reason": "design-root-terminal", "runnable": true, "schema_version": "session-continuity-decision/v1"}
+```
 
-**Remaining:** Рекомендация P7.3 (FSM-06 membership); P16.7 Pending Work —. Исторические пакеты 1/2 и P0–P6 не переисполнялись. Scope P16.7 complete сохраняет continue-root/authorized-scope-complete; successor только рекомендован. Routing P7.3 implementation/high; plan-run наследует текущий фактический provider route.
+**Done:** D248 принят, существующий P7.4 уточнён без нового item/реопена producers. Scope/Files/Inputs/Required Reads/Validation включают карту и Deptrac, Journal read/DTO/scoped binding, supporting Timetable read времени/effective-day, отдельную admin/director attendance Policy на существующем Identity SchoolMembershipReader. Default warn, truthful unknown/not_applicable, canLead и fail-closed сохранены. Bundle/Task contract/route/batch — artifacts/P7.4-design.
 
-**Validation:** artifacts/P16.7/verification.md, independent-review.md, normalized diagnostics и raw logs. Task write-sites allow. Pint32, carry-forward MISSING0, diff check GREEN. Global PHPStan1995 и Deptrac96/79 RED; ноль unexplained new diagnostics, семь разрешённых Contracts config-gap messages доказаны минимальным fixture и переданы P16.10/P16.12. Rules/allowlists/suppressions/baseline не менялись.
+**Remaining:** Реализовать весь P7.4 отдельным routed plan-run по текущему bundle; P7.4 Not started, продукт и его будущие tests не выполнены этим design. Dependencies P7.1–P7.3/P16.2 terminal; общей P16 не требуется. Files∩digest-inputs (карта, deptrac, owner providers, arch test) требует штатные spec→product→closure anchors. Новое ребро/порты — разрешённые deliverables P7.4; отсутствие их до исполнения не требует повторного design. Downstream P7.2→P7.4 green только для существующего make test-preflight; product coverage до реализации не доказана. Это не результат будущих P7.4 tests.
 
-**Sources of truth:** phases/P16/P16.7.md; phases/P16/P16.7.state.md; journal.jsonl; bundles/P16.7.json; bundles/P7.3.json; artifacts/P16.7. Immutable execution snapshot и product/closure byte identity сохранены. Shared journal/status/state carriers остаются в worktree: исходная чужая дельта не коммитится автоматически.
+**Sources of truth:** phases/P7/P7.4.md; decisions/D248-club-journal-attendance-boundaries.md; bundles/P7.4.json; plan.md Routing; brief/01-refinements.md; artifacts/P7.4-design. State/status/decision views только generated; journal append-only.
 
-**Open risks:** Общая P16 не завершена, global analyzer zero остаётся P16.12/P16.13/P16.16; production external drivers и HTTP/UI вне P16.7. Чужие Clubs/Platform/composer и прежние plan bookkeeping dirty изменения сохранены. Phase audit не запускался.
+**Open risks:** Старый global plan-lint/analyser RED показан отдельно, не переименован в GREEN. Собственные новые диагностики исправляются; inherited owner defects остаются P16 по D245. Unknown membership/time/coverage никогда не clear. Production moderation drivers P10 не объявляются готовыми.
+
+**Workarounds/Deferred/Open questions:** HTTP/UI и межшкольный поиск данных вне scope. Исходный dirty diff сохранён в artifacts/P7.4-design/preimages и source-anchors-before.json; чужие product/composer/migrations и прежние journal/status/decision строки не включаются в design commit. Дельта дизайна и исходный shared worktree остаются различимыми.
