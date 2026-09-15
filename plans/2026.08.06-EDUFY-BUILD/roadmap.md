@@ -51,3 +51,27 @@ producer запрещает потребление даже если state-фа�
 собственные проверку, commit и lifecycle. Исторический полный lint может сохранять
 P6 provenance errors; новые спецификации и их зависимости проверяются отдельно,
 правила линтера не ослабляются.
+
+## SKM-CODEX-01 — native launch в terminal handoff
+
+**Статус:** open · **Owner:** Swissknifeman Task Codex adapter · **Приоритет:** high.
+
+**Наблюдение (2026-09-15):** после terminal `plan-run` delivery receipt выводит
+provider-neutral `run-items: task:plan-run …` / `$ task:…`, но пользователь, явно
+запрашивающий новую сессию, должен получить копируемый native Codex launch.
+
+**Диагностика:** правило уже присутствует в установленной Codex-projection
+`task-plan-run/command.md`: при `cold-start-root: owner-requested-new-session` она
+предписывает ровно один блок `codex -C … -m … -c
+'model_reasoning_effort="…"' -a never -s danger-full-access '…'`. Расхождение не
+в отсутствии правила: terminal receipt строится provider-neutral, а финальный
+рендер не переключил lifecycle с `scope-complete/continue-root` на явный
+`owner-requested-new-session` и не применил adapter-specific rendering.
+
+**Требование исправления:** для явного owner request «новая сессия» до финального
+рендера сохранить `cold-start-root: owner-requested-new-session`, получить
+следующий Routing model/effort и печатать только native Codex command с `-C`, `-m`,
+`-c model_reasoning_effort`, `-a never`, `-s danger-full-access` и полным Task
+prompt. Добавить regression, которая отвергает provider-neutral-only final при
+explicit fresh-session request; обычный `scope-complete` без такого запроса
+сохраняет текущую рекомендацию без launch block.
