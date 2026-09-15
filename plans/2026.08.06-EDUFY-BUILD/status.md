@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-15
-inputs_sha256: 88ab9f0bbc2c723c1051d9f1e3d79ff3420ff98123bf201728256bf87db03ce6
+inputs_sha256: 4896ee586951f5eab6fa4abdc8f6dbfdaac01fb77eec51077db046e6c6d8895f
 generated_by: task plan-views status
 -->
 
@@ -31,7 +31,7 @@ generated_by: task plan-views status
 | P13 | WD-3 министерский контур `gov_` + WD-5 маркетплейс `mkt_` | 0/10 | ⬜ Not started |
 | P14 | Интерактивный AI-слой: протоколы общения уроков/курсов, real-time tutor, голос, биометрия | 0/8 | ⬜ Not started |
 | P15 | Вторая ревизия канона: свод отложенных долгов волн + сверка «реализация ↔ канон» + закрытие плана | 0/3 | ⬜ Not started |
-| P16 | Ремонты реализованного объёма после аудита 2026-09-15 | 1/16 | 🟡 In progress |
+| P16 | Ремонты реализованного объёма после аудита 2026-09-15 | 2/16 | 🟡 In progress |
 | P2 | W1 + WD-1: identity, двухзерновые членства, инвариант-слой первым | 6/6 | 🟢 Done |
 | P3 | W2: расписание `sch_` + материализация сетки | 4/4 | 🟢 Done |
 | P4 | W3: журнал/ДЗ-поток `jrn_` | 6/6 | 🟢 Done |
@@ -150,7 +150,7 @@ generated_by: task plan-views status
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
 | P16.1 | Итоговые оценки: период, область преподавателя, year/exam | 🟢 Done | 2026-09-15 |
-| P16.2 | Расписание: эффективный день и атомарная длительная замена | ⬜ Not started | — |
+| P16.2 | Расписание: эффективный день и атомарная длительная замена | 🟢 Done | 2026-09-15 |
 | P16.3 | Оценивание урока замещающим учителем | ⬜ Not started | — |
 | P16.4 | История и конкурентное назначение в подгруппы | ⬜ Not started | — |
 | P16.5 | Повторная верификация и единое распознавание ролей | ⬜ Not started | — |
@@ -472,6 +472,8 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-15 | gpt-5.6-terra/high | plan-run · in-progress · — |
 | 2026-09-15 | gpt-5.6-terra/high | plan-run · in-progress · Route receipt bound to the already-open run before terminal validation. |
 | 2026-09-15 | gpt-5.6-terra/high | plan-run · closed-green · P16.1 completed: period boundary, explicit finalization scope, and year/exam context accepted. |
+| 2026-09-15 | gpt-5.6-terra/high | plan-run · in-progress · P16.2 acceptance reconciliation started: provider-attested implementation/high route; committed repair 1cc9876 and current isolated validation are under review. |
+| 2026-09-15 | gpt-5.6-terra/high | plan-run · closed-green · P16.2: repair 1cc9876 accepted; atomic school-locked substitution, inclusive date boundary and effective-day conflicts. Timetable 48/100 GREEN; global diagnostics remain P16.12/P16.13/P16.16. write-site: pre_mutation: allow · pre_final: allow |
 
 ## Owner Gates
 
