@@ -81,7 +81,7 @@ deptrac:
     JournalContracts: ~
     Social: [SocialContracts, PlatformContracts, IdentityContracts, SchoolOrgContracts, ContingentContracts, ModerationContracts, AiCoreContracts, Framework]
     SocialContracts: ~
-    Clubs: [ClubsContracts, PlatformContracts, IdentityContracts, SchoolOrgContracts, ContingentContracts, SocialContracts, Framework]
+    Clubs: [ClubsContracts, Platform, PlatformContracts, IdentityContracts, SchoolOrgContracts, ContingentContracts, SocialContracts, FilesContracts, Framework, SchoolTenancy]
     ClubsContracts: ~
     Messenger: [MessengerContracts, PlatformContracts, IdentityContracts, ContingentContracts, ModerationContracts, SocialContracts, Framework]
     MessengerContracts: ~
@@ -95,7 +95,7 @@ deptrac:
     AnalyticsContracts: ~
     Government: [GovernmentContracts, PlatformContracts, IdentityContracts, SchoolOrgContracts, ContingentContracts, AnalyticsContracts, Framework]
     GovernmentContracts: ~
-    Notifications: [NotificationsContracts, TransferNotificationPort, PlatformContracts, Framework]
+    Notifications: [NotificationsContracts, TransferNotificationPort, PlatformContracts, ClubsContracts, Framework]
     NotificationsContracts: ~
     AuthorizationPackage: ~
     Framework: ~

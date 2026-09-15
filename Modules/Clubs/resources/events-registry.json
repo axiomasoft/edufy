@@ -1,0 +1,115 @@
+{
+    "phase": "P7",
+    "handlers": [],
+    "events": [
+        {
+            "name": "clubs.staff_verification.updated",
+            "schema_version": 1,
+            "owner_module": "Clubs",
+            "class": "Clubs\\Domain\\Events\\ClubStaffVerificationUpdated",
+            "payload_fields": [
+                {
+                    "name": "user_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "club_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "club_staff_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "verification_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "status",
+                    "type": "enum",
+                    "required": true,
+                    "values": [
+                        "submitted",
+                        "prescreen",
+                        "prescreen_hold",
+                        "in_review",
+                        "changes_requested"
+                    ]
+                }
+            ],
+            "emitters": [
+                "Clubs"
+            ],
+            "subscribers": [
+                "notify.route_event"
+            ],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
+            "name": "clubs.staff_verification.resolved",
+            "schema_version": 1,
+            "owner_module": "Clubs",
+            "class": "Clubs\\Domain\\Events\\ClubStaffVerificationResolved",
+            "payload_fields": [
+                {
+                    "name": "user_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "club_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "club_staff_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "verification_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "status",
+                    "type": "enum",
+                    "required": true,
+                    "values": [
+                        "approved",
+                        "rejected",
+                        "withdrawn"
+                    ]
+                },
+                {
+                    "name": "resolution_kind",
+                    "type": "enum",
+                    "required": true,
+                    "values": [
+                        "approved",
+                        "rejected",
+                        "revoked",
+                        "withdrawn"
+                    ]
+                }
+            ],
+            "emitters": [
+                "Clubs"
+            ],
+            "subscribers": [
+                "notify.route_event"
+            ],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        }
+    ]
+}

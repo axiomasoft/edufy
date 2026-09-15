@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'clubs.staff_verification.updated' => ['category' => 'moderation', 'audience' => 'club_vetting'],
+    'clubs.staff_verification.resolved' => ['category' => 'moderation', 'audience' => 'club_vetting'],
     'contingent.enrollment.activated' => ['category' => 'enrollment', 'audience' => 'student'],
     'journal.lesson.amended' => ['category' => 'schedule', 'audience' => 'lesson'],
     'journal.lesson.cancelled' => ['category' => 'schedule', 'audience' => 'lesson'],

@@ -38,6 +38,7 @@ final class FilesServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->scoped(abstract: Contracts\ReplaceAttachments::class, concrete: Application\ReplaceAttachmentsAction::class);
         $this->app->singleton(abstract: AttachableRegistry::class, concrete: AttachableRegistryImpl::class);
         $this->app->bind(abstract: AntivirusScanner::class, concrete: PendingByDefaultScanner::class);
         $this->app->bind(abstract: UploadFile::class, concrete: UploadFileAction::class);

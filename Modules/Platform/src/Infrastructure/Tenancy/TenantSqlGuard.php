@@ -152,6 +152,14 @@ final class TenantSqlGuard
             // different school. The reader owns the fixed, non-mutating query;
             // no general cross-school model access is granted.
             foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
+                // D246: fixed, locked ID-only club reuse; never delegates arbitrary SQL.
+                if (($frame['class'] ?? '') === 'Clubs\\Infrastructure\\Vetting\\ApprovedClubVerificationReader'
+                    && $frame['function'] === 'forApplicantOutsideClub'
+                    && $sql === 'SELECT v.id, v.club_staff_id, s.user_id, s.club_id, v.status FROM org_club_staff_verifications AS v JOIN org_club_staff AS s ON s.id = v.club_staff_id WHERE s.user_id = ? AND s.club_id <> ? AND v.status = ? ORDER BY v.id LIMIT 1 FOR UPDATE OF v'
+                    && count($bindings) === 3 && $bindings[2] === 'approved'
+                    && in_array($table, ['org_club_staff_verifications', 'org_club_staff'], true)) {
+                    continue 2;
+                }
                 if (($frame['class'] ?? '') === 'Contingent\\Infrastructure\\Vetting\\ApprovedVettingReader'
                     && ($frame['function'] ?? '') === 'forApplicantOutsideSchool'
                     && in_array($table, ['idt_staff_verifications', 'idt_school_staff'], true)) {
@@ -225,10 +233,13 @@ final class TenantSqlGuard
 
             if (! $isInsert) {
                 // Поддерживаем однозначный конъюнктивный SQL; каждое вхождение таблицы требует собственного tenant-предиката.
-                if (preg_match("/\\b(or|union|with)\\b|--|\\/\\*|'/i", $sql)) {
+                $nullableClubScope = $school !== null && $table === 'org_club_staff_verifications'
+                    && preg_match('/\("?'.preg_quote($table, '/').'"?\."?school_id"?\s*=\s*\?\s+or\s+"?'.preg_quote($table, '/').'"?\."?school_id"?\s+is\s+null\)/i', $sql);
+
+                if (! $nullableClubScope && preg_match("/\\b(or|union|with)\\b|--|\\/\\*|'/i", $sql)) {
                     throw new LogicException('Неоднозначный школьный SQL требует отдельного scoped repository.');
                 }
-                preg_match_all('/\b(?:from|join|update)\s+(?:only\s+)?(?:"?\w+"?\.)?"?'.preg_quote($table, '/').'"?(?:\s+(?:as\s+)?(?!where\b|set\b|on\b|join\b|inner\b|left\b|right\b|order\b|limit\b|for\b)"?([a-z_][a-z0-9_]*)"?)?/i', $sql, $occurrences, PREG_SET_ORDER);
+                preg_match_all('/\b(?:from|join|update)\s+(?:only\s+)?(?:"?\w+"?\.)?"?'.preg_quote($table, '/').'"?(?![a-z0-9_])(?:\s+(?:as\s+)?(?!where\b|set\b|on\b|join\b|inner\b|left\b|right\b|order\b|limit\b|for\b)"?([a-z_][a-z0-9_]*)"?)?/i', $sql, $occurrences, PREG_SET_ORDER);
                 if ($occurrences === []) {
                     throw new LogicException('Не распознан школьный SQL-носитель.');
                 }

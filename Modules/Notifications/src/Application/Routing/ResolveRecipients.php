@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Notifications\Application\Routing;
 
+use Clubs\Contracts\ClubVettingAudienceReader;
 use Identity\Contracts\ParentRelationshipReader;
 use Identity\Domain\Models\User;
 use Journal\Contracts\NotificationAudienceReader;
@@ -16,6 +17,7 @@ final readonly class ResolveRecipients
         private ParentRelationshipReader $parents,
         private NotificationAudienceReader $audience,
         private ParentVisibility $visibility,
+        private ?ClubVettingAudienceReader $clubVetting = null,
     ) {}
 
     /**
@@ -24,22 +26,25 @@ final readonly class ResolveRecipients
      */
     public function resolve(EventEnvelopeData $event, array $route): array
     {
-        if ($route['audience'] === 'user') {
-            return User::query()->whereKey($this->requiredPayload($event, 'user_id'))->get()->all();
-        }
+        if ($route['audience'] === 'club_vetting') {
+            $reader = $this->clubVetting ?? app(ClubVettingAudienceReader::class);
+            $recipientIds = $reader->recipientIds(verificationId: $this->requiredPayload($event, 'verification_id'), status: $this->requiredPayload($event, 'status'), resolutionKind: isset($event->payload['resolution_kind']) ? $this->requiredPayload($event, 'resolution_kind') : null);
+        } elseif ($route['audience'] === 'user') {
+            $recipientIds = [$this->requiredPayload($event, 'user_id')];
+        } else {
+            $studentIds = match ($route['audience']) {
+                'student' => [$this->requiredPayload($event, 'student_id')],
+                'lesson' => $this->audience->studentsForLesson(sessionId: $this->requiredPayload($event, 'session_id')),
+                'assignment' => $this->audience->studentsForAssignment(assignmentId: $this->requiredPayload($event, 'assignment_id')),
+            };
+            $recipientIds = $studentIds;
+            $entityId = isset($route['entity_field']) ? $this->requiredPayload($event, $route['entity_field']) : null;
 
-        $studentIds = match ($route['audience']) {
-            'student' => [$this->requiredPayload($event, 'student_id')],
-            'lesson' => $this->audience->studentsForLesson(sessionId: $this->requiredPayload($event, 'session_id')),
-            'assignment' => $this->audience->studentsForAssignment(assignmentId: $this->requiredPayload($event, 'assignment_id')),
-        };
-        $recipientIds = $studentIds;
-        $entityId = isset($route['entity_field']) ? $this->requiredPayload($event, $route['entity_field']) : null;
-
-        foreach ($this->parents->parentsForStudents(studentIds: $studentIds) as $parentIds) {
-            foreach ($parentIds as $parentId) {
-                if ($this->isVisibleToParent(route: $route, entityId: $entityId, parentId: $parentId, event: $event)) {
-                    $recipientIds[] = $parentId;
+            foreach ($this->parents->parentsForStudents(studentIds: $studentIds) as $parentIds) {
+                foreach ($parentIds as $parentId) {
+                    if ($this->isVisibleToParent(route: $route, entityId: $entityId, parentId: $parentId, event: $event)) {
+                        $recipientIds[] = $parentId;
+                    }
                 }
             }
         }
@@ -52,7 +57,7 @@ final readonly class ResolveRecipients
      */
     public function potentialParentIds(EventEnvelopeData $event, array $route): array
     {
-        if ($route['audience'] === 'user') {
+        if (in_array($route['audience'], ['user', 'club_vetting'], true)) {
             return [];
         }
         $studentIds = match ($route['audience']) {

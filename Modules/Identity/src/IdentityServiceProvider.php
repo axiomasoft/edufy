@@ -37,6 +37,7 @@ final class IdentityServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->scoped(abstract: Contracts\PlatformModerationReader::class, concrete: Infrastructure\Authorization\DenyByDefaultPlatformModerationReader::class);
         $this->app->scoped(AccountRetentionClock::class, AccountRetentionClockReader::class);
         $this->app->bind(abstract: ParentRelationshipReader::class, concrete: Infrastructure\ParentRelationshipReader::class);
         $this->app->bind(abstract: AccountReader::class, concrete: AccountEloquentReader::class);

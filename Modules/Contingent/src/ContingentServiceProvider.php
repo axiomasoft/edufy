@@ -74,6 +74,8 @@ final class ContingentServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->scoped(abstract: Contracts\TeachingSanctionReader::class, concrete: Infrastructure\Ports\DenyByDefaultTeachingSanctionReader::class);
+        $this->app->scoped(abstract: Contracts\ApprovedStaffVerificationReader::class, concrete: Infrastructure\Vetting\ApprovedStaffVerificationReaderImpl::class);
         $this->app->bind(abstract: JournalStudentReader::class, concrete: Infrastructure\JournalStudentReader::class);
         $this->app->bind(abstract: ActiveStudentRoster::class, concrete: ActiveStudentRosterEloquentReader::class);
         $this->app->bind(abstract: EnrollmentService::class, concrete: EnrollmentWriter::class);

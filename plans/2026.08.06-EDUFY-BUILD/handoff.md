@@ -1,31 +1,25 @@
 # HANDOFF — 2026-09-15 — after P7.2
 
-**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P7.2
+**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P16.7
 
 | Параметр | Значение |
 |:--|:--|
-| Batch | solo: P7.2 |
+| Batch | solo: P16.7 |
 | Model | gpt-5.6-sol |
 | Thinking | high |
-| Context | cold-start-root: design-root-terminal |
-| Суть | Реализовать согласованный D246 контракт FSM-22: посекционный допуск, независимое членство, явные Contracts, события и deny-by-default. |
+| Context | continue-root |
+| Суть | P7.2 завершён; P7.3 зависит от незавершённого P16.7. Продолжение сохраняет текущую сессию. |
 
 ```session-continuity-decision/v1
-{"evidence": ["batch:42499270ccfd5ced08fb25054a926288e8d341d9e0e6259b8718ca92139e0743", "loaded-inputs:reusable", "cold-start-cost:0", "checkpoint:D246:P7.2-design:contract-graph-green"], "outcome": "cold-start-root", "reason": "design-root-terminal", "runnable": true, "schema_version": "session-continuity-decision/v1"}
+{"evidence": ["batch:42499270ccfd5ced08fb25054a926288e8d341d9e0e6259b8718ca92139e0743", "loaded-inputs:reusable", "cold-start-cost:0", "lifecycle:scope-complete", "checkpoint:P7.2:acceptance-green:73-tests:own-review-green"], "outcome": "continue-root", "reason": "authorized-scope-complete", "runnable": true, "schema_version": "session-continuity-decision/v1"}
 ```
 
-**Done:** Завершён только design repair D246: P7.2, FSM-22, schema/инв.129 и DAG согласованы; P7.5 различает member facts/pointer/capability, P10.4 принимает production-драйверы новых портов. P7.2 остаётся Not started. P7.1/P16.5 сохраняют GREEN; их продуктовые изменения уже были в рабочем дереве до design.
+**Done:** P7.2 реализован и closed-green в исходной сессии: carrier/partial unique/composite pointer FK, 14 рёбер FSM-22, обязательный own approved ClubLeadership, отдельный moderator revoke, owner/default-deny Contracts, atomic/private Files replacement, точные v1 events и club_vetting audience. Пять Major собственного ревью исправлены и независимо перепроверены. 69 Feature tests / 385 assertions и 4 Arch tests / 127 assertions GREEN; реальные двухпроцессные барьеры, committed relay/inbox duplicates, оба negative rituals и apply→rollback→apply GREEN.
 
-**Remaining:** Выполнить P7.2 по обновлённому bundle с новым owner invocation и свежим route/capability evidence. Реальные санкции, prescreen и platform moderator drivers — P10.4; до них обычный approve и fast-track не доступны production при false/empty binding. Изолированные test doubles доказывают configured branch, а не готовность внешнего провайдера. P16.7/остальной P16 не становится общим gate.
+**Remaining:** Рекомендация — восстановить текущий P16.7 до GREEN, затем P7.3 сможет потреблять ClubLeadership. P7.2 не имеет Pending Work. Production sanction/prescreen/platform-moderation drivers остаются P10.4; default TeachingSanctionReader false и PlatformModerationReader false/empty намеренно не выдают approved. Test doubles не объявляют production readiness. Исходные чужие P7.1/P16 dirty изменения сохранены.
 
-**Validation:** Bundle compiled; Task pre_mutation allow; evidence graph valid; solo batch ALLOW; JSON module DAG valid; carry-forward GREEN (MISSING 0). Общий plan-lint сохраняет семь старых closure-code ошибок P16.1/P16.2/P16.8/P6.2/P6.3/P6.6/P6.7 и три старых предупреждения; новых диагностик P7.2 нет. Продуктовые тесты в design не запускались.
+**Validation:** artifacts/P7.2-execution/validation.md и exact logs. Оба task write-sites allow; current route/capability receipt attested, context telemetry unavailable, typed lifecycle scope-complete → continue-root/authorized-scope-complete. Общие Feature discovery commands дают все assertions GREEN, exit 1 из двух чужих loadwarnings; equivalent explicit-path final run exit 0. Scoped Pint GREEN; PHPStan zero new diagnostics (17 vs baseline 18); deptrac no new vetting edge; carry-forward MISSING 0. Shared journal/status/own-state projections сохранены вне product staging из-за исходной чужой ownership/digest boundary; собственного phase audit нет.
 
-**Sources of truth:** decisions/D246-club-vetting-contract.md; phases/P7/P7.2.md; bundles/P7.2.json; FSM-22; inputs/database-schema.md §3.15/инв.129; docs/03_Dev/design/19_MODULE_MAP.md; artifacts/P7.2-design; journal.jsonl.
+**Sources of truth:** decisions/D246-club-vetting-contract.md; phases/P7/P7.2.md; phases/P7/P7.2.state.md; bundles/P7.2.json; fresh bundles/P16.7.json; journal.jsonl; artifacts/P7.2-execution.
 
-**Open risks:** Допуск к данным детей требует полного own-item review и негативных проверок. До P10.4 нет production moderator capability/actor IDs и sanction approval binding. Старый глобальный lint baseline не исправлен этим design.
-
-**Native Codex launch:**
-
-```bash
-codex -C /home/vostrikov/projects/edufy -m gpt-5.6-sol -c 'model_reasoning_effort="high"' -a never -s danger-full-access '$ task:plan-run 2026.08.06-EDUFY-BUILD P7.2'
-```
+**Open risks:** До P10.4 production approval/moderator bindings default-deny. Старые глобальные lint/PHPStan/deptrac diagnostics перечислены в validation.md; проверенные изменения P7.2 не добавили runtime grant/bypass или незакрытую Major-находку.

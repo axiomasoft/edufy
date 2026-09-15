@@ -10,8 +10,17 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Platform\Domain\Models\BelongsToSchool;
 
+/**
+ * @property string $id
+ * @property string $user_id
+ * @property string $club_id
+ * @property string|null $school_id
+ * @property string|null $verification_id
+ * @property bool $is_active
+ */
 #[Table(name: 'org_club_staff')]
 final class ClubStaff extends Model
 {
@@ -20,4 +29,10 @@ final class ClubStaff extends Model
     protected $guarded = [];
     protected function casts(): array { return ['role' => ClubStaffRole::class, 'started_at' => 'immutable_date', 'ended_at' => 'immutable_date', 'is_active' => 'boolean']; }
     protected static function newFactory(): ClubStaffFactory { return ClubStaffFactory::new(); }
+
+    /** @return BelongsTo<ClubStaffVerification, $this> */
+    public function verification(): BelongsTo
+    {
+        return $this->belongsTo(related: ClubStaffVerification::class, foreignKey: 'verification_id');
+    }
 }
