@@ -11,6 +11,8 @@ use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StaffVerification;
 use Contingent\Infrastructure\Vetting\ApprovedVettingReader;
 use Files\Contracts\AttachFile;
+use Files\Domain\Models\File;
+use Illuminate\Support\Facades\DB;
 use LogicException;
 use Platform\Contracts\EventBus;
 use Platform\Contracts\EventRegistry;
@@ -110,11 +112,41 @@ final readonly class VettingProcessHandler implements VettingProcess
     /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
     public function notes(array $subject, array $payload): void
     {
-        StaffVerification::query()->whereKey($subject['id'])->update(['review_notes' => $this->notesFrom($payload)]);
+        $updates = ['review_notes' => $this->notesFrom($payload)];
+        if (is_string($payload['content_out'] ?? null)) {
+            $updates['prescreen_content'] = $payload['content_out'];
+        }
+
+        StaffVerification::query()->whereKey($subject['id'])->update($updates);
     }
 
     /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
-    public function noop(array $subject, array $payload): void {}
+    public function resubmit(array $subject, array $payload): void
+    {
+        $documents = $payload['documents'] ?? null;
+        if ($documents !== null && ! is_array($documents)) {
+            throw new LogicException('Документы повторной подачи должны быть массивом.');
+        }
+        $fileIds = $payload['document_file_ids'] ?? [];
+        if (! is_array($fileIds) || array_filter($fileIds, fn (mixed $fileId): bool => ! is_string($fileId)) !== []) {
+            throw new LogicException('Идентификаторы вложений повторной подачи должны быть строками.');
+        }
+
+        DB::transaction(function () use ($subject, $documents, $fileIds): void {
+            $verificationId = $subject['id'];
+            $updates = ['request_id' => null, 'case_id' => null, 'prescreen_content' => null];
+            if ($documents !== null) {
+                $updates['documents'] = $documents;
+            }
+            StaffVerification::query()->whereKey($verificationId)->update($updates);
+
+            File::query()->where('attachable_type', StaffVerification::class)->where('attachable_id', $verificationId)
+                ->update(['attachable_type' => null, 'attachable_id' => null]);
+            foreach (array_values(array_unique($fileIds)) as $fileId) {
+                $this->files->attach(fileId: $fileId, attachableType: StaffVerification::class, attachableId: $verificationId);
+            }
+        });
+    }
 
     /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
     public function approve(array $subject, array $payload): void

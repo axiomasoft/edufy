@@ -51,4 +51,14 @@ final readonly class SchoolMembershipEloquentReader implements SchoolMembershipR
 
         return new SchoolMembershipData(student: $student, parent: $parent, positions: $positions, homeroomClassIds: $teacherIds === [] ? [] : $this->classes->forStaff($teacherIds));
     }
+
+    public function activeStaffUserIds(): array
+    {
+        return SchoolStaff::query()
+            ->where(column: 'school_id', operator: '=', value: $this->tenant->schoolId())
+            ->where(column: 'is_active', operator: '=', value: true)
+            ->orderBy('user_id')
+            ->pluck('user_id')
+            ->all();
+    }
 }

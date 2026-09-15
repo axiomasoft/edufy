@@ -3,6 +3,7 @@
 namespace Identity;
 
 use AzGuard\Contracts\PermissionLayer;
+use AzGuard\Registry\Contracts\PermissionCatalog;
 use Identity\Application\Authorization\ExplicitSchoolContextResolver;
 use Identity\Application\Consents\AppendOnlyConsentService;
 use Identity\Application\Consents\ParentOrEligibleStudentConsentAuthorizer;
@@ -49,6 +50,13 @@ final class IdentityServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Панельные providers регистрируются пакетом AzGuard во время boot. К этому
+        // моменту каталог мог быть лениво резолвлен без их builders; пересобираем
+        // его после завершения boot всех providers, до обработки первого запроса.
+        $this->app->booted(function (): void {
+            $this->app->forgetInstance(PermissionCatalog::class);
+        });
+
         $this->app->make(DataLifecycleRegistry::class)->registerErasure(contour: 'identity', handler: IdentityErasureHandler::class, models: [AuthSession::class, PasswordResetToken::class, User::class, Consent::class, ParentLink::class], retentionBasis: 'DP-08 §2.3: каркас учётной записи и доказательства явной заявки на удаление.');
 
         $this->app->make(SettingsScopeRegistrar::class)->registerScope(level: 'user', authorize: function (?string $id, ?string $schoolId, bool $platform): bool {

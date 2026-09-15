@@ -10,7 +10,7 @@ interface PrescreenPort
      * Invokes sockit.moderation.prescreen v1.2.
      *
      * @param  array<string, mixed>  $verification
-     * @return array{verdict?: 'allow'|'hold'|'reject', request_id?: string, case_id?: string, reasons?: list<string>, unconfigured?: bool}
+     * @return array{verdict?: 'allow'|'hold'|'reject', request_id?: string, case_id?: string, content_out?: string, reasons?: list<string>, unconfigured?: bool}
      */
     public function start(array $verification): array;
 }

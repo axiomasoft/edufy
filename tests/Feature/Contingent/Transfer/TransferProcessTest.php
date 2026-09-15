@@ -78,6 +78,20 @@ it('Transfer AC-1 and AC-4 preserves two school episodes until completion and pu
     app(TenantContext::class)->runForSchool(schoolId: $c['school']->id, operation: fn () => expect([SchoolEnrollment::query()->findOrFail($parallel->enrollmentId)->getRawOriginal(), StudentEnrollment::query()->findOrFail($parallel->classEnrollmentId)->getRawOriginal()])->toBe($before));
 });
 
+it('notifies normalized mixed-case administrator memberships', function (): void {
+    ['b' => $b, 'id' => $id] = transferFixture();
+    $administrator = User::factory()->create();
+
+    app(TenantContext::class)->runForSchool(schoolId: $b['school']->id, operation: function () use ($b, $id, $administrator): void {
+        SchoolStaff::factory()->create(['school_id' => $b['school']->id, 'user_id' => $administrator->id, 'position' => 'Admin', 'is_active' => true]);
+        $process = app(TransferProcess::class);
+        $process->fire(edge: 'transfer.accept', transferId: $id, payload: [], actorId: $b['actor']->id);
+        $process->fire(edge: 'transfer.complete', transferId: $id, payload: [], actorId: $b['actor']->id);
+
+        expect(Notification::query()->where('notifiable_id', $administrator->id)->get()->contains(fn (Notification $notification): bool => $notification->data['edge'] === 'transfer.complete'))->toBeTrue();
+    });
+});
+
 it('Transfer AC-2 rejects donor acceptance and records the denied attempt', function (): void {
     ['a' => $a, 'b' => $b, 'id' => $id] = transferFixture();
     app(TenantContext::class)->runForSchool(schoolId: $b['school']->id, operation: function () use ($a, $id): void {

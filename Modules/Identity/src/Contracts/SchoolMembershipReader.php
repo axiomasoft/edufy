@@ -10,4 +10,7 @@ interface SchoolMembershipReader
     public function schoolIds(string $userId): array;
 
     public function inSchool(string $userId, string $schoolId): SchoolMembershipData;
+
+    /** @return list<string> Active staff account IDs in the current explicit school context. */
+    public function activeStaffUserIds(): array;
 }

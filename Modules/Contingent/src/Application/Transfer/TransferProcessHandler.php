@@ -13,10 +13,11 @@ use Contingent\Domain\Events\TransferCompleted;
 use Contingent\Domain\Fsm\Guards\TransferGuard;
 use Contingent\Domain\Models\EnrollmentLeave;
 use Contingent\Domain\Models\EnrollmentOrder;
-use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
 use Contingent\Domain\Models\StudentTransfer;
 use DateTimeImmutable;
+use Identity\Contracts\SchoolPermissionReader;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
@@ -41,6 +42,7 @@ final readonly class TransferProcessHandler implements TransferProcess
         private EventRegistry $registry,
         private TransferNotifier $notifications,
         private AuditPort $audit,
+        private Container $container,
     ) {}
 
     public function initiate(array $payload, string $actorId): string
@@ -207,7 +209,7 @@ final readonly class TransferProcessHandler implements TransferProcess
         foreach (array_unique(array_filter($schools)) as $school) {
             /** @var list<string> $ids */
             $ids = $this->tenant->runForSchool(schoolId: $school, operation: function () use ($school, $payload, $notified): array {
-                $ids = array_values(array_diff(array_map($this->requiredId(...), SchoolStaff::query()->where(column: 'is_active', operator: '=', value: true)->whereIn(column: 'position', values: ['admin', 'secretary'])->pluck('user_id')->all()), $notified));
+                $ids = array_values(array_diff($this->permissions()->actorIdsFor(permission: 'app.contingent.transfer.notify'), $notified));
                 $this->notifications->notifyRecipients(userIds: $ids, payload: $payload, schoolId: $school);
 
                 return $ids;
@@ -217,6 +219,12 @@ final readonly class TransferProcessHandler implements TransferProcess
         if ($includeInitiator && ! in_array($subject['initiated_by'], $notified, true)) {
             $this->notifications->notifyRecipients(userIds: [$subject['initiated_by']], payload: $payload, schoolId: $this->requiredId($this->tenant->schoolId()));
         }
+    }
+
+    private function permissions(): SchoolPermissionReader
+    {
+        /** @var SchoolPermissionReader */
+        return $this->container->make(SchoolPermissionReader::class);
     }
 
     private function requiredId(mixed $value): string

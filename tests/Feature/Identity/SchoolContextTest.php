@@ -81,6 +81,19 @@ it('derives parent, staff, both enrollment grains and entity homeroom roles per 
     expect($resolver->availableSchools($parent->id))->toEqualCanonicalizing($this->schools);
     app(TenantContext::class)->runForSchool(schoolId: $this->schools[1], operation: fn () => expect(app(MembershipRoleSource::class)->roles($teacher->id))->toBe([]));
 });
+it('resolves catalogued membership permissions in an explicit school context', function (): void {
+    $admin = User::factory()->create();
+    app(TenantContext::class)->runForSchool(schoolId: $this->schools[0], operation: fn () => SchoolStaff::factory()->create([
+        'school_id' => $this->schools[0],
+        'user_id' => $admin->id,
+        'position' => 'Admin',
+    ]));
+
+    app(SchoolContextResolver::class)->runForSchool(userId: $admin->id, schoolId: $this->schools[0], operation: function () use ($admin): void {
+        expect(app(PermissionResolverInterface::class)->forUser(user: $admin, panelId: 'app')->keys())
+            ->toContain('app.contingent.documents.read', 'app.contingent.vetting.review', 'app.contingent.transfer.manage', 'app.contingent.transfer.complete', 'app.contingent.transfer.notify');
+    });
+});
 it('restores tenant, role and permission state across A then exception then B then no context', function (): void {
     $resolver = app(SchoolContextResolver::class);
     $permissions = app(PermissionResolverInterface::class);

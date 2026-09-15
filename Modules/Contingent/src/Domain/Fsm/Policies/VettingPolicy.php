@@ -6,9 +6,13 @@ namespace Contingent\Domain\Fsm\Policies;
 
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StaffVerification;
+use Identity\Contracts\SchoolPermissionReader;
+use Illuminate\Contracts\Container\Container;
 
 final readonly class VettingPolicy
 {
+    public function __construct(private Container $container) {}
+
     /** @param array<string, mixed> $payload */
     public function applicant(?string $actorId, array $payload): bool
     {
@@ -31,12 +35,19 @@ final readonly class VettingPolicy
     /** @param array<string, mixed> $subject */
     public function reviewer(?string $actorId, array $subject): bool
     {
-        return $actorId !== null && SchoolStaff::query()->where('user_id', $actorId)->where('school_id', $subject['school_id'] ?? null)->where('is_active', true)->whereIn('position', ['Admin', 'Director'])->exists();
+        return $actorId !== null
+            && in_array($actorId, $this->permissions()->actorIdsFor(permission: 'app.contingent.vetting.review'), true);
     }
 
     /** @param array<string, mixed> $subject */
     public function system(?string $actorId, array $subject): bool
     {
         return $actorId === null || $actorId === 'system';
+    }
+
+    private function permissions(): SchoolPermissionReader
+    {
+        /** @var SchoolPermissionReader */
+        return $this->container->make(SchoolPermissionReader::class);
     }
 }

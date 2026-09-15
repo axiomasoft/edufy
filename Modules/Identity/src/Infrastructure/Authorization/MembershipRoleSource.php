@@ -32,7 +32,7 @@ final readonly class MembershipRoleSource
         }
         foreach ($facts->positions as $position) {
             $role = match ($position) {
-                'teacher' => TeacherRole::class, 'admin' => SchoolAdminRole::class, 'director' => DirectorRole::class, 'methodist' => MethodistRole::class, default => null
+                'teacher' => TeacherRole::class, 'admin' => SchoolAdminRole::class, 'director' => DirectorRole::class, 'methodist' => MethodistRole::class, 'secretary' => SecretaryRole::class, default => null
             };
             if ($role !== null) {
                 $roles[] = $role;
@@ -40,5 +40,11 @@ final readonly class MembershipRoleSource
         }
 
         return array_values(array_unique($roles));
+    }
+
+    /** @return list<string> */
+    public function activeStaffUserIds(): array
+    {
+        return $this->memberships->activeStaffUserIds();
     }
 }

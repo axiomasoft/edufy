@@ -2,16 +2,20 @@
 
 declare(strict_types=1);
 
+use Contingent\Contracts\PrescreenPort;
 use Contingent\Contracts\SanctionGate;
 use Contingent\Contracts\VettingProcess;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StaffVerification;
 use Files\Domain\Models\File;
+use Identity\Contracts\SchoolContextResolver;
+use Identity\Contracts\SchoolPermissionReader;
 use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Artisan;
 use Platform\Contracts\SettingsPort;
 use Platform\Contracts\TenantContext;
+use SchoolOrg\Contracts\ScheduleSource;
 use SchoolOrg\Domain\Models\School;
 
 it('keeps an applicant inactive until a school reviewer approves the vetting record', function (): void {
@@ -20,7 +24,7 @@ it('keeps an applicant inactive until a school reviewer approves the vetting rec
     $reviewer = User::factory()->create()->id;
 
     app(TenantContext::class)->runForSchool(schoolId: $school, operation: function () use ($school, $applicant, $reviewer): void {
-        SchoolStaff::factory()->create(['school_id' => $school, 'user_id' => $reviewer, 'position' => 'Admin', 'is_active' => true]);
+        SchoolStaff::factory()->create(['school_id' => $school, 'user_id' => $reviewer, 'position' => 'admin', 'is_active' => true]);
         $vetting = app(VettingProcess::class);
         $id = $vetting->submit(payload: ['school_id' => $school, 'user_id' => $applicant, 'documents' => []], actorId: $applicant);
 
@@ -33,7 +37,10 @@ it('keeps an applicant inactive until a school reviewer approves the vetting rec
         expect(fn () => $vetting->fire(edge: 'vetting.approve', verificationId: $id, payload: [], actorId: $applicant))
             ->toThrow(LogicException::class, 'Policy отклонила переход.');
         expect(SchoolStaff::query()->where('user_id', $applicant)->where('school_id', $school)->value('is_active'))->toBeFalse();
-        $vetting->fire(edge: 'vetting.approve', verificationId: $id, payload: [], actorId: $reviewer);
+        app(SchoolContextResolver::class)->runForSchool(userId: $reviewer, schoolId: $school, operation: function () use ($reviewer, $vetting, $id): void {
+            expect(app(SchoolPermissionReader::class)->actorIdsFor(permission: 'app.contingent.vetting.review'))->toContain($reviewer);
+            $vetting->fire(edge: 'vetting.approve', verificationId: $id, payload: [], actorId: $reviewer);
+        });
 
         expect(StaffVerification::query()->findOrFail($id)->status->value)->toBe('approved')
             ->and(SchoolStaff::query()->where('user_id', $applicant)->where('school_id', $school)->value('is_active'))->toBeTrue();
@@ -194,6 +201,45 @@ it('expires a prescreen hold into review without approving the applicant', funct
     });
 });
 
+it('clears the school context when the all-schools expiry job fails', function (): void {
+    $school = School::factory()->create()->id;
+    $applicant = User::factory()->create()->id;
+
+    app(TenantContext::class)->runForSchool(schoolId: $school, operation: function () use ($school, $applicant): void {
+        $vetting = app(VettingProcess::class);
+        $id = $vetting->submit(payload: ['school_id' => $school, 'user_id' => $applicant], actorId: $applicant);
+        $vetting->fire(edge: 'vetting.start_prescreen', verificationId: $id, payload: [], actorId: null);
+        $vetting->fire(edge: 'vetting.prescreen_hold', verificationId: $id, payload: ['verdict' => 'hold', 'case_id' => 'failed-case'], actorId: null);
+        StaffVerification::query()->whereKey($id)->update(['updated_at' => now()->subMinutes(61)]);
+    });
+
+    $tenant = app(TenantContext::class);
+    $defaultSource = app(ScheduleSource::class);
+    $defaultSettings = app(SettingsPort::class);
+    $source = Mockery::mock(ScheduleSource::class);
+    $source->shouldReceive('activeSchoolIds')->once()->with(null, 100)->andReturn([$school]);
+    $settings = Mockery::mock(SettingsPort::class);
+    $settings->shouldReceive('resolve')->times(3)->andReturnUsing(function () use ($tenant, $school): never {
+        expect($tenant->schoolId())->toBe($school);
+        throw new RuntimeException('expiry failure fixture');
+    });
+    app()->instance(ScheduleSource::class, $source);
+    app()->instance(SettingsPort::class, $settings);
+
+    try {
+        try {
+            Artisan::call('contingent:expire-prescreen-holds-all');
+        } catch (RuntimeException) {
+            // Artisan может вернуть код ошибки либо пробросить исключение; в обоих
+            // случаях finally tenant context обязан быть очищен.
+        }
+        expect(fn () => $tenant->schoolId())->toThrow(LogicException::class);
+    } finally {
+        app()->instance(ScheduleSource::class, $defaultSource);
+        app()->instance(SettingsPort::class, $defaultSettings);
+    }
+});
+
 it('attaches submitted document scans to the verification morph target', function (): void {
     $school = School::factory()->create()->id;
     $applicant = User::factory()->create()->id;
@@ -204,5 +250,55 @@ it('attaches submitted document scans to the verification morph target', functio
 
         expect($file->fresh()->attachable_type)->toBe(StaffVerification::class)
             ->and($file->fresh()->attachable_id)->toBe($id);
+    });
+});
+
+it('resubmits only corrected materials, clears an old prescreen correlation, and stores redacted content', function (): void {
+    $school = School::factory()->create()->id;
+    $applicant = User::factory()->create()->id;
+
+    app(TenantContext::class)->runForSchool(schoolId: $school, operation: function () use ($school, $applicant): void {
+        $oldFile = File::factory()->create(['school_id' => $school, 'uploaded_by' => $applicant]);
+        $newFile = File::factory()->create(['school_id' => $school, 'uploaded_by' => $applicant]);
+        $vetting = app(VettingProcess::class);
+        $id = $vetting->submit(payload: ['school_id' => $school, 'user_id' => $applicant, 'documents' => ['profile' => 'original sensitive text'], 'document_file_ids' => [$oldFile->id]], actorId: $applicant);
+        $vetting->fire(edge: 'vetting.start_prescreen', verificationId: $id, payload: [], actorId: null);
+        $vetting->fire(edge: 'vetting.prescreen_hold', verificationId: $id, payload: ['verdict' => 'hold', 'case_id' => 'old-case'], actorId: null);
+        $vetting->applyModerationResolution(verificationId: $id, resolution: ['verdict' => 'reject', 'case_id' => 'old-case']);
+
+        $vetting->fire(edge: 'vetting.resubmit', verificationId: $id, payload: ['documents' => ['profile' => 'corrected text'], 'document_file_ids' => [$newFile->id]], actorId: $applicant);
+
+        expect(StaffVerification::query()->findOrFail($id)->documents)->toBe(['profile' => 'corrected text'])
+            ->and(StaffVerification::query()->findOrFail($id)->case_id)->toBeNull()
+            ->and(StaffVerification::query()->findOrFail($id)->request_id)->toBeNull()
+            ->and($oldFile->fresh()->attachable_id)->toBeNull()
+            ->and($newFile->fresh()->attachable_id)->toBe($id);
+
+        $port = new class implements PrescreenPort
+        {
+            /** @var array<string, mixed> */
+            public array $verification = [];
+
+            public function start(array $verification): array
+            {
+                $this->verification = $verification;
+
+                return ['verdict' => 'allow', 'request_id' => 'new-request', 'content_out' => 'corrected [redacted] text'];
+            }
+        };
+        $defaultPort = app(PrescreenPort::class);
+        app()->instance(PrescreenPort::class, $port);
+
+        try {
+            $vetting = app(VettingProcess::class);
+            expect($vetting->startPrescreen(verificationId: $id))->toBe('in_review')
+                ->and($port->verification['documents'])->toBe(['profile' => 'corrected text'])
+                ->and(StaffVerification::query()->findOrFail($id)->prescreen_content)->toBe('corrected [redacted] text');
+            expect(fn () => $vetting->applyModerationResolution(verificationId: $id, resolution: ['verdict' => 'allow', 'case_id' => 'old-case']))
+                ->toThrow(LogicException::class);
+            expect(StaffVerification::query()->findOrFail($id)->status->value)->toBe('in_review');
+        } finally {
+            app()->instance(PrescreenPort::class, $defaultPort);
+        }
     });
 });

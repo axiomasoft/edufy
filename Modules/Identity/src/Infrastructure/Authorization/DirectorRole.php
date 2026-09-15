@@ -11,6 +11,6 @@ final class DirectorRole extends BaseRole
     /** Каталог permissions добавляют доменные волны; wildcard запрещён. */
     public function permissions(): array
     {
-        return ['app.contingent.documents.read'];
+        return ['app.contingent.documents.read', 'app.contingent.vetting.review'];
     }
 }

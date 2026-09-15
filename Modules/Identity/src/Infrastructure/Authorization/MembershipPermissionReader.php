@@ -7,6 +7,7 @@ namespace Identity\Infrastructure\Authorization;
 use AzGuard\Contracts\PermissionResolverInterface;
 use Identity\Contracts\SchoolPermissionReader;
 use Identity\Domain\Models\User;
+use LogicException;
 use Platform\Contracts\TenantContext;
 
 final readonly class MembershipPermissionReader implements SchoolPermissionReader
@@ -19,7 +20,7 @@ final readonly class MembershipPermissionReader implements SchoolPermissionReade
 
     public function roleFor(string $actorId, string $permission): ?string
     {
-        if ($this->tenant->schoolId() === null || ! str_starts_with($permission, 'app.')) {
+        if (! $this->hasSchoolContext() || ! str_starts_with($permission, 'app.')) {
             return null;
         }
         $user = User::query()->find($actorId);
@@ -35,5 +36,38 @@ final readonly class MembershipPermissionReader implements SchoolPermissionReade
         }
 
         return null;
+    }
+
+    public function actorIdsFor(string $permission): array
+    {
+        if (! $this->hasSchoolContext() || ! str_starts_with($permission, 'app.')) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            $this->roles->activeStaffUserIds(),
+            fn (string $actorId): bool => $this->roleForMembership($actorId, $permission) !== null,
+        ));
+    }
+
+    private function roleForMembership(string $actorId, string $permission): ?string
+    {
+        foreach ($this->roles->roles($actorId) as $roleClass) {
+            $role = new $roleClass;
+            if (in_array($permission, $role->permissions(), true)) {
+                return $role->getName();
+            }
+        }
+
+        return null;
+    }
+
+    private function hasSchoolContext(): bool
+    {
+        try {
+            return $this->tenant->schoolId() !== null;
+        } catch (LogicException) {
+            return false;
+        }
     }
 }
