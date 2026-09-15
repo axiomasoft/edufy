@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Files;
 
+use Files\Application\ArchiveAttachmentsAction;
 use Files\Application\AttachFileAction;
 use Files\Application\HoldAction;
 use Files\Application\PublishFileAction;
@@ -11,6 +12,7 @@ use Files\Application\ReleaseHoldAction;
 use Files\Application\ResolveDownloadAction;
 use Files\Application\UploadFileAction;
 use Files\Contracts\AntivirusScanner;
+use Files\Contracts\ArchiveAttachments;
 use Files\Contracts\AttachableRegistry;
 use Files\Contracts\AttachFile;
 use Files\Contracts\HasAttachment;
@@ -40,6 +42,7 @@ final class FilesServiceProvider extends ServiceProvider
         $this->app->bind(abstract: AntivirusScanner::class, concrete: PendingByDefaultScanner::class);
         $this->app->bind(abstract: UploadFile::class, concrete: UploadFileAction::class);
         $this->app->bind(abstract: AttachFile::class, concrete: AttachFileAction::class);
+        $this->app->bind(abstract: ArchiveAttachments::class, concrete: ArchiveAttachmentsAction::class);
         $this->app->bind(abstract: ResolveDownload::class, concrete: ResolveDownloadAction::class);
         $this->app->bind(abstract: PublishFile::class, concrete: PublishFileAction::class);
         $this->app->bind(abstract: Hold::class, concrete: HoldAction::class);

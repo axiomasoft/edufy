@@ -12,6 +12,7 @@ use Journal\Application\Disputes\MarkDisputeWriter;
 use Journal\Application\Finalization\FinalizeTermAction;
 use Journal\Application\Homework\IssueAssignmentAction;
 use Journal\Application\Homework\RequestAiCheckAction;
+use Journal\Application\Homework\SubmissionAttachmentArchivePolicy;
 use Journal\Application\Homework\SubmitAction;
 use Journal\Application\Homework\UnavailableAiCheckPort;
 use Journal\Application\Lesson\ConductLessonAction;
@@ -78,7 +79,7 @@ final class JournalServiceProvider extends ServiceProvider
         $this->app->make(DataLifecycleRegistry::class)->registerErasure(contour: 'jrn_archive', handler: JournalRetainHandler::class, models: [Mark::class, Attendance::class, AbsenceEpisode::class, AttendanceEpisodeEffect::class, BehaviorNote::class, MarkDispute::class, Submission::class, Assignment::class, ClassSession::class, AcademicDebt::class, AcademicDebtAttempt::class, GiaAdmission::class, GiaResult::class], retentionBasis: 'DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён.');
 
         $attachments = $this->app->make(AttachableRegistry::class);
-        $attachments->register(attachableType: Submission::class, visibility: $this->app->make(JournalAttachmentVisibility::class));
+        $attachments->register(attachableType: Submission::class, visibility: $this->app->make(JournalAttachmentVisibility::class), archivePolicy: $this->app->make(SubmissionAttachmentArchivePolicy::class));
         $attachments->register(attachableType: AbsenceEpisode::class, visibility: $this->app->make(JournalAttachmentVisibility::class));
 
         $machine = $this->app->make(SubmissionMachine::class);

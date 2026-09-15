@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Journal\Application\Homework;
 
+use Files\Contracts\ArchiveAttachments;
 use Illuminate\Support\Facades\DB;
 use Journal\Contracts\JournalException;
 use Journal\Contracts\MarkInput;
@@ -19,6 +20,7 @@ final readonly class ReviewAndReturnAction
 {
     public function __construct(
         private StateMachinePort $machine,
+        private ArchiveAttachments $archives,
         private MarkWriter $marks,
         private JournalPolicy $policy,
         private JournalSubjectReader $subjects,
@@ -46,6 +48,7 @@ final readonly class ReviewAndReturnAction
             $mark = $this->marks->record(input: new MarkInput(studentId: $submission->student_id, classSubjectId: $assignment->classSubjectId(), kind: 'homework', value: $value, scaleId: $subject->scaleId, classSessionId: $assignment->class_session_id, termId: $termId, comment: $feedback, assignmentId: $assignment->id, submissionId: $submission->id), actorId: $actorId);
             Submission::query()->whereKey($submissionId)->update(['mark_id' => $mark->id, 'reviewed_by' => $actorId, 'reviewed_at' => now(), 'teacher_feedback' => $feedback]);
             $this->machine->fire(edge: 'submission.return', subjectType: 'submission', subjectId: $submissionId, actorId: $actorId);
+            $this->archives->archive(attachableType: Submission::class, attachableId: $submissionId);
         });
     }
 

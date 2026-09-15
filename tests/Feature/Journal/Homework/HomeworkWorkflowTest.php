@@ -5,6 +5,8 @@ declare(strict_types=1);
 use Carbon\CarbonImmutable;
 use Contingent\Domain\Models\StudentEnrollment;
 use Database\Seeders\SetDefinitionsSeeder;
+use Files\Contracts\AttachFile;
+use Files\Domain\Models\File;
 use Identity\Domain\Models\User;
 use Journal\Application\Homework\RequestAiCheckAction;
 use Journal\Application\Homework\ReviewAndReturnAction;
@@ -113,6 +115,8 @@ it('returns a reviewed submission with its manual mark in one transaction and wr
     JournalFixture::run(fixture: $f, operation: function () use ($f, $assignmentId): void {
         app(SettingsPort::class)->put(key: 'ai.homework_check_mode', level: 'class_subject', scopeId: $f['subject']->id, value: 'off');
         $submission = Submission::query()->where('assignment_id', $assignmentId)->firstOrFail();
+        $file = File::factory()->create(['school_id' => $f['school']->id, 'uploaded_by' => $f['student']->id]);
+        app(AttachFile::class)->attach(fileId: $file->id, attachableType: Submission::class, attachableId: $submission->id);
         app(SubmissionWriter::class)->submit(submissionId: $submission->id, studentId: $f['student']->id);
         app(ReviewAndReturnAction::class)->return(submissionId: $submission->id, actorId: $f['teacher']->id, value: '5', feedback: 'Верно.');
 
@@ -122,9 +126,29 @@ it('returns a reviewed submission with its manual mark in one transaction and wr
             ->and($mark->mark_kind->value)->toBe('homework')
             ->and($mark->assignment_id)->toBe($assignmentId)
             ->and($mark->submission_id)->toBe($submission->id)
+            ->and($file->fresh()->retention_hold_reason)->toBe('academic_archive')
+            ->and($file->fresh()->retention_hold_until)->not->toBeNull()
             ->and(DomainEventOutbox::query()->where('name', 'journal.homework.returned')->get()->contains(
                 fn (DomainEventOutbox $event): bool => $event->payload['mark_id'] === $mark->id,
             ))->toBeTrue();
+    });
+});
+
+it('holds an attachment added after a submission is returned', function (): void {
+    $f = JournalFixture::make();
+    $assignmentId = issueHomework(fixture: $f);
+
+    JournalFixture::run(fixture: $f, operation: function () use ($f, $assignmentId): void {
+        app(SettingsPort::class)->put(key: 'ai.homework_check_mode', level: 'class_subject', scopeId: $f['subject']->id, value: 'off');
+        $submission = Submission::query()->where('assignment_id', $assignmentId)->firstOrFail();
+        app(SubmissionWriter::class)->submit(submissionId: $submission->id, studentId: $f['student']->id);
+        app(ReviewAndReturnAction::class)->return(submissionId: $submission->id, actorId: $f['teacher']->id, value: '5');
+
+        $lateFile = File::factory()->create(['school_id' => $f['school']->id, 'uploaded_by' => $f['student']->id]);
+        app(AttachFile::class)->attach(fileId: $lateFile->id, attachableType: Submission::class, attachableId: $submission->id);
+
+        expect($lateFile->fresh()->retention_hold_reason)->toBe('academic_archive')
+            ->and($lateFile->fresh()->retention_hold_until)->not->toBeNull();
     });
 });
 
@@ -134,6 +158,8 @@ it('rolls back the return transition when mark recording fails', function (): vo
     JournalFixture::run(fixture: $f, operation: function () use ($f, $assignmentId): void {
         app(SettingsPort::class)->put(key: 'ai.homework_check_mode', level: 'class_subject', scopeId: $f['subject']->id, value: 'off');
         $submission = Submission::query()->where('assignment_id', $assignmentId)->firstOrFail();
+        $file = File::factory()->create(['school_id' => $f['school']->id, 'uploaded_by' => $f['student']->id]);
+        app(AttachFile::class)->attach(fileId: $file->id, attachableType: Submission::class, attachableId: $submission->id);
         app(SubmissionWriter::class)->submit(submissionId: $submission->id, studentId: $f['student']->id);
         app()->instance(MarkWriter::class, new class implements MarkWriter
         {
@@ -155,7 +181,8 @@ it('rolls back the return transition when mark recording fails', function (): vo
         expect(fn () => app(ReviewAndReturnAction::class)->return(submissionId: $submission->id, actorId: $f['teacher']->id, value: '5'))->toThrow(JournalException::class);
 
         expect(Submission::query()->findOrFail($submission->id)->status->value)->toBe('submitted')
-            ->and(Mark::query()->where('submission_id', $submission->id)->exists())->toBeFalse();
+            ->and(Mark::query()->where('submission_id', $submission->id)->exists())->toBeFalse()
+            ->and($file->fresh()->retention_hold_reason)->toBeNull();
     });
 });
 
