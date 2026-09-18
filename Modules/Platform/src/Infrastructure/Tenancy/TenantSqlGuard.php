@@ -86,8 +86,16 @@ final class TenantSqlGuard
 
             if ($table === 'set_values') {
                 $settingsOwner = false;
+                $settingsDetector = false;
                 foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
-                    $settingsOwner = $settingsOwner || ($frame['class'] ?? '') === CachedSettingsRepository::class;
+                    $class = $frame['class'] ?? '';
+                    $settingsOwner = $settingsOwner || $class === CachedSettingsRepository::class;
+                    $settingsDetector = $settingsDetector || str_starts_with($class, 'Contingent\\Domain\\Detectors\\')
+                        || str_starts_with($class, 'Clubs\\Domain\\Detectors\\')
+                        || str_starts_with($class, 'AiCore\\Infrastructure\\Detectors\\');
+                }
+                if ($settingsDetector) {
+                    continue;
                 }
                 if (! $settingsOwner) {
                     $tenant = app(TenantContext::class);
@@ -103,9 +111,23 @@ final class TenantSqlGuard
             // Operational invariant detectors are read-only, platform-owned audits.
             // They deliberately inspect all schools to return violating rows, not a
             // tenant-filtered green boolean; no write capability is delegated.
+            if ($table === 'pub_sites' && app(TenantContext::class)->isPlatform() && preg_match('/^\s*select\b/i', $sql)) {
+                foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
+                    if (($frame['class'] ?? '') === 'Showcase\\Application\\Sites\\PublicSiteReader'
+                        && ($frame['function'] ?? '') === 'findPublishedBySlug'
+                        && preg_match('/"slug"\s*=\s*\?/i', $sql)
+                        && preg_match('/"is_published"\s*=/i', $sql)) {
+                        continue 2;
+                    }
+                }
+            }
+
             if (app(TenantContext::class)->isPlatform() && preg_match('/^\s*select\b/i', $sql)) {
                 foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
-                    if (str_starts_with($frame['class'] ?? '', 'Contingent\\Domain\\Detectors\\')) {
+                    if (str_starts_with($frame['class'] ?? '', 'Contingent\\Domain\\Detectors\\')
+                        || str_starts_with($frame['class'] ?? '', 'Clubs\\Domain\\Detectors\\')
+                        || str_starts_with($frame['class'] ?? '', 'AiCore\\Infrastructure\\Detectors\\')
+                        || str_starts_with($frame['class'] ?? '', 'Billing\\Infrastructure\\Detectors\\')) {
                         continue 2;
                     }
                 }
@@ -163,6 +185,17 @@ final class TenantSqlGuard
                 if (($frame['class'] ?? '') === 'Contingent\\Infrastructure\\Vetting\\ApprovedVettingReader'
                     && ($frame['function'] ?? '') === 'forApplicantOutsideSchool'
                     && in_array($table, ['idt_staff_verifications', 'idt_school_staff'], true)) {
+                    continue 2;
+                }
+                if (($frame['class'] ?? '') === 'Moderation\\Infrastructure\\Ports\\ActiveTeachingSanctionLookup'
+                    && ($frame['function'] ?? '') === 'hasBlockingSanction'
+                    && $table === 'mod_sanctions') {
+                    continue 2;
+                }
+                if (($frame['class'] ?? '') === 'Moderation\\Application\\Processes\\SanctionsProcessHandler'
+                    && ($frame['function'] ?? '') === 'deactivateStaffForPlatformBan'
+                    && $table === 'idt_school_staff'
+                    && preg_match('/^update "idt_school_staff" set /i', $sql)) {
                     continue 2;
                 }
             }
@@ -233,7 +266,13 @@ final class TenantSqlGuard
 
             if (! $isInsert) {
                 // Поддерживаем однозначный конъюнктивный SQL; каждое вхождение таблицы требует собственного tenant-предиката.
-                $nullableClubScope = $school !== null && $table === 'org_club_staff_verifications'
+                $nullableSchoolScopeTables = [
+                    'org_clubs', 'org_club_staff', 'org_club_members', 'org_club_schedules', 'org_club_sessions', 'org_club_attendance', 'org_club_staff_verifications',
+                    'ai_tasks', 'ai_lesson_summaries', 'ai_recommendations',
+                    'mod_sanctions', 'mod_held_content', 'mod_reports',
+                    'jrn_parent_digest',
+                ];
+                $nullableClubScope = $school !== null && in_array($table, $nullableSchoolScopeTables, true)
                     && preg_match('/\("?'.preg_quote($table, '/').'"?\."?school_id"?\s*=\s*\?\s+or\s+"?'.preg_quote($table, '/').'"?\."?school_id"?\s+is\s+null\)/i', $sql);
 
                 if (! $nullableClubScope && preg_match("/\\b(or|union|with)\\b|--|\\/\\*|'/i", $sql)) {

@@ -19,9 +19,8 @@ use Contingent\Contracts\EnrollmentService;
 use Contingent\Contracts\ExpulsionProcess;
 use Contingent\Contracts\JournalStudentReader;
 use Contingent\Contracts\LeaveProcess;
-use Contingent\Contracts\PrescreenPort;
 use Contingent\Contracts\PromotionProcess;
-use Contingent\Contracts\SanctionGate;
+use Contingent\Contracts\SchoolStudentReader;
 use Contingent\Contracts\StudentFileExport;
 use Contingent\Contracts\VettingProcess;
 use Contingent\Domain\Fsm\AttestationMachine;
@@ -52,11 +51,10 @@ use Contingent\Domain\Models\StudentTransfer;
 use Contingent\Infrastructure\ActiveStudentRosterEloquentReader;
 use Contingent\Infrastructure\Enrollment\EnrollmentWriteGuard;
 use Contingent\Infrastructure\Erasure\ContingentRetainHandler;
-use Contingent\Infrastructure\Ports\DenyByDefaultSanctionGate;
-use Contingent\Infrastructure\Ports\UnconfiguredPrescreenPort;
 use Contingent\Infrastructure\SchoolMembershipEloquentReader;
 use Files\Contracts\AttachableRegistry;
 use Files\Contracts\NamedFileReference;
+use Identity\Contracts\CrisisStakeholderReader;
 use Identity\Contracts\SchoolMembershipReader;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\Event;
@@ -74,7 +72,6 @@ final class ContingentServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->scoped(abstract: Contracts\TeachingSanctionReader::class, concrete: Infrastructure\Ports\DenyByDefaultTeachingSanctionReader::class);
         $this->app->scoped(abstract: Contracts\ApprovedStaffVerificationReader::class, concrete: Infrastructure\Vetting\ApprovedStaffVerificationReaderImpl::class);
         $this->app->bind(abstract: JournalStudentReader::class, concrete: Infrastructure\JournalStudentReader::class);
         $this->app->bind(abstract: ActiveStudentRoster::class, concrete: ActiveStudentRosterEloquentReader::class);
@@ -89,9 +86,9 @@ final class ContingentServiceProvider extends ServiceProvider
         $this->app->bind(abstract: Contracts\RelocationRouter::class, concrete: Application\Relocation\ClassifyRelocation::class);
         $this->app->bind(abstract: StudentFileExport::class, concrete: ExportStudentFile::class);
         $this->app->bind(abstract: VettingProcess::class, concrete: VettingProcessHandler::class);
-        $this->app->bind(abstract: SanctionGate::class, concrete: DenyByDefaultSanctionGate::class);
-        $this->app->bind(abstract: PrescreenPort::class, concrete: UnconfiguredPrescreenPort::class);
         $this->app->bind(abstract: SchoolMembershipReader::class, concrete: SchoolMembershipEloquentReader::class);
+        $this->app->bind(abstract: CrisisStakeholderReader::class, concrete: Infrastructure\CrisisStakeholderEloquentReader::class);
+        $this->app->bind(abstract: SchoolStudentReader::class, concrete: Infrastructure\SchoolStudentEloquentReader::class);
     }
 
     public function boot(): void

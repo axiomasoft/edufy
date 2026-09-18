@@ -1,0 +1,7 @@
+{
+    "phase": "P10",
+    "events": [],
+    "handlers": {
+        "analytics.digest_project": "Analytics\\Application\\Digest\\DigestSubscriber"
+    }
+}

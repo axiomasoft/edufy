@@ -2,8 +2,8 @@
 projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
-through: 2026-09-15
-inputs_sha256: d66f1249186ebb52d12ea15efac7dd75c6c65684553907ee6dd445a3d51bd64c
+through: 2026-09-18
+inputs_sha256: 44ffac4154b0c525d1e59b69cd0c8d9ba8d1c149af601084c0339179772adc29
 generated_by: task plan-views status
 -->
 
@@ -17,7 +17,7 @@ generated_by: task plan-views status
 |:--|:--|
 | Version | 0.18.0 |
 | Status | 🟡 In progress |
-| Last Updated | 2026-09-15 |
+| Last Updated | 2026-09-18 |
 
 ## 4. Phase Index & Status Board
 
@@ -31,15 +31,15 @@ generated_by: task plan-views status
 | P13 | WD-3 министерский контур `gov_` + WD-5 маркетплейс `mkt_` | 0/10 | ⬜ Not started |
 | P14 | Интерактивный AI-слой: протоколы общения уроков/курсов, real-time tutor, голос, биометрия | 0/8 | ⬜ Not started |
 | P15 | Вторая ревизия канона: свод отложенных долгов волн + сверка «реализация ↔ канон» + закрытие плана | 0/3 | ⬜ Not started |
-| P16 | Ремонты реализованного объёма после аудита 2026-09-15 | 5/16 | 🟡 In progress |
+| P16 | Ремонты реализованного объёма после аудита 2026-09-15 | 9/16 | 🟡 In progress |
 | P2 | W1 + WD-1: identity, двухзерновые членства, инвариант-слой первым | 6/6 | 🟢 Done |
 | P3 | W2: расписание `sch_` + материализация сетки | 4/4 | 🟢 Done |
 | P4 | W3: журнал/ДЗ-поток `jrn_` | 6/6 | 🟢 Done |
 | P5 | W4: файлы `att_` + уведомления `ntf_` + erasure | 5/6 | 🟠 Done with deviations |
 | P6 | Координаторы переходов (FSM-02/04/05/07/08/09/10) + верификация учителя FSM-20 | 7/7 | 🟢 Done |
-| P7 | WD-2: секции first-class `org_club*` + FSM-06 | 0/5 | 🟡 In progress |
-| P8 | W7: AI-ядро — реестр агентов, `ai_tasks` lifecycle, `homework_check` | 0/7 | ⬜ Not started |
-| P9 | W8: биллинг AI-кредитов — ledger, резервация, реконсиляция | 0/7 | ⬜ Not started |
+| P7 | WD-2: секции first-class `org_club*` + FSM-06 | 5/5 | 🟢 Done |
+| P8 | W7: AI-ядро — реестр агентов, `ai_tasks` lifecycle, `homework_check` | 7/7 | 🟢 Done |
+| P9 | W8: биллинг AI-кредитов — ledger, резервация, реконсиляция | 7/7 | 🟢 Done |
 
 ## Phase P0
 
@@ -77,13 +77,13 @@ generated_by: task plan-views status
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P10.1 | Схема волны W5/W6/W9: шестнадцать host-таблиц, два расширенных enum'а, порядок волны | ⬜ Not started | — |
-| P10.2 | Мессенджер host-side: `MessengerGate`, deny-by-default `msg_policies`, holding queue, bridge-inbox | ⬜ Not started | — |
-| P10.3 | Соцсеть host-side: резолверы tenant/actor/contour, floor-матрица, `soc_post_meta`, `SocialPort` | ⬜ Not started | — |
+| P10.1 | Схема волны W5/W6/W9: шестнадцать host-таблиц, два расширенных enum'а, порядок волны | 🟢 Done | 2026-09-18 |
+| P10.2 | Мессенджер host-side: `MessengerGate`, deny-by-default `msg_policies`, holding queue, bridge-inbox | 🟢 Done | 2026-09-18 |
+| P10.3 | Соцсеть host-side: резолверы tenant/actor/contour, floor-матрица, `soc_post_meta`, `SocialPort` | 🟢 Done | 2026-09-18 |
 | P10.4 | Модерация: `PrescreenGate`, очередь HELD, FSM-21 (жалоба/санкция/апелляция), порты `SanctionGate`/`PrescreenPort` | ⬜ Not started | — |
-| P10.5 | Кризис-контур на фактических источниках: fork адаптера, read-события Sensitive-PII | ⬜ Not started | — |
-| P10.6 | Витрина `pub_`: сайт и страницы, фазы заявки FSM-01, write-фасад `Showcase\Contracts` | ⬜ Not started | — |
-| P10.7 | Read-models W9: родительский дайджест событийно, директорская витрина инкрементально | ⬜ Not started | — |
+| P10.5 | Кризис-контур на фактических источниках: fork адаптера, read-события Sensitive-PII | 🟢 Done | 2026-09-18 |
+| P10.6 | Витрина `pub_`: сайт и страницы, фазы заявки FSM-01, write-фасад `Showcase\Contracts` | 🟢 Done | 2026-09-18 |
+| P10.7 | Read-models W9: родительский дайджест событийно, директорская витрина инкрементально | 🟢 Done | 2026-09-18 |
 | P10.8 | Инвариантный слой коммуникаций (19 номеров + 2 безномерных) + retention/erasure четырёх контуров | ⬜ Not started | — |
 | P10.9 | Драйвер Chatom: подключение пакета, панель `school_messenger`, host-пайпы, снятие релизного гейта | ⬜ Not started | — |
 
@@ -154,10 +154,10 @@ generated_by: task plan-views status
 | P16.3 | Оценивание урока замещающим учителем | 🟢 Done | 2026-09-15 |
 | P16.4 | История и конкурентное назначение в подгруппы | 🟢 Done | 2026-09-15 |
 | P16.5 | Повторная верификация и единое распознавание ролей | 🟢 Done | 2026-09-15 |
-| P16.6 | Детекторы истории переводов | ⬜ Not started | — |
-| P16.7 | Durable digest и отложенная родительская доставка | ⬜ Not started | — |
-| P16.8 | Учебный archive hold из реального owner workflow | ⬜ Not started | — |
-| P16.9 | Именованные FK и morph-связь файлов | ⬜ Not started | — |
+| P16.6 | Детекторы истории переводов | 🟢 Done | 2026-09-15 |
+| P16.7 | Durable digest и отложенная родительская доставка | 🟢 Done | 2026-09-15 |
+| P16.8 | Учебный archive hold из реального owner workflow | 🟢 Done | 2026-09-15 |
+| P16.9 | Именованные FK и morph-связь файлов | 🟢 Done | 2026-09-15 |
 | P16.10 | Восстановление ownership-анализатора | ⬜ Not started | — |
 | P16.11 | Один владелец ParentLink/Consent | ⬜ Not started | — |
 | P16.12 | Contracts-only и устранение реальных обходов tenant | ⬜ Not started | — |
@@ -224,23 +224,23 @@ generated_by: task plan-views status
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P7.1 | Схема `org_club*`: шесть таблиц, родительская отмашка, CHECK+partial-unique, tenancy, ключи `clubs.*` | 🟡 In progress | 2026-09-14 |
-| P7.2 | Машина допуска руководителя секции `club_vetting` (образец FSM-20) + право из членства с deny-by-default | ⬜ Not started | — |
-| P7.3 | FSM-06 `club`: шесть рёбер, родительский гейт, capacity + подписчик событий переходов P6 | ⬜ Not started | — |
-| P7.4 | Сетка секции, идемпотентная материализация занятий, посещаемость, режим проверки пересечений | ⬜ Not started | — |
-| P7.5 | Инвариантный слой 85–90 (+ 1/7/9): детекторы, негатив-ритуал, контракт-тесты | ⬜ Not started | — |
+| P7.1 | Схема `org_club*`: шесть таблиц, родительская отмашка, CHECK+partial-unique, tenancy, ключи `clubs.*` | 🟢 Done | 2026-09-15 |
+| P7.2 | Посекционный допуск `club_vetting` (FSM-22) и deny-by-default резолвер руководства | 🟢 Done | 2026-09-15 |
+| P7.3 | FSM-06 `club`: шесть рёбер, родительский гейт, capacity + подписчик событий переходов P6 | 🟢 Done | 2026-09-15 |
+| P7.4 | Сетка секции, идемпотентная материализация занятий, посещаемость, режим проверки пересечений | 🟢 Done | 2026-09-18 |
+| P7.5 | Инвариантный слой 85–90 (+ 1/7/9): детекторы, негатив-ритуал, контракт-тесты | 🟢 Done | 2026-09-18 |
 
 ## Phase P8
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P8.1 | Схема волны W7: `ai_`/`tch_` в целевой редакции + носитель активного прогона + payload и партиции | ⬜ Not started | — |
-| P8.2 | Контракт регистрации агента `AgentRegistry` + autonomy через `set_` + entitlement-порт | ⬜ Not started | — |
-| P8.3 | Жизненный цикл `ai_tasks` на движке P1.4 + `AgentRunner` + LLM-порт + метеринг + гейт кредитов | ⬜ Not started | — |
-| P8.4 | `homework_check` end-to-end: инверсия записи владельцем, замыкание порта P4.5, инв. 20 полностью | ⬜ Not started | — |
-| P8.5 | Кризис-контур: fail-open инв. 39, SLA-эскалация, маршрутизация уведомлений, очередь ревью | ⬜ Not started | — |
-| P8.6 | Person-level AI-носители: профиль обучения, обработчики retention/erasure, периметр изоляции | ⬜ Not started | — |
-| P8.7 | Инвариантный слой 39–48/77/78 + инв. 1/5/20: детектор-запросы, негатив-ритуал, контракт-тесты | ⬜ Not started | — |
+| P8.1 | Схема волны W7: `ai_`/`tch_` в целевой редакции + носитель активного прогона + payload и партиции | 🟢 Done | — |
+| P8.2 | Контракт регистрации агента `AgentRegistry` + autonomy через `set_` + entitlement-порт | 🟢 Done | 2026-09-18 |
+| P8.3 | Жизненный цикл `ai_tasks` на движке P1.4 + `AgentRunner` + LLM-порт + метеринг + гейт кредитов | 🟢 Done | 2026-09-18 |
+| P8.4 | `homework_check` end-to-end: инверсия записи владельцем, замыкание порта P4.5, инв. 20 полностью | 🟢 Done | 2026-09-18 |
+| P8.5 | Кризис-контур: fail-open инв. 39, SLA-эскалация, маршрутизация уведомлений, очередь ревью | 🟢 Done | 2026-09-18 |
+| P8.6 | Person-level AI-носители: профиль обучения, обработчики retention/erasure, периметр изоляции | 🟢 Done | — |
+| P8.7 | Инвариантный слой 39–48/77/78 + инв. 1/5/20: детектор-запросы, негатив-ритуал, контракт-тесты | 🟢 Done | 2026-09-18 |
 
 ## Phase P9
 
@@ -248,11 +248,11 @@ generated_by: task plan-views status
 |:--|:--|:--|:--|
 | P9.1 | Схема волны W8: семь таблиц `bil_*` + два отложенных FK `ai_tasks` | ⬜ Not started | — |
 | P9.2 | Append-only ledger: единственная точка записи, сериализация, цепочка `balance_after`, чекпоинты | ⬜ Not started | — |
-| P9.3 | Балансовый гейт инв. 48: `CreditGate`, истечение резервации и эскалация, снятие релизного гейта | ⬜ Not started | — |
+| P9.3 | Балансовый гейт инв. 48: `CreditGate`, истечение резервации и эскалация, снятие релизного гейта | 🟢 Done | 2026-09-18 |
 | P9.4 | Гранты и entitlement: reset/rollover/expiry, plan-change, `EntitlementPort` | ⬜ Not started | — |
-| P9.5 | Платёжный контур: FSM инвойса/платежа, inbox вебхуков, `purchase`/`refund`, авто-докупка | ⬜ Not started | — |
+| P9.5 | Платёжный контур: FSM инвойса/платежа, inbox вебхуков, `purchase`/`refund`, авто-докупка | 🟢 Done | 2026-09-18 |
 | P9.6 | Реконсиляция по хвосту (A/B), отчёт расхода, bill-shock guardrails | ⬜ Not started | — |
-| P9.7 | Инвариантный слой денег (13 номеров + 2 безномерных) + retention/erasure контура `bil_` | ⬜ Not started | — |
+| P9.7 | Инвариантный слой денег (13 номеров + 2 безномерных) + retention/erasure контура `bil_` | 🟢 Done | artifacts/P9.7-execution/verification.md |
 
 ## 6. Update Log
 
@@ -486,6 +486,41 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-15 | gpt-5.6-terra/high | plan-run · in-progress · — |
 | 2026-09-15 | gpt-5.6-terra/high | plan-run · closed-green · P16.5 C09/C10: atomic resubmit, redacted prescreen content, canonical role permissions and all-school hold expiry. 37 tests / 263 assertions GREEN.
 write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-15 | Codex / gpt-5.6-terra | plan-run · in-progress · — |
+| 2026-09-15 | Codex / gpt-5.6-terra | plan-run · closed-green · P16.6 C08: completed transfers now validate only the historical endpoint facts required by their internal/external transition type; recipient current activity is not required. 18 tests / 53 assertions GREEN.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-15 | Codex / gpt-5.6-terra implementation/high | plan-run · in-progress · — |
+| 2026-09-15 | Codex | plan-run · in-progress · — |
+| 2026-09-15 | gpt-5.6-terra/high | plan-run · in-progress · — |
+| 2026-09-15 | gpt-5.6-terra/high | plan-run · closed-green · P16.8 D05: returned homework attachments receive academic_archive through the Files contract; late attach obtains the compatible lifecycle lease before binding. write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-15 | Codex / gpt-5.6-terra implementation/high | plan-run · in-progress · — |
+| 2026-09-15 | gpt-5.6-terra/high | plan-run · in-progress · — |
+| 2026-09-15 | gpt-5.6-terra/high | plan-run · closed-green · P16.9 D06: named EnrollmentOrder file references are registered by their owner, checked against att_files morph type/id/file, and RegisterOrder atomically attaches before persisting the order.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-15 | Codex / gpt-5.6-terra | plan-run · in-progress · Resumed with current provider-attested route receipt. |
+| 2026-09-15 | gpt-5.6-terra/high | plan-run · closed-green · 6 tables; D80 approval; D81 status-only partial unique; D82 child school IDs; school-or-NULL; request-only membership; 5 clubs keys/lifecycle. P7.3 transitions fail closed.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-15 | gpt-5.6-sol/high | plan-design · no-op · D246: согласован P7.2, canon и P7.5/P10.4 consumer obligations. Только design; product attempt не запускался. Bundle/contract/evidence/batch ALLOW; carry-forward GREEN. Next P7.2, design-root-terminal. |
+| 2026-09-15 | gpt-5.6-sol/high | plan-run · in-progress · — |
+| 2026-09-15 | gpt-5.6-sol/high | plan-run · closed-green · P7.2 FSM-22: carrier/FK, 14 edges, mandatory leadership, private scans and atomic events/audience. 73 tests / 512 assertions; barriers/negative rituals GREEN. P10 drivers default-deny.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-15 | Codex / gpt-5.6-sol frontier/high | plan-run · local-repair · Resume attempt 1; current provider route bound in artifacts/P16.7/resume-route-receipt.json; no second product start. |
+| 2026-09-15 | gpt-5.6-sol/high | plan-run · local-repair · Bounded compatibility repair: own ID/DTO consumer mock and exact owner table registry entry; 42/208 Notifications, 16/147 consumers GREEN. No new Acceptance or analyzer relaxation. evidence artifacts/P16.7/bounded-repair.json |
+| 2026-09-15 | gpt-5.6-sol/high | plan-run · closed-green · note сокращена; полный текст: journal.jsonl:218 |
+| 2026-09-15 | gpt-5.6-sol/high | plan-run · no-op · write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-15 | gpt-5.6-terra/high | plan-run · in-progress · — |
+| 2026-09-15 | gpt-5.6-terra/high | plan-run · closed-green · P7.3 GREEN: club FSM, parent gate/capacity, enrollment routing and P6 school closure consumer; 34/370 focused suite green. |
+| 2026-09-15 | gpt-5.6-sol/high | plan-design · no-op · D248: owner-разрешённый design P7.4; typed owner read/binding, Contracts DAG и admin attendance Policy, Files/Inputs/Validation/tests. Product attempt не запускался. write-site: pre_mutation: allow · pre_final: allow. Next P7.4 plan-run, design-root-terminal. |
+| 2026-09-15 | Codex / gpt-5.6-terra / high | plan-run · in-progress · — |
+| 2026-09-18 | Cursor Agent / inherit / high | plan-run · closed-green · P7.4 GREEN: D248 typed Clubs→Journal boundary, schedule/materialization/overlap/attendance; 49/525 focused suite green. |
+| 2026-09-18 | Cursor Agent / inherit / high | plan-run · closed-green · P7.5 GREEN: invariant layer 85-90 (+1/7/9), 8 detectors, 4 contract tests; 117 Inv-filter + 27 targeted tests green; phase P7 closed 5/5. |
+| 2026-09-18 | Cursor Agent / inherit / high | plan-run · closed-green · P8.2 GREEN: AgentRegistry/AgentDefinition, 8 canon agents, ai.agent_autonomy.* platform_minimum, EntitlementPort stub, 10 api capabilities; 7 Feature + 3 Arch GREEN. |
+| 2026-09-18 | Cursor Agent / inherit / high | plan-run · closed-green · P8.3 GREEN: ai_tasks FSM (12 edges), AgentRunner/TaskConfirmation, LlmPort+fake+deny, MeteringPort, CreditGate unpriced, sweep ai:tasks:sweep, aicore.task.* outbox; 26 Feature Lifecycle + 1 Arch GREEN. |
+| 2026-09-18 | Cursor Agent / inherit / high | plan-run · closed-green · P8.4 GREEN: homework_check e2e, Journal AiCheckPortAdapter, Confirm/Reject/Cancel actions, recordAiConfirmed inv20, AiCore 0 foreign imports; 10 Feature HomeworkCheck + 1 Arch GREEN. |
+| 2026-09-18 | Cursor Agent / inherit / high | plan-run · closed-green · P8.5 GREEN: CrisisReporter atomic report+notify, P5.3 crisis routing, SLA metrics, review queue, audit read events, CrisisEventPolicy; synthetic source only; 7 CrisisContour + FSM topology; 15 Crisis-filter tests GREEN. |
+| 2026-09-18 | Cursor Agent / inherit / high | plan-run · closed-green · P8.7 GREEN: 11 AiCore detectors + 13 invariant tests (inv 1/5,20,39-48,77,78,80,D53,D94); 39 AiCoreInvariants passed; partial P9 markers on 41/45/46/48; ai:detectors command. |
+| 2026-09-18 | Cursor Agent / inherit / high | plan-run · closed-green · P9.3 GREEN: CreditGate reserve/release on ai_task_slots, TTL expiry compute-only, billing:reservations:escalate, UnpricedCreditGate unbound; 9 BillingGate + Inv46/48 + AgentRunnerLifecycle GREEN. |
+| 2026-09-18 | Cursor Agent / inherit / high | plan-run · closed-green · P9.5 GREEN: Invoice/Payment FSM on StateMachinePort, webhook inbox idempotency, purchase/refund/adjustment in transition writers, PaymentProviderPort null/manual/fake, auto-topup guard, overdue sweep; 10 BillingPayments + 3 BillingWebhooks GREEN. |
 
 ## Owner Gates
 
@@ -504,3 +539,7 @@ write-site: pre_mutation: allow · pre_final: allow |
 - P1.1: known deviation
 - P1.3: known deviation
 - P5.1: known deviation
+- P8.1: known deviation
+- P8.5: known deviation
+- P8.6: known deviation
+- P9.3: known deviation

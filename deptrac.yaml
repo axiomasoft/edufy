@@ -73,7 +73,7 @@ deptrac:
     ContingentContracts: ~
     Timetable: [TimetableContracts, PlatformContracts, IdentityContracts, SchoolOrgContracts, Framework, SchoolTenancy]
     TimetableContracts: ~
-    Moderation: [ModerationContracts, PlatformContracts, IdentityContracts, AiCoreContracts, FilesContracts, Framework]
+    Moderation: [ModerationContracts, PlatformContracts, IdentityContracts, ContingentContracts, AiCoreContracts, BillingContracts, FilesContracts, Framework, AuthorizationPackage]
     ModerationContracts: ~
     Tutoring: [TutoringContracts, PlatformContracts, IdentityContracts, BillingContracts, LibraryContracts, AiCoreContracts, Framework]
     TutoringContracts: ~
@@ -81,17 +81,17 @@ deptrac:
     JournalContracts: ~
     Social: [SocialContracts, PlatformContracts, IdentityContracts, SchoolOrgContracts, ContingentContracts, ModerationContracts, AiCoreContracts, Framework]
     SocialContracts: ~
-    Clubs: [ClubsContracts, Platform, PlatformContracts, IdentityContracts, SchoolOrgContracts, ContingentContracts, SocialContracts, FilesContracts, Framework, SchoolTenancy]
+    Clubs: [ClubsContracts, Platform, PlatformContracts, IdentityContracts, SchoolOrgContracts, ContingentContracts, JournalContracts, SocialContracts, FilesContracts, Framework, SchoolTenancy]
     ClubsContracts: ~
     Messenger: [MessengerContracts, PlatformContracts, IdentityContracts, ContingentContracts, ModerationContracts, SocialContracts, Framework]
     MessengerContracts: ~
     Marketplace: [MarketplaceContracts, PlatformContracts, IdentityContracts, TutoringContracts, BillingContracts, ModerationContracts, FilesContracts, Framework]
     MarketplaceContracts: ~
-    Showcase: [ShowcaseContracts, PlatformContracts, IdentityContracts, SchoolOrgContracts, SocialContracts, FilesContracts, Framework]
+    Showcase: [ShowcaseContracts, PlatformContracts, IdentityContracts, SchoolOrgContracts, SocialContracts, ContingentContracts, FilesContracts, Framework]
     ShowcaseContracts: ~
     ContentStudio: [ContentStudioContracts, PlatformContracts, LibraryContracts, AiCoreContracts, FilesContracts, Framework]
     ContentStudioContracts: ~
-    Analytics: [AnalyticsContracts, PlatformContracts, IdentityContracts, SchoolOrgContracts, ContingentContracts, JournalContracts, ClubsContracts, TutoringContracts, Framework]
+    Analytics: [AnalyticsContracts, PlatformContracts, IdentityContracts, SchoolOrgContracts, ContingentContracts, JournalContracts, ClubsContracts, TutoringContracts, AiCoreContracts, ModerationContracts, ShowcaseContracts, BillingContracts, Framework]
     AnalyticsContracts: ~
     Government: [GovernmentContracts, PlatformContracts, IdentityContracts, SchoolOrgContracts, ContingentContracts, AnalyticsContracts, Framework]
     GovernmentContracts: ~

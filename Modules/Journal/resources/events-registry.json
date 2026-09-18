@@ -84,7 +84,7 @@
             "emitters": [
                 "Journal"
             ],
-            "subscribers": ["notify.route_event"],
+            "subscribers": ["notify.route_event", "analytics.digest_project"],
             "cancellable": false,
             "status": "active",
             "deprecated_since": null,
@@ -115,7 +115,7 @@
             "emitters": [
                 "Journal"
             ],
-            "subscribers": ["notify.route_event"],
+            "subscribers": ["notify.route_event", "analytics.digest_project"],
             "cancellable": false,
             "status": "active",
             "deprecated_since": null,
@@ -172,7 +172,7 @@
             "emitters": [
                 "Journal"
             ],
-            "subscribers": [],
+            "subscribers": ["analytics.digest_project"],
             "cancellable": false,
             "status": "active",
             "deprecated_since": null,
@@ -212,7 +212,7 @@
             "emitters": [
                 "Journal"
             ],
-            "subscribers": ["notify.route_event"],
+            "subscribers": ["notify.route_event", "analytics.digest_project"],
             "cancellable": false,
             "status": "active",
             "deprecated_since": null,
@@ -388,7 +388,7 @@
                 {"name": "student_id", "type": "uuid", "required": true}
             ],
             "emitters": ["Journal"],
-            "subscribers": ["notify.route_event"],
+            "subscribers": ["notify.route_event", "analytics.digest_project"],
             "cancellable": false,
             "status": "active",
             "deprecated_since": null,

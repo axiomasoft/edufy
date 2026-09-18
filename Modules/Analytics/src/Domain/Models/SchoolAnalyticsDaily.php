@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Analytics\Domain\Models;
+
+use Analytics\Database\Factories\SchoolAnalyticsDailyFactory;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Platform\Domain\Models\BelongsToSchool;
+
+#[Table(name: 'jrn_school_analytics_daily')]
+final class SchoolAnalyticsDaily extends Model
+{
+    /** @use HasFactory<SchoolAnalyticsDailyFactory> */
+    use BelongsToSchool, HasFactory, HasUuids;
+
+    protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return [
+            'date' => 'date',
+            'attendance_rate' => 'decimal:4',
+            'avg_mark' => 'decimal:2',
+            'ai_credits_burn_rate_pct' => 'decimal:2',
+        ];
+    }
+
+    protected static function newFactory(): SchoolAnalyticsDailyFactory
+    {
+        return SchoolAnalyticsDailyFactory::new();
+    }
+}

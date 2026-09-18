@@ -1,19 +1,58 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Showcase;
 
+use Illuminate\Database\Events\ConnectionEstablished;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use Platform\Contracts\StateMachinePort;
+use Platform\Infrastructure\StateMachine\StateMachineRegistry;
+use Showcase\Application\ShowcaseWriteGuard;
+use Showcase\Application\ShowcaseWriter;
+use Showcase\Contracts\EnrollmentFunnelReader;
+use Showcase\Contracts\ShowcaseWriter as ShowcaseWriterContract;
+use Showcase\Domain\Models\EnrollmentRequest;
 
-// Contracts is the only public module surface. Actions are external entry points;
-// Services are internal. Use the Action and Service suffixes respectively.
 final class ShowcaseServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(abstract: ShowcaseWriterContract::class, concrete: ShowcaseWriter::class);
+        $this->app->bind(abstract: EnrollmentFunnelReader::class, concrete: Infrastructure\EnrollmentFunnelEloquentReader::class);
     }
 
     public function boot(): void
     {
+        $machines = $this->app->make(StateMachinePort::class);
+        $machine = $this->app->make(Domain\Fsm\EnrollmentRequestMachine::class);
+        $machines->register(
+            subjectType: 'enrollment_request',
+            modelClass: EnrollmentRequest::class,
+            edges: $machine->transitions(),
+        );
+        $machines->registerCreation(
+            subjectType: 'enrollment_request',
+            edge: 'enrollment.request',
+            transitionFactory: fn () => $machine->requestCreation(),
+        );
+        $machines->registerCreation(
+            subjectType: 'enrollment_request',
+            edge: 'enrollment.register',
+            transitionFactory: fn () => $machine->registerCreation(),
+        );
+        $this->app->make(StateMachineRegistry::class)->registerStatusWriteBypass(
+            class: ShowcaseWriter::class,
+            method: 'finalizeActivation',
+        );
+
+        Event::listen(ConnectionEstablished::class, function (ConnectionEstablished $event): void {
+            $event->connection->beforeExecuting(
+                fn (string $sql) => $this->app->make(ShowcaseWriteGuard::class)->check(sql: $sql, connection: $event->connection),
+            );
+        });
+
         $modulePath = dirname(__DIR__);
 
         if (is_file($modulePath.'/routes.php')) {
@@ -23,5 +62,7 @@ final class ShowcaseServiceProvider extends ServiceProvider
         if (is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
+
+        $this->loadViewsFrom($modulePath.'/resources/views', 'showcase');
     }
 }
