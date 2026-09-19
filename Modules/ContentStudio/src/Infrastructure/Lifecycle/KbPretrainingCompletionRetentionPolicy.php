@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ContentStudio\Infrastructure\Lifecycle;
+
+use AiCore\Infrastructure\Lifecycle\Concerns\PurgesRowsByRetentionDays;
+use Carbon\CarbonImmutable;
+use ContentStudio\Domain\Knowledge\Models\KbPretrainingCompletion;
+use Platform\Contracts\RetentionDays;
+use Platform\Contracts\RetentionPolicy;
+use Platform\Contracts\RetentionResult;
+
+final readonly class KbPretrainingCompletionRetentionPolicy implements RetentionPolicy
+{
+    use PurgesRowsByRetentionDays;
+
+    public function __construct(private RetentionDays $retention) {}
+
+    public function model(): string
+    {
+        return KbPretrainingCompletion::class;
+    }
+
+    public function mechanism(): string
+    {
+        return 'delete';
+    }
+
+    public function settingKey(): string
+    {
+        return 'privacy.kb_pretraining_retention_days';
+    }
+
+    public function guards(): array
+    {
+        return ['effective_retention'];
+    }
+
+    public function purge(CarbonImmutable $at): RetentionResult
+    {
+        return $this->purgeRows(
+            modelClass: KbPretrainingCompletion::class,
+            days: $this->retention->days(key: $this->settingKey()),
+            at: $at,
+            timestampColumn: 'completed_at',
+        );
+    }
+}

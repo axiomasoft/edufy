@@ -25,7 +25,11 @@ use ContentStudio\Infrastructure\Knowledge\CachedKbResolver;
 use ContentStudio\Infrastructure\Knowledge\KbCacheInvalidator;
 use ContentStudio\Infrastructure\Knowledge\KbCacheKey;
 use ContentStudio\Infrastructure\Knowledge\LegalPublicationGateImpl;
+use ContentStudio\Application\Lifecycle\RetentionHandler;
 use ContentStudio\Infrastructure\Knowledge\TopicResolutionAdapter;
+use ContentStudio\Application\Lifecycle\ErasureHandler;
+use Platform\Contracts\DataLifecycleRegistry;
+use Platform\Infrastructure\StateMachine\StateMachineRegistry;
 use ContentStudio\Infrastructure\Moderation\KbPrescreenAdapter;
 use ContentStudio\Infrastructure\StateMachine\KbEntryStatusMachine;
 use ContentStudio\Infrastructure\StateMachine\KbSourceLegalMachine;
@@ -110,6 +114,12 @@ final class ContentStudioServiceProvider extends ServiceProvider
                 changes: static fn (string $target, array $payload): array => $stateChanges->apply(target: $target, payload: $payload),
             ),
         );
+        RetentionHandler::register(registry: $this->app->make(DataLifecycleRegistry::class));
+        $this->app->make(StateMachineRegistry::class)->registerStatusWriteBypass(
+            class: ErasureHandler::class,
+            method: 'erase',
+        );
+
         $machines->register(
             subjectType: 'kb_entry',
             modelClass: KbEntry::class,

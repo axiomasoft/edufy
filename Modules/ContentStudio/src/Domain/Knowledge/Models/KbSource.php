@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Platform\Contracts\PersonalData;
 use Platform\Infrastructure\StateMachine\HasStateMachine;
 
 /**
@@ -32,6 +33,7 @@ use Platform\Infrastructure\StateMachine\HasStateMachine;
  * @property ?array<string, mixed> $extraction_method
  * @property string $created_by
  */
+#[PersonalData(subject: 'created_by')]
 #[Table(name: 'kb_sources')]
 final class KbSource extends Model
 {

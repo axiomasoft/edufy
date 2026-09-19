@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Platform\Contracts\PersonalData;
 
 /**
  * @property string $id
@@ -17,6 +18,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property ?string $video_ref Deferred FK to vid_* — obligation P12 (D25).
  * @property \DateTimeInterface $completed_at
  */
+#[PersonalData(subject: 'student_id')]
 #[Table(name: 'kb_pretraining_completions')]
 final class KbPretrainingCompletion extends Model
 {

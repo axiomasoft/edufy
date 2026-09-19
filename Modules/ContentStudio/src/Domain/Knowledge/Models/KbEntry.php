@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Platform\Contracts\PersonalData;
 use Platform\Infrastructure\StateMachine\HasStateMachine;
 
 /**
@@ -28,6 +29,7 @@ use Platform\Infrastructure\StateMachine\HasStateMachine;
  * @property KbEntryStatus $status
  * @property string $created_by
  */
+#[PersonalData(subject: 'created_by')]
 #[Table(name: 'kb_entries')]
 final class KbEntry extends Model
 {

@@ -99,7 +99,9 @@
             "Messenger\\Database\\Seeders\\": "Modules/Messenger/database/seeders/",
             "Social\\Database\\Factories\\": "Modules/Social/database/factories/",
             "Showcase\\Database\\Factories\\": "Modules/Showcase/database/factories/",
-            "Analytics\\Database\\Factories\\": "Modules/Analytics/database/factories/"
+            "Analytics\\Database\\Factories\\": "Modules/Analytics/database/factories/",
+            "ContentStudio\\Database\\Factories\\": "Modules/ContentStudio/database/factories/",
+            "ContentStudio\\Database\\Seeders\\": "Modules/ContentStudio/database/seeders/"
         }
     },
     "scripts": {
