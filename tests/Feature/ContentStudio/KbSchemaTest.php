@@ -115,12 +115,15 @@ it('enforces unique pretraining completion per student and topic', function (): 
 });
 
 it('rolls back and reapplies the ContentStudio kb migration path', function (): void {
+    $kbTopicFkPath = 'Modules/AiCore/database/migrations/2026_09_19_100080_add_kb_topic_id_to_idt_knowledge_map.php';
     $path = 'Modules/ContentStudio/database/migrations';
 
+    expect(Artisan::call('migrate:rollback', ['--path' => $kbTopicFkPath, '--force' => true]))->toBe(0);
     expect(Artisan::call('migrate:rollback', ['--path' => $path, '--force' => true]))->toBe(0);
     expect(Schema::hasTable('kb_entries'))->toBeFalse();
 
     expect(Artisan::call('migrate', ['--path' => $path, '--force' => true]))->toBe(0);
+    expect(Artisan::call('migrate', ['--path' => $kbTopicFkPath, '--force' => true]))->toBe(0);
     expect(Schema::hasTable('kb_entries'))->toBeTrue();
 });
 

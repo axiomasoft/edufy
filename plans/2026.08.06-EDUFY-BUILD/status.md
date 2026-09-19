@@ -17,7 +17,7 @@ generated_by: task plan-views status
 |:--|:--|
 | Version | 0.18.0 |
 | Status | 🟡 In progress |
-| Last Updated | 2026-09-19 |
+| Last Updated | 2026-09-19 (P11 close) |
 
 ## 4. Phase Index & Status Board
 
@@ -26,7 +26,7 @@ generated_by: task plan-views status
 | P0 | Ревизия дизайн-канона Edufy v2 (114 находок) + консолидация планов | 4/16 | 🟠 Done with deviations |
 | P1 | Greenfield-снос legacy + модульный скелет `Modules/<Name>` + enforcement | 4/6 | 🟠 Done with deviations |
 | P10 | W5/W6/W9: мессенджер на Chatom, соцсеть на SocKit, модерация, витрина, read-models | 9/9 | 🟢 Done |
-| P11 | W10: база знаний `kb_` с наследованием | 0/6 | ⬜ Not started |
+| P11 | W10: база знаний `kb_` с наследованием | 6/6 | 🟢 Done |
 | P12 | W11: контент-движок `cnt_`/`vid_` — схема, регуляторные поля, batch-пайплайн | 0/6 | ⬜ Not started |
 | P13 | WD-3 министерский контур `gov_` + WD-5 маркетплейс `mkt_` | 0/10 | ⬜ Not started |
 | P14 | Интерактивный AI-слой: протоколы общения уроков/курсов, real-time tutor, голос, биометрия | 0/8 | ⬜ Not started |
@@ -91,12 +91,12 @@ generated_by: task plan-views status
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P11.1 | Схема `kb_`: четыре таблицы, enum'ы, ключи `set_`, отложенные ссылки | ⬜ Not started | — |
-| P11.2 | `KbResolver` над общим реестром ступеней: geo × возраст, override/additive, трассировка, кэш, изоляция | ⬜ Not started | — |
-| P11.3 | Юр-workflow каталога: правообладательские метаданные, FSM `legal_status`, гейт G3 | ⬜ Not started | — |
-| P11.4 | Публикация `kb_entries`: FSM статуса, двойной гейт, переиспользование `PrescreenPort` | ⬜ Not started | — |
-| P11.5 | Привязка профиля обучения к материалам (D101) + порт предобучения + периметр инв. 77/80 | ⬜ Not started | — |
-| P11.6 | Инвариантный слой W10 + retention/erasure контура `kb_` + seed-корпус и приёмочный детектор | ⬜ Not started | — |
+| P11.1 | Схема `kb_`: четыре таблицы, enum'ы, ключи `set_`, отложенные ссылки | 🟢 Done | 2026-09-19 |
+| P11.2 | `KbResolver` над общим реестром ступеней: geo × возраст, override/additive, трассировка, кэш, изоляция | 🟢 Done | 2026-09-19 |
+| P11.3 | Юр-workflow каталога: правообладательские метаданные, FSM `legal_status`, гейт G3 | 🟢 Done | 2026-09-19 |
+| P11.4 | Публикация `kb_entries`: FSM статуса, двойной гейт, переиспользование `PrescreenPort` | 🟢 Done | 2026-09-19 |
+| P11.5 | Привязка профиля обучения к материалам (D101) + порт предобучения + периметр инв. 77/80 | 🟢 Done | 2026-09-19 |
+| P11.6 | Инвариантный слой W10 + retention/erasure контура `kb_` + seed-корпус и приёмочный детектор | 🟢 Done | 2026-09-19 |
 
 ## Phase P12
 
@@ -534,6 +534,13 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · P10.6 GREEN backfill: ShowcaseWriter, FSM-01 six edges, PublicNewsReader; Showcase 20/20; evidence artifacts/P10.6-execution/verification.md; state projection existed without journal terminal event. |
 | 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · P10.7 GREEN backfill: parent digest + school analytics daily read-models; Analytics 11/11; evidence artifacts/P10.7-execution/verification.md; state projection existed without journal terminal event. |
 | 2026-09-19 | Cursor Agent / inherit / high | plan-close · closed-green · P10 phase close: 9/9 items journal-backed GREEN; direct-close gate allow; closure digest rebuilt; P10.1/3/5/6/7 journal backfill + Files path backtick repair for phase assurance. |
+| 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · P11.1 GREEN backfill: 4 kb_ tables, 8 migrations, KbSchemaTest 7/7; evidence artifacts/P11.1-execution/verification.md. |
+| 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · P11.2 GREEN backfill: KbResolver over set_ registry; Resolver tests 9/9; evidence artifacts/P11.2-execution/verification.md. |
+| 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · P11.3 GREEN backfill: LegalPublicationGate + rightsholder FSM; Legal tests 10/10; OQ-27 ops gate remains open. |
+| 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · P11.4 GREEN backfill: publication FSM double gate + PrescreenPort; Publication tests 12/12. |
+| 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · P11.5 GREEN backfill: kb_topic_id, PretrainingGate; D138 Journal consumer deferred. |
+| 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · P11.6 GREEN: KnowledgeBaseInvariants 21/21; inv 60 → P14; demo corpus + lifecycle. |
+| 2026-09-19 | Cursor Agent / inherit / high | plan-close · closed-green · P11 phase close: 6/6 items journal-backed GREEN; closure digest rebuilt; KbSchema rollback test cross-module FK order. write-site: pre_mutation: allow · pre_final: allow |
 
 ## Owner Gates
 
