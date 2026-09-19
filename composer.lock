@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4bd09ad3c05bb1e62817bdf06fe92b18",
+    "content-hash": "5bd2d1e64fff491077bd2e0ecf685b7c",
     "packages": [
         {
             "name": "axioma-studio/azguard-context",
@@ -126,6 +126,64 @@
             "support": {
                 "issues": "https://github.com/axioma-studio/azguard/issues",
                 "source": "https://github.com/axioma-studio/azguard"
+            },
+            "transport-options": {
+                "symlink": false,
+                "relative": false
+            }
+        },
+        {
+            "name": "axioma-studio/chatom",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/opt/chatom/packages/core",
+                "reference": "73fac310af7721f39cf51b65bde91671375075b8"
+            },
+            "require": {
+                "illuminate/console": "^11.0|^12.0|^13.0",
+                "illuminate/contracts": "^11.0|^12.0|^13.0",
+                "illuminate/database": "^11.0|^12.0|^13.0",
+                "illuminate/http": "^11.0|^12.0|^13.0",
+                "illuminate/queue": "^11.0|^12.0|^13.0",
+                "illuminate/support": "^11.0|^12.0|^13.0",
+                "php": "^8.2"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Chatom\\ChatomServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Chatom\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Embeddable, transport-agnostic Laravel chat domain core — panels, channels, members, messages, swappable drivers.",
+            "homepage": "https://github.com/axioma-studio/chatom",
+            "keywords": [
+                "channels",
+                "chat",
+                "chatom",
+                "laravel",
+                "messaging",
+                "realtime"
+            ],
+            "support": {
+                "issues": "https://github.com/axioma-studio/chatom/issues",
+                "source": "https://github.com/axioma-studio/chatom"
             },
             "transport-options": {
                 "symlink": false,
@@ -10214,7 +10272,8 @@
     "minimum-stability": "stable",
     "stability-flags": {
         "axioma-studio/azguard-context": 20,
-        "axioma-studio/azguard-core": 20
+        "axioma-studio/azguard-core": 20,
+        "axioma-studio/chatom": 20
     },
     "prefer-stable": true,
     "prefer-lowest": false,

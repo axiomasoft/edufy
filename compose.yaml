@@ -16,6 +16,7 @@ services:
       - ./docker/php/php.ini:/usr/local/etc/php/conf.d/zzz-upload.ini
       # Локальный пакет AzGuard для composer (path-репозиторий /opt/azguard в composer.json).
       - ${AZGUARD_PATH:-/home/vostrikov/projects/packages/azguard}:/opt/azguard:ro
+      - ${CHATOM_PATH:-/home/vostrikov/projects/packages/chatom}:/opt/chatom:ro
     ports:
       - "${APP_PORT:-8085}:8080"
     extra_hosts:

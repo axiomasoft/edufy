@@ -1,8 +1,23 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Messenger;
 
+use Illuminate\Contracts\Routing\Registrar;
 use Illuminate\Support\ServiceProvider;
+use Messenger\Domain\Models\BridgeEvent;
+use Messenger\Domain\Models\ChannelMeta;
+use Messenger\Domain\Models\HeldMessage;
+use Messenger\Domain\Models\ModerationRecord;
+use Messenger\Http\Middleware\BlockPackageRoutes;
+use Messenger\Infrastructure\Erasure\MessengerErasureHandler;
+use Messenger\Infrastructure\Lifecycle\BridgeEventRetentionPolicy;
+use Messenger\Infrastructure\Lifecycle\ChannelMetaRetentionPolicy;
+use Messenger\Infrastructure\Lifecycle\HeldMessageRetentionPolicy;
+use Messenger\Infrastructure\Lifecycle\ModerationRecordRetentionPolicy;
+use Messenger\Infrastructure\MessengerServiceBindings;
+use Platform\Contracts\DataLifecycleRegistry;
 
 // Contracts is the only public module surface. Actions are external entry points;
 // Services are internal. Use the Action and Service suffixes respectively.
@@ -10,6 +25,11 @@ final class MessengerServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $modulePath = dirname(__DIR__);
+        $this->mergeConfigFrom(path: $modulePath.'/config/messenger.php', key: 'messenger');
+        $this->mergeConfigFrom(path: base_path(path: 'config/chatom.php'), key: 'chatom');
+
+        MessengerServiceBindings::register(app: $this->app);
     }
 
     public function boot(): void
@@ -23,5 +43,19 @@ final class MessengerServiceProvider extends ServiceProvider
         if (is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
+
+        $this->app->make(abstract: Registrar::class)
+            ->aliasMiddleware(name: 'messenger.block_chatom_routes', class: BlockPackageRoutes::class);
+
+        $registry = $this->app->make(DataLifecycleRegistry::class);
+        $registry->register(model: ChannelMeta::class, policy: ChannelMetaRetentionPolicy::class);
+        $registry->register(model: HeldMessage::class, policy: HeldMessageRetentionPolicy::class);
+        $registry->register(model: ModerationRecord::class, policy: ModerationRecordRetentionPolicy::class);
+        $registry->register(model: BridgeEvent::class, policy: BridgeEventRetentionPolicy::class);
+        $registry->registerErasure(
+            contour: 'msg_host',
+            handler: MessengerErasureHandler::class,
+            models: [ChannelMeta::class, HeldMessage::class, ModerationRecord::class, BridgeEvent::class],
+        );
     }
 }

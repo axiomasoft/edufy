@@ -16,12 +16,21 @@
             "options": {
                 "symlink": false
             }
+        },
+        {
+            "comment": "Chatom embeddable chat (\u043b\u043e\u043a\u0430\u043b\u044c\u043d\u044b\u0439 \u043c\u043e\u043d\u043e\u0440\u0435\u043f\u043e\u0437\u0438\u0442\u043e\u0440\u0438\u0439). \u0412 Docker \u043f\u0440\u0438\u043c\u043e\u043d\u0442\u0438\u0440\u043e\u0432\u0430\u043d \u0432 /opt/chatom (\u0441\u043c. compose.yaml); symlink:false \u043a\u043e\u043f\u0438\u0440\u0443\u0435\u0442 \u043f\u0430\u043a\u0435\u0442 \u0432 vendor. composer \u0437\u0430\u043f\u0443\u0441\u043a\u0430\u0442\u044c \u0432 \u043a\u043e\u043d\u0442\u0435\u0439\u043d\u0435\u0440\u0435: make composer ARGS=\"...\".",
+            "type": "path",
+            "url": "/opt/chatom/packages/core",
+            "options": {
+                "symlink": false
+            }
         }
     ],
     "require": {
         "php": "^8.3",
         "axioma-studio/azguard-context": "@dev",
         "axioma-studio/azguard-core": "@dev",
+        "axioma-studio/chatom": "dev-main",
         "laravel/framework": "^13.8",
         "laravel/tinker": "^3.0",
         "opis/json-schema": "^2.4.1"
@@ -80,7 +89,17 @@
             "Platform\\Database\\Seeders\\": "Modules/Platform/database/seeders/",
             "SchoolOrg\\Database\\Seeders\\": "Modules/SchoolOrg/database/seeders/",
             "Journal\\Database\\Seeders\\": "Modules/Journal/database/seeders/",
-            "Files\\Database\\Factories\\": "Modules/Files/database/factories/"
+            "AiCore\\Database\\Seeders\\": "Modules/AiCore/database/seeders/",
+            "Files\\Database\\Factories\\": "Modules/Files/database/factories/",
+            "Clubs\\Database\\Factories\\": "Modules/Clubs/database/factories/",
+            "Billing\\Database\\Factories\\": "Modules/Billing/database/factories/",
+            "AiCore\\Database\\Factories\\": "Modules/AiCore/database/factories/",
+            "Moderation\\Database\\Factories\\": "Modules/Moderation/database/factories/",
+            "Messenger\\Database\\Factories\\": "Modules/Messenger/database/factories/",
+            "Messenger\\Database\\Seeders\\": "Modules/Messenger/database/seeders/",
+            "Social\\Database\\Factories\\": "Modules/Social/database/factories/",
+            "Showcase\\Database\\Factories\\": "Modules/Showcase/database/factories/",
+            "Analytics\\Database\\Factories\\": "Modules/Analytics/database/factories/"
         }
     },
     "scripts": {
