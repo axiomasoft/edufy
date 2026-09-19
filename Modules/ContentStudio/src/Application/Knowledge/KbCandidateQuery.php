@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ContentStudio\Application\Knowledge;
+
+use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
+use ContentStudio\Domain\Knowledge\Models\KbEntry;
+use Illuminate\Database\Eloquent\Collection;
+
+final class KbCandidateQuery
+{
+    /** @return Collection<int, KbEntry> */
+    public function publishedForTopic(string $topicId, ?int $studentAge): Collection
+    {
+        return KbEntry::query()
+            ->where('topic_id', $topicId)
+            ->where('status', KbEntryStatus::Published)
+            ->where(function ($query) use ($studentAge): void {
+                if ($studentAge === null) {
+                    $query->whereNull('age_min')->whereNull('age_max');
+
+                    return;
+                }
+
+                $query->where(function ($query): void {
+                    $query->whereNull('age_min')->whereNull('age_max');
+                })->orWhere(function ($query) use ($studentAge): void {
+                    $query->where('age_min', '<=', $studentAge)->where('age_max', '>=', $studentAge);
+                });
+            })
+            ->get();
+    }
+}
