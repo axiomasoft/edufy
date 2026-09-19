@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ContentStudio\Application\Knowledge;
+
+use AiCore\Contracts\TopicRef;
+use ContentStudio\Domain\Knowledge\Models\KbTopic;
+
+final readonly class ResolveTopicByKey
+{
+    public function execute(string $topicKey): ?TopicRef
+    {
+        /** @var KbTopic|null $topic */
+        $topic = KbTopic::query()
+            ->where('topic_key', $topicKey)
+            ->where('is_active', true)
+            ->first();
+
+        if ($topic === null) {
+            return null;
+        }
+
+        return new TopicRef(id: $topic->id, topicKey: $topic->topic_key);
+    }
+}

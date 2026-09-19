@@ -5,8 +5,13 @@ declare(strict_types=1);
 namespace ContentStudio;
 
 use BackedEnum;
+use AiCore\Contracts\TopicResolutionPort;
+use ContentStudio\Application\Knowledge\IsPretrainingSatisfied;
 use ContentStudio\Application\Knowledge\KbCandidateQuery;
 use ContentStudio\Application\Knowledge\KbResolver;
+use ContentStudio\Application\Knowledge\RecordPretrainingCompletion;
+use ContentStudio\Application\Knowledge\ResolveTopicByKey;
+use ContentStudio\Contracts\PretrainingGate;
 use ContentStudio\Application\Knowledge\Legal\KbSourceLegalStateChanges;
 use ContentStudio\Application\Knowledge\Publication\KbEntryStateChanges;
 use ContentStudio\Application\Knowledge\Publication\KbPublishContext;
@@ -20,6 +25,7 @@ use ContentStudio\Infrastructure\Knowledge\CachedKbResolver;
 use ContentStudio\Infrastructure\Knowledge\KbCacheInvalidator;
 use ContentStudio\Infrastructure\Knowledge\KbCacheKey;
 use ContentStudio\Infrastructure\Knowledge\LegalPublicationGateImpl;
+use ContentStudio\Infrastructure\Knowledge\TopicResolutionAdapter;
 use ContentStudio\Infrastructure\Moderation\KbPrescreenAdapter;
 use ContentStudio\Infrastructure\StateMachine\KbEntryStatusMachine;
 use ContentStudio\Infrastructure\StateMachine\KbSourceLegalMachine;
@@ -50,6 +56,10 @@ final class ContentStudioServiceProvider extends ServiceProvider
             ),
         );
         $this->app->scoped(abstract: LegalPublicationGate::class, concrete: LegalPublicationGateImpl::class);
+        $this->app->scoped(abstract: ResolveTopicByKey::class, concrete: ResolveTopicByKey::class);
+        $this->app->scoped(abstract: TopicResolutionPort::class, concrete: TopicResolutionAdapter::class);
+        $this->app->scoped(abstract: PretrainingGate::class, concrete: IsPretrainingSatisfied::class);
+        $this->app->scoped(abstract: RecordPretrainingCompletion::class, concrete: RecordPretrainingCompletion::class);
         $this->app->scoped(abstract: KbPrescreenAdapter::class);
         $this->app->scoped(abstract: KbSubmitPrescreenContext::class);
         $this->app->scoped(abstract: KbPublishContext::class);
