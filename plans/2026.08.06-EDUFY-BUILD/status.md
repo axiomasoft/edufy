@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-19
-inputs_sha256: 4b108ef4144d5da5475824ad4d9442249ddf8c59bbebd4b022142da6c41ef43f
+inputs_sha256: 17c17f9e5329c1541ef6771071f153b18609006a6495017fe3539781ae824e17
 generated_by: task plan-views status
 -->
 
@@ -38,8 +38,8 @@ generated_by: task plan-views status
 | P5 | W4: файлы `att_` + уведомления `ntf_` + erasure | 5/6 | 🟠 Done with deviations |
 | P6 | Координаторы переходов (FSM-02/04/05/07/08/09/10) + верификация учителя FSM-20 | 7/7 | 🟢 Done |
 | P7 | WD-2: секции first-class `org_club*` + FSM-06 | 5/5 | 🟢 Done |
-| P8 | W7: AI-ядро — реестр агентов, `ai_tasks` lifecycle, `homework_check` | 7/7 | 🟢 Done |
-| P9 | W8: биллинг AI-кредитов — ledger, резервация, реконсиляция | 4/7 | 🟡 In progress |
+| P8 | W7: AI-ядро — реестр агентов, `ai_tasks` lifecycle, `homework_check` | 6/7 | 🟡 In progress |
+| P9 | W8: биллинг AI-кредитов — ledger, резервация, реконсиляция | 2/7 | 🟡 In progress |
 
 ## Phase P0
 
@@ -77,13 +77,13 @@ generated_by: task plan-views status
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P10.1 | Схема волны W5/W6/W9: шестнадцать host-таблиц, два расширенных enum'а, порядок волны | 🟢 Done | — |
+| P10.1 | Схема волны W5/W6/W9: шестнадцать host-таблиц, два расширенных enum'а, порядок волны | 🟢 Done | 2026-09-19 |
 | P10.2 | Мессенджер host-side: `MessengerGate`, deny-by-default `msg_policies`, holding queue, bridge-inbox | 🟢 Done | 2026-09-18 |
-| P10.3 | Соцсеть host-side: резолверы tenant/actor/contour, floor-матрица, `soc_post_meta`, `SocialPort` | 🟢 Done | — |
+| P10.3 | Соцсеть host-side: резолверы tenant/actor/contour, floor-матрица, `soc_post_meta`, `SocialPort` | 🟢 Done | 2026-09-19 |
 | P10.4 | Модерация: `PrescreenGate`, очередь HELD, FSM-21 (жалоба/санкция/апелляция), порты `SanctionGate`/`PrescreenPort` | 🟢 Done | 2026-09-19 |
-| P10.5 | Кризис-контур на фактических источниках: fork адаптера, read-события Sensitive-PII | 🟢 Done | — |
-| P10.6 | Витрина `pub_`: сайт и страницы, фазы заявки FSM-01, write-фасад `Showcase\Contracts` | 🟢 Done | — |
-| P10.7 | Read-models W9: родительский дайджест событийно, директорская витрина инкрементально | 🟢 Done | — |
+| P10.5 | Кризис-контур на фактических источниках: fork адаптера, read-события Sensitive-PII | 🟢 Done | 2026-09-19 |
+| P10.6 | Витрина `pub_`: сайт и страницы, фазы заявки FSM-01, write-фасад `Showcase\Contracts` | 🟢 Done | 2026-09-19 |
+| P10.7 | Read-models W9: родительский дайджест событийно, директорская витрина инкрементально | 🟢 Done | 2026-09-19 |
 | P10.8 | Инвариантный слой коммуникаций (19 номеров + 2 безномерных) + retention/erasure четырёх контуров | 🟢 Done | 2026-09-19 |
 | P10.9 | Драйвер Chatom: подключение пакета, панель `school_messenger`, host-пайпы, снятие релизного гейта | 🟢 Done | 2026-09-19 |
 
@@ -239,7 +239,7 @@ generated_by: task plan-views status
 | P8.3 | Жизненный цикл `ai_tasks` на движке P1.4 + `AgentRunner` + LLM-порт + метеринг + гейт кредитов | 🟢 Done | 2026-09-18 |
 | P8.4 | `homework_check` end-to-end: инверсия записи владельцем, замыкание порта P4.5, инв. 20 полностью | 🟢 Done | 2026-09-18 |
 | P8.5 | Кризис-контур: fail-open инв. 39, SLA-эскалация, маршрутизация уведомлений, очередь ревью | 🟢 Done | 2026-09-18 |
-| P8.6 | Person-level AI-носители: профиль обучения, обработчики retention/erasure, периметр изоляции | 🟢 Done | — |
+| P8.6 | Person-level AI-носители: профиль обучения, обработчики retention/erasure, периметр изоляции | ⬜ Not started | — |
 | P8.7 | Инвариантный слой 39–48/77/78 + инв. 1/5/20: детектор-запросы, негатив-ритуал, контракт-тесты | 🟢 Done | 2026-09-18 |
 
 ## Phase P9
@@ -251,8 +251,8 @@ generated_by: task plan-views status
 | P9.3 | Балансовый гейт инв. 48: `CreditGate`, истечение резервации и эскалация, снятие релизного гейта | 🟢 Done | 2026-09-18 |
 | P9.4 | Гранты и entitlement: reset/rollover/expiry, plan-change, `EntitlementPort` | ⬜ Not started | — |
 | P9.5 | Платёжный контур: FSM инвойса/платежа, inbox вебхуков, `purchase`/`refund`, авто-докупка | 🟢 Done | 2026-09-18 |
-| P9.6 | Реконсиляция по хвосту (A/B), отчёт расхода, bill-shock guardrails | 🟢 Done | — |
-| P9.7 | Инвариантный слой денег (13 номеров + 2 безномерных) + retention/erasure контура `bil_` | 🟢 Done | — |
+| P9.6 | Реконсиляция по хвосту (A/B), отчёт расхода, bill-shock guardrails | ⬜ Not started | — |
+| P9.7 | Инвариантный слой денег (13 номеров + 2 безномерных) + retention/erasure контура `bil_` | ⬜ Not started | — |
 
 ## 6. Update Log
 
@@ -528,6 +528,12 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · P10.4 GREEN backfill: journal chronology repair; evidence artifacts/P10.4-execution/verification.md; state projection existed without journal terminal event. |
 | 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · P10.9 GREEN: Chatom driver axioma-studio/chatom path-pin (donor 2c45355 L13); panel school_messenger 16-stage pipeline PrescreenGate/RecordModeration; BlockPackageRoutes; release_gate_lifted; 9 Chatom + 68 Messenger tests GREEN. OQ-26 closed D229 accepted. |
 | 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · P8.1 GREEN backfill: journal chronology repair; evidence artifacts/P8.1-execution/verification.md; state projection existed without journal terminal event. |
+| 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · P10.1 GREEN backfill: 17 tables, 16 enums, CommunicationsSchema 12/12; evidence artifacts/P10.1-execution/verification.md; state projection existed without journal terminal event. |
+| 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · P10.3 GREEN backfill: SocialPort/floor matrix/consent gates; Social 18/18; evidence artifacts/P10.3-execution/verification.md; state projection existed without journal terminal event. |
+| 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · P10.5 GREEN backfill: CrisisFork/ManualCrisisEscalation on factual sources; Crisis 28/28; evidence artifacts/P10.5-execution/verification.md; state projection existed without journal terminal event. |
+| 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · P10.6 GREEN backfill: ShowcaseWriter, FSM-01 six edges, PublicNewsReader; Showcase 20/20; evidence artifacts/P10.6-execution/verification.md; state projection existed without journal terminal event. |
+| 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · P10.7 GREEN backfill: parent digest + school analytics daily read-models; Analytics 11/11; evidence artifacts/P10.7-execution/verification.md; state projection existed without journal terminal event. |
+| 2026-09-19 | Cursor Agent / inherit / high | plan-close · closed-green · P10 phase close: 9/9 items journal-backed GREEN; direct-close gate allow; closure digest rebuilt; P10.1/3/5/6/7 journal backfill + Files path backtick repair for phase assurance. |
 
 ## Owner Gates
 
@@ -553,6 +559,3 @@ write-site: pre_mutation: allow · pre_final: allow |
 - P10.7: known deviation
 - P5.1: known deviation
 - P8.1: known deviation
-- P8.6: known deviation
-- P9.6: known deviation
-- P9.7: known deviation
