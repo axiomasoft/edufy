@@ -26,8 +26,17 @@ final readonly class ExpulsionMachine
         return [
             new NamedTransition(name: 'expulsion.take_in_review', from: ['requested'], to: 'in_review', guard: fn (array $snapshot, array $payload): bool => true, policy: $this->policy->staff(...), action: $noop),
             new NamedTransition(name: 'expulsion.approve', from: ['in_review'], to: 'approved', guard: fn (array $snapshot, array $payload): bool => true, policy: $this->policy->staff(...), action: $this->handler->approve(...)),
-            new NamedTransition(name: 'expulsion.finalize', from: ['approved'], to: 'expelled', guard: fn (array $snapshot, array $payload): bool => $this->handler->canFinalize(snapshot: $snapshot), policy: $this->policy->staff(...), action: $this->handler->finalize(...)),
+            new NamedTransition(name: 'expulsion.finalize', from: ['approved'], to: 'expelled', guard: $this->guardCanFinalize(...), policy: $this->policy->staff(...), action: $this->handler->finalize(...)),
             new NamedTransition(name: 'expulsion.cancel', from: ['requested', 'in_review', 'approved'], to: 'cancelled', guard: fn (array $snapshot, array $payload): bool => true, policy: $this->policy->cancel(...), action: $noop),
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $snapshot
+     * @param  array<string, mixed>  $payload
+     */
+    private function guardCanFinalize(array $snapshot, array $payload): bool
+    {
+        return $this->handler->canFinalize(snapshot: $snapshot);
     }
 }

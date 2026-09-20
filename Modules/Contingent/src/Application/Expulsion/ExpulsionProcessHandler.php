@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Contingent\Application\Expulsion;
 
-use Contingent\Application\Enrollment\EnrollmentWriter;
+use Contingent\Application\Support\TypedArray;
 use Contingent\Contracts\EnrollmentService;
 use Contingent\Contracts\ExpulsionProcess;
 use Contingent\Domain\Events\SchoolEnrollmentClosed;
@@ -13,7 +13,6 @@ use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
 use Contingent\Domain\Models\StudentExpulsion;
 use Contingent\Domain\Models\StudentTransfer;
-use Illuminate\Support\Facades\DB;
 use LogicException;
 use Platform\Contracts\EventBus;
 use Platform\Contracts\EventRegistry;
@@ -59,7 +58,10 @@ final readonly class ExpulsionProcessHandler implements ExpulsionProcess
         ])->id;
     }
 
-    /** @param array<string, mixed> $snapshot @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $snapshot
+     * @param  array<string, mixed>  $payload
+     */
     public function approve(array $snapshot, array $payload): void
     {
         // The order reference belongs to the enrollment record and is written by the
@@ -77,16 +79,20 @@ final readonly class ExpulsionProcessHandler implements ExpulsionProcess
                 ->exists();
     }
 
-    /** @param array<string, mixed> $snapshot @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $snapshot
+     * @param  array<string, mixed>  $payload
+     */
     public function finalize(array $snapshot, array $payload): void
     {
         $expulsion = StudentExpulsion::query()->whereKey($snapshot['id'])->firstOrFail();
         $basis = $expulsion->basis_hint->value;
-        $date = $payload['left_at'] ?? now()->toDateString();
-        $this->enrollments->closeSchoolEpisode(enrollmentId: $expulsion->enrollment_id, leftAt: $date, exitBasis: $basis, exitOrderId: $payload['exit_order_id'] ?? null);
+        $date = TypedArray::optionalString($payload, 'left_at') ?? now()->toDateString();
+        $this->enrollments->closeSchoolEpisode(enrollmentId: $expulsion->enrollment_id, leftAt: $date, exitBasis: $basis, exitOrderId: TypedArray::optionalString($payload, 'exit_order_id'));
         StudentEnrollment::query()->where('student_id', $expulsion->student_id)->where('school_id', $expulsion->school_id)->where('is_active', true)->get()->each(fn (StudentEnrollment $row) => $this->enrollments->closeClassEnrollment(classEnrollmentId: $row->id, leftAt: $date, leftReason: $basis === 'graduation' ? 'graduation' : 'withdrawal'));
         EnrollmentLeave::query()->where('enrollment_id', $expulsion->enrollment_id)->whereNull('ended_at')->get()->each(fn (EnrollmentLeave $leave) => $this->enrollments->closeLeaveEpisode(leaveId: $leave->id, endedAt: $date));
         StudentExpulsion::query()->whereKey($expulsion->id)->update(['resolved_at' => now()]);
-        $this->events->publish(new SchoolEnrollmentClosed(tenant: $this->tenant, registry: $this->registry, payload: ['student_id' => $expulsion->student_id, 'enrollment_id' => $expulsion->enrollment_id, 'left_at' => $date, 'exit_basis' => $basis], actor: ['type' => 'user', 'id' => $payload['_actor_id'] ?? null]));
+        $actorId = TypedArray::optionalString($payload, '_actor_id');
+        $this->events->publish(new SchoolEnrollmentClosed(tenant: $this->tenant, registry: $this->registry, payload: ['student_id' => $expulsion->student_id, 'enrollment_id' => $expulsion->enrollment_id, 'left_at' => $date, 'exit_basis' => $basis], actor: ['type' => 'user', 'id' => $actorId]));
     }
 }

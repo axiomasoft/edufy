@@ -85,6 +85,7 @@ final readonly class CrisisFork
         $subjectType = is_string($request['subject_type'] ?? null) && $request['subject_type'] !== ''
             ? $request['subject_type']
             : 'mod_prescreen_fork';
+        $initiatedBy = $request['initiated_by'] ?? null;
 
         $handle = $this->runner->run(request: new AgentRunRequest(
             agentCode: AgentCode::Crisis->value,
@@ -98,7 +99,7 @@ final readonly class CrisisFork
             subjectType: $subjectType,
             subjectId: $subjectId,
             studentId: $studentId,
-            initiatedBy: $request['initiated_by'] ?? null,
+            initiatedBy: is_string($initiatedBy) ? $initiatedBy : null,
         ));
 
         $detection = $this->crisisParser->parse(output: $this->tasks->output(taskId: $handle->taskId) ?? []);
@@ -133,5 +134,4 @@ final readonly class CrisisFork
 
         return is_string($riskTag) && str_contains(strtolower($riskTag), 'crisis');
     }
-
 }

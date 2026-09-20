@@ -98,7 +98,7 @@ final readonly class EnrollmentWriter implements EnrollmentService
         $this->tenant->assertSchool($schoolId);
         $this->date($enrolledAt);
         $class = $this->classes->get($classId);
-        if ($class === null || ($class['school_id'] ?? null) !== $schoolId) {
+        if ($class === null || $class->schoolId !== $schoolId) {
             throw new LogicException('Class is outside the current school.');
         }
         $this->lockPair(studentId: $studentId, schoolId: $schoolId);

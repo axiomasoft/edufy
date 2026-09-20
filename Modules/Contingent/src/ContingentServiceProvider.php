@@ -19,6 +19,7 @@ use Contingent\Contracts\EnrollmentService;
 use Contingent\Contracts\ExpulsionProcess;
 use Contingent\Contracts\JournalStudentReader;
 use Contingent\Contracts\LeaveProcess;
+use Contingent\Contracts\PlatformBanStaffMembership;
 use Contingent\Contracts\PromotionProcess;
 use Contingent\Contracts\SchoolStudentReader;
 use Contingent\Contracts\StudentFileExport;
@@ -36,11 +37,9 @@ use Contingent\Domain\Fsm\PromotionMachine;
 use Contingent\Domain\Fsm\PromotionState;
 use Contingent\Domain\Fsm\VettingMachine;
 use Contingent\Domain\Models\ClassTransfer;
-use Contingent\Domain\Models\Consent;
 use Contingent\Domain\Models\EducationDocument;
 use Contingent\Domain\Models\EnrollmentLeave;
 use Contingent\Domain\Models\EnrollmentOrder;
-use Contingent\Domain\Models\ParentLink;
 use Contingent\Domain\Models\PromotionFact;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
@@ -56,7 +55,9 @@ use Files\Contracts\AttachableRegistry;
 use Files\Contracts\NamedFileReference;
 use Identity\Contracts\CrisisStakeholderReader;
 use Identity\Contracts\SchoolMembershipReader;
+use Illuminate\Database\Connection;
 use Illuminate\Database\Events\ConnectionEstablished;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use LogicException;
@@ -66,13 +67,14 @@ use Platform\Contracts\StateMachinePort;
 use SchoolOrg\Contracts\ActiveStudentRoster;
 use SchoolOrg\Domain\Models\ClassGroupMember;
 
-// Contracts is the only public module surface. Actions are external entry points;
-// Services are internal. Use the Action and Service suffixes respectively.
+// Contracts is the only public module surface. Neighbor modules depend on Contracts,
+// not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
 final class ContingentServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
         $this->app->scoped(abstract: Contracts\ApprovedStaffVerificationReader::class, concrete: Infrastructure\Vetting\ApprovedStaffVerificationReaderImpl::class);
+        $this->app->bind(abstract: PlatformBanStaffMembership::class, concrete: Infrastructure\Moderation\PlatformBanStaffMembershipWriter::class);
         $this->app->bind(abstract: JournalStudentReader::class, concrete: Infrastructure\JournalStudentReader::class);
         $this->app->bind(abstract: ActiveStudentRoster::class, concrete: ActiveStudentRosterEloquentReader::class);
         $this->app->bind(abstract: EnrollmentService::class, concrete: EnrollmentWriter::class);
@@ -111,16 +113,16 @@ final class ContingentServiceProvider extends ServiceProvider
             ),
         );
         $machines->register(subjectType: 'transfer', modelClass: StudentTransfer::class, edges: $this->app->make(Domain\Fsm\TransferMachine::class)->transitions());
-        $machines->register(subjectType: 'leave', modelClass: SchoolEnrollment::class, edges: $this->app->make(LeaveMachine::class)->transitions(), carrier: new NamedStateCarrier(fields: ['status'], read: fn (array $snapshot): string => $snapshot['status']));
-        $machines->register(subjectType: 'leave_episode', modelClass: EnrollmentLeave::class, edges: $this->app->make(LeaveEpisodeMachine::class)->transitions(), carrier: new NamedStateCarrier(fields: ['ended_at'], read: fn (array $snapshot): string => $snapshot['ended_at'] === null ? 'open' : 'closed'));
+        $machines->register(subjectType: 'leave', modelClass: SchoolEnrollment::class, edges: $this->app->make(LeaveMachine::class)->transitions(), carrier: new NamedStateCarrier(fields: ['status'], read: fn (array $snapshot): string => is_string($snapshot['status'] ?? null) ? $snapshot['status'] : ''));
+        $machines->register(subjectType: 'leave_episode', modelClass: EnrollmentLeave::class, edges: $this->app->make(LeaveEpisodeMachine::class)->transitions(), carrier: new NamedStateCarrier(fields: ['ended_at'], read: fn (array $snapshot): string => ($snapshot['ended_at'] ?? null) === null ? 'open' : 'closed'));
         $machines->register(subjectType: 'promotion', modelClass: StudentEnrollment::class, edges: $this->app->make(PromotionMachine::class)->transitions(), carrier: new NamedStateCarrier(fields: ['is_active', 'left_reason', 'conditional_promotion'], read: fn (array $snapshot): string => $this->app->make(PromotionState::class)->read($snapshot), verify: fn (mixed $result, array $snapshot, string $target): bool => $this->app->make(PromotionState::class)->verify(subject: $snapshot, target: $target)));
-        $machines->register(subjectType: 'education_form', modelClass: SchoolEnrollment::class, edges: $this->app->make(EducationFormMachine::class)->transitions(), carrier: new NamedStateCarrier(fields: ['education_form'], read: fn (array $snapshot): string => $snapshot['education_form']));
-        $machines->register(subjectType: 'attestation', modelClass: StudentEnrollment::class, edges: $this->app->make(AttestationMachine::class)->transitions(), carrier: new NamedStateCarrier(fields: ['is_active'], read: fn (array $snapshot): string => $snapshot['is_active'] ? 'attestation_active' : 'attestation_closed'));
+        $machines->register(subjectType: 'education_form', modelClass: SchoolEnrollment::class, edges: $this->app->make(EducationFormMachine::class)->transitions(), carrier: new NamedStateCarrier(fields: ['education_form'], read: fn (array $snapshot): string => is_string($snapshot['education_form'] ?? null) ? $snapshot['education_form'] : ''));
+        $machines->register(subjectType: 'attestation', modelClass: StudentEnrollment::class, edges: $this->app->make(AttestationMachine::class)->transitions(), carrier: new NamedStateCarrier(fields: ['is_active'], read: fn (array $snapshot): string => ($snapshot['is_active'] ?? false) ? 'attestation_active' : 'attestation_closed'));
         $machines->register(subjectType: 'vetting', modelClass: StaffVerification::class, edges: $this->app->make(VettingMachine::class)->transitions());
         $this->app->singleton(MachineRegistry::class);
         $machines->registerCreation(subjectType: 'transfer', edge: 'transfer.initiate', transitionFactory: fn () => $this->app->make(Domain\Fsm\TransferMachine::class)->creation());
 
-        $this->app->make(DataLifecycleRegistry::class)->registerErasure(contour: 'idt_archive', handler: ContingentRetainHandler::class, models: [Consent::class, ParentLink::class, SchoolEnrollment::class, StudentEnrollment::class, SchoolStaff::class, EnrollmentLeave::class, StudentTransfer::class, StudentExpulsion::class, ClassTransfer::class, StaffVerification::class, EnrollmentOrder::class, EducationDocument::class, PromotionFact::class], retentionBasis: 'DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён.');
+        $this->app->make(DataLifecycleRegistry::class)->registerErasure(contour: 'idt_archive', handler: ContingentRetainHandler::class, models: [SchoolEnrollment::class, StudentEnrollment::class, SchoolStaff::class, EnrollmentLeave::class, StudentTransfer::class, StudentExpulsion::class, ClassTransfer::class, StaffVerification::class, EnrollmentOrder::class, EducationDocument::class, PromotionFact::class], retentionBasis: 'DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён. ParentLink/Consent — contour identity (Identity module).');
 
         $attachments = $this->app->make(AttachableRegistry::class);
         $visibility = fn (): ContingentAttachmentVisibility => $this->app->make(ContingentAttachmentVisibility::class);
@@ -147,7 +149,10 @@ final class ContingentServiceProvider extends ServiceProvider
                 ->all(),
         );
         $attachments->register(attachableType: EducationDocument::class, visibility: $visibility);
-        $attachments->register(attachableType: StaffVerification::class, visibility: $visibility);
+        $attachments->register(
+            attachableType: StaffVerification::class,
+            visibility: fn () => $this->app->make(Infrastructure\Files\StaffVerificationAttachable::class),
+        );
 
         $this->app->make(StateMachinePort::class)->registerCreation(subjectType: 'enrollment', edge: 'enrollment.activate', transitionFactory: fn () => $this->app->make(EnrollmentMachine::class)->transition());
         $machines->registerCreation(subjectType: 'leave_episode', edge: 'leave.open_episode', transitionFactory: fn () => $this->app->make(LeaveEpisodeMachine::class)->creation());
@@ -158,8 +163,9 @@ final class ContingentServiceProvider extends ServiceProvider
         $machines->registerCreation(subjectType: 'vetting', edge: 'vetting.submit', transitionFactory: fn () => $this->app->make(VettingMachine::class)->creation());
         $machines->registerCreation(subjectType: 'vetting', edge: 'vetting.fast_track_from_existing', transitionFactory: fn () => $this->app->make(VettingMachine::class)->fastTrackCreation());
         Event::listen(ConnectionEstablished::class, function (ConnectionEstablished $event): void {
-            $event->connection->beforeExecuting(fn (string $sql) => $this->app->make(EnrollmentWriteGuard::class)->check($sql));
+            $this->bindEnrollmentWriteGuard(connection: $event->connection);
         });
+        $this->bindEnrollmentWriteGuard(connection: DB::connection());
         $modulePath = dirname(__DIR__);
 
         if (is_file($modulePath.'/routes.php')) {
@@ -169,5 +175,10 @@ final class ContingentServiceProvider extends ServiceProvider
         if (is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
+    }
+
+    private function bindEnrollmentWriteGuard(Connection $connection): void
+    {
+        $connection->beforeExecuting(fn (string $sql) => $this->app->make(EnrollmentWriteGuard::class)->check($sql));
     }
 }

@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Contingent\Domain\Models;
 
+use Carbon\CarbonImmutable;
+use Contingent\Database\Factories\PromotionFactFactory;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Platform\Contracts\PersonalData;
 use Platform\Domain\Models\BelongsToSchool;
@@ -22,12 +25,15 @@ use Platform\Domain\Models\BelongsToSchool;
  * @property int $source_grade
  * @property string $stage
  * @property string $edge
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
  */
 #[PersonalData(subject: 'student_id')]
 #[Table(name: 'idt_promotion_facts')]
 final class PromotionFact extends Model
 {
-    use BelongsToSchool, HasUuids;
+    /** @use HasFactory<PromotionFactFactory> */
+    use BelongsToSchool, HasFactory, HasUuids;
 
     protected $guarded = [];
 
@@ -35,5 +41,10 @@ final class PromotionFact extends Model
     protected function casts(): array
     {
         return ['source_grade' => 'integer'];
+    }
+
+    protected static function newFactory(): PromotionFactFactory
+    {
+        return PromotionFactFactory::new();
     }
 }

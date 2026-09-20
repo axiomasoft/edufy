@@ -16,7 +16,10 @@ final class LeaveGuard
             ->whereNull('ended_at')->exists();
     }
 
-    /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
     public function canReturn(array $subject, array $payload): bool
     {
         return is_string($payload['class_id'] ?? null)

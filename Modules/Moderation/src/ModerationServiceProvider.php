@@ -16,6 +16,7 @@ use Moderation\Application\Ports\SanctionGateAdapter;
 use Moderation\Application\Ports\TeachingSanctionReaderAdapter;
 use Moderation\Application\Prescreen\PrescreenAdapter;
 use Moderation\Application\Queue\ModerationQueueService;
+use Moderation\Contracts\ActiveComplaintReader;
 use Moderation\Contracts\ModerationQueue;
 use Moderation\Contracts\PrescreenGate;
 use Moderation\Contracts\SchoolModerationAnalyticsReader;
@@ -25,7 +26,11 @@ use Moderation\Domain\Fsm\SanctionMachine;
 use Moderation\Domain\Models\Appeal;
 use Moderation\Domain\Models\Report;
 use Moderation\Domain\Models\Sanction;
+use Moderation\Infrastructure\Erasure\ModerationErasureHandler;
 use Moderation\Infrastructure\Files\ReportAttachmentVisibility;
+use Moderation\Infrastructure\Lifecycle\ModerationRetentionHoldReader;
+use Platform\Contracts\DataLifecycleRegistry;
+use Platform\Contracts\RetentionHoldFacts;
 use Platform\Contracts\StateMachinePort;
 
 final class ModerationServiceProvider extends ServiceProvider
@@ -39,6 +44,7 @@ final class ModerationServiceProvider extends ServiceProvider
         $this->app->scoped(abstract: TeachingSanctionReader::class, concrete: TeachingSanctionReaderAdapter::class);
         $this->app->scoped(abstract: PlatformModerationReader::class, concrete: PlatformModerationReaderAdapter::class);
         $this->app->bind(abstract: SchoolModerationAnalyticsReader::class, concrete: Infrastructure\SchoolModerationAnalyticsEloquentReader::class);
+        $this->app->scoped(abstract: ActiveComplaintReader::class, concrete: ModerationRetentionHoldReader::class);
     }
 
     public function boot(): void
@@ -65,5 +71,14 @@ final class ModerationServiceProvider extends ServiceProvider
         if (is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
+
+        $registry = $this->app->make(DataLifecycleRegistry::class);
+        $this->app->make(RetentionHoldFacts::class)->register($this->app->make(ModerationRetentionHoldReader::class));
+        $registry->registerErasure(
+            contour: 'mod_host',
+            handler: ModerationErasureHandler::class,
+            models: [Report::class, Sanction::class, Appeal::class],
+            retentionBasis: 'DP-08 §2.2: юридически значимая история модерации удерживается до истечения срока.',
+        );
     }
 }

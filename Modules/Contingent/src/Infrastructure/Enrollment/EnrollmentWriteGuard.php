@@ -99,9 +99,14 @@ final class EnrollmentWriteGuard
     private function edgeFromMachineFrame(): ?string
     {
         foreach (debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT) as $frame) {
-            if (($frame['class'] ?? null) === NamedStateMachine::class && ($frame['function'] ?? null) === 'fire') {
-                return is_string($frame['args'][0] ?? null) ? $frame['args'][0] : null;
+            if (! array_key_exists('class', $frame) || $frame['class'] !== NamedStateMachine::class) {
+                continue;
             }
+            if ($frame['function'] !== 'fire') {
+                continue;
+            }
+
+            return is_string($frame['args'][0] ?? null) ? $frame['args'][0] : null;
         }
 
         return null;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Contingent\Domain\Models;
 
+use Carbon\CarbonImmutable;
 use Contingent\Database\Factories\ClassTransferFactory;
 use Contingent\Domain\Enums\ClassTransferStatus;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -18,6 +19,15 @@ use Platform\Infrastructure\StateMachine\HasStateMachine;
  * @property string $id
  * @property string $school_id
  * @property ClassTransferStatus $status
+ * @property string $student_id
+ * @property string $from_class_id
+ * @property string $to_class_id
+ * @property string $initiated_by
+ * @property string|null $reason
+ * @property CarbonImmutable $requested_at
+ * @property CarbonImmutable|null $resolved_at
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
  */
 #[PersonalData(subject: 'student_id')]
 #[Table(name: 'org_class_transfers')]

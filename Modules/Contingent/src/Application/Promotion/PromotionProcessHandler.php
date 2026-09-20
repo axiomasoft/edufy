@@ -35,24 +35,33 @@ final readonly class PromotionProcessHandler implements PromotionProcess
         return $this->machines->fire(edge: $edge, subjectType: 'promotion', subjectId: $classEnrollmentId, actorId: $actorId, payload: [...$payload, '_actor_id' => $actorId]);
     }
 
-    /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
     public function promote(array $subject, array $payload): string
     {
         return $this->rollover(subject: $subject, payload: $payload, outcome: 'promoted');
     }
 
-    /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
     public function retain(array $subject, array $payload): string
     {
         return $this->rollover(subject: $subject, payload: $payload, outcome: 'retained');
     }
 
-    /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
     public function graduate(array $subject, array $payload): string
     {
         $date = $this->date($payload);
-        $this->enrollments->closeClassEnrollment(classEnrollmentId: $subject['id'], leftAt: $date, leftReason: 'year_end');
-        $school = SchoolEnrollment::query()->where(column: 'student_id', operator: '=', value: $subject['student_id'])->where(column: 'school_id', operator: '=', value: $subject['school_id'])->whereIn(column: 'status', values: ['active', 'academic_leave'])->firstOrFail();
+        $this->enrollments->closeClassEnrollment(classEnrollmentId: $this->id($subject, 'id'), leftAt: $date, leftReason: 'year_end');
+        $school = SchoolEnrollment::query()->where(column: 'student_id', operator: '=', value: $this->id($subject, 'student_id'))->where(column: 'school_id', operator: '=', value: $this->id($subject, 'school_id'))->whereIn(column: 'status', values: ['active', 'academic_leave'])->firstOrFail();
         $this->enrollments->closeSchoolEpisode(enrollmentId: $school->id, leftAt: $date, exitBasis: 'graduation');
         $this->record(subject: $subject, edge: 'promotion.graduate');
         $this->publish(subject: $subject, actorId: $this->actor($payload), outcome: 'graduated');
@@ -60,13 +69,19 @@ final readonly class PromotionProcessHandler implements PromotionProcess
         return 'graduated';
     }
 
-    /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
     public function promoteConditionally(array $subject, array $payload): string
     {
         return $this->rollover(subject: $subject, payload: $payload, outcome: 'promoted_conditionally', conditionalPromotion: true);
     }
 
-    /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
     public function clearDebt(array $subject, array $payload): string
     {
         $this->record(subject: $subject, edge: 'promotion.clear_debt', toClassEnrollmentId: $this->id($subject, 'id'));
@@ -75,7 +90,10 @@ final readonly class PromotionProcessHandler implements PromotionProcess
         return 'promoted';
     }
 
-    /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
     public function rerouteAfterDebt(array $subject, array $payload): string
     {
         $this->record(subject: $subject, edge: 'promotion.reroute_after_debt', toClassEnrollmentId: $this->id($subject, 'id'));
@@ -84,26 +102,32 @@ final readonly class PromotionProcessHandler implements PromotionProcess
         return 'promoted';
     }
 
-    /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
     public function retainAfterDebt(array $subject, array $payload): string
     {
         $date = $this->date($payload);
         $target = $this->target(subject: $subject, classId: $this->class($payload, 'retained_class_id'), retain: true, afterDebt: true);
-        $this->enrollments->closeClassEnrollment(classEnrollmentId: $subject['id'], leftAt: $date, leftReason: 'debt_not_liquidated');
-        $classEnrollmentId = $this->enrollments->openClassEnrollment(studentId: $subject['student_id'], schoolId: $subject['school_id'], classId: $target, enrolledAt: $date);
+        $this->enrollments->closeClassEnrollment(classEnrollmentId: $this->id($subject, 'id'), leftAt: $date, leftReason: 'debt_not_liquidated');
+        $classEnrollmentId = $this->enrollments->openClassEnrollment(studentId: $this->id($subject, 'student_id'), schoolId: $this->id($subject, 'school_id'), classId: $target, enrolledAt: $date);
         $this->record(subject: $subject, edge: 'promotion.retain_after_debt', toClassEnrollmentId: $classEnrollmentId);
         $this->publish(subject: $subject, actorId: $this->actor($payload), outcome: 'retained', toClassEnrollmentId: $classEnrollmentId);
 
         return 'retained';
     }
 
-    /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
     private function rollover(array $subject, array $payload, string $outcome, bool $conditionalPromotion = false): string
     {
         $date = $this->date($payload);
         $target = $this->target(subject: $subject, classId: $this->class($payload, 'next_class_id'), retain: $outcome === 'retained');
-        $this->enrollments->closeClassEnrollment(classEnrollmentId: $subject['id'], leftAt: $date, leftReason: 'year_end');
-        $classEnrollmentId = $this->enrollments->openClassEnrollment(studentId: $subject['student_id'], schoolId: $subject['school_id'], classId: $target, enrolledAt: $date, conditionalPromotion: $conditionalPromotion);
+        $this->enrollments->closeClassEnrollment(classEnrollmentId: $this->id($subject, 'id'), leftAt: $date, leftReason: 'year_end');
+        $classEnrollmentId = $this->enrollments->openClassEnrollment(studentId: $this->id($subject, 'student_id'), schoolId: $this->id($subject, 'school_id'), classId: $target, enrolledAt: $date, conditionalPromotion: $conditionalPromotion);
         $edge = match ($outcome) {
             'promoted' => 'promotion.promote',
             'retained' => 'promotion.retain',
@@ -125,9 +149,9 @@ final readonly class PromotionProcessHandler implements PromotionProcess
         $year = $afterDebt ? $source['academic_year_id'] : $this->classes->nextAcademicYearId(academicYearId: $source['academic_year_id']);
         $grade = $afterDebt ? $basis?->source_grade : $source['grade'] + ($retain ? 0 : 1);
         if ($target === null || $year === null || $grade === null
-            || ($target['school_id'] ?? null) !== $this->id($subject, 'school_id')
-            || ($target['academic_year_id'] ?? null) !== $year
-            || ($target['grade'] ?? null) !== $grade || ($target['is_active'] ?? false) !== true) {
+            || $target->schoolId !== $this->id($subject, 'school_id')
+            || $target->academicYearId !== $year
+            || $target->grade !== $grade || $target->isActive !== true) {
             throw new LogicException('Target class does not match the promotion year, grade or school.');
         }
 
@@ -140,12 +164,11 @@ final readonly class PromotionProcessHandler implements PromotionProcess
     private function source(array $subject): array
     {
         $class = $this->classes->get(classId: $this->id($subject, 'class_id'));
-        if ($class === null || ($class['school_id'] ?? null) !== $this->id($subject, 'school_id')
-            || ! is_string($class['academic_year_id'] ?? null) || ! is_int($class['grade'] ?? null)) {
+        if ($class === null || $class->schoolId !== $this->id($subject, 'school_id')) {
             throw new LogicException('Source class is unavailable.');
         }
 
-        return ['academic_year_id' => $class['academic_year_id'], 'grade' => $class['grade']];
+        return ['academic_year_id' => $class->academicYearId, 'grade' => $class->grade];
     }
 
     /** @param array<string, mixed> $subject */
@@ -178,7 +201,7 @@ final readonly class PromotionProcessHandler implements PromotionProcess
     /** @param array<string, mixed> $subject */
     private function publish(array $subject, string $actorId, string $outcome, ?string $toClassEnrollmentId = null): void
     {
-        $payload = ['student_id' => $subject['student_id'], 'from_class_enrollment_id' => $subject['id'], 'outcome' => $outcome];
+        $payload = ['student_id' => $this->id($subject, 'student_id'), 'from_class_enrollment_id' => $this->id($subject, 'id'), 'outcome' => $outcome];
         if ($toClassEnrollmentId !== null) {
             $payload['to_class_enrollment_id'] = $toClassEnrollmentId;
         }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Contingent\Infrastructure;
 
+use Contingent\Application\Support\TypedArray;
 use Contingent\Contracts\JournalStudentReader as Reader;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
@@ -30,10 +31,10 @@ final readonly class JournalStudentReader implements Reader
         foreach (array_chunk(array_values(array_unique($studentIds)), 200) as $batch) {
             $query = $classId === null ? SchoolEnrollment::query() : StudentEnrollment::query()->where('class_id', $classId);
             $query->whereIn('student_id', $batch)->where('enrolled_at', '<=', $date);
-            $ids = [...$ids, ...(clone $query)->whereNull('left_at')->pluck('student_id')->all(), ...(clone $query)->where('left_at', '>', $date)->pluck('student_id')->all()];
+            $ids = [...$ids, ...TypedArray::stringList((clone $query)->whereNull('left_at')->pluck('student_id')), ...TypedArray::stringList((clone $query)->where('left_at', '>', $date)->pluck('student_id'))];
         }
 
-        return array_values(array_unique($ids));
+        return TypedArray::uniqueSortedStrings($ids);
     }
 
     public function classIdsOverlapping(string $studentId, string $startsOn, string $endsOn): array
@@ -43,11 +44,10 @@ final readonly class JournalStudentReader implements Reader
             ->where(column: 'enrolled_at', operator: '<=', value: $endsOn);
 
         $classIds = [
-            ...(clone $enrollments)->whereNull('left_at')->pluck('class_id')->all(),
-            ...(clone $enrollments)->where(column: 'left_at', operator: '>', value: $startsOn)->pluck('class_id')->all(),
+            ...TypedArray::stringList((clone $enrollments)->whereNull('left_at')->pluck('class_id')),
+            ...TypedArray::stringList((clone $enrollments)->where(column: 'left_at', operator: '>', value: $startsOn)->pluck('class_id')),
         ];
-        sort($classIds);
 
-        return array_values(array_unique($classIds));
+        return TypedArray::uniqueSortedStrings($classIds);
     }
 }

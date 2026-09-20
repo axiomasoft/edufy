@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Contingent\Application\ClassTransfer;
 
+use Contingent\Application\Support\TypedArray;
 use Contingent\Contracts\ClassGroupMembershipProcess;
 use Contingent\Domain\Events\ClassGroupMembershipChanged;
 use Contingent\Domain\Models\StudentEnrollment;
@@ -18,16 +19,19 @@ final readonly class ClassGroupMembershipProcessHandler implements ClassGroupMem
 {
     public function __construct(private StateMachinePort $machines, private ClassGroupMembershipWriter $memberships, private EventBus $events, private EventRegistry $registry, private TenantContext $tenant) {}
 
+    /** @param array<string, mixed> $payload */
     public function assign(array $payload, string $actorId): string
     {
         return $this->machines->create(edge: 'class_transfer.assign_group', subjectType: 'class_group_membership', payload: $payload, actorId: $actorId);
     }
 
+    /** @param array<string, mixed> $payload */
     public function reassign(string $membershipId, array $payload, string $actorId): string
     {
         return $this->machines->fire(edge: 'class_transfer.reassign_group', subjectType: 'class_group_membership', subjectId: $membershipId, actorId: $actorId, payload: [...$payload, '_actor_id' => $actorId]);
     }
 
+    /** @param array<string, mixed> $payload */
     public function unassign(string $membershipId, array $payload, string $actorId): string
     {
         return $this->machines->fire(edge: 'class_transfer.unassign_group', subjectType: 'class_group_membership', subjectId: $membershipId, actorId: $actorId, payload: [...$payload, '_actor_id' => $actorId]);
@@ -43,46 +47,87 @@ final readonly class ClassGroupMembershipProcessHandler implements ClassGroupMem
     /** @param array<string, mixed> $payload */
     public function create(array $payload, ?string $actorId): string
     {
-        return $this->memberships->assign(groupId: $payload['group_id'], studentId: $payload['student_id'], joinedAt: $payload['joined_at'] ?? now()->toDateString());
+        $joinedAt = TypedArray::optionalString($payload, 'joined_at') ?? now()->toDateString();
+
+        return $this->memberships->assign(
+            groupId: TypedArray::string($payload, 'group_id'),
+            studentId: TypedArray::string($payload, 'student_id'),
+            joinedAt: $joinedAt,
+        );
     }
 
-    /** @param array<string, mixed> $snapshot @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $snapshot
+     * @param  array<string, mixed>  $payload
+     */
     public function reassignMembership(array $snapshot, array $payload): string
     {
-        $membershipId = $this->memberships->reassign(membershipId: $snapshot['id'], groupId: $payload['group_id'], leftAt: $payload['left_at'] ?? now()->toDateString(), joinedAt: $payload['joined_at'] ?? now()->toDateString());
-        $this->publish(studentId: $snapshot['student_id'], membershipId: $membershipId, operation: 'reassigned', actorId: $payload['_actor_id'] ?? null);
+        $leftAt = TypedArray::optionalString($payload, 'left_at') ?? now()->toDateString();
+        $joinedAt = TypedArray::optionalString($payload, 'joined_at') ?? now()->toDateString();
+        $membershipId = $this->memberships->reassign(
+            membershipId: TypedArray::string($snapshot, 'id'),
+            groupId: TypedArray::string($payload, 'group_id'),
+            leftAt: $leftAt,
+            joinedAt: $joinedAt,
+        );
+        $this->publish(
+            studentId: TypedArray::string($snapshot, 'student_id'),
+            membershipId: $membershipId,
+            operation: 'reassigned',
+            actorId: TypedArray::optionalString($payload, '_actor_id'),
+        );
 
         return $membershipId;
     }
 
-    /** @param array<string, mixed> $snapshot @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $snapshot
+     * @param  array<string, mixed>  $payload
+     */
     public function unassignMembership(array $snapshot, array $payload): void
     {
-        $this->memberships->unassign(membershipId: $snapshot['id'], leftAt: $payload['left_at'] ?? now()->toDateString());
+        $leftAt = TypedArray::optionalString($payload, 'left_at') ?? now()->toDateString();
+        $this->memberships->unassign(membershipId: TypedArray::string($snapshot, 'id'), leftAt: $leftAt);
         if (($payload['_system_class_transfer'] ?? false) !== true) {
-            $this->publish(studentId: $snapshot['student_id'], membershipId: $snapshot['id'], operation: 'unassigned', actorId: $payload['_actor_id'] ?? null);
+            $this->publish(
+                studentId: TypedArray::string($snapshot, 'student_id'),
+                membershipId: TypedArray::string($snapshot, 'id'),
+                operation: 'unassigned',
+                actorId: TypedArray::optionalString($payload, '_actor_id'),
+            );
         }
     }
 
     /** @param array<string, mixed> $payload */
     public function canAssign(array $payload): bool
     {
-        $group = ClassGroup::query()->whereKey($payload['group_id'] ?? null)->where('is_active', true)->first();
+        $groupId = $payload['group_id'] ?? null;
+        $group = is_string($groupId)
+            ? ClassGroup::query()->whereKey($groupId)->where('is_active', true)->first()
+            : null;
+        $studentId = TypedArray::optionalString($payload, 'student_id');
 
         return $group !== null
-            && is_string($payload['student_id'] ?? null)
-            && StudentEnrollment::query()->where('student_id', $payload['student_id'])->where('class_id', $group->class_id)->where('is_active', true)->exists()
-            && $this->memberships->canAssign(groupId: $group->id, studentId: $payload['student_id']);
+            && $studentId !== null
+            && StudentEnrollment::query()->where('student_id', $studentId)->where('class_id', $group->class_id)->where('is_active', true)->exists()
+            && $this->memberships->canAssign(groupId: $group->id, studentId: $studentId);
     }
 
-    /** @param array<string, mixed> $snapshot @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $snapshot
+     * @param  array<string, mixed>  $payload
+     */
     public function canReassign(array $snapshot, array $payload): bool
     {
-        $group = ClassGroup::query()->whereKey($payload['group_id'] ?? null)->where('is_active', true)->first();
+        $groupId = $payload['group_id'] ?? null;
+        $group = is_string($groupId)
+            ? ClassGroup::query()->whereKey($groupId)->where('is_active', true)->first()
+            : null;
+        $studentId = TypedArray::string($snapshot, 'student_id');
 
         return $group !== null
-            && StudentEnrollment::query()->where('student_id', $snapshot['student_id'])->where('class_id', $group->class_id)->where('is_active', true)->exists()
-            && $this->memberships->canReassign(membershipId: $snapshot['id'], groupId: $group->id);
+            && StudentEnrollment::query()->where('student_id', $studentId)->where('class_id', $group->class_id)->where('is_active', true)->exists()
+            && $this->memberships->canReassign(membershipId: TypedArray::string($snapshot, 'id'), groupId: $group->id);
     }
 
     /** @param array<string, mixed> $snapshot */

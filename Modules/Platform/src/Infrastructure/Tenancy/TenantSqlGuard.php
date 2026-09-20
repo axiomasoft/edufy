@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Migrations\Migration;
 use LogicException;
 use Platform\Contracts\TenantContext;
-use Platform\Infrastructure\Audit\AuditRepository;
 use Platform\Infrastructure\Outbox\DeadLetterStore;
 use Platform\Infrastructure\Outbox\InboxDeduplicator;
 use Platform\Infrastructure\Outbox\OutboxRelay;
@@ -21,6 +20,11 @@ use Platform\Infrastructure\StateMachine\NamedStateMachine;
 final class TenantSqlGuard
 {
     private bool $inspecting = false;
+
+    public function __construct(
+        private readonly TenantSchoolColumnMetadataCache $schoolColumnCache,
+        private readonly TenantSqlWriteOwnerRegistry $writeOwners,
+    ) {}
 
     /** @param list<mixed> $bindings */
     public function check(string $sql, array $bindings, Connection $connection): void
@@ -79,7 +83,7 @@ final class TenantSqlGuard
             $this->inspecting = true;
 
             try {
-                $schoolTable = $connection->getSchemaBuilder()->hasColumn(table: $table, column: 'school_id');
+                $schoolTable = $this->schoolColumnCache->hasSchoolColumn(connection: $connection, table: $table);
             } finally {
                 $this->inspecting = false;
             }
@@ -92,7 +96,10 @@ final class TenantSqlGuard
                     $settingsOwner = $settingsOwner || $class === CachedSettingsRepository::class;
                     $settingsDetector = $settingsDetector || str_starts_with($class, 'Contingent\\Domain\\Detectors\\')
                         || str_starts_with($class, 'Clubs\\Domain\\Detectors\\')
-                        || str_starts_with($class, 'AiCore\\Infrastructure\\Detectors\\');
+                        || str_starts_with($class, 'AiCore\\Infrastructure\\Detectors\\')
+                        || str_starts_with($class, 'Messenger\\Infrastructure\\Detectors\\')
+                        || str_starts_with($class, 'Social\\Infrastructure\\Detectors\\')
+                        || str_starts_with($class, 'Notifications\\Infrastructure\\Detectors\\');
                 }
                 if ($settingsDetector) {
                     continue;
@@ -114,7 +121,7 @@ final class TenantSqlGuard
             if ($table === 'pub_sites' && app(TenantContext::class)->isPlatform() && preg_match('/^\s*select\b/i', $sql)) {
                 foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
                     if (($frame['class'] ?? '') === 'Showcase\\Application\\Sites\\PublicSiteReader'
-                        && ($frame['function'] ?? '') === 'findPublishedBySlug'
+                        && $frame['function'] === 'findPublishedBySlug'
                         && preg_match('/"slug"\s*=\s*\?/i', $sql)
                         && preg_match('/"is_published"\s*=/i', $sql)) {
                         continue 2;
@@ -122,12 +129,20 @@ final class TenantSqlGuard
                 }
             }
 
-            if (app(TenantContext::class)->isPlatform() && preg_match('/^\s*select\b/i', $sql)) {
+            if (preg_match('/^\s*select\b/i', $sql)) {
                 foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
                     if (str_starts_with($frame['class'] ?? '', 'Contingent\\Domain\\Detectors\\')
                         || str_starts_with($frame['class'] ?? '', 'Clubs\\Domain\\Detectors\\')
                         || str_starts_with($frame['class'] ?? '', 'AiCore\\Infrastructure\\Detectors\\')
-                        || str_starts_with($frame['class'] ?? '', 'Billing\\Infrastructure\\Detectors\\')) {
+                        || str_starts_with($frame['class'] ?? '', 'Billing\\Infrastructure\\Detectors\\')
+                        || str_starts_with($frame['class'] ?? '', 'ContentStudio\\Infrastructure\\Detectors\\')
+                        || str_starts_with($frame['class'] ?? '', 'Messenger\\Infrastructure\\Detectors\\')
+                        || str_starts_with($frame['class'] ?? '', 'Social\\Infrastructure\\Detectors\\')
+                        || str_starts_with($frame['class'] ?? '', 'Notifications\\Infrastructure\\Detectors\\')
+                        || str_starts_with($frame['class'] ?? '', 'Platform\\Infrastructure\\Lifecycle\\TombstoneRetentionRunner')
+                        || str_starts_with($frame['class'] ?? '', 'Files\\Infrastructure\\Lifecycle\\AttachmentRetentionHoldReader')
+                        || str_starts_with($frame['class'] ?? '', 'Messenger\\Infrastructure\\Lifecycle\\MessengerRetentionHoldReader')
+                        || str_starts_with($frame['class'] ?? '', 'Moderation\\Infrastructure\\Lifecycle\\ModerationRetentionHoldReader')) {
                         continue 2;
                     }
                 }
@@ -183,17 +198,17 @@ final class TenantSqlGuard
                     continue 2;
                 }
                 if (($frame['class'] ?? '') === 'Contingent\\Infrastructure\\Vetting\\ApprovedVettingReader'
-                    && ($frame['function'] ?? '') === 'forApplicantOutsideSchool'
+                    && $frame['function'] === 'forApplicantOutsideSchool'
                     && in_array($table, ['idt_staff_verifications', 'idt_school_staff'], true)) {
                     continue 2;
                 }
                 if (($frame['class'] ?? '') === 'Moderation\\Infrastructure\\Ports\\ActiveTeachingSanctionLookup'
-                    && ($frame['function'] ?? '') === 'hasBlockingSanction'
+                    && $frame['function'] === 'hasBlockingSanction'
                     && $table === 'mod_sanctions') {
                     continue 2;
                 }
-                if (($frame['class'] ?? '') === 'Moderation\\Application\\Processes\\SanctionsProcessHandler'
-                    && ($frame['function'] ?? '') === 'deactivateStaffForPlatformBan'
+                if (($frame['class'] ?? '') === 'Contingent\\Infrastructure\\Moderation\\PlatformBanStaffMembershipWriter'
+                    && $frame['function'] === 'deactivateAllForUser'
                     && $table === 'idt_school_staff'
                     && preg_match('/^update "idt_school_staff" set /i', $sql)) {
                     continue 2;
@@ -222,9 +237,9 @@ final class TenantSqlGuard
                 if (array_slice($bindings, -count($tail)) !== $tail) {
                     throw new LogicException('Каталог школ требует активное членство.');
                 }
-                $children = $connection->table('idt_parent_links')->where(column: 'parent_id', operator: '=', value: $userId)->pluck('student_id')->all();
+                $children = $this->stringBindings($connection->table('idt_parent_links')->where(column: 'parent_id', operator: '=', value: $userId)->pluck('student_id')->all());
                 $allowed = $staff ? [$userId] : [$userId, ...$children];
-                if ($subjects === [] || array_diff($subjects, $allowed) !== []) {
+                if ($subjects === [] || array_diff($this->stringBindings($subjects), $allowed) !== []) {
                     throw new LogicException('Каталог школ ограничен аккаунтом и его детьми.');
                 }
 
@@ -241,8 +256,7 @@ final class TenantSqlGuard
                 $class = $frame['class'] ?? '';
                 $method = $frame['function'];
                 $eloquent = $eloquent || $class === Builder::class || $class === Model::class;
-                $owner = $owner || ($class === AuditRepository::class && $method === 'write')
-                    || ($class === NamedStateMachine::class && in_array($method, ['writeStatus', 'writeState'], true));
+                $owner = $owner || $this->writeOwners->allowsFrame(class: $class !== '' ? $class : null, method: $method);
             }
 
             if (! $eloquent && ! $owner) {
@@ -251,7 +265,8 @@ final class TenantSqlGuard
 
             $isInsert = preg_match('/^\s*insert\b/i', $sql) === 1;
 
-            if (preg_match('/^\s*insert\s+into\s+"?'.preg_quote($table, '/').'"?\s*\((.*?)\)\s*values\s*(.*)$/is', $sql, $insert)) {
+            $insertMatched = preg_match('/^\s*insert\s+into\s+"?'.preg_quote($table, '/').'"?\s*\((.*?)\)\s*values\s*(.*)$/is', $sql, $insert) === 1;
+            if ($insertMatched) {
                 $columns = array_map(fn (string $column): string => trim($column, ' "'), explode(',', $insert[1]));
                 $index = array_search('school_id', $columns, true);
 
@@ -260,7 +275,7 @@ final class TenantSqlGuard
                 }
 
                 foreach (array_chunk($bindings, count($columns)) as $row) {
-                    $tenant->assertSchool($row[$index]);
+                    $this->assertSchoolBinding($tenant, $row[$index]);
                 }
             }
 
@@ -271,11 +286,13 @@ final class TenantSqlGuard
                     'ai_tasks', 'ai_lesson_summaries', 'ai_recommendations',
                     'mod_sanctions', 'mod_held_content', 'mod_reports',
                     'jrn_parent_digest',
+                    'msg_channel_meta', 'msg_moderation_records', 'msg_policies',
+                    'soc_post_meta',
                 ];
-                $nullableClubScope = $school !== null && in_array($table, $nullableSchoolScopeTables, true)
+                $hasAllowedNullableSchoolScope = $school !== null && in_array($table, $nullableSchoolScopeTables, true)
                     && preg_match('/\("?'.preg_quote($table, '/').'"?\."?school_id"?\s*=\s*\?\s+or\s+"?'.preg_quote($table, '/').'"?\."?school_id"?\s+is\s+null\)/i', $sql);
 
-                if (! $nullableClubScope && preg_match("/\\b(or|union|with)\\b|--|\\/\\*|'/i", $sql)) {
+                if (! $hasAllowedNullableSchoolScope && preg_match("/\\b(or|union|with)\\b|--|\\/\\*|'/i", $sql)) {
                     throw new LogicException('Неоднозначный школьный SQL требует отдельного scoped repository.');
                 }
                 preg_match_all('/\b(?:from|join|update)\s+(?:only\s+)?(?:"?\w+"?\.)?"?'.preg_quote($table, '/').'"?(?![a-z0-9_])(?:\s+(?:as\s+)?(?!where\b|set\b|on\b|join\b|inner\b|left\b|right\b|order\b|limit\b|for\b)"?([a-z_][a-z0-9_]*)"?)?/i', $sql, $occurrences, PREG_SET_ORDER);
@@ -294,17 +311,17 @@ final class TenantSqlGuard
                         throw new LogicException('Каждый школьный SQL-носитель требует tenant-предикат.');
                     }
                     if ($school !== null) {
-                        $tenant->assertSchool($bindings[substr_count(substr($sql, 0, $match[0][1]), '?')] ?? null);
+                        $this->assertSchoolBinding($tenant, $bindings[substr_count(substr($sql, 0, $match[0][1]), '?')] ?? null);
                     }
                 }
-            } elseif (! isset($insert)) {
+            } elseif (! $insertMatched) {
                 throw new LogicException('Школьный INSERT поддерживает только явные VALUES.');
             }
 
             if (preg_match('/^\s*update\b.*?\bset\b(.*?)(?:\bwhere\b|$)/is', $sql, $update)
                 && preg_match('/"?school_id"?\s*=\s*\?/', $update[1], $assignment, PREG_OFFSET_CAPTURE)) {
                 $prefix = substr($sql, 0, strpos($sql, $update[1]) + $assignment[0][1]);
-                $tenant->assertSchool($bindings[substr_count($prefix, '?')] ?? null);
+                $this->assertSchoolBinding($tenant, $bindings[substr_count($prefix, '?')] ?? null);
             }
 
             if (preg_match('/^\s*(update|delete)/i', $sql) && $table === 'audit_log') {
@@ -349,13 +366,42 @@ final class TenantSqlGuard
             throw new LogicException('Transfer requires its exact two-school scope.');
         }
         $remaining = preg_replace($pattern, '', $sql);
+        if ($remaining === null) {
+            throw new LogicException('Transfer SQL could not be normalized.');
+        }
         preg_match_all('/\b(?:from|join|update)\s+"?idt_student_transfers"?/i', $sql, $occurrences);
         if (count($occurrences[0]) !== 1 || preg_match("/\b(or|union|with)\b|'/i", $remaining)) {
             throw new LogicException('Ambiguous transfer SQL is forbidden.');
         }
         $offset = $predicates[0][0][1];
         $binding = substr_count(substr($sql, 0, $offset), '?');
-        $tenant->assertSchool($bindings[$binding] ?? null);
-        $tenant->assertSchool($bindings[$binding + 1] ?? null);
+        $this->assertSchoolBinding($tenant, $bindings[$binding] ?? null);
+        $this->assertSchoolBinding($tenant, $bindings[$binding + 1] ?? null);
+    }
+
+    private function assertSchoolBinding(TenantContext $tenant, mixed $schoolId): void
+    {
+        if ($schoolId !== null && ! is_string($schoolId)) {
+            throw new LogicException('School binding must be a string or null.');
+        }
+
+        $tenant->assertSchool($schoolId);
+    }
+
+    /**
+     * @param  array<mixed>  $values
+     * @return list<string>
+     */
+    private function stringBindings(array $values): array
+    {
+        $strings = [];
+        foreach ($values as $value) {
+            if (! is_string($value)) {
+                throw new LogicException('Identifier binding must be a string.');
+            }
+            $strings[] = $value;
+        }
+
+        return $strings;
     }
 }

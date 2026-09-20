@@ -8,6 +8,7 @@ use Contingent\Contracts\GiaAdmission;
 use Contingent\Contracts\StudentAcademicRecordReader;
 use Contingent\Domain\Fsm\PromotionState;
 use Contingent\Domain\Predicates\SchoolMaxGrade;
+use SchoolOrg\Contracts\SchoolClassData;
 use SchoolOrg\Contracts\SchoolClassReader;
 
 final readonly class PromotionGuard
@@ -24,25 +25,31 @@ final readonly class PromotionGuard
     public function canPromote(array $subject): bool
     {
         $class = $this->class($subject);
+        $studentId = $subject['student_id'] ?? null;
+        $schoolId = $subject['school_id'] ?? null;
+        if ($class === null || ! is_string($studentId) || ! is_string($schoolId)) {
+            return false;
+        }
 
-        return $class !== null
-            && $this->isBelowMaximum(class: $class, schoolId: $subject['school_id'] ?? null)
-            && ! $this->records->hasOpenAcademicDebt(studentId: $subject['student_id'], academicYearId: $class['academic_year_id']);
+        return $this->isBelowMaximum(class: $class, schoolId: $schoolId)
+            && ! $this->records->hasOpenAcademicDebt(studentId: $studentId, academicYearId: $class->academicYearId);
     }
 
     /** @param array<string, mixed> $subject */
     public function canGraduate(array $subject): bool
     {
         $class = $this->class($subject);
-        if ($class === null || ! $this->isMaximum(class: $class, schoolId: $subject['school_id'] ?? null)) {
+        $studentId = $subject['student_id'] ?? null;
+        $schoolId = $subject['school_id'] ?? null;
+        if ($class === null || ! is_string($studentId) || ! is_string($schoolId) || ! $this->isMaximum(class: $class, schoolId: $schoolId)) {
             return false;
         }
 
-        return ! $this->records->hasOpenAcademicDebt(studentId: $subject['student_id'], academicYearId: $class['academic_year_id'])
+        return ! $this->records->hasOpenAcademicDebt(studentId: $studentId, academicYearId: $class->academicYearId)
             && $this->gia->isAdmitted(
-                studentId: $subject['student_id'],
-                academicYearId: $class['academic_year_id'],
-                level: ((int) $class['grade']) <= 9 ? 'basic_general' : 'secondary_general',
+                studentId: $studentId,
+                academicYearId: $class->academicYearId,
+                level: $class->grade <= 9 ? 'basic_general' : 'secondary_general',
             );
     }
 
@@ -50,10 +57,14 @@ final readonly class PromotionGuard
     public function canPromoteConditionally(array $subject): bool
     {
         $class = $this->class($subject);
+        $studentId = $subject['student_id'] ?? null;
+        $schoolId = $subject['school_id'] ?? null;
+        if ($class === null || ! is_string($studentId) || ! is_string($schoolId)) {
+            return false;
+        }
 
-        return $class !== null
-            && $this->isBelowMaximum(class: $class, schoolId: $subject['school_id'] ?? null)
-            && $this->records->hasOpenAcademicDebt(studentId: $subject['student_id'], academicYearId: $class['academic_year_id']);
+        return $this->isBelowMaximum(class: $class, schoolId: $schoolId)
+            && $this->records->hasOpenAcademicDebt(studentId: $studentId, academicYearId: $class->academicYearId);
     }
 
     /** @param array<string, mixed> $subject */
@@ -86,38 +97,32 @@ final readonly class PromotionGuard
             && $this->records->hasExpiredAcademicDebt(studentId: $basis->student_id, academicYearId: $basis->academic_year_id, resolutions: ['repeat_year']);
     }
 
-    /** @param array<string, mixed> $subject @return array{school_id: string, academic_year_id: string, grade: int}|null */
-    private function class(array $subject): ?array
+    /** @param array<string, mixed> $subject */
+    private function class(array $subject): ?SchoolClassData
     {
         if (! is_string($subject['class_id'] ?? null) || ! is_string($subject['school_id'] ?? null) || ! is_string($subject['student_id'] ?? null)) {
             return null;
         }
 
         $class = $this->classes->get(classId: $subject['class_id']);
-        if ($class === null || ($class['school_id'] ?? null) !== $subject['school_id'] || ! is_string($class['academic_year_id'] ?? null) || ! is_numeric($class['grade'] ?? null)) {
+        if ($class === null || $class->schoolId !== $subject['school_id']) {
             return null;
         }
 
-        return [
-            'school_id' => $class['school_id'],
-            'academic_year_id' => $class['academic_year_id'],
-            'grade' => (int) $class['grade'],
-        ];
+        return $class;
     }
 
-    /** @param array{school_id: string, academic_year_id: string, grade: int} $class */
-    private function isBelowMaximum(array $class, mixed $schoolId): bool
+    private function isBelowMaximum(SchoolClassData $class, mixed $schoolId): bool
     {
         return is_string($schoolId)
             && ($max = $this->maxGrade->forSchool(schoolId: $schoolId)) !== null
-            && $class['grade'] < $max;
+            && $class->grade < $max;
     }
 
-    /** @param array{school_id: string, academic_year_id: string, grade: int} $class */
-    private function isMaximum(array $class, mixed $schoolId): bool
+    private function isMaximum(SchoolClassData $class, mixed $schoolId): bool
     {
         return is_string($schoolId)
-            && $this->maxGrade->forSchool(schoolId: $schoolId) === $class['grade'];
+            && $this->maxGrade->forSchool(schoolId: $schoolId) === $class->grade;
     }
 
     /** @param array<string, mixed> $subject */

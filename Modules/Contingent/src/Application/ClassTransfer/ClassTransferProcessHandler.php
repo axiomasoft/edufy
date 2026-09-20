@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Contingent\Application\ClassTransfer;
 
-use Contingent\Contracts\ClassTransferProcess;
+use Contingent\Application\Support\TypedArray;
 use Contingent\Contracts\ClassGroupMembershipProcess;
+use Contingent\Contracts\ClassTransferProcess;
 use Contingent\Contracts\EnrollmentService;
 use Contingent\Domain\Events\ClassEnrollmentReassigned;
 use Contingent\Domain\Models\ClassTransfer;
@@ -69,16 +70,20 @@ final readonly class ClassTransferProcessHandler implements ClassTransferProcess
                 ->exists();
     }
 
-    /** @param array<string, mixed> $snapshot @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $snapshot
+     * @param  array<string, mixed>  $payload
+     */
     public function execute(array $snapshot, array $payload): void
     {
         $transfer = ClassTransfer::query()->whereKey($snapshot['id'])->firstOrFail();
         $from = StudentEnrollment::query()->where('student_id', $transfer->student_id)->where('class_id', $transfer->from_class_id)->where('is_active', true)->firstOrFail();
-        $date = $payload['enrolled_at'] ?? now()->toDateString();
+        $date = TypedArray::optionalString($payload, 'enrolled_at') ?? now()->toDateString();
         $this->enrollments->closeClassEnrollment(classEnrollmentId: $from->id, leftAt: $date, leftReason: 'class_transfer');
         $toId = $this->enrollments->openClassEnrollment(studentId: $transfer->student_id, schoolId: $transfer->school_id, classId: $transfer->to_class_id, enrolledAt: $date);
         $this->groups->unassignForClassTransfer(studentId: $transfer->student_id, classId: $transfer->from_class_id, leftAt: $date);
         ClassTransfer::query()->whereKey($transfer->id)->update(['resolved_at' => now()]);
-        $this->events->publish(new ClassEnrollmentReassigned(tenant: $this->tenant, registry: $this->registry, payload: ['student_id' => $transfer->student_id, 'from_class_enrollment_id' => $from->id, 'to_class_enrollment_id' => $toId], actor: ['type' => 'user', 'id' => $payload['_actor_id'] ?? null]));
+        $actorId = TypedArray::optionalString($payload, '_actor_id');
+        $this->events->publish(new ClassEnrollmentReassigned(tenant: $this->tenant, registry: $this->registry, payload: ['student_id' => $transfer->student_id, 'from_class_enrollment_id' => $from->id, 'to_class_enrollment_id' => $toId], actor: ['type' => 'user', 'id' => $actorId]));
     }
 }

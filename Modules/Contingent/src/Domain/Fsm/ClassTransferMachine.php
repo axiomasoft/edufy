@@ -24,9 +24,27 @@ final readonly class ClassTransferMachine
         $noop = fn (array $snapshot, array $payload): null => null;
 
         return [
-            new NamedTransition(name: 'class_transfer.approve', from: ['requested'], to: 'approved', guard: fn (array $snapshot, array $payload): bool => $this->handler->canApprove(snapshot: $snapshot), policy: $this->policy->staff(...), action: $noop),
-            new NamedTransition(name: 'class_transfer.execute', from: ['approved'], to: 'reassigned', guard: fn (array $snapshot, array $payload): bool => $this->handler->canExecute(snapshot: $snapshot), policy: $this->policy->staff(...), action: $this->handler->execute(...)),
+            new NamedTransition(name: 'class_transfer.approve', from: ['requested'], to: 'approved', guard: $this->guardCanApprove(...), policy: $this->policy->staff(...), action: $noop),
+            new NamedTransition(name: 'class_transfer.execute', from: ['approved'], to: 'reassigned', guard: $this->guardCanExecute(...), policy: $this->policy->staff(...), action: $this->handler->execute(...)),
             new NamedTransition(name: 'class_transfer.cancel', from: ['requested', 'approved'], to: 'cancelled', guard: fn (array $snapshot, array $payload): bool => true, policy: $this->policy->cancel(...), action: $noop),
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $snapshot
+     * @param  array<string, mixed>  $payload
+     */
+    private function guardCanApprove(array $snapshot, array $payload): bool
+    {
+        return $this->handler->canApprove(snapshot: $snapshot);
+    }
+
+    /**
+     * @param  array<string, mixed>  $snapshot
+     * @param  array<string, mixed>  $payload
+     */
+    private function guardCanExecute(array $snapshot, array $payload): bool
+    {
+        return $this->handler->canExecute(snapshot: $snapshot);
     }
 }

@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Moderation\Application\Prescreen;
+
+use Illuminate\Support\Facades\Cache;
+use Platform\Domain\Models\ModelSnapshot;
+
+final readonly class PrescreenVerdictExtractor
+{
+    private const CACHE_PREFIX = 'moderation.prescreen.task.';
+
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array{verdict?: string, content_out?: string, case_id?: string, reasons?: list<string>, request_id?: string}
+     */
+    public function extract(string $taskId, array $input): array
+    {
+        $cached = Cache::get(self::CACHE_PREFIX.$taskId);
+        if (is_array($cached)) {
+            $result = [];
+            foreach (['verdict', 'content_out', 'case_id', 'request_id'] as $key) {
+                if (is_string($cached[$key] ?? null)) {
+                    $result[$key] = $cached[$key];
+                }
+            }
+            if (is_array($cached['reasons'] ?? null)) {
+                $result['reasons'] = ModelSnapshot::stringList($cached['reasons']);
+            }
+
+            return $result;
+        }
+
+        return ['verdict' => 'hold'];
+    }
+
+    /** @param array<string, mixed> $payload */
+    public function remember(string $taskId, array $payload): void
+    {
+        Cache::put(self::CACHE_PREFIX.$taskId, $payload, now()->addHour());
+    }
+}

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Contingent\Domain\Models;
 
+use Carbon\CarbonImmutable;
 use Contingent\Database\Factories\StudentEnrollmentFactory;
 use Contingent\Domain\Enums\ClassEnrollmentLeftReason;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -16,11 +17,16 @@ use Platform\Domain\Models\BelongsToSchool;
 
 /**
  * @property string $id
- * @property string $school_id
  * @property string $student_id
- * @property bool $conditional_promotion
- * @property bool $is_active
+ * @property string $class_id
+ * @property string $school_id
  * @property Carbon $enrolled_at
+ * @property Carbon|null $left_at
+ * @property ClassEnrollmentLeftReason|null $left_reason
+ * @property bool $is_active
+ * @property bool $conditional_promotion
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
  */
 #[PersonalData(subject: 'student_id')]
 #[Table(name: 'idt_student_enrollments')]

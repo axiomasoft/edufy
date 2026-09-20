@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Contingent\Application\Vetting;
 
+use Contingent\Application\Support\TypedArray;
 use Contingent\Contracts\PrescreenPort;
 use Contingent\Contracts\VettingProcess;
 use Contingent\Domain\Events\StaffVerificationResolved;
@@ -11,7 +12,7 @@ use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StaffVerification;
 use Contingent\Infrastructure\Vetting\ApprovedVettingReader;
 use Files\Contracts\AttachFile;
-use Files\Domain\Models\File;
+use Files\Contracts\ReplaceAttachments;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Platform\Contracts\EventBus;
@@ -21,7 +22,7 @@ use Platform\Contracts\TenantContext;
 
 final readonly class VettingProcessHandler implements VettingProcess
 {
-    public function __construct(private StateMachinePort $machines, private PrescreenPort $prescreen, private AttachFile $files, private ApprovedVettingReader $approvedVetting, private EventBus $events, private EventRegistry $registry, private TenantContext $tenant) {}
+    public function __construct(private StateMachinePort $machines, private PrescreenPort $prescreen, private AttachFile $files, private ReplaceAttachments $replaceAttachments, private ApprovedVettingReader $approvedVetting, private EventBus $events, private EventRegistry $registry, private TenantContext $tenant) {}
 
     public function submit(array $payload, string $actorId): string
     {
@@ -38,20 +39,22 @@ final readonly class VettingProcessHandler implements VettingProcess
         $verification = StaffVerification::query()->findOrFail($verificationId);
         $result = $this->prescreen->start(verification: $verification->attributesToArray());
         $this->fire(edge: 'vetting.start_prescreen', verificationId: $verificationId, payload: $result, actorId: null);
+        $verdict = ($result['unconfigured'] ?? false) === true ? null : ($result['verdict'] ?? null);
+        if ($verdict === 'hold' && (! is_string($result['case_id'] ?? null) || $result['case_id'] === '')) {
+            $verdict = null;
+        }
 
-        return match ($result['verdict'] ?? null) {
-            'allow' => $this->fire(
-                edge: 'vetting.prescreen_allow',
-                verificationId: $verificationId,
-                payload: [...$result, 'review_notes' => ($result['unconfigured'] ?? false) === true ? 'Пре-скрин не завершён: провайдер не сконфигурирован.' : null],
-                actorId: null,
-            ),
+        return match ($verdict) {
+            'allow' => $this->fire(edge: 'vetting.prescreen_allow', verificationId: $verificationId, payload: $result, actorId: null),
             'hold' => $this->fire(edge: 'vetting.prescreen_hold', verificationId: $verificationId, payload: $result, actorId: null),
             'reject' => $this->fire(edge: 'vetting.prescreen_reject', verificationId: $verificationId, payload: $result, actorId: null),
             default => $this->fire(
                 edge: 'vetting.prescreen_allow',
                 verificationId: $verificationId,
-                payload: ['verdict' => 'allow', 'review_notes' => 'Пре-скрин не завершён: получен неизвестный ответ провайдера.'],
+                payload: [
+                    'verdict' => 'allow',
+                    'review_notes' => 'Пре-скрин не завершён: нет сконфигурированного достоверного вердикта.',
+                ],
                 actorId: null,
             ),
         };
@@ -78,7 +81,11 @@ final readonly class VettingProcessHandler implements VettingProcess
         $staff->forceFill(['is_active' => false, 'fired_at' => now()->toDateString()])->save();
 
         $verification = StaffVerification::query()->create(['school_id' => $staff->school_id, 'school_staff_id' => $staff->id, 'documents' => $payload['documents'] ?? null]);
-        foreach ($payload['document_file_ids'] ?? [] as $fileId) {
+        $fileIds = $payload['document_file_ids'] ?? [];
+        if (! is_array($fileIds)) {
+            throw new LogicException('Идентификаторы вложений должны быть массивом.');
+        }
+        foreach ($fileIds as $fileId) {
             if (is_string($fileId)) {
                 $this->files->attach(fileId: $fileId, attachableType: StaffVerification::class, attachableId: $verification->id);
             }
@@ -91,25 +98,34 @@ final readonly class VettingProcessHandler implements VettingProcess
     public function fastTrackAction(array $payload, ?string $actorId): string
     {
         $staff = SchoolStaff::query()->firstOrCreate(['user_id' => $payload['user_id'], 'school_id' => $payload['school_id']], ['position' => 'Teacher', 'hired_at' => now()->toDateString(), 'fired_at' => now()->toDateString(), 'is_active' => false]);
-        $source = $this->approvedVetting->forApplicantOutsideSchool(userId: $payload['user_id'], schoolId: $staff->school_id)
+        $source = $this->approvedVetting->forApplicantOutsideSchool(userId: TypedArray::string($payload, 'user_id'), schoolId: $staff->school_id)
             ?? throw new LogicException('Не найдена подтверждённая верификация в другой школе.');
 
         return StaffVerification::query()->create(['school_id' => $staff->school_id, 'school_staff_id' => $staff->id, 'status' => 'in_review', 'reused_from_verification_id' => $source->id, 'documents' => $source->documents])->id;
     }
 
-    /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
     public function startPrescreenAction(array $subject, array $payload): void
     {
-        StaffVerification::query()->whereKey($subject['id'])->update(['request_id' => $payload['request_id'] ?? null]);
+        StaffVerification::query()->whereKey(TypedArray::string($subject, 'id'))->update(['request_id' => $payload['request_id'] ?? null]);
     }
 
-    /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
     public function hold(array $subject, array $payload): void
     {
-        StaffVerification::query()->whereKey($subject['id'])->update(['case_id' => $payload['case_id'] ?? null]);
+        StaffVerification::query()->whereKey(TypedArray::string($subject, 'id'))->update(['case_id' => $payload['case_id'] ?? null]);
     }
 
-    /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
     public function notes(array $subject, array $payload): void
     {
         $updates = ['review_notes' => $this->notesFrom($payload)];
@@ -117,10 +133,13 @@ final readonly class VettingProcessHandler implements VettingProcess
             $updates['prescreen_content'] = $payload['content_out'];
         }
 
-        StaffVerification::query()->whereKey($subject['id'])->update($updates);
+        StaffVerification::query()->whereKey(TypedArray::string($subject, 'id'))->update($updates);
     }
 
-    /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
     public function resubmit(array $subject, array $payload): void
     {
         $documents = $payload['documents'] ?? null;
@@ -133,50 +152,64 @@ final readonly class VettingProcessHandler implements VettingProcess
         }
 
         DB::transaction(function () use ($subject, $documents, $fileIds): void {
-            $verificationId = $subject['id'];
+            $verificationId = TypedArray::string($subject, 'id');
             $updates = ['request_id' => null, 'case_id' => null, 'prescreen_content' => null];
             if ($documents !== null) {
                 $updates['documents'] = $documents;
             }
             StaffVerification::query()->whereKey($verificationId)->update($updates);
 
-            File::query()->where('attachable_type', StaffVerification::class)->where('attachable_id', $verificationId)
-                ->update(['attachable_type' => null, 'attachable_id' => null]);
-            foreach (array_values(array_unique($fileIds)) as $fileId) {
-                $this->files->attach(fileId: $fileId, attachableType: StaffVerification::class, attachableId: $verificationId);
-            }
+            $normalizedFileIds = TypedArray::stringList($fileIds);
+
+            $this->replaceAttachments->replace(
+                attachableType: StaffVerification::class,
+                attachableId: $verificationId,
+                fileIds: $normalizedFileIds,
+            );
         });
     }
 
-    /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
     public function approve(array $subject, array $payload): void
     {
         $this->resolve(subject: $subject, payload: $payload, active: true);
     }
 
-    /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
     public function reject(array $subject, array $payload): void
     {
         $this->resolve(subject: $subject, payload: $payload, active: false);
     }
 
-    /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
     public function withdraw(array $subject, array $payload): void
     {
-        StaffVerification::query()->whereKey($subject['id'])->update(['resolved_at' => now()]);
+        StaffVerification::query()->whereKey(TypedArray::string($subject, 'id'))->update(['resolved_at' => now()]);
     }
 
-    /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
     private function resolve(array $subject, array $payload, bool $active): void
     {
         $actorId = $payload['_actor_id'] ?? null;
         if (! is_string($actorId)) {
             throw new LogicException('Требуется проверяющий.');
         }
-        SchoolStaff::query()->whereKey($subject['school_staff_id'])->update(['is_active' => $active, 'fired_at' => $active ? null : now()->toDateString()]);
-        StaffVerification::query()->whereKey($subject['id'])->update(['reviewed_by' => $actorId, 'review_notes' => $payload['review_notes'] ?? null, 'resolved_at' => now()]);
-        $staff = SchoolStaff::query()->findOrFail($subject['school_staff_id']);
-        $this->events->publish(new StaffVerificationResolved(tenant: $this->tenant, registry: $this->registry, payload: ['user_id' => $staff->user_id, 'school_staff_id' => $staff->id, 'verification_id' => $subject['id'], 'status' => $active ? 'approved' : 'rejected'], actor: ['type' => 'user', 'id' => $actorId]));
+        SchoolStaff::query()->whereKey(TypedArray::string($subject, 'school_staff_id'))->update(['is_active' => $active, 'fired_at' => $active ? null : now()->toDateString()]);
+        StaffVerification::query()->whereKey(TypedArray::string($subject, 'id'))->update(['reviewed_by' => $actorId, 'review_notes' => $payload['review_notes'] ?? null, 'resolved_at' => now()]);
+        $staff = SchoolStaff::query()->whereKey(TypedArray::string($subject, 'school_staff_id'))->firstOrFail();
+        $this->events->publish(new StaffVerificationResolved(tenant: $this->tenant, registry: $this->registry, payload: ['user_id' => $staff->user_id, 'school_staff_id' => $staff->id, 'verification_id' => TypedArray::string($subject, 'id'), 'status' => $active ? 'approved' : 'rejected'], actor: ['type' => 'user', 'id' => $actorId]));
     }
 
     /** @param array<string, mixed> $payload */

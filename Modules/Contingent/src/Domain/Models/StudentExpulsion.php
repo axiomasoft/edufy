@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Contingent\Domain\Models;
 
+use Carbon\CarbonImmutable;
 use Contingent\Database\Factories\StudentExpulsionFactory;
 use Contingent\Domain\Enums\EnrollmentExitBasis;
 use Contingent\Domain\Enums\ExpulsionStatus;
@@ -19,6 +20,15 @@ use Platform\Infrastructure\StateMachine\HasStateMachine;
  * @property string $id
  * @property string $school_id
  * @property ExpulsionStatus $status
+ * @property string $student_id
+ * @property string $enrollment_id
+ * @property EnrollmentExitBasis $basis_hint
+ * @property string $initiated_by
+ * @property string|null $reason
+ * @property CarbonImmutable $requested_at
+ * @property CarbonImmutable|null $resolved_at
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
  */
 #[PersonalData(subject: 'student_id')]
 #[Table(name: 'idt_student_expulsions')]

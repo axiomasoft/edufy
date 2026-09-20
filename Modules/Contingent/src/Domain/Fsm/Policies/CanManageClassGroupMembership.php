@@ -18,7 +18,10 @@ final readonly class CanManageClassGroupMembership
         return $actorId !== null && is_string($payload['group_id'] ?? null) && $this->canManageGroup(actorId: $actorId, groupId: $payload['group_id']);
     }
 
-    /** @param array<string, mixed> $snapshot @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $snapshot
+     * @param  array<string, mixed>  $payload
+     */
     public function reassign(?string $actorId, array $snapshot, array $payload): bool
     {
         return $actorId !== null
@@ -26,7 +29,10 @@ final readonly class CanManageClassGroupMembership
                 || is_string($payload['group_id'] ?? null) && $this->canManageGroup(actorId: $actorId, groupId: $payload['group_id']));
     }
 
-    /** @param array<string, mixed> $snapshot @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $snapshot
+     * @param  array<string, mixed>  $payload
+     */
     public function unassign(?string $actorId, array $snapshot, array $payload): bool
     {
         if ($actorId === null) {

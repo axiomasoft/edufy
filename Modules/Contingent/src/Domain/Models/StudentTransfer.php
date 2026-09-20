@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Contingent\Domain\Models;
 
+use Carbon\CarbonImmutable;
 use Contingent\Database\Factories\StudentTransferFactory;
 use Contingent\Domain\Enums\StudentTransferStatus;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -15,18 +16,39 @@ use LogicException;
 use Platform\Contracts\PersonalData;
 use Platform\Contracts\TenantContext;
 use Platform\Domain\Models\BelongsToRelatedSchool;
+use Platform\Domain\Models\RelatedSchoolRecord;
 use Platform\Infrastructure\StateMachine\HasStateMachine;
 
 /**
  * @property string $id
+ * @property string $student_id
+ * @property string|null $from_school_id
+ * @property string|null $to_school_id
+ * @property string|null $from_enrollment_id
+ * @property string|null $to_enrollment_id
  * @property StudentTransferStatus $status
+ * @property string $initiated_by
+ * @property string|null $reason
+ * @property CarbonImmutable $requested_at
+ * @property CarbonImmutable|null $completed_at
+ * @property CarbonImmutable|null $agreed_exit_date
+ * @property string|null $resolution_note
+ * @property string|null $exit_order_id
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
  */
 #[PersonalData(subject: 'student_id')]
 #[Table(name: 'idt_student_transfers')]
-final class StudentTransfer extends Model
+final class StudentTransfer extends Model implements RelatedSchoolRecord
 {
     /** @use HasFactory<StudentTransferFactory> */
     use BelongsToRelatedSchool, HasFactory, HasStateMachine, HasUuids;
+
+    /** @return array{0: string, 1: null} */
+    public static function schoolRelation(): array
+    {
+        return ['from_school_id', null];
+    }
 
     public static function bootBelongsToRelatedSchool(): void
     {

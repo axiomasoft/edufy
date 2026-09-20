@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Contingent\Domain\Models;
 
+use Carbon\CarbonImmutable;
 use Contingent\Database\Factories\StaffVerificationFactory;
 use Contingent\Domain\Enums\StaffVerificationStatus;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -19,6 +20,17 @@ use Platform\Infrastructure\StateMachine\HasStateMachine;
  * @property string $id
  * @property string $school_id
  * @property StaffVerificationStatus $status
+ * @property string $school_staff_id
+ * @property string|null $request_id
+ * @property string|null $case_id
+ * @property string|null $reviewed_by
+ * @property string|null $review_notes
+ * @property CarbonImmutable|null $resolved_at
+ * @property string|null $reused_from_verification_id
+ * @property array<string, mixed>|null $documents
+ * @property string|null $prescreen_content
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
  */
 #[PersonalData(subject: 'school_staff_id')]
 #[Table(name: 'idt_staff_verifications')]

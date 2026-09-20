@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Contingent\Application\Enrollment;
 
+use Contingent\Application\Support\TypedArray;
 use Contingent\Contracts\EnrollmentData;
 use Contingent\Domain\Enums\EnrollmentEntryBasis;
 use Contingent\Domain\Events\Enrolled;
@@ -28,17 +29,22 @@ final readonly class ActivateEnrollment
         return new EnrollmentData(enrollmentId: $id, studentId: $studentId, schoolId: $schoolId, educationForm: $educationForm, entryBasis: $school->entry_basis->value, enrolledAt: $enrolledAt, classEnrollmentId: $class?->id);
     }
 
-    /** Только Action именованного ребра: SQL/model guard проверяют также frame StateMachinePort::create. @param array<string, mixed> $payload */
+    /**
+     * Только Action именованного ребра: SQL/model guard проверяют также frame StateMachinePort::create.
+     *
+     * @param  array<string, mixed>  $payload
+     */
     public function persist(array $payload, ?string $actorId): string
     {
-        $this->tenant->assertSchool($payload['school_id']);
-        $basis = SchoolEnrollment::query()->where(column: 'student_id', operator: '=', value: $payload['student_id'])->where(column: 'status', operator: '=', value: 'left')->exists() ? EnrollmentEntryBasis::ReEnrollment : EnrollmentEntryBasis::Initial;
-        $school = SchoolEnrollment::query()->create(attributes: ['student_id' => $payload['student_id'], 'school_id' => $payload['school_id'], 'status' => 'active', 'education_form' => $payload['education_form'], 'entry_basis' => $basis->value, 'enrolled_at' => $payload['enrolled_at']]);
+        $this->tenant->assertSchool(TypedArray::string($payload, 'school_id'));
+        $basis = SchoolEnrollment::query()->where(column: 'student_id', operator: '=', value: TypedArray::string($payload, 'student_id'))->where(column: 'status', operator: '=', value: 'left')->exists() ? EnrollmentEntryBasis::ReEnrollment : EnrollmentEntryBasis::Initial;
+        $school = SchoolEnrollment::query()->create(attributes: ['student_id' => TypedArray::string($payload, 'student_id'), 'school_id' => TypedArray::string($payload, 'school_id'), 'status' => 'active', 'education_form' => TypedArray::string($payload, 'education_form'), 'entry_basis' => $basis->value, 'enrolled_at' => TypedArray::string($payload, 'enrolled_at')]);
         $class = null;
-        if ($payload['class_id'] !== null) {
-            $class = StudentEnrollment::query()->create(attributes: ['student_id' => $payload['student_id'], 'school_id' => $payload['school_id'], 'class_id' => $payload['class_id'], 'enrolled_at' => $payload['enrolled_at'], 'is_active' => true]);
+        $classId = TypedArray::optionalString($payload, 'class_id');
+        if ($classId !== null) {
+            $class = StudentEnrollment::query()->create(attributes: ['student_id' => TypedArray::string($payload, 'student_id'), 'school_id' => TypedArray::string($payload, 'school_id'), 'class_id' => $classId, 'enrolled_at' => TypedArray::string($payload, 'enrolled_at'), 'is_active' => true]);
         }
-        $this->events->publish(new Enrolled(tenant: $this->tenant, registry: $this->registry, payload: ['enrollment_id' => $school->id, 'student_id' => $payload['student_id'], 'education_form' => $payload['education_form'], 'entry_basis' => $basis->value, ...($class === null ? [] : ['class_enrollment_id' => $class->id])], actor: ['type' => 'user', 'id' => $actorId]));
+        $this->events->publish(new Enrolled(tenant: $this->tenant, registry: $this->registry, payload: ['enrollment_id' => $school->id, 'student_id' => TypedArray::string($payload, 'student_id'), 'education_form' => TypedArray::string($payload, 'education_form'), 'entry_basis' => $basis->value, ...($class === null ? [] : ['class_enrollment_id' => $class->id])], actor: ['type' => 'user', 'id' => $actorId]));
 
         return $school->id;
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Contingent\Infrastructure;
 
+use Contingent\Application\Support\TypedArray;
 use Contingent\Contracts\SchoolStudentReader;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
@@ -11,45 +12,39 @@ use DateTimeImmutable;
 
 final readonly class SchoolStudentEloquentReader implements SchoolStudentReader
 {
+    /** @return list<string> */
     public function activeStudentIds(string $schoolId, DateTimeImmutable $date): array
     {
         $day = $date->format('Y-m-d');
 
         $classStudents = [
-            ...StudentEnrollment::query()
+            ...TypedArray::stringList(StudentEnrollment::query()
                 ->where(column: 'school_id', operator: '=', value: $schoolId)
                 ->where(column: 'enrolled_at', operator: '<=', value: $day)
                 ->whereNull(columns: 'left_at')
-                ->pluck(column: 'student_id')
-                ->all(),
-            ...StudentEnrollment::query()
+                ->pluck(column: 'student_id')),
+            ...TypedArray::stringList(StudentEnrollment::query()
                 ->where(column: 'school_id', operator: '=', value: $schoolId)
                 ->where(column: 'enrolled_at', operator: '<=', value: $day)
                 ->where(column: 'left_at', operator: '>', value: $day)
-                ->pluck(column: 'student_id')
-                ->all(),
+                ->pluck(column: 'student_id')),
         ];
 
         $schoolStudents = [
-            ...SchoolEnrollment::query()
+            ...TypedArray::stringList(SchoolEnrollment::query()
                 ->where(column: 'school_id', operator: '=', value: $schoolId)
                 ->where(column: 'enrolled_at', operator: '<=', value: $day)
                 ->whereIn(column: 'status', values: ['active', 'academic_leave'])
                 ->whereNull(columns: 'left_at')
-                ->pluck(column: 'student_id')
-                ->all(),
-            ...SchoolEnrollment::query()
+                ->pluck(column: 'student_id')),
+            ...TypedArray::stringList(SchoolEnrollment::query()
                 ->where(column: 'school_id', operator: '=', value: $schoolId)
                 ->where(column: 'enrolled_at', operator: '<=', value: $day)
                 ->whereIn(column: 'status', values: ['active', 'academic_leave'])
                 ->where(column: 'left_at', operator: '>', value: $day)
-                ->pluck(column: 'student_id')
-                ->all(),
+                ->pluck(column: 'student_id')),
         ];
 
-        $ids = array_values(array_unique([...$classStudents, ...$schoolStudents]));
-        sort($ids);
-
-        return $ids;
+        return TypedArray::uniqueSortedStrings([...$classStudents, ...$schoolStudents]);
     }
 }

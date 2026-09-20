@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Contingent\Domain\Fsm\Policies;
 
-use Contingent\Domain\Models\ParentLink;
 use Identity\Contracts\AccountReader;
+use Identity\Contracts\ParentRelationshipReader;
 use Identity\Contracts\SchoolMembershipReader;
 use Illuminate\Support\Str;
 use Platform\Contracts\TenantContext;
@@ -13,15 +13,16 @@ use Platform\Contracts\TenantContext;
 /** @phpstan-import-type TransferSubject from \Contingent\Application\Transfer\TransferProcessHandler */
 final readonly class TransferPolicy
 {
-    public function __construct(private SchoolMembershipReader $memberships, private TenantContext $tenant, private AccountReader $accounts) {}
+    public function __construct(private SchoolMembershipReader $memberships, private TenantContext $tenant, private AccountReader $accounts, private ParentRelationshipReader $parentLinks) {}
 
     /** @param array{from_school_id?: string|null, to_school_id?: string|null, initiated_by?: string, student_id?: string} $subject */
     public function initiate(?string $actorId, array $subject): bool
     {
+        $studentId = $subject['student_id'] ?? null;
+
         return $this->involved(actorId: $actorId, subject: $subject)
-            || ($actorId !== null && Str::isUuid($actorId)
-                && ParentLink::query()->where(column: 'parent_id', operator: '=', value: $actorId)
-                    ->where(column: 'student_id', operator: '=', value: $subject['student_id'] ?? null)->exists());
+            || ($actorId !== null && Str::isUuid($actorId) && is_string($studentId)
+                && $this->parentLinks->linksParentToStudent(parentId: $actorId, studentId: $studentId));
     }
 
     /** @param array{from_school_id?: string|null, to_school_id?: string|null, initiated_by?: string, student_id?: string} $subject */

@@ -29,16 +29,61 @@ final readonly class VettingMachine
     {
         return [
             new NamedTransition(name: 'vetting.start_prescreen', from: ['submitted'], to: 'prescreen', guard: fn (): bool => true, policy: $this->policy->system(...), action: $this->actions->startPrescreenAction(...)),
-            new NamedTransition(name: 'vetting.prescreen_allow', from: ['prescreen'], to: 'in_review', guard: fn (array $s, array $p): bool => $this->guard->hasPrescreenVerdict(payload: $p, verdict: 'allow'), policy: $this->policy->system(...), action: $this->actions->notes(...)),
-            new NamedTransition(name: 'vetting.prescreen_hold', from: ['prescreen'], to: 'prescreen_hold', guard: fn (array $s, array $p): bool => $this->guard->hasPrescreenVerdict(payload: $p, verdict: 'hold') && $this->guard->hasCaseId($p), policy: $this->policy->system(...), action: $this->actions->hold(...)),
-            new NamedTransition(name: 'vetting.prescreen_reject', from: ['prescreen'], to: 'changes_requested', guard: fn (array $s, array $p): bool => $this->guard->hasPrescreenVerdict(payload: $p, verdict: 'reject'), policy: $this->policy->system(...), action: $this->actions->notes(...)),
-            new NamedTransition(name: 'vetting.prescreen_resolved_allow', from: ['prescreen_hold'], to: 'in_review', guard: fn (array $s, array $p): bool => $this->guard->hasPrescreenVerdict(payload: $p, verdict: 'allow') && $this->guard->matchesHeldCase(subject: $s, payload: $p), policy: $this->policy->system(...), action: $this->actions->notes(...)),
-            new NamedTransition(name: 'vetting.prescreen_resolved_reject', from: ['prescreen_hold'], to: 'changes_requested', guard: fn (array $s, array $p): bool => $this->guard->hasPrescreenVerdict(payload: $p, verdict: 'reject') && $this->guard->matchesHeldCase(subject: $s, payload: $p), policy: $this->policy->system(...), action: $this->actions->notes(...)),
+            new NamedTransition(name: 'vetting.prescreen_allow', from: ['prescreen'], to: 'in_review', guard: $this->guardPrescreenAllow(...), policy: $this->policy->system(...), action: $this->actions->notes(...)),
+            new NamedTransition(name: 'vetting.prescreen_hold', from: ['prescreen'], to: 'prescreen_hold', guard: $this->guardPrescreenHold(...), policy: $this->policy->system(...), action: $this->actions->hold(...)),
+            new NamedTransition(name: 'vetting.prescreen_reject', from: ['prescreen'], to: 'changes_requested', guard: $this->guardPrescreenReject(...), policy: $this->policy->system(...), action: $this->actions->notes(...)),
+            new NamedTransition(name: 'vetting.prescreen_resolved_allow', from: ['prescreen_hold'], to: 'in_review', guard: $this->guardPrescreenResolvedAllow(...), policy: $this->policy->system(...), action: $this->actions->notes(...)),
+            new NamedTransition(name: 'vetting.prescreen_resolved_reject', from: ['prescreen_hold'], to: 'changes_requested', guard: $this->guardPrescreenResolvedReject(...), policy: $this->policy->system(...), action: $this->actions->notes(...)),
             new NamedTransition(name: 'vetting.request_changes', from: ['in_review'], to: 'changes_requested', guard: fn (): bool => true, policy: $this->policy->reviewer(...), action: $this->actions->notes(...)),
             new NamedTransition(name: 'vetting.resubmit', from: ['changes_requested'], to: 'submitted', guard: fn (): bool => true, policy: $this->policy->applicant(...), action: $this->actions->resubmit(...)),
             new NamedTransition(name: 'vetting.approve', from: ['in_review'], to: 'approved', guard: fn (): bool => true, policy: $this->policy->reviewer(...), action: $this->actions->approve(...)),
             new NamedTransition(name: 'vetting.reject', from: ['in_review'], to: 'rejected', guard: fn (): bool => true, policy: $this->policy->reviewer(...), action: $this->actions->reject(...)),
             new NamedTransition(name: 'vetting.withdraw', from: ['submitted', 'prescreen', 'prescreen_hold', 'in_review', 'changes_requested'], to: 'withdrawn', guard: fn (): bool => true, policy: $this->policy->applicant(...), action: $this->actions->withdraw(...)),
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
+    private function guardPrescreenAllow(array $subject, array $payload): bool
+    {
+        return $this->guard->hasPrescreenVerdict(payload: $payload, verdict: 'allow');
+    }
+
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
+    private function guardPrescreenHold(array $subject, array $payload): bool
+    {
+        return $this->guard->hasPrescreenVerdict(payload: $payload, verdict: 'hold') && $this->guard->hasCaseId($payload);
+    }
+
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
+    private function guardPrescreenReject(array $subject, array $payload): bool
+    {
+        return $this->guard->hasPrescreenVerdict(payload: $payload, verdict: 'reject');
+    }
+
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
+    private function guardPrescreenResolvedAllow(array $subject, array $payload): bool
+    {
+        return $this->guard->hasPrescreenVerdict(payload: $payload, verdict: 'allow') && $this->guard->matchesHeldCase(subject: $subject, payload: $payload);
+    }
+
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
+    private function guardPrescreenResolvedReject(array $subject, array $payload): bool
+    {
+        return $this->guard->hasPrescreenVerdict(payload: $payload, verdict: 'reject') && $this->guard->matchesHeldCase(subject: $subject, payload: $payload);
     }
 }

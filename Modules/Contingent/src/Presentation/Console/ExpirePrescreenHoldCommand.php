@@ -18,8 +18,8 @@ final class ExpirePrescreenHoldCommand extends Command
 
     public function handle(SettingsPort $settings, StateMachinePort $machines, TenantContext $tenant): int
     {
-        $schoolId = $this->argument('schoolId');
-        if (! is_string($schoolId)) {
+        $schoolId = (string) $this->argument('schoolId');
+        if ($schoolId === '') {
             return self::INVALID;
         }
 

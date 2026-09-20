@@ -35,7 +35,10 @@ final readonly class VettingGuard
         return is_string($payload['case_id'] ?? null) && $payload['case_id'] !== '';
     }
 
-    /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
     public function matchesHeldCase(array $subject, array $payload): bool
     {
         return is_string($subject['case_id'] ?? null)

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Contingent\Domain\Fsm\Policies;
 
+use Contingent\Application\Support\TypedArray;
 use Contingent\Contracts\EnrollmentException;
 use Identity\Contracts\SchoolMembershipReader;
 use Illuminate\Support\Str;
@@ -16,8 +17,9 @@ final readonly class CanEnrollStudent
     /** @param array<string, mixed> $payload */
     public function check(?string $actorId, array $payload): bool
     {
-        $this->tenant->assertSchool($payload['school_id']);
-        if ($actorId === null || ! Str::isUuid($actorId) || array_intersect(['admin', 'secretary'], $this->memberships->inSchool(userId: $actorId, schoolId: $payload['school_id'])->positions) === []) {
+        $schoolId = TypedArray::string($payload, 'school_id');
+        $this->tenant->assertSchool($schoolId);
+        if ($actorId === null || ! Str::isUuid($actorId) || array_intersect(['admin', 'secretary'], $this->memberships->inSchool(userId: $actorId, schoolId: $schoolId)->positions) === []) {
             throw new EnrollmentException('enrollment-policy-denied');
         }
 

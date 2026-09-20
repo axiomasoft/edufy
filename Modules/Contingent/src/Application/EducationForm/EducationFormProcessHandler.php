@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Contingent\Application\EducationForm;
 
+use Contingent\Application\Support\TypedArray;
 use Contingent\Contracts\EducationFormProcess;
 use Contingent\Contracts\EnrollmentService;
 use Contingent\Domain\Events\EducationFormChanged;
@@ -30,29 +31,40 @@ final readonly class EducationFormProcessHandler implements EducationFormProcess
         return $this->machines->fire(edge: $edge, subjectType: 'education_form', subjectId: $enrollmentId, actorId: $actorId, payload: [...$payload, '_actor_id' => $actorId]);
     }
 
-    /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
     public function change(array $subject, array $payload): void
     {
         $this->set(subject: $subject, payload: $payload);
     }
 
-    /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
     public function alternative(array $subject, array $payload): void
     {
         $date = $this->date($payload);
-        StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: $subject['student_id'])->where(column: 'school_id', operator: '=', value: $subject['school_id'])->where(column: 'is_active', operator: '=', value: true)->each(fn (StudentEnrollment $row): mixed => $this->enrollments->closeClassEnrollment(classEnrollmentId: $row->id, leftAt: $date, leftReason: 'form_change'));
+        StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: TypedArray::string($subject, 'student_id'))->where(column: 'school_id', operator: '=', value: TypedArray::string($subject, 'school_id'))->where(column: 'is_active', operator: '=', value: true)->each(function (StudentEnrollment $row) use ($date): void {
+            $this->enrollments->closeClassEnrollment(classEnrollmentId: $row->id, leftAt: $date, leftReason: 'form_change');
+        });
         $this->set(subject: $subject, payload: $payload);
-        $this->machines->create(edge: 'form.attestation_open', subjectType: 'attestation', payload: ['student_id' => $subject['student_id'], 'school_id' => $subject['school_id'], 'class_id' => $this->class($payload), 'transitioned_at' => $date], actorId: $this->actor($payload));
+        $this->machines->create(edge: 'form.attestation_open', subjectType: 'attestation', payload: ['student_id' => TypedArray::string($subject, 'student_id'), 'school_id' => TypedArray::string($subject, 'school_id'), 'class_id' => $this->class($payload), 'transitioned_at' => $date], actorId: $this->actor($payload));
     }
 
-    /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
     public function regular(array $subject, array $payload): void
     {
         $date = $this->date($payload);
-        $attestation = StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: $subject['student_id'])->where(column: 'school_id', operator: '=', value: $subject['school_id'])->where(column: 'is_active', operator: '=', value: true)->firstOrFail();
+        $attestation = StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: TypedArray::string($subject, 'student_id'))->where(column: 'school_id', operator: '=', value: TypedArray::string($subject, 'school_id'))->where(column: 'is_active', operator: '=', value: true)->firstOrFail();
         $this->machines->fire(edge: 'form.attestation_close', subjectType: 'attestation', subjectId: $attestation->id, actorId: $this->actor($payload), payload: ['transitioned_at' => $date]);
         $this->set(subject: $subject, payload: [...$payload, 'education_form' => 'full_time']);
-        $this->enrollments->openClassEnrollment(studentId: $subject['student_id'], schoolId: $subject['school_id'], classId: $this->class($payload), enrolledAt: $date);
+        $this->enrollments->openClassEnrollment(studentId: TypedArray::string($subject, 'student_id'), schoolId: TypedArray::string($subject, 'school_id'), classId: $this->class($payload), enrolledAt: $date);
     }
 
     /** @param array<string, mixed> $payload */
@@ -61,21 +73,27 @@ final readonly class EducationFormProcessHandler implements EducationFormProcess
         return $this->enrollments->openClassEnrollment(studentId: $this->id($payload, 'student_id'), schoolId: $this->id($payload, 'school_id'), classId: $this->class($payload), enrolledAt: $this->date($payload));
     }
 
-    /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
     public function closeAttestation(array $subject, array $payload): void
     {
-        $this->enrollments->closeClassEnrollment(classEnrollmentId: $subject['id'], leftAt: $this->date($payload), leftReason: 'attestation_end');
+        $this->enrollments->closeClassEnrollment(classEnrollmentId: TypedArray::string($subject, 'id'), leftAt: $this->date($payload), leftReason: 'attestation_end');
     }
 
-    /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
     private function set(array $subject, array $payload): void
     {
         $form = $payload['education_form'] ?? null;
         if (! is_string($form)) {
             throw new LogicException('Требуется форма обучения.');
         }
-        $this->enrollments->changeEducationForm(enrollmentId: $subject['id'], educationForm: $form);
-        $this->events->publish(new EducationFormChanged(tenant: $this->tenant, registry: $this->registry, payload: ['student_id' => $subject['student_id'], 'enrollment_id' => $subject['id'], 'from_form' => $subject['education_form'], 'to_form' => $form], actor: ['type' => 'user', 'id' => $this->actor($payload)]));
+        $this->enrollments->changeEducationForm(enrollmentId: TypedArray::string($subject, 'id'), educationForm: $form);
+        $this->events->publish(new EducationFormChanged(tenant: $this->tenant, registry: $this->registry, payload: ['student_id' => TypedArray::string($subject, 'student_id'), 'enrollment_id' => TypedArray::string($subject, 'id'), 'from_form' => TypedArray::string($subject, 'education_form'), 'to_form' => $form], actor: ['type' => 'user', 'id' => $this->actor($payload)]));
     }
 
     /** @param array<string, mixed> $payload */

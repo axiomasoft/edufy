@@ -9,14 +9,20 @@ use Contingent\Domain\Models\SchoolEnrollment;
 
 final class FormGuard
 {
-    /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
     public function canChange(array $subject, array $payload): bool
     {
         return $this->regularForm($payload['education_form'] ?? null)
             && ($payload['education_form'] ?? null) !== ($subject['education_form'] ?? null);
     }
 
-    /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
     public function canSwitchToAlternative(array $subject, array $payload): bool
     {
         return ($subject['status'] ?? null) === 'active'
@@ -25,7 +31,10 @@ final class FormGuard
             && is_string($payload['class_id'] ?? null);
     }
 
-    /** @param array<string, mixed> $subject @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
     public function canReturnToRegular(array $subject, array $payload): bool
     {
         return ($subject['status'] ?? null) === 'active'

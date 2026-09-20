@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Contingent\Domain\Fsm\Policies;
 
-use Contingent\Domain\Models\ParentLink;
+use Identity\Contracts\ParentRelationshipReader;
 use Identity\Contracts\SchoolMembershipReader;
 use Illuminate\Support\Str;
 
 final readonly class CanManageSchoolTransition
 {
-    public function __construct(private SchoolMembershipReader $memberships) {}
+    public function __construct(private SchoolMembershipReader $memberships, private ParentRelationshipReader $parentLinks) {}
 
     /** @param array<string, mixed> $payload */
     public function request(?string $actorId, array $payload): bool
@@ -25,7 +25,7 @@ final readonly class CanManageSchoolTransition
         return is_string($payload['student_id'] ?? null)
             && is_string($payload['school_id'] ?? null)
             && $this->memberships->inSchool(userId: $actorId, schoolId: $payload['school_id'])->parent
-            && ParentLink::query()->where(column: 'parent_id', operator: '=', value: $actorId)->where(column: 'student_id', operator: '=', value: $payload['student_id'])->exists();
+            && $this->parentLinks->linksParentToStudent(parentId: $actorId, studentId: $payload['student_id']);
     }
 
     /** @param array<string, mixed> $snapshot */
