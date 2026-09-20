@@ -25,6 +25,8 @@ moved-from: plans/EDUFY-2/root/10_design/19_MODULE_MAP.md
 - **Кодовый модуль** — bounded context в коде: аналог Composer-пакета по
   философии CoreX (прецедент P5.1 (в)): публичная поверхность минимальна,
   межмодульное общение только через `Contracts` (фасады/DTO/события).
+  Роли классов внутри модуля — таблица ADR-004 §«Роли классов (E14a)»;
+  сосед не импортирует чужой `Application`.
 - **Владение таблицами** — по префиксам с явными пере-приписками на уровне
   таблиц (исторический префикс ≠ владелец: `org_club*` живёт у Clubs, а не
   у SchoolOrg). Писать в таблицу может ТОЛЬКО модуль-владелец.
@@ -51,7 +53,7 @@ moved-from: plans/EDUFY-2/root/10_design/19_MODULE_MAP.md
 | `Clubs` | `clubs` | секции first-class (§A т.4): клубы, руководители, членства (инв. 85–90), сетка/занятия/посещаемость секций | **§A (DP-11; в M-нумерацию НЕ входит — норма, P0.15/D91 H-13)**: «M12» в `Database_Schema (Edufy).md` §3.15 было ошибкой — номер M12 занят контент-движком по `01_CONCEPT.md` §4 и «сквозными контурами» по `05_CAPABILITY_MAP.md`; третьего значения у номера быть не может. Якорь §3.15 исправлен тем же item'ом | `org_clubs` (№5), `org_club_staff` (№6), `org_club_members` (№7), `org_club_schedules` (№8), `org_club_sessions` (№9), `org_club_attendance` (№10) | statecraft (через Platform) | Platform, Identity, SchoolOrg, Contingent, Social, Files (D246), Journal (D248, Contracts only) |
 | `Government` | `gov` | министерский контур (§C): реестр министерств, **реестр регионов**, членство чиновника, история подчинения школ, read-only витрины `gov_` (инв. 80–84 — изоляция) | §C (DP-10; вне M-нумерации) | `org_ministries`, **`org_regions`** (P0.15/D154 — прежде карта владельца не назначала вовсе; признак назначения: единственный потребитель домена, взаимный FK `org_regions ↔ org_ministries` разрывается ALTER-миграцией внутри ОДНОГО модуля), `org_school_ministry_history` (№2), `idt_ministry_staff` (№1), `idt_ministry_staff_verifications`, `gov_ministry_school_stats_daily` (№3), `gov_school_contingent_snapshots` (№4) | — | Platform, Identity, SchoolOrg, Contingent, Analytics |
 | `Social` | `social` | соцсеть на SocKit (спека 16): tenant/actor/contour-резолюция, floor-конфиг, `soc_post_meta`, promotion закрытое→публичное | M5 | `soc_post_meta` (P4; легаси `soc_*` DP-05 умирает — 16 §5.1) | **SocKit** | Platform, Identity, SchoolOrg, Contingent, Moderation, AiCore |
-| `Messenger` | `messenger` | мессенджер на Chatom (спека 17, D14): панель `school_messenger`, `MessengerGate` (msg_policies ДО Chatom API), holding queue, bridge-inbox SocKit-событий | M4 (`msg_`-часть) | `msg_policies`, `msg_channel_meta`, `msg_moderation_records`, `msg_held_messages`, `msg_bridge_events` (легаси `msg_*` умирает — 17 §7) | **Chatom** | Platform, Identity, Contingent, Moderation, Social |
+| `Messenger` | `messenger` | мессенджер на Chatom (спека 17, D14): панель `school_messenger`, `MessengerGate` (msg_policies ДО Chatom API), holding queue, bridge-inbox SocKit-событий | M4 (`msg_`-часть) | `msg_policies`, `msg_channel_meta`, `msg_moderation_records`, `msg_held_messages`, `msg_bridge_events` (легаси `msg_*` умирает — 17 §7) | **Chatom** | Platform, Identity, SchoolOrg, Contingent, Moderation, Social, Clubs |
 | `Moderation` | `moderation` | единый модерационный контур (спека 18): PrescreenGate поверх ModKit, очередь HELD/resolution, жалобы/санкции/апелляции (FSM-21), кризис-поток (сигнал → AiCore) | M4 (`mod_`-часть) + сквозная safety | `mod_reports` (№25 — морф `mkt_listings`), `mod_sanctions`, `mod_appeals` (P3) | **ModKit** | Platform, Identity, AiCore, Files, Contingent (D246) |
 | `AiCore` | `aicore` | AI-ядро: реестр агентов, `ai_tasks` lifecycle (two-phase confirm), **сессии AI-репетиторства `ai_sessions`/`ai_vlm_results` (слияние контуров, P0.10/F-54)**, кризис-события, голосовой seam, метеринг LLM | M8 | `ai_agents`, `ai_tasks`, `ai_crisis_events`, `ai_sessions`, `ai_vlm_results`, `tch_*` | **AgenTools**, **Loqum**, **ControLLM** | Platform, Identity, Billing |
 | `Tutoring` | `tutoring` | репетиторство/AI-уроки (B2C-контур, инв. 80-изоляция) + M13 video-режим; person-level карта знаний. **Сессию AI-репетиторства не владеет — читает/запускает через фасад AiCore** (P0.10/F-54) | M7 + M13 | `tut_*`, `crs_*` (№24 — enum `author_marketplace`), `lsn_*` (кроме `lsn_assignments` → Journal), `idt_knowledge_map` | — (Loqum — только через фасад AiCore, P0.10/F-54) | Platform, Identity, Billing, Library, AiCore |
@@ -96,7 +98,7 @@ tests» ADR §Обязательства п. 6 было адресовано «W
   "namespace_wrapper": null,
   "attribution_status": "partial",
   "modules": [
-    {"name": "Platform", "module_short": "platform", "namespace": "Platform\\", "path": "Modules/Platform/src/", "depends_on": [], "owns_prefixes": ["set_"], "owns_tables": ["set_definitions", "set_values", "set_scope_levels", "audit_log", "domain_event_outbox", "domain_event_inbox", "retention_partition_steps"], "not_owned": [], "packages": ["statecraft"]},
+    {"name": "Platform", "module_short": "platform", "namespace": "Platform\\", "path": "Modules/Platform/src/", "depends_on": [], "owns_prefixes": ["set_"], "owns_tables": ["set_definitions", "set_values", "set_scope_levels", "audit_log", "domain_event_outbox", "domain_event_inbox", "retention_partition_steps", "erasure_requests"], "not_owned": [], "packages": ["statecraft"]},
     {"name": "Identity", "module_short": "identity", "namespace": "Identity\\", "path": "Modules/Identity/src/", "depends_on": ["Platform"], "owns_prefixes": [], "owns_tables": ["users", "idt_student_profiles", "idt_parent_links", "idt_consents"], "not_owned": [], "packages": ["AzGuard"]},
     {"name": "Files", "module_short": "files", "namespace": "Files\\", "path": "Modules/Files/src/", "depends_on": ["Platform", "Identity"], "owns_prefixes": ["att_"], "owns_tables": [], "not_owned": [], "packages": []},
     {"name": "Billing", "module_short": "billing", "namespace": "Billing\\", "path": "Modules/Billing/src/", "depends_on": ["Platform", "Identity"], "owns_prefixes": ["bil_"], "owns_tables": [], "not_owned": [], "packages": ["Tariffler"]},
@@ -110,7 +112,7 @@ tests» ADR §Обязательства п. 6 было адресовано «W
     {"name": "Journal", "module_short": "journal", "namespace": "Journal\\", "path": "Modules/Journal/src/", "depends_on": ["Platform", "Identity", "SchoolOrg", "Timetable", "Contingent", "AiCore", "Files"], "owns_prefixes": ["jrn_"], "owns_tables": ["lsn_assignments"], "not_owned": ["jrn_parent_digest", "jrn_school_analytics_daily"], "packages": []},
     {"name": "Social", "module_short": "social", "namespace": "Social\\", "path": "Modules/Social/src/", "depends_on": ["Platform", "Identity", "SchoolOrg", "Contingent", "Moderation", "AiCore"], "owns_prefixes": [], "owns_tables": ["soc_post_meta"], "not_owned": [], "packages": ["SocKit"]},
     {"name": "Clubs", "module_short": "clubs", "namespace": "Clubs\\", "path": "Modules/Clubs/src/", "depends_on": ["Platform", "Identity", "SchoolOrg", "Contingent", "Journal", "Social", "Files"], "owns_prefixes": [], "owns_tables": ["org_clubs", "org_club_staff", "org_club_members", "org_club_schedules", "org_club_sessions", "org_club_attendance", "org_club_staff_verifications"], "not_owned": [], "packages": []},
-    {"name": "Messenger", "module_short": "messenger", "namespace": "Messenger\\", "path": "Modules/Messenger/src/", "depends_on": ["Platform", "Identity", "Contingent", "Moderation", "Social"], "owns_prefixes": ["msg_"], "owns_tables": [], "not_owned": [], "packages": ["Chatom"]},
+    {"name": "Messenger", "module_short": "messenger", "namespace": "Messenger\\", "path": "Modules/Messenger/src/", "depends_on": ["Platform", "Identity", "SchoolOrg", "Contingent", "Moderation", "Social", "Clubs"], "owns_prefixes": ["msg_"], "owns_tables": [], "not_owned": [], "packages": ["Chatom"]},
     {"name": "Marketplace", "module_short": "marketplace", "namespace": "Marketplace\\", "path": "Modules/Marketplace/src/", "depends_on": ["Platform", "Identity", "Tutoring", "Billing", "Moderation", "Files"], "owns_prefixes": ["mkt_"], "owns_tables": [], "not_owned": [], "packages": []},
     {"name": "Showcase", "module_short": "showcase", "namespace": "Showcase\\", "path": "Modules/Showcase/src/", "depends_on": ["Platform", "Identity", "SchoolOrg", "Social", "Contingent", "Files"], "owns_prefixes": ["pub_"], "owns_tables": [], "not_owned": [], "packages": []},
     {"name": "ContentStudio", "module_short": "studio", "namespace": "ContentStudio\\", "path": "Modules/ContentStudio/src/", "depends_on": ["Platform", "Library", "AiCore", "Files"], "owns_prefixes": ["kb_", "cnt_", "vid_"], "owns_tables": [], "not_owned": [], "packages": []},
@@ -218,6 +220,8 @@ flowchart TD
     Messenger --> Contingent
     Messenger --> Moderation
     Messenger --> Social
+    Messenger --> SchoolOrg
+    Messenger --> Clubs
     Marketplace --> Tutoring
     Marketplace --> Billing
     Marketplace --> Moderation

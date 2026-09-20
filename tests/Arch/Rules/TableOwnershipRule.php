@@ -11,12 +11,12 @@ use PhpParser\Node\Name;
 use PHPStan\Analyser\Scope;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
+use Platform\Application\Registry\ModuleRegistryReader;
 
 /** @implements Rule<StaticCall> */
 final class TableOwnershipRule implements Rule
 {
-    /** @var array<string, string>|null */
-    private static ?array $owners = null;
+    private static ?TableOwnershipResolver $resolver = null;
 
     public function getNodeType(): string
     {
@@ -25,7 +25,13 @@ final class TableOwnershipRule implements Rule
 
     public function processNode(Node $node, Scope $scope): array
     {
-        $module = $this->moduleFor($scope->getFile());
+        $file = $scope->getFile();
+
+        if ($this->shouldSkipFile($file)) {
+            return [];
+        }
+
+        $module = $this->moduleFor($file);
 
         if ($module === null || ! $node->class instanceof Name || ! $node->name instanceof Identifier) {
             return [];
@@ -57,17 +63,21 @@ final class TableOwnershipRule implements Rule
             )->identifier('edufy.tableOwnership.dynamic')->build()];
         }
 
-        $owner = $this->owners()[$target->value] ?? null;
+        $violation = $this->resolver()->tableAccessViolation($module, $target->value);
 
-        if ($owner === $module) {
+        if ($violation === null) {
             return [];
         }
 
-        $reason = $owner === null ? 'has no owner in the module registry' : "belongs to {$owner}";
-
         return [RuleErrorBuilder::message(
-            "Table ownership: {$module} must not access {$target->value}; it {$reason}."
+            "Table ownership: {$module} must not access {$target->value}; {$violation}."
         )->identifier('edufy.tableOwnership.foreign')->build()];
+    }
+
+    private function shouldSkipFile(string $file): bool
+    {
+        return str_contains($file, '/database/migrations/')
+            || str_contains($file, '/database/factories/');
     }
 
     private function moduleFor(string $file): ?string
@@ -79,29 +89,12 @@ final class TableOwnershipRule implements Rule
         return $matches[1];
     }
 
-    /** @return array<string, string> */
-    private function owners(): array
+    private function resolver(): TableOwnershipResolver
     {
-        if (self::$owners !== null) {
-            return self::$owners;
+        if (self::$resolver !== null) {
+            return self::$resolver;
         }
 
-        $contents = file_get_contents(dirname(__DIR__, 3).'/docs/03_Dev/design/19_MODULE_MAP.md');
-
-        if ($contents === false || ! preg_match('/```json\s*(\{.*?\})\s*```/s', $contents, $matches)) {
-            throw new \RuntimeException('Cannot read the module registry for table ownership checks.');
-        }
-
-        /** @var array{modules: list<array{name: string, owns_tables: list<string>}>} $registry */
-        $registry = json_decode($matches[1], true, flags: JSON_THROW_ON_ERROR);
-        $owners = [];
-
-        foreach ($registry['modules'] as $module) {
-            foreach ($module['owns_tables'] as $table) {
-                $owners[$table] = $module['name'];
-            }
-        }
-
-        return self::$owners = $owners;
+        return self::$resolver = new TableOwnershipResolver(ModuleRegistryReader::fromProjectMap());
     }
 }

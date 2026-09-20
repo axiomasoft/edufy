@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Platform\Domain\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -14,6 +15,19 @@ use Platform\Contracts\TenantContext;
 use Platform\Database\Factories\SetValueFactory;
 use Platform\Domain\Settings\SettingsJsonCast;
 
+/**
+ * @property string $id
+ * @property string $definition_key
+ * @property string $scope_level
+ * @property string|null $scope_type
+ * @property string|null $scope_id
+ * @property mixed $value
+ * @property string|null $updated_by
+ * @property int $schema_version
+ * @property int $revision
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
+ */
 #[Table(name: 'set_values')]
 final class SetValue extends Model
 {
