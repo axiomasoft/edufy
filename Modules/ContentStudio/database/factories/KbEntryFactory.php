@@ -34,7 +34,7 @@ final class KbEntryFactory extends Factory
     public function published(?User $moderator = null): static
     {
         return $this->state(function (array $attributes) use ($moderator): array {
-            $moderatorId = $moderator?->id ?? User::factory()->create()->id;
+            $moderatorId = $moderator !== null ? $moderator->id : User::factory()->create()->id;
 
             return [
                 'status' => KbEntryStatus::Published->value,

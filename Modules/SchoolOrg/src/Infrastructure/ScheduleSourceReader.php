@@ -6,6 +6,7 @@ namespace SchoolOrg\Infrastructure;
 
 use LogicException;
 use Platform\Contracts\TenantContext;
+use Platform\Domain\Models\ModelSnapshot;
 use SchoolOrg\Contracts\ScheduleAudience;
 use SchoolOrg\Contracts\ScheduleCalendarDay;
 use SchoolOrg\Contracts\ScheduleSource;
@@ -27,11 +28,15 @@ final readonly class ScheduleSourceReader implements ScheduleSource
             throw new LogicException('Обход школ требует явный platform-контекст и ограниченную пачку.');
         }
 
-        return School::query()->where('is_active', true)
+        return ModelSnapshot::stringList(School::query()->where('is_active', true)
             ->when($afterId !== null, fn ($query) => $query->where('id', '>', $afterId))
-            ->orderBy('id')->limit($limit)->pluck('id')->all();
+            ->orderBy('id')->limit($limit)->pluck('id')->all());
     }
 
+    /**
+     * @param  list<string>  $subjectIds
+     * @return array<string, ScheduleAudience>
+     */
     public function audiences(array $subjectIds): array
     {
         $subjects = ClassSubject::query()->whereIn('id', $subjectIds)->get();
@@ -41,16 +46,20 @@ final readonly class ScheduleSourceReader implements ScheduleSource
         $groupClasses = SchoolClass::query()->whereIn('id', $groups->pluck('class_id')->filter()->all())->get()->keyBy('id');
         $result = [];
         foreach ($subjects as $subject) {
-            $group = $groups->get($subject->group_id);
-            $class = $classes->get($subject->class_id) ?? $groupClasses->get($group?->class_id);
+            $group = $subject->group_id === null ? null : $groups->get($subject->group_id);
+            $class = $subject->class_id === null ? null : $classes->get($subject->class_id);
+            $class ??= $group === null ? null : $groupClasses->get($group->class_id);
             if ($class === null && $group === null) {
                 throw new LogicException('Адресат преподавания недоступен в текущей школе.');
             }
+            $academicYearId = $class === null ? $group->academic_year_id : $class->academic_year_id;
+            $classActive = $class === null ? true : (bool) $class->is_active;
+            $groupActive = $group === null ? true : (bool) $group->is_active;
             $result[$subject->id] = new ScheduleAudience(
                 subjectId: $subject->id, classId: $subject->class_id, groupId: $subject->group_id,
-                teacherId: $subject->teacher_id, academicYearId: $class?->academic_year_id ?? $group->academic_year_id,
+                teacherId: $subject->teacher_id, academicYearId: $academicYearId,
                 grade: $class === null ? null : (int) $class->grade,
-                active: (bool) ($class?->is_active ?? true) && (bool) ($group?->is_active ?? true),
+                active: $classActive && $groupActive,
                 calendarClassId: $class?->id,
             );
         }
@@ -60,10 +69,10 @@ final readonly class ScheduleSourceReader implements ScheduleSource
 
     public function calendar(string $date): array
     {
-        return CalendarDay::query()->where('date', $date)->get()->map(fn (CalendarDay $day): ScheduleCalendarDay => new ScheduleCalendarDay(
+        return array_values(CalendarDay::query()->where('date', $date)->get()->map(fn (CalendarDay $day): ScheduleCalendarDay => new ScheduleCalendarDay(
             type: $day->day_type, weekday: $day->moved_from_weekday === null ? null : (int) $day->moved_from_weekday,
             grade: $day->grade === null ? null : (int) $day->grade, classId: $day->class_id,
-        ))->all();
+        ))->all());
     }
 
     public function assertRooms(array $roomIds): void
@@ -88,6 +97,11 @@ final readonly class ScheduleSourceReader implements ScheduleSource
             throw new LogicException('H.9: применимый учебный период отсутствует или неоднозначен.');
         }
 
-        return $terms->first()->starts_on->toDateString();
+        $term = $terms->first();
+        if ($term === null) {
+            throw new LogicException('H.9: применимый учебный период отсутствует или неоднозначен.');
+        }
+
+        return $term->starts_on->toDateString();
     }
 }

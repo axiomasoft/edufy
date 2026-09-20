@@ -9,11 +9,11 @@ use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubStaff;
 use Clubs\Domain\Models\ClubStaffVerification;
 use Files\Contracts\AttachableRegistry;
+use Files\Contracts\FileVisibility;
 use Files\Contracts\PublishFile;
 use Files\Contracts\ReplaceAttachments;
 use Files\Contracts\ResolveDownload;
-use Files\Domain\Enums\FileVisibility;
-use Files\Domain\Enums\ScanStatus;
+use Files\Contracts\ScanStatus;
 use Files\Domain\Models\File;
 use Identity\Contracts\SchoolPermissionReader;
 use Identity\Domain\Models\User;
@@ -138,7 +138,7 @@ final class ClubVettingAttachmentsTest extends TestCase
                     app(PublishFile::class)->publish(fileId: $file->id, actorId: $actorId);
                     self::fail('Vetting scans cannot be published.');
                 } catch (LogicException) {
-                    self::assertFalse(app(AttachableRegistry::class)->visibilityFor(ClubStaffVerification::class)->canPublish(file: $file, actorId: $actorId));
+                    self::assertFalse(app(AttachableRegistry::class)->visibilityFor(ClubStaffVerification::class)->canPublish(file: $file->toData(), actorId: $actorId));
                 }
             }
 

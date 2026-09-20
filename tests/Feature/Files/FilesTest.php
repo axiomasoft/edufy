@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use Files\Contracts\AttachFile;
+use Files\Contracts\AttachmentKind;
+use Files\Contracts\FileData;
+use Files\Contracts\FileVisibility;
 use Files\Contracts\HasAttachment;
 use Files\Contracts\Hold;
 use Files\Contracts\PublishFile;
 use Files\Contracts\ReleaseHold;
 use Files\Contracts\ResolveDownload;
+use Files\Contracts\ScanStatus;
 use Files\Contracts\UploadFile;
-use Files\Domain\Enums\AttachmentKind;
-use Files\Domain\Enums\FileVisibility;
-use Files\Domain\Enums\ScanStatus;
 use Files\Domain\Models\File;
 use Identity\Domain\Models\User;
 use Journal\Contracts\AbsenceInput;
@@ -24,7 +25,7 @@ use Platform\Contracts\TenantContext;
 use SchoolOrg\Domain\Models\School;
 use Tests\Feature\Journal\Marks\JournalFixture;
 
-function uploadedFile(array $fixture): File
+function uploadedFile(array $fixture): FileData
 {
     return app(UploadFile::class)->upload(
         disk: 'testing',
@@ -57,7 +58,7 @@ it('enforces the 4 × 4 scan-status and file-visibility access matrix', function
 
         foreach (ScanStatus::cases() as $status) {
             foreach (FileVisibility::cases() as $visibility) {
-                $file->forceFill(['scan_status' => $status, 'visibility' => $visibility])->save();
+                File::query()->findOrFail($file->id)->forceFill(['scan_status' => $status, 'visibility' => $visibility])->save();
                 $resolvedForUploader = app(ResolveDownload::class)->resolve(fileId: $file->id, actorId: $fixture['student']->id);
                 $resolvedForParent = app(ResolveDownload::class)->resolve(fileId: $file->id, actorId: $fixture['parent']->id);
 
@@ -82,12 +83,12 @@ it('does not let a public file expand a non-public owner visibility and rejects 
         $file = uploadedFile($fixture);
         $episode = attachmentEpisode($fixture);
         app(AttachFile::class)->attach(fileId: $file->id, attachableType: AbsenceEpisode::class, attachableId: $episode->id);
-        $file->forceFill(['scan_status' => ScanStatus::Clean])->save();
+        File::query()->findOrFail($file->id)->forceFill(['scan_status' => ScanStatus::Clean])->save();
 
         expect(fn () => app(PublishFile::class)->publish(fileId: $file->id, actorId: $fixture['parent']->id))
             ->toThrow(LogicException::class);
 
-        $file->forceFill(['visibility' => FileVisibility::Public])->save();
+        File::query()->findOrFail($file->id)->forceFill(['visibility' => FileVisibility::Public])->save();
 
         expect(app(ResolveDownload::class)->resolve(fileId: $file->id, actorId: $fixture['parent']->id))->toBeNull();
     });
@@ -95,7 +96,7 @@ it('does not let a public file expand a non-public owner visibility and rejects 
 
 it('rejects an unregistered attachable type and isolates a school file from another school', function (): void {
     $fixture = JournalFixture::make();
-    $file = JournalFixture::run(fixture: $fixture, operation: fn (): File => uploadedFile($fixture));
+    $file = JournalFixture::run(fixture: $fixture, operation: fn (): FileData => uploadedFile($fixture));
 
     JournalFixture::run(fixture: $fixture, operation: function () use ($file): void {
         expect(fn () => app(AttachFile::class)->attach(fileId: $file->id, attachableType: 'unknown.type', attachableId: '00000000-0000-0000-0000-000000000001'))
@@ -115,13 +116,13 @@ it('writes and releases retention holds only through the Files contracts', funct
         $file = uploadedFile($fixture);
         $held = app(Hold::class)->hold(fileId: $file->id, until: CarbonImmutable::now()->addDays(7), reason: 'investigation');
 
-        expect($held->retention_hold_reason)->toBe('investigation')
-            ->and($held->retention_hold_until)->not->toBeNull();
+        expect($held->retentionHoldReason)->toBe('investigation')
+            ->and($held->retentionHoldUntil)->not->toBeNull();
 
         $released = app(ReleaseHold::class)->release(fileId: $file->id);
 
-        expect($released->retention_hold_reason)->toBeNull()
-            ->and($released->retention_hold_until)->toBeNull();
+        expect($released->retentionHoldReason)->toBeNull()
+            ->and($released->retentionHoldUntil)->toBeNull();
     });
 });
 

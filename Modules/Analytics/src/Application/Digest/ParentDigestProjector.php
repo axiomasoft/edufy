@@ -12,6 +12,7 @@ use Illuminate\Support\Str;
 use Journal\Contracts\ParentDigestReader;
 use Journal\Contracts\ParentVisibility;
 use Platform\Contracts\TenantContext;
+use Platform\Domain\Models\ModelSnapshot;
 
 final readonly class ParentDigestProjector
 {
@@ -73,7 +74,6 @@ final readonly class ParentDigestProjector
                 studentId: $artifact->studentId,
                 schoolId: $this->tenant->schoolId(),
                 at: $at,
-                markId: null,
                 latestSummaryId: $artifact->latestSummaryId,
                 latestRecommendationId: $artifact->latestRecommendationId,
                 incrementUnreadSummaries: $agentCode === 'lesson_summary',
@@ -122,7 +122,7 @@ final readonly class ParentDigestProjector
                 'last_mark_at' => $lastMarkAt?->format('Y-m-d H:i:sP'),
                 'open_disputes_count' => $this->journal->openDisputeCount(studentId: $studentId, schoolId: $schoolId),
                 'pending_homework_count' => $this->journal->pendingHomeworkCount(studentId: $studentId, schoolId: $schoolId),
-                'unread_summaries_count' => ($existing?->unread_summaries_count ?? 0) + ($incrementUnreadSummaries ? 1 : 0),
+                'unread_summaries_count' => ($existing === null ? 0 : $existing->unread_summaries_count) + ($incrementUnreadSummaries ? 1 : 0),
                 'latest_summary_id' => $latestSummaryId ?? $existing?->latest_summary_id,
                 'latest_recommendation_id' => $latestRecommendationId ?? $existing?->latest_recommendation_id,
                 'updated_at' => now('UTC'),
@@ -162,12 +162,25 @@ final readonly class ParentDigestProjector
         string $parentId,
         DateTimeImmutable $at,
     ): ?DateTimeImmutable {
-        $lastMarkAt = null;
-        foreach ($this->journal->markIdsForStudent(studentId: $studentId, schoolId: $schoolId) as $candidateId) {
-            if (($this->visibility->marks(markIds: [$candidateId], parentId: $parentId, at: $at)[$candidateId] ?? false) === false) {
-                continue;
+        $markIds = $this->journal->markIdsForStudent(studentId: $studentId, schoolId: $schoolId);
+        if ($markIds === []) {
+            return null;
+        }
+
+        $visible = $this->visibility->marks(markIds: $markIds, parentId: $parentId, at: $at);
+        /** @var list<string> $visibleIds */
+        $visibleIds = [];
+        foreach ($markIds as $markId) {
+            if (($visible[$markId] ?? false) === true) {
+                $visibleIds[] = $markId;
             }
-            $candidate = $this->journal->markTimestamp(markId: $candidateId);
+        }
+        if ($visibleIds === []) {
+            return null;
+        }
+
+        $lastMarkAt = null;
+        foreach ($this->journal->markTimestamps(markIds: $visibleIds) as $candidate) {
             if ($candidate !== null && ($lastMarkAt === null || $candidate > $lastMarkAt)) {
                 $lastMarkAt = $candidate;
             }
@@ -182,10 +195,10 @@ final readonly class ParentDigestProjector
         $existingMark = $existing->last_mark_at?->format('Y-m-d H:i:sP');
 
         return $existingMark === ($payload['last_mark_at'] ?? null)
-            && (int) $existing->open_disputes_count === (int) $payload['open_disputes_count']
-            && (int) $existing->pending_homework_count === (int) $payload['pending_homework_count']
-            && (int) $existing->unread_summaries_count === (int) $payload['unread_summaries_count']
-            && (string) ($existing->latest_summary_id ?? '') === (string) ($payload['latest_summary_id'] ?? '')
-            && (string) ($existing->latest_recommendation_id ?? '') === (string) ($payload['latest_recommendation_id'] ?? '');
+            && $existing->open_disputes_count === ModelSnapshot::intFromScalar($payload['open_disputes_count'] ?? 0)
+            && $existing->pending_homework_count === ModelSnapshot::intFromScalar($payload['pending_homework_count'] ?? 0)
+            && $existing->unread_summaries_count === ModelSnapshot::intFromScalar($payload['unread_summaries_count'] ?? 0)
+            && (string) ($existing->latest_summary_id ?? '') === ModelSnapshot::stringValue($payload['latest_summary_id'] ?? '')
+            && (string) ($existing->latest_recommendation_id ?? '') === ModelSnapshot::stringValue($payload['latest_recommendation_id'] ?? '');
     }
 }

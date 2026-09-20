@@ -25,6 +25,7 @@ final readonly class KbPrescreenOutcome
         );
     }
 
+    /** @param list<string> $reasons */
     public static function reject(array $reasons): self
     {
         return new self(

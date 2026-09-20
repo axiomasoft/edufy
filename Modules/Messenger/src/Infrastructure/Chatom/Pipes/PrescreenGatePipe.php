@@ -8,10 +8,14 @@ use Chatom\Contracts\Messages\MessagePipe;
 use Chatom\Data\Messages\SendMessageData;
 use Chatom\Exceptions\Messages\MessageRejectedException;
 use Closure;
+use Identity\Contracts\AgeBand;
+use Identity\Contracts\StudentAgeReader;
 use Illuminate\Support\Facades\DB;
 use Messenger\Application\Holding\HoldingQueue;
+use Messenger\Infrastructure\Chatom\HostChatomAttachmentMapper;
 use Messenger\Infrastructure\Persistence\ChannelMetaStoreRepository;
 use Moderation\Contracts\PrescreenGate;
+use Throwable;
 
 final readonly class PrescreenGatePipe implements MessagePipe
 {
@@ -19,6 +23,8 @@ final readonly class PrescreenGatePipe implements MessagePipe
         private PrescreenGate $prescreen,
         private HoldingQueue $holdingQueue,
         private ChannelMetaStoreRepository $channelMeta,
+        private StudentAgeReader $studentAge,
+        private HostChatomAttachmentMapper $attachmentMapper,
     ) {}
 
     public function handle(SendMessageData $data, Closure $next): mixed
@@ -29,13 +35,13 @@ final readonly class PrescreenGatePipe implements MessagePipe
         $result = $this->prescreen->screen(request: [
             'body' => $data->body,
             'school_id' => $schoolId,
-            'age_band' => '13_plus',
+            'age_band' => $this->senderAgeBand(data: $data),
             'surface' => 'messenger',
             'actor_id' => (string) $data->sender->getChatomId(),
             'channel_ref' => $data->channelId,
         ]);
 
-        return match ($result['state'] ?? '') {
+        return match ($result['state']) {
             'rejected' => $this->rejectHard(data: $data, result: $result),
             'held' => $this->rejectHeld(data: $data, result: $result),
             default => $next($this->withPublishedBody(data: $data, result: $result)),
@@ -88,6 +94,15 @@ final readonly class PrescreenGatePipe implements MessagePipe
         throw new MessageRejectedException(reason: 'prescreen_held');
     }
 
+    private function senderAgeBand(SendMessageData $data): string
+    {
+        try {
+            return $this->studentAge->ageBand(userId: (string) $data->sender->getChatomId())->value;
+        } catch (Throwable) {
+            return AgeBand::Unknown->value;
+        }
+    }
+
     /**
      * @param  array<string, mixed>  $result
      */
@@ -124,7 +139,7 @@ final readonly class PrescreenGatePipe implements MessagePipe
         }
 
         return array_map(
-            callback: static fn ($attachment): array => is_array($attachment) ? $attachment : [],
+            callback: fn ($attachment): array => $this->attachmentMapper->toHostArray(attachment: $attachment),
             array: $data->attachments,
         );
     }

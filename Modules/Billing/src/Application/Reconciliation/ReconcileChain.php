@@ -94,7 +94,7 @@ final readonly class ReconcileChain
         $account = CreditAccount::query()->findOrFail($accountId);
         $chainBreaks = $this->validateTail(
             accountId: $accountId,
-            accountBalance: (string) $account->balance,
+            accountBalance: $account->balance,
             tail: $tail,
             checkpoint: $fullReplay ? null : $checkpoint,
         );
@@ -107,6 +107,7 @@ final readonly class ReconcileChain
     }
 
     /**
+     * @param  numeric-string  $accountBalance
      * @param  Collection<int, CreditEntryData>  $tail
      */
     private function validateTail(
@@ -154,7 +155,7 @@ final readonly class ReconcileChain
 
         $lastEntry = $this->tails->tail(accountId: $accountId);
 
-        if ($lastEntry !== null && bccomp($accountBalance, (string) $lastEntry->balance_after, 4) !== 0) {
+        if ($lastEntry !== null && bccomp($accountBalance, $lastEntry->balance_after, 4) !== 0) {
             $lastData = $lastEntry->toData();
             if ($this->reportBreak(accountId: $accountId, entry: $lastData, reason: 'account_balance_mismatch', details: [
                 'account_balance' => $accountBalance,

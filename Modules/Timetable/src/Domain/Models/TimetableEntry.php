@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Timetable\Domain\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,6 +17,22 @@ use SchoolOrg\Domain\Models\ClassSubject;
 use Timetable\Database\Factories\TimetableEntryFactory;
 use Timetable\Domain\Enums\WeekParity;
 
+/**
+ * @property string $id
+ * @property string $school_id
+ * @property string|null $class_id
+ * @property string|null $group_id
+ * @property string $class_subject_id
+ * @property string $period_id
+ * @property int $weekday
+ * @property WeekParity $week_parity
+ * @property CarbonImmutable $valid_from
+ * @property CarbonImmutable|null $valid_to
+ * @property string|null $room_id
+ * @property string|null $teacher_id
+ * @property string|null $substitution_for_teacher_id
+ * @property string|null $substitution_reason
+ */
 #[PersonalData(subject: 'teacher_id')]
 #[Table(name: 'sch_timetable_entries')]
 final class TimetableEntry extends Model

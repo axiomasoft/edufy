@@ -1,24 +1,57 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Government;
 
+use AzGuard\AzGuardManager;
+use Government\Application\Ministry\MinistryJurisdictionEvaluator;
+use Government\Application\Ministry\SchoolJurisdictionWriteGuard;
+use Government\Authorization\MinistryContextualRoleGrantSource;
+use Government\Contracts\MinistryJurisdiction;
 use Government\Domain\Models\Country;
+use Government\Domain\Models\Ministry;
 use Government\Domain\Models\Region;
+use Government\Domain\Showcase\GovSourceRegistry;
+use Government\Domain\Showcase\Jobs\RebuildMinistryStatsDailyJob;
+use Government\Domain\Showcase\Listeners\RecalculateOnJurisdictionChange;
+use Government\Domain\Showcase\Services\AggregateSuppressor;
+use Government\Domain\Showcase\Services\JurisdictionFilter;
+use Government\Domain\Showcase\Services\MinistryDashboardBuilder;
+use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Platform\Contracts\SettingsScopeRegistrar;
 use SchoolOrg\Contracts\SchoolReader;
 
-// Contracts is the only public module surface. Actions are external entry points;
-// Services are internal. Use the Action and Service suffixes respectively.
+// Contracts is the only public module surface. Neighbor modules depend on Contracts,
+// not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
 final class GovernmentServiceProvider extends ServiceProvider
 {
-    public function register(): void {}
+    public function register(): void
+    {
+        $this->app->singleton(MinistryContextualRoleGrantSource::class);
+        $this->app->tag([MinistryContextualRoleGrantSource::class], AzGuardManager::GRANT_SOURCES_TAG);
+        $this->app->bind(abstract: MinistryJurisdiction::class, concrete: MinistryJurisdictionEvaluator::class);
+        $this->app->scoped(SchoolJurisdictionWriteGuard::class);
+        $this->app->singleton(GovSourceRegistry::class);
+        $this->app->scoped(JurisdictionFilter::class);
+        $this->app->scoped(AggregateSuppressor::class);
+        $this->app->scoped(MinistryDashboardBuilder::class);
+        $this->app->scoped(RebuildMinistryStatsDailyJob::class);
+        $this->app->scoped(RecalculateOnJurisdictionChange::class);
+    }
 
     public function boot(): void
     {
-        Relation::morphMap(['org_countries' => Country::class, 'org_regions' => Region::class]);
+        Relation::morphMap([
+            'org_countries' => Country::class,
+            'org_ministries' => Ministry::class,
+            'org_regions' => Region::class,
+        ]);
         $settings = $this->app->make(SettingsScopeRegistrar::class);
         foreach (['country' => Country::class, 'region' => Region::class] as $level => $model) {
             $settings->registerScope(level: $level, authorize: function (?string $id, ?string $schoolId, bool $platform) use ($level, $model): bool {
@@ -26,7 +59,14 @@ final class GovernmentServiceProvider extends ServiceProvider
                     return false;
                 }
 
-                return $platform || ($schoolId !== null && ($this->app->make(SchoolReader::class)->get(schoolId: $schoolId)[$level.'_id'] ?? null) === $id);
+                if ($platform || $schoolId === null) {
+                    return $platform;
+                }
+                $school = $this->app->make(SchoolReader::class)->get(schoolId: $schoolId);
+
+                return $level === 'country'
+                    ? $school?->countryId === $id
+                    : $school?->regionId === $id;
             });
         }
         $settings->registerParents(level: 'region', parents: function (string $id): array {
@@ -37,6 +77,12 @@ final class GovernmentServiceProvider extends ServiceProvider
 
             return ['country' => $query->findOrFail($id)->country_id];
         });
+
+        Event::listen(ConnectionEstablished::class, function (ConnectionEstablished $event): void {
+            $this->bindSchoolJurisdictionWriteGuard(connection: $event->connection);
+        });
+        $this->bindSchoolJurisdictionWriteGuard(connection: DB::connection());
+
         $modulePath = dirname(__DIR__);
 
         if (is_file($modulePath.'/routes.php')) {
@@ -46,5 +92,10 @@ final class GovernmentServiceProvider extends ServiceProvider
         if (is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
+    }
+
+    private function bindSchoolJurisdictionWriteGuard(Connection $connection): void
+    {
+        $connection->beforeExecuting(fn (string $sql) => $this->app->make(SchoolJurisdictionWriteGuard::class)->check(sql: $sql));
     }
 }

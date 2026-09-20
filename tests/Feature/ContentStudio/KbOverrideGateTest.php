@@ -14,7 +14,6 @@ use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use Contingent\Contracts\PrescreenPort;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use LogicException;
 use Platform\Contracts\TenantContext;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\School;

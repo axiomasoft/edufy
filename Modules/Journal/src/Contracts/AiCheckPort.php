@@ -7,5 +7,5 @@ namespace Journal\Contracts;
 interface AiCheckPort
 {
     /** P8 supplies the ai_tasks lifecycle; this consumer port starts its first step only. */
-    public function request(string $submissionId, string $actorId): never;
+    public function request(string $submissionId, string $actorId): void;
 }

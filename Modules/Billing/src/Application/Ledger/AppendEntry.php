@@ -22,6 +22,7 @@ use Platform\Contracts\EventBus;
 use Platform\Contracts\EventRegistry;
 use Platform\Contracts\SettingsPort;
 use Platform\Contracts\TenantContext;
+use Platform\Support\ResolvedSetting;
 
 final readonly class AppendEntry
 {
@@ -54,7 +55,10 @@ final readonly class AppendEntry
         }
 
         $account = $this->lock->lock(accountId: $draft->accountId);
-        $maxRetries = (int) $this->settings->resolve(key: 'billing.ledger_write_max_retries');
+        $maxRetries = ResolvedSetting::int(
+            value: $this->settings->resolve(key: 'billing.ledger_write_max_retries'),
+            key: 'billing.ledger_write_max_retries',
+        );
         $attempt = 0;
 
         while (true) {

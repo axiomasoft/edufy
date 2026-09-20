@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Messenger\Infrastructure\Drivers;
 
 use LogicException;
+use Messenger\Contracts\ChannelKind;
 use Messenger\Contracts\MessengerChannelRef;
 use Messenger\Contracts\MessengerHistoryResult;
 use Messenger\Contracts\MessengerMessageRef;
 use Messenger\Contracts\MessengerPort;
-use Messenger\Domain\Enums\ChannelKind;
 use Messenger\Infrastructure\Chatom\ChatomMessengerDriver;
 use Platform\Contracts\ErasurePortResult;
 
@@ -86,6 +86,16 @@ final readonly class MessengerDriverManager implements MessengerPort
 
     public function erase(string $subjectUserId): ErasurePortResult
     {
+        $driver = config(key: 'messenger.driver');
+        $driverName = is_string($driver) ? $driver : '';
+        if ($driverName === '') {
+            return new ErasurePortResult(
+                implemented: false,
+                success: false,
+                failureReason: 'driver_not_configured',
+            );
+        }
+
         return $this->resolve()->erase(subjectUserId: $subjectUserId);
     }
 

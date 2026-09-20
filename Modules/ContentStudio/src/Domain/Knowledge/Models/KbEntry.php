@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ContentStudio\Domain\Knowledge\Models;
 
+use Carbon\CarbonImmutable;
 use ContentStudio\Database\Factories\KbEntryFactory;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryMode;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
@@ -26,8 +27,15 @@ use Platform\Infrastructure\StateMachine\HasStateMachine;
  * @property KbEntryMode $mode
  * @property int $version
  * @property array<string, mixed> $content
+ * @property int|null $age_min
+ * @property int|null $age_max
  * @property KbEntryStatus $status
+ * @property string|null $moderated_by
+ * @property CarbonImmutable|null $moderated_at
  * @property string $created_by
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
+ * @property-read KbSource|null $source
  */
 #[PersonalData(subject: 'created_by')]
 #[Table(name: 'kb_entries')]
@@ -50,16 +58,18 @@ final class KbEntry extends Model
 
     protected static function booted(): void
     {
-        static::saving(function (self $entry): void {
+        self::saving(function (self $entry): void {
             KbContentEnvelope::assertValid($entry->content);
         });
     }
 
+    /** @return MorphTo<Model, $this> */
     public function scope(): MorphTo
     {
         return $this->morphTo();
     }
 
+    /** @return BelongsTo<KbSource, $this> */
     public function source(): BelongsTo
     {
         return $this->belongsTo(KbSource::class, 'source_id');

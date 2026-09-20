@@ -4,20 +4,61 @@ declare(strict_types=1);
 
 namespace ContentStudio;
 
-use BackedEnum;
 use AiCore\Contracts\TopicResolutionPort;
+use BackedEnum;
+use ContentStudio\Application\Content\Classification\ClassifyModuleAge;
+use ContentStudio\Application\Content\Classification\CourseAgeRating;
+use ContentStudio\Application\Content\Manifest\BuildProductionManifest;
+use ContentStudio\Application\Content\Manifest\CollectModuleProductionSnapshot;
+use ContentStudio\Application\Content\Manifest\ProductionLogView;
+use ContentStudio\Application\Content\Pipeline\AssembleModule;
+use ContentStudio\Application\Content\Pipeline\ContentAssemblyFromAiOutput;
+use ContentStudio\Application\Content\Pipeline\ContentConsistencyFromAiOutput;
+use ContentStudio\Application\Content\Pipeline\ContentEvents;
+use ContentStudio\Application\Content\Pipeline\ContentModuleGuards;
+use ContentStudio\Application\Content\Pipeline\ContentModulePipelineActions;
+use ContentStudio\Application\Content\Pipeline\ContentModuleStateChanges;
+use ContentStudio\Application\Content\Pipeline\ContentScriptFromAiOutput;
+use ContentStudio\Application\Content\Pipeline\DecomposeCourse;
+use ContentStudio\Application\Content\Pipeline\DispatchGenerationJobs;
+use ContentStudio\Application\Content\Pipeline\EstimateProductionCost;
+use ContentStudio\Application\Content\Pipeline\FireContentModuleEdge;
+use ContentStudio\Application\Content\Pipeline\GenerateScript;
+use ContentStudio\Application\Content\Pipeline\GenerateStoryboard;
+use ContentStudio\Application\Content\Pipeline\RejectModule;
+use ContentStudio\Application\Content\Pipeline\RequirePipelineActor;
+use ContentStudio\Application\Content\Pipeline\ResolveStyleProfile;
+use ContentStudio\Application\Content\Pipeline\RestartModule;
+use ContentStudio\Application\Content\Pipeline\RetryGenerationJob;
+use ContentStudio\Application\Content\Pipeline\RunConsistencyCheck;
+use ContentStudio\Application\Content\Pipeline\SelectTemplate;
+use ContentStudio\Application\Content\Pipeline\SubmitForQa;
+use ContentStudio\Application\Content\Providers\CrossBorderTransferGate;
+use ContentStudio\Application\Content\Providers\DispatchVidGenerationJob;
+use ContentStudio\Application\Content\Providers\ResolveProvider;
+use ContentStudio\Application\Content\Publication\ArchiveModule;
+use ContentStudio\Application\Content\Publication\ModulePublicationActions;
+use ContentStudio\Application\Content\Publication\ModulePublicationContext;
+use ContentStudio\Application\Content\Publication\PublicationGuards;
+use ContentStudio\Application\Content\Publication\PublishModule;
 use ContentStudio\Application\Knowledge\IsPretrainingSatisfied;
 use ContentStudio\Application\Knowledge\KbCandidateQuery;
 use ContentStudio\Application\Knowledge\KbResolver;
-use ContentStudio\Application\Knowledge\RecordPretrainingCompletion;
-use ContentStudio\Application\Knowledge\ResolveTopicByKey;
-use ContentStudio\Contracts\PretrainingGate;
 use ContentStudio\Application\Knowledge\Legal\KbSourceLegalStateChanges;
 use ContentStudio\Application\Knowledge\Publication\KbEntryStateChanges;
 use ContentStudio\Application\Knowledge\Publication\KbPublishContext;
 use ContentStudio\Application\Knowledge\Publication\KbSubmitPrescreenContext;
+use ContentStudio\Application\Knowledge\RecordPretrainingCompletion;
+use ContentStudio\Application\Knowledge\ResolveTopicByKey;
+use ContentStudio\Application\Lifecycle\ContentErasureHandler;
+use ContentStudio\Application\Lifecycle\ContentRetentionHandler;
+use ContentStudio\Application\Lifecycle\ErasureHandler;
+use ContentStudio\Application\Lifecycle\RetentionHandler;
 use ContentStudio\Contracts\KbResolverPort;
 use ContentStudio\Contracts\LegalPublicationGate;
+use ContentStudio\Contracts\PretrainingGate;
+use ContentStudio\Domain\Content\Fsm\ContentModuleMachine;
+use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
@@ -25,24 +66,29 @@ use ContentStudio\Infrastructure\Knowledge\CachedKbResolver;
 use ContentStudio\Infrastructure\Knowledge\KbCacheInvalidator;
 use ContentStudio\Infrastructure\Knowledge\KbCacheKey;
 use ContentStudio\Infrastructure\Knowledge\LegalPublicationGateImpl;
-use ContentStudio\Application\Lifecycle\RetentionHandler;
 use ContentStudio\Infrastructure\Knowledge\TopicResolutionAdapter;
-use ContentStudio\Application\Lifecycle\ErasureHandler;
-use Platform\Contracts\DataLifecycleRegistry;
-use Platform\Infrastructure\StateMachine\StateMachineRegistry;
+use ContentStudio\Infrastructure\Lifecycle\ContentAttributionSubjectResolver;
 use ContentStudio\Infrastructure\Moderation\KbPrescreenAdapter;
+use ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway;
+use ContentStudio\Infrastructure\Providers\ContentProviderBootstrap;
+use ContentStudio\Infrastructure\Providers\ProviderRegistry;
 use ContentStudio\Infrastructure\StateMachine\KbEntryStatusMachine;
 use ContentStudio\Infrastructure\StateMachine\KbSourceLegalMachine;
 use Illuminate\Contracts\Cache\Repository;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
+use LogicException;
+use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\NamedStateCarrier;
+use Platform\Contracts\PersonalDataSubjectResolvers;
 use Platform\Contracts\StateMachinePort;
+use Platform\Infrastructure\StateMachine\StateMachineRegistry;
 use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
 
-// Contracts is the only public module surface. Actions are external entry points;
-// Services are internal. Use the Action and Service suffixes respectively.
+// Contracts is the only public module surface. Neighbor modules depend on Contracts,
+// not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
 final class ContentStudioServiceProvider extends ServiceProvider
 {
     public function register(): void
@@ -53,7 +99,7 @@ final class ContentStudioServiceProvider extends ServiceProvider
         $this->app->singleton(KbResolver::class);
         $this->app->scoped(
             abstract: KbResolverPort::class,
-            concrete: fn ($app): CachedKbResolver => new CachedKbResolver(
+            concrete: fn (Application $app): CachedKbResolver => new CachedKbResolver(
                 inner: $app->make(KbResolver::class),
                 cache: $app->make(Repository::class),
                 keys: $app->make(KbCacheKey::class),
@@ -67,6 +113,43 @@ final class ContentStudioServiceProvider extends ServiceProvider
         $this->app->scoped(abstract: KbPrescreenAdapter::class);
         $this->app->scoped(abstract: KbSubmitPrescreenContext::class);
         $this->app->scoped(abstract: KbPublishContext::class);
+        $this->app->scoped(abstract: CollectModuleProductionSnapshot::class);
+        $this->app->scoped(abstract: BuildProductionManifest::class);
+        $this->app->scoped(abstract: ProductionLogView::class);
+        $this->app->scoped(abstract: ClassifyModuleAge::class);
+        $this->app->scoped(abstract: CourseAgeRating::class);
+        $this->app->scoped(abstract: ModulePublicationContext::class);
+        $this->app->scoped(abstract: PublicationGuards::class);
+        $this->app->scoped(abstract: ModulePublicationActions::class);
+        $this->app->scoped(abstract: PublishModule::class);
+        $this->app->scoped(abstract: ArchiveModule::class);
+        $this->app->singleton(ProviderRegistry::class);
+        $this->app->scoped(abstract: ResolveProvider::class);
+        $this->app->scoped(abstract: CrossBorderTransferGate::class);
+        $this->app->scoped(abstract: DispatchVidGenerationJob::class);
+        $this->app->scoped(abstract: ContentEvents::class);
+        $this->app->scoped(abstract: ContentModuleGuards::class);
+        $this->app->scoped(abstract: ContentModulePipelineActions::class);
+        $this->app->scoped(abstract: ContentModuleStateChanges::class);
+        $this->app->scoped(abstract: FireContentModuleEdge::class);
+        $this->app->scoped(abstract: SelectTemplate::class);
+        $this->app->scoped(abstract: ResolveStyleProfile::class);
+        $this->app->scoped(abstract: EstimateProductionCost::class);
+        $this->app->scoped(abstract: AgentRunnerGateway::class);
+        $this->app->scoped(abstract: DecomposeCourse::class);
+        $this->app->scoped(abstract: ContentScriptFromAiOutput::class);
+        $this->app->scoped(abstract: ContentConsistencyFromAiOutput::class);
+        $this->app->scoped(abstract: ContentAssemblyFromAiOutput::class);
+        $this->app->scoped(abstract: RequirePipelineActor::class);
+        $this->app->scoped(abstract: GenerateScript::class);
+        $this->app->scoped(abstract: GenerateStoryboard::class);
+        $this->app->scoped(abstract: DispatchGenerationJobs::class);
+        $this->app->scoped(abstract: RunConsistencyCheck::class);
+        $this->app->scoped(abstract: AssembleModule::class);
+        $this->app->scoped(abstract: SubmitForQa::class);
+        $this->app->scoped(abstract: RejectModule::class);
+        $this->app->scoped(abstract: RestartModule::class);
+        $this->app->scoped(abstract: RetryGenerationJob::class);
     }
 
     public function boot(): void
@@ -97,6 +180,8 @@ final class ContentStudioServiceProvider extends ServiceProvider
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
 
+        $this->app->make(ContentProviderBootstrap::class)->registerDefaults();
+
         $machines = $this->app->make(StateMachinePort::class);
         $stateChanges = $this->app->make(KbSourceLegalStateChanges::class);
         $entryStateChanges = $this->app->make(KbEntryStateChanges::class);
@@ -106,19 +191,17 @@ final class ContentStudioServiceProvider extends ServiceProvider
             edges: $this->app->make(KbSourceLegalMachine::class)->transitions(),
             carrier: new NamedStateCarrier(
                 fields: ['legal_status', 'legal_reviewed_by', 'legal_reviewed_at', 'legal_review_notes', 'public_domain_basis', 'license_basis'],
-                read: static function (array $snapshot): string {
-                    $status = $snapshot['legal_status'];
-
-                    return $status instanceof BackedEnum ? $status->value : (string) $status;
-                },
+                read: static fn (array $snapshot): string => self::stateString($snapshot['legal_status'] ?? null),
                 changes: static fn (string $target, array $payload): array => $stateChanges->apply(target: $target, payload: $payload),
             ),
         );
-        RetentionHandler::register(registry: $this->app->make(DataLifecycleRegistry::class));
-        $this->app->make(StateMachineRegistry::class)->registerStatusWriteBypass(
-            class: ErasureHandler::class,
-            method: 'erase',
-        );
+        $lifecycleRegistry = $this->app->make(DataLifecycleRegistry::class);
+        $this->app->make(PersonalDataSubjectResolvers::class)->register(new ContentAttributionSubjectResolver);
+        RetentionHandler::register(registry: $lifecycleRegistry);
+        ContentRetentionHandler::register(registry: $lifecycleRegistry);
+        $statusBypass = $this->app->make(StateMachineRegistry::class);
+        $statusBypass->registerStatusWriteBypass(class: ErasureHandler::class, method: 'erase');
+        $statusBypass->registerStatusWriteBypass(class: ContentErasureHandler::class, method: 'erase');
 
         $machines->register(
             subjectType: 'kb_entry',
@@ -126,13 +209,33 @@ final class ContentStudioServiceProvider extends ServiceProvider
             edges: $this->app->make(KbEntryStatusMachine::class)->transitions(),
             carrier: new NamedStateCarrier(
                 fields: ['status', 'moderated_by', 'moderated_at', 'version'],
-                read: static function (array $snapshot): string {
-                    $status = $snapshot['status'];
-
-                    return $status instanceof BackedEnum ? $status->value : (string) $status;
-                },
+                read: static fn (array $snapshot): string => self::stateString($snapshot['status'] ?? null),
                 changes: static fn (string $target, array $payload): array => $entryStateChanges->apply(target: $target, payload: $payload),
             ),
         );
+
+        $moduleStateChanges = $this->app->make(ContentModuleStateChanges::class);
+        $machines->register(
+            subjectType: 'cnt_module',
+            modelClass: CntModule::class,
+            edges: $this->app->make(ContentModuleMachine::class)->transitions(resolve: fn (): ContentModuleMachine => $this->app->make(ContentModuleMachine::class)),
+            carrier: new NamedStateCarrier(
+                fields: ['status', 'production_manifest'],
+                read: static fn (array $snapshot): string => self::stateString($snapshot['status'] ?? null),
+                changes: static fn (string $target, array $payload): array => $moduleStateChanges->apply(target: $target, payload: $payload),
+            ),
+        );
+    }
+
+    private static function stateString(mixed $status): string
+    {
+        if ($status instanceof BackedEnum) {
+            $status = $status->value;
+        }
+        if (! is_string($status) || $status === '') {
+            throw new LogicException('State machine snapshot requires a non-empty string state.');
+        }
+
+        return $status;
     }
 }

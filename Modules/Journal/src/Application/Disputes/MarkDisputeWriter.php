@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Journal\Application\Disputes;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Journal\Application\Marks\JournalEvents;
 use Journal\Contracts\DisputeResolver;
@@ -68,7 +69,7 @@ final readonly class MarkDisputeWriter implements DisputeWriter
             $dispute->status = MarkDisputeStatus::from($outcome);
             if ($outcome !== 'under_review') {
                 $dispute->resolved_by = $actorId;
-                $dispute->resolved_at = now();
+                $dispute->resolved_at = CarbonImmutable::now();
                 $dispute->resolution = $resolution;
             }
             $dispute->save();

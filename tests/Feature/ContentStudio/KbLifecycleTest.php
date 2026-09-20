@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
+use Carbon\CarbonImmutable;
 use ContentStudio\Application\Lifecycle\ErasureHandler;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbPretrainingCompletion;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
-use Carbon\CarbonImmutable;
 use ContentStudio\Infrastructure\Lifecycle\KbPretrainingCompletionRetentionPolicy;
 use Contingent\Contracts\PrescreenPort;
 use Database\Seeders\SetDefinitionsSeeder;

@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Journal\Domain\Detectors;
 
+use Illuminate\Database\Query\JoinClause;
 use Journal\Contracts\JournalException;
 use Journal\Domain\Models\Mark;
 use Platform\Contracts\TenantContext;
+use Platform\Domain\Models\ModelSnapshot;
 
 final readonly class FinalizedTermInputDriftDetector
 {
@@ -17,8 +19,8 @@ final readonly class FinalizedTermInputDriftDetector
     {
         $schoolId = $this->tenant->schoolId() ?? throw new JournalException('Нужен контекст школы.');
 
-        return Mark::query()
-            ->join('jrn_marks as input', function ($join) use ($schoolId): void {
+        return ModelSnapshot::stringList(Mark::query()
+            ->join('jrn_marks as input', function (JoinClause $join) use ($schoolId): void {
                 $join->on('input.student_id', '=', 'jrn_marks.student_id')
                     ->on('input.class_subject_id', '=', 'jrn_marks.class_subject_id')
                     ->on('input.term_id', '=', 'jrn_marks.term_id')
@@ -31,6 +33,6 @@ final readonly class FinalizedTermInputDriftDetector
             ->distinct()
             ->orderBy('jrn_marks.id')
             ->pluck('jrn_marks.id')
-            ->all();
+            ->all());
     }
 }

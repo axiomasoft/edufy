@@ -10,7 +10,6 @@ use ContentStudio\Domain\Knowledge\Enums\KbEntryMode;
 use ContentStudio\Infrastructure\Knowledge\CachedKbResolver;
 use ContentStudio\Infrastructure\Knowledge\KbCacheKey;
 use Illuminate\Support\Facades\Cache;
-use Mockery;
 
 it('delegates to the inner resolver only once for repeated identical requests', function (): void {
     $topicId = 'topic-1';

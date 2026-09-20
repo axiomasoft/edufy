@@ -6,6 +6,7 @@ namespace Identity\Infrastructure;
 
 use Identity\Contracts\ParentRelationshipReader as Reader;
 use Identity\Domain\Models\ParentLink;
+use Platform\Domain\Models\ModelSnapshot;
 
 final readonly class ParentRelationshipReader implements Reader
 {
@@ -13,7 +14,7 @@ final readonly class ParentRelationshipReader implements Reader
     {
         $result = [];
         foreach (array_chunk(array_values(array_unique($studentIds)), 200) as $batch) {
-            $result = [...$result, ...ParentLink::query()->where(column: 'parent_id', operator: '=', value: $parentId)->whereIn(column: 'student_id', values: $batch)->pluck('student_id')->all()];
+            $result = [...$result, ...ModelSnapshot::stringList(ParentLink::query()->where(column: 'parent_id', operator: '=', value: $parentId)->whereIn(column: 'student_id', values: $batch)->pluck('student_id')->all())];
         }
 
         return array_values(array_unique($result));
@@ -30,5 +31,19 @@ final readonly class ParentRelationshipReader implements Reader
         }
 
         return array_map(static fn (array $ids): array => array_values(array_unique($ids)), $parents);
+    }
+
+    public function studentIdsForParent(string $parentId): array
+    {
+        return ModelSnapshot::stringList(ParentLink::query()
+            ->where(column: 'parent_id', operator: '=', value: $parentId)
+            ->orderBy('student_id')
+            ->pluck('student_id')
+            ->all());
+    }
+
+    public function linksParentToStudent(string $parentId, string $studentId): bool
+    {
+        return $this->childrenAmong(parentId: $parentId, studentIds: [$studentId]) !== [];
     }
 }

@@ -12,6 +12,15 @@ use LogicException;
 use Platform\Domain\Models\BelongsToSchool;
 use Timetable\Database\Factories\PeriodFactory;
 
+/**
+ * @property string $id
+ * @property string $school_id
+ * @property string $bell_schedule_id
+ * @property int $number
+ * @property string|null $name
+ * @property string $starts_at
+ * @property string $ends_at
+ */
 #[Table(name: 'sch_periods')]
 final class Period extends Model
 {

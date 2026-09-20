@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Files\Database\Factories;
 
-use Files\Domain\Enums\AttachmentKind;
+use Files\Contracts\AttachmentKind;
+use Files\Contracts\FileVisibility;
+use Files\Contracts\ScanStatus;
 use Files\Domain\Models\File;
 use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -27,5 +29,15 @@ final class FileFactory extends Factory
             'size_bytes' => 1024,
             'kind' => AttachmentKind::Document,
         ];
+    }
+
+    public function configure(): static
+    {
+        return $this->afterMaking(function (File $file): void {
+            $file->forceFill([
+                'scan_status' => $file->scan_status ?? ScanStatus::Pending,
+                'visibility' => $file->visibility ?? FileVisibility::Participants,
+            ]);
+        });
     }
 }

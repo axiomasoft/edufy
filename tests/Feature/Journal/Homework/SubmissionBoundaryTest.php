@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Carbon\CarbonImmutable;
 use Contingent\Domain\Models\SchoolStaff;
 use Identity\Domain\Models\User;
-use Journal\Application\Homework\ReviewAndReturnAction;
+use Journal\Application\Homework\ReviewAndReturn;
 use Journal\Contracts\JournalException;
 use Journal\Contracts\MarkInput;
 use Journal\Contracts\MarkWriter;
@@ -16,6 +16,7 @@ use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\Submission;
 use Platform\Contracts\DomainEvent;
 use Platform\Contracts\EventBus;
+use Platform\Contracts\SettingsPort;
 use Platform\Contracts\StateMachinePort;
 use Platform\Domain\Models\AuditLog;
 use Platform\Domain\Models\DomainEventOutbox;
@@ -154,14 +155,15 @@ it('accepts coherent mark links and preserves them through a correction and a ne
     JournalFixture::run(fixture: $f, operation: function () use ($f): void {
         $assignment = boundaryAssignment(fixture: $f);
         $submission = Submission::factory()->create(['school_id' => $f['school']->id, 'assignment_id' => $assignment->id, 'student_id' => $f['student']->id, 'status' => 'submitted', 'submitted_at' => now()]);
-        app(ReviewAndReturnAction::class)->return(submissionId: $submission->id, actorId: $f['teacher']->id, value: '4');
+        app(ReviewAndReturn::class)->return(submissionId: $submission->id, actorId: $f['teacher']->id, value: '4');
         $markId = $submission->fresh()->mark_id;
         $correction = app(MarkWriter::class)->correct(markId: $markId, value: '5', actorId: $f['teacher']->id);
         $corrected = Mark::query()->findOrFail($correction->id);
         expect($corrected->assignment_id)->toBe($assignment->id)->and($corrected->submission_id)->toBe($submission->id);
+        app(SettingsPort::class)->put(key: 'ai.homework_check_mode', level: 'class_subject', scopeId: $f['subject']->id, value: 'off');
         $newId = app(SubmissionWriter::class)->createRetake(submissionId: $submission->id, actorId: $f['teacher']->id);
         app(SubmissionWriter::class)->submit(submissionId: $newId, studentId: $f['student']->id, contentText: 'Improved answer');
-        app(ReviewAndReturnAction::class)->return(submissionId: $newId, actorId: $f['teacher']->id, value: '5');
+        app(ReviewAndReturn::class)->return(submissionId: $newId, actorId: $f['teacher']->id, value: '5');
         $newSubmission = Submission::query()->findOrFail($newId);
         expect($newSubmission->status->value)->toBe('returned')->and($newSubmission->assignment_id)->toBe($assignment->id)->and($newSubmission->mark_id)->not->toBe($markId);
         expect(Mark::query()->findOrFail($newSubmission->mark_id)->submission_id)->toBe($newId);
@@ -200,7 +202,7 @@ it('rolls back the mark link and review when return event persistence fails', fu
                 $this->bus->publish($event);
             }
         });
-        expect(fn () => app(ReviewAndReturnAction::class)->return(submissionId: $submission->id, actorId: $f['teacher']->id, value: '4'))->toThrow(RuntimeException::class, 'return outbox unavailable');
+        expect(fn () => app(ReviewAndReturn::class)->return(submissionId: $submission->id, actorId: $f['teacher']->id, value: '4'))->toThrow(RuntimeException::class, 'return outbox unavailable');
         expect($submission->fresh()->status->value)->toBe('submitted')
             ->and($submission->fresh()->mark_id)->toBeNull()->and($submission->fresh()->reviewed_by)->toBeNull()
             ->and(Mark::query()->count())->toBe(0)

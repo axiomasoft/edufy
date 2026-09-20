@@ -1,0 +1,31 @@
+{
+  "captured_at_utc": "2026-09-19T14:30:00Z",
+  "head": "2a311172b82a3b5a6e7ca62f3d5f82e9cd36ff24",
+  "git_dirty": { "modified": 106, "deleted": 3, "untracked": 408, "total_short_status_lines": 517 },
+  "historical_audit_head": "2a311172b82a3b5a6e7ca62f3d5f82e9cd36ff24",
+  "runtime": {
+    "php": "8.5.8",
+    "composer": "2.10.2",
+    "pest": "v5.0.4",
+    "phpunit": "13.2.6"
+  },
+  "static": {
+    "deptrac": { "exit": 1, "violations": 422, "uncovered": 194, "log": "evidence/E00/deptrac.json" },
+    "phpstan": { "exit": 1, "file_errors": 3377, "log": "evidence/E00/phpstan.json" },
+    "pint": { "exit": 1, "files_needing_format": 49, "log": "evidence/E00/pint.json" },
+    "composer_validate": { "exit": 0, "log": "evidence/E00/composer-validate.txt" }
+  },
+  "test_discovery": {
+    "phpunit_xml_execution_order": "random",
+    "phpunit_xml_skipped_suites": "Modules/Identity/tests (not in Feature suite)",
+    "pest_list_tests_in_container": "BLOCKED (Tia mode requires git; dubious ownership in container)"
+  },
+  "isolation": {
+    "edufy_test_other_sessions": 0,
+    "workers_profile_running": false,
+    "bootstrap_config_cached": false,
+    "run_test_artisan_current_database": "edufy_test",
+    "phpunit_db_target": "edufy_test",
+    "filesystem_disk": "testing"
+  }
+}

@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Notifications\Domain\Detectors;
 
-use Notifications\Domain\Enums\NotificationCategory;
-use Notifications\Domain\Enums\NotificationChannel;
+use LogicException;
+use Notifications\Contracts\NotificationCategory;
+use Notifications\Contracts\NotificationChannel;
 use Notifications\Domain\Models\NotificationPreference;
 
 final readonly class CrisisFloorBreachDetector
@@ -13,12 +14,20 @@ final readonly class CrisisFloorBreachDetector
     /** @return list<string> preference IDs */
     public function preferenceIds(): array
     {
-        return NotificationPreference::query()
-            ->where('category', NotificationCategory::Crisis)
-            ->where('channel', NotificationChannel::InApp)
+        $ids = [];
+        foreach (NotificationPreference::query()
+            ->where('category', NotificationCategory::Crisis->value)
+            ->where('channel', NotificationChannel::InApp->value)
             ->where('is_enabled', false)
             ->orderBy('id')
             ->pluck('id')
-            ->all();
+            ->all() as $value) {
+            if (! is_string($value)) {
+                throw new LogicException('Expected string identifier.');
+            }
+            $ids[] = $value;
+        }
+
+        return $ids;
     }
 }

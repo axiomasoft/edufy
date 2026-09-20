@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Government\Database\Factories;
+
+use Government\Domain\Models\Ministry;
+use Government\Domain\Models\MinistryStaff;
+use Identity\Domain\Models\User;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+/** @extends Factory<MinistryStaff> */
+final class MinistryStaffFactory extends Factory
+{
+    protected $model = MinistryStaff::class;
+
+    public function definition(): array
+    {
+        return [
+            'user_id' => User::factory(),
+            'ministry_id' => Ministry::factory(),
+            'position' => fake()->jobTitle(),
+            'appointed_at' => now('UTC')->toDateString(),
+            'revoked_at' => null,
+            'is_active' => true,
+        ];
+    }
+}

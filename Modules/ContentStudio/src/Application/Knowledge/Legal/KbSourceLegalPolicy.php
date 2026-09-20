@@ -8,7 +8,10 @@ use ContentStudio\Domain\Knowledge\Enums\KbSourceType;
 
 final readonly class KbSourceLegalPolicy
 {
-    /** @param array<string, mixed> $snapshot @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $snapshot
+     * @param  array<string, mixed>  $payload
+     */
     public function approve(?string $actorId, array $snapshot, array $payload): bool
     {
         if (! $this->hasReviewMetadata($payload)) {
@@ -23,19 +26,28 @@ final readonly class KbSourceLegalPolicy
         return $this->hasRightsBasis($snapshot, $payload);
     }
 
-    /** @param array<string, mixed> $snapshot @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $snapshot
+     * @param  array<string, mixed>  $payload
+     */
     public function reject(?string $actorId, array $snapshot, array $payload): bool
     {
         return $this->hasReviewMetadata($payload);
     }
 
-    /** @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $snapshot
+     * @param  array<string, mixed>  $payload
+     */
     public function submit(?string $actorId, array $snapshot, array $payload): bool
     {
         return $actorId !== null;
     }
 
-    /** @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $snapshot
+     * @param  array<string, mixed>  $payload
+     */
     public function reopen(?string $actorId, array $snapshot, array $payload): bool
     {
         return $actorId !== null;
@@ -51,7 +63,10 @@ final readonly class KbSourceLegalPolicy
             && ($payload['legal_reviewed_at'] ?? null) !== null;
     }
 
-    /** @param array<string, mixed> $snapshot @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $snapshot
+     * @param  array<string, mixed>  $payload
+     */
     private function hasRightsBasis(array $snapshot, array $payload): bool
     {
         foreach (['public_domain_basis', 'license_basis'] as $field) {
@@ -69,6 +84,13 @@ final readonly class KbSourceLegalPolicy
     {
         $value = $snapshot['source_type'];
 
-        return $value instanceof KbSourceType ? $value : KbSourceType::from((string) $value);
+        if ($value instanceof KbSourceType) {
+            return $value;
+        }
+        if (! is_string($value)) {
+            throw new \LogicException('KB source type must be a string or KbSourceType.');
+        }
+
+        return KbSourceType::from($value);
     }
 }

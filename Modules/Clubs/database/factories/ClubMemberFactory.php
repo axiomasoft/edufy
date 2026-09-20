@@ -11,5 +11,9 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 final class ClubMemberFactory extends Factory
 {
     protected $model = ClubMember::class;
-    public function definition(): array { return ['status' => 'pending']; }
+
+    public function definition(): array
+    {
+        return ['status' => 'pending'];
+    }
 }

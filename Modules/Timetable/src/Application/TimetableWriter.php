@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Platform\Contracts\SettingsPort;
+use Platform\Domain\Models\ModelSnapshot;
 use SchoolOrg\Domain\Models\ClassSubject;
 use SchoolOrg\Domain\Models\School;
 use Timetable\Contracts\LessonChangeInput;
@@ -35,7 +36,7 @@ final readonly class TimetableWriter implements TimetableWriterContract
             $this->rejectRetroactiveEntry(attributes: $attributes);
             $this->rejectOverlaps(attributes: $attributes);
 
-            return (string) TimetableEntry::query()->create(attributes: $attributes)->getKey();
+            return ModelSnapshot::scalarKeyString(model: TimetableEntry::query()->create(attributes: $attributes));
         });
     }
 
@@ -52,7 +53,7 @@ final readonly class TimetableWriter implements TimetableWriterContract
             $entry->fill($attributes);
             $entry->save();
 
-            return (string) $entry->getKey();
+            return ModelSnapshot::scalarKeyString(model: $entry);
         });
     }
 
@@ -63,7 +64,7 @@ final readonly class TimetableWriter implements TimetableWriterContract
             $this->lockSchool(attributes: $attributes);
             $this->rejectLessonChangeOverlap(attributes: $attributes);
 
-            return (string) LessonChange::query()->create(attributes: $attributes)->getKey();
+            return ModelSnapshot::scalarKeyString(model: LessonChange::query()->create(attributes: $attributes));
         });
     }
 
@@ -73,10 +74,10 @@ final readonly class TimetableWriter implements TimetableWriterContract
             $entry = TimetableEntry::query()->lockForUpdate()->findOrFail($entryId);
             $schoolId = $this->stringAttribute(attributes: $entry->getAttributes(), key: 'school_id');
             $replacementFrom = CarbonImmutable::instance($input->validFrom)->startOfDay();
-            $threshold = $this->settings->resolve(key: 'sch.absence_short_term_threshold_days', scopeIds: ['school' => $schoolId]);
+            $threshold = ModelSnapshot::intFromScalar($this->settings->resolve(key: 'sch.absence_short_term_threshold_days', scopeIds: ['school' => $schoolId]));
             $days = $replacementFrom->diffInDays(CarbonImmutable::instance($input->validTo ?? $input->validFrom)->startOfDay()) + 1;
 
-            if (! is_int($threshold) || $days < $threshold) {
+            if ($days < $threshold) {
                 throw ValidationException::withMessages([
                     'valid_to' => 'Короткая замена оформляется точечным изменением урока, а не клоном сетки.',
                 ]);
@@ -112,7 +113,7 @@ final readonly class TimetableWriter implements TimetableWriterContract
             $entry->update(['valid_to' => $replacementFrom->subDay()->toDateString()]);
             $this->rejectOverlaps(attributes: $attributes, ignoreEntryIds: [$entry->id]);
 
-            return (string) TimetableEntry::query()->create(attributes: $attributes)->getKey();
+            return ModelSnapshot::scalarKeyString(model: TimetableEntry::query()->create(attributes: $attributes));
         });
     }
 
@@ -190,7 +191,9 @@ final readonly class TimetableWriter implements TimetableWriterContract
         $entry = is_string($entryId) && $entryId !== ''
             ? TimetableEntry::query()->findOrFail($entryId)
             : null;
-        $subjectId = $entry?->class_subject_id ?? $this->stringAttribute(attributes: $attributes, key: 'class_subject_id');
+        $subjectId = $entry === null
+            ? $this->stringAttribute(attributes: $attributes, key: 'class_subject_id')
+            : $entry->class_subject_id;
         $subject = ClassSubject::query()->findOrFail($subjectId);
         $date = $type === 'moved'
             ? $this->stringAttribute(attributes: $attributes, key: 'moved_to_date')
@@ -221,11 +224,11 @@ final readonly class TimetableWriter implements TimetableWriterContract
             'weekday' => $day->dayOfWeekIso,
             'period_id' => $periodId,
             'room_id' => $attributes['room_id'] ?? $entry?->room_id,
-            'teacher_id' => $attributes['substitute_teacher_id'] ?? $entry?->teacher_id ?? $subject->teacher_id,
+            'teacher_id' => $attributes['substitute_teacher_id'] ?? ($entry === null ? null : $entry->teacher_id) ?? $subject->teacher_id,
             'week_parity' => 'any',
             'valid_from' => $day->toDateString(),
             'valid_to' => $day->toDateString(),
-        ], ignoreEntryIds: $ignoredEntryIds);
+        ], ignoreEntryIds: ModelSnapshot::stringList($ignoredEntryIds));
     }
 
     /**

@@ -2,25 +2,26 @@
 
 declare(strict_types=1);
 
+use ContentStudio\Application\Knowledge\Publication\PublishEntry;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryMode;
 use ContentStudio\Domain\Knowledge\Enums\KbLegalStatus;
 use ContentStudio\Domain\Knowledge\Enums\KbSourceType;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
+use ContentStudio\Infrastructure\Detectors\PublishedWithoutLegalApprovalDetector;
 use Contingent\Contracts\PrescreenPort;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use LogicException;
-use Platform\Contracts\TenantContext;
 use Illuminate\Support\Str;
+use Platform\Contracts\TenantContext;
 
 require_once __DIR__.'/support.php';
 
 uses(RefreshDatabase::class)->group('KnowledgeBaseInvariants');
 
 beforeEach(function (): void {
-    $prescreen = Mockery::mock(PrescreenPort::class);
-    $prescreen->shouldReceive('start')->andReturn(['verdict' => 'allow']);
-    app()->instance(PrescreenPort::class, $prescreen);
+    $this->mock(PrescreenPort::class, function ($mock): void {
+        $mock->shouldReceive('start')->andReturn(['verdict' => 'allow']);
+    });
 });
 
 afterEach(function (): void {
@@ -54,7 +55,7 @@ describe('KnowledgeBaseInvariants inv 62', function (): void {
     });
 
     it('detector stays clean when override rows respect publication gates', function (): void {
-        expect(kbRunDetector(fn () => app(ContentStudio\Infrastructure\Detectors\PublishedWithoutLegalApprovalDetector::class)->entryIds()))->toBe([]);
+        expect(kbRunDetector(fn () => app(PublishedWithoutLegalApprovalDetector::class)->entryIds()))->toBe([]);
     });
 
     it('negative ritual: override rows cannot bypass moderation metadata check', function (): void {
@@ -70,7 +71,7 @@ describe('KnowledgeBaseInvariants inv 62', function (): void {
             ]);
             kbInvariantSubmit(entry: $entry, actor: $actor);
 
-            expect(fn () => app(ContentStudio\Application\Knowledge\Publication\PublishEntry::class)->execute(
+            expect(fn () => app(PublishEntry::class)->execute(
                 entryId: $entry->id,
                 actorId: $actor->id,
                 payload: [],

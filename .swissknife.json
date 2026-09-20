@@ -17,6 +17,9 @@
       },
       "codex": {
         "enabled": true
+      },
+      "cursor": {
+        "enabled": true
       }
     },
     "contract_version": "1.0.0"

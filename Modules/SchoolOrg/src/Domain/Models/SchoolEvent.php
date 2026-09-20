@@ -8,11 +8,19 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Platform\Domain\Models\BelongsToSchool;
 use SchoolOrg\Database\Factories\SchoolEventFactory;
 use SchoolOrg\Domain\Enums\SchoolEventKind;
 use SchoolOrg\Domain\Enums\SchoolEventStatus;
 
+/**
+ * @property string $id
+ * @property string $school_id
+ * @property SchoolEventKind $event_kind
+ * @property SchoolEventStatus $status
+ * @property Carbon $date
+ */
 #[Table(name: 'org_school_events')]
 final class SchoolEvent extends Model
 {

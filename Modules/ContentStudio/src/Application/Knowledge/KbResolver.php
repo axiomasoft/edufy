@@ -144,7 +144,7 @@ final readonly class KbResolver implements KbResolverPort
      */
     private function orderAdditive(Collection $entries, array $carrierToLevel, ?int $studentAge): array
     {
-        return $entries
+        return array_values($entries
             ->sort(function (KbEntry $left, KbEntry $right) use ($carrierToLevel, $studentAge): int {
                 $geoCompare = $this->geoRank(entry: $left, carrierToLevel: $carrierToLevel)
                     <=> $this->geoRank(entry: $right, carrierToLevel: $carrierToLevel);
@@ -156,7 +156,7 @@ final readonly class KbResolver implements KbResolverPort
                     <=> $this->ageRank(entry: $right, studentAge: $studentAge);
             })
             ->values()
-            ->all();
+            ->all());
     }
 
     /** @param  array<string, ScopeLevelDescriptor>  $carrierToLevel */

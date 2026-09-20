@@ -6,8 +6,8 @@ namespace Notifications\Infrastructure\Channels;
 
 use LogicException;
 use Notifications\Contracts\ChannelDriver;
+use Notifications\Contracts\NotificationChannel;
 use Notifications\Contracts\NotificationDeliveryData;
-use Notifications\Domain\Enums\NotificationChannel;
 
 final readonly class UnconfiguredChannelDriver implements ChannelDriver
 {

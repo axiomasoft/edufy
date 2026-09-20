@@ -17,6 +17,10 @@ moved-from: plans/EDUFY-2/root/10_design/adr/ADR-mega-portal-architecture.md
 ## Status
 
 **Accepted** — 2026-07-11 (P5.3 плана EDUFY-2, зафиксировано D15 в plan.md §5).
+**Amended** — 2026-09-20 (аудит E14a): таблица ролей классов, поверхность
+`Contracts` (не чужой `Application`), суффиксы DTO и eligibility `readonly`.
+**Amended** — 2026-09-20 (аудит E14b): переносы `*Action` → verb+object,
+`StateMachines` → `Domain/Fsm`, HTTP/CLI transport в `Presentation/`.
 Основания решения: reuse-вердикт P5.1 (`findings/P5-reuse-gate-architecture.md`,
 закрыл отложенный D4) + карта кодовых модулей P5.2 (`10_design/19_MODULE_MAP.md`).
 ADR фиксирует уже вынесенный вердикт и принятую карту, не изобретает заново.
@@ -146,6 +150,16 @@ module-per-bounded-context + DDD-слои внутри модуля + верти
    > обратное как норму (`org_*` принадлежит трём модулям, `jrn_*` — двум, `ai_*` —
    > двум). Заморозку реестра `module_short` на 21 модуль исполняет `P0.9`.
    > Полный вердикт — `research/03-ecosystem-alignment.md` §4.
+   >
+   > **Поправка E14a (2026-09-20).** Вердикт P0.14(г) сохраняет имена операций
+   > **без суффикса `Action`**. Слово «Actions» в той редакции **не** разрешает
+   > соседнему модулю импортировать чужой `Application`. Единственная внешняя
+   > поверхность — `Contracts`; реализация операции живёт в `Application` и
+   > доступна соседу только через контракт/binding владельца. Каталог FlexCRM
+   > `Actions/` как публичный import-path **не** принят. `make:module` регистрирует
+   > только PSR-4 и provider и **не** объявляет модуль ready: карта, Deptrac и
+   > events-registry остаются ручным registry bootstrap (arch-тесты краснеют на
+   > лишний `Modules/*`). Таблица ролей — §«Роли классов (E14a)» ниже.
 4. **Регистрация модуля** — сервис-провайдер модуля (routes/migrations/
    listeners/policies); никакого стороннего module-loader'а, discovery —
    штатный Laravel.
@@ -179,6 +193,62 @@ module-per-bounded-context + DDD-слои внутри модуля + верти
 контур без `school_id`) и `Government` (изоляция `gov_`, свой релизный ритм)
 при необходимости выделяются в отдельные деплой-единицы по уже существующей
 границе, а не «выпиливанием из кома».
+
+## Роли классов (E14a, 2026-09-20)
+
+Единая таблица для нового кода и для `make:module`. Массовые переносы legacy
+имён выполнены в E14b; дальнейшие rename — только точечно, с проверкой callers.
+
+**Внешняя поверхность.** Соседний модуль зависит только от `Contracts`
+владельца. Прямой импорт чужого `Application` / `Domain` / `Infrastructure`
+запрещён, даже если класс назван «Action». Собственный Presentation вызывает
+собственный Application; binding контракта живёт в ServiceProvider владельца.
+
+| Роль | Каталог | Имя | Кто вызывает | Замки |
+|:--|:--|:--|:--|:--|
+| Операция | `Application/` (точечно `Application/<UseCase>/`) | глагол+объект, **без** суффикса `Action` (`IssueAssignment`, не `IssueAssignmentAction`) | свой Presentation или свой контракт | `final readonly`, если нет мутабельного instance state |
+| Сервис | `Application/` (чистый доменный — `Domain/`) | `*Service` только если класс реально группирует связанный набор операций | внутренний; сосед не импортирует | как у операции |
+| Reader | Application или Infrastructure-адаптер, контракт в `Contracts/` | `*Reader` — запрос фактов | через Contracts | `final readonly` типичен |
+| Writer | Application, контракт в `Contracts/` | `*Writer` — владелец мутаций | через Contracts | `final readonly` типичен |
+| Guard | Domain или Application | `*Guard` — предусловие перехода | внутренний FSM/writer | `final` / `final readonly` |
+| Policy | Domain (actor/resource authorization) | `*Policy` | Gate/собственный код | не путать с calendar/retention policy |
+| FSM | `Domain/Fsm` (не `StateMachines`) | `*Machine` | внутренний | — |
+| HTTP-транспорт | `Presentation/Http` | Controller / FormRequest | Laravel HTTP | — |
+| CLI-транспорт | `Presentation/Console` | `*Command` | Artisan | — |
+| Перенос фактов | `Contracts/` (межмодульно) или Application (внутри) | `*Data` | потребители контракта | `final readonly` |
+| Вход операции | `Contracts/` или Application | `*Input` | caller операции | `final readonly` |
+| Исход операции | `Contracts/` или Application | `*Result` | caller операции | `final readonly` |
+| Value object | Domain | предметное существительное, **без** суффикса типа | внутренний, либо явный Contracts | `final readonly` |
+| Интерфейс | только `Contracts/` | **без** суффикса `Interface`/`Contract` | соседи | не `final` |
+| Provider | корень `src/` | `<Name>ServiceProvider` | `bootstrap/providers.php` явный список | `final` |
+
+**DTO-суффиксы.** `*Data` — перенос фактов; `*Input` / `*Result` — вход и исход
+операции; VO — существительное без type-suffix. Смысловой `CreditGateResult`
+не переименовывается в бессодержательный `*Data` ради единообразия. Каталог
+FlexCRM `Data/` не обязателен: публичные DTO живут в `Contracts/`.
+
+**Readonly (явный пересмотр матрицы P0.14(г)).** Было: «доменный сервис/адаптер
+— `final`, не readonly». Наблюдённый `final readonly` на constructor-injected
+сервисах без мутабельного состояния **не** является runtime-дефектом; массово
+снимать модификатор запрещено. Новая норма:
+
+- DTO / VO / Input / Result — всегда `final readonly`.
+- Операция / сервис / адаптер без мутабельного instance state — `final readonly`
+  разрешён и предпочтителен.
+- Stateful-адаптер (буфер, соединение с внутренним state) — `final` без
+  `readonly`.
+- Точка расширения (абстрактный класс, интерфейс) — осознанно не `final`.
+
+**Остаточные nits (не блокируют E14b).** Синхронные «Job»-объекты без queue
+(`MaterializeClubSessionsJob`, `SchoolAnalyticsJob`) и составные `*Actions`
+в ContentStudio pipeline — осознанно не переименованы; см. structure audit §Job.
+Новые классы следуют таблице.
+
+**Scaffold.** `make:module` создаёт слои и провайдер, дописывает PSR-4 и
+provider, печатает оставшийся registry bootstrap (карта, Deptrac,
+events-registry) и **не** пишет «ready». Лишний каталог в `Modules/` без
+записи реестра — красный arch-тест; генерацию проверяют изолированным
+fixture, не живым модулем в дереве.
 
 ## Alternatives considered
 

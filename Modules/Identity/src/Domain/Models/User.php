@@ -15,7 +15,22 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Platform\Contracts\PersonalData;
 
-/** @property CarbonImmutable|null $deleted_at */
+/**
+ * @property string $id
+ * @property string $name
+ * @property string $email
+ * @property string|null $avatar_url
+ * @property CarbonImmutable|null $birth_date
+ * @property string|null $phone
+ * @property bool $is_platform_admin
+ * @property string $locale
+ * @property CarbonImmutable|null $email_verified_at
+ * @property string $password
+ * @property string|null $remember_token
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
+ * @property CarbonImmutable|null $deleted_at
+ */
 #[PersonalData(subject: 'id')]
 #[Table(name: 'users')]
 final class User extends Authenticatable implements Chatable
@@ -37,7 +52,7 @@ final class User extends Authenticatable implements Chatable
         return UserFactory::new();
     }
 
-    public function getChatomId(): string|int
+    public function getChatomId(): string
     {
         return $this->id;
     }

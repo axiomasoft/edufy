@@ -12,9 +12,8 @@ use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Platform\Contracts\TenantContext;
+use SchoolOrg\Domain\Models\School;
 use Tests\TestCase;
 
 final class AppendOnlyConsentServiceTest extends TestCase
@@ -76,10 +75,12 @@ final class AppendOnlyConsentServiceTest extends TestCase
             $service->grant($platformRequest);
 
             $current = $service->current(studentId: $student, type: 'pd_processing', scope: ConsentScope::Platform, schoolId: null);
+            $this->assertNotNull($current);
             $this->assertTrue($current->granted);
         });
         $tenant->runForSchool(schoolId: $firstSchool, operation: function () use ($firstSchool, $student): void {
             $current = app(ConsentService::class)->current(studentId: $student, type: 'pd_processing', scope: ConsentScope::School, schoolId: $firstSchool);
+            $this->assertNotNull($current);
             $this->assertTrue($current->granted);
             $this->expectException(\InvalidArgumentException::class);
             app(ConsentService::class)->current(studentId: $student, type: 'pd_processing', scope: ConsentScope::School, schoolId: null);
@@ -122,10 +123,7 @@ final class AppendOnlyConsentServiceTest extends TestCase
 
     private function schoolId(): string
     {
-        $id = (string) Str::uuid();
-        DB::table('org_schools')->insert(values: ['id' => $id, 'name' => "Consent test school {$id}"]);
-
-        return $id;
+        return School::factory()->create(['name' => 'Consent test school'])->id;
     }
 
     private function request(string $actorId, string $studentId, string $schoolId): ConsentRequest

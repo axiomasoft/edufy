@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -18,7 +19,12 @@ return new class extends Migration
         });
 
         app(TenantContext::class)->runPlatform(operation: fn () => ClassGroupMember::query()->each(function (ClassGroupMember $member): void {
-            $member->joined_at = $member->created_at->toDateString();
+            $createdAt = $member->getAttribute('created_at');
+            if (! is_string($createdAt) && ! $createdAt instanceof DateTimeInterface) {
+                throw new UnexpectedValueException('Class group membership creation date is invalid.');
+            }
+
+            $member->setAttribute('joined_at', CarbonImmutable::parse($createdAt)->toDateString());
             $member->save();
         }));
         Schema::table($this->table(), function (Blueprint $table): void {

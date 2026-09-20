@@ -20,6 +20,10 @@ final readonly class StateMachineSqlGuard
                 continue;
             }
 
+            if ($this->registry->allowsStatusWriteBypass()) {
+                return;
+            }
+
             foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
                 if (($frame['class'] ?? null) === NamedStateMachine::class && in_array($frame['function'], ['writeStatus', 'writeState'], true)) {
                     return;

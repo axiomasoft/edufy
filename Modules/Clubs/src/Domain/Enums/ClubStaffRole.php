@@ -6,5 +6,6 @@ namespace Clubs\Domain\Enums;
 
 enum ClubStaffRole: string
 {
-    case Leader = 'leader'; case Assistant = 'assistant';
+    case Leader = 'leader';
+    case Assistant = 'assistant';
 }

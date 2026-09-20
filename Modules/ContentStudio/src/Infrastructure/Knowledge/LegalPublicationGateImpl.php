@@ -13,8 +13,10 @@ use ContentStudio\Domain\Knowledge\Models\KbSource;
 
 final readonly class LegalPublicationGateImpl implements LegalPublicationGate
 {
-    public function isCleared(KbEntry $entry): LegalPublicationVerdict
+    public function isCleared(string $kbEntryId): LegalPublicationVerdict
     {
+        $entry = KbEntry::query()->findOrFail($kbEntryId);
+
         if ($entry->source_id === null) {
             return LegalPublicationVerdict::cleared();
         }

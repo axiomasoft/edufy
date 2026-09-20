@@ -18,15 +18,15 @@ use Journal\Contracts\ParentVisibility;
 use Journal\Domain\Models\BehaviorNote;
 use Journal\Domain\Models\MarkDispute;
 use Notifications\Application\Digest\DigestJob;
-use Notifications\Application\NotifyAction;
+use Notifications\Application\Notify;
 use Notifications\Application\RecipientSettings;
 use Notifications\Contracts\ChannelDriver;
 use Notifications\Contracts\NotificationBus;
+use Notifications\Contracts\NotificationCategory;
+use Notifications\Contracts\NotificationChannel;
 use Notifications\Contracts\NotificationData;
 use Notifications\Contracts\NotificationDeliveryData;
 use Notifications\Contracts\PreferenceResolver;
-use Notifications\Domain\Enums\NotificationCategory;
-use Notifications\Domain\Enums\NotificationChannel;
 use Notifications\Domain\Models\Notification;
 use Notifications\Domain\Models\NotificationDeliveryIntent;
 use Notifications\Domain\Models\NotificationPreference;
@@ -68,7 +68,7 @@ final class DurableDeliveryTest extends TestCase
         $this->settings = app(SettingsPort::class);
         $this->school = School::factory()->create();
         $this->driver = new RecordingDeliveryDriver;
-        $this->bus = new NotifyAction(preferences: app(PreferenceResolver::class), allowlist: app(ChannelAllowlist::class),
+        $this->bus = new Notify(preferences: app(PreferenceResolver::class), allowlist: app(ChannelAllowlist::class),
             tenant: $this->tenant, audit: app(AuditPort::class), visibility: app(ParentVisibility::class),
             drivers: ['inapp' => $this->driver], accounts: app(AccountReader::class), recipientSettings: app(RecipientSettings::class));
         $this->app->instance(NotificationBus::class, $this->bus);

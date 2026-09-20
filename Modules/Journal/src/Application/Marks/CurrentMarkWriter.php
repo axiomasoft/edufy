@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Journal\Application\Marks;
 
+use AiCore\Contracts\AgentTaskReader;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Journal\Contracts\JournalException;
 use Journal\Contracts\MarkData;
 use Journal\Contracts\MarkInput;
 use Journal\Contracts\MarkWriter;
+use Journal\Domain\Enums\MarkSource;
 use Journal\Domain\Events\MarkCorrected;
 use Journal\Domain\Events\MarkRecorded;
 use Journal\Domain\Models\ClassSession;
@@ -20,7 +22,13 @@ use SchoolOrg\Contracts\JournalSubjectData;
 
 final readonly class CurrentMarkWriter implements MarkWriter
 {
-    public function __construct(private MarkRules $rules, private JournalPolicy $policy, private EffectiveMarkQuery $query, private JournalEvents $events) {}
+    public function __construct(
+        private MarkRules $rules,
+        private JournalPolicy $policy,
+        private EffectiveMarkQuery $query,
+        private JournalEvents $events,
+        private AgentTaskReader $tasks,
+    ) {}
 
     public function record(MarkInput $input, string $actorId): MarkData
     {
@@ -73,6 +81,28 @@ final readonly class CurrentMarkWriter implements MarkWriter
     public function effective(array $rootIds): array
     {
         return $this->query->effective($rootIds);
+    }
+
+    public function recordAiConfirmed(MarkInput $input, string $actorId, string $aiTaskId): MarkData
+    {
+        if (! $this->tasks->isAttested(taskId: $aiTaskId)) {
+            throw new JournalException('AI-подтверждённая оценка допустима только при подтверждённом ai_task_id.');
+        }
+
+        return DB::transaction(callback: function () use ($input, $actorId, $aiTaskId): MarkData {
+            $subject = $this->authorizedSubject(actorId: $actorId, subjectId: $input->classSubjectId, sessionId: $input->classSessionId);
+            $attributes = $this->rules->attributes(input: $input, subject: $subject);
+            $mark = Mark::withoutEvents(fn (): Mark => Mark::query()->create(attributes: [
+                ...$attributes,
+                'school_id' => $subject->schoolId,
+                'graded_by' => $actorId,
+                'source' => MarkSource::AiConfirmed->value,
+                'ai_task_id' => $aiTaskId,
+            ]));
+            $this->events->publish(class: MarkRecorded::class, payload: ['mark_id' => $mark->id, 'student_id' => $mark->student_id], actorId: $actorId);
+
+            return $this->query->data(mark: $mark, rootId: $mark->id);
+        });
     }
 
     private function authorizedSubject(string $actorId, string $subjectId, ?string $sessionId): JournalSubjectData

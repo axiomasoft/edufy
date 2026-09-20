@@ -15,6 +15,12 @@ interface ParentDigestReader
     public function markTimestamp(string $markId): ?DateTimeImmutable;
 
     /**
+     * @param  list<string>  $markIds
+     * @return array<string, ?DateTimeImmutable>
+     */
+    public function markTimestamps(array $markIds): array;
+
+    /**
      * @return list<string>
      */
     public function markIdsForStudent(string $studentId, ?string $schoolId): array;

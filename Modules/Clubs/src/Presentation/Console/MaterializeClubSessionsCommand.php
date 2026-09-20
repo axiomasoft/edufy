@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Clubs\Presentation\Console;
+
+use Clubs\Application\Materialization\MaterializeClubSessionsJob;
+use Clubs\Domain\Models\Club;
+use Illuminate\Console\Command;
+use Platform\Contracts\TenantContext;
+
+final class MaterializeClubSessionsCommand extends Command
+{
+    protected $signature = 'clubs:materialize-sessions {clubId} {--from=} {--to=}';
+
+    protected $description = 'Materialize planned club sessions within the configured horizon.';
+
+    public function handle(MaterializeClubSessionsJob $materializer, TenantContext $tenant): int
+    {
+        $clubId = (string) $this->argument('clubId');
+        if ($clubId === '' || ! $tenant->isPlatform()) {
+            $this->error('Команда требует platform-контекст и UUID секции.');
+
+            return self::FAILURE;
+        }
+        $club = Club::withoutGlobalScopes()->find($clubId);
+        $schoolId = $club?->getAttribute('school_id');
+        $operation = fn (): array => $materializer->materialize(clubId: $clubId, from: $this->option('from'), to: $this->option('to'));
+        $result = is_string($schoolId) ? $tenant->runForSchool(schoolId: $schoolId, operation: $operation) : $tenant->runPlatform(operation: $operation);
+        $this->line(json_encode($result, JSON_THROW_ON_ERROR));
+
+        return self::SUCCESS;
+    }
+}

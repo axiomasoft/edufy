@@ -63,7 +63,13 @@ final class TableOwnershipRule implements Rule
             )->identifier('edufy.tableOwnership.dynamic')->build()];
         }
 
-        $violation = $this->resolver()->tableAccessViolation($module, $target->value);
+        $table = SqlTableReference::normalize($target->value);
+
+        if (SqlTableReference::isSystemRelation($target->value)) {
+            return [];
+        }
+
+        $violation = $this->resolver()->tableAccessViolation($module, $table);
 
         if ($violation === null) {
             return [];

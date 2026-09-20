@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace SchoolOrg\Infrastructure;
 
+use Platform\Domain\Models\ModelSnapshot;
+use SchoolOrg\Contracts\JournalPeriodData;
 use SchoolOrg\Contracts\JournalSubjectData;
 use SchoolOrg\Contracts\JournalSubjectReader as Reader;
 use SchoolOrg\Contracts\JournalTermData;
 use SchoolOrg\Contracts\JournalTermResolution;
 use SchoolOrg\Domain\Models\AcademicTerm;
+use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\ClassGroup;
 use SchoolOrg\Domain\Models\ClassGroupMember;
 use SchoolOrg\Domain\Models\ClassSubject;
@@ -31,6 +34,7 @@ final readonly class JournalSubjectReader implements Reader
                     teacherId: $row->teacher_id,
                     scaleId: $row->scale_id,
                     academicYearId: $owner->academic_year_id,
+                    disciplineId: (string) $row->discipline_id,
                     grade: $owner instanceof SchoolClass ? $owner->grade : null,
                 );
             }
@@ -51,6 +55,20 @@ final readonly class JournalSubjectReader implements Reader
     }
 
     /**
+     * @return list<string>
+     */
+    public function groupMemberIds(string $groupId, string $date): array
+    {
+        $members = ClassGroupMember::query()
+            ->where(column: 'group_id', operator: '=', value: $groupId)
+            ->where(column: 'joined_at', operator: '<=', value: $date);
+        $activeIds = ModelSnapshot::stringList((clone $members)->whereNull('left_at')->orderBy('student_id')->pluck('student_id')->all());
+        $futureExitIds = ModelSnapshot::stringList((clone $members)->where(column: 'left_at', operator: '>', value: $date)->orderBy('student_id')->pluck('student_id')->all());
+
+        return array_values(array_unique([...$activeIds, ...$futureExitIds]));
+    }
+
+    /**
      * @param  list<string>  $studentIds
      * @return list<string>
      */
@@ -59,20 +77,28 @@ final readonly class JournalSubjectReader implements Reader
         $ids = [];
         foreach (array_chunk(array_values(array_unique($studentIds)), 200) as $batch) {
             $query = ClassGroupMember::query()->where('group_id', $groupId)->whereIn('student_id', $batch)->where('joined_at', '<=', $date);
-            $ids = [...$ids, ...(clone $query)->whereNull('left_at')->pluck('student_id')->all(), ...(clone $query)->where('left_at', '>', $date)->pluck('student_id')->all()];
+            $ids = [
+                ...$ids,
+                ...ModelSnapshot::stringList((clone $query)->whereNull('left_at')->pluck('student_id')->all()),
+                ...ModelSnapshot::stringList((clone $query)->where('left_at', '>', $date)->pluck('student_id')->all()),
+            ];
         }
 
         return array_values(array_unique($ids));
     }
 
+    /**
+     * @param  list<string>  $classIds
+     * @return list<string>
+     */
     public function activeTeachingIds(string $studentId, array $classIds, string $startsOn, string $endsOn): array
     {
         $members = ClassGroupMember::query()
             ->where(column: 'student_id', operator: '=', value: $studentId)
             ->where(column: 'joined_at', operator: '<=', value: $endsOn);
         $groupIds = array_values(array_unique([
-            ...(clone $members)->whereNull('left_at')->pluck('group_id')->all(),
-            ...(clone $members)->where(column: 'left_at', operator: '>', value: $startsOn)->pluck('group_id')->all(),
+            ...ModelSnapshot::stringList((clone $members)->whereNull('left_at')->pluck('group_id')->all()),
+            ...ModelSnapshot::stringList((clone $members)->where(column: 'left_at', operator: '>', value: $startsOn)->pluck('group_id')->all()),
         ]));
 
         if ($classIds === [] && $groupIds === []) {
@@ -81,9 +107,9 @@ final readonly class JournalSubjectReader implements Reader
 
         $ids = $classIds === []
             ? []
-            : ClassSubject::query()->whereIn('class_id', $classIds)->pluck('id')->all();
+            : ModelSnapshot::stringList(ClassSubject::query()->whereIn('class_id', $classIds)->pluck('id')->all());
         if ($groupIds !== []) {
-            $ids = [...$ids, ...ClassSubject::query()->whereIn('group_id', $groupIds)->pluck('id')->all()];
+            $ids = [...$ids, ...ModelSnapshot::stringList(ClassSubject::query()->whereIn('group_id', $groupIds)->pluck('id')->all())];
         }
 
         sort($ids);
@@ -91,15 +117,26 @@ final readonly class JournalSubjectReader implements Reader
         return array_values(array_unique($ids));
     }
 
-    public function termPeriod(string $termId): array
+    public function termPeriod(string $termId): ?JournalPeriodData
     {
         $term = $this->term(termId: $termId);
 
         if ($term === null) {
-            return [];
+            return null;
         }
 
-        return ['startsOn' => $term->startsOn, 'endsOn' => $term->endsOn];
+        return new JournalPeriodData(startsOn: $term->startsOn, endsOn: $term->endsOn);
+    }
+
+    public function yearPeriod(string $academicYearId): ?JournalPeriodData
+    {
+        $year = AcademicYear::query()->find($academicYearId);
+
+        if ($year === null) {
+            return null;
+        }
+
+        return new JournalPeriodData(startsOn: $year->starts_on->toDateString(), endsOn: $year->ends_on->toDateString());
     }
 
     public function term(string $termId): ?JournalTermData
@@ -127,7 +164,11 @@ final readonly class JournalSubjectReader implements Reader
             ->orderBy('id')
             ->get();
 
-        return new JournalTermResolution(terms: $terms->map(fn (AcademicTerm $term): JournalTermData => $this->termData(term: $term))->all());
+        return new JournalTermResolution(
+            terms: array_values(
+                $terms->map(fn (AcademicTerm $term): JournalTermData => $this->termData(term: $term))->all(),
+            ),
+        );
     }
 
     private function termData(AcademicTerm $term): JournalTermData

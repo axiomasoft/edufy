@@ -11,7 +11,6 @@ use ContentStudio\Infrastructure\Detectors\PublishedWithoutLegalApprovalDetector
 use Contingent\Contracts\PrescreenPort;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use LogicException;
 use Platform\Contracts\TenantContext;
 
 require_once __DIR__.'/support.php';
@@ -19,9 +18,9 @@ require_once __DIR__.'/support.php';
 uses(RefreshDatabase::class)->group('KnowledgeBaseInvariants');
 
 beforeEach(function (): void {
-    $prescreen = Mockery::mock(PrescreenPort::class);
-    $prescreen->shouldReceive('start')->andReturn(['verdict' => 'allow']);
-    app()->instance(PrescreenPort::class, $prescreen);
+    $this->mock(PrescreenPort::class, function ($mock): void {
+        $mock->shouldReceive('start')->andReturn(['verdict' => 'allow']);
+    });
 });
 
 afterEach(function (): void {

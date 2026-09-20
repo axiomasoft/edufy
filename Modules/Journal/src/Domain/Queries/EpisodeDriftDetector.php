@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Journal\Domain\Queries;
 
+use Illuminate\Database\Query\Builder;
 use Journal\Contracts\JournalException;
 use Journal\Domain\Models\Attendance;
 use Platform\Contracts\TenantContext;
+use Platform\Domain\Models\ModelSnapshot;
 
 final readonly class EpisodeDriftDetector
 {
@@ -23,7 +25,7 @@ final readonly class EpisodeDriftDetector
         if ($afterId !== null) {
             $base->where('jrn_attendance.id', '>', $afterId);
         }
-        $missing = (clone $base)->whereNotExists(function ($query) use ($school): void {
+        $missing = (clone $base)->whereNotExists(function (Builder $query) use ($school): void {
             $query->selectRaw('1')->from('jrn_absence_episodes as e')->where('e.school_id', $school)->whereColumn('e.id', 'jrn_attendance.absence_episode_id');
         });
         $joined = (clone $base)->join('jrn_absence_episodes as e', 'e.id', '=', 'jrn_attendance.absence_episode_id')->where('e.school_id', $school);
@@ -36,11 +38,15 @@ final readonly class EpisodeDriftDetector
         ];
         $ids = [];
         foreach ($queries as $query) {
-            $ids = [...$ids, ...$query->orderBy('jrn_attendance.id')->limit($limit)->pluck('jrn_attendance.id')->all()];
+            foreach ($query->orderBy('jrn_attendance.id')->limit($limit)->pluck('jrn_attendance.id')->all() as $id) {
+                if (is_string($id)) {
+                    $ids[] = $id;
+                }
+            }
         }
         $ids = array_values(array_unique($ids));
         sort($ids);
 
-        return array_slice($ids, 0, $limit);
+        return ModelSnapshot::stringList(array_slice($ids, 0, $limit));
     }
 }

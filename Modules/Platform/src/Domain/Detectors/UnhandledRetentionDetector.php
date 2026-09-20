@@ -5,27 +5,37 @@ declare(strict_types=1);
 namespace Platform\Domain\Detectors;
 
 use Carbon\CarbonImmutable;
-use Notifications\Domain\Models\Notification;
+use Illuminate\Database\Eloquent\Model;
 use Platform\Contracts\DataLifecycleRegistry;
 
 final readonly class UnhandledRetentionDetector
 {
     public function __construct(private DataLifecycleRegistry $registry) {}
 
-    /** @return list<string> notification IDs outside their window when no policy is registered */
-    public function notificationIdsOlderThan(CarbonImmutable $before): array
+    /**
+     * @param  class-string<Model>  $modelClass
+     * @return list<string>
+     */
+    public function idsOlderThan(string $modelClass, CarbonImmutable $before): array
     {
         try {
-            $this->registry->policyFor(model: Notification::class);
+            $this->registry->policyFor(model: $modelClass);
 
             return [];
         } catch (\LogicException) {
-            return Notification::query()
+            $ids = [];
+            foreach ($modelClass::query()
                 ->where('created_at', '<', $before)
                 ->orderBy('created_at')
                 ->orderBy('id')
                 ->pluck('id')
-                ->all();
+                ->all() as $id) {
+                if (is_string($id)) {
+                    $ids[] = $id;
+                }
+            }
+
+            return $ids;
         }
     }
 }

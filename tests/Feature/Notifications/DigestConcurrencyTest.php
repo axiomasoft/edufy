@@ -9,7 +9,7 @@ use Database\Seeders\SetDefinitionsSeeder;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
-use Notifications\Domain\Enums\NotificationCategory;
+use Notifications\Contracts\NotificationCategory;
 use Notifications\Domain\Models\Notification;
 use Notifications\Domain\Models\NotificationDeliveryIntent;
 use Platform\Contracts\SettingsPort;

@@ -10,8 +10,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Notifications\Application\RecipientSettings;
 use Notifications\Contracts\NotificationBus;
+use Notifications\Contracts\NotificationCategory;
 use Notifications\Contracts\PreferenceResolver;
-use Notifications\Domain\Enums\NotificationCategory;
 use Notifications\Domain\Models\Notification;
 use Notifications\Domain\Models\NotificationDeliveryIntent;
 use Notifications\Infrastructure\Policy\ChannelAllowlist;
@@ -36,16 +36,10 @@ final readonly class DigestJob
         $count = 0;
         foreach ($this->schools->schoolIds() as $schoolId) {
             $delivered = $this->tenant->runForSchool(schoolId: $schoolId, operation: fn (): int => $this->deliverForCurrentTenant(now: $now));
-            if (! is_int($delivered)) {
-                throw new \LogicException('Неверный результат tenant digest.');
-            }
             $count += $delivered;
         }
 
         $platform = $this->tenant->runPlatform(operation: fn (): int => $this->deliverForCurrentTenant(now: $now));
-        if (! is_int($platform)) {
-            throw new \LogicException('Неверный результат platform digest.');
-        }
 
         return $count + $platform;
     }

@@ -13,6 +13,7 @@ use Journal\Domain\Models\MarkDispute;
 use Journal\Domain\Queries\EffectiveMarkQuery;
 use Platform\Contracts\SettingsPort;
 use Platform\Contracts\TenantContext;
+use Platform\Domain\Models\ModelSnapshot;
 
 final readonly class ParentVisibilityPolicy implements ParentVisibility
 {
@@ -22,20 +23,25 @@ final readonly class ParentVisibilityPolicy implements ParentVisibility
     {
         $result = array_fill_keys($markIds, false);
         $delay = $this->delay('jrn.parent_sees_marks_delay_hours');
-        $hideDisputes = (bool) $this->settings->resolve(key: 'jrn.dispute_hides_mark_pending_review', scopeIds: ['school' => $this->tenant->schoolId()]);
+        $schoolId = $this->tenant->schoolId();
+        $scopeIds = $schoolId === null ? [] : ['school' => $schoolId];
+        $hideDisputes = (bool) $this->settings->resolve(key: 'jrn.dispute_hides_mark_pending_review', scopeIds: $scopeIds);
         foreach (array_chunk(array_values(array_unique($markIds)), 200) as $batch) {
             $rows = Mark::query()->whereIn(column: 'id', values: $batch)->get();
-            $children = $this->parents->childrenAmong(parentId: $parentId, studentIds: $rows->pluck('student_id')->all());
-            $roots = $this->query->roots(markIds: $rows->pluck('id')->all());
+            $children = $this->parents->childrenAmong(parentId: $parentId, studentIds: ModelSnapshot::stringList($rows->pluck('student_id')->all()));
+            $roots = $this->query->roots(markIds: ModelSnapshot::stringList($rows->pluck('id')->all()));
             $current = $this->query->effective(rootIds: array_values(array_unique($roots)));
             $pendingRoots = [];
             if ($hideDisputes) {
                 // Споры по любой версии принадлежат той же логической оценке.
                 $chains = $this->query->chains(rootIds: array_values(array_unique($roots)));
                 foreach (array_chunk(array_keys($chains), 200) as $ids) {
-                    $disputed = MarkDispute::query()->whereIn(column: 'mark_id', values: $ids)->whereIn(column: 'status', values: ['open', 'under_review'])->pluck('mark_id')->all();
+                    $disputed = ModelSnapshot::stringList(MarkDispute::query()->whereIn(column: 'mark_id', values: $ids)->whereIn(column: 'status', values: ['open', 'under_review'])->pluck('mark_id')->all());
                     foreach ($disputed as $id) {
-                        $pendingRoots[$chains[$id]] = true;
+                        $rootId = $chains[$id] ?? null;
+                        if (is_string($rootId)) {
+                            $pendingRoots[$rootId] = true;
+                        }
                     }
                 }
             }
@@ -56,7 +62,7 @@ final readonly class ParentVisibilityPolicy implements ParentVisibility
         $delay = $this->delay('jrn.parent_sees_behavior_delay_hours');
         foreach (array_chunk(array_values(array_unique($noteIds)), 200) as $batch) {
             $rows = BehaviorNote::query()->whereIn(column: 'id', values: $batch)->get();
-            $children = $this->parents->childrenAmong(parentId: $parentId, studentIds: $rows->pluck('student_id')->all());
+            $children = $this->parents->childrenAmong(parentId: $parentId, studentIds: ModelSnapshot::stringList($rows->pluck('student_id')->all()));
             foreach ($rows as $row) {
                 $result[$row->id] = $row->is_visible_to_parent && in_array($row->student_id, $children, true)
                     && $at->getTimestamp() >= $row->created_at->getTimestamp() + $delay * 3600;
@@ -68,6 +74,11 @@ final readonly class ParentVisibilityPolicy implements ParentVisibility
 
     private function delay(string $key): int
     {
-        return (int) $this->settings->resolve(key: $key, scopeIds: ['school' => $this->tenant->schoolId()]);
+        $schoolId = $this->tenant->schoolId();
+
+        return ModelSnapshot::intFromScalar($this->settings->resolve(
+            key: $key,
+            scopeIds: $schoolId === null ? [] : ['school' => $schoolId],
+        ));
     }
 }

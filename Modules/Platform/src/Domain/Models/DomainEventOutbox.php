@@ -10,6 +10,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Platform\Database\Factories\DomainEventOutboxFactory;
 
+/**
+ * @property string $name
+ * @property string|null $actor_id
+ * @property string|null $actor_type
+ * @property array<string, mixed> $payload
+ */
 #[Table(name: 'domain_event_outbox')]
 final class DomainEventOutbox extends Model
 {

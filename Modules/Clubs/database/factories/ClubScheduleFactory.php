@@ -11,5 +11,9 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 final class ClubScheduleFactory extends Factory
 {
     protected $model = ClubSchedule::class;
-    public function definition(): array { return ['weekday' => 1, 'starts_at' => '15:00:00', 'ends_at' => '16:00:00', 'valid_from' => now()->toDateString()]; }
+
+    public function definition(): array
+    {
+        return ['weekday' => 1, 'starts_at' => '15:00:00', 'ends_at' => '16:00:00', 'valid_from' => now()->toDateString()];
+    }
 }

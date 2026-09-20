@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AiCore\Domain\Enums;
+
+enum CrisisSourceType: string
+{
+    case Synthetic = 'synthetic';
+    case ChatomMessage = 'chatom_message';
+    case MsgHeldMessage = 'msg_held_message';
+    case SockitPost = 'sockit_post';
+    case ModReport = 'mod_report';
+
+    /** @return list<string> */
+    public static function factualPrescreenValues(): array
+    {
+        return [
+            self::ChatomMessage->value,
+            self::MsgHeldMessage->value,
+            self::SockitPost->value,
+        ];
+    }
+}

@@ -10,11 +10,10 @@ use Identity\Contracts\SchoolOnboardingService;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use LogicException;
 use Platform\Contracts\SettingsPort;
 use Platform\Contracts\TenantContext;
+use SchoolOrg\Domain\Models\School;
 use Tests\TestCase;
 
 final class SettingsSchoolOnboardingServiceTest extends TestCase
@@ -76,9 +75,6 @@ final class SettingsSchoolOnboardingServiceTest extends TestCase
 
     private function schoolId(): string
     {
-        $id = (string) Str::uuid();
-        DB::table('org_schools')->insert(values: ['id' => $id, 'name' => "Onboarding test school {$id}"]);
-
-        return $id;
+        return School::factory()->create(['name' => 'Onboarding test school'])->id;
     }
 }

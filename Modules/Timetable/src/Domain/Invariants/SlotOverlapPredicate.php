@@ -32,7 +32,7 @@ final readonly class SlotOverlapPredicate
 
         return TimetableEntry::query()
             ->where(column: 'school_id', operator: '=', value: $this->string($attributes, 'school_id'))
-            ->where(column: 'weekday', operator: '=', value: (int) $attributes['weekday'])
+            ->where(column: 'weekday', operator: '=', value: $this->integer($attributes, 'weekday'))
             ->when($ignoreEntryIds !== [], fn ($query) => $query->whereKeyNot($ignoreEntryIds))
             ->with('period')
             ->get()
@@ -42,11 +42,11 @@ final readonly class SlotOverlapPredicate
                     leftEnd: $candidateEnd,
                     rightStart: $entry->valid_from,
                     rightEnd: $entry->valid_to,
-                ) || ! $this->paritiesOverlap(left: (string) $attributes['week_parity'], right: $entry->week_parity->value)) {
+                ) || ! $this->paritiesOverlap(left: $this->string($attributes, 'week_parity'), right: $entry->week_parity->value)) {
                     return false;
                 }
 
-                $period = $entry->period;
+                $period = $entry->period ?? Period::query()->findOrFail($entry->period_id);
 
                 if (! $this->timesOverlap(
                     leftStartsAt: $candidatePeriod->starts_at,
@@ -126,6 +126,10 @@ final readonly class SlotOverlapPredicate
                 $roomId = $entry->room_id;
 
                 foreach ($entryChanges as $change) {
+                    if (! $change instanceof LessonChange) {
+                        continue;
+                    }
+
                     if ($change->change_type->value === 'substituted') {
                         $teacherId = $change->substitute_teacher_id;
                     }
@@ -236,10 +240,14 @@ final readonly class SlotOverlapPredicate
                     }
                 }
 
+                $period = $move->period_id === null
+                    ? ($entry->period ?? Period::query()->findOrFail($entry->period_id))
+                    : Period::query()->findOrFail($move->period_id);
+
                 return [
                     'entryId' => $move->id,
                     'subject' => $subject,
-                    'period' => $move->period_id === null ? $entry->period : Period::query()->findOrFail($move->period_id),
+                    'period' => $period,
                     'teacherId' => $teacherId,
                     'roomId' => $roomId,
                 ];
@@ -268,7 +276,25 @@ final readonly class SlotOverlapPredicate
     /** @param array<string, mixed> $attributes */
     private function string(array $attributes, string $key): string
     {
-        return (string) $attributes[$key];
+        $value = $attributes[$key] ?? null;
+
+        if (! is_string($value)) {
+            throw new \LogicException('Attribute ['.$key.'] must be a string.');
+        }
+
+        return $value;
+    }
+
+    /** @param array<string, mixed> $attributes */
+    private function integer(array $attributes, string $key): int
+    {
+        $value = $attributes[$key] ?? null;
+
+        if (! is_int($value) && ! (is_string($value) && ctype_digit($value))) {
+            throw new \LogicException('Attribute ['.$key.'] must be an integer.');
+        }
+
+        return (int) $value;
     }
 
     /** @param array<string, mixed> $attributes */
@@ -284,6 +310,14 @@ final readonly class SlotOverlapPredicate
     {
         $value = $attributes[$key] ?? null;
 
-        return $value === null ? null : CarbonImmutable::parse((string) $value);
+        if ($value === null) {
+            return null;
+        }
+
+        if (! is_string($value) && ! $value instanceof \DateTimeInterface) {
+            throw new \LogicException('Attribute ['.$key.'] must be a date.');
+        }
+
+        return CarbonImmutable::parse($value);
     }
 }

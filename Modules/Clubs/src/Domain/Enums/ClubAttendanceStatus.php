@@ -6,5 +6,8 @@ namespace Clubs\Domain\Enums;
 
 enum ClubAttendanceStatus: string
 {
-    case Present = 'present'; case Absent = 'absent'; case Late = 'late'; case Excused = 'excused';
+    case Present = 'present';
+    case Absent = 'absent';
+    case Late = 'late';
+    case Excused = 'excused';
 }

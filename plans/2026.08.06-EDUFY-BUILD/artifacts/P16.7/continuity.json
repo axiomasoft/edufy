@@ -9,22 +9,21 @@
     "remaining_batch_digest": "e70532b7b2c2c009ece315f103b7aecccb00cc26d6fc77c6c979c3d1b1bb600c",
     "loaded_inputs_reusable": true,
     "cold_start_cost": 0,
-    "lifecycle": "scope-complete",
+    "lifecycle": "owner-requested-new-session",
     "isolated_review": false,
     "reviewer_task": null,
-    "checkpoint": "P16.7:c3ac57b:42-tests-208-assertions:independent-review-green",
+    "checkpoint": "P16.7:post-close:db43e3e4a2c4cbd0ba97d0d702816f30a791267e:20260915T151415Z",
     "external_pause": null,
     "schema_version": "session-work-estimate/v1"
   },
   "decision": {
-    "outcome": "continue-root",
-    "reason": "authorized-scope-complete",
+    "outcome": "cold-start-root",
+    "reason": "owner-requested-new-session",
     "evidence": [
       "batch:e70532b7b2c2c009ece315f103b7aecccb00cc26d6fc77c6c979c3d1b1bb600c",
       "loaded-inputs:reusable",
       "cold-start-cost:0",
-      "lifecycle:scope-complete",
-      "checkpoint:P16.7:c3ac57b:42-tests-208-assertions:independent-review-green"
+      "checkpoint:P16.7:post-close:db43e3e4a2c4cbd0ba97d0d702816f30a791267e:20260915T151415Z"
     ],
     "runnable": true,
     "schema_version": "session-continuity-decision/v1"

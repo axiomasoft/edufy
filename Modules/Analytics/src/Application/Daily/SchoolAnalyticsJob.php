@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Log;
 use Platform\Contracts\LifecycleSchoolDirectory;
 use Platform\Contracts\SettingsPort;
 use Platform\Contracts\TenantContext;
+use Platform\Domain\Models\ModelSnapshot;
 
 final readonly class SchoolAnalyticsJob
 {
@@ -38,7 +39,9 @@ final readonly class SchoolAnalyticsJob
             $rows = 0;
             $maxAgeMinutes = 120;
             try {
-                $configured = (int) $this->settings->resolve(key: 'analytics.school_daily_max_window_minutes', scopeIds: []);
+                $configured = ModelSnapshot::intFromScalar(
+                    $this->settings->resolve(key: 'analytics.school_daily_max_window_minutes', scopeIds: []),
+                );
                 if ($configured > 0) {
                     $maxAgeMinutes = $configured;
                 }
@@ -51,9 +54,6 @@ final readonly class SchoolAnalyticsJob
                         schoolId: $schoolId,
                         operation: fn (): int => $this->writeSchoolDate(schoolId: $schoolId, date: $date) ? 1 : 0,
                     );
-                    if (! is_int($written)) {
-                        throw new \LogicException('Неверный результат school analytics.');
-                    }
                     $rows += $written;
                 }
             }
@@ -111,11 +111,11 @@ final readonly class SchoolAnalyticsJob
     /** @param array<string, mixed> $payload */
     private function samePayload(SchoolAnalyticsDaily $existing, array $payload): bool
     {
-        return (string) $existing->attendance_rate === (string) ($payload['attendance_rate'] ?? null)
-            && (string) $existing->avg_mark === (string) ($payload['avg_mark'] ?? null)
-            && (int) $existing->at_risk_students_count === (int) $payload['at_risk_students_count']
-            && (int) $existing->open_moderation_reports_count === (int) $payload['open_moderation_reports_count']
-            && (string) $existing->ai_credits_burn_rate_pct === (string) ($payload['ai_credits_burn_rate_pct'] ?? null)
-            && (int) $existing->enrollment_requests_pending_count === (int) $payload['enrollment_requests_pending_count'];
+        return (string) $existing->attendance_rate === ModelSnapshot::stringValue($payload['attendance_rate'] ?? '')
+            && (string) $existing->avg_mark === ModelSnapshot::stringValue($payload['avg_mark'] ?? '')
+            && $existing->at_risk_students_count === ModelSnapshot::intFromScalar($payload['at_risk_students_count'] ?? 0)
+            && $existing->open_moderation_reports_count === ModelSnapshot::intFromScalar($payload['open_moderation_reports_count'] ?? 0)
+            && (string) $existing->ai_credits_burn_rate_pct === ModelSnapshot::stringValue($payload['ai_credits_burn_rate_pct'] ?? '')
+            && $existing->enrollment_requests_pending_count === ModelSnapshot::intFromScalar($payload['enrollment_requests_pending_count'] ?? 0);
     }
 }

@@ -4,15 +4,25 @@ declare(strict_types=1);
 
 namespace Notifications\Domain\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Notifications\Contracts\NotificationCategory;
+use Notifications\Contracts\NotificationChannel;
 use Notifications\Database\Factories\NotificationPreferenceFactory;
-use Notifications\Domain\Enums\NotificationCategory;
-use Notifications\Domain\Enums\NotificationChannel;
 use Platform\Contracts\PersonalData;
 
+/**
+ * @property string $id
+ * @property string $user_id
+ * @property NotificationCategory $category
+ * @property NotificationChannel $channel
+ * @property bool $is_enabled
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
+ */
 #[PersonalData(subject: 'user_id')]
 #[Table(name: 'ntf_preferences')]
 final class NotificationPreference extends Model

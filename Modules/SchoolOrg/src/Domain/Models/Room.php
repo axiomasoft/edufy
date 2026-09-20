@@ -11,6 +11,13 @@ use Illuminate\Database\Eloquent\Model;
 use Platform\Domain\Models\BelongsToSchool;
 use SchoolOrg\Database\Factories\RoomFactory;
 
+/**
+ * @property string $id
+ * @property string $school_id
+ * @property string|null $building_id
+ * @property array<string, mixed>|null $equipment
+ * @property bool $is_active
+ */
 #[Table(name: 'org_rooms')]
 final class Room extends Model
 {

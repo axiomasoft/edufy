@@ -12,6 +12,15 @@ use LogicException;
 use Platform\Domain\Models\BelongsToSchool;
 use SchoolOrg\Database\Factories\ClassGroupFactory;
 
+/**
+ * @property string $id
+ * @property string $school_id
+ * @property string $academic_year_id
+ * @property string|null $class_id
+ * @property string $name
+ * @property string|null $kind
+ * @property bool $is_active
+ */
 #[Table(name: 'org_class_groups')]
 final class ClassGroup extends Model
 {
@@ -27,7 +36,7 @@ final class ClassGroup extends Model
 
     protected static function booted(): void
     {
-        static::saving(function (self $group): void {
+        self::saving(function (self $group): void {
             $yearInSchool = AcademicYear::query()
                 ->whereKey($group->academic_year_id)
                 ->where(column: 'school_id', operator: '=', value: $group->school_id)

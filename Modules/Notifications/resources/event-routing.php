@@ -1,9 +1,14 @@
 <?php
 
 return [
+    'clubs.membership.changed' => ['category' => 'enrollment', 'audience' => 'student'],
     'clubs.staff_verification.updated' => ['category' => 'moderation', 'audience' => 'club_vetting'],
     'clubs.staff_verification.resolved' => ['category' => 'moderation', 'audience' => 'club_vetting'],
+    'clubs.sessions.materialized' => ['category' => 'schedule', 'audience' => 'club'],
+    'clubs.attendance.recorded' => ['category' => 'attendance', 'audience' => 'student'],
     'contingent.enrollment.activated' => ['category' => 'enrollment', 'audience' => 'student'],
+    'showcase.enrollment_request.created' => ['category' => 'enrollment', 'audience' => 'school_admin'],
+    'showcase.enrollment_request.decided' => ['category' => 'enrollment', 'audience' => 'enrollment_decision'],
     'journal.lesson.amended' => ['category' => 'schedule', 'audience' => 'lesson'],
     'journal.lesson.cancelled' => ['category' => 'schedule', 'audience' => 'lesson'],
     'journal.mark.published' => ['category' => 'grades', 'audience' => 'student', 'entity_field' => 'mark_id', 'visibility' => 'mark'],
@@ -23,4 +28,14 @@ return [
     'contingent.promotion.applied' => ['category' => 'enrollment', 'audience' => 'student'],
     'contingent.education_form.changed' => ['category' => 'enrollment', 'audience' => 'student'],
     'contingent.staff_verification.resolved' => ['category' => 'moderation', 'audience' => 'user'],
+    'moderation.provider.unconfigured' => ['category' => 'moderation', 'audience' => 'school_admin'],
+    'moderation.complaint.reported' => ['category' => 'moderation', 'audience' => 'user'],
+    'moderation.sanction.issued' => ['category' => 'moderation', 'audience' => 'user'],
+    'moderation.appeal.resolved' => ['category' => 'moderation', 'audience' => 'user'],
+    'aicore.crisis.detected' => ['category' => 'crisis', 'audience' => 'crisis'],
+    'billing.reservation.expired' => ['category' => 'billing', 'audience' => 'billing'],
+    'billing.balance.low' => ['category' => 'billing', 'audience' => 'billing'],
+    'billing.chain.break' => ['category' => 'billing', 'audience' => 'billing'],
+    'billing.burn.threshold' => ['category' => 'billing', 'audience' => 'billing'],
+    'aicore.credit.bijection_repair' => ['category' => 'billing', 'audience' => 'billing'],
 ];

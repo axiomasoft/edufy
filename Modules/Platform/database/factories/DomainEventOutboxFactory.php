@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 use Platform\Contracts\TenantContext;
 use Platform\Domain\Models\DomainEventOutbox;
 
+/** @extends Factory<DomainEventOutbox> */
 final class DomainEventOutboxFactory extends Factory
 {
     protected $model = DomainEventOutbox::class;

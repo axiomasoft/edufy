@@ -21,7 +21,12 @@ final readonly class RecalculateSchedule implements ScheduleRecalculator
             LessonChange::query()->where('change_type', 'moved')->where('date', '>=', $from)->where('date', '<=', $to)
                 ->orderBy('id')->chunkById(count: 100, callback: function ($moves) use ($schoolId): void {
                     foreach ($moves as $move) {
-                        $target = $move->moved_to_date->toDateString();
+                        $movedTo = $move->moved_to_date;
+                        if ($movedTo === null) {
+                            throw new \LogicException('Перенос требует целевую дату.');
+                        }
+
+                        $target = $movedTo->toDateString();
                         MaterializeScheduleJob::dispatch(schoolId: $schoolId, from: $target, to: $target)->afterCommit();
                     }
                 });

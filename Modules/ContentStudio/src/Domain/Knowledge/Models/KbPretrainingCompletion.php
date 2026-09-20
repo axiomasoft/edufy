@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace ContentStudio\Domain\Knowledge\Models;
 
+use Carbon\CarbonImmutable;
 use ContentStudio\Database\Factories\KbPretrainingCompletionFactory;
+use ContentStudio\Domain\Content\Models\VidAsset;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,8 +17,10 @@ use Platform\Contracts\PersonalData;
  * @property string $id
  * @property string $student_id
  * @property string $topic_id
- * @property ?string $video_ref Deferred FK to vid_* — obligation P12 (D25).
- * @property \DateTimeInterface $completed_at
+ * @property ?string $video_ref Optional link to {@see VidAsset} (FK, null on delete).
+ * @property CarbonImmutable $completed_at
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
  */
 #[PersonalData(subject: 'student_id')]
 #[Table(name: 'kb_pretraining_completions')]

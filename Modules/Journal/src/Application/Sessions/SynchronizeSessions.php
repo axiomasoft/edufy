@@ -17,6 +17,9 @@ final readonly class SynchronizeSessions
 {
     public function __construct(private TenantContext $tenant, private ScheduleSource $source, private ScheduleSlots $slots) {}
 
+    /**
+     * @param  list<PlannedSession>  $candidates
+     */
     public function synchronize(string $schoolId, string $date, array $candidates): SessionWriteResult
     {
         $this->tenant->assertSchool($schoolId);

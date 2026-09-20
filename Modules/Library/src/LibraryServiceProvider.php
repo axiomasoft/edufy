@@ -4,13 +4,11 @@ namespace Library;
 
 use Illuminate\Support\ServiceProvider;
 
-// Contracts is the only public module surface. Actions are external entry points;
-// Services are internal. Use the Action and Service suffixes respectively.
+// Contracts is the only public module surface. Neighbor modules depend on Contracts,
+// not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
 final class LibraryServiceProvider extends ServiceProvider
 {
-    public function register(): void
-    {
-    }
+    public function register(): void {}
 
     public function boot(): void
     {

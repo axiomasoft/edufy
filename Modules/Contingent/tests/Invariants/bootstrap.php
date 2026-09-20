@@ -63,7 +63,7 @@ function invariantRunForSchool(School $school, callable $operation): mixed
 
 function invariantExpectQueryException(callable $operation): void
 {
-    expect(fn () => DB::transaction($operation))->toThrow(QueryException::class);
+    expect(fn () => DB::transaction(fn (): mixed => $operation()))->toThrow(QueryException::class);
 }
 
 function invariantModelKey(Model $model): string

@@ -9,7 +9,7 @@ use Journal\Contracts\JournalException;
 
 final readonly class UnavailableAiCheckPort implements AiCheckPort
 {
-    public function request(string $submissionId, string $actorId): never
+    public function request(string $submissionId, string $actorId): void
     {
         throw new JournalException('AI-проверка будет доступна после подключения контура AiCore.');
     }

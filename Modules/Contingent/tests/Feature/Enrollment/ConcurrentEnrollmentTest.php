@@ -37,14 +37,27 @@ final class ConcurrentEnrollmentTest extends TestCase
             $this->await(fn (): bool => is_file($barrier.'.ready'), $first);
             $second->start();
             // Prove the second real connection is waiting on the first one's lock.
-            $this->await(fn (): bool => DB::selectOne("select count(*) as count from pg_stat_activity where application_name = 'edufy-enroll-p25-b' and wait_event_type = 'Lock'")->count > 0, $second);
+            $this->await(function (): bool {
+                $row = DB::selectOne("select count(*) as count from pg_stat_activity where application_name = 'edufy-enroll-p25-b' and wait_event_type = 'Lock'");
+                if (! is_object($row) || ! isset($row->count)) {
+                    return false;
+                }
+
+                $count = $row->count ?? null;
+
+                return is_int($count) || (is_string($count) && is_numeric($count)) ? (int) $count > 0 : false;
+            }, $second);
             touch($barrier.'.release');
             $first->wait();
             $second->wait();
             $this->assertTrue($first->isSuccessful(), $first->getErrorOutput());
             $this->assertTrue($second->isSuccessful(), $second->getErrorOutput());
-            $this->assertSame('activated', json_decode($first->getOutput(), true, flags: JSON_THROW_ON_ERROR)['result']);
-            $this->assertSame('active-school-enrollment-exists', json_decode($second->getOutput(), true, flags: JSON_THROW_ON_ERROR)['result']);
+            $firstPayload = json_decode($first->getOutput(), true, flags: JSON_THROW_ON_ERROR);
+            $secondPayload = json_decode($second->getOutput(), true, flags: JSON_THROW_ON_ERROR);
+            $this->assertIsArray($firstPayload);
+            $this->assertIsArray($secondPayload);
+            $this->assertSame('activated', $firstPayload['result'] ?? null);
+            $this->assertSame('active-school-enrollment-exists', $secondPayload['result'] ?? null);
             app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: function (): void {
                 $this->assertSame(1, SchoolEnrollment::query()->count());
                 $this->assertSame(1, StudentEnrollment::query()->count());
@@ -54,8 +67,11 @@ final class ConcurrentEnrollmentTest extends TestCase
         } finally {
             $first->stop();
             $second->stop();
-            foreach (glob($barrier.'.*') as $path) {
-                unlink($path);
+            $paths = glob($barrier.'.*');
+            if (is_array($paths)) {
+                foreach ($paths as $path) {
+                    unlink($path);
+                }
             }
         }
     }

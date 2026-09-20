@@ -7,6 +7,7 @@ namespace SchoolOrg\Infrastructure;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Platform\Contracts\TenantContext;
+use Platform\Domain\Models\ModelSnapshot;
 use SchoolOrg\Contracts\ClassGroupMembershipWriter;
 use SchoolOrg\Domain\Models\ClassGroup;
 use SchoolOrg\Domain\Models\ClassGroupMember;
@@ -98,14 +99,14 @@ final readonly class ClassGroupMembershipEloquentWriter implements ClassGroupMem
         $groupTable = (new ClassGroup)->getTable();
         $memberTable = (new ClassGroupMember)->getTable();
 
-        return ClassGroupMember::query()
+        return ModelSnapshot::stringList(ClassGroupMember::query()
             ->join($groupTable, $groupTable.'.id', '=', $memberTable.'.group_id')
             ->where($memberTable.'.student_id', $studentId)
             ->whereNull($memberTable.'.left_at')
             ->where($groupTable.'.class_id', $classId)
             ->where($groupTable.'.school_id', $this->tenant->schoolId())
             ->pluck($memberTable.'.id')
-            ->all();
+            ->all());
     }
 
     private function assertAvailable(ClassGroup $group, string $studentId, ?string $exceptMembershipId = null): void

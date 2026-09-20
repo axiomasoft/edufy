@@ -1,0 +1,188 @@
+
+   FAIL  Tests\Feature\AiCore\Invariants\Inv4142ConsumeAndAtomicityTest
+  ✓ AiCoreInvariants inv 41/42 → it inv 42 detector returns zero on a c… 5.43s  
+  ✓ AiCoreInvariants inv 41/42 → it inv 42 detector returns domain rows… 0.81s  
+  ⨯ AiCoreInvariants inv 41/42 → it частично: денежное плечо — P9 flags… 0.41s  
+  ✓ AiCoreInvariants inv 41/42 → it частично: денежное плечо — P9 detec… 0.41s  
+
+   FAIL  Tests\Feature\AiCore\Lifecycle\AiTaskFsmTest
+  ⨯ AiTaskLifecycle FSM legal edges → it passes task.fail when LLM disp… 0.45s  
+  ✓ AiTaskLifecycle FSM illegal transitions → it rejects crisis agent t… 0.37s  
+  ✓ AiTaskLifecycle FSM legal edges → it passes task.await_confirmation… 0.43s  
+  ✓ AiTaskLifecycle FSM legal edges → it passes task.cancel from queued  0.41s  
+  ✓ AiTaskLifecycle FSM illegal transitions → it rejects failed to runn… 0.41s  
+  ⨯ AiTaskLifecycle FSM legal edges → it passes task.start while dispat… 0.40s  
+  ✓ AiTaskLifecycle FSM legal edges → it passes task.complete from conf… 0.42s  
+  ✓ AiTaskLifecycle FSM legal edges → it passes task.create through Age… 0.43s  
+  ✓ AiTaskLifecycle FSM legal edges → it treats a repeated task.reject…  0.41s  
+  ✓ AiTaskLifecycle FSM illegal transitions → it rejects awaiting_confi… 0.38s  
+  ✓ AiTaskLifecycle FSM legal edges → it passes task.complete from runn… 0.44s  
+  ✓ AiTaskLifecycle FSM legal edges → it passes task.cancel from awaiti… 0.47s  
+  ✓ AiTaskLifecycle FSM legal edges → it passes task.timeout through th… 0.42s  
+  ✓ AiTaskLifecycle FSM legal edges → it passes task.cancel from runnin… 0.40s  
+  ✓ AiTaskLifecycle FSM legal edges → it passes task.reject from awaiti… 0.42s  
+  ✓ AiTaskLifecycle FSM legal edges → it rejects confirm after reject w… 0.48s  
+  ✓ AiTaskLifecycle FSM legal edges → it passes task.confirm as part of… 0.43s  
+
+   PASS  Tests\Feature\Journal\Homework\HomeworkWorkflowTest
+  ✓ it rolls back the return transition when mark recording fails        0.83s  
+  ✓ it uses the explicit degradation behaviour for all AI modes without… 0.85s  
+  ✓ it uses the explicit degradation behaviour for all AI modes without… 0.78s  
+  ✓ it uses the explicit degradation behaviour for all AI modes without… 0.91s  
+  ✓ it holds an attachment added after a submission is returned          1.00s  
+  ✓ it rejects a manual return when assignment and submission terms div… 0.92s  
+  ✓ it returns a reviewed submission with its manual mark in one transa… 0.90s  
+  ✓ it accepts a late submission after the deadline and preserves its l… 0.86s  
+  ✓ it issues one assigned submission per active class recipient and pu… 0.84s  
+  ✓ it returns a late non-submission atomically with the school-allowed… 0.82s  
+  ✓ it moves only overdue assigned submissions to late and does so idem… 0.77s  
+  ✓ it creates a second independent attempt only after the first is ret… 0.90s  
+  ✓ it issues one assigned submission per active study-group member      0.83s  
+  ✓ it rejects an AI-confirmed mark until AiCore can attest a confirmed… 0.87s  
+  ✓ it does not expose a submission from another school                  1.14s  
+  ✓ it resolves a missing homework term once and writes it onto the ret… 0.92s  
+
+   PASS  Tests\Feature\Journal\Homework\HomeworkAiCheckConcurrencyTest
+  ✓ confirm and reject race leaves one consistent outcome                7.04s  
+
+   PASS  Tests\Feature\AiCore\Invariants\Inv20AtomicHomeworkMarkTest
+  ✓ AiCoreInvariants inv 20 → it detector returns returned submissions…  5.79s  
+  ✓ AiCoreInvariants inv 20 → it detector returns zero on a clean datab… 0.38s  
+
+   PASS  Tests\Feature\AiCore\Lifecycle\AiTaskOutboxTest
+  ✓ AiTaskLifecycle outbox → it publishes awaiting_confirmation events…  0.43s  
+  ✓ AiTaskLifecycle outbox → it publishes completed events when a run f… 0.43s  
+  ✓ AiTaskLifecycle outbox → it publishes failed events when a stale ru… 0.43s  
+
+   PASS  Tests\Feature\AiCore\Lifecycle\AiTaskWriteGuardTest
+  ✓ AiTaskLifecycle write guard → it blocks direct query builder status… 0.40s  
+  ✓ AiTaskLifecycle write guard → it blocks direct eloquent status upda… 0.43s  
+
+   FAIL  Tests\Feature\Journal\Homework\SubmissionBoundaryTest
+  ✓ it does not let scheduler claims mark a future assignment late       0.38s  
+  ✓ it allows the responsible teacher to review through the public tran… 0.39s  
+  ✓ it allows the responsible teacher to review through the public tran… 0.40s  
+  ✓ it rejects an actor spoofed in the return payload even when a coher… 0.43s  
+  ✓ it rejects return without a linked mark even by the responsible tea… 0.40s  
+  ✓ it rejects return without a linked mark even by the responsible tea… 0.43s  
+  ✓ it rejects fabricated AI completion until the AI owner can attest i… 0.41s  
+  ✓ it rejects fabricated AI completion until the AI owner can attest i… 0.45s  
+  ✓ it rejects fabricated AI completion until the AI owner can attest i… 0.41s  
+  ✓ it rolls back the mark link and review when return event persistenc… 0.43s  
+  ✓ it rejects direct submission review and return by an unauthorized a… 0.37s  
+  ✓ it rejects direct submission review and return by an unauthorized a… 0.40s  
+  ✓ it rejects direct submission review and return by an unauthorized a… 0.38s  
+  ✓ it rejects direct submission review and return by an unauthorized a… 0.41s  
+  ✓ it rejects direct submission review and return by an unauthorized a… 0.39s  
+  ✓ it rejects direct submission review and return by an unauthorized a… 0.43s  
+  ⨯ it accepts coherent mark links and preserves them through a correct… 0.57s  
+  ✓ it refuses to copy inconsistent legacy links into a mark correction  0.48s  
+  ✓ it rejects a return linked to a mark from another student even if t… 0.43s  
+  ✓ it rejects another subjects teacher at the public review boundary    0.42s  
+  ✓ it rejects incoherent assignment and submission references at the m… 0.80s  
+  ✓ it rejects incoherent assignment and submission references at the m… 0.83s  
+  ✓ it rejects incoherent assignment and submission references at the m… 0.43s  
+  ✓ it rejects incoherent assignment and submission references at the m… 0.38s  
+  ✓ it rejects incoherent assignment and submission references at the m… 0.46s  
+  ✓ it rejects incoherent assignment and submission references at the m… 0.37s  
+  ✓ it rejects incoherent assignment and submission references at the m… 0.39s  
+  ✓ it rejects incoherent assignment and submission references at the m… 0.42s  
+
+   PASS  Tests\Feature\AiCore\HomeworkCheck\HomeworkCheckE2eTest
+  ✓ HomeworkCheck end-to-end → it respects homework_check_mode degradat… 1.16s  
+  ✓ HomeworkCheck end-to-end → it respects homework_check_mode degradat… 1.14s  
+  ✓ HomeworkCheck end-to-end → it respects homework_check_mode degradat… 1.14s  
+  ✓ HomeworkCheck end-to-end → it keeps ai_tasks.output unchanged when…  1.25s  
+  ✓ HomeworkCheck end-to-end → it rejects AI without creating a mark an… 1.28s  
+  ✓ HomeworkCheck end-to-end → it rolls back task confirmation when ai_… 1.18s  
+  ✓ HomeworkCheck end-to-end → it refuses ai_confirmed marks when the a… 1.15s  
+  ✓ HomeworkCheck end-to-end → it returns the same active task on dupli… 1.16s  
+  ✓ HomeworkCheck end-to-end → it cancels an active AI run for a submis… 1.21s  
+  ✓ HomeworkCheck end-to-end → it recovers a rejected task left on an a… 1.16s  
+  ✓ HomeworkCheck end-to-end → it creates one ai_confirmed mark and ret… 1.19s  
+  ✓ HomeworkCheck end-to-end → it rolls back task reject and submission… 1.27s  
+  ✓ HomeworkCheck end-to-end → it rolls back task reject and submission… 1.21s  
+  ✓ HomeworkCheck end-to-end → it rolls back task reject and submission… 1.26s  
+  ✓ HomeworkCheck end-to-end → it rejects AI confirmation when assignme… 1.25s  
+  ✓ HomeworkCheck end-to-end → it is safe to reject an already rejected… 1.26s  
+  ✓ HomeworkCheck end-to-end → it does not confirm after reject or reje… 1.34s  
+
+   PASS  Tests\Feature\AiCore\Lifecycle\AgentRunnerLifecycleTest
+  ✓ AiTaskLifecycle AgentRunner → it returns the same task_id when reru… 0.42s  
+  ✓ AiTaskLifecycle AgentRunner → it keeps confirmation-path output ava… 0.41s  
+  ✓ AiTaskLifecycle AgentRunner → it exposes prescreen output through t… 0.45s  
+  ✓ AiTaskLifecycle AgentRunner → it stores zero-cost seeded agents wit… 0.48s  
+  ✓ AiTaskLifecycle AgentRunner → it exposes validated automatic output… 0.41s  
+  ✓ AiTaskLifecycle AgentRunner → it rolls back a terminal transition a… 0.41s  
+  ✓ AiTaskLifecycle AgentRunner → it records metering fields from the L… 0.40s  
+
+   PASS  Tests\Feature\AiCore\Reconciliation\CreditBijectionTest
+  ✓ AiCore credit bijection reconciliation → it backfills a completed t… 0.43s  
+  ✓ AiCore credit bijection reconciliation → it compensates consume orp… 0.41s  
+  ✓ AiCore credit bijection reconciliation → it runs through the ai:rec… 0.34s  
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\AiCore\Invariants\Inv4142ConsumeAnd…  QueryException   
+  SQLSTATE[23503]: Foreign key violation: 7 ERROR:  insert or update on table "ai_tasks" violates foreign key constraint "ai_tasks_credit_account_id_foreign"
+DETAIL:  Key (credit_account_id)=(01a0bb07-95e0-73b6-a69b-1e4237b00d9d) is not present in table "bil_credit_accounts". (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_test, SQL: insert into "ai_tasks" ("agent_id", "agent_code", "school_id", "credit_account_id", "status", "confirm_required", "estimate", "credits_cost", "finished_at", "error", "id", "updated_at", "created_at") values (01a0bb07-95ae-7019-be9a-c6d92e905bf3, homework_check, 01a0bb07-95df-724c-b877-d251e4470910, 01a0bb07-95e0-73b6-a69b-1e4237b00d9d, failed, 1, 0, 2, 2026-09-19 18:57:11, provider, 01a0bb07-95e1-70d8-92d1-bd46bdc21599, 2026-09-19 18:57:11, 2026-09-19 18:57:11))
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+    597▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    598▕ 
+    599▕             $this->recordsHaveBeenModified();
+    600▕ 
+  ➜ 601▕             return $statement->execute();
+    602▕         });
+    603▕     }
+    604▕ 
+    605▕     /**
+
+      +7 vendor frames 
+  8   Modules/Platform/src/Domain/Models/SchoolQueryBuilder.php:76
+      +7 vendor frames 
+  16  tests/Feature/AiCore/Lifecycle/support.php:101
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\AiCore\Lifecycle\AiTaskFsmTest > `AiTaskLifecycle F…   
+  Exception "LogicException" not thrown.
+
+  at tests/Feature/AiCore/Lifecycle/AiTaskFsmTest.php:202
+    198▕         expect(fn () => aiRunAgent(aiRunRequest(
+    199▕             schoolId: $school->id,
+    200▕             agentCode: AgentCode::LessonSummary->value,
+    201▕             subjectType: 'lsn_lessons',
+  ➜ 202▕         )))->toThrow(LogicException::class);
+    203▕ 
+    204▕         aiInSchool(schoolId: $school->id, operation: function (): void {
+    205▕             $task = AiTask::query()->sole();
+    206▕             expect($task->status)->toBe(AiTaskStatus::Failed)
+
+  1   tests/Feature/AiCore/Lifecycle/AiTaskFsmTest.php:202
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\AiCore\Lifecycle\AiTaskFsmTe…  InvalidCountException   
+  Method complete(<Any Arguments>) from Mockery_2_AiCore_Contracts_LlmPort should be called
+ exactly 1 times but called 0 times.
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\Journal\Homework\SubmissionBoundary…  LogicException   
+  LLM driver is not configured.
+
+  at Modules/AiCore/src/Infrastructure/Llm/LlmDriverManager.php:25
+     21▕         $driverName = is_string($driver) ? $driver : '';
+     22▕ 
+     23▕         return match ($driverName) {
+     24▕             'fake' => $this->fake->complete(prompt: $prompt, options: $options),
+  ➜  25▕             '' => throw new LogicException('LLM driver is not configured.'),
+     26▕             default => throw new LogicException("LLM driver [{$driverName}] is not registered."),
+     27▕         };
+     28▕     }
+     29▕ }
+
+  1   Modules/AiCore/src/Infrastructure/Llm/LlmDriverManager.php:25
+  2   Modules/AiCore/src/Application/Run/StartAgentRun.php:163
+
+
+  Tests:    4 failed, 96 passed (311 assertions)
+  Duration: 81.05s
+  Random Order Seed: 1789844224
+

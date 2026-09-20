@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
+use LogicException;
 use Platform\Contracts\AuditKey;
 use Platform\Contracts\AuditPort;
 use Platform\Contracts\AuditRecord;
@@ -35,7 +36,16 @@ final readonly class AuditRepository implements AuditPort
             $record->ip, $created->format('Y-m-d H:i:s.uP'),
         ]);
 
-        return new AuditKey(id: (int) $row->id, createdAt: new DateTimeImmutable($row->created_at));
+        if (! is_object($row)) {
+            throw new LogicException('Audit insert did not return a row.');
+        }
+        $id = $row->id ?? null;
+        $createdAt = $row->created_at ?? null;
+        if ((! is_int($id) && (! is_string($id) || ! ctype_digit($id))) || ! is_string($createdAt)) {
+            throw new LogicException('Audit insert returned an invalid key.');
+        }
+
+        return new AuditKey(id: (int) $id, createdAt: new DateTimeImmutable($createdAt));
     }
 
     public function sensitiveRead(AuditRecord $record, callable $read): mixed
@@ -46,7 +56,7 @@ final readonly class AuditRepository implements AuditPort
         }
 
         if (DB::transactionLevel() !== 0) {
-            throw new \LogicException('Sensitive-read требует durable audit до чтения; внешняя транзакция запрещена.');
+            throw new LogicException('Sensitive-read требует durable audit до чтения; внешняя транзакция запрещена.');
         }
 
         $this->write($record);

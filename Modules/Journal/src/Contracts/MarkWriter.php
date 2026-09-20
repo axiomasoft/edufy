@@ -15,4 +15,6 @@ interface MarkWriter
      * @return array<string, MarkData>
      */
     public function effective(array $rootIds): array;
+
+    public function recordAiConfirmed(MarkInput $input, string $actorId, string $aiTaskId): MarkData;
 }

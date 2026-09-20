@@ -7,14 +7,13 @@ namespace Clubs\Infrastructure\Files;
 use Clubs\Domain\Fsm\Policies\ClubVettingPolicy;
 use Clubs\Domain\Models\ClubStaffVerification;
 use Files\Contracts\AttachableVisibility;
-use Illuminate\Database\Eloquent\Model;
+use Files\Contracts\FileData;
 
 final readonly class ClubVerificationAttachable implements AttachableVisibility
 {
     public function __construct(private ClubVettingPolicy $policy) {}
 
-    // Legacy Files visibility contract supplies a file; keep the foreign Model out of Clubs imports.
-    public function canView(mixed $file, string $actorId): bool
+    public function canView(FileData $file, string $actorId): bool
     {
         $verification = $this->verificationFor($file);
         if ($verification === null) {
@@ -26,13 +25,13 @@ final readonly class ClubVerificationAttachable implements AttachableVisibility
             || $this->policy->reviewer(actorId: $actorId, subject: $subject);
     }
 
-    public function canPublish(mixed $file, string $actorId): bool
+    public function canPublish(FileData $file, string $actorId): bool
     {
         return false;
     }
 
     /** Replacement requires the candidate's own upload; reviewer visibility grants no upload reuse. */
-    public function canAttach(mixed $file, string $actorId): bool
+    public function canAttach(FileData $file, string $actorId): bool
     {
         $verification = $this->verificationFor($file);
 
@@ -40,17 +39,14 @@ final readonly class ClubVerificationAttachable implements AttachableVisibility
             && $this->policy->applicant(actorId: $actorId, subject: $verification->attributesToArray());
     }
 
-    private function verificationFor(mixed $file): ?ClubStaffVerification
+    private function verificationFor(FileData $file): ?ClubStaffVerification
     {
-        if (! $file instanceof Model) {
-            return null;
-        }
-        $id = $file->getAttribute('attachable_id');
-        if (! is_string($id)) {
+        $id = $file->attachableId;
+        if ($id === null) {
             return null;
         }
         $verification = ClubStaffVerification::query()->whereKey($id)->first();
 
-        return $verification !== null && $file->getAttribute('school_id') === $verification->school_id ? $verification : null;
+        return $verification !== null && $file->schoolId === $verification->school_id ? $verification : null;
     }
 }

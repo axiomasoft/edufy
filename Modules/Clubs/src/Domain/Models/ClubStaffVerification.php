@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Clubs\Domain\Models;
 
+use Carbon\CarbonImmutable;
 use Clubs\Database\Factories\ClubStaffVerificationFactory;
 use Clubs\Domain\Enums\ClubStaffVerificationStatus;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -26,6 +27,11 @@ use Platform\Infrastructure\StateMachine\HasStateMachine;
  * @property string|null $case_id
  * @property string|null $review_notes
  * @property string|null $prescreen_content
+ * @property string|null $reviewed_by
+ * @property CarbonImmutable|null $resolved_at
+ * @property string|null $reused_from_verification_id
+ * @property string|null $reused_from_staff_verification_id
+ * @property Carbon $created_at
  * @property Carbon $updated_at
  */
 #[PersonalData(subject: 'club_staff_id')]

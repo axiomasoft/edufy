@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Journal\Domain\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,14 +18,28 @@ use Platform\Contracts\PersonalData;
 use Platform\Domain\Models\BelongsToSchool;
 
 /**
+ * @property string $id
+ * @property string $school_id
  * @property string $student_id
  * @property string $class_subject_id
  * @property string|null $class_session_id
  * @property string|null $assignment_id
  * @property string|null $submission_id
+ * @property string|null $term_id
  * @property string|null $academic_year_id
- * @property string $scale_id
  * @property MarkKind $mark_kind
+ * @property string $value
+ * @property string|null $numeric_value
+ * @property string $scale_id
+ * @property string|null $category_id
+ * @property string $weight
+ * @property string|null $comment
+ * @property string $graded_by
+ * @property MarkSource $source
+ * @property string|null $ai_task_id
+ * @property string|null $corrects_mark_id
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
  */
 #[PersonalData(subject: 'student_id')]
 #[Table(name: 'jrn_marks')]

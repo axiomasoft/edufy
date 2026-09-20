@@ -5,7 +5,6 @@ declare(strict_types=1);
 use ContentStudio\Contracts\KbContext;
 use ContentStudio\Contracts\KbResolverPort;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryMode;
-use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use Identity\Domain\Models\User;

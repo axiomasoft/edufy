@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Feature\SchoolOrg;
 
-use Contingent\Contracts\ClassGroupMembershipProcess;
 use Contingent\Contracts\EnrollmentService;
 use Contingent\Domain\Models\SchoolStaff;
 use Identity\Contracts\SchoolContextResolver;

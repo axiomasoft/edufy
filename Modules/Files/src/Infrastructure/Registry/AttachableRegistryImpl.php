@@ -17,8 +17,8 @@ final class AttachableRegistryImpl implements AttachableRegistry
     private array $entries = [];
 
     /**
-     * @param AttachableVisibility|Closure(): AttachableVisibility $visibility
-     * @param Closure(): array<int, NamedFileReference>|null $namedFileReferences
+     * @param  AttachableVisibility|Closure(): AttachableVisibility  $visibility
+     * @param  Closure(): array<int, NamedFileReference>|null  $namedFileReferences
      */
     public function register(string $attachableType, AttachableVisibility|Closure $visibility, ?AttachmentArchivePolicy $archivePolicy = null, ?Closure $namedFileReferences = null): void
     {

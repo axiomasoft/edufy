@@ -11,5 +11,9 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 final class ClubStaffFactory extends Factory
 {
     protected $model = ClubStaff::class;
-    public function definition(): array { return ['role' => 'leader', 'is_active' => true]; }
+
+    public function definition(): array
+    {
+        return ['role' => 'leader', 'is_active' => true];
+    }
 }

@@ -45,6 +45,9 @@ final readonly class MarkRules
             throw new JournalException('Для даты оценки должен существовать ровно один применимый учебный период.');
         }
         $term = $resolution->term();
+        if ($term === null) {
+            throw new JournalException('Для даты оценки должен существовать ровно один применимый учебный период.');
+        }
         if ($input->termId !== null && $input->termId !== $term->id) {
             throw new JournalException('Период не соответствует преподаванию и дате урока.');
         }

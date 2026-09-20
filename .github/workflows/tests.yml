@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        php: [8.3, 8.4, 8.5]
+        php: [8.4, 8.5]
 
     name: PHP ${{ matrix.php }}
 
@@ -45,6 +45,9 @@ jobs:
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
+
+      - name: Mark workspace as safe for Git
+        run: git config --global --add safe.directory "${{ github.workspace }}"
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -73,6 +76,22 @@ jobs:
           test -f /opt/azguard/packages/core/composer.json \
             || { echo "::error::/opt/azguard/packages/core не найден после клона (проверь AZGUARD_REF=${AZGUARD_REF})"; exit 1; }
 
+      - name: Vendor private Chatom package
+        env:
+          CHATOM_TOKEN: ${{ secrets.CHATOM_TOKEN }}
+          CHATOM_REF: ${{ vars.CHATOM_REF || 'main' }}
+        run: |
+          if [ -z "${CHATOM_TOKEN}" ]; then
+            echo "::error::Секрет CHATOM_TOKEN не задан (PAT с read-доступом к axioma-studio/chatom)."
+            exit 1
+          fi
+          sudo mkdir -p /opt/chatom
+          sudo chown "$(id -un)" /opt/chatom
+          git clone --depth 1 --branch "${CHATOM_REF}" \
+            "https://x-access-token:${CHATOM_TOKEN}@github.com/axioma-studio/chatom.git" /opt/chatom
+          test -f /opt/chatom/packages/core/composer.json \
+            || { echo "::error::/opt/chatom/packages/core не найден после клона (проверь CHATOM_REF=${CHATOM_REF})"; exit 1; }
+
       - name: Install Composer dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
@@ -84,3 +103,15 @@ jobs:
 
       - name: Execute tests
         run: php artisan test
+
+      - name: Deptrac (architecture gate)
+        continue-on-error: true
+        run: php vendor/bin/deptrac analyse --report-uncovered --fail-on-uncovered --no-cache --no-progress
+
+      - name: PHPStan (static gate)
+        continue-on-error: true
+        run: php vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+      - name: Pint (format gate)
+        continue-on-error: true
+        run: php vendor/bin/pint --test Modules app tests config database routes scripts bootstrap/app.php bootstrap/providers.php

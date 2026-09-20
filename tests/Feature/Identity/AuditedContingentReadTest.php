@@ -8,7 +8,7 @@ use AzGuard\Contracts\PermissionResolverInterface;
 use AzGuard\Registry\Values\PermissionSet;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
-use Identity\Application\Authorization\AuditedContingentReadAction;
+use Identity\Application\Authorization\AuditedContingentRead;
 use Identity\Application\Authorization\SchoolContextException;
 use Identity\Domain\Models\User;
 use Identity\Infrastructure\Authorization\MembershipPermissionReader;
@@ -32,7 +32,7 @@ final class AuditedContingentReadTest extends TestCase
         $tenant = app(TenantContext::class);
         $permissions = \Mockery::mock(PermissionResolverInterface::class);
         $permissions->shouldReceive('forUser')->andReturn(PermissionSet::fromKeys(['app.contingent.documents.read']), PermissionSet::empty(), PermissionSet::fromKeys(['app.contingent.documents.read']));
-        $action = new AuditedContingentReadAction(tenant: $tenant, audit: app(AuditPort::class), permissions: new MembershipPermissionReader(tenant: $tenant, roles: app(MembershipRoleSource::class), permissions: $permissions));
+        $action = new AuditedContingentRead(tenant: $tenant, audit: app(AuditPort::class), permissions: new MembershipPermissionReader(tenant: $tenant, roles: app(MembershipRoleSource::class), permissions: $permissions));
         $tenant->runForSchool(schoolId: $school, operation: function () use ($school, $user, $action): void {
             SchoolEnrollment::factory()->create(['school_id' => $school, 'student_id' => $user->id]);
             SchoolStaff::factory()->create(['school_id' => $school, 'user_id' => $user->id, 'position' => 'admin']);

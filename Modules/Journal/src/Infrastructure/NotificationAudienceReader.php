@@ -64,6 +64,11 @@ final readonly class NotificationAudienceReader implements Reader
             return [$assignment->student_id];
         }
 
-        return $this->students->studentIds(classSubjectId: $assignment->class_subject_id);
+        $classSubjectId = $assignment->class_subject_id;
+        if ($classSubjectId === null) {
+            return [];
+        }
+
+        return $this->students->studentIds(classSubjectId: $classSubjectId);
     }
 }

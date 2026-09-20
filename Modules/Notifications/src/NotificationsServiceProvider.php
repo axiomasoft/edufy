@@ -7,12 +7,12 @@ use Identity\Contracts\AccountReader;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
 use Journal\Contracts\ParentVisibility;
-use Notifications\Application\NotifyAction;
-use Notifications\Application\ResolvePreferencesAction;
+use Notifications\Application\Notify;
+use Notifications\Application\ResolvePreferences;
 use Notifications\Application\Routing\EventRoutingRegistry;
 use Notifications\Contracts\NotificationBus;
+use Notifications\Contracts\NotificationChannel;
 use Notifications\Contracts\PreferenceResolver;
-use Notifications\Domain\Enums\NotificationChannel;
 use Notifications\Domain\Models\Notification;
 use Notifications\Domain\Models\NotificationDeliveryIntent;
 use Notifications\Domain\Models\NotificationPreference;
@@ -27,16 +27,24 @@ use Platform\Contracts\AuditPort;
 use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\TenantContext;
 
-// Contracts is the only public module surface. Actions are external entry points;
-// Services are internal. Use the Action and Service suffixes respectively.
+// Contracts is the only public module surface. Neighbor modules depend on Contracts,
+// not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
 final class NotificationsServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
         $this->app->bind(abstract: TransferNotifier::class, concrete: Infrastructure\TransferNotifier::class);
-        $this->app->singleton(EventRoutingRegistry::class, fn (): EventRoutingRegistry => new EventRoutingRegistry(routes: require dirname(__DIR__).'/resources/event-routing.php'));
-        $this->app->bind(abstract: PreferenceResolver::class, concrete: ResolvePreferencesAction::class);
-        $this->app->bind(NotificationBus::class, function (): NotifyAction {
+        $this->app->singleton(EventRoutingRegistry::class, function (): EventRoutingRegistry {
+            $routes = require dirname(__DIR__).'/resources/event-routing.php';
+            if (! is_array($routes)) {
+                throw new \LogicException('Notification event routes must be an array.');
+            }
+
+            /** @var array<string, array{category: string, audience: string, entity_field?: string, visibility?: string}> $routes */
+            return new EventRoutingRegistry(routes: $routes);
+        });
+        $this->app->bind(abstract: PreferenceResolver::class, concrete: ResolvePreferences::class);
+        $this->app->bind(NotificationBus::class, function (): Notify {
             $drivers = [
                 NotificationChannel::InApp->value => new InAppChannelDriver,
                 NotificationChannel::Push->value => new UnconfiguredChannelDriver(channel: NotificationChannel::Push),
@@ -44,7 +52,7 @@ final class NotificationsServiceProvider extends ServiceProvider
                 NotificationChannel::Sms->value => new UnconfiguredChannelDriver(channel: NotificationChannel::Sms),
             ];
 
-            return new NotifyAction(
+            return new Notify(
                 preferences: $this->app->make(PreferenceResolver::class),
                 allowlist: $this->app->make(ChannelAllowlist::class),
                 tenant: $this->app->make(TenantContext::class),

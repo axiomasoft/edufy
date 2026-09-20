@@ -13,7 +13,11 @@ moved-from: plans/EDUFY-2/root/10_design/12_MONETIZATION.md
 > `~/projects/edufy/docs/01_Business/Монетизация.md §2/§3/§5` (as-is, read-only),
 > `10_design/domains/DP-07_billing-credits.md §0`, `10_design/05_CAPABILITY_MAP.md`
 > (M10), `10_design/07_AI_AGENTS_REGISTRY.md §1`. Механику (ledger/reset/FSM/
-> guardrails) НЕ переописывает — это DP-07, заморожено. **Все цены — кандидаты**,
+> guardrails) НЕ переописывает — это DP-07, заморожено. Позиция цепочки
+> `bil_credit_entries` — walk `prev_entry_id`; хранимая проекция `seq`
+> (не `created_at` и не UUID). Локальная единица webhook — payment + invoice
+> + ledger + inbox `processed` в одной транзакции (`runPlatform` не транзакция;
+> inbox lock до commit). **Все цены — кандидаты**,
 > финал за основателем (D21).
 
 ## 0. Принципы монетизации

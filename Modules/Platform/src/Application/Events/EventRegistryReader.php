@@ -25,7 +25,7 @@ final readonly class EventRegistryReader implements EventRegistry
     private array $handlers;
 
     /**
-     * @param  array<string, RegistryDocument>  $documents
+     * @param  array<string, array<mixed, mixed>>  $documents
      * @param  list<array{name: string, module_short: string}>  $modules
      * @param  list<EventEntry>  $previous
      */
@@ -37,26 +37,23 @@ final readonly class EventRegistryReader implements EventRegistry
         }
         $events = [];
         $handlers = [];
+        $normalizedDocuments = [];
         foreach ($documents as $module => $document) {
-            foreach ($document['handlers'] ?? [] as $key => $handler) { // @phpstan-ignore nullCoalesce.offset (Проверяем входящий JSON.)
+            $document = self::normalizeDocument($document);
+            $normalizedDocuments[$module] = $document;
+            foreach ($document['handlers'] as $key => $handler) {
                 if (! preg_match('/^'.preg_quote($shorts[$module] ?? '', '/').'\.[a-z][a-z0-9_]*$/', $key)
-                    || isset($handlers[$key]) || ! is_string($handler)) { // @phpstan-ignore function.alreadyNarrowedType (Проверяем входящий JSON.)
+                    || isset($handlers[$key])) {
                     throw new LogicException('Некорректный ключ или коллизия подписчика.');
                 }
                 $handlers[$key] = $handler;
             }
-            foreach ($document['events'] ?? [] as $entry) { // @phpstan-ignore nullCoalesce.offset (Проверяем входящий JSON.)
-                foreach (['name', 'schema_version', 'owner_module', 'class', 'payload_fields', 'emitters', 'subscribers', 'cancellable', 'status', 'deprecated_since', 'replaced_by'] as $field) {
-                    if (! array_key_exists($field, $entry)) {
-                        throw new LogicException('Неполная запись реестра событий.');
-                    }
-                }
+            foreach ($document['events'] as $entry) {
                 $key = $entry['name'].':'.$entry['schema_version'];
                 if (isset($events[$key]) || $entry['owner_module'] !== $module
                     || ! isset($shorts[$module])
                     || ! preg_match('/^'.preg_quote($shorts[$module], '/').'\.[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/', $entry['name'])
-                    || strlen($entry['name']) > 80 || ! is_int($entry['schema_version']) || $entry['schema_version'] < 1 // @phpstan-ignore function.alreadyNarrowedType (Проверяем входящий JSON.)
-                    || ! in_array($entry['status'], ['active', 'deprecated', 'removed'], true) // @phpstan-ignore function.alreadyNarrowedType (Проверяем входящий JSON.)
+                    || strlen($entry['name']) > 80 || $entry['schema_version'] < 1
                     || ! is_subclass_of($entry['class'], DomainEvent::class)
                     || $entry['name'] !== $entry['class']::name()
                     || $entry['schema_version'] !== $entry['class']::version()
@@ -71,7 +68,6 @@ final readonly class EventRegistryReader implements EventRegistry
                 $fields = [];
                 foreach ($entry['payload_fields'] as $field) {
                     if (isset($fields[$field['name']])
-                        || ! in_array($field['type'], ['uuid', 'enum', 'integer', 'number', 'boolean', 'date', 'datetime'], true) // @phpstan-ignore function.alreadyNarrowedType (Проверяем входящий JSON.)
                         || ($field['type'] === 'enum' && empty($field['values']))
                         || (preg_match('/email|phone|full_name|text|content/i', $field['name']) && empty($field['pii_exception']))) {
                         throw new LogicException('Некорректная схема payload или поле ПДн без обоснования.');
@@ -88,9 +84,159 @@ final readonly class EventRegistryReader implements EventRegistry
                 }
             }
         }
-        self::validateHistory(events: array_values($events), previous: $previous, phases: array_map(static fn (array $document): mixed => $document['phase'] ?? null, $documents));
+        self::validateHistory(events: array_values($events), previous: $previous, phases: array_map(static fn (array $document): string => $document['phase'] ?? '', $normalizedDocuments));
         $this->events = $events;
         $this->handlers = $handlers;
+    }
+
+    /**
+     * @param  array<mixed, mixed>  $document
+     * @return RegistryDocument
+     */
+    private static function normalizeDocument(array $document): array
+    {
+        $phase = $document['phase'] ?? '';
+        $events = $document['events'] ?? [];
+        $handlers = $document['handlers'] ?? [];
+        if (! is_string($phase) || ! is_array($events) || ! array_is_list($events) || ! is_array($handlers)) {
+            throw new LogicException('Некорректная структура реестра событий.');
+        }
+
+        $normalizedEvents = [];
+        foreach ($events as $entry) {
+            if (! is_array($entry)) {
+                throw new LogicException('Запись реестра событий должна быть объектом.');
+            }
+            $normalizedEvents[] = self::normalizeEvent($entry);
+        }
+
+        $normalizedHandlers = [];
+        foreach ($handlers as $key => $handler) {
+            if (! is_string($key) || ! is_string($handler) || ! class_exists($handler)) {
+                throw new LogicException('Обработчик события должен ссылаться на существующий класс.');
+            }
+            $normalizedHandlers[$key] = $handler;
+        }
+
+        return ['phase' => $phase, 'events' => $normalizedEvents, 'handlers' => $normalizedHandlers];
+    }
+
+    /**
+     * @param  array<mixed, mixed>  $entry
+     * @return EventEntry
+     */
+    private static function normalizeEvent(array $entry): array
+    {
+        $name = self::requiredString($entry, 'name');
+        $ownerModule = self::requiredString($entry, 'owner_module');
+        $class = self::requiredString($entry, 'class');
+        $schemaVersion = $entry['schema_version'] ?? null;
+        $cancellable = $entry['cancellable'] ?? null;
+        $status = $entry['status'] ?? null;
+        $deprecatedSince = self::nullableString($entry, 'deprecated_since');
+        $replacedBy = self::nullableString($entry, 'replaced_by');
+        $payloadFields = $entry['payload_fields'] ?? null;
+        $emitters = $entry['emitters'] ?? null;
+        $subscribers = $entry['subscribers'] ?? null;
+
+        if (! is_int($schemaVersion) || ! is_bool($cancellable)
+            || ! is_string($status) || ! in_array($status, ['active', 'deprecated', 'removed'], true)
+            || ! is_subclass_of($class, DomainEvent::class)
+            || ! is_array($payloadFields) || ! array_is_list($payloadFields)
+            || ! is_array($emitters) || ! is_array($subscribers)) {
+            throw new LogicException('Некорректные типы записи реестра событий.');
+        }
+
+        $normalizedFields = [];
+        foreach ($payloadFields as $field) {
+            if (! is_array($field)) {
+                throw new LogicException('Поле payload должно быть объектом.');
+            }
+            $normalizedFields[] = self::normalizePayloadField($field);
+        }
+
+        return [
+            'name' => $name,
+            'schema_version' => $schemaVersion,
+            'owner_module' => $ownerModule,
+            'class' => $class,
+            'payload_fields' => $normalizedFields,
+            'emitters' => self::stringList($emitters),
+            'subscribers' => self::stringList($subscribers),
+            'cancellable' => $cancellable,
+            'status' => $status,
+            'deprecated_since' => $deprecatedSince,
+            'replaced_by' => $replacedBy,
+        ];
+    }
+
+    /**
+     * @param  array<mixed, mixed>  $field
+     * @return array{name: string, type: 'uuid'|'enum'|'integer'|'number'|'boolean'|'date'|'datetime', values: list<string>, required: bool, sensitive: bool, pii_exception: string}
+     */
+    private static function normalizePayloadField(array $field): array
+    {
+        $name = self::requiredString($field, 'name');
+        $type = self::requiredString($field, 'type');
+        $values = $field['values'] ?? [];
+        $required = $field['required'] ?? true;
+        $sensitive = $field['sensitive'] ?? false;
+        $piiException = $field['pii_exception'] ?? '';
+        if (! in_array($type, ['uuid', 'enum', 'integer', 'number', 'boolean', 'date', 'datetime'], true)
+            || ! is_array($values) || ! is_bool($required) || ! is_bool($sensitive) || ! is_string($piiException)) {
+            throw new LogicException('Некорректные типы поля payload.');
+        }
+
+        return [
+            'name' => $name,
+            'type' => $type,
+            'values' => self::stringList($values),
+            'required' => $required,
+            'sensitive' => $sensitive,
+            'pii_exception' => $piiException,
+        ];
+    }
+
+    /** @param array<mixed, mixed> $values */
+    private static function requiredString(array $values, string $key): string
+    {
+        $value = $values[$key] ?? null;
+        if (! is_string($value) || $value === '') {
+            throw new LogicException("Поле {$key} должно быть непустой строкой.");
+        }
+
+        return $value;
+    }
+
+    /** @param array<mixed, mixed> $values */
+    private static function nullableString(array $values, string $key): ?string
+    {
+        $value = $values[$key] ?? null;
+        if ($value !== null && ! is_string($value)) {
+            throw new LogicException("Поле {$key} должно быть строкой или null.");
+        }
+
+        return $value;
+    }
+
+    /**
+     * @param  array<mixed, mixed>  $values
+     * @return list<string>
+     */
+    private static function stringList(array $values): array
+    {
+        if (! array_is_list($values)) {
+            throw new LogicException('Ожидался JSON-список строк.');
+        }
+        $strings = [];
+        foreach ($values as $value) {
+            if (! is_string($value)) {
+                throw new LogicException('Ожидался JSON-список строк.');
+            }
+            $strings[] = $value;
+        }
+
+        return $strings;
     }
 
     /**

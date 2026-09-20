@@ -32,13 +32,13 @@ use AiCore\Contracts\LlmPort;
 use AiCore\Contracts\MeteringPort;
 use AiCore\Contracts\ParentDigestArtifactReader;
 use AiCore\Contracts\TaskConfirmation;
+use AiCore\Domain\Fsm\AiTaskMachine;
 use AiCore\Domain\Models\AiCrisisEvent;
 use AiCore\Domain\Models\AiLessonSummary;
 use AiCore\Domain\Models\AiRecommendation;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Models\AiTaskPayload;
 use AiCore\Domain\Models\KnowledgeMapEntry;
-use AiCore\Domain\StateMachines\AiTaskMachine;
 use AiCore\Infrastructure\Agents\CrisisAgent;
 use AiCore\Infrastructure\Agents\CrisisDetectionParserService;
 use AiCore\Infrastructure\Crisis\CrisisAuditReader;
@@ -83,8 +83,8 @@ use Illuminate\Support\ServiceProvider;
 use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\StateMachinePort;
 
-// Contracts is the only public module surface. Actions are external entry points;
-// Services are internal. Use the Action and Service suffixes respectively.
+// Contracts is the only public module surface. Neighbor modules depend on Contracts,
+// not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
 final class AiCoreServiceProvider extends ServiceProvider
 {
     public function register(): void

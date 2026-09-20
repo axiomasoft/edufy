@@ -14,6 +14,7 @@ use Billing\Contracts\CreditLedger;
 use Billing\Contracts\CreditLedgerQuery;
 use ContentStudio\Contracts\ProviderDispatchJobRef;
 use ContentStudio\Contracts\ProviderDispatchOutcome;
+use ContentStudio\Domain\Content\Models\VidGenerationJob;
 use Illuminate\Support\Facades\File;
 use ReflectionNamedType;
 use Tests\TestCase;
@@ -62,7 +63,7 @@ final class BillingAiContentContractsSurfaceTest extends TestCase
             jobType: 'video_gen',
         ));
         self::assertInstanceOf(ProviderDispatchJobRef::class, $outcome->job);
-        self::assertNotInstanceOf(\ContentStudio\Domain\Content\Models\VidGenerationJob::class, $outcome->job);
+        self::assertNotInstanceOf(VidGenerationJob::class, $outcome->job);
     }
 
     public function test_moderation_does_not_import_aicore_crisis_agent(): void

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use AiCore\Database\Seeders\AiAgentsSeeder;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
@@ -19,6 +20,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             SetScopeLevelsSeeder::class,
             SetDefinitionsSeeder::class,
+            AiAgentsSeeder::class,
             SchoolOrgScopeLevelsSeeder::class,
         ]);
     }

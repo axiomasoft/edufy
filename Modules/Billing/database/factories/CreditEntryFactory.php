@@ -55,9 +55,10 @@ final class CreditEntryFactory extends Factory
 
     public function nextSeqFor(CreditAccount $account): static
     {
-        $max = (int) CreditEntry::query()->where('account_id', $account->id)->max('seq');
+        $max = CreditEntry::query()->where('account_id', $account->id)->max('seq');
+        $next = is_numeric($max) ? (int) $max + 1 : 1;
 
-        return $this->state(fn (): array => ['seq' => $max + 1]);
+        return $this->state(fn (): array => ['seq' => $next]);
     }
 
     public function withId(string $id): static

@@ -52,13 +52,9 @@ trait BelongsToSchool
         return $this;
     }
 
-    /** @return SchoolQueryBuilder<static> */
-    public function newEloquentBuilder($query): SchoolQueryBuilder
+    public function newEloquentBuilder($query)
     {
-        /** @var SchoolQueryBuilder<static> $builder */
-        $builder = new SchoolQueryBuilder($query);
-
-        return $builder;
+        return new SchoolQueryBuilder($query);
     }
 
     private static function assertSchoolAttribute(TenantContext $tenant, mixed $schoolId): void

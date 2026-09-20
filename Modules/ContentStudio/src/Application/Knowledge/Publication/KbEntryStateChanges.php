@@ -11,13 +11,20 @@ final readonly class KbEntryStateChanges
 {
     public function __construct(private KbPublishContext $publishContext) {}
 
-    /** @param array<string, mixed> $payload @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
     public function apply(string $target, array $payload): array
     {
         $changes = ['status' => $target];
 
         if ($target === KbEntryStatus::Published->value) {
-            $changes['moderated_by'] = (string) $payload['moderated_by'];
+            $moderatedBy = $payload['moderated_by'] ?? null;
+            if (! is_string($moderatedBy) || $moderatedBy === '') {
+                throw new \LogicException('Publishing requires a moderator identifier.');
+            }
+            $changes['moderated_by'] = $moderatedBy;
             $changes['moderated_at'] = $this->moderatedAt($payload['moderated_at'] ?? null);
             if ($this->publishContext->version !== null) {
                 $changes['version'] = $this->publishContext->version;

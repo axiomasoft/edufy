@@ -4,19 +4,20 @@ declare(strict_types=1);
 
 namespace Billing\Infrastructure\Detectors;
 
-use Illuminate\Support\Facades\DB;
+use AiCore\Domain\Models\AiTask;
+use Illuminate\Database\Query\JoinClause;
+use Platform\Domain\Models\ModelSnapshot;
 
 final readonly class TerminalFailureWithConsumeDetector
 {
-    private const AI_TASK_REFERENCE_TYPE = 'AiCore\\Domain\\Models\\AiTask';
-
     /** @return list<string> */
     public function taskIds(): array
     {
-        $taskMorph = self::AI_TASK_REFERENCE_TYPE;
+        $taskMorph = (new AiTask)->getMorphClass();
 
-        return DB::table('ai_tasks as task')
-            ->join('bil_credit_entries as entry', function ($join) use ($taskMorph): void {
+        return ModelSnapshot::stringList(AiTask::query()
+            ->from('ai_tasks as task')
+            ->join('bil_credit_entries as entry', function (JoinClause $join) use ($taskMorph): void {
                 $join->on('entry.reference_id', '=', 'task.id')
                     ->where('entry.reference_type', '=', $taskMorph)
                     ->where('entry.entry_type', '=', 'consume');
@@ -24,6 +25,6 @@ final readonly class TerminalFailureWithConsumeDetector
             ->whereIn('task.status', ['failed', 'cancelled', 'rejected'])
             ->orderBy('task.id')
             ->pluck('task.id')
-            ->all();
+            ->all());
     }
 }

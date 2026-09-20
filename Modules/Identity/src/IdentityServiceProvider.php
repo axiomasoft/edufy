@@ -16,6 +16,7 @@ use Identity\Contracts\SchoolContextResolver;
 use Identity\Contracts\SchoolMembershipReader;
 use Identity\Contracts\SchoolOnboardingService;
 use Identity\Contracts\SchoolPermissionReader;
+use Identity\Contracts\StudentAgeReader;
 use Identity\Domain\Models\AuthSession;
 use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\ParentLink;
@@ -26,21 +27,22 @@ use Identity\Infrastructure\AccountRetentionClockReader;
 use Identity\Infrastructure\Authorization\MembershipPermissionLayer;
 use Identity\Infrastructure\Authorization\MembershipPermissionReader;
 use Identity\Infrastructure\Erasure\IdentityErasureHandler;
+use Identity\Infrastructure\StudentAgeReader as EloquentStudentAgeReader;
 use Illuminate\Support\ServiceProvider;
 use Platform\Contracts\AccountRetentionClock;
 use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\SettingsScopeRegistrar;
 
-// Contracts is the only public module surface. Actions are external entry points;
-// Services are internal. Use the Action and Service suffixes respectively.
+// Contracts is the only public module surface. Neighbor modules depend on Contracts,
+// not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
 final class IdentityServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->scoped(abstract: Contracts\PlatformModerationReader::class, concrete: Infrastructure\Authorization\DenyByDefaultPlatformModerationReader::class);
         $this->app->scoped(AccountRetentionClock::class, AccountRetentionClockReader::class);
         $this->app->bind(abstract: ParentRelationshipReader::class, concrete: Infrastructure\ParentRelationshipReader::class);
         $this->app->bind(abstract: AccountReader::class, concrete: AccountEloquentReader::class);
+        $this->app->bind(abstract: StudentAgeReader::class, concrete: EloquentStudentAgeReader::class);
         $this->app->scoped(abstract: ConsentWriteAuthorizer::class, concrete: ParentOrEligibleStudentConsentAuthorizer::class);
         $this->app->scoped(abstract: ConsentService::class, concrete: AppendOnlyConsentService::class);
         $this->app->scoped(abstract: SchoolContextResolver::class, concrete: ExplicitSchoolContextResolver::class);

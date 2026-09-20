@@ -8,6 +8,7 @@ use Billing\Contracts\CreditLedgerQuery;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Artisan;
 use Platform\Contracts\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\SetDefinition;
@@ -50,6 +51,12 @@ it('forbids foreign table references outside Application/Sources', function (): 
     $forbidden = shell_exec("grep -rn \"jrn_marks\\|jrn_attendance\\|bil_\\|mod_reports\\|pub_enrollment_requests\" {$root} --include='*.php' | grep -v Application/Sources/ | wc -l");
 
     expect(trim((string) $forbidden))->toBe('0');
+});
+
+it('exposes analytics:school-daily alongside explicit backfill command', function (): void {
+    $commands = array_keys(Artisan::all());
+
+    expect($commands)->toContain('analytics:school-daily', 'analytics:school-daily-backfill');
 });
 
 it('routes billing burn rate only through BillingSource adapter', function (): void {

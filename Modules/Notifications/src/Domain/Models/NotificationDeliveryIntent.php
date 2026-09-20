@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Notifications\Domain\Models;
 
-use DateTimeImmutable;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
-use Notifications\Domain\Enums\NotificationCategory;
-use Notifications\Domain\Enums\NotificationChannel;
+use Notifications\Contracts\NotificationCategory;
+use Notifications\Contracts\NotificationChannel;
 use Platform\Contracts\PersonalData;
 use Platform\Domain\Models\BelongsToSchool;
 
@@ -17,19 +17,27 @@ use Platform\Domain\Models\BelongsToSchool;
  * @property string $id
  * @property string $recipient_id
  * @property string|null $notification_id
- * @property DateTimeImmutable|null $notification_created_at
+ * @property CarbonImmutable|null $notification_created_at
  * @property string|null $school_id
+ * @property string $school_key
  * @property NotificationChannel $channel
  * @property string|null $parent_visibility
  * @property string|null $visibility_entity_id
- * @property DateTimeImmutable $window_starts_at
- * @property DateTimeImmutable $window_ends_at
+ * @property CarbonImmutable $window_starts_at
+ * @property CarbonImmutable $window_ends_at
+ * @property CarbonImmutable $due_at
  * @property string $kind
  * @property string $dedup_key
  * @property NotificationCategory|null $category
  * @property array<string, mixed> $payload
  * @property string $status
  * @property int $attempts
+ * @property CarbonImmutable|null $claimed_at
+ * @property string|null $claim_token
+ * @property CarbonImmutable|null $delivered_at
+ * @property string|null $driver_ack
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
  */
 #[PersonalData(subject: 'recipient_id')]
 #[Table(name: 'notification_delivery_intents')]

@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Identity\Domain\Models\User;
-use Messenger\Http\Middleware\BlockPackageRoutes;
 use Messenger\Infrastructure\Chatom\SchoolMessengerPanel;
+use Messenger\Presentation\Http\Middleware\BlockPackageRoutes;
 
 $memberSendGrants = [
     'send_message',

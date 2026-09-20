@@ -8,8 +8,8 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Notifications\Application\Digest\DigestJob;
 use Notifications\Contracts\NotificationBus;
+use Notifications\Contracts\NotificationCategory;
 use Notifications\Contracts\NotificationData;
-use Notifications\Domain\Enums\NotificationCategory;
 
 $root = dirname(__DIR__, 4);
 require $root.'/tests/bootstrap.php';

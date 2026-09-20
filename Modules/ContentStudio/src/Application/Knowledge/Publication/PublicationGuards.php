@@ -11,7 +11,10 @@ final readonly class PublicationGuards
 {
     public function __construct(private LegalPublicationGate $legalGate) {}
 
-    /** @param array<string, mixed> $snapshot @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $snapshot
+     * @param  array<string, mixed>  $payload
+     */
     public function canPublish(array $snapshot, array $payload): bool
     {
         /** @var KbEntry|null $entry */
@@ -20,7 +23,8 @@ final readonly class PublicationGuards
             return false;
         }
 
-        if (! $this->legalGate->isCleared($entry)->cleared) {
+        $entryId = $entry->getKey();
+        if (! is_string($entryId) || ! $this->legalGate->isCleared(kbEntryId: $entryId)->cleared) {
             return false;
         }
 

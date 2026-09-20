@@ -7,6 +7,7 @@ namespace ContentStudio\Infrastructure\StateMachine;
 use ContentStudio\Application\Knowledge\Legal\KbSourceLegalPolicy;
 use ContentStudio\Domain\Knowledge\Enums\KbLegalStatus;
 use Platform\Contracts\NamedTransition;
+use Platform\Domain\Models\ModelSnapshot;
 
 final readonly class KbSourceLegalMachine
 {
@@ -14,7 +15,8 @@ final readonly class KbSourceLegalMachine
     public function transitions(): array
     {
         $policy = fn (): KbSourceLegalPolicy => app(KbSourceLegalPolicy::class);
-        $noop = static fn (array $snapshot, array $payload): null => null;
+        $snapshot = static fn (array $data): array => ModelSnapshot::assertStringKeys($data);
+        $noop = static fn (array $snapshotData, array $payload): null => null;
 
         return [
             new NamedTransition(
@@ -22,7 +24,11 @@ final readonly class KbSourceLegalMachine
                 from: [KbLegalStatus::Unreviewed->value],
                 to: KbLegalStatus::LegalReviewPending->value,
                 guard: static fn (): bool => true,
-                policy: static fn (?string $actorId, array $snapshot, array $payload): bool => $policy()->submit($actorId, $snapshot, $payload),
+                policy: static fn (?string $actorId, array $snapshotData, array $payload): bool => $policy()->submit(
+                    $actorId,
+                    $snapshot($snapshotData),
+                    $snapshot($payload),
+                ),
                 action: $noop,
             ),
             new NamedTransition(
@@ -30,7 +36,11 @@ final readonly class KbSourceLegalMachine
                 from: [KbLegalStatus::LegalReviewPending->value],
                 to: KbLegalStatus::Approved->value,
                 guard: static fn (): bool => true,
-                policy: static fn (?string $actorId, array $snapshot, array $payload): bool => $policy()->approve($actorId, $snapshot, $payload),
+                policy: static fn (?string $actorId, array $snapshotData, array $payload): bool => $policy()->approve(
+                    $actorId,
+                    $snapshot($snapshotData),
+                    $snapshot($payload),
+                ),
                 action: $noop,
             ),
             new NamedTransition(
@@ -38,7 +48,11 @@ final readonly class KbSourceLegalMachine
                 from: [KbLegalStatus::LegalReviewPending->value],
                 to: KbLegalStatus::Rejected->value,
                 guard: static fn (): bool => true,
-                policy: static fn (?string $actorId, array $snapshot, array $payload): bool => $policy()->reject($actorId, $snapshot, $payload),
+                policy: static fn (?string $actorId, array $snapshotData, array $payload): bool => $policy()->reject(
+                    $actorId,
+                    $snapshot($snapshotData),
+                    $snapshot($payload),
+                ),
                 action: $noop,
             ),
             new NamedTransition(
@@ -46,7 +60,11 @@ final readonly class KbSourceLegalMachine
                 from: [KbLegalStatus::Approved->value, KbLegalStatus::Rejected->value],
                 to: KbLegalStatus::LegalReviewPending->value,
                 guard: static fn (): bool => true,
-                policy: static fn (?string $actorId, array $snapshot, array $payload): bool => $policy()->reopen($actorId, $snapshot, $payload),
+                policy: static fn (?string $actorId, array $snapshotData, array $payload): bool => $policy()->reopen(
+                    $actorId,
+                    $snapshot($snapshotData),
+                    $snapshot($payload),
+                ),
                 action: $noop,
             ),
         ];

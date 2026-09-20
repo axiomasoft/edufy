@@ -1,0 +1,13 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Identity\Contracts;
+
+interface StudentAgeReader
+{
+    /** null means that age cannot be established safely. */
+    public function isMinor(string $studentId): ?bool;
+
+    public function ageBand(string $userId): AgeBand;
+}

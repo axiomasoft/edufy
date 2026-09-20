@@ -9,13 +9,13 @@ use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Journal\Contracts\ParentVisibility;
-use Notifications\Application\NotifyAction;
+use Notifications\Application\Notify;
 use Notifications\Application\RecipientSettings;
-use Notifications\Application\ResolvePreferencesAction;
+use Notifications\Application\ResolvePreferences;
 use Notifications\Contracts\ChannelDriver;
+use Notifications\Contracts\NotificationCategory;
+use Notifications\Contracts\NotificationChannel;
 use Notifications\Contracts\NotificationDeliveryData;
-use Notifications\Domain\Enums\NotificationCategory;
-use Notifications\Domain\Enums\NotificationChannel;
 use Notifications\Domain\Models\Notification;
 use Notifications\Domain\Models\NotificationDeliveryIntent;
 use Notifications\Domain\Models\NotificationPreference;
@@ -254,10 +254,10 @@ function notificationDriver(NotificationChannel $channel, array &$delivered): Ch
 }
 
 /** @param array<string, ChannelDriver> $drivers */
-function notificationAction(TenantContext $tenant, SettingsPort $settings, AuditPort $audit, array $drivers): NotifyAction
+function notificationAction(TenantContext $tenant, SettingsPort $settings, AuditPort $audit, array $drivers): Notify
 {
-    return new NotifyAction(
-        preferences: new ResolvePreferencesAction,
+    return new Notify(
+        preferences: new ResolvePreferences,
         allowlist: new ChannelAllowlist(settings: $settings),
         tenant: $tenant,
         audit: $audit,

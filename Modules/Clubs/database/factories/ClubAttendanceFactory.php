@@ -11,5 +11,9 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 final class ClubAttendanceFactory extends Factory
 {
     protected $model = ClubAttendance::class;
-    public function definition(): array { return ['status' => 'present']; }
+
+    public function definition(): array
+    {
+        return ['status' => 'present'];
+    }
 }

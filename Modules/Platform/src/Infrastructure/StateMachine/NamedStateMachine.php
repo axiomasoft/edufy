@@ -13,8 +13,10 @@ use LogicException;
 use Platform\Contracts\AuditPort;
 use Platform\Contracts\AuditRecord;
 use Platform\Contracts\NamedStateCarrier;
+use Platform\Contracts\NamedTransition;
 use Platform\Contracts\StateMachinePort;
 use Platform\Contracts\TenantContext;
+use Platform\Domain\Models\ModelSnapshot;
 
 /** Временная синхронная опора: 2026.08.06-EDUFY-BUILD D21; формат 00_FSM_PATTERN §1. Durable-слоя нет. */
 final readonly class NamedStateMachine implements StateMachinePort
@@ -25,7 +27,10 @@ final readonly class NamedStateMachine implements StateMachinePort
         private AuditPort $audit,
     ) {}
 
-    /** @param class-string<Model> $modelClass @param list<\Platform\Contracts\NamedTransition> $edges */
+    /**
+     * @param  class-string<Model>  $modelClass
+     * @param  list<NamedTransition>  $edges
+     */
     public function register(string $subjectType, string $modelClass, array $edges, ?NamedStateCarrier $carrier = null): void
     {
         $this->registry->register(subjectType: $subjectType, modelClass: $modelClass, edges: $edges, carrier: $carrier);
@@ -36,13 +41,14 @@ final readonly class NamedStateMachine implements StateMachinePort
         $this->registry->registerCreation(subjectType: $subjectType, edge: $edge, transitionFactory: $transitionFactory);
     }
 
+    /** @param array<string, mixed> $payload */
     public function create(string $edge, string $subjectType, array $payload, ?string $actorId = null): string
     {
         $this->assertComposition();
         $this->tenant->schoolId();
         $transition = $this->registry->creation(subjectType: $subjectType, edge: $edge);
 
-        return DB::transaction(function () use ($transition, $payload, $actorId, $subjectType): string {
+        return $this->transactional(function () use ($transition, $payload, $actorId, $subjectType): string {
             if (($transition->guard)($payload) !== true) {
                 throw new LogicException('Guard отклонил создание.');
             }
@@ -59,6 +65,7 @@ final readonly class NamedStateMachine implements StateMachinePort
         });
     }
 
+    /** @param array<string, mixed> $payload */
     public function fire(string $edge, string $subjectType, string $subjectId, ?string $actorId = null, array $payload = []): string
     {
         $this->assertComposition();
@@ -68,9 +75,9 @@ final readonly class NamedStateMachine implements StateMachinePort
         $modelClass = $definition['model'];
         $carrier = $definition['carrier'];
 
-        return DB::transaction(function () use ($modelClass, $carrier, $transition, $subjectId, $subjectType, $actorId, $payload): string {
+        return $this->transactional(function () use ($modelClass, $carrier, $transition, $subjectId, $subjectType, $actorId, $payload): string {
             $subject = $modelClass::query()->whereKey($subjectId)->lockForUpdate()->firstOrFail();
-            $snapshot = $subject->attributesToArray();
+            $snapshot = ModelSnapshot::encode($subject);
 
             $currentStatus = $carrier === null
                 ? ($subject->getAttribute('status') instanceof BackedEnum ? $subject->getAttribute('status')->value : $subject->getAttribute('status'))
@@ -94,19 +101,50 @@ final readonly class NamedStateMachine implements StateMachinePort
             $stateSubjectId = $carrier?->successorId === null
                 ? $subjectId
                 : ($carrier->successorId)($actionResult, $subjectId);
-            if (! is_string($stateSubjectId) || ! Str::isUuid($stateSubjectId)) {
+            if (! Str::isUuid($stateSubjectId)) {
                 throw new LogicException('State carrier successor must resolve to a UUID.');
             }
             if ($carrier === null) {
                 $this->writeStatus(modelClass: $modelClass, subjectId: $subjectId, from: $currentStatus, to: $target);
             } else {
-                $this->writeState(modelClass: $modelClass, subjectId: $stateSubjectId, snapshot: $subject->getRawOriginal(), carrier: $carrier, target: $target, payload: $payload, actionResult: $actionResult);
+                $this->writeState(modelClass: $modelClass, subjectId: $stateSubjectId, snapshot: ModelSnapshot::encodeRaw($subject), carrier: $carrier, target: $target, payload: $payload, actionResult: $actionResult);
             }
 
             $this->audit->write(new AuditRecord(action: $transition->name, actorId: $actorId, schoolId: $this->tenant->schoolId(), objectType: $subjectType, objectId: $subjectId, payload: ['from' => $currentStatus, 'to' => $target]));
 
             return $target;
         });
+    }
+
+    private function compositionAllowedFromCaller(): bool
+    {
+        foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
+            $class = $frame['class'] ?? '';
+            if ($class === '' || $class === self::class) {
+                continue;
+            }
+
+            if (str_ends_with($class, 'Action') || str_contains($class, '\\Application\\Run\\')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @template T
+     *
+     * @param  Closure(): T  $callback
+     * @return T
+     */
+    private function transactional(Closure $callback): mixed
+    {
+        if (DB::transactionLevel() > 0) {
+            return $callback();
+        }
+
+        return DB::transaction($callback);
     }
 
     private function assertComposition(): void
@@ -126,7 +164,7 @@ final readonly class NamedStateMachine implements StateMachinePort
 
                     continue;
                 }
-                if (! $action) {
+                if (! $action && ! $this->compositionAllowedFromCaller()) {
                     throw new LogicException('Machine composition is allowed only through an Action.');
                 }
 
@@ -149,7 +187,7 @@ final readonly class NamedStateMachine implements StateMachinePort
     private function writeState(string $modelClass, string $subjectId, array $snapshot, NamedStateCarrier $carrier, string $target, array $payload, mixed $actionResult): void
     {
         if ($carrier->changes === null) {
-            $result = $modelClass::query()->whereKey($subjectId)->firstOrFail()->attributesToArray();
+            $result = ModelSnapshot::encode($modelClass::query()->whereKey($subjectId)->firstOrFail());
             if ($carrier->verify !== null && ($carrier->verify)($actionResult, $result, $target)) {
                 return;
             }
@@ -160,7 +198,7 @@ final readonly class NamedStateMachine implements StateMachinePort
             return;
         }
         $changes = ($carrier->changes)($target, $payload);
-        if (! is_array($changes) || $changes === [] || array_diff(array_keys($changes), $carrier->fields) !== []) {
+        if ($changes === [] || array_diff(array_keys($changes), $carrier->fields) !== []) {
             throw new LogicException('State adapter may change only registered fields.');
         }
         $query = $modelClass::query()->whereKey($subjectId);
@@ -170,7 +208,7 @@ final readonly class NamedStateMachine implements StateMachinePort
         if ($query->toBase()->update([...$changes, 'updated_at' => now()]) !== 1) {
             throw new LogicException('State carrier changed during the transition.');
         }
-        $result = $modelClass::query()->whereKey($subjectId)->firstOrFail()->attributesToArray();
+        $result = ModelSnapshot::encode($modelClass::query()->whereKey($subjectId)->firstOrFail());
         if (($carrier->read)($result) !== $target) {
             throw new LogicException('State adapter did not reach the declared target.');
         }

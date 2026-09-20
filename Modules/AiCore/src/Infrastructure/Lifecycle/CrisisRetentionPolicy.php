@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AiCore\Infrastructure\Lifecycle;
+
+use AiCore\Domain\Models\AiCrisisEvent;
+use Carbon\CarbonImmutable;
+use Platform\Contracts\RetentionDays;
+use Platform\Contracts\RetentionPolicy;
+use Platform\Contracts\RetentionResult;
+use Platform\Infrastructure\Lifecycle\Concerns\PurgesRowsByRetentionDays;
+
+final readonly class CrisisRetentionPolicy implements RetentionPolicy
+{
+    use PurgesRowsByRetentionDays;
+
+    public function __construct(private RetentionDays $retention) {}
+
+    public function model(): string
+    {
+        return AiCrisisEvent::class;
+    }
+
+    public function mechanism(): string
+    {
+        return 'delete';
+    }
+
+    public function settingKey(): string
+    {
+        return 'privacy.crisis_event_retention_years';
+    }
+
+    public function guards(): array
+    {
+        return ['effective_retention', 'crisis_retention_floor'];
+    }
+
+    public function purge(CarbonImmutable $at): RetentionResult
+    {
+        $years = $this->retention->days(key: $this->settingKey());
+
+        return $this->purgeRows(
+            modelClass: AiCrisisEvent::class,
+            days: $years * 365,
+            at: $at,
+            timestampColumn: 'detected_at',
+        );
+    }
+}

@@ -67,6 +67,28 @@ final class EventRegistryIntegrityTest extends TestCase
         self::assertCount(21, $modules);
     }
 
+    public function test_aicore_task_completed_routes_to_analytics_digest_subscriber(): void
+    {
+        $path = base_path('Modules/AiCore/resources/events-registry.json');
+        $document = json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
+        $completed = null;
+        foreach ($document['events'] as $event) {
+            if (($event['name'] ?? null) === 'aicore.task.completed') {
+                $completed = $event;
+                break;
+            }
+        }
+        self::assertNotNull($completed);
+        self::assertContains('analytics.digest_project', $completed['subscribers'] ?? []);
+
+        $analyticsPath = base_path('Modules/Analytics/resources/events-registry.json');
+        $analytics = json_decode(file_get_contents($analyticsPath), true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame(
+            'Analytics\\Application\\Digest\\DigestSubscriber',
+            $analytics['handlers']['analytics.digest_project'] ?? null,
+        );
+    }
+
     private function declarationsAt(string $reference): array
     {
         $tree = new Process(['git', '-c', 'safe.directory='.base_path(), 'ls-tree', '-r', '--name-only', $reference, 'Modules'], base_path());

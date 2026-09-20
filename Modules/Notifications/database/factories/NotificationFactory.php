@@ -6,7 +6,7 @@ namespace Notifications\Database\Factories;
 
 use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Notifications\Domain\Enums\NotificationCategory;
+use Notifications\Contracts\NotificationCategory;
 use Notifications\Domain\Models\Notification;
 use SchoolOrg\Domain\Models\School;
 

@@ -26,7 +26,11 @@ final readonly class RetryGenerationJob
     public function execute(string $jobId, string $schoolId, array $scopeIds, ?string $actorId = null): VidGenerationJob
     {
         $previous = VidGenerationJob::query()->whereKey($jobId)->firstOrFail();
-        $maxAttempts = (int) $this->settings->resolve(key: 'content.max_job_attempts', scopeIds: $scopeIds);
+        $maxAttemptsValue = $this->settings->resolve(key: 'content.max_job_attempts', scopeIds: $scopeIds);
+        if (! is_int($maxAttemptsValue) && (! is_string($maxAttemptsValue) || ! ctype_digit($maxAttemptsValue))) {
+            throw new LogicException('Maximum job attempts must be an integer.');
+        }
+        $maxAttempts = (int) $maxAttemptsValue;
         $nextAttempt = $previous->attempt + 1;
 
         if ($nextAttempt > $maxAttempts) {

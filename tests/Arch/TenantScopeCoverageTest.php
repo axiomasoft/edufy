@@ -1,5 +1,7 @@
 <?php
 
+use Government\Domain\Models\GovMinistrySchoolStatsDaily;
+use Government\Domain\Models\GovSchoolContingentSnapshot;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -12,6 +14,11 @@ uses(RefreshDatabase::class);
 
 it('requires a scoped model for every physical root table carrying school_id', function (): void {
     $userLevelExceptions = [NotificationPreference::class];
+    /** @var list<class-string<Model>> */
+    $referenceSchoolIdExceptions = [
+        GovMinistrySchoolStatsDaily::class,
+        GovSchoolContingentSnapshot::class,
+    ];
     $tables = DB::select(<<<'SQL'
         SELECT DISTINCT c.table_name
         FROM information_schema.columns c
@@ -22,24 +29,24 @@ it('requires a scoped model for every physical root table carrying school_id', f
         SQL);
     $models = [];
 
-    foreach (glob(base_path('Modules/*/src/Domain/Models')) as $directory) {
-        $module = basename(dirname($directory, 3));
-
-        foreach (File::allFiles($directory) as $file) {
-            if ($file->getExtension() !== 'php') {
-                continue;
-            }
-
-            $relative = substr($file->getPathname(), strlen($directory) + 1, -4);
-            $class = $module.'\\Domain\\Models\\'.str_replace('/', '\\', $relative);
-
-            if (! class_exists($class) || ! is_subclass_of($class, Model::class) || (new ReflectionClass($class))->isAbstract()) {
-                continue;
-            }
-
-            $model = new $class;
-            $models[$model->getTable()][] = $model;
+    foreach (File::allFiles(base_path('Modules')) as $file) {
+        if ($file->getExtension() !== 'php' || ! str_contains($file->getPathname(), '/src/Domain/')) {
+            continue;
         }
+
+        $source = file_get_contents($file->getPathname());
+        if (! is_string($source) || ! preg_match('/namespace\s+([^;]+);/', $source, $namespace)) {
+            continue;
+        }
+
+        $class = $namespace[1].'\\'.$file->getBasename('.php');
+
+        if (! class_exists($class) || ! is_subclass_of($class, Model::class) || (new ReflectionClass($class))->isAbstract()) {
+            continue;
+        }
+
+        $model = new $class;
+        $models[$model->getTable()][] = $model;
     }
 
     expect($tables)->not->toBeEmpty();
@@ -48,6 +55,12 @@ it('requires a scoped model for every physical root table carrying school_id', f
         expect($models[$table->table_name] ?? [])->not->toBeEmpty("{$table->table_name}: нет модели");
 
         foreach ($models[$table->table_name] ?? [] as $model) {
+            if (in_array($model::class, $referenceSchoolIdExceptions, true)) {
+                $this->assertArrayNotHasKey(BelongsToSchoolScope::class, $model->getGlobalScopes(), $model::class.' must not treat school_id as tenancy');
+
+                continue;
+            }
+
             $this->assertArrayHasKey(BelongsToSchoolScope::class, $model->getGlobalScopes(), $model::class.' не применяет tenancy scope');
         }
     }

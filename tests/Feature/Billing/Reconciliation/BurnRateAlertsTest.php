@@ -1,0 +1,104 @@
+<?php
+
+declare(strict_types=1);
+
+use Billing\Contracts\CreditLedger;
+use Billing\Domain\Models\CreditAccount;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
+use Platform\Contracts\TenantContext;
+use Platform\Domain\Models\DomainEventOutbox;
+use SchoolOrg\Domain\Models\School;
+
+require_once __DIR__.'/../Ledger/support.php';
+
+uses(RefreshDatabase::class)->group('BillingReconciliation');
+
+beforeEach(function (): void {
+    seedBillingLedger();
+    Cache::flush();
+});
+
+afterEach(function (): void {
+    app(TenantContext::class)->clear();
+});
+
+describe('Billing burn-rate alerts', function (): void {
+    it('fires each burn threshold once per period', function (): void {
+        $account = ledgerAccount(balance: '0.0000');
+        $periodKey = now()->format('Y-m');
+
+        app(TenantContext::class)->runPlatform(function () use ($account, $periodKey): void {
+            $ledger = app(CreditLedger::class);
+            $ledger->grant(accountId: $account->id, amount: '100.0000', periodKey: $periodKey);
+            $ledger->consume(
+                accountId: $account->id,
+                amount: '76.0000',
+                referenceType: 'probe',
+                referenceId: (string) Str::uuid7(),
+            );
+            $ledger->consume(
+                accountId: $account->id,
+                amount: '14.0000',
+                referenceType: 'probe',
+                referenceId: (string) Str::uuid7(),
+            );
+            $ledger->consume(
+                accountId: $account->id,
+                amount: '10.0000',
+                referenceType: 'probe',
+                referenceId: (string) Str::uuid7(),
+            );
+
+            $events = DomainEventOutbox::query()->where('name', 'billing.burn.threshold')->get();
+            $thresholds = $events->map(fn ($row) => $row->payload['threshold_percent'] ?? null)->all();
+
+            expect($thresholds)->toContain(75, 90, 100)
+                ->and($events->where('payload.threshold_percent', 75)->count())->toBe(1)
+                ->and($events->where('payload.threshold_percent', 90)->count())->toBe(1)
+                ->and($events->where('payload.threshold_percent', 100)->count())->toBe(1);
+
+            $ledger->consume(
+                accountId: $account->id,
+                amount: '0.0100',
+                referenceType: 'probe',
+                referenceId: (string) Str::uuid7(),
+            );
+
+            expect(DomainEventOutbox::query()->where('name', 'billing.burn.threshold')->count())->toBe(3);
+        });
+    });
+
+    it('fires low-balance alerts only once until balance recovers', function (): void {
+        $account = app(TenantContext::class)->runPlatform(function (): CreditAccount {
+            $school = School::factory()->create();
+
+            return CreditAccount::factory()->create([
+                'holder_type' => $school->getMorphClass(),
+                'holder_id' => $school->id,
+                'balance' => '0.0000',
+                'low_balance_threshold' => '20.0000',
+            ]);
+        });
+
+        app(TenantContext::class)->runPlatform(function () use ($account): void {
+            $ledger = app(CreditLedger::class);
+            $ledger->grant(accountId: $account->id, amount: '30.0000', periodKey: now()->format('Y-m'));
+            $ledger->consume(
+                accountId: $account->id,
+                amount: '15.0000',
+                referenceType: 'probe',
+                referenceId: (string) Str::uuid7(),
+            );
+            $ledger->consume(
+                accountId: $account->id,
+                amount: '10.0000',
+                referenceType: 'probe',
+                referenceId: (string) Str::uuid7(),
+            );
+
+            expect(DomainEventOutbox::query()->where('name', 'billing.balance.low')->count())->toBe(1);
+        });
+    });
+});

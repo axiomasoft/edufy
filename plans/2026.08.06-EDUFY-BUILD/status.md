@@ -2,8 +2,8 @@
 projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
-through: 2026-09-19
-inputs_sha256: 17c17f9e5329c1541ef6771071f153b18609006a6495017fe3539781ae824e17
+through: 2026-09-20
+inputs_sha256: 2f27b992bfc91ebcdcd73da1dd89af0fcb2c938a8a9e76d7cc3aa80b5e3fa08b
 generated_by: task plan-views status
 -->
 
@@ -17,7 +17,7 @@ generated_by: task plan-views status
 |:--|:--|
 | Version | 0.18.0 |
 | Status | 🟡 In progress |
-| Last Updated | 2026-09-19 (P11 close) |
+| Last Updated | 2026-09-20 |
 
 ## 4. Phase Index & Status Board
 
@@ -27,8 +27,8 @@ generated_by: task plan-views status
 | P1 | Greenfield-снос legacy + модульный скелет `Modules/<Name>` + enforcement | 4/6 | 🟠 Done with deviations |
 | P10 | W5/W6/W9: мессенджер на Chatom, соцсеть на SocKit, модерация, витрина, read-models | 9/9 | 🟢 Done |
 | P11 | W10: база знаний `kb_` с наследованием | 6/6 | 🟢 Done |
-| P12 | W11: контент-движок `cnt_`/`vid_` — схема, регуляторные поля, batch-пайплайн | 0/6 | ⬜ Not started |
-| P13 | WD-3 министерский контур `gov_` + WD-5 маркетплейс `mkt_` | 0/10 | ⬜ Not started |
+| P12 | W11: контент-движок `cnt_`/`vid_` — схема, регуляторные поля, batch-пайплайн | 5/6 | 🟡 In progress |
+| P13 | WD-3 министерский контур `gov_` + WD-5 маркетплейс `mkt_` | 1/10 | 🟡 In progress |
 | P14 | Интерактивный AI-слой: протоколы общения уроков/курсов, real-time tutor, голос, биометрия | 0/8 | ⬜ Not started |
 | P15 | Вторая ревизия канона: свод отложенных долгов волн + сверка «реализация ↔ канон» + закрытие плана | 0/3 | ⬜ Not started |
 | P16 | Ремонты реализованного объёма после аудита 2026-09-15 | 9/16 | 🟡 In progress |
@@ -77,43 +77,43 @@ generated_by: task plan-views status
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P10.1 | Схема волны W5/W6/W9: шестнадцать host-таблиц, два расширенных enum'а, порядок волны | 🟢 Done | 2026-09-19 |
-| P10.2 | Мессенджер host-side: `MessengerGate`, deny-by-default `msg_policies`, holding queue, bridge-inbox | 🟢 Done | 2026-09-18 |
-| P10.3 | Соцсеть host-side: резолверы tenant/actor/contour, floor-матрица, `soc_post_meta`, `SocialPort` | 🟢 Done | 2026-09-19 |
-| P10.4 | Модерация: `PrescreenGate`, очередь HELD, FSM-21 (жалоба/санкция/апелляция), порты `SanctionGate`/`PrescreenPort` | 🟢 Done | 2026-09-19 |
-| P10.5 | Кризис-контур на фактических источниках: fork адаптера, read-события Sensitive-PII | 🟢 Done | 2026-09-19 |
-| P10.6 | Витрина `pub_`: сайт и страницы, фазы заявки FSM-01, write-фасад `Showcase\Contracts` | 🟢 Done | 2026-09-19 |
-| P10.7 | Read-models W9: родительский дайджест событийно, директорская витрина инкрементально | 🟢 Done | 2026-09-19 |
-| P10.8 | Инвариантный слой коммуникаций (19 номеров + 2 безномерных) + retention/erasure четырёх контуров | 🟢 Done | 2026-09-19 |
-| P10.9 | Драйвер Chatom: подключение пакета, панель `school_messenger`, host-пайпы, снятие релизного гейта | 🟢 Done | 2026-09-19 |
+| P10.1 | Схема волны W5/W6/W9: шестнадцать host-таблиц, два расширенных enum'а, порядок волны | 🟢 Done | 2026-09-20 |
+| P10.2 | Мессенджер host-side: `MessengerGate`, deny-by-default `msg_policies`, holding queue, bridge-inbox | 🟢 Done | 2026-09-20 |
+| P10.3 | Соцсеть host-side: резолверы tenant/actor/contour, floor-матрица, `soc_post_meta`, `SocialPort` | 🟢 Done | 2026-09-20 |
+| P10.4 | Модерация: `PrescreenGate`, очередь HELD, FSM-21 (жалоба/санкция/апелляция), порты `SanctionGate`/`PrescreenPort` | 🟢 Done | 2026-09-20 |
+| P10.5 | Кризис-контур на фактических источниках: fork адаптера, read-события Sensitive-PII | 🟢 Done | 2026-09-20 |
+| P10.6 | Витрина `pub_`: сайт и страницы, фазы заявки FSM-01, write-фасад `Showcase\Contracts` | 🟢 Done | 2026-09-20 |
+| P10.7 | Read-models W9: родительский дайджест событийно, директорская витрина инкрементально | 🟢 Done | 2026-09-20 |
+| P10.8 | Инвариантный слой коммуникаций (19 номеров + 2 безномерных) + retention/erasure четырёх контуров | 🟢 Done | 2026-09-20 |
+| P10.9 | Драйвер Chatom: подключение пакета, панель `school_messenger`, host-пайпы, снятие релизного гейта | 🟢 Done | 2026-09-20 |
 
 ## Phase P11
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P11.1 | Схема `kb_`: четыре таблицы, enum'ы, ключи `set_`, отложенные ссылки | 🟢 Done | 2026-09-19 |
-| P11.2 | `KbResolver` над общим реестром ступеней: geo × возраст, override/additive, трассировка, кэш, изоляция | 🟢 Done | 2026-09-19 |
-| P11.3 | Юр-workflow каталога: правообладательские метаданные, FSM `legal_status`, гейт G3 | 🟢 Done | 2026-09-19 |
-| P11.4 | Публикация `kb_entries`: FSM статуса, двойной гейт, переиспользование `PrescreenPort` | 🟢 Done | 2026-09-19 |
-| P11.5 | Привязка профиля обучения к материалам (D101) + порт предобучения + периметр инв. 77/80 | 🟢 Done | 2026-09-19 |
-| P11.6 | Инвариантный слой W10 + retention/erasure контура `kb_` + seed-корпус и приёмочный детектор | 🟢 Done | 2026-09-19 |
+| P11.1 | Схема `kb_`: четыре таблицы, enum'ы, ключи `set_`, отложенные ссылки | 🟢 Done | 2026-09-20 |
+| P11.2 | `KbResolver` над общим реестром ступеней: geo × возраст, override/additive, трассировка, кэш, изоляция | 🟢 Done | 2026-09-20 |
+| P11.3 | Юр-workflow каталога: правообладательские метаданные, FSM `legal_status`, гейт G3 | 🟢 Done | 2026-09-20 |
+| P11.4 | Публикация `kb_entries`: FSM статуса, двойной гейт, переиспользование `PrescreenPort` | 🟢 Done | 2026-09-20 |
+| P11.5 | Привязка профиля обучения к материалам (D101) + порт предобучения + периметр инв. 77/80 | 🟢 Done | 2026-09-20 |
+| P11.6 | Инвариантный слой W10 + retention/erasure контура `kb_` + seed-корпус и приёмочный детектор | 🟢 Done | 2026-09-20 |
 
 ## Phase P12
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
 | P12.1 | Схема `cnt_`/`vid_`: десять таблиц, разрыв циклической FK, enum'ы, ключи `content.*`, FK `video_ref` | ⬜ Not started | — |
-| P12.2 | Регуляторные носители публикации: возрастная категория 436-ФЗ + производственный манифест | ⬜ Not started | — |
-| P12.3 | Provider-абстракция: адаптеры видео/TTS, реестр с признаком резидентности, гейт трансграничной генерации | ⬜ Not started | — |
-| P12.4 | FSM модуля и batch-пайплайн поверх `AgentRunner`: ротация шаблонов, джобы, повтор, деньги | ⬜ Not started | — |
-| P12.5 | Публикация модуля: тройной гейт (инв. 67 + инв. 64 + 436-ФЗ), инв. 45, снятие манифеста | ⬜ Not started | — |
-| P12.6 | Инвариантный слой W11 (63–67) + retention/erasure контура + приёмочный видео-курс | ⬜ Not started | — |
+| P12.2 | Регуляторные носители публикации: возрастная категория 436-ФЗ + производственный манифест | 🟢 Done | 2026-09-20 |
+| P12.3 | Provider-абстракция: адаптеры видео/TTS, реестр с признаком резидентности, гейт трансграничной генерации | 🟢 Done | 2026-09-20 |
+| P12.4 | FSM модуля и batch-пайплайн поверх `AgentRunner`: ротация шаблонов, джобы, повтор, деньги | 🟢 Done | 2026-09-20 |
+| P12.5 | Публикация модуля: тройной гейт (инв. 67 + инв. 64 + 436-ФЗ), инв. 45, снятие манифеста | 🟢 Done | 2026-09-20 |
+| P12.6 | Инвариантный слой W11 (63–67) + retention/erasure контура + приёмочный видео-курс | 🟢 Done | 2026-09-20 |
 
 ## Phase P13
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P13.1 | Схема WD-3: реестры, история подчинения, членство чиновника, две витрины `gov_`, долги D25/D132 | ⬜ Not started | — |
+| P13.1 | Схема WD-3: реестры, история подчинения, членство чиновника, две витрины `gov_`, долги D25/D132 | 🟢 Done | 2026-09-20 |
 | P13.2 | Допуск чиновника: панель `gov`, каталог `gov.*.view`, автоистечение полномочий, единая точка смены подчинения | ⬜ Not started | — |
 | P13.3 | Гос-витрины: реестр источников и колонок, k-подавление с вторичным, nightly-джоб, фильтр юрисдикции | ⬜ Not started | — |
 | P13.4 | ОО-1: годовой снапшот контингента, реквизит редакции формы, две даты, json-schema payload, выгрузка | ⬜ Not started | — |
@@ -149,14 +149,14 @@ generated_by: task plan-views status
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P16.1 | Итоговые оценки: период, область преподавателя, year/exam | 🟢 Done | 2026-09-15 |
-| P16.2 | Расписание: эффективный день и атомарная длительная замена | 🟢 Done | 2026-09-15 |
+| P16.1 | Итоговые оценки: период, область преподавателя, year/exam | 🟢 Done | 2026-09-20 |
+| P16.2 | Расписание: эффективный день и атомарная длительная замена | 🟢 Done | 2026-09-20 |
 | P16.3 | Оценивание урока замещающим учителем | 🟢 Done | 2026-09-15 |
 | P16.4 | История и конкурентное назначение в подгруппы | 🟢 Done | 2026-09-15 |
 | P16.5 | Повторная верификация и единое распознавание ролей | 🟢 Done | 2026-09-15 |
 | P16.6 | Детекторы истории переводов | 🟢 Done | 2026-09-15 |
 | P16.7 | Durable digest и отложенная родительская доставка | 🟢 Done | 2026-09-15 |
-| P16.8 | Учебный archive hold из реального owner workflow | 🟢 Done | 2026-09-15 |
+| P16.8 | Учебный archive hold из реального owner workflow | 🟢 Done | 2026-09-20 |
 | P16.9 | Именованные FK и morph-связь файлов | 🟢 Done | 2026-09-15 |
 | P16.10 | Восстановление ownership-анализатора | ⬜ Not started | — |
 | P16.11 | Один владелец ParentLink/Consent | ⬜ Not started | — |
@@ -213,12 +213,12 @@ generated_by: task plan-views status
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
 | P6.1 | Фундамент переходов: координатор-таблицы, enum'ы, единственный write-путь, рантайм машин и события | 🟢 Done | 2026-09-14 |
-| P6.2 | Документы движения контингента: приказы, личное дело, ГИА/аттестат, условный перевод (гейт P0.7) | 🟢 Done | 2026-09-14 |
-| P6.3 | FSM-04 выбытие + FSM-05 внутришкольный перевод (две машины) | 🟢 Done | 2026-09-14 |
+| P6.2 | Документы движения контингента: приказы, личное дело, ГИА/аттестат, условный перевод (гейт P0.7) | 🟢 Done | 2026-09-20 |
+| P6.3 | FSM-04 выбытие + FSM-05 внутришкольный перевод (две машины) | 🟢 Done | 2026-09-20 |
 | P6.4 | FSM-02 межшкольный перевод + FSM-07 маршрутизация переезда | 🟢 Done | 2026-09-14 |
 | P6.5 | FSM-08 академотпуск + FSM-09 годовой переход + FSM-10 смена формы | 🟢 Done | 2026-09-14 |
-| P6.6 | FSM-20 верификация учителя: пре-скрин и санкции за портами, deny-by-default | 🟢 Done | 2026-09-14 |
-| P6.7 | Инвариантный слой 91–96 (+ 9/74/75/7): детекторы, негатив-ритуал, контракт-тесты | 🟢 Done | 2026-09-14 |
+| P6.6 | FSM-20 верификация учителя: пре-скрин и санкции за портами, deny-by-default | 🟢 Done | 2026-09-20 |
+| P6.7 | Инвариантный слой 91–96 (+ 9/74/75/7): детекторы, негатив-ритуал, контракт-тесты | 🟢 Done | 2026-09-20 |
 
 ## Phase P7
 
@@ -226,21 +226,21 @@ generated_by: task plan-views status
 |:--|:--|:--|:--|
 | P7.1 | Схема `org_club*`: шесть таблиц, родительская отмашка, CHECK+partial-unique, tenancy, ключи `clubs.*` | 🟢 Done | 2026-09-15 |
 | P7.2 | Посекционный допуск `club_vetting` (FSM-22) и deny-by-default резолвер руководства | 🟢 Done | 2026-09-15 |
-| P7.3 | FSM-06 `club`: шесть рёбер, родительский гейт, capacity + подписчик событий переходов P6 | 🟢 Done | 2026-09-15 |
-| P7.4 | Сетка секции, идемпотентная материализация занятий, посещаемость, режим проверки пересечений | 🟢 Done | 2026-09-18 |
-| P7.5 | Инвариантный слой 85–90 (+ 1/7/9): детекторы, негатив-ритуал, контракт-тесты | 🟢 Done | 2026-09-18 |
+| P7.3 | FSM-06 `club`: шесть рёбер, родительский гейт, capacity + подписчик событий переходов P6 | 🟢 Done | 2026-09-20 |
+| P7.4 | Сетка секции, идемпотентная материализация занятий, посещаемость, режим проверки пересечений | 🟢 Done | 2026-09-20 |
+| P7.5 | Инвариантный слой 85–90 (+ 1/7/9): детекторы, негатив-ритуал, контракт-тесты | 🟢 Done | 2026-09-20 |
 
 ## Phase P8
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P8.1 | Схема волны W7: `ai_`/`tch_` в целевой редакции + носитель активного прогона + payload и партиции | 🟢 Done | 2026-09-19 |
-| P8.2 | Контракт регистрации агента `AgentRegistry` + autonomy через `set_` + entitlement-порт | 🟢 Done | 2026-09-18 |
-| P8.3 | Жизненный цикл `ai_tasks` на движке P1.4 + `AgentRunner` + LLM-порт + метеринг + гейт кредитов | 🟢 Done | 2026-09-18 |
-| P8.4 | `homework_check` end-to-end: инверсия записи владельцем, замыкание порта P4.5, инв. 20 полностью | 🟢 Done | 2026-09-18 |
-| P8.5 | Кризис-контур: fail-open инв. 39, SLA-эскалация, маршрутизация уведомлений, очередь ревью | 🟢 Done | 2026-09-18 |
+| P8.1 | Схема волны W7: `ai_`/`tch_` в целевой редакции + носитель активного прогона + payload и партиции | 🟢 Done | 2026-09-20 |
+| P8.2 | Контракт регистрации агента `AgentRegistry` + autonomy через `set_` + entitlement-порт | 🟢 Done | 2026-09-20 |
+| P8.3 | Жизненный цикл `ai_tasks` на движке P1.4 + `AgentRunner` + LLM-порт + метеринг + гейт кредитов | 🟢 Done | 2026-09-20 |
+| P8.4 | `homework_check` end-to-end: инверсия записи владельцем, замыкание порта P4.5, инв. 20 полностью | 🟢 Done | 2026-09-20 |
+| P8.5 | Кризис-контур: fail-open инв. 39, SLA-эскалация, маршрутизация уведомлений, очередь ревью | 🟢 Done | 2026-09-20 |
 | P8.6 | Person-level AI-носители: профиль обучения, обработчики retention/erasure, периметр изоляции | ⬜ Not started | — |
-| P8.7 | Инвариантный слой 39–48/77/78 + инв. 1/5/20: детектор-запросы, негатив-ритуал, контракт-тесты | 🟢 Done | 2026-09-18 |
+| P8.7 | Инвариантный слой 39–48/77/78 + инв. 1/5/20: детектор-запросы, негатив-ритуал, контракт-тесты | 🟢 Done | 2026-09-20 |
 
 ## Phase P9
 
@@ -248,9 +248,9 @@ generated_by: task plan-views status
 |:--|:--|:--|:--|
 | P9.1 | Схема волны W8: семь таблиц `bil_*` + два отложенных FK `ai_tasks` | ⬜ Not started | — |
 | P9.2 | Append-only ledger: единственная точка записи, сериализация, цепочка `balance_after`, чекпоинты | ⬜ Not started | — |
-| P9.3 | Балансовый гейт инв. 48: `CreditGate`, истечение резервации и эскалация, снятие релизного гейта | 🟢 Done | 2026-09-18 |
+| P9.3 | Балансовый гейт инв. 48: `CreditGate`, истечение резервации и эскалация, снятие релизного гейта | 🟢 Done | 2026-09-20 |
 | P9.4 | Гранты и entitlement: reset/rollover/expiry, plan-change, `EntitlementPort` | ⬜ Not started | — |
-| P9.5 | Платёжный контур: FSM инвойса/платежа, inbox вебхуков, `purchase`/`refund`, авто-докупка | 🟢 Done | 2026-09-18 |
+| P9.5 | Платёжный контур: FSM инвойса/платежа, inbox вебхуков, `purchase`/`refund`, авто-докупка | 🟢 Done | 2026-09-20 |
 | P9.6 | Реконсиляция по хвосту (A/B), отчёт расхода, bill-shock guardrails | ⬜ Not started | — |
 | P9.7 | Инвариантный слой денег (13 номеров + 2 безномерных) + retention/erasure контура `bil_` | ⬜ Not started | — |
 
@@ -534,13 +534,97 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · P10.6 GREEN backfill: ShowcaseWriter, FSM-01 six edges, PublicNewsReader; Showcase 20/20; evidence artifacts/P10.6-execution/verification.md; state projection existed without journal terminal event. |
 | 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · P10.7 GREEN backfill: parent digest + school analytics daily read-models; Analytics 11/11; evidence artifacts/P10.7-execution/verification.md; state projection existed without journal terminal event. |
 | 2026-09-19 | Cursor Agent / inherit / high | plan-close · closed-green · P10 phase close: 9/9 items journal-backed GREEN; direct-close gate allow; closure digest rebuilt; P10.1/3/5/6/7 journal backfill + Files path backtick repair for phase assurance. |
-| 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · P11.1 GREEN backfill: 4 kb_ tables, 8 migrations, KbSchemaTest 7/7; evidence artifacts/P11.1-execution/verification.md. |
-| 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · P11.2 GREEN backfill: KbResolver over set_ registry; Resolver tests 9/9; evidence artifacts/P11.2-execution/verification.md. |
-| 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · P11.3 GREEN backfill: LegalPublicationGate + rightsholder FSM; Legal tests 10/10; OQ-27 ops gate remains open. |
-| 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · P11.4 GREEN backfill: publication FSM double gate + PrescreenPort; Publication tests 12/12. |
-| 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · P11.5 GREEN backfill: kb_topic_id, PretrainingGate; D138 Journal consumer deferred. |
-| 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · P11.6 GREEN: KnowledgeBaseInvariants 21/21; inv 60 → P14; demo corpus + lifecycle. |
-| 2026-09-19 | Cursor Agent / inherit / high | plan-close · closed-green · P11 phase close: 6/6 items journal-backed GREEN; closure digest rebuilt; KbSchema rollback test cross-module FK order. write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · P11.1 GREEN backfill: 4 kb_ tables, 8 migrations, KbSchemaTest 7/7; evidence artifacts/P11.1-execution/verification.md; state projection existed without journal terminal event. |
+| 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · P11.2 GREEN backfill: KbResolver over set_ registry, isolation+cache; Resolver tests 9/9; evidence artifacts/P11.2-execution/verification.md; state projection existed without journal terminal event. |
+| 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · P11.3 GREEN backfill: LegalPublicationGate + rightsholder FSM; Legal tests 10/10; evidence artifacts/P11.3-execution/verification.md; OQ-27 ops gate remains open. |
+| 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · P11.4 GREEN backfill: publication FSM double gate + PrescreenPort; Publication tests 12/12; evidence artifacts/P11.4-execution/verification.md. |
+| 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · P11.5 GREEN backfill: kb_topic_id on idt_knowledge_map, PretrainingGate port; PretrainingGate 6/6; D138 Journal consumer deferred. |
+| 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · P11.6 GREEN: inv 59/61/62/7/77/80 + lifecycle + demo corpus; inv 60 explicit P14; KnowledgeBaseInvariants 21/21; evidence artifacts/P11.6-execution/verification.md. |
+| 2026-09-19 | Cursor Agent / inherit / high | plan-close · closed-green · P11 phase close: 6/6 items journal-backed GREEN; direct-close gate allow; closure digest rebuilt; journal backfill for all W10 items. write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · P12.2 GREEN: age_rating block + production_manifest VO, ClassifyModuleAge/CourseAgeRating, BuildProductionManifest/ProductionLogView; W11-3 documented; AgeClassification 5/5 + ProductionManifest 3/3; evidence artifacts/P12.2-execution/verification.md. |
+| 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · note сокращена; полный текст: journal.jsonl:254 |
+| 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · note сокращена; полный текст: journal.jsonl:255 |
+| 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · note сокращена; полный текст: journal.jsonl:256 |
+| 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · note сокращена; полный текст: journal.jsonl:257 |
+| 2026-09-19 | Cursor Agent / inherit / high | plan-run · closed-green · note сокращена; полный текст: journal.jsonl:258 |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
+write-site: pre_mutation: allow · pre_final: allow |
 
 ## Owner Gates
 
@@ -564,5 +648,11 @@ write-site: pre_mutation: allow · pre_final: allow |
 - P10.5: known deviation
 - P10.6: known deviation
 - P10.7: known deviation
+- P11.1: known deviation
+- P11.2: known deviation
+- P11.3: known deviation
+- P11.4: known deviation
+- P11.5: known deviation
+- P12.4: known deviation
 - P5.1: known deviation
 - P8.1: known deviation

@@ -10,6 +10,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use SchoolOrg\Database\Factories\SchoolNetworkFactory;
 
+/**
+ * @property string $id
+ * @property string $code
+ * @property string $name
+ */
 #[Table(name: 'org_school_networks')]
 final class SchoolNetwork extends Model
 {

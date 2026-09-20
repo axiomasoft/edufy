@@ -17,6 +17,8 @@ use Journal\Domain\Models\Attendance;
 use Journal\Domain\Models\AttendanceEpisodeEffect;
 use Journal\Domain\Models\ClassSession;
 use Platform\Contracts\TenantContext;
+use Platform\Domain\Models\ModelSnapshot;
+use SchoolOrg\Contracts\JournalSubjectData;
 use SchoolOrg\Contracts\JournalSubjectReader;
 use SchoolOrg\Contracts\SchoolReader;
 
@@ -42,7 +44,10 @@ final readonly class AttendanceService
         DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', [$this->school().':attendance:'.$studentId]);
     }
 
-    /** @param list<string> $ids @return array<string, \SchoolOrg\Contracts\JournalSubjectData> */
+    /**
+     * @param  list<string>  $ids
+     * @return array<string, JournalSubjectData>
+     */
     public function subjectData(array $ids): array
     {
         return $this->subjects->subjects(ids: $ids);
@@ -57,11 +62,11 @@ final readonly class AttendanceService
     {
         $school = $this->schools->get(schoolId: $this->school()) ?? throw new JournalException('Школа недоступна.');
 
-        if (! is_string($school['timezone'] ?? null)) {
+        if ($school->timezone === '') {
             throw new JournalException('Не задан часовой пояс школы.');
         }
 
-        return CarbonImmutable::now($school['timezone'])->toDateString();
+        return CarbonImmutable::now($school->timezone)->toDateString();
     }
 
     /**
@@ -123,7 +128,9 @@ final readonly class AttendanceService
             $sessions = ClassSession::query()->whereIn('id', $rows->pluck('class_session_id')->all())->get()->keyBy('id');
             $effects = AttendanceEpisodeEffect::query()->where('episode_id', $episode->id)->whereIn('class_session_id', $rows->pluck('class_session_id')->all())->get()->keyBy('class_session_id');
             $subjects = [];
-            $subjectData = $this->subjectData($sessions->pluck('class_subject_id')->all());
+            $subjectData = $this->subjectData(
+                ModelSnapshot::stringList($sessions->pluck('class_subject_id')->all()),
+            );
             foreach ($rows as $row) {
                 $date = $row->date->format('Y-m-d');
                 $session = $sessions[$row->class_session_id] ?? throw new JournalException('Сессия недоступна.');

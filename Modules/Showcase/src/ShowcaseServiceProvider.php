@@ -7,6 +7,7 @@ namespace Showcase;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\StateMachinePort;
 use Platform\Infrastructure\StateMachine\StateMachineRegistry;
 use Showcase\Application\ShowcaseWriteGuard;
@@ -14,6 +15,8 @@ use Showcase\Application\ShowcaseWriter;
 use Showcase\Contracts\EnrollmentFunnelReader;
 use Showcase\Contracts\ShowcaseWriter as ShowcaseWriterContract;
 use Showcase\Domain\Models\EnrollmentRequest;
+use Showcase\Infrastructure\Erasure\ShowcaseErasureHandler;
+use Showcase\Infrastructure\Lifecycle\EnrollmentRequestRetentionPolicy;
 
 final class ShowcaseServiceProvider extends ServiceProvider
 {
@@ -64,5 +67,13 @@ final class ShowcaseServiceProvider extends ServiceProvider
         }
 
         $this->loadViewsFrom($modulePath.'/resources/views', 'showcase');
+
+        $registry = $this->app->make(DataLifecycleRegistry::class);
+        $registry->register(model: EnrollmentRequest::class, policy: EnrollmentRequestRetentionPolicy::class);
+        $registry->registerErasure(
+            contour: 'pub_host',
+            handler: ShowcaseErasureHandler::class,
+            models: [EnrollmentRequest::class],
+        );
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Platform\Domain\Detectors;
 
+use Illuminate\Database\Eloquent\Model;
 use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\PersonalData;
 
@@ -11,8 +12,8 @@ final readonly class UncoveredPersonalDataDetector
 {
     public function __construct(private DataLifecycleRegistry $registry) {}
 
-    /** @param list<class-string> $models
-     * @return list<class-string> */
+    /** @param list<class-string<Model>> $models
+     * @return list<class-string<Model>> */
     public function models(array $models): array
     {
         return array_values(array_filter($models, function (string $model): bool {

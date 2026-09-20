@@ -26,7 +26,7 @@ abstract class DomainEvent implements JsonSerializable
     private readonly array $body;
 
     /**
-     * @param  array{type: string, id: ?string}  $actor
+     * @param  array<mixed, mixed>  $actor
      * @param  array<string, mixed>  $payload
      */
     public function __construct(
@@ -42,10 +42,9 @@ abstract class DomainEvent implements JsonSerializable
         $this->schoolId = $tenant->schoolId();
         $this->schemaVersion = static::version();
 
+        $actor = self::normalizeActor($actor);
         if (! preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i', $this->eventId)
             || $this->schemaVersion < 1
-            || array_keys($actor) !== ['type', 'id'] // @phpstan-ignore notIdentical.alwaysFalse (Проверяем фактический shape конверта.)
-            || ! in_array($actor['type'], ['user', 'system', 'agent'], true)
             || (($actor['type'] === 'system') !== ($actor['id'] === null))
             || ($actor['id'] !== null && ! self::isUuid($actor['id']))) {
             throw new LogicException('Некорректный конверт доменного события.');
@@ -81,6 +80,24 @@ abstract class DomainEvent implements JsonSerializable
     private static function isUuid(mixed $value): bool
     {
         return is_string($value) && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i', $value) === 1;
+    }
+
+    /**
+     * @param  array<mixed, mixed>  $actor
+     * @return array{type: string, id: ?string}
+     */
+    private static function normalizeActor(array $actor): array
+    {
+        if (array_keys($actor) !== ['type', 'id']) {
+            throw new LogicException('Некорректная структура актора доменного события.');
+        }
+        $type = $actor['type'];
+        $id = $actor['id'];
+        if (! is_string($type) || ! in_array($type, ['user', 'system', 'agent'], true) || $id !== null && ! is_string($id)) {
+            throw new LogicException('Некорректные типы актора доменного события.');
+        }
+
+        return ['type' => $type, 'id' => $id];
     }
 
     private static function uuid7(): string

@@ -14,7 +14,8 @@ use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Journal\Application\Homework\ReviewAndReturnAction;
+use Journal\Application\Homework\ReviewAndReturn;
+use Journal\Contracts\AssignmentInput;
 use Journal\Contracts\AssignmentWriter;
 use Journal\Contracts\SubmissionWriter;
 use Journal\Domain\Models\Submission;
@@ -43,12 +44,12 @@ final class AcademicArchiveLifecycleTest extends TestCase
         $country = Country::query()->create(['code' => 'JA', 'name' => 'Journal archive country']);
         DB::transaction(callback: fn () => $fixture['school']->update(['country_id' => $country->id]));
         $assignmentId = JournalFixture::run(fixture: $fixture, operation: function () use ($fixture): string {
-            return app(AssignmentWriter::class)->issue(attributes: [
-                'class_subject_id' => $fixture['subject']->id,
-                'class_id' => $fixture['class']->id,
-                'source' => 'teacher',
-                'description' => 'Архивная сдача.',
-            ], actorId: $fixture['teacher']->id)->id;
+            return app(AssignmentWriter::class)->issue(input: new AssignmentInput(
+                classSubjectId: $fixture['subject']->id,
+                source: 'teacher',
+                description: 'Архивная сдача.',
+                classId: $fixture['class']->id,
+            ), actorId: $fixture['teacher']->id)->id;
         });
 
         $file = JournalFixture::run(fixture: $fixture, operation: function () use ($assignmentId, $fixture): File {
@@ -62,7 +63,7 @@ final class AcademicArchiveLifecycleTest extends TestCase
             Storage::disk('testing')->put(path: $file->storage_key, contents: 'archived homework bytes');
             app(AttachFile::class)->attach(fileId: $file->id, attachableType: Submission::class, attachableId: $submission->id);
             app(SubmissionWriter::class)->submit(submissionId: $submission->id, studentId: $fixture['student']->id);
-            app(ReviewAndReturnAction::class)->return(submissionId: $submission->id, actorId: $fixture['teacher']->id, value: '5');
+            app(ReviewAndReturn::class)->return(submissionId: $submission->id, actorId: $fixture['teacher']->id, value: '5');
 
             return $file;
         });
@@ -81,18 +82,18 @@ final class AcademicArchiveLifecycleTest extends TestCase
     {
         $fixture = JournalFixture::make();
         $assignmentId = JournalFixture::run(fixture: $fixture, operation: function () use ($fixture): string {
-            return app(AssignmentWriter::class)->issue(attributes: [
-                'class_subject_id' => $fixture['subject']->id,
-                'class_id' => $fixture['class']->id,
-                'source' => 'teacher',
-                'description' => 'Позднее вложение.',
-            ], actorId: $fixture['teacher']->id)->id;
+            return app(AssignmentWriter::class)->issue(input: new AssignmentInput(
+                classSubjectId: $fixture['subject']->id,
+                source: 'teacher',
+                description: 'Позднее вложение.',
+                classId: $fixture['class']->id,
+            ), actorId: $fixture['teacher']->id)->id;
         });
         [$submissionId, $fileId] = JournalFixture::run(fixture: $fixture, operation: function () use ($assignmentId, $fixture): array {
             app(SettingsPort::class)->put(key: 'ai.homework_check_mode', level: 'class_subject', scopeId: $fixture['subject']->id, value: 'off');
             $submission = Submission::query()->where('assignment_id', $assignmentId)->firstOrFail();
             app(SubmissionWriter::class)->submit(submissionId: $submission->id, studentId: $fixture['student']->id);
-            app(ReviewAndReturnAction::class)->return(submissionId: $submission->id, actorId: $fixture['teacher']->id, value: '5');
+            app(ReviewAndReturn::class)->return(submissionId: $submission->id, actorId: $fixture['teacher']->id, value: '5');
             $file = File::factory()->create(['school_id' => $fixture['school']->id, 'uploaded_by' => $fixture['student']->id]);
 
             return [$submission->id, $file->id];

@@ -10,7 +10,10 @@ use SchoolOrg\Contracts\ScheduleCalendarDay;
 
 final readonly class CalendarPolicy
 {
-    /** @param list<ScheduleCalendarDay> $days @return array{allowed: bool, weekday: int, mode: string} */
+    /**
+     * @param  list<ScheduleCalendarDay>  $days
+     * @return array{allowed: bool, weekday: int, mode: string}
+     */
     public function resolve(ScheduleAudience $audience, array $days, int $weekday): array
     {
         $applicable = array_values(array_filter($days, fn (ScheduleCalendarDay $day): bool => $day->applies($audience)));

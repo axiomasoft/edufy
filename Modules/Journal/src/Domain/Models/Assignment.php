@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Journal\Domain\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,10 +17,21 @@ use Platform\Domain\Models\BelongsToSchool;
 /**
  * @property string $id
  * @property string $school_id
- * @property string|null $class_session_id
- * @property string|null $student_id
+ * @property string $source
+ * @property string|null $created_by
  * @property string|null $class_id
  * @property string|null $study_group_id
+ * @property string|null $student_id
+ * @property string|null $class_subject_id
+ * @property string $discipline_id
+ * @property string|null $class_session_id
+ * @property string|null $term_id
+ * @property string|null $title
+ * @property string $description
+ * @property array<string, mixed>|null $topics
+ * @property CarbonImmutable|null $due_at
+ * @property bool $due_visible_to_parent
+ * @property CarbonImmutable|null $created_at
  */
 #[PersonalData(subject: 'student_id')]
 #[Table(name: 'lsn_assignments')]

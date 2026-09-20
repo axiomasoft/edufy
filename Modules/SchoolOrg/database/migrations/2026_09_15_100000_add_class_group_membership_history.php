@@ -24,7 +24,7 @@ return new class extends Migration
     public function down(): void
     {
         DB::statement("ALTER TABLE {$this->table()} DROP CONSTRAINT org_class_group_members_no_period_overlap");
-        DB::statement("DROP INDEX org_class_group_members_open_episode_unique");
+        DB::statement('DROP INDEX org_class_group_members_open_episode_unique');
 
         Schema::table($this->table(), function (Blueprint $table): void {
             $table->unique(['group_id', 'student_id']);

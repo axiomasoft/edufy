@@ -1,0 +1,22 @@
+{
+  "captured_at": "2026-09-20T13:15:00Z",
+  "finding": "Q03",
+  "head": "463ab0a90803942b19e2a59072b7cd97cee2032a",
+  "plan_lint_before": {"errors": 29, "warnings": 2, "exit": 1},
+  "plan_lint_after": {"errors": 8, "warnings": 2, "exit": 1, "log": "evidence/E16/plan-lint-gate-all.txt"},
+  "this_session": {
+    "terminal_rebind_journal_append": 21,
+    "backfill_terminal_evidence_patch_lines": [246, 247, 248, 249, 250, 251, 254, 255, 256, 257, 258],
+    "return_loop_finding": "findings/P7.4-provisional-return-qualification.md (digest e58ab4b…)",
+    "downstream_probe_p6_6": "Vetting/Documents/Identity: 2 failed, 36 passed (seed 1789910049) — red findings remain",
+    "owner_d_for_journal_friction": "absent"
+  },
+  "not_done": {
+    "journal_friction_L231_233_234": "BLOCKED: no owner D# in plan/decisions for historical journal friction",
+    "downstream_red": ["P7.4→P10.4", "P7.4→P16.12", "P10.4→P16.12", "P6.6→P16.5", "P6.7→P16.6"],
+    "downstream_green_requires": "new producer_commit after green consumer tests; same-commit red+green still blocks lint",
+    "P9.2": "owner plan-run",
+    "P13.3": "owner plan-run"
+  },
+  "q03_status": "BLOCKED"
+}

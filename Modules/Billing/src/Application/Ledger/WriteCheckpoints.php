@@ -13,6 +13,7 @@ use DateTimeImmutable;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Platform\Contracts\SettingsPort;
+use Platform\Domain\Models\ModelSnapshot;
 
 final readonly class WriteCheckpoints
 {
@@ -26,7 +27,9 @@ final readonly class WriteCheckpoints
     public function execute(?DateTimeImmutable $asOf = null): array
     {
         $asOf ??= new DateTimeImmutable;
-        $cadenceHours = (int) $this->settings->resolve(key: 'billing.checkpoint_cadence_hours');
+        $cadenceHours = ModelSnapshot::intFromScalar(
+            $this->settings->resolve(key: 'billing.checkpoint_cadence_hours'),
+        );
         $windowStart = $asOf->modify("-{$cadenceHours} hours");
         $written = 0;
         $skipped = 0;
@@ -62,13 +65,15 @@ final readonly class WriteCheckpoints
 
             $tailSum = '0.0000';
             if ($lastCheckpoint !== null) {
-                $tailSum = (string) CreditEntry::query()
-                    ->where('account_id', $accountId)
-                    ->where('seq', '>', $lastCheckpoint->lastSeq)
-                    ->sum('delta');
+                $tailSum = ModelSnapshot::numericFromScalar(
+                    CreditEntry::query()
+                        ->where('account_id', $accountId)
+                        ->where('seq', '>', $lastCheckpoint->lastSeq)
+                        ->sum('delta'),
+                );
                 $expected = bcadd($lastCheckpoint->snapshotBalance, $tailSum, 4);
             } else {
-                $expected = (string) $account->balance;
+                $expected = $account->balance;
             }
 
             if (bccomp($expected, (string) $account->balance, 4) !== 0) {

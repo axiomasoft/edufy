@@ -15,8 +15,10 @@ use SchoolOrg\Database\Factories\AcademicYearFactory;
 /**
  * @property string $id
  * @property string $school_id
+ * @property string $name
  * @property Carbon $starts_on
  * @property Carbon $ends_on
+ * @property bool $is_current
  */
 #[Table(name: 'org_academic_years')]
 final class AcademicYear extends Model

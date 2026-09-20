@@ -21,8 +21,18 @@ final readonly class MarkValueValidator
             throw new JournalException('Недопустимое значение оценки.');
         }
         $config = $scale->config;
-        if (isset($config['values']) && ! in_array($value, array_map('strval', $config['values']), true)) {
-            throw new JournalException('Значение отсутствует в шкале.');
+        $allowedValues = $config['values'] ?? null;
+        if (is_array($allowedValues)) {
+            $normalized = [];
+            foreach ($allowedValues as $allowedValue) {
+                if (! is_scalar($allowedValue)) {
+                    throw new JournalException('Значение отсутствует в шкале.');
+                }
+                $normalized[] = (string) $allowedValue;
+            }
+            if (! in_array($value, $normalized, true)) {
+                throw new JournalException('Значение отсутствует в шкале.');
+            }
         }
         if (in_array($scale->scale_type->value, ['numeric_5', 'numeric_10', 'numeric_100', 'percent'], true)) {
             if (! preg_match('/^\d{1,4}(?:\.\d{1,2})?$/D', $value)

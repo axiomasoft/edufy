@@ -11,11 +11,14 @@ use ContentStudio\Domain\Knowledge\Enums\KbSourceType;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
+use ContentStudio\Infrastructure\Knowledge\KbCacheInvalidator;
+use ContentStudio\Infrastructure\Knowledge\KbCacheKey;
 use Contingent\Contracts\PrescreenPort;
 use Identity\Domain\Models\User;
+use Illuminate\Cache\CacheManager;
+use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use LogicException;
 use Moderation\Domain\Models\HeldContent;
 use Platform\Contracts\TenantContext;
 
@@ -23,9 +26,9 @@ uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
     config(['cache.default' => 'array']);
-    app()->forgetInstance(\Illuminate\Contracts\Cache\Repository::class);
-    app()->forgetInstance(\Illuminate\Cache\CacheManager::class);
-    app()->forgetInstance(ContentStudio\Infrastructure\Knowledge\KbCacheInvalidator::class);
+    app()->forgetInstance(Repository::class);
+    app()->forgetInstance(CacheManager::class);
+    app()->forgetInstance(KbCacheInvalidator::class);
     $this->tenant = app(TenantContext::class);
     $this->actor = User::factory()->create();
     $this->moderator = User::factory()->create();
@@ -108,7 +111,7 @@ it('archives the previous published entry atomically when publishing a new versi
             ->and($second->fresh()->version)->toBe(2)
             ->and(KbEntry::query()->where('topic_id', $topic->id)->where('status', KbEntryStatus::Published)->count())->toBe(1);
 
-        expect(fn () => DB::transaction(function () use ($shared, $second): void {
+        expect(fn () => DB::transaction(function () use ($shared): void {
             $third = kbDraftEntry(creator: $this->actor, overrides: [...$shared, 'content' => kbPublicationContent(marker: 'v3')]);
             kbSubmitForModeration(entry: $third, actor: $this->actor);
             kbPublishViaFsm(entry: $third, actor: $this->actor, moderator: $this->moderator);
@@ -180,12 +183,12 @@ it('invalidates resolver cache during publish transition', function (): void {
     $this->tenant->runPlatform(function (): void {
         $topic = KbTopic::factory()->create(['topic_key' => 'cache-topic']);
         $entry = kbDraftEntry(creator: $this->actor, overrides: ['topic_id' => $topic->id]);
-        $generationKey = app(ContentStudio\Infrastructure\Knowledge\KbCacheKey::class)
+        $generationKey = app(KbCacheKey::class)
             ->topic(topicId: $topic->id).':generation';
 
         kbPublishViaFsm(entry: $entry, actor: $this->actor, moderator: $this->moderator);
 
-        expect(app(\Illuminate\Contracts\Cache\Repository::class)->get($generationKey))->not->toBeNull();
+        expect(app(Repository::class)->get($generationKey))->not->toBeNull();
     });
 });
 

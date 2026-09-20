@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use AiCore\Domain\Enums\AiTaskStatus;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Journal\Contracts\AbsenceInput;
@@ -21,6 +22,8 @@ use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\SetDefinition;
 use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
 use Tests\Feature\Journal\Marks\JournalFixture;
+
+require_once __DIR__.'/../../AiCore/Lifecycle/support.php';
 
 beforeEach(function (): void {
     $this->travelTo(CarbonImmutable::parse('2026-09-14 10:00:00', 'UTC'));
@@ -85,7 +88,9 @@ it('Inv20 and Inv22 detectors return explicitly corrupted mark rows', function (
     $fixture = JournalFixture::make();
 
     JournalFixture::run(fixture: $fixture, operation: function () use ($fixture): void {
+        seedAiTaskLifecycle();
         $otherScale = GradeScale::factory()->create(['school_id' => $fixture['school']->id]);
+        $task = aiCreateTask(schoolId: $fixture['school']->id, attributes: ['status' => AiTaskStatus::AwaitingConfirmation->value]);
         $mark = Mark::withoutEvents(fn () => Mark::factory()->create([
             'school_id' => $fixture['school']->id,
             'student_id' => $fixture['student']->id,
@@ -94,7 +99,7 @@ it('Inv20 and Inv22 detectors return explicitly corrupted mark rows', function (
             'term_id' => $fixture['term']->id,
             'scale_id' => $otherScale->id,
             'source' => 'ai_confirmed',
-            'ai_task_id' => (string) str()->uuid7(),
+            'ai_task_id' => $task->id,
         ]));
 
         expect(app(MarkScaleMismatchDetector::class)->markIds())->toBe([$mark->id])

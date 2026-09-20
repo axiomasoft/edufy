@@ -13,6 +13,7 @@ final readonly class JournalSubjectData
         public ?string $teacherId,
         public ?string $scaleId,
         public string $academicYearId,
+        public string $disciplineId,
         public ?int $grade,
     ) {}
 }

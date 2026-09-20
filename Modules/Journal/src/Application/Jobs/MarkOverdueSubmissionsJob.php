@@ -10,6 +10,7 @@ use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Submission;
 use Platform\Contracts\StateMachinePort;
 use Platform\Contracts\TenantContext;
+use Platform\Domain\Models\ModelSnapshot;
 
 final class MarkOverdueSubmissionsJob implements ShouldQueue
 {
@@ -38,7 +39,7 @@ final class MarkOverdueSubmissionsJob implements ShouldQueue
                 if ($this->submissionIds !== null) {
                     $query->whereIn('jrn_submissions.id', $this->submissionIds);
                 }
-                foreach ($query->orderBy('jrn_submissions.id')->pluck('jrn_submissions.id') as $submissionId) {
+                foreach (ModelSnapshot::stringList($query->orderBy('jrn_submissions.id')->pluck('jrn_submissions.id')->all()) as $submissionId) {
                     $machine->fire(edge: 'submission.mark_late', subjectType: 'submission', subjectId: $submissionId, actorId: null);
                 }
             });

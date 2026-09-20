@@ -9,6 +9,9 @@ interface ActiveStudentRoster
     /** @return list<string> */
     public function forClass(string $classId): array;
 
-    /** @param list<string> $studentIds @return list<string> */
+    /**
+     * @param  list<string>  $studentIds
+     * @return list<string>
+     */
     public function among(array $studentIds): array;
 }

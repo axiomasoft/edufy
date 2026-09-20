@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Notifications\Infrastructure\Channels;
 
 use Notifications\Contracts\ChannelDriver;
+use Notifications\Contracts\NotificationChannel;
 use Notifications\Contracts\NotificationDeliveryData;
-use Notifications\Domain\Enums\NotificationChannel;
 
 final class InAppChannelDriver implements ChannelDriver
 {

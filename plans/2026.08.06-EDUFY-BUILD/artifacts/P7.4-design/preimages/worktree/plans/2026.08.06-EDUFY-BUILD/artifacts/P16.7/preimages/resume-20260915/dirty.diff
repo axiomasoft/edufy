@@ -1,0 +1,1099 @@
+diff --git a/.claude/.maind-feature-log.last b/.claude/.maind-feature-log.last
+index 6ac63fa..3c3cc70 100644
+--- a/.claude/.maind-feature-log.last
++++ b/.claude/.maind-feature-log.last
+@@ -1 +1 @@
+-f4cef59
+\ No newline at end of file
++7c77a48
+\ No newline at end of file
+diff --git a/Modules/Clubs/database/factories/ClubAttendanceFactory.php b/Modules/Clubs/database/factories/ClubAttendanceFactory.php
+index 41927e6..2665ee3 100644
+--- a/Modules/Clubs/database/factories/ClubAttendanceFactory.php
++++ b/Modules/Clubs/database/factories/ClubAttendanceFactory.php
+@@ -11,5 +11,9 @@
+ final class ClubAttendanceFactory extends Factory
+ {
+     protected $model = ClubAttendance::class;
+-    public function definition(): array { return ['status' => 'present']; }
++
++    public function definition(): array
++    {
++        return ['status' => 'present'];
++    }
+ }
+diff --git a/Modules/Clubs/database/factories/ClubFactory.php b/Modules/Clubs/database/factories/ClubFactory.php
+index c4530fc..a679142 100644
+--- a/Modules/Clubs/database/factories/ClubFactory.php
++++ b/Modules/Clubs/database/factories/ClubFactory.php
+@@ -11,5 +11,9 @@
+ final class ClubFactory extends Factory
+ {
+     protected $model = Club::class;
+-    public function definition(): array { return ['school_id' => null, 'name' => fake()->words(3, true), 'club_kind' => 'sport', 'is_paid' => false, 'is_active' => true]; }
++
++    public function definition(): array
++    {
++        return ['school_id' => null, 'name' => fake()->words(3, true), 'club_kind' => 'sport', 'is_paid' => false, 'is_active' => true];
++    }
+ }
+diff --git a/Modules/Clubs/database/factories/ClubMemberFactory.php b/Modules/Clubs/database/factories/ClubMemberFactory.php
+index e1a7f47..3cf7df4 100644
+--- a/Modules/Clubs/database/factories/ClubMemberFactory.php
++++ b/Modules/Clubs/database/factories/ClubMemberFactory.php
+@@ -11,5 +11,9 @@
+ final class ClubMemberFactory extends Factory
+ {
+     protected $model = ClubMember::class;
+-    public function definition(): array { return ['status' => 'pending']; }
++
++    public function definition(): array
++    {
++        return ['status' => 'pending'];
++    }
+ }
+diff --git a/Modules/Clubs/database/factories/ClubScheduleFactory.php b/Modules/Clubs/database/factories/ClubScheduleFactory.php
+index cb0ed60..8eb8c48 100644
+--- a/Modules/Clubs/database/factories/ClubScheduleFactory.php
++++ b/Modules/Clubs/database/factories/ClubScheduleFactory.php
+@@ -11,5 +11,9 @@
+ final class ClubScheduleFactory extends Factory
+ {
+     protected $model = ClubSchedule::class;
+-    public function definition(): array { return ['weekday' => 1, 'starts_at' => '15:00:00', 'ends_at' => '16:00:00', 'valid_from' => now()->toDateString()]; }
++
++    public function definition(): array
++    {
++        return ['weekday' => 1, 'starts_at' => '15:00:00', 'ends_at' => '16:00:00', 'valid_from' => now()->toDateString()];
++    }
+ }
+diff --git a/Modules/Clubs/database/factories/ClubSessionFactory.php b/Modules/Clubs/database/factories/ClubSessionFactory.php
+index 8c26cf3..13106d6 100644
+--- a/Modules/Clubs/database/factories/ClubSessionFactory.php
++++ b/Modules/Clubs/database/factories/ClubSessionFactory.php
+@@ -11,5 +11,9 @@
+ final class ClubSessionFactory extends Factory
+ {
+     protected $model = ClubSession::class;
+-    public function definition(): array { return ['date' => now()->toDateString(), 'starts_at' => '15:00:00', 'ends_at' => '16:00:00', 'status' => 'planned']; }
++
++    public function definition(): array
++    {
++        return ['date' => now()->toDateString(), 'starts_at' => '15:00:00', 'ends_at' => '16:00:00', 'status' => 'planned'];
++    }
+ }
+diff --git a/Modules/Clubs/database/factories/ClubStaffFactory.php b/Modules/Clubs/database/factories/ClubStaffFactory.php
+index 02d8482..4841ffb 100644
+--- a/Modules/Clubs/database/factories/ClubStaffFactory.php
++++ b/Modules/Clubs/database/factories/ClubStaffFactory.php
+@@ -11,5 +11,9 @@
+ final class ClubStaffFactory extends Factory
+ {
+     protected $model = ClubStaff::class;
+-    public function definition(): array { return ['role' => 'leader', 'is_active' => true]; }
++
++    public function definition(): array
++    {
++        return ['role' => 'leader', 'is_active' => true];
++    }
+ }
+diff --git a/Modules/Clubs/database/migrations/2026_09_15_010000_create_org_clubs_table.php b/Modules/Clubs/database/migrations/2026_09_15_010000_create_org_clubs_table.php
+index 0b34433..80dd083 100644
+--- a/Modules/Clubs/database/migrations/2026_09_15_010000_create_org_clubs_table.php
++++ b/Modules/Clubs/database/migrations/2026_09_15_010000_create_org_clubs_table.php
+@@ -2,8 +2,8 @@
+ 
+ declare(strict_types=1);
+ 
++use Clubs\Domain\Enums\ClubKind;
+ use Clubs\Domain\Models\Club;
+-use Identity\Domain\Models\User;
+ use Illuminate\Database\Migrations\Migration;
+ use Illuminate\Database\Schema\Blueprint;
+ use Illuminate\Support\Facades\DB;
+@@ -17,13 +17,31 @@ public function up(): void
+         Schema::create($this->table(), function (Blueprint $table): void {
+             $table->uuid('id')->primary();
+             $table->foreignUuid('school_id')->nullable()->index()->constrained(table: (new School)->getTable())->nullOnDelete();
+-            $table->string('name', 150); $table->text('description')->nullable();
+-            $table->string('club_kind', 20); $table->string('sockit_group_ref', 40)->nullable();
+-            $table->smallInteger('capacity')->nullable(); $table->boolean('is_paid')->default(false); $table->boolean('is_active')->default(true);
++            $table->string('name', 150);
++            $table->text('description')->nullable();
++            $table->string('club_kind', 20);
++            $table->string('sockit_group_ref', 40)->nullable();
++            $table->smallInteger('capacity')->nullable();
++            $table->boolean('is_paid')->default(false);
++            $table->boolean('is_active')->default(true);
+             $table->timestampsTz();
+         });
+-        DB::statement("ALTER TABLE {$this->table()} ADD CONSTRAINT org_clubs_kind_domain CHECK (club_kind IN ('sport','arts','science','tech','language','other'))");
++        DB::statement("ALTER TABLE {$this->table()} ADD CONSTRAINT org_clubs_kind_domain CHECK (club_kind IN ({$this->enumValues(ClubKind::cases())}))");
++    }
++
++    public function down(): void
++    {
++        Schema::dropIfExists($this->table());
++    }
++
++    private function table(): string
++    {
++        return (new Club)->getTable();
++    }
++
++    /** @param array<BackedEnum> $cases */
++    private function enumValues(array $cases): string
++    {
++        return implode(',', array_map(fn (BackedEnum $case): string => "'{$case->value}'", $cases));
+     }
+-    public function down(): void { Schema::dropIfExists($this->table()); }
+-    private function table(): string { return (new Club)->getTable(); }
+ };
+diff --git a/Modules/Clubs/database/migrations/2026_09_15_010010_create_org_club_staff_table.php b/Modules/Clubs/database/migrations/2026_09_15_010010_create_org_club_staff_table.php
+index 9ff18b4..6d13bc5 100644
+--- a/Modules/Clubs/database/migrations/2026_09_15_010010_create_org_club_staff_table.php
++++ b/Modules/Clubs/database/migrations/2026_09_15_010010_create_org_club_staff_table.php
+@@ -2,6 +2,7 @@
+ 
+ declare(strict_types=1);
+ 
++use Clubs\Domain\Enums\ClubStaffRole;
+ use Clubs\Domain\Models\Club;
+ use Clubs\Domain\Models\ClubStaff;
+ use Identity\Domain\Models\User;
+@@ -16,15 +17,34 @@
+     public function up(): void
+     {
+         Schema::create($this->table(), function (Blueprint $table): void {
+-            $table->uuid('id')->primary(); $table->foreignUuid('club_id')->index()->constrained(table: (new Club)->getTable())->restrictOnDelete();
++            $table->uuid('id')->primary();
++            $table->foreignUuid('club_id')->index()->constrained(table: (new Club)->getTable())->restrictOnDelete();
+             $table->foreignUuid('user_id')->index()->constrained(table: (new User)->getTable())->restrictOnDelete();
+             $table->foreignUuid('school_id')->nullable()->index()->constrained(table: (new School)->getTable())->nullOnDelete();
+-            $table->string('role', 15)->default('leader'); $table->date('started_at')->nullable(); $table->date('ended_at')->nullable(); $table->boolean('is_active')->default(true); $table->timestampsTz();
++            $table->string('role', 15)->default('leader');
++            $table->date('started_at')->nullable();
++            $table->date('ended_at')->nullable();
++            $table->boolean('is_active')->default(true);
++            $table->timestampsTz();
+             $table->index(['club_id', 'is_active']);
+         });
+-        DB::statement("ALTER TABLE {$this->table()} ADD CONSTRAINT org_club_staff_role_domain CHECK (role IN ('leader','assistant'))");
++        DB::statement("ALTER TABLE {$this->table()} ADD CONSTRAINT org_club_staff_role_domain CHECK (role IN ({$this->enumValues(ClubStaffRole::cases())}))");
+         DB::statement("ALTER TABLE {$this->table()} ADD CONSTRAINT org_club_staff_state_sync CHECK (is_active = (ended_at IS NULL))");
+     }
+-    public function down(): void { Schema::dropIfExists($this->table()); }
+-    private function table(): string { return (new ClubStaff)->getTable(); }
++
++    public function down(): void
++    {
++        Schema::dropIfExists($this->table());
++    }
++
++    private function table(): string
++    {
++        return (new ClubStaff)->getTable();
++    }
++
++    /** @param array<BackedEnum> $cases */
++    private function enumValues(array $cases): string
++    {
++        return implode(',', array_map(fn (BackedEnum $case): string => "'{$case->value}'", $cases));
++    }
+ };
+diff --git a/Modules/Clubs/database/migrations/2026_09_15_010020_create_org_club_members_table.php b/Modules/Clubs/database/migrations/2026_09_15_010020_create_org_club_members_table.php
+index 14c1d59..ea32537 100644
+--- a/Modules/Clubs/database/migrations/2026_09_15_010020_create_org_club_members_table.php
++++ b/Modules/Clubs/database/migrations/2026_09_15_010020_create_org_club_members_table.php
+@@ -2,6 +2,7 @@
+ 
+ declare(strict_types=1);
+ 
++use Clubs\Domain\Enums\ClubMemberStatus;
+ use Clubs\Domain\Models\Club;
+ use Clubs\Domain\Models\ClubMember;
+ use Identity\Domain\Models\User;
+@@ -16,18 +17,39 @@
+     public function up(): void
+     {
+         Schema::create($this->table(), function (Blueprint $table): void {
+-            $table->uuid('id')->primary(); $table->foreignUuid('club_id')->index()->constrained(table: (new Club)->getTable())->restrictOnDelete();
++            $table->uuid('id')->primary();
++            $table->foreignUuid('club_id')->index()->constrained(table: (new Club)->getTable())->restrictOnDelete();
+             $table->foreignUuid('student_id')->index()->constrained(table: (new User)->getTable())->restrictOnDelete();
+             $table->foreignUuid('school_id')->nullable()->index()->constrained(table: (new School)->getTable())->nullOnDelete();
+-            $table->string('status', 15)->default('pending'); $table->timestampTz('joined_at')->nullable(); $table->timestampTz('left_at')->nullable();
++            $table->string('status', 15)->default('pending');
++            $table->timestampTz('joined_at')->nullable();
++            $table->timestampTz('left_at')->nullable();
+             $table->foreignUuid('created_by')->constrained(table: (new User)->getTable())->restrictOnDelete();
+-            $table->foreignUuid('parent_approved_by')->nullable()->constrained(table: (new User)->getTable())->nullOnDelete(); $table->timestampTz('parent_approved_at')->nullable();
+-            $table->string('reason', 200)->nullable(); $table->timestampsTz(); $table->index(['club_id', 'status']); $table->index(['student_id', 'status']);
++            $table->foreignUuid('parent_approved_by')->nullable()->constrained(table: (new User)->getTable())->nullOnDelete();
++            $table->timestampTz('parent_approved_at')->nullable();
++            $table->string('reason', 200)->nullable();
++            $table->timestampsTz();
++            $table->index(['club_id', 'status']);
++            $table->index(['student_id', 'status']);
+         });
+-        DB::statement("ALTER TABLE {$this->table()} ADD CONSTRAINT org_club_members_status_domain CHECK (status IN ('pending','active','left','rejected','removed'))");
++        DB::statement("ALTER TABLE {$this->table()} ADD CONSTRAINT org_club_members_status_domain CHECK (status IN ({$this->enumValues(ClubMemberStatus::cases())}))");
+         DB::statement("ALTER TABLE {$this->table()} ADD CONSTRAINT org_club_members_parent_approval_sync CHECK ((parent_approved_by IS NULL) = (parent_approved_at IS NULL))");
+-        DB::statement("CREATE UNIQUE INDEX org_club_members_open_uniq ON {$this->table()} (club_id, student_id) WHERE status IN ('pending','active')");
++        DB::statement("CREATE UNIQUE INDEX org_club_members_open_uniq ON {$this->table()} (club_id, student_id) WHERE status IN ({$this->enumValues([ClubMemberStatus::Pending, ClubMemberStatus::Active])})");
++    }
++
++    public function down(): void
++    {
++        Schema::dropIfExists($this->table());
++    }
++
++    private function table(): string
++    {
++        return (new ClubMember)->getTable();
++    }
++
++    /** @param array<BackedEnum> $cases */
++    private function enumValues(array $cases): string
++    {
++        return implode(',', array_map(fn (BackedEnum $case): string => "'{$case->value}'", $cases));
+     }
+-    public function down(): void { Schema::dropIfExists($this->table()); }
+-    private function table(): string { return (new ClubMember)->getTable(); }
+ };
+diff --git a/Modules/Clubs/database/migrations/2026_09_15_010030_create_org_club_schedules_table.php b/Modules/Clubs/database/migrations/2026_09_15_010030_create_org_club_schedules_table.php
+index 5737d82..817644b 100644
+--- a/Modules/Clubs/database/migrations/2026_09_15_010030_create_org_club_schedules_table.php
++++ b/Modules/Clubs/database/migrations/2026_09_15_010030_create_org_club_schedules_table.php
+@@ -9,6 +9,7 @@
+ use Illuminate\Support\Facades\DB;
+ use Illuminate\Support\Facades\Schema;
+ use SchoolOrg\Domain\Models\Room;
++use SchoolOrg\Domain\Models\School;
+ 
+ return new class extends Migration
+ {
+@@ -16,16 +17,32 @@ public function up(): void
+     {
+         DB::statement('CREATE EXTENSION IF NOT EXISTS btree_gist');
+         Schema::create($this->table(), function (Blueprint $table): void {
+-            $table->uuid('id')->primary(); $table->foreignUuid('club_id')->index()->constrained(table: (new Club)->getTable())->restrictOnDelete();
+-            $table->smallInteger('weekday'); $table->time('starts_at'); $table->time('ends_at');
+-            $table->foreignUuid('room_id')->nullable()->constrained(table: (new Room)->getTable())->nullOnDelete(); $table->string('place')->nullable();
+-            $table->date('valid_from'); $table->date('valid_to')->nullable(); $table->timestampsTz(); $table->index(['club_id', 'weekday']);
++            $table->uuid('id')->primary();
++            $table->foreignUuid('club_id')->index()->constrained(table: (new Club)->getTable())->restrictOnDelete();
++            $table->foreignUuid('school_id')->nullable()->index()->constrained(table: (new School)->getTable())->nullOnDelete();
++            $table->smallInteger('weekday');
++            $table->time('starts_at');
++            $table->time('ends_at');
++            $table->foreignUuid('room_id')->nullable()->constrained(table: (new Room)->getTable())->nullOnDelete();
++            $table->string('place')->nullable();
++            $table->date('valid_from');
++            $table->date('valid_to')->nullable();
++            $table->timestampsTz();
++            $table->index(['club_id', 'weekday']);
+         });
+         DB::statement("ALTER TABLE {$this->table()} ADD CONSTRAINT org_club_schedules_weekday CHECK (weekday BETWEEN 1 AND 7)");
+         DB::statement("ALTER TABLE {$this->table()} ADD CONSTRAINT org_club_schedules_time CHECK (ends_at > starts_at)");
+         DB::statement("ALTER TABLE {$this->table()} ADD CONSTRAINT org_club_schedules_range CHECK (valid_to IS NULL OR valid_to > valid_from)");
+         DB::statement("ALTER TABLE {$this->table()} ADD CONSTRAINT org_club_schedules_no_overlap EXCLUDE USING gist (club_id WITH =, weekday WITH =, tsrange((date '2000-01-01' + starts_at), (date '2000-01-01' + ends_at), '[)') WITH &&, daterange(valid_from, valid_to, '[)') WITH &&)");
+     }
+-    public function down(): void { Schema::dropIfExists($this->table()); }
+-    private function table(): string { return (new ClubSchedule)->getTable(); }
++
++    public function down(): void
++    {
++        Schema::dropIfExists($this->table());
++    }
++
++    private function table(): string
++    {
++        return (new ClubSchedule)->getTable();
++    }
+ };
+diff --git a/Modules/Clubs/database/migrations/2026_09_15_010040_create_org_club_sessions_table.php b/Modules/Clubs/database/migrations/2026_09_15_010040_create_org_club_sessions_table.php
+index 826791f..2a49120 100644
+--- a/Modules/Clubs/database/migrations/2026_09_15_010040_create_org_club_sessions_table.php
++++ b/Modules/Clubs/database/migrations/2026_09_15_010040_create_org_club_sessions_table.php
+@@ -2,6 +2,7 @@
+ 
+ declare(strict_types=1);
+ 
++use Clubs\Domain\Enums\ClubSessionStatus;
+ use Clubs\Domain\Models\Club;
+ use Clubs\Domain\Models\ClubSchedule;
+ use Clubs\Domain\Models\ClubSession;
+@@ -18,15 +19,39 @@
+     public function up(): void
+     {
+         Schema::create($this->table(), function (Blueprint $table): void {
+-            $table->uuid('id')->primary(); $table->foreignUuid('club_id')->index()->constrained(table: (new Club)->getTable())->restrictOnDelete();
+-            $table->foreignUuid('schedule_id')->nullable()->constrained(table: (new ClubSchedule)->getTable())->nullOnDelete(); $table->foreignUuid('school_id')->nullable()->index()->constrained(table: (new School)->getTable())->nullOnDelete();
+-            $table->date('date'); $table->time('starts_at'); $table->time('ends_at'); $table->foreignUuid('room_id')->nullable()->constrained(table: (new Room)->getTable())->nullOnDelete();
+-            $table->string('topic')->nullable(); $table->foreignUuid('conducted_by')->nullable()->constrained(table: (new User)->getTable())->nullOnDelete(); $table->string('status', 20)->default('planned'); $table->text('notes')->nullable(); $table->timestampsTz();
+-            $table->unique(['club_id', 'date', 'starts_at']); $table->index(['club_id', 'date']);
++            $table->uuid('id')->primary();
++            $table->foreignUuid('club_id')->index()->constrained(table: (new Club)->getTable())->restrictOnDelete();
++            $table->foreignUuid('schedule_id')->nullable()->constrained(table: (new ClubSchedule)->getTable())->nullOnDelete();
++            $table->foreignUuid('school_id')->nullable()->index()->constrained(table: (new School)->getTable())->nullOnDelete();
++            $table->date('date');
++            $table->time('starts_at');
++            $table->time('ends_at');
++            $table->foreignUuid('room_id')->nullable()->constrained(table: (new Room)->getTable())->nullOnDelete();
++            $table->string('topic')->nullable();
++            $table->foreignUuid('conducted_by')->nullable()->constrained(table: (new User)->getTable())->nullOnDelete();
++            $table->string('status', 20)->default('planned');
++            $table->text('notes')->nullable();
++            $table->timestampsTz();
++            $table->unique(['club_id', 'date', 'starts_at']);
++            $table->index(['club_id', 'date']);
+         });
+-        DB::statement("ALTER TABLE {$this->table()} ADD CONSTRAINT org_club_sessions_status_domain CHECK (status IN ('planned','held','cancelled'))");
++        DB::statement("ALTER TABLE {$this->table()} ADD CONSTRAINT org_club_sessions_status_domain CHECK (status IN ({$this->enumValues(ClubSessionStatus::cases())}))");
+         DB::statement("ALTER TABLE {$this->table()} ADD CONSTRAINT org_club_sessions_time CHECK (ends_at > starts_at)");
+     }
+-    public function down(): void { Schema::dropIfExists($this->table()); }
+-    private function table(): string { return (new ClubSession)->getTable(); }
++
++    public function down(): void
++    {
++        Schema::dropIfExists($this->table());
++    }
++
++    private function table(): string
++    {
++        return (new ClubSession)->getTable();
++    }
++
++    /** @param array<BackedEnum> $cases */
++    private function enumValues(array $cases): string
++    {
++        return implode(',', array_map(fn (BackedEnum $case): string => "'{$case->value}'", $cases));
++    }
+ };
+diff --git a/Modules/Clubs/database/migrations/2026_09_15_010050_create_org_club_attendance_table.php b/Modules/Clubs/database/migrations/2026_09_15_010050_create_org_club_attendance_table.php
+index 8bb746d..737e902 100644
+--- a/Modules/Clubs/database/migrations/2026_09_15_010050_create_org_club_attendance_table.php
++++ b/Modules/Clubs/database/migrations/2026_09_15_010050_create_org_club_attendance_table.php
+@@ -2,6 +2,7 @@
+ 
+ declare(strict_types=1);
+ 
++use Clubs\Domain\Enums\ClubAttendanceStatus;
+ use Clubs\Domain\Models\ClubAttendance;
+ use Clubs\Domain\Models\ClubSession;
+ use Identity\Domain\Models\User;
+@@ -9,18 +10,39 @@
+ use Illuminate\Database\Schema\Blueprint;
+ use Illuminate\Support\Facades\DB;
+ use Illuminate\Support\Facades\Schema;
++use SchoolOrg\Domain\Models\School;
+ 
+ return new class extends Migration
+ {
+     public function up(): void
+     {
+         Schema::create($this->table(), function (Blueprint $table): void {
+-            $table->uuid('id')->primary(); $table->foreignUuid('session_id')->constrained(table: (new ClubSession)->getTable())->restrictOnDelete();
+-            $table->foreignUuid('student_id')->constrained(table: (new User)->getTable())->restrictOnDelete(); $table->string('status', 15); $table->string('comment')->nullable();
+-            $table->foreignUuid('marked_by')->constrained(table: (new User)->getTable())->restrictOnDelete(); $table->timestampsTz(); $table->unique(['session_id', 'student_id']);
++            $table->uuid('id')->primary();
++            $table->foreignUuid('session_id')->constrained(table: (new ClubSession)->getTable())->restrictOnDelete();
++            $table->foreignUuid('school_id')->nullable()->index()->constrained(table: (new School)->getTable())->nullOnDelete();
++            $table->foreignUuid('student_id')->constrained(table: (new User)->getTable())->restrictOnDelete();
++            $table->string('status', 15);
++            $table->string('comment')->nullable();
++            $table->foreignUuid('marked_by')->constrained(table: (new User)->getTable())->restrictOnDelete();
++            $table->timestampsTz();
++            $table->unique(['session_id', 'student_id']);
+         });
+-        DB::statement("ALTER TABLE {$this->table()} ADD CONSTRAINT org_club_attendance_status_domain CHECK (status IN ('present','absent','late','excused'))");
++        DB::statement("ALTER TABLE {$this->table()} ADD CONSTRAINT org_club_attendance_status_domain CHECK (status IN ({$this->enumValues(ClubAttendanceStatus::cases())}))");
++    }
++
++    public function down(): void
++    {
++        Schema::dropIfExists($this->table());
++    }
++
++    private function table(): string
++    {
++        return (new ClubAttendance)->getTable();
++    }
++
++    /** @param array<BackedEnum> $cases */
++    private function enumValues(array $cases): string
++    {
++        return implode(',', array_map(fn (BackedEnum $case): string => "'{$case->value}'", $cases));
+     }
+-    public function down(): void { Schema::dropIfExists($this->table()); }
+-    private function table(): string { return (new ClubAttendance)->getTable(); }
+ };
+diff --git a/Modules/Clubs/src/ClubsServiceProvider.php b/Modules/Clubs/src/ClubsServiceProvider.php
+index 50e0140..f286d38 100644
+--- a/Modules/Clubs/src/ClubsServiceProvider.php
++++ b/Modules/Clubs/src/ClubsServiceProvider.php
+@@ -2,8 +2,20 @@
+ 
+ namespace Clubs;
+ 
++use Clubs\Application\Membership\ClubMembershipWriteGuard;
++use Clubs\Application\Membership\ClubMembershipWriter;
++use Clubs\Contracts\ClubMembershipService;
++use Clubs\Domain\Models\Club;
++use Clubs\Domain\Models\ClubAttendance;
++use Clubs\Domain\Models\ClubMember;
++use Clubs\Domain\Models\ClubSchedule;
++use Clubs\Domain\Models\ClubSession;
++use Clubs\Domain\Models\ClubStaff;
++use Clubs\Infrastructure\Erasure\ClubRetainHandler;
+ use Files\Contracts\AttachableRegistry;
+ use Illuminate\Console\Scheduling\Schedule;
++use Illuminate\Database\Events\ConnectionEstablished;
++use Illuminate\Support\Facades\Event;
+ use Illuminate\Support\ServiceProvider;
+ use Platform\Contracts\DataLifecycleRegistry;
+ use Platform\Contracts\StateMachinePort;
+@@ -17,6 +29,7 @@ public function register(): void
+         $this->app->scoped(abstract: Contracts\ClubVettingProcess::class, concrete: Application\Vetting\ClubVettingProcessHandler::class);
+         $this->app->scoped(abstract: Contracts\ClubLeadership::class, concrete: Infrastructure\Vetting\ClubLeadershipReader::class);
+         $this->app->scoped(abstract: Contracts\ClubVettingAudienceReader::class, concrete: Infrastructure\Vetting\ClubVettingAudienceReaderImpl::class);
++        $this->app->bind(abstract: ClubMembershipService::class, concrete: ClubMembershipWriter::class);
+     }
+ 
+     public function boot(): void
+@@ -29,6 +42,17 @@ public function boot(): void
+         $machines->registerCreation(subjectType: 'club_vetting', edge: 'club_vetting.fast_track_from_existing', transitionFactory: fn () => $this->app->make(Domain\Fsm\ClubVettingMachine::class)->fastTrackCreation());
+         $this->app->make(AttachableRegistry::class)->register(attachableType: Domain\Models\ClubStaffVerification::class, visibility: fn () => $this->app->make(Infrastructure\Files\ClubVerificationAttachable::class));
+         $this->app->make(DataLifecycleRegistry::class)->registerErasure(contour: 'org_club_staff_verifications', handler: Infrastructure\Vetting\ClubVerificationRetainHandler::class, models: [Domain\Models\ClubStaffVerification::class], retentionBasis: 'D246 / DP-08 §2.3: история допуска руководителя сохраняется; автоматическое каскадное удаление запрещено.');
++        $this->app->make(DataLifecycleRegistry::class)->registerErasure(
++            contour: 'org_clubs',
++            handler: ClubRetainHandler::class,
++            models: [Club::class, ClubStaff::class, ClubMember::class, ClubSchedule::class, ClubSession::class, ClubAttendance::class],
++            retentionBasis: 'DP-08 §2.3: история участия и посещаемости секций сохраняется как учебный факт.',
++        );
++
++        Event::listen(ConnectionEstablished::class, function (ConnectionEstablished $event): void {
++            $event->connection->beforeExecuting(fn (string $sql) => $this->app->make(ClubMembershipWriteGuard::class)->check(sql: $sql, connection: $event->connection));
++        });
++
+         $modulePath = dirname(__DIR__);
+ 
+         if (is_file($modulePath.'/routes.php')) {
+diff --git a/Modules/Clubs/src/Contracts/ClubMembershipService.php b/Modules/Clubs/src/Contracts/ClubMembershipService.php
+index 07cd220..59311df 100644
+--- a/Modules/Clubs/src/Contracts/ClubMembershipService.php
++++ b/Modules/Clubs/src/Contracts/ClubMembershipService.php
+@@ -7,10 +7,16 @@
+ interface ClubMembershipService
+ {
+     public function request(string $clubId, string $studentId, string $createdBy): string;
++
+     public function activate(string $membershipId, string $actorId): void;
++
+     public function reject(string $membershipId, string $actorId, ?string $reason = null): void;
++
+     public function withdraw(string $membershipId, string $actorId): void;
++
+     public function leave(string $membershipId, string $actorId): void;
++
+     public function remove(string $membershipId, string $actorId, ?string $reason = null): void;
++
+     public function closeByProcess(string $membershipId, string $actorId, ?string $reason = null): void;
+ }
+diff --git a/Modules/Clubs/src/Domain/Enums/ClubAttendanceStatus.php b/Modules/Clubs/src/Domain/Enums/ClubAttendanceStatus.php
+index 79069f2..64eda60 100644
+--- a/Modules/Clubs/src/Domain/Enums/ClubAttendanceStatus.php
++++ b/Modules/Clubs/src/Domain/Enums/ClubAttendanceStatus.php
+@@ -6,5 +6,8 @@
+ 
+ enum ClubAttendanceStatus: string
+ {
+-    case Present = 'present'; case Absent = 'absent'; case Late = 'late'; case Excused = 'excused';
++    case Present = 'present';
++    case Absent = 'absent';
++    case Late = 'late';
++    case Excused = 'excused';
+ }
+diff --git a/Modules/Clubs/src/Domain/Enums/ClubMemberStatus.php b/Modules/Clubs/src/Domain/Enums/ClubMemberStatus.php
+index 87e8dac..dafa5be 100644
+--- a/Modules/Clubs/src/Domain/Enums/ClubMemberStatus.php
++++ b/Modules/Clubs/src/Domain/Enums/ClubMemberStatus.php
+@@ -6,5 +6,9 @@
+ 
+ enum ClubMemberStatus: string
+ {
+-    case Pending = 'pending'; case Active = 'active'; case Left = 'left'; case Rejected = 'rejected'; case Removed = 'removed';
++    case Pending = 'pending';
++    case Active = 'active';
++    case Left = 'left';
++    case Rejected = 'rejected';
++    case Removed = 'removed';
+ }
+diff --git a/Modules/Clubs/src/Domain/Enums/ClubSessionStatus.php b/Modules/Clubs/src/Domain/Enums/ClubSessionStatus.php
+index a2f1814..53c75dc 100644
+--- a/Modules/Clubs/src/Domain/Enums/ClubSessionStatus.php
++++ b/Modules/Clubs/src/Domain/Enums/ClubSessionStatus.php
+@@ -6,5 +6,7 @@
+ 
+ enum ClubSessionStatus: string
+ {
+-    case Planned = 'planned'; case Held = 'held'; case Cancelled = 'cancelled';
++    case Planned = 'planned';
++    case Held = 'held';
++    case Cancelled = 'cancelled';
+ }
+diff --git a/Modules/Clubs/src/Domain/Enums/ClubStaffRole.php b/Modules/Clubs/src/Domain/Enums/ClubStaffRole.php
+index 4dd620c..0fe8663 100644
+--- a/Modules/Clubs/src/Domain/Enums/ClubStaffRole.php
++++ b/Modules/Clubs/src/Domain/Enums/ClubStaffRole.php
+@@ -6,5 +6,6 @@
+ 
+ enum ClubStaffRole: string
+ {
+-    case Leader = 'leader'; case Assistant = 'assistant';
++    case Leader = 'leader';
++    case Assistant = 'assistant';
+ }
+diff --git a/Modules/Clubs/src/Domain/Models/Club.php b/Modules/Clubs/src/Domain/Models/Club.php
+index bfbbf26..a43ff46 100644
+--- a/Modules/Clubs/src/Domain/Models/Club.php
++++ b/Modules/Clubs/src/Domain/Models/Club.php
+@@ -17,7 +17,21 @@ final class Club extends Model
+ {
+     /** @use HasFactory<ClubFactory> */
+     use BelongsToSchool, HasFactory, HasUuids;
++
+     protected $guarded = [];
+-    protected function casts(): array { return ['club_kind' => ClubKind::class, 'is_paid' => 'boolean', 'is_active' => 'boolean']; }
+-    protected static function newFactory(): ClubFactory { return ClubFactory::new(); }
++
++    public function allowsPlatformSchoolRows(): bool
++    {
++        return true;
++    }
++
++    protected function casts(): array
++    {
++        return ['club_kind' => ClubKind::class, 'is_paid' => 'boolean', 'is_active' => 'boolean'];
++    }
++
++    protected static function newFactory(): ClubFactory
++    {
++        return ClubFactory::new();
++    }
+ }
+diff --git a/Modules/Clubs/src/Domain/Models/ClubAttendance.php b/Modules/Clubs/src/Domain/Models/ClubAttendance.php
+index 7b2a9f0..a73778f 100644
+--- a/Modules/Clubs/src/Domain/Models/ClubAttendance.php
++++ b/Modules/Clubs/src/Domain/Models/ClubAttendance.php
+@@ -10,13 +10,28 @@
+ use Illuminate\Database\Eloquent\Concerns\HasUuids;
+ use Illuminate\Database\Eloquent\Factories\HasFactory;
+ use Illuminate\Database\Eloquent\Model;
++use Platform\Domain\Models\BelongsToSchool;
+ 
+ #[Table(name: 'org_club_attendance')]
+ final class ClubAttendance extends Model
+ {
+     /** @use HasFactory<ClubAttendanceFactory> */
+-    use HasFactory, HasUuids;
++    use BelongsToSchool, HasFactory, HasUuids;
++
+     protected $guarded = [];
+-    protected function casts(): array { return ['status' => ClubAttendanceStatus::class]; }
+-    protected static function newFactory(): ClubAttendanceFactory { return ClubAttendanceFactory::new(); }
++
++    public function allowsPlatformSchoolRows(): bool
++    {
++        return true;
++    }
++
++    protected function casts(): array
++    {
++        return ['status' => ClubAttendanceStatus::class];
++    }
++
++    protected static function newFactory(): ClubAttendanceFactory
++    {
++        return ClubAttendanceFactory::new();
++    }
+ }
+diff --git a/Modules/Clubs/src/Domain/Models/ClubMember.php b/Modules/Clubs/src/Domain/Models/ClubMember.php
+index f6a8792..4962382 100644
+--- a/Modules/Clubs/src/Domain/Models/ClubMember.php
++++ b/Modules/Clubs/src/Domain/Models/ClubMember.php
+@@ -6,6 +6,7 @@
+ 
+ use Clubs\Database\Factories\ClubMemberFactory;
+ use Clubs\Domain\Enums\ClubMemberStatus;
++use Clubs\Domain\Models\Concerns\HasClubMembershipWritePath;
+ use Illuminate\Database\Eloquent\Attributes\Table;
+ use Illuminate\Database\Eloquent\Concerns\HasUuids;
+ use Illuminate\Database\Eloquent\Factories\HasFactory;
+@@ -16,8 +17,22 @@
+ final class ClubMember extends Model
+ {
+     /** @use HasFactory<ClubMemberFactory> */
+-    use BelongsToSchool, HasFactory, HasUuids;
++    use BelongsToSchool, HasClubMembershipWritePath, HasFactory, HasUuids;
++
+     protected $guarded = [];
+-    protected function casts(): array { return ['status' => ClubMemberStatus::class, 'joined_at' => 'immutable_datetime', 'left_at' => 'immutable_datetime', 'parent_approved_at' => 'immutable_datetime']; }
+-    protected static function newFactory(): ClubMemberFactory { return ClubMemberFactory::new(); }
++
++    public function allowsPlatformSchoolRows(): bool
++    {
++        return true;
++    }
++
++    protected function casts(): array
++    {
++        return ['status' => ClubMemberStatus::class, 'joined_at' => 'immutable_datetime', 'left_at' => 'immutable_datetime', 'parent_approved_at' => 'immutable_datetime'];
++    }
++
++    protected static function newFactory(): ClubMemberFactory
++    {
++        return ClubMemberFactory::new();
++    }
+ }
+diff --git a/Modules/Clubs/src/Domain/Models/ClubSchedule.php b/Modules/Clubs/src/Domain/Models/ClubSchedule.php
+index e025528..9909436 100644
+--- a/Modules/Clubs/src/Domain/Models/ClubSchedule.php
++++ b/Modules/Clubs/src/Domain/Models/ClubSchedule.php
+@@ -9,13 +9,28 @@
+ use Illuminate\Database\Eloquent\Concerns\HasUuids;
+ use Illuminate\Database\Eloquent\Factories\HasFactory;
+ use Illuminate\Database\Eloquent\Model;
++use Platform\Domain\Models\BelongsToSchool;
+ 
+ #[Table(name: 'org_club_schedules')]
+ final class ClubSchedule extends Model
+ {
+     /** @use HasFactory<ClubScheduleFactory> */
+-    use HasFactory, HasUuids;
++    use BelongsToSchool, HasFactory, HasUuids;
++
+     protected $guarded = [];
+-    protected function casts(): array { return ['valid_from' => 'immutable_date', 'valid_to' => 'immutable_date']; }
+-    protected static function newFactory(): ClubScheduleFactory { return ClubScheduleFactory::new(); }
++
++    public function allowsPlatformSchoolRows(): bool
++    {
++        return true;
++    }
++
++    protected function casts(): array
++    {
++        return ['valid_from' => 'immutable_date', 'valid_to' => 'immutable_date'];
++    }
++
++    protected static function newFactory(): ClubScheduleFactory
++    {
++        return ClubScheduleFactory::new();
++    }
+ }
+diff --git a/Modules/Clubs/src/Domain/Models/ClubSession.php b/Modules/Clubs/src/Domain/Models/ClubSession.php
+index a2dee9f..ca5ebc1 100644
+--- a/Modules/Clubs/src/Domain/Models/ClubSession.php
++++ b/Modules/Clubs/src/Domain/Models/ClubSession.php
+@@ -17,7 +17,21 @@ final class ClubSession extends Model
+ {
+     /** @use HasFactory<ClubSessionFactory> */
+     use BelongsToSchool, HasFactory, HasUuids;
++
+     protected $guarded = [];
+-    protected function casts(): array { return ['date' => 'immutable_date', 'status' => ClubSessionStatus::class]; }
+-    protected static function newFactory(): ClubSessionFactory { return ClubSessionFactory::new(); }
++
++    public function allowsPlatformSchoolRows(): bool
++    {
++        return true;
++    }
++
++    protected function casts(): array
++    {
++        return ['date' => 'immutable_date', 'status' => ClubSessionStatus::class];
++    }
++
++    protected static function newFactory(): ClubSessionFactory
++    {
++        return ClubSessionFactory::new();
++    }
+ }
+diff --git a/Modules/Clubs/src/Domain/Models/ClubStaff.php b/Modules/Clubs/src/Domain/Models/ClubStaff.php
+index f3f4ea6..e034373 100644
+--- a/Modules/Clubs/src/Domain/Models/ClubStaff.php
++++ b/Modules/Clubs/src/Domain/Models/ClubStaff.php
+@@ -26,9 +26,23 @@ final class ClubStaff extends Model
+ {
+     /** @use HasFactory<ClubStaffFactory> */
+     use BelongsToSchool, HasFactory, HasUuids;
++
+     protected $guarded = [];
+-    protected function casts(): array { return ['role' => ClubStaffRole::class, 'started_at' => 'immutable_date', 'ended_at' => 'immutable_date', 'is_active' => 'boolean']; }
+-    protected static function newFactory(): ClubStaffFactory { return ClubStaffFactory::new(); }
++
++    public function allowsPlatformSchoolRows(): bool
++    {
++        return true;
++    }
++
++    protected function casts(): array
++    {
++        return ['role' => ClubStaffRole::class, 'started_at' => 'immutable_date', 'ended_at' => 'immutable_date', 'is_active' => 'boolean'];
++    }
++
++    protected static function newFactory(): ClubStaffFactory
++    {
++        return ClubStaffFactory::new();
++    }
+ 
+     /** @return BelongsTo<ClubStaffVerification, $this> */
+     public function verification(): BelongsTo
+diff --git a/Modules/Platform/src/Infrastructure/Tenancy/BelongsToSchoolScope.php b/Modules/Platform/src/Infrastructure/Tenancy/BelongsToSchoolScope.php
+index cea950a..7fad05e 100644
+--- a/Modules/Platform/src/Infrastructure/Tenancy/BelongsToSchoolScope.php
++++ b/Modules/Platform/src/Infrastructure/Tenancy/BelongsToSchoolScope.php
+@@ -9,6 +9,7 @@
+ use Illuminate\Database\Eloquent\Scope;
+ use Platform\Contracts\TenantContext;
+ 
++/** @implements Scope<Model> */
+ final readonly class BelongsToSchoolScope implements Scope
+ {
+     public function apply(Builder $builder, Model $model): void
+@@ -16,7 +17,13 @@ public function apply(Builder $builder, Model $model): void
+         // Резолюция scoped-зависимости здесь: модель и её scope живут дольше одного job.
+         $tenant = app(TenantContext::class);
+         $school = $tenant->schoolId();
+-        $builder->where(column: $model->qualifyColumn('school_id'), operator: '=', value: $school);
++        $builder->where(function (Builder $query) use ($model, $school): void {
++            $query->where(column: $model->qualifyColumn('school_id'), operator: '=', value: $school);
++
++            if ($school !== null && method_exists($model, 'allowsPlatformSchoolRows') && $model->allowsPlatformSchoolRows()) {
++                $query->orWhereNull($model->qualifyColumn('school_id'));
++            }
++        });
+         $builder->getQuery()->beforeQuery(function () use ($tenant, $school): void {
+             $tenant->assertSchool($school);
+         });
+diff --git a/Modules/Platform/src/Infrastructure/Tenancy/TenantSqlGuard.php b/Modules/Platform/src/Infrastructure/Tenancy/TenantSqlGuard.php
+index af8aaa2..c80f965 100644
+--- a/Modules/Platform/src/Infrastructure/Tenancy/TenantSqlGuard.php
++++ b/Modules/Platform/src/Infrastructure/Tenancy/TenantSqlGuard.php
+@@ -233,7 +233,8 @@ public function check(string $sql, array $bindings, Connection $connection): voi
+ 
+             if (! $isInsert) {
+                 // Поддерживаем однозначный конъюнктивный SQL; каждое вхождение таблицы требует собственного tenant-предиката.
+-                $nullableClubScope = $school !== null && $table === 'org_club_staff_verifications'
++                $clubTables = ['org_clubs', 'org_club_staff', 'org_club_members', 'org_club_schedules', 'org_club_sessions', 'org_club_attendance', 'org_club_staff_verifications'];
++                $nullableClubScope = $school !== null && in_array($table, $clubTables, true)
+                     && preg_match('/\("?'.preg_quote($table, '/').'"?\."?school_id"?\s*=\s*\?\s+or\s+"?'.preg_quote($table, '/').'"?\."?school_id"?\s+is\s+null\)/i', $sql);
+ 
+                 if (! $nullableClubScope && preg_match("/\\b(or|union|with)\\b|--|\\/\\*|'/i", $sql)) {
+diff --git a/composer.json b/composer.json
+index ce3f00a..9f1cb8f 100644
+--- a/composer.json
++++ b/composer.json
+@@ -80,7 +80,8 @@
+             "Platform\\Database\\Seeders\\": "Modules/Platform/database/seeders/",
+             "SchoolOrg\\Database\\Seeders\\": "Modules/SchoolOrg/database/seeders/",
+             "Journal\\Database\\Seeders\\": "Modules/Journal/database/seeders/",
+-            "Files\\Database\\Factories\\": "Modules/Files/database/factories/"
++            "Files\\Database\\Factories\\": "Modules/Files/database/factories/",
++            "Clubs\\Database\\Factories\\": "Modules/Clubs/database/factories/"
+         }
+     },
+     "scripts": {
+diff --git a/plans/2026.08.06-EDUFY-BUILD/bundles/P16.7.json b/plans/2026.08.06-EDUFY-BUILD/bundles/P16.7.json
+index c23e02e..871194f 100644
+--- a/plans/2026.08.06-EDUFY-BUILD/bundles/P16.7.json
++++ b/plans/2026.08.06-EDUFY-BUILD/bundles/P16.7.json
+@@ -1 +1 @@
+-{"$schema":"urn:swissknifeman:task:bundle:v1","bundle_version":"1.0.0","declaration":{"inputs":[{"ordinal":1,"path":"findings/implemented-scope-audit-2026-09-15.md","raw":"`findings/implemented-scope-audit-2026-09-15.md` — фактический исход, не новый work item","selector":{"kind":"whole_file"}},{"ordinal":2,"path":"findings/critical-package-1-2026-09-15/verification.json","raw":"`findings/critical-package-1-2026-09-15/verification.json` — фактический исход, не новый work item","selector":{"kind":"whole_file"}},{"ordinal":3,"path":"findings/critical-package-2-2026-09-15/verification.json","raw":"`findings/critical-package-2-2026-09-15/verification.json` — фактический исход, не новый work item","selector":{"kind":"whole_file"}}],"required_reads":[{"ordinal":1,"path":"decisions/D245-remainder-after-implemented-audit.md","raw":"`decisions/D245-remainder-after-implemented-audit.md` — действующий контракт/реализация","selector":{"kind":"whole_file"}},{"ordinal":2,"path":"Modules/Notifications/src/Application/Digest/DigestJob.php","raw":"`Modules/Notifications/src/Application/Digest/DigestJob.php` — действующий контракт/реализация","selector":{"kind":"whole_file"}},{"ordinal":3,"path":"Modules/Notifications/src/Application/Routing/ResolveRecipients.php","raw":"`Modules/Notifications/src/Application/Routing/ResolveRecipients.php` — действующий контракт/реализация","selector":{"kind":"whole_file"}},{"ordinal":4,"path":"Modules/Notifications/src/Contracts/NotificationBus.php","raw":"`Modules/Notifications/src/Contracts/NotificationBus.php` — действующий контракт/реализация","selector":{"kind":"whole_file"}}],"sha256":"ffab7622881c0446fb650af0a3cbaf4b6b87343d8cf27fdc57b73923dcbf505a"},"entries":[{"declaration_ref":{"field":"Inputs","ordinal":1},"estimated_tokens":16288,"path":"findings/implemented-scope-audit-2026-09-15.md","selected_sha256":"63c5ca76d3ed9cabc76c86c92d129ca2c61d2b3a8e4d8cbf008e784bb0a7d616","selector":{"kind":"whole_file"},"sha256":"63c5ca76d3ed9cabc76c86c92d129ca2c61d2b3a8e4d8cbf008e784bb0a7d616"},{"declaration_ref":{"field":"Inputs","ordinal":2},"estimated_tokens":4732,"path":"findings/critical-package-1-2026-09-15/verification.json","selected_sha256":"9a5165d57e0e1091cc083bb342d4b9bb25e2f42deada590ae53dde0257b6f7f7","selector":{"kind":"whole_file"},"sha256":"9a5165d57e0e1091cc083bb342d4b9bb25e2f42deada590ae53dde0257b6f7f7"},{"declaration_ref":{"field":"Inputs","ordinal":3},"estimated_tokens":5637,"path":"findings/critical-package-2-2026-09-15/verification.json","selected_sha256":"c80f61b4fa16575c8268ab6cbefcd35fc0567ffca32dd7e536bca17e1f861989","selector":{"kind":"whole_file"},"sha256":"c80f61b4fa16575c8268ab6cbefcd35fc0567ffca32dd7e536bca17e1f861989"},{"declaration_ref":{"field":"Required Reads","ordinal":1},"estimated_tokens":1679,"path":"decisions/D245-remainder-after-implemented-audit.md","selected_sha256":"ecbf4f7602a1bd701c2f91490d1b4e58e0d9161af99cb2fd9915aac3aea0c782","selector":{"kind":"whole_file"},"sha256":"ecbf4f7602a1bd701c2f91490d1b4e58e0d9161af99cb2fd9915aac3aea0c782"},{"declaration_ref":{"field":"Required Reads","ordinal":2},"estimated_tokens":956,"path":"Modules/Notifications/src/Application/Digest/DigestJob.php","selected_sha256":"7d0270f9ee5f00937837e6557de093a8df69dc2102d5baad1a68940612dcb9ab","selector":{"kind":"whole_file"},"sha256":"7d0270f9ee5f00937837e6557de093a8df69dc2102d5baad1a68940612dcb9ab"},{"declaration_ref":{"field":"Required Reads","ordinal":3},"estimated_tokens":926,"path":"Modules/Notifications/src/Application/Routing/ResolveRecipients.php","selected_sha256":"e596c8bbadd4e9ab3181100f94c5519017ad8bddd6921f853f2972dc8c3b40b9","selector":{"kind":"whole_file"},"sha256":"e596c8bbadd4e9ab3181100f94c5519017ad8bddd6921f853f2972dc8c3b40b9"},{"declaration_ref":{"field":"Required Reads","ordinal":4},"estimated_tokens":411,"path":"Modules/Notifications/src/Contracts/NotificationBus.php","selected_sha256":"981e1813f5fa311da554fa400b513a8936582ebdeb8b701bfb87fc40a876828b","selector":{"kind":"whole_file"},"sha256":"981e1813f5fa311da554fa400b513a8936582ebdeb8b701bfb87fc40a876828b"}],"item_id":"P16.7","manifest_sha256":"ea2a00802f8b5667df0f387ce138dbff139be54c02d401ec70474a68a5ed36bf","provenance":{"calibration_id":"5155be4b6a076558fd2e3274d50744f1e37be02baae7d33a9587a2d9f73a7173","generator":"task.plan_bundle","generator_version":"1.0.0","model_id":"gpt-5.6-terra"}}
++{"$schema":"urn:swissknifeman:task:bundle:v1","bundle_version":"1.0.0","declaration":{"inputs":[{"ordinal":1,"path":"findings/implemented-scope-audit-2026-09-15.md","raw":"`findings/implemented-scope-audit-2026-09-15.md` — фактический исход, не новый work item","selector":{"kind":"whole_file"}},{"ordinal":2,"path":"findings/critical-package-1-2026-09-15/verification.json","raw":"`findings/critical-package-1-2026-09-15/verification.json` — фактический исход, не новый work item","selector":{"kind":"whole_file"}},{"ordinal":3,"path":"findings/critical-package-2-2026-09-15/verification.json","raw":"`findings/critical-package-2-2026-09-15/verification.json` — фактический исход, не новый work item","selector":{"kind":"whole_file"}}],"required_reads":[{"ordinal":1,"path":"decisions/D245-remainder-after-implemented-audit.md","raw":"`decisions/D245-remainder-after-implemented-audit.md` — действующий контракт/реализация","selector":{"kind":"whole_file"}},{"ordinal":2,"path":"Modules/Notifications/src/Application/Digest/DigestJob.php","raw":"`Modules/Notifications/src/Application/Digest/DigestJob.php` — действующий контракт/реализация","selector":{"kind":"whole_file"}},{"ordinal":3,"path":"Modules/Notifications/src/Application/Routing/ResolveRecipients.php","raw":"`Modules/Notifications/src/Application/Routing/ResolveRecipients.php` — действующий контракт/реализация","selector":{"kind":"whole_file"}},{"ordinal":4,"path":"Modules/Notifications/src/Contracts/NotificationBus.php","raw":"`Modules/Notifications/src/Contracts/NotificationBus.php` — действующий контракт/реализация","selector":{"kind":"whole_file"}}],"sha256":"ffab7622881c0446fb650af0a3cbaf4b6b87343d8cf27fdc57b73923dcbf505a"},"entries":[{"declaration_ref":{"field":"Inputs","ordinal":1},"estimated_tokens":16288,"path":"findings/implemented-scope-audit-2026-09-15.md","selected_sha256":"63c5ca76d3ed9cabc76c86c92d129ca2c61d2b3a8e4d8cbf008e784bb0a7d616","selector":{"kind":"whole_file"},"sha256":"63c5ca76d3ed9cabc76c86c92d129ca2c61d2b3a8e4d8cbf008e784bb0a7d616"},{"declaration_ref":{"field":"Inputs","ordinal":2},"estimated_tokens":4732,"path":"findings/critical-package-1-2026-09-15/verification.json","selected_sha256":"9a5165d57e0e1091cc083bb342d4b9bb25e2f42deada590ae53dde0257b6f7f7","selector":{"kind":"whole_file"},"sha256":"9a5165d57e0e1091cc083bb342d4b9bb25e2f42deada590ae53dde0257b6f7f7"},{"declaration_ref":{"field":"Inputs","ordinal":3},"estimated_tokens":5637,"path":"findings/critical-package-2-2026-09-15/verification.json","selected_sha256":"c80f61b4fa16575c8268ab6cbefcd35fc0567ffca32dd7e536bca17e1f861989","selector":{"kind":"whole_file"},"sha256":"c80f61b4fa16575c8268ab6cbefcd35fc0567ffca32dd7e536bca17e1f861989"},{"declaration_ref":{"field":"Required Reads","ordinal":1},"estimated_tokens":1679,"path":"decisions/D245-remainder-after-implemented-audit.md","selected_sha256":"ecbf4f7602a1bd701c2f91490d1b4e58e0d9161af99cb2fd9915aac3aea0c782","selector":{"kind":"whole_file"},"sha256":"ecbf4f7602a1bd701c2f91490d1b4e58e0d9161af99cb2fd9915aac3aea0c782"},{"declaration_ref":{"field":"Required Reads","ordinal":2},"estimated_tokens":1201,"path":"Modules/Notifications/src/Application/Digest/DigestJob.php","selected_sha256":"8b0e0dd53f42051c1cb04b4ba735c0017898855bea815046523e0139f289d40f","selector":{"kind":"whole_file"},"sha256":"8b0e0dd53f42051c1cb04b4ba735c0017898855bea815046523e0139f289d40f"},{"declaration_ref":{"field":"Required Reads","ordinal":3},"estimated_tokens":1176,"path":"Modules/Notifications/src/Application/Routing/ResolveRecipients.php","selected_sha256":"e55350ae42e6a7d6990191a7f619af7b0d9d67f6e95b846ac605f67ea2e54d02","selector":{"kind":"whole_file"},"sha256":"e55350ae42e6a7d6990191a7f619af7b0d9d67f6e95b846ac605f67ea2e54d02"},{"declaration_ref":{"field":"Required Reads","ordinal":4},"estimated_tokens":562,"path":"Modules/Notifications/src/Contracts/NotificationBus.php","selected_sha256":"1e79e832719e05cc80a4ca667b8db342721ad9daf0818938dd7ac8e75e3c1b67","selector":{"kind":"whole_file"},"sha256":"1e79e832719e05cc80a4ca667b8db342721ad9daf0818938dd7ac8e75e3c1b67"}],"item_id":"P16.7","manifest_sha256":"1cb81d9c9b0742795e30a5bd4b631d24b5fd2d8c51452cf7c67b9798ed0dc178","provenance":{"calibration_id":"5155be4b6a076558fd2e3274d50744f1e37be02baae7d33a9587a2d9f73a7173","generator":"task.plan_bundle","generator_version":"1.0.0","model_id":"gpt-5.6-terra"}}
+diff --git a/plans/2026.08.06-EDUFY-BUILD/journal.jsonl b/plans/2026.08.06-EDUFY-BUILD/journal.jsonl
+index b786e82..0e245cf 100644
+--- a/plans/2026.08.06-EDUFY-BUILD/journal.jsonl
++++ b/plans/2026.08.06-EDUFY-BUILD/journal.jsonl
+@@ -201,6 +201,15 @@
+ {"actor": "gpt-5.6-terra/high", "attempt": 1, "command": "plan-run", "cost_usd": null, "decision": {"action": "close-green", "recovered": true, "scope_class": "item", "signal_class": "acceptance", "terminal": true, "terminal_evidence": {"repair_exhausted": null, "schema_version": "terminal-evidence/v1", "spec_sha256": "1bcf439e06c9238ebadfbaa56ad24b9f364b56ce14ba7b432399705f792b976c", "validation": [{"carrier": "P16.5 Contingent vetting, documents and Identity feature suite", "evidence_ids": ["tests/Feature/Contingent/Vetting+Documents+Identity:37-passed-263-assertions"], "status": "green"}, {"carrier": "P16.5 prescreen content migration lifecycle", "evidence_ids": ["edufy_test:migrate-rollback-step-1-migrate:green"], "status": "green"}, {"carrier": "P16.5 auth, diagnostics and integrity delta", "evidence_ids": ["Pint:changed-PHP-files-green", "PHPStan:changed-files-normalized-empty", "Deptrac:changed-files-normalized-empty", "carry-forward:missing-0", "git-diff-check:clean", "security-review:changed-scope-no-findings"], "status": "green"}]}}, "duration_ms": null, "friction": [], "item_id": "P16.5", "note": "P16.5 C09/C10: atomic resubmit, redacted prescreen content, canonical role permissions and all-school hold expiry. 37 tests / 263 assertions GREEN.\nwrite-site: pre_mutation: allow · pre_final: allow", "num_turns": null, "plan_id": "2026.08.06-EDUFY-BUILD", "result": "closed-green", "run_id": "20f3d52e1b3ea8e10db801d95a33d387aa5ac0dc424981ef282871cc31cb2ef3", "session_id": "01a0a45f-3909-71d3-bfae-ea407656d0a6", "ts": "2026-09-15T10:22:05Z"}
+ {"actor": "Codex / gpt-5.6-terra", "attempt": 1, "batch_receipt": {"batch_id": "solo", "completed_prefix": [], "handoff_digest": null, "invocation_digest": "8887575a05b22de480993cc48a47097124303d44414790f93abafc88ab769be6", "membership": ["P16.6"], "routing_digest": "e43974c0d25d8ee01ee7b4e6a2dae9a54431e56f0364276e29f2f4d7f9f8ffaf", "schema_version": "batch-receipt/v1", "spec_digest": "86b6592cc09cc9c29f56b8b4a3d522efdbf2194d57e1fd60f37014683167ceed", "stop_disposition": "continue"}, "command": "plan-run", "cost_usd": null, "duration_ms": null, "friction": [], "item_id": "P16.6", "note": null, "num_turns": null, "plan_id": "2026.08.06-EDUFY-BUILD", "result": "in-progress", "run_id": "6ef7d32b80fc4c66cfe1a422e790e9954e3c3abddcb2c46479b2c312631ed8bf", "session_id": "01a0a49c-fe43-7e40-842c-9e93660e69cb", "ts": "2026-09-15T10:33:44Z"}
+ {"actor": "Codex / gpt-5.6-terra", "attempt": 1, "command": "plan-run", "cost_usd": null, "decision": {"action": "close-green", "recovered": true, "scope_class": "item", "signal_class": "acceptance", "terminal": true, "terminal_evidence": {"repair_exhausted": null, "schema_version": "terminal-evidence/v1", "spec_sha256": "86b6592cc09cc9c29f56b8b4a3d522efdbf2194d57e1fd60f37014683167ceed", "validation": [{"carrier": "P16.6 contingent invariant suite", "evidence_ids": ["tests/Feature/Contingent/Invariants+Modules/Contingent/tests/Invariants:18-passed-53-assertions"], "status": "green"}, {"carrier": "P16.6 C08 regression", "evidence_ids": ["TransitionDetectorsTest:2-passed-19-assertions"], "status": "green"}, {"carrier": "P16.6 diagnostics and integrity", "evidence_ids": ["pint:changed-files-green", "phpstan:no-new-changed-path-diagnostics", "deptrac:no-new-changed-path-findings", "carry-forward:missing-0", "git-diff-check:clean"], "status": "green"}]}}, "duration_ms": null, "friction": [], "item_id": "P16.6", "note": "P16.6 C08: completed transfers now validate only the historical endpoint facts required by their internal/external transition type; recipient current activity is not required. 18 tests / 53 assertions GREEN.\nwrite-site: pre_mutation: allow · pre_final: allow", "num_turns": null, "plan_id": "2026.08.06-EDUFY-BUILD", "result": "closed-green", "run_id": "6ef7d32b80fc4c66cfe1a422e790e9954e3c3abddcb2c46479b2c312631ed8bf", "session_id": "01a0a49c-fe43-7e40-842c-9e93660e69cb", "ts": "2026-09-15T10:39:11Z"}
++{"actor": "Codex / gpt-5.6-terra implementation/high", "attempt": 1, "batch_receipt": {"batch_id": "solo", "completed_prefix": [], "handoff_digest": null, "invocation_digest": "bdf2cb5c0715a46e7b94b8b3c7fc81b6717cd5536b9c7651e8a7431188ae9529", "membership": ["P16.7"], "routing_digest": "e43974c0d25d8ee01ee7b4e6a2dae9a54431e56f0364276e29f2f4d7f9f8ffaf", "schema_version": "batch-receipt/v1", "spec_digest": "1753736a9b053d23600255ab1066b8827a34ea01bb02d97c03ba739ffe366cd7", "stop_disposition": "continue"}, "command": "plan-run", "cost_usd": null, "duration_ms": null, "friction": [], "item_id": "P16.7", "note": null, "num_turns": null, "plan_id": "2026.08.06-EDUFY-BUILD", "result": "in-progress", "run_id": "81f4e54dece474e88e68464a2456ab39ed7bff68bb2869e5b9bcb6726549c450", "session_id": "01a0a4ac-6f25-7f91-9075-e71936c9151b", "ts": "2026-09-15T10:49:40Z"}
+ {"actor": "Codex", "attempt": 1, "command": "plan-run", "cost_usd": null, "duration_ms": null, "friction": [], "item_id": "P16.8", "note": null, "num_turns": null, "plan_id": "2026.08.06-EDUFY-BUILD", "result": "in-progress", "run_id": "fc7d13ca95299ae906dc67d87b61a9f242834a836ca3b5bcb17c0e409150cc2a", "session_id": "01a0a4c1-086e-7580-b98b-68ac12e895c0", "ts": "2026-09-15T11:31:49Z"}
+ {"actor": "gpt-5.6-terra/high", "attempt": 1, "command": "plan-run", "cost_usd": null, "decision": {"action": "route-bound", "recovered": true, "route_receipt": {"attempt": 1, "evidence": {"cwd": "/home/vostrikov/projects/edufy", "effort": "high", "invocation": "$ task:plan-run 2026.08.06-EDUFY-BUILD P16.8", "model": "gpt-5.6-terra", "model_class": "implementation", "source": "provider-thread-state", "source_version": "codex-turn-context-v1", "thread_id": "01a0a4c1-086e-7580-b98b-68ac12e895c0", "ts": "2026-09-15T11:13:42Z"}, "item_id": "P16.8", "plan_id": "2026.08.06-EDUFY-BUILD", "run_id": "fc7d13ca95299ae906dc67d87b61a9f242834a836ca3b5bcb17c0e409150cc2a", "schema_version": "route-run-receipt/v1", "session_id": "01a0a4c1-086e-7580-b98b-68ac12e895c0"}, "scope_class": "run", "signal_class": "route", "terminal": false}, "duration_ms": null, "friction": [], "item_id": "P16.8", "note": null, "num_turns": null, "plan_id": "2026.08.06-EDUFY-BUILD", "result": "in-progress", "run_id": "fc7d13ca95299ae906dc67d87b61a9f242834a836ca3b5bcb17c0e409150cc2a", "session_id": "01a0a4c1-086e-7580-b98b-68ac12e895c0", "ts": "2026-09-15T11:32:47Z"}
+ {"actor": "gpt-5.6-terra/high", "attempt": 1, "command": "plan-run", "cost_usd": null, "decision": {"action": "close-green", "recovered": true, "scope_class": "item", "signal_class": "acceptance", "terminal": true, "terminal_evidence": {"repair_exhausted": null, "schema_version": "terminal-evidence/v1", "spec_sha256": "d53eb92c63c3705bae238978c29fe830f58ebe4431b47697ac5785bdc66ddefb", "validation": [{"carrier": "P16.8 acceptance suite", "evidence_ids": ["tests/Feature/Files+Journal/Homework+Contingent/Documents:67-passed-357-assertions"], "status": "green"}, {"carrier": "P16.8 owner lifecycle scenarios", "evidence_ids": ["AcademicArchiveLifecycleTest:2-passed-9-assertions", "HomeworkWorkflowTest:14-passed-30-assertions"], "status": "green"}, {"carrier": "P16.8 diagnostics and integrity", "evidence_ids": ["pint:changed-paths-green", "phpstan:no-new-archive-diagnostic", "deptrac:no-changed-path-findings", "carry-forward:missing-0", "git-diff-check:clean"], "status": "green"}]}}, "duration_ms": null, "friction": [], "item_id": "P16.8", "note": "P16.8 D05: returned homework attachments receive academic_archive through the Files contract; late attach obtains the compatible lifecycle lease before binding. write-site: pre_mutation: allow · pre_final: allow", "num_turns": null, "plan_id": "2026.08.06-EDUFY-BUILD", "result": "closed-green", "run_id": "fc7d13ca95299ae906dc67d87b61a9f242834a836ca3b5bcb17c0e409150cc2a", "session_id": "01a0a4c1-086e-7580-b98b-68ac12e895c0", "ts": "2026-09-15T11:36:06Z"}
++{"actor": "Codex / gpt-5.6-terra implementation/high", "attempt": 1, "command": "plan-run", "cost_usd": null, "duration_ms": null, "friction": [], "item_id": "P16.9", "note": null, "num_turns": null, "plan_id": "2026.08.06-EDUFY-BUILD", "result": "in-progress", "run_id": "92c12fdfbea4ae91fee51de93f2d3f96f5f53263a5b77a6a57aba04b80fad772", "session_id": "01a0a4e0-a523-7c30-99b7-fe692f45ab8b", "ts": "2026-09-15T11:50:54Z"}
++{"actor": "gpt-5.6-terra/high", "attempt": 1, "command": "plan-run", "cost_usd": null, "decision": {"action": "route-bound", "recovered": true, "route_receipt": {"attempt": 1, "evidence": {"cwd": "/home/vostrikov/projects/edufy", "effort": "high", "invocation": "$ task:plan-run 2026.08.06-EDUFY-BUILD P16.9", "model": "gpt-5.6-terra", "model_class": "implementation", "source": "provider-thread-state", "source_version": "codex-turn-context-v1", "thread_id": "01a0a4e0-a523-7c30-99b7-fe692f45ab8b", "ts": "2026-09-15T11:43:44Z"}, "item_id": "P16.9", "plan_id": "2026.08.06-EDUFY-BUILD", "run_id": "92c12fdfbea4ae91fee51de93f2d3f96f5f53263a5b77a6a57aba04b80fad772", "schema_version": "route-run-receipt/v1", "session_id": "01a0a4e0-a523-7c30-99b7-fe692f45ab8b"}, "scope_class": "run", "signal_class": "route", "terminal": false}, "duration_ms": null, "friction": [], "item_id": "P16.9", "note": null, "num_turns": null, "plan_id": "2026.08.06-EDUFY-BUILD", "result": "in-progress", "run_id": "92c12fdfbea4ae91fee51de93f2d3f96f5f53263a5b77a6a57aba04b80fad772", "session_id": "01a0a4e0-a523-7c30-99b7-fe692f45ab8b", "ts": "2026-09-15T11:51:11Z"}
++{"actor": "gpt-5.6-terra/high", "attempt": 1, "command": "plan-run", "cost_usd": null, "decision": {"action": "close-green", "recovered": true, "scope_class": "item", "signal_class": "acceptance", "terminal": true, "terminal_evidence": {"repair_exhausted": null, "schema_version": "terminal-evidence/v1", "spec_sha256": "981595c1c55ec65a0f82207fb54be8486840c0840b769d1bc9c674cc99262c12", "validation": [{"carrier": "P16.9 Files feature suite", "evidence_ids": ["8-passed-57-assertions"], "status": "green"}, {"carrier": "P16.9 Contingent Documents feature suite", "evidence_ids": ["18-passed-177-assertions"], "status": "green"}, {"carrier": "P16.9 D06 focused regressions", "evidence_ids": ["5-passed-22-assertions"], "status": "green"}, {"carrier": "P16.9 code quality and integrity", "evidence_ids": ["pint-changed-paths-green", "phpstan-no-new-changed-path-diagnostics", "deptrac-baseline-classified", "carry-forward-missing-0", "git-diff-check-clean", "commit-43aac9a"], "status": "green"}]}}, "duration_ms": null, "friction": [], "item_id": "P16.9", "note": "P16.9 D06: named EnrollmentOrder file references are registered by their owner, checked against att_files morph type/id/file, and RegisterOrder atomically attaches before persisting the order.\nwrite-site: pre_mutation: allow · pre_final: allow", "num_turns": null, "plan_id": "2026.08.06-EDUFY-BUILD", "result": "closed-green", "run_id": "92c12fdfbea4ae91fee51de93f2d3f96f5f53263a5b77a6a57aba04b80fad772", "session_id": "01a0a4e0-a523-7c30-99b7-fe692f45ab8b", "ts": "2026-09-15T12:01:34Z"}
++{"actor": "Codex / gpt-5.6-terra", "attempt": 1, "command": "plan-run", "cost_usd": null, "decision": {"action": "route-bound", "recovered": true, "route_receipt": {"attempt": 1, "evidence": {"cwd": "/home/vostrikov/projects/edufy", "effort": "high", "invocation": "$ task:plan-run 2026.08.06-EDUFY-BUILD P7.1", "model": "gpt-5.6-terra", "model_class": "implementation", "source": "provider-thread-state", "source_version": "codex-turn-context-v1", "thread_id": "01a0a4f6-0eb7-73e3-971f-f93c94f55fc0", "ts": "2026-09-15T12:10:51Z"}, "item_id": "P7.1", "plan_id": "2026.08.06-EDUFY-BUILD", "run_id": "fbcc00481a931880c03f606ce7d1b8e2b9dc3751e447a400bb8328b64c29f9ea", "schema_version": "route-run-receipt/v1", "session_id": "01a0a4f6-0eb7-73e3-971f-f93c94f55fc0"}, "scope_class": "run", "signal_class": "route", "terminal": false}, "duration_ms": null, "friction": [], "item_id": "P7.1", "note": "Resumed with current provider-attested route receipt.", "num_turns": null, "plan_id": "2026.08.06-EDUFY-BUILD", "result": "in-progress", "run_id": "fbcc00481a931880c03f606ce7d1b8e2b9dc3751e447a400bb8328b64c29f9ea", "session_id": "01a0a4f6-0eb7-73e3-971f-f93c94f55fc0", "ts": "2026-09-15T12:10:51Z"}
++{"actor": "gpt-5.6-terra/high", "attempt": 1, "command": "plan-run", "cost_usd": null, "decision": {"action": "close-green", "recovered": true, "scope_class": "item", "signal_class": "acceptance", "terminal": true, "terminal_evidence": {"repair_exhausted": null, "schema_version": "terminal-evidence/v1", "spec_sha256": "9d41ed2309fd6f0a02d304203a2fbcf76d6b93c16169a52eba129d3c777905a4", "validation": [{"carrier": "test-preflight", "evidence_ids": ["artifacts/P7.1-execution/validation.md#preflight"], "status": "green"}, {"carrier": "migration-pretend", "evidence_ids": ["artifacts/P7.1-execution/validation.md#migration-pretend"], "status": "green"}, {"carrier": "ClubsSchema feature suite", "evidence_ids": ["artifacts/P7.1-execution/validation.md#clubs-schema"], "status": "green"}, {"carrier": "tenancy and lifecycle architecture suites", "evidence_ids": ["artifacts/P7.1-execution/validation.md#architecture"], "status": "green"}, {"carrier": "PHPStan Clubs", "evidence_ids": ["artifacts/P7.1-execution/validation.md#phpstan"], "status": "green"}, {"carrier": "Pint and diff check", "evidence_ids": ["artifacts/P7.1-execution/validation.md#format"], "status": "green"}, {"carrier": "carry-forward", "evidence_ids": ["artifacts/P7.1-execution/validation.md#carry-forward"], "status": "green"}]}}, "duration_ms": null, "friction": [], "item_id": "P7.1", "note": "6 tables; D80 approval; D81 status-only partial unique; D82 child school IDs; school-or-NULL; request-only membership; 5 clubs keys/lifecycle. P7.3 transitions fail closed.\nwrite-site: pre_mutation: allow · pre_final: allow", "num_turns": null, "plan_id": "2026.08.06-EDUFY-BUILD", "result": "closed-green", "run_id": "fbcc00481a931880c03f606ce7d1b8e2b9dc3751e447a400bb8328b64c29f9ea", "session_id": "01a0a4f6-0eb7-73e3-971f-f93c94f55fc0", "ts": "2026-09-15T12:27:57Z"}
++{"actor": "gpt-5.6-sol/high", "attempt": 1, "command": "plan-design", "cost_usd": null, "decision": {"action": "design-contract-refined", "decision_id": "D246", "recovered": true, "route_evidence": "artifacts/P7.2-design/route-evidence.json", "scope_class": "item", "signal_class": "design", "terminal": false}, "duration_ms": null, "friction": [], "item_id": "P7.2", "note": "D246: согласован P7.2, canon и P7.5/P10.4 consumer obligations. Только design; product attempt не запускался. Bundle/contract/evidence/batch ALLOW; carry-forward GREEN. Next P7.2, design-root-terminal.", "num_turns": null, "plan_id": "2026.08.06-EDUFY-BUILD", "result": "no-op", "run_id": "01a0a510-aa14-7af3-837b-7adb8f2e054d:P7.2:design:D246", "session_id": "01a0a510-aa14-7af3-837b-7adb8f2e054d", "ts": "2026-09-15T12:53:10Z"}
++{"actor": "gpt-5.6-sol/high", "attempt": 1, "batch_receipt": {"batch_id": "solo", "completed_prefix": [], "handoff_digest": null, "invocation_digest": "e4b9682d8a047833ed99880cf6ff429b33d6a090f4d42fff19e7c69c610e45d7", "membership": ["P7.2"], "routing_digest": "b0df33baa35ed216edc53e758c0c16518bd569df8bcaec12aa52b9dd5e182334", "schema_version": "batch-receipt/v1", "spec_digest": "42499270ccfd5ced08fb25054a926288e8d341d9e0e6259b8718ca92139e0743", "stop_disposition": "continue"}, "command": "plan-run", "cost_usd": null, "duration_ms": null, "friction": [], "item_id": "P7.2", "note": null, "num_turns": null, "plan_id": "2026.08.06-EDUFY-BUILD", "result": "in-progress", "run_id": "61541e91177a25582e139cf757d8ae887f9a9b23bfb21158bf683143aeea4cff", "session_id": "01a0a510-aa14-7af3-837b-7adb8f2e054d", "ts": "2026-09-15T13:12:54Z"}
++{"actor": "gpt-5.6-sol/high", "attempt": 1, "command": "plan-run", "cost_usd": null, "decision": {"action": "close-green", "continuity": {"evidence": ["batch:42499270ccfd5ced08fb25054a926288e8d341d9e0e6259b8718ca92139e0743", "loaded-inputs:reusable", "cold-start-cost:0", "lifecycle:scope-complete", "checkpoint:P7.2:acceptance-green:73-tests:own-review-green"], "outcome": "continue-root", "reason": "authorized-scope-complete", "runnable": true, "schema_version": "session-continuity-decision/v1"}, "recovered": true, "route_run_receipt": {"attempt": 1, "evidence": {"cwd": "/home/vostrikov/projects/edufy", "effort": "high", "invocation": "делай в этой же сессии!!!", "model": "gpt-5.6-sol", "model_class": "frontier", "source": "provider-thread-state", "source_version": "codex-turn-context-v1", "thread_id": "01a0a510-aa14-7af3-837b-7adb8f2e054d", "ts": "2026-09-15T13:10:43Z"}, "item_id": "P7.2", "plan_id": "2026.08.06-EDUFY-BUILD", "run_id": "61541e91177a25582e139cf757d8ae887f9a9b23bfb21158bf683143aeea4cff", "schema_version": "route-run-receipt/v1", "session_id": "01a0a510-aa14-7af3-837b-7adb8f2e054d"}, "scope_class": "item", "signal_class": "acceptance", "terminal": true, "terminal_evidence": {"repair_exhausted": null, "schema_version": "terminal-evidence/v1", "spec_sha256": "42499270ccfd5ced08fb25054a926288e8d341d9e0e6259b8718ca92139e0743", "validation": [{"carrier": "make test-preflight", "evidence_ids": ["artifacts/P7.2-execution/test-preflight-final.txt"], "status": "green"}, {"carrier": "P7.2 declared Feature carrier with foreign load-warning qualification", "evidence_ids": ["artifacts/P7.2-execution/feature-focused.txt:47-passed-286-assertions-exit-0", "artifacts/P7.2-execution/feature-final.txt:69-passed-385-assertions-exit-0", "artifacts/P7.2-execution/validation.md:raw-declared-exit-1-baseline-qualified"], "status": "green"}, {"carrier": "make test Arch ClubVettingContracts", "evidence_ids": ["artifacts/P7.2-execution/arch-final.txt:4-passed-127-assertions-exit-0"], "status": "green"}, {"carrier": "P16.5 preserved VettingProcess donor", "evidence_ids": ["artifacts/P7.2-execution/feature-final.txt:all-11-donor-tests-green", "artifacts/P7.2-execution/donor-declared-with-baseline.txt:28-passed-120-assertions-baseline-qualified"], "status": "green"}, {"carrier": "PostgreSQL migrations, two-process barriers and negative rituals", "evidence_ids": ["artifacts/P7.2-execution/ddl-apply.txt", "artifacts/P7.2-execution/ddl-rollback.txt", "artifacts/P7.2-execution/ddl-reapply.txt", "artifacts/P7.2-execution/feature-final.txt:real-lock-wait-barriers-and-committed-relay", "artifacts/P7.2-execution/negative-ritual.json:both-red-restored-green"], "status": "green"}, {"carrier": "independent own-item review and integrity/analysis delta", "evidence_ids": ["artifacts/P7.2-execution/independent-review.json:all-five-Major-fixed-rechecked", "artifacts/P7.2-execution/phpstan-delta.json:no-new-diagnostic", "artifacts/P7.2-execution/deptrac-delta.json:no-new-vetting-edge", "artifacts/P7.2-execution/pint-final.txt", "artifacts/P7.2-execution/carry-forward-final.txt:MISSING-0", "artifacts/P7.2-execution/write-sites-final.json:both-allow"], "status": "green"}]}}, "duration_ms": null, "friction": [], "item_id": "P7.2", "note": "P7.2 FSM-22: carrier/FK, 14 edges, mandatory leadership, private scans and atomic events/audience. 73 tests / 512 assertions; barriers/negative rituals GREEN. P10 drivers default-deny.\nwrite-site: pre_mutation: allow · pre_final: allow", "num_turns": null, "plan_id": "2026.08.06-EDUFY-BUILD", "result": "closed-green", "run_id": "61541e91177a25582e139cf757d8ae887f9a9b23bfb21158bf683143aeea4cff", "session_id": "01a0a510-aa14-7af3-837b-7adb8f2e054d", "ts": "2026-09-15T13:43:22Z"}
+diff --git a/plans/2026.08.06-EDUFY-BUILD/phases/P16/P16.7.state.md b/plans/2026.08.06-EDUFY-BUILD/phases/P16/P16.7.state.md
+index c0f6845..ec090fa 100644
+--- a/plans/2026.08.06-EDUFY-BUILD/phases/P16/P16.7.state.md
++++ b/plans/2026.08.06-EDUFY-BUILD/phases/P16/P16.7.state.md
+@@ -2,8 +2,8 @@
+ projection: item-state
+ projection_version: 1.0.0
+ source_scope: {"event_types": ["attempt"], "item": "P16.7", "ordering": "journal line ascending", "subjects": ["P16.7"]}
+-through: {"journal_line": 0, "ts": "1970-01-01T00:00:00Z"}
+-inputs_sha256: 6dcecf0f48bb95712c68f5a0ac322c55d65e5054956c45ec228c69897179ea0c
++through: {"journal_line": 204, "ts": "2026-09-15T10:49:40Z"}
++inputs_sha256: 9db1724b036d966dab88bf5dfacbf0b836478d057803461cc837cf54fa14ea07
+ generated_by: task plan-views state
+ -->
+ 
+@@ -11,7 +11,7 @@ # Состояние P16.7
+ 
+ > Не править руками: это генерируемый вид.
+ 
+-**Status:** ⬜ Not started
++**Status:** 🟡 In progress
+ **Completion Notes:** —
+ **Pending Work:** —
+ **Known Deviations:** —
+diff --git a/plans/2026.08.06-EDUFY-BUILD/phases/P16/P16.9.state.md b/plans/2026.08.06-EDUFY-BUILD/phases/P16/P16.9.state.md
+index b625c25..0aef226 100644
+--- a/plans/2026.08.06-EDUFY-BUILD/phases/P16/P16.9.state.md
++++ b/plans/2026.08.06-EDUFY-BUILD/phases/P16/P16.9.state.md
+@@ -2,8 +2,8 @@
+ projection: item-state
+ projection_version: 1.0.0
+ source_scope: {"event_types": ["attempt"], "item": "P16.9", "ordering": "journal line ascending", "subjects": ["P16.9"]}
+-through: {"journal_line": 0, "ts": "1970-01-01T00:00:00Z"}
+-inputs_sha256: 4539281026932dc02ee7c61a9798e0aa84ac322d1d85cc7f0839e1fde74c9987
++through: {"journal_line": 210, "ts": "2026-09-15T12:01:34Z"}
++inputs_sha256: 4aca975dfe11702cb79faf463594876e2eda6172045a86de6c4d23cb5a0e730b
+ generated_by: task plan-views state
+ -->
+ 
+@@ -11,8 +11,9 @@ # Состояние P16.9
+ 
+ > Не править руками: это генерируемый вид.
+ 
+-**Status:** ⬜ Not started
+-**Completion Notes:** —
++**Status:** 🟢 Done
++**Completion Notes:** P16.9 D06: named EnrollmentOrder file references are registered by their owner, checked against att_files morph type/id/file, and RegisterOrder atomically attaches before persisting the order.
++write-site: pre_mutation: allow · pre_final: allow
+ **Pending Work:** —
+ **Known Deviations:** —
+ **Escalation Needed:** no
+diff --git a/plans/2026.08.06-EDUFY-BUILD/phases/P7/P7.1.state.md b/plans/2026.08.06-EDUFY-BUILD/phases/P7/P7.1.state.md
+index 4a0b14f..1803c66 100644
+--- a/plans/2026.08.06-EDUFY-BUILD/phases/P7/P7.1.state.md
++++ b/plans/2026.08.06-EDUFY-BUILD/phases/P7/P7.1.state.md
+@@ -2,8 +2,8 @@
+ projection: item-state
+ projection_version: 1.0.0
+ source_scope: {"event_types": ["attempt"], "item": "P7.1", "ordering": "journal line ascending", "subjects": ["P7.1"]}
+-through: {"journal_line": 185, "ts": "2026-09-14T21:14:05Z"}
+-inputs_sha256: d452fea4518a9e12988e41160a4887d867bf915020a6552f7887cd21fa30c0fa
++through: {"journal_line": 212, "ts": "2026-09-15T12:27:57Z"}
++inputs_sha256: 0201e8ddeaf6835f32bd03664e307318bc4e39aca94c361f6fa007ca8988dc67
+ generated_by: task plan-views state
+ -->
+ 
+@@ -11,8 +11,9 @@ # Состояние P7.1
+ 
+ > Не править руками: это генерируемый вид.
+ 
+-**Status:** 🟡 In progress
+-**Completion Notes:** —
++**Status:** 🟢 Done
++**Completion Notes:** 6 tables; D80 approval; D81 status-only partial unique; D82 child school IDs; school-or-NULL; request-only membership; 5 clubs keys/lifecycle. P7.3 transitions fail closed.
++write-site: pre_mutation: allow · pre_final: allow
+ **Pending Work:** —
+ **Known Deviations:** —
+ **Escalation Needed:** no
+diff --git a/plans/2026.08.06-EDUFY-BUILD/phases/P7/P7.2.state.md b/plans/2026.08.06-EDUFY-BUILD/phases/P7/P7.2.state.md
+index da94c48..5d236b1 100644
+--- a/plans/2026.08.06-EDUFY-BUILD/phases/P7/P7.2.state.md
++++ b/plans/2026.08.06-EDUFY-BUILD/phases/P7/P7.2.state.md
+@@ -2,8 +2,8 @@
+ projection: item-state
+ projection_version: 1.0.0
+ source_scope: {"event_types": ["attempt"], "item": "P7.2", "ordering": "journal line ascending", "subjects": ["P7.2"]}
+-through: {"journal_line": 213, "ts": "2026-09-15T12:53:10Z"}
+-inputs_sha256: e97772ab9cb62ab5255e9aad1d547ad5550cf7d987ca2e058bd3be552ecac3aa
++through: {"journal_line": 215, "ts": "2026-09-15T13:43:22Z"}
++inputs_sha256: 39a1a0c05aad92881f5319ddecf2a57e072da2872e6698606e116379b6a5a8be
+ generated_by: task plan-views state
+ -->
+ 
+@@ -11,8 +11,9 @@ # Состояние P7.2
+ 
+ > Не править руками: это генерируемый вид.
+ 
+-**Status:** ⬜ Not started
+-**Completion Notes:** —
++**Status:** 🟢 Done
++**Completion Notes:** P7.2 FSM-22: carrier/FK, 14 edges, mandatory leadership, private scans and atomic events/audience. 73 tests / 512 assertions; barriers/negative rituals GREEN. P10 drivers default-deny.
++write-site: pre_mutation: allow · pre_final: allow
+ **Pending Work:** —
+ **Known Deviations:** —
+ **Escalation Needed:** no
+diff --git a/plans/2026.08.06-EDUFY-BUILD/status.md b/plans/2026.08.06-EDUFY-BUILD/status.md
+index 69642d0..7d09db4 100644
+--- a/plans/2026.08.06-EDUFY-BUILD/status.md
++++ b/plans/2026.08.06-EDUFY-BUILD/status.md
+@@ -3,7 +3,7 @@
+ projection_version: v1
+ source_scope: plan core + phases + journal
+ through: 2026-09-15
+-inputs_sha256: d66f1249186ebb52d12ea15efac7dd75c6c65684553907ee6dd445a3d51bd64c
++inputs_sha256: 20e83c08e8b4372e4cf3a363ee4020649ff56353a1d93bb8baccef5a8712a353
+ generated_by: task plan-views status
+ -->
+ 
+@@ -31,13 +31,13 @@ ## 4. Phase Index & Status Board
+ | P13 | WD-3 министерский контур `gov_` + WD-5 маркетплейс `mkt_` | 0/10 | ⬜ Not started |
+ | P14 | Интерактивный AI-слой: протоколы общения уроков/курсов, real-time tutor, голос, биометрия | 0/8 | ⬜ Not started |
+ | P15 | Вторая ревизия канона: свод отложенных долгов волн + сверка «реализация ↔ канон» + закрытие плана | 0/3 | ⬜ Not started |
+-| P16 | Ремонты реализованного объёма после аудита 2026-09-15 | 5/16 | 🟡 In progress |
++| P16 | Ремонты реализованного объёма после аудита 2026-09-15 | 8/16 | 🟡 In progress |
+ | P2 | W1 + WD-1: identity, двухзерновые членства, инвариант-слой первым | 6/6 | 🟢 Done |
+ | P3 | W2: расписание `sch_` + материализация сетки | 4/4 | 🟢 Done |
+ | P4 | W3: журнал/ДЗ-поток `jrn_` | 6/6 | 🟢 Done |
+ | P5 | W4: файлы `att_` + уведомления `ntf_` + erasure | 5/6 | 🟠 Done with deviations |
+ | P6 | Координаторы переходов (FSM-02/04/05/07/08/09/10) + верификация учителя FSM-20 | 7/7 | 🟢 Done |
+-| P7 | WD-2: секции first-class `org_club*` + FSM-06 | 0/5 | 🟡 In progress |
++| P7 | WD-2: секции first-class `org_club*` + FSM-06 | 2/5 | 🟡 In progress |
+ | P8 | W7: AI-ядро — реестр агентов, `ai_tasks` lifecycle, `homework_check` | 0/7 | ⬜ Not started |
+ | P9 | W8: биллинг AI-кредитов — ledger, резервация, реконсиляция | 0/7 | ⬜ Not started |
+ 
+@@ -154,10 +154,10 @@ ## Phase P16
+ | P16.3 | Оценивание урока замещающим учителем | 🟢 Done | 2026-09-15 |
+ | P16.4 | История и конкурентное назначение в подгруппы | 🟢 Done | 2026-09-15 |
+ | P16.5 | Повторная верификация и единое распознавание ролей | 🟢 Done | 2026-09-15 |
+-| P16.6 | Детекторы истории переводов | ⬜ Not started | — |
+-| P16.7 | Durable digest и отложенная родительская доставка | ⬜ Not started | — |
+-| P16.8 | Учебный archive hold из реального owner workflow | ⬜ Not started | — |
+-| P16.9 | Именованные FK и morph-связь файлов | ⬜ Not started | — |
++| P16.6 | Детекторы истории переводов | 🟢 Done | 2026-09-15 |
++| P16.7 | Durable digest и отложенная родительская доставка | 🟡 In progress | 2026-09-15 |
++| P16.8 | Учебный archive hold из реального owner workflow | 🟢 Done | 2026-09-15 |
++| P16.9 | Именованные FK и morph-связь файлов | 🟢 Done | 2026-09-15 |
+ | P16.10 | Восстановление ownership-анализатора | ⬜ Not started | — |
+ | P16.11 | Один владелец ParentLink/Consent | ⬜ Not started | — |
+ | P16.12 | Contracts-only и устранение реальных обходов tenant | ⬜ Not started | — |
+@@ -224,8 +224,8 @@ ## Phase P7
+ 
+ | ID | Title | Status | Updated |
+ |:--|:--|:--|:--|
+-| P7.1 | Схема `org_club*`: шесть таблиц, родительская отмашка, CHECK+partial-unique, tenancy, ключи `clubs.*` | 🟡 In progress | 2026-09-14 |
+-| P7.2 | Машина допуска руководителя секции `club_vetting` (образец FSM-20) + право из членства с deny-by-default | ⬜ Not started | — |
++| P7.1 | Схема `org_club*`: шесть таблиц, родительская отмашка, CHECK+partial-unique, tenancy, ключи `clubs.*` | 🟢 Done | 2026-09-15 |
++| P7.2 | Посекционный допуск `club_vetting` (FSM-22) и deny-by-default резолвер руководства | 🟢 Done | 2026-09-15 |
+ | P7.3 | FSM-06 `club`: шесть рёбер, родительский гейт, capacity + подписчик событий переходов P6 | ⬜ Not started | — |
+ | P7.4 | Сетка секции, идемпотентная материализация занятий, посещаемость, режим проверки пересечений | ⬜ Not started | — |
+ | P7.5 | Инвариантный слой 85–90 (+ 1/7/9): детекторы, негатив-ритуал, контракт-тесты | ⬜ Not started | — |
+@@ -486,6 +486,24 @@ ## 6. Update Log
+ | 2026-09-15 | gpt-5.6-terra/high | plan-run · in-progress · — |
+ | 2026-09-15 | gpt-5.6-terra/high | plan-run · closed-green · P16.5 C09/C10: atomic resubmit, redacted prescreen content, canonical role permissions and all-school hold expiry. 37 tests / 263 assertions GREEN.
+ write-site: pre_mutation: allow · pre_final: allow |
++| 2026-09-15 | Codex / gpt-5.6-terra | plan-run · in-progress · — |
++| 2026-09-15 | Codex / gpt-5.6-terra | plan-run · closed-green · P16.6 C08: completed transfers now validate only the historical endpoint facts required by their internal/external transition type; recipient current activity is not required. 18 tests / 53 assertions GREEN.
++write-site: pre_mutation: allow · pre_final: allow |
++| 2026-09-15 | Codex / gpt-5.6-terra implementation/high | plan-run · in-progress · — |
++| 2026-09-15 | Codex | plan-run · in-progress · — |
++| 2026-09-15 | gpt-5.6-terra/high | plan-run · in-progress · — |
++| 2026-09-15 | gpt-5.6-terra/high | plan-run · closed-green · P16.8 D05: returned homework attachments receive academic_archive through the Files contract; late attach obtains the compatible lifecycle lease before binding. write-site: pre_mutation: allow · pre_final: allow |
++| 2026-09-15 | Codex / gpt-5.6-terra implementation/high | plan-run · in-progress · — |
++| 2026-09-15 | gpt-5.6-terra/high | plan-run · in-progress · — |
++| 2026-09-15 | gpt-5.6-terra/high | plan-run · closed-green · P16.9 D06: named EnrollmentOrder file references are registered by their owner, checked against att_files morph type/id/file, and RegisterOrder atomically attaches before persisting the order.
++write-site: pre_mutation: allow · pre_final: allow |
++| 2026-09-15 | Codex / gpt-5.6-terra | plan-run · in-progress · Resumed with current provider-attested route receipt. |
++| 2026-09-15 | gpt-5.6-terra/high | plan-run · closed-green · 6 tables; D80 approval; D81 status-only partial unique; D82 child school IDs; school-or-NULL; request-only membership; 5 clubs keys/lifecycle. P7.3 transitions fail closed.
++write-site: pre_mutation: allow · pre_final: allow |
++| 2026-09-15 | gpt-5.6-sol/high | plan-design · no-op · D246: согласован P7.2, canon и P7.5/P10.4 consumer obligations. Только design; product attempt не запускался. Bundle/contract/evidence/batch ALLOW; carry-forward GREEN. Next P7.2, design-root-terminal. |
++| 2026-09-15 | gpt-5.6-sol/high | plan-run · in-progress · — |
++| 2026-09-15 | gpt-5.6-sol/high | plan-run · closed-green · P7.2 FSM-22: carrier/FK, 14 edges, mandatory leadership, private scans and atomic events/audience. 73 tests / 512 assertions; barriers/negative rituals GREEN. P10 drivers default-deny.
++write-site: pre_mutation: allow · pre_final: allow |
+ 
+ ## Owner Gates
+ 
+diff --git a/tests/Feature/Clubs/Schema/ClubsSchemaTest.php b/tests/Feature/Clubs/Schema/ClubsSchemaTest.php
+index 0c86c46..570e26c 100644
+--- a/tests/Feature/Clubs/Schema/ClubsSchemaTest.php
++++ b/tests/Feature/Clubs/Schema/ClubsSchemaTest.php
+@@ -1,8 +1,20 @@
+ <?php
+ 
++use Clubs\Contracts\ClubMembershipService;
++use Clubs\Domain\Models\Club;
++use Clubs\Domain\Models\ClubAttendance;
++use Clubs\Domain\Models\ClubMember;
++use Clubs\Domain\Models\ClubSchedule;
++use Clubs\Domain\Models\ClubSession;
++use Clubs\Domain\Models\ClubStaff;
++use Identity\Domain\Models\User;
++use Illuminate\Database\QueryException;
+ use Illuminate\Foundation\Testing\RefreshDatabase;
+ use Illuminate\Support\Facades\DB;
+ use Illuminate\Support\Facades\Schema;
++use LogicException;
++use Platform\Contracts\TenantContext;
++use SchoolOrg\Domain\Models\School;
+ 
+ uses(RefreshDatabase::class);
+ 
+@@ -24,4 +36,52 @@
+         ->all();
+ 
+     expect($constraints)->toHaveCount(6);
++    expect(Schema::hasColumn('org_club_schedules', 'school_id'))->toBeTrue();
++    expect(Schema::hasColumn('org_club_attendance', 'school_id'))->toBeTrue();
++});
++
++it('shows school clubs together with platform clubs, but never another school\'s clubs', function (): void {
++    $schoolA = School::factory()->create();
++    $schoolB = School::factory()->create();
++    $tenant = app(TenantContext::class);
++
++    $platformClub = $tenant->runPlatform(fn (): Club => Club::factory()->create());
++    $clubA = $tenant->runForSchool(schoolId: $schoolA->id, operation: fn (): Club => Club::factory()->create(['school_id' => $schoolA->id]));
++    $clubB = $tenant->runForSchool(schoolId: $schoolB->id, operation: fn (): Club => Club::factory()->create(['school_id' => $schoolB->id]));
++
++    $visibleIds = $tenant->runForSchool(
++        schoolId: $schoolA->id,
++        operation: fn (): array => Club::query()->pluck('id')->all(),
++    );
++
++    expect($visibleIds)->toContain($platformClub->id, $clubA->id)->not->toContain($clubB->id);
++});
++
++it('marks all six club roots for the explicit platform visibility exception', function (): void {
++    foreach ([Club::class, ClubStaff::class, ClubMember::class, ClubSchedule::class, ClubSession::class, ClubAttendance::class] as $model) {
++        expect((new $model)->allowsPlatformSchoolRows())->toBeTrue();
++    }
++});
++
++it('persists club requests through the single service path and keeps later transitions closed', function (): void {
++    $tenant = app(TenantContext::class);
++    $club = $tenant->runPlatform(fn (): Club => Club::factory()->create());
++    $student = User::factory()->create();
++    $creator = User::factory()->create();
++
++    $membership = $tenant->runPlatform(function () use ($club, $student, $creator): ClubMember {
++        $service = app(ClubMembershipService::class);
++        $id = $service->request(clubId: $club->id, studentId: $student->id, createdBy: $creator->id);
++
++        expect(fn () => DB::transaction(fn () => $service->request(clubId: $club->id, studentId: $student->id, createdBy: $creator->id)))->toThrow(QueryException::class);
++        expect(fn () => $service->activate(membershipId: $id, actorId: $creator->id))->toThrow(LogicException::class);
++
++        return ClubMember::query()->findOrFail($id);
++    });
++
++    $tenant->runPlatform(function () use ($membership): void {
++        $membership->status = 'left';
++        expect(fn () => $membership->save())->toThrow(LogicException::class);
++        expect(fn () => ClubMember::query()->whereKey($membership->id)->update(['status' => 'left']))->toThrow(LogicException::class);
++    });
+ });

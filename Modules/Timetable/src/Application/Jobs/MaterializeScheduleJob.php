@@ -18,6 +18,8 @@ final class MaterializeScheduleJob implements ShouldQueue
 
     public int $timeout = 80;
 
+    /** @var list<int> */
+    /** @var list<int> */
     public array $backoff = [10, 60];
 
     public function __construct(public string $schoolId, public ?string $from = null, public ?string $to = null) {}

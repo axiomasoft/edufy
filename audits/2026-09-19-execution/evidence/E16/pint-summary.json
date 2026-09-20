@@ -1,0 +1,9 @@
+{
+  "captured_at": "2026-09-20T12:48:57Z",
+  "head": "463ab0a90803942b19e2a59072b7cd97cee2032a",
+  "command": "php vendor/bin/pint --test --format=json Modules app tests config database routes scripts bootstrap/app.php bootstrap/providers.php",
+  "exit": 0,
+  "result": "passed",
+  "files_remaining": 0,
+  "notes": "Host PHP RUNBOOK --test; docker pint --test not used for write (www-data)."
+}

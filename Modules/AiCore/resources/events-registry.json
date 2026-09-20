@@ -21,7 +21,12 @@
                         "moderation",
                         "crisis",
                         "tutor",
-                        "school_copilot"
+                        "school_copilot",
+                        "content_script_writer",
+                        "content_video_gen",
+                        "content_tts_gen",
+                        "content_consistency_check",
+                        "content_assembly"
                     ]
                 },
                 {"name": "subject_id", "type": "uuid", "required": false}
@@ -52,7 +57,12 @@
                         "moderation",
                         "crisis",
                         "tutor",
-                        "school_copilot"
+                        "school_copilot",
+                        "content_script_writer",
+                        "content_video_gen",
+                        "content_tts_gen",
+                        "content_consistency_check",
+                        "content_assembly"
                     ]
                 },
                 {"name": "credits_cost", "type": "number", "required": true}
@@ -83,7 +93,12 @@
                         "moderation",
                         "crisis",
                         "tutor",
-                        "school_copilot"
+                        "school_copilot",
+                        "content_script_writer",
+                        "content_video_gen",
+                        "content_tts_gen",
+                        "content_consistency_check",
+                        "content_assembly"
                     ]
                 },
                 {

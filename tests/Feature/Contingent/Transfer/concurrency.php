@@ -9,7 +9,7 @@ use Contingent\Domain\Models\StudentTransfer;
 use Database\Seeders\DatabaseSeeder;
 use Identity\Domain\Models\User;
 use Illuminate\Contracts\Console\Kernel;
-use Notifications\Domain\Enums\NotificationChannel;
+use Notifications\Contracts\NotificationChannel;
 use Notifications\Domain\Models\NotificationPreference;
 use Platform\Contracts\TenantContext;
 use Platform\Domain\Models\DomainEventOutbox;

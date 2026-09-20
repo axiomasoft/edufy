@@ -6,8 +6,8 @@ namespace Notifications\Database\Factories;
 
 use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Notifications\Domain\Enums\NotificationCategory;
-use Notifications\Domain\Enums\NotificationChannel;
+use Notifications\Contracts\NotificationCategory;
+use Notifications\Contracts\NotificationChannel;
 use Notifications\Domain\Models\NotificationPreference;
 
 /** @extends Factory<NotificationPreference> */

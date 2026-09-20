@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ContentStudio\Domain\Knowledge\Models;
 
+use Carbon\CarbonImmutable;
 use ContentStudio\Database\Factories\KbSourceFactory;
 use ContentStudio\Domain\Knowledge\Enums\KbEditionKind;
 use ContentStudio\Domain\Knowledge\Enums\KbLegalStatus;
@@ -24,14 +25,22 @@ use Platform\Infrastructure\StateMachine\HasStateMachine;
  * @property KbSourceType $source_type
  * @property KbEditionKind $edition_kind
  * @property ?string $original_edition_source_id
- * @property array<int, array<string, mixed>> $authors
+ * @property list<array<string, mixed>> $authors
  * @property bool $legal_entity_rightsholder_before_1993
  * @property ?int $first_lawful_publication_year
  * @property ?string $public_domain_basis
  * @property ?string $license_basis
+ * @property string|null $original_author
+ * @property int|null $original_publication_year
+ * @property string|null $publisher
  * @property KbLegalStatus $legal_status
+ * @property string|null $legal_review_notes
+ * @property string|null $legal_reviewed_by
+ * @property CarbonImmutable|null $legal_reviewed_at
  * @property ?array<string, mixed> $extraction_method
  * @property string $created_by
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
  */
 #[PersonalData(subject: 'created_by')]
 #[Table(name: 'kb_sources')]
@@ -57,7 +66,7 @@ final class KbSource extends Model
 
     protected static function booted(): void
     {
-        static::saving(function (self $source): void {
+        self::saving(function (self $source): void {
             SourceAuthors::assertValid($source->authors);
             ExtractionChecklist::assertValid($source->extraction_method);
 
@@ -70,6 +79,7 @@ final class KbSource extends Model
         });
     }
 
+    /** @return BelongsTo<KbSource, $this> */
     public function originalEdition(): BelongsTo
     {
         return $this->belongsTo(self::class, 'original_edition_source_id');

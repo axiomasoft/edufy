@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Timetable;
 
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Platform\Contracts\DataLifecycleRegistry;
@@ -9,14 +12,15 @@ use SchoolOrg\Contracts\ScheduleRecalculator;
 use Timetable\Application\Materialization\RecalculateSchedule;
 use Timetable\Application\Materialization\ScheduleSlotReader;
 use Timetable\Application\TimetableWriter;
+use Timetable\Contracts\LessonWindowReader;
 use Timetable\Contracts\ScheduleSlots;
 use Timetable\Contracts\TimetableWriter as TimetableWriterContract;
 use Timetable\Domain\Models\LessonChange;
 use Timetable\Domain\Models\TimetableEntry;
 use Timetable\Infrastructure\Erasure\TimetableRetainHandler;
 
-// Contracts is the only public module surface. Actions are external entry points;
-// Services are internal. Use the Action and Service suffixes respectively.
+// Contracts is the only public module surface. Neighbor modules depend on Contracts,
+// not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
 final class TimetableServiceProvider extends ServiceProvider
 {
     public function register(): void
@@ -24,6 +28,7 @@ final class TimetableServiceProvider extends ServiceProvider
         $this->app->bind(abstract: ScheduleRecalculator::class, concrete: RecalculateSchedule::class);
         $this->app->bind(abstract: ScheduleSlots::class, concrete: ScheduleSlotReader::class);
         $this->app->scoped(abstract: TimetableWriterContract::class, concrete: TimetableWriter::class);
+        $this->app->scoped(abstract: LessonWindowReader::class, concrete: Infrastructure\LessonWindowReader::class);
     }
 
     public function boot(): void
@@ -32,16 +37,22 @@ final class TimetableServiceProvider extends ServiceProvider
 
         foreach (['saved', 'deleted'] as $verb) {
             foreach ([TimetableEntry::class, LessonChange::class] as $model) {
-                Event::listen('eloquent.'.$verb.': '.$model, function ($row): void {
+                Event::listen('eloquent.'.$verb.': '.$model, function (TimetableEntry|LessonChange $row): void {
                     $recalculator = $this->app->make(ScheduleRecalculator::class);
                     if ($row instanceof TimetableEntry) {
                         $recalculator->recalculate(schoolId: $row->school_id, from: $row->valid_from->toDateString(), to: ($row->valid_to ?? now()->addDays(90))->toDateString());
-                        if ($row->getOriginal('valid_from') !== null) {
-                            $recalculator->recalculate(schoolId: $row->school_id, from: $row->getOriginal('valid_from')->toDateString(), to: ($row->getOriginal('valid_to') ?? now()->addDays(90))->toDateString());
+                        $originalFrom = $row->getOriginal('valid_from');
+                        if ($originalFrom instanceof CarbonInterface) {
+                            $originalTo = $row->getOriginal('valid_to');
+                            $recalculator->recalculate(
+                                schoolId: $row->school_id,
+                                from: $originalFrom->toDateString(),
+                                to: ($originalTo instanceof CarbonInterface ? $originalTo : now()->addDays(90))->toDateString(),
+                            );
                         }
                     } else {
                         foreach ([$row->date, $row->moved_to_date, $row->getOriginal('date'), $row->getOriginal('moved_to_date')] as $date) {
-                            if ($date !== null) {
+                            if ($date instanceof CarbonInterface) {
                                 $recalculator->recalculate(schoolId: $row->school_id, from: $date->toDateString(), to: $date->toDateString());
                             }
                         }

@@ -9,7 +9,10 @@ interface ScheduleSource
     /** @return list<string> */
     public function activeSchoolIds(?string $afterId = null, int $limit = 100): array;
 
-    /** @param list<string> $subjectIds @return array<string, ScheduleAudience> */
+    /**
+     * @param  list<string>  $subjectIds
+     * @return array<string, ScheduleAudience>
+     */
     public function audiences(array $subjectIds): array;
 
     /** @return list<ScheduleCalendarDay> */

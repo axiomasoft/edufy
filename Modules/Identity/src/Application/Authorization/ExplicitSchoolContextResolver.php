@@ -18,7 +18,7 @@ final readonly class ExplicitSchoolContextResolver implements SchoolContextResol
 
     public function availableSchools(string $userId): array
     {
-        return $this->memberships->schoolIds($userId);
+        return $this->memberships->schoolIds(userId: $userId);
     }
 
     public function resolve(string $userId, ?string $explicitSchoolId): string

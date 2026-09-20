@@ -2,17 +2,20 @@
 
 declare(strict_types=1);
 
+use Identity\Contracts\CrisisStakeholderReader;
 use Identity\Contracts\ParentRelationshipReader;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Journal\Contracts\NotificationAudienceReader;
 use Journal\Contracts\ParentVisibility;
+use Notifications\Application\ResolveCrisisRecipients;
 use Notifications\Application\Routing\EventRoutingRegistry;
 use Notifications\Application\Routing\ResolveRecipients;
-use Notifications\Domain\Enums\NotificationCategory;
+use Notifications\Contracts\NotificationCategory;
 use Notifications\Infrastructure\Listeners\RouteDomainEventListener;
 use Platform\Contracts\EventEnvelopeData;
+use Tests\Support\ReadOnlySettings;
 
 uses(RefreshDatabase::class);
 
@@ -43,6 +46,16 @@ it('NotificationRouting resolves its public-contract listener from the container
 it('NotificationRouting includes a linked parent when the route has no entity visibility policy', function (): void {
     $student = User::factory()->create();
     $parent = User::factory()->create();
+    $settings = new class extends ReadOnlySettings
+    {
+        public function resolve(string $key, array $scopeIds = []): mixed
+        {
+            return match ($key) {
+                'ntf.crisis_recipient_roles' => ['legal_representative'],
+                default => parent::resolve(key: $key, scopeIds: $scopeIds),
+            };
+        }
+    };
     $recipients = new ResolveRecipients(
         parents: new class($parent->id) implements ParentRelationshipReader
         {
@@ -56,6 +69,16 @@ it('NotificationRouting includes a linked parent when the route has no entity vi
             public function parentsForStudents(array $studentIds): array
             {
                 return [$studentIds[0] => [$this->parentId]];
+            }
+
+            public function studentIdsForParent(string $parentId): array
+            {
+                return [];
+            }
+
+            public function linksParentToStudent(string $parentId, string $studentId): bool
+            {
+                return false;
             }
         },
         audience: new class implements NotificationAudienceReader
@@ -85,6 +108,16 @@ it('NotificationRouting includes a linked parent when the route has no entity vi
             public function behavior(array $noteIds, string $parentId, DateTimeImmutable $at): array
             {
                 return [];
+            }
+        },
+        crisisRoles: new ResolveCrisisRecipients(settings: $settings),
+        crisisStakeholders: new class($parent->id) implements CrisisStakeholderReader
+        {
+            public function __construct(private string $parentId) {}
+
+            public function recipientUserIds(string $studentId, array $roles): array
+            {
+                return [$this->parentId];
             }
         },
     );

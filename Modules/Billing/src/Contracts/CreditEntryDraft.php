@@ -6,6 +6,9 @@ namespace Billing\Contracts;
 
 final readonly class CreditEntryDraft
 {
+    /**
+     * @param  numeric-string  $delta
+     */
     public function __construct(
         public string $accountId,
         public string $delta,

@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Platform\Infrastructure\Lifecycle;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Model;
 use Platform\Contracts\RetentionPolicy;
 use Platform\Contracts\RetentionResult;
 
 final readonly class RetainPersonalDataPolicy implements RetentionPolicy
 {
-    /** @param class-string $modelClass */
+    /** @param class-string<Model> $modelClass */
     public function __construct(private string $modelClass, private string $basis) {}
 
     public function model(): string

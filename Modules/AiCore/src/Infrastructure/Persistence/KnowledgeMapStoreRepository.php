@@ -7,6 +7,7 @@ namespace AiCore\Infrastructure\Persistence;
 use AiCore\Contracts\KnowledgeRunDelta;
 use AiCore\Domain\Models\KnowledgeMapEntry;
 use Illuminate\Support\Facades\DB;
+use Platform\Domain\Models\ModelSnapshot;
 
 final class KnowledgeMapStoreRepository
 {
@@ -31,7 +32,8 @@ final class KnowledgeMapStoreRepository
                 $patterns = $existing->error_patterns ?? [];
                 if ($delta->errorPatterns !== null) {
                     foreach ($delta->errorPatterns as $key => $count) {
-                        $patterns[$key] = ($patterns[$key] ?? 0) + $count;
+                        $patterns[$key] = ModelSnapshot::intFromScalar($patterns[$key] ?? 0)
+                            + ModelSnapshot::intFromScalar($count);
                     }
                 }
 

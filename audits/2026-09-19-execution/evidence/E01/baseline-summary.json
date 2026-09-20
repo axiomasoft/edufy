@@ -1,0 +1,30 @@
+{
+  "stage": "E01",
+  "head": "2a311172b82a3b5a6e7ca62f3d5f82e9cd36ff24",
+  "captured_at": "2026-09-19T14:36:00Z",
+  "static": {
+    "deptrac_exit": 1,
+    "phpstan_exit": 1,
+    "phpstan_file_errors": 3307,
+    "phpstan_tableOwnership_dynamic": 219,
+    "phpstan_tableOwnership_foreign": 55,
+    "pint_exit": "not_rerun_full_tree",
+    "composer_validate_exit": 0
+  },
+  "delta_vs_E00": {
+    "phpstan_file_errors": -70,
+    "phpstan_tableOwnership_foreign": -71,
+    "deptrac": "unchanged_expected",
+    "note": "Ownership rule now honors owns_prefixes/not_owned; foreign count drop is rule correction, not product repair."
+  },
+  "discovery": {
+    "pest_list_tests_exit": 0,
+    "pest_list_tests_count": 1290,
+    "preflight": "safe.directory=/var/www/html in container session only",
+    "phpunit_identity_suite": "enabled"
+  },
+  "ci": {
+    "hosted_github_actions": "NOT_RUN",
+    "workflow_changes": "PHP matrix 8.4-8.5, Chatom vendor step, static gates with continue-on-error"
+  }
+}

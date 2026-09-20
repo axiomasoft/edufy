@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace ContentStudio\Infrastructure\Lifecycle;
 
-use AiCore\Infrastructure\Lifecycle\Concerns\PurgesRowsByRetentionDays;
 use Carbon\CarbonImmutable;
 use ContentStudio\Domain\Knowledge\Models\KbPretrainingCompletion;
 use Platform\Contracts\RetentionDays;
 use Platform\Contracts\RetentionPolicy;
 use Platform\Contracts\RetentionResult;
+use Platform\Infrastructure\Lifecycle\Concerns\PurgesRowsByRetentionDays;
 
 final readonly class KbPretrainingCompletionRetentionPolicy implements RetentionPolicy
 {

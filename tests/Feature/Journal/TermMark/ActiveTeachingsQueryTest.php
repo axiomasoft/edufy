@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Carbon\CarbonImmutable;
 use Contingent\Domain\Models\StudentEnrollment;
 use Journal\Domain\Queries\ActiveTeachingsQuery;
 use SchoolOrg\Domain\Models\ClassGroup;
@@ -64,5 +65,19 @@ it('Inv23 includes teachings from both classes after a mid-term transfer', funct
 
         expect(app(ActiveTeachingsQuery::class)->ids(studentId: $f['student']->id, termId: $f['term']->id))
             ->toContain($f['subject']->id, $nextSubject->id);
+    });
+});
+
+it('Inv23 includes a teaching for the academic year after the student has already left', function (): void {
+    $f = JournalFixture::make(conduct: false);
+    $this->travelTo(CarbonImmutable::parse('2027-06-15 10:00:00', 'UTC'));
+    JournalFixture::run(fixture: $f, operation: function () use ($f): void {
+        EnrollmentFixture::run(operation: fn () => StudentEnrollment::query()
+            ->where(column: 'student_id', operator: '=', value: $f['student']->id)
+            ->where(column: 'class_id', operator: '=', value: $f['class']->id)
+            ->update(values: ['left_at' => '2027-06-02', 'is_active' => false]));
+
+        expect(app(ActiveTeachingsQuery::class)->idsForYear(studentId: $f['student']->id, academicYearId: $f['year']->id))
+            ->toContain($f['subject']->id);
     });
 });

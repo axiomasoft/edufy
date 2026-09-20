@@ -32,7 +32,11 @@ final readonly class EffectiveMarkQuery
                     if (isset($seen[$row->id])) {
                         throw new JournalException('Цикл в истории оценки.');
                     }
-                    $root = $owners[$row->corrects_mark_id];
+                    $correctsMarkId = $row->corrects_mark_id;
+                    if (! is_string($correctsMarkId)) {
+                        throw new JournalException('Цикл в истории оценки.');
+                    }
+                    $root = $owners[$correctsMarkId];
                     $next[$row->id] = $seen[$row->id] = $root;
                     $result[$root] = $this->data(mark: $row, rootId: $root);
                 }
@@ -92,6 +96,9 @@ final readonly class EffectiveMarkQuery
         $all = [];
         foreach (array_chunk(array_values(array_unique($rootIds)), 200) as $batch) {
             foreach (Mark::query()->whereIn(column: 'id', values: $batch)->whereNull('corrects_mark_id')->pluck('id')->all() as $id) {
+                if (! is_string($id)) {
+                    throw new JournalException('Цикл в истории оценки.');
+                }
                 $all[$id] = $id;
             }
         }
@@ -103,7 +110,11 @@ final readonly class EffectiveMarkQuery
                     if (isset($all[$row->id])) {
                         throw new JournalException('Цикл в истории оценки.');
                     }
-                    $next[$row->id] = $all[$row->id] = $owners[$row->corrects_mark_id];
+                    $correctsMarkId = $row->corrects_mark_id;
+                    if (! is_string($correctsMarkId) || ! isset($owners[$correctsMarkId])) {
+                        throw new JournalException('Цикл в истории оценки.');
+                    }
+                    $next[$row->id] = $all[$row->id] = $owners[$correctsMarkId];
                 }
             }
             $owners = $next;

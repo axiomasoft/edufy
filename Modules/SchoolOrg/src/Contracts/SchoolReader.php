@@ -6,6 +6,5 @@ namespace SchoolOrg\Contracts;
 
 interface SchoolReader
 {
-    /** @return array<string, mixed>|null */
-    public function get(string $schoolId): ?array;
+    public function get(string $schoolId): ?SchoolData;
 }

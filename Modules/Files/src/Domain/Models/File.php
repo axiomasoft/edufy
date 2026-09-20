@@ -5,22 +5,35 @@ declare(strict_types=1);
 namespace Files\Domain\Models;
 
 use Carbon\CarbonImmutable;
+use Files\Contracts\AttachmentKind;
+use Files\Contracts\FileData;
+use Files\Contracts\FileVisibility;
+use Files\Contracts\ScanStatus;
 use Files\Database\Factories\FileFactory;
-use Files\Domain\Enums\AttachmentKind;
-use Files\Domain\Enums\FileVisibility;
-use Files\Domain\Enums\ScanStatus;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use LogicException;
 use Platform\Contracts\PersonalData;
 use Platform\Domain\Models\BelongsToSchool;
 
 /**
  * @property string $id
+ * @property string|null $school_id
+ * @property string $uploaded_by
+ * @property string|null $attachable_type
+ * @property string|null $attachable_id
  * @property string $disk
  * @property string $storage_key
+ * @property string $original_name
+ * @property string $mime
+ * @property int $size_bytes
+ * @property AttachmentKind $kind
+ * @property ScanStatus $scan_status
+ * @property FileVisibility $visibility
  * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
  * @property CarbonImmutable|null $expires_at
  * @property CarbonImmutable|null $bytes_purged_at
  * @property CarbonImmutable|null $retention_hold_until
@@ -52,5 +65,55 @@ final class File extends Model
     protected static function newFactory(): FileFactory
     {
         return FileFactory::new();
+    }
+
+    public function toData(): FileData
+    {
+        $kind = $this->enumValue($this->kind, AttachmentKind::class);
+        $scanStatus = $this->enumValue($this->scan_status, ScanStatus::class);
+        $visibility = $this->enumValue($this->visibility, FileVisibility::class);
+        if (($kind === null || $scanStatus === null || $visibility === null) && $this->exists) {
+            $this->refresh();
+            $kind = $this->enumValue($this->kind, AttachmentKind::class);
+            $scanStatus = $this->enumValue($this->scan_status, ScanStatus::class);
+            $visibility = $this->enumValue($this->visibility, FileVisibility::class);
+        }
+        if ($kind === null || $scanStatus === null || $visibility === null) {
+            throw new LogicException('Файл без публичных статусов сканирования и видимости.');
+        }
+
+        return new FileData(
+            id: $this->id,
+            schoolId: $this->school_id,
+            uploadedBy: (string) $this->uploaded_by,
+            disk: (string) $this->disk,
+            storageKey: (string) $this->storage_key,
+            originalName: (string) $this->original_name,
+            mime: (string) $this->mime,
+            sizeBytes: (int) $this->size_bytes,
+            kind: $kind,
+            scanStatus: $scanStatus,
+            visibility: $visibility,
+            attachableType: $this->attachable_type,
+            attachableId: $this->attachable_id,
+            expiresAt: $this->expires_at,
+            retentionHoldUntil: $this->retention_hold_until,
+            retentionHoldReason: $this->retention_hold_reason,
+        );
+    }
+
+    /**
+     * @template T of \BackedEnum
+     *
+     * @param  class-string<T>  $enum
+     * @return T|null
+     */
+    private function enumValue(mixed $value, string $enum): mixed
+    {
+        if ($value instanceof $enum) {
+            return $value;
+        }
+
+        return is_string($value) && $value !== '' ? $enum::tryFrom($value) : null;
     }
 }

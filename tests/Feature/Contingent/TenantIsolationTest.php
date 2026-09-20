@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Contingent\Domain\Models\Consent;
 use Contingent\Domain\Models\EnrollmentLeave;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
 use Contingent\Domain\Models\StudentTransfer;
+use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;

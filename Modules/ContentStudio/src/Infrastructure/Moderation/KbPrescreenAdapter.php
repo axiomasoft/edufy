@@ -9,6 +9,7 @@ use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use Contingent\Contracts\PrescreenPort;
 use Illuminate\Support\Str;
 use Moderation\Application\Prescreen\HeldWithoutCase;
+use Platform\Domain\Models\ModelSnapshot;
 use SchoolOrg\Domain\Models\SchoolClass;
 
 final readonly class KbPrescreenAdapter
@@ -27,7 +28,11 @@ final readonly class KbPrescreenAdapter
         }
 
         $schoolId = $this->resolveSchoolId(snapshot: $snapshot);
-        $body = $this->serializeContent(content: $snapshot['content'] ?? []);
+        $content = $snapshot['content'] ?? [];
+        if (! is_array($content)) {
+            return KbPrescreenOutcome::reject(reasons: ['kb_content_invalid']);
+        }
+        $body = $this->serializeContent(content: ModelSnapshot::assertStringKeys($content));
         $verification = [
             'id' => $entryId,
             'school_id' => $schoolId,
@@ -56,7 +61,7 @@ final readonly class KbPrescreenAdapter
                 'request_id' => is_string($result['request_id'] ?? null) ? $result['request_id'] : (string) Str::uuid7(),
             ]);
 
-            return KbPrescreenOutcome::hold(heldId: $held['held_id'], unconfigured: ($result['unconfigured'] ?? false) === true || ($held['unconfigured'] ?? false) === true);
+            return KbPrescreenOutcome::hold(heldId: $held['held_id'], unconfigured: true);
         }
 
         return match ($verdict) {
@@ -68,11 +73,13 @@ final readonly class KbPrescreenAdapter
     /** @param array<string, mixed> $snapshot */
     private function resolveSchoolId(array $snapshot): ?string
     {
-        return match ($snapshot['scope_type'] ?? null) {
+        $schoolId = match ($snapshot['scope_type'] ?? null) {
             'org_schools' => is_string($snapshot['scope_id'] ?? null) ? $snapshot['scope_id'] : null,
             'org_classes' => SchoolClass::query()->whereKey($snapshot['scope_id'] ?? null)->value('school_id'),
             default => null,
         };
+
+        return is_string($schoolId) ? $schoolId : null;
     }
 
     /** @param array<string, mixed> $snapshot */

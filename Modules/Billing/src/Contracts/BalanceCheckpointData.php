@@ -8,6 +8,7 @@ use DateTimeImmutable;
 
 final readonly class BalanceCheckpointData
 {
+    /** @param numeric-string $snapshotBalance */
     public function __construct(
         public string $id,
         public string $accountId,

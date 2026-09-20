@@ -8,6 +8,10 @@ use DateTimeImmutable;
 
 final readonly class CreditEntryData
 {
+    /**
+     * @param  numeric-string  $delta
+     * @param  numeric-string  $balanceAfter
+     */
     public function __construct(
         public string $id,
         public string $accountId,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace SchoolOrg\Infrastructure;
 
+use Platform\Domain\Models\ModelSnapshot;
 use SchoolOrg\Contracts\ActiveStudentRoster;
 use SchoolOrg\Contracts\ClassSubjectStudentReader;
 use SchoolOrg\Domain\Models\ClassGroupMember;
@@ -21,12 +22,12 @@ final readonly class ClassSubjectStudentEloquentReader implements ClassSubjectSt
             return $this->students->forClass(classId: $subject->class_id);
         }
 
-        $studentIds = ClassGroupMember::query()
+        $studentIds = ModelSnapshot::stringList(ClassGroupMember::query()
             ->where(column: 'group_id', operator: '=', value: $subject->group_id)
             ->whereNull('left_at')
             ->orderBy(column: 'student_id')
             ->pluck(column: 'student_id')
-            ->all();
+            ->all());
 
         return $this->students->among(studentIds: $studentIds);
     }

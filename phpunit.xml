@@ -15,6 +15,8 @@
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
             <directory>Modules/Contingent/tests</directory>
+            <directory>Modules/Clubs/tests</directory>
+            <directory>Modules/Identity/tests</directory>
         </testsuite>
         <testsuite name="Arch">
             <directory>tests/Arch</directory>
@@ -45,5 +47,6 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <env name="MESSENGER_DRIVER" value="fake"/>
     </php>
 </phpunit>

@@ -1,0 +1,52 @@
+{
+  "adapter_attestation": null,
+  "commit_sha": "20c4026ac6ea73d12640dacd2536c58ae512ae0c",
+  "continuity": {
+    "evidence": [
+      "batch:daa74f34ac0e9984e3d162c3a5059ad9167e55751bde02a260280138677709f5",
+      "loaded-inputs:reusable",
+      "cold-start-cost:0",
+      "checkpoint:D248:P7.4-design:typed-boundaries-green"
+    ],
+    "outcome": "cold-start-root",
+    "reason": "design-root-terminal",
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "digests": {
+    "closure": null,
+    "handoff": "sha256:b7d5ea46e070fe3623d3efaec2d8e90997d3ccdab23d085b9a13e02672ae6662",
+    "plan": "sha256:68c72c34e99772364e54915f5cd64667bcb88c10d41529036aaa032fff2769ee",
+    "state": null
+  },
+  "journal": null,
+  "next_exact": "run-items: task:plan-run 2026.08.06-EDUFY-BUILD P7.4",
+  "plan_id": "2026.08.06-EDUFY-BUILD",
+  "rationale": {
+    "open_risks": "Старый global plan-lint/analyser RED показан отдельно, не переименован в GREEN. Собственные новые диагностики исправляются; inherited owner defects остаются P16 по D245. Unknown membership/time/coverage никогда не clear. Production moderation drivers P10 не объявляются готовыми.",
+    "remaining": "Реализовать весь P7.4 отдельным routed plan-run по текущему bundle; P7.4 Not started, продукт и его будущие tests не выполнены этим design. Dependencies P7.1–P7.3/P16.2 terminal; общей P16 не требуется. Files∩digest-inputs (карта, deptrac, owner providers, arch test) требует штатные spec→product→closure anchors. Новое ребро/порты — разрешённые deliverables P7.4; отсутствие их до исполнения не требует повторного design. Downstream P7.2→P7.4 green только для существующего make test-preflight; product coverage до реализации не доказана. Это не результат будущих P7.4 tests."
+  },
+  "recommendation": "**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P7.4\n\n| Параметр | Значение |\n|:--|:--|\n| Batch | solo: P7.4 |\n| Model class | implementation |\n| Model | gpt-5.6-terra |\n| Thinking | high |\n| Capabilities | repository skills, filesystem read/write, git, isolated testing |\n| Context | cold-start-root: design-root-terminal |\n| Суть | Выполнить D248/P7.4: Contracts-ребро Clubs→Journal, typed owner lesson read/binding, школьная attendance Policy и полный учебный цикл секции с fail-closed границами. |\n\n**Native Codex command:**\n\n```bash\ncodex -C /home/vostrikov/projects/edufy -m gpt-5.6-terra -c 'model_reasoning_effort=\"high\"' -a never -s danger-full-access '$ task:plan-run 2026.08.06-EDUFY-BUILD P7.4'\n```\n\n```session-continuity-decision/v1\n{\"evidence\": [\"batch:daa74f34ac0e9984e3d162c3a5059ad9167e55751bde02a260280138677709f5\", \"loaded-inputs:reusable\", \"cold-start-cost:0\", \"checkpoint:D248:P7.4-design:typed-boundaries-green\"], \"outcome\": \"cold-start-root\", \"reason\": \"design-root-terminal\", \"runnable\": true, \"schema_version\": \"session-continuity-decision/v1\"}\n```",
+  "route": {
+    "batch": "solo: P7.4",
+    "command": null,
+    "context": "cold-start-root: design-root-terminal",
+    "continuity": {
+      "evidence": [
+        "batch:daa74f34ac0e9984e3d162c3a5059ad9167e55751bde02a260280138677709f5",
+        "loaded-inputs:reusable",
+        "cold-start-cost:0",
+        "checkpoint:D248:P7.4-design:typed-boundaries-green"
+      ],
+      "outcome": "cold-start-root",
+      "reason": "design-root-terminal",
+      "runnable": true,
+      "schema_version": "session-continuity-decision/v1"
+    },
+    "model": "gpt-5.6-terra",
+    "thinking": "high"
+  },
+  "schema_version": "handoff-recommendation-receipt/v1",
+  "status": "handoff-persisted",
+  "subject": "P7.4"
+}

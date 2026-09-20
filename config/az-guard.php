@@ -5,6 +5,7 @@ declare(strict_types=1);
 use AzGuard\Models\DirectGrant;
 use AzGuard\Models\ModelHasScope;
 use AzGuard\Models\Role;
+use Government\Authorization\GovPanelProvider;
 use Identity\Infrastructure\Authorization\AdminPanelProvider;
 use Identity\Infrastructure\Authorization\ApiPanelProvider;
 use Identity\Infrastructure\Authorization\AppPanelProvider;
@@ -36,7 +37,7 @@ return [
     ],
 
     // Школьная, платформенная и интеграционная панели; выбор панели явный.
-    'panels' => [AppPanelProvider::class, AdminPanelProvider::class, ApiPanelProvider::class],
+    'panels' => [AppPanelProvider::class, AdminPanelProvider::class, ApiPanelProvider::class, GovPanelProvider::class],
 
     'default_panel' => null,
 
@@ -51,7 +52,7 @@ return [
         'key' => 'azguard.permissions',
     ],
 
-    'grant_sources' => [],
+    'grant_sources' => null,
 
     'fail_on_source_exception' => true,
 
@@ -67,6 +68,24 @@ return [
 
     'teams' => [
         'foreign_key' => 'team_id',
+    ],
+
+    'api_capabilities' => [
+        'api.journal.submissions.ai_review',
+        'api.lessons.summaries.ai_generate',
+        'api.reports.dictate',
+        'api.recommendations.ai_generate',
+        'api.moderation.prescreen',
+        'api.moderation.sanction',
+        'api.crisis.alert',
+        'api.social.posts.ai_draft',
+        'api.copilot.query',
+        'api.tutor.hint',
+        'api.content.script.generate',
+        'api.content.video.generate',
+        'api.content.tts.generate',
+        'api.content.consistency.check',
+        'api.content.assembly.run',
     ],
 
 ];

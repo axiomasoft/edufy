@@ -100,14 +100,20 @@ final class TermMarkCalculator
         return new TermMarkCalculation(value: (string) (int) $rounded, numericValue: number_format($numeric, 2, '.', ''));
     }
 
-    /** @param list<array{value: string}> $marks @param array<string, mixed> $config */
+    /**
+     * @param  list<array{value: string}>  $marks
+     * @param  array<string, mixed>  $config
+     */
     private function passFail(array $marks, string $rule, array $config): TermMarkCalculation
     {
-        $pass = (string) ($config['pass_value'] ?? 'зачёт');
+        $passValue = $config['pass_value'] ?? 'зачёт';
+        $pass = is_scalar($passValue) ? (string) $passValue : 'зачёт';
+        $failValue = $config['fail_value'] ?? 'незачёт';
+        $fail = is_scalar($failValue) ? (string) $failValue : 'незачёт';
         $passed = count(array_filter($marks, fn (array $mark): bool => $mark['value'] === $pass));
         $value = match ($rule) {
-            'all_pass_required' => $passed === count($marks) ? $pass : (string) ($config['fail_value'] ?? 'незачёт'),
-            'majority_pass' => $passed > count($marks) / 2 ? $pass : (string) ($config['fail_value'] ?? 'незачёт'),
+            'all_pass_required' => $passed === count($marks) ? $pass : $fail,
+            'majority_pass' => $passed > count($marks) / 2 ? $pass : $fail,
             default => throw new InvalidArgumentException('Неизвестное правило зачёта.'),
         };
 

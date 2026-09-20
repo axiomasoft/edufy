@@ -6,13 +6,28 @@ namespace AiCore\Domain\Models;
 
 use AiCore\Contracts\KnowledgeMapEntryData;
 use AiCore\Database\Factories\KnowledgeMapEntryFactory;
-use DateTimeImmutable;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Platform\Contracts\PersonalData;
 
+/**
+ * @property string $id
+ * @property string $student_id
+ * @property string $discipline_id
+ * @property string|null $kb_topic_id
+ * @property string $topic
+ * @property string|null $subtopic
+ * @property float $mastery
+ * @property int $sessions_count
+ * @property int $error_count
+ * @property array<string, mixed>|null $error_patterns
+ * @property CarbonImmutable|null $last_practiced_at
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
+ */
 #[PersonalData(subject: 'student_id')]
 #[Table(name: 'idt_knowledge_map')]
 final class KnowledgeMapEntry extends Model
@@ -38,20 +53,13 @@ final class KnowledgeMapEntry extends Model
 
     public function toData(): KnowledgeMapEntryData
     {
-        $lastPracticed = $this->last_practiced_at;
-        $lastPracticedAt = $lastPracticed === null
-            ? null
-            : ($lastPracticed instanceof DateTimeImmutable
-                ? $lastPracticed
-                : DateTimeImmutable::createFromInterface($lastPracticed));
-
         return new KnowledgeMapEntryData(
             id: (string) $this->id,
             studentId: (string) $this->student_id,
             disciplineId: (string) $this->discipline_id,
             kbTopicId: $this->kb_topic_id !== null ? (string) $this->kb_topic_id : null,
             mastery: (float) $this->mastery,
-            lastPracticedAt: $lastPracticedAt,
+            lastPracticedAt: $this->last_practiced_at,
         );
     }
 }

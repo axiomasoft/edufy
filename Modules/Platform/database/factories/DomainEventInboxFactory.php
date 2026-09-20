@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 use Platform\Domain\Models\DomainEventInbox;
 
+/** @extends Factory<DomainEventInbox> */
 final class DomainEventInboxFactory extends Factory
 {
     protected $model = DomainEventInbox::class;

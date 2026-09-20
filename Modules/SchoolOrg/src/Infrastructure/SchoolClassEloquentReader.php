@@ -4,15 +4,28 @@ declare(strict_types=1);
 
 namespace SchoolOrg\Infrastructure;
 
+use Platform\Domain\Models\ModelSnapshot;
+use SchoolOrg\Contracts\SchoolClassData;
 use SchoolOrg\Contracts\SchoolClassReader;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\SchoolClass;
 
 final class SchoolClassEloquentReader implements SchoolClassReader
 {
-    public function get(string $classId): ?array
+    public function get(string $classId): ?SchoolClassData
     {
-        return SchoolClass::query()->find($classId)?->getAttributes();
+        $class = SchoolClass::query()->find($classId);
+        if ($class === null) {
+            return null;
+        }
+
+        return new SchoolClassData(
+            id: $class->id,
+            schoolId: $class->school_id,
+            academicYearId: $class->academic_year_id,
+            grade: (int) $class->grade,
+            isActive: (bool) $class->is_active,
+        );
     }
 
     public function nextAcademicYearId(string $academicYearId): ?string
@@ -36,6 +49,6 @@ final class SchoolClassEloquentReader implements SchoolClassReader
             ->where(column: 'is_active', operator: '=', value: true)
             ->max('grade');
 
-        return $grade === null ? null : (int) $grade;
+        return $grade === null ? null : ModelSnapshot::intFromScalar($grade);
     }
 }

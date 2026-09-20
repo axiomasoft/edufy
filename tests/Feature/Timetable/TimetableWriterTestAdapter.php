@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use DateTimeInterface;
 use Timetable\Contracts\LessonChangeInput;
 use Timetable\Contracts\SubstitutionInput;
 use Timetable\Contracts\TimetableEntryInput;

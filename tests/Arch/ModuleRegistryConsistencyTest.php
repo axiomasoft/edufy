@@ -1,17 +1,25 @@
 <?php
 
 use Illuminate\Support\Facades\File;
+use Platform\Application\Registry\ModuleRegistryReader;
+use Platform\Application\Registry\ModuleTreeConsistency;
 
-function moduleRegistry(): array
+/**
+ * Deptrac edges allowed beyond map depends_on (shared ports / tenancy), keyed by consumer module.
+ *
+ * @var array<string, list<string>>
+ */
+const DEPTRAC_SHARED_LAYER_EDGES = [
+    'Moderation' => ['BillingContracts'],
+];
+
+function moduleRegistry(): ModuleRegistryReader
 {
-    $map = File::get(base_path('docs/03_Dev/design/19_MODULE_MAP.md'));
-    preg_match('/```json\s*(\{.*?\})\s*```/s', $map, $matches);
-
-    return json_decode($matches[1] ?? '', true, flags: JSON_THROW_ON_ERROR);
+    return ModuleRegistryReader::fromProjectMap();
 }
 
 it('keeps the module registry, PSR-4 entries, directories and Deptrac module layers aligned', function (): void {
-    $registry = moduleRegistry()['modules'];
+    $registry = moduleRegistry()->modules();
     $composer = json_decode(File::get(base_path('composer.json')), true, flags: JSON_THROW_ON_ERROR);
     $psr4 = $composer['autoload']['psr-4'];
     $deptrac = File::get(base_path('deptrac.yaml'));
@@ -27,7 +35,7 @@ it('keeps the module registry, PSR-4 entries, directories and Deptrac module lay
 });
 
 it('keeps the module dependency map topological', function (): void {
-    $modules = moduleRegistry()['modules'];
+    $modules = moduleRegistry()->modules();
     $positions = array_flip(array_column($modules, 'name'));
 
     foreach ($modules as $module) {
@@ -35,4 +43,92 @@ it('keeps the module dependency map topological', function (): void {
             expect($positions[$dependency])->toBeLessThan($positions[$module['name']]);
         }
     }
+});
+
+it('keeps deptrac module edges aligned with the registry depends_on plus documented shared layers', function (): void {
+    $registry = moduleRegistry()->modulesByName();
+    $deptrac = File::get(base_path('deptrac.yaml'));
+
+    foreach ($registry as $moduleName => $module) {
+        expect(preg_match('/^    '.$moduleName.': \[([^\]]+)\]$/m', $deptrac, $matches))->toBe(1);
+
+        $layers = array_map('trim', explode(',', $matches[1]));
+        $sharedModules = array_map(
+            static fn (string $contractsLayer): string => substr($contractsLayer, 0, -strlen('Contracts')),
+            DEPTRAC_SHARED_LAYER_EDGES[$moduleName] ?? []
+        );
+        $allowedModules = array_merge($module['depends_on'], $sharedModules);
+
+        foreach ($layers as $layer) {
+            if (! str_ends_with($layer, 'Contracts') || $layer === "{$moduleName}Contracts") {
+                continue;
+            }
+
+            $dependency = substr($layer, 0, -strlen('Contracts'));
+            expect($allowedModules)->toContain($dependency);
+        }
+
+        foreach (DEPTRAC_SHARED_LAYER_EDGES[$moduleName] ?? [] as $sharedLayer) {
+            expect($layers)->toContain($sharedLayer);
+        }
+    }
+});
+
+it('does not leave composer PSR-4 module roots outside the registry', function (): void {
+    $registryNamespaces = array_column(moduleRegistry()->modules(), 'namespace');
+    $composer = json_decode(File::get(base_path('composer.json')), true, flags: JSON_THROW_ON_ERROR);
+    $extras = ModuleTreeConsistency::unregisteredModulePsr4(
+        psr4: $composer['autoload']['psr-4'],
+        registryNamespaces: $registryNamespaces,
+    );
+
+    expect($extras)->toBeEmpty();
+});
+
+it('does not leave Modules directories outside the registry', function (): void {
+    $extras = ModuleTreeConsistency::unregisteredDirectories(
+        modulesRoot: base_path('Modules'),
+        registryNames: moduleRegistry()->moduleNames(),
+    );
+
+    expect($extras)->toBeEmpty();
+});
+
+it('does not leave extra Deptrac product layers outside the registry', function (): void {
+    $extras = ModuleTreeConsistency::unregisteredDeptracProductLayers(
+        deptracYaml: File::get(base_path('deptrac.yaml')),
+        registryNames: moduleRegistry()->moduleNames(),
+    );
+
+    expect($extras)->toBeEmpty();
+});
+
+it('keeps scaffold provider headers aligned with ADR-004 and rejects the old Action-suffix hint', function (): void {
+    $stub = File::get(base_path('Modules/Platform/stubs/module/module-provider.stub'));
+
+    expect($stub)->toContain('Contracts is the only public module surface')
+        ->and($stub)->toContain('Neighbor modules depend on Contracts')
+        ->and($stub)->toContain('without an Action suffix')
+        ->and($stub)->not->toContain('Use the Action and Service suffixes')
+        ->and($stub)->not->toContain('Actions are external entry points');
+
+    $mismatched = [];
+
+    foreach (File::glob(base_path('Modules/*/src/*ServiceProvider.php')) as $path) {
+        $contents = File::get($path);
+
+        if (! str_contains($contents, 'Contracts is the only public module surface')) {
+            continue;
+        }
+
+        if (
+            ! str_contains($contents, 'Neighbor modules depend on Contracts')
+            || str_contains($contents, 'Use the Action and Service suffixes')
+            || str_contains($contents, 'Actions are external entry points')
+        ) {
+            $mismatched[] = $path;
+        }
+    }
+
+    expect($mismatched)->toBeEmpty();
 });

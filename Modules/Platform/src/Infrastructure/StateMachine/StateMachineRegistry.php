@@ -19,6 +19,28 @@ final class StateMachineRegistry
     /** @var array<string, array<string, Closure>> */
     private array $creations = [];
 
+    /** @var list<array{class: class-string, method: string}> */
+    private array $statusWriteBypasses = [];
+
+    /** @param class-string $class */
+    public function registerStatusWriteBypass(string $class, string $method): void
+    {
+        $this->statusWriteBypasses[] = ['class' => $class, 'method' => $method];
+    }
+
+    public function allowsStatusWriteBypass(): bool
+    {
+        foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
+            foreach ($this->statusWriteBypasses as $bypass) {
+                if (($frame['class'] ?? null) === $bypass['class'] && $frame['function'] === $bypass['method']) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     public function registerCreation(string $subjectType, string $edge, Closure $transitionFactory): void
     {
         if (isset($this->creations[$subjectType][$edge])) {

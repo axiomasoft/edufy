@@ -21,7 +21,7 @@ final readonly class SourceAuthors
 
         $authors = [];
         foreach ($value as $index => $author) {
-            if (! is_array($author) || ! isset($author['name']) || ! is_string($author['name']) || $author['name'] === '') {
+            if (! isset($author['name']) || ! is_string($author['name']) || $author['name'] === '') {
                 throw new InvalidArgumentException("KB source author at index {$index} requires a non-empty name.");
             }
 
@@ -29,16 +29,27 @@ final readonly class SourceAuthors
                 throw new InvalidArgumentException("KB source author at index {$index} requires a valid role.");
             }
 
-            if (array_key_exists('death_year', $author) && $author['death_year'] !== null && ! is_int($author['death_year'])) {
+            $deathYear = $author['death_year'] ?? null;
+            if ($deathYear !== null && ! is_int($deathYear)) {
                 throw new InvalidArgumentException("KB source author at index {$index} death_year must be an integer.");
+            }
+
+            $wwiiParticipant = $author['wwii_participant'] ?? null;
+            if ($wwiiParticipant !== null && ! is_bool($wwiiParticipant)) {
+                throw new InvalidArgumentException("KB source author at index {$index} wwii_participant must be a boolean.");
+            }
+
+            $posthumouslyRehabilitated = $author['posthumously_rehabilitated'] ?? null;
+            if ($posthumouslyRehabilitated !== null && ! is_bool($posthumouslyRehabilitated)) {
+                throw new InvalidArgumentException("KB source author at index {$index} posthumously_rehabilitated must be a boolean.");
             }
 
             $authors[] = [
                 'name' => $author['name'],
                 'role' => $author['role'],
-                'death_year' => $author['death_year'] ?? null,
-                'wwii_participant' => $author['wwii_participant'] ?? null,
-                'posthumously_rehabilitated' => $author['posthumously_rehabilitated'] ?? null,
+                'death_year' => $deathYear,
+                'wwii_participant' => $wwiiParticipant,
+                'posthumously_rehabilitated' => $posthumouslyRehabilitated,
             ];
         }
 

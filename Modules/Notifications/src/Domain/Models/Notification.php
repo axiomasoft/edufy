@@ -4,25 +4,28 @@ declare(strict_types=1);
 
 namespace Notifications\Domain\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Carbon;
+use Notifications\Contracts\NotificationCategory;
 use Notifications\Database\Factories\NotificationFactory;
-use Notifications\Domain\Enums\NotificationCategory;
 use Platform\Contracts\PersonalData;
 use Platform\Domain\Models\BelongsToSchool;
 
 /**
- * @property string $type
- * @property bool $delivered_in_digest
  * @property string $id
+ * @property string $type
+ * @property string $notifiable_type
  * @property string $notifiable_id
- * @property array<string,mixed> $data
+ * @property array<string, mixed> $data
+ * @property CarbonImmutable|null $read_at
+ * @property bool $delivered_in_digest
  * @property NotificationCategory $category
  * @property string|null $school_id
- * @property Carbon $created_at
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
  */
 #[PersonalData(subject: 'notifiable_id')]
 #[Table(name: 'notifications')]

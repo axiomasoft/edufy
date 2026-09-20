@@ -22,6 +22,12 @@ final readonly class SessionWriteResult
     /** @return array<string, int> */
     public function counts(): array
     {
-        return get_object_vars($this);
+        return [
+            'created' => $this->created,
+            'updated' => $this->updated,
+            'cancelled' => $this->cancelled,
+            'removed' => $this->removed,
+            'skipped' => $this->skipped,
+        ];
     }
 }

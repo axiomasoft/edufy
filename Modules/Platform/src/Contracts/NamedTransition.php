@@ -23,7 +23,10 @@ final readonly class NamedTransition
         }
     }
 
-    /** @param array<string, mixed> $snapshot @param array<string, mixed> $payload */
+    /**
+     * @param  array<string, mixed>  $snapshot
+     * @param  array<string, mixed>  $payload
+     */
     public function target(array $snapshot, array $payload): string
     {
         $target = is_string($this->to) ? $this->to : ($this->to)($snapshot, $payload);

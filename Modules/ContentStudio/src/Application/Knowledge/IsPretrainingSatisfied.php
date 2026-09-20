@@ -18,9 +18,14 @@ final readonly class IsPretrainingSatisfied implements PretrainingGate
 
     public function isSatisfied(string $studentId, string $topicId): bool
     {
-        $scopeIds = $this->tenant->isPlatform()
-            ? []
-            : ['school' => $this->tenant->schoolId()];
+        $scopeIds = [];
+        if (! $this->tenant->isPlatform()) {
+            $schoolId = $this->tenant->schoolId();
+            if ($schoolId === null) {
+                throw new \LogicException('School context is required for pretraining settings.');
+            }
+            $scopeIds['school'] = $schoolId;
+        }
 
         $enabled = (bool) $this->settings->resolve(
             key: 'kb.pretraining_gate_enabled',

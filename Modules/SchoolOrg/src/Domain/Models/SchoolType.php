@@ -10,6 +10,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use SchoolOrg\Database\Factories\SchoolTypeFactory;
 
+/**
+ * @property string $id
+ * @property string $code
+ * @property string $name
+ */
 #[Table(name: 'org_school_types')]
 final class SchoolType extends Model
 {

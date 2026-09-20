@@ -1,0 +1,63 @@
+{
+  "adapter_attestation": {
+    "canonical_command_sha256": "sha256:4fda4312ee96b6ee71a19efb3095cd79f64c7bde8d614bbb5f5ab2b15915ef07",
+    "command_id": "task:plan-run",
+    "package": "task",
+    "version": "0.18.0"
+  },
+  "commit_sha": "db43e3e4a2c4cbd0ba97d0d702816f30a791267e",
+  "continuity": {
+    "evidence": [
+      "batch:e70532b7b2c2c009ece315f103b7aecccb00cc26d6fc77c6c979c3d1b1bb600c",
+      "loaded-inputs:reusable",
+      "cold-start-cost:0",
+      "checkpoint:P16.7:post-close:db43e3e4a2c4cbd0ba97d0d702816f30a791267e:20260915T151415Z"
+    ],
+    "outcome": "cold-start-root",
+    "reason": "owner-requested-new-session",
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "digests": {
+    "closure": null,
+    "handoff": "sha256:67677062450f3d910d520c432d93f1c35f3ab30b4ccf200bc99568e6e445a1d1",
+    "plan": "sha256:b0df33baa35ed216edc53e758c0c16518bd569df8bcaec12aa52b9dd5e182334",
+    "state": "sha256:f8a06f6344825908d0613514a28249552522c91aa7eb37b133980f5749be951f"
+  },
+  "journal": {
+    "command": "plan-run",
+    "line": 218,
+    "result": "closed-green",
+    "run_id": "81f4e54dece474e88e68464a2456ab39ed7bff68bb2869e5b9bcb6726549c450",
+    "sha256": "sha256:41986c1da1704a4fc1039577b8d5bff318f6e039b4c165700e9440e79fa25cba"
+  },
+  "next_exact": "run-items: task:plan-run 2026.08.06-EDUFY-BUILD P7.3",
+  "plan_id": "2026.08.06-EDUFY-BUILD",
+  "rationale": {
+    "open_risks": "Общая P16 не завершена, global analyzer zero остаётся P16.12/P16.13/P16.16; production external drivers и HTTP/UI вне P16.7. Чужие Clubs/Platform/composer и прежние plan bookkeeping dirty изменения сохранены. Phase audit не запускался.",
+    "remaining": "Рекомендация P7.3 (FSM-06 membership); P16.7 Pending Work —. Исторические пакеты 1/2 и P0–P6 не переисполнялись. Владелец запросил новую сессию: cold-start-root/owner-requested-new-session с новым post-close checkpoint; successor рекомендован для нового запуска. Routing P7.3 implementation/high; plan-run наследует текущий фактический provider route."
+  },
+  "recommendation": "**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P7.3\n\n| Параметр | Значение |\n|:--|:--|\n| Batch | solo: P7.3 |\n| Model | gpt-5.6-terra |\n| Thinking | high |\n| Context | cold-start-root: owner-requested-new-session |\n| Суть | FSM-06: членство в секциях. P16.7 завершён, зависимости P7.3 готовы. |\n\n**Native Codex command:**\n\n```bash\ncodex -C /home/vostrikov/projects/edufy -m gpt-5.6-terra -c 'model_reasoning_effort=\"high\"' --dangerously-bypass-approvals-and-sandbox '$ task:plan-run 2026.08.06-EDUFY-BUILD P7.3'\n```\n\n```session-continuity-decision/v1\n{\"evidence\": [\"batch:e70532b7b2c2c009ece315f103b7aecccb00cc26d6fc77c6c979c3d1b1bb600c\", \"loaded-inputs:reusable\", \"cold-start-cost:0\", \"checkpoint:P16.7:post-close:db43e3e4a2c4cbd0ba97d0d702816f30a791267e:20260915T151415Z\"], \"outcome\": \"cold-start-root\", \"reason\": \"owner-requested-new-session\", \"runnable\": true, \"schema_version\": \"session-continuity-decision/v1\"}\n```",
+  "route": {
+    "batch": "solo: P7.3",
+    "command": null,
+    "context": "cold-start-root: owner-requested-new-session",
+    "continuity": {
+      "evidence": [
+        "batch:e70532b7b2c2c009ece315f103b7aecccb00cc26d6fc77c6c979c3d1b1bb600c",
+        "loaded-inputs:reusable",
+        "cold-start-cost:0",
+        "checkpoint:P16.7:post-close:db43e3e4a2c4cbd0ba97d0d702816f30a791267e:20260915T151415Z"
+      ],
+      "outcome": "cold-start-root",
+      "reason": "owner-requested-new-session",
+      "runnable": true,
+      "schema_version": "session-continuity-decision/v1"
+    },
+    "model": "gpt-5.6-terra",
+    "thinking": "high"
+  },
+  "schema_version": "terminal-delivery-receipt/v1",
+  "status": "🟢 Done",
+  "subject": "P16.7"
+}

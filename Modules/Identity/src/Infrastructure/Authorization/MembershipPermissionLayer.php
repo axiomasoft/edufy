@@ -7,7 +7,9 @@ namespace Identity\Infrastructure\Authorization;
 use AzGuard\Context\AuthorizationContextManager;
 use AzGuard\Contracts\PermissionLayer;
 use AzGuard\Registry\Values\PermissionSet;
+use BackedEnum;
 use Identity\Contracts\SchoolMembershipReader;
+use Identity\Domain\Models\User;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Platform\Contracts\TenantContext;
 
@@ -17,10 +19,14 @@ final readonly class MembershipPermissionLayer implements PermissionLayer
 
     public function apply(PermissionSet $global, Authenticatable $user, string $panelId): PermissionSet
     {
-        $userId = (string) $user->getAuthIdentifier();
+        $authId = $user->getAuthIdentifier();
+        $userId = is_scalar($authId) ? (string) $authId : '';
         if ($panelId === 'admin') {
-            return $this->tenant->isPlatform() && $this->memberships->schoolIds($userId) === [] && (bool) $user->is_platform_admin
-                ? PermissionSet::fromKeys((new PlatformAdminRole)->permissions()) : PermissionSet::empty();
+            return $this->tenant->isPlatform() && $this->memberships->schoolIds($userId) === [] && $user instanceof User && $user->is_platform_admin
+                ? PermissionSet::fromKeys($this->permissionKeys(new PlatformAdminRole)) : PermissionSet::empty();
+        }
+        if ($panelId === 'gov') {
+            return $global;
         }
         $context = $this->contexts->current($panelId);
         if ($panelId !== 'app' || $context === null || $this->tenant->isPlatform()) {
@@ -35,7 +41,7 @@ final readonly class MembershipPermissionLayer implements PermissionLayer
         }
         $set = PermissionSet::empty();
         foreach ($this->roles->roles(userId: $userId, classId: $context->contextType === 'class' ? (string) $context->contextId : null) as $role) {
-            $set = $set->merge(PermissionSet::fromKeys((new $role)->permissions()));
+            $set = $set->merge(PermissionSet::fromKeys($this->permissionKeys(new $role)));
         }
 
         return $set;
@@ -47,10 +53,43 @@ final readonly class MembershipPermissionLayer implements PermissionLayer
         if ($panelId === 'admin') {
             return $this->tenant->isPlatform() ? 'explicit-platform' : 'no-platform';
         }
+        if ($panelId === 'gov') {
+            $govContext = $this->contexts->current(panelId: 'gov');
+
+            return $govContext === null
+                ? 'no-context'
+                : 'gov:'.$govContext->contextType.':'.$govContext->contextId;
+        }
         if ($context === null) {
             return 'no-context';
         }
 
         return ($this->tenant->schoolId() ?? 'platform').':'.$context->contextType.':'.$context->contextId;
+    }
+
+    /** @return list<string> */
+    private function permissionKeys(object $role): array
+    {
+        if (! method_exists($role, 'permissions')) {
+            return [];
+        }
+        $permissions = $role->permissions();
+        if (! is_iterable($permissions)) {
+            return [];
+        }
+        $keys = [];
+        foreach ($permissions as $permission) {
+            if ($permission instanceof BackedEnum) {
+                $keys[] = (string) $permission->value;
+
+                continue;
+            }
+            if (! is_scalar($permission)) {
+                continue;
+            }
+            $keys[] = (string) $permission;
+        }
+
+        return $keys;
     }
 }

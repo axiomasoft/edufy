@@ -6,6 +6,7 @@ use Analytics\Application\Daily\IncrementalWindow;
 use Analytics\Application\Daily\SchoolAnalyticsJob;
 use Analytics\Domain\Models\SchoolAnalyticsDaily;
 use Carbon\CarbonImmutable;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Log;
@@ -112,6 +113,33 @@ it('records performance timing for a multi-school fixture', function (): void {
         && isset($context['duration_ms'], $context['row_count'])
         && $context['row_count'] >= 5);
     expect($elapsedMs)->toBeGreaterThanOrEqual(0);
+});
+
+it('registers nightly D-1 school analytics on the application schedule', function (): void {
+    $events = app(Schedule::class)->events();
+    $matched = array_filter(
+        $events,
+        static fn ($event): bool => str_contains((string) ($event->command ?? ''), 'analytics:school-daily'),
+    );
+
+    expect($matched)->not->toBeEmpty();
+    $event = array_values($matched)[0];
+    expect($event->timezone)->toBe('UTC')
+        ->and($event->expression)->toBe('0 2 * * *');
+});
+
+it('runs analytics:school-daily for D-1 without duplicating rows on second invocation', function (): void {
+    $school = School::factory()->create();
+    $expectedDate = CarbonImmutable::now('UTC')->subDay()->format('Y-m-d');
+
+    app(TenantContext::class)->runPlatform(function (): void {
+        Artisan::call('analytics:school-daily');
+        Artisan::call('analytics:school-daily');
+    });
+
+    app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($expectedDate): void {
+        expect(SchoolAnalyticsDaily::query()->whereDate('date', $expectedDate)->count())->toBe(1);
+    });
 });
 
 it('rejects backfill ranges that include today or future dates', function (): void {

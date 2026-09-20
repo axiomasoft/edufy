@@ -5,7 +5,6 @@ declare(strict_types=1);
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbPretrainingCompletion;
-use ContentStudio\Domain\Knowledge\Models\KbSource;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use ContentStudio\Domain\Knowledge\ValueObjects\KbContentEnvelope;
 use Identity\Domain\Models\User;
@@ -14,7 +13,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use InvalidArgumentException;
 
 uses(RefreshDatabase::class);
 
@@ -125,20 +123,6 @@ it('rolls back and reapplies the ContentStudio kb migration path', function (): 
     expect(Artisan::call('migrate', ['--path' => $path, '--force' => true]))->toBe(0);
     expect(Artisan::call('migrate', ['--path' => $kbTopicFkPath, '--force' => true]))->toBe(0);
     expect(Schema::hasTable('kb_entries'))->toBeTrue();
-});
-
-it('keeps video_ref without a foreign key on pretraining completions', function (): void {
-    $foreignKeys = DB::select(<<<'SQL'
-        SELECT c.conname
-        FROM pg_constraint c
-        JOIN pg_class t ON t.oid = c.conrelid
-        JOIN pg_attribute a ON a.attrelid = t.oid AND a.attnum = ANY (c.conkey)
-        WHERE c.contype = 'f'
-          AND t.relname = 'kb_pretraining_completions'
-          AND a.attname = 'video_ref'
-        SQL);
-
-    expect($foreignKeys)->toBeEmpty();
 });
 
 /** @return array{schema_version: int, sections: list<array{kind: string, body: mixed}>} */

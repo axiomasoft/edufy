@@ -2,19 +2,22 @@
 
 namespace SchoolOrg;
 
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\LifecycleSchoolDirectory;
 use Platform\Contracts\SettingsScopeRegistrar;
-use SchoolOrg\Contracts\ClassSubjectStudentReader;
 use SchoolOrg\Contracts\ClassGroupMembershipWriter;
+use SchoolOrg\Contracts\ClassSubjectStudentReader;
+use SchoolOrg\Contracts\ClassTeachingReader;
 use SchoolOrg\Contracts\HomeroomClassReader;
 use SchoolOrg\Contracts\JournalSubjectReader;
 use SchoolOrg\Contracts\ScheduleRecalculator;
 use SchoolOrg\Contracts\ScheduleSource;
 use SchoolOrg\Contracts\SchoolClassReader;
+use SchoolOrg\Contracts\SchoolMinistryDenormWriter;
 use SchoolOrg\Contracts\SchoolReader;
 use SchoolOrg\Domain\Models\CalendarDay;
 use SchoolOrg\Domain\Models\ClassGroupMember;
@@ -24,17 +27,19 @@ use SchoolOrg\Domain\Models\SchoolClass;
 use SchoolOrg\Domain\Models\SchoolEventParticipant;
 use SchoolOrg\Domain\Models\SchoolNetwork;
 use SchoolOrg\Domain\Models\SchoolType;
-use SchoolOrg\Infrastructure\ClassSubjectStudentEloquentReader;
 use SchoolOrg\Infrastructure\ClassGroupMembershipEloquentWriter;
+use SchoolOrg\Infrastructure\ClassSubjectStudentEloquentReader;
+use SchoolOrg\Infrastructure\ClassTeachingEloquentReader;
 use SchoolOrg\Infrastructure\Erasure\SchoolLifecycleDirectory;
 use SchoolOrg\Infrastructure\Erasure\SchoolOrgRetainHandler;
 use SchoolOrg\Infrastructure\HomeroomClassEloquentReader;
 use SchoolOrg\Infrastructure\ScheduleSourceReader;
 use SchoolOrg\Infrastructure\SchoolClassEloquentReader;
 use SchoolOrg\Infrastructure\SchoolEloquentReader;
+use SchoolOrg\Infrastructure\SchoolMinistryDenormEloquentWriter;
 
-// Contracts is the only public module surface. Actions are external entry points;
-// Services are internal. Use the Action and Service suffixes respectively.
+// Contracts is the only public module surface. Neighbor modules depend on Contracts,
+// not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
 final class SchoolOrgServiceProvider extends ServiceProvider
 {
     public function register(): void
@@ -45,7 +50,9 @@ final class SchoolOrgServiceProvider extends ServiceProvider
         $this->app->bind(abstract: ClassSubjectStudentReader::class, concrete: ClassSubjectStudentEloquentReader::class);
         $this->app->bind(abstract: ClassGroupMembershipWriter::class, concrete: ClassGroupMembershipEloquentWriter::class);
         $this->app->bind(abstract: HomeroomClassReader::class, concrete: HomeroomClassEloquentReader::class);
+        $this->app->bind(abstract: ClassTeachingReader::class, concrete: ClassTeachingEloquentReader::class);
         $this->app->bind(abstract: SchoolReader::class, concrete: SchoolEloquentReader::class);
+        $this->app->bind(abstract: SchoolMinistryDenormWriter::class, concrete: SchoolMinistryDenormEloquentWriter::class);
         $this->app->bind(abstract: SchoolClassReader::class, concrete: SchoolClassEloquentReader::class);
     }
 
@@ -83,11 +90,12 @@ final class SchoolOrgServiceProvider extends ServiceProvider
             authorize: fn (?string $id, ?string $schoolId, bool $platform): bool => $platform || ClassSubject::query()->whereKey($id)->where(column: 'school_id', operator: '=', value: $schoolId)->exists(),
         );
         foreach (['saved', 'deleted'] as $verb) {
-            Event::listen('eloquent.'.$verb.': '.CalendarDay::class, function ($day): void {
+            Event::listen('eloquent.'.$verb.': '.CalendarDay::class, function (CalendarDay $day): void {
                 $date = $day->date->toDateString();
                 $this->app->make(ScheduleRecalculator::class)->recalculate(schoolId: $day->school_id, from: $date, to: $date);
-                if ($day->getOriginal('date') !== null && $day->getOriginal('date')->toDateString() !== $date) {
-                    $old = $day->getOriginal('date')->toDateString();
+                $originalDate = $day->getOriginal('date');
+                if ($originalDate instanceof Carbon && $originalDate->toDateString() !== $date) {
+                    $old = $originalDate->toDateString();
                     $this->app->make(ScheduleRecalculator::class)->recalculate(schoolId: $day->school_id, from: $old, to: $old);
                 }
             });

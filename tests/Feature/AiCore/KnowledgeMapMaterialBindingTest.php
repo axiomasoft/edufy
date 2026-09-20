@@ -10,7 +10,6 @@ use AiCore\Contracts\TopicResolutionPort;
 use AiCore\Domain\Models\KnowledgeMapEntry;
 use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
-use Database\Seeders\SetDefinitionsSeeder;
 use Identity\Contracts\ConsentRequest;
 use Identity\Contracts\ConsentScope;
 use Identity\Contracts\ConsentService;
@@ -18,7 +17,6 @@ use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Platform\Contracts\TenantContext;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use SchoolOrg\Domain\Models\Discipline;
 
 uses(RefreshDatabase::class);

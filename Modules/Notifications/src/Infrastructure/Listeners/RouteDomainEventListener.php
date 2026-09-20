@@ -8,7 +8,7 @@ use Journal\Contracts\NotificationAudienceReader;
 use Notifications\Application\Routing\EventRoutingRegistry;
 use Notifications\Application\Routing\ResolveRecipients;
 use Notifications\Contracts\NotificationBus;
-use Notifications\Domain\Enums\NotificationCategory;
+use Notifications\Contracts\NotificationCategory;
 use Platform\Contracts\EventEnvelopeData;
 
 final readonly class RouteDomainEventListener

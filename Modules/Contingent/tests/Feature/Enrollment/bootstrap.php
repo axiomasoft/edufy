@@ -34,5 +34,19 @@ function enrollmentFixture(?User $student = null, string $position = 'admin'): a
 /** @param array{school: School, class: SchoolClass, student: User, actor: User} $fixture */
 function activateEnrollmentFixture(array $fixture, string $form = 'full_time', ?string $enrolledAt = null): EnrollmentData
 {
-    return app(SchoolContextResolver::class)->runForSchool(userId: $fixture['actor']->id, schoolId: $fixture['school']->id, operation: fn () => app(EnrollmentService::class)->activate(studentId: $fixture['student']->id, schoolId: $fixture['school']->id, educationForm: $form, enrolledAt: $enrolledAt ?? now()->toDateString(), actorId: $fixture['actor']->id, classId: in_array($form, ['family', 'self_education'], true) ? null : $fixture['class']->id));
+    $result = app(SchoolContextResolver::class)->runForSchool(
+        userId: $fixture['actor']->id,
+        schoolId: $fixture['school']->id,
+        operation: fn () => app(EnrollmentService::class)->activate(
+            studentId: $fixture['student']->id,
+            schoolId: $fixture['school']->id,
+            educationForm: $form,
+            enrolledAt: $enrolledAt ?? now()->toDateString(),
+            actorId: $fixture['actor']->id,
+            classId: in_array($form, ['family', 'self_education'], true) ? null : $fixture['class']->id,
+        ),
+    );
+    assert($result instanceof EnrollmentData);
+
+    return $result;
 }

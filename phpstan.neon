@@ -6,6 +6,9 @@ parameters:
     paths:
         - app
         - Modules
+    configDirectories:
+        - config
+        - Modules/*/config
 
 services:
     -

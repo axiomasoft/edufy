@@ -3,16 +3,18 @@
 declare(strict_types=1);
 
 use Chatom\Exceptions\Messages\MessageRejectedException;
+use Chatom\Models\Attachments\Attachment;
+use Chatom\Models\Channels\Channel;
 use Chatom\Models\Messages\Message;
 use Identity\Domain\Models\User;
+use Messenger\Application\Holding\ReleaseHeldMessage;
+use Messenger\Contracts\ChannelKind;
 use Messenger\Contracts\MessengerPort;
-use Messenger\Domain\Enums\ChannelKind;
 use Messenger\Domain\Models\HeldMessage;
 use Messenger\Domain\Models\ModerationRecord;
+use Messenger\Infrastructure\Chatom\HostChatomChannelTypeMapper;
 use Messenger\Infrastructure\Persistence\ModerationRecordStoreRepository;
-use Mockery;
 use Moderation\Contracts\PrescreenGate;
-use RuntimeException;
 
 require_once __DIR__.'/support.php';
 
@@ -34,6 +36,55 @@ describe('Chatom messenger driver', function (): void {
         ));
 
         expect($firstRef->ref)->toBe($secondRef->ref);
+    });
+
+    it('maps every host channel kind to the canonical chatom type on create', function (ChannelKind $kind, string $expectedType): void {
+        messengerSeedChatom();
+
+        $owner = User::factory()->create();
+        $driver = app(MessengerPort::class);
+
+        $channelRef = messengerRunPlatform(fn () => $driver->createChannel(
+            kind: $kind,
+            schoolId: null,
+            memberUserIds: [$owner->id],
+        ));
+
+        $channel = Channel::query()->findOrFail($channelRef->ref);
+
+        expect($channel->type)->toBe($expectedType)
+            ->and(HostChatomChannelTypeMapper::chatomTypeFor(kind: $kind))->toBe($expectedType);
+    })->with([
+        'class' => [ChannelKind::ClassChannel, 'edufy_announcement'],
+        'announcement' => [ChannelKind::Announcement, 'edufy_announcement'],
+        'group' => [ChannelKind::Group, 'edufy_group'],
+        'subject' => [ChannelKind::Subject, 'edufy_group'],
+        'club' => [ChannelKind::Club, 'edufy_group'],
+        'parent_chat' => [ChannelKind::ParentChat, 'edufy_group'],
+        'direct_kind' => [ChannelKind::Direct, 'direct'],
+    ]);
+
+    it('rejects send from class channel member without send grant', function (): void {
+        messengerSeedChatom();
+        messengerMockPrescreenPublished();
+
+        $owner = User::factory()->create();
+        $member = User::factory()->create();
+        $driver = app(MessengerPort::class);
+
+        $channelRef = messengerRunPlatform(fn () => $driver->createChannel(
+            kind: ChannelKind::ClassChannel,
+            schoolId: null,
+            memberUserIds: [$owner->id, $member->id],
+        ));
+
+        messengerRunPlatform(function () use ($driver, $channelRef, $member): void {
+            expect(fn () => $driver->send(
+                channelRef: $channelRef,
+                senderId: $member->id,
+                body: 'class member post',
+            ))->toThrow(MessageRejectedException::class);
+        });
     });
 
     it('rejects send from announcement channel member without send grant', function (): void {
@@ -86,6 +137,113 @@ describe('Chatom messenger driver', function (): void {
             expect(Message::query()->count())->toBe(0)
                 ->and(HeldMessage::query()->count())->toBe(1)
                 ->and($driver->history(channelRef: $channelRef)->messages)->toBe([]);
+        });
+    });
+
+    it('rejects unsupported attachment payloads instead of dropping them', function (): void {
+        messengerSeedChatom();
+        messengerMockPrescreenPublished();
+
+        $owner = User::factory()->create();
+        $driver = app(MessengerPort::class);
+
+        $channelRef = messengerRunPlatform(fn () => $driver->createChannel(
+            kind: ChannelKind::Group,
+            schoolId: null,
+            memberUserIds: [$owner->id],
+        ));
+
+        messengerRunPlatform(function () use ($driver, $channelRef, $owner): void {
+            expect(fn () => $driver->send(
+                channelRef: $channelRef,
+                senderId: $owner->id,
+                body: 'with bad attachment',
+                attachments: [['file_id' => 'legacy-only']],
+            ))->toThrow(InvalidArgumentException::class);
+
+            expect(Message::query()->count())->toBe(0)
+                ->and(Attachment::query()->count())->toBe(0);
+        });
+    });
+
+    it('round-trips text and attachments through send and history', function (): void {
+        messengerSeedChatom();
+        messengerMockPrescreenPublished();
+
+        $owner = User::factory()->create();
+        $driver = app(MessengerPort::class);
+        $attachment = messengerSampleAttachment();
+
+        $channelRef = messengerRunPlatform(fn () => $driver->createChannel(
+            kind: ChannelKind::Group,
+            schoolId: null,
+            memberUserIds: [$owner->id],
+        ));
+
+        messengerRunPlatform(function () use ($driver, $channelRef, $owner, $attachment): void {
+            $driver->send(
+                channelRef: $channelRef,
+                senderId: $owner->id,
+                body: 'see attachment',
+                attachments: [$attachment],
+            );
+
+            expect(Attachment::query()->count())->toBe(1);
+
+            $history = $driver->history(channelRef: $channelRef);
+
+            expect($history->messages)->toHaveCount(1)
+                ->and($history->messages[0]['body'])->toBe('see attachment')
+                ->and($history->messages[0]['attachments'])->toEqual([$attachment]);
+        });
+    });
+
+    it('preserves attachments on held hard block and re-sends them on release', function (): void {
+        messengerSeedChatom();
+        messengerMockPrescreenRejected();
+
+        $owner = User::factory()->create();
+        $driver = app(MessengerPort::class);
+        $attachment = messengerSampleAttachment();
+
+        $channelRef = messengerRunPlatform(fn () => $driver->createChannel(
+            kind: ChannelKind::Group,
+            schoolId: null,
+            memberUserIds: [$owner->id],
+        ));
+
+        messengerRunPlatform(function () use ($driver, $channelRef, $owner, $attachment): void {
+            try {
+                $driver->send(
+                    channelRef: $channelRef,
+                    senderId: $owner->id,
+                    body: 'blocked with file',
+                    attachments: [$attachment],
+                );
+            } catch (MessageRejectedException) {
+                // expected
+            }
+
+            $held = HeldMessage::query()->sole();
+
+            expect($held->attachments)->toEqual([$attachment])
+                ->and(Message::query()->count())->toBe(0)
+                ->and(Attachment::query()->count())->toBe(0);
+        });
+
+        messengerMockPrescreenPublished();
+
+        messengerRunPlatform(function () use ($channelRef, $attachment): void {
+            $held = HeldMessage::query()->sole();
+
+            app(ReleaseHeldMessage::class)->execute(held: $held);
+
+            expect(Attachment::query()->count())->toBe(1);
+
+            $history = app(MessengerPort::class)->history(channelRef: $channelRef);
+
+            expect($history->messages)->toHaveCount(1)
+                ->and($history->messages[0]['attachments'])->toEqual([$attachment]);
         });
     });
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Platform\Infrastructure\Lifecycle;
 
 use Illuminate\Contracts\Container\Container;
+use Illuminate\Database\Eloquent\Model;
 use LogicException;
 use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\ErasureHandler;
@@ -14,21 +15,21 @@ use Platform\Contracts\TenantContext;
 
 final class RegistryImpl implements DataLifecycleRegistry
 {
-    /** @var array<class-string, class-string<RetentionPolicy>> */
+    /** @var array<class-string<Model>, class-string<RetentionPolicy>> */
     private array $policies = [];
 
     /** @var array<string, class-string<ErasureHandler>> */
     private array $erasure = [];
 
-    /** @var array<class-string, string> */
+    /** @var array<class-string<Model>, string> */
     private array $erasureModels = [];
 
-    /** @var array<class-string, RetentionPolicy> */
+    /** @var array<class-string<Model>, RetentionPolicy> */
     private array $retained = [];
 
     public function __construct(private readonly Container $container) {}
 
-    /** @param class-string $model
+    /** @param class-string<Model> $model
      * @param class-string<RetentionPolicy> $policy */
     public function register(string $model, string $policy): void
     {
@@ -38,7 +39,7 @@ final class RegistryImpl implements DataLifecycleRegistry
         $this->policies[$model] = $policy;
     }
 
-    /** @param class-string $model */
+    /** @param class-string<Model> $model */
     public function policyFor(string $model): RetentionPolicy
     {
         if (isset($this->retained[$model])) {
@@ -56,7 +57,7 @@ final class RegistryImpl implements DataLifecycleRegistry
     }
 
     /** @param class-string<ErasureHandler> $handler
-     * @param list<class-string> $models */
+     * @param list<class-string<Model>> $models */
     public function registerErasure(string $contour, string $handler, array $models, ?string $retentionBasis = null): void
     {
         if (isset($this->erasure[$contour])) {
@@ -92,6 +93,7 @@ final class RegistryImpl implements DataLifecycleRegistry
         return $handlers;
     }
 
+    /** @param class-string<Model> $model */
     public function erasureFor(string $model): ErasureHandler
     {
         $contour = $this->erasureModels[$model] ?? throw new LogicException("Missing erasure handler: {$model}");

@@ -7,17 +7,19 @@ use Contingent\Contracts\StudentAcademicRecordReader;
 use Files\Contracts\AttachableRegistry;
 use Illuminate\Support\ServiceProvider;
 use Journal\Application\Attendance\JournalAttachmentVisibility;
-use Journal\Application\Attendance\MarkAttendanceAction;
+use Journal\Application\Attendance\MarkAttendance;
 use Journal\Application\Disputes\MarkDisputeWriter;
-use Journal\Application\Finalization\FinalizeTermAction;
-use Journal\Application\Homework\CancelAiCheckForSubmissionAction;
-use Journal\Application\Homework\ConfirmAiCheckAction;
-use Journal\Application\Homework\IssueAssignmentAction;
-use Journal\Application\Homework\RejectAiCheckAction;
-use Journal\Application\Homework\RequestAiCheckAction;
+use Journal\Application\Finalization\FinalizeTerm;
+use Journal\Application\Homework\CancelAiCheckForSubmission;
+use Journal\Application\Homework\ConfirmAiCheck;
+use Journal\Application\Homework\HomeworkAiCheckObserver;
+use Journal\Application\Homework\IssueAssignment;
+use Journal\Application\Homework\RejectAiCheck;
+use Journal\Application\Homework\RequestAiCheck;
+use Journal\Application\Homework\ResolveSubmissionTerm;
 use Journal\Application\Homework\SubmissionAttachmentArchivePolicy;
-use Journal\Application\Homework\SubmitAction;
-use Journal\Application\Lesson\ConductLessonAction;
+use Journal\Application\Homework\Submit;
+use Journal\Application\Lesson\ConductLesson;
 use Journal\Application\Marks\BehaviorNoteWriter;
 use Journal\Application\Marks\CurrentMarkWriter;
 use Journal\Application\Marks\ParentVisibilityPolicy;
@@ -36,6 +38,7 @@ use Journal\Contracts\SchoolJournalAnalyticsReader;
 use Journal\Contracts\StudentLessonReader;
 use Journal\Contracts\SubmissionWriter;
 use Journal\Contracts\TermMarkFinalizer;
+use Journal\Domain\Fsm\SubmissionMachine;
 use Journal\Domain\Models\AbsenceEpisode;
 use Journal\Domain\Models\AcademicDebt;
 use Journal\Domain\Models\AcademicDebtAttempt;
@@ -49,28 +52,29 @@ use Journal\Domain\Models\GiaResult;
 use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\MarkDispute;
 use Journal\Domain\Models\Submission;
-use Journal\Domain\StateMachines\SubmissionMachine;
 use Journal\Infrastructure\Ai\AiCheckPortAdapter;
 use Journal\Infrastructure\Erasure\JournalRetainHandler;
 use Journal\Policies\AuthorOrHomeroomDisputeResolver;
 use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\StateMachinePort;
 
-// Contracts is the only public module surface. Actions are external entry points;
-// Services are internal. Use the Action and Service suffixes respectively.
+// Contracts is the only public module surface. Neighbor modules depend on Contracts,
+// not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
 final class JournalServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(abstract: AssignmentWriter::class, concrete: IssueAssignmentAction::class);
+        $this->app->bind(abstract: AssignmentWriter::class, concrete: IssueAssignment::class);
         $this->app->bind(abstract: AiCheckPort::class, concrete: AiCheckPortAdapter::class);
-        $this->app->bind(abstract: SubmissionWriter::class, concrete: SubmitAction::class);
-        $this->app->bind(abstract: RequestAiCheckAction::class, concrete: RequestAiCheckAction::class);
-        $this->app->bind(abstract: ConfirmAiCheckAction::class, concrete: ConfirmAiCheckAction::class);
-        $this->app->bind(abstract: RejectAiCheckAction::class, concrete: RejectAiCheckAction::class);
-        $this->app->bind(abstract: CancelAiCheckForSubmissionAction::class, concrete: CancelAiCheckForSubmissionAction::class);
-        $this->app->bind(abstract: AttendanceWriter::class, concrete: MarkAttendanceAction::class);
-        $this->app->bind(abstract: ClassSessionWriter::class, concrete: ConductLessonAction::class);
+        $this->app->bind(abstract: SubmissionWriter::class, concrete: Submit::class);
+        $this->app->bind(abstract: RequestAiCheck::class, concrete: RequestAiCheck::class);
+        $this->app->bind(abstract: ConfirmAiCheck::class, concrete: ConfirmAiCheck::class);
+        $this->app->bind(abstract: RejectAiCheck::class, concrete: RejectAiCheck::class);
+        $this->app->scoped(abstract: ResolveSubmissionTerm::class, concrete: ResolveSubmissionTerm::class);
+        $this->app->scoped(abstract: HomeworkAiCheckObserver::class, concrete: HomeworkAiCheckObserver::class);
+        $this->app->bind(abstract: CancelAiCheckForSubmission::class, concrete: CancelAiCheckForSubmission::class);
+        $this->app->bind(abstract: AttendanceWriter::class, concrete: MarkAttendance::class);
+        $this->app->bind(abstract: ClassSessionWriter::class, concrete: ConductLesson::class);
         $this->app->bind(abstract: MarkWriter::class, concrete: CurrentMarkWriter::class);
         $this->app->bind(abstract: BehaviorWriter::class, concrete: BehaviorNoteWriter::class);
         $this->app->bind(abstract: DisputeWriter::class, concrete: MarkDisputeWriter::class);
@@ -79,7 +83,7 @@ final class JournalServiceProvider extends ServiceProvider
         $this->app->bind(abstract: SchoolJournalAnalyticsReader::class, concrete: Infrastructure\SchoolJournalAnalyticsEloquentReader::class);
         $this->app->bind(abstract: ParentDigestReader::class, concrete: Infrastructure\ParentDigestEloquentReader::class);
         $this->app->bind(abstract: NotificationAudienceReader::class, concrete: Infrastructure\NotificationAudienceReader::class);
-        $this->app->bind(abstract: TermMarkFinalizer::class, concrete: FinalizeTermAction::class);
+        $this->app->bind(abstract: TermMarkFinalizer::class, concrete: FinalizeTerm::class);
         $this->app->bind(abstract: GiaAdmissionPort::class, concrete: Infrastructure\Contingent\JournalGiaAdmission::class);
         $this->app->bind(abstract: StudentAcademicRecordReader::class, concrete: Infrastructure\Contingent\JournalStudentAcademicRecordReader::class);
         $this->app->bind(abstract: \Timetable\Contracts\ClassSessionWriter::class, concrete: Infrastructure\Timetable\ClassSessionWriter::class);

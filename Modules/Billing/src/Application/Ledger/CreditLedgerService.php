@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Billing\Application\Ledger;
 
-use Billing\Contracts\CreditEntryDraft;
-use Billing\Contracts\CreditLedger;
 use Billing\Contracts\CreditEntryData;
+use Billing\Contracts\CreditEntryDraft;
 use Billing\Contracts\CreditEntryType;
+use Billing\Contracts\CreditLedger;
+use Closure;
 use Illuminate\Support\Facades\DB;
 use LogicException;
+use Platform\Domain\Models\ModelSnapshot;
 
 final readonly class CreditLedgerService implements CreditLedger
 {
@@ -86,6 +88,9 @@ final readonly class CreditLedgerService implements CreditLedger
         ));
     }
 
+    /**
+     * @param  numeric-string  $delta
+     */
     public function adjustment(
         string $accountId,
         string $delta,
@@ -124,16 +129,23 @@ final readonly class CreditLedgerService implements CreditLedger
         ));
     }
 
-    /** @template T */
-    private function inTransaction(callable $operation): mixed
+    /**
+     * @template T
+     *
+     * @param  Closure(): T  $operation
+     * @return T
+     */
+    private function inTransaction(Closure $operation): mixed
     {
         if (DB::transactionLevel() >= 1) {
             return $operation();
         }
 
+        /** @var T */
         return DB::transaction($operation);
     }
 
+    /** @return numeric-string */
     private function positive(string $amount): string
     {
         $normalized = $this->normalizeAmount($amount);
@@ -141,6 +153,7 @@ final readonly class CreditLedgerService implements CreditLedger
         return bccomp($normalized, '0', 4) < 0 ? bcmul($normalized, '-1', 4) : $normalized;
     }
 
+    /** @return numeric-string */
     private function negative(string $amount): string
     {
         $positive = $this->positive($amount);
@@ -148,12 +161,13 @@ final readonly class CreditLedgerService implements CreditLedger
         return bccomp($positive, '0', 4) === 0 ? $positive : bcmul($positive, '-1', 4);
     }
 
+    /** @return numeric-string */
     private function normalizeAmount(string $amount): string
     {
         if (! is_numeric($amount)) {
             throw new LogicException('Ledger amount must be numeric.');
         }
 
-        return number_format((float) $amount, 4, '.', '');
+        return ModelSnapshot::numericString($amount);
     }
 }

@@ -6,9 +6,16 @@ deptrac:
     - '#/database/#'
   layers:
     - { name: SettingsValidationLibraries, collectors: [{ type: classLike, value: '^(Opis\\JsonSchema|Brick\\Math)\\.*' }] }
+    - { name: CarbonLibraries, collectors: [{ type: classLike, value: '^Carbon\\.*' }] }
+    - { name: ChatomPackage, collectors: [{ type: classLike, value: '^Chatom\\.*' }] }
+    - { name: SymfonyHttpFoundation, collectors: [{ type: classLike, value: '^Symfony\\Component\\HttpFoundation\\.*' }] }
     - { name: AuthorizationPackage, collectors: [{ type: classLike, value: '^AzGuard\\.*' }] }
     - { name: Framework, collectors: [{ type: classLike, value: '^Illuminate\\.*' }] }
-    - { name: Platform, collectors: [{ type: bool, must: [{ type: classLike, value: '^Platform\\(?!Contracts\\).*' }], must_not: [{ type: classLike, value: '^Platform\\(?:Domain\\Models\\(?:BelongsToSchool|SchoolQueryBuilder)|Infrastructure\\Tenancy\\BelongsToSchoolScope)$' }] }] }
+    - { name: Platform, collectors: [{ type: bool, must: [{ type: classLike, value: '^Platform\\(?!Contracts\\).*' }], must_not: [{ type: classLike, value: '^Platform\\(?:Domain\\Models\\(?:BelongsToSchool|SchoolQueryBuilder|ModelSnapshot)|Infrastructure\\Tenancy\\BelongsToSchoolScope|Infrastructure\\Lifecycle\\.*|Infrastructure\\StateMachine\\.*|Support\\.*)$' }] }] }
+    - { name: PlatformSupport, collectors: [{ type: classLike, value: '^Platform\\Support\\.*' }] }
+    - { name: PlatformSharedDomain, collectors: [{ type: classLike, value: '^Platform\\Domain\\Models\\ModelSnapshot$' }] }
+    - { name: PlatformLifecycle, collectors: [{ type: classLike, value: '^Platform\\Infrastructure\\Lifecycle\\.*' }] }
+    - { name: PlatformStateMachine, collectors: [{ type: classLike, value: '^Platform\\Infrastructure\\StateMachine\\.*' }] }
     - { name: PlatformContracts, collectors: [{ type: classLike, value: '^Platform\\Contracts\\.*' }] }
     - { name: Identity, collectors: [{ type: classLike, value: '^Identity\\(?!Contracts\\).*' }] }
     - { name: IdentityContracts, collectors: [{ type: classLike, value: '^Identity\\Contracts\\.*' }] }
@@ -55,48 +62,55 @@ deptrac:
     - { name: TransferNotificationPort, collectors: [{ type: classLike, value: '^Contingent\\Contracts\\TransferNotifier$' }] }
   ruleset:
     TransferNotificationPort: ~
-    Platform: [PlatformContracts, Framework, SchoolTenancy, SettingsValidationLibraries]
-    PlatformContracts: ~
-    Identity: [IdentityContracts, Platform, PlatformContracts, Framework, AuthorizationPackage, SchoolTenancy]
+    CarbonLibraries: ~
+    ChatomPackage: ~
+    SymfonyHttpFoundation: ~
+    Platform: [PlatformContracts, Framework, SchoolTenancy, PlatformLifecycle, PlatformStateMachine, PlatformSharedDomain, PlatformSupport, SettingsValidationLibraries, CarbonLibraries]
+    PlatformLifecycle: [PlatformContracts, Framework, SchoolTenancy, CarbonLibraries, Platform]
+    PlatformSupport: [PlatformContracts, Framework, CarbonLibraries]
+    PlatformSharedDomain: [PlatformContracts, Framework, CarbonLibraries]
+    PlatformStateMachine: [PlatformContracts, PlatformSharedDomain, Framework]
+    PlatformContracts: [CarbonLibraries, Framework]
+    Identity: [IdentityContracts, Platform, PlatformContracts, PlatformSharedDomain, Framework, AuthorizationPackage, SchoolTenancy, CarbonLibraries, ChatomPackage]
     IdentityContracts: ~
-    Files: [FilesContracts, PlatformContracts, IdentityContracts, Framework]
-    FilesContracts: ~
-    Billing: [BillingContracts, PlatformContracts, IdentityContracts, Framework]
-    BillingContracts: ~
-    SchoolOrg: [SchoolOrgContracts, Platform, PlatformContracts, IdentityContracts, Framework, SchoolTenancy]
+    Files: [FilesContracts, PlatformContracts, PlatformSharedDomain, PlatformLifecycle, IdentityContracts, Framework, SchoolTenancy, CarbonLibraries]
+    FilesContracts: [PlatformContracts]
+    Billing: [BillingContracts, PlatformContracts, PlatformSharedDomain, PlatformSupport, PlatformLifecycle, PlatformStateMachine, AiCoreContracts, AiCore, IdentityContracts, SchoolOrg, Framework, CarbonLibraries]
+    BillingContracts: [Framework, CarbonLibraries]
+    SchoolOrg: [SchoolOrgContracts, Platform, PlatformContracts, PlatformSharedDomain, IdentityContracts, Framework, SchoolTenancy, CarbonLibraries]
     SchoolOrgContracts: ~
-    AiCore: [AiCoreContracts, PlatformContracts, IdentityContracts, BillingContracts, Framework]
-    AiCoreContracts: ~
-    Library: [LibraryContracts, PlatformContracts, FilesContracts, Framework]
+    AiCore: [AiCoreContracts, PlatformContracts, PlatformSharedDomain, PlatformLifecycle, PlatformStateMachine, IdentityContracts, JournalContracts, Journal, BillingContracts, Billing, Framework, SchoolTenancy, CarbonLibraries]
+    AiCoreContracts: [CarbonLibraries]
+    Library: [LibraryContracts, PlatformContracts, FilesContracts, Framework, CarbonLibraries]
     LibraryContracts: ~
-    Contingent: [ContingentContracts, TransferNotificationPort, Platform, PlatformContracts, IdentityContracts, SchoolOrgContracts, Framework, SchoolTenancy]
+    Contingent: [ContingentContracts, TransferNotificationPort, Platform, PlatformContracts, PlatformSharedDomain, PlatformLifecycle, PlatformStateMachine, IdentityContracts, SchoolOrg, SchoolOrgContracts, FilesContracts, Framework, SchoolTenancy, CarbonLibraries]
     ContingentContracts: ~
-    Timetable: [TimetableContracts, PlatformContracts, IdentityContracts, SchoolOrgContracts, Framework, SchoolTenancy]
+    Timetable: [TimetableContracts, PlatformContracts, PlatformSharedDomain, IdentityContracts, SchoolOrg, SchoolOrgContracts, Framework, SchoolTenancy, CarbonLibraries]
     TimetableContracts: ~
-    Moderation: [ModerationContracts, PlatformContracts, IdentityContracts, ContingentContracts, AiCoreContracts, BillingContracts, FilesContracts, Framework, AuthorizationPackage]
-    ModerationContracts: ~
-    Tutoring: [TutoringContracts, PlatformContracts, IdentityContracts, BillingContracts, LibraryContracts, AiCoreContracts, Framework]
+    Moderation: [ModerationContracts, PlatformContracts, PlatformSharedDomain, PlatformLifecycle, PlatformStateMachine, IdentityContracts, Identity, ContingentContracts, Contingent, AiCoreContracts, AiCore, BillingContracts, FilesContracts, Framework, AuthorizationPackage, SchoolTenancy, CarbonLibraries]
+    ModerationContracts: [PlatformContracts]
+    Tutoring: [TutoringContracts, PlatformContracts, IdentityContracts, BillingContracts, LibraryContracts, AiCoreContracts, Framework, CarbonLibraries]
     TutoringContracts: ~
-    Journal: [JournalContracts, PlatformContracts, IdentityContracts, SchoolOrgContracts, TimetableContracts, ContingentContracts, AiCoreContracts, FilesContracts, Framework, SchoolTenancy]
+    Journal: [JournalContracts, PlatformContracts, PlatformSharedDomain, PlatformStateMachine, IdentityContracts, SchoolOrgContracts, TimetableContracts, ContingentContracts, AiCoreContracts, FilesContracts, Framework, SchoolTenancy, CarbonLibraries]
     JournalContracts: ~
-    Social: [SocialContracts, PlatformContracts, IdentityContracts, SchoolOrgContracts, ContingentContracts, ModerationContracts, AiCoreContracts, Framework]
-    SocialContracts: ~
-    Clubs: [ClubsContracts, Platform, PlatformContracts, IdentityContracts, SchoolOrgContracts, ContingentContracts, JournalContracts, SocialContracts, FilesContracts, Framework, SchoolTenancy]
+    Social: [SocialContracts, PlatformContracts, PlatformSharedDomain, PlatformLifecycle, IdentityContracts, Identity, SchoolOrg, SchoolOrgContracts, Contingent, ContingentContracts, ModerationContracts, AiCoreContracts, Framework, SchoolTenancy, CarbonLibraries]
+    SocialContracts: [PlatformContracts]
+    Clubs: [ClubsContracts, Platform, PlatformContracts, PlatformSharedDomain, PlatformStateMachine, IdentityContracts, SchoolOrgContracts, ContingentContracts, JournalContracts, SocialContracts, FilesContracts, Framework, SchoolTenancy, CarbonLibraries]
     ClubsContracts: ~
-    Messenger: [MessengerContracts, PlatformContracts, IdentityContracts, ContingentContracts, ModerationContracts, SocialContracts, Framework]
-    MessengerContracts: ~
-    Marketplace: [MarketplaceContracts, PlatformContracts, IdentityContracts, TutoringContracts, BillingContracts, ModerationContracts, FilesContracts, Framework]
+    Messenger: [MessengerContracts, PlatformContracts, PlatformSharedDomain, PlatformLifecycle, IdentityContracts, Identity, ContingentContracts, ModerationContracts, Moderation, SocialContracts, SchoolOrgContracts, ClubsContracts, Framework, SchoolTenancy, CarbonLibraries, ChatomPackage, SymfonyHttpFoundation]
+    MessengerContracts: [PlatformContracts]
+    Marketplace: [MarketplaceContracts, PlatformContracts, IdentityContracts, TutoringContracts, BillingContracts, ModerationContracts, FilesContracts, Framework, CarbonLibraries]
     MarketplaceContracts: ~
-    Showcase: [ShowcaseContracts, PlatformContracts, IdentityContracts, SchoolOrgContracts, SocialContracts, ContingentContracts, FilesContracts, Framework]
+    Showcase: [ShowcaseContracts, PlatformContracts, PlatformSharedDomain, PlatformLifecycle, PlatformStateMachine, IdentityContracts, SchoolOrgContracts, Social, SocialContracts, ContingentContracts, FilesContracts, Framework, SchoolTenancy, CarbonLibraries]
     ShowcaseContracts: ~
-    ContentStudio: [ContentStudioContracts, PlatformContracts, LibraryContracts, AiCoreContracts, FilesContracts, Framework]
+    ContentStudio: [ContentStudioContracts, Platform, PlatformContracts, PlatformSharedDomain, PlatformLifecycle, PlatformStateMachine, LibraryContracts, AiCoreContracts, AiCore, IdentityContracts, Identity, SchoolOrg, BillingContracts, Billing, ContingentContracts, Moderation, FilesContracts, Framework, CarbonLibraries]
     ContentStudioContracts: ~
-    Analytics: [AnalyticsContracts, PlatformContracts, IdentityContracts, SchoolOrgContracts, ContingentContracts, JournalContracts, ClubsContracts, TutoringContracts, AiCoreContracts, ModerationContracts, ShowcaseContracts, BillingContracts, Framework]
+    Analytics: [AnalyticsContracts, PlatformContracts, PlatformSharedDomain, PlatformLifecycle, IdentityContracts, SchoolOrgContracts, ContingentContracts, JournalContracts, ClubsContracts, TutoringContracts, AiCoreContracts, ModerationContracts, ShowcaseContracts, BillingContracts, Framework, SchoolTenancy, CarbonLibraries]
     AnalyticsContracts: ~
-    Government: [GovernmentContracts, PlatformContracts, IdentityContracts, SchoolOrgContracts, ContingentContracts, AnalyticsContracts, Framework]
+    Government: [GovernmentContracts, PlatformContracts, PlatformSharedDomain, IdentityContracts, Identity, SchoolOrg, SchoolOrgContracts, Contingent, ContingentContracts, Analytics, AnalyticsContracts, Framework, AuthorizationPackage, SchoolTenancy, CarbonLibraries]
     GovernmentContracts: ~
-    Notifications: [NotificationsContracts, TransferNotificationPort, PlatformContracts, ClubsContracts, Framework]
+    Notifications: [NotificationsContracts, TransferNotificationPort, PlatformContracts, IdentityContracts, JournalContracts, ClubsContracts, Framework, SchoolTenancy, CarbonLibraries]
     NotificationsContracts: ~
     AuthorizationPackage: ~
     Framework: ~
-    SchoolTenancy: [PlatformContracts, Framework, Platform]
+    SchoolTenancy: [PlatformContracts, Framework, Platform, CarbonLibraries]

@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
-use Identity\Domain\Models\User;
 use Contingent\Domain\Models\StudentEnrollment;
+use Identity\Domain\Models\User;
+use SchoolOrg\Domain\Models\School;
+use SchoolOrg\Domain\Models\SchoolClass;
 
 require_once __DIR__.'/bootstrap.php';
 
@@ -13,7 +15,7 @@ it('inv75 rejects a second active class enrollment in one school', function (): 
     [$anotherSchool, $anotherClass] = invariantSchoolAndClass();
     $student = User::factory()->create();
 
-    $enrollment = fn ($class, $school): array => [
+    $enrollment = fn (SchoolClass $class, School $school): array => [
         'student_id' => invariantModelKey($student),
         'class_id' => invariantModelKey($class),
         'school_id' => invariantModelKey($school),

@@ -6,19 +6,21 @@ namespace Billing\Domain\Models;
 
 use Billing\Contracts\BalanceCheckpointData;
 use Billing\Database\Factories\BalanceCheckpointFactory;
-use DateTimeImmutable;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Platform\Domain\Models\ModelSnapshot;
 
 /**
  * @property string $id
  * @property string $account_id
  * @property int $last_seq
  * @property string|null $last_entry_id
- * @property string $snapshot_balance
- * @property \Illuminate\Support\Carbon $as_of
+ * @property numeric-string $snapshot_balance
+ * @property CarbonImmutable $as_of
+ * @property CarbonImmutable $created_at
  */
 #[Table(name: 'bil_balance_checkpoints')]
 final class BalanceCheckpoint extends Model
@@ -52,18 +54,13 @@ final class BalanceCheckpoint extends Model
 
     public function toData(): BalanceCheckpointData
     {
-        $asOf = $this->as_of;
-        $immutable = $asOf instanceof DateTimeImmutable
-            ? $asOf
-            : DateTimeImmutable::createFromInterface($asOf);
-
         return new BalanceCheckpointData(
             id: (string) $this->id,
             accountId: (string) $this->account_id,
             lastSeq: (int) $this->last_seq,
             lastEntryId: $this->last_entry_id !== null ? (string) $this->last_entry_id : null,
-            snapshotBalance: (string) $this->snapshot_balance,
-            asOf: $immutable,
+            snapshotBalance: ModelSnapshot::numericFromScalar($this->snapshot_balance),
+            asOf: $this->as_of,
         );
     }
 }

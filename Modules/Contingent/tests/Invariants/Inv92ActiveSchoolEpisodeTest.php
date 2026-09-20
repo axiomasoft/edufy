@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Identity\Domain\Models\User;
 use Contingent\Domain\Models\SchoolEnrollment;
+use Identity\Domain\Models\User;
 
 require_once __DIR__.'/bootstrap.php';
 

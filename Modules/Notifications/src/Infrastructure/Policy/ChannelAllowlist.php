@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Notifications\Infrastructure\Policy;
 
 use InvalidArgumentException;
-use Notifications\Domain\Enums\NotificationCategory;
-use Notifications\Domain\Enums\NotificationChannel;
+use Notifications\Contracts\NotificationCategory;
+use Notifications\Contracts\NotificationChannel;
 use Platform\Contracts\SettingsPort;
 
 final readonly class ChannelAllowlist

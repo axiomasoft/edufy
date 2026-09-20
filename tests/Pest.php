@@ -24,7 +24,7 @@ pest()->extend(TestCase::class)
 pest()->extend(TestCase::class)
     ->in('Arch');
 
-pest()->tia()->always()->locally()->defaultBranch('main');
+pest()->tia()->locally()->defaultBranch('main');
 
 /*
 |--------------------------------------------------------------------------

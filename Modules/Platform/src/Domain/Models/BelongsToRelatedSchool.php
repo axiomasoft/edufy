@@ -4,10 +4,16 @@ declare(strict_types=1);
 
 namespace Platform\Domain\Models;
 
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use LogicException;
 use Platform\Contracts\TenantContext;
 
+/**
+ * @phpstan-require-extends Model
+ */
 trait BelongsToRelatedSchool
 {
     public static function bootBelongsToRelatedSchool(): void
@@ -45,6 +51,9 @@ trait BelongsToRelatedSchool
         return parent::delete();
     }
 
+    /**
+     * @param  array<string, mixed>  $values
+     */
     public function assertRelatedSchoolValues(array $values, bool $required = false): void
     {
         $school = app(TenantContext::class)->schoolId();
@@ -60,21 +69,22 @@ trait BelongsToRelatedSchool
             return;
         }
         if ($parent === null) {
-            app(TenantContext::class)->assertSchool($values[$column]);
+            $schoolId = $values[$column];
+            if (! is_string($schoolId)) {
+                throw new LogicException('Related-school write requires a string school ID.');
+            }
+            app(TenantContext::class)->assertSchool($schoolId);
         } elseif (! $parent::query()->whereKey($values[$column])->exists()) {
             throw new LogicException('Related-school parent is outside the current school.');
         }
     }
 
-    /** @return RelatedSchoolQueryBuilder<static> */
-    public function newEloquentBuilder($query): RelatedSchoolQueryBuilder
+    public function newEloquentBuilder($query)
     {
-        /** @var RelatedSchoolQueryBuilder<static> $builder */
-        $builder = new RelatedSchoolQueryBuilder($query);
-
-        return $builder;
+        return new RelatedSchoolQueryBuilder($query);
     }
 
+    /** @param array<array<mixed>|(Closure(Relation<*, *, *>): mixed)|string>|string $with */
     public function fresh($with = [])
     {
         return $this->exists ? static::query()->whereKey($this->getKey())->with($with)->first() : null;

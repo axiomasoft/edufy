@@ -11,6 +11,7 @@ use Closure;
 use Messenger\Domain\Enums\ModerationVerdict;
 use Messenger\Infrastructure\Persistence\ChannelMetaStoreRepository;
 use Messenger\Infrastructure\Persistence\ModerationRecordStoreRepository;
+use Platform\Domain\Models\ModelSnapshot;
 
 final readonly class RecordModerationPipe implements MessagePipe
 {
@@ -49,7 +50,7 @@ final readonly class RecordModerationPipe implements MessagePipe
         $meta = $this->channelMeta->findByChatomRef(chatomChannelRef: $data->channelId);
 
         $this->records->createForMessage(
-            chatomMessageRef: (string) $this->context->message()->getKey(),
+            chatomMessageRef: ModelSnapshot::scalarKeyString(model: $this->context->message()),
             verdict: $mapped,
             schoolId: $meta?->school_id,
             aiTaskId: is_string($prescreen['ai_task_id'] ?? null) ? $prescreen['ai_task_id'] : null,

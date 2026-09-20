@@ -11,6 +11,7 @@ use Journal\Domain\Enums\SubmissionStatus;
 use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\MarkDispute;
 use Journal\Domain\Models\Submission;
+use Platform\Domain\Models\ModelSnapshot;
 
 final readonly class ParentDigestEloquentReader implements ParentDigestReader
 {
@@ -58,6 +59,21 @@ final readonly class ParentDigestEloquentReader implements ParentDigestReader
         return $mark?->created_at?->toDateTimeImmutable();
     }
 
+    public function markTimestamps(array $markIds): array
+    {
+        if ($markIds === []) {
+            return [];
+        }
+
+        /** @var array<string, ?DateTimeImmutable> $timestamps */
+        $timestamps = array_fill_keys($markIds, null);
+        foreach (Mark::query()->whereIn(column: 'id', values: $markIds)->get(['id', 'created_at']) as $mark) {
+            $timestamps[$mark->id] = $mark->created_at->toDateTimeImmutable();
+        }
+
+        return $timestamps;
+    }
+
     public function markIdsForStudent(string $studentId, ?string $schoolId): array
     {
         $query = Mark::query()->where(column: 'student_id', operator: '=', value: $studentId);
@@ -65,6 +81,6 @@ final readonly class ParentDigestEloquentReader implements ParentDigestReader
             $query->where(column: 'school_id', operator: '=', value: $schoolId);
         }
 
-        return $query->orderByDesc(column: 'created_at')->pluck(column: 'id')->all();
+        return ModelSnapshot::stringList($query->orderByDesc(column: 'created_at')->pluck(column: 'id')->all());
     }
 }

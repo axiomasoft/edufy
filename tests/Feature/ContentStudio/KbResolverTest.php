@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use ContentStudio\Contracts\KbContext;
+use ContentStudio\Contracts\KbResolution;
 use ContentStudio\Contracts\KbResolverPort;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryMode;
-use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use Government\Domain\Models\Country;
@@ -142,7 +142,7 @@ function kbMarker(string $marker): array
     ];
 }
 
-function kbMarkers(ContentStudio\Contracts\KbResolution $resolution): array
+function kbMarkers(KbResolution $resolution): array
 {
     return array_map(
         callback: fn (array $content): string => (string) $content['sections'][0]['body']['marker'],

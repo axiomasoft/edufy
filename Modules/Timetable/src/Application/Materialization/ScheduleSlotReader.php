@@ -11,6 +11,10 @@ use Timetable\Domain\Models\TimetableEntry;
 
 final readonly class ScheduleSlotReader implements ScheduleSlots
 {
+    /**
+     * @param  list<string>  $periodIds
+     * @param  list<string>  $entryIds
+     */
     public function assertAvailable(array $periodIds, array $entryIds): void
     {
         $periodIds = array_values(array_unique($periodIds));

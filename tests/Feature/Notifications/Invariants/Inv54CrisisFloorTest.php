@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
+use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Notifications\Contracts\NotificationCategory;
+use Notifications\Contracts\NotificationChannel;
 use Notifications\Domain\Detectors\CrisisFloorBreachDetector;
-use Notifications\Domain\Enums\NotificationCategory;
-use Notifications\Domain\Enums\NotificationChannel;
 use Notifications\Domain\Models\NotificationPreference;
-use Identity\Domain\Models\User;
 
 uses(RefreshDatabase::class);
 

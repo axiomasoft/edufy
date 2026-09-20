@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Journal\Domain\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,6 +17,23 @@ use Journal\Domain\Enums\AbsenceReason;
 use Platform\Contracts\PersonalData;
 use Platform\Domain\Models\BelongsToSchool;
 
+/**
+ * @property string $id
+ * @property string $school_id
+ * @property string $student_id
+ * @property CarbonImmutable $starts_on
+ * @property CarbonImmutable|null $ends_on
+ * @property AbsenceReason $reason
+ * @property AbsenceExcuseKind|null $excuse_kind
+ * @property string|null $document_file_id
+ * @property AbsenceEpisodeStatus $status
+ * @property string $declared_by
+ * @property string|null $confirmed_by
+ * @property CarbonImmutable|null $confirmed_at
+ * @property string|null $comment
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
+ */
 #[PersonalData(subject: 'student_id')]
 #[Table(name: 'jrn_absence_episodes')]
 final class AbsenceEpisode extends Model
@@ -32,12 +50,25 @@ final class AbsenceEpisode extends Model
 
     public function document(): AbsenceDocument
     {
-        $value = json_decode($this->comment ?? '', true);
-        if (! is_array($value) || ($value['v'] ?? null) !== 1) {
-            return new AbsenceDocument(comment: $this->comment);
+        $comment = $this->comment;
+        if (! is_string($comment) || $comment === '') {
+            return new AbsenceDocument(comment: is_string($comment) ? $comment : null);
         }
 
-        return new AbsenceDocument(number: $value['number'] ?? null, date: $value['date'] ?? null, comment: $value['comment'] ?? null);
+        $value = json_decode($comment, true);
+        if (! is_array($value) || ($value['v'] ?? null) !== 1) {
+            return new AbsenceDocument(comment: $comment);
+        }
+
+        $number = $value['number'] ?? null;
+        $date = $value['date'] ?? null;
+        $documentComment = $value['comment'] ?? null;
+
+        return new AbsenceDocument(
+            number: is_string($number) ? $number : null,
+            date: is_string($date) ? $date : null,
+            comment: is_string($documentComment) ? $documentComment : null,
+        );
     }
 
     protected static function newFactory(): AbsenceEpisodeFactory

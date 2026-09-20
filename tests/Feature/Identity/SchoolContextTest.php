@@ -7,13 +7,13 @@ use AzGuard\Context\AuthorizationContextManager;
 use AzGuard\Contracts\PermissionLayer;
 use AzGuard\Contracts\PermissionResolverInterface;
 use AzGuard\Registry\Values\PermissionSet;
-use Contingent\Domain\Models\ParentLink;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
 use Database\Seeders\DatabaseSeeder;
 use Identity\Application\Authorization\SchoolContextException;
 use Identity\Contracts\SchoolContextResolver;
+use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
 use Identity\Infrastructure\Authorization\DirectorRole;
 use Identity\Infrastructure\Authorization\HomeroomTeacherRole;
@@ -135,8 +135,8 @@ it('resolves a real seeded settings cascade for both schools without leaking cac
     app(TenantContext::class)->runPlatform(operation: fn () => expect($settings->resolve($key))->toBe('hybrid'));
     expect(fn () => $settings->resolve($key))->toThrow(LogicException::class);
 });
-it('registers three panels and makes platform admission explicit without wildcard permissions', function (): void {
-    expect(array_keys(app(AzGuardManager::class)->getPanels()))->toEqualCanonicalizing(['app', 'admin', 'api']);
+it('registers four panels and makes platform admission explicit without wildcard permissions', function (): void {
+    expect(array_keys(app(AzGuardManager::class)->getPanels()))->toEqualCanonicalizing(['app', 'admin', 'api', 'gov']);
     expect(config('az-guard.default_panel'))->toBeNull();
     $admin = User::factory()->create(['is_platform_admin' => true]);
     $layer = app(PermissionLayer::class);

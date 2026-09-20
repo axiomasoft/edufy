@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Messenger\Infrastructure\Persistence;
 
-use Messenger\Domain\Enums\ChannelKind;
+use Messenger\Contracts\ChannelKind;
 use Messenger\Domain\Models\ChannelMeta;
 
 final class ChannelMetaStoreRepository

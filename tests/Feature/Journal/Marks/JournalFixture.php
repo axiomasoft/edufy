@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Journal\Marks;
 
-use Contingent\Domain\Models\ParentLink;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
 use Database\Seeders\DatabaseSeeder;
+use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
 use Journal\Contracts\ClassSessionWriter;
 use Journal\Contracts\MarkInput;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace SchoolOrg\Domain\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,6 +15,15 @@ use SchoolOrg\Database\Factories\SchoolEventParticipantFactory;
 use SchoolOrg\Domain\Enums\EventParticipantRole;
 use SchoolOrg\Domain\Enums\EventParticipantStatus;
 
+/**
+ * @property string $id
+ * @property string $event_id
+ * @property string $user_id
+ * @property EventParticipantRole $participant_role
+ * @property EventParticipantStatus $status
+ * @property CarbonImmutable|null $invited_at
+ * @property CarbonImmutable|null $responded_at
+ */
 #[PersonalData(subject: 'user_id')]
 #[Table(name: 'org_school_event_participants')]
 final class SchoolEventParticipant extends Model
@@ -21,6 +31,7 @@ final class SchoolEventParticipant extends Model
     /** @use HasFactory<SchoolEventParticipantFactory> */
     use BelongsToRelatedSchool, HasFactory, HasUuids;
 
+    /** @return array{0: string, 1: class-string<SchoolEvent>} */
     protected static function schoolRelation(): array
     {
         return ['event_id', SchoolEvent::class];

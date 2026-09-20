@@ -27,7 +27,7 @@
         }
     ],
     "require": {
-        "php": "^8.3",
+        "php": "^8.4",
         "axioma-studio/azguard-context": "@dev",
         "axioma-studio/azguard-core": "@dev",
         "axioma-studio/chatom": "dev-main",
@@ -101,7 +101,8 @@
             "Showcase\\Database\\Factories\\": "Modules/Showcase/database/factories/",
             "Analytics\\Database\\Factories\\": "Modules/Analytics/database/factories/",
             "ContentStudio\\Database\\Factories\\": "Modules/ContentStudio/database/factories/",
-            "ContentStudio\\Database\\Seeders\\": "Modules/ContentStudio/database/seeders/"
+            "ContentStudio\\Database\\Seeders\\": "Modules/ContentStudio/database/seeders/",
+            "Government\\Database\\Factories\\": "Modules/Government/database/factories/"
         }
     },
     "scripts": {

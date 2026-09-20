@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 use Contingent\Contracts\ExpulsionProcess;
 use Contingent\Domain\Models\EnrollmentOrder;
-use Contingent\Domain\Models\ParentLink;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
-use Contingent\Domain\Models\StudentTransfer;
 use Contingent\Domain\Models\StudentExpulsion;
+use Contingent\Domain\Models\StudentTransfer;
+use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
 use Platform\Contracts\TenantContext;
 use Platform\Domain\Models\DomainEventOutbox;
@@ -21,7 +21,7 @@ it('closes only the selected school and its active class enrollment through name
     $b = enrollmentFixture(student: $a['student']);
     $second = activateEnrollmentFixture($b);
 
-    app(TenantContext::class)->runForSchool(schoolId: $a['school']->id, operation: function () use ($a, $first, $second): void {
+    app(TenantContext::class)->runForSchool(schoolId: $a['school']->id, operation: function () use ($a, $first): void {
         $process = app(ExpulsionProcess::class);
         $order = EnrollmentOrder::factory()->create(['school_id' => $a['school']->id, 'signed_by' => $a['actor']->id, 'order_type' => 'graduation']);
         $id = $process->request(['student_id' => $a['student']->id, 'enrollment_id' => $first->enrollmentId, 'basis_hint' => 'graduation'], $a['actor']->id);

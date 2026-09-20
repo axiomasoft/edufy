@@ -6,9 +6,11 @@ namespace Journal\Database\Factories;
 
 use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Database\Eloquent\Model;
 use Journal\Domain\Models\AbsenceEpisode;
 use Journal\Domain\Models\AttendanceEpisodeEffect;
 use Journal\Domain\Models\ClassSession;
+use LogicException;
 
 /** @extends Factory<AttendanceEpisodeEffect> */
 final class AttendanceEpisodeEffectFactory extends Factory
@@ -17,6 +19,32 @@ final class AttendanceEpisodeEffectFactory extends Factory
 
     public function definition(): array
     {
-        return ['episode_id' => AbsenceEpisode::factory(), 'school_id' => fn (array $attributes) => AbsenceEpisode::query()->findOrFail($attributes['episode_id'])->school_id, 'student_id' => fn (array $attributes) => AbsenceEpisode::query()->findOrFail($attributes['episode_id'])->student_id, 'class_session_id' => ClassSession::factory(), 'previous' => null, 'overridden' => false, 'applied_by' => User::factory()];
+        return [
+            'episode_id' => AbsenceEpisode::factory(),
+            'school_id' => fn (array $attributes) => self::episode($attributes)->school_id,
+            'student_id' => fn (array $attributes) => self::episode($attributes)->student_id,
+            'class_session_id' => ClassSession::factory(),
+            'previous' => null,
+            'overridden' => false,
+            'applied_by' => User::factory(),
+        ];
+    }
+
+    /** @param  array<mixed>  $attributes */
+    private static function episode(array $attributes): AbsenceEpisode
+    {
+        $episode = $attributes['episode_id'];
+
+        if ($episode instanceof AbsenceEpisode) {
+            return $episode;
+        }
+
+        $key = $episode instanceof Model ? $episode->getKey() : $episode;
+
+        if (! is_int($key) && ! is_string($key)) {
+            throw new LogicException('The absence episode factory key must be an integer or string.');
+        }
+
+        return AbsenceEpisode::query()->whereKey($key)->firstOrFail();
     }
 }

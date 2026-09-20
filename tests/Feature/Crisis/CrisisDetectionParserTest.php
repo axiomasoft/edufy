@@ -5,7 +5,6 @@ declare(strict_types=1);
 use AiCore\Contracts\CrisisDetectionParser;
 use AiCore\Contracts\CrisisDetectionResult;
 use AiCore\Infrastructure\Agents\CrisisAgent;
-use LogicException;
 
 it('parses valid crisis output through the public parser contract', function (): void {
     $parser = app(CrisisDetectionParser::class);

@@ -6,6 +6,9 @@ namespace SchoolOrg\Contracts;
 
 interface HomeroomClassReader
 {
-    /** @param list<string> $staffIds @return list<string> */
+    /**
+     * @param  list<string>  $staffIds
+     * @return list<string>
+     */
     public function forStaff(array $staffIds): array;
 }

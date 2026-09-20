@@ -3,12 +3,11 @@
 declare(strict_types=1);
 
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
-use ContentStudio\Domain\Knowledge\Models\KbEntry;
+use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use ContentStudio\Infrastructure\Detectors\PublishedWithoutModerationDetector;
 use Contingent\Contracts\PrescreenPort;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use LogicException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Platform\Contracts\TenantContext;
@@ -18,9 +17,9 @@ require_once __DIR__.'/support.php';
 uses(RefreshDatabase::class)->group('KnowledgeBaseInvariants');
 
 beforeEach(function (): void {
-    $prescreen = Mockery::mock(PrescreenPort::class);
-    $prescreen->shouldReceive('start')->andReturn(['verdict' => 'allow']);
-    app()->instance(PrescreenPort::class, $prescreen);
+    $this->mock(PrescreenPort::class, function ($mock): void {
+        $mock->shouldReceive('start')->andReturn(['verdict' => 'allow']);
+    });
 });
 
 afterEach(function (): void {
@@ -46,7 +45,7 @@ describe('KnowledgeBaseInvariants inv 61', function (): void {
     it('detector lists published rows missing moderation metadata', function (): void {
         $tenant = app(TenantContext::class);
         $actor = User::factory()->create();
-        $topic = ContentStudio\Domain\Knowledge\Models\KbTopic::factory()->create();
+        $topic = KbTopic::factory()->create();
         $entryId = $tenant->runPlatform(function () use ($actor, $topic): string {
             DB::statement('ALTER TABLE kb_entries DROP CONSTRAINT IF EXISTS kb_entries_published_moderation_check');
             $entryId = (string) Str::uuid7();
@@ -68,6 +67,7 @@ describe('KnowledgeBaseInvariants inv 61', function (): void {
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
+
             return $entryId;
         });
 

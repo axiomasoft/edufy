@@ -1,0 +1,143 @@
+{
+  "checked_at_utc": "2026-09-19T13:30:19.352603+00:00",
+  "head": "2a311172b82a3b5a6e7ca62f3d5f82e9cd36ff24",
+  "stage_count": 25,
+  "final_dependency_closure_count": 25,
+  "checked_local_markdown_links": 188,
+  "all_initial_stages_not_started": true,
+  "finding_coverage": {
+    "Q01": [
+      "E01"
+    ],
+    "S07": [
+      "E01"
+    ],
+    "S09": [
+      "E01"
+    ],
+    "Q02": [
+      "E01",
+      "E13a",
+      "E13b",
+      "E13c",
+      "E13d",
+      "E16"
+    ],
+    "F01": [
+      "E02"
+    ],
+    "F08": [
+      "E02"
+    ],
+    "F07": [
+      "E03"
+    ],
+    "F09": [
+      "E03"
+    ],
+    "F02": [
+      "E04"
+    ],
+    "F15": [
+      "E04"
+    ],
+    "F11": [
+      "E05a"
+    ],
+    "F12": [
+      "E05b"
+    ],
+    "F13": [
+      "E05c"
+    ],
+    "F05": [
+      "E06"
+    ],
+    "S06": [
+      "E06",
+      "E11",
+      "E15"
+    ],
+    "F03": [
+      "E07"
+    ],
+    "F04": [
+      "E08"
+    ],
+    "F14": [
+      "E08"
+    ],
+    "S04": [
+      "E08",
+      "E09b",
+      "E13a",
+      "E13c"
+    ],
+    "F17": [
+      "E09a"
+    ],
+    "F16": [
+      "E09b"
+    ],
+    "F10": [
+      "E10"
+    ],
+    "F06": [
+      "E11"
+    ],
+    "F18": [
+      "E11"
+    ],
+    "F19": [
+      "E12"
+    ],
+    "S03": [
+      "E13b",
+      "E13c",
+      "E13d"
+    ],
+    "S05": [
+      "E13d"
+    ],
+    "S08": [
+      "E13d"
+    ],
+    "S10": [
+      "E13d"
+    ],
+    "S01": [
+      "E14a"
+    ],
+    "S02": [
+      "E14b"
+    ],
+    "NAMING": [
+      "E14b"
+    ],
+    "Q03": [
+      "E16"
+    ]
+  },
+  "errors": [],
+  "checks": "Read-only path existence, markdown targets, dependency DAG, finding mapping, initial progress. Product source evidence verified by reading installed code.",
+  "product_tests_run_this_preparation": false,
+  "product_fixes_implemented": false,
+  "historical_evidence": "Original 2026-09-19-evidence.json/probes preserved; main audit now has execution supplement link.",
+  "new_finding_source_sha256": {
+    "Modules/Government/src/GovernmentServiceProvider.php": "b59e71bc407ccf21895f3805fe0ed2d97d1992650c49cceafbb088c37a6ee62f",
+    "Modules/Government/src/Application/Ministry/SchoolJurisdictionWriteGuard.php": "4588ca3ff0c7365268c975250b37cf1c726837cf6762e765b1f5ed6d08632246",
+    "Modules/SchoolOrg/src/Domain/Models/School.php": "eb2c9bedf4931e25b25f90e9b4a419cfbfa22c274e380d1ba6e178679ec12d67",
+    "vendor/laravel/framework/src/Illuminate/Database/Connection.php": "e22da1882b790121772512bf6079de0aefe1a36bc2ef23d29a93043c7c4980bf",
+    "tests/Feature/Government/SchoolJurisdictionTest.php": "cbe9b1e5830174220d346e7c15904dff6806c1bda4d97e7725782c3fb880e6cb",
+    "Modules/Platform/src/Infrastructure/Lifecycle/CommunicationsRetentionGuard.php": "132605e2ea2e9d615da20416db44787497c89c8350855d11ed56818d6123a650",
+    "Modules/Platform/src/PlatformServiceProvider.php": "c5c0a64ca1b4c89e557c0db945fbdb0fcf55608f6470c56173d3365ade45116c",
+    "Modules/Platform/src/Presentation/Console/MakeModuleCommand.php": "2d93c6b5c125b60fa0b13f3c5c69f75d44dd8bc6bbb9387d7342afaaf128ceec",
+    "tests/Arch/ModuleRegistryConsistencyTest.php": "fe2a0259e12c119c96b2990f1ed35a238da58d51763d17d449548fcf09bcee65",
+    "tests/Arch/DataLifecycleCoverageTest.php": "f9693bbb3821d0b1fe91264b8e5e856c70a16e838369877da77f678115968598",
+    "tests/Arch/TenantScopeCoverageTest.php": "50007d37758b7206600f96db9515f022e126c39d468f2e2857b53f26f337ce90",
+    "Modules/ContentStudio/src/Domain/Content/Models/CntScript.php": "6d6b2ddbff6f52bfeda90ba28005d7bb7074da96c722003e0efda1152e1e39e2",
+    "Modules/ContentStudio/database/migrations/2026_09_19_100140_create_cnt_scripts_table.php": "09cacc5cf57a14e31f35786f0f462105016183efdb5c36be0a67fca329d642a6",
+    "deptrac.yaml": "e439fb1630e75f8600478726f5c089c988839ebb00311470c6144200db9ca94e",
+    "docs/03_Dev/design/19_MODULE_MAP.md": "5c5285f40df9b238187e18131ce66e7cf8a66daed706409b1afba25ecf2a2508"
+  }
+}

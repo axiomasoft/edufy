@@ -46,7 +46,7 @@ it('returns expired notifications if their retention policy is not registered', 
         $registry = Mockery::mock(DataLifecycleRegistry::class);
         $registry->shouldReceive('policyFor')->with(Notification::class)->andThrow(new LogicException('missing'));
 
-        expect((new UnhandledRetentionDetector(registry: $registry))->notificationIdsOlderThan(before: $now->addSecond()))->toBe([$notification->id]);
+        expect((new UnhandledRetentionDetector(registry: $registry))->idsOlderThan(modelClass: Notification::class, before: $now->addSecond()))->toBe([$notification->id]);
     });
 });
 

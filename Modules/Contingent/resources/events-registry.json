@@ -48,7 +48,8 @@
                 "Contingent"
             ],
             "subscribers": [
-                "notify.route_event"
+                "notify.route_event",
+                "clubs.close_school_memberships"
             ],
             "cancellable": false,
             "status": "active",

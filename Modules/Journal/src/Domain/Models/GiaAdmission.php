@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Journal\Domain\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,10 +18,21 @@ use Platform\Domain\Models\BelongsToSchool;
 
 /**
  * @property string $id
+ * @property string $school_id
  * @property string $student_id
+ * @property string $academic_year_id
  * @property string $level
  * @property GiaAdmissionStatus $status
- * @property \Carbon\CarbonImmutable|null $decided_on
+ * @property bool $no_academic_debt
+ * @property bool $curriculum_completed
+ * @property bool $annual_marks_ok
+ * @property GiaEntranceTestKind|null $entrance_test_kind
+ * @property GiaEntranceTestResult|null $entrance_test_result
+ * @property CarbonImmutable|null $decided_on
+ * @property string|null $order_id
+ * @property string|null $comment
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
  */
 #[PersonalData(subject: 'student_id')]
 #[Table(name: 'jrn_gia_admissions')]

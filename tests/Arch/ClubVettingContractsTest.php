@@ -53,7 +53,8 @@ final class ClubVettingContractsTest extends TestCase
     {
         $document = json_decode(file_get_contents(base_path('Modules/Clubs/resources/events-registry.json')), true, flags: JSON_THROW_ON_ERROR);
         self::assertSame('P7', $document['phase']);
-        self::assertCount(2, $document['events']);
+        $events = array_values(array_filter($document['events'], static fn (array $event): bool => str_starts_with($event['name'], 'clubs.staff_verification.')));
+        self::assertCount(2, $events);
         $uuidFields = array_map(static fn (string $name): array => ['name' => $name, 'type' => 'uuid', 'required' => true], ['user_id', 'club_id', 'club_staff_id', 'verification_id']);
         $expected = [
             ['name' => 'clubs.staff_verification.updated', 'class' => 'Clubs\\Domain\\Events\\ClubStaffVerificationUpdated', 'payload_fields' => [...$uuidFields, ['name' => 'status', 'type' => 'enum', 'required' => true, 'values' => ['submitted', 'prescreen', 'prescreen_hold', 'in_review', 'changes_requested']]]],
@@ -61,7 +62,7 @@ final class ClubVettingContractsTest extends TestCase
         ];
         foreach ($expected as $index => $entry) {
             $entry += ['schema_version' => 1, 'owner_module' => 'Clubs', 'emitters' => ['Clubs'], 'subscribers' => ['notify.route_event'], 'cancellable' => false, 'status' => 'active', 'deprecated_since' => null, 'replaced_by' => null];
-            self::assertEquals($entry, $document['events'][$index]);
+            self::assertEquals($entry, $events[$index]);
             self::assertSame($entry['name'], $entry['class']::name());
             self::assertSame(1, $entry['class']::version());
             foreach (['plans/2026.08.06-EDUFY-BUILD/decisions/D246-club-vetting-contract.md', 'docs/03_Dev/design/processes/FSM-22_club-staff-vetting.md'] as $path) {

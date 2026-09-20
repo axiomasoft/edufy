@@ -6,6 +6,7 @@ namespace Files\Domain\Detectors;
 
 use Carbon\CarbonImmutable;
 use Files\Domain\Models\File;
+use Platform\Domain\Models\ModelSnapshot;
 
 final readonly class HeldPurgeCandidatesDetector
 {
@@ -24,7 +25,10 @@ final readonly class HeldPurgeCandidatesDetector
             ->where('retention_hold_until', '>', $at)
             ->pluck('id')
             ->all();
-        $ids = array_values(array_unique([...$archive, ...$temporary]));
+        $ids = array_values(array_unique([
+            ...ModelSnapshot::stringList($archive),
+            ...ModelSnapshot::stringList($temporary),
+        ]));
         sort($ids);
 
         return $ids;

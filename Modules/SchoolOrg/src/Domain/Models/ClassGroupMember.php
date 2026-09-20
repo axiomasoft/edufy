@@ -8,11 +8,20 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use LogicException;
 use Platform\Contracts\PersonalData;
 use Platform\Domain\Models\BelongsToSchool;
 use SchoolOrg\Database\Factories\ClassGroupMemberFactory;
 
+/**
+ * @property string $id
+ * @property string $school_id
+ * @property string $group_id
+ * @property string $student_id
+ * @property Carbon $joined_at
+ * @property Carbon|null $left_at
+ */
 #[PersonalData(subject: 'student_id')]
 #[Table(name: 'org_class_group_members')]
 final class ClassGroupMember extends Model

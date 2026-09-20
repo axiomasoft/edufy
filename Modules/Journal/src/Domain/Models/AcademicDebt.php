@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Journal\Domain\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,6 +15,24 @@ use Journal\Domain\Enums\DebtResolution;
 use Platform\Contracts\PersonalData;
 use Platform\Domain\Models\BelongsToSchool;
 
+/**
+ * @property string $id
+ * @property string $school_id
+ * @property string $student_id
+ * @property string $class_subject_id
+ * @property string $academic_year_id
+ * @property string|null $term_id
+ * @property string|null $origin_mark_id
+ * @property CarbonImmutable $opened_on
+ * @property CarbonImmutable $deadline_on
+ * @property AcademicDebtStatus $status
+ * @property DebtResolution|null $resolution
+ * @property CarbonImmutable|null $resolved_on
+ * @property int $attempts_used
+ * @property string $created_by
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
+ */
 #[PersonalData(subject: 'student_id')]
 #[Table(name: 'jrn_academic_debts')]
 final class AcademicDebt extends Model

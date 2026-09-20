@@ -62,7 +62,6 @@ class SchoolQueryBuilder extends Builder
 
     /**
      * @param  array<int, mixed>  $parameters
-     *
      * @return mixed
      */
     public function __call($method, $parameters)

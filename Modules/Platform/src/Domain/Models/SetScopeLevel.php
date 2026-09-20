@@ -13,6 +13,7 @@ use Platform\Database\Factories\SetScopeLevelFactory;
 /**
  * @property string $key
  * @property string|null $carrier_table
+ * @property int $precedence
  * @property list<string> $resolvers
  */
 #[Table(name: 'set_scope_levels')]

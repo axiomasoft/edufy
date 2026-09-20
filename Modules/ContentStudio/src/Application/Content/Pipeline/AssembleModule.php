@@ -81,7 +81,17 @@ final readonly class AssembleModule
             return null;
         }
 
-        $disk = Storage::disk(config('filesystems.default'));
+        $diskName = config('filesystems.default');
+        if (! is_string($diskName)) {
+            VidGenerationJob::query()->whereKey($jobRef->jobId)->update([
+                'status' => VidJobStatus::Failed->value,
+                'error' => 'Конфигурация хранилища недоступна.',
+            ]);
+
+            return null;
+        }
+
+        $disk = Storage::disk($diskName);
         if (! $disk->exists($storageRef)) {
             VidGenerationJob::query()->whereKey($jobRef->jobId)->update([
                 'status' => VidJobStatus::Failed->value,
@@ -91,7 +101,7 @@ final readonly class AssembleModule
             return null;
         }
 
-        DB::transaction(function () use ($job, $moduleId, $storageRef): void {
+        DB::transaction(function () use ($moduleId, $storageRef, $jobRef): void {
             $asset = VidAsset::query()->create([
                 'module_id' => $moduleId,
                 'asset_type' => VidAssetType::VideoClip->value,

@@ -12,8 +12,20 @@ interface TenantContext
 
     public function assertSchool(?string $schoolId): void;
 
+    /**
+     * @template T
+     *
+     * @param  callable(): T  $operation
+     * @return T
+     */
     public function runForSchool(string $schoolId, callable $operation): mixed;
 
+    /**
+     * @template T
+     *
+     * @param  callable(): T  $operation
+     * @return T
+     */
     public function runPlatform(callable $operation): mixed;
 
     public function clear(): void;

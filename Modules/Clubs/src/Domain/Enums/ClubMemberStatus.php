@@ -6,5 +6,9 @@ namespace Clubs\Domain\Enums;
 
 enum ClubMemberStatus: string
 {
-    case Pending = 'pending'; case Active = 'active'; case Left = 'left'; case Rejected = 'rejected'; case Removed = 'removed';
+    case Pending = 'pending';
+    case Active = 'active';
+    case Left = 'left';
+    case Rejected = 'rejected';
+    case Removed = 'removed';
 }

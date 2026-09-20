@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Analytics\Application\Sources;
 
 use Billing\Contracts\CreditAccountResolver;
+use Billing\Contracts\CreditEntryType;
 use Billing\Contracts\CreditGateSubject;
 use Billing\Contracts\CreditLedgerQuery;
-use Billing\Contracts\CreditEntryType;
 use DateTimeImmutable;
+use Platform\Domain\Models\ModelSnapshot;
 
 final readonly class BillingSource
 {
@@ -28,8 +29,8 @@ final readonly class BillingSource
         $to = $date->setTime(hour: 23, minute: 59, second: 59);
         $entries = $this->ledger->entriesFor(accountId: $accountId, from: $from, to: $to);
 
-        $granted = '0.0000';
-        $consumed = '0.0000';
+        $granted = ModelSnapshot::numericString('0');
+        $consumed = ModelSnapshot::numericString('0');
         foreach ($entries as $entry) {
             if (in_array($entry->entryType, [CreditEntryType::PlanGrant, CreditEntryType::Purchase, CreditEntryType::Adjustment], true)) {
                 if ((float) $entry->delta > 0) {

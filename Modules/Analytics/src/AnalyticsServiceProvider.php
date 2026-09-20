@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Analytics;
 
-use Analytics\Application\Daily\BackfillCommand;
 use Analytics\Application\Daily\SchoolAnalyticsJob;
 use Analytics\Application\Digest\DigestSubscriber;
 use Analytics\Application\Digest\ParentDigestProjector;
@@ -13,9 +12,14 @@ use Analytics\Application\Sources\BillingSource;
 use Analytics\Application\Sources\JournalSource;
 use Analytics\Application\Sources\ModerationSource;
 use Analytics\Application\Sources\ShowcaseSource;
+use Analytics\Domain\Models\ParentDigest;
 use Analytics\Domain\Policies\ParentDigestPolicy;
 use Analytics\Domain\Policies\SchoolAnalyticsPolicy;
+use Analytics\Infrastructure\Erasure\ParentDigestErasureHandler;
+use Analytics\Infrastructure\Lifecycle\ParentDigestRetentionPolicy;
+use Analytics\Presentation\Console\BackfillCommand;
 use Illuminate\Support\ServiceProvider;
+use Platform\Contracts\DataLifecycleRegistry;
 
 final class AnalyticsServiceProvider extends ServiceProvider
 {
@@ -46,5 +50,13 @@ final class AnalyticsServiceProvider extends ServiceProvider
         if (is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
+
+        $registry = $this->app->make(DataLifecycleRegistry::class);
+        $registry->register(model: ParentDigest::class, policy: ParentDigestRetentionPolicy::class);
+        $registry->registerErasure(
+            contour: 'jrn_parent_digest',
+            handler: ParentDigestErasureHandler::class,
+            models: [ParentDigest::class],
+        );
     }
 }

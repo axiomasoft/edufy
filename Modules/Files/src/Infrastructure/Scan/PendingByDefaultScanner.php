@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Files\Infrastructure\Scan;
 
 use Files\Contracts\AntivirusScanner;
-use Files\Domain\Enums\ScanStatus;
-use Files\Domain\Models\File;
+use Files\Contracts\FileData;
+use Files\Contracts\ScanStatus;
 
 final readonly class PendingByDefaultScanner implements AntivirusScanner
 {
-    public function scan(File $file): ScanStatus
+    public function scan(FileData $file): ScanStatus
     {
         $reason = config(key: 'edufy-files.scanner.skipped_reason');
 

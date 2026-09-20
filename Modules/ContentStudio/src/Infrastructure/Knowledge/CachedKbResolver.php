@@ -87,16 +87,59 @@ final readonly class CachedKbResolver implements KbResolverPort
     {
         $entries = [];
         foreach ($payload['entries'] as $entry) {
+            $content = $entry['content'] ?? null;
+            if (! is_array($content)) {
+                throw new LogicException('Cached KB entry content must be an array.');
+            }
+            foreach ($content as $key => $value) {
+                if (! is_string($key)) {
+                    throw new LogicException('Cached KB entry content must use string keys.');
+                }
+            }
+
             $entries[] = new KbResolvedEntry(
-                entryId: (string) $entry['entry_id'],
-                content: (array) $entry['content'],
-                matchedScope: (string) $entry['matched_scope'],
-                mode: (string) $entry['mode'],
-                matchedByAge: (bool) $entry['matched_by_age'],
-                applicationOrder: (int) $entry['application_order'],
+                entryId: $this->requiredString($entry, 'entry_id'),
+                content: $content,
+                matchedScope: $this->requiredString($entry, 'matched_scope'),
+                mode: $this->requiredString($entry, 'mode'),
+                matchedByAge: $this->requiredBool($entry, 'matched_by_age'),
+                applicationOrder: $this->requiredInt($entry, 'application_order'),
             );
         }
 
         return new KbResolution(entries: $entries);
+    }
+
+    /** @param array<string, mixed> $values */
+    private function requiredString(array $values, string $key): string
+    {
+        $value = $values[$key] ?? null;
+        if (! is_string($value)) {
+            throw new LogicException("Cached KB entry {$key} must be a string.");
+        }
+
+        return $value;
+    }
+
+    /** @param array<string, mixed> $values */
+    private function requiredBool(array $values, string $key): bool
+    {
+        $value = $values[$key] ?? null;
+        if (! is_bool($value)) {
+            throw new LogicException("Cached KB entry {$key} must be a boolean.");
+        }
+
+        return $value;
+    }
+
+    /** @param array<string, mixed> $values */
+    private function requiredInt(array $values, string $key): int
+    {
+        $value = $values[$key] ?? null;
+        if (! is_int($value)) {
+            throw new LogicException("Cached KB entry {$key} must be an integer.");
+        }
+
+        return $value;
     }
 }

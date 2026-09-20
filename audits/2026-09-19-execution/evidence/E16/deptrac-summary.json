@@ -1,0 +1,11 @@
+{
+  "captured_at": "2026-09-20T12:48:57Z",
+  "head": "463ab0a90803942b19e2a59072b7cd97cee2032a",
+  "command": "docker compose exec -T app php vendor/bin/deptrac analyse --report-uncovered --fail-on-uncovered --no-cache --no-progress",
+  "exit": 0,
+  "violations": 0,
+  "uncovered": 0,
+  "allowed": 5674,
+  "notes": "Reconfirmed 0/0 on same HEAD this continuation; deptrac.yaml not weakened.",
+  "full_json": "evidence/E16/deptrac-baseline.json"
+}
