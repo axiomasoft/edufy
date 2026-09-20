@@ -34,10 +34,10 @@ E16 **не VERIFIED**. E17 не открывать.
 Из корня репозитория — вставить промпт одной командой (bash):
 
 ```bash
-cd /home/vostrikov/projects/edufy && agent "$(awk '/^```$/{n++; next} n==2{print} n==3{exit}' audits/2026-09-19-execution/NEXT-SESSION.md)"
+cd /home/vostrikov/projects/edufy && cursor agent "$(cat audits/2026-09-19-execution/E16-CONTINUATION-PROMPT.md)"
 ```
 
-Если `agent` недоступен — открой новый чат в Cursor и вставь блок **«Промпт»** ниже целиком.
+Альтернатива: новый чат → `@audits/2026-09-19-execution/E16-CONTINUATION-PROMPT.md` или вставь блок **«Промпт»** ниже.
 
 ---
 
