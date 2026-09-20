@@ -72,7 +72,7 @@ it('binds kb_topic_id when applyRunResult carries a catalog topic key', function
         ),
     );
 
-    expect($entry->kb_topic_id)->toBe($this->catalogTopic->id);
+    expect($entry->kbTopicId)->toBe($this->catalogTopic->id);
 });
 
 it('leaves kb_topic_id null when the catalog topic key is unknown', function (): void {
@@ -87,7 +87,7 @@ it('leaves kb_topic_id null when the catalog topic key is unknown', function ():
         ),
     );
 
-    expect($entry->kb_topic_id)->toBeNull();
+    expect($entry->kbTopicId)->toBeNull();
 });
 
 it('nulls kb_topic_id when the catalog topic row is deleted', function (): void {

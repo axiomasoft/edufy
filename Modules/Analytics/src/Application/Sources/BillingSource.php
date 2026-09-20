@@ -7,7 +7,7 @@ namespace Analytics\Application\Sources;
 use Billing\Contracts\CreditAccountResolver;
 use Billing\Contracts\CreditGateSubject;
 use Billing\Contracts\CreditLedgerQuery;
-use Billing\Domain\Enums\CreditEntryType;
+use Billing\Contracts\CreditEntryType;
 use DateTimeImmutable;
 
 final readonly class BillingSource
@@ -31,13 +31,13 @@ final readonly class BillingSource
         $granted = '0.0000';
         $consumed = '0.0000';
         foreach ($entries as $entry) {
-            if (in_array($entry->entry_type, [CreditEntryType::PlanGrant, CreditEntryType::Purchase, CreditEntryType::Adjustment], true)) {
+            if (in_array($entry->entryType, [CreditEntryType::PlanGrant, CreditEntryType::Purchase, CreditEntryType::Adjustment], true)) {
                 if ((float) $entry->delta > 0) {
-                    $granted = bcadd($granted, (string) $entry->delta, scale: 4);
+                    $granted = bcadd($granted, $entry->delta, scale: 4);
                 }
             }
-            if ($entry->entry_type === CreditEntryType::Consume) {
-                $consumed = bcadd($consumed, bcmul((string) $entry->delta, '-1', scale: 4), scale: 4);
+            if ($entry->entryType === CreditEntryType::Consume) {
+                $consumed = bcadd($consumed, bcmul($entry->delta, '-1', scale: 4), scale: 4);
             }
         }
 

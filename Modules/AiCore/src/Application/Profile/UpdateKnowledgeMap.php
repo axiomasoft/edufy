@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Profile;
 
+use AiCore\Contracts\KnowledgeMapEntryData;
 use AiCore\Contracts\KnowledgeProfile;
 use AiCore\Contracts\KnowledgeRunDelta;
 use AiCore\Contracts\TopicResolutionPort;
-use AiCore\Domain\Models\KnowledgeMapEntry;
 use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
 use AiCore\Infrastructure\Persistence\KnowledgeMapStoreRepository;
 
@@ -19,7 +19,7 @@ final readonly class UpdateKnowledgeMap implements KnowledgeProfile
         private TopicResolutionPort $topics,
     ) {}
 
-    public function applyRunResult(string $studentId, string $disciplineId, KnowledgeRunDelta $delta): KnowledgeMapEntry
+    public function applyRunResult(string $studentId, string $disciplineId, KnowledgeRunDelta $delta): KnowledgeMapEntryData
     {
         $this->consentGate->assertProfileUpdatesAllowed(studentId: $studentId);
 
@@ -33,6 +33,6 @@ final readonly class UpdateKnowledgeMap implements KnowledgeProfile
             disciplineId: $disciplineId,
             delta: $delta,
             kbTopicId: $kbTopicId,
-        );
+        )->toData();
     }
 }

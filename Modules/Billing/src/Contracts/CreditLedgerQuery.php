@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Billing\Contracts;
+
+use DateTimeInterface;
+use Illuminate\Support\Collection;
+
+interface CreditLedgerQuery
+{
+    /** @return Collection<int, CreditEntryData> */
+    public function entriesFor(string $accountId, ?DateTimeInterface $from = null, ?DateTimeInterface $to = null): Collection;
+
+    public function balanceAt(string $accountId, int $seq): ?string;
+
+    public function lastCheckpoint(string $accountId): ?BalanceCheckpointData;
+
+    /** @return Collection<int, CreditEntryData> */
+    public function entriesAfterCheckpoint(string $accountId, ?BalanceCheckpointData $checkpoint = null): Collection;
+
+    public function tailEntryCount(string $accountId, ?BalanceCheckpointData $checkpoint = null): int;
+}
