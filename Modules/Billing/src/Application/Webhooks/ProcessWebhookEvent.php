@@ -131,7 +131,9 @@ final readonly class ProcessWebhookEvent
             throw new PermanentWebhookException('Succeeded webhook cannot apply to a '.$payment->status->value.' payment.');
         }
 
+        app()->instance('billing.webhook.current_payment_id', $paymentId);
         $this->observer->afterStep(step: 'payment');
+        app()->forgetInstance('billing.webhook.current_payment_id');
 
         $invoiceId = $payment->getAttribute('invoice_id');
         if (! is_string($invoiceId) || $invoiceId === '') {

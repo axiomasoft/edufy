@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Marketplace\Database\Factories\MktPurchaseFactory;
 use Marketplace\Domain\Market\Enums\MktPurchaseStatus;
+use Platform\Infrastructure\StateMachine\HasStateMachine;
 
 /**
  * Платформенный контур маркетплейса: колонки `school_id` нет по конструкции (инв. 97).
@@ -39,7 +40,7 @@ use Marketplace\Domain\Market\Enums\MktPurchaseStatus;
 final class MktPurchase extends Model
 {
     /** @use HasFactory<MktPurchaseFactory> */
-    use HasFactory, HasUuids;
+    use HasFactory, HasStateMachine, HasUuids;
 
     protected $guarded = [];
 

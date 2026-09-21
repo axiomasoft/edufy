@@ -23,26 +23,35 @@ final readonly class StudentAgeReader implements Reader
 
     public function ageBand(string $userId): AgeBand
     {
+        $ageYears = $this->ageYears(userId: $userId);
+
+        if ($ageYears === null) {
+            return AgeBand::Unknown;
+        }
+
+        if ($ageYears < 13) {
+            return AgeBand::Child;
+        }
+
+        if ($ageYears < 18) {
+            return AgeBand::Teen;
+        }
+
+        return AgeBand::Adult;
+    }
+
+    public function ageYears(string $userId): ?int
+    {
         $birthDate = User::query()->whereKey($userId)->value('birth_date');
 
         if (! is_string($birthDate) && ! $birthDate instanceof DateTimeInterface) {
-            return AgeBand::Unknown;
+            return null;
         }
 
         $born = $birthDate instanceof DateTimeInterface
             ? DateTimeImmutable::createFromInterface($birthDate)
             : new DateTimeImmutable($birthDate);
 
-        $age = $born->diff(new DateTimeImmutable('today'))->y;
-
-        if ($age < 13) {
-            return AgeBand::Child;
-        }
-
-        if ($age < 18) {
-            return AgeBand::Teen;
-        }
-
-        return AgeBand::Adult;
+        return $born->diff(new DateTimeImmutable('today'))->y;
     }
 }

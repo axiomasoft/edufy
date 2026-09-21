@@ -29,6 +29,7 @@ use Platform\Infrastructure\StateMachine\HasStateMachine;
  * @property MktListingStatus $status
  * @property int|null $age_from
  * @property int|null $age_to
+ * @property bool $operator_not_executor
  * @property CarbonImmutable|null $published_at
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
@@ -48,6 +49,7 @@ final class MktListing extends Model
             'price' => 'decimal:2',
             'commission_rate' => 'decimal:4',
             'published_at' => 'immutable_datetime',
+            'operator_not_executor' => 'boolean',
         ];
     }
 

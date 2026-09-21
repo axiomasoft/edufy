@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Marketplace\Database\Factories\MktAuthorProfileFactory;
 use Marketplace\Domain\Market\Enums\MktAuthorStatus;
+use Marketplace\Domain\Market\Enums\MktAuthorTaxStatus;
 use Platform\Infrastructure\StateMachine\HasStateMachine;
 
 /**
@@ -30,6 +31,8 @@ use Platform\Infrastructure\StateMachine\HasStateMachine;
  * @property string|null $verified_by
  * @property CarbonImmutable|null $verified_at
  * @property array<string, mixed>|null $payout_details
+ * @property MktAuthorTaxStatus|null $tax_status
+ * @property CarbonImmutable|null $tax_status_verified_at
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  */
@@ -49,6 +52,8 @@ final class MktAuthorProfile extends Model
             'verification' => 'array',
             'payout_details' => 'array',
             'verified_at' => 'immutable_datetime',
+            'tax_status' => MktAuthorTaxStatus::class,
+            'tax_status_verified_at' => 'immutable_datetime',
         ];
     }
 

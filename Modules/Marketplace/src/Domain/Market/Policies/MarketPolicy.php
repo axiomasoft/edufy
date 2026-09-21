@@ -8,6 +8,7 @@ use Identity\Contracts\PlatformModerationReader;
 use Illuminate\Contracts\Container\Container;
 use Marketplace\Domain\Market\Models\MktAuthorProfile;
 use Marketplace\Domain\Market\Models\MktListing;
+use Marketplace\Domain\Market\Services\PurchaseGuard;
 
 final readonly class MarketPolicy
 {
@@ -37,6 +38,17 @@ final readonly class MarketPolicy
     public function system(?string $actorId): bool
     {
         return $actorId === null || $actorId === 'system';
+    }
+
+    /**
+     * @param  array<string, mixed>  $subject
+     */
+    public function buyer(?string $actorId, array $subject): bool
+    {
+        $buyerId = $subject['buyer_id'] ?? $actorId;
+
+        return is_string($buyerId)
+            && $this->container->make(PurchaseGuard::class)->isBuyerAdult(buyerId: $buyerId);
     }
 
     /** @return list<string> */

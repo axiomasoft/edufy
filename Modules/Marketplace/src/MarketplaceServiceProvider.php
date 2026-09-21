@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Marketplace;
 
+use Billing\Application\Webhooks\WebhookProcessingObserver;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
 use Marketplace\Contracts\AuthorStanding;
+use Marketplace\Contracts\MarketplaceSettlement;
+use Marketplace\Domain\Market\Actions\ConfirmPurchasePayment;
 use Marketplace\Domain\Market\Machines\AuthorVerificationMachine;
 use Marketplace\Domain\Market\Machines\ListingMachine;
+use Marketplace\Domain\Market\Machines\PurchaseMachine;
 use Marketplace\Domain\Market\Machines\SubmissionMachine;
 use Marketplace\Domain\Market\Models\MktAuthorLedgerEntry;
 use Marketplace\Domain\Market\Models\MktAuthorProfile;
@@ -17,6 +21,7 @@ use Marketplace\Domain\Market\Models\MktLiveSession;
 use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Domain\Market\Models\MktSubmission;
 use Marketplace\Infrastructure\Market\AuthorStandingReader;
+use Marketplace\Infrastructure\Market\SettlementStatementReader;
 use Platform\Contracts\StateMachinePort;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
@@ -26,14 +31,32 @@ final class MarketplaceServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(abstract: AuthorStanding::class, concrete: AuthorStandingReader::class);
+        $this->app->scoped(abstract: MarketplaceSettlement::class, concrete: SettlementStatementReader::class);
     }
 
     public function boot(): void
     {
         $machines = $this->app->make(StateMachinePort::class);
+        $purchaseMachine = $this->app->make(PurchaseMachine::class);
         $machines->register(subjectType: 'mkt_author_profile', modelClass: MktAuthorProfile::class, edges: $this->app->make(AuthorVerificationMachine::class)->transitions());
         $machines->register(subjectType: 'mkt_submission', modelClass: MktSubmission::class, edges: $this->app->make(SubmissionMachine::class)->transitions());
         $machines->register(subjectType: 'mkt_listing', modelClass: MktListing::class, edges: $this->app->make(ListingMachine::class)->transitions());
+        $machines->registerCreation(subjectType: 'mkt_purchase', edge: 'course.purchase', transitionFactory: fn () => $purchaseMachine->creation());
+        $machines->register(subjectType: 'mkt_purchase', modelClass: MktPurchase::class, edges: $purchaseMachine->transitions());
+
+        $this->app->make(WebhookProcessingObserver::class)->listen(
+            step: 'payment',
+            listener: function (): void {
+                $paymentId = app()->bound('billing.webhook.current_payment_id')
+                    ? app('billing.webhook.current_payment_id')
+                    : null;
+                if (! is_string($paymentId) || $paymentId === '') {
+                    return;
+                }
+
+                $this->app->make(ConfirmPurchasePayment::class)->handleByPaymentId(paymentId: $paymentId);
+            },
+        );
 
         Relation::morphMap([
             'mkt_author_profiles' => MktAuthorProfile::class,

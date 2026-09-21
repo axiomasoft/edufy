@@ -75,6 +75,7 @@ $definitions = [
     ['key' => 'ntf.crisis_recipient_roles', 'category' => 'notifications', 'value_type' => 'json', 'default_value' => ['legal_representative', 'homeroom_teacher', 'director'], 'scope_levels' => [], 'constraints' => null],
     ['key' => 'ntf.retention_days', 'category' => 'notifications', 'value_type' => 'int', 'default_value' => 365, 'scope_levels' => ['school'], 'constraints' => ['min' => 1]],
     ['key' => 'audit.retention_days', 'category' => 'audit', 'value_type' => 'int', 'default_value' => 1095, 'scope_levels' => [], 'constraints' => ['min' => 1095, 'platform_minimum' => 1095]],
+    ['key' => 'marketplace.adult_age_years', 'category' => 'platform', 'value_type' => 'int', 'default_value' => 1, 'scope_levels' => ['platform'], 'constraints' => ['min' => 1, 'max' => 120]],
     ['key' => 'platform.outbox_relay_batch_size', 'category' => 'platform', 'value_type' => 'int', 'default_value' => 100, 'scope_levels' => [], 'constraints' => ['min' => 1, 'max' => 1000]],
     ['key' => 'platform.outbox_max_attempts', 'category' => 'platform', 'value_type' => 'int', 'default_value' => 8, 'scope_levels' => [], 'constraints' => ['min' => 1, 'max' => 20]],
     ['key' => 'platform.outbox_backoff_base_seconds', 'category' => 'platform', 'value_type' => 'int', 'default_value' => 5, 'scope_levels' => [], 'constraints' => ['min' => 1, 'max' => 300]],
