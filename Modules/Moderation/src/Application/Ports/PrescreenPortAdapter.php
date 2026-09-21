@@ -54,6 +54,7 @@ final readonly class PrescreenPortAdapter implements PrescreenPort
             $result = [
                 'verdict' => $verdict,
                 'request_id' => $output['request_id'] ?? (string) Str::uuid7(),
+                'task_id' => $handle->taskId,
             ];
             if (isset($output['case_id'])) {
                 $result['case_id'] = $output['case_id'];

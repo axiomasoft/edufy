@@ -99,7 +99,7 @@ deptrac:
     ClubsContracts: ~
     Messenger: [MessengerContracts, PlatformContracts, PlatformSharedDomain, PlatformLifecycle, IdentityContracts, Identity, ContingentContracts, ModerationContracts, Moderation, SocialContracts, SchoolOrgContracts, ClubsContracts, Framework, SchoolTenancy, CarbonLibraries, ChatomPackage, SymfonyHttpFoundation]
     MessengerContracts: [PlatformContracts]
-    Marketplace: [MarketplaceContracts, PlatformContracts, IdentityContracts, TutoringContracts, BillingContracts, ModerationContracts, FilesContracts, Framework, CarbonLibraries]
+    Marketplace: [MarketplaceContracts, PlatformContracts, PlatformStateMachine, IdentityContracts, Identity, TutoringContracts, BillingContracts, Billing, AiCoreContracts, AiCore, ModerationContracts, Moderation, ContingentContracts, FilesContracts, Framework, CarbonLibraries]
     MarketplaceContracts: ~
     Showcase: [ShowcaseContracts, PlatformContracts, PlatformSharedDomain, PlatformLifecycle, PlatformStateMachine, IdentityContracts, SchoolOrgContracts, Social, SocialContracts, ContingentContracts, FilesContracts, Framework, SchoolTenancy, CarbonLibraries]
     ShowcaseContracts: ~

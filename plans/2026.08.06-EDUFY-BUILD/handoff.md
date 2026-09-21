@@ -1,33 +1,30 @@
-# HANDOFF — 2026-09-21 — after P13.5
+# HANDOFF — 2026-09-21 — after P13.7
 
-**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P13.6
+**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P9.2
 
 | Параметр | Значение |
 |:--|:--|
-| Batch | B-MKT: P13.6 WD-5 schema (`mkt_` six tables, partial uniques, enum/morph deltas) |
+| Batch | B-MKT blocker: P9.2 ledger before P13.8 |
 | Model class | implementation |
-| Model | gpt-5.6-sol |
+| Executor (D251) | **Composer 2.5** |
+| Plan tier | implementation/high |
 | Thinking | high |
-| Capabilities | repository skills, filesystem read/write, git, migrations |
+| Capabilities | repository skills, filesystem read/write, git |
 | Context | continue-root |
-| Суть | Шесть таблиц §3.19, F-24 partial uniques, FK `bil_payments`, морф `ai_tasks.subject → mkt_submissions`. |
+| Суть | P13.8 ждёт незакрытый P9.2. Ledger writer по механике биллинга. |
 
 ```session-continuity-decision/v1
-{"outcome":"continue-root","reason":"B-GOV closed at P13.5; B-MKT starts P13.6","evidence":["journal.jsonl:P13.5","artifacts/P13.5-execution/verification.md"],"runnable":true,"schema_version":"session-continuity-decision/v1"}
+{"outcome":"continue-root","reason":"P13.7 machines closed; P13.8 waits on P9.2","evidence":["artifacts/P13.7-execution/verification.md"],"runnable":true,"schema_version":"session-continuity-decision/v1"}
 ```
 
-**Native Codex command:**
+**Cursor:** Agent `composer-2.5` — `task:plan-run 2026.08.06-EDUFY-BUILD P9.2`
 
-```bash
-codex -C /home/vostrikov/projects/edufy -m gpt-5.6-sol -c 'model_reasoning_effort="high"' -a never -s danger-full-access '$ task:plan-run 2026.08.06-EDUFY-BUILD P13.6'
-```
+**Done:** P13.7 🟠 author, submission and listing machines; PrescreenPort only; 15 passed seed 1789999687. Deptrac Government baseline (11) is outside this item. P9.1 and P13.6 journal-closed from existing verification.
 
-**Done:** P13.5 🟢 B-GOV invariant layer 80–84, lifecycle registry, acceptance scenario (journal after product commit). P13.1–P13.4 journal-closed.
+**Remaining:** P9.2, then P13.8–P13.10. P13.10/P14.8/P16.16 — full-suite gates.
 
-**Remaining:** P13.6–P13.10 (B-MKT). P13.10/P14.8/P16.16 — full-suite gates.
+**Sources of truth:** `phases/P9/P9.2.md`; `artifacts/P13.7-execution/verification.md`; `decisions/D251-remainder-executor-routing.md`.
 
-**Sources of truth:** `phases/P13/P13.6.md`; `decisions/D250-post-audit-remainder-guardrails.md`; `findings/P13-canon-wd3-wd5-recon.md` §B.1.
+**Open risks:** Global deptrac still reports 11 Government-layer violations. `crs_` wave is absent (D184).
 
-**Open risks:** F-24 conflicting uniques × nullable `payment_id`; `crs_` wave absent per D184 — gate is fact-check, not wait.
-
-**Next-form rule:** P13.6 — DDL/product work; D250 matrix row P13.6–P13.7 applies on constraints and races.
+**Next-form rule:** P13.7 product is in the worktree; journal result is closed-deviations because deptrac is not globally zero.

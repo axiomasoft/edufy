@@ -1,0 +1,76 @@
+{
+    "phase": "P13",
+    "handlers": {},
+    "events": [
+        {
+            "name": "marketplace.author.verified",
+            "schema_version": 1,
+            "owner_module": "Marketplace",
+            "class": "Marketplace\\Domain\\Market\\Events\\AuthorVerified",
+            "payload_fields": [
+                {"name": "user_id", "type": "uuid", "required": true},
+                {"name": "author_profile_id", "type": "uuid", "required": true},
+                {"name": "status", "type": "enum", "required": true, "values": ["verified"]}
+            ],
+            "emitters": ["Marketplace"],
+            "subscribers": ["notify.route_event"],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
+            "name": "marketplace.author.suspended",
+            "schema_version": 1,
+            "owner_module": "Marketplace",
+            "class": "Marketplace\\Domain\\Market\\Events\\AuthorSuspended",
+            "payload_fields": [
+                {"name": "user_id", "type": "uuid", "required": true},
+                {"name": "author_profile_id", "type": "uuid", "required": true},
+                {"name": "status", "type": "enum", "required": true, "values": ["suspended"]}
+            ],
+            "emitters": ["Marketplace"],
+            "subscribers": ["notify.route_event"],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
+            "name": "marketplace.listing.published",
+            "schema_version": 1,
+            "owner_module": "Marketplace",
+            "class": "Marketplace\\Domain\\Market\\Events\\ListingPublished",
+            "payload_fields": [
+                {"name": "user_id", "type": "uuid", "required": true},
+                {"name": "listing_id", "type": "uuid", "required": true},
+                {"name": "submission_id", "type": "uuid", "required": false},
+                {"name": "status", "type": "enum", "required": true, "values": ["published"]}
+            ],
+            "emitters": ["Marketplace"],
+            "subscribers": ["notify.route_event"],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
+            "name": "marketplace.moderation.requested",
+            "schema_version": 1,
+            "owner_module": "Marketplace",
+            "class": "Marketplace\\Domain\\Market\\Events\\ModerationRequested",
+            "payload_fields": [
+                {"name": "user_id", "type": "uuid", "required": true},
+                {"name": "listing_id", "type": "uuid", "required": true},
+                {"name": "submission_id", "type": "uuid", "required": false},
+                {"name": "status", "type": "enum", "required": true, "values": ["submitted", "rejected", "hidden", "published", "removed"]}
+            ],
+            "emitters": ["Marketplace"],
+            "subscribers": ["notify.route_event"],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        }
+    ]
+}
