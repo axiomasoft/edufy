@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Contingent\Domain\Models\SchoolEnrollment;
-use DateTimeImmutable;
 use Government\Domain\Models\GovSchoolContingentSnapshot;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\SchoolMinistryHistory;

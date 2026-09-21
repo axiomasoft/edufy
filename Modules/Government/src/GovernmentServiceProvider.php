@@ -9,6 +9,8 @@ use Government\Application\Ministry\MinistryJurisdictionEvaluator;
 use Government\Application\Ministry\SchoolJurisdictionWriteGuard;
 use Government\Authorization\MinistryContextualRoleGrantSource;
 use Government\Contracts\MinistryJurisdiction;
+use Government\Domain\Lifecycle\GovShowcaseLifecycleVerdict;
+use Government\Domain\Lifecycle\MinistryStaffRetentionHandler;
 use Government\Domain\Models\Country;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\Region;
@@ -29,6 +31,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Opis\JsonSchema\Validator;
+use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\SettingsScopeRegistrar;
 use SchoolOrg\Contracts\SchoolReader;
 
@@ -101,6 +104,10 @@ final class GovernmentServiceProvider extends ServiceProvider
         if (is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
+
+        $registry = $this->app->make(DataLifecycleRegistry::class);
+        MinistryStaffRetentionHandler::register(registry: $registry);
+        GovShowcaseLifecycleVerdict::register(registry: $registry);
     }
 
     private function bindSchoolJurisdictionWriteGuard(Connection $connection): void

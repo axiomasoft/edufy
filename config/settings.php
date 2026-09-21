@@ -113,6 +113,7 @@ $definitions = [
     ['key' => 'gov.contingent_wave_rollout_date', 'category' => 'gov', 'value_type' => 'string', 'default_value' => '2026-09-19', 'scope_levels' => [], 'constraints' => null],
     ['key' => 'gov.contingent_submission_deadline_mmdd', 'category' => 'gov', 'value_type' => 'string', 'default_value' => '10-15', 'scope_levels' => ['region', 'country'], 'constraints' => null],
     ['key' => 'gov.contingent_export_format', 'category' => 'gov', 'value_type' => 'enum', 'default_value' => 'json', 'scope_levels' => ['region', 'country'], 'constraints' => ['enum' => ['json', 'csv']]],
+    ['key' => 'gov.ministry_staff_retention_days', 'category' => 'gov', 'value_type' => 'int', 'default_value' => 0, 'scope_levels' => [], 'constraints' => ['min' => 0, 'max' => 36500, 'platform_minimum' => 0]],
     ['key' => 'clubs.student_self_enroll', 'category' => 'clubs', 'value_type' => 'bool', 'default_value' => false, 'scope_levels' => ['school'], 'constraints' => null],
     ['key' => 'clubs.enrollment_parent_approval', 'category' => 'clubs', 'value_type' => 'bool', 'default_value' => true, 'scope_levels' => ['school'], 'constraints' => null],
     ['key' => 'clubs.soc_facade_auto_create', 'category' => 'clubs', 'value_type' => 'bool', 'default_value' => false, 'scope_levels' => ['school'], 'constraints' => null],

@@ -14,6 +14,7 @@ final class GovColumnAllowlist
 {
     /** @var list<string> */
     private const COLUMNS = [
+        'id',
         'ministry_id',
         'school_id',
         'date',
@@ -23,6 +24,8 @@ final class GovColumnAllowlist
         'students_active_by_class',
         'classes_count',
         'staff_active_count',
+        'created_at',
+        'updated_at',
     ];
 
     /** @return list<string> */

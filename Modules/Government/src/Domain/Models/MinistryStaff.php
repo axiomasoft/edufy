@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Platform\Contracts\PersonalData;
 
 /**
  * @property string $id
@@ -22,6 +23,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  */
+#[PersonalData(subject: 'user_id')]
 #[Table(name: 'idt_ministry_staff')]
 final class MinistryStaff extends Model
 {
