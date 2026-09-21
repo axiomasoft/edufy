@@ -39,11 +39,11 @@ final class ClubVettingDriversTest extends TestCase
         self::assertFalse(app(TeachingSanctionReader::class)->hasNoActiveTeachingSanction(userId: $user));
     }
 
-    public function test_no_sanctions_allow_configured_readers(): void
+    public function test_no_sanctions_do_not_grant_fast_track_or_teaching_clearance(): void
     {
         $user = User::factory()->create()->id;
-        self::assertTrue(app(SanctionGate::class)->permitsFastTrack(userId: $user));
-        self::assertTrue(app(TeachingSanctionReader::class)->hasNoActiveTeachingSanction(userId: $user));
+        self::assertFalse(app(SanctionGate::class)->permitsFastTrack(userId: $user));
+        self::assertFalse(app(TeachingSanctionReader::class)->hasNoActiveTeachingSanction(userId: $user));
     }
 
     public function test_admin_without_moderator_capability_is_denied(): void

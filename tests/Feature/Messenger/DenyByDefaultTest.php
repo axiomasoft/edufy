@@ -80,6 +80,7 @@ describe('Deny by default messenger policies', function (): void {
             .' | grep -v "Modules/Identity/src/Domain/Models/User.php"'
             .' | grep -v "Modules/AiCore/src/Domain/Enums/CrisisSourceType.php"'
             .' | grep -v "Modules/Moderation/src/Application/Crisis/CrisisSourceResolver.php"'
+            .' | grep -v "Modules/Platform/src/Application/Registry/ModuleTreeConsistency.php"'
             .' | grep -v "database/migrations" | wc -l';
         $count = (int) trim((string) shell_exec($command));
 

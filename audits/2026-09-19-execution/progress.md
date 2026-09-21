@@ -1,6 +1,6 @@
 # Единый трекер исполнения аудита
 
-Подготовка документов завершена; **23 из 25 этапов VERIFIED** (E00–E15); **E16 BLOCKED** (Q02 static green на HEAD `463ab0a`; Q03 plan-lint 29, owner gate). Дата исходного состояния аудита: 2026-09-19; свежий baseline инструментов: [evidence/E01/baseline-summary.json](evidence/E01/baseline-summary.json).
+E17 **IN_PROGRESS** (не VERIFIED): final-report **PARTIAL**; локальные gates [evidence/E17-final.md](evidence/E17-final.md) + Composer [evidence/E17-final-review.md](evidence/E17-final-review.md) **PASS** (claims). PR **#13** `feat/edufy-core`→`main` @ HEAD `8f2ac44`; hosted **Tests** **BLOCKED** (Actions billing) — [evidence/E17-ci.md](evidence/E17-ci.md). Uncommitted repair ~81 product paths **не** на SHA PR. Owning **REOPENED** не снимать (E10, E13a–E13d, E14a–E14b, E15, E16). Дата исходного аудита: 2026-09-19; baseline: [evidence/E01/baseline-summary.json](evidence/E01/baseline-summary.json).
 
 Статусы: NOT_STARTED → IN_PROGRESS → VERIFIED; BLOCKED при недоступном обязательном входе/проверке; REOPENED при регрессии. Для отклонённой рекомендации записать решение внутри evidence; это не автоматическое снятие остальных acceptance этапа. В колонке «Проверка/evidence» нужна реальная ссылка, не обещание.
 
@@ -19,18 +19,18 @@
 | [E08](stages/E08.md) | AI output и атомарное отклонение проверки задания | E04, E07 | Grok 4.6 · high | Composer 2.5 | VERIFIED | [evidence/E08.md](evidence/E08.md), [evidence/E08-review.md](evidence/E08-review.md) |
 | [E09a](stages/E09a.md) | ContentStudio: preflight до платной работы | E08 | Grok 4.6 · high | Composer 2.5 | VERIFIED | [evidence/E09a.md](evidence/E09a.md), [evidence/E09a-review.md](evidence/E09a-review.md) |
 | [E09b](stages/E09b.md) | ContentStudio: настоящие результаты вместо synthetic success | E09a | Composer 2.5 | Grok 4.6 · high | VERIFIED | [evidence/E09b.md](evidence/E09b.md), [evidence/E09b-review.md](evidence/E09b-review.md) |
-| [E10](stages/E10.md) | Showcase: завершение публичной заявки | E01 | Composer 2.5 | — | VERIFIED | [evidence/E10.md](evidence/E10.md) |
+| [E10](stages/E10.md) | Showcase: завершение публичной заявки | E01 | Composer 2.5 | — | REOPENED | [evidence/E10.md](evidence/E10.md); leftover TX — [evidence/E17-repair.md](evidence/E17-repair.md); E17 не закрыт |
 | [E11](stages/E11.md) | Analytics: event digest, batching и nightly wiring | E08 | Composer 2.5 | — | VERIFIED | [evidence/E11.md](evidence/E11.md) |
 | [E12](stages/E12.md) | Government: запрет до SQL, не после | E01 | Composer 2.5 | Grok 4.6 · high | VERIFIED | [evidence/E12.md](evidence/E12.md), [evidence/E12-review.md](evidence/E12-review.md) |
-| [E13a](stages/E13a.md) | Identity ownership и дубли Contingent | E02, E04, E05c, E10 | Composer 2.5 | Grok 4.6 · high | VERIFIED | [evidence/E13a.md](evidence/E13a.md), [evidence/E13a-review.md](evidence/E13a-review.md) |
-| [E13b](stages/E13b.md) | Contracts фундаментальных модулей и учебного контура | E13a | Grok 4.6 · high | Composer 2.5 | VERIFIED | [evidence/E13b.md](evidence/E13b.md), [evidence/E13b-review.md](evidence/E13b-review.md) |
-| [E13c](stages/E13c.md) | Contracts Billing/AI/Content и crisis result | E13b, E09b | Composer 2.5 | Grok 4.6 · high | VERIFIED | [evidence/E13c.md](evidence/E13c.md), [evidence/E13c-review.md](evidence/E13c-review.md) |
-| [E13d](stages/E13d.md) | Инверсия lifecycle, nested discovery и остальные границы | E13c, E03, E11, E12 | Grok 4.6 · high | Composer 2.5 | VERIFIED | [evidence/E13d.md](evidence/E13d.md), [evidence/E13d-review.md](evidence/E13d-review.md) |
-| [E14a](stages/E14a.md) | Единые соглашения и источник генерации | E13d | Grok 4.6 · high | — | VERIFIED | [evidence/E14a.md](evidence/E14a.md) |
-| [E14b](stages/E14b.md) | Безопасные переносы классов и предметные имена | E14a | Composer 2.5 | — | VERIFIED | [evidence/E14b.md](evidence/E14b.md) |
-| [E15](stages/E15.md) | Стоимость tenant enforcement без ослабления защиты | E14b | Composer 2.5 | Grok 4.6 · high | VERIFIED | [evidence/E15.md](evidence/E15.md), [evidence/E15-review.md](evidence/E15-review.md) |
-| [E16](stages/E16.md) | Оставшиеся типы, форматирование и согласование evidence | E01, E15 | Composer 2.5 | Grok 4.6 · high | BLOCKED | [evidence/E16.md](evidence/E16.md), [evidence/E16-review.md](evidence/E16-review.md) (review **FAIL**; Q02 **PASS**; Q03 plan-lint **8** — friction D# + downstream red) |
-| [E17](stages/E17.md) | Независимая финальная проверка всего выполненного | E16 | Grok 4.6 · high | Composer 2.5 | NOT_STARTED | — |
+| [E13a](stages/E13a.md) | Identity ownership и дубли Contingent | E02, E04, E05c, E10 | Composer 2.5 | Grok 4.6 · high | REOPENED | [evidence/E13a.md](evidence/E13a.md); транзитивно от E10 |
+| [E13b](stages/E13b.md) | Contracts фундаментальных модулей и учебного контура | E13a | Grok 4.6 · high | Composer 2.5 | REOPENED | [evidence/E13b.md](evidence/E13b.md); транзитивно от E13a |
+| [E13c](stages/E13c.md) | Contracts Billing/AI/Content и crisis result | E13b, E09b | Composer 2.5 | Grok 4.6 · high | REOPENED | [evidence/E13c.md](evidence/E13c.md); LegalPublicationGate string id — [evidence/E17-repair.md](evidence/E17-repair.md); нужен Grok review |
+| [E13d](stages/E13d.md) | Инверсия lifecycle, nested discovery и остальные границы | E13c, E03, E11, E12 | Grok 4.6 · high | Composer 2.5 | REOPENED | [evidence/E13d.md](evidence/E13d.md); транзитивно от E13c |
+| [E14a](stages/E14a.md) | Единые соглашения и источник генерации | E13d | Grok 4.6 · high | — | REOPENED | [evidence/E14a.md](evidence/E14a.md); транзитивно от E13d |
+| [E14b](stages/E14b.md) | Безопасные переносы классов и предметные имена | E14a | Composer 2.5 | — | REOPENED | [evidence/E14b.md](evidence/E14b.md); транзитивно от E14a |
+| [E15](stages/E15.md) | Стоимость tenant enforcement без ослабления защиты | E14b | Composer 2.5 | Grok 4.6 · high | REOPENED | [evidence/E15.md](evidence/E15.md); F-matrix OR закрыт — [evidence/E17-repair.md](evidence/E17-repair.md); Arch `whereRaw` — [evidence/E17-repair-3.md](evidence/E17-repair-3.md); E17 не закрыт |
+| [E16](stages/E16.md) | Оставшиеся типы, форматирование и согласование evidence | E01, E15 | Composer 2.5 | Grok 4.6 · high | REOPENED | [evidence/E16.md](evidence/E16.md); adapter/DenyByDefault — [evidence/E17-repair.md](evidence/E17-repair.md); Pint/PHPStan/Arch — [evidence/E17-repair-3.md](evidence/E17-repair-3.md); E17 не закрыт |
+| [E17](stages/E17.md) | Независимая финальная проверка всего выполненного | E16 | Grok 4.6 · high | Composer 2.5 | IN_PROGRESS | [evidence/E17-final.md](evidence/E17-final.md); [evidence/final-report.md](evidence/final-report.md) **PARTIAL**; [evidence/E17-final-review.md](evidence/E17-final-review.md) PASS; [evidence/E17-ci.md](evidence/E17-ci.md) PR #13 — CI **BLOCKED** (billing) |
 
 ## Правила обновления
 

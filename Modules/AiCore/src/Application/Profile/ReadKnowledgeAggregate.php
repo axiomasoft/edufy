@@ -16,11 +16,13 @@ final readonly class ReadKnowledgeAggregate
         $row = DB::query()
             ->from((new KnowledgeMapEntry)->getTable())
             ->where('student_id', $studentId)
-            ->selectRaw(expression: 'COUNT(DISTINCT discipline_id) AS discipline_count')
-            ->selectRaw(expression: 'COUNT(*) AS topic_count')
-            ->selectRaw(expression: 'AVG(mastery) AS avg_mastery')
-            ->selectRaw(expression: 'COALESCE(SUM(sessions_count), 0) AS total_sessions')
-            ->selectRaw(expression: 'COALESCE(SUM(error_count), 0) AS total_errors')
+            ->select([
+                DB::raw('COUNT(DISTINCT discipline_id) AS discipline_count'),
+                DB::raw('COUNT(*) AS topic_count'),
+                DB::raw('AVG(mastery) AS avg_mastery'),
+                DB::raw('COALESCE(SUM(sessions_count), 0) AS total_sessions'),
+                DB::raw('COALESCE(SUM(error_count), 0) AS total_errors'),
+            ])
             ->first();
 
         if ($row === null) {

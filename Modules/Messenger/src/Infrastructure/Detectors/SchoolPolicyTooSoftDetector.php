@@ -22,8 +22,12 @@ final readonly class SchoolPolicyTooSoftDetector
             })
             ->whereNotNull('sp.school_id')
             ->where(function (Builder $query): void {
-                $query->whereRaw("CASE sp.permission WHEN 'allowed' THEN 0 WHEN 'own_class_only' THEN 1 WHEN 'own_club_only' THEN 2 ELSE 3 END < CASE pp.permission WHEN 'allowed' THEN 0 WHEN 'own_class_only' THEN 1 WHEN 'own_club_only' THEN 2 ELSE 3 END")
-                    ->orWhereRaw('sp.min_target_age IS NOT NULL AND pp.min_target_age IS NOT NULL AND sp.min_target_age < pp.min_target_age');
+                $query->where(DB::raw("CASE sp.permission WHEN 'allowed' THEN 0 WHEN 'own_class_only' THEN 1 WHEN 'own_club_only' THEN 2 ELSE 3 END < CASE pp.permission WHEN 'allowed' THEN 0 WHEN 'own_class_only' THEN 1 WHEN 'own_club_only' THEN 2 ELSE 3 END"))
+                    ->orWhere(function (Builder $age): void {
+                        $age->whereNotNull('sp.min_target_age')
+                            ->whereNotNull('pp.min_target_age')
+                            ->whereColumn('sp.min_target_age', '<', 'pp.min_target_age');
+                    });
             })
             ->orderBy('sp.id')->pluck('sp.id')
             ->all());

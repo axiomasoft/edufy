@@ -21,5 +21,7 @@ final readonly class CreditEntryData
         public string $balanceAfter,
         public CreditEntryType $entryType,
         public DateTimeImmutable $createdAt,
+        public ?string $referenceType = null,
+        public ?string $referenceId = null,
     ) {}
 }

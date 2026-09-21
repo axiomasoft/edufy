@@ -13,6 +13,11 @@ final readonly class SanctionGateAdapter implements SanctionGate
 
     public function permitsFastTrack(string $userId): bool
     {
-        return ! $this->lookup->hasBlockingSanction(userId: $userId);
+        if ($this->lookup->hasBlockingSanction(userId: $userId)) {
+            return false;
+        }
+
+        // P7.2: fast-track — отдельный порт; отсутствие санкции не даёт привилегию.
+        return false;
     }
 }

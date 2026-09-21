@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Billing\Application\Gate;
 
-use AiCore\Domain\Models\AiTaskSlot;
+use Billing\Contracts\SlotReservation;
 use Billing\Domain\Events\ReservationExpired;
 use Billing\Infrastructure\Gate\GateMetrics;
 use Billing\Infrastructure\Gate\SlotReservationRepository;
@@ -48,16 +48,16 @@ final readonly class EscalateExpiredReservations
                             tenant: $this->tenant,
                             registry: $this->registry,
                             payload: [
-                                'task_id' => $slot->task_id,
-                                'agent_code' => $slot->agent_code,
-                                'credit_account_id' => $slot->credit_account_id,
-                                'initiated_by' => $slot->initiated_by,
+                                'task_id' => $slot->taskId,
+                                'agent_code' => $slot->agentCode,
+                                'credit_account_id' => $slot->creditAccountId,
+                                'initiated_by' => $slot->initiatedBy,
                             ],
                         ));
                     },
                 );
 
-                $this->slots->markEscalated(taskId: $slot->task_id);
+                $this->slots->markEscalated(taskId: $slot->taskId);
                 $this->metrics->recordExpiredReservation();
                 $escalated++;
             }
@@ -66,9 +66,9 @@ final readonly class EscalateExpiredReservations
         });
     }
 
-    private function schoolIdForSlot(AiTaskSlot $slot): ?string
+    private function schoolIdForSlot(SlotReservation $slot): ?string
     {
-        $accountId = $slot->credit_account_id;
+        $accountId = $slot->creditAccountId;
         if ($accountId === null) {
             return null;
         }

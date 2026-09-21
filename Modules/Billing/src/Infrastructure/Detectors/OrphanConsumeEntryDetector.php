@@ -21,7 +21,7 @@ final readonly class OrphanConsumeEntryDetector
             ->where('entry.entry_type', 'consume')
             ->where('entry.reference_type', $taskMorph)
             ->whereNotExists(function (Builder $query): void {
-                $query->selectRaw('1')
+                $query->select(DB::raw('1'))
                     ->from('ai_tasks as task')
                     ->whereColumn('task.id', 'entry.reference_id');
             })

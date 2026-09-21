@@ -17,7 +17,7 @@ final readonly class DuplicatePlanGrantDetector
             ->select('id')
             ->where('entry_type', 'plan_grant')
             ->whereIn(DB::raw('(account_id, period_key)'), function (Builder $query): void {
-                $query->selectRaw('account_id, period_key')
+                $query->select('account_id', 'period_key')
                     ->from('bil_credit_entries')
                     ->where('entry_type', 'plan_grant')
                     ->whereNotNull('period_key')

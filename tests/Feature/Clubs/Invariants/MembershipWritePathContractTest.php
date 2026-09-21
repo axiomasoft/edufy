@@ -29,5 +29,5 @@ it('keeps direct membership status updates in the state-machine write owner', fu
     $source = File::get(base_path('Modules/Clubs/src/Application/Membership/ClubMembershipWriter.php'));
 
     expect($source)->toContain('transitionAction')
-        ->and($source)->toContain("ClubMember::query()->whereKey(\$subject['id'])->update(\$updates)");
+        ->and($source)->toContain('ClubMember::query()->whereKey($this->stringField(data: $subject, key: \'id\'))->update($updates)');
 });

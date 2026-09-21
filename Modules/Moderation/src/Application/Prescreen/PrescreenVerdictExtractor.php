@@ -13,20 +13,23 @@ final readonly class PrescreenVerdictExtractor
 
     /**
      * @param  array<string, mixed>  $input
-     * @return array{verdict?: string, content_out?: string, case_id?: string, reasons?: list<string>, request_id?: string}
+     * @return array{verdict?: string, content_out?: string, case_id?: string, reasons?: list<string>, request_id?: string, labels?: list<string>, risk_tag?: string}
      */
     public function extract(string $taskId, array $input): array
     {
         $cached = Cache::get(self::CACHE_PREFIX.$taskId);
         if (is_array($cached)) {
             $result = [];
-            foreach (['verdict', 'content_out', 'case_id', 'request_id'] as $key) {
+            foreach (['verdict', 'content_out', 'case_id', 'request_id', 'risk_tag'] as $key) {
                 if (is_string($cached[$key] ?? null)) {
                     $result[$key] = $cached[$key];
                 }
             }
             if (is_array($cached['reasons'] ?? null)) {
                 $result['reasons'] = ModelSnapshot::stringList($cached['reasons']);
+            }
+            if (is_array($cached['labels'] ?? null)) {
+                $result['labels'] = ModelSnapshot::stringList($cached['labels']);
             }
 
             return $result;

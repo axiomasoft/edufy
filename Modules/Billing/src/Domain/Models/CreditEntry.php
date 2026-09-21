@@ -70,6 +70,8 @@ final class CreditEntry extends Model
             balanceAfter: (string) $this->balance_after,
             entryType: $this->entry_type,
             createdAt: $this->created_at,
+            referenceType: $this->reference_type !== null ? (string) $this->reference_type : null,
+            referenceId: $this->reference_id !== null ? (string) $this->reference_id : null,
         );
     }
 }

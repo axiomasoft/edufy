@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace SchoolOrg\Infrastructure;
 
+use Illuminate\Database\Eloquent\Builder;
 use Platform\Domain\Models\ModelSnapshot;
 use SchoolOrg\Contracts\JournalPeriodData;
 use SchoolOrg\Contracts\JournalSubjectData;
@@ -152,23 +153,48 @@ final readonly class JournalSubjectReader implements Reader
         if ($subject === null) {
             return new JournalTermResolution(terms: []);
         }
-        $terms = AcademicTerm::query()
+
+        $matching = AcademicTerm::query()
             ->where(column: 'school_id', operator: '=', value: $subject->schoolId)
             ->where(column: 'academic_year_id', operator: '=', value: $subject->academicYearId)
             ->where(column: 'starts_on', operator: '<=', value: $date)
-            ->where(column: 'ends_on', operator: '>=', value: $date)
-            ->when($subject->grade !== null, fn ($query) => $query->whereRaw(
-                sql: 'COALESCE(grade_from, ?) <= ? AND COALESCE(grade_to, ?) >= ?',
-                bindings: [-32768, $subject->grade, 32767, $subject->grade],
-            ))
-            ->orderBy('id')
-            ->get();
+            ->where(column: 'ends_on', operator: '>=', value: $date);
+
+        $ids = $subject->grade === null
+            ? ModelSnapshot::stringList($matching->orderBy('id')->pluck('id')->all())
+            : $this->termIdsMatchingGrade(query: $matching, grade: $subject->grade);
+
+        $terms = AcademicTerm::query()->whereIn('id', $ids)->orderBy('id')->get();
 
         return new JournalTermResolution(
             terms: array_values(
                 $terms->map(fn (AcademicTerm $term): JournalTermData => $this->termData(term: $term))->all(),
             ),
         );
+    }
+
+    /**
+     * @param  Builder<AcademicTerm>  $query
+     * @return list<string>
+     */
+    private function termIdsMatchingGrade(Builder $query, int $grade): array
+    {
+        return array_values(array_unique([
+            ...$this->termIdsMatchingGradeTo(query: (clone $query)->whereNull('grade_from'), grade: $grade),
+            ...$this->termIdsMatchingGradeTo(query: (clone $query)->where(column: 'grade_from', operator: '<=', value: $grade), grade: $grade),
+        ]));
+    }
+
+    /**
+     * @param  Builder<AcademicTerm>  $query
+     * @return list<string>
+     */
+    private function termIdsMatchingGradeTo(Builder $query, int $grade): array
+    {
+        return array_values(array_unique([
+            ...ModelSnapshot::stringList((clone $query)->whereNull('grade_to')->pluck('id')->all()),
+            ...ModelSnapshot::stringList((clone $query)->where(column: 'grade_to', operator: '>=', value: $grade)->pluck('id')->all()),
+        ]));
     }
 
     private function termData(AcademicTerm $term): JournalTermData

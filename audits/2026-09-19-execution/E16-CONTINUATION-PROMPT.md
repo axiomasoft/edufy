@@ -6,9 +6,10 @@
   evidence/E16/plan-lint-gate-all.txt
 
 Контекст (без stash/reset/checkout всего дерева):
-  HEAD product: 8af4a433d8dc184d9deaf2128570882c71b85e85 (8af4a43)
-  HEAD branch tip: 7a0d25f (docs handoff) — для downstream producer-commit использовать 8af4a43
-  Q02: удержать Pint RUNBOOK (host), PHPStan 0, Deptrac 0/0
+  HEAD docs tip: 8f2ac44c698fda429e30b03eabecdfc3164f9f31
+  Product producer: 8af4a433d8dc184d9deaf2128570882c71b85e85 (8af4a43)
+  Working tree: uncommitted P16.12 (ports/MODULE_MAP/AST). Не stash/reset.
+  Q02: удержать Pint RUNBOOK (host), PHPStan 0, Deptrac 0/0 (allowed 5724)
   Q03: довести plan-lint --gate all до 0 ERROR
 
 Цель E16:
@@ -17,31 +18,24 @@
   3) evidence/E16-review.md PASS + progress VERIFIED только при нуле ERROR
 
 Уже сделано (не повторять без причины):
-  - journal terminal rebind E16; terminal_evidence L246–258; P7.4 return-loop finding
-  - 7a33b8c + 8af4a43: Contingent/Moderation consumers; PHP 8.4 global use в Pest;
-    probe Moderation зелёный (exit 0)
+  - journal terminal rebind; terminal_evidence L246–258; P7.4 return-loop finding
+  - 7a33b8c + 8af4a43: Contingent/Moderation consumers; PHP 8.4 global use в Pest
+  - Arch suite 70 passed; MODULE_MAP depends_on; owner ports вместо foreign DB::table
+  - plan-downstream --record на 8af4a43: P6.6, P6.7, P7.4, P10.4 (green). Red на старых SHA не трогать.
 
 Порядок работ:
 
-  A) Friction ×3 (journal.jsonl:231, :233, :234):
+  A) Friction ×3 (journal.jsonl:231, :233, :234) — единственный остаток ERROR:
      Только task.journal exception с существующим owner D# из decisions/.
      PYTHONPATH=~/projects/packages/swissknifeman/packages/task/lib python3 -m task.journal exception
        --plan-dir plans/2026.08.06-EDUFY-BUILD --plan 2026.08.06-EDUFY-BUILD
        --target-line N --invalid-fields friction --owner-decision D# --actor owner --reason "..."
      Нет D# → BLOCKED в evidence, не выдумывать D#.
 
-  B) Downstream на producer 8af4a43:
-     make -f docker/Makefile test-preflight
-     Зелёные probes → plan-downstream --record (red на старых SHA не трогать):
-       python3 ~/projects/packages/swissknifeman/packages/task/scripts/plan-downstream.py
-         --plan-dir plans/2026.08.06-EDUFY-BUILD --item P6.6 --producer-commit 8af4a433d8dc184d9deaf2128570882c71b85e85 --record
-       (повторить для P6.7, P7.4, P10.4 по findings/*.md)
-     P16.12: migrate:fresh + Arch suite; исправить 8 failing arch tests (ModuleRegistry, TenantBypass,
-     AgentRegistry, AiCoreForeignModels, BillingAiCoreBoundary, IsolationPerimeter, NoImplicitSchoolResolution, …);
-     затем record для P7.4 и P10.4 на Arch consumer.
+  B) Downstream — уже green на 8af4a43. Не перезаписывать, не трогать red на 7a33b8c/463ab0a.
 
-  C) plan-lint ~3–4 мин → audits/2026-09-19-execution/evidence/E16/plan-lint-gate-all.txt
-     (без pipe head/tail)
+  C) После A: plan-lint --gate all → audits/2026-09-19-execution/evidence/E16/plan-lint-gate-all.txt
+     (без pipe head/tail). Удержать Q02.
 
 Gates (RUNBOOK):
   php vendor/bin/pint --test … (host)
@@ -51,3 +45,4 @@ Gates (RUNBOOK):
 
 Финал: evidence/E16.md, E16-review.md, q03-plan-alignment.json, phpstan-summary.json,
 progress.md, CONTINUATION.md, NEXT-SESSION.md. E17 не начинать до VERIFIED E16.
+P9.2/P13.3 не помечать Done.

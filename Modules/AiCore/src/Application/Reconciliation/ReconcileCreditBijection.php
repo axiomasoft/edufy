@@ -7,9 +7,9 @@ namespace AiCore\Application\Reconciliation;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Events\CreditBijectionRepair;
 use AiCore\Domain\Models\AiTask;
+use Billing\Contracts\CreditEntryData;
 use Billing\Contracts\CreditLedger;
-use Billing\Domain\Models\CreditAccount;
-use Billing\Domain\Models\CreditEntry;
+use Billing\Contracts\CreditLedgerQuery;
 use Billing\Infrastructure\Metrics\BillingMetrics;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -22,11 +22,9 @@ use Platform\Contracts\TenantContext;
 
 final readonly class ReconcileCreditBijection
 {
-    /** @var list<string> */
-    private const SCHOOL_HOLDER_TYPES = ['org_schools', 'SchoolOrg\\Domain\\Models\\School'];
-
     public function __construct(
         private CreditLedger $ledger,
+        private CreditLedgerQuery $query,
         private AuditPort $audit,
         private EventBus $events,
         private EventRegistry $registry,
@@ -108,11 +106,10 @@ final readonly class ReconcileCreditBijection
             return false;
         }
 
-        $existingId = CreditEntry::query()
-            ->where('entry_type', 'consume')
-            ->where('reference_type', $taskMorph)
-            ->where('reference_id', $task->id)
-            ->value('id');
+        $existingId = $this->query->consumeEntryId(
+            referenceType: $taskMorph,
+            referenceId: $task->id,
+        );
 
         if (is_string($existingId)) {
             $this->updateTaskCreditEntry(task: $task, entryId: $existingId);
@@ -151,28 +148,28 @@ final readonly class ReconcileCreditBijection
         $repaired = 0;
         $taskMorph = (new AiTask)->getMorphClass();
 
-        CreditEntry::query()
-            ->where('entry_type', 'consume')
-            ->where('reference_type', $taskMorph)
-            ->orderBy('created_at')
-            ->chunkById(100, function ($entries) use (&$repaired): void {
+        $this->query->chunkConsumeEntriesByReferenceType(
+            referenceType: $taskMorph,
+            size: 100,
+            callback: function (array $entries) use (&$repaired): void {
                 foreach ($entries as $entry) {
                     if ($this->isOrphanConsume(entry: $entry) && $this->compensateOrphan(entry: $entry)) {
                         $repaired++;
                     }
                 }
-            });
+            },
+        );
 
         return $repaired;
     }
 
-    private function isOrphanConsume(CreditEntry $entry): bool
+    private function isOrphanConsume(CreditEntryData $entry): bool
     {
-        if ($entry->reference_id === null) {
+        if ($entry->referenceId === null) {
             return false;
         }
 
-        $schoolId = $this->schoolIdForAccount(accountId: $entry->account_id);
+        $schoolId = $this->query->schoolHolderId(accountId: $entry->accountId);
         if ($schoolId === null) {
             return true;
         }
@@ -180,13 +177,13 @@ final readonly class ReconcileCreditBijection
         return ! $this->tenant->runForSchool(
             schoolId: $schoolId,
             operation: fn (): bool => AiTask::query()
-                ->whereKey($entry->reference_id)
+                ->whereKey($entry->referenceId)
                 ->where('status', AiTaskStatus::Completed->value)
                 ->exists(),
         );
     }
 
-    private function compensateOrphan(CreditEntry $entry): bool
+    private function compensateOrphan(CreditEntryData $entry): bool
     {
         $cacheKey = "aicore.credit_orphan.{$entry->id}";
         if (Cache::has($cacheKey)) {
@@ -195,17 +192,17 @@ final readonly class ReconcileCreditBijection
 
         $comment = "Reconcile orphan consume for entry {$entry->id}";
         $adjustment = $this->ledger->adjustment(
-            accountId: $entry->account_id,
-            delta: bcmul((string) $entry->delta, '-1', 4),
+            accountId: $entry->accountId,
+            delta: bcmul($entry->delta, '-1', 4),
             comment: $comment,
-            referenceType: $entry->reference_type,
-            referenceId: $entry->reference_id,
+            referenceType: $entry->referenceType,
+            referenceId: $entry->referenceId,
         );
 
         $this->recordRepair(
             kind: 'orphan_adjustment',
-            accountId: $entry->account_id,
-            referenceId: (string) $entry->reference_id,
+            accountId: $entry->accountId,
+            referenceId: (string) $entry->referenceId,
             entryId: $adjustment->id,
         );
         Cache::forever($cacheKey, true);
@@ -227,16 +224,6 @@ final readonly class ReconcileCreditBijection
         $this->tenant->runPlatform(
             fn (): int => AiTask::query()->whereKey($task->id)->whereNull('school_id')->update(['credit_entry_id' => $entryId]),
         );
-    }
-
-    private function schoolIdForAccount(string $accountId): ?string
-    {
-        $schoolId = CreditAccount::query()
-            ->where('id', $accountId)
-            ->whereIn('holder_type', self::SCHOOL_HOLDER_TYPES)
-            ->value('holder_id');
-
-        return is_string($schoolId) ? $schoolId : null;
     }
 
     private function recordRepair(string $kind, string $accountId, string $referenceId, string $entryId): void

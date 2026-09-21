@@ -140,10 +140,6 @@ final readonly class NamedStateMachine implements StateMachinePort
      */
     private function transactional(Closure $callback): mixed
     {
-        if (DB::transactionLevel() > 0) {
-            return $callback();
-        }
-
         return DB::transaction($callback);
     }
 

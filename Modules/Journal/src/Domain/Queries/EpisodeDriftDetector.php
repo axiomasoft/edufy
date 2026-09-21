@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Journal\Domain\Queries;
 
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\DB;
 use Journal\Contracts\JournalException;
 use Journal\Domain\Models\Attendance;
 use Platform\Contracts\TenantContext;
@@ -26,7 +27,7 @@ final readonly class EpisodeDriftDetector
             $base->where('jrn_attendance.id', '>', $afterId);
         }
         $missing = (clone $base)->whereNotExists(function (Builder $query) use ($school): void {
-            $query->selectRaw('1')->from('jrn_absence_episodes as e')->where('e.school_id', $school)->whereColumn('e.id', 'jrn_attendance.absence_episode_id');
+            $query->select(DB::raw('1'))->from('jrn_absence_episodes as e')->where('e.school_id', $school)->whereColumn('e.id', 'jrn_attendance.absence_episode_id');
         });
         $joined = (clone $base)->join('jrn_absence_episodes as e', 'e.id', '=', 'jrn_attendance.absence_episode_id')->where('e.school_id', $school);
         $queries = [

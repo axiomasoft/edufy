@@ -17,6 +17,13 @@ final class ModuleTreeConsistency
         'Framework',
         'SchoolTenancy',
         'TransferNotificationPort',
+        'CarbonLibraries',
+        'ChatomPackage',
+        'SymfonyHttpFoundation',
+        'PlatformSupport',
+        'PlatformSharedDomain',
+        'PlatformLifecycle',
+        'PlatformStateMachine',
     ];
 
     /**

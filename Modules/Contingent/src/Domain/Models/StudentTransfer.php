@@ -61,7 +61,7 @@ final class StudentTransfer extends Model implements RelatedSchoolRecord
                 $query->where(column: 'idt_student_transfers.from_school_id', operator: '=', value: $school)
                     ->orWhere(column: 'idt_student_transfers.to_school_id', operator: '=', value: $school);
             });
-            $builder->getQuery()->beforeQuery(fn () => app(TenantContext::class)->assertSchool($school));
+            $builder->beforeQuery(fn () => app(TenantContext::class)->assertSchool($school));
         });
     }
 

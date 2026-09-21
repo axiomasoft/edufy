@@ -16,7 +16,7 @@ final readonly class DuplicateWebhookInboxDetector
         return ModelSnapshot::stringList(DB::table('bil_payment_webhooks')
             ->select('id')
             ->whereIn(DB::raw('(provider, external_event_id)'), function (Builder $query): void {
-                $query->selectRaw('provider, external_event_id')
+                $query->select('provider', 'external_event_id')
                     ->from('bil_payment_webhooks')
                     ->groupBy('provider', 'external_event_id')
                     ->havingRaw('COUNT(*) > 1');

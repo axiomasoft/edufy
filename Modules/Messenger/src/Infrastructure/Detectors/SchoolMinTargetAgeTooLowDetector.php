@@ -20,7 +20,9 @@ final readonly class SchoolMinTargetAgeTooLowDetector
                     ->whereNull('pp.school_id');
             })
             ->whereNotNull('sp.school_id')
-            ->whereRaw('sp.min_target_age IS NOT NULL AND pp.min_target_age IS NOT NULL AND sp.min_target_age < pp.min_target_age')
+            ->whereNotNull('sp.min_target_age')
+            ->whereNotNull('pp.min_target_age')
+            ->whereColumn('sp.min_target_age', '<', 'pp.min_target_age')
             ->orderBy('sp.id')->pluck('sp.id')
             ->all());
     }

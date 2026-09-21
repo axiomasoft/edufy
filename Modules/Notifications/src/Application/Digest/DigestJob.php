@@ -96,11 +96,14 @@ final readonly class DigestJob
             do {
                 $query = Notification::query()->where('notifiable_type', 'Identity\\Domain\\Models\\User')->where('notifiable_id', $userId)
                     ->whereNull('read_at')->where('delivered_in_digest', false)->where('category', '!=', NotificationCategory::Crisis->value)
-                    ->where('created_at', '<=', $window->endsAt)->orderBy('created_at')->orderBy('id')->limit(200);
-                if ($cursor !== null) {
-                    $query->whereRaw('(created_at, id) > (?, ?)', $cursor);
-                }
-                $sources = $query->get();
+                    ->where('created_at', '<=', $window->endsAt)->orderBy('created_at')->orderBy('id');
+                $sources = $cursor === null
+                    ? (clone $query)->limit(200)->get()
+                    : (clone $query)->where('created_at', '>', $cursor[0])->limit(200)->get()
+                        ->concat((clone $query)->where('created_at', '=', $cursor[0])->where('id', '>', $cursor[1])->limit(200)->get())
+                        ->sortBy(fn (Notification $source): string => $this->cursorKey(source: $source))
+                        ->values()
+                        ->take(200);
                 foreach ($sources as $source) {
                     $cursor = [$source->getRawOriginal('created_at'), $source->id];
                     if (NotificationDeliveryIntent::query()->where('kind', 'parent')->where('notification_id', $source->id)
@@ -145,5 +148,15 @@ final readonly class DigestJob
 
             return true;
         });
+    }
+
+    private function cursorKey(Notification $source): string
+    {
+        $createdAt = $source->getRawOriginal('created_at');
+        if (! is_string($createdAt)) {
+            throw new \LogicException('Notification created_at must be a stored string.');
+        }
+
+        return $createdAt.'|'.$source->id;
     }
 }

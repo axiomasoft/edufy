@@ -10,6 +10,7 @@ use AiCore\Domain\Models\AiLessonSummary;
 use AiCore\Domain\Models\AiRecommendation;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Models\TchReport;
+use Carbon\CarbonImmutable;
 use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -97,6 +98,16 @@ it('creates payload partitions through the horizon command idempotently', functi
     expect(DB::table('ai_task_payloads')->whereDate('created_at', $horizon->toDateString())->exists())->toBeTrue();
 });
 
+it('creates a payload partition for a frozen ISO week that is not the wall-clock week', function (): void {
+    $this->travelTo(CarbonImmutable::parse('2026-09-14 10:00:00', 'UTC'));
+    $maintenance = app(EnsureTaskPartitions::class);
+    $weekStart = CarbonImmutable::parse('2026-09-14 00:00:00', 'UTC');
+    $partition = $maintenance->partitionName(start: $weekStart);
+
+    expect($maintenance->execute())->toBeGreaterThan(0);
+    expect(DB::table('pg_class')->where('relname', $partition)->exists())->toBeTrue();
+});
+
 it('rejects a second non-terminal ai_task for the same subject via the partial unique index', function (): void {
     $tenant = app(TenantContext::class);
     $agent = AiAgent::factory()->create(['code' => AgentCode::HomeworkCheck->value]);
@@ -157,7 +168,7 @@ it('keeps journal marks when an ai_task is deleted', function (): void {
             'ai_task_id' => $task->id,
         ]);
 
-        $task->delete();
+        DB::connection()->getPdo()->prepare('DELETE FROM ai_tasks WHERE id = ?')->execute([$task->id]);
 
         expect(Mark::query()->whereKey($mark->id)->value('ai_task_id'))->toBeNull();
         expect(Mark::query()->whereKey($mark->id)->exists())->toBeTrue();

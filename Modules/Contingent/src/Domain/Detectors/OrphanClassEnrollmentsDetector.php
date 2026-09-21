@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace Contingent\Domain\Detectors;
 
 use Contingent\Application\Support\TypedArray;
-use Contingent\Domain\Models\StudentEnrollment;
 use Illuminate\Database\Query\Builder;
-use Platform\Infrastructure\Tenancy\BelongsToSchoolScope;
+use Illuminate\Support\Facades\DB;
 
 final readonly class OrphanClassEnrollmentsDetector
 {
@@ -15,8 +14,8 @@ final readonly class OrphanClassEnrollmentsDetector
     public function ids(): array
     {
         return TypedArray::stringList(
-            StudentEnrollment::withoutGlobalScope(BelongsToSchoolScope::class)
-                ->where('idt_student_enrollments.is_active', true)
+            DB::table('idt_student_enrollments')
+                ->where('is_active', true)
                 ->whereNotExists(function (Builder $query): void {
                     $query->select('school_enrollment.id')
                         ->from('idt_school_enrollments as school_enrollment')
@@ -24,8 +23,8 @@ final readonly class OrphanClassEnrollmentsDetector
                         ->whereColumn('school_enrollment.school_id', 'idt_student_enrollments.school_id')
                         ->whereIn('school_enrollment.status', ['active', 'academic_leave']);
                 })
-                ->orderBy('idt_student_enrollments.id')
-                ->pluck('idt_student_enrollments.id')
+                ->orderBy('id')
+                ->pluck('id')
         );
     }
 }

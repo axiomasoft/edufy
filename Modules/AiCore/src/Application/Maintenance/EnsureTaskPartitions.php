@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace AiCore\Application\Maintenance;
 
 use AiCore\Domain\Models\AiTaskPayload;
+use Carbon\CarbonImmutable;
 use DateTimeImmutable;
-use DateTimeZone;
 use Illuminate\Support\Facades\DB;
 
 final class EnsureTaskPartitions
@@ -15,7 +15,7 @@ final class EnsureTaskPartitions
 
     public function execute(?DateTimeImmutable $now = null): int
     {
-        $now ??= new DateTimeImmutable('now', new DateTimeZone('UTC'));
+        $now ??= new DateTimeImmutable(CarbonImmutable::now('UTC')->format('Y-m-d H:i:sP'));
         $table = (new AiTaskPayload)->getTable();
         $weekStart = $now->modify('monday this week')->setTime(0, 0);
         $created = 0;

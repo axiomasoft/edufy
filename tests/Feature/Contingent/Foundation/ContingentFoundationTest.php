@@ -353,7 +353,7 @@ it('ContingentFoundation routes staff verification to the declared user without 
         $event = new EventEnvelopeData(eventId: (string) Str::uuid(), name: 'contingent.staff_verification.resolved', schemaVersion: 1, occurredAt: new DateTimeImmutable, schoolId: app(TenantContext::class)->schoolId(), actor: ['type' => 'system', 'id' => null], payload: ['user_id' => $staff->id]);
         $routes = require base_path('Modules/Notifications/resources/event-routing.php');
         $recipients = app(ResolveRecipients::class)->resolve(event: $event, route: $routes[$event->name]);
-        expect(array_map(fn (User $user): string => $user->id, $recipients))->toBe([$staff->id]);
+        expect($recipients)->toBe([$staff->id]);
     });
 });
 

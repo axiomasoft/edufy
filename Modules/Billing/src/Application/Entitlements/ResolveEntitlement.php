@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Billing\Application\Entitlements;
 
-use AiCore\Domain\Models\AiAgent;
+use Billing\Contracts\AgentDefaultStateReader;
 use Billing\Contracts\EntitlementPort;
 use Billing\Domain\Enums\EntitlementFeature;
 use Billing\Infrastructure\Entitlements\EntitlementRepository;
@@ -15,6 +15,7 @@ final readonly class ResolveEntitlement implements EntitlementPort
 {
     public function __construct(
         private EntitlementRepository $entitlements,
+        private AgentDefaultStateReader $agentDefaults,
         private AuditPort $audit,
     ) {}
 
@@ -32,14 +33,14 @@ final readonly class ResolveEntitlement implements EntitlementPort
             }
         }
 
-        $agent = AiAgent::query()->where('code', $agentCode)->first();
-        $enabled = $agent !== null && $agent->is_active && $agent->default_enabled;
+        $agent = $this->agentDefaults->find(agentCode: $agentCode);
+        $enabled = $agent !== null && $agent->enabled;
 
         $this->audit->write(new AuditRecord(
             action: 'billing.entitlement.agent_unchecked',
             schoolId: $schoolId,
             objectType: 'ai_agent',
-            objectId: $agent === null ? null : $agent->id,
+            objectId: $agent?->id,
             payload: [
                 'agent_code' => $agentCode,
                 'enabled' => $enabled,

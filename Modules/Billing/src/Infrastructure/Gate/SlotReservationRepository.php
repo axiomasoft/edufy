@@ -4,24 +4,12 @@ declare(strict_types=1);
 
 namespace Billing\Infrastructure\Gate;
 
-use AiCore\Domain\Models\AiTaskSlot;
-use Illuminate\Support\Facades\DB;
-use Platform\Domain\Models\ModelSnapshot;
+use Billing\Contracts\SlotReservation;
 
-final readonly class SlotReservationRepository
+interface SlotReservationRepository
 {
     /** @return numeric-string */
-    public function sumActiveEstimates(string $accountId, int $ttlMinutes): string
-    {
-        $cutoff = now()->subMinutes($ttlMinutes);
-
-        $sum = AiTaskSlot::query()
-            ->where('credit_account_id', $accountId)
-            ->where('started_at', '>', $cutoff)
-            ->sum('estimate');
-
-        return ModelSnapshot::numericFromScalar($sum);
-    }
+    public function sumActiveEstimates(string $accountId, int $ttlMinutes): string;
 
     /**
      * @param  array{
@@ -35,55 +23,14 @@ final readonly class SlotReservationRepository
      *     contour: ?string,
      * }  $slot
      */
-    public function insert(array $slot): void
-    {
-        AiTaskSlot::query()->insert([
-            'task_id' => $slot['task_id'],
-            'agent_code' => $slot['agent_code'],
-            'subject_type' => $slot['subject_type'],
-            'subject_id' => $slot['subject_id'],
-            'credit_account_id' => $slot['credit_account_id'],
-            'estimate' => $slot['estimate'],
-            'started_at' => $slot['started_at'],
-            'contour' => $slot['contour'],
-        ]);
-    }
+    public function insert(array $slot): void;
 
-    public function deleteByTaskId(string $taskId): void
-    {
-        AiTaskSlot::query()->where('task_id', $taskId)->delete();
-    }
+    public function deleteByTaskId(string $taskId): void;
 
-    /** @return list<AiTaskSlot> */
-    public function expiredWithoutEscalation(int $ttlMinutes): array
-    {
-        $cutoff = now()->subMinutes($ttlMinutes);
+    /** @return list<SlotReservation> */
+    public function expiredWithoutEscalation(int $ttlMinutes): array;
 
-        return array_values(AiTaskSlot::query()
-            ->where('started_at', '<=', $cutoff)
-            ->whereNull('reservation_escalated_at')
-            ->orderBy('task_id')
-            ->get()
-            ->all());
-    }
+    public function markEscalated(string $taskId): void;
 
-    public function markEscalated(string $taskId): void
-    {
-        AiTaskSlot::query()
-            ->where('task_id', $taskId)
-            ->whereNull('reservation_escalated_at')
-            ->update(['reservation_escalated_at' => now()]);
-    }
-
-    public function explainAggregatePlan(string $accountId, int $ttlMinutes): string
-    {
-        $cutoff = now()->subMinutes($ttlMinutes);
-
-        $plan = DB::select('EXPLAIN SELECT COALESCE(SUM(estimate), 0) FROM ai_task_slots WHERE credit_account_id = ? AND started_at > ?', [
-            $accountId,
-            $cutoff,
-        ]);
-
-        return json_encode($plan, JSON_THROW_ON_ERROR);
-    }
+    public function explainAggregatePlan(string $accountId, int $ttlMinutes): string;
 }

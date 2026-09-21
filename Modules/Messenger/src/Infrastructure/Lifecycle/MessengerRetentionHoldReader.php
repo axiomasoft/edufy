@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Messenger\Infrastructure\Lifecycle;
 
-use Messenger\Domain\Models\HeldMessage;
-use Messenger\Domain\Models\ModerationRecord;
+use Illuminate\Support\Facades\DB;
 use Moderation\Contracts\ActiveComplaintReader;
 use Platform\Contracts\RetentionHoldLookupFailed;
 use Platform\Contracts\RetentionHoldReader;
@@ -34,8 +33,8 @@ final readonly class MessengerRetentionHoldReader implements RetentionHoldReader
     private function linkedReportId(string $table, string $rowId): ?string
     {
         $reportId = match ($table) {
-            'msg_held_messages' => HeldMessage::query()->whereKey($rowId)->value('report_id'),
-            'msg_moderation_records' => ModerationRecord::query()->whereKey($rowId)->value('report_id'),
+            'msg_held_messages' => DB::table('msg_held_messages')->where('id', $rowId)->value('report_id'),
+            'msg_moderation_records' => DB::table('msg_moderation_records')->where('id', $rowId)->value('report_id'),
             default => null,
         };
 

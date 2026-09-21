@@ -27,10 +27,10 @@ final readonly class ErasureHandler implements ErasureHandlerContract
         ];
 
         $this->tenant->runPlatform(operation: function () use ($subjectUserId, &$counts): void {
-            $counts['pretraining_deleted'] += KbPretrainingCompletion::query()
+            $deleted = KbPretrainingCompletion::query()
                 ->where('student_id', $subjectUserId)
-                ->toBase()
                 ->delete();
+            $counts['pretraining_deleted'] += is_int($deleted) ? $deleted : 0;
 
             $replacementId = $this->anonymizedActorId();
 

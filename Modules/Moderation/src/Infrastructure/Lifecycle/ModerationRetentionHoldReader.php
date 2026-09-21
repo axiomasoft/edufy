@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Moderation\Infrastructure\Lifecycle;
 
+use Illuminate\Support\Facades\DB;
 use Moderation\Contracts\ActiveComplaintReader;
 use Moderation\Domain\Enums\ReportStatus;
 use Moderation\Domain\Enums\SanctionStatus;
-use Moderation\Domain\Models\Report;
-use Moderation\Domain\Models\Sanction;
 use Platform\Contracts\RetentionHoldLookupFailed;
 use Platform\Contracts\RetentionHoldReader;
-use Platform\Infrastructure\Tenancy\BelongsToSchoolScope;
 use Throwable;
 
 final readonly class ModerationRetentionHoldReader implements ActiveComplaintReader, RetentionHoldReader
@@ -34,8 +32,8 @@ final readonly class ModerationRetentionHoldReader implements ActiveComplaintRea
     public function isActive(string $reportId): bool
     {
         try {
-            return Report::withoutGlobalScope(BelongsToSchoolScope::class)
-                ->whereKey($reportId)
+            return DB::table('mod_reports')
+                ->where('id', $reportId)
                 ->whereIn('status', [ReportStatus::Open->value, ReportStatus::InReview->value])
                 ->exists();
         } catch (Throwable $exception) {
@@ -45,7 +43,7 @@ final readonly class ModerationRetentionHoldReader implements ActiveComplaintRea
 
     private function hasActiveSanctionForRow(string $table, string $rowId): bool
     {
-        if (Sanction::withoutGlobalScope(BelongsToSchoolScope::class)
+        if (DB::table('mod_sanctions')
             ->where('status', SanctionStatus::Active->value)
             ->where('scope_type', $table)
             ->where('scope_id', $rowId)
@@ -53,7 +51,7 @@ final readonly class ModerationRetentionHoldReader implements ActiveComplaintRea
             return true;
         }
 
-        $reportIds = Report::withoutGlobalScope(BelongsToSchoolScope::class)
+        $reportIds = DB::table('mod_reports')
             ->where('reportable_type', $table)
             ->where('reportable_id', $rowId)
             ->pluck('id');
@@ -62,7 +60,7 @@ final readonly class ModerationRetentionHoldReader implements ActiveComplaintRea
             return false;
         }
 
-        return Sanction::withoutGlobalScope(BelongsToSchoolScope::class)
+        return DB::table('mod_sanctions')
             ->where('status', SanctionStatus::Active->value)
             ->whereIn('report_id', $reportIds)
             ->exists();

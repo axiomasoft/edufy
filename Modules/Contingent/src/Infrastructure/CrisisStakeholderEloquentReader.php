@@ -9,6 +9,7 @@ use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
 use Identity\Contracts\CrisisStakeholderReader;
 use Identity\Contracts\ParentRelationshipReader;
+use Illuminate\Support\Facades\DB;
 use Platform\Contracts\TenantContext;
 use SchoolOrg\Domain\Models\SchoolClass;
 
@@ -75,7 +76,7 @@ final readonly class CrisisStakeholderEloquentReader implements CrisisStakeholde
             SchoolStaff::query()
                 ->where(column: 'school_id', operator: '=', value: $schoolId)
                 ->where(column: 'is_active', operator: '=', value: true)
-                ->whereRaw('lower(position) = ?', ['director'])
+                ->where(DB::raw('lower(position)'), '=', 'director')
                 ->pluck('user_id')
         );
     }

@@ -7,7 +7,6 @@ namespace Platform\Infrastructure\Lifecycle;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Platform\Contracts\TenantContext;
-use Platform\Infrastructure\Tenancy\BelongsToSchoolScope;
 
 final readonly class ErasureSchoolQuery
 {
@@ -22,7 +21,7 @@ final readonly class ErasureSchoolQuery
         $schoolId = app(TenantContext::class)->schoolId();
 
         /** @var Builder<TModel> $query */
-        $query = $modelClass::withoutGlobalScope(BelongsToSchoolScope::class);
+        $query = $modelClass::query();
         $schoolColumn = $query->getModel()->qualifyColumn('school_id');
 
         return $schoolId === null

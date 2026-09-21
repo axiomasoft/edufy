@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Platform\Contracts\PersonalData;
 use Platform\Domain\Models\BelongsToRelatedSchool;
+use Platform\Domain\Models\RelatedSchoolRecord;
 use SchoolOrg\Database\Factories\SchoolEventParticipantFactory;
 use SchoolOrg\Domain\Enums\EventParticipantRole;
 use SchoolOrg\Domain\Enums\EventParticipantStatus;
@@ -26,13 +27,13 @@ use SchoolOrg\Domain\Enums\EventParticipantStatus;
  */
 #[PersonalData(subject: 'user_id')]
 #[Table(name: 'org_school_event_participants')]
-final class SchoolEventParticipant extends Model
+final class SchoolEventParticipant extends Model implements RelatedSchoolRecord
 {
     /** @use HasFactory<SchoolEventParticipantFactory> */
     use BelongsToRelatedSchool, HasFactory, HasUuids;
 
     /** @return array{0: string, 1: class-string<SchoolEvent>} */
-    protected static function schoolRelation(): array
+    public static function schoolRelation(): array
     {
         return ['event_id', SchoolEvent::class];
     }

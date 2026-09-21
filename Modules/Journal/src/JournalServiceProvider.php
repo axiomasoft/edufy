@@ -2,6 +2,7 @@
 
 namespace Journal;
 
+use AiCore\Contracts\HomeworkIntegrityScan;
 use Contingent\Contracts\GiaAdmission as GiaAdmissionPort;
 use Contingent\Contracts\StudentAcademicRecordReader;
 use Files\Contracts\AttachableRegistry;
@@ -53,6 +54,7 @@ use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\MarkDispute;
 use Journal\Domain\Models\Submission;
 use Journal\Infrastructure\Ai\AiCheckPortAdapter;
+use Journal\Infrastructure\Ai\HomeworkIntegrityScanAdapter;
 use Journal\Infrastructure\Erasure\JournalRetainHandler;
 use Journal\Policies\AuthorOrHomeroomDisputeResolver;
 use Platform\Contracts\DataLifecycleRegistry;
@@ -66,6 +68,7 @@ final class JournalServiceProvider extends ServiceProvider
     {
         $this->app->bind(abstract: AssignmentWriter::class, concrete: IssueAssignment::class);
         $this->app->bind(abstract: AiCheckPort::class, concrete: AiCheckPortAdapter::class);
+        $this->app->bind(abstract: HomeworkIntegrityScan::class, concrete: HomeworkIntegrityScanAdapter::class);
         $this->app->bind(abstract: SubmissionWriter::class, concrete: Submit::class);
         $this->app->bind(abstract: RequestAiCheck::class, concrete: RequestAiCheck::class);
         $this->app->bind(abstract: ConfirmAiCheck::class, concrete: ConfirmAiCheck::class);

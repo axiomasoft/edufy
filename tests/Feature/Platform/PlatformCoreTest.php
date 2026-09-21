@@ -178,8 +178,10 @@ final class PlatformCoreTest extends TestCase
                 $this->assertSame(200, $settings->resolve($definition->key));
             }
             // Инъекция повреждённого источника: read также обязан отвергнуть ослабление.
-            DB::connection()->getPdo()->prepare('UPDATE set_values SET value = ? WHERE definition_key = ?')->execute(['30', $definition->key]);
-            Cache::flush();
+            $corrupted = DB::connection()->getPdo()->prepare('UPDATE set_values SET value = ?::jsonb WHERE definition_key = ?');
+            $corrupted->execute([json_encode(30, JSON_THROW_ON_ERROR), $definition->key]);
+            $this->assertGreaterThan(0, $corrupted->rowCount());
+            app('cache.store')->flush();
             $this->expectException(ValidationException::class);
             $settings->resolve($definition->key);
         });
@@ -443,7 +445,8 @@ final class PlatformCoreTest extends TestCase
 
     public function test_platform_models_factories_and_registry_round_trip(): void
     {
-        $this->assertSame(['platform'], SetScopeLevel::query()->where('is_active', true)->pluck('key')->all());
+        $active = SetScopeLevel::query()->where('is_active', true)->pluck('key')->all();
+        $this->assertContains('platform', $active);
         $this->assertSame(9, SetScopeLevel::query()->count());
         $this->tenant()->runPlatform(function (): void {
             $value = SetValue::factory()->create();

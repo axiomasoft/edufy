@@ -57,6 +57,20 @@ return new class extends Migration
 
     public function down(): void
     {
+        foreach ([
+            'mod_reports' => 'mod_reports_ai_task_id_foreign',
+            'msg_moderation_records' => 'msg_moderation_records_ai_task_id_foreign',
+            'msg_held_messages' => 'msg_held_messages_ai_task_id_foreign',
+            'soc_post_meta' => 'soc_post_meta_ai_task_id_foreign',
+            'cnt_scripts' => 'cnt_scripts_ai_task_id_foreign',
+            'vid_storyboards' => 'vid_storyboards_ai_task_id_foreign',
+            'vid_generation_jobs' => 'vid_generation_jobs_ai_task_id_foreign',
+        ] as $table => $constraint) {
+            if (Schema::hasTable($table)) {
+                DB::statement("ALTER TABLE {$table} DROP CONSTRAINT IF EXISTS {$constraint}");
+            }
+        }
+
         Schema::dropIfExists($this->table());
     }
 

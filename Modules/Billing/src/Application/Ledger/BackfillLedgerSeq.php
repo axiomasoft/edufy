@@ -80,7 +80,7 @@ final readonly class BackfillLedgerSeq
 
         $updated = 0;
 
-        DB::unprepared('ALTER TABLE bil_credit_entries DISABLE TRIGGER bil_credit_entries_append_only_trigger');
+        DB::statement('ALTER TABLE bil_credit_entries DISABLE TRIGGER bil_credit_entries_append_only_trigger');
 
         try {
             CreditAccount::query()->orderBy('id')->chunkById(100, function ($chunk) use (&$updated): void {
@@ -100,7 +100,7 @@ final readonly class BackfillLedgerSeq
                 }
             });
         } finally {
-            DB::unprepared('ALTER TABLE bil_credit_entries ENABLE TRIGGER bil_credit_entries_append_only_trigger');
+            DB::statement('ALTER TABLE bil_credit_entries ENABLE TRIGGER bil_credit_entries_append_only_trigger');
         }
 
         return ['updated' => $updated, 'accounts' => $report['accounts']];

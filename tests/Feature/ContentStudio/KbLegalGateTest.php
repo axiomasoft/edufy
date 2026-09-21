@@ -32,7 +32,7 @@ it('blocks publication for protected textbook sources without approved legal sta
         'created_by' => $this->creator->id,
     ]);
 
-    $verdict = $this->gate->isCleared($entry->load('source'));
+    $verdict = $this->gate->isCleared($entry->id);
 
     expect($verdict->cleared)->toBeFalse()
         ->and($verdict->reason)->toBe('legal_status_not_approved');
@@ -66,8 +66,8 @@ it('clears extracted methodology and platform-compiled entries without legal ver
         'created_by' => $this->creator->id,
     ]);
 
-    expect($this->gate->isCleared($methodologyEntry->load('source'))->cleared)->toBeTrue()
-        ->and($this->gate->isCleared($compiledEntry)->cleared)->toBeTrue();
+    expect($this->gate->isCleared($methodologyEntry->id)->cleared)->toBeTrue()
+        ->and($this->gate->isCleared($compiledEntry->id)->cleared)->toBeTrue();
 });
 
 it('clears protected sources once legal status is approved', function (): void {
@@ -83,5 +83,5 @@ it('clears protected sources once legal status is approved', function (): void {
         'created_by' => $this->creator->id,
     ]);
 
-    expect($this->gate->isCleared($entry->load('source'))->cleared)->toBeTrue();
+    expect($this->gate->isCleared($entry->id)->cleared)->toBeTrue();
 });

@@ -9,6 +9,7 @@ use Identity\Domain\Models\User;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Messenger\Application\Holding\HoldingQueue;
+use Messenger\Infrastructure\Chatom\HostChatomAttachmentMapper;
 use Messenger\Infrastructure\Chatom\Pipes\PrescreenGatePipe;
 use Messenger\Infrastructure\Persistence\ChannelMetaStoreRepository;
 use Moderation\Application\Prescreen\PrescreenAdapter;
@@ -75,6 +76,7 @@ describe('Prescreen age_band contract', function (): void {
                 holdingQueue: app(HoldingQueue::class),
                 channelMeta: app(ChannelMetaStoreRepository::class),
                 studentAge: app(StudentAgeReader::class),
+                attachmentMapper: app(HostChatomAttachmentMapper::class),
             );
             $pipe->handle(
                 data: new SendMessageData(channelId: (string) Str::uuid7(), sender: $child, body: 'hi'),
@@ -88,6 +90,7 @@ describe('Prescreen age_band contract', function (): void {
                 holdingQueue: app(HoldingQueue::class),
                 channelMeta: app(ChannelMetaStoreRepository::class),
                 studentAge: $faultyAge,
+                attachmentMapper: app(HostChatomAttachmentMapper::class),
             );
             $faultPipe->handle(
                 data: new SendMessageData(channelId: (string) Str::uuid7(), sender: $child, body: 'hi'),

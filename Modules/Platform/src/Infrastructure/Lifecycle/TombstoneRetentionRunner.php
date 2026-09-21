@@ -7,6 +7,7 @@ namespace Platform\Infrastructure\Lifecycle;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Platform\Contracts\LifecycleSchoolDirectory;
 use Platform\Contracts\RetentionDays;
 use Platform\Contracts\RetentionHoldFacts;
 use Platform\Contracts\RetentionResult;
@@ -18,6 +19,7 @@ final readonly class TombstoneRetentionRunner
         private RetentionDays $retention,
         private TenantContext $tenant,
         private RetentionHoldFacts $guard,
+        private LifecycleSchoolDirectory $schools,
     ) {}
 
     /**
@@ -82,15 +84,19 @@ final readonly class TombstoneRetentionRunner
     ): RetentionResult {
         $result = new RetentionResult;
         $days = DB::transaction(callback: fn () => $this->retention->days(key: $settingKey));
-        $query = $modelClass::query()->toBase()->where('created_at', '<', $at->subDays($days));
+        $query = $modelClass::query()->where('created_at', '<', $at->subDays($days));
         if ($extraFilter !== null) {
             $extraFilter($query);
         }
 
         foreach ($query->orderBy('id')->lazyById(500) as $candidate) {
-            /** @var object{id:string} $candidate */
             $result->candidates++;
-            $reason = $this->guard->skipReason(modelClass: $modelClass, rowId: (string) $candidate->id);
+            $key = $candidate->getKey();
+            if (! is_string($key) && ! is_int($key)) {
+                continue;
+            }
+            $rowId = (string) $key;
+            $reason = $this->guard->skipReason(modelClass: $modelClass, rowId: $rowId);
             if ($reason !== null) {
                 $result->skip(reason: $reason);
 
@@ -102,7 +108,7 @@ final readonly class TombstoneRetentionRunner
                 $updates[$column] = null;
             }
             if ($updates !== []) {
-                $modelClass::query()->whereKey($candidate->id)->update($updates);
+                $modelClass::query()->whereKey($key)->update($updates);
             }
             $result->purged++;
         }
@@ -121,11 +127,8 @@ final readonly class TombstoneRetentionRunner
             return;
         }
 
-        foreach ($modelClass::query()->toBase()->select('school_id')->whereNotNull('school_id')->distinct()->orderBy('school_id')->cursor() as $row) {
-            $schoolId = $row->school_id ?? null;
-            if (is_string($schoolId)) {
-                yield $schoolId;
-            }
+        foreach ($this->schools->schoolIds() as $schoolId) {
+            yield $schoolId;
         }
     }
 }

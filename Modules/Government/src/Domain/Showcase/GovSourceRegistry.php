@@ -37,11 +37,7 @@ final class GovSourceRegistry
         ],
     ];
 
-    /** @var list<class-string> */
-    private const PERIMETER_FORBIDDEN = [
-        'AiCore\\Domain\\Models\\KnowledgeMapEntry',
-        'AiCore\\Domain\\Models\\AiTask',
-    ];
+    private const PERIMETER_PREFIX = 'AiCore\\Domain\\Models\\';
 
     /** @return array<class-string, SourceDefinition> */
     public function sources(): array
@@ -56,7 +52,7 @@ final class GovSourceRegistry
 
     public function isPerimeterForbidden(string $modelClass): bool
     {
-        return in_array($modelClass, self::PERIMETER_FORBIDDEN, true);
+        return str_starts_with($modelClass, self::PERIMETER_PREFIX);
     }
 
     public function assertRegisterable(string $modelClass): void

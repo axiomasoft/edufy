@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Contingent\Domain\Detectors;
 
 use Contingent\Application\Support\TypedArray;
-use Contingent\Domain\Models\StudentTransfer;
-use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\DB;
 
 /** Shared predicate for completed transfers whose historical enrollment endpoints disagree. */
 final readonly class CompletedTransferHistoricalMismatchQuery
@@ -15,8 +15,7 @@ final readonly class CompletedTransferHistoricalMismatchQuery
     public function completedTransferIds(): array
     {
         return TypedArray::stringList(
-            StudentTransfer::withoutGlobalScope('related-school')
-                ->from('idt_student_transfers as xfer')
+            DB::table('idt_student_transfers as xfer')
                 ->leftJoin('idt_school_enrollments as donor', 'donor.id', '=', 'xfer.from_enrollment_id')
                 ->leftJoin('idt_school_enrollments as recipient', 'recipient.id', '=', 'xfer.to_enrollment_id')
                 ->where('xfer.status', 'completed')

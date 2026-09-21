@@ -49,7 +49,6 @@ use Billing\Infrastructure\Gate\CreditAccountResolverImpl;
 use Billing\Infrastructure\Gate\CreditGateService;
 use Billing\Infrastructure\Gate\GateMetrics;
 use Billing\Infrastructure\Gate\OverdueInvoiceChecker;
-use Billing\Infrastructure\Gate\SlotReservationRepository;
 use Billing\Infrastructure\Ledger\LedgerQueryRepository;
 use Billing\Infrastructure\Ledger\LedgerTailLocator;
 use Billing\Infrastructure\Ledger\LedgerTailQuery;
@@ -89,7 +88,6 @@ final class BillingServiceProvider extends ServiceProvider
         $this->app->scoped(LedgerTailLocator::class, LedgerTailQuery::class);
         $this->app->scoped(AppendEntry::class, AppendEntry::class);
         $this->app->scoped(WriteCheckpoints::class, WriteCheckpoints::class);
-        $this->app->scoped(SlotReservationRepository::class, SlotReservationRepository::class);
         $this->app->scoped(ComputeAvailableCredits::class, ComputeAvailableCredits::class);
         $this->app->scoped(ReserveCredits::class, ReserveCredits::class);
         $this->app->scoped(ReleaseReservation::class, ReleaseReservation::class);

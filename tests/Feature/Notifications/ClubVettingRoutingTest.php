@@ -181,6 +181,7 @@ final class ClubVettingRoutingTest extends TestCase
         $parent = User::factory()->create()->id;
         $parents = Mockery::mock(ParentRelationshipReader::class);
         $parents->shouldNotReceive('parentsForStudents');
+        $parents->shouldReceive('studentIdsForParent')->andReturn([]);
         $this->app->instance(ParentRelationshipReader::class, $parents);
 
         return app(TenantContext::class)->runForSchool(schoolId: $school, operation: function () use ($school, $candidate, $reviewer, $parent): array {

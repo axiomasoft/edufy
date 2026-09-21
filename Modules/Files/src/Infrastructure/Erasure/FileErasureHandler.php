@@ -12,6 +12,7 @@ use LogicException;
 use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\ErasureHandler;
 use Platform\Contracts\ErasureReport;
+use Platform\Domain\Models\ModelSnapshot;
 use RuntimeException;
 
 final readonly class FileErasureHandler implements ErasureHandler
@@ -27,10 +28,16 @@ final readonly class FileErasureHandler implements ErasureHandler
             }
             $at = now();
             $unpurged = File::query()->where('uploaded_by', $subjectUserId)->whereNull('bytes_purged_at');
-            $eligible = (clone $unpurged)
-                ->whereRaw(sql: 'COALESCE(retention_hold_reason, ?) NOT IN (?, ?)', bindings: ['', 'academic_archive', 'legal_hold'])
-                ->whereRaw(sql: 'COALESCE(retention_hold_until, ?::timestamptz) <= ?::timestamptz', bindings: [$at, $at]);
-            $counts['retained'] += $unpurged->count() - (clone $eligible)->count();
+            $reasonOpen = (clone $unpurged)->whereNull('retention_hold_reason');
+            $reasonOther = (clone $unpurged)->whereNotIn('retention_hold_reason', ['academic_archive', 'legal_hold']);
+            $eligibleIds = array_values(array_unique([
+                ...ModelSnapshot::stringList((clone $reasonOpen)->whereNull('retention_hold_until')->pluck('id')->all()),
+                ...ModelSnapshot::stringList((clone $reasonOpen)->where('retention_hold_until', '<=', $at)->pluck('id')->all()),
+                ...ModelSnapshot::stringList((clone $reasonOther)->whereNull('retention_hold_until')->pluck('id')->all()),
+                ...ModelSnapshot::stringList((clone $reasonOther)->where('retention_hold_until', '<=', $at)->pluck('id')->all()),
+            ]));
+            $counts['retained'] += $unpurged->count() - count($eligibleIds);
+            $eligible = File::query()->whereIn('id', $eligibleIds)->orderBy('id');
             /** @var File $candidate */
             foreach ($eligible->lazyById(chunkSize: 100) as $candidate) {
                 if ($deadline !== null && microtime(true) >= $deadline) {

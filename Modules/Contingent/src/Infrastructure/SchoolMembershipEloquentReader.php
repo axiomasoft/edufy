@@ -67,15 +67,13 @@ final readonly class SchoolMembershipEloquentReader implements SchoolMembershipR
     /** @return list<string> */
     public function adminDirectorStaffUserIds(): array
     {
-        return TypedArray::stringList(
-            SchoolStaff::query()
-                ->where(column: 'school_id', operator: '=', value: $this->tenant->schoolId())
-                ->where(column: 'is_active', operator: '=', value: true)
-                ->where(fn ($query) => $query
-                    ->whereRaw('lower(position) = ?', ['admin'])
-                    ->orWhereRaw('lower(position) = ?', ['director']))
-                ->orderBy('user_id')
-                ->pluck('user_id')
-        );
+        $base = SchoolStaff::query()
+            ->where(column: 'school_id', operator: '=', value: $this->tenant->schoolId())
+            ->where(column: 'is_active', operator: '=', value: true);
+
+        return TypedArray::uniqueSortedStrings([
+            ...TypedArray::stringList((clone $base)->where(DB::raw('lower(position)'), '=', 'admin')->pluck('user_id')),
+            ...TypedArray::stringList((clone $base)->where(DB::raw('lower(position)'), '=', 'director')->pluck('user_id')),
+        ]);
     }
 }

@@ -75,11 +75,11 @@ deptrac:
     IdentityContracts: ~
     Files: [FilesContracts, PlatformContracts, PlatformSharedDomain, PlatformLifecycle, IdentityContracts, Framework, SchoolTenancy, CarbonLibraries]
     FilesContracts: [PlatformContracts]
-    Billing: [BillingContracts, PlatformContracts, PlatformSharedDomain, PlatformSupport, PlatformLifecycle, PlatformStateMachine, AiCoreContracts, AiCore, IdentityContracts, SchoolOrg, Framework, CarbonLibraries]
+    Billing: [BillingContracts, PlatformContracts, PlatformSharedDomain, PlatformSupport, PlatformLifecycle, PlatformStateMachine, IdentityContracts, SchoolOrg, Framework, CarbonLibraries]
     BillingContracts: [Framework, CarbonLibraries]
     SchoolOrg: [SchoolOrgContracts, Platform, PlatformContracts, PlatformSharedDomain, IdentityContracts, Framework, SchoolTenancy, CarbonLibraries]
     SchoolOrgContracts: ~
-    AiCore: [AiCoreContracts, PlatformContracts, PlatformSharedDomain, PlatformLifecycle, PlatformStateMachine, IdentityContracts, JournalContracts, Journal, BillingContracts, Billing, Framework, SchoolTenancy, CarbonLibraries]
+    AiCore: [AiCoreContracts, PlatformContracts, PlatformSharedDomain, PlatformLifecycle, PlatformStateMachine, IdentityContracts, BillingContracts, Billing, Framework, SchoolTenancy, CarbonLibraries]
     AiCoreContracts: [CarbonLibraries]
     Library: [LibraryContracts, PlatformContracts, FilesContracts, Framework, CarbonLibraries]
     LibraryContracts: ~

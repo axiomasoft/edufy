@@ -9,7 +9,6 @@ use Platform\Contracts\EventBus;
 use Platform\Contracts\EventRegistry;
 use Platform\Contracts\TenantContext;
 use Platform\Domain\Models\ModelSnapshot;
-use Platform\Infrastructure\Tenancy\BelongsToSchoolScope;
 use Showcase\Domain\Events\SocialDriverUnavailable;
 use Social\Contracts\SocialPort;
 use Social\Domain\Enums\PostMetaKind;
@@ -27,7 +26,16 @@ final readonly class PublicNewsReader
     /** @return list<array{ref: string, body: ?string, status: string}> */
     public function forSchool(string $schoolId): array
     {
-        $query = PostMeta::query()->withoutGlobalScope(BelongsToSchoolScope::class);
+        return $this->tenant->runForSchool(
+            schoolId: $schoolId,
+            operation: fn (): array => $this->hydrateForSchool(schoolId: $schoolId),
+        );
+    }
+
+    /** @return list<array{ref: string, body: ?string, status: string}> */
+    private function hydrateForSchool(string $schoolId): array
+    {
+        $query = PostMeta::query();
         $table = $query->getModel()->getTable();
 
         $refs = ModelSnapshot::stringList($query

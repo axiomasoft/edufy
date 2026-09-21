@@ -19,7 +19,7 @@ final readonly class RefundedPaymentWithoutLedgerDetector
         return ModelSnapshot::stringList(DB::table('bil_payments as payment')
             ->where('payment.status', 'refunded')
             ->whereNotExists(function (Builder $query) use ($paymentMorph): void {
-                $query->selectRaw('1')
+                $query->select(DB::raw('1'))
                     ->from('bil_credit_entries as entry')
                     ->where('entry.entry_type', 'refund')
                     ->where('entry.reference_type', $paymentMorph)

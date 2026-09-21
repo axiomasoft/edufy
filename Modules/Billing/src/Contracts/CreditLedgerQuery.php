@@ -20,4 +20,13 @@ interface CreditLedgerQuery
     public function entriesAfterCheckpoint(string $accountId, ?BalanceCheckpointData $checkpoint = null): Collection;
 
     public function tailEntryCount(string $accountId, ?BalanceCheckpointData $checkpoint = null): int;
+
+    public function consumeEntryId(string $referenceType, string $referenceId): ?string;
+
+    /**
+     * @param  callable(list<CreditEntryData>): void  $callback
+     */
+    public function chunkConsumeEntriesByReferenceType(string $referenceType, int $size, callable $callback): void;
+
+    public function schoolHolderId(string $accountId): ?string;
 }

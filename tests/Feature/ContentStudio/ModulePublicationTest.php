@@ -77,7 +77,7 @@ it('rejects publication when the P11.3 legal gate is not cleared', function (): 
         expect(fn () => app(PublishModule::class)->execute(moduleId: $module->id))
             ->toThrow(LogicException::class, 'Guard отклонил переход.');
 
-        expect(app(LegalPublicationGate::class)->isCleared($entry->fresh()->load('source'))->cleared)->toBeFalse();
+        expect(app(LegalPublicationGate::class)->isCleared($entry->id)->cleared)->toBeFalse();
     });
 });
 
@@ -173,7 +173,7 @@ it('uses the injected LegalPublicationGate implementation rather than a local co
     {
         public function __construct(private int &$calls) {}
 
-        public function isCleared(KbEntry $entry): LegalPublicationVerdict
+        public function isCleared(string $kbEntryId): LegalPublicationVerdict
         {
             $this->calls++;
 

@@ -29,8 +29,7 @@ final readonly class ComputeGrantRemainder
             ->where('account_id', $accountId)
             ->where('entry_type', CreditEntryType::Consume->value)
             ->where('created_at', '>=', $grantEntry->created_at)
-            ->selectRaw('COALESCE(SUM(ABS(delta::numeric)), 0) as total')
-            ->value('total');
+            ->sum(DB::raw('ABS(delta::numeric)'));
 
         $consumedAmount = ModelSnapshot::numericFromScalar($consumed);
         /** @var numeric-string $remainder */

@@ -15,18 +15,20 @@ final readonly class AccountBalanceMismatchDetector
     {
         return ModelSnapshot::stringList(DB::table('bil_credit_accounts as account')
             ->whereExists(function (Builder $query): void {
-                $query->selectRaw('1')
+                $query->select(DB::raw('1'))
                     ->from('bil_credit_entries as entry')
                     ->whereColumn('entry.account_id', 'account.id');
             })
-            ->whereRaw(
-                'account.balance::numeric <> (
+            ->where(
+                DB::raw('account.balance::numeric'),
+                '<>',
+                DB::raw('(
                     SELECT entry.balance_after::numeric
                     FROM bil_credit_entries entry
                     WHERE entry.account_id = account.id
                     ORDER BY entry.seq DESC
                     LIMIT 1
-                )',
+                )'),
             )
             ->orderBy('account.id')->pluck('account.id')
             ->values()

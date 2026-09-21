@@ -6,8 +6,10 @@ namespace Billing\Infrastructure\Ledger;
 
 use Billing\Contracts\BalanceCheckpointData;
 use Billing\Contracts\CreditEntryData;
+use Billing\Contracts\CreditEntryType;
 use Billing\Contracts\CreditLedgerQuery;
 use Billing\Domain\Models\BalanceCheckpoint;
+use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\CreditEntry;
 use DateTimeInterface;
 use Illuminate\Support\Collection;
@@ -76,5 +78,46 @@ final readonly class LedgerQueryRepository implements CreditLedgerQuery
         }
 
         return $query->count();
+    }
+
+    public function consumeEntryId(string $referenceType, string $referenceId): ?string
+    {
+        $id = CreditEntry::query()
+            ->where('entry_type', CreditEntryType::Consume)
+            ->where('reference_type', $referenceType)
+            ->where('reference_id', $referenceId)
+            ->value('id');
+
+        return is_string($id) ? $id : null;
+    }
+
+    /**
+     * @param  callable(list<CreditEntryData>): void  $callback
+     */
+    public function chunkConsumeEntriesByReferenceType(string $referenceType, int $size, callable $callback): void
+    {
+        CreditEntry::query()
+            ->where('entry_type', CreditEntryType::Consume)
+            ->where('reference_type', $referenceType)
+            ->orderBy('id')
+            ->chunkById($size, function ($entries) use ($callback): void {
+                $callback(array_values($entries->map(
+                    static fn (CreditEntry $entry): CreditEntryData => $entry->toData(),
+                )->all()));
+            });
+    }
+
+    public function schoolHolderId(string $accountId): ?string
+    {
+        $account = CreditAccount::query()->whereKey($accountId)->first();
+        if ($account === null) {
+            return null;
+        }
+
+        if (! in_array($account->holder_type, ['org_schools', 'SchoolOrg\\Domain\\Models\\School'], true)) {
+            return null;
+        }
+
+        return $account->holder_id;
     }
 }

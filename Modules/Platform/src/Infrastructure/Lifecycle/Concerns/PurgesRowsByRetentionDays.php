@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Platform\Infrastructure\Lifecycle\Concerns;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Query\Builder as QueryBuilder;
 use Platform\Contracts\RetentionResult;
 
 trait PurgesRowsByRetentionDays
 {
-    /** @param class-string<Model> $modelClass @param (callable(QueryBuilder): void)|null $extraFilter */
+    /** @param class-string<Model> $modelClass @param (callable(EloquentBuilder): void)|null $extraFilter */
     protected function purgeRows(
         string $modelClass,
         int $days,
@@ -21,12 +21,13 @@ trait PurgesRowsByRetentionDays
     ): RetentionResult {
         $result = new RetentionResult;
         $cutoff = $at->subDays($days);
-        $query = $modelClass::query()->toBase()->where(column: $timestampColumn, operator: '<', value: $cutoff);
+        $query = $modelClass::query()->where(column: $timestampColumn, operator: '<', value: $cutoff);
         if ($extraFilter !== null) {
             $extraFilter($query);
         }
         $result->candidates = (clone $query)->count();
-        $result->purged = $query->delete();
+        $deleted = $query->delete();
+        $result->purged = is_int($deleted) ? $deleted : 0;
 
         return $result;
     }

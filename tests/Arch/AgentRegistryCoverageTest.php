@@ -59,7 +59,7 @@ describe('registry persistence', function (): void {
         $registryCodes = collect(app(AgentRegistry::class)->all())->pluck('code')->sort()->values()->all();
         $databaseCodes = AiAgent::query()->orderBy('code')->pluck('code')->all();
 
-        expect($registryCodes)->toHaveCount(8)
+        expect($registryCodes)->toHaveCount(13)
             ->and($databaseCodes)->toBe($registryCodes);
     });
 });

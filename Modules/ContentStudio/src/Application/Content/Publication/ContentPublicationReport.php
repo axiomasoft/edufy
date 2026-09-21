@@ -21,7 +21,10 @@ final readonly class ContentPublicationReport
             ->leftJoin('kb_sources as s', 's.id', '=', 'e.source_id')
             ->where('m.status', ContentModuleStatus::Published->value)
             ->where(function (QueryBuilder $query): void {
-                $query->whereRaw('r.verdict IS DISTINCT FROM ?', [QaReviewVerdict::Approved->value])
+                $query->where(function (QueryBuilder $verdict): void {
+                    $verdict->whereNull('r.verdict')
+                        ->orWhere('r.verdict', '<>', QaReviewVerdict::Approved->value);
+                })
                     ->orWhereNull('m.age_rating')
                     ->orWhereNull('m.production_manifest')
                     ->orWhere(function (QueryBuilder $inner): void {

@@ -13,6 +13,11 @@ final readonly class TeachingSanctionReaderAdapter implements TeachingSanctionRe
 
     public function hasNoActiveTeachingSanction(string $userId): bool
     {
-        return ! $this->lookup->hasBlockingSanction(userId: $userId);
+        if ($this->lookup->hasBlockingSanction(userId: $userId)) {
+            return false;
+        }
+
+        // P7.2: ручной approve требует явный approval-sanction result, не «нет строк».
+        return false;
     }
 }

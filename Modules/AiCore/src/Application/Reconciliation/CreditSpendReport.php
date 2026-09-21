@@ -5,13 +5,17 @@ declare(strict_types=1);
 namespace AiCore\Application\Reconciliation;
 
 use AiCore\Domain\Models\AiTask;
-use Billing\Domain\Models\CreditEntry;
+use Billing\Contracts\CreditEntryData;
+use Billing\Contracts\CreditEntryType;
+use Billing\Contracts\CreditLedgerQuery;
 use DateTimeInterface;
 use Illuminate\Support\Collection;
 use Platform\Domain\Models\ModelSnapshot;
 
 final readonly class CreditSpendReport
 {
+    public function __construct(private CreditLedgerQuery $ledger) {}
+
     /**
      * @return array{
      *     period_from:string,
@@ -31,18 +35,14 @@ final readonly class CreditSpendReport
         DateTimeInterface $from,
         DateTimeInterface $to,
     ): array {
-        $entries = CreditEntry::query()
-            ->where('account_id', $accountId)
-            ->where('entry_type', 'consume')
-            ->where('created_at', '>=', $from)
-            ->where('created_at', '<=', $to)
-            ->orderBy('created_at')
-            ->get();
+        $entries = $this->ledger->entriesFor(accountId: $accountId, from: $from, to: $to)
+            ->filter(static fn (CreditEntryData $entry): bool => $entry->entryType === CreditEntryType::Consume)
+            ->values();
 
         $taskMorph = (new AiTask)->getMorphClass();
         $taskIds = $entries
-            ->filter(fn (CreditEntry $entry): bool => $entry->reference_type === $taskMorph && $entry->reference_id !== null)
-            ->pluck('reference_id')
+            ->filter(static fn (CreditEntryData $entry): bool => $entry->referenceType === $taskMorph && $entry->referenceId !== null)
+            ->map(static fn (CreditEntryData $entry): string => (string) $entry->referenceId)
             ->unique()
             ->values();
 
@@ -55,7 +55,7 @@ final readonly class CreditSpendReport
         $rows = collect();
 
         foreach ($entries as $entry) {
-            $task = is_string($entry->reference_id ?? null) ? $tasks->get($entry->reference_id) : null;
+            $task = is_string($entry->referenceId) ? $tasks->get($entry->referenceId) : null;
             $agentCode = $task->agent_code ?? 'unknown';
             $studentId = $task?->student_id;
             $initiatedBy = $task?->initiated_by;
@@ -84,7 +84,7 @@ final readonly class CreditSpendReport
                  * @param  numeric-string  $carry
                  * @return numeric-string
                  */
-                fn (string $carry, CreditEntry $entry): string => bcadd(
+                fn (string $carry, CreditEntryData $entry): string => bcadd(
                     $carry,
                     bcmul(ModelSnapshot::numericFromScalar($entry->delta), '-1', 4),
                     4,

@@ -252,7 +252,8 @@ describe('BillingGrants architecture', function (): void {
             'Application/Grants/ResetGrants.php',
             'Application/Grants/ApplyPlanChangeGrant.php',
             'Application/Ledger/CreditLedgerService.php',
-            'Domain/Enums/CreditEntryType.php',
+            'Contracts/CreditEntryType.php',
+            'Infrastructure/Detectors/DuplicatePlanGrantDetector.php',
         ];
 
         $matches = [];

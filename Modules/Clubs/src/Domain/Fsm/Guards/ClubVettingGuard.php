@@ -40,6 +40,10 @@ final readonly class ClubVettingGuard
     public function approval(array $subject): bool
     {
         $staff = ClubStaff::query()->whereKey($subject['club_staff_id'])->first();
+        $notes = $subject['review_notes'] ?? null;
+        if (is_string($notes) && str_contains($notes, 'Пре-скрин не завершён')) {
+            return false;
+        }
 
         return $staff !== null && $this->teaching->hasNoActiveTeachingSanction(userId: $staff->user_id);
     }

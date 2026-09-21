@@ -17,7 +17,7 @@ final readonly class B2cBillingHolderExposureDetector
         return ModelSnapshot::stringList(DB::table('bil_credit_accounts')
             ->whereIn('holder_type', BillingPerimeterModelList::b2cHolderTypes())
             ->whereExists(function (Builder $query): void {
-                $query->selectRaw('1')
+                $query->select(DB::raw('1'))
                     ->from('bil_invoices as invoice')
                     ->whereColumn('invoice.customer_id', 'bil_credit_accounts.holder_id')
                     ->whereColumn('invoice.customer_type', 'bil_credit_accounts.holder_type')

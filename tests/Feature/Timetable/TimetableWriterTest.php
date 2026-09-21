@@ -106,38 +106,43 @@ it('evaluates retroactive edits in the school timezone', function (): void {
 });
 
 it('marks a long substitution clone and rejects a short clone', function (): void {
+    CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-09-13 12:00:00', 'Europe/Moscow'));
     $school = School::factory()->create();
     $originalTeacher = User::factory()->create();
     $substitute = User::factory()->create();
 
-    app(TenantContext::class)->runForSchool(schoolId: timetableKey($school), operation: function () use ($school, $originalTeacher, $substitute): void {
-        $fixtures = timetableFixtures(school: $school, teacherId: timetableKey($originalTeacher));
-        $writer = timetableWriter();
-        $entry = $writer->createEntry(attributes: timetableEntryAttributes(
-            fixtures: $fixtures,
-            period: $fixtures['period'],
-            teacherId: timetableKey($originalTeacher),
-        ));
-
-        $clone = $writer->cloneForSubstitution(
-            entry: $entry,
-            teacherId: timetableKey($substitute),
-            reason: 'Medical leave',
-            validFrom: CarbonImmutable::parse('2026-09-17'),
-            validTo: CarbonImmutable::parse('2026-09-21'),
-        );
-
-        expect($clone->substitution_for_teacher_id)->toBe(timetableKey($originalTeacher))
-            ->and($clone->substitution_reason)->toBe('Medical leave')
-            ->and($entry->fresh()->valid_to?->toDateString())->toBe('2026-09-16')
-            ->and(fn () => $writer->cloneForSubstitution(
-                entry: $clone,
+    try {
+        app(TenantContext::class)->runForSchool(schoolId: timetableKey($school), operation: function () use ($school, $originalTeacher, $substitute): void {
+            $fixtures = timetableFixtures(school: $school, teacherId: timetableKey($originalTeacher));
+            $writer = timetableWriter();
+            $entry = $writer->createEntry(attributes: timetableEntryAttributes(
+                fixtures: $fixtures,
+                period: $fixtures['period'],
                 teacherId: timetableKey($originalTeacher),
-                reason: 'One lesson',
-                validFrom: CarbonImmutable::parse('2026-09-22'),
-                validTo: CarbonImmutable::parse('2026-09-22'),
-            ))->toThrow(ValidationException::class);
-    });
+            ));
+
+            $clone = $writer->cloneForSubstitution(
+                entry: $entry,
+                teacherId: timetableKey($substitute),
+                reason: 'Medical leave',
+                validFrom: CarbonImmutable::parse('2026-09-17'),
+                validTo: CarbonImmutable::parse('2026-09-21'),
+            );
+
+            expect($clone->substitution_for_teacher_id)->toBe(timetableKey($originalTeacher))
+                ->and($clone->substitution_reason)->toBe('Medical leave')
+                ->and($entry->fresh()->valid_to?->toDateString())->toBe('2026-09-16')
+                ->and(fn () => $writer->cloneForSubstitution(
+                    entry: $clone,
+                    teacherId: timetableKey($originalTeacher),
+                    reason: 'One lesson',
+                    validFrom: CarbonImmutable::parse('2026-09-22'),
+                    validTo: CarbonImmutable::parse('2026-09-22'),
+                ))->toThrow(ValidationException::class);
+        });
+    } finally {
+        CarbonImmutable::setTestNow();
+    }
 });
 
 it('allows a future substitution for an already active grid entry', function (): void {

@@ -1,0 +1,14 @@
+=== exclusive before concurrency 2026-09-21T08:50:55Z ===
+0
+
+  Tests:    8 passed (102 assertions)
+  Duration: 24.64s
+  Random Order Seed: 1789980655
+
+EXIT:0
+
+Files:
+  tests/Feature/Billing/Webhooks/WebhookConcurrencyTest.php
+  tests/Feature/Billing/Ledger/LedgerConcurrencyTest.php
+  tests/Feature/Journal/Homework/HomeworkAiCheckConcurrencyTest.php
+  tests/Feature/Government/SchoolJurisdictionTest.php

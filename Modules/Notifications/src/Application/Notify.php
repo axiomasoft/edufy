@@ -203,7 +203,9 @@ final readonly class Notify implements NotificationBus, TransferNotifier
                 throw new \LogicException('Неполный parent intent.');
             }
             DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['parent-notification:'.$locked->recipient_id.':'.$eventId]);
-            $notification = Notification::query()->where('notifiable_id', $locked->recipient_id)->whereJsonContains('data', ['event_id' => $eventId])->first();
+            $notification = Notification::query()->where('notifiable_id', $locked->recipient_id)
+                ->whereJsonContains(column: 'data', value: ['event_id' => $eventId])
+                ->first();
             $notification ??= Notification::query()->create([
                 'type' => $category->value, 'notifiable_type' => 'Identity\\Domain\\Models\\User', 'notifiable_id' => $locked->recipient_id,
                 'data' => [...$locked->payload, 'parent_visibility' => $locked->parent_visibility, 'visibility_entity_id' => $locked->visibility_entity_id],
