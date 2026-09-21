@@ -2,7 +2,7 @@
 
 **Item:** P13.5 — WD-3 invariants 80–84, gov retention/erasure, B-GOV acceptance  
 **Date:** 2026-09-21  
-**Product commit:** `30da669776ae536251050b0f5a1b4a8ded2ad3b9` (uncommitted working tree — lifecycle + invariant layer)
+**Product commit:** `59cb78e` (feat/government P13.5 invariant layer + lifecycle)
 
 ## Commands
 
