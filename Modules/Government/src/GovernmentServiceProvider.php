@@ -12,6 +12,10 @@ use Government\Contracts\MinistryJurisdiction;
 use Government\Domain\Models\Country;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\Region;
+use Government\Domain\Reporting\Jobs\BuildAnnualContingentSnapshotJob;
+use Government\Domain\Reporting\Schema\PayloadSchemaValidator;
+use Government\Domain\Reporting\Services\ContingentSnapshotBuilder;
+use Government\Domain\Reporting\Services\ContingentSnapshotExporter;
 use Government\Domain\Showcase\GovSourceRegistry;
 use Government\Domain\Showcase\Jobs\RebuildMinistryStatsDailyJob;
 use Government\Domain\Showcase\Listeners\RecalculateOnJurisdictionChange;
@@ -24,6 +28,7 @@ use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use Opis\JsonSchema\Validator;
 use Platform\Contracts\SettingsScopeRegistrar;
 use SchoolOrg\Contracts\SchoolReader;
 
@@ -43,6 +48,10 @@ final class GovernmentServiceProvider extends ServiceProvider
         $this->app->scoped(MinistryDashboardBuilder::class);
         $this->app->scoped(RebuildMinistryStatsDailyJob::class);
         $this->app->scoped(RecalculateOnJurisdictionChange::class);
+        $this->app->singleton(PayloadSchemaValidator::class, fn (): PayloadSchemaValidator => new PayloadSchemaValidator(validator: new Validator));
+        $this->app->scoped(ContingentSnapshotBuilder::class);
+        $this->app->scoped(ContingentSnapshotExporter::class);
+        $this->app->scoped(BuildAnnualContingentSnapshotJob::class);
     }
 
     public function boot(): void

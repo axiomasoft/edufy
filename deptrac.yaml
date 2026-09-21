@@ -107,7 +107,7 @@ deptrac:
     ContentStudioContracts: ~
     Analytics: [AnalyticsContracts, PlatformContracts, PlatformSharedDomain, PlatformLifecycle, IdentityContracts, SchoolOrgContracts, ContingentContracts, JournalContracts, ClubsContracts, TutoringContracts, AiCoreContracts, ModerationContracts, ShowcaseContracts, BillingContracts, Framework, SchoolTenancy, CarbonLibraries]
     AnalyticsContracts: ~
-    Government: [GovernmentContracts, PlatformContracts, PlatformSharedDomain, IdentityContracts, Identity, SchoolOrg, SchoolOrgContracts, Contingent, ContingentContracts, Analytics, AnalyticsContracts, Framework, AuthorizationPackage, SchoolTenancy, CarbonLibraries]
+    Government: [GovernmentContracts, PlatformContracts, PlatformSharedDomain, IdentityContracts, Identity, SchoolOrg, SchoolOrgContracts, Contingent, ContingentContracts, Analytics, AnalyticsContracts, Framework, AuthorizationPackage, SchoolTenancy, CarbonLibraries, SettingsValidationLibraries]
     GovernmentContracts: ~
     Notifications: [NotificationsContracts, TransferNotificationPort, PlatformContracts, IdentityContracts, JournalContracts, ClubsContracts, Framework, SchoolTenancy, CarbonLibraries]
     NotificationsContracts: ~

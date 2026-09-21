@@ -2,6 +2,8 @@
 
 ## [Unreleased](https://github.com/laravel/laravel/compare/v13.7.0...13.x)
 
+- feat(government): годовой снапшот ОО-1 — реквизит формы №483, json-schema payload, экспорт без backfill (P13.4)
+
 ## [v13.7.0](https://github.com/laravel/laravel/compare/v13.6.0...v13.7.0) - 2026-05-14
 
 **Full Changelog**: https://github.com/laravel/laravel/compare/v13.6.0...v13.7.0

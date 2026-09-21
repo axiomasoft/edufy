@@ -17,6 +17,9 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $ministry_id
  * @property string $academic_year_id
  * @property CarbonImmutable $snapshot_date
+ * @property string $form_regulation_ref
+ * @property string $form_okud
+ * @property string $reporting_year_label
  * @property int $students_total
  * @property array<string, mixed> $students_by_grade
  * @property int $admissions_count
@@ -24,7 +27,9 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $graduates_count
  * @property int|null $staff_total
  * @property array<string, mixed>|null $payload
+ * @property string|null $payload_schema_version
  * @property CarbonImmutable|null $submitted_at
+ * @property bool $is_backfill
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  */
@@ -41,6 +46,8 @@ final class GovSchoolContingentSnapshot extends Model
         return [
             'students_by_grade' => 'array',
             'payload' => 'array',
+            'payload_schema_version' => 'string',
+            'is_backfill' => 'boolean',
             'snapshot_date' => 'immutable_date:Y-m-d',
             'submitted_at' => 'immutable_datetime',
         ];
