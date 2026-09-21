@@ -51,5 +51,5 @@ description: "Use when changing project skills, plugins, memory scopes, roles, o
 
 ## Связи проекта
 
-- namespaces: `axioma` · scope: `project:edufy` · связан с: azguard.
+- namespaces: `axioma` · scope: `project:edufy` · связан с: azguard, chatom.
 - актуальные связи: `maind graph --project edufy`.

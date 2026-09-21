@@ -35,3 +35,7 @@ Thumbs.db
 .swissknife
 /.agents/plugins/
 /.agents/.swissknifeman-codex-links.json
+
+# Provider-generated skills and runtime state
+/.claude/skills/
+/.claude/.maind-feature-log.last
