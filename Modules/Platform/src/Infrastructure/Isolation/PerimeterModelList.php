@@ -23,6 +23,7 @@ final class PerimeterModelList
             'AiCore\\Domain\\Models\\AiLessonSummary',
             'AiCore\\Domain\\Models\\AiCrisisEvent',
             'AiCore\\Domain\\Models\\AiTaskPayload',
+            'AiCore\\Domain\\Models\\AiPrimaryCollection',
             // kb_pretraining_completions (inv. 80 explicit list, D101)
             'ContentStudio\\Domain\\Knowledge\\Models\\KbPretrainingCompletion',
         ];

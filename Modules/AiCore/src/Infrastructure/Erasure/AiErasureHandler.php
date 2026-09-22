@@ -6,6 +6,7 @@ namespace AiCore\Infrastructure\Erasure;
 
 use AiCore\Domain\Models\AiCrisisEvent;
 use AiCore\Domain\Models\AiLessonSummary;
+use AiCore\Domain\Models\AiPrimaryCollection;
 use AiCore\Domain\Models\AiRecommendation;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Models\AiTaskPayload;
@@ -28,6 +29,7 @@ final readonly class AiErasureHandler implements ErasureHandler
             'lesson_summaries_deleted' => 0,
             'payloads_anonymized' => 0,
             'crisis_events_retained' => 0,
+            'primary_collections_deleted' => 0,
         ];
 
         $this->registry->forEachContext(operation: function () use ($subjectUserId, $deadline, &$counts): void {
@@ -69,6 +71,12 @@ final readonly class AiErasureHandler implements ErasureHandler
                 ->whereIn('ai_task_id', $taskIds)
                 ->whereNull('student_id')
                 ->update(['input' => '{}', 'output' => '{}']);
+
+            $counts['primary_collections_deleted'] += ModelSnapshot::intFromScalar(
+                AiPrimaryCollection::query()
+                    ->where('student_id', $subjectUserId)
+                    ->delete(),
+            );
 
             $counts['crisis_events_retained'] = AiCrisisEvent::query()
                 ->where('student_id', $subjectUserId)

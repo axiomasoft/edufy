@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace AiCore;
 
+use AiCore\Application\Compliance\CrossBorderInteractiveGate;
+use AiCore\Application\Compliance\CrossBorderReport;
+use AiCore\Application\Compliance\DispatchInteractiveTransfer;
+use AiCore\Application\Compliance\InteractiveAdapterCatalog;
+use AiCore\Application\Compliance\RecordRknNotification;
+use AiCore\Application\Compliance\RegisterRecipientAssessment;
 use AiCore\Application\Crisis\EscalateCrisisNotification;
 use AiCore\Application\Crisis\ReportCrisisEvent;
 use AiCore\Application\Crisis\ReviewCrisisEvent;
@@ -32,15 +38,18 @@ use AiCore\Contracts\AtRiskStudentsReader;
 use AiCore\Contracts\AvatarAdapterCatalog;
 use AiCore\Contracts\CrisisDetectionParser;
 use AiCore\Contracts\CrisisReporter;
+use AiCore\Contracts\InteractiveTransferPort;
 use AiCore\Contracts\KnowledgeProfile;
 use AiCore\Contracts\LlmPort;
 use AiCore\Contracts\MeteringPort;
 use AiCore\Contracts\ParentDigestArtifactReader;
 use AiCore\Contracts\TaskConfirmation;
 use AiCore\Contracts\VoiceSessionPort;
+use AiCore\Domain\Compliance\RussianProductionCalendar;
 use AiCore\Domain\Fsm\AiTaskMachine;
 use AiCore\Domain\Models\AiCrisisEvent;
 use AiCore\Domain\Models\AiLessonSummary;
+use AiCore\Domain\Models\AiPrimaryCollection;
 use AiCore\Domain\Models\AiRecommendation;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Models\AiTaskPayload;
@@ -54,6 +63,7 @@ use AiCore\Infrastructure\Agents\CrisisDetectionParserService;
 use AiCore\Infrastructure\Billing\EloquentAgentDefaultStateReader;
 use AiCore\Infrastructure\Billing\EloquentAiTaskCreditScan;
 use AiCore\Infrastructure\Billing\EloquentSlotReservationRepository;
+use AiCore\Infrastructure\Compliance\RecordingInteractiveTransfer;
 use AiCore\Infrastructure\Crisis\CrisisAuditReader;
 use AiCore\Infrastructure\Crisis\CrisisReporterImpl;
 use AiCore\Infrastructure\Crisis\CrisisSlaMetrics;
@@ -69,6 +79,7 @@ use AiCore\Infrastructure\Detectors\PublishedWithoutEntitlementDetector;
 use AiCore\Infrastructure\Detectors\UnconfirmedDomainAttestationDetector;
 use AiCore\Infrastructure\Detectors\WithdrawnSubjectActiveRunDetector;
 use AiCore\Infrastructure\Erasure\AiErasureHandler;
+use AiCore\Infrastructure\Interactive\ConsentCeilingRelay;
 use AiCore\Infrastructure\Interactive\NoAvatarAdapterCatalog;
 use AiCore\Infrastructure\Lifecycle\AiLessonSummaryRetentionPolicy;
 use AiCore\Infrastructure\Lifecycle\AiRecommendationRetentionPolicy;
@@ -77,6 +88,7 @@ use AiCore\Infrastructure\Lifecycle\AiVlmSessionSubjectResolver;
 use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
 use AiCore\Infrastructure\Lifecycle\CrisisRetentionPolicy;
 use AiCore\Infrastructure\Lifecycle\KnowledgeMapRetentionPolicy;
+use AiCore\Infrastructure\Lifecycle\PrimaryCollectionRetentionPolicy;
 use AiCore\Infrastructure\Llm\FakeLlmDriver;
 use AiCore\Infrastructure\Llm\LlmDriverManager;
 use AiCore\Infrastructure\Metering\TaskFieldsMetering;
@@ -89,6 +101,7 @@ use AiCore\Infrastructure\Voice\FakeVoiceSessionDriver;
 use AiCore\Infrastructure\Voice\VoiceDriverManager;
 use AiCore\Policies\CrisisEventPolicy;
 use AiCore\Presentation\Console\CreditSpendReportCommand;
+use AiCore\Presentation\Console\CrossBorderReportCommand;
 use AiCore\Presentation\Console\EnsureAiPartitionsCommand;
 use AiCore\Presentation\Console\EvalTutorCommand;
 use AiCore\Presentation\Console\ReconcileCreditsCommand;
@@ -99,7 +112,9 @@ use BackedEnum;
 use Billing\Contracts\AgentDefaultStateReader;
 use Billing\Contracts\AiTaskCreditScan;
 use Billing\Infrastructure\Gate\SlotReservationRepository;
+use Identity\Contracts\ConsentService;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
@@ -172,10 +187,22 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->scoped(abstract: ReconcileCreditBijection::class, concrete: ReconcileCreditBijection::class);
         $this->app->scoped(abstract: CreditSpendReport::class, concrete: CreditSpendReport::class);
         $this->app->scoped(abstract: AvatarAdapterCatalog::class, concrete: NoAvatarAdapterCatalog::class);
+        $this->app->scoped(abstract: RussianProductionCalendar::class, concrete: RussianProductionCalendar::class);
+        $this->app->scoped(abstract: InteractiveAdapterCatalog::class, concrete: InteractiveAdapterCatalog::class);
+        $this->app->scoped(abstract: RegisterRecipientAssessment::class, concrete: RegisterRecipientAssessment::class);
+        $this->app->scoped(abstract: RecordRknNotification::class, concrete: RecordRknNotification::class);
+        $this->app->scoped(abstract: CrossBorderInteractiveGate::class, concrete: CrossBorderInteractiveGate::class);
+        $this->app->scoped(abstract: CrossBorderReport::class, concrete: CrossBorderReport::class);
+        $this->app->scoped(abstract: DispatchInteractiveTransfer::class, concrete: DispatchInteractiveTransfer::class);
+        $this->app->singleton(abstract: InteractiveTransferPort::class, concrete: RecordingInteractiveTransfer::class);
     }
 
     public function boot(): void
     {
+        $this->app->extend(abstract: ConsentService::class, closure: function (ConsentService $inner, Application $app): ConsentService {
+            return new ConsentCeilingRelay(inner: $inner, app: $app);
+        });
+
         $this->app->make(AgentDefinitions::class)->registerAll();
         $this->app->make(PersonalDataSubjectResolvers::class)->register(new AiVlmSessionSubjectResolver);
 
@@ -234,6 +261,7 @@ final class AiCoreServiceProvider extends ServiceProvider
             EvalTutorCommand::class,
             ReconcileCreditsCommand::class,
             CreditSpendReportCommand::class,
+            CrossBorderReportCommand::class,
         ]);
         $schedule = $this->app->make(Schedule::class);
         $schedule->command('ai:ensure-partitions')->daily();
@@ -257,6 +285,7 @@ final class AiCoreServiceProvider extends ServiceProvider
         $registry->register(model: AiLessonSummary::class, policy: AiLessonSummaryRetentionPolicy::class);
         $registry->register(model: AiTaskPayload::class, policy: AiTaskPayloadRetentionPolicy::class);
         $registry->register(model: AiCrisisEvent::class, policy: CrisisRetentionPolicy::class);
+        $registry->register(model: AiPrimaryCollection::class, policy: PrimaryCollectionRetentionPolicy::class);
         $registry->registerErasure(
             contour: 'ai_personal',
             handler: AiErasureHandler::class,
@@ -266,6 +295,7 @@ final class AiCoreServiceProvider extends ServiceProvider
                 AiLessonSummary::class,
                 AiTaskPayload::class,
                 AiCrisisEvent::class,
+                AiPrimaryCollection::class,
             ],
         );
     }
