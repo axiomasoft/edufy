@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-22
-inputs_sha256: 95c40d16d7d94bbdf5b3e9182c839e9bde57ea921eefd27a568b3d3742206155
+inputs_sha256: b2961661055d25fec4799e0a936e9db6d0eb69a63aebd3713ec1c0c2d3cff7a2
 generated_by: task plan-views status
 -->
 
@@ -30,7 +30,7 @@ generated_by: task plan-views status
 | P12 | W11: контент-движок `cnt_`/`vid_` — схема, регуляторные поля, batch-пайплайн | 6/6 | 🟢 Done |
 | P13 | WD-3 министерский контур `gov_` + WD-5 маркетплейс `mkt_` | 6/10 | 🟠 Done with deviations |
 | P14 | Интерактивный AI-слой: протоколы общения уроков/курсов, real-time tutor, голос, биометрия | 4/8 | 🟠 Done with deviations |
-| P15 | Вторая ревизия канона: свод отложенных долгов волн + сверка «реализация ↔ канон» + закрытие плана | 0/3 | ⬜ Not started |
+| P15 | Вторая ревизия канона: свод отложенных долгов волн + сверка «реализация ↔ канон» + закрытие плана | 1/3 | 🟡 In progress |
 | P16 | Ремонты реализованного объёма после аудита 2026-09-15 | 12/16 | 🟡 In progress |
 | P2 | W1 + WD-1: identity, двухзерновые членства, инвариант-слой первым | 6/6 | 🟢 Done |
 | P3 | W2: расписание `sch_` + материализация сетки | 4/4 | 🟢 Done |
@@ -141,7 +141,7 @@ generated_by: task plan-views status
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P15.1 | Свод шестнадцати долгов класса B: правка нормативного текста канона по якорям | ⬜ Not started | — |
+| P15.1 | Свод шестнадцати долгов класса B: правка нормативного текста канона по якорям | 🟢 Done | 2026-09-22 |
 | P15.2 | Сверка «реализация ↔ канон» по позициям с двойным адресом + реестрам расхождений фаз | ⬜ Not started | — |
 | P15.3 | Свод исходов, финальный гейт сохранности, вердикт готовности плана к архивации | ⬜ Not started | — |
 
@@ -708,6 +708,8 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-22 | grok-4.7/high | plan-run · closed-green · Кэш school_id ограничен connection/schema/table и сбрасывается на DDL и lifecycle. Files и Contingent регистрируют те же узкие исключения. Platform Feature 106 passed, seed 1790096099. |
 | 2026-09-22 | grok-4.7/high | plan-run · in-progress · — |
 | 2026-09-22 | grok-4.7/high | plan-run · closed-green · Шесть Identity methods входят в suite ровно один раз и исполнены общим прогоном: 1629 passed, seed 1790098459. Guideline указывает scripts/test-artisan.php и scripts/run-test-artisan.php. |
+| 2026-09-22 | grok-4.7/high | plan-run · in-progress · — |
+| 2026-09-22 | grok-4.7/high | plan-run · closed-green · 16 = 14 правок + 2 вердикта. Реестр artifacts/P15.1-execution/verification.md, коммит 4738f40. write-site: pre_mutation: allow · pre_final: allow |
 
 ## Owner Gates
 
