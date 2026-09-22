@@ -34,13 +34,13 @@ created: 2026-06-23
 ## Проектные агенты
 
 Преднагружены архитектурными скиллами через нативное поле `skills:` (Claude Code
-≥2.0.43, детерминированный preload). Тюнингованы под edufy: php8.4,
-PHPUnit-native (НЕ Pest), канон access-layer, phpstan отсутствует.
+≥2.0.43, детерминированный preload). Канон access-layer сохраняется. Команду
+запуска задаёт этот guideline, не текст сгенерированной карточки агента.
 
 | Агент | Роль | Когда звать |
 |:--|:--|:--|
 | `edufy-slice-builder` | реализатор среза (route→Action/Repository→DTO→policy), коммитит в текущую ветку, тесты не пишет | на реализацию вертикального среза |
-| `edufy-test-writer` | PHPUnit-тесты по готовому коду, итерирует до зелёного через php8.4 | после реализации среза |
+| `edufy-test-writer` | тесты по готовому коду, итерирует до зелёного через `scripts/test-artisan.php` | после реализации среза |
 | `edufy-reviewer` | read-only ревью с упором на слой доступа + корректность/авторизация | после каждой единицы реализации |
 
 Плагин swissknifeman даёт ещё `Explore` (read-only исследование), `Plan`
@@ -95,15 +95,26 @@ args = {
 
 `.claude/hooks/review-gate.sh` гоняет лёгкую проверку на завершении субагента.
 Режим в `.claude/review-gate.env.ini`: `off | warn | strict` (по умолчанию
-**warn** — advisory, не блокирует). Дефолтная проверка — `pint --test` (phpstan в
-edufy не установлен). `strict` блокирует завершение (exit 2) до починки.
-Это deterministic-страховка поверх агента-ревьюера, не замена ему.
+**warn** — advisory, не блокирует). Дефолтная проверка — `pint --test`.
+PHPStan установлен отдельно (`vendor/bin/phpstan`, larastan) и гоняется по
+изменённым рабочим путям; он не заменяет review-gate. `strict` блокирует
+завершение (exit 2) до починки. Это deterministic-страховка поверх
+агента-ревьюера, не замена ему.
 
 ## Жёсткие гейты edufy (для агентов и workflow)
 
-- Тесты/artisan — только `php8.4` (host php8.5 без pgsql), не bare `php`.
+- Тесты — `docker compose exec -T app php scripts/test-artisan.php`.
+  DDL и `migrate:status` — `docker compose exec -T app php scripts/run-test-artisan.php`.
+  То же через Makefile: `make test-preflight`, затем `make test` или `make test-artisan`.
+- Версию PHP не угадывать. Подтверждать `docker compose exec -T app php -v` и
+  `docker compose exec -T app composer check-platform-reqs`. Platform в
+  `composer.lock` — `php: ^8.4`. Хостовый бинарь не является входом suite.
+- Стек — Pest (`pestphp/pest`) поверх PHPUnit. `Modules/Identity/tests/Feature`
+  входит в suite `Feature` ровно один раз, тем же каталогом `Modules/*/tests`,
+  что и остальные модульные тесты.
+- PHPStan установлен. Новая схема — новой миграцией; исторические миграции не переписывать.
+- CI этим руководством не вводится и не является локальным входом.
 - `.env` залочен хуком — не читать/не править; тестовая БД `edufy_test` уже есть.
-- PHPUnit-native, НЕ Pest. Миграции не добавлять (схема полная). phpstan нет.
 - Канон access-layer: тонкий контроллер → Action (запись) / Repository (чтение) →
   DTO/Resource; мутации под `DB::transaction()`; авторизация через policy/gate.
 - НЕ push, НЕ PR-merge, НЕ release. Каждый прогон — на своей ветке.
@@ -113,6 +124,6 @@ edufy не установлен). `strict` блокирует завершени
 - [ ] Порог субагентов проверен (крупная задача), иначе делал напрямую.
 - [ ] Исследование — Explore-агентам; архитектурный код — сам.
 - [ ] Прогон на ОДНОЙ ветке; хард-кап задан и переживает resume.
-- [ ] Каждая единица прошла `edufy-reviewer`; тесты зелёные через php8.4.
+- [ ] Каждая единица прошла `edufy-reviewer`; тесты зелёные через `scripts/test-artisan.php`.
 - [ ] Параллель только по независимым файлам (иначе worktree/последовательно).
 - [ ] Находки ревью исправлены точечно, без перегенерации с нуля.

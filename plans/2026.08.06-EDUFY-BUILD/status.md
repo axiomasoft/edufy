@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-22
-inputs_sha256: 505d9aec9ecbd5dee8d053ae9c8a6a8fbdd9f2cc63a48bcf88d59d7098b33982
+inputs_sha256: 95c40d16d7d94bbdf5b3e9182c839e9bde57ea921eefd27a568b3d3742206155
 generated_by: task plan-views status
 -->
 
@@ -28,10 +28,10 @@ generated_by: task plan-views status
 | P10 | W5/W6/W9: мессенджер на Chatom, соцсеть на SocKit, модерация, витрина, read-models | 9/9 | 🟢 Done |
 | P11 | W10: база знаний `kb_` с наследованием | 6/6 | 🟢 Done |
 | P12 | W11: контент-движок `cnt_`/`vid_` — схема, регуляторные поля, batch-пайплайн | 6/6 | 🟢 Done |
-| P13 | WD-3 министерский контур `gov_` + WD-5 маркетплейс `mkt_` | 5/10 | 🟡 In progress |
+| P13 | WD-3 министерский контур `gov_` + WD-5 маркетплейс `mkt_` | 6/10 | 🟠 Done with deviations |
 | P14 | Интерактивный AI-слой: протоколы общения уроков/курсов, real-time tutor, голос, биометрия | 4/8 | 🟠 Done with deviations |
 | P15 | Вторая ревизия канона: свод отложенных долгов волн + сверка «реализация ↔ канон» + закрытие плана | 0/3 | ⬜ Not started |
-| P16 | Ремонты реализованного объёма после аудита 2026-09-15 | 10/16 | 🟡 In progress |
+| P16 | Ремонты реализованного объёма после аудита 2026-09-15 | 12/16 | 🟡 In progress |
 | P2 | W1 + WD-1: identity, двухзерновые членства, инвариант-слой первым | 6/6 | 🟢 Done |
 | P3 | W2: расписание `sch_` + материализация сетки | 4/4 | 🟢 Done |
 | P4 | W3: журнал/ДЗ-поток `jrn_` | 6/6 | 🟢 Done |
@@ -39,7 +39,7 @@ generated_by: task plan-views status
 | P6 | Координаторы переходов (FSM-02/04/05/07/08/09/10) + верификация учителя FSM-20 | 7/7 | 🟢 Done |
 | P7 | WD-2: секции first-class `org_club*` + FSM-06 | 5/5 | 🟢 Done |
 | P8 | W7: AI-ядро — реестр агентов, `ai_tasks` lifecycle, `homework_check` | 6/7 | 🟠 Done with deviations |
-| P9 | W8: биллинг AI-кредитов — ledger, резервация, реконсиляция | 6/7 | 🟡 In progress |
+| P9 | W8: биллинг AI-кредитов — ledger, резервация, реконсиляция | 7/7 | 🟢 Done |
 
 ## Phase P0
 
@@ -122,7 +122,7 @@ generated_by: task plan-views status
 | P13.7 | Верификация автора (машина класса FSM-20) и премодерация FSM-03 через `PrescreenPort` | 🟠 Done with deviations | 2026-09-21 |
 | P13.8 | Покупка и деньги автора: guard родства, леджер по механике P9.2, комиссия, носители 289-ФЗ | 🟠 Done with deviations | 2026-09-21 |
 | P13.9 | Live-сессии: guard санкций автора, обязательная запись с собственным retention, консент, состав участников | 🟢 Done | 2026-09-22 |
-| P13.10 | Инвариантный слой WD-5 (97–102) + retention/erasure контура `mkt_` + сквозной приёмочный сценарий | ⬜ Not started | — |
+| P13.10 | Инвариантный слой WD-5 (97–102) + retention/erasure контура `mkt_` + сквозной приёмочный сценарий | 🟢 Done | 2026-09-22 |
 
 ## Phase P14
 
@@ -162,8 +162,8 @@ generated_by: task plan-views status
 | P16.11 | Один владелец ParentLink/Consent | 🟢 Done | 2026-09-22 |
 | P16.12 | Contracts-only и устранение реальных обходов tenant | ⬜ Not started | — |
 | P16.13 | Типы и форматирование: устранение диагностик в их владельцах | ⬜ Not started | — |
-| P16.14 | SQL guard: ограниченный кэш metadata и owner-регистрация | ⬜ Not started | — |
-| P16.15 | Полный test discovery и актуальные инструкции исполнения | ⬜ Not started | — |
+| P16.14 | SQL guard: ограниченный кэш metadata и owner-регистрация | 🟢 Done | 2026-09-22 |
+| P16.15 | Полный test discovery и актуальные инструкции исполнения | 🟢 Done | 2026-09-22 |
 | P16.16 | Свод доказательств устранения 26 находок | ⬜ Not started | — |
 
 ## Phase P2
@@ -252,7 +252,7 @@ generated_by: task plan-views status
 | P9.4 | Гранты и entitlement: reset/rollover/expiry, plan-change, `EntitlementPort` | 🟢 Done | 2026-09-22 |
 | P9.5 | Платёжный контур: FSM инвойса/платежа, inbox вебхуков, `purchase`/`refund`, авто-докупка | 🟢 Done | 2026-09-20 |
 | P9.6 | Реконсиляция по хвосту (A/B), отчёт расхода, bill-shock guardrails | 🟢 Done | 2026-09-22 |
-| P9.7 | Инвариантный слой денег (13 номеров + 2 безномерных) + retention/erasure контура `bil_` | ⬜ Not started | — |
+| P9.7 | Инвариантный слой денег (13 номеров + 2 безномерных) + retention/erasure контура `bil_` | 🟢 Done | 2026-09-22 |
 
 ## 6. Update Log
 
@@ -699,6 +699,15 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-22 | grok-4.7/high | plan-run · in-progress · — |
 | 2026-09-22 | grok-4.7/high | plan-run · closed-green · P9.6 GREEN. A: хвост без починки. B: одно досписание и adjustment с comment. Уравнение C снято: feature_usages нет (H-2/D109), T-5 не выполнен. Evidence: artifacts/P9.6-execution/verification.md.
 write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-22 | grok-4.7/high | plan-run · in-progress · — |
+| 2026-09-22 | grok-4.7/high | plan-run · closed-green · 15 правил: 15 с механизмом реестра P0.11, 0 эскалировано. P0.13/OQ-22 без нормы: retain структурный, не 402-ФЗ. C снято H-2. BillingInvariants 48 seed 1790089952. |
+| 2026-09-22 | grok-4.7/high | plan-close · closed-green · P9 phase close: 7/7 items GREEN. P9.7 закрыл инвариантный слой. P0.13/OQ-22 без нормы хранения: retain структурный. |
+| 2026-09-22 | grok-4.7/high | plan-run · in-progress · — |
+| 2026-09-22 | grok-4.7/high | plan-run · closed-green · Инварианты 97–102 с негатив-ритуалами. Erasure: запись sole-student снимается, общая запись остаётся, покупка анонимизируется, ledger retain. P0.13/OQ-22 без нормы. Feature 1522 seed 1790091740. |
+| 2026-09-22 | grok-4.7/high | plan-run · in-progress · — |
+| 2026-09-22 | grok-4.7/high | plan-run · closed-green · Кэш school_id ограничен connection/schema/table и сбрасывается на DDL и lifecycle. Files и Contingent регистрируют те же узкие исключения. Platform Feature 106 passed, seed 1790096099. |
+| 2026-09-22 | grok-4.7/high | plan-run · in-progress · — |
+| 2026-09-22 | grok-4.7/high | plan-run · closed-green · Шесть Identity methods входят в suite ровно один раз и исполнены общим прогоном: 1629 passed, seed 1790098459. Guideline указывает scripts/test-artisan.php и scripts/run-test-artisan.php. |
 
 ## Owner Gates
 
