@@ -62,6 +62,7 @@ use AiCore\Infrastructure\Erasure\AiErasureHandler;
 use AiCore\Infrastructure\Lifecycle\AiLessonSummaryRetentionPolicy;
 use AiCore\Infrastructure\Lifecycle\AiRecommendationRetentionPolicy;
 use AiCore\Infrastructure\Lifecycle\AiTaskPayloadRetentionPolicy;
+use AiCore\Infrastructure\Lifecycle\AiVlmSessionSubjectResolver;
 use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
 use AiCore\Infrastructure\Lifecycle\CrisisRetentionPolicy;
 use AiCore\Infrastructure\Lifecycle\KnowledgeMapRetentionPolicy;
@@ -87,6 +88,7 @@ use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Platform\Contracts\DataLifecycleRegistry;
+use Platform\Contracts\PersonalDataSubjectResolvers;
 use Platform\Contracts\StateMachinePort;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
@@ -150,6 +152,7 @@ final class AiCoreServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->app->make(AgentDefinitions::class)->registerAll();
+        $this->app->make(PersonalDataSubjectResolvers::class)->register(new AiVlmSessionSubjectResolver);
 
         $machines = $this->app->make(StateMachinePort::class);
         $taskMachine = $this->app->make(AiTaskMachine::class);

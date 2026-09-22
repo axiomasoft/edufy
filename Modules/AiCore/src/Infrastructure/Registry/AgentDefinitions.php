@@ -9,6 +9,7 @@ use AiCore\Contracts\AgentRegistry;
 use AiCore\Contracts\Enums\AgentAutonomy;
 use AiCore\Contracts\Enums\AgentContour;
 use AiCore\Contracts\Enums\AgentSideEffect;
+use AiCore\Domain\Agents\Definitions\TutorRealtimeMediaAgent;
 use AiCore\Domain\Enums\AgentCode;
 
 final readonly class AgentDefinitions
@@ -126,6 +127,7 @@ final readonly class AgentDefinitions
                 description: 'Подсказки в сессии репетиторства с consent-gate.',
                 defaultEnabled: true,
             ),
+            TutorRealtimeMediaAgent::definition(),
             new AgentDefinition(
                 code: AgentCode::SchoolCopilot->value,
                 autonomyFloor: AgentAutonomy::Assist,

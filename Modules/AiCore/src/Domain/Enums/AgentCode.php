@@ -13,6 +13,7 @@ enum AgentCode: string
     case Moderation = 'moderation';
     case Crisis = 'crisis';
     case Tutor = 'tutor';
+    case TutorRealtimeMedia = 'tutor_realtime_media';
     case SchoolCopilot = 'school_copilot';
     case ContentScriptWriter = 'content_script_writer';
     case ContentVideoGen = 'content_video_gen';

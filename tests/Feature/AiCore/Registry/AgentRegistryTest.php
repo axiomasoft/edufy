@@ -28,8 +28,8 @@ beforeEach(function (): void {
     $this->seed(SchoolOrgScopeLevelsSeeder::class);
 });
 
-it('registers thirteen canonical agents at bootstrap', function (): void {
-    expect(app(AgentRegistry::class)->all())->toHaveCount(13);
+it('registers fourteen canonical agents at bootstrap', function (): void {
+    expect(app(AgentRegistry::class)->all())->toHaveCount(14);
 });
 
 it('seeds ai_agents idempotently from the registry', function (): void {
@@ -38,7 +38,7 @@ it('seeds ai_agents idempotently from the registry', function (): void {
 
     $this->seed(AiAgentsSeeder::class);
 
-    expect(AiAgent::query()->count())->toBe(13)
+    expect(AiAgent::query()->count())->toBe(14)
         ->and(AiAgent::query()->orderBy('code')->get(['code', 'name', 'autonomy', 'default_enabled', 'credit_price', 'is_active'])->toArray())
         ->toBe($firstSnapshot);
 });

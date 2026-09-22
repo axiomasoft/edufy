@@ -31,6 +31,7 @@ use Platform\Contracts\PersonalData;
  * @property string|null $source_id
  * @property string|null $source_ref
  * @property string|null $ai_task_id
+ * @property string|null $ai_session_id
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  */

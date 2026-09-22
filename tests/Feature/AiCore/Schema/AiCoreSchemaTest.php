@@ -57,7 +57,7 @@ it('creates the seven AiCore wave tables with their database constraints', funct
     expect($constraints)->toHaveCount(5);
     expect(Schema::hasColumn('ai_tasks', 'input'))->toBeFalse();
     expect(Schema::hasColumn('ai_tasks', 'output'))->toBeFalse();
-    expect(Schema::hasColumn('ai_crisis_events', 'ai_session_id'))->toBeFalse();
+    expect(Schema::hasColumn('ai_crisis_events', 'ai_session_id'))->toBeTrue();
     expect(Schema::hasColumn('ai_crisis_events', 'source_type'))->toBeTrue();
     expect(Schema::hasColumn('ai_crisis_events', 'source_id'))->toBeTrue();
     expect(Schema::hasColumn('ai_crisis_events', 'source_ref'))->toBeTrue();
