@@ -34,7 +34,7 @@ afterEach(function (): void {
     app(TenantContext::class)->clear();
 });
 
-describe('AiCore credit bijection reconciliation', function (): void {
+describe('AiCoreReconciliation credit bijection', function (): void {
     it('backfills a completed task without credit_entry_id exactly once', function (): void {
         $school = School::factory()->create();
         $account = app(TenantContext::class)->runPlatform(

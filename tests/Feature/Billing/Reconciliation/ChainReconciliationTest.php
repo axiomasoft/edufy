@@ -2,16 +2,23 @@
 
 declare(strict_types=1);
 
+use AiCore\Application\Reconciliation\CreditSpendReport;
+use Billing\Application\Gate\ReserveCredits;
 use Billing\Application\Ledger\WriteCheckpoints;
 use Billing\Application\Reconciliation\ReconcileChain;
+use Billing\Application\Topup\AutoTopupGuard;
 use Billing\Contracts\CreditLedger;
 use Billing\Domain\Models\CreditEntry;
+use Billing\Infrastructure\Detectors\EquationCWaiverDetector;
+use Billing\Infrastructure\Metrics\BillingMetrics;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use Platform\Contracts\SettingsPort;
 use Platform\Contracts\TenantContext;
 use Platform\Domain\Models\AuditLog;
 use Platform\Domain\Models\DomainEventOutbox;
@@ -28,7 +35,7 @@ afterEach(function (): void {
     app(TenantContext::class)->clear();
 });
 
-describe('Billing chain reconciliation', function (): void {
+describe('BillingReconciliation chain', function (): void {
     it('detects an artificial chain break and records an incident without mutating the ledger', function (): void {
         $account = ledgerAccount(balance: '0.0000');
 
@@ -174,5 +181,96 @@ describe('Billing chain reconciliation', function (): void {
             CarbonImmutable::setTestNow();
             Carbon::setTestNow();
         }
+    });
+
+    it('measures and publishes only the checkpoint tail on a 100000-row history', function (): void {
+        $account = ledgerAccount(balance: '100000.0000');
+
+        app(TenantContext::class)->runPlatform(function () use ($account): void {
+            DB::statement(
+                <<<'SQL'
+                INSERT INTO bil_credit_entries (
+                    id, account_id, prev_entry_id, seq, delta, balance_after, entry_type, comment, created_at
+                )
+                SELECT id, CAST(? AS uuid), prev_id, seq, 1.0000, seq::numeric(14, 4), 'adjustment', 'history fixture', now()
+                FROM (
+                    SELECT id, lag(id) OVER (ORDER BY seq) AS prev_id, seq
+                    FROM (
+                        SELECT gen_random_uuid() AS id, g AS seq
+                        FROM generate_series(1, 100000) AS g
+                    ) AS ids
+                ) AS linked
+                SQL,
+                [$account->id],
+            );
+
+            app(WriteCheckpoints::class)->writeForAccount(
+                accountId: $account->id,
+                asOf: now()->toDateTimeImmutable(),
+                windowStart: now()->subDay()->toDateTimeImmutable(),
+            );
+
+            $ledger = app(CreditLedger::class);
+            $ledger->consume(
+                accountId: $account->id,
+                amount: '0.1000',
+                referenceType: 'probe',
+                referenceId: (string) Str::uuid7(),
+            );
+            $ledger->consume(
+                accountId: $account->id,
+                amount: '0.1000',
+                referenceType: 'probe',
+                referenceId: (string) Str::uuid7(),
+            );
+
+            $result = app(ReconcileChain::class)->execute();
+
+            expect($result['tail_rows_read'])->toBe(2)
+                ->and($result['tail_rows_read'])->toBeLessThan(1000)
+                ->and($result['chain_breaks'])->toBe(0)
+                ->and($result['replay_cost_rows'])->toBeNull()
+                ->and(CreditEntry::query()->where('account_id', $account->id)->count())->toBe(100002)
+                ->and(app(BillingMetrics::class)->dailyTailRowsRead())->toBe(2);
+        });
+    });
+
+    it('names the full-replay row cost when the manual flag is set', function (): void {
+        $account = ledgerAccount(balance: '0.0000');
+
+        app(TenantContext::class)->runPlatform(function () use ($account): void {
+            app(CreditLedger::class)->grant(accountId: $account->id, amount: '4.0000', periodKey: '2026-09');
+
+            $result = app(ReconcileChain::class)->execute(fullReplay: true);
+
+            expect($result['full_replay'])->toBeTrue()
+                ->and($result['replay_cost_rows'])->toBe($result['tail_rows_read'])
+                ->and($result['replay_cost_rows'])->toBeGreaterThan(0);
+        });
+    });
+
+    it('keeps the inherited bill-shock guardrails and waives equation C', function (): void {
+        app(TenantContext::class)->runPlatform(function (): void {
+            $buffer = app(SettingsPort::class)->resolve(key: 'billing.overdraft_buffer_credits');
+
+            expect(bccomp((string) $buffer, '0', 4))->toBe(0)
+                ->and(class_exists(ReserveCredits::class))->toBeTrue()
+                ->and(class_exists(AutoTopupGuard::class))->toBeTrue()
+                ->and(class_exists(CreditSpendReport::class))->toBeTrue()
+                ->and(app(EquationCWaiverDetector::class)->deviationIds())->toBe(['H-2:equation_c_waived']);
+
+            $unitPriceHits = [];
+            foreach (File::allFiles(base_path('Modules/Billing/src')) as $file) {
+                if ($file->getExtension() !== 'php') {
+                    continue;
+                }
+
+                if (str_contains(File::get($file->getPathname()), 'unit_price')) {
+                    $unitPriceHits[] = $file->getRelativePathname();
+                }
+            }
+
+            expect($unitPriceHits)->toBe([]);
+        });
     });
 });

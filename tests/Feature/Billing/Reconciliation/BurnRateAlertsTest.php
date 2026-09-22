@@ -24,7 +24,7 @@ afterEach(function (): void {
     app(TenantContext::class)->clear();
 });
 
-describe('Billing burn-rate alerts', function (): void {
+describe('BillingReconciliation burn-rate alerts', function (): void {
     it('fires each burn threshold once per period', function (): void {
         $account = ledgerAccount(balance: '0.0000');
         $periodKey = now()->format('Y-m');

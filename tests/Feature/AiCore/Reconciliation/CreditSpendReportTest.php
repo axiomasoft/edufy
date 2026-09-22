@@ -25,7 +25,7 @@ afterEach(function (): void {
     app(TenantContext::class)->clear();
 });
 
-describe('AiCore credit spend report', function (): void {
+describe('AiCoreReconciliation credit spend report', function (): void {
     it('aggregates spend by agent and matches total consume', function (): void {
         $account = ledgerAccount(balance: '0.0000');
         $taskMorph = (new AiTask)->getMorphClass();

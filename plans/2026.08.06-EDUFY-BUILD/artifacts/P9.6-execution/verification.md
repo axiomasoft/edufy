@@ -1,52 +1,31 @@
 # P9.6 execution verification
 
-**Item:** P9.6 — Reconciliation tail (A/B), spend report, bill-shock guardrails  
-**Date:** 2026-09-18  
-**Mechanism:** Equation A (`billing:reconcile:chain`) validates ledger chain from checkpoint tail only — breaks create SEV incidents via audit + `billing.chain.break` (no ledger repair, inv. 53). Equation B (`ai:reconcile:credits`) in AiCore scans per-school completed tasks and orphan consumes; repairs via `CreditLedger::consume` or compensating `adjustment` with comment. Burn-rate (75/90/100) and low-balance alerts fire post-`consume` with cache idempotency; all billing alerts route through P5.3 registry. Spend report aggregates `ai_tasks` × ledger consume by `agent_code`/`student_id`/`initiated_by`.
+**Item:** P9.6 — реконсиляция по хвосту (A/B), отчёт расхода, bill-shock guardrails
+**Date:** 2026-09-22
+**Executor:** grok-4.7 / frontier/high. Требуемый маршрут implementation/high; фактический frontier/high — overshoot. Аргументы процесса `cursor-agent` не содержат `--model`/`--workspace`/`task:` (`ROUTE_LAUNCH_UNAVAILABLE`). Живая сессия — grok-4.7, thread `71e0c83c-a5db-44aa-b543-556819e01533`.
+**DB:** `edufy_test`
+**P16.7:** GREEN. Уравнение C не реализуется: третьего учёта `feature_usages` нет (D109/H-2). Расхождение с DP-07 §2.5 и тестом T-5 записано здесь и в Completion Notes. `EquationCWaiverDetector` возвращает `H-2:equation_c_waived`.
 
 ## Commands
 
 | Command | Result |
 |:--|:--|
-| `make test-preflight` | OK |
-| `make test ARGS="tests/Feature/Billing/Reconciliation tests/Feature/AiCore/Reconciliation"` | 11 passed |
-| `make test ARGS="tests/Arch/BillingAiCoreBoundaryTest.php"` | 1 passed |
-| `bash scripts/check-carry-forward.sh` | GREEN |
+| `make test-preflight` | DB_OK, контейнер `edufy_pgsql` healthy |
+| `make test ARGS="--testsuite=Feature --filter=BillingReconciliation"` | **10 passed** (39 assertions), seed `1790088965`, exit 0 |
+| `make test ARGS="--testsuite=Feature --filter=AiCoreReconciliation"` | **4 passed** (14 assertions), seed `1790088826`, exit 0 |
+| `make test ARGS="--testsuite=Arch"` | **74 passed** (1326 assertions), seed `1790088836`, exit 0; `BillingAiCoreBoundaryTest` зелёный |
+| `bash scripts/check-carry-forward.sh` | **GREEN**, MISSING 0 |
 
-## Deliverables
+## Acceptance
 
-| # | Artifact | Notes |
-|:--|:--|:--|
-| 1 | `Application/Reconciliation/{ReconcileChain,ChainBreakIncident}.php` | Tail-only by `last_seq`; `--full` for explicit replay |
-| 2 | `Application/Alerts/{BurnRateAlerts,LowBalanceAlerts}.php` | Wired from `AppendEntry` after consume / balance check |
-| 3 | `Infrastructure/Metrics/BillingMetrics.php` | Chain breaks, tail rows, checkpoint age, bijection repairs |
-| 4 | `AiCore/Application/Reconciliation/{ReconcileCreditBijection,CreditSpendReport}.php` | D112: AiCore owns `ai_tasks`; reads ledger via contracts/allowlisted tables only |
-| 5 | Console commands + scheduled jobs | `billing:reconcile:chain` (02:30), `ai:reconcile:credits` (03:00), `ai:credits:spend-report` |
-| 6 | Event registry + routing | `billing.balance.low`, `billing.chain.break`, `billing.burn.threshold`, `aicore.credit.bijection_repair` → `notify.route_event` |
-| 7 | `tests/Feature/Billing/Reconciliation/**` + `tests/Feature/AiCore/Reconciliation/**` | 11 tests / 36 assertions |
-| 8 | `tests/Arch/BillingAiCoreBoundaryTest.php` | Billing must not import AiCore models |
+1. Искусственный разрыв цепочки найден, инцидент `billing.chain.break` и audit `billing.reconcile.chain_break` созданы, число строк ledger не изменилось.
+2. `completed`-прогон без `credit_entry_id` досписан один раз; повтор `ai:reconcile:credits` не создаёт вторую проводку.
+3. `consume`-сирота даёт `adjustment` с непустым `comment`.
+4. На счёте с 100000 проводок и свежим чекпоинтом сверка читает и публикует 2 строки хвоста (`dailyTailRowsRead=2`), это меньше порога 1000.
+5. Burn-алерты 75/90/100 уходят по одному разу; повторный consume не дублирует. Low-balance — один раз до восстановления.
+6. `Modules/Billing` не импортирует модели `AiCore`.
+7. Отчёт «куда ушли кредиты» за период сходится с Σ|consume| (`5.0000`).
+8. Полный реплей только с флагом; `replay_cost_rows` называет число прочитанных строк. Счёт без чекпоинта назван в отчёте и не реплеится молча.
+9. Наследные guardrails на месте: `billing.overdraft_buffer_credits=0` и `ReserveCredits`, структурный анти-overage (`unit_price` отсутствует в Billing), `AutoTopupGuard`, отчёт расхода в AiCore.
 
-## Test coverage (plan cases a–g)
-
-| Case | Covered by |
-|:--|:--|
-| (a) artificial chain break detected, incident, ledger unchanged | `ChainReconciliationTest` |
-| (b) completed task without entry backfilled once | `CreditBijectionTest` |
-| (c) orphan consume → adjustment with comment | `CreditBijectionTest` |
-| (d) tail row count published (not full history) | `ChainReconciliationTest` |
-| (e) burn 75/90/100 once each | `BurnRateAlertsTest` |
-| (f) Billing does not import AiCore models | `BillingAiCoreBoundaryTest` (+ `ResolveEntitlement` uses `DB::table`) |
-| (g) spend report Σ matches consume | `CreditSpendReportTest` |
-
-## Known deviations
-
-| Topic | Note |
-|:--|:--|
-| Equation C / T-5 | **Not implemented** — `feature_usages` removed with D109/H-2; two-account reconciliation only |
-| Tail boundary | Uses `last_seq` offset (not `created_at`) — aligns with checkpoint writer semantics |
-| Guardrails 3–5 | Verified present: P9.3 hard-stop gate, P9.4 structural anti-overage, P9.5 auto-topup guard (not post-consume wired) |
-| Auto-topup post-consume | `RunAutoTopup` service exists; async trigger after consume deferred (P9.5 scope) |
-
-## Next
-
-**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P9.7
+Алерты идут событиями реестра P5.3, категория `billing`: `billing.chain.break`, `billing.burn.threshold`, `billing.balance.low`, `aicore.credit.bijection_repair`. Повтор джоба не шлёт второй инцидент.

@@ -30,7 +30,8 @@ final readonly class ReconcileChain
      *     tail_rows_read:int,
      *     chain_breaks:int,
      *     accounts_without_checkpoint:list<string>,
-     *     full_replay:bool
+     *     full_replay:bool,
+     *     replay_cost_rows:?int
      * }
      */
     public function execute(bool $fullReplay = false): array
@@ -67,6 +68,7 @@ final readonly class ReconcileChain
             'chain_breaks' => $chainBreaks,
             'accounts_without_checkpoint' => $accountsWithoutCheckpoint,
             'full_replay' => $fullReplay,
+            'replay_cost_rows' => $fullReplay ? $tailRowsRead : null,
         ];
     }
 

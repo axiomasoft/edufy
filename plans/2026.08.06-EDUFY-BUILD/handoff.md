@@ -1,6 +1,6 @@
-# HANDOFF — 2026-09-22 — after P9.4
+# HANDOFF — 2026-09-22 — after P9.6
 
-**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P9.6
+**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P9.7
 
 | Параметр | Значение |
 |:--|:--|
@@ -11,19 +11,19 @@
 | Capabilities | repository skills, filesystem read/write, git |
 | Context | continue-root |
 | Executor | recommendation only |
-| D251 row | P9.6 |
-| Суть | P9.6 — реконсиляция хвоста A/B, отчёт расхода и bill-shock guardrails. P9.5 уже закрыт. P9.7 ждёт слой инвариантов после сверки. |
+| D251 row | P9.7 |
+| Суть | P9.7 — инвариантный слой денег и retention/erasure контура `bil_`. P9.6 уже закрыт. Уравнение C снято явной записью H-2. |
 
 ```session-continuity-decision/v1
-{"outcome":"continue-root","reason":"authorized-scope-complete","evidence":["artifacts/P9.4-execution/verification.md","phases/P9/P9.4.state.md","lifecycle:scope-complete","checkpoint:p9.4-20260922"],"runnable":true,"schema_version":"session-continuity-decision/v1"}
+{"outcome":"continue-root","reason":"authorized-scope-complete","evidence":["artifacts/P9.6-execution/verification.md","phases/P9/P9.6.state.md","lifecycle:scope-complete","checkpoint:p9.6-20260922"],"runnable":true,"schema_version":"session-continuity-decision/v1"}
 ```
 
-**Done:** P9.4 grant reset, rollover, plan-change, and EntitlementPort on `bil_entitlements`. BillingGrants 9 passed, seed 1790085774. Carry-forward GREEN. Purchased-credit FIFO stays a named gate when `billing.purchased_expiry_months > 0`.
+**Done:** P9.6 tail reconciliation for equations A and B, spend report, and burn/low-balance alerts. BillingReconciliation 10 passed, seed 1790088965. AiCoreReconciliation 4 passed, seed 1790088826. Arch 74 passed, seed 1790088836. Carry-forward GREEN. Equation C is waived: `feature_usages` is absent (H-2/D109), so T-5 is not executed.
 
-**Remaining:** P9.6 and P9.7 are not started. P9 stays open. P14 stays open because P14.1–P14.4 are Done with deviations. P15.1 is not bundle-ready. This Next is a recommendation and does not authorize execution.
+**Remaining:** P9.7 is not started. P9 stays open. This Next is a recommendation and does not authorize execution.
 
-**Sources of truth:** `phases/P9/P9.4.md`; `artifacts/P9.4-execution/verification.md`; `journal.jsonl`; `phases/P9/P9.4.state.md`.
+**Sources of truth:** `phases/P9/P9.6.md`; `artifacts/P9.6-execution/verification.md`; `journal.jsonl`; `phases/P9/P9.6.state.md`.
 
 **Open risks:** Cursor route evidence is the live grok-4.7 session. Process argv has no `--model` pin (`ROUTE_LAUNCH_UNAVAILABLE`). Actual frontier/high overshoots the required implementation/high.
 
-**Next-form rule:** requested scope P9.4 is complete; P9.6 is a recommendation only and requires a new explicit owner request.
+**Next-form rule:** requested scope P9.6 is complete; P9.7 is a recommendation only and requires a new explicit owner request.

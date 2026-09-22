@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-22
-inputs_sha256: 1233c54e6edb9031c13a3b763297a40fc5b55c59db992001ec524560485ef00e
+inputs_sha256: 505d9aec9ecbd5dee8d053ae9c8a6a8fbdd9f2cc63a48bcf88d59d7098b33982
 generated_by: task plan-views status
 -->
 
@@ -39,7 +39,7 @@ generated_by: task plan-views status
 | P6 | Координаторы переходов (FSM-02/04/05/07/08/09/10) + верификация учителя FSM-20 | 7/7 | 🟢 Done |
 | P7 | WD-2: секции first-class `org_club*` + FSM-06 | 5/5 | 🟢 Done |
 | P8 | W7: AI-ядро — реестр агентов, `ai_tasks` lifecycle, `homework_check` | 6/7 | 🟠 Done with deviations |
-| P9 | W8: биллинг AI-кредитов — ledger, резервация, реконсиляция | 5/7 | 🟡 In progress |
+| P9 | W8: биллинг AI-кредитов — ledger, резервация, реконсиляция | 6/7 | 🟡 In progress |
 
 ## Phase P0
 
@@ -251,7 +251,7 @@ generated_by: task plan-views status
 | P9.3 | Балансовый гейт инв. 48: `CreditGate`, истечение резервации и эскалация, снятие релизного гейта | 🟢 Done | 2026-09-20 |
 | P9.4 | Гранты и entitlement: reset/rollover/expiry, plan-change, `EntitlementPort` | 🟢 Done | 2026-09-22 |
 | P9.5 | Платёжный контур: FSM инвойса/платежа, inbox вебхуков, `purchase`/`refund`, авто-докупка | 🟢 Done | 2026-09-20 |
-| P9.6 | Реконсиляция по хвосту (A/B), отчёт расхода, bill-shock guardrails | ⬜ Not started | — |
+| P9.6 | Реконсиляция по хвосту (A/B), отчёт расхода, bill-shock guardrails | 🟢 Done | 2026-09-22 |
 | P9.7 | Инвариантный слой денег (13 номеров + 2 безномерных) + retention/erasure контура `bil_` | ⬜ Not started | — |
 
 ## 6. Update Log
@@ -696,6 +696,9 @@ write-site: pre_mutation: allow · pre_final: allow |
 write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-22 | grok-4.7/high | plan-run · in-progress · — |
 | 2026-09-22 | grok-4.7/high | plan-run · closed-green · P9.4 GREEN. BillingGrants 9 passed seed 1790085774; carry-forward GREEN. write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-22 | grok-4.7/high | plan-run · in-progress · — |
+| 2026-09-22 | grok-4.7/high | plan-run · closed-green · P9.6 GREEN. A: хвост без починки. B: одно досписание и adjustment с comment. Уравнение C снято: feature_usages нет (H-2/D109), T-5 не выполнен. Evidence: artifacts/P9.6-execution/verification.md.
+write-site: pre_mutation: allow · pre_final: allow |
 
 ## Owner Gates
 
