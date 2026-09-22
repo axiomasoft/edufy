@@ -2,8 +2,8 @@
 projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
-through: 2026-09-20
-inputs_sha256: 2f27b992bfc91ebcdcd73da1dd89af0fcb2c938a8a9e76d7cc3aa80b5e3fa08b
+through: 2026-09-22
+inputs_sha256: 4cdf1289b7c90d49d6cf6ade9260ab40bc565461b8adab69a7575b9e15e5489f
 generated_by: task plan-views status
 -->
 
@@ -17,7 +17,7 @@ generated_by: task plan-views status
 |:--|:--|
 | Version | 0.18.0 |
 | Status | 🟡 In progress |
-| Last Updated | 2026-09-20 |
+| Last Updated | 2026-09-22 |
 
 ## 4. Phase Index & Status Board
 
@@ -27,19 +27,19 @@ generated_by: task plan-views status
 | P1 | Greenfield-снос legacy + модульный скелет `Modules/<Name>` + enforcement | 4/6 | 🟠 Done with deviations |
 | P10 | W5/W6/W9: мессенджер на Chatom, соцсеть на SocKit, модерация, витрина, read-models | 9/9 | 🟢 Done |
 | P11 | W10: база знаний `kb_` с наследованием | 6/6 | 🟢 Done |
-| P12 | W11: контент-движок `cnt_`/`vid_` — схема, регуляторные поля, batch-пайплайн | 5/6 | 🟡 In progress |
-| P13 | WD-3 министерский контур `gov_` + WD-5 маркетплейс `mkt_` | 1/10 | 🟡 In progress |
-| P14 | Интерактивный AI-слой: протоколы общения уроков/курсов, real-time tutor, голос, биометрия | 0/8 | ⬜ Not started |
+| P12 | W11: контент-движок `cnt_`/`vid_` — схема, регуляторные поля, batch-пайплайн | 6/6 | 🟢 Done |
+| P13 | WD-3 министерский контур `gov_` + WD-5 маркетплейс `mkt_` | 4/10 | 🟡 In progress |
+| P14 | Интерактивный AI-слой: протоколы общения уроков/курсов, real-time tutor, голос, биометрия | 0/8 | 🟡 In progress |
 | P15 | Вторая ревизия канона: свод отложенных долгов волн + сверка «реализация ↔ канон» + закрытие плана | 0/3 | ⬜ Not started |
-| P16 | Ремонты реализованного объёма после аудита 2026-09-15 | 9/16 | 🟡 In progress |
+| P16 | Ремонты реализованного объёма после аудита 2026-09-15 | 10/16 | 🟡 In progress |
 | P2 | W1 + WD-1: identity, двухзерновые членства, инвариант-слой первым | 6/6 | 🟢 Done |
 | P3 | W2: расписание `sch_` + материализация сетки | 4/4 | 🟢 Done |
 | P4 | W3: журнал/ДЗ-поток `jrn_` | 6/6 | 🟢 Done |
 | P5 | W4: файлы `att_` + уведомления `ntf_` + erasure | 5/6 | 🟠 Done with deviations |
 | P6 | Координаторы переходов (FSM-02/04/05/07/08/09/10) + верификация учителя FSM-20 | 7/7 | 🟢 Done |
 | P7 | WD-2: секции first-class `org_club*` + FSM-06 | 5/5 | 🟢 Done |
-| P8 | W7: AI-ядро — реестр агентов, `ai_tasks` lifecycle, `homework_check` | 6/7 | 🟡 In progress |
-| P9 | W8: биллинг AI-кредитов — ledger, резервация, реконсиляция | 2/7 | 🟡 In progress |
+| P8 | W7: AI-ядро — реестр агентов, `ai_tasks` lifecycle, `homework_check` | 6/7 | 🟠 Done with deviations |
+| P9 | W8: биллинг AI-кредитов — ledger, резервация, реконсиляция | 4/7 | 🟡 In progress |
 
 ## Phase P0
 
@@ -102,7 +102,7 @@ generated_by: task plan-views status
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P12.1 | Схема `cnt_`/`vid_`: десять таблиц, разрыв циклической FK, enum'ы, ключи `content.*`, FK `video_ref` | ⬜ Not started | — |
+| P12.1 | Схема `cnt_`/`vid_`: десять таблиц, разрыв циклической FK, enum'ы, ключи `content.*`, FK `video_ref` | 🟢 Done | 2026-09-22 |
 | P12.2 | Регуляторные носители публикации: возрастная категория 436-ФЗ + производственный манифест | 🟢 Done | 2026-09-20 |
 | P12.3 | Provider-абстракция: адаптеры видео/TTS, реестр с признаком резидентности, гейт трансграничной генерации | 🟢 Done | 2026-09-20 |
 | P12.4 | FSM модуля и batch-пайплайн поверх `AgentRunner`: ротация шаблонов, джобы, повтор, деньги | 🟢 Done | 2026-09-20 |
@@ -114,13 +114,13 @@ generated_by: task plan-views status
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
 | P13.1 | Схема WD-3: реестры, история подчинения, членство чиновника, две витрины `gov_`, долги D25/D132 | 🟢 Done | 2026-09-20 |
-| P13.2 | Допуск чиновника: панель `gov`, каталог `gov.*.view`, автоистечение полномочий, единая точка смены подчинения | ⬜ Not started | — |
-| P13.3 | Гос-витрины: реестр источников и колонок, k-подавление с вторичным, nightly-джоб, фильтр юрисдикции | ⬜ Not started | — |
-| P13.4 | ОО-1: годовой снапшот контингента, реквизит редакции формы, две даты, json-schema payload, выгрузка | ⬜ Not started | — |
-| P13.5 | Инвариантный слой WD-3 (80–84) + retention/erasure гос-контура + приёмочный сценарий юрисдикции | ⬜ Not started | — |
-| P13.6 | Схема WD-5: шесть таблиц `mkt_`, partial-unique, enum- и морф-дельты, FK `bil_payments` | ⬜ Not started | — |
-| P13.7 | Верификация автора (машина класса FSM-20) и премодерация FSM-03 через `PrescreenPort` | ⬜ Not started | — |
-| P13.8 | Покупка и деньги автора: guard родства, леджер по механике P9.2, комиссия, носители 289-ФЗ | ⬜ Not started | — |
+| P13.2 | Допуск чиновника: панель `gov`, каталог `gov.*.view`, автоистечение полномочий, единая точка смены подчинения | 🟢 Done | 2026-09-21 |
+| P13.3 | Гос-витрины: реестр источников и колонок, k-подавление с вторичным, nightly-джоб, фильтр юрисдикции | 🟢 Done | 2026-09-21 |
+| P13.4 | ОО-1: годовой снапшот контингента, реквизит редакции формы, две даты, json-schema payload, выгрузка | 🟠 Done with deviations | 2026-09-21 |
+| P13.5 | Инвариантный слой WD-3 (80–84) + retention/erasure гос-контура + приёмочный сценарий юрисдикции | 🟢 Done | 2026-09-21 |
+| P13.6 | Схема WD-5: шесть таблиц `mkt_`, partial-unique, enum- и морф-дельты, FK `bil_payments` | 🟠 Done with deviations | 2026-09-21 |
+| P13.7 | Верификация автора (машина класса FSM-20) и премодерация FSM-03 через `PrescreenPort` | 🟠 Done with deviations | 2026-09-21 |
+| P13.8 | Покупка и деньги автора: guard родства, леджер по механике P9.2, комиссия, носители 289-ФЗ | 🟠 Done with deviations | 2026-09-21 |
 | P13.9 | Live-сессии: guard санкций автора, обязательная запись с собственным retention, консент, состав участников | ⬜ Not started | — |
 | P13.10 | Инвариантный слой WD-5 (97–102) + retention/erasure контура `mkt_` + сквозной приёмочный сценарий | ⬜ Not started | — |
 
@@ -128,9 +128,9 @@ generated_by: task plan-views status
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P14.1 | Носители интерактива в `Modules/AiCore`: `ai_sessions`/`ai_vlm_results`, дельты enum'ов, ключи `set_` | ⬜ Not started | — |
-| P14.2 | Протокол интерактивного урока и курса: сессия за `AgentRunner`, kb-инъекция, сократ-гейт инв. 60 | ⬜ Not started | — |
-| P14.3 | Голосовой контур за `VoiceSessionPort` + раннер `report_dictation` + раскрытие «это ИИ» | ⬜ Not started | — |
+| P14.1 | Носители интерактива в `Modules/AiCore`: `ai_sessions`/`ai_vlm_results`, дельты enum'ов, ключи `set_` | 🟠 Done with deviations | 2026-09-22 |
+| P14.2 | Протокол интерактивного урока и курса: сессия за `AgentRunner`, kb-инъекция, сократ-гейт инв. 60 | 🟠 Done with deviations | 2026-09-22 |
+| P14.3 | Голосовой контур за `VoiceSessionPort` + раннер `report_dictation` + раскрытие «это ИИ» | 🟠 Done with deviations | 2026-09-22 |
 | P14.4 | Лестница деградации и `library_assist` на `vid_assets`: инв. 68/71/73, единство биллинга инв. 69 | ⬜ Not started | — |
 | P14.5 | Правовой контур: консент-лестница, инв. 72, машинная граница биометрии, вердикт по своему контуру | ⬜ Not started | — |
 | P14.6 | Трансграничный контур оператора: реестр получателей, уведомление РКН, DPA, письменное согласие | ⬜ Not started | — |
@@ -159,7 +159,7 @@ generated_by: task plan-views status
 | P16.8 | Учебный archive hold из реального owner workflow | 🟢 Done | 2026-09-20 |
 | P16.9 | Именованные FK и morph-связь файлов | 🟢 Done | 2026-09-15 |
 | P16.10 | Восстановление ownership-анализатора | ⬜ Not started | — |
-| P16.11 | Один владелец ParentLink/Consent | ⬜ Not started | — |
+| P16.11 | Один владелец ParentLink/Consent | 🟢 Done | 2026-09-22 |
 | P16.12 | Contracts-only и устранение реальных обходов tenant | ⬜ Not started | — |
 | P16.13 | Типы и форматирование: устранение диагностик в их владельцах | ⬜ Not started | — |
 | P16.14 | SQL guard: ограниченный кэш metadata и owner-регистрация | ⬜ Not started | — |
@@ -239,15 +239,15 @@ generated_by: task plan-views status
 | P8.3 | Жизненный цикл `ai_tasks` на движке P1.4 + `AgentRunner` + LLM-порт + метеринг + гейт кредитов | 🟢 Done | 2026-09-20 |
 | P8.4 | `homework_check` end-to-end: инверсия записи владельцем, замыкание порта P4.5, инв. 20 полностью | 🟢 Done | 2026-09-20 |
 | P8.5 | Кризис-контур: fail-open инв. 39, SLA-эскалация, маршрутизация уведомлений, очередь ревью | 🟢 Done | 2026-09-20 |
-| P8.6 | Person-level AI-носители: профиль обучения, обработчики retention/erasure, периметр изоляции | ⬜ Not started | — |
+| P8.6 | Person-level AI-носители: профиль обучения, обработчики retention/erasure, периметр изоляции | 🟠 Done with deviations | 2026-09-22 |
 | P8.7 | Инвариантный слой 39–48/77/78 + инв. 1/5/20: детектор-запросы, негатив-ритуал, контракт-тесты | 🟢 Done | 2026-09-20 |
 
 ## Phase P9
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P9.1 | Схема волны W8: семь таблиц `bil_*` + два отложенных FK `ai_tasks` | ⬜ Not started | — |
-| P9.2 | Append-only ledger: единственная точка записи, сериализация, цепочка `balance_after`, чекпоинты | ⬜ Not started | — |
+| P9.1 | Схема волны W8: семь таблиц `bil_*` + два отложенных FK `ai_tasks` | 🟢 Done | 2026-09-21 |
+| P9.2 | Append-only ledger: единственная точка записи, сериализация, цепочка `balance_after`, чекпоинты | 🟢 Done | 2026-09-21 |
 | P9.3 | Балансовый гейт инв. 48: `CreditGate`, истечение резервации и эскалация, снятие релизного гейта | 🟢 Done | 2026-09-20 |
 | P9.4 | Гранты и entitlement: reset/rollover/expiry, plan-change, `EntitlementPort` | ⬜ Not started | — |
 | P9.5 | Платёжный контур: FSM инвойса/платежа, inbox вебхуков, `purchase`/`refund`, авто-докупка | 🟢 Done | 2026-09-20 |
@@ -625,6 +625,61 @@ write-site: pre_mutation: allow · pre_final: allow |
 write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-20 | composer-2.5/default | plan-close · no-op · Closure structural repair: print terminal write-site on its own canonical line. No product replay.
 write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-20 | composer-2.5/default | plan-run · closed-green · E16 terminal rebind: spec_sha256 refresh on current item-spec; evidence unchanged; prior journal retained append-only. |
+| 2026-09-20 | composer-2.5/default | plan-run · closed-green · E16 terminal rebind: spec_sha256 refresh on current item-spec; evidence unchanged; prior journal retained append-only. |
+| 2026-09-20 | composer-2.5/default | plan-run · closed-green · E16 terminal rebind: spec_sha256 refresh on current item-spec; evidence unchanged; prior journal retained append-only. |
+| 2026-09-20 | composer-2.5/default | plan-run · closed-green · E16 terminal rebind: spec_sha256 refresh on current item-spec; evidence unchanged; prior journal retained append-only. |
+| 2026-09-20 | composer-2.5/default | plan-run · closed-green · E16 terminal rebind: spec_sha256 refresh on current item-spec; evidence unchanged; prior journal retained append-only. |
+| 2026-09-20 | composer-2.5/default | plan-run · closed-green · E16 terminal rebind: spec_sha256 refresh on current item-spec; evidence unchanged; prior journal retained append-only. |
+| 2026-09-20 | composer-2.5/default | plan-run · closed-green · E16 terminal rebind: spec_sha256 refresh on current item-spec; evidence unchanged; prior journal retained append-only. |
+| 2026-09-20 | composer-2.5/default | plan-run · closed-green · E16 terminal rebind: spec_sha256 refresh on current item-spec; evidence unchanged; prior journal retained append-only. |
+| 2026-09-20 | composer-2.5/default | plan-run · closed-green · E16 terminal rebind: spec_sha256 refresh on current item-spec; evidence unchanged; prior journal retained append-only. |
+| 2026-09-20 | composer-2.5/default | plan-run · closed-green · E16 terminal rebind: spec_sha256 refresh on current item-spec; evidence unchanged; prior journal retained append-only. |
+| 2026-09-20 | composer-2.5/default | plan-run · closed-green · E16 terminal evidence repair: add terminal-evidence/v1 on current spec_sha256; evidence P11.1 execution artifacts. |
+| 2026-09-20 | composer-2.5/default | plan-run · closed-green · E16 terminal evidence repair: add terminal-evidence/v1 on current spec_sha256; evidence P11.2 execution artifacts. |
+| 2026-09-20 | composer-2.5/default | plan-run · closed-green · E16 terminal evidence repair: add terminal-evidence/v1 on current spec_sha256; evidence P11.3 execution artifacts. |
+| 2026-09-20 | composer-2.5/default | plan-run · closed-green · E16 terminal evidence repair: add terminal-evidence/v1 on current spec_sha256; evidence P11.4 execution artifacts. |
+| 2026-09-20 | composer-2.5/default | plan-run · closed-green · E16 terminal evidence repair: add terminal-evidence/v1 on current spec_sha256; evidence P11.5 execution artifacts. |
+| 2026-09-20 | composer-2.5/default | plan-run · closed-green · E16 terminal evidence repair: add terminal-evidence/v1 on current spec_sha256; evidence P11.6 execution artifacts. |
+| 2026-09-20 | composer-2.5/default | plan-run · closed-green · E16 terminal evidence repair: add terminal-evidence/v1 on current spec_sha256; evidence P12.3 execution artifacts. |
+| 2026-09-20 | composer-2.5/default | plan-run · closed-green · E16 terminal evidence repair: add terminal-evidence/v1 on current spec_sha256; evidence P12.4 execution artifacts. |
+| 2026-09-20 | composer-2.5/default | plan-run · closed-green · E16 terminal evidence repair: add terminal-evidence/v1 on current spec_sha256; evidence P12.5 execution artifacts. |
+| 2026-09-20 | composer-2.5/default | plan-run · closed-green · E16 terminal evidence repair: add terminal-evidence/v1 on current spec_sha256; evidence P12.6 execution artifacts. |
+| 2026-09-20 | composer-2.5/default | plan-run · closed-green · E16 terminal evidence repair: add terminal-evidence/v1 on current spec_sha256; evidence P13.1 execution artifacts. |
+| 2026-09-20 | owner | plan-close · closed-green · E16/D249: recapture terminal spec_sha256 after docs Files-wrap drift; item stays closed-green; journal L231/233/234 bytes unchanged. |
+| 2026-09-20 | owner | plan-close · closed-green · E16/D249: recapture terminal spec_sha256 after docs Files-wrap drift; item stays closed-green; journal L231/233/234 bytes unchanged. |
+| 2026-09-20 | owner | plan-close · closed-green · E16/D249: recapture terminal spec_sha256 after docs Files-wrap drift; item stays closed-green; journal L231/233/234 bytes unchanged. |
+| 2026-09-21 | composer-2.5/default | plan-run · in-progress · D250 reconciliation: re-validate commit 30da669; terminal journal/state; no product re-implementation. |
+| 2026-09-21 | composer-2.5/default | plan-run · closed-deviations · Task lifecycle reconcile: product 30da669; D250 terminal evidence (exit 0, 7 passed seed 1789988231). P0.7 mapping под-scope 🟠. Fix: useless DateTimeImmutable import removed from ContingentSnapshotTest. |
+| 2026-09-21 | composer-2.5/default | plan-run · in-progress · D250 reconciliation: re-validate product 30da669; terminal journal/state; no product re-implementation. |
+| 2026-09-21 | composer-2.5/default | plan-run · closed-green · Task lifecycle reconcile: product 30da669; D250 terminal evidence (exit 0, 12 passed seed 1789989300). F-97 audit form по контуру P1.4 (assumption). |
+| 2026-09-21 | composer-2.5/default | plan-run · in-progress · D250 reconciliation: re-validate product 30da669; terminal journal/state; no product re-implementation. |
+| 2026-09-21 | composer-2.5/default | plan-run · closed-green · Task lifecycle reconcile: product 30da669; D250 terminal evidence (exit 0, 7 passed seed 1789991223). D250 rules 1/3/4/5/6 via registry, jurisdiction join, suppression settings, targeted tests, deptrac. |
+| 2026-09-21 | composer-2.5/default | plan-run · in-progress · P13.5 product: invariants 80-84, lifecycle, acceptance; D250. |
+| 2026-09-21 | composer-2.5/default | plan-run · closed-green · Product 59cb78e; Government Invariants 18 passed seed 1789992955; DataLifecycleCoverage 6 passed; carry-forward GREEN. Canon gaps inv 82 k, inv 80 prefix — explicit in verification. |
+| 2026-09-21 | cursor-agent/current-session | plan-run · in-progress · Journal close of existing P9.1 schema verification. No product rewrite. |
+| 2026-09-21 | cursor-agent/current-session | plan-run · closed-green · Existing verification: BillingSchema 14, Inv07 2, SettingsSeed 2, carry-forward GREEN. |
+| 2026-09-21 | cursor-agent/current-session | plan-run · in-progress · Journal close of existing P13.6 schema. No product rewrite. |
+| 2026-09-21 | cursor-agent/current-session | plan-run · closed-deviations · Schema tests 8 passed seed 1789995376. Deptrac 11 Government violations are pre-existing. |
+| 2026-09-21 | cursor-agent/current-session | plan-run · in-progress · Author FSM, submission and listing machines, PrescreenPort only. |
+| 2026-09-21 | cursor-agent/current-session | plan-run · closed-deviations · 15 passed seed 1789999687. Negatives redden (б) and (в). AiCore grep 0. Deptrac Government baseline unchanged. |
+| 2026-09-21 | cursor-agent/current-session | plan-run · in-progress · Journal close of existing P9.2 ledger verification (E06 product). No rewrite. |
+| 2026-09-21 | cursor-agent/current-session | plan-run · closed-green · FOR UPDATE on bil_credit_accounts + UNIQUE(account_id,prev_entry_id); BillingLedger 13 + concurrency 1 + LedgerWritePath 1; carry-forward GREEN. |
+| 2026-09-21 | composer-2.5/default | plan-run · in-progress · Purchase guard, author ledger, commission, 289-FZ carriers; D250. |
+| 2026-09-21 | composer-2.5/default | plan-run · closed-deviations · Product 662071a; 9 passed seed 1790004425; negative rituals documented; billing.webhook.current_payment_id wiring. |
+| 2026-09-22 | Codex / gpt-5.6-sol high | plan-run · in-progress · — |
+| 2026-09-22 | Codex / gpt-5.6-sol high | plan-run · closed-green · A03 reconciled: Identity is sole ParentLink/Consent owner; committed repair 8af4a43, regression 0807a6c; 167 tests / 1062 assertions GREEN; inherited PHPStan/Deptrac baseline unchanged and outside scope. |
+| 2026-09-22 | gpt-5.6-sol/high | plan-run · in-progress · — |
+| 2026-09-22 | gpt-5.6-sol/high | plan-run · closed-deviations · P8.6 accepted; linter self-scan fixed in 4cd1a9a. Future P14.2 PersonalData models lack lifecycle registration; named outside-scope deviation handed to P14.2. |
+| 2026-09-22 | gpt-5.6-sol/high | plan-run · in-progress · — |
+| 2026-09-22 | gpt-5.6-sol/high | plan-run · closed-green · P12.1 reconciled against committed 8af4a43; ContentSchema 7 tests / 35 assertions GREEN; verification 96f3198. |
+| 2026-09-22 | gpt-5.6-sol/high | plan-close · closed-green · P12 phase close: 6/6 items GREEN; direct-close gate allow; closure rebuilt. Files brace parsing required a scoped runtime compatibility shim. |
+| 2026-09-22 | gpt-5.6-sol/high | plan-run · in-progress · — |
+| 2026-09-22 | gpt-5.6-sol/high | plan-run · closed-deviations · P14.1 implemented in 44821ee; 8 tests / 30 assertions GREEN; migrations frozen. Global lifecycle coverage deferred by spec to P14.8. |
+| 2026-09-22 | gpt-5.6-sol/high | plan-run · in-progress · — |
+| 2026-09-22 | gpt-5.6-sol/high | plan-run · closed-deviations · P14.2 implemented in 11bbed7; lifecycle 6/33 and Socratic suite 10/55 GREEN; eval 3/3; inherited aggregate failures recorded without false GREEN. |
+| 2026-09-22 | grok-4.7/high | plan-run · in-progress · Owner authorized Grok. cli-config selectedModel grok-4.7 reasoning_effort=high; class frontier per D251 overshoots implementation/high. Catalog omits grok; argv has no --model. |
+| 2026-09-22 | grok-4.7/high | plan-run · closed-deviations · P14.3 voice port, dictation confirm and disclosure carrier are green on file-scoped tests. Arch lifecycle stays with P14.8; Feature filter process exit is outside this item. |
 
 ## Owner Gates
 
@@ -648,11 +703,28 @@ write-site: pre_mutation: allow · pre_final: allow |
 - P10.5: known deviation
 - P10.6: known deviation
 - P10.7: known deviation
+- P10.9: known deviation
 - P11.1: known deviation
 - P11.2: known deviation
 - P11.3: known deviation
 - P11.4: known deviation
 - P11.5: known deviation
+- P11.6: known deviation
+- P12.3: known deviation
 - P12.4: known deviation
+- P12.5: known deviation
+- P12.6: known deviation
+- P13.1: known deviation
+- P13.4: known deviation
+- P13.6: known deviation
+- P13.7: known deviation
+- P13.8: known deviation
+- P14.1: known deviation
+- P14.2: known deviation
+- P14.3: known deviation
 - P5.1: known deviation
+- P7.3: known deviation
+- P7.5: known deviation
 - P8.1: known deviation
+- P8.5: known deviation
+- P8.6: known deviation

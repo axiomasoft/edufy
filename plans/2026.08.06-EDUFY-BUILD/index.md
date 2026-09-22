@@ -1,13 +1,14 @@
 # Индекс плана — `plans/2026.08.06-EDUFY-BUILD/`
 
-**Обновлён:** 2026-09-15, D245 — остаток по коду/аудиту; 128 items / 17 фаз.
+**Обновлён:** 2026-09-21, D250 — post-audit guardrails остатка; 128 items / 17 фаз.
 
-## Актуальное продолжение D245
+## Актуальное продолжение D250
 
-- Первый пакет: P16.1; точная команда — [handoff.md](handoff.md).
-- [26 находок и DAG](research/19-remainder-after-implemented-audit.md).
-- [P16: отдельные ремонты](phases/P16/P16.md), [решение D245](decisions/D245-remainder-after-implemented-audit.md).
-- [Доказательства дизайн-проверки](artifacts/remainder-design-2026-09-15/verification.md).
+- Следующий шаг: короткая Task-reconciliation уже реализованного P13.4, затем P13.5; точная команда — [handoff.md](handoff.md).
+- [D250: обязательные предохранители P13.4–P16.16](decisions/D250-post-audit-remainder-guardrails.md): реальные owner facts, guard-before-effect, atomic/history/concurrency, production wiring и честная evidence semantics.
+- [Финальный отчёт аудита 2026-09-19](../../audits/2026-09-19-execution/evidence/final-report.md) — источник классов повторения; его E17 остаётся `PARTIAL`, а не GREEN.
+- D245 сохраняет [26 находок и Inputs DAG](research/19-remainder-after-implemented-audit.md); D250 дополняет, но не отменяет этот порядок зависимостей.
+- [Доказательства дизайн-проверки D245](artifacts/remainder-design-2026-09-15/verification.md) остаются историческим входом.
 - Исторические ниже ссылки/результаты не являются новым поручением исполнения.
 
 ## Карта директорий
