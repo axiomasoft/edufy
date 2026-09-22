@@ -16,4 +16,9 @@ final readonly class TopicResolutionAdapter implements TopicResolutionPort
     {
         return $this->resolver->execute(topicKey: $topicKey);
     }
+
+    public function resolveById(string $topicId): ?TopicRef
+    {
+        return $this->resolver->byId(topicId: $topicId);
+    }
 }

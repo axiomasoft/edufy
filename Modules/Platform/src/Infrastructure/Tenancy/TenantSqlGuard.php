@@ -283,7 +283,7 @@ final class TenantSqlGuard
                 // Поддерживаем однозначный конъюнктивный SQL; каждое вхождение таблицы требует собственного tenant-предиката.
                 $nullableSchoolScopeTables = [
                     'org_clubs', 'org_club_staff', 'org_club_members', 'org_club_schedules', 'org_club_sessions', 'org_club_attendance', 'org_club_staff_verifications',
-                    'ai_tasks', 'ai_lesson_summaries', 'ai_recommendations',
+                    'ai_tasks', 'ai_lesson_summaries', 'ai_recommendations', 'ai_sessions',
                     'mod_sanctions', 'mod_held_content', 'mod_reports',
                     'jrn_parent_digest',
                     'msg_channel_meta', 'msg_moderation_records', 'msg_policies',

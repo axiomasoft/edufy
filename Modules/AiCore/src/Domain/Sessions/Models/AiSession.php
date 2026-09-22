@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Platform\Contracts\PersonalData;
 use Platform\Domain\Models\BelongsToSchool;
+use Platform\Infrastructure\StateMachine\HasStateMachine;
 
 /**
  * @property string $id
@@ -43,7 +44,7 @@ use Platform\Domain\Models\BelongsToSchool;
 #[Table(name: 'ai_sessions')]
 final class AiSession extends Model
 {
-    use BelongsToSchool, HasUuids;
+    use BelongsToSchool, HasStateMachine, HasUuids;
 
     protected $guarded = [];
 

@@ -7,6 +7,7 @@ namespace AiCore;
 use AiCore\Application\Crisis\EscalateCrisisNotification;
 use AiCore\Application\Crisis\ReportCrisisEvent;
 use AiCore\Application\Crisis\ReviewCrisisEvent;
+use AiCore\Application\Jobs\SweepIdleSessionsJob;
 use AiCore\Application\Jobs\SweepStaleRunsJob;
 use AiCore\Application\Profile\ReadKnowledgeAggregate;
 use AiCore\Application\Profile\UpdateKnowledgeMap;
@@ -39,6 +40,8 @@ use AiCore\Domain\Models\AiRecommendation;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Models\AiTaskPayload;
 use AiCore\Domain\Models\KnowledgeMapEntry;
+use AiCore\Domain\Sessions\Models\AiSession;
+use AiCore\Domain\Sessions\StateMachines\AiSessionMachine;
 use AiCore\Infrastructure\Agents\CrisisAgent;
 use AiCore\Infrastructure\Agents\CrisisDetectionParserService;
 use AiCore\Infrastructure\Billing\EloquentAgentDefaultStateReader;
@@ -77,8 +80,10 @@ use AiCore\Infrastructure\Run\AgentRunCancellationImpl;
 use AiCore\Policies\CrisisEventPolicy;
 use AiCore\Presentation\Console\CreditSpendReportCommand;
 use AiCore\Presentation\Console\EnsureAiPartitionsCommand;
+use AiCore\Presentation\Console\EvalTutorCommand;
 use AiCore\Presentation\Console\ReconcileCreditsCommand;
 use AiCore\Presentation\Console\RunAiDetectorsCommand;
+use AiCore\Presentation\Console\SweepAiSessionsCommand;
 use AiCore\Presentation\Console\SweepAiTasksCommand;
 use Billing\Contracts\AgentDefaultStateReader;
 use Billing\Contracts\AiTaskCreditScan;
@@ -118,6 +123,7 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->scoped(abstract: CancelAgentRun::class, concrete: CancelAgentRun::class);
         $this->app->scoped(abstract: RejectAgentRun::class, concrete: RejectAgentRun::class);
         $this->app->scoped(abstract: SweepStaleRunsJob::class, concrete: SweepStaleRunsJob::class);
+        $this->app->scoped(abstract: SweepIdleSessionsJob::class, concrete: SweepIdleSessionsJob::class);
         $this->app->singleton(abstract: FakeLlmDriver::class, concrete: FakeLlmDriver::class);
         $this->app->scoped(abstract: AiTaskWriteGuard::class, concrete: AiTaskWriteGuard::class);
         $this->app->scoped(abstract: CrisisReporter::class, concrete: CrisisReporterImpl::class);
@@ -166,6 +172,17 @@ final class AiCoreServiceProvider extends ServiceProvider
             edge: 'task.create',
             transitionFactory: fn () => $taskMachine->creation(),
         );
+        $sessionMachine = $this->app->make(AiSessionMachine::class);
+        $machines->register(
+            subjectType: 'ai_session',
+            modelClass: AiSession::class,
+            edges: $sessionMachine->transitions(),
+        );
+        $machines->registerCreation(
+            subjectType: 'ai_session',
+            edge: 'session.start',
+            transitionFactory: fn () => $sessionMachine->creation(),
+        );
 
         Event::listen(ConnectionEstablished::class, function (ConnectionEstablished $event): void {
             $event->connection->beforeExecuting(
@@ -177,12 +194,15 @@ final class AiCoreServiceProvider extends ServiceProvider
             EnsureAiPartitionsCommand::class,
             RunAiDetectorsCommand::class,
             SweepAiTasksCommand::class,
+            SweepAiSessionsCommand::class,
+            EvalTutorCommand::class,
             ReconcileCreditsCommand::class,
             CreditSpendReportCommand::class,
         ]);
         $schedule = $this->app->make(Schedule::class);
         $schedule->command('ai:ensure-partitions')->daily();
         $schedule->command('ai:tasks:sweep')->everyMinute()->withoutOverlapping();
+        $schedule->command('ai:sessions:sweep')->everyMinute()->withoutOverlapping();
         $schedule->command('ai:reconcile:credits')->dailyAt('03:00')->withoutOverlapping();
 
         $modulePath = dirname(__DIR__);

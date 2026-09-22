@@ -23,4 +23,15 @@ final readonly class ResolveTopicByKey
 
         return new TopicRef(id: $topic->id, topicKey: $topic->topic_key);
     }
+
+    public function byId(string $topicId): ?TopicRef
+    {
+        /** @var KbTopic|null $topic */
+        $topic = KbTopic::query()
+            ->whereKey($topicId)
+            ->where('is_active', true)
+            ->first();
+
+        return $topic === null ? null : new TopicRef(id: $topic->id, topicKey: $topic->topic_key);
+    }
 }
