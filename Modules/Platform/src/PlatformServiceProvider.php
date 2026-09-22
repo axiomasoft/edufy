@@ -2,6 +2,7 @@
 
 namespace Platform;
 
+use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Connection;
@@ -28,6 +29,7 @@ use Platform\Contracts\SettingsPort;
 use Platform\Contracts\SettingsScopeRegistrar;
 use Platform\Contracts\StateMachinePort;
 use Platform\Contracts\TenantContext;
+use Platform\Contracts\TenantSqlOwnerExemptions;
 use Platform\Domain\Models\AuditLog;
 use Platform\Domain\Settings\SettingsScopeRegistry;
 use Platform\Infrastructure\Audit\AuditRepository;
@@ -45,6 +47,7 @@ use Platform\Infrastructure\StateMachine\StateMachineSqlGuard;
 use Platform\Infrastructure\Tenancy\TenantContextResolver;
 use Platform\Infrastructure\Tenancy\TenantSchoolColumnMetadataCache;
 use Platform\Infrastructure\Tenancy\TenantSqlGuard;
+use Platform\Infrastructure\Tenancy\TenantSqlOwnerExemptionRegistry;
 use Platform\Infrastructure\Tenancy\TenantSqlWriteOwnerRegistry;
 use Platform\Presentation\Console\MakeModuleCommand;
 use Platform\Presentation\Console\RelaySweepCommand;
@@ -71,6 +74,8 @@ final class PlatformServiceProvider extends ServiceProvider
         $this->app->singleton(StateMachineRegistry::class);
         $this->app->singleton(TenantSchoolColumnMetadataCache::class);
         $this->app->singleton(TenantSqlWriteOwnerRegistry::class);
+        $this->app->singleton(TenantSqlOwnerExemptionRegistry::class);
+        $this->app->singleton(TenantSqlOwnerExemptions::class, fn (Application $app): TenantSqlOwnerExemptionRegistry => $app->make(TenantSqlOwnerExemptionRegistry::class));
         $this->app->singleton(TenantSqlGuard::class);
         $this->app->scoped(abstract: EventBus::class, concrete: PublishDomainEvent::class);
         $this->app->singleton(EventRegistry::class, function (Application $app): EventRegistryReader {
@@ -107,6 +112,15 @@ final class PlatformServiceProvider extends ServiceProvider
                 $this->app->make(TenantSchoolColumnMetadataCache::class)->forgetConnection($connectionName);
             }
             $event->connection->beforeExecuting(function (string $sql, array $bindings, Connection $connection): void {
+                if (TenantSchoolColumnMetadataCache::isDdl(sql: $sql)) {
+                    $connectionName = $connection->getName();
+                    $cache = $this->app->make(TenantSchoolColumnMetadataCache::class);
+                    if (is_string($connectionName) && $connectionName !== '') {
+                        $cache->forgetConnection(connectionName: $connectionName);
+                    } else {
+                        $cache->flush();
+                    }
+                }
                 /** @var array<int, mixed> $bindings */
                 $this->app->make(SettingsAncestrySqlGuard::class)->check(sql: $sql, bindings: $bindings, connection: $connection);
                 $this->app->make(StateMachineSqlGuard::class)->check($sql);
@@ -116,6 +130,11 @@ final class PlatformServiceProvider extends ServiceProvider
 
         Event::listen(MigrationsEnded::class, function (): void {
             $this->app->make(TenantSchoolColumnMetadataCache::class)->flush();
+        });
+        Event::listen(CommandStarting::class, function (CommandStarting $event): void {
+            if (in_array($event->command, ['erasure:run', 'retention:purge'], true)) {
+                $this->app->make(TenantSchoolColumnMetadataCache::class)->flush();
+            }
         });
         $this->app->make(DataLifecycleRegistry::class)->register(model: AuditLog::class, policy: AuditLogRetentionPolicy::class);
         $this->app->make(RegistryBinding::class)->register();

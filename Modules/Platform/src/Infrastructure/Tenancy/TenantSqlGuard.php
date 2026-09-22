@@ -7,7 +7,6 @@ namespace Platform\Infrastructure\Tenancy;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Migrations\Migration;
 use LogicException;
 use Platform\Contracts\TenantContext;
 use Platform\Infrastructure\Outbox\DeadLetterStore;
@@ -24,21 +23,15 @@ final class TenantSqlGuard
     public function __construct(
         private readonly TenantSchoolColumnMetadataCache $schoolColumnCache,
         private readonly TenantSqlWriteOwnerRegistry $writeOwners,
+        private readonly TenantSqlOwnerExemptionRegistry $ownerExemptions,
     ) {}
 
     /** @param list<mixed> $bindings */
     public function check(string $sql, array $bindings, Connection $connection): void
     {
         $sql = preg_replace('/\/\*.*?\*\/|--[^\r\n]*/s', '', $sql) ?? $sql;
-        if ($sql === 'UPDATE idt_enrollment_leaves AS l SET school_id = e.school_id FROM idt_school_enrollments AS e WHERE e.id = l.enrollment_id') {
-            foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
-                $class = $frame['class'] ?? '';
-                if (is_subclass_of($class, Migration::class)
-                    && ($frame['function']) === 'up'
-                    && (new \ReflectionClass($class))->getFileName() === base_path('Modules/Contingent/database/migrations/2026_09_14_060103_add_school_id_and_open_episode_unique_to_idt_enrollment_leaves.php')) {
-                    return;
-                }
-            }
+        if ($this->ownerExemptions->bypassesStatement(sql: $sql)) {
+            return;
         }
 
         if ($this->inspecting || $connection->pretending() || ! preg_match('/^\s*(select|with|insert|update|delete)\b/i', $sql)) {
@@ -67,12 +60,11 @@ final class TenantSqlGuard
             }
             // Retention owns a fixed streaming directory and aggregate reads of its partition carriers.
             if (app(TenantContext::class)->isPlatform()) {
-                foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
-                    if (($frame['class'] ?? '') === 'Files\\Infrastructure\\Lifecycle\\FileRetentionPolicy'
-                        && ($frame['function']) === 'schoolIds'
-                        && $sql === 'SELECT DISTINCT school_id FROM att_files WHERE school_id IS NOT NULL ORDER BY school_id') {
-                        continue 2;
-                    }
+                $platformFrames = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS);
+                if ($this->ownerExemptions->bypassesPlatformRead(sql: $sql, frames: $platformFrames)) {
+                    continue;
+                }
+                foreach ($platformFrames as $frame) {
                     if (($frame['class'] ?? '') === 'Platform\\Infrastructure\\Lifecycle\\PartitionRetentionRepository'
                         && in_array($frame['function'], ['groups', 'accountGroups'], true)
                         && preg_match('/^SELECT .* FROM "[a-z_][a-z0-9_]*" GROUP BY /', $sql)) {
@@ -94,14 +86,13 @@ final class TenantSqlGuard
                 foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
                     $class = $frame['class'] ?? '';
                     $settingsOwner = $settingsOwner || $class === CachedSettingsRepository::class;
-                    $settingsDetector = $settingsDetector || str_starts_with($class, 'Contingent\\Domain\\Detectors\\')
-                        || str_starts_with($class, 'Clubs\\Domain\\Detectors\\')
+                    $settingsDetector = $settingsDetector || str_starts_with($class, 'Clubs\\Domain\\Detectors\\')
                         || str_starts_with($class, 'AiCore\\Infrastructure\\Detectors\\')
                         || str_starts_with($class, 'Messenger\\Infrastructure\\Detectors\\')
                         || str_starts_with($class, 'Social\\Infrastructure\\Detectors\\')
                         || str_starts_with($class, 'Notifications\\Infrastructure\\Detectors\\');
                 }
-                if ($settingsDetector) {
+                if ($settingsDetector || $this->ownerExemptions->bypassesSelect(table: $table, frames: debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS))) {
                     continue;
                 }
                 if (! $settingsOwner) {
@@ -130,9 +121,12 @@ final class TenantSqlGuard
             }
 
             if (preg_match('/^\s*select\b/i', $sql)) {
-                foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
-                    if (str_starts_with($frame['class'] ?? '', 'Contingent\\Domain\\Detectors\\')
-                        || str_starts_with($frame['class'] ?? '', 'Clubs\\Domain\\Detectors\\')
+                $selectFrames = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS);
+                if ($this->ownerExemptions->bypassesSelect(table: $table, frames: $selectFrames)) {
+                    continue;
+                }
+                foreach ($selectFrames as $frame) {
+                    if (str_starts_with($frame['class'] ?? '', 'Clubs\\Domain\\Detectors\\')
                         || str_starts_with($frame['class'] ?? '', 'AiCore\\Infrastructure\\Detectors\\')
                         || str_starts_with($frame['class'] ?? '', 'Billing\\Infrastructure\\Detectors\\')
                         || str_starts_with($frame['class'] ?? '', 'ContentStudio\\Infrastructure\\Detectors\\')
@@ -140,7 +134,6 @@ final class TenantSqlGuard
                         || str_starts_with($frame['class'] ?? '', 'Social\\Infrastructure\\Detectors\\')
                         || str_starts_with($frame['class'] ?? '', 'Notifications\\Infrastructure\\Detectors\\')
                         || str_starts_with($frame['class'] ?? '', 'Platform\\Infrastructure\\Lifecycle\\TombstoneRetentionRunner')
-                        || str_starts_with($frame['class'] ?? '', 'Files\\Infrastructure\\Lifecycle\\AttachmentRetentionHoldReader')
                         || str_starts_with($frame['class'] ?? '', 'Messenger\\Infrastructure\\Lifecycle\\MessengerRetentionHoldReader')
                         || str_starts_with($frame['class'] ?? '', 'Moderation\\Infrastructure\\Lifecycle\\ModerationRetentionHoldReader')) {
                         continue 2;
@@ -197,53 +190,21 @@ final class TenantSqlGuard
                     && in_array($table, ['org_club_staff_verifications', 'org_club_staff'], true)) {
                     continue 2;
                 }
-                if (($frame['class'] ?? '') === 'Contingent\\Infrastructure\\Vetting\\ApprovedVettingReader'
-                    && $frame['function'] === 'forApplicantOutsideSchool'
-                    && in_array($table, ['idt_staff_verifications', 'idt_school_staff'], true)) {
-                    continue 2;
-                }
                 if (($frame['class'] ?? '') === 'Moderation\\Infrastructure\\Ports\\ActiveTeachingSanctionLookup'
                     && $frame['function'] === 'hasBlockingSanction'
                     && $table === 'mod_sanctions') {
                     continue 2;
                 }
-                if (($frame['class'] ?? '') === 'Contingent\\Infrastructure\\Moderation\\PlatformBanStaffMembershipWriter'
-                    && $frame['function'] === 'deactivateAllForUser'
-                    && $table === 'idt_school_staff'
-                    && preg_match('/^update "idt_school_staff" set /i', $sql)) {
-                    continue 2;
-                }
             }
 
-            // Каталог контекстов Identity: фиксированная проекция school_id для данного
-            // аккаунта/его детей. Не даёт чтения контингента или выбора школы по умолчанию.
-            foreach (debug_backtrace() as $frame) {
-                if (($frame['class'] ?? '') !== 'Contingent\\Infrastructure\\SchoolMembershipEloquentReader'
-                    || ($frame['function']) !== 'schoolIds') {
-                    continue;
-                }
-                $userId = $frame['args'][0] ?? null;
-                $directoryPattern = '/^select distinct "school_id" from "(idt_school_enrollments|idt_student_enrollments|idt_school_staff)" where "(student_id|user_id)" (= \?|in \((?:\?, )*\?\)) and "(status|is_active)" (in \(\?, \?\)|= \?)$/i';
-                if (! is_string($userId) || ! preg_match($directoryPattern, $sql, $directory)) {
-                    throw new LogicException('Каталог школ допускает только фиксированную проекцию school_id.');
-                }
-                $staff = $directory[1] === 'idt_school_staff';
-                if ($directory[2] !== ($staff ? 'user_id' : 'student_id')
-                    || $directory[4] !== ($directory[1] === 'idt_school_enrollments' ? 'status' : 'is_active')) {
-                    throw new LogicException('Каталог школ требует корректное активное членство.');
-                }
-                $tail = $directory[1] === 'idt_school_enrollments' ? ['active', 'academic_leave'] : [true];
-                $subjects = array_slice($bindings, 0, -count($tail));
-                if (array_slice($bindings, -count($tail)) !== $tail) {
-                    throw new LogicException('Каталог школ требует активное членство.');
-                }
-                $children = $this->stringBindings($connection->table('idt_parent_links')->where(column: 'parent_id', operator: '=', value: $userId)->pluck('student_id')->all());
-                $allowed = $staff ? [$userId] : [$userId, ...$children];
-                if ($subjects === [] || array_diff($this->stringBindings($subjects), $allowed) !== []) {
-                    throw new LogicException('Каталог школ ограничен аккаунтом и его детьми.');
-                }
-
-                continue 2;
+            if ($this->ownerExemptions->bypassesSchoolCarrier(
+                sql: $sql,
+                bindings: $bindings,
+                table: $table,
+                frames: debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS),
+                connection: $connection,
+            )) {
+                continue;
             }
 
             $tenant = app(TenantContext::class);
@@ -386,22 +347,5 @@ final class TenantSqlGuard
         }
 
         $tenant->assertSchool($schoolId);
-    }
-
-    /**
-     * @param  array<mixed>  $values
-     * @return list<string>
-     */
-    private function stringBindings(array $values): array
-    {
-        $strings = [];
-        foreach ($values as $value) {
-            if (! is_string($value)) {
-                throw new LogicException('Identifier binding must be a string.');
-            }
-            $strings[] = $value;
-        }
-
-        return $strings;
     }
 }

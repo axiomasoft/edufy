@@ -7,7 +7,12 @@ it('routes TenantSqlGuard school_id probes through bounded metadata cache', func
     $provider = file_get_contents(base_path('Modules/Platform/src/PlatformServiceProvider.php'));
 
     expect($guard)->toContain('schoolColumnCache->hasSchoolColumn')
+        ->and($guard)->not->toContain('Contingent\\')
+        ->and($guard)->not->toContain('Files\\')
         ->and($provider)->toContain('TenantSchoolColumnMetadataCache::class')
         ->and($provider)->toContain('MigrationsEnded::class')
+        ->and($provider)->toContain('TenantSqlOwnerExemptionRegistry::class')
+        ->and($provider)->toContain('erasure:run')
+        ->and($provider)->toContain('retention:purge')
         ->and($provider)->toContain('TenantSqlWriteOwnerRegistry::class');
 });

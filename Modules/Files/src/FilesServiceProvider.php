@@ -22,11 +22,13 @@ use Files\Infrastructure\Lifecycle\FileRetentionPolicy;
 use Files\Infrastructure\Lifecycle\FileRetentionSqlGuard;
 use Files\Infrastructure\Registry\AttachableRegistryImpl;
 use Files\Infrastructure\Scan\PendingByDefaultScanner;
+use Files\Infrastructure\Tenancy\FilesTenantSqlExemption;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\RetentionHoldFacts;
+use Platform\Contracts\TenantSqlOwnerExemptions;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -52,6 +54,7 @@ final class FilesServiceProvider extends ServiceProvider
     {
         $this->app->make(RetentionHoldFacts::class)->register($this->app->make(AttachmentRetentionHoldReader::class));
         $this->app->make(DataLifecycleRegistry::class)->register(model: File::class, policy: FileRetentionPolicy::class);
+        $this->app->make(TenantSqlOwnerExemptions::class)->register(exemption: new FilesTenantSqlExemption);
         Event::listen(ConnectionEstablished::class, function (ConnectionEstablished $event): void {
             $event->connection->beforeExecuting(function (string $sql): void {
                 $this->app->make(FileRetentionSqlGuard::class)->check(sql: $sql);

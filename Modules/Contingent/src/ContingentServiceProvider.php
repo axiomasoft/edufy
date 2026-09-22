@@ -51,6 +51,7 @@ use Contingent\Infrastructure\ActiveStudentRosterEloquentReader;
 use Contingent\Infrastructure\Enrollment\EnrollmentWriteGuard;
 use Contingent\Infrastructure\Erasure\ContingentRetainHandler;
 use Contingent\Infrastructure\SchoolMembershipEloquentReader;
+use Contingent\Infrastructure\Tenancy\ContingentTenantSqlExemption;
 use Files\Contracts\AttachableRegistry;
 use Files\Contracts\NamedFileReference;
 use Identity\Contracts\CrisisStakeholderReader;
@@ -64,6 +65,7 @@ use LogicException;
 use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\NamedStateCarrier;
 use Platform\Contracts\StateMachinePort;
+use Platform\Contracts\TenantSqlOwnerExemptions;
 use SchoolOrg\Contracts\ActiveStudentRoster;
 use SchoolOrg\Domain\Models\ClassGroupMember;
 
@@ -95,6 +97,7 @@ final class ContingentServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->app->make(TenantSqlOwnerExemptions::class)->register(exemption: new ContingentTenantSqlExemption);
         $this->commands([
             Presentation\Console\ExpirePrescreenHoldCommand::class,
             Presentation\Console\RunTransitionDetectorsCommand::class,
