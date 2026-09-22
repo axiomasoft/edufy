@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-22
-inputs_sha256: 60b90353c017f0489dafd6543227b404ac4d1d62218f7bafb62b35041748ddce
+inputs_sha256: 1233c54e6edb9031c13a3b763297a40fc5b55c59db992001ec524560485ef00e
 generated_by: task plan-views status
 -->
 
@@ -39,7 +39,7 @@ generated_by: task plan-views status
 | P6 | Координаторы переходов (FSM-02/04/05/07/08/09/10) + верификация учителя FSM-20 | 7/7 | 🟢 Done |
 | P7 | WD-2: секции first-class `org_club*` + FSM-06 | 5/5 | 🟢 Done |
 | P8 | W7: AI-ядро — реестр агентов, `ai_tasks` lifecycle, `homework_check` | 6/7 | 🟠 Done with deviations |
-| P9 | W8: биллинг AI-кредитов — ledger, резервация, реконсиляция | 4/7 | 🟡 In progress |
+| P9 | W8: биллинг AI-кредитов — ledger, резервация, реконсиляция | 5/7 | 🟡 In progress |
 
 ## Phase P0
 
@@ -249,7 +249,7 @@ generated_by: task plan-views status
 | P9.1 | Схема волны W8: семь таблиц `bil_*` + два отложенных FK `ai_tasks` | 🟢 Done | 2026-09-21 |
 | P9.2 | Append-only ledger: единственная точка записи, сериализация, цепочка `balance_after`, чекпоинты | 🟢 Done | 2026-09-21 |
 | P9.3 | Балансовый гейт инв. 48: `CreditGate`, истечение резервации и эскалация, снятие релизного гейта | 🟢 Done | 2026-09-20 |
-| P9.4 | Гранты и entitlement: reset/rollover/expiry, plan-change, `EntitlementPort` | ⬜ Not started | — |
+| P9.4 | Гранты и entitlement: reset/rollover/expiry, plan-change, `EntitlementPort` | 🟢 Done | 2026-09-22 |
 | P9.5 | Платёжный контур: FSM инвойса/платежа, inbox вебхуков, `purchase`/`refund`, авто-докупка | 🟢 Done | 2026-09-20 |
 | P9.6 | Реконсиляция по хвосту (A/B), отчёт расхода, bill-shock guardrails | ⬜ Not started | — |
 | P9.7 | Инвариантный слой денег (13 номеров + 2 безномерных) + retention/erasure контура `bil_` | ⬜ Not started | — |
@@ -694,6 +694,8 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-22 | grok-4.7/high | plan-run · in-progress · — |
 | 2026-09-22 | grok-4.7/high | plan-run · closed-green · P14.8 GREEN. Инв. 60 и 68–73: детектор и негатив, эскалация в P0.11. Retention пол 0 выполняется. Evidence: artifacts/P14.8-execution/verification.md. Класс real на фейках, synthetic выше library_assist.
 write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-22 | grok-4.7/high | plan-run · in-progress · — |
+| 2026-09-22 | grok-4.7/high | plan-run · closed-green · P9.4 GREEN. BillingGrants 9 passed seed 1790085774; carry-forward GREEN. write-site: pre_mutation: allow · pre_final: allow |
 
 ## Owner Gates
 

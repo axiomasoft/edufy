@@ -1,0 +1,19 @@
+{
+  "schema_version": "route-run-receipt/v1",
+  "plan_id": "2026.08.06-EDUFY-BUILD",
+  "item_id": "P9.4",
+  "attempt": 1,
+  "session_id": "483885eb-b5e0-45be-858c-702b705c0d90",
+  "run_id": "3e8d12ab75972c34c09355e658cfc824389adc6b5da03e233c2ef9ff4fe85f71",
+  "evidence": {
+    "cwd": "/home/vostrikov/projects/edufy",
+    "effort": "high",
+    "invocation": "task:plan-run 2026.08.06-EDUFY-BUILD P9.4",
+    "model": "grok-4.7",
+    "model_class": "frontier",
+    "source": "provider-attestation",
+    "source_version": "cursor-session-identity-v1",
+    "thread_id": "483885eb-b5e0-45be-858c-702b705c0d90",
+    "ts": "2026-09-22T14:01:00Z"
+  }
+}
