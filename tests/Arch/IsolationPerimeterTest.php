@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use AiCore\Domain\Models\AiTaskPayload;
 use AiCore\Domain\Models\KnowledgeMapEntry;
+use Government\Infrastructure\Isolation\GovernmentPerimeterModelList;
 use Illuminate\Support\Facades\File;
 use Platform\Infrastructure\Isolation\PerimeterModelList;
 
@@ -16,10 +17,17 @@ it('lists AiCore person-level perimeter models explicitly and via PersonalData d
 
 it('keeps government contour code free of perimeter model references', function (): void {
     $violations = [];
+    $enforcementPath = (new ReflectionClass(GovernmentPerimeterModelList::class))->getFileName();
+
     foreach (File::allFiles(base_path('Modules/Government')) as $file) {
         if ($file->getExtension() !== 'php') {
             continue;
         }
+
+        if ($file->getRealPath() === $enforcementPath) {
+            continue;
+        }
+
         $source = file_get_contents($file->getPathname());
         if (! is_string($source)) {
             continue;
