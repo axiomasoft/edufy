@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Interactive;
 
+use AiCore\Application\Interactive\Media\ResolveStartMode;
 use AiCore\Contracts\TopicResolutionPort;
 use AiCore\Domain\Events\AiSessionStarted;
 use AiCore\Domain\Sessions\Enums\AiSessionStatus;
@@ -32,6 +33,7 @@ final readonly class StartSession
         private EventRegistry $eventRegistry,
         private TenantContext $tenant,
         private AiDisclosureService $disclosure,
+        private ResolveStartMode $mediaMode,
     ) {}
 
     public function execute(
@@ -96,9 +98,20 @@ final readonly class StartSession
             throw new LogicException('Сессия создаётся только через StartSession.');
         }
 
+        $studentId = $payload['student_id'] ?? null;
+        $schoolId = $payload['school_id'] ?? null;
+        if (! is_string($studentId) || ! is_string($schoolId)) {
+            throw new LogicException('Старт сессии требует student_id и school_id.');
+        }
+
         $session = AiSession::query()->create([
             ...$payload,
             'status' => AiSessionStatus::Active->value,
+            'realtime_media_mode' => $this->mediaMode->execute(
+                studentId: $studentId,
+                schoolId: $schoolId,
+                topicId: is_string($payload['kb_topic_id'] ?? null) ? $payload['kb_topic_id'] : null,
+            )->value,
             'started_at' => now(),
             'disclosure_shown_at' => [],
         ]);

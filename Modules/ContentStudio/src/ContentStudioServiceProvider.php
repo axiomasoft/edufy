@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace ContentStudio;
 
+use AiCore\Contracts\LibrarySegmentPort;
 use AiCore\Contracts\TopicResolutionPort;
 use BackedEnum;
 use ContentStudio\Application\Content\Classification\ClassifyModuleAge;
 use ContentStudio\Application\Content\Classification\CourseAgeRating;
+use ContentStudio\Application\Content\Library\ResolveLibrarySegment;
 use ContentStudio\Application\Content\Manifest\BuildProductionManifest;
 use ContentStudio\Application\Content\Manifest\CollectModuleProductionSnapshot;
 use ContentStudio\Application\Content\Manifest\ProductionLogView;
@@ -112,6 +114,7 @@ final class ContentStudioServiceProvider extends ServiceProvider
         $this->app->scoped(abstract: TopicResolutionPort::class, concrete: TopicResolutionAdapter::class);
         $this->app->scoped(abstract: PretrainingGate::class, concrete: IsPretrainingSatisfied::class);
         $this->app->scoped(abstract: PublishedModuleReader::class, concrete: PublishedModuleEloquentReader::class);
+        $this->app->scoped(abstract: LibrarySegmentPort::class, concrete: ResolveLibrarySegment::class);
         $this->app->scoped(abstract: RecordPretrainingCompletion::class, concrete: RecordPretrainingCompletion::class);
         $this->app->scoped(abstract: KbPrescreenAdapter::class);
         $this->app->scoped(abstract: KbSubmitPrescreenContext::class);

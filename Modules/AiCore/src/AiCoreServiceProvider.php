@@ -29,6 +29,7 @@ use AiCore\Contracts\AgentRunCancellation;
 use AiCore\Contracts\AgentRunner;
 use AiCore\Contracts\AgentTaskReader;
 use AiCore\Contracts\AtRiskStudentsReader;
+use AiCore\Contracts\AvatarAdapterCatalog;
 use AiCore\Contracts\CrisisDetectionParser;
 use AiCore\Contracts\CrisisReporter;
 use AiCore\Contracts\KnowledgeProfile;
@@ -47,6 +48,7 @@ use AiCore\Domain\Models\KnowledgeMapEntry;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Sessions\Services\AiDisclosureService;
 use AiCore\Domain\Sessions\StateMachines\AiSessionMachine;
+use AiCore\Domain\Sessions\StateMachines\MediaModeMachine;
 use AiCore\Infrastructure\Agents\CrisisAgent;
 use AiCore\Infrastructure\Agents\CrisisDetectionParserService;
 use AiCore\Infrastructure\Billing\EloquentAgentDefaultStateReader;
@@ -67,6 +69,7 @@ use AiCore\Infrastructure\Detectors\PublishedWithoutEntitlementDetector;
 use AiCore\Infrastructure\Detectors\UnconfirmedDomainAttestationDetector;
 use AiCore\Infrastructure\Detectors\WithdrawnSubjectActiveRunDetector;
 use AiCore\Infrastructure\Erasure\AiErasureHandler;
+use AiCore\Infrastructure\Interactive\NoAvatarAdapterCatalog;
 use AiCore\Infrastructure\Lifecycle\AiLessonSummaryRetentionPolicy;
 use AiCore\Infrastructure\Lifecycle\AiRecommendationRetentionPolicy;
 use AiCore\Infrastructure\Lifecycle\AiTaskPayloadRetentionPolicy;
@@ -92,6 +95,7 @@ use AiCore\Presentation\Console\ReconcileCreditsCommand;
 use AiCore\Presentation\Console\RunAiDetectorsCommand;
 use AiCore\Presentation\Console\SweepAiSessionsCommand;
 use AiCore\Presentation\Console\SweepAiTasksCommand;
+use BackedEnum;
 use Billing\Contracts\AgentDefaultStateReader;
 use Billing\Contracts\AiTaskCreditScan;
 use Billing\Infrastructure\Gate\SlotReservationRepository;
@@ -100,6 +104,7 @@ use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Platform\Contracts\DataLifecycleRegistry;
+use Platform\Contracts\NamedStateCarrier;
 use Platform\Contracts\PersonalDataSubjectResolvers;
 use Platform\Contracts\StateMachinePort;
 
@@ -166,6 +171,7 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->singleton(abstract: PartialConsumeLedgerDetector::class, concrete: PartialConsumeLedgerDetector::class);
         $this->app->scoped(abstract: ReconcileCreditBijection::class, concrete: ReconcileCreditBijection::class);
         $this->app->scoped(abstract: CreditSpendReport::class, concrete: CreditSpendReport::class);
+        $this->app->scoped(abstract: AvatarAdapterCatalog::class, concrete: NoAvatarAdapterCatalog::class);
     }
 
     public function boot(): void
@@ -195,6 +201,23 @@ final class AiCoreServiceProvider extends ServiceProvider
             subjectType: 'ai_session',
             edge: 'session.start',
             transitionFactory: fn () => $sessionMachine->creation(),
+        );
+        $machines->register(
+            subjectType: 'ai_session_media',
+            modelClass: AiSession::class,
+            edges: $this->app->make(MediaModeMachine::class)->transitions(),
+            carrier: new NamedStateCarrier(
+                fields: ['realtime_media_mode'],
+                read: static function (array $snapshot): string {
+                    $mode = $snapshot['realtime_media_mode'] ?? '';
+                    if ($mode instanceof BackedEnum) {
+                        return is_string($mode->value) ? $mode->value : '';
+                    }
+
+                    return is_string($mode) ? $mode : '';
+                },
+                changes: static fn (string $target): array => ['realtime_media_mode' => $target],
+            ),
         );
 
         Event::listen(ConnectionEstablished::class, function (ConnectionEstablished $event): void {

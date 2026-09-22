@@ -19,5 +19,6 @@ final readonly class AgentRunRequest
         public ?string $initiatedBy = null,
         public ?string $creditAccountId = null,
         public ?string $externalSessionId = null,
+        public ?string $estimate = null,
     ) {}
 }

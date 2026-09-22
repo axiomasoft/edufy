@@ -18,6 +18,7 @@ use AiCore\Domain\Models\AiTask;
 use AiCore\Infrastructure\Agents\CrisisAgent;
 use AiCore\Infrastructure\Agents\HomeworkCheckAgent;
 use Billing\Application\Gate\ReserveCredits;
+use Billing\Contracts\CreditGate;
 use Billing\Contracts\CreditGateSubject;
 use Billing\Contracts\EntitlementPort;
 use Illuminate\Support\Facades\DB;
@@ -40,6 +41,7 @@ final readonly class StartAgentRun implements AgentRunner
         private EntitlementPort $entitlements,
         private ResolveSubjectScope $scope,
         private ReserveCredits $reserveCredits,
+        private CreditGate $creditGate,
         private StateMachinePort $machines,
         private LlmPort $llm,
         private MeteringPort $metering,
@@ -71,7 +73,11 @@ final readonly class StartAgentRun implements AgentRunner
         }
 
         $agent = AiAgent::query()->where('code', $request->agentCode)->firstOrFail();
-        $estimate = number_format((float) $agent->credit_price, 4, '.', '');
+        $rawEstimate = $request->estimate ?? number_format((float) $agent->credit_price, 4, '.', '');
+        if (! is_numeric($rawEstimate)) {
+            throw new LogicException('Оценка прогона должна быть числом.');
+        }
+        $estimate = $rawEstimate;
         $subject = new CreditGateSubject(
             schoolId: $request->schoolId,
             userId: $request->studentId,
@@ -79,11 +85,17 @@ final readonly class StartAgentRun implements AgentRunner
 
         try {
             $taskId = DB::transaction(function () use ($request, $definition, $scope, $agent, $estimate, $subject): string {
-                $gate = $this->reserveCredits->execute(
-                    subject: $subject,
-                    agentCode: $definition->code,
-                    estimate: $estimate,
-                );
+                $gate = $request->estimate === null
+                    ? $this->reserveCredits->execute(
+                        subject: $subject,
+                        agentCode: $definition->code,
+                        estimate: $estimate,
+                    )
+                    : $this->creditGate->reserve(
+                        subject: $subject,
+                        agentCode: $definition->code,
+                        estimate: $estimate,
+                    );
 
                 if ($gate->isDenied()) {
                     throw ValidationException::withMessages([

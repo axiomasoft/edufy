@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AiCore\Application\Interactive;
 
 use AiCore\Application\Interactive\Context\BuildSessionContext;
+use AiCore\Application\Interactive\Media\SessionCostAggregate;
 use AiCore\Contracts\AgentRunner;
 use AiCore\Contracts\AgentRunRequest;
 use AiCore\Contracts\AgentTaskReader;
@@ -77,20 +78,24 @@ final readonly class CloseSession
 
         if ($session->ai_task_id === null) {
             $assembled = $this->context->build(session: $session);
+            $media = $session->realtime_media_mode !== null;
+            $cost = SessionCostAggregate::fromSession(session: $session);
             $handle = $this->runner->run(new AgentRunRequest(
-                agentCode: AgentCode::Tutor->value,
+                agentCode: $media ? AgentCode::TutorRealtimeMedia->value : AgentCode::Tutor->value,
                 schoolId: (string) $session->school_id,
                 input: [
                     'prompt' => $assembled['prompt'],
                     'kb_trace' => $assembled['kb_trace'],
                     'session_id' => $session->id,
                     'aggregate' => $this->aggregate(session: $session),
+                    'media_cost' => $cost->toArray(),
                 ],
                 subjectType: 'ai_session',
                 subjectId: $session->id,
                 studentId: $session->student_id,
                 initiatedBy: $actorId,
                 externalSessionId: $session->id,
+                estimate: $media ? $cost->estimate() : null,
             ));
             $output = $this->tasks->output(taskId: $handle->taskId);
             if ($output === null) {
