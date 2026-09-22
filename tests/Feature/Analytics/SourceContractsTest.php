@@ -34,8 +34,13 @@ it('derives ai_credits_burn_rate_pct via CreditLedgerQuery without direct bil ac
     require_once __DIR__.'/../Billing/Ledger/support.php';
     seedBillingLedger();
 
+    $queried = false;
     $ledger = Mockery::mock(CreditLedgerQuery::class);
-    $ledger->shouldReceive('entriesFor')->once()->andReturn(new Collection);
+    $ledger->shouldReceive('entriesFor')->once()->andReturnUsing(function () use (&$queried): Collection {
+        $queried = true;
+
+        return new Collection;
+    });
     app()->instance(CreditLedgerQuery::class, $ledger);
 
     $account = ledgerAccount();
@@ -43,6 +48,8 @@ it('derives ai_credits_burn_rate_pct via CreditLedgerQuery without direct bil ac
         app(SchoolAnalyticsJob::class)->run(runAt: new DateTimeImmutable('2026-09-18 02:00:00 UTC'));
     });
 
+    expect($queried)->toBeTrue()
+        ->and($account)->not->toBeNull();
     Mockery::close();
 });
 

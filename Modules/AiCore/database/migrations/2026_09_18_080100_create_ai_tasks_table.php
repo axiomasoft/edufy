@@ -65,6 +65,7 @@ return new class extends Migration
             'cnt_scripts' => 'cnt_scripts_ai_task_id_foreign',
             'vid_storyboards' => 'vid_storyboards_ai_task_id_foreign',
             'vid_generation_jobs' => 'vid_generation_jobs_ai_task_id_foreign',
+            'mkt_submissions' => 'mkt_submissions_ai_task_id_foreign',
         ] as $table => $constraint) {
             if (Schema::hasTable($table)) {
                 DB::statement("ALTER TABLE {$table} DROP CONSTRAINT IF EXISTS {$constraint}");

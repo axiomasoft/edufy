@@ -80,7 +80,7 @@ $definitions = [
     ['key' => 'ntf.crisis_recipient_roles', 'category' => 'notifications', 'value_type' => 'json', 'default_value' => ['legal_representative', 'homeroom_teacher', 'director'], 'scope_levels' => [], 'constraints' => null],
     ['key' => 'ntf.retention_days', 'category' => 'notifications', 'value_type' => 'int', 'default_value' => 365, 'scope_levels' => ['school'], 'constraints' => ['min' => 1]],
     ['key' => 'audit.retention_days', 'category' => 'audit', 'value_type' => 'int', 'default_value' => 1095, 'scope_levels' => [], 'constraints' => ['min' => 1095, 'platform_minimum' => 1095]],
-    ['key' => 'marketplace.adult_age_years', 'category' => 'platform', 'value_type' => 'int', 'default_value' => 1, 'scope_levels' => ['platform'], 'constraints' => ['min' => 1, 'max' => 120]],
+    ['key' => 'marketplace.adult_age_years', 'category' => 'platform', 'value_type' => 'int', 'default_value' => 18, 'scope_levels' => ['platform'], 'constraints' => ['min' => 1, 'max' => 120]],
     ['key' => 'platform.outbox_relay_batch_size', 'category' => 'platform', 'value_type' => 'int', 'default_value' => 100, 'scope_levels' => [], 'constraints' => ['min' => 1, 'max' => 1000]],
     ['key' => 'platform.outbox_max_attempts', 'category' => 'platform', 'value_type' => 'int', 'default_value' => 8, 'scope_levels' => [], 'constraints' => ['min' => 1, 'max' => 20]],
     ['key' => 'platform.outbox_backoff_base_seconds', 'category' => 'platform', 'value_type' => 'int', 'default_value' => 5, 'scope_levels' => [], 'constraints' => ['min' => 1, 'max' => 300]],
@@ -91,7 +91,6 @@ $definitions = [
     ['key' => 'privacy.msg_retention_days', 'category' => 'privacy', 'value_type' => 'int', 'default_value' => 1095, 'scope_levels' => [], 'constraints' => ['min' => 180, 'max' => 3650, 'platform_minimum' => 180]],
     ['key' => 'privacy.soc_retention_days', 'category' => 'privacy', 'value_type' => 'int', 'default_value' => 1095, 'scope_levels' => [], 'constraints' => ['min' => 365, 'max' => 3650, 'platform_minimum' => 365]],
     ['key' => 'privacy.crisis_event_retention_years', 'category' => 'privacy', 'value_type' => 'int', 'default_value' => 3, 'scope_levels' => [], 'constraints' => ['min' => 3, 'max' => 10, 'platform_minimum' => 3]],
-    ['key' => 'privacy.mkt_live_recording_retention_days', 'category' => 'privacy', 'value_type' => 'int', 'default_value' => 365, 'scope_levels' => [], 'constraints' => ['min' => 90, 'max' => 1825, 'platform_minimum' => 90]],
     ['key' => 'idt.child_account_creation_mode', 'category' => 'identity', 'value_type' => 'enum', 'default_value' => 'hybrid', 'scope_levels' => ['school'], 'constraints' => ['enum' => ['admin_only', 'parent_self_service', 'hybrid']]],
     ['key' => 'idt.enrollment_auto_close_on_archive', 'category' => 'identity', 'value_type' => 'bool', 'default_value' => true, 'scope_levels' => ['school'], 'constraints' => null],
     ['key' => 'idt.staff_termination_unassigns_subjects', 'category' => 'identity', 'value_type' => 'bool', 'default_value' => false, 'scope_levels' => ['school'], 'constraints' => null],
@@ -148,6 +147,11 @@ $definitions[] = ['key' => 'gov.aggregate_suppression_k_floor', 'category' => 'g
 $definitions[] = ['key' => 'privacy.att_retention_days', 'category' => 'privacy', 'value_type' => 'int', 'default_value' => 730, 'scope_levels' => ['school', 'region', 'country'], 'constraints' => ['min' => 365, 'platform_minimum' => 365], 'minimum_key' => 'privacy.att_retention_floor_days',
     'value_schema' => ['$schema' => 'https://json-schema.org/draft/2020-12/schema', 'type' => 'integer', 'minimum' => 365]];
 $definitions[] = ['key' => 'privacy.att_retention_floor_days', 'category' => 'privacy', 'value_type' => 'int', 'default_value' => 0, 'scope_levels' => ['region', 'country'], 'constraints' => ['min' => 0], 'resolution' => 'maximum',
+    'value_schema' => ['$schema' => 'https://json-schema.org/draft/2020-12/schema', 'type' => 'integer', 'minimum' => 0]];
+$definitions[] = ['key' => 'privacy.mkt_author_profile_retention_days', 'category' => 'privacy', 'value_type' => 'int', 'default_value' => 0, 'scope_levels' => [], 'constraints' => ['min' => 0, 'max' => 36500, 'platform_minimum' => 0]];
+$definitions[] = ['key' => 'privacy.mkt_live_recording_retention_days', 'category' => 'privacy', 'value_type' => 'int', 'default_value' => 365, 'scope_levels' => [], 'constraints' => ['min' => 90, 'max' => 1825, 'platform_minimum' => 90], 'minimum_key' => 'privacy.mkt_live_recording_floor_days',
+    'value_schema' => ['$schema' => 'https://json-schema.org/draft/2020-12/schema', 'type' => 'integer', 'minimum' => 90]];
+$definitions[] = ['key' => 'privacy.mkt_live_recording_floor_days', 'category' => 'privacy', 'value_type' => 'int', 'default_value' => 0, 'scope_levels' => ['region', 'country'], 'constraints' => ['min' => 0], 'resolution' => 'maximum',
     'value_schema' => ['$schema' => 'https://json-schema.org/draft/2020-12/schema', 'type' => 'integer', 'minimum' => 0]];
 
 foreach ($definitions as &$definition) {

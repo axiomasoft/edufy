@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use AiCore\Domain\Models\AiTaskPayload;
 use AiCore\Domain\Models\KnowledgeMapEntry;
+use AiCore\Domain\Sessions\Models\AiSession;
+use AiCore\Domain\Sessions\Models\AiVlmResult;
 use Government\Infrastructure\Isolation\GovernmentPerimeterModelList;
 use Illuminate\Support\Facades\File;
 use Platform\Infrastructure\Isolation\PerimeterModelList;
@@ -12,7 +14,8 @@ it('lists AiCore person-level perimeter models explicitly and via PersonalData d
     $models = PerimeterModelList::models();
 
     expect($models)->toContain(KnowledgeMapEntry::class)
-        ->and($models)->toContain(AiTaskPayload::class);
+        ->and($models)->toContain(AiTaskPayload::class)
+        ->and(PerimeterModelList::explicit())->toContain(AiSession::class, AiVlmResult::class);
 });
 
 it('keeps government contour code free of perimeter model references', function (): void {

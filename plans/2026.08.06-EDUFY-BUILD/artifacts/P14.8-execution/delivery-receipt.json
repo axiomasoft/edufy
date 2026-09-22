@@ -1,0 +1,78 @@
+{
+  "schema_version": "terminal-delivery-receipt/v1",
+  "plan_id": "2026.08.06-EDUFY-BUILD",
+  "subject": "P14.8",
+  "status": "🟢 Done",
+  "next_exact": "run-items: task:plan-run 2026.08.06-EDUFY-BUILD P9.4",
+  "recommendation": "**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P9.4\n\n| Параметр | Значение |\n|:--|:--|\n| Batch | solo |\n| Model class | implementation |\n| Plan tier | implementation/high |\n| Thinking | high |\n| Capabilities | repository skills, filesystem read/write, git |\n| Context | continue-root |\n| Executor | recommendation only |\n| D251 row | P9.4 |\n| Суть | P9.4 — reset/rollover/plan-change грант-контура. P15.1 не готов: вход `inputs/database-schema.md` не резолвится. P13.10 ждёт P9.7, а P9.7 ждёт P9.4. |\n\n```session-continuity-decision/v1\n{\"outcome\":\"continue-root\",\"reason\":\"authorized-scope-complete\",\"evidence\":[\"artifacts/P14.8-execution/verification.md\",\"phases/P14/P14.8.state.md\",\"lifecycle:scope-complete\",\"checkpoint:p14.8-20260922\"],\"runnable\":true,\"schema_version\":\"session-continuity-decision/v1\"}\n```",
+  "route": {
+    "batch": "solo",
+    "model": null,
+    "thinking": "high",
+    "context": "continue-root",
+    "command": null,
+    "continuity": {
+      "outcome": "continue-root",
+      "reason": "authorized-scope-complete",
+      "evidence": [
+        "artifacts/P14.8-execution/verification.md",
+        "phases/P14/P14.8.state.md",
+        "lifecycle:scope-complete",
+        "checkpoint:p14.8-20260922"
+      ],
+      "runnable": true,
+      "schema_version": "session-continuity-decision/v1"
+    }
+  },
+  "continuity": {
+    "outcome": "continue-root",
+    "reason": "authorized-scope-complete",
+    "evidence": [
+      "artifacts/P14.8-execution/verification.md",
+      "phases/P14/P14.8.state.md",
+      "lifecycle:scope-complete",
+      "checkpoint:p14.8-20260922"
+    ],
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "rationale": {
+    "remaining": "P14 stays open because P14.1–P14.4 are Done with deviations. P9.4 is the next ready item. P15.1 is not bundle-ready. This Next is a recommendation and does not authorize execution.",
+    "open_risks": "Enforcement registry still covers only invariants 74–102; the seven P14 numbers are escalated to P0.11. Cursor route evidence came from cli-config, not from the agent argv."
+  },
+  "commit_sha": "f53b40f817a8b2c28fd27640d583c4026dc923dc",
+  "journal": {
+    "line": 365,
+    "sha256": "sha256:0e0afeeececad89324722110734af80059ecfe78c980b08f804cce8f59bf7ded",
+    "run_id": "25fff01f4b95423c6d2305d8115a7b0e5eb1a157122d508e44f15b046645f478",
+    "result": "closed-green",
+    "command": "plan-run",
+    "batch_receipt": {
+      "batch_id": "solo",
+      "completed_prefix": [
+        "P14.8"
+      ],
+      "handoff_digest": null,
+      "invocation_digest": "7a4c25c5f82d8a4585c5f3a890fb2d18c036ab9dfcfab6924a2e43f6703aba41",
+      "membership": [
+        "P14.8"
+      ],
+      "routing_digest": "3837c7f6c179d344a5e32d85572e8a65c577691f4139582d9f82694fd4c7a589",
+      "schema_version": "batch-receipt/v1",
+      "spec_digest": "3998d019fb43c23f268c1eff1dee23c4b7cf112c1477d2d6f6f96ac7216f806e",
+      "stop_disposition": "continue"
+    }
+  },
+  "adapter_attestation": {
+    "package": "task",
+    "version": "0.20.4",
+    "command_id": "task:plan-run",
+    "canonical_command_sha256": "sha256:fcec0c67bb951c1d274dc40fed4b2c390f498fa22b22c3f9ae3f02275381b82d"
+  },
+  "digests": {
+    "plan": "sha256:3837c7f6c179d344a5e32d85572e8a65c577691f4139582d9f82694fd4c7a589",
+    "handoff": "sha256:14dfa194736ad90b59b9b02ce73ca52338f9a1f128e8adfdd4ee5650affea277",
+    "state": "sha256:2f8f3378f82b1f2f9d371dbe6b33f666d8e3a892345d89901f07a0361e90acb4",
+    "closure": null
+  }
+}

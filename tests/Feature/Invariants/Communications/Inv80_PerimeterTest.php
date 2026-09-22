@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Government\Infrastructure\Isolation\GovernmentPerimeterModelList;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Messenger\Domain\Models\ChannelMeta;
@@ -28,8 +29,9 @@ describe('CommunicationsInvariants inv 80', function (): void {
 
     it('keeps government contour code free of communications perimeter model references', function (): void {
         $violations = [];
+        $enforcementPath = (new ReflectionClass(GovernmentPerimeterModelList::class))->getFileName();
         foreach (File::allFiles(base_path('Modules/Government')) as $file) {
-            if ($file->getExtension() !== 'php') {
+            if ($file->getExtension() !== 'php' || $file->getRealPath() === $enforcementPath) {
                 continue;
             }
             $source = file_get_contents($file->getPathname());

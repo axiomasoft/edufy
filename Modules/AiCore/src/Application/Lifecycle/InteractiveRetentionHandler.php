@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AiCore\Application\Lifecycle;
+
+use AiCore\Domain\Sessions\Models\AiSession;
+use AiCore\Domain\Sessions\Models\AiVlmResult;
+use AiCore\Infrastructure\Lifecycle\AiSessionRetentionPolicy;
+use AiCore\Infrastructure\Lifecycle\AiVlmResultRetentionPolicy;
+use Platform\Contracts\DataLifecycleRegistry;
+
+final class InteractiveRetentionHandler
+{
+    public static function register(DataLifecycleRegistry $registry): void
+    {
+        $registry->register(model: AiSession::class, policy: AiSessionRetentionPolicy::class);
+        $registry->register(model: AiVlmResult::class, policy: AiVlmResultRetentionPolicy::class);
+    }
+}

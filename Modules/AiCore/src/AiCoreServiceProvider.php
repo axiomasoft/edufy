@@ -18,6 +18,9 @@ use AiCore\Application\Dictation\RouteDictationDraft;
 use AiCore\Application\Dictation\StartDictation;
 use AiCore\Application\Jobs\SweepIdleSessionsJob;
 use AiCore\Application\Jobs\SweepStaleRunsJob;
+use AiCore\Application\Lifecycle\ComplianceRetentionHandler;
+use AiCore\Application\Lifecycle\InteractiveErasureHandler;
+use AiCore\Application\Lifecycle\InteractiveRetentionHandler;
 use AiCore\Application\Profile\ReadKnowledgeAggregate;
 use AiCore\Application\Profile\UpdateKnowledgeMap;
 use AiCore\Application\Reconciliation\CreditSpendReport;
@@ -286,6 +289,9 @@ final class AiCoreServiceProvider extends ServiceProvider
         $registry->register(model: AiTaskPayload::class, policy: AiTaskPayloadRetentionPolicy::class);
         $registry->register(model: AiCrisisEvent::class, policy: CrisisRetentionPolicy::class);
         $registry->register(model: AiPrimaryCollection::class, policy: PrimaryCollectionRetentionPolicy::class);
+        InteractiveRetentionHandler::register(registry: $registry);
+        InteractiveErasureHandler::register(registry: $registry);
+        ComplianceRetentionHandler::register(registry: $registry);
         $registry->registerErasure(
             contour: 'ai_personal',
             handler: AiErasureHandler::class,

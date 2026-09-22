@@ -6,6 +6,7 @@ use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Payment;
 use Billing\Infrastructure\Isolation\BillingPerimeterModelList;
+use Government\Infrastructure\Isolation\GovernmentPerimeterModelList;
 use Illuminate\Support\Facades\File;
 
 it('lists Billing B2C perimeter models explicitly and via PersonalData discovery', function (): void {
@@ -19,8 +20,9 @@ it('lists Billing B2C perimeter models explicitly and via PersonalData discovery
 
 it('keeps government contour code free of billing perimeter model references', function (): void {
     $violations = [];
+    $enforcementPath = (new ReflectionClass(GovernmentPerimeterModelList::class))->getFileName();
     foreach (File::allFiles(base_path('Modules/Government')) as $file) {
-        if ($file->getExtension() !== 'php') {
+        if ($file->getExtension() !== 'php' || $file->getRealPath() === $enforcementPath) {
             continue;
         }
         $source = file_get_contents($file->getPathname());

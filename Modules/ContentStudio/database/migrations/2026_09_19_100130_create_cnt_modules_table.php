@@ -32,6 +32,10 @@ return new class extends Migration
 
     public function down(): void
     {
+        if (Schema::hasTable('ai_sessions')) {
+            DB::statement('ALTER TABLE ai_sessions DROP CONSTRAINT IF EXISTS ai_sessions_cnt_module_id_foreign');
+        }
+
         Schema::dropIfExists($this->table());
     }
 

@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-22
-inputs_sha256: 4cdf1289b7c90d49d6cf6ade9260ab40bc565461b8adab69a7575b9e15e5489f
+inputs_sha256: 60b90353c017f0489dafd6543227b404ac4d1d62218f7bafb62b35041748ddce
 generated_by: task plan-views status
 -->
 
@@ -28,8 +28,8 @@ generated_by: task plan-views status
 | P10 | W5/W6/W9: мессенджер на Chatom, соцсеть на SocKit, модерация, витрина, read-models | 9/9 | 🟢 Done |
 | P11 | W10: база знаний `kb_` с наследованием | 6/6 | 🟢 Done |
 | P12 | W11: контент-движок `cnt_`/`vid_` — схема, регуляторные поля, batch-пайплайн | 6/6 | 🟢 Done |
-| P13 | WD-3 министерский контур `gov_` + WD-5 маркетплейс `mkt_` | 4/10 | 🟡 In progress |
-| P14 | Интерактивный AI-слой: протоколы общения уроков/курсов, real-time tutor, голос, биометрия | 0/8 | 🟡 In progress |
+| P13 | WD-3 министерский контур `gov_` + WD-5 маркетплейс `mkt_` | 5/10 | 🟡 In progress |
+| P14 | Интерактивный AI-слой: протоколы общения уроков/курсов, real-time tutor, голос, биометрия | 4/8 | 🟠 Done with deviations |
 | P15 | Вторая ревизия канона: свод отложенных долгов волн + сверка «реализация ↔ канон» + закрытие плана | 0/3 | ⬜ Not started |
 | P16 | Ремонты реализованного объёма после аудита 2026-09-15 | 10/16 | 🟡 In progress |
 | P2 | W1 + WD-1: identity, двухзерновые членства, инвариант-слой первым | 6/6 | 🟢 Done |
@@ -121,7 +121,7 @@ generated_by: task plan-views status
 | P13.6 | Схема WD-5: шесть таблиц `mkt_`, partial-unique, enum- и морф-дельты, FK `bil_payments` | 🟠 Done with deviations | 2026-09-21 |
 | P13.7 | Верификация автора (машина класса FSM-20) и премодерация FSM-03 через `PrescreenPort` | 🟠 Done with deviations | 2026-09-21 |
 | P13.8 | Покупка и деньги автора: guard родства, леджер по механике P9.2, комиссия, носители 289-ФЗ | 🟠 Done with deviations | 2026-09-21 |
-| P13.9 | Live-сессии: guard санкций автора, обязательная запись с собственным retention, консент, состав участников | ⬜ Not started | — |
+| P13.9 | Live-сессии: guard санкций автора, обязательная запись с собственным retention, консент, состав участников | 🟢 Done | 2026-09-22 |
 | P13.10 | Инвариантный слой WD-5 (97–102) + retention/erasure контура `mkt_` + сквозной приёмочный сценарий | ⬜ Not started | — |
 
 ## Phase P14
@@ -131,11 +131,11 @@ generated_by: task plan-views status
 | P14.1 | Носители интерактива в `Modules/AiCore`: `ai_sessions`/`ai_vlm_results`, дельты enum'ов, ключи `set_` | 🟠 Done with deviations | 2026-09-22 |
 | P14.2 | Протокол интерактивного урока и курса: сессия за `AgentRunner`, kb-инъекция, сократ-гейт инв. 60 | 🟠 Done with deviations | 2026-09-22 |
 | P14.3 | Голосовой контур за `VoiceSessionPort` + раннер `report_dictation` + раскрытие «это ИИ» | 🟠 Done with deviations | 2026-09-22 |
-| P14.4 | Лестница деградации и `library_assist` на `vid_assets`: инв. 68/71/73, единство биллинга инв. 69 | ⬜ Not started | — |
-| P14.5 | Правовой контур: консент-лестница, инв. 72, машинная граница биометрии, вердикт по своему контуру | ⬜ Not started | — |
-| P14.6 | Трансграничный контур оператора: реестр получателей, уведомление РКН, DPA, письменное согласие | ⬜ Not started | — |
-| P14.7 | Урочный источник кризис-детекции + guardrails ребёнка: output-фильтры, consent-gate, аудит чтения | ⬜ Not started | — |
-| P14.8 | Инвариантный слой (60, 68–73) + retention/erasure интерактивного контура + приёмочный сценарий | ⬜ Not started | — |
+| P14.4 | Лестница деградации и `library_assist` на `vid_assets`: инв. 68/71/73, единство биллинга инв. 69 | 🟠 Done with deviations | 2026-09-22 |
+| P14.5 | Правовой контур: консент-лестница, инв. 72, машинная граница биометрии, вердикт по своему контуру | 🟢 Done | 2026-09-22 |
+| P14.6 | Трансграничный контур оператора: реестр получателей, уведомление РКН, DPA, письменное согласие | 🟢 Done | 2026-09-22 |
+| P14.7 | Урочный источник кризис-детекции + guardrails ребёнка: output-фильтры, consent-gate, аудит чтения | 🟢 Done | 2026-09-22 |
+| P14.8 | Инвариантный слой (60, 68–73) + retention/erasure интерактивного контура + приёмочный сценарий | 🟢 Done | 2026-09-22 |
 
 ## Phase P15
 
@@ -680,6 +680,20 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-22 | gpt-5.6-sol/high | plan-run · closed-deviations · P14.2 implemented in 11bbed7; lifecycle 6/33 and Socratic suite 10/55 GREEN; eval 3/3; inherited aggregate failures recorded without false GREEN. |
 | 2026-09-22 | grok-4.7/high | plan-run · in-progress · Owner authorized Grok. cli-config selectedModel grok-4.7 reasoning_effort=high; class frontier per D251 overshoots implementation/high. Catalog omits grok; argv has no --model. |
 | 2026-09-22 | grok-4.7/high | plan-run · closed-deviations · P14.3 voice port, dictation confirm and disclosure carrier are green on file-scoped tests. Arch lifecycle stays with P14.8; Feature filter process exit is outside this item. |
+| 2026-09-22 | grok-4.7/high | plan-run · in-progress · Owner launched Grok 4.7 on P14.4. cli-config grok-4.7 reasoning_effort=high; class frontier per D251 overshoots implementation/high. Catalog omits grok. |
+| 2026-09-22 | grok-4.7/high | plan-run · closed-deviations · P14.4 media ladder, library port and one session billing run are green on file tests. Pest process exit 1 has no printed failure. AiSession lifecycle stays on P14.8. |
+| 2026-09-22 | unknown/unknown | plan-run · routing-rejected · ROUTE-UNVERIFIABLE: ROUTE_LAUNCH_UNAVAILABLE. Live cursor-agent argv has --force but no --model, --workspace, or task prompt; adapter requires binary name agent. Required route frontier/high. Product work not started. |
+| 2026-09-22 | grok-4.7/high | plan-run · in-progress · Owner accepted grok-4.7 for P13.9 after route adapter returned ROUTE_LAUNCH_UNAVAILABLE. |
+| 2026-09-22 | grok-4.7/high | plan-run · closed-green · P13.9 GREEN. 16 passed seed 1790069926. Negative ritual seed 1790069974 reddened (a) and (г). Deptrac 0. P0.13 floor stays 0. Evidence artifacts/P13.9-execution/verification.md. |
+| 2026-09-22 | grok-4.7/high | plan-run · in-progress · ROUTE_LAUNCH_UNAVAILABLE on cursor-agent argv. Owner requested plan-run P14.5 on grok-4.7 after the same model was accepted for frontier P13.9. |
+| 2026-09-22 | grok-4.7/high | plan-run · closed-green · GREEN. Platform biometric ceiling is library_assist; revoke drops the active session. Identification and voice cloning fail closed. Own biometric contour is not built. Evidence: artifacts/P14.5-execution/verification.md |
+| 2026-09-22 | grok-4.7/high | plan-run · in-progress · — |
+| 2026-09-22 | grok-4.7/high | plan-run · closed-green · GREEN. Реестры получателя и уведомления РКН, 10 рабочих дней по постановлению № 1466, fail-closed гейт с раздельными причинами, рубильник ai.allow_cross_border_interactive. 14 passed seed 1790075170. Evidence: artifacts/P14.6-execution/verification.md |
+| 2026-09-22 | grok-4.7/high | plan-run · in-progress · — |
+| 2026-09-22 | grok-4.7/high | plan-run · closed-green · P14.7 GREEN: форк ai_session до ответа, класс свидетельства real. Фрагмент — окно триггера ≤240. Фильтр: один прогон, refusal и crisis. Чтение аудируется, включая очередь. Консент не подавляет. XOR P8.5: сессия в ai_session_id, реплика в source_ref. |
+| 2026-09-22 | grok-4.7/high | plan-run · in-progress · — |
+| 2026-09-22 | grok-4.7/high | plan-run · closed-green · P14.8 GREEN. Инв. 60 и 68–73: детектор и негатив, эскалация в P0.11. Retention пол 0 выполняется. Evidence: artifacts/P14.8-execution/verification.md. Класс real на фейках, synthetic выше library_assist.
+write-site: pre_mutation: allow · pre_final: allow |
 
 ## Owner Gates
 

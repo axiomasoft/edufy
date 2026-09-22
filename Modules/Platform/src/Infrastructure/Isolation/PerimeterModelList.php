@@ -15,6 +15,12 @@ final class PerimeterModelList
     private static ?array $cached = null;
 
     /** @return list<class-string> */
+    public static function explicit(): array
+    {
+        return self::explicitModels();
+    }
+
+    /** @return list<class-string> */
     private static function explicitModels(): array
     {
         return [
@@ -24,6 +30,8 @@ final class PerimeterModelList
             'AiCore\\Domain\\Models\\AiCrisisEvent',
             'AiCore\\Domain\\Models\\AiTaskPayload',
             'AiCore\\Domain\\Models\\AiPrimaryCollection',
+            'AiCore\\Domain\\Sessions\\Models\\AiSession',
+            'AiCore\\Domain\\Sessions\\Models\\AiVlmResult',
             // kb_pretraining_completions (inv. 80 explicit list, D101)
             'ContentStudio\\Domain\\Knowledge\\Models\\KbPretrainingCompletion',
         ];
