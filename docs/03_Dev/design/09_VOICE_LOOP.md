@@ -40,6 +40,10 @@ moved-from: plans/EDUFY-2/root/10_design/09_VOICE_LOOP.md
 (`edufy.draw_arrow@1`/`edufy.highlight_region@1`/`edufy.show_hint@1`, A-03 §3).
 Автономия — `auto` (CONCEPT §5: «родительское согласие», ACCESS_MODEL §5
 consent-гейт, DP-04/DP-08 juvenile-consent паттерн).
+**P15.1/D171.** Закрытие этой сессии пишет одну `ai_tasks`-запись
+(`agent_code=tutor` либо `tutor_realtime_media` для медиа-режима,
+`subject_type=ai_session`). Гранулярность — закрытие, не реплика и не
+событие Loqum.
 
 **Что работает сегодня (код, A-03 §2):**
 

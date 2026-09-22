@@ -40,6 +40,11 @@ PowerSchool/Infinite Campus, ClassDojo Remove from school / Graduate). Slug —
 №1 (тот же приём, что FSM-01: состояние `approved` без структуры). Финальное
 состояние — та же строка, `status=left`.
 
+> **P15.1/D74.** Абзац выше — историческая формулировка, написанная до
+> координатора. Норма: состояние процесса живёт на
+> `idt_student_expulsions.status`. `idt_school_enrollments.status=left` —
+> эффект Action'а, не второй источник истины о завершённости.
+
 **Источники:** DP-12 (`domains/DP-12_transitions-data.md`) §0, §2.1, §5 №3
 (вердикт «готово (D-1)»); `findings/P1-platform-process-inventory.md` №2
 (RAG:✅ там: СГО «выбытие», PowerSchool exit code, Infinite Campus, ClassDojo
@@ -64,11 +69,11 @@ Remove from school / Graduate — «unknown destination» и «выпуск» к
 | State | Носитель | Семантика | Терминал |
 |:--|:--|:--|:--|
 | `active` | `idt_school_enrollments.status ∈ {active, academic_leave}` | штатное членство, процесс выбытия не запущен | нет |
-| `requested` | носителя нет → Delta-candidate №1 | заявление подано родителем ИЛИ школа открыла кейс (дисциплина/комплектование/выпускной год) | нет |
-| `in_review` | носителя нет → Delta-candidate №1 | школа обрабатывает: документы, для `school_decision` — согласование [UNVERIFIED] | нет |
-| `approved` | носителя нет → Delta-candidate №1 | решение принято (приказ готовится), членство ещё активно | нет |
-| `expelled` | `idt_school_enrollments.status=left` + `exit_basis`, `exit_order_ref`, `left_at` | членство закрыто, процесс завершён | **да** |
-| `cancelled` | носителя нет → Delta-candidate №1 | заявление отозвано / школа прекратила кейс без выбытия | **да** |
+| `requested` | `idt_student_expulsions.status` (P15.1/D74) | заявление подано родителем ИЛИ школа открыла кейс (дисциплина/комплектование/выпускной год) | нет |
+| `in_review` | `idt_student_expulsions.status` | школа обрабатывает: документы, для `school_decision` — согласование [UNVERIFIED] | нет |
+| `approved` | `idt_student_expulsions.status` | решение принято (приказ готовится), членство ещё активно | нет |
+| `expelled` | `idt_student_expulsions.status=expelled`; членство `status=left` — эффект Action'а | членство закрыто, процесс завершён | **да** |
+| `cancelled` | `idt_student_expulsions.status` | заявление отозвано / школа прекратила кейс без выбытия | **да** |
 
 ```mermaid
 stateDiagram-v2

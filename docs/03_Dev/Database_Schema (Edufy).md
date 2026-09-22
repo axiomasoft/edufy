@@ -3106,7 +3106,9 @@ retention-purge, оставляя медиа несовершеннолетне�
 
 ### 3.9 Уведомления `ntf_`
 
-**notifications** — стандартная Laravel morphs-таблица (id uuid, type, notifiable, data jsonb, read_at) + `delivered_in_digest bool default false` (DP-08 D-2 — различает «включено в отправленную сводку» от `read_at`; переводится в `true` ТОЛЬКО batch-job'ом дайджеста, §5 инв. 58).
+**notifications** — целевое столбцовое определение (P15.1/D50). Пометка «as-is Laravel morphs» ложна: таблицы не было в легаси, и аддитивная колонка без состава строки неисполнима.
+`id uuid v7 PK · type str · uuidMorphs(notifiable) · data jsonb · read_at ts? · delivered_in_digest bool default false · category str(30) · school_id? → org_schools · created_at/updated_at ts`
+`delivered_in_digest` различает «включено в отправленную сводку» от `read_at` и переводится в `true` только batch-job'ом дайджеста (§5 инв. 58). `category` нужен partial-index и разрезу retention: читать её из `data jsonb` нельзя. `school_id` держит строку в tenancy-периметре инв. 7; платформенное уведомление без школы остаётся `school_id IS NULL`.
 `partial index (notifiable_id, created_at) WHERE read_at IS NULL AND delivered_in_digest = false`
 **P0.4/F-7:** таблица приписана модулю **Notifications** (единственная
 школьная-домена таблица без префикса `ntf_`, поэтому не была атрибутирована
@@ -4162,6 +4164,10 @@ CREATE UNIQUE INDEX org_club_members_open_uniq
 ждущая родительского одобрения, не должна допускать вторую — тот же приём, что у
 инв. 92, где слот занимает `academic_leave`); `left`/`rejected`/`removed` —
 вне индекса, повторный цикл членства возможен.
+**Закрытие процессом (P15.1/D85).** Судьба школьной секции при переходе P6 —
+`status=left` и `reason` события. `removed` остаётся принудительным
+исключением (дисциплина/оргрешение) и для смены школы, выпуска и перевода
+не используется.
 **Родительский гейт — структурно (`P0.12`/F-95, инв. 86 переформулирован):** переход
 `status → active` для несовершеннолетнего при `clubs.enrollment_parent_approval=true`
 требует НЕПУСТОГО `parent_approved_by`. Детектор (обязан возвращать 0 строк):
@@ -4447,7 +4453,7 @@ Delta-candidates «новая таблица», не optional). Имена пр�
 | `school_id` | uuid | → org_schools |
 | `enrollment_id` | uuid | → idt_school_enrollments |
 | `status` | string(20) | носитель машины FSM-04: requested/in_review/approved/expelled/cancelled |
-| `basis_hint` | string(20) | parent_decision/school_decision/graduation |
+| `basis_hint` | string(20) | `EnrollmentExitBasis` минус `transfer` (P15.1/D68): parent_decision/school_decision/graduation/family_education/unknown/other. `CHECK (basis_hint <> 'transfer')` |
 | `initiated_by` | uuid | → users |
 | `reason` | string(200)? | — |
 | `requested_at` | timestamp | — |
@@ -4465,7 +4471,7 @@ Delta-candidates «новая таблица», не optional). Имена пр�
 | `student_id` | uuid | → users |
 | `from_class_id` | uuid | → org_classes |
 | `to_class_id` | uuid | → org_classes |
-| `status` | string(20) | носитель машины FSM-05: requested/approved/completed/cancelled |
+| `status` | string(20) | носитель машины FSM-05 (P15.1/D67): requested/approved/**reassigned**/cancelled. Терминал — `reassigned`, не `completed` |
 | `initiated_by` | uuid | → users |
 | `reason` | string(200)? | — |
 | `requested_at` | timestamp | — |
@@ -5408,7 +5414,9 @@ enforcement, ни ссылки — на этом и стоит F-50. Набор 
 | SubmissionStatus | assigned, submitted, ai_checked, teacher_reviewed, returned, late |
 | ConversationKind — **deprecated (D14, замена: `msg_channel_meta.kind`)** | direct, group, class, subject, announcement |
 | CommunityKind — **deprecated (D4, замена: SocKit `sockit_surfaces`/`sockit_groups`)** | class, school, club, subject, public_page |
-| Visibility | members, school, public (+ private/participants у файлов) |
+| Visibility | members, school, public |
+| **FileVisibility** (P15.1/D58, `att_files`) | private, participants, school, public. `participants` резолвит владелец носителя, не общий enum |
+| **ContentVisibility** (P15.1/D58) | members, school, public |
 | AgentAutonomy | auto, confirm, assist |
 | AiTaskStatus | queued, running, awaiting_confirmation, confirmed, rejected, completed, failed, cancelled |
 | CreditEntryType | purchase, plan_grant, consume, refund, adjustment, expiry |
@@ -5455,6 +5463,9 @@ enforcement, ни ссылки — на этом и стоит F-50. Набор 
 | **GovAppointmentBasisKind** (новое, **P0.12**/F-97, §3.14) | order, power_of_attorney, employment |
 | **ConsentScopeType** (новое, **P0.12**/F-98, §1 `idt_consents`) | author |
 | **MktLiveSessionStatus** (регистрация существующего домена, **P0.12**/F-85/F-96 — носитель предикатов инв. 128/136, §3.19) | scheduled, live, completed, cancelled |
+| **ExpulsionStatus** (P15.1/D67, §3.17 `idt_student_expulsions`) | requested, in_review, approved, expelled, cancelled |
+| **ClassTransferStatus** (P15.1/D67, §3.17 `org_class_transfers`) | requested, approved, reassigned, cancelled |
+| **StaffVerificationStatus** (P15.1/D67, §3.17 `idt_staff_verifications`) | submitted, prescreen, prescreen_hold, in_review, changes_requested, approved, rejected, withdrawn |
 
 ### Реестр финализации провизорных enum'ов волны (P6.3, D13 гейт)
 
@@ -5549,6 +5560,11 @@ enforcement, ни ссылки — на этом и стоит F-50. Набор 
    host-таблице `soc_post_meta` (§3.6). Момент проверки — host-staging ДО вызова
    публикующего API SocKit, а не после: пост, уже созданный публичным, отозвать
    гейтом нельзя.
+   **Файлы (P15.1/D58).** `att_files.visibility=participants` резолвит
+   модуль-владелец носителя через `Files\Contracts\AttachableVisibility`.
+   Без реализации порта файл виден только загрузившему. Перевод в `public` —
+   только `PublishFile`, и этот вызов проверяет инв. 4 для изображённого
+   несовершеннолетнего, а не только публикацию `soc_post_meta`.
    **Носитель возраста (P0.6/F-19, §0.5 п. 1):** `users.birth_date`; возраст
    вычисляется на дату публикации, а не «на сегодня»; `birth_date IS NULL` ⇒
    гейт закрыт. Порог совершеннолетия числом здесь не задаётся — `OQ-3`/`P0.13`.
@@ -5679,6 +5695,12 @@ enforcement, ни ссылки — на этом и стоит F-50. Набор 
     интервальную формулу с предикатом `a.room_id = b.room_id` — вердикт
     `enforce`/`warn`/`off` применяется к её результату, а не к сравнению
     `period_id`.
+    **P15.1/D39.** Тот же интервальный предикат обязателен для
+    `sch_lesson_changes(change_type ∈ {moved, added})`: перенос или добавление
+    в уже занятый слот учителя, аудитории ученика или кабинета отклоняется
+    сервисом до записи. Клон `sch_timetable_entries`, который сервис создаёт,
+    когда замена длиннее `sch.absence_short_term_threshold_days`, не создаётся
+    без `substitution_for_teacher_id`.
 15. Материализация `jrn_class_sessions` идемпотентна и НЕ перезаписывает
     строки, чей `status` покинул `planned` — источник истины после
     `held`/`cancelled` переходит от сетки к факту.
@@ -5715,8 +5737,11 @@ enforcement, ни ссылки — на этом и стоит F-50. Набор 
     `jrn.pass_fail_term_rule`; `letter`/`custom` без `config`-маппинга в
     числовые эквиваленты — расчёт блокируется с явным «требуется ручной ввод».
 23. Term/year-расчёт для ученика скопирован по ВСЕМ `class_subject_id`, где он
-    был активно зачислен в периоде (история `idt_student_enrollments`, инв. 9),
-    не только по текущему — покрывает перевод в середине периода.
+    был активно зачислен в периоде, не только по текущему — покрывает перевод
+    в середине периода. **Предикат (P15.1/D44)** = история
+    `idt_student_enrollments` (инв. 9) ∪ состав school-scoped учебной группы
+    (`org_class_group_members` преподавания с `group_id`), пересечённые с
+    датами периода. Та же формула у расчёта итоговой, выдачи ДЗ и детектора.
 24. Финализированная term/year-строка НЕ пересчитывается автоматически
     появлением новых текущих/дз-оценок задним числом за уже закрытый период —
     повторная финализация есть явная коррекция человека (цепочка инв. 19).
@@ -6004,10 +6029,11 @@ enforcement, ни ссылки — на этом и стоит F-50. Набор 
 
 **`kb_` (`13_KNOWLEDGE_BASE.md` §6 a–d):**
 
-59. Легальный гейт публикации `kb_entries`: `kb_entries.status` не может
-    перейти в `published`, если связанный `kb_sources.source_type =
-    soviet_textbook` и `kb_sources.legal_status != approved` (R-08 L1/L3;
-    enforce в коде, не БД-констрейнтом).
+59. Легальный гейт публикации `kb_entries` (P15.1/D134): публикация запрещена,
+    если `source_id IS NOT NULL` и `kb_sources.source_type ∈ {soviet_textbook,
+    modern_textbook, hybrid}` и `kb_sources.legal_status != approved`
+    (R-08 L1/L3; enforce в коде, не БД-констрейнтом). `extracted_methodology`
+    и `source_id IS NULL` (платформенная компиляция) этим гейтом не закрываются.
 60. Сократ-инвариант уровня 2 (платформенный, аналог D13/`jrn_marks`): агент
     `tutor` в режиме уровня 2 не формулирует готовое пошаговое решение —
     только наводящие вопросы (enforcement-адресат — `11_EVAL_SAFETY.md`,
@@ -6129,7 +6155,13 @@ enforcement, ни ссылки — на этом и стоит F-50. Набор 
     `jrn_gia_results`, `idt_education_documents` — реестр ведётся строкой
     enforcement-реестра и пополняется ЯВНО, вместе с обоснованием). Любой
     источник вне списка — красный линтер, и «новая таблица без префикса из
-    запретного перечня» больше не проезжает молча. Изолируемый B2C-периметр
+    запретного перечня» больше не проезжает молча.
+    **P15.1/D157.** Исполняемый периметр 80(б) — реестр кода
+    `Government\Infrastructure\Isolation\GovernmentPerimeterModelList`
+    (список моделей, не grep префиксов). Allowlist таблиц выше — норма
+    «откуда `gov_*` вправе читать» (80а); реестр моделей — норма «какие
+    модели в гос-контур не входят».
+    Изолируемый B2C-периметр
     (для читаемости и для инв. 133) дополнен явно: **`lsn_*`,
     `parent_dashboards`, `ai_sessions`/`ai_vlm_results`** (последние два
     покрывались префиксом `ai_*` только при `school_id=NULL` — теперь
@@ -6761,8 +6793,8 @@ deprecated-полями** (F-29/F-99): структурное решение «�
 | 10 | инвариант-тест схемы + сервис | Schema-тест: у `idt_consents` НЕТ колонок `revoked_at` (F-29) и `seq` (F-3) — структурная защита вместо линтера их чтения; сервис консентов пишет отзыв НОВОЙ строкой `granted=false`, «текущее» вычисляется как max по `(granted_at, id)` в группе `(student_id, type[, school_id])` |
 | 11 | каталог-тест | Тест реестра `set_definitions`: направление «ослабления» определено ровно у ключей с непустым `constraints.platform_minimum`; ключи без него из предиката инв. 8 исключены явно, а не по умолчанию |
 | 12 | сервис + линтер периметра + инвариант-тест схемы | Сервис identity резолвит эффективный `user_id` через `users.merged_into_id` при чтении; линтер периметра: доменных запросов, берущих `users.id` в обход резолвера, нет; детектор `0 == count(строк с *_id → users, созданных после слияния и ссылающихся на немёрженный дубль)` |
-| 13 | сервис + инвариант-тест схемы (ночной детектор) | Интервальный предикат по `sch_periods.starts_at..ends_at` — SQL в теле инв. 13; проверка сервисом до INSERT/UPDATE `sch_timetable_entries` + ночной детектор. Структурным `EXCLUDE` НЕ выражается: время слота лежит в `sch_periods`, денормализация в `sch_timetable_entries` завела бы второй носитель, расходящийся при правке сетки звонков (`P0.8`) |
-| 14 | сервис + инвариант-тест схемы (ночной детектор) | Тот же запрос инв. 13 с заменой предиката `a.teacher_id = b.teacher_id` на `EXISTS`-пересечение развёрнутых аудиторий (`class_id` → активные `idt_student_enrollments`, `group_id` → `org_class_group_members`). Room-overlap — та же формула с `a.room_id = b.room_id`; вердикт `sch.room_overlap_check_mode` (`enforce`/`warn`/`off`) применяется к её результату, а не к сравнению `period_id` |
+| 13 | сервис + инвариант-тест схемы (ночной детектор) | Интервальный предикат по `sch_periods.starts_at..ends_at` — SQL в теле инв. 13; проверка сервисом до INSERT/UPDATE `sch_timetable_entries` и до записи `sch_lesson_changes(change_type ∈ {moved, added})` (P15.1/D39) + ночной детектор. Структурным `EXCLUDE` НЕ выражается: время слота лежит в `sch_periods`, денормализация в `sch_timetable_entries` завела бы второй носитель, расходящийся при правке сетки звонков (`P0.8`) |
+| 14 | сервис + инвариант-тест схемы (ночной детектор) | Тот же запрос инв. 13 с заменой предиката `a.teacher_id = b.teacher_id` на `EXISTS`-пересечение развёрнутых аудиторий (`class_id` → активные `idt_student_enrollments`, `group_id` → `org_class_group_members`). Room-overlap — та же формула с `a.room_id = b.room_id`; вердикт `sch.room_overlap_check_mode` (`enforce`/`warn`/`off`) применяется к её результату, а не к сравнению `period_id`. Тот же предикат — на `sch_lesson_changes(moved|added)` (P15.1/D39) |
 | 15 | сервис + инвариант-тест схемы | Сервис материализации — единственный write-путь к `jrn_class_sessions`; строки со `status <> 'planned'` повторным прогоном не перезаписываются. Детектор идемпотентности: повторная материализация того же окна не меняет ни одной такой строки (сравнение снимка до/после) |
 | 16 | сервис + инвариант-тест схемы | Шаг 1 потока материализации (DP-02 §2.2) читает `org_calendar_days`. Детекторы: `0 == count(jrn_class_sessions за дату с day_type ∈ {holiday, vacation})` и `0 == count(sch_lesson_changes(change_type='cancelled') на рабочий день без строки jrn_class_sessions(status='cancelled'))`. Значения `quarantine`/`distance` в предикат не входят — инв. 114 |
 | 17 | сервис + инвариант-тест схемы | Сервис календаря требует `moved_from_weekday` при `day_type='study_moved'` до записи; детектор `0 == count(org_calendar_days WHERE day_type='study_moved' AND moved_from_weekday IS NULL)`. **Структурный CHECK назван кандидатом, но этим item'ом НЕ заводится:** DDL `org_calendar_days` (§3.1) вне `Files` P0.11 — форма ограничения принадлежит волне-владельцу (P3.1), разрыв фиксируется здесь, а не чинится молча |
@@ -6807,7 +6839,7 @@ deprecated-полями** (F-29/F-99): структурное решение «�
 | 56 | сервис + инвариант-тест схемы | Retention-purge проверяет guard «вложение финализированной `jrn_marks`/`jrn_submissions`» В ТОЙ ЖЕ операции, что решение о purge; детектор `0 == count(удалённых att_files, привязанных к учебному архиву)` |
 | 57 | сервис + линтер периметра | Retention-purge — ЕДИНСТВЕННЫЙ писатель `att_files.expires_at`; линтер периметра: других записей в колонку в коде нет. Guard-условия (`mod_reports`/`investigation_hold_days`, jrn-вложение) читаются в той же операции |
 | 58 | сервис + линтер периметра | `delivered_in_digest` переводит ТОЛЬКО batch-job дайджеста; линтер периметра: синхронной записи этого поля при создании `notifications` в коде нет. `read_at` переводится только действием пользователя — два разных поля, два разных писателя |
-| 59 | сервис (FSM-guard) + инвариант-тест схемы | Guard перехода `kb_entries.status → published` читает `kb_sources.source_type`/`legal_status`; детектор `0 == count(kb_entries(published), чей источник soviet_textbook имеет legal_status <> 'approved')`. Структурным CHECK не выражается — предикат кросс-табличный (R-08 L1/L3) |
+| 59 | сервис (FSM-guard) + инвариант-тест схемы | Guard перехода `kb_entries.status → published` читает `kb_sources.source_type`/`legal_status`; детектор `0 == count(kb_entries(published), чей источник source_type ∈ {soviet_textbook, modern_textbook, hybrid} имеет legal_status <> 'approved')` (P15.1/D134). `extracted_methodology` и `source_id IS NULL` в детектор не входят. Структурным CHECK не выражается — предикат кросс-табличный (R-08 L1/L3) |
 | 60 | **enforcement отсутствует — причина названа** (eval-гейт вне набора D10) | Свойство проверяется КАЧЕСТВОМ ответа модели: ни SQL-детектор, ни ключ, ни линтер не отличают наводящий вопрос от готового пошагового решения. Носитель — eval-набор `11_EVAL_SAFETY.md`; машину сократ-гейта проектирует **`P14.2`**, и редакцию этой строки реестр обязан получить оттуда. До того инвариант остаётся декларацией — и записан как декларация, а не как покрытый |
 | 61 | сервис (FSM-guard) + инвариант-тест схемы | Guard требует заполненных `moderated_by`+`moderated_at` при переходе в `published`; детектор `0 == count(kb_entries(published) WHERE moderated_by IS NULL OR moderated_at IS NULL)`. CHECK-кандидат назван; DDL `kb_entries` (§9.1) вне `Files` этого item'а — форма принадлежит волне-владельцу (P11) |
 | 62 | сервис (FSM-guard) | Тот же Guard применяется к override-записи любой ступени: резолвер (`13_KNOWLEDGE_BASE.md` §2, шаг 4) гейты 59/61 не обходит. Отдельного детектора не требуется — детекторы 59/61 покрывают override-строки тем же запросом, поскольку scope в их предикат не входит |
@@ -6828,7 +6860,7 @@ deprecated-полями** (F-29/F-99): структурное решение «�
 | 77 | сервис | Агрегатор карты знаний/AI-профиля скоупирует кросс-школьный вывод только суммарным агрегатом, в рамках консентов читающего контекста |
 | 78 | инвариант-тест схемы (CHECK) + сервис (`P0.11`, F-76) | **Структурно:** `ai_tasks.credit_account_id → bil_credit_accounts` (§3.10) + `CHECK (credits_cost = 0 OR credit_account_id IS NOT NULL)` — прогон, стоивший кредитов, обязан знать свой счёт. Единственность платящего контекста даёт `bil_credit_accounts.uuidMorphs(holder) unique` (§3.11): держатель у счёта ровно один. **Сервис:** списание берёт счёт ИЗ СТРОКИ задачи, эвристики выбора держателя в коде нет (детектор: `consume`-проводка ссылается на счёт, совпадающий с `ai_tasks.credit_account_id`). Прежняя редакция строила XOR над несуществующей колонкой B2C-держателя; `school_id` — контур исполнения, не платящий контекст |
 | 79 | unique index (форма исправлена `P0.6`/F-26, §3.13) | `jrn_parent_digest` — `UNIQUE NULLS NOT DISTINCT (parent_id, student_id, school_id)`. Прежняя функциональная форма `COALESCE(school_id, '')` физически неисполнима на uuid-колонке (`invalid input syntax for type uuid: ""`) |
-| 80 | сервис (80а) + линтер периметра (80б, форма — ALLOWLIST, `P0.12`/F-90) | 80а: query-scope guard — `gov_*`-агрегаты читают ТОЛЬКО school-scoped источники; **80б: линтер сверяет каждый источник кода `gov_*` с ALLOWLIST разрешённых** (`jrn_attendance`, `jrn_marks`, `idt_school_enrollments`, `idt_student_enrollments`, `idt_school_staff`, `org_classes`, `org_schools`, `org_school_ministry_history`, `jrn_gia_admissions`, `jrn_gia_results`, `idt_education_documents`) — источник вне списка красный по умолчанию. Прежняя форма (grep по перечню ЗАПРЕЩЁННЫХ префиксов) не видела `lsn_*`/`parent_dashboards`, а 80а их не отсекала: `lsn_lessons` формально school-scoped. Изолируемый B2C-периметр (для читаемости): `tut_*`, `crs_*`-прогресс B2C, `ai_*` c `school_id=NULL`, `ai_sessions`/`ai_vlm_results` поимённо, B2C-`bil_`-держатели, `idt_knowledge_map`, `idt_student_profiles`, `lsn_*`, `parent_dashboards`, весь `mkt_*`, **`kb_pretraining_completions`** (дописано `P0.15`/D140: носитель person-level факта прохождения предобучения нёс `#[PersonalData(subject: student)]`, но в периметр не входил — префикс `kb_` не читается ни как B2C-контур, ни как школьный, поэтому ни 80а, ни прежняя форма 80б его не видели). **Линтер строится ПО СПИСКУ МОДЕЛЕЙ, а не по префиксу таблицы** (`P0.15`/D101): префиксный обход уже один раз пропустил `idt_knowledge_map`, и это тот же класс дефекта. **Негатив-проверка обязательна:** тест подкладывает чтение `lsn_lessons` из кода `gov_`-витрины и требует красного |
+| 80 | сервис (80а) + реестр моделей `GovernmentPerimeterModelList` (80б, P15.1/D157; не grep префиксов) | 80а: query-scope guard — `gov_*`-агрегаты читают ТОЛЬКО school-scoped источники; **80б: линтер сверяет каждый источник кода `gov_*` с ALLOWLIST разрешённых** (`jrn_attendance`, `jrn_marks`, `idt_school_enrollments`, `idt_student_enrollments`, `idt_school_staff`, `org_classes`, `org_schools`, `org_school_ministry_history`, `jrn_gia_admissions`, `jrn_gia_results`, `idt_education_documents`) — источник вне списка красный по умолчанию. Прежняя форма (grep по перечню ЗАПРЕЩЁННЫХ префиксов) не видела `lsn_*`/`parent_dashboards`, а 80а их не отсекала: `lsn_lessons` формально school-scoped. Изолируемый B2C-периметр (для читаемости): `tut_*`, `crs_*`-прогресс B2C, `ai_*` c `school_id=NULL`, `ai_sessions`/`ai_vlm_results` поимённо, B2C-`bil_`-держатели, `idt_knowledge_map`, `idt_student_profiles`, `lsn_*`, `parent_dashboards`, весь `mkt_*`, **`kb_pretraining_completions`** (дописано `P0.15`/D140: носитель person-level факта прохождения предобучения нёс `#[PersonalData(subject: student)]`, но в периметр не входил — префикс `kb_` не читается ни как B2C-контур, ни как школьный, поэтому ни 80а, ни прежняя форма 80б его не видели). **Линтер строится ПО СПИСКУ МОДЕЛЕЙ, а не по префиксу таблицы** (`P0.15`/D101): префиксный обход уже один раз пропустил `idt_knowledge_map`, и это тот же класс дефекта. **Негатив-проверка обязательна:** тест подкладывает чтение `lsn_lessons` из кода `gov_`-витрины и требует красного |
 | 81 | каталог-тест роли | Permission-набор роли чиновника ⊆ `{gov.*.view}` — write-грантов нет ни одного |
 | 82 | инвариант-тест схемы + CHECK (`P0.12`/F-88) | **Состав:** allowlist колонок `gov_ministry_school_stats_daily`/`gov_school_contingent_snapshots` — только числовые агрегаты/справочные ID, PII-колонок несовершеннолетнего нет. **Порог k≥5:** `CHECK gov_stats_k_anonymity` (§3.14) не пропускает строку с подавленным счётчиком и живыми производными; негатив-тест подкладывает школу с 3 учениками и требует `NULL` в `students_active_count`/`attendance_rate`/`avg_mark`. Порог — платформенная константа 5, `set_`-ключом не настраивается. **Комплементарное подавление (F-108) механизма НЕ получает:** на сегодняшней витрине (агрегаты «школа × дата», разбивок нет) правило не на чем исполнять — оно записано телом инв. 82 как обязательство item'а, заводящего первую разбивку; достаточность порога — `OQ-7` (владелец) |
 | 83 | сервис + exclusion constraint + partial unique (форма усилена `P0.6`/F-23, §3.14) | Единая точка смены подчинения (close+open транзакция) поверх `org_school_ministry_history(school_id, valid_from)`; гарантию «одно министерство на дату» держит `EXCLUDE USING gist (school_id WITH =, daterange(valid_from, valid_to, '[)') WITH &&)` + `unique(school_id) WHERE valid_to IS NULL`, а не дисциплина сервиса. **Носитель механизма назван `P0.15`/D159: `Government\Contracts\SchoolJurisdictionService` — FSM смены подчинения НЕ заводится.** `DP-10` оставил машину кандидатом «для P3» и спеки не написал; enforcement-реестр при этом предписывал механизм буквально («сервис + unique index»), то есть два документа канона расходились. Норма: в одной транзакции close текущей строки, open новой и обновление денорма `org_schools.ministry_id`; **прямой UPDATE денорма запрещён контракт-тестом**. Упразднение и правопреемство министерства остаются вне периметра плана — канон их тоже не проектирует |

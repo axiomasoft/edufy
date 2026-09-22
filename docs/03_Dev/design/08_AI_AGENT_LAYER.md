@@ -189,7 +189,7 @@ D7 (`00_MASTER_PLAN.md`): `side_effect: read|draft|write|irreversible` ×
 | `moderation` — hide | скрытие контента при высоком риске (`moderation_status`) | draft (обратимо, техническое действие) | none | `confirm_required=false` | auto (hard-floor) |
 | `moderation` — sanction | санкция в `mod_reports` | write | confirm | `confirm_required=true` | confirm (hard-floor) |
 | `crisis` | запись `ai_crisis_events` + auto-алерт человеку | write *(исключение из общего правила — см. ниже)* | **none** (fail-open, инв. 39) | `confirm_required=false`, никогда `awaiting_confirmation` | auto-alert (hard-floor, консервативнее общей D7-логики) |
-| `tutor` | hint-подсказки | read (assist) | none | *(вне `ai_tasks`-lifecycle — DP-06 §0 находка, параллельный контур)* | auto/consent-gate (hard-floor, вне периметра этой таблицы) |
+| `tutor` | hint-подсказки; одна `ai_tasks` на закрытие сессии (P15.1/D171) | read (assist) | none | `agent_code=tutor` или `tutor_realtime_media`, `subject_type=ai_session`, гранулярность — закрытие | auto/consent-gate (hard-floor) |
 | `school_copilot` — Q&A | чтение + ответ, без домен-записи | read | none | `confirm_required=false`, прямой `running→completed` | assist |
 | `school_copilot` — draft-write | черновик новости в `soc_posts` (`author_id=NULL`) | draft *(классифицируется как draft, не write — публикация всё равно проходит обычный `soc_posts`-модерационный путь, не отдельный `ai_tasks`-confirm поверх)* | confirm *(на уровне `ai_tasks` — да, т.к. `confirm_required=true` в реестре P5.1)* | `confirm_required=true` | confirm |
 
@@ -271,8 +271,8 @@ double_confirm` в каталоге §4 не используется.
 Проверяемо: ни один `depends_on` строки `AiCore` реестра `19_MODULE_MAP.md` §1.1
 не содержит `Journal`/`Moderation`/`Social`, и Deptrac краснеет на такой импорт.
 
-`tutor` — вне каталога (DP-06 §0: параллельный as-is контур `ai_sessions`,
-слияние с `ai_tasks`/tools-моделью не в скоупе P5, не переоткрывается).
+`tutor` входит в каталог одной записью `ai_tasks` на закрытие сессии
+(P15.1/D171). Прежняя формула «вне каталога / параллельный контур» снята.
 
 Все Capability-слаги, кроме двух примеров из ACCESS_MODEL §5 (`api.journal.
 submissions.ai_review`, `api.reports.dictate`), **предложены этим item'ом

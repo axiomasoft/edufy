@@ -71,7 +71,7 @@ intra-school membership, ближайший донор паттерна «зап
 | `active` | `org_club_members.status=active` + `joined_at` | ученик занимается в секции | нет |
 | `left` | `org_club_members.status=left` + `left_at` | добровольный выход (из `active`) либо отзыв заявки (из `pending`) | **да** |
 | `rejected` | `org_club_members.status=rejected` | руководитель/школа отклонили заявку | **да** |
-| `removed` | `org_club_members.status=removed` + `left_at` | принудительное исключение (дисциплина/оргрешение) | **да** |
+| `removed` | `org_club_members.status=removed` + `left_at` | принудительное исключение (дисциплина/оргрешение). Закрытие процессом P6 — не этот статус: `left` + `reason` (P15.1/D85) | **да** |
 
 ```mermaid
 stateDiagram-v2

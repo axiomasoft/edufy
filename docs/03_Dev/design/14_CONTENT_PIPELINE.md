@@ -110,8 +110,9 @@ title str(255) · style_profile_id → cnt_style_profiles · status str(20)=draf
 target_duration_minutes smallint (10–18, Блок 3.2, constraint на уровне
 приложения) · status str(25)=decomposed (decomposed/scripted/storyboarded/
 generating/consistency_checked/assembled/qa_pending/published/rejected/
-archived — FSM §3) · ts`
+archived — FSM §3) · age_rating str(4) (0+/6+/12+/16+/18+) · age_rating_basis text · age_rated_by → users · age_rated_at ts · production_manifest jsonb · ts`
 `unique(course_id, sequence)`
+**P15.1/D144.** Возрастной блок и `production_manifest` — носители публикации, спроектированные заново: в прежней редакции DDL их не было, хотя roadmap считал регуляторные поля существующими. `production_manifest` — неизменяемый снимок на момент публикации (маркировка AI-контента, журнал генераций, доказательство творческого вклада). Возраст курса не хранится: это MAX по опубликованным модулям. Отдельной колонки `ai_generated` нет — это поле манифеста. Публикация требует заполненных `age_rating`, `age_rating_basis` и `production_manifest`.
 
 ### 1.5 `cnt_scripts` — литературный сценарий `(P7 D-10)`
 
@@ -159,6 +160,11 @@ speechkit» и т.п. как СТРОКОВОЕ значение поля, не 
 =queued (queued/running/succeeded/failed/retrying) · attempt smallint=1 ·
 ai_task_id → ai_tasks · output_asset_id? → vid_assets · error text? ·
 started_at ts? · finished_at ts? · ts`
+**P15.1/D145.** Повтор — новая строка `vid_generation_jobs` с тем же
+`module_id`/`scene_id`/`job_type`, `attempt = prev + 1` и собственным
+`ai_task_id`. `retrying` значит «упала и перевыставлена», не инкремент
+`attempt` в той же строке: инкремент затёр бы `ai_task_id` первой попытки.
+Потолок — `content.max_job_attempts`. Значения enum статуса не меняются.
 `index(module_id, status) · index(job_type, status)`
 
 ### 1.9 `vid_assets` — сгенерированный медиа-ассет `(P7 D-14)`
@@ -353,7 +359,7 @@ enforce в сервисе перехода (StateMachine-паттерн, §3).
 
 **e. Легальный гейт `kb_` наследуется, не переизобретается.** Курс, чей `kb_
 entry_id` не прошёл легальный гейт публикации (§6.a `13_KNOWLEDGE_BASE.md`:
-`kb_sources.legal_status != approved` для `soviet_textbook`), не может
+`kb_sources.legal_status != approved` для `source_type ∈ {soviet_textbook, modern_textbook, hybrid}`, P15.1/D134) не может
 производиться в `published`-курс — сервис постановки в продакшн проверяет
 `kb_entries.status=published` источника ДО перевода `cnt_modules` в
 `qa_pending` (двойной гейт — легальность источника методики + модерация

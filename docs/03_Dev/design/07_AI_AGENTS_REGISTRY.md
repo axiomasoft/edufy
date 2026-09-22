@@ -47,7 +47,7 @@ prescreen, роли кризис-уведомления → P5.5; цены кр�
 | `recommendations` | auto-генерация, платная выдача | система | родитель (premium-gate) | `ai_recommendations` | да | false | нет — configurable-кандидат | CONCEPT §5 · DP-06 сц. 10/инв. 45 · R-03 Направление 3 |
 | `moderation` | auto (скрытие) + confirm (санкции) | система (на публикацию контента) | модератор (для санкций) | `mod_reports`, `msg_messages`/`soc_posts`.`moderation_status` | да (дёшево) | mixed (false→hide, true→sanction) | **ДА** (уже закрыто DP-04) | CONCEPT §5 · DP-06 §0 (стык формализован DP-04) |
 | `crisis` | auto-алерт человеку | система (детекция синхронно) | адресаты кризис-уведомления (роли → P5.5 §17.4 #1) | `ai_crisis_events` (полиморфный `source_type/source_id`) | включено в базу | false (никогда через `awaiting_confirmation`) | **ДА** (fail-open) | CONCEPT §5 · DP-06 сц. 11/инв. 39 · R-03 Character.AI/Forbes |
-| `tutor` | auto (родительское согласие/consent-gate) | ученик (сессия репетиторства) | ученик (hint-only) | `ai_sessions`/`ai_vlm_results` (as-is, **вне `ai_tasks`**) | да (основной драйвер) | N/A — не проходит через `ai_tasks`-lifecycle | **ДА** (consent-gate, отдельная ось) | CONCEPT §5 · DP-06 §0 находка (два контура) · R-03 Character.AI/UNESCO |
+| `tutor` | auto (родительское согласие/consent-gate) | ученик (сессия репетиторства) | ученик (hint-only) | `ai_sessions`; при закрытии — одна `ai_tasks` (`agent_code=tutor` или `tutor_realtime_media`, `subject_type=ai_session`) (P15.1/D171) | да (основной драйвер) | одна запись на закрытие сессии, не на реплику | **ДА** (consent-gate, отдельная ось) | CONCEPT §5 · D171 · R-03 Character.AI/UNESCO |
 | `school_copilot` | assist (Q&A) / confirm (черновики приказов/новостей) | директор/админ | директор/админ (Q&A); (после confirm) публикация в домен | Q&A: нет домен-строки (ephemeral) · draft-write: напр. `soc_posts` (`author_id=NULL`, `ai_task_id`) | да | mixed (false→assist, true→draft-write) | нет — configurable-кандидат | CONCEPT §5 · DP-06 сц. 12 · `02_DATA_MODEL §3.6` (`soc_posts.ai_task_id`) |
 
 Включение любого агента школе — через `features`/`feature_subscribables`
@@ -163,11 +163,12 @@ fail-open-безусловности от человеческого ревью.
 
 **Сценарий:** as-is сессии репетиторства (`ai_sessions`/`ai_vlm_results`) —
 голос+VLM-контроль тетради, hint-only архитектура (не даёт готовый ответ).
-**Находка (DP-06 §0, не переоткрывается здесь):** это отдельный,
-ДО-фундаментальный AI-контур — НЕ проходит через `ai_tasks`-lifecycle вовсе
-(нет двухфазного подтверждения по природе — VLM-хинты не требуют confirm,
-это `assist`-эквивалент вне реестра `ai_tasks`). Слияние с контуром `ai_tasks`
-вне скоупа P5.1 (зафиксировано DP-06 §0, не в этом item'е).
+**P15.1/D171.** Формула «`tutor` живёт вне `ai_tasks`-lifecycle» снята.
+Закрытие интерактивной сессии создаёт одну `ai_tasks`-запись в той же
+транзакции: `agent_code=tutor` для не-медиа-сессии и
+`tutor_realtime_media` для медиа-режима, `subject_type=ai_session`,
+`subject_id=session.id`. Гранулярность — закрытие, не реплика. VLM-хинты
+по-прежнему не требуют двухфазного confirm.
 **Обоснование автономии (R-03):** «подтверждён (UNESCO: возрастные
 ограничения + согласие); Character.AI — кейс того, что бывает при отсутствии
 consent-gate/возрастного фильтра — Edufy уже имеет consent-gate в FSM».
@@ -209,7 +210,7 @@ school-admin copilot не найдено в этом прогоне» — нет
 | Auto-действие с немедленным эффектом (техническая проверка/скрытие) | `moderation` (hide) | auto | нет | пограничная — эффект обратим (скрытие, не санкция) |
 | Confirm-запись с содержательным весом | `homework_check`, `report_dictation`, `moderation` (sanction), `school_copilot` (draft-write) | confirm | ДА — `awaiting_confirmation → confirmed`, домен-действие атомарно с переходом | **ДА** — оценка/санкция/официальная публикация требуют человека |
 | Auto-алерт без домен-write, вне `ai_tasks`-confirm | `crisis` | auto-alert | нет, никогда через `awaiting_confirmation` (инв. 39, fail-open) | **ДА, но противоположный полюс** — задержка ради подтверждения сама по себе юридический/репутационный риск (Forbes/Character.AI) |
-| Ассист вне `ai_tasks`-lifecycle (репетиторский контур) | `tutor` | auto (consent-gate) | нет — параллельный as-is контур | пограничная — consent-gate обязателен, но не write-эффект в смысле журнала |
+| Сессия репетитора, одна `ai_tasks` на закрытие (P15.1/D171) | `tutor` | auto (consent-gate) | запись на закрытие, не confirm на реплику | пограничная — consent-gate обязателен |
 
 **Вывод:** юридически значимое доменное действие (оценка в `jrn_marks`,
 санкция в `mod_reports`, официальная публикация от имени школы) — **только**
