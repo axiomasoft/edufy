@@ -8,6 +8,7 @@ use AiCore\Contracts\TopicResolutionPort;
 use AiCore\Domain\Events\AiSessionStarted;
 use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Models\AiSession;
+use AiCore\Domain\Sessions\Services\AiDisclosureService;
 use ContentStudio\Contracts\PublishedModuleReader;
 use Identity\Contracts\ConsentScope;
 use Identity\Contracts\ConsentService;
@@ -30,6 +31,7 @@ final readonly class StartSession
         private EventBus $events,
         private EventRegistry $eventRegistry,
         private TenantContext $tenant,
+        private AiDisclosureService $disclosure,
     ) {}
 
     public function execute(
@@ -98,7 +100,9 @@ final readonly class StartSession
             ...$payload,
             'status' => AiSessionStatus::Active->value,
             'started_at' => now(),
+            'disclosure_shown_at' => [],
         ]);
+        $this->disclosure->recordInitial($session);
         $this->events->publish(new AiSessionStarted(
             tenant: $this->tenant,
             registry: $this->eventRegistry,

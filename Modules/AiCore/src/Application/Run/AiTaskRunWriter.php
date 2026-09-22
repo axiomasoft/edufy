@@ -143,13 +143,16 @@ final readonly class AiTaskRunWriter
             /** @var array<string, mixed> $output */
             $output = $payload['output'];
             $this->writeOutput(taskId: $taskId, output: $output);
+            $eventPayload = [
+                'task_id' => $taskId,
+                'agent_code' => $agentCode,
+            ];
+            if (is_string($snapshot['subject_id'] ?? null)) {
+                $eventPayload['subject_id'] = $snapshot['subject_id'];
+            }
             $this->events->publish(
                 class: AiTaskAwaitingConfirmation::class,
-                payload: [
-                    'task_id' => $taskId,
-                    'agent_code' => $agentCode,
-                    'subject_id' => is_string($snapshot['subject_id'] ?? null) ? $snapshot['subject_id'] : null,
-                ],
+                payload: $eventPayload,
                 actor: is_string($payload['confirmed_by'] ?? null)
                     ? ['type' => 'user', 'id' => $payload['confirmed_by']]
                     : ['type' => 'system', 'id' => null],

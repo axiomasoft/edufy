@@ -48,6 +48,13 @@ final readonly class FakeLlmDriver implements LlmPort
             ], flags: JSON_THROW_ON_ERROR),
             'content_consistency_check' => $this->encodeConsistencyOutput(prompt: $prompt),
             'content_assembly' => $this->encodeAssemblyOutput(prompt: $prompt),
+            'report_dictation' => json_encode(value: [
+                'route_to' => 'tch_reports',
+                'structured_draft' => [
+                    'kind' => 'lesson_report',
+                    'text' => 'Черновик отчёта',
+                ],
+            ], flags: JSON_THROW_ON_ERROR),
             default => json_encode(value: ['preview' => 'stub', 'prompt_hash' => $promptHash], flags: JSON_THROW_ON_ERROR),
         };
 

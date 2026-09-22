@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Run;
 
+use AiCore\Application\Dictation\ConfirmDictation;
 use AiCore\Domain\Enums\AgentCode;
 use LogicException;
 
@@ -13,6 +14,7 @@ final class AiTaskRunGuard
     private const ALLOWED = [
         StartAgentRun::class,
         ConfirmAgentRun::class,
+        ConfirmDictation::class,
         RejectAgentRun::class,
         CancelAgentRun::class,
         CompleteAgentRun::class,

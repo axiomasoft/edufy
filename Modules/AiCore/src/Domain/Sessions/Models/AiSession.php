@@ -37,6 +37,7 @@ use Platform\Infrastructure\StateMachine\HasStateMachine;
  * @property CarbonImmutable|null $ended_at
  * @property int|null $duration_sec
  * @property AiSessionStatus $status
+ * @property list<string> $disclosure_shown_at
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  */
@@ -66,6 +67,7 @@ final class AiSession extends Model
             'duration_sec' => 'integer',
             'started_at' => 'immutable_datetime',
             'ended_at' => 'immutable_datetime',
+            'disclosure_shown_at' => 'array',
         ];
     }
 }

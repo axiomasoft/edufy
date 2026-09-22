@@ -2,6 +2,7 @@
 
 namespace Journal;
 
+use AiCore\Contracts\DictatedBehaviorNotePort;
 use AiCore\Contracts\HomeworkIntegrityScan;
 use Contingent\Contracts\GiaAdmission as GiaAdmissionPort;
 use Contingent\Contracts\StudentAcademicRecordReader;
@@ -55,6 +56,7 @@ use Journal\Domain\Models\MarkDispute;
 use Journal\Domain\Models\Submission;
 use Journal\Infrastructure\Ai\AiCheckPortAdapter;
 use Journal\Infrastructure\Ai\HomeworkIntegrityScanAdapter;
+use Journal\Infrastructure\Dictation\DictatedBehaviorNoteWriter;
 use Journal\Infrastructure\Erasure\JournalRetainHandler;
 use Journal\Policies\AuthorOrHomeroomDisputeResolver;
 use Platform\Contracts\DataLifecycleRegistry;
@@ -80,6 +82,7 @@ final class JournalServiceProvider extends ServiceProvider
         $this->app->bind(abstract: ClassSessionWriter::class, concrete: ConductLesson::class);
         $this->app->bind(abstract: MarkWriter::class, concrete: CurrentMarkWriter::class);
         $this->app->bind(abstract: BehaviorWriter::class, concrete: BehaviorNoteWriter::class);
+        $this->app->bind(abstract: DictatedBehaviorNotePort::class, concrete: DictatedBehaviorNoteWriter::class);
         $this->app->bind(abstract: DisputeWriter::class, concrete: MarkDisputeWriter::class);
         $this->app->bind(abstract: DisputeResolver::class, concrete: AuthorOrHomeroomDisputeResolver::class);
         $this->app->bind(abstract: ParentVisibility::class, concrete: ParentVisibilityPolicy::class);
