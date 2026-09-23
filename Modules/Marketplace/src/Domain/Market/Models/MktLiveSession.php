@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Marketplace\Database\Factories\MktLiveSessionFactory;
 use Marketplace\Domain\Market\Enums\MktLiveSessionStatus;
+use Platform\Contracts\PersonalData;
 
 /**
  * Платформенный контур маркетплейса: колонки `school_id` нет по конструкции (инв. 97).
@@ -31,6 +32,7 @@ use Marketplace\Domain\Market\Enums\MktLiveSessionStatus;
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  */
+#[PersonalData(subject: 'listing_id', via: 'mkt_live_session_students')]
 #[Table(name: 'mkt_live_sessions')]
 final class MktLiveSession extends Model
 {

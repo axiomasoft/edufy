@@ -13,7 +13,7 @@ interface MarketplaceSettlement
      *     delta: string,
      *     balance_after: string,
      *     purchase_id: string|null,
-     *     created_at: \Carbon\CarbonImmutable,
+     *     created_at: \DateTimeInterface,
      * }>
      */
     public function statementEntries(

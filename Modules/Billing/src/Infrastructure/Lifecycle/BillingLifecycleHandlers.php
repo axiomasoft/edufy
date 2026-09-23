@@ -19,21 +19,21 @@ final class BillingLifecycleHandlers
             contour: 'bil_credit_entries',
             handler: BillingRetainHandler::class,
             models: [CreditEntry::class],
-            retentionBasis: 'DP-08 §2.3, инв. 2/53: неизменяемый финансовый учёт.',
+            retentionBasis: 'DP-08 §2.3: bil_credit_entries не трогается (append-only, инв. 2/53). Срок числом и норма НК/402-ФЗ/54-ФЗ вердиктом P0.13 не названы.',
         );
 
         $registry->registerErasure(
             contour: 'bil_financial_docs',
             handler: BillingRetainHandler::class,
             models: [Invoice::class, Payment::class],
-            retentionBasis: 'P0.13 / ст. 29 402-ФЗ: первичные учётные документы и платёжные доказательства хранятся не менее срока налогового учёта.',
+            retentionBasis: 'P0.13/OQ-22: норма и срок хранения платёжных документов не названы. Структурно строки не удаляются (schema §0: erasure — tombstone). Это не юридический срок хранения.',
         );
 
         $registry->registerErasure(
             contour: 'bil_credit_accounts',
             handler: BillingRetainHandler::class,
             models: [CreditAccount::class],
-            retentionBasis: 'DP-08 §2.3, инв. 2/53: держатель счёта связан с неизменяемым финансовым учётом.',
+            retentionBasis: 'P0.13 silent: анонимизация держателя против retain не выбрана. Счёт связан с append-only цепочкой инв. 2/53 и не удаляется. Это не юридический срок.',
         );
     }
 }

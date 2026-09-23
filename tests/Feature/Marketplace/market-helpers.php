@@ -209,7 +209,7 @@ function marketPaidPurchase(string $listingId, string $buyerId, string $studentI
     );
 
     config(['billing.payment.driver' => 'fake']);
-    marketConfirmPurchaseWebhook(externalPaymentId: $externalId);
+    marketConfirmPurchaseWebhook(externalPaymentId: $externalId, eventId: 'evt_'.$externalId);
 
     return MktPurchase::query()->findOrFail($purchaseId);
 }

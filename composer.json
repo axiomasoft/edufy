@@ -102,7 +102,8 @@
             "Analytics\\Database\\Factories\\": "Modules/Analytics/database/factories/",
             "ContentStudio\\Database\\Factories\\": "Modules/ContentStudio/database/factories/",
             "ContentStudio\\Database\\Seeders\\": "Modules/ContentStudio/database/seeders/",
-            "Government\\Database\\Factories\\": "Modules/Government/database/factories/"
+            "Government\\Database\\Factories\\": "Modules/Government/database/factories/",
+            "Marketplace\\Database\\Factories\\": "Modules/Marketplace/database/factories/"
         }
     },
     "scripts": {

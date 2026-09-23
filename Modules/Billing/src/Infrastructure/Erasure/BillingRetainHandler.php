@@ -11,6 +11,9 @@ final readonly class BillingRetainHandler implements ErasureHandler
 {
     public function erase(string $subjectUserId, ?float $deadline = null): ErasureReport
     {
-        return new ErasureReport(action: 'retain', retentionBasis: 'DP-08 §2.3, инв. 2/53: неизменяемый финансовый учёт.');
+        return new ErasureReport(
+            action: 'retain',
+            retentionBasis: 'Структурный retain контура bil_. Норма и срок P0.13/OQ-22 не названы; финансовые строки не удаляются.',
+        );
     }
 }

@@ -4,21 +4,17 @@ declare(strict_types=1);
 
 namespace Government\Infrastructure\Isolation;
 
-use AiCore\Domain\Models\AiCrisisEvent;
-use AiCore\Domain\Models\AiLessonSummary;
-use AiCore\Domain\Models\AiRecommendation;
-use AiCore\Domain\Models\AiTask;
-use AiCore\Domain\Models\AiTaskPayload;
-use AiCore\Domain\Models\AiTaskSlot;
-use AiCore\Domain\Models\KnowledgeMapEntry;
-use Billing\Infrastructure\Isolation\BillingPerimeterModelList;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\File;
-use Platform\Infrastructure\Isolation\CommunicationsPerimeterModelList;
-use Platform\Infrastructure\Isolation\PerimeterModelList;
+use Platform\Contracts\PersonalData;
 use ReflectionClass;
 
-/** Explicit isolation perimeter for government invariant 80 (D101/D140, not prefix grep). */
+/**
+ * Explicit isolation perimeter for government invariant 80 (D101/D140, not prefix grep).
+ *
+ * Foreign carriers are named as strings. Importing their classes would make Government
+ * depend on AiCore, Billing and Platform isolation, which the module map does not allow.
+ */
 final class GovernmentPerimeterModelList
 {
     /** @var list<class-string>|null */
@@ -35,27 +31,76 @@ final class GovernmentPerimeterModelList
     }
 
     /** @return list<class-string> */
-    private static function aiSchoolIdNullCarriers(): array
+    private static function explicitModels(): array
     {
         return [
-            AiTask::class,
-            AiTaskPayload::class,
-            AiTaskSlot::class,
-            AiRecommendation::class,
-            AiLessonSummary::class,
-            AiCrisisEvent::class,
-            KnowledgeMapEntry::class,
+            'AiCore\\Domain\\Models\\AiTask',
+            'AiCore\\Domain\\Models\\AiTaskPayload',
+            'AiCore\\Domain\\Models\\AiTaskSlot',
+            'AiCore\\Domain\\Models\\AiRecommendation',
+            'AiCore\\Domain\\Models\\AiLessonSummary',
+            'AiCore\\Domain\\Models\\AiCrisisEvent',
+            'AiCore\\Domain\\Models\\KnowledgeMapEntry',
+            'ContentStudio\\Domain\\Knowledge\\Models\\KbPretrainingCompletion',
+            'Billing\\Domain\\Models\\CreditAccount',
+            'Billing\\Domain\\Models\\Invoice',
+            'Billing\\Domain\\Models\\Payment',
+            'Messenger\\Domain\\Models\\ChannelMeta',
+            'Messenger\\Domain\\Models\\HeldMessage',
+            'Messenger\\Domain\\Models\\ModerationRecord',
+            'Messenger\\Domain\\Models\\BridgeEvent',
+            'Social\\Domain\\Models\\PostMeta',
+            'Social\\Domain\\Models\\Poll',
+            'Social\\Domain\\Models\\PollVote',
+            'Moderation\\Domain\\Models\\Report',
+            'Moderation\\Domain\\Models\\Sanction',
+            'Moderation\\Domain\\Models\\Appeal',
+            'Showcase\\Domain\\Models\\EnrollmentRequest',
+            'Analytics\\Domain\\Models\\ParentDigest',
         ];
     }
 
     /**
+     * @param  list<string>  $modules
      * @return list<class-string>
      */
+    private static function personalDataModels(array $modules): array
+    {
+        $discovered = [];
+        foreach ($modules as $module) {
+            $root = base_path('Modules/'.$module);
+            if (! is_dir($root)) {
+                continue;
+            }
+            foreach (File::allFiles($root) as $file) {
+                if (! str_contains($file->getPathname(), '/src/Domain/Models/') || $file->getExtension() !== 'php') {
+                    continue;
+                }
+                $source = file_get_contents($file->getPathname());
+                if (! is_string($source) || ! preg_match('/namespace\s+([^;]+);/', $source, $namespace)) {
+                    continue;
+                }
+                $class = $namespace[1].'\\'.$file->getBasename('.php');
+                if (! class_exists($class) || ! is_subclass_of($class, Model::class)) {
+                    continue;
+                }
+                if ((new ReflectionClass($class))->getAttributes(PersonalData::class) === []) {
+                    continue;
+                }
+                $discovered[] = $class;
+            }
+        }
+
+        return $discovered;
+    }
+
+    /** @return list<class-string> */
     private static function discoverModelsByTablePrefix(string $prefix): array
     {
         $discovered = [];
         foreach (File::allFiles(base_path('Modules')) as $file) {
-            if ($file->getExtension() !== 'php' || ! str_contains($file->getPathname(), '/src/Domain/Models/')) {
+            $pathname = $file->getPathname();
+            if ($file->getExtension() !== 'php' || ! str_contains($pathname, '/src/') || ! str_contains($pathname, '/Models/')) {
                 continue;
             }
 
@@ -91,10 +136,8 @@ final class GovernmentPerimeterModelList
         }
 
         self::$cached = array_values(array_unique([
-            ...PerimeterModelList::models(),
-            ...CommunicationsPerimeterModelList::models(),
-            ...BillingPerimeterModelList::models(),
-            ...self::aiSchoolIdNullCarriers(),
+            ...self::explicitModels(),
+            ...self::personalDataModels(['AiCore', 'Billing', 'Messenger', 'Social', 'Moderation', 'Showcase', 'Analytics']),
             ...self::discoverModelsByTablePrefix(prefix: 'mkt_'),
             ...self::discoverModelsByTablePrefix(prefix: 'tut_'),
             ...self::discoverModelsByTablePrefix(prefix: 'crs_'),

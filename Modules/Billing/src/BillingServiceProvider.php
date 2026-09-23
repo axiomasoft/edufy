@@ -182,7 +182,7 @@ final class BillingServiceProvider extends ServiceProvider
                 Domain\Models\BalanceCheckpoint::class,
                 Domain\Models\PaymentWebhook::class,
             ],
-            retentionBasis: 'DP-08 §2.3, инв. 2/53: неизменяемый финансовый учёт.',
+            retentionBasis: 'Спутники ledger (entitlement, checkpoint, webhook inbox). Норма хранения P0.13 не названа; строки не удаляются вместе со счётом.',
         );
         BillingLifecycleHandlers::register(registry: $registry);
 

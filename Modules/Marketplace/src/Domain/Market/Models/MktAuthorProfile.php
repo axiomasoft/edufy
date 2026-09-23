@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Marketplace\Database\Factories\MktAuthorProfileFactory;
 use Marketplace\Domain\Market\Enums\MktAuthorStatus;
 use Marketplace\Domain\Market\Enums\MktAuthorTaxStatus;
+use Platform\Contracts\PersonalData;
 use Platform\Infrastructure\StateMachine\HasStateMachine;
 
 /**
@@ -36,6 +37,7 @@ use Platform\Infrastructure\StateMachine\HasStateMachine;
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  */
+#[PersonalData(subject: 'user_id')]
 #[Table(name: 'mkt_author_profiles')]
 final class MktAuthorProfile extends Model
 {

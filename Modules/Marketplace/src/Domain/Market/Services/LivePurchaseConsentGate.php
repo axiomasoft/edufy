@@ -4,15 +4,30 @@ declare(strict_types=1);
 
 namespace Marketplace\Domain\Market\Services;
 
-/** P13.9 will replace with Identity consent port; recorded listings bypass checks. */
+use Identity\Contracts\ConsentService;
+use Identity\Domain\Enums\ConsentType;
+
 final readonly class LivePurchaseConsentGate
 {
-    public function allows(string $listingKind, string $authorProfileId, string $studentId): bool
+    public function __construct(private ConsentService $consents) {}
+
+    public function allows(string $listingKind, string $listingId, string $studentId): bool
     {
         if ($listingKind === 'recorded') {
             return true;
         }
 
-        return false;
+        if ($listingKind !== 'live') {
+            return false;
+        }
+
+        $consent = $this->consents->currentScoped(
+            studentId: $studentId,
+            type: ConsentType::MarketplaceLiveParticipation->value,
+            scopeType: 'mkt_listings',
+            scopeId: $listingId,
+        );
+
+        return $consent !== null && $consent->granted;
     }
 }

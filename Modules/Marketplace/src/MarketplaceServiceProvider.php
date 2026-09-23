@@ -5,10 +5,16 @@ declare(strict_types=1);
 namespace Marketplace;
 
 use Billing\Application\Webhooks\WebhookProcessingObserver;
+use Files\Contracts\AttachableRegistry;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
 use Marketplace\Contracts\AuthorStanding;
+use Marketplace\Contracts\LiveConferenceProvider;
 use Marketplace\Contracts\MarketplaceSettlement;
+use Marketplace\Domain\Lifecycle\AuthorProfileLifecycleHandler;
+use Marketplace\Domain\Lifecycle\LedgerRetentionVerdict;
+use Marketplace\Domain\Lifecycle\LiveRecordingLifecycleHandler;
+use Marketplace\Domain\Lifecycle\PurchaseLifecycleHandler;
 use Marketplace\Domain\Market\Actions\ConfirmPurchasePayment;
 use Marketplace\Domain\Market\Machines\AuthorVerificationMachine;
 use Marketplace\Domain\Market\Machines\ListingMachine;
@@ -20,8 +26,13 @@ use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Models\MktLiveSession;
 use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Domain\Market\Models\MktSubmission;
+use Marketplace\Infrastructure\Files\LiveSessionRecordingVisibility;
+use Marketplace\Infrastructure\Lifecycle\LiveSessionStudentSubjectResolver;
+use Marketplace\Infrastructure\Live\NullLiveConferenceProvider;
 use Marketplace\Infrastructure\Market\AuthorStandingReader;
 use Marketplace\Infrastructure\Market\SettlementStatementReader;
+use Platform\Contracts\DataLifecycleRegistry;
+use Platform\Contracts\PersonalDataSubjectResolvers;
 use Platform\Contracts\StateMachinePort;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
@@ -32,6 +43,7 @@ final class MarketplaceServiceProvider extends ServiceProvider
     {
         $this->app->scoped(abstract: AuthorStanding::class, concrete: AuthorStandingReader::class);
         $this->app->scoped(abstract: MarketplaceSettlement::class, concrete: SettlementStatementReader::class);
+        $this->app->scoped(abstract: LiveConferenceProvider::class, concrete: NullLiveConferenceProvider::class);
     }
 
     public function boot(): void
@@ -57,6 +69,19 @@ final class MarketplaceServiceProvider extends ServiceProvider
                 $this->app->make(ConfirmPurchasePayment::class)->handleByPaymentId(paymentId: $paymentId);
             },
         );
+
+        $this->app->make(AttachableRegistry::class)->register(
+            attachableType: MktLiveSession::class,
+            visibility: fn () => $this->app->make(LiveSessionRecordingVisibility::class),
+        );
+
+        $lifecycle = $this->app->make(DataLifecycleRegistry::class);
+        AuthorProfileLifecycleHandler::register(registry: $lifecycle);
+        LiveRecordingLifecycleHandler::register(registry: $lifecycle);
+        PurchaseLifecycleHandler::register(registry: $lifecycle);
+        LedgerRetentionVerdict::register(registry: $lifecycle);
+
+        $this->app->make(PersonalDataSubjectResolvers::class)->register(new LiveSessionStudentSubjectResolver);
 
         Relation::morphMap([
             'mkt_author_profiles' => MktAuthorProfile::class,

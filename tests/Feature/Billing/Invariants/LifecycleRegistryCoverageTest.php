@@ -46,6 +46,20 @@ describe('BillingInvariants D53 lifecycle registry', function (): void {
 
         expect($registry->policyFor(model: CreditEntry::class)->model())->toBe(CreditEntry::class)
             ->and($registry->erasureFor(model: CreditEntry::class))->toBeInstanceOf(ErasureHandler::class)
-            ->and($registry->policyFor(model: CreditEntry::class)->mechanism())->toBe('retain');
+            ->and($registry->policyFor(model: CreditEntry::class)->mechanism())->toBe('retain')
+            ->and(implode(' ', $registry->policyFor(model: CreditEntry::class)->guards()))->toContain('DP-08')
+            ->and(implode(' ', $registry->policyFor(model: CreditEntry::class)->guards()))->not->toContain('ст. 29');
+    });
+
+    it('names the P0.13 gap for payer carriers instead of an invented statute', function (): void {
+        $registry = app(DataLifecycleRegistry::class);
+
+        foreach ([CreditAccount::class, Invoice::class, Payment::class] as $model) {
+            $basis = implode(' ', $registry->policyFor(model: $model)->guards());
+
+            expect($basis)->toContain('P0.13')
+                ->and($basis)->not->toContain('402-ФЗ')
+                ->and($basis)->not->toContain('ст. 29');
+        }
     });
 });

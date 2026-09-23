@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Marketplace\Database\Factories\MktPurchaseFactory;
 use Marketplace\Domain\Market\Enums\MktPurchaseStatus;
+use Platform\Contracts\PersonalData;
 use Platform\Infrastructure\StateMachine\HasStateMachine;
 
 /**
@@ -36,6 +37,7 @@ use Platform\Infrastructure\StateMachine\HasStateMachine;
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  */
+#[PersonalData(subject: 'student_id')]
 #[Table(name: 'mkt_purchases')]
 final class MktPurchase extends Model
 {
