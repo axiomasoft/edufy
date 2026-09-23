@@ -8,7 +8,7 @@ use Clubs\Domain\Models\ClubMember;
 use Clubs\Domain\Models\ClubSession;
 use Clubs\Policies\ClubAttendancePolicy;
 use Identity\Contracts\SchoolMembershipReader;
-use Identity\Domain\Models\User;
+use Identity\Database\Factories\UserRecords;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
@@ -30,7 +30,7 @@ it('Inv01 requires marked_by on club attendance and keeps AI columns out of the 
     expect($nullable)->toBe('NO');
 
     $club = invariantExternalClub();
-    $student = User::factory()->create();
+    $student = UserRecords::create();
     $session = clubsInvariantRunAsPlatform(fn (): ClubSession => ClubSession::factory()->create([
         'club_id' => clubsInvariantModelKey($club),
         'school_id' => null,
@@ -43,7 +43,7 @@ it('Inv01 requires marked_by on club attendance and keeps AI columns out of the 
         'marked_by' => null,
     ])));
 
-    $actor = User::factory()->create();
+    $actor = UserRecords::create();
     $sessionWithInterval = clubsInvariantRunAsPlatform(fn (): ClubSession => ClubSession::factory()->create([
         'club_id' => clubsInvariantModelKey($club),
         'school_id' => null,

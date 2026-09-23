@@ -8,7 +8,7 @@ use Contingent\Contracts\EnrollmentService;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
 use Identity\Contracts\SchoolContextResolver;
-use Identity\Domain\Models\User;
+use Identity\Database\Factories\UserRecords;
 use Illuminate\Support\Facades\DB;
 use Platform\Contracts\AuditPort;
 use Platform\Contracts\EventBus;
@@ -18,8 +18,8 @@ use Platform\Contracts\TenantContext;
 use Platform\Domain\Models\AuditLog;
 use Platform\Domain\Models\DomainEventOutbox;
 use Showcase\Contracts\ShowcaseWriter;
+use Showcase\Database\Factories\SiteRecords;
 use Showcase\Domain\Models\EnrollmentRequest;
-use Showcase\Domain\Models\Site;
 use Tests\Support\EnrollmentFixture;
 
 require_once __DIR__.'/bootstrap.php';
@@ -163,7 +163,7 @@ it('inv95 denies model query raw SQL and direct Action writes outside the named 
     $result = activateEnrollmentFixture($f);
     app(TenantContext::class)->runForSchool(schoolId: $f['school']->id, operation: function () use ($f, $result): void {
         expect(fn () => SchoolEnrollment::query()->create(['student_id' => $f['student']->id, 'school_id' => $f['school']->id, 'enrolled_at' => now()->toDateString()]))->toThrow(LogicException::class, 'enrollment-write-outside-named-edge');
-        expect(fn () => app(ActivateEnrollment::class)->persist(payload: ['school_id' => $f['school']->id, 'student_id' => User::factory()->create()->id, 'education_form' => 'family', 'class_id' => null, 'enrolled_at' => now()->toDateString()], actorId: $f['actor']->id))->toThrow(LogicException::class, 'enrollment-write-outside-named-edge');
+        expect(fn () => app(ActivateEnrollment::class)->persist(payload: ['school_id' => $f['school']->id, 'student_id' => UserRecords::create()->id, 'education_form' => 'family', 'class_id' => null, 'enrolled_at' => now()->toDateString()], actorId: $f['actor']->id))->toThrow(LogicException::class, 'enrollment-write-outside-named-edge');
         expect(fn () => SchoolEnrollment::query()->whereKey($result->enrollmentId)->update(['status' => 'academic_leave']))->toThrow(LogicException::class, 'enrollment-write-outside-named-edge');
         expect(fn () => DB::update(query: 'UPDATE "idt_school_enrollments" SET "status" = ? WHERE "school_id" = ? AND "id" = ?', bindings: ['academic_leave', $f['school']->id, $result->enrollmentId]))->toThrow(LogicException::class);
         $model = SchoolEnrollment::query()->findOrFail($result->enrollmentId);
@@ -202,7 +202,7 @@ it('activates enrollment after a public showcase request reaches approved throug
         userId: $f['actor']->id,
         schoolId: $f['school']->id,
         operation: function () use ($f): void {
-            $site = Site::factory()->create([
+            $site = SiteRecords::create([
                 'school_id' => $f['school']->id,
                 'is_published' => true,
                 'published_at' => now(),

@@ -6,8 +6,7 @@ use Clubs\Contracts\ClubLeadership;
 use Clubs\Contracts\ClubMembershipService;
 use Clubs\Domain\Models\ClubMember;
 use Identity\Contracts\StudentAgeReader;
-use Identity\Domain\Models\ParentLink;
-use Identity\Domain\Models\User;
+use Identity\Database\Factories\UserRecords;
 use Platform\Contracts\SettingsPort;
 
 require_once __DIR__.'/bootstrap.php';
@@ -21,10 +20,10 @@ afterEach(function (): void {
 
 it('Inv86 blocks minor activation without parent approval when the school key is enabled', function (): void {
     $club = invariantExternalClub();
-    $student = User::factory()->create();
-    $parent = User::factory()->create();
-    $leader = User::factory()->create();
-    ParentLink::query()->create(['parent_id' => $parent->id, 'student_id' => $student->id]);
+    $student = UserRecords::create();
+    $parent = UserRecords::create();
+    $leader = UserRecords::create();
+    UserRecords::linkParent(parentId: $parent->id, studentId: $student->id);
 
     $settings = Mockery::mock(SettingsPort::class);
     $settings->shouldReceive('resolve')->with('clubs.enrollment_parent_approval', [])->andReturn(true);
@@ -48,10 +47,10 @@ it('Inv86 blocks minor activation without parent approval when the school key is
 
 it('Inv86 allows activation after parent approval is recorded', function (): void {
     $club = invariantExternalClub();
-    $student = User::factory()->create();
-    $parent = User::factory()->create();
-    $leader = User::factory()->create();
-    ParentLink::query()->create(['parent_id' => $parent->id, 'student_id' => $student->id]);
+    $student = UserRecords::create();
+    $parent = UserRecords::create();
+    $leader = UserRecords::create();
+    UserRecords::linkParent(parentId: $parent->id, studentId: $student->id);
 
     $settings = Mockery::mock(SettingsPort::class);
     $settings->shouldReceive('resolve')->with('clubs.student_self_enroll', [])->andReturn(true);

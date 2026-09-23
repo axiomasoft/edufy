@@ -6,10 +6,11 @@ use Contingent\Contracts\EnrollmentData;
 use Contingent\Contracts\EnrollmentService;
 use Contingent\Domain\Models\SchoolStaff;
 use Identity\Contracts\SchoolContextResolver;
+use Identity\Database\Factories\UserRecords;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Platform\Contracts\TenantContext;
-use SchoolOrg\Domain\Models\AcademicYear;
+use SchoolOrg\Database\Factories\OrgRecords;
 use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
 use Tests\TestCase;
@@ -19,16 +20,16 @@ uses(TestCase::class, RefreshDatabase::class)->in(__DIR__);
 /** @return array{school: School, class: SchoolClass, student: User, actor: User} */
 function enrollmentFixture(?User $student = null, string $position = 'admin'): array
 {
-    $school = School::factory()->create();
-    $actor = User::factory()->create();
+    $school = OrgRecords::school();
+    $actor = UserRecords::create();
     $class = app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school, $actor, $position): SchoolClass {
         SchoolStaff::factory()->create(['school_id' => $school->id, 'user_id' => $actor->id, 'position' => $position]);
-        $year = AcademicYear::factory()->create(['school_id' => $school->id]);
+        $year = OrgRecords::year(['school_id' => $school->id]);
 
-        return SchoolClass::factory()->create(['school_id' => $school->id, 'academic_year_id' => $year->id]);
+        return OrgRecords::schoolClass(['school_id' => $school->id, 'academic_year_id' => $year->id]);
     });
 
-    return ['school' => $school, 'class' => $class, 'student' => $student ?? User::factory()->create(), 'actor' => $actor];
+    return ['school' => $school, 'class' => $class, 'student' => $student ?? UserRecords::create(), 'actor' => $actor];
 }
 
 /** @param array{school: School, class: SchoolClass, student: User, actor: User} $fixture */

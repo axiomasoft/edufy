@@ -13,7 +13,7 @@ use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubMember;
 use Clubs\Domain\Models\ClubSchedule;
 use Clubs\Domain\Models\ClubSession;
-use Identity\Domain\Models\User;
+use Identity\Database\Factories\UserRecords;
 use Journal\Contracts\StudentLessonReader;
 use Mockery\MockInterface;
 use Platform\Contracts\AuditKey;
@@ -36,7 +36,7 @@ it('Inv88 keeps materialization idempotent and protects held sessions', function
     $tenant = app(TenantContext::class);
     $today = now()->toDateString();
     $club = clubsInvariantRunAsPlatform(fn (): Club => Club::factory()->create(['school_id' => null]));
-    $student = User::factory()->create();
+    $student = UserRecords::create();
     clubsInvariantRunAsPlatform(fn (): ClubMember => ClubMember::factory()->create([
         'club_id' => clubsInvariantModelKey($club),
         'student_id' => clubsInvariantModelKey($student),

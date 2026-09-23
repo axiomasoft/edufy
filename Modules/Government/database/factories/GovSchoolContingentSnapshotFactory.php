@@ -7,8 +7,7 @@ namespace Government\Database\Factories;
 use Government\Domain\Models\GovSchoolContingentSnapshot;
 use Government\Domain\Models\Ministry;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use SchoolOrg\Domain\Models\AcademicYear;
-use SchoolOrg\Domain\Models\School;
+use SchoolOrg\Database\Factories\OrgRecords;
 
 /** @extends Factory<GovSchoolContingentSnapshot> */
 final class GovSchoolContingentSnapshotFactory extends Factory
@@ -17,12 +16,12 @@ final class GovSchoolContingentSnapshotFactory extends Factory
 
     public function definition(): array
     {
-        $school = School::factory()->create();
+        $school = OrgRecords::school();
 
         return [
             'school_id' => $school->id,
             'ministry_id' => Ministry::factory(),
-            'academic_year_id' => AcademicYear::factory()->create(['school_id' => $school->id])->id,
+            'academic_year_id' => OrgRecords::year(['school_id' => $school->id])->id,
             'form_regulation_ref' => '483/2025-09-16',
             'form_okud' => '0609562',
             'reporting_year_label' => '2025/2026',

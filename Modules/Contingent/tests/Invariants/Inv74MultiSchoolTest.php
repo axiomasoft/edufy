@@ -3,14 +3,14 @@
 declare(strict_types=1);
 
 use Contingent\Domain\Models\SchoolEnrollment;
-use Identity\Domain\Models\User;
+use Identity\Database\Factories\UserRecords;
 
 require_once __DIR__.'/bootstrap.php';
 
 it('inv74 permits active school episodes for the same student in different schools', function (): void {
     $firstSchool = invariantSchool();
     $secondSchool = invariantSchool();
-    $student = User::factory()->create();
+    $student = UserRecords::create();
 
     foreach ([$firstSchool, $secondSchool] as $school) {
         invariantRunForSchool($school, function () use ($school, $student): void {

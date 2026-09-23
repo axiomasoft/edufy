@@ -30,4 +30,11 @@ final class SetScopeLevelsSeeder extends Seeder
             ]);
         }
     }
+
+    public static function activateSchoolOrgCarriers(): void
+    {
+        SetScopeLevel::query()
+            ->whereIn(column: 'key', values: ['school', 'class', 'class_subject', 'network', 'school_type'])
+            ->update(values: ['is_active' => true]);
+    }
 }

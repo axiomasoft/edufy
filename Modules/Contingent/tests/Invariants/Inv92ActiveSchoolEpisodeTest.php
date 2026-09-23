@@ -3,14 +3,14 @@
 declare(strict_types=1);
 
 use Contingent\Domain\Models\SchoolEnrollment;
-use Identity\Domain\Models\User;
+use Identity\Database\Factories\UserRecords;
 
 require_once __DIR__.'/bootstrap.php';
 
 it('inv92 rejects overlapping active school episodes and permits re-enrollment after left', function (): void {
     $school = invariantSchool();
-    $activeStudent = User::factory()->create();
-    $returnedStudent = User::factory()->create();
+    $activeStudent = UserRecords::create();
+    $returnedStudent = UserRecords::create();
 
     $episode = fn (string $studentId, string $status, ?string $leftAt = null): array => [
         'student_id' => $studentId,

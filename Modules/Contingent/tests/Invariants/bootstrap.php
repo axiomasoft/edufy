@@ -7,7 +7,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Platform\Contracts\TenantContext;
-use SchoolOrg\Domain\Models\AcademicYear;
+use SchoolOrg\Database\Factories\OrgRecords;
 use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
 use Tests\Support\EnrollmentFixture;
@@ -17,7 +17,7 @@ uses(TestCase::class, RefreshDatabase::class)->in(__DIR__);
 
 function invariantSchool(): School
 {
-    return School::factory()->create();
+    return OrgRecords::school();
 }
 
 /** @return array{School, SchoolClass} */
@@ -33,12 +33,12 @@ function invariantClassInSchool(School $school): SchoolClass
     return app(TenantContext::class)->runForSchool(
         schoolId: invariantModelKey($school),
         operation: function () use ($school): SchoolClass {
-            $year = AcademicYear::factory()->create([
+            $year = OrgRecords::year([
                 'school_id' => invariantModelKey($school),
                 'name' => fake()->unique()->bothify('20##/20##'),
             ]);
 
-            return SchoolClass::factory()->create([
+            return OrgRecords::schoolClass([
                 'school_id' => invariantModelKey($school),
                 'academic_year_id' => invariantModelKey($year),
                 'name' => fake()->unique()->bothify('7?'),

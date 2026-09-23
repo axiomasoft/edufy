@@ -9,16 +9,17 @@ use ContentStudio\Domain\Content\Models\CntQaReview;
 use ContentStudio\Domain\Content\Models\CntScript;
 use ContentStudio\Domain\Content\Models\CntStyleProfile;
 use ContentStudio\Domain\Content\Models\VidStoryboard;
-use Identity\Domain\Models\User;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
+use Identity\Application\Users\UserRecordWriter;
 use Platform\Contracts\ErasureHandler as ErasureHandlerContract;
 use Platform\Contracts\ErasureReport;
 use Platform\Contracts\TenantContext;
 
 final readonly class ContentErasureHandler implements ErasureHandlerContract
 {
-    public function __construct(private TenantContext $tenant) {}
+    public function __construct(
+        private TenantContext $tenant,
+        private UserRecordWriter $users,
+    ) {}
 
     public function erase(string $subjectUserId, ?float $deadline = null): ErasureReport
     {
@@ -92,12 +93,9 @@ final readonly class ContentErasureHandler implements ErasureHandlerContract
 
     private function anonymizedActorId(): string
     {
-        /** @var User $user */
-        $user = User::query()->firstOrCreate(
-            attributes: ['email' => 'content-erasure-anonymized@invalid.example'],
-            values: ['name' => 'Anonymized content actor', 'password' => Hash::make(Str::random(64))],
+        return $this->users->firstOrCreateByEmail(
+            email: 'content-erasure-anonymized@invalid.example',
+            name: 'Anonymized content actor',
         );
-
-        return $user->id;
     }
 }

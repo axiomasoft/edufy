@@ -13,7 +13,7 @@ use Illuminate\Foundation\Testing\DatabaseMigrations;
 use LogicException;
 use Platform\Contracts\SettingsPort;
 use Platform\Contracts\TenantContext;
-use SchoolOrg\Domain\Models\School;
+use SchoolOrg\Database\Factories\OrgRecords;
 use Tests\TestCase;
 
 final class SettingsSchoolOnboardingServiceTest extends TestCase
@@ -75,6 +75,6 @@ final class SettingsSchoolOnboardingServiceTest extends TestCase
 
     private function schoolId(): string
     {
-        return School::factory()->create(['name' => 'Onboarding test school'])->id;
+        return OrgRecords::school(['name' => 'Onboarding test school'])->id;
     }
 }

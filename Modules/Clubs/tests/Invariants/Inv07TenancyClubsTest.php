@@ -8,7 +8,7 @@ use Clubs\Domain\Models\ClubMember;
 use Clubs\Domain\Models\ClubSchedule;
 use Clubs\Domain\Models\ClubSession;
 use Clubs\Domain\Models\ClubStaff;
-use Identity\Domain\Models\User;
+use Identity\Database\Factories\UserRecords;
 use Illuminate\Support\Facades\Schema;
 
 require_once __DIR__.'/bootstrap.php';
@@ -16,8 +16,8 @@ require_once __DIR__.'/bootstrap.php';
 it('Inv07 scopes all six club carriers to school or NULL and keeps external clubs visible', function (): void {
     $schoolA = invariantClubSchool();
     $schoolB = invariantClubSchool();
-    $student = User::factory()->create();
-    $marker = User::factory()->create();
+    $student = UserRecords::create();
+    $marker = UserRecords::create();
 
     $platformClub = clubsInvariantRunAsPlatform(fn (): Club => Club::factory()->create(['school_id' => null]));
     $clubA = invariantClubInSchool($schoolA);

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Moderation\Application\Processes;
 
 use Contingent\Contracts\PlatformBanStaffMembership;
-use Contingent\Domain\Models\SchoolStaff;
 use Illuminate\Support\Facades\DB;
 use Moderation\Application\Crisis\ManualCrisisEscalation;
 use Moderation\Domain\Enums\AppealStatus;
@@ -147,11 +146,7 @@ final readonly class SanctionsProcessHandler
             ]);
 
             if ($kind === SanctionKind::TeachingSuspension && is_string($schoolId)) {
-                SchoolStaff::query()
-                    ->where('user_id', $userId)
-                    ->where('school_id', $schoolId)
-                    ->where('is_active', true)
-                    ->update(['is_active' => false, 'fired_at' => now()]);
+                $this->platformBanStaffMembership->deactivateForSchool(userId: $userId, schoolId: $schoolId);
             }
 
             if ($kind === SanctionKind::PlatformBan) {
@@ -320,7 +315,7 @@ final readonly class SanctionsProcessHandler
                 ->where('kind', SanctionKind::PlatformBan)
                 ->whereKeyNot($sanction->id)
                 ->exists()) {
-                SchoolStaff::query()->where('user_id', $sanction->user_id)->update(['is_active' => true, 'fired_at' => null]);
+                $this->platformBanStaffMembership->restoreAllForUser(userId: $sanction->user_id);
             }
 
             return;
@@ -345,10 +340,7 @@ final readonly class SanctionsProcessHandler
                 ->exists();
 
         if (! $hasBlocker) {
-            SchoolStaff::query()
-                ->where('user_id', $sanction->user_id)
-                ->where('school_id', $sanction->school_id)
-                ->update(['is_active' => true, 'fired_at' => null]);
+            $this->platformBanStaffMembership->restoreForSchool(userId: $sanction->user_id, schoolId: $sanction->school_id);
         }
     }
 }

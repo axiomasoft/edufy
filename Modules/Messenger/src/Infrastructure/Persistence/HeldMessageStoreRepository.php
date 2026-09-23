@@ -8,12 +8,12 @@ use Illuminate\Support\Facades\DB;
 use Messenger\Domain\Enums\HeldMessageStatus;
 use Messenger\Domain\Enums\HeldMessageVerdict;
 use Messenger\Domain\Models\HeldMessage;
-use Moderation\Domain\Enums\ReportReason;
-use Moderation\Domain\Enums\ReportStatus;
-use Moderation\Domain\Models\Report;
+use Moderation\Application\Reports\HeldMessageReportWriter;
 
 final class HeldMessageStoreRepository
 {
+    public function __construct(private readonly HeldMessageReportWriter $reports) {}
+
     /**
      * @param  array<int, array<string, mixed>>|null  $attachments
      */
@@ -28,14 +28,7 @@ final class HeldMessageStoreRepository
         ?string $schoolId = null,
     ): HeldMessage {
         return DB::transaction(function () use ($channelRef, $senderId, $verdict, $status, $body, $attachments, $clientMessageId, $schoolId): HeldMessage {
-            $report = Report::query()->create([
-                'school_id' => $schoolId,
-                'reporter_id' => $senderId,
-                'reportable_type' => 'users',
-                'reportable_id' => $senderId,
-                'reason' => ReportReason::Inappropriate,
-                'status' => ReportStatus::Open,
-            ]);
+            $reportId = $this->reports->open(schoolId: $schoolId, senderId: $senderId);
 
             return HeldMessage::query()->create([
                 'chatom_channel_ref' => $channelRef,
@@ -45,7 +38,7 @@ final class HeldMessageStoreRepository
                 'client_message_id' => $clientMessageId,
                 'status' => $status,
                 'verdict' => $verdict,
-                'report_id' => $report->id,
+                'report_id' => $reportId,
             ]);
         });
     }

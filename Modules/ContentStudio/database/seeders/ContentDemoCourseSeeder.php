@@ -6,9 +6,8 @@ namespace ContentStudio\Database\Seeders;
 
 use AiCore\Application\Maintenance\EnsureTaskPartitions;
 use AiCore\Database\Seeders\AiAgentsSeeder;
+use Billing\Database\Factories\BillingRecords;
 use Billing\Domain\Enums\EntitlementFeature;
-use Billing\Domain\Models\CreditAccount;
-use Billing\Domain\Models\Entitlement;
 use ContentStudio\Application\Content\Classification\ClassifyModuleAge;
 use ContentStudio\Application\Content\Pipeline\AssembleModule;
 use ContentStudio\Application\Content\Pipeline\DecomposeCourse;
@@ -34,15 +33,14 @@ use ContentStudio\Infrastructure\Providers\FakeTtsAdapter;
 use ContentStudio\Infrastructure\Providers\FakeVideoGenAdapter;
 use Contingent\Contracts\PrescreenPort;
 use Database\Seeders\SetDefinitionsSeeder;
-use Identity\Domain\Models\User;
+use Identity\Database\Factories\UserRecords;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
 use Platform\Contracts\SettingsPort;
 use Platform\Contracts\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
+use SchoolOrg\Database\Factories\OrgRecords;
 use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
-use SchoolOrg\Domain\Models\Discipline;
-use SchoolOrg\Domain\Models\School;
 
 final class ContentDemoCourseSeeder extends Seeder
 {
@@ -61,9 +59,9 @@ final class ContentDemoCourseSeeder extends Seeder
         $prescreen->shouldReceive('start')->andReturn(['verdict' => 'allow']);
         app()->instance(PrescreenPort::class, $prescreen);
 
-        $school = School::factory()->create();
-        $actor = User::factory()->create();
-        $reviewer = User::factory()->create();
+        $school = OrgRecords::school();
+        $actor = UserRecords::create();
+        $reviewer = UserRecords::create();
 
         app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school, $actor, $reviewer): void {
             $settings = app(SettingsPort::class);
@@ -71,14 +69,14 @@ final class ContentDemoCourseSeeder extends Seeder
             $settings->put(key: 'content.default_tts_provider', level: 'school', scopeId: $school->id, value: FakeTtsAdapter::ADAPTER_NAME_RU);
             $settings->put(key: 'content.allow_cross_border_generation', level: 'school', scopeId: $school->id, value: true);
 
-            $account = CreditAccount::query()->firstOrCreate(
+            $account = BillingRecords::firstOrCreateAccount(
                 attributes: [
                     'holder_type' => $school->getMorphClass(),
                     'holder_id' => $school->id,
                 ],
                 values: ['balance' => '500.0000'],
             );
-            Entitlement::factory()->create([
+            BillingRecords::entitlement([
                 'account_id' => $account->id,
                 'feature_code' => EntitlementFeature::AiCredits->value,
                 'enabled' => true,
@@ -87,8 +85,8 @@ final class ContentDemoCourseSeeder extends Seeder
             ]);
 
             $courseId = app(TenantContext::class)->runPlatform(function () use ($school, $actor): string {
-                $discipline = Discipline::query()->firstOrCreate(
-                    attributes: ['code' => KbDemoCorpusSeeder::DEMO_DISCIPLINE_CODE],
+                $discipline = OrgRecords::firstOrCreateDiscipline(
+                    code: KbDemoCorpusSeeder::DEMO_DISCIPLINE_CODE,
                     values: ['name' => 'Демо: математика (7 класс)', 'is_active' => true],
                 );
                 $topic = KbTopic::query()->firstOrCreate(

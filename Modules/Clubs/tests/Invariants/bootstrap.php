@@ -11,6 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Platform\Contracts\StateMachinePort;
 use Platform\Contracts\TenantContext;
+use SchoolOrg\Database\Factories\OrgRecords;
 use SchoolOrg\Domain\Models\School;
 use Tests\TestCase;
 
@@ -18,7 +19,7 @@ uses(TestCase::class, RefreshDatabase::class)->in(__DIR__);
 
 function invariantClubSchool(): School
 {
-    return School::factory()->create();
+    return OrgRecords::school();
 }
 
 /**

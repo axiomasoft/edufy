@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Clubs\Contracts\ClubLeadership;
 use Clubs\Domain\Models\ClubStaff;
 use Clubs\Domain\Models\ClubStaffVerification;
-use Identity\Domain\Models\User;
+use Identity\Database\Factories\UserRecords;
 use Illuminate\Support\Facades\File;
 
 require_once __DIR__.'/bootstrap.php';
@@ -13,7 +13,7 @@ require_once __DIR__.'/bootstrap.php';
 it('Inv87 denies leadership without an approved verification pointer', function (): void {
     $school = invariantClubSchool();
     $club = invariantClubInSchool($school);
-    $user = User::factory()->create();
+    $user = UserRecords::create();
 
     clubsInvariantRunForSchool($school, function () use ($club, $user, $school): void {
         $staff = ClubStaff::factory()->create([
@@ -32,7 +32,7 @@ it('Inv87 denies leadership without an approved verification pointer', function 
 it('Inv87 grants leadership only when the approved verification belongs to the same staff row', function (): void {
     $school = invariantClubSchool();
     $club = invariantClubInSchool($school);
-    $user = User::factory()->create();
+    $user = UserRecords::create();
 
     clubsInvariantRunForSchool($school, function () use ($club, $user, $school): void {
         $staff = ClubStaff::factory()->create([

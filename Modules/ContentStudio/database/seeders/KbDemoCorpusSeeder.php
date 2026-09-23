@@ -14,10 +14,10 @@ use ContentStudio\Domain\Knowledge\Models\KbSource;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use ContentStudio\Domain\Knowledge\ValueObjects\ExtractionChecklist;
 use Contingent\Contracts\PrescreenPort;
-use Identity\Domain\Models\User;
+use Identity\Database\Factories\UserRecords;
 use Illuminate\Database\Seeder;
 use Platform\Contracts\TenantContext;
-use SchoolOrg\Domain\Models\Discipline;
+use SchoolOrg\Database\Factories\OrgRecords;
 
 final class KbDemoCorpusSeeder extends Seeder
 {
@@ -37,13 +37,13 @@ final class KbDemoCorpusSeeder extends Seeder
             $prescreen->shouldReceive('start')->andReturn(['verdict' => 'allow']);
             app()->instance(PrescreenPort::class, $prescreen);
 
-            $discipline = Discipline::query()->firstOrCreate(
-                attributes: ['code' => self::DEMO_DISCIPLINE_CODE],
+            $discipline = OrgRecords::firstOrCreateDiscipline(
+                code: self::DEMO_DISCIPLINE_CODE,
                 values: ['name' => 'Демо: математика (7 класс)', 'is_active' => true],
             );
 
-            $creator = User::factory()->create();
-            $moderator = User::factory()->create();
+            $creator = UserRecords::create();
+            $moderator = UserRecords::create();
 
             $source = KbSource::query()->firstOrCreate(
                 attributes: ['title' => 'Демо-корпус: извлечённая методика (7 класс)'],

@@ -95,4 +95,32 @@ final readonly class RegisterPayment
             return $paymentId;
         });
     }
+
+    public function executeForBuyer(
+        string $buyerId,
+        string $customerType,
+        string $amount,
+        string $currency,
+        ?string $externalId = null,
+    ): string {
+        return $this->tenant->runPlatform(function () use ($buyerId, $customerType, $amount, $currency, $externalId): string {
+            $payment = Payment::query()->create([
+                'invoice_id' => null,
+                'customer_type' => $customerType,
+                'customer_id' => $buyerId,
+                'provider' => PaymentProvider::Yookassa->value,
+                'external_id' => $externalId,
+                'amount' => $amount,
+                'currency' => $currency,
+                'status' => PaymentStatus::Pending->value,
+            ]);
+
+            $paymentId = $payment->getKey();
+            if (! is_string($paymentId)) {
+                throw new LogicException('Payment identifier must be a UUID string.');
+            }
+
+            return $paymentId;
+        });
+    }
 }

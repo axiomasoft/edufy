@@ -13,7 +13,7 @@ use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Platform\Contracts\TenantContext;
-use SchoolOrg\Domain\Models\School;
+use SchoolOrg\Database\Factories\OrgRecords;
 use Tests\TestCase;
 
 final class AppendOnlyConsentServiceTest extends TestCase
@@ -123,7 +123,7 @@ final class AppendOnlyConsentServiceTest extends TestCase
 
     private function schoolId(): string
     {
-        return School::factory()->create(['name' => 'Consent test school'])->id;
+        return OrgRecords::school(['name' => 'Consent test school'])->id;
     }
 
     private function request(string $actorId, string $studentId, string $schoolId): ConsentRequest

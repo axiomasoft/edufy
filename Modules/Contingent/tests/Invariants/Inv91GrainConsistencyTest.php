@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
-use Identity\Domain\Models\User;
+use Identity\Database\Factories\UserRecords;
 use Illuminate\Database\Eloquent\Builder;
 use Platform\Contracts\TenantContext;
 
@@ -27,8 +27,8 @@ it('inv91 activation enforces matching grains and denies orphan creation outside
 it('inv91 detector returns zero for matching grains and finds an orphaned active class grain', function (): void {
     [$validSchool, $validClass] = invariantSchoolAndClass();
     [$brokenSchool, $brokenClass] = invariantSchoolAndClass();
-    $validStudent = User::factory()->create();
-    $brokenStudent = User::factory()->create();
+    $validStudent = UserRecords::create();
+    $brokenStudent = UserRecords::create();
 
     invariantRunForSchool($validSchool, function () use ($validSchool, $validClass, $validStudent): void {
         SchoolEnrollment::query()->create([

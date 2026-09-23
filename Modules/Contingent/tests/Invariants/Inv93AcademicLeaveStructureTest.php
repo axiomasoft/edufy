@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
-use Identity\Domain\Models\User;
+use Identity\Database\Factories\UserRecords;
 
 require_once __DIR__.'/bootstrap.php';
 
 it('inv93 represents academic leave without closing the school enrollment', function (): void {
     [$school, $class] = invariantSchoolAndClass();
-    $student = User::factory()->create();
+    $student = UserRecords::create();
 
     invariantRunForSchool($school, function () use ($school, $class, $student): void {
         SchoolEnrollment::query()->create([

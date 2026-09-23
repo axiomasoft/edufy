@@ -41,10 +41,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (Schema::hasTable('mkt_purchases')) {
-            DB::statement('ALTER TABLE mkt_purchases DROP CONSTRAINT IF EXISTS mkt_purchases_payment_id_foreign');
-        }
-
         Schema::dropIfExists($this->table());
     }
 

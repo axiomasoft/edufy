@@ -8,6 +8,7 @@ use ContentStudio\Domain\Knowledge\Enums\KbEntryMode;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
+use Identity\Database\Factories\UserRecords;
 use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -34,7 +35,7 @@ final class KbEntryFactory extends Factory
     public function published(?User $moderator = null): static
     {
         return $this->state(function (array $attributes) use ($moderator): array {
-            $moderatorId = $moderator !== null ? $moderator->id : User::factory()->create()->id;
+            $moderatorId = $moderator !== null ? $moderator->id : UserRecords::create()->id;
 
             return [
                 'status' => KbEntryStatus::Published->value,

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Contingent\Domain\Models\StudentEnrollment;
-use Identity\Domain\Models\User;
+use Identity\Database\Factories\UserRecords;
 use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
 
@@ -13,7 +13,7 @@ it('inv75 rejects a second active class enrollment in one school', function (): 
     [$school, $firstClass] = invariantSchoolAndClass();
     $secondClass = invariantClassInSchool($school);
     [$anotherSchool, $anotherClass] = invariantSchoolAndClass();
-    $student = User::factory()->create();
+    $student = UserRecords::create();
 
     $enrollment = fn (SchoolClass $class, School $school): array => [
         'student_id' => invariantModelKey($student),

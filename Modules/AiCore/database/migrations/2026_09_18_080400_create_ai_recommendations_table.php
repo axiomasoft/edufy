@@ -41,9 +41,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (Schema::hasTable('jrn_parent_digest')) {
-            DB::statement('ALTER TABLE jrn_parent_digest DROP CONSTRAINT IF EXISTS jrn_parent_digest_latest_recommendation_id_foreign');
-        }
         Schema::dropIfExists($this->table());
     }
 
