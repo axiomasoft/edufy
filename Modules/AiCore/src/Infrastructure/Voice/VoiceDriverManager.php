@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Voice;
 
+use AiCore\Application\Interactive\Consent\InteractiveConsentGate;
 use AiCore\Contracts\VoiceSessionHandle;
 use AiCore\Contracts\VoiceSessionPort;
 use AiCore\Contracts\VoiceSessionRequest;
@@ -15,7 +16,10 @@ final readonly class VoiceDriverManager implements VoiceSessionPort
 
     public function open(VoiceSessionRequest $request): VoiceSessionHandle
     {
-        return $this->driver()->open($request);
+        $driver = $this->driver();
+        app(InteractiveConsentGate::class)->assertVoiceProcessing(studentId: $request->studentId);
+
+        return $driver->open($request);
     }
 
     public function close(VoiceSessionHandle $handle): void

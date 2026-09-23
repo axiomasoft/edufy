@@ -22,6 +22,7 @@ final readonly class FakeVideoGenAdapter implements VideoGenAdapter
             processingCountries: ['US'],
             supportsVoiceCloning: false,
             capabilities: ['video_gen'],
+            performsIdentification: false,
         );
     }
 

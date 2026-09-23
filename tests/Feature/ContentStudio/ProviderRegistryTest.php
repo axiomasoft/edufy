@@ -27,6 +27,7 @@ it('rejects video adapter registration without declared residency on bootstrap',
                 processingCountries: ['US'],
                 supportsVoiceCloning: false,
                 capabilities: ['video_gen'],
+                performsIdentification: false,
             );
         }
 
@@ -68,6 +69,7 @@ it('rejects adapters that declare voice cloning support', function (): void {
                 processingCountries: ['US'],
                 supportsVoiceCloning: true,
                 capabilities: ['video_gen'],
+                performsIdentification: false,
             );
         }
 

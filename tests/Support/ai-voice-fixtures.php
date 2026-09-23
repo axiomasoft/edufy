@@ -28,6 +28,15 @@ function voiceInteractiveFixture(): array
             'granted' => true,
         ]);
     });
+    app(TenantContext::class)->runPlatform(function () use ($actor, $student): void {
+        Consent::factory()->create([
+            'parent_id' => $actor->id,
+            'student_id' => $student->id,
+            'school_id' => null,
+            'type' => 'voice_processing',
+            'granted' => true,
+        ]);
+    });
 
     return compact('school', 'student', 'actor', 'topic');
 }

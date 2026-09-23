@@ -37,7 +37,7 @@ final readonly class ResolveSubjectScope
             throw ValidationException::withMessages(['subject_type' => ['subject_type обязателен при указанном subject_id.']]);
         }
 
-        if (in_array($request->subjectType, ['ai_session', 'jrn_submissions', 'msg_messages', 'mod_reports', 'soc_posts', 'lsn_lessons', 'vid_scenes', 'cnt_modules'], true)) {
+        if (in_array($request->subjectType, ['ai_session', 'jrn_submissions', 'mkt_submissions', 'msg_messages', 'mod_reports', 'soc_posts', 'lsn_lessons', 'vid_scenes', 'cnt_modules'], true)) {
             return new ResolvedSubjectScope(
                 schoolId: $request->schoolId,
                 studentId: $request->studentId,

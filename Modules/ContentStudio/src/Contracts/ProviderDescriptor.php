@@ -16,5 +16,6 @@ final readonly class ProviderDescriptor
         public array $processingCountries,
         public bool $supportsVoiceCloning,
         public array $capabilities,
+        public ?bool $performsIdentification = null,
     ) {}
 }

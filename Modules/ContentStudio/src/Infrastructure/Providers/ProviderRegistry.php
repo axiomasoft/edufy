@@ -91,5 +91,13 @@ final class ProviderRegistry
         if ($descriptor->supportsVoiceCloning) {
             throw new LogicException("Клонирование голоса не активируется в текущей фазе ({$descriptor->adapterName}).");
         }
+
+        if ($descriptor->performsIdentification === null) {
+            throw new LogicException("Адаптер {$descriptor->adapterName} обязан декларировать performs_identification.");
+        }
+
+        if ($descriptor->performsIdentification) {
+            throw new LogicException("Идентификация запрещена в периметре плана ({$descriptor->adapterName}).");
+        }
     }
 }

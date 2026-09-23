@@ -93,7 +93,7 @@ final readonly class AgentDefinitions
                 capabilitySlug: 'api.moderation.prescreen',
                 entitlementSlug: AgentCode::Moderation->value,
                 contour: AgentContour::Prescreen,
-                subjectTypes: ['msg_messages', 'soc_posts', 'mod_reports'],
+                subjectTypes: ['msg_messages', 'soc_posts', 'mod_reports', 'mkt_submissions'],
                 hardFloor: true,
                 name: 'Модерация контента',
                 description: 'Прескрин публикаций и эскалация санкций модератору.',

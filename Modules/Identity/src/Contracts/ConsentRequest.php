@@ -17,5 +17,7 @@ final readonly class ConsentRequest
         public ?string $userAgent = null,
         public ?string $evidenceHash = null,
         public ?int $selfConsentAge = null,
+        public ?string $scopeType = null,
+        public ?string $scopeId = null,
     ) {}
 }

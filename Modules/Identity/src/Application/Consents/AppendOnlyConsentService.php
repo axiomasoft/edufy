@@ -43,6 +43,29 @@ final readonly class AppendOnlyConsentService implements ConsentService
             ->where(column: 'student_id', operator: '=', value: $studentId)
             ->where(column: 'type', operator: '=', value: $type)
             ->where(column: 'school_id', operator: '=', value: $schoolId)
+            ->whereNull('scope_type')
+            ->orderByDesc(column: 'granted_at')
+            ->orderByDesc(column: 'id')
+            ->first();
+
+        return $consent === null ? null : $this->recordFrom(model: $consent);
+    }
+
+    public function isGranted(string $studentId, string $type, ?string $schoolId = null): bool
+    {
+        $scope = $schoolId === null ? ConsentScope::Platform : ConsentScope::School;
+        $current = $this->current(studentId: $studentId, type: $type, scope: $scope, schoolId: $schoolId);
+
+        return $current !== null && $current->granted;
+    }
+
+    public function currentScoped(string $studentId, string $type, string $scopeType, string $scopeId): ?ConsentRecord
+    {
+        $consent = Consent::query()
+            ->where(column: 'student_id', operator: '=', value: $studentId)
+            ->where(column: 'type', operator: '=', value: $type)
+            ->where(column: 'scope_type', operator: '=', value: $scopeType)
+            ->where(column: 'scope_id', operator: '=', value: $scopeId)
             ->orderByDesc(column: 'granted_at')
             ->orderByDesc(column: 'id')
             ->first();
@@ -62,6 +85,8 @@ final readonly class AppendOnlyConsentService implements ConsentService
                 'student_id' => $request->studentId,
                 'school_id' => $request->schoolId,
                 'type' => $request->type,
+                'scope_type' => $request->scopeType,
+                'scope_id' => $request->scopeId,
                 'policy_version' => $request->policyVersion,
                 'granted' => $granted,
                 'granted_at' => now(),

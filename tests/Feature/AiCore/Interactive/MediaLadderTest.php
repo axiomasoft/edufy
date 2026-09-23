@@ -125,14 +125,16 @@ function mediaLadderPublishClip(KbTopic $topic, User $author, int $sequence = 1)
 /** @param array{school: School, student: User, actor: User, topic: KbTopic} $fixture */
 function mediaLadderPreferHybrid(array $fixture): void
 {
-    app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture): void {
+    app(TenantContext::class)->runPlatform(function () use ($fixture): void {
         Consent::factory()->create([
             'parent_id' => $fixture['actor']->id,
             'student_id' => $fixture['student']->id,
-            'school_id' => $fixture['school']->id,
+            'school_id' => null,
             'type' => 'ai_video_biometric',
             'granted' => true,
         ]);
+    });
+    app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture): void {
         app(SettingsPort::class)->put(
             key: 'realtime_tutor.default_variant',
             level: 'school',
@@ -301,11 +303,11 @@ describe('media ladder', function (): void {
     it('refuses avatar_stream when no avatar adapter is registered', function (): void {
         $fixture = mediaLadderFixture();
         mediaLadderPublishClip($fixture['topic'], $fixture['actor']);
-        app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture): void {
+        app(TenantContext::class)->runPlatform(function () use ($fixture): void {
             Consent::factory()->create([
                 'parent_id' => $fixture['actor']->id,
                 'student_id' => $fixture['student']->id,
-                'school_id' => $fixture['school']->id,
+                'school_id' => null,
                 'type' => 'ai_video_biometric',
                 'granted' => true,
             ]);

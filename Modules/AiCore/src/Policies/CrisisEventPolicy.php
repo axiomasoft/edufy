@@ -42,6 +42,7 @@ final readonly class CrisisEventPolicy
             CrisisSourceType::Synthetic->value,
             ...CrisisSourceType::factualPrescreenValues(),
             CrisisSourceType::ModReport->value,
+            CrisisSourceType::AiSession->value,
         ], true);
     }
 

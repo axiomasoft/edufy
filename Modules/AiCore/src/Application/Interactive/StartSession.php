@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Interactive;
 
+use AiCore\Application\Interactive\Consent\InteractiveConsentGate;
 use AiCore\Application\Interactive\Media\ResolveStartMode;
+use AiCore\Contracts\PublishedModuleReader;
 use AiCore\Contracts\TopicResolutionPort;
 use AiCore\Domain\Events\AiSessionStarted;
 use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Sessions\Services\AiDisclosureService;
-use ContentStudio\Contracts\PublishedModuleReader;
-use Identity\Contracts\ConsentScope;
-use Identity\Contracts\ConsentService;
 use Identity\Contracts\SchoolMembershipReader;
 use Illuminate\Validation\ValidationException;
 use LogicException;
@@ -24,7 +23,7 @@ use Platform\Contracts\TenantContext;
 final readonly class StartSession
 {
     public function __construct(
-        private ConsentService $consents,
+        private InteractiveConsentGate $consentGate,
         private SchoolMembershipReader $memberships,
         private TopicResolutionPort $topics,
         private PublishedModuleReader $modules,
@@ -50,15 +49,7 @@ final readonly class StartSession
             throw ValidationException::withMessages(['student_id' => ['Ученик не состоит в выбранной школе.']]);
         }
 
-        $consent = $this->consents->current(
-            studentId: $studentId,
-            type: 'personal_data',
-            scope: ConsentScope::School,
-            schoolId: $schoolId,
-        );
-        if ($consent === null || ! $consent->granted) {
-            throw ValidationException::withMessages(['consent' => ['Для интерактивной сессии требуется действующее базовое согласие.']]);
-        }
+        $this->consentGate->assertBaseConsent(studentId: $studentId, schoolId: $schoolId);
 
         $topicId = null;
         if ($topicKey !== null) {

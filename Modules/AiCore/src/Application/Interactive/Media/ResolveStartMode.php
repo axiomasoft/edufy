@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Interactive\Media;
 
+use AiCore\Application\Interactive\Consent\InteractiveConsentGate;
 use AiCore\Contracts\AvatarAdapterCatalog;
 use AiCore\Contracts\LibrarySegmentPort;
 use AiCore\Domain\Sessions\Enums\RealtimeMediaMode;
-use Identity\Contracts\ConsentScope;
-use Identity\Contracts\ConsentService;
 use Platform\Contracts\SettingsPort;
 
 final readonly class ResolveStartMode
 {
     public function __construct(
-        private ConsentService $consents,
+        private InteractiveConsentGate $consentGate,
         private AvatarAdapterCatalog $avatars,
         private SettingsPort $settings,
         private LibrarySegmentPort $library,
@@ -38,16 +37,7 @@ final readonly class ResolveStartMode
 
     public function consentCeiling(string $studentId, string $schoolId): RealtimeMediaMode
     {
-        $consent = $this->consents->current(
-            studentId: $studentId,
-            type: 'ai_video_biometric',
-            scope: ConsentScope::School,
-            schoolId: $schoolId,
-        );
-
-        return $consent !== null && $consent->granted
-            ? RealtimeMediaMode::Hybrid
-            : RealtimeMediaMode::LibraryAssist;
+        return $this->consentGate->maximumMode(studentId: $studentId, schoolId: $schoolId);
     }
 
     private function requestedVariant(string $schoolId): RealtimeMediaMode

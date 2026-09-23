@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace ContentStudio\Infrastructure\Content;
 
-use ContentStudio\Contracts\PublishedModuleReader;
+use AiCore\Contracts\PublishedModuleReader;
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use ContentStudio\Domain\Content\Models\CntModule;
 

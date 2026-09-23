@@ -44,6 +44,7 @@ final readonly class CrisisReporterImpl implements CrisisReporter
                 'source_id' => $data->sourceId,
                 'source_ref' => $data->sourceRef,
                 'ai_task_id' => $data->aiTaskId,
+                'ai_session_id' => $data->aiSessionId,
             ]);
 
             $this->events->publish(new CrisisDetected(

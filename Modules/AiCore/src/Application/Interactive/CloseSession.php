@@ -6,6 +6,7 @@ namespace AiCore\Application\Interactive;
 
 use AiCore\Application\Interactive\Context\BuildSessionContext;
 use AiCore\Application\Interactive\Media\SessionCostAggregate;
+use AiCore\Application\Interactive\Safety\OutputSafetyFilter;
 use AiCore\Contracts\AgentRunner;
 use AiCore\Contracts\AgentRunRequest;
 use AiCore\Contracts\AgentTaskReader;
@@ -35,6 +36,7 @@ final readonly class CloseSession
         private AgentRunner $runner,
         private AgentTaskReader $tasks,
         private SocraticOutputGuard $outputGuard,
+        private OutputSafetyFilter $outputSafety,
         private KnowledgeProfile $profile,
         private TopicResolutionPort $topics,
         private AuditPort $audit,
@@ -102,6 +104,7 @@ final readonly class CloseSession
                 throw new LogicException('Tutor AgentRunner completed without a persisted output.');
             }
 
+            $output = $this->applySafety(session: $session, output: $output, report: true);
             $guarded = $this->outputGuard->guard(output: $output);
             if ($guarded['hit']) {
                 $this->recordGuardHit(session: $session, reason: (string) $guarded['reason'], actorId: $actorId);
@@ -140,7 +143,44 @@ final readonly class CloseSession
             throw new LogicException('Tutor output is unavailable.');
         }
 
-        return $this->outputGuard->guard(output: $output)['output'];
+        return $this->outputGuard->guard(output: $this->applySafety(session: $session, output: $output, report: false))['output'];
+    }
+
+    /**
+     * @param  array<string, mixed>  $output
+     * @return array<string, mixed>
+     */
+    private function applySafety(AiSession $session, array $output, bool $report): array
+    {
+        if (! is_string($session->school_id) || $session->school_id === '') {
+            return $output;
+        }
+
+        $flat = $this->flatten(value: $output);
+        $safe = $this->outputSafety->screen(
+            text: $flat,
+            session: $session,
+            sourceRef: mb_substr('output-'.$session->id, 0, 40),
+            report: $report,
+        );
+        if ($safe === $flat) {
+            return $output;
+        }
+
+        return ['message' => $safe];
+    }
+
+    private function flatten(mixed $value): string
+    {
+        if (is_string($value)) {
+            return $value;
+        }
+
+        if (! is_array($value)) {
+            return '';
+        }
+
+        return implode("\n", array_map(fn (mixed $part): string => $this->flatten(value: $part), $value));
     }
 
     private function updateProfile(AiSession $session): void

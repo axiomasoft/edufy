@@ -81,6 +81,7 @@ return [
         'api.social.posts.ai_draft',
         'api.copilot.query',
         'api.tutor.hint',
+        'api.tutor.realtime',
         'api.content.script.generate',
         'api.content.video.generate',
         'api.content.tts.generate',

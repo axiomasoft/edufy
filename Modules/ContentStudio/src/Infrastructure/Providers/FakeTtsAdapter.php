@@ -36,6 +36,7 @@ final readonly class FakeTtsAdapter implements TtsAdapter
             processingCountries: $this->residency === ProviderResidency::Ru ? ['RU'] : ['US'],
             supportsVoiceCloning: false,
             capabilities: ['tts'],
+            performsIdentification: false,
         );
     }
 

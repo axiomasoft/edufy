@@ -11,6 +11,7 @@ enum CrisisSourceType: string
     case MsgHeldMessage = 'msg_held_message';
     case SockitPost = 'sockit_post';
     case ModReport = 'mod_report';
+    case AiSession = 'ai_session';
 
     /** @return list<string> */
     public static function factualPrescreenValues(): array

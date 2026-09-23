@@ -18,5 +18,6 @@ final readonly class CrisisReportData
         public ?string $sourceId = null,
         public ?string $sourceRef = null,
         public ?string $aiTaskId = null,
+        public ?string $aiSessionId = null,
     ) {}
 }
