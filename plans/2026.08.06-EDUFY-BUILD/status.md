@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-23
-inputs_sha256: 8f1434d966ea4916b5a5bb05d0b4dc5c8af20eeab9d0b7f72a90e00c9326d545
+inputs_sha256: 6a215de8aa5d222a777371b82771cf89699c30e244265a0cf956e2ef0d715fa6
 generated_by: task plan-views status
 -->
 
@@ -31,7 +31,7 @@ generated_by: task plan-views status
 | P13 | WD-3 министерский контур `gov_` + WD-5 маркетплейс `mkt_` | 6/10 | 🟠 Done with deviations |
 | P14 | Интерактивный AI-слой: протоколы общения уроков/курсов, real-time tutor, голос, биометрия | 4/8 | 🟠 Done with deviations |
 | P15 | Вторая ревизия канона: свод отложенных долгов волн + сверка «реализация ↔ канон» + закрытие плана | 1/3 | 🟡 In progress |
-| P16 | Ремонты реализованного объёма после аудита 2026-09-15 | 13/16 | 🟡 In progress |
+| P16 | Ремонты реализованного объёма после аудита 2026-09-15 | 14/16 | 🟡 In progress |
 | P2 | W1 + WD-1: identity, двухзерновые членства, инвариант-слой первым | 6/6 | 🟢 Done |
 | P3 | W2: расписание `sch_` + материализация сетки | 4/4 | 🟢 Done |
 | P4 | W3: журнал/ДЗ-поток `jrn_` | 6/6 | 🟢 Done |
@@ -160,7 +160,7 @@ generated_by: task plan-views status
 | P16.9 | Именованные FK и morph-связь файлов | 🟢 Done | 2026-09-15 |
 | P16.10 | Восстановление ownership-анализатора | 🟢 Done | 2026-09-23 |
 | P16.11 | Один владелец ParentLink/Consent | 🟢 Done | 2026-09-22 |
-| P16.12 | Contracts-only и устранение реальных обходов tenant | ⬜ Not started | — |
+| P16.12 | Contracts-only и устранение реальных обходов tenant | 🟢 Done | 2026-09-23 |
 | P16.13 | Типы и форматирование: устранение диагностик в их владельцах | ⬜ Not started | — |
 | P16.14 | SQL guard: ограниченный кэш metadata и owner-регистрация | 🟢 Done | 2026-09-22 |
 | P16.15 | Полный test discovery и актуальные инструкции исполнения | 🟢 Done | 2026-09-22 |
@@ -712,6 +712,8 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-22 | grok-4.7/high | plan-run · closed-green · 16 = 14 правок + 2 вердикта. Реестр artifacts/P15.1-execution/verification.md, коммит 4738f40. write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-23 | grok-4.7/high | plan-run · in-progress · — |
 | 2026-09-23 | grok-4.7/high | plan-run · closed-green · Ownership analyser follows the module map for writes and proved table names. Foreign writes stay red. |
+| 2026-09-23 | grok-4.7/high | plan-run · in-progress · — |
+| 2026-09-23 | grok-4.7/high | plan-run · closed-green · A01 foreign table writes now sit with the owning module. Commit 5c76fc4. Dynamic table names and the previous PHPStan type baseline stay red for P16.13/P16.16. |
 
 ## Owner Gates
 
