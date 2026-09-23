@@ -1,0 +1,37 @@
+{
+  "adapter_attestation": null,
+  "commit_sha": "318afa485ae637e4fe9631c7a4990497d606450f",
+  "continuity": {
+    "evidence": [
+      "persisted-context:waiting-owner"
+    ],
+    "outcome": "waiting-owner",
+    "reason": "owner-wait",
+    "runnable": false,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "digests": {
+    "closure": null,
+    "handoff": "sha256:8c691923beb36ef1f9ad7d3da6f842eaa1da4915141d06271833682f59405b51",
+    "plan": "sha256:ec823dfe74de7609ff1cd3cb2bbf1528184a62f098e8887ad3a8e16312d8ce83",
+    "state": null
+  },
+  "journal": null,
+  "next_exact": "waiting: после решения владельца по artifacts/P6.1-preflight/P6.1.proposed.patch; run-items: task:plan-run 2026.08.06-EDUFY-BUILD P6.1",
+  "plan_id": "2026.08.06-EDUFY-BUILD",
+  "rationale": {
+    "open_risks": "Frozen acceptance требует consumers из исключённых P6.3–P6.6; существующий status-only runtime и tenancy/single-write guards требуют файлов вне Files. Исполнимые process machines не подменяются разрешающими placeholders.",
+    "remaining": "Решение владельца по P6.1.proposed.patch; owning D#, обновление согласованного ТЗ и bundle; затем продуктовая реализация и PostgreSQL-проверки P6.1."
+  },
+  "recommendation": "**Next:** waiting: после решения владельца по artifacts/P6.1-preflight/P6.1.proposed.patch; run-items: task:plan-run 2026.08.06-EDUFY-BUILD P6.1\n\n| Параметр | Значение |\n|:--|:--|\n| Batch | solo P6.1 |\n| Model | gpt-5.6-sol |\n| Thinking | high |\n| Context | waiting-owner |\n| Суть | Согласовать конкретную поправку приёмки и runtime Files P6.1; затем выполнить этот item. |\n\n**Native Codex command:**\n\n```bash\n# НЕ раньше: явного решения владельца по P6.1.proposed.patch\ncodex -C /home/vostrikov/projects/edufy -m gpt-5.6-sol -c 'model_reasoning_effort=\"high\"' -a never -s danger-full-access '$ task:plan-run 2026.08.06-EDUFY-BUILD P6.1'\n```",
+  "route": {
+    "batch": "solo P6.1",
+    "command": null,
+    "context": "waiting-owner",
+    "model": "gpt-5.6-sol",
+    "thinking": "high"
+  },
+  "schema_version": "handoff-recommendation-receipt/v1",
+  "status": "handoff-persisted",
+  "subject": "P6.1"
+}

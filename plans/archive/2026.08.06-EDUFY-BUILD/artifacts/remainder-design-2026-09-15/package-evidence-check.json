@@ -1,0 +1,336 @@
+{
+  "current_files": [
+    {
+      "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+      "expected": "7654e35719a4b0197c7e10b10e6974189868c97ef939193a230232dde235da29",
+      "actual": "7654e35719a4b0197c7e10b10e6974189868c97ef939193a230232dde235da29"
+    },
+    {
+      "path": "Modules/Contingent/src/Application/Documents/ContingentAttachmentVisibility.php",
+      "expected": "094da68b2f1fe7b676df795d6ceb47e5d06f06ba998f11ac68238049d39578b1",
+      "actual": "094da68b2f1fe7b676df795d6ceb47e5d06f06ba998f11ac68238049d39578b1"
+    },
+    {
+      "path": "Modules/Contingent/src/Application/Documents/ExportStudentFile.php",
+      "expected": "f8ee9f6cf4b1ce82aa94c13265990a2c96663bf62042476b18bcc59cdd994c80",
+      "actual": "f8ee9f6cf4b1ce82aa94c13265990a2c96663bf62042476b18bcc59cdd994c80"
+    },
+    {
+      "path": "Modules/Files/src/Contracts/AttachableRegistry.php",
+      "expected": "8dcf9ae381aeccfd5de83238c351590e1cf8d0828166b7ba95845bab38d731be",
+      "actual": "8dcf9ae381aeccfd5de83238c351590e1cf8d0828166b7ba95845bab38d731be"
+    },
+    {
+      "path": "Modules/Files/src/Infrastructure/Registry/AttachableRegistryImpl.php",
+      "expected": "99ae7ffc88d9266a6af9810796d80558a78e1bc18263910555b5c219be8b34fe",
+      "actual": "99ae7ffc88d9266a6af9810796d80558a78e1bc18263910555b5c219be8b34fe"
+    },
+    {
+      "path": "Modules/Identity/src/IdentityServiceProvider.php",
+      "expected": "4172aceca5fbaa3e63bcbfeab122d980b390b423e3df3f4ef1419fedcb4018a2",
+      "actual": "4172aceca5fbaa3e63bcbfeab122d980b390b423e3df3f4ef1419fedcb4018a2"
+    },
+    {
+      "path": "Modules/Identity/src/Contracts/SchoolPermissionReader.php",
+      "expected": "09621b1d1a774ae845383b2af585af79e68362577bf68a4bc80c06b34cd5ed6e",
+      "actual": "09621b1d1a774ae845383b2af585af79e68362577bf68a4bc80c06b34cd5ed6e"
+    },
+    {
+      "path": "Modules/Identity/src/Infrastructure/Authorization/AppPanelProvider.php",
+      "expected": "208dd7ff45455254c01e1dbd1c9953aea5aec3d7ff5159fc7e8b1ce9bdce961a",
+      "actual": "208dd7ff45455254c01e1dbd1c9953aea5aec3d7ff5159fc7e8b1ce9bdce961a"
+    },
+    {
+      "path": "Modules/Identity/src/Infrastructure/Authorization/DirectorRole.php",
+      "expected": "cca991dca8ccbca9b37a2475b76023464be3b11ecd425724f007d116647e05cf",
+      "actual": "cca991dca8ccbca9b37a2475b76023464be3b11ecd425724f007d116647e05cf"
+    },
+    {
+      "path": "Modules/Identity/src/Infrastructure/Authorization/ContingentPermission.php",
+      "expected": "4c01cfa129fcad764fd4353b6a4e5532fb07e94ad54dc7dfa44494d950410f6d",
+      "actual": "4c01cfa129fcad764fd4353b6a4e5532fb07e94ad54dc7dfa44494d950410f6d"
+    },
+    {
+      "path": "Modules/Identity/src/Infrastructure/Authorization/SchoolAdminRole.php",
+      "expected": "7aa668aff13b0d4c4b34e1352c2b7079e231b5686999d8c276ad6255b0d6bd73",
+      "actual": "7aa668aff13b0d4c4b34e1352c2b7079e231b5686999d8c276ad6255b0d6bd73"
+    },
+    {
+      "path": "Modules/Identity/src/Infrastructure/Authorization/MembershipPermissionReader.php",
+      "expected": "eb4a65bf868704df3fefec96f4524fee116c22ba2dfcd4e55ee33135535ab560",
+      "actual": "eb4a65bf868704df3fefec96f4524fee116c22ba2dfcd4e55ee33135535ab560"
+    },
+    {
+      "path": "Modules/Identity/src/Application/Authorization/AuditedContingentReadAction.php",
+      "expected": "73bcd98431d4e268b3222e9f7f224ce4670026b24438ece9aacc61a08a84bd75",
+      "actual": "73bcd98431d4e268b3222e9f7f224ce4670026b24438ece9aacc61a08a84bd75"
+    },
+    {
+      "path": "Modules/Journal/src/JournalServiceProvider.php",
+      "expected": "25a747af75fc245f870c41c07f546e3f247bf807192fc47ecb450d526c4181c2",
+      "actual": "25a747af75fc245f870c41c07f546e3f247bf807192fc47ecb450d526c4181c2"
+    },
+    {
+      "path": "Modules/Journal/src/Application/Homework/RequestAiCheckAction.php",
+      "expected": "45d25adb5bd1233ab83d0b34b3d340d2c6d14699a7d959e2c440ff51218c161b",
+      "actual": "45d25adb5bd1233ab83d0b34b3d340d2c6d14699a7d959e2c440ff51218c161b"
+    },
+    {
+      "path": "Modules/Journal/src/Application/Homework/ReviewAndReturnAction.php",
+      "expected": "e15610c216fb9feecb5e7567113b1e14cc1cd30e74e42bdb957d20175185602a",
+      "actual": "e15610c216fb9feecb5e7567113b1e14cc1cd30e74e42bdb957d20175185602a"
+    },
+    {
+      "path": "Modules/Journal/src/Application/Homework/SubmitAction.php",
+      "expected": "83af99b83a73861c9728687dfa71ffdf34a85878bc14b203f9d408657bbbbe26",
+      "actual": "83af99b83a73861c9728687dfa71ffdf34a85878bc14b203f9d408657bbbbe26"
+    },
+    {
+      "path": "Modules/Journal/src/Application/Marks/CurrentMarkWriter.php",
+      "expected": "673cff7036bd9f3f016ec7086798dca5bb42d12cf59e19591fa84596e265576a",
+      "actual": "673cff7036bd9f3f016ec7086798dca5bb42d12cf59e19591fa84596e265576a"
+    },
+    {
+      "path": "Modules/Journal/src/Application/Marks/MarkRules.php",
+      "expected": "1f9e6b558fc1071c244bfd45d115eaaef4eeffc3b103b79bbe9cc8c653530ba1",
+      "actual": "1f9e6b558fc1071c244bfd45d115eaaef4eeffc3b103b79bbe9cc8c653530ba1"
+    },
+    {
+      "path": "Modules/Journal/src/Domain/StateMachines/SubmissionMachine.php",
+      "expected": "ceeb8773aacb8dbf8b06e03a2a6b775be6e8a5ce25221dda10039dea23b51b54",
+      "actual": "ceeb8773aacb8dbf8b06e03a2a6b775be6e8a5ce25221dda10039dea23b51b54"
+    },
+    {
+      "path": "Modules/Journal/src/Domain/Models/Submission.php",
+      "expected": "ada06bbaefd55f1b0cfbd512cc971db4930ba0b3b26d0a32791b41a3182ebe59",
+      "actual": "ada06bbaefd55f1b0cfbd512cc971db4930ba0b3b26d0a32791b41a3182ebe59"
+    },
+    {
+      "path": "Modules/Journal/src/Domain/Models/Assignment.php",
+      "expected": "b808d59bf3cdd2abecdc753bf395c6f2add2c0992df4b8aaba1da81d1497a950",
+      "actual": "b808d59bf3cdd2abecdc753bf395c6f2add2c0992df4b8aaba1da81d1497a950"
+    },
+    {
+      "path": "Modules/Journal/src/Domain/Models/Mark.php",
+      "expected": "35b3f40d1fa5b5d3e758bd565d9045cff36a56e6af24339f6826f535c48e2800",
+      "actual": "35b3f40d1fa5b5d3e758bd565d9045cff36a56e6af24339f6826f535c48e2800"
+    },
+    {
+      "path": "tests/Feature/Identity/AuditedContingentReadTest.php",
+      "expected": "094118355095afb9aa2d24588ace23ccfeacbd86e20388db8c4e2cd0aca0115c",
+      "actual": "094118355095afb9aa2d24588ace23ccfeacbd86e20388db8c4e2cd0aca0115c"
+    },
+    {
+      "path": "tests/Feature/Contingent/Documents/DocumentAuthorizationTest.php",
+      "expected": "405edf5d0a115a5b03a2aa92f8cf152eeebd4e7604d553bcc9a176637297b9bc",
+      "actual": "405edf5d0a115a5b03a2aa92f8cf152eeebd4e7604d553bcc9a176637297b9bc"
+    },
+    {
+      "path": "tests/Feature/Contingent/Documents/StudentDocumentsTest.php",
+      "expected": "0128173bb1460c620385616bea7fb8b32d9c4e2173b14556751c4249798c4da6",
+      "actual": "0128173bb1460c620385616bea7fb8b32d9c4e2173b14556751c4249798c4da6"
+    },
+    {
+      "path": "tests/Feature/Journal/Homework/SubmissionBoundaryTest.php",
+      "expected": "63f726f03f6a0d223877747d2b6157ccf7be596cd1766aa0d80035125849dfdb",
+      "actual": "63f726f03f6a0d223877747d2b6157ccf7be596cd1766aa0d80035125849dfdb"
+    },
+    {
+      "path": "Modules/Contingent/database/migrations/2026_09_15_080000_create_idt_promotion_facts_table.php",
+      "expected": "f3c70c07cac2797faf1b412b580fa0c201be79a88d071418c1c5a976c3a06437",
+      "actual": "f3c70c07cac2797faf1b412b580fa0c201be79a88d071418c1c5a976c3a06437"
+    },
+    {
+      "path": "Modules/Contingent/src/Application/Enrollment/EnrollmentWriter.php",
+      "expected": "2e79b202f8fa5706e3d13f9268ed9edc35925dad29581af28719846af2980cf7",
+      "actual": "2e79b202f8fa5706e3d13f9268ed9edc35925dad29581af28719846af2980cf7"
+    },
+    {
+      "path": "Modules/Contingent/src/Application/Leave/LeaveProcessHandler.php",
+      "expected": "deb86b853c77b4fa7ffb967306f24962807677460925d7d1d9f8bbb3e7c16d7f",
+      "actual": "deb86b853c77b4fa7ffb967306f24962807677460925d7d1d9f8bbb3e7c16d7f"
+    },
+    {
+      "path": "Modules/Contingent/src/Application/Promotion/PromotionProcessHandler.php",
+      "expected": "388d17287de52d4dd88d43a2c8b809ffa2a583e201a967360a204096c958874f",
+      "actual": "388d17287de52d4dd88d43a2c8b809ffa2a583e201a967360a204096c958874f"
+    },
+    {
+      "path": "Modules/Contingent/src/Contracts/StudentAcademicRecordReader.php",
+      "expected": "be76e9c5e67daedf9aa5a53ce940953f2bf6100403b0648f648449e43a4d0b0b",
+      "actual": "be76e9c5e67daedf9aa5a53ce940953f2bf6100403b0648f648449e43a4d0b0b"
+    },
+    {
+      "path": "Modules/Contingent/src/Domain/Fsm/AttestationMachine.php",
+      "expected": "995dcbe58c9998df7c781af2f1f0a5f4e0ce1273a62593e838b583cd270904e0",
+      "actual": "995dcbe58c9998df7c781af2f1f0a5f4e0ce1273a62593e838b583cd270904e0"
+    },
+    {
+      "path": "Modules/Contingent/src/Domain/Fsm/Guards/FormGuard.php",
+      "expected": "3bcc526be646a4f524663b9894ab95e203a2ddca708ab0364801481c85436c7f",
+      "actual": "3bcc526be646a4f524663b9894ab95e203a2ddca708ab0364801481c85436c7f"
+    },
+    {
+      "path": "Modules/Contingent/src/Domain/Fsm/Guards/PromotionGuard.php",
+      "expected": "218a8f4fd465469de89d9a6c410ba8820cd2ee57cafa285350818b211ef85932",
+      "actual": "218a8f4fd465469de89d9a6c410ba8820cd2ee57cafa285350818b211ef85932"
+    },
+    {
+      "path": "Modules/Contingent/src/Domain/Fsm/PromotionMachine.php",
+      "expected": "8eb345d9c0b899ed35f5928dfdbcfb2023839fbe7825a886abad47dfb0458610",
+      "actual": "8eb345d9c0b899ed35f5928dfdbcfb2023839fbe7825a886abad47dfb0458610"
+    },
+    {
+      "path": "Modules/Contingent/src/Domain/Fsm/PromotionState.php",
+      "expected": "367052cddfcebb21367e0f8b6e970cb189603c889a4d263aacd65a2e36304a96",
+      "actual": "367052cddfcebb21367e0f8b6e970cb189603c889a4d263aacd65a2e36304a96"
+    },
+    {
+      "path": "Modules/Contingent/src/Domain/Models/PromotionFact.php",
+      "expected": "a49d357be303e6ff8140c63d2fe6f9ee2c05bf8cd5fa1d640fbebbd64180b5cf",
+      "actual": "a49d357be303e6ff8140c63d2fe6f9ee2c05bf8cd5fa1d640fbebbd64180b5cf"
+    },
+    {
+      "path": "Modules/Contingent/src/Domain/Models/StudentEnrollment.php",
+      "expected": "8f533cfa213657a31863dc028fdefbca44c78ec93c68bdcd691db12d002b6177",
+      "actual": "8f533cfa213657a31863dc028fdefbca44c78ec93c68bdcd691db12d002b6177"
+    },
+    {
+      "path": "Modules/Journal/src/Infrastructure/Contingent/JournalStudentAcademicRecordReader.php",
+      "expected": "c8f768d85856547c7a9ee9e4f70345afd80f105e0b969c46633f3225f5871a51",
+      "actual": "c8f768d85856547c7a9ee9e4f70345afd80f105e0b969c46633f3225f5871a51"
+    },
+    {
+      "path": "Modules/SchoolOrg/src/Contracts/SchoolClassReader.php",
+      "expected": "383dc08a55d9a59d6d39f8ee3b65915c751779fb57673ba0a27a76fd88d49c41",
+      "actual": "383dc08a55d9a59d6d39f8ee3b65915c751779fb57673ba0a27a76fd88d49c41"
+    },
+    {
+      "path": "Modules/SchoolOrg/src/Domain/Models/AcademicYear.php",
+      "expected": "ea5a0882fa125512a48bf95a8beb8475171186e520a8ac10da13bdf32bacdd1e",
+      "actual": "ea5a0882fa125512a48bf95a8beb8475171186e520a8ac10da13bdf32bacdd1e"
+    },
+    {
+      "path": "Modules/SchoolOrg/src/Infrastructure/SchoolClassEloquentReader.php",
+      "expected": "75c3ee5e1ddb614430e1065d02d88cce1d9661252539e5c99814efb536141743",
+      "actual": "75c3ee5e1ddb614430e1065d02d88cce1d9661252539e5c99814efb536141743"
+    },
+    {
+      "path": "docs/03_Dev/design/19_MODULE_MAP.md",
+      "expected": "9e52b33c4ea9571b33e0f84c70be0c582c60b6b8c9f6a6dc04051e942cc4d698",
+      "actual": "9e52b33c4ea9571b33e0f84c70be0c582c60b6b8c9f6a6dc04051e942cc4d698"
+    },
+    {
+      "path": "docs/03_Dev/design/processes/FSM-09_year-promotion.md",
+      "expected": "662a0a7442174642e5baaa0bddcb79d2c84bcc7fe3f5743ca56a6ee88f597a8e",
+      "actual": "662a0a7442174642e5baaa0bddcb79d2c84bcc7fe3f5743ca56a6ee88f597a8e"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/implemented-scope-audit-2026-09-15.md",
+      "expected": "63c5ca76d3ed9cabc76c86c92d129ca2c61d2b3a8e4d8cbf008e784bb0a7d616",
+      "actual": "63c5ca76d3ed9cabc76c86c92d129ca2c61d2b3a8e4d8cbf008e784bb0a7d616"
+    },
+    {
+      "path": "tests/Feature/Contingent/Transitions/LeaveFormRegressionTest.php",
+      "expected": "5a638325cb5381b65d61a498a4a552889de232c1220953e440c610b90ca3be50",
+      "actual": "5a638325cb5381b65d61a498a4a552889de232c1220953e440c610b90ca3be50"
+    },
+    {
+      "path": "tests/Feature/Contingent/Transitions/PromotionRegressionTest.php",
+      "expected": "8d9ab62ab3254f5a1ec1e7cda297764a8aed7adacdaf26622206913d6fe26e31",
+      "actual": "8d9ab62ab3254f5a1ec1e7cda297764a8aed7adacdaf26622206913d6fe26e31"
+    },
+    {
+      "path": "tests/Feature/Contingent/Transitions/PromotionTransitionTest.php",
+      "expected": "4bf93646e62922c15e9f8bc8282ac0f5f944ed129665f270202475125bc6eca4",
+      "actual": "4bf93646e62922c15e9f8bc8282ac0f5f944ed129665f270202475125bc6eca4"
+    }
+  ],
+  "package2_evidence": [
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/critical-package-2-2026-09-15/baseline-sha256.json",
+      "expected": "68014c48ebf37dbd2b9530d7f19f78b083aaee92b8d8a1cd8b19d31e44243c2f",
+      "actual": "68014c48ebf37dbd2b9530d7f19f78b083aaee92b8d8a1cd8b19d31e44243c2f"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/critical-package-2-2026-09-15/baseline-status.txt",
+      "expected": "4804794bc10d810efbe5acbf2a3433f37462f37216c6f5b2705e4181cc6672c5",
+      "actual": "4804794bc10d810efbe5acbf2a3433f37462f37216c6f5b2705e4181cc6672c5"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/critical-package-2-2026-09-15/baseline-tests.log",
+      "expected": "54b9fc40ddf9634ab47f95b423c301919eb44e00e6a05ab2c92aa1e1b10cdb55",
+      "actual": "54b9fc40ddf9634ab47f95b423c301919eb44e00e6a05ab2c92aa1e1b10cdb55"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/critical-package-2-2026-09-15/debt-probe.php.txt",
+      "expected": "37f62d8905a50ba9e127117f3a43637b466310172806b894fe5ab6429baacd8c",
+      "actual": "37f62d8905a50ba9e127117f3a43637b466310172806b894fe5ab6429baacd8c"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/critical-package-2-2026-09-15/deptrac-delta.json",
+      "expected": "6b22118b0374b1b5abc0cab1e7c4bdbfbe3c87dac901a72803286928685f4345",
+      "actual": "6b22118b0374b1b5abc0cab1e7c4bdbfbe3c87dac901a72803286928685f4345"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/critical-package-2-2026-09-15/final-tests.log",
+      "expected": "2f77c01ee7e704e2106bd9502fae0181217889067953ae7f9b8c935e27ba717a",
+      "actual": "2f77c01ee7e704e2106bd9502fae0181217889067953ae7f9b8c935e27ba717a"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/critical-package-2-2026-09-15/green-c01-c02.log",
+      "expected": "c2d62f184645c453b00e094d77ed1f7eb38831374c26630b53057e9e288e3d29",
+      "actual": "c2d62f184645c453b00e094d77ed1f7eb38831374c26630b53057e9e288e3d29"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/critical-package-2-2026-09-15/package-preimages.tar.gz",
+      "expected": "ff1fe394009818b87c1fec68ef4420646aa8fcc0ea291178b82ae2adb770913f",
+      "actual": "ff1fe394009818b87c1fec68ef4420646aa8fcc0ea291178b82ae2adb770913f"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/critical-package-2-2026-09-15/package.patch",
+      "expected": "d0bcde3e957f0a35d71a4773e9f9fa8a91886b67e0e6c4ef43d7757acd6d5171",
+      "actual": "d0bcde3e957f0a35d71a4773e9f9fa8a91886b67e0e6c4ef43d7757acd6d5171"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/critical-package-2-2026-09-15/phpstan-delta.json",
+      "expected": "8033e41f3701415319dd04e96e1d5b7a3382c90a9a6e28178bfd9c3d7067756e",
+      "actual": "8033e41f3701415319dd04e96e1d5b7a3382c90a9a6e28178bfd9c3d7067756e"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/critical-package-2-2026-09-15/pint-check.json",
+      "expected": "9e260fa6780b549b10e3fd9d3b1dc737b252b764fdc5a1d784060e1001e91fef",
+      "actual": "9e260fa6780b549b10e3fd9d3b1dc737b252b764fdc5a1d784060e1001e91fef"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/critical-package-2-2026-09-15/preflight.json",
+      "expected": "e6c79fbd68b6937f7c89f34d8ed3f430e1c0d4b62d593c8914ce8a2d160d5d8c",
+      "actual": "e6c79fbd68b6937f7c89f34d8ed3f430e1c0d4b62d593c8914ce8a2d160d5d8c"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/critical-package-2-2026-09-15/red-original-c01-c02.log",
+      "expected": "86a7deb2dfebdccab0f34342d33630c0d700d5846b9f013e50a161bc52457023",
+      "actual": "86a7deb2dfebdccab0f34342d33630c0d700d5846b9f013e50a161bc52457023"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/critical-package-2-2026-09-15/red-original-c03-c04.log",
+      "expected": "b88d073df3fcc59767415ed8ea0254cc23e24cfa4a6c57df3cc01eaecea61d8a",
+      "actual": "b88d073df3fcc59767415ed8ea0254cc23e24cfa4a6c57df3cc01eaecea61d8a"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/critical-package-2-2026-09-15/red-preimages.tar.gz",
+      "expected": "49f86804c348c6635920a5545fae93c0908668561b5a0038cca6c961aca498e9",
+      "actual": "49f86804c348c6635920a5545fae93c0908668561b5a0038cca6c961aca498e9"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/critical-package-2-2026-09-15/targeted-restored.log",
+      "expected": "f531127b975f87ff7d301e97bf7fe5c098e7bb8d3e2fa0850b98f16126f74af6",
+      "actual": "f531127b975f87ff7d301e97bf7fe5c098e7bb8d3e2fa0850b98f16126f74af6"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/critical-package-2-2026-09-15/targeted-tests.log",
+      "expected": "2ba681ce925bce574e9a5860d3298442b70af3341c02b3e5f7d5906bfd548ce6",
+      "actual": "2ba681ce925bce574e9a5860d3298442b70af3341c02b3e5f7d5906bfd548ce6"
+    }
+  ]
+}

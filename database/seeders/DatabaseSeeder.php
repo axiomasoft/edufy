@@ -2,9 +2,11 @@
 
 namespace Database\Seeders;
 
-use App\Models\User\User;
+use AiCore\Database\Seeders\AiAgentsSeeder;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Platform\Database\Seeders\SetScopeLevelsSeeder;
+use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -15,11 +17,11 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call(SubscriptionPlanSeeder::class);
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            SetScopeLevelsSeeder::class,
+            SetDefinitionsSeeder::class,
+            AiAgentsSeeder::class,
+            SchoolOrgScopeLevelsSeeder::class,
         ]);
     }
 }

@@ -1,0 +1,56 @@
+{
+    "phase": "P10",
+    "handlers": {},
+    "events": [
+        {
+            "name": "showcase.enrollment_request.created",
+            "schema_version": 1,
+            "owner_module": "Showcase",
+            "class": "Showcase\\Domain\\Events\\EnrollmentRequestCreated",
+            "payload_fields": [
+                {"name": "request_id", "type": "uuid", "required": true},
+                {"name": "site_id", "type": "uuid", "required": true},
+                {"name": "school_id", "type": "uuid", "required": true}
+            ],
+            "emitters": ["Showcase"],
+            "subscribers": ["notify.route_event"],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
+            "name": "showcase.enrollment_request.decided",
+            "schema_version": 1,
+            "owner_module": "Showcase",
+            "class": "Showcase\\Domain\\Events\\EnrollmentRequestDecided",
+            "payload_fields": [
+                {"name": "request_id", "type": "uuid", "required": true},
+                {"name": "school_id", "type": "uuid", "required": true},
+                {"name": "decision", "type": "enum", "required": true, "values": ["approved", "rejected", "cancelled"]},
+                {"name": "user_id", "type": "uuid", "required": false}
+            ],
+            "emitters": ["Showcase"],
+            "subscribers": ["notify.route_event"],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
+            "name": "showcase.social.driver_unavailable",
+            "schema_version": 1,
+            "owner_module": "Showcase",
+            "class": "Showcase\\Domain\\Events\\SocialDriverUnavailable",
+            "payload_fields": [
+                {"name": "school_id", "type": "uuid", "required": true}
+            ],
+            "emitters": ["Showcase"],
+            "subscribers": [],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        }
+    ]
+}

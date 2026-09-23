@@ -1,0 +1,68 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Government\Authorization;
+
+use AzGuard\Context\AuthorizationContextManager;
+use AzGuard\Registry\Contracts\GrantPriority;
+use AzGuard\Registry\Contracts\GrantSource;
+use AzGuard\Registry\Sources\ClassRoleGrantSource;
+use AzGuard\Registry\Values\PermissionSet;
+use Government\Domain\Models\MinistryStaff;
+use Illuminate\Contracts\Auth\Authenticatable;
+use Override;
+
+final readonly class MinistryContextualRoleGrantSource implements GrantSource
+{
+    public function __construct(
+        private AuthorizationContextManager $contexts,
+        private ClassRoleGrantSource $classRoles,
+    ) {}
+
+    #[Override]
+    public function permissionsFor(Authenticatable $user, string $panelId): PermissionSet
+    {
+        if ($panelId !== 'gov') {
+            return PermissionSet::empty();
+        }
+
+        $context = $this->contexts->current(panelId: 'gov');
+        if ($context === null || $context->contextType !== 'ministry') {
+            return PermissionSet::empty();
+        }
+
+        $membership = MinistryStaff::query()
+            ->where(column: 'user_id', operator: '=', value: $user->getAuthIdentifier())
+            ->where(column: 'ministry_id', operator: '=', value: (string) $context->contextId)
+            ->first();
+
+        if ($membership === null || ! $this->membershipGrantsRole(membership: $membership)) {
+            return PermissionSet::empty();
+        }
+
+        $role = new MinistryOfficialRole;
+        $keys = $this->classRoles->resolveFor(roleLogic: $role, panelId: 'gov');
+
+        return PermissionSet::fromKeys($keys);
+    }
+
+    #[Override]
+    public function priority(): int
+    {
+        return GrantPriority::ContextualRole->value;
+    }
+
+    public function membershipGrantsRole(MinistryStaff $membership): bool
+    {
+        if (! $membership->is_active) {
+            return false;
+        }
+
+        if ($membership->revoked_at !== null) {
+            return false;
+        }
+
+        return true;
+    }
+}

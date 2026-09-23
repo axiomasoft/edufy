@@ -1,0 +1,45 @@
+{
+  "batch_receipt": {
+    "schema_version": "batch-receipt/v1",
+    "batch_id": "solo",
+    "membership": ["P6.5"],
+    "invocation_digest": "45032f32ab24ceca558c47457bf9c68927527e09c0b9a38e9fe7e34fde63991d",
+    "completed_prefix": ["P6.5"],
+    "routing_digest": "ec823dfe74de7609ff1cd3cb2bbf1528184a62f098e8887ad3a8e16312d8ce83",
+    "spec_digest": "0cad528e386311f8c324ba469d67575cc61f1595ad4a1dc1b3a7513e48c5ded9",
+    "handoff_digest": null,
+    "stop_disposition": "continue"
+  },
+  "continuity": {
+    "estimate": {
+      "route_attested": true,
+      "capabilities_attested": true,
+      "capabilities_sufficient": true,
+      "context_attested": true,
+      "context_health": "sufficient",
+      "batch_receipt_valid": true,
+      "remaining_batch_digest": "45032f32ab24ceca558c47457bf9c68927527e09c0b9a38e9fe7e34fde63991d",
+      "loaded_inputs_reusable": true,
+      "cold_start_cost": 0,
+      "lifecycle": "scope-complete",
+      "isolated_review": false,
+      "reviewer_task": null,
+      "checkpoint": "artifacts/P6.5-execution/report.md",
+      "external_pause": null,
+      "schema_version": "session-work-estimate/v1"
+    },
+    "decision": {
+      "outcome": "continue-root",
+      "reason": "authorized-scope-complete",
+      "evidence": [
+        "batch:45032f32ab24ceca558c47457bf9c68927527e09c0b9a38e9fe7e34fde63991d",
+        "loaded-inputs:reusable",
+        "cold-start-cost:0",
+        "lifecycle:scope-complete",
+        "checkpoint:artifacts/P6.5-execution/report.md"
+      ],
+      "runnable": true,
+      "schema_version": "session-continuity-decision/v1"
+    }
+  }
+}

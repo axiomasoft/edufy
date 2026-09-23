@@ -1,0 +1,16 @@
+docker compose --env-file .env --env-file .env.docker exec app composer exec -- deptrac analyse --fail-on-uncovered
+   0/182 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   0%
+ 110/182 [▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░]  60%
+ 182/182 [▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓] 100%
+
+
+ -------------------- -----
+  Report
+ -------------------- -----
+  Violations           0
+  Skipped violations   0
+  Uncovered            0
+  Allowed              443
+  Warnings             0
+  Errors               0
+ -------------------- -----

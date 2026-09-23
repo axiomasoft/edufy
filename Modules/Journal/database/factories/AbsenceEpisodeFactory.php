@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Journal\Database\Factories;
+
+use Identity\Domain\Models\User;
+use Illuminate\Database\Eloquent\Factories\Factory;
+use Journal\Domain\Models\AbsenceEpisode;
+use SchoolOrg\Domain\Models\School;
+
+/** @extends Factory<AbsenceEpisode> */
+final class AbsenceEpisodeFactory extends Factory
+{
+    protected $model = AbsenceEpisode::class;
+
+    public function definition(): array
+    {
+        return ['school_id' => School::factory(), 'student_id' => User::factory(), 'starts_on' => '2026-09-01', 'ends_on' => '2026-09-14', 'reason' => 'sick', 'excuse_kind' => 'medical_certificate', 'status' => 'declared', 'declared_by' => User::factory()];
+    }
+}

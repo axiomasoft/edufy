@@ -1,0 +1,63 @@
+{
+  "adapter_attestation": {
+    "canonical_command_sha256": "sha256:4fda4312ee96b6ee71a19efb3095cd79f64c7bde8d614bbb5f5ab2b15915ef07",
+    "command_id": "task:plan-run",
+    "package": "task",
+    "version": "0.18.0"
+  },
+  "commit_sha": "358761eaefc81795035e62c9dba7bcd9527ffb80",
+  "continuity": {
+    "evidence": [
+      "P16.2:closed-green",
+      "loaded-inputs:reusable",
+      "lifecycle:scope-complete",
+      "checkpoint:P16.2:journal"
+    ],
+    "outcome": "continue-root",
+    "reason": "authorized-scope-complete",
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "digests": {
+    "closure": null,
+    "handoff": "sha256:5190f67bd31d8758bb9586a5510e431d670699faca470f875743f4beddfa0763",
+    "plan": "sha256:e43974c0d25d8ee01ee7b4e6a2dae9a54431e56f0364276e29f2f4d7f9f8ffaf",
+    "state": "sha256:8d82bfcc1703c454027831f517b41571f923b10c0602ffd85abd21e2e9da015f"
+  },
+  "journal": {
+    "command": "plan-run",
+    "line": 192,
+    "result": "closed-green",
+    "run_id": "ae7ad04abd58ea4dc49c75b8bbd6dd7ccc08a0615d8f13cb7511d40948cde5fd",
+    "sha256": "sha256:5cd7ee9b88aba5b797d93ec5d51c677ffc66ec387dc5bf2674f848232e6e22c0"
+  },
+  "next_exact": "run-items: task:plan-run 2026.08.06-EDUFY-BUILD P16.3",
+  "plan_id": "2026.08.06-EDUFY-BUILD",
+  "rationale": {
+    "open_risks": "PHPStan и Deptrac имеют унаследованные глобальные диагностические остатки; P16.2 не менял baseline, suppression или allowlist.",
+    "remaining": "P16.3 теперь готов как следующий зависимый срез. Глобальные PHPStan/Deptrac остаются долговым baseline для P16.12/P16.13/P16.16."
+  },
+  "recommendation": "**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P16.3\n\n| Параметр | Значение |\n|:--|:--|\n| Batch | solo: P16.3 |\n| Model | gpt-5.6-terra |\n| Thinking | high |\n| Context | continue-root |\n| Суть | B09: право замещающего учителя на оценивание урока. |\n\n```session-continuity-decision/v1\n{\"evidence\":[\"P16.2:closed-green\",\"loaded-inputs:reusable\",\"lifecycle:scope-complete\",\"checkpoint:P16.2:journal\"],\"outcome\":\"continue-root\",\"reason\":\"authorized-scope-complete\",\"runnable\":true,\"schema_version\":\"session-continuity-decision/v1\"}\n```",
+  "route": {
+    "batch": "solo: P16.3",
+    "command": null,
+    "context": "continue-root",
+    "continuity": {
+      "evidence": [
+        "P16.2:closed-green",
+        "loaded-inputs:reusable",
+        "lifecycle:scope-complete",
+        "checkpoint:P16.2:journal"
+      ],
+      "outcome": "continue-root",
+      "reason": "authorized-scope-complete",
+      "runnable": true,
+      "schema_version": "session-continuity-decision/v1"
+    },
+    "model": "gpt-5.6-terra",
+    "thinking": "high"
+  },
+  "schema_version": "terminal-delivery-receipt/v1",
+  "status": "🟢 Done",
+  "subject": "P16.2"
+}

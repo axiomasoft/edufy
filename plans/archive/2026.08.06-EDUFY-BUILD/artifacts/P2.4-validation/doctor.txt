@@ -1,0 +1,6 @@
+docker compose --env-file .env --env-file .env.docker exec app php artisan guard:doctor --json
+{
+    "errors": [],
+    "warnings": [],
+    "abilities": []
+}

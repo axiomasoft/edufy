@@ -1,16 +1,14 @@
 {
   "$schema": "https://raw.githubusercontent.com/academici/swissknifeman/main/packages/skiller/schema/swissknife.schema.json",
-  "_comment": "connect-канал (bucket-granular). P6.3: явный список закрепляет ревизию бакетов (снят legacy general/oss-dev — заменены плагином core) и защищает от дрейфа назад при повторном skiller connect. laravel-project (Blade, без Filament/Vue).",
-  "buckets": [
-    "architect",
-    "devops",
+  "_comment": "Набор native marketplace-плагинов Swissknifeman. Claude подключается через skiller; Codex устанавливает этот plugins-набор командой codex plugin add из marketplace. providers.selection.codex.enabled=false отключает только skiller project-contained проекции, чтобы .agents/plugins/bundles и skill links не возвращались. Native Codex plugins включены штатным CLI.",
+  "plugins": [
+    "core",
     "laravel-auth",
     "laravel-data-layer",
     "laravel-testing",
-    "operator",
     "php",
     "quality",
-    "system"
+    "task"
   ],
   "providers": {
     "selection": {
@@ -18,6 +16,9 @@
         "enabled": true
       },
       "codex": {
+        "enabled": true
+      },
+      "cursor": {
         "enabled": true
       }
     },

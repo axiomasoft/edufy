@@ -1,0 +1,36 @@
+docker compose --env-file .env --env-file .env.docker ps
+NAME          IMAGE                    COMMAND                  SERVICE   CREATED      STATUS                PORTS
+edufy_app     edufy-app                "docker-php-serversi…"   app       2 days ago   Up 2 days (healthy)   8443/tcp, 9000/tcp, 0.0.0.0:8087->8080/tcp, [::]:8087->8080/tcp
+edufy_pgsql   pgvector/pgvector:pg16   "docker-entrypoint.s…"   pgsql     2 days ago   Up 2 days (healthy)   127.0.0.1:5440->5432/tcp
+edufy_redis   redis:7-alpine           "docker-entrypoint.s…"   redis     2 days ago   Up 2 days (healthy)   127.0.0.1:6385->6379/tcp
+docker compose --env-file .env --env-file .env.docker exec app php -r "new PDO('pgsql:host=pgsql;port=5432;dbname='.getenv('DB_DATABASE').'_test', getenv('DB_USERNAME'), getenv('DB_PASSWORD')); echo 'DB_OK'.PHP_EOL;"
+DB_OK
+docker compose --env-file .env --env-file .env.docker exec app php scripts/test-artisan.php tests/Feature/Clubs/Vetting/ClubVettingProcessTest.php --filter=approved_own_pointer_grants_leadership_and_revoke_preserves_membership
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Feature\Clubs\Vetting\ClubVettingProcessTest[39m
+  [31;1m⨯[39;22m[90m [39m[90mapproved own pointer grants leadership and revoke preserves members[39m[90m…[39m [90m1.21s[39m  
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Clubs\Vetting\ClubVettingProcessTest[22m [90m>[39m approved own…   
+[39;1m  Failed asserting that true is false.[39;22m
+
+  at [32mtests/Feature/Clubs/Vetting/ClubVettingProcessTest.php[39m:[32m73[39m
+     69▕             $this->assertTrue($leadership->canLead(userId: $this->applicant, clubId: $this->club));
+     70▕             $this->rejected(fn () => $this->fire('revoke', $id, $this->reviewer, ['review_notes' => 'Школьная роль не даёт права отзыва.']));
+     71▕             $this->allowModerator();
+     72▕             $this->assertSame('rejected', $this->fire('revoke', $id, $this->reviewer, ['review_notes' => 'Решение разбора: допуск отозван.']));
+  ➜  73▕             $this->assertFalse($leadership->canLead(userId: $this->applicant, clubId: $this->club));
+     74▕             $this->assertSame($id, $staff->fresh()->verification_id);
+     75▕             $this->assertEquals($membership, $staff->fresh()->only(['is_active', 'started_at', 'ended_at']));
+     76▕         });
+     77▕     }
+
+  [33m1   [39m[39;1mtests/Feature/Clubs/Vetting/ClubVettingProcessTest.php[39;22m:[39;1m73[39;22m
+  [33m2   [39m[39;1mModules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php[39;22m:[39;1m64[39;22m
+
+
+  [90mTests:[39m    [31;1m1 failed[39;22m[90m (7 assertions)[39m
+  [90mDuration:[39m [39m1.24s[39m
+  [90mRandom Order Seed:[39m [39m1789479324[39m
+
+make[1]: *** [docker/Makefile:112: test] Error 1
+make: *** [Makefile:9: test] Error 2

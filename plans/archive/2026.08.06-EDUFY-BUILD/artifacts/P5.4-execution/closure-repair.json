@@ -1,0 +1,11 @@
+{
+  "schema_version": "plan-recovery/v1",
+  "allowed": true,
+  "code": "RESUME_ITEM",
+  "requested_item": "P5.4",
+  "active_item": "P5.4",
+  "mode": "closure-repair",
+  "run_id": "b5f9ea787321ca9e563cb198e3f61e1a4972ceccbb04be4d3279cfa8a06f3ff0",
+  "attempt": 2,
+  "reason": "Mechanical correction of D243 prose outside the closed spec field list; product evidence unchanged."
+}

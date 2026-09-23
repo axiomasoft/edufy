@@ -1,0 +1,61 @@
+{
+  "adapter_attestation": {
+    "canonical_command_sha256": "sha256:a5e403c8afd89b75360c31ec3705267c2df5a4824c70b280c0596dcc44b417da",
+    "command_id": "task:plan-run",
+    "package": "task",
+    "version": "0.16.1"
+  },
+  "commit_sha": "68d1f791a4853c57a2ab41ba05d6fdcf46acf89e",
+  "continuity": {
+    "evidence": [
+      "batch:0000000000000000000000000000000000000000000000000000000000000000",
+      "loaded-inputs:reusable",
+      "cold-start-cost:0"
+    ],
+    "outcome": "continue-root",
+    "reason": "context-telemetry-unavailable",
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "digests": {
+    "closure": null,
+    "handoff": "sha256:a0fd0863a1b499567efb108a44e129720d3c6d518b9c913290bc750a81be9895",
+    "plan": "sha256:ec823dfe74de7609ff1cd3cb2bbf1528184a62f098e8887ad3a8e16312d8ce83",
+    "state": "sha256:1a482a456766490fe4958e1e949dfebbd7ddb223e8cdc9361766711f5ce95b6e"
+  },
+  "journal": {
+    "command": "plan-run",
+    "line": 142,
+    "result": "closed-green",
+    "run_id": "35b000833d3087d2f3187546ee59c46541531823868762f385d67d3e41ad22d9",
+    "sha256": "sha256:d8456ea42dfa8773f61fb614653487a84f71ec405c313908d85249f182a351bf"
+  },
+  "next_exact": "run-items: task:plan-run 2026.08.06-EDUFY-BUILD P5.3",
+  "plan_id": "2026.08.06-EDUFY-BUILD",
+  "rationale": {
+    "open_risks": "P5.3 must validate every source event payload before assigning recipients and may not read `jrn_*` tables directly.",
+    "remaining": "P5.3 — event-routing registry, inbox-deduplicated listeners, parent visibility policy call, and deterministic/idempotent digest delivery."
+  },
+  "recommendation": "**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P5.3\n\n| Параметр | Значение |\n|:--|:--|\n| Batch | solo |\n| Model | gpt-5.6-terra |\n| Model class | implementation |\n| Thinking | high |\n| Context | continue-root |\n| Суть | Подписать уведомления на опубликованные доменные события и реализовать идемпотентный дайджест с read-политикой Journal. |\n\n```session-continuity-decision/v1\n{\"evidence\":[\"batch:0000000000000000000000000000000000000000000000000000000000000000\",\"loaded-inputs:reusable\",\"cold-start-cost:0\"],\"outcome\":\"continue-root\",\"reason\":\"context-telemetry-unavailable\",\"runnable\":true,\"schema_version\":\"session-continuity-decision/v1\"}\n```\n\n**Native Codex command:**\n\n```bash\ncodex -C /home/vostrikov/projects/edufy -m gpt-5.6-terra -c 'model_reasoning_effort=\"high\"' -a never -s danger-full-access '$ task:plan-run 2026.08.06-EDUFY-BUILD P5.3'\n```",
+  "route": {
+    "batch": "solo",
+    "command": null,
+    "context": "continue-root",
+    "continuity": {
+      "evidence": [
+        "batch:0000000000000000000000000000000000000000000000000000000000000000",
+        "loaded-inputs:reusable",
+        "cold-start-cost:0"
+      ],
+      "outcome": "continue-root",
+      "reason": "context-telemetry-unavailable",
+      "runnable": true,
+      "schema_version": "session-continuity-decision/v1"
+    },
+    "model": "gpt-5.6-terra",
+    "thinking": "high"
+  },
+  "schema_version": "terminal-delivery-receipt/v1",
+  "status": "🟢 Done",
+  "subject": "P5.2"
+}

@@ -1,0 +1,670 @@
+
+=== Modules/Analytics/src/Application/Daily/SchoolAnalyticsJob.php (8) ===
+  L41 [cast.int] Cannot cast mixed to int.
+  L54 [function.alreadyNarrowedType] Call to function is_int() with 0|1 will always evaluate to true.
+  L114 [cast.string] Cannot cast mixed to string.
+  L115 [cast.string] Cannot cast mixed to string.
+  L116 [cast.int] Cannot cast mixed to int.
+  L117 [cast.int] Cannot cast mixed to int.
+  L118 [cast.string] Cannot cast mixed to string.
+  L119 [cast.int] Cannot cast mixed to int.
+
+=== Modules/Billing/src/Application/Grants/ResetGrants.php (7) ===
+  L44 [cast.int] Cannot cast mixed to int.
+  L51 [method.nonObject] Cannot call method subMonth() on Carbon\CarbonImmutable|null.
+  L80 [cast.string] Cannot cast mixed to string.
+  L81 [cast.string] Cannot cast mixed to string.
+  L92 [argument.type] Parameter #1 $num1 of function bccomp expects numeric-string, string given.
+  L94 [argument.type] Parameter #1 $num1 of function bccomp expects numeric-string, string given.
+  L96 [argument.type] Parameter #1 $num1 of function bccomp expects numeric-string, string given.
+
+=== Modules/Contingent/tests/Feature/Enrollment/ActivateEnrollmentTest.php (7) ===
+  L134 [cast.string] Cannot cast mixed to string.
+  L135 [cast.string] Cannot cast mixed to string.
+  L136 [cast.string] Cannot cast mixed to string.
+  L137 [cast.string] Cannot cast mixed to string.
+  L138 [cast.string] Cannot cast mixed to string.
+  L139 [argument.type] Parameter $classId of method Contingent\Application\Enrollment\EnrollmentWriter::activate() expects string|null, mixed given.
+  L140 [argument.type] Parameter $entryOrderId of method Contingent\Application\Enrollment\EnrollmentWriter::activate() expects string|null, mixed given.
+
+=== Modules/Journal/src/Application/Marks/ParentVisibilityPolicy.php (7) ===
+  L25 [argument.type] Parameter $scopeIds of method Platform\Contracts\SettingsPort::resolve() expects array<string, string>, array<string, string|null> given.
+  L28 [argument.type] Parameter $studentIds of method Identity\Contracts\ParentRelationshipReader::childrenAmong() expects list<string>, array<mixed> given.
+  L29 [argument.type] Parameter $markIds of method Journal\Domain\Queries\EffectiveMarkQuery::roots() expects list<string>, array<mixed> given.
+  L38 [offsetAccess.invalidOffset] Possibly invalid array key type mixed.
+  L59 [argument.type] Parameter $studentIds of method Identity\Contracts\ParentRelationshipReader::childrenAmong() expects list<string>, array<mixed> given.
+  L71 [cast.int] Cannot cast mixed to int.
+  L71 [argument.type] Parameter $scopeIds of method Platform\Contracts\SettingsPort::resolve() expects array<string, string>, array<string, string|null> given.
+
+=== Modules/Journal/src/Domain/Queries/MarkQueryBuilder.php (7) ===
+  L50 [missingType.iterableValue] Method Journal\Domain\Queries\MarkQueryBuilder::upsert() has parameter $uniqueBy with no value type specified in iterable type array.
+  L50 [missingType.iterableValue] Method Journal\Domain\Queries\MarkQueryBuilder::upsert() has parameter $update with no value type specified in iterable type array.
+  L50 [missingType.iterableValue] Method Journal\Domain\Queries\MarkQueryBuilder::upsert() has parameter $values with no value type specified in iterable type array.
+  L55 [missingType.iterableValue] Method Journal\Domain\Queries\MarkQueryBuilder::__call() has parameter $parameters with no value type specified in iterable type array.
+  L62 [argument.type] Parameter #1 $array of function array_is_list expects array<mixed>, mixed given.
+  L63 [argument.type] Parameter #2 $array of function array_key_exists expects array, mixed given.
+  L66 [argument.type] Parameter #1 $schoolId of method Platform\Infrastructure\Tenancy\TenantContextResolver::assertSchool() expects string|null, mixed given.
+
+=== Modules/SchoolOrg/src/Infrastructure/ScheduleSourceReader.php (7) ===
+  L37 [missingType.iterableValue] Method SchoolOrg\Infrastructure\ScheduleSourceReader::audiences() return type has no value type specified in iterable type array.
+  L53 [property.nonObject] Cannot access property $academic_year_id on SchoolOrg\Domain\Models\ClassGroup|null.
+  L53 [nullsafe.neverNull] Using nullsafe property access "?->academic_year_id" on left side of ?? is unnecessary. Use -> instead.
+  L55 [nullsafe.neverNull] Using nullsafe property access "?->is_active" on left side of ?? is unnecessary. Use -> instead.
+  L55 [nullsafe.neverNull] Using nullsafe property access "?->is_active" on left side of ?? is unnecessary. Use -> instead.
+  L65 [return.type] Method SchoolOrg\Infrastructure\ScheduleSourceReader::calendar() should return list<SchoolOrg\Contracts\ScheduleCalendarDay> but returns array<int, Sc
+  L93 [property.nonObject] Cannot access property $starts_on on SchoolOrg\Domain\Models\AcademicTerm|null.
+
+=== Modules/Timetable/src/Application/TimetableWriter.php (7) ===
+  L38 [cast.string] Cannot cast mixed to string.
+  L55 [cast.string] Cannot cast mixed to string.
+  L66 [cast.string] Cannot cast mixed to string.
+  L115 [cast.string] Cannot cast mixed to string.
+  L193 [nullsafe.neverNull] Using nullsafe property access "?->class_subject_id" on left side of ?? is unnecessary. Use -> instead.
+  L224 [nullsafe.neverNull] Using nullsafe property access "?->teacher_id" on left side of ?? is unnecessary. Use -> instead.
+  L228 [argument.type] Parameter $ignoreEntryIds of method Timetable\Application\TimetableWriter::rejectEffectiveDayOverlaps() expects list<string>, array<mixed> given.
+
+=== Modules/Analytics/src/Application/Digest/ParentDigestProjector.php (6) ===
+  L124 [nullsafe.neverNull] Using nullsafe property access "?->unread_summaries_count" on left side of ?? is unnecessary. Use -> instead.
+  L197 [cast.int] Cannot cast mixed to int.
+  L198 [cast.int] Cannot cast mixed to int.
+  L199 [cast.int] Cannot cast mixed to int.
+  L200 [cast.string] Cannot cast mixed to string.
+  L201 [cast.string] Cannot cast mixed to string.
+
+=== Modules/Billing/src/Application/Gate/EscalateExpiredReservations.php (6) ===
+  L33 [cast.int] Cannot cast mixed to int.
+  L49 [property.notFound] Access to an undefined property object::$task_id.
+  L50 [property.notFound] Access to an undefined property object::$agent_code.
+  L51 [property.notFound] Access to an undefined property object::$credit_account_id.
+  L58 [property.notFound] Access to an undefined property object::$task_id.
+  L58 [argument.type] Parameter $taskId of method Billing\Infrastructure\Gate\SlotReservationRepository::markEscalated() expects string, mixed given.
+
+=== Modules/Journal/src/Application/Attendance/AttendanceService.php (6) ===
+  L46 [missingType.iterableValue] Method Journal\Application\Attendance\AttendanceService::subjectData() return type has no value type specified in iterable type array.
+  L60 [function.alreadyNarrowedType] Call to function is_string() with string will always evaluate to true.
+  L99 [return.type] Method Journal\Application\Attendance\AttendanceService::subjectsOn() should return list<string> but returns array.
+  L126 [argument.type] Parameter #1 $ids of method Journal\Application\Attendance\AttendanceService::subjectData() expects list<string>, array<mixed> given.
+  L134 [property.nonObject] Cannot access property $classId on mixed.
+  L134 [property.nonObject] Cannot access property $groupId on mixed.
+
+=== Modules/Social/src/Application/Resolvers/ContourResolver.php (6) ===
+  L38 [property.notFound] Access to an undefined property SchoolOrg\Domain\Models\SchoolClass::$homeroom_staff_id.
+  L46 [argument.type] Parameter #1 $studentIds of method Social\Application\Resolvers\ContourResolver::parentIdsForStudents() expects list<string>, array<mixed> given.
+  L48 [argument.type] Parameter #1 $ids of method Social\Application\Resolvers\ContourResolver::uniqueIds() expects list<string>, array<mixed> given.
+  L77 [argument.type] Parameter #1 $studentIds of method Social\Application\Resolvers\ContourResolver::parentIdsForStudents() expects list<string>, array<mixed> given.
+  L79 [argument.type] Parameter #1 $ids of method Social\Application\Resolvers\ContourResolver::uniqueIds() expects list<string>, array<mixed> given.
+  L108 [function.alreadyNarrowedType] Call to function is_string() with string will always evaluate to true.
+
+=== Modules/AiCore/src/Application/Profile/ReadKnowledgeAggregate.php (5) ===
+  L28 [nullsafe.neverNull] Using nullsafe property access "?->discipline_count" on left side of ?? is unnecessary. Use -> instead.
+  L29 [nullsafe.neverNull] Using nullsafe property access "?->topic_count" on left side of ?? is unnecessary. Use -> instead.
+  L30 [nullsafe.neverNull] Using nullsafe property access "?->avg_mastery" on left side of ?? is unnecessary. Use -> instead.
+  L31 [nullsafe.neverNull] Using nullsafe property access "?->total_sessions" on left side of ?? is unnecessary. Use -> instead.
+  L32 [nullsafe.neverNull] Using nullsafe property access "?->total_errors" on left side of ?? is unnecessary. Use -> instead.
+
+=== Modules/Moderation/src/Application/Prescreen/PrescreenAdapter.php (5) ===
+  L64 [argument.type] Parameter $subjectType of class AiCore\Contracts\AgentRunRequest constructor expects string|null, mixed given.
+  L65 [argument.type] Parameter $subjectId of class AiCore\Contracts\AgentRunRequest constructor expects string|null, mixed given.
+  L66 [argument.type] Parameter $initiatedBy of class AiCore\Contracts\AgentRunRequest constructor expects string|null, mixed given.
+  L69 [function.alreadyNarrowedType] Call to function is_array() with array{verdict?: string, content_out?: string, case_id?: string, reasons?: list<string>, request_id?: string} will alw
+  L87 [return.type] Method Moderation\Application\Prescreen\PrescreenAdapter::screen() should return array{state: string, published_body?: string, original_body?: string,
+
+=== Modules/Timetable/src/Domain/Invariants/SlotOverlapPredicate.php (5) ===
+  L35 [cast.int] Cannot cast mixed to int.
+  L45 [cast.string] Cannot cast mixed to string.
+  L253 [return.type] Method Timetable\Domain\Invariants\SlotOverlapPredicate::oneOffEntries() should return Illuminate\Support\Collection<int, array{entryId: string, subje
+  L275 [cast.string] Cannot cast mixed to string.
+  L291 [cast.string] Cannot cast mixed to string.
+
+=== Modules/Billing/src/Application/Gate/ComputeAvailableCredits.php (4) ===
+  L20 [cast.string] Cannot cast mixed to string.
+  L21 [cast.int] Cannot cast mixed to int.
+  L24 [argument.type] Parameter #2 $num2 of function bcadd expects numeric-string, string given.
+  L24 [argument.type] Parameter #2 $num2 of function bcsub expects numeric-string, string given.
+
+=== Modules/Billing/src/Application/Ledger/BackfillLedgerSeq.php (4) ===
+  L128 [cast.string] Cannot cast mixed to string.
+  L129 [cast.int] Cannot cast mixed to int.
+  L131 [cast.string] Cannot cast mixed to string.
+  L150 [cast.string] Cannot cast mixed to string.
+
+=== Modules/Billing/src/Application/Ledger/CreditLedgerService.php (4) ===
+  L103 [argument.type] Parameter $delta of class Billing\Contracts\CreditEntryDraft constructor expects numeric-string, string given.
+  L140 [argument.type] Parameter #1 $callback of static method Illuminate\Database\Connection::transaction() expects Closure(Illuminate\Database\Connection): mixed, callable
+  L140 [argument.templateType] Unable to resolve the template type TCallbackReturnType in call to static method Illuminate\Database\Connection::transaction()
+  L167 [varTag.nativeType] PHPDoc tag @var with type numeric-string is not subtype of native type non-empty-string.
+
+=== Modules/Billing/src/Infrastructure/Metrics/BillingMetrics.php (4) ===
+  L19 [cast.int] Cannot cast mixed to int.
+  L34 [cast.int] Cannot cast mixed to int.
+  L39 [cast.int] Cannot cast mixed to int.
+  L51 [cast.int] Cannot cast mixed to int.
+
+=== Modules/Contingent/tests/Feature/Enrollment/ConcurrentEnrollmentTest.php (4) ===
+  L40 [property.nonObject] Cannot access property $count on mixed.
+  L46 [offsetAccess.nonOffsetAccessible] Cannot access offset 'result' on mixed.
+  L47 [offsetAccess.nonOffsetAccessible] Cannot access offset 'result' on mixed.
+  L57 [foreach.nonIterable] Argument of an invalid type list<string>|false supplied for foreach, only iterables are supported.
+
+=== Modules/Government/src/Domain/Showcase/Services/MinistryDashboardBuilder.php (4) ===
+  L53 [property.notFound] Access to an undefined property Contingent\Domain\Models\StudentEnrollment::$active_count.
+  L53 [cast.int] Cannot cast mixed to int.
+  L90 [return.type] Method Government\Domain\Showcase\Services\MinistryDashboardBuilder::buildRow() should return array<string, mixed>|null but returns array.
+  L95 [return.type] Method Government\Domain\Showcase\Services\MinistryDashboardBuilder::buildRow() should return array<string, mixed>|null but returns array.
+
+=== Modules/Identity/src/Infrastructure/Authorization/MembershipPermissionLayer.php (4) ===
+  L20 [cast.string] Cannot cast mixed to string.
+  L22 [property.notFound] Access to an undefined property Illuminate\Contracts\Auth\Authenticatable::$is_platform_admin.
+  L23 [argument.type] Parameter #1 $keys of static method AzGuard\Registry\Values\PermissionSet::fromKeys() expects list<string>, list<string|UnitEnum> given.
+  L41 [argument.type] Parameter #1 $keys of static method AzGuard\Registry\Values\PermissionSet::fromKeys() expects list<string>, list<string|UnitEnum> given.
+
+=== Modules/Journal/src/Application/Attendance/ApplyAbsenceEpisode.php (4) ===
+  L38 [argument.type] Parameter #1 $ids of method Journal\Application\Attendance\AttendanceService::subjectData() expects list<string>, array<mixed> given.
+  L40 [argument.type] Parameter #1 $array of function array_unique expects an array of values castable to string, array<mixed> given.
+  L47 [property.nonObject] Cannot access property $classId on mixed.
+  L47 [property.nonObject] Cannot access property $groupId on mixed.
+
+=== Modules/Journal/src/Domain/Calculation/TermMarkCalculator.php (4) ===
+  L104 [missingType.iterableValue] Method Journal\Domain\Calculation\TermMarkCalculator::passFail() has parameter $config with no value type specified in iterable type array.
+  L106 [cast.string] Cannot cast mixed to string.
+  L109 [cast.string] Cannot cast mixed to string.
+  L110 [cast.string] Cannot cast mixed to string.
+
+=== Modules/Journal/src/Domain/Queries/EffectiveMarkQuery.php (4) ===
+  L35 [offsetAccess.invalidOffset] Possibly invalid array key type string|null.
+  L95 [offsetAccess.invalidOffset] Possibly invalid array key type mixed.
+  L106 [offsetAccess.invalidOffset] Possibly invalid array key type string|null.
+  L112 [return.type] Method Journal\Domain\Queries\EffectiveMarkQuery::chains() should return array<string, string> but returns array<mixed>.
+
+=== Modules/Notifications/src/Application/Routing/ResolveRecipients.php (4) ===
+  L53 [match.unhandled] Match expression does not handle remaining value: string
+  L81 [match.unhandled] Match expression does not handle remaining value: string
+  L107 [match.unhandled] Match expression does not handle remaining value: string
+  L107 [offsetAccess.notFound] Offset 'visibility' might not exist on array{category: string, audience: string, entity_field?: string, visibility?: string}.
+
+=== Modules/Social/src/Application/Posts/PromotePost.php (4) ===
+  L29 [missingType.iterableValue] Method Social\Application\Posts\PromotePost::handle() has parameter $depictedStudentIds with no value type specified in iterable type array.
+  L45 [argument.type] Parameter #1 $array of function array_unique expects an array of values castable to string, array<mixed> given.
+  L51 [argument.type] Parameter $studentIds of method Social\Application\Posts\PostMetaService::assertMediaPublicationConsents() expects list<string>, non-empty-list<mixed>
+  L76 [argument.type] Parameter $depictedStudentIds of method Social\Application\Posts\PostMetaService::createWithPost() expects list<string>|null, array|null given.
+
+=== Modules/Timetable/src/Application/Materialization/BuildSessionCandidates.php (4) ===
+  L88 [argument.type] Parameter $policy of method Timetable\Application\Materialization\BuildSessionCandidates::calendarMode() expects array<string, mixed>, array given.
+  L95 [argument.type] Parameter $subjectId of method Timetable\Application\Materialization\BuildSessionCandidates::audience() expects string, string|null given.
+  L100 [argument.type] Parameter $policy of method Timetable\Application\Materialization\BuildSessionCandidates::calendarMode() expects array<string, mixed>, array given.
+  L122 [binaryOp.invalid] Binary operation "%" between Carbon\CarbonImmutable|int and 2 results in an error.
+
+=== Modules/AiCore/src/Infrastructure/Erasure/AiErasureHandler.php (3) ===
+  L37 [assignOp.invalid] Binary operation "+=" between (float|int) and mixed results in an error.
+  L41 [assignOp.invalid] Binary operation "+=" between (float|int) and mixed results in an error.
+  L45 [assignOp.invalid] Binary operation "+=" between (float|int) and mixed results in an error.
+
+=== Modules/Billing/src/Application/Gate/ReserveCredits.php (3) ===
+  L28 [argument.type] Parameter #1 $num1 of function bccomp expects numeric-string, string given.
+  L51 [argument.type] Parameter #1 $num1 of function bccomp expects numeric-string, string given.
+  L51 [argument.type] Parameter #2 $num2 of function bccomp expects numeric-string, string given.
+
+=== Modules/Billing/src/Application/Invoices/MarkInvoicePaid.php (3) ===
+  L26 [function.alreadyNarrowedType] Call to function is_string() with *NEVER* will always evaluate to true.
+  L26 [instanceof.alwaysTrue] Instanceof between Billing\Domain\Enums\InvoiceStatus and Billing\Domain\Enums\InvoiceStatus will always evaluate to true.
+  L39 [argument.type] Parameter $payload of method Platform\Contracts\StateMachinePort::fire() expects array<string, mixed>, array given.
+
+=== Modules/Clubs/src/Domain/Fsm/Guards/ClubMembershipGuard.php (3) ===
+  L62 [cast.string] Cannot cast mixed to string.
+  L65 [cast.string] Cannot cast mixed to string.
+  L65 [cast.string] Cannot cast mixed to string.
+
+=== Modules/Clubs/src/Policies/ClubAttendancePolicy.php (3) ===
+  L72 [method.notFound] Call to an undefined method object::format().
+  L87 [binaryOp.invalid] Binary operation "." between mixed and ' ' results in an error.
+  L88 [binaryOp.invalid] Binary operation "." between mixed and ' ' results in an error.
+
+=== Modules/Government/src/Domain/Showcase/Jobs/RebuildMinistryStatsDailyJob.php (3) ===
+  L90 [argument.type] Parameter $value of method Illuminate\Database\Eloquent\Builder<Government\Domain\Models\GovMinistrySchoolStatsDaily>::whereDate() expects DateTimeInt
+  L122 [cast.string] Cannot cast mixed to string.
+  L123 [cast.string] Cannot cast mixed to string.
+
+=== Modules/Identity/src/Infrastructure/ParentRelationshipReader.php (3) ===
+  L19 [return.type] Method Identity\Infrastructure\ParentRelationshipReader::childrenAmong() should return list<string> but returns list<mixed>.
+  L19 [argument.type] Parameter #1 $array of function array_unique expects an array of values castable to string, array<mixed> given.
+  L37 [return.type] Method Identity\Infrastructure\ParentRelationshipReader::studentIdsForParent() should return list<string> but returns array<mixed>.
+
+=== Modules/Messenger/src/Infrastructure/Chatom/HostChatomAttachmentMapper.php (3) ===
+  L67 [cast.string] Cannot cast mixed to string.
+  L107 [return.type] Method Messenger\Infrastructure\Chatom\HostChatomAttachmentMapper::toHostArray() should return array{type: string, url: string, size_bytes: int, name:
+  L126 [function.alreadyNarrowedType] Call to function is_array() with array<string, mixed> will always evaluate to true.
+
+=== Modules/Moderation/src/Domain/Fsm/Guards/SanctionsGuard.php (3) ===
+  L21 [missingType.iterableValue] Method Moderation\Domain\Fsm\Guards\SanctionsGuard::reportTargetIsTeacher() has parameter $payload with no value type specified in iterable type array
+  L51 [cast.string] Cannot cast mixed to string.
+  L70 [cast.int] Cannot cast mixed to int.
+
+=== Modules/Notifications/src/Domain/Detectors/CrisisFloorBreachDetector.php (3) ===
+  L16 [return.type] Method Notifications\Domain\Detectors\CrisisFloorBreachDetector::preferenceIds() should return list<string> but returns array<mixed>.
+  L17 [class.notFound] Access to constant Crisis on an unknown class Notifications\Domain\Enums\NotificationCategory.
+  L18 [class.notFound] Access to constant InApp on an unknown class Notifications\Domain\Enums\NotificationChannel.
+
+=== Modules/Platform/src/Infrastructure/Tenancy/TenantSchoolColumnMetadataCache.php (3) ===
+  L19 [offsetAccess.invalidOffset] Possibly invalid array key type string|null.
+  L20 [offsetAccess.invalidOffset] Possibly invalid array key type string|null.
+  L24 [offsetAccess.invalidOffset] Possibly invalid array key type string|null.
+
+=== Modules/SchoolOrg/database/migrations/2026_09_14_000100_add_interval_to_org_class_group_members_table.php (3) ===
+  L21 [property.notFound] Access to an undefined property SchoolOrg\Domain\Models\ClassGroupMember::$created_at.
+  L21 [method.nonObject] Cannot call method toDateString() on mixed.
+  L21 [assign.propertyType] Property SchoolOrg\Domain\Models\ClassGroupMember::$joined_at (Illuminate\Support\Carbon) does not accept mixed.
+
+=== Modules/AiCore/src/Application/Reconciliation/CreditSpendReport.php (2) ===
+  L58 [nullsafe.neverNull] Using nullsafe property access "?->agent_code" on left side of ?? is unnecessary. Use -> instead.
+  L71 [argument.type] Parameter #1 $num1 of function bcadd expects numeric-string, string given.
+
+=== Modules/Billing/database/migrations/2026_09_18_100000_add_append_only_trigger_to_bil_credit_entries.php (2) ===
+  L26 [argument.type] Parameter #1 $query of static method Illuminate\Database\Connection::unprepared() expects literal-string, non-falsy-string given.
+  L38 [argument.type] Parameter #1 $query of static method Illuminate\Database\Connection::unprepared() expects literal-string, non-falsy-string given.
+
+=== Modules/Billing/src/Application/Grants/ApplyPlanChangeGrant.php (2) ===
+  L34 [cast.string] Cannot cast mixed to string.
+  L39 [argument.type] Parameter #1 $num1 of function bccomp expects numeric-string, string given.
+
+=== Modules/Billing/src/Application/Ledger/ComputeBalanceAfter.php (2) ===
+  L14 [nullsafe.neverNull] Using nullsafe property access "?->balance_after" on left side of ?? is unnecessary. Use -> instead.
+  L16 [argument.type] Parameter #2 $num2 of function bcadd expects numeric-string, string given.
+
+=== Modules/Billing/src/Application/Ledger/WriteCheckpoints.php (2) ===
+  L29 [cast.int] Cannot cast mixed to int.
+  L69 [argument.type] Parameter #1 $num1 of function bcadd expects numeric-string, string given.
+
+=== Modules/Billing/src/Application/Reconciliation/ReconcileChain.php (2) ===
+  L140 [argument.type] Parameter #1 $num1 of function bcadd expects numeric-string, string given.
+  L157 [argument.type] Parameter #1 $num1 of function bccomp expects numeric-string, string given.
+
+=== Modules/Billing/src/Application/Topup/AutoTopupGuard.php (2) ===
+  L130 [cast.int] Cannot cast mixed to int.
+  L131 [cast.int] Cannot cast mixed to int.
+
+=== Modules/Billing/src/Infrastructure/Gate/GateMetrics.php (2) ===
+  L32 [cast.int] Cannot cast mixed to int.
+  L37 [cast.int] Cannot cast mixed to int.
+
+=== Modules/Billing/src/Infrastructure/Gate/SlotReservationRepository.php (2) ===
+  L21 [nullCoalesce.variable] Variable $sum on left side of ?? always exists and is not nullable.
+  L60 [return.type] Method Billing\Infrastructure\Gate\SlotReservationRepository::expiredWithoutEscalation() should return list<object> but returns array<int, AiCore\Doma
+
+=== Modules/Clubs/src/Application/Materialization/PlannedSessionReconciliation.php (2) ===
+  L32 [binaryOp.invalid] Binary operation "." between mixed and '|' results in an error.
+  L32 [method.notFound] Call to an undefined method object::format().
+
+=== Modules/Clubs/src/Domain/Fsm/Policies/ClubMembershipPolicy.php (2) ===
+  L27 [property.notFound] Access to an undefined property Clubs\Domain\Models\Club|Illuminate\Database\Eloquent\Collection<(int|string), Clubs\Domain\Models\Club>::$school_id.
+  L39 [cast.string] Cannot cast mixed to string.
+
+=== Modules/Clubs/tests/Invariants/Inv01HumanMarkedTest.php (2) ===
+  L66 [argument.type] Parameter #2 $leadership of class Clubs\Policies\ClubAttendancePolicy constructor expects Clubs\Contracts\ClubLeadership, Mockery\MockInterface given.
+  L66 [argument.type] Parameter #3 $memberships of class Clubs\Policies\ClubAttendancePolicy constructor expects Identity\Contracts\SchoolMembershipReader, Mockery\MockInte
+
+=== Modules/Clubs/tests/Invariants/Inv07TenancyClubsTest.php (2) ===
+  L47 [property.notFound] Access to an undefined property Pest\Mixins\Expectation<array|null>::$not.
+  L48 [method.nonObject] Cannot call method toContain() on mixed.
+
+=== Modules/Clubs/tests/Invariants/bootstrap.php (2) ===
+  L51 [argument.type] Parameter #1 $callback of static method Illuminate\Database\Connection::transaction() expects Closure(Illuminate\Database\Connection): mixed, callable
+  L51 [argument.templateType] Unable to resolve the template type TCallbackReturnType in call to static method Illuminate\Database\Connection::transaction()
+
+=== Modules/ContentStudio/database/seeders/ContentDemoCourseSeeder.php (2) ===
+  L148 [argument.type] Parameter #1 $name of static method Illuminate\Filesystem\FilesystemManager::disk() expects string|UnitEnum|null, mixed given.
+  L166 [property.nonObject] Cannot access property $status on ContentStudio\Domain\Content\Models\CntModule|null.
+
+=== Modules/Contingent/src/ContingentServiceProvider.php (2) ===
+  L112 [return.type] Anonymous function should return string but returns mixed.
+  L115 [return.type] Anonymous function should return string but returns mixed.
+
+=== Modules/Contingent/tests/Invariants/Inv75ActiveClassEnrollmentTest.php (2) ===
+  L18 [argument.type] Parameter #1 $model of function invariantModelKey expects Illuminate\Database\Eloquent\Model, mixed given.
+  L19 [argument.type] Parameter #1 $model of function invariantModelKey expects Illuminate\Database\Eloquent\Model, mixed given.
+
+=== Modules/Contingent/tests/Invariants/bootstrap.php (2) ===
+  L66 [argument.type] Parameter #1 $callback of static method Illuminate\Database\Connection::transaction() expects Closure(Illuminate\Database\Connection): mixed, callable
+  L66 [argument.templateType] Unable to resolve the template type TCallbackReturnType in call to static method Illuminate\Database\Connection::transaction()
+
+=== Modules/Files/src/Domain/Detectors/HeldPurgeCandidatesDetector.php (2) ===
+  L27 [argument.type] Parameter #1 $array of function array_unique expects an array of values castable to string, array<mixed> given.
+  L30 [return.type] Method Files\Domain\Detectors\HeldPurgeCandidatesDetector::ids() should return list<string> but returns list<mixed>.
+
+=== Modules/Government/src/Application/Ministry/MinistrySchoolDashboardReader.php (2) ===
+  L30 [return.type] Method Government\Application\Ministry\MinistrySchoolDashboardReader::read() should return array<string, mixed>|null but returns array|null.
+  L44 [return.type] Anonymous function should return array|null but returns mixed.
+
+=== Modules/Identity/tests/Feature/Consents/AppendOnlyConsentServiceTest.php (2) ===
+  L78 [property.nonObject] Cannot access property $granted on Identity\Contracts\ConsentRecord|null.
+  L82 [property.nonObject] Cannot access property $granted on Identity\Contracts\ConsentRecord|null.
+
+=== Modules/Journal/src/Application/Homework/Submit.php (2) ===
+  L69 [binaryOp.invalid] Binary operation "+" between mixed and 1 results in an error.
+  L69 [argument.type] Parameter #1 ...$arg1 of function max expects non-empty-array, array<mixed> given.
+
+=== Modules/Journal/src/Application/Marks/MarkRules.php (2) ===
+  L48 [property.nonObject] Cannot access property $id on SchoolOrg\Contracts\JournalTermData|null.
+  L55 [property.nonObject] Cannot access property $id on SchoolOrg\Contracts\JournalTermData|null.
+
+=== Modules/Journal/src/Application/Marks/MarkValueValidator.php (2) ===
+  L24 [argument.type] Parameter #1 $callback of function array_map expects (callable(mixed): mixed)|null, 'strval' given.
+  L24 [argument.type] Parameter #2 $array of function array_map expects array, mixed given.
+
+=== Modules/Journal/src/Application/Sessions/SynchronizeSessions.php (2) ===
+  L45 [property.nonObject] Cannot access property $classId on mixed.
+  L45 [property.nonObject] Cannot access property $groupId on mixed.
+
+=== Modules/Journal/src/Contracts/TermMarkFinalizer.php (2) ===
+  L10 [missingType.iterableValue] Method Journal\Contracts\TermMarkFinalizer::preview() return type has no value type specified in iterable type array.
+  L13 [missingType.iterableValue] Method Journal\Contracts\TermMarkFinalizer::finalize() return type has no value type specified in iterable type array.
+
+=== Modules/Journal/src/Domain/Queries/EpisodeDriftDetector.php (2) ===
+  L42 [argument.type] Parameter #1 $array of function array_unique expects an array of values castable to string, array<mixed> given.
+  L45 [return.type] Method Journal\Domain\Queries\EpisodeDriftDetector::ids() should return list<string> but returns list<mixed>.
+
+=== Modules/Journal/src/Infrastructure/ParentDigestEloquentReader.php (2) ===
+  L69 [arrayValues.list] Parameter #1 $array (non-empty-list<string>) of array_values is already a list, call has no effect.
+  L71 [nullsafe.neverNull] Using nullsafe method call on non-nullable type Carbon\CarbonImmutable. Use -> instead.
+
+=== Modules/Messenger/src/Infrastructure/Lifecycle/AbstractMessengerRetentionPolicy.php (2) ===
+  L24 [return.type] Method Messenger\Infrastructure\Lifecycle\AbstractMessengerRetentionPolicy::model() should return class-string<Illuminate\Database\Eloquent\Model> but
+  L45 [argument.type] Parameter $modelClass of method Platform\Infrastructure\Lifecycle\TombstoneRetentionRunner::purge() expects class-string<Illuminate\Database\Eloquent\
+
+=== Modules/Moderation/src/Domain/Fsm/AppealMachine.php (2) ===
+  L68 [method.void] Result of method Moderation\Application\Processes\SanctionsProcessHandler::appealResolveAction() (void) is used.
+  L77 [method.void] Result of method Moderation\Application\Processes\SanctionsProcessHandler::appealOverturnAction() (void) is used.
+
+=== Modules/Moderation/src/Domain/Fsm/ComplaintMachine.php (2) ===
+  L72 [method.void] Result of method Moderation\Application\Processes\SanctionsProcessHandler::dismissAction() (void) is used.
+  L81 [method.void] Result of method Moderation\Application\Processes\SanctionsProcessHandler::resolveNoSanctionAction() (void) is used.
+
+=== Modules/Moderation/src/Domain/Fsm/Policies/SanctionsPolicy.php (2) ===
+  L61 [property.notFound] Access to an undefined property Illuminate\Database\Eloquent\Collection<(int|string), Moderation\Domain\Models\Sanction>|Moderation\Domain\Models\Sanc
+  L74 [property.notFound] Access to an undefined property Illuminate\Database\Eloquent\Collection<(int|string), Moderation\Domain\Models\Appeal>|Moderation\Domain\Models\Appeal
+
+=== Modules/Moderation/src/Domain/Fsm/SanctionMachine.php (2) ===
+  L76 [method.void] Result of method Moderation\Application\Processes\SanctionsProcessHandler::expireAction() (void) is used.
+  L85 [method.void] Result of method Moderation\Application\Processes\SanctionsProcessHandler::revokeAction() (void) is used.
+
+=== Modules/Notifications/src/Application/Digest/DigestJob.php (2) ===
+  L39 [function.alreadyNarrowedType] Call to function is_int() with int will always evaluate to true.
+  L46 [function.alreadyNarrowedType] Call to function is_int() with int will always evaluate to true.
+
+=== Modules/Notifications/src/Application/ResolveCrisisRecipients.php (2) ===
+  L23 [return.type] Method Notifications\Application\ResolveCrisisRecipients::resolve() should return list<string> but returns non-empty-list.
+  L23 [argument.type] Parameter #1 $array of function array_unique expects an array of values castable to string, list given.
+
+=== Modules/Platform/src/Domain/Models/ModelSnapshot.php (2) ===
+  L72 [method.notFound] Call to an undefined method object::getKey().
+  L90 [varTag.nativeType] PHPDoc tag @var with type numeric-string is not subtype of native type non-empty-string.
+
+=== Modules/SchoolOrg/src/Infrastructure/ClassSubjectStudentEloquentReader.php (2) ===
+  L31 [return.type] Method SchoolOrg\Infrastructure\ClassSubjectStudentEloquentReader::studentIds() should return list<string> but returns array.
+  L31 [argument.type] Parameter $studentIds of method SchoolOrg\Contracts\ActiveStudentRoster::among() expects list<string>, array<mixed> given.
+
+=== Modules/SchoolOrg/src/Infrastructure/JournalSubjectReader.php (2) ===
+  L90 [missingType.iterableValue] Method SchoolOrg\Infrastructure\JournalSubjectReader::activeTeachingIds() return type has no value type specified in iterable type array.
+  L163 [argument.type] Parameter $terms of class SchoolOrg\Contracts\JournalTermResolution constructor expects list<SchoolOrg\Contracts\JournalTermData>, array<int, SchoolOr
+
+=== Modules/Social/src/Infrastructure/Lifecycle/AbstractSocialRetentionPolicy.php (2) ===
+  L24 [return.type] Method Social\Infrastructure\Lifecycle\AbstractSocialRetentionPolicy::model() should return class-string<Illuminate\Database\Eloquent\Model> but retur
+  L45 [argument.type] Parameter $modelClass of method Platform\Infrastructure\Lifecycle\TombstoneRetentionRunner::purge() expects class-string<Illuminate\Database\Eloquent\
+
+=== Modules/Timetable/src/Application/Materialization/ScheduleSlotReader.php (2) ===
+  L14 [missingType.iterableValue] Method Timetable\Application\Materialization\ScheduleSlotReader::assertAvailable() has parameter $entryIds with no value type specified in iterable ty
+  L17 [argument.type] Parameter #1 $array of function array_unique expects an array of values castable to string, array given.
+
+=== Modules/AiCore/src/Application/Reconciliation/ReconcileCreditBijection.php (1) ===
+  L160 [instanceof.alwaysTrue] Instanceof between Billing\Domain\Models\CreditEntry and Billing\Domain\Models\CreditEntry will always evaluate to true.
+
+=== Modules/AiCore/src/Infrastructure/Crisis/CrisisReporterImpl.php (1) ===
+  L59 [argument.type] Parameter $event of method AiCore\Infrastructure\Crisis\CrisisSlaMetrics::alertIfBreached() expects AiCore\Domain\Models\AiCrisisEvent, AiCore\Domain\
+
+=== Modules/AiCore/src/Infrastructure/Persistence/AiTaskWriteGuard.php (1) ===
+  L16 [classConstant.unused] Constant AiCore\Infrastructure\Persistence\AiTaskWriteGuard::OPERATIONS is unused.
+
+=== Modules/AiCore/src/Infrastructure/Persistence/KnowledgeMapStoreRepository.php (1) ===
+  L34 [binaryOp.invalid] Binary operation "+" between mixed and int results in an error.
+
+=== Modules/AiCore/src/Policies/CrisisEventPolicy.php (1) ===
+  L71 [argument.type] Parameter $roles of method Identity\Contracts\CrisisStakeholderReader::recipientUserIds() expects list<string>, non-empty-list<mixed> given.
+
+=== Modules/Analytics/src/Infrastructure/Erasure/ParentDigestErasureHandler.php (1) ===
+  L21 [assignOp.invalid] Binary operation "+=" between (float|int) and mixed results in an error.
+
+=== Modules/Billing/src/Application/Alerts/LowBalanceAlerts.php (1) ===
+  L38 [argument.type] Parameter #1 $num1 of function bccomp expects numeric-string, string given.
+
+=== Modules/Billing/src/Application/Entitlements/ResolveEntitlement.php (1) ===
+  L42 [nullsafe.neverNull] Using nullsafe property access "?->id" on left side of ?? is unnecessary. Use -> instead.
+
+=== Modules/Billing/src/Application/Grants/ComputeGrantRemainder.php (1) ===
+  L33 [cast.double] Cannot cast mixed to float.
+
+=== Modules/Billing/src/Application/Invoices/CancelInvoice.php (1) ===
+  L29 [argument.type] Parameter $payload of method Platform\Contracts\StateMachinePort::fire() expects array<string, mixed>, array given.
+
+=== Modules/Billing/src/Application/Invoices/ResolvePostpaidInvoicing.php (1) ===
+  L33 [missingType.iterableValue] Method Billing\Application\Invoices\ResolvePostpaidInvoicing::payloadForInvoice() return type has no value type specified in iterable type array.
+
+=== Modules/Billing/src/Application/Webhooks/ProcessWebhookEvent.php (1) ===
+  L58 [function.alreadyNarrowedType] Call to function is_array() with array<string, mixed> will always evaluate to true.
+
+=== Modules/Billing/src/Infrastructure/Detectors/AccountBalanceMismatchDetector.php (1) ===
+  L33 [cast.string] Cannot cast mixed to string.
+
+=== Modules/Billing/src/Infrastructure/Detectors/GrantExpiryOverburnDetector.php (1) ===
+  L33 [argument.type] Parameter #2 $num2 of function bccomp expects numeric-string, string given.
+
+=== Modules/Billing/src/Infrastructure/Entitlements/EntitlementRepository.php (1) ===
+  L67 [cast.string] Cannot cast mixed to string.
+
+=== Modules/Billing/src/Infrastructure/Payments/PaymentProviderManager.php (1) ===
+  L70 [encapsedStringPart.nonString] Part $driver (mixed) of encapsed string cannot be cast to string.
+
+=== Modules/Billing/src/Presentation/Http/PaymentWebhookController.php (1) ===
+  L22 [argument.type] Parameter $payload of method Billing\Application\Webhooks\ReceiveProviderWebhook::execute() expects array<string, mixed>, array given.
+
+=== Modules/Clubs/src/Domain/Detectors/MinorWithoutParentApprovalDetector.php (1) ===
+  L26 [argument.type] Parameter #1 $sql of method Illuminate\Database\Query\Builder::whereRaw() expects Illuminate\Contracts\Database\Query\Expression|literal-string, strin
+
+=== Modules/Clubs/src/Domain/Detectors/SessionOnExcludedDayDetector.php (1) ===
+  L27 [argument.type] Parameter #1 $sql of method Illuminate\Database\Query\Builder::whereRaw() expects Illuminate\Contracts\Database\Query\Expression|literal-string, strin
+
+=== Modules/Clubs/src/Presentation/Console/MaterializeClubSessionsCommand.php (1) ===
+  L21 [function.alreadyNarrowedType] Call to function is_string() with string will always evaluate to true.
+
+=== Modules/ContentStudio/src/Infrastructure/Detectors/PublishedContentWithoutLegalApprovalDetector.php (1) ===
+  L32 [function.alreadyNarrowedType] Call to function is_string() with string will always evaluate to true.
+
+=== Modules/Contingent/src/Presentation/Console/ExpirePrescreenHoldCommand.php (1) ===
+  L22 [function.alreadyNarrowedType] Call to function is_string() with string will always evaluate to true.
+
+=== Modules/Contingent/tests/Feature/Enrollment/bootstrap.php (1) ===
+  L37 [return.type] Function activateEnrollmentFixture() should return Contingent\Contracts\EnrollmentData but returns mixed.
+
+=== Modules/Contingent/tests/Invariants/Inv09CloseOpenTest.php (1) ===
+  L34 [method.nonObject] Cannot call method update() on mixed.
+
+=== Modules/Contingent/tests/Invariants/Inv74MultiSchoolTest.php (1) ===
+  L29 [return.type] Anonymous function should return int but returns mixed.
+
+=== Modules/Files/src/Domain/Detectors/OrphanFilesDetector.php (1) ===
+  L15 [return.type] Method Files\Domain\Detectors\OrphanFilesDetector::idsOlderThan() should return list<string> but returns array<mixed>.
+
+=== Modules/Government/src/Domain/Ministry/Services/MinistryStaffService.php (1) ===
+  L81 [return.type] Anonymous function should return Government\Domain\Models\MinistryStaff but returns Government\Domain\Models\MinistryStaff|null.
+
+=== Modules/Government/src/Domain/Showcase/GovColumnAllowlist.php (1) ===
+  L42 [missingType.iterableValue] Method Government\Domain\Showcase\GovColumnAllowlist::filterPayload() return type has no value type specified in iterable type array.
+
+=== Modules/Government/src/Domain/Showcase/Services/AggregateSuppressor.php (1) ===
+  L28 [cast.int] Cannot cast mixed to int.
+
+=== Modules/Government/src/GovernmentServiceProvider.php (1) ===
+  L64 [match.alwaysTrue] Match arm comparison between 'region' and 'region' is always true.
+
+=== Modules/Identity/src/Application/Authorization/ExplicitSchoolContextResolver.php (1) ===
+  L21 [return.type] Method Identity\Application\Authorization\ExplicitSchoolContextResolver::availableSchools() should return list<string> but returns array.
+
+=== Modules/Identity/src/Contracts/SchoolMembershipData.php (1) ===
+  L10 [missingType.iterableValue] Method Identity\Contracts\SchoolMembershipData::__construct() has parameter $homeroomClassIds with no value type specified in iterable type array.
+
+=== Modules/Identity/src/Contracts/SchoolMembershipReader.php (1) ===
+  L10 [missingType.iterableValue] Method Identity\Contracts\SchoolMembershipReader::schoolIds() return type has no value type specified in iterable type array.
+
+=== Modules/Identity/src/Domain/Models/User.php (1) ===
+  L55 [return.unusedType] Method Identity\Domain\Models\User::getChatomId() never returns int so it can be removed from the return type.
+
+=== Modules/Journal/src/Application/Disputes/MarkDisputeWriter.php (1) ===
+  L71 [assign.propertyType] Property Journal\Domain\Models\MarkDispute::$resolved_at (Carbon\CarbonImmutable|null) does not accept Illuminate\Support\Carbon.
+
+=== Modules/Journal/src/Application/Jobs/MarkOverdueSubmissionsJob.php (1) ===
+  L42 [argument.type] Parameter $subjectId of method Platform\Contracts\StateMachinePort::fire() expects string, mixed given.
+
+=== Modules/Journal/src/Contracts/SessionWriteResult.php (1) ===
+  L25 [return.type] Method Journal\Contracts\SessionWriteResult::counts() should return array<string, int> but returns array<mixed>.
+
+=== Modules/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php (1) ===
+  L41 [return.type] Method Journal\Domain\Detectors\AiConfirmedMarkDetector::markIds() should return list<string> but returns array<int, mixed>.
+
+=== Modules/Journal/src/Domain/Detectors/FinalizedTermInputDriftDetector.php (1) ===
+  L21 [return.type] Method Journal\Domain\Detectors\FinalizedTermInputDriftDetector::markIds() should return list<string> but returns array<mixed>.
+
+=== Modules/Journal/src/Domain/Queries/ActiveTeachingsQuery.php (1) ===
+  L49 [return.type] Method Journal\Domain\Queries\ActiveTeachingsQuery::idsOverlapping() should return list<string> but returns array.
+
+=== Modules/Journal/src/Infrastructure/NotificationAudienceReader.php (1) ===
+  L67 [argument.type] Parameter $classSubjectId of method SchoolOrg\Contracts\ClassSubjectStudentReader::studentIds() expects string, string|null given.
+
+=== Modules/Messenger/src/Application/Holding/ReleaseHeldMessage.php (1) ===
+  L22 [argument.type] Parameter $attachments of method Messenger\Application\Gate\MessengerGate::send() expects array<int, array<string, mixed>>|null, array<string, mixed>|
+
+=== Modules/Messenger/src/Application/Policies/AgeGate.php (1) ===
+  L26 [argument.type] Parameter #1 $time of static method Carbon\CarbonImmutable::parse() expects Carbon\Month|Carbon\WeekDay|DateTimeInterface|float|int|string|null, mixed
+
+=== Modules/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php (1) ===
+  L215 [method.notFound] Call to an undefined method object::getAttribute().
+
+=== Modules/Messenger/src/Infrastructure/Chatom/Pipes/PrescreenGatePipe.php (1) ===
+  L44 [nullCoalesce.offset] Offset 'state' on array{state: string, published_body?: string, original_body?: string, case_id?: string, request_id?: string, reasons?: list<string>,
+
+=== Modules/Messenger/src/Infrastructure/Chatom/Pipes/RecordModerationPipe.php (1) ===
+  L52 [cast.string] Cannot cast mixed to string.
+
+=== Modules/Messenger/src/Infrastructure/Detectors/HeldMessageWithoutReportDetector.php (1) ===
+  L16 [cast.string] Cannot cast mixed to string.
+
+=== Modules/Messenger/src/Infrastructure/Detectors/HiddenWithoutModeratorDetector.php (1) ===
+  L16 [cast.string] Cannot cast mixed to string.
+
+=== Modules/Messenger/src/Infrastructure/Detectors/SchoolMinTargetAgeTooLowDetector.php (1) ===
+  L26 [cast.string] Cannot cast mixed to string.
+
+=== Modules/Messenger/src/Infrastructure/Detectors/SchoolPolicyTooSoftDetector.php (1) ===
+  L30 [cast.string] Cannot cast mixed to string.
+
+=== Modules/Messenger/src/Infrastructure/Drivers/FakeMessengerDriver.php (1) ===
+  L61 [assign.propertyType] Property Messenger\Infrastructure\Drivers\FakeMessengerDriver::$channels (array<string, array{kind: Messenger\Contracts\ChannelKind, members: list<str
+
+=== Modules/Messenger/src/Presentation/Http/Middleware/BlockPackageRoutes.php (1) ===
+  L27 [return.type] Method Messenger\Presentation\Http\Middleware\BlockPackageRoutes::handle() should return Symfony\Component\HttpFoundation\Response but returns mixed.
+
+=== Modules/Moderation/src/Application/Crisis/CrisisFork.php (1) ===
+  L101 [argument.type] Parameter $initiatedBy of class AiCore\Contracts\AgentRunRequest constructor expects string|null, mixed given.
+
+=== Modules/Moderation/src/Application/Ports/PrescreenPortAdapter.php (1) ===
+  L54 [return.type] Method Moderation\Application\Ports\PrescreenPortAdapter::start() should return array{verdict?: 'allow'|'hold'|'reject', request_id?: string, case_id?
+
+=== Modules/Moderation/src/Application/Prescreen/PrescreenVerdictExtractor.php (1) ===
+  L21 [return.type] Method Moderation\Application\Prescreen\PrescreenVerdictExtractor::extract() should return array{verdict?: string, content_out?: string, case_id?: str
+
+=== Modules/Moderation/src/Application/Queue/ModerationQueueService.php (1) ===
+  L30 [missingType.iterableValue] Method Moderation\Application\Queue\ModerationQueueService::resolve() has parameter $payload with no value type specified in iterable type array.
+
+=== Modules/Moderation/src/Application/Queue/QueueSlaMetric.php (1) ===
+  L17 [cast.int] Cannot cast mixed to int.
+
+=== Modules/Moderation/src/Application/Queue/RescreenHeldJob.php (1) ===
+  L39 [nullCoalesce.offset] Offset 'state' on array{state: string, published_body?: string, original_body?: string, case_id?: string, request_id?: string, reasons?: list<string>,
+
+=== Modules/Moderation/src/Application/Queue/ResolveHeldContent.php (1) ===
+  L17 [missingType.iterableValue] Method Moderation\Application\Queue\ResolveHeldContent::execute() return type has no value type specified in iterable type array.
+
+=== Modules/Moderation/src/Contracts/ModerationQueue.php (1) ===
+  L14 [missingType.iterableValue] Method Moderation\Contracts\ModerationQueue::resolve() has parameter $payload with no value type specified in iterable type array.
+
+=== Modules/Notifications/src/Application/ResolvePreferences.php (1) ===
+  L36 [return.type] Method Notifications\Application\ResolvePreferences::resolve() should return list<Notifications\Contracts\NotificationChannel> but returns array{}|arr
+
+=== Modules/Notifications/src/NotificationsServiceProvider.php (1) ===
+  L37 [argument.type] Parameter $routes of class Notifications\Application\Routing\EventRoutingRegistry constructor expects array<string, array{category: string, audience: 
+
+=== Modules/Platform/src/Domain/Detectors/OverdueErasureDetector.php (1) ===
+  L15 [return.type] Method Platform\Domain\Detectors\OverdueErasureDetector::ids() should return list<string> but returns array<mixed>.
+
+=== Modules/SchoolOrg/src/Contracts/ActiveStudentRoster.php (1) ===
+  L13 [missingType.iterableValue] Method SchoolOrg\Contracts\ActiveStudentRoster::among() return type has no value type specified in iterable type array.
+
+=== Modules/SchoolOrg/src/Contracts/HomeroomClassReader.php (1) ===
+  L10 [missingType.iterableValue] Method SchoolOrg\Contracts\HomeroomClassReader::forStaff() return type has no value type specified in iterable type array.
+
+=== Modules/SchoolOrg/src/Contracts/JournalSubjectReader.php (1) ===
+  L29 [missingType.iterableValue] Method SchoolOrg\Contracts\JournalSubjectReader::activeTeachingIds() return type has no value type specified in iterable type array.
+
+=== Modules/SchoolOrg/src/Contracts/ScheduleSource.php (1) ===
+  L13 [missingType.iterableValue] Method SchoolOrg\Contracts\ScheduleSource::audiences() return type has no value type specified in iterable type array.
+
+=== Modules/SchoolOrg/src/Infrastructure/ClassGroupMembershipEloquentWriter.php (1) ===
+  L101 [return.type] Method SchoolOrg\Infrastructure\ClassGroupMembershipEloquentWriter::activeMembershipIds() should return list<string> but returns array<mixed>.
+
+=== Modules/SchoolOrg/src/Infrastructure/HomeroomClassEloquentReader.php (1) ===
+  L12 [missingType.iterableValue] Method SchoolOrg\Infrastructure\HomeroomClassEloquentReader::forStaff() return type has no value type specified in iterable type array.
+
+=== Modules/SchoolOrg/src/Infrastructure/SchoolClassEloquentReader.php (1) ===
+  L51 [cast.int] Cannot cast mixed to int.
+
+=== Modules/Showcase/src/Application/Enrollment/ActivateRequest.php (1) ===
+  L36 [function.alreadyNarrowedType] Call to function is_string() with string will always evaluate to true.
+
+=== Modules/Showcase/src/Application/News/PublicNewsReader.php (1) ===
+  L44 [argument.type] Parameter $postRefs of method Social\Contracts\SocialPort::hydrate() expects list<string>, non-empty-array<mixed> given.
+
+=== Modules/Showcase/src/Application/Sites/CreateSite.php (1) ===
+  L13 [missingType.iterableValue] Method Showcase\Application\Sites\CreateSite::execute() has parameter $settings with no value type specified in iterable type array.
+
+=== Modules/Showcase/src/Contracts/ShowcaseWriter.php (1) ===
+  L9 [missingType.iterableValue] Method Showcase\Contracts\ShowcaseWriter::createSite() has parameter $settings with no value type specified in iterable type array.
+
+=== Modules/Showcase/src/Domain/Fsm/Policies/EnrollmentRequestPolicy.php (1) ===
+  L43 [cast.string] Cannot cast mixed to string.
+
+=== Modules/Social/src/Application/Privacy/FloorMatrix.php (1) ===
+  L32 [argument.type] Parameter $config of static method Social\Application\Privacy\PolicyFloor::fromConfig() expects array<string, mixed>, array<mixed, mixed> given.
+
+=== Modules/Social/src/Application/Privacy/PolicyFloor.php (1) ===
+  L80 [missingType.iterableValue] Method Social\Application\Privacy\PolicyFloor::stringList() has parameter $config with no value type specified in iterable type array.
+
+=== Modules/Social/src/Infrastructure/Detectors/AiTaskLinkedPostMetaDetector.php (1) ===
+  L16 [cast.string] Cannot cast mixed to string.
+
+=== Modules/Social/src/Infrastructure/Detectors/PromotedWithoutPendingDetector.php (1) ===
+  L16 [cast.string] Cannot cast mixed to string.
+
+=== Modules/Social/src/Infrastructure/Erasure/SocialErasureHandler.php (1) ===
+  L30 [assignOp.invalid] Binary operation "+=" between (float|int) and mixed results in an error.
+
+=== Modules/Timetable/src/Application/Jobs/MaterializeScheduleJob.php (1) ===
+  L21 [missingType.iterableValue] Property Timetable\Application\Jobs\MaterializeScheduleJob::$backoff type has no value type specified in iterable type array.
+
+=== Modules/Timetable/src/Application/Materialization/CalendarPolicy.php (1) ===
+  L14 [missingType.iterableValue] Method Timetable\Application\Materialization\CalendarPolicy::resolve() return type has no value type specified in iterable type array.
+
+=== Modules/Timetable/src/Application/Materialization/RecalculateSchedule.php (1) ===
+  L24 [method.nonObject] Cannot call method toDateString() on Carbon\CarbonImmutable|null.
+
+=== Modules/Timetable/src/Contracts/ScheduleSlots.php (1) ===
+  L10 [missingType.iterableValue] Method Timetable\Contracts\ScheduleSlots::assertAvailable() has parameter $entryIds with no value type specified in iterable type array.
+
+=== Modules/Timetable/src/Contracts/SessionWriteResult.php (1) ===
+  L25 [return.type] Method Timetable\Contracts\SessionWriteResult::counts() should return array<string, int> but returns array<mixed>.

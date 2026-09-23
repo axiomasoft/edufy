@@ -1,0 +1,124 @@
+
+   PASS  Tests\Feature\Journal\Homework\SubmissionBoundaryTest
+  ✓ it rejects another subjects teacher at the public review boundary    6.35s  
+  ✓ it rejects incoherent assignment and submission references at the m… 0.49s  
+  ✓ it rejects incoherent assignment and submission references at the m… 0.56s  
+  ✓ it rejects incoherent assignment and submission references at the m… 1.03s  
+  ✓ it rejects incoherent assignment and submission references at the m… 0.56s  
+  ✓ it rejects incoherent assignment and submission references at the m… 0.42s  
+  ✓ it rejects incoherent assignment and submission references at the m… 0.45s  
+  ✓ it rejects incoherent assignment and submission references at the m… 0.44s  
+  ✓ it rejects incoherent assignment and submission references at the m… 0.77s  
+  ✓ it rejects return without a linked mark even by the responsible tea… 0.37s  
+  ✓ it rejects return without a linked mark even by the responsible tea… 0.49s  
+  ✓ it rolls back the mark link and review when return event persistenc… 0.63s  
+  ✓ it refuses to copy inconsistent legacy links into a mark correction  0.61s  
+  ✓ it rejects direct submission review and return by an unauthorized a… 0.46s  
+  ✓ it rejects direct submission review and return by an unauthorized a… 0.56s  
+  ✓ it rejects direct submission review and return by an unauthorized a… 0.39s  
+  ✓ it rejects direct submission review and return by an unauthorized a… 0.40s  
+  ✓ it rejects direct submission review and return by an unauthorized a… 0.45s  
+  ✓ it rejects direct submission review and return by an unauthorized a… 0.38s  
+  ✓ it does not let scheduler claims mark a future assignment late       0.40s  
+  ✓ it accepts coherent mark links and preserves them through a correct… 0.53s  
+  ✓ it rejects an actor spoofed in the return payload even when a coher… 0.51s  
+  ✓ it rejects fabricated AI completion until the AI owner can attest i… 0.43s  
+  ✓ it rejects fabricated AI completion until the AI owner can attest i… 0.44s  
+  ✓ it rejects fabricated AI completion until the AI owner can attest i… 0.44s  
+  ✓ it rejects a return linked to a mark from another student even if t… 0.61s  
+  ✓ it allows the responsible teacher to review through the public tran… 0.40s  
+  ✓ it allows the responsible teacher to review through the public tran… 0.41s  
+
+   PASS  Tests\Feature\AiCore\Invariants\Inv20AtomicHomeworkMarkTest
+  ✓ AiCoreInvariants inv 20 → it detector returns zero on a clean datab… 0.43s  
+  ✓ AiCoreInvariants inv 20 → it detector returns returned submissions…  0.76s  
+
+   PASS  Tests\Feature\AiCore\Lifecycle\AiTaskFsmTest
+  ✓ AiTaskLifecycle FSM illegal transitions → it rejects failed to runn… 0.39s  
+  ✓ AiTaskLifecycle FSM legal edges → it passes task.complete from runn… 0.43s  
+  ✓ AiTaskLifecycle FSM illegal transitions → it rejects crisis agent t… 0.44s  
+  ✓ AiTaskLifecycle FSM legal edges → it rejects confirm after reject w… 0.42s  
+  ✓ AiTaskLifecycle FSM legal edges → it treats a repeated task.reject…  0.73s  
+  ✓ AiTaskLifecycle FSM legal edges → it passes task.reject from awaiti… 0.63s  
+  ✓ AiTaskLifecycle FSM legal edges → it passes task.confirm as part of… 0.63s  
+  ✓ AiTaskLifecycle FSM legal edges → it passes task.cancel from queued  0.46s  
+  ✓ AiTaskLifecycle FSM legal edges → it passes task.fail when LLM disp… 0.45s  
+  ✓ AiTaskLifecycle FSM legal edges → it passes task.cancel from runnin… 0.41s  
+  ✓ AiTaskLifecycle FSM legal edges → it passes task.await_confirmation… 0.51s  
+  ✓ AiTaskLifecycle FSM legal edges → it passes task.complete from conf… 0.47s  
+  ✓ AiTaskLifecycle FSM legal edges → it passes task.timeout through th… 0.41s  
+  ✓ AiTaskLifecycle FSM legal edges → it passes task.create through Age… 0.42s  
+  ✓ AiTaskLifecycle FSM legal edges → it passes task.start while dispat… 0.43s  
+  ✓ AiTaskLifecycle FSM illegal transitions → it rejects awaiting_confi… 0.40s  
+  ✓ AiTaskLifecycle FSM legal edges → it passes task.cancel from awaiti… 0.40s  
+
+   PASS  Tests\Feature\AiCore\Reconciliation\CreditBijectionTest
+  ✓ AiCore credit bijection reconciliation → it backfills a completed t… 0.43s  
+  ✓ AiCore credit bijection reconciliation → it runs through the ai:rec… 0.34s  
+  ✓ AiCore credit bijection reconciliation → it compensates consume orp… 0.44s  
+
+   PASS  Tests\Feature\AiCore\Lifecycle\AgentRunnerLifecycleTest
+  ✓ AiTaskLifecycle AgentRunner → it rolls back a terminal transition a… 0.41s  
+  ✓ AiTaskLifecycle AgentRunner → it exposes validated automatic output… 0.44s  
+  ✓ AiTaskLifecycle AgentRunner → it exposes prescreen output through t… 0.49s  
+  ✓ AiTaskLifecycle AgentRunner → it returns the same task_id when reru… 0.67s  
+  ✓ AiTaskLifecycle AgentRunner → it records metering fields from the L… 0.45s  
+  ✓ AiTaskLifecycle AgentRunner → it keeps confirmation-path output ava… 0.42s  
+  ✓ AiTaskLifecycle AgentRunner → it stores zero-cost seeded agents wit… 0.40s  
+
+   PASS  Tests\Feature\AiCore\Lifecycle\AiTaskOutboxTest
+  ✓ AiTaskLifecycle outbox → it publishes awaiting_confirmation events…  0.48s  
+  ✓ AiTaskLifecycle outbox → it publishes failed events when a stale ru… 0.55s  
+  ✓ AiTaskLifecycle outbox → it publishes completed events when a run f… 0.57s  
+
+   PASS  Tests\Feature\AiCore\Lifecycle\AiTaskWriteGuardTest
+  ✓ AiTaskLifecycle write guard → it blocks direct query builder status… 0.38s  
+  ✓ AiTaskLifecycle write guard → it blocks direct eloquent status upda… 0.50s  
+
+   PASS  Tests\Feature\Journal\Homework\HomeworkWorkflowTest
+  ✓ it creates a second independent attempt only after the first is ret… 1.16s  
+  ✓ it does not expose a submission from another school                  1.18s  
+  ✓ it returns a reviewed submission with its manual mark in one transa… 0.91s  
+  ✓ it issues one assigned submission per active class recipient and pu… 0.81s  
+  ✓ it uses the explicit degradation behaviour for all AI modes without… 1.07s  
+  ✓ it uses the explicit degradation behaviour for all AI modes without… 0.84s  
+  ✓ it uses the explicit degradation behaviour for all AI modes without… 0.84s  
+  ✓ it rejects a manual return when assignment and submission terms div… 0.88s  
+  ✓ it resolves a missing homework term once and writes it onto the ret… 1.12s  
+  ✓ it issues one assigned submission per active study-group member      0.91s  
+  ✓ it returns a late non-submission atomically with the school-allowed… 0.95s  
+  ✓ it holds an attachment added after a submission is returned          0.93s  
+  ✓ it moves only overdue assigned submissions to late and does so idem… 0.89s  
+  ✓ it accepts a late submission after the deadline and preserves its l… 0.94s  
+  ✓ it rejects an AI-confirmed mark until AiCore can attest a confirmed… 0.91s  
+  ✓ it rolls back the return transition when mark recording fails        1.05s  
+
+   PASS  Tests\Feature\AiCore\HomeworkCheck\HomeworkCheckE2eTest
+  ✓ HomeworkCheck end-to-end → it does not confirm after reject or reje… 1.49s  
+  ✓ HomeworkCheck end-to-end → it keeps ai_tasks.output unchanged when…  1.58s  
+  ✓ HomeworkCheck end-to-end → it rolls back task reject and submission… 1.21s  
+  ✓ HomeworkCheck end-to-end → it rolls back task reject and submission… 1.50s  
+  ✓ HomeworkCheck end-to-end → it rolls back task reject and submission… 1.17s  
+  ✓ HomeworkCheck end-to-end → it creates one ai_confirmed mark and ret… 1.28s  
+  ✓ HomeworkCheck end-to-end → it refuses ai_confirmed marks when the a… 1.39s  
+  ✓ HomeworkCheck end-to-end → it recovers a rejected task left on an a… 1.35s  
+  ✓ HomeworkCheck end-to-end → it respects homework_check_mode degradat… 1.11s  
+  ✓ HomeworkCheck end-to-end → it respects homework_check_mode degradat… 1.30s  
+  ✓ HomeworkCheck end-to-end → it respects homework_check_mode degradat… 1.15s  
+  ✓ HomeworkCheck end-to-end → it rolls back task confirmation when ai_… 1.13s  
+  ✓ HomeworkCheck end-to-end → it returns the same active task on dupli… 1.47s  
+  ✓ HomeworkCheck end-to-end → it rejects AI without creating a mark an… 1.60s  
+  ✓ HomeworkCheck end-to-end → it rejects AI confirmation when assignme… 1.42s  
+  ✓ HomeworkCheck end-to-end → it is safe to reject an already rejected… 1.69s  
+  ✓ HomeworkCheck end-to-end → it cancels an active AI run for a submis… 1.18s  
+
+   PASS  Tests\Feature\AiCore\Invariants\Inv4142ConsumeAndAtomicityTest
+  ✓ AiCoreInvariants inv 41/42 → it inv 42 detector returns zero on a c… 0.45s  
+  ✓ AiCoreInvariants inv 41/42 → it inv 42 detector returns domain rows… 1.02s  
+  ✓ AiCoreInvariants inv 41/42 → it частично: денежное плечо — P9 detec… 0.62s  
+  ✓ AiCoreInvariants inv 41/42 → it частично: денежное плечо — P9 flags… 0.64s  
+
+  Tests:    99 passed (310 assertions)
+  Duration: 77.39s
+  Random Order Seed: 1789844781
+

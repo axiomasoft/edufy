@@ -1,0 +1,30 @@
+docker compose --env-file .env --env-file .env.docker ps
+NAME          IMAGE                    COMMAND                  SERVICE   CREATED        STATUS                  PORTS
+edufy_app     edufy-app                "docker-php-serversi…"   app       10 hours ago   Up 10 hours (healthy)   8443/tcp, 9000/tcp, 0.0.0.0:8087->8080/tcp, [::]:8087->8080/tcp
+edufy_pgsql   pgvector/pgvector:pg16   "docker-entrypoint.s…"   pgsql     10 hours ago   Up 10 hours (healthy)   127.0.0.1:5440->5432/tcp
+edufy_redis   redis:7-alpine           "docker-entrypoint.s…"   redis     10 hours ago   Up 10 hours (healthy)   127.0.0.1:6385->6379/tcp
+docker compose --env-file .env --env-file .env.docker exec app php -r "new PDO('pgsql:host=pgsql;port=5432;dbname='.getenv('DB_DATABASE').'_test', getenv('DB_USERNAME'), getenv('DB_PASSWORD')); echo 'DB_OK'.PHP_EOL;"
+DB_OK
+docker compose --env-file .env --env-file .env.docker exec app php scripts/run-test-artisan.php migrate --pretend --path=Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php --path=Modules/Platform/database/migrations/2026_09_13_010050_create_domain_event_inbox_table.php
+
+   INFO  Running migrations.
+
+  2026_09_13_010040_create_domain_event_outbox_table .........................
+  ⇂ create table "domain_event_outbox" ("id" uuid not null, "name" varchar(80) not null, "schema_version" smallint not null default '1', "owner_module" varchar(20) not null, "school_id" uuid null, "actor_type" varchar(10) not null, "actor_id" uuid null, "payload" jsonb not null, "occurred_at" timestamp(0) with time zone not null, "status" varchar(10) not null default 'pending', "attempts" smallint not null default '0', "next_attempt_at" timestamp(0) with time zone not null, "claimed_at" timestamp(0) with time zone null, "claimed_by" varchar(60) null, "last_error" text null, "delivered_at" timestamp(0) with time zone null, "acknowledged_at" timestamp(0) with time zone null, "created_at" timestamp(0) with time zone null, "updated_at" timestamp(0) with time zone null)
+  ⇂ alter table "domain_event_outbox" add primary key ("id")
+  ⇂ create index "domain_event_outbox_school_id_index" on "domain_event_outbox" ("school_id")
+  ⇂ ALTER TABLE domain_event_outbox ADD CONSTRAINT domain_event_outbox_status_chk CHECK (status IN ('pending','delivering','delivered','dead'))
+  ⇂ ALTER TABLE domain_event_outbox ADD CONSTRAINT domain_event_outbox_actor_type_chk CHECK (actor_type IN ('user','system','agent'))
+  ⇂ ALTER TABLE domain_event_outbox ADD CONSTRAINT domain_event_outbox_actor_sync CHECK ((actor_type = 'system') = (actor_id IS NULL))
+  ⇂ ALTER TABLE domain_event_outbox ADD CONSTRAINT domain_event_outbox_delivered_sync CHECK ((status = 'delivered') = (delivered_at IS NOT NULL))
+  ⇂ ALTER TABLE domain_event_outbox ADD CONSTRAINT domain_event_outbox_version_chk CHECK (schema_version >= 1)
+  ⇂ ALTER TABLE domain_event_outbox ADD CONSTRAINT domain_event_outbox_attempts_chk CHECK (attempts >= 0)
+  ⇂ CREATE INDEX domain_event_outbox_due_idx ON domain_event_outbox (next_attempt_at, id) WHERE status = 'pending'
+  ⇂ CREATE INDEX domain_event_outbox_dead_idx ON domain_event_outbox (created_at) WHERE status = 'dead' AND acknowledged_at IS NULL
+  ⇂ CREATE INDEX domain_event_outbox_name_idx ON domain_event_outbox (name, created_at)
+  ⇂ CREATE INDEX domain_event_outbox_stale_idx ON domain_event_outbox (claimed_at, id) WHERE status = 'delivering'
+  2026_09_13_010050_create_domain_event_inbox_table ..........................
+  ⇂ create table "domain_event_inbox" ("id" uuid not null, "event_id" uuid not null, "consumer_key" varchar(80) not null, "processed_at" timestamp(0) with time zone not null default CURRENT_TIMESTAMP, "created_at" timestamp(0) with time zone not null default CURRENT_TIMESTAMP)
+  ⇂ alter table "domain_event_inbox" add constraint "domain_event_inbox_claim_uniq" unique ("event_id", "consumer_key")
+  ⇂ alter table "domain_event_inbox" add primary key ("id")
+  ⇂ create index "domain_event_inbox_gc_idx" on "domain_event_inbox" ("processed_at")

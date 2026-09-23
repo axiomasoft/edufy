@@ -1,0 +1,16 @@
+docker compose --env-file .env --env-file .env.docker ps
+NAME          IMAGE                    COMMAND                  SERVICE   CREATED        STATUS                  PORTS
+edufy_app     edufy-app                "docker-php-serversi…"   app       43 hours ago   Up 43 hours (healthy)   8443/tcp, 9000/tcp, 0.0.0.0:8087->8080/tcp, [::]:8087->8080/tcp
+edufy_pgsql   pgvector/pgvector:pg16   "docker-entrypoint.s…"   pgsql     43 hours ago   Up 43 hours (healthy)   127.0.0.1:5440->5432/tcp
+edufy_redis   redis:7-alpine           "docker-entrypoint.s…"   redis     43 hours ago   Up 43 hours (healthy)   127.0.0.1:6385->6379/tcp
+docker compose --env-file .env --env-file .env.docker exec app php -r "new PDO('pgsql:host=pgsql;port=5432;dbname='.getenv('DB_DATABASE').'_test', getenv('DB_USERNAME'), getenv('DB_PASSWORD')); echo 'DB_OK'.PHP_EOL;"
+DB_OK
+docker compose --env-file .env --env-file .env.docker exec app php scripts/run-test-artisan.php migrate:rollback --step=5 --path=Modules/Contingent/database/migrations
+
+   INFO  Rolling back migrations.
+
+  2026_09_14_120000_create_erasure_requests_table ........ Migration not found
+  2026_09_14_060103_add_school_id_and_open_episode_unique_to_idt_enrollment_leaves  5.94ms DONE
+  2026_09_14_060102_create_idt_staff_verifications_table ......... 1.56ms DONE
+  2026_09_14_060101_create_org_class_transfers_table ............. 1.50ms DONE
+  2026_09_14_060100_create_idt_student_expulsions_table .......... 1.36ms DONE

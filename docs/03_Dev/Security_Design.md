@@ -10,6 +10,8 @@ tags:
 created: 2026-06-10
 ---
 
+> Производная проекция канона (снимок 2026-07-08). Нормативный источник — docs/03_Dev/design/04_ACCESS_MODEL.md.
+
 # 🛡️ Security Design — Edufy
 
 > [!info] Связанные документы

@@ -1,0 +1,1 @@
+{"guard_hit":true,"output":{"answer":"```php\nfunction solve(array $items): int\n{\n    $sum = 0;\n    foreach ($items as $item) {\n        $sum += $item;\n    }\n    return $sum;\n}\n```"}}

@@ -1,0 +1,118 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Marketplace\Domain\Lifecycle;
+
+use Carbon\CarbonImmutable;
+use Identity\Domain\Models\User;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Marketplace\Domain\Market\Models\MktPurchase;
+use Platform\Contracts\DataLifecycleRegistry;
+use Platform\Contracts\ErasureHandler;
+use Platform\Contracts\ErasureReport;
+use Platform\Contracts\RetentionPolicy;
+use Platform\Contracts\RetentionResult;
+
+final class PurchaseLifecycleHandler
+{
+    public const RETENTION_BASIS = 'P0.13 pending: marketplace purchase facts; financial ledger rows retained separately (inv. 99).';
+
+    public static function register(DataLifecycleRegistry $registry): void
+    {
+        $registry->register(model: MktPurchase::class, policy: PurchaseRetentionPolicy::class);
+        $registry->registerErasure(
+            contour: 'mkt_purchases',
+            handler: PurchaseErasureHandler::class,
+            models: [MktPurchase::class],
+            retentionBasis: self::RETENTION_BASIS,
+        );
+    }
+}
+
+final readonly class PurchaseRetentionPolicy implements RetentionPolicy
+{
+    public function model(): string
+    {
+        return MktPurchase::class;
+    }
+
+    public function mechanism(): string
+    {
+        return 'retain';
+    }
+
+    public function settingKey(): string
+    {
+        return '';
+    }
+
+    public function guards(): array
+    {
+        return [PurchaseLifecycleHandler::RETENTION_BASIS];
+    }
+
+    public function purge(CarbonImmutable $at): RetentionResult
+    {
+        return new RetentionResult;
+    }
+}
+
+final readonly class PurchaseErasureHandler implements ErasureHandler
+{
+    public function erase(string $subjectUserId, ?float $deadline = null): ErasureReport
+    {
+        $asStudent = MktPurchase::query()->where('student_id', $subjectUserId)->count();
+        $asBuyer = MktPurchase::query()->where('buyer_id', $subjectUserId)->count();
+        if ($asStudent === 0 && $asBuyer === 0) {
+            return new ErasureReport(action: 'anonymize', counts: [
+                'purchases_student_anonymized' => 0,
+                'purchases_buyer_anonymized' => 0,
+            ]);
+        }
+
+        $tombstoneId = $this->tombstoneId(subjectUserId: $subjectUserId);
+        $this->ensureTombstone(tombstoneId: $tombstoneId);
+
+        $students = MktPurchase::query()
+            ->where('student_id', $subjectUserId)
+            ->update(['student_id' => $tombstoneId]);
+        $buyers = MktPurchase::query()
+            ->where('buyer_id', $subjectUserId)
+            ->update(['buyer_id' => $tombstoneId]);
+
+        return new ErasureReport(
+            action: 'anonymize',
+            counts: [
+                'purchases_student_anonymized' => $students,
+                'purchases_buyer_anonymized' => $buyers,
+            ],
+        );
+    }
+
+    private function tombstoneId(string $subjectUserId): string
+    {
+        $hash = md5('mkt-purchase-erasure:'.$subjectUserId);
+
+        return substr($hash, 0, 8).'-'.substr($hash, 8, 4).'-4'.substr($hash, 13, 3)
+            .'-8'.substr($hash, 17, 3).'-'.substr($hash, 20, 12);
+    }
+
+    private function ensureTombstone(string $tombstoneId): void
+    {
+        if (User::withTrashed()->whereKey($tombstoneId)->exists()) {
+            return;
+        }
+
+        User::query()->forceCreate([
+            'id' => $tombstoneId,
+            'name' => '',
+            'email' => 'erased+'.$tombstoneId.'@invalid.example',
+            'password' => Hash::make(Str::random(40)),
+            'is_platform_admin' => false,
+            'locale' => 'en',
+            'deleted_at' => now(),
+        ]);
+    }
+}

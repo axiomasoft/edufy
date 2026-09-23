@@ -1,0 +1,22 @@
+{
+  "P2.1": {
+    "pre_mutation": "allow",
+    "pre_final": "allow",
+    "reason": "required standalone write-site line; prior product/terminal events preserved"
+  },
+  "P2.2": {
+    "pre_mutation": "allow",
+    "pre_final": "allow",
+    "reason": "required standalone write-site line; prior product/terminal events preserved"
+  },
+  "P2.3": {
+    "pre_mutation": "allow",
+    "pre_final": "allow",
+    "reason": "required standalone write-site line; prior product/terminal events preserved"
+  },
+  "P2.4": {
+    "pre_mutation": "allow",
+    "pre_final": "allow",
+    "reason": "required standalone write-site line; prior product/terminal events preserved"
+  }
+}

@@ -1,0 +1,62 @@
+
+   PASS  Tests\Feature\Billing\Invariants\WebhookIdempotencyTest
+  ✓ BillingInvariants webhook idempotency D110 → it keeps a single purc… 5.92s  
+  ✓ BillingInvariants webhook idempotency D110 → it detector returns ze… 0.34s  
+  ✓ BillingInvariants webhook idempotency D110 → it accepts duplicate w… 0.36s  
+
+   PASS  Tests\Feature\Billing\Payments\PaymentsTest
+  ✓ BillingPayments overdue gate → it blocks new ai runs when overdue p… 0.36s  
+  ✓ BillingPayments invoice FSM → it marks overdue invoices via sweep j… 0.42s  
+  ✓ BillingPayments auto-topup → it creates only one payment when a pen… 0.41s  
+  ✓ BillingPayments manual path → it completes manual purchase end-to-e… 0.41s  
+  ✓ BillingPayments invoice FSM → it creates purchase on issued when po… 0.42s  
+  ✓ BillingPayments invoice FSM → it creates purchase on paid when post… 0.40s  
+  ✓ BillingPayments invoice FSM → it assigns unique invoice numbers for… 0.88s  
+  ✓ BillingPayments manual path → it completes a prepaid purchase when…  0.41s  
+  ✓ BillingPayments invoice FSM → it creates a compensating adjustment…  0.45s  
+  ✓ BillingPayments refund atomicity → it rolls back payment refund tra… 0.40s  
+  ✓ BillingPayments auto-topup → it does not run when platform auto_top… 0.39s  
+
+   PASS  Tests\Feature\Billing\Webhooks\WebhooksTest
+  ✓ BillingWebhooks F03 atomicity and recovery → it does not requeue a…  0.38s  
+  ✓ BillingWebhooks F03 atomicity and recovery → it rolls back the fina… 0.37s  
+  ✓ BillingWebhooks F03 atomicity and recovery → it rolls back the fina… 0.40s  
+  ✓ BillingWebhooks inbox → it rejects webhook intake when payment driv… 0.35s  
+  ✓ BillingWebhooks F03 atomicity and recovery → it rolls back the fina… 0.41s  
+  ✓ BillingWebhooks F03 atomicity and recovery → it retries an early we… 0.39s  
+  ✓ BillingWebhooks F03 atomicity and recovery → it rolls back the fina… 0.47s  
+  ✓ BillingWebhooks F03 atomicity and recovery → it promotes exhausted…  0.36s  
+  ✓ BillingWebhooks F03 atomicity and recovery → it recovers a succeede… 0.40s  
+  ✓ BillingWebhooks receive action → it returns duplicate=true for repe… 0.31s  
+  ✓ BillingWebhooks inbox → it accepts duplicate webhook delivery once…  0.36s  
+
+   PASS  Tests\Feature\Billing\Invariants\RefundEntryRuleTest
+  ✓ BillingInvariants refund rule D111 → it rolls back payment refund t… 0.50s  
+  ✓ BillingInvariants refund rule D111 → it detector returns zero on a…  0.37s  
+  ✓ BillingInvariants refund rule D111 → it detector returns refunded p… 0.33s  
+  ✓ BillingInvariants refund rule D111 → it refunds once through the we… 0.40s  
+
+   PASS  Tests\Feature\Billing\Schema\BillingSchemaTest
+  ✓ it rejects ledger rows with invalid entry types through the CHECK d… 0.03s  
+  ✓ it registers exactly seven new Inv07 allowlist rows for billing car… 0.04s  
+  ✓ it seeds billing settings keys idempotently and resolves them throu… 0.77s  
+  ✓ it generates invoice numbers from the PostgreSQL sequence            0.02s  
+  ✓ it rolls back and reapplies the Billing migration path               0.19s  
+  ✓ it marks all seven billing roots for the explicit platform visibili… 0.02s  
+  ✓ it creates the seven billing wave tables with their database constr… 0.03s  
+  ✓ it rejects duplicate consume references through the partial unique…  0.06s  
+  ✓ it rejects duplicate plan_grant rows for the same account period ke… 0.02s  
+  ✓ it rejects duplicate payment provider external ids through the part… 0.02s  
+  ✓ it accepts retryable webhook status and retry columns on the inbox   0.03s  
+  ✓ it rejects a second entitlement for the same account feature code    0.02s  
+  ✓ it adds both deferred credit foreign keys on ai_tasks without casca… 0.02s  
+  ✓ it rejects duplicate payment webhook deliveries through the unique…  0.02s  
+  ✓ it rejects non-RUB invoice currency through the CHECK domain         0.02s  
+
+   PASS  Tests\Feature\Billing\Webhooks\WebhookConcurrencyTest
+  ✓ two workers process one purchase for the same webhook                7.17s  
+
+  Tests:    45 passed (213 assertions)
+  Duration: 25.91s
+  Random Order Seed: 1789842898
+

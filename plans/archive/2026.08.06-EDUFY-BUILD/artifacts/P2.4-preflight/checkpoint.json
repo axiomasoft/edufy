@@ -1,0 +1,30 @@
+{
+  "plan_id": "2026.08.06-EDUFY-BUILD",
+  "item_id": "P2.4",
+  "lifecycle": "closed-green",
+  "started": true,
+  "continuity": {
+    "outcome": "continue-root",
+    "reason": "same-run-continuation",
+    "evidence": [
+      "repair:exact-api-green"
+    ],
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "route": {
+    "model_class": "frontier",
+    "effort": "high",
+    "source": "provider-thread-state",
+    "ts": "2026-09-13T07:48:50Z",
+    "model": "gpt-5.6-sol",
+    "thread_id": "01a099bc-8a03-76b3-b834-fa5ad3a7fe32",
+    "source_version": "codex-turn-context-v1",
+    "cwd": "/home/vostrikov/projects/edufy",
+    "invocation": "$ task:plan-run 2026.08.06-EDUFY-BUILD P2.4"
+  },
+  "repair_digest": "730ebeaa549bd8bd726fbf045b61e23d21a37ab197b4e4d07b027531e07b6d79",
+  "continuation": "task:plan-run 2026.08.06-EDUFY-BUILD P2.5",
+  "run_id": "ac9c52c53f2e9471e3719517589c1dee1bcdfc63d9130c73a4a4057dd830580a",
+  "resolved_by": "artifacts/P2.4-validation/repair.json"
+}

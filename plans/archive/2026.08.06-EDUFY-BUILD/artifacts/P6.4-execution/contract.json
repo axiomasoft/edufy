@@ -1,0 +1,319 @@
+{
+  "schema_version": "task-contract/v1",
+  "contract_id": "2026.08.06-edufy-build-p6-4",
+  "version": {
+    "revision": 1,
+    "content_hash": "5fda0e03ed9dbed311a41fb2422df1e1b014aa2b5a45fd1412faa73ae2b633dc",
+    "supersedes": null
+  },
+  "goal": {
+    "outcome": "Реализовать перевод между школами (6 состояний, 9 рёбер, включая ветки внешнего донора\nи ухода вовне) с легальным переходным двойным членством и самым нагруженным Action'ом фазы\n(`transfer.complete`), а также маршрутизирующий процесс переезда FSM-07 — одним ребром\n`relocation.classify` через `AuditPort`, без собственного носителя.",
+    "non_goals": [
+      "фундамент и write-путь (**P6.1**)",
+      "FSM-04/FSM-05 (P6.3)",
+      "FSM-08/09/10 (P6.5)",
+      "реестр приказов (P6.2 — здесь реквизит пишется в форме, которую вернул P6.2)",
+      "фактическое закрытие\nсекций, soc-членств и создание digest-строки контекста B (**P7/P10** — публикуется событие, D65)",
+      "переформулировка инв. 91 (**P0.11/F-75** — item читает вердикт, тест ставит P6.7)",
+      "политика\nприватности «что видит приёмник до завершения перевода» (DP-12 §6 п. 2 — открытый вопрос канона,\nадресат P0.12/P10)",
+      "гос-снапшоты движения (P13)",
+      "инвариант-тесты (P6.7)."
+    ]
+  },
+  "must": [
+    {
+      "id": "M1",
+      "requirement": "(1) **FSM-02**: девять рёбер `initiate`/`submit`/`submit_external_donor`/\n`donor_release`/`donor_release_outbound`/`accept`/`reject`/`complete`/`cancel` с Guard/Policy/Action\nдословно по §4 спеки",
+      "source_ref": "phases/P6.md:20"
+    },
+    {
+      "id": "M2",
+      "requirement": "координатор `idt_student_transfers` (создан P2.2) как единственный носитель\nсостояния процесса (инв. 95 — членств не порождает)",
+      "source_ref": "phases/P6.md:20"
+    },
+    {
+      "id": "M3",
+      "requirement": "(2) Action `accept`: open приёмной школьной\nстроки через `EnrollmentService` (`entry_basis=transfer_in`, согласованная дата), запись\n`to_enrollment_id`, **легальное двойное членство** до `complete`",
+      "source_ref": "phases/P6.md:20"
+    },
+    {
+      "id": "M4",
+      "requirement": "(3) Action `complete`: close\nдонорской школьной строки (`status=left`, `exit_basis=transfer`, `exit_order_ref`, `left_at`,\n`is_active=false`), close донорских класс-строк (`left_reason=school_transfer`), закрытие открытого\nэпизода отпуска донорской строки (требование FSM-08 §7 №1), `completed_at`",
+      "source_ref": "phases/P6.md:20"
+    },
+    {
+      "id": "M5",
+      "requirement": "**события** для\nшкольных секций (P7), soc-членств и digest-строки контекста B (P10)",
+      "source_ref": "phases/P6.md:20"
+    },
+    {
+      "id": "M6",
+      "requirement": "всё остальное матрицы §2.3 —\nбездействие по правилу (инв. 94)",
+      "source_ref": "phases/P6.md:20"
+    },
+    {
+      "id": "M7",
+      "requirement": "(4) Guard `complete` по инв. 95: `completed` невозможен без\nоткрытой приёмной строки — при пустом `to_enrollment_id` донорские членства остаются НЕ закрытыми\n(AC-3)",
+      "source_ref": "phases/P6.md:20"
+    },
+    {
+      "id": "M8",
+      "requirement": "(5) ветки внешних сторон: `submit_external_donor` (`from_school_id IS NULL`) и\n`donor_release_outbound` (`to_school_id IS NULL`)",
+      "source_ref": "phases/P6.md:20"
+    },
+    {
+      "id": "M9",
+      "requirement": "(6) `transfer.cancel` после открытия приёмной\nстроки — close её шагом отмены (`exit_basis=other`, edge-case 7)",
+      "source_ref": "phases/P6.md:20"
+    },
+    {
+      "id": "M10",
+      "requirement": "(7) **FSM-07 (D73)**: единственное\nребро `relocation.classify` пишет факт и выбранный маршрут через `Platform\\Contracts\\AuditPort`\n(`category=enrollment`), дальнейший шаг (`transfer.initiate` либо `form.change`) инициируется\nотдельно",
+      "source_ref": "phases/P6.md:20"
+    },
+    {
+      "id": "M11",
+      "requirement": "собственная таблица и intake-сущность **не заводятся**",
+      "source_ref": "phases/P6.md:20"
+    },
+    {
+      "id": "M12",
+      "requirement": "(8) уведомления\n`category=enrollment` строками реестра маршрутизации (D77)",
+      "source_ref": "phases/P6.md:20"
+    },
+    {
+      "id": "M13",
+      "requirement": "(9) AC обеих спек (5 + 5), включая\nAC-4 multi-school («членство B не изменилось ни одним полем») и AC-3 отказа Guard'а.",
+      "source_ref": "phases/P6.md:20"
+    }
+  ],
+  "never": [
+    {
+      "id": "N1",
+      "prohibition": "фундамент и write-путь (**P6.1**)",
+      "source_ref": "phases/P6.md:40"
+    },
+    {
+      "id": "N2",
+      "prohibition": "FSM-04/FSM-05 (P6.3)",
+      "source_ref": "phases/P6.md:40"
+    },
+    {
+      "id": "N3",
+      "prohibition": "FSM-08/09/10 (P6.5)",
+      "source_ref": "phases/P6.md:40"
+    },
+    {
+      "id": "N4",
+      "prohibition": "реестр приказов (P6.2 — здесь реквизит пишется в форме, которую вернул P6.2)",
+      "source_ref": "phases/P6.md:40"
+    },
+    {
+      "id": "N5",
+      "prohibition": "фактическое закрытие\nсекций, soc-членств и создание digest-строки контекста B (**P7/P10** — публикуется событие, D65)",
+      "source_ref": "phases/P6.md:40"
+    },
+    {
+      "id": "N6",
+      "prohibition": "переформулировка инв. 91 (**P0.11/F-75** — item читает вердикт, тест ставит P6.7)",
+      "source_ref": "phases/P6.md:40"
+    },
+    {
+      "id": "N7",
+      "prohibition": "политика\nприватности «что видит приёмник до завершения перевода» (DP-12 §6 п. 2 — открытый вопрос канона,\nадресат P0.12/P10)",
+      "source_ref": "phases/P6.md:40"
+    },
+    {
+      "id": "N8",
+      "prohibition": "гос-снапшоты движения (P13)",
+      "source_ref": "phases/P6.md:40"
+    },
+    {
+      "id": "N9",
+      "prohibition": "инвариант-тесты (P6.7).",
+      "source_ref": "phases/P6.md:40"
+    }
+  ],
+  "done": {
+    "public_acceptance": [
+      {
+        "id": "A1",
+        "predicate": "машина `transfer` (9 рёбер) с легальным переходным двойным членством и полным\nAction'ом `complete`, маршрутизатор `relocation` без собственного носителя, доменные события\nперевода с payload'ом по матрице судеб, строки маршрутизации, 10 AC с честной пометкой недоказуемых\nдо P7/P10. **Переиспользовано:** топология, Guard, Policy, Action и текст `complete` — FSM-02\nдословно; матрица судеб — DP-12 §2.3; отказ от структуры переезда — FSM-07 §7 + DP-12 §3;\nwrite-путь и события — P6.1; `AuditPort` — P1.4. **Действительно ново:** контракт-тест схемы\npayload'а события против матрицы §2.3, явная фиксация границы доказуемости AC до фаз P7/P10.",
+        "scope": "public",
+        "check": "`make test-preflight`; `make test ARGS=\"--testsuite=Feature --filter=Transfer\"` —\nзелёный, поимённо: (1) happy-path A→B: после `accept` у ученика ДВЕ активные школьные строки (это\nожидаемо и зафиксировано тестом), после `complete` — донорская `left`+`is_active=false`, приёмная\nактивна, координатор `completed`; (2) AC-3: `complete` при пустом `to_enrollment_id` отклонён, ни\nодно донорское членство не закрыто; (3) AC-2: Policy отклоняет `accept` от админа донора;\n(4) AC-4 multi-school: членство третьей школы не изменилось ни одним полем; (5) AC-5: отказ\nприёмника → `cancelled`, `resolution_note` записана; (6) `cancel` после открытия приёмной строки\nзакрывает её `exit_basis=other`; (7) открытый эпизод отпуска донорской строки закрыт Action'ом\n`complete`; (8) события опубликованы с payload'ом, достаточным для матрицы §2.3 (проверяется\nконтракт-тестом схемы события); (9) `grep -rn \"Clubs\\\\\\\\|Social\\\\\\\\|Analytics\" Modules/Contingent/src | wc -l` → `0`;\n(10) FSM-07: `relocation.classify` пишет запись аудита с выбранным маршрутом, собственной таблицы\nнет (`grep -rln \"relocation\" Modules --include=\"*_table.php\" | wc -l` → `0`);\n`bash scripts/check-carry-forward.sh` — GREEN.",
+        "evidence_ref": "E8"
+      }
+    ]
+  },
+  "authority": {
+    "class": "routine",
+    "granted": true,
+    "granted_by": "phases/P6/P6.4.md:P6.4",
+    "auto_allowed": [
+      "write the item's declared Files",
+      "run the item's Validation",
+      "close the item with the two-commit topology"
+    ],
+    "stop_boundaries": [
+      "tag/push/release",
+      "fleet rollout",
+      "consumer repositories",
+      "FOREMAN outward parts"
+    ],
+    "loop_budget": {
+      "audit_rounds_max": 2,
+      "same_finding_max": 2
+    },
+    "observed_rounds": 0,
+    "audit_cap_remediation": false
+  },
+  "next": {
+    "form": "exec-items",
+    "carrier": "task:plan-exec 2026.08.06-EDUFY-BUILD P6.4",
+    "context": "continue-root",
+    "origin": "approved-goal",
+    "changed_by": null
+  },
+  "route": {
+    "required": {
+      "model_class": "frontier",
+      "effort": "high"
+    },
+    "actual": {
+      "model_class": "frontier",
+      "effort": "high"
+    },
+    "capabilities": []
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "path": "research/09-p6-transitions-and-coordinators.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E2",
+      "path": "research/09-p6-transitions-and-coordinators.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E3",
+      "path": "findings/P6-canon-w5-transitions-recon.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E4",
+      "path": "docs/03_Dev/design/processes/FSM-02_school-transfer.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E5",
+      "path": "docs/03_Dev/design/processes/FSM-07_city-relocation.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E6",
+      "path": "docs/03_Dev/design/domains/DP-12_transitions-data.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E7",
+      "path": "phases/P6/P6.1.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E8",
+      "path": "`make test-preflight`; `make test ARGS=\"--testsuite=Feature --filter=Transfer\"` —\nзелёный, поимённо: (1) happy-path A→B: после `accept` у ученика ДВЕ активные школьные строки (это\nожидаемо и зафиксировано тестом), после `complete` — донорская `left`+`is_active=false`, приёмная\nактивна, координатор `completed`; (2) AC-3: `complete` при пустом `to_enrollment_id` отклонён, ни\nодно донорское членство не закрыто; (3) AC-2: Policy отклоняет `accept` от админа донора;\n(4) AC-4 multi-school: членство третьей школы не изменилось ни одним полем; (5) AC-5: отказ\nприёмника → `cancelled`, `resolution_note` записана; (6) `cancel` после открытия приёмной строки\nзакрывает её `exit_basis=other`; (7) открытый эпизод отпуска донорской строки закрыт Action'ом\n`complete`; (8) события опубликованы с payload'ом, достаточным для матрицы §2.3 (проверяется\nконтракт-тестом схемы события); (9) `grep -rn \"Clubs\\\\\\\\|Social\\\\\\\\|Analytics\" Modules/Contingent/src | wc -l` → `0`;\n(10) FSM-07: `relocation.classify` пишет запись аудита с выбранным маршрутом, собственной таблицы\nнет (`grep -rln \"relocation\" Modules --include=\"*_table.php\" | wc -l` → `0`);\n`bash scripts/check-carry-forward.sh` — GREEN.",
+      "proof_class": "cross-checked",
+      "algorithm": "shell-command"
+    }
+  ],
+  "portability": {
+    "tier": "committed-bundle",
+    "execution_inputs": [
+      {
+        "path": "research/09-p6-transitions-and-coordinators.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "research/09-p6-transitions-and-coordinators.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "findings/P6-canon-w5-transitions-recon.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "docs/03_Dev/design/processes/FSM-02_school-transfer.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "docs/03_Dev/design/processes/FSM-07_city-relocation.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "docs/03_Dev/design/domains/DP-12_transitions-data.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "phases/P6/P6.1.md",
+        "kind": "committed",
+        "producer": null
+      }
+    ],
+    "provenance_only": [],
+    "privacy": {
+      "minimized": true,
+      "excluded_classes": []
+    },
+    "semantic_carrier": "task:plan-exec",
+    "provider_renderers": {
+      "claude": "/task:plan-exec 2026.08.06-EDUFY-BUILD P6.4",
+      "codex": "$ task:plan-exec 2026.08.06-EDUFY-BUILD P6.4"
+    }
+  },
+  "conflicts": [],
+  "slice": {
+    "subagent_keys": [
+      "goal",
+      "must",
+      "never",
+      "done",
+      "authority",
+      "next",
+      "route",
+      "version"
+    ],
+    "root_only_keys": [
+      "evidence",
+      "portability",
+      "conflicts"
+    ]
+  },
+  "cold_start": {
+    "plan_id": "2026.08.06-EDUFY-BUILD",
+    "item_id": "P6.4",
+    "reads": [
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7"
+    ],
+    "carrier": "task:plan-exec 2026.08.06-EDUFY-BUILD P6.4"
+  }
+}

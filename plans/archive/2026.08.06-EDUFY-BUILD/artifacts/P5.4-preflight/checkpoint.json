@@ -1,0 +1,12 @@
+{
+  "schema_version": "owner-wait-checkpoint/v1",
+  "plan_id": "2026.08.06-EDUFY-BUILD",
+  "item_id": "P5.4",
+  "run_id": "b5f9ea787321ca9e563cb198e3f61e1a4972ceccbb04be4d3279cfa8a06f3ff0",
+  "attempt": 1,
+  "context": "waiting-owner",
+  "decision_required": "Конечный дефолт privacy.att_retention_days с целью обработки; механизм пола с 0 до нового вердикта разрешён D59.",
+  "continuation": "$ task:plan-run 2026.08.06-EDUFY-BUILD P5.4",
+  "runnable_after": "Вердикт владельца материализован append-only в decisions/ и входах P5.4.",
+  "product_writes": false
+}

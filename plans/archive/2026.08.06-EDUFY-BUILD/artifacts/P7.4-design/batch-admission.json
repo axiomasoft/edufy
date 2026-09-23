@@ -1,0 +1,24 @@
+{
+  "verdict": "ALLOW",
+  "batch": {
+    "batch_id": "solo",
+    "items": [
+      "P7.4"
+    ],
+    "route": {
+      "model_class": "implementation",
+      "effort": "high"
+    },
+    "exec": "manual",
+    "review": "full",
+    "routing_digest": "68c72c34e99772364e54915f5cd64667bcb88c10d41529036aaa032fff2769ee",
+    "spec_digest": "4a5e4efd8701f36c99fb529ab1db02321e42398496cee3ca53a7ba76ad0ac416",
+    "recommended": false
+  },
+  "requested": [
+    "P7.4"
+  ],
+  "canonical": [
+    "P7.4"
+  ]
+}

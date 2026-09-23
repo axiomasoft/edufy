@@ -38,6 +38,12 @@ return [
             'report' => false,
         ],
 
+        'testing' => [
+            'driver' => 'local',
+            'root' => storage_path('framework/testing'),
+            'throw' => true,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

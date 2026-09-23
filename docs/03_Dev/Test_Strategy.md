@@ -94,7 +94,17 @@ Unit + integration + evals_l1 — обязательны до merge. E2E — pos
 
 30–40% времени фичи — на тесты; для consent/crisis/биллинга — 50%+. PR без тестов на domain-логику не ревьюится.
 
-## 9. Open questions
+## 9. Запуск PHP-тестов
+
+Используйте только контейнер `app` и базу `edufy_test`.
+
+1. `make test-preflight` — контейнеры подняты, база отвечает.
+2. `make test` — `docker compose exec -T app php scripts/test-artisan.php`.
+3. DDL и `migrate:status` — `make test-artisan`, то есть `docker compose exec -T app php scripts/run-test-artisan.php`.
+
+Suite `Feature` в `phpunit.xml` включает `tests/Feature` и каждый каталог `Modules/*/tests` один раз. `Modules/Identity/tests/Feature` входит этим путём один раз. Стек — Pest поверх PHPUnit. PHPStan — `vendor/bin/phpstan` в том же контейнере. Версию PHP подтверждать `docker compose exec -T app php -v` и `composer check-platform-reqs`. CI этим разделом не задаётся.
 
 - Нагрузочный тест WS (100 одновременных сессий) — инструмент (k6 ws?) и стенд — спланировать до B2B-пилота
 - Браузерная матрица Edge AI (Chrome/Firefox/Edge/Safari 15+) — ручной прогон перед релизом или BrowserStack-бюджет
+
+## 10. Open questions

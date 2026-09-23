@@ -1,0 +1,9 @@
+{
+  "surface": "in-memory candidate only; product map unchanged by design",
+  "existing_edge": false,
+  "proposed_edge": "Clubs -> Journal",
+  "modules": 21,
+  "topological": true,
+  "reverse_edge_added": false,
+  "extra_import_edges_added": false
+}

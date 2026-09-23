@@ -1,0 +1,88 @@
+{
+  "schema_version": "evidence-graph/v1",
+  "item_id": "P6.1",
+  "product_paths": [
+    "enrollment",
+    "idt_student_transfers",
+    "moderation",
+    "schedule"
+  ],
+  "digest_inputs": [
+    "docs/03_Dev/Database_Schema (Edufy).md",
+    "plans/2026.08.06-EDUFY-BUILD/findings/P6-canon-w5-transitions-recon.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P0/P0.10.state.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P0/P0.6.state.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P0/P0.9.state.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P1/P1.4.state.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P1/P1.5.state.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P1/P1.6.state.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P2/P2.2.state.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P2/P2.5.state.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.2.state.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.3.state.md",
+    "plans/2026.08.06-EDUFY-BUILD/research/09-p6-transitions-and-coordinators.md"
+  ],
+  "collisions": [],
+  "nodes": [
+    {
+      "id": "spec",
+      "kind": "item-spec",
+      "path": "phases/P6/P6.1.md",
+      "sha256": "74529f5640a41024dd5a6f0e5d4d686b482f5853fc6056e3f955c81297dce304"
+    },
+    {
+      "id": "bundle",
+      "kind": "bundle",
+      "sha256": "334716b1d58a2fb3f129ec2c2d5ce216a4d028bb8fd45595453a471d3ff58578",
+      "declaration_sha256": "21e9997a70043205cea5f96ae3c04c06153c6d8696d863966e011f0dc45eb4cf"
+    },
+    {
+      "id": "product",
+      "kind": "declared-files",
+      "anchor": {
+        "paths": [
+          {
+            "path": "enrollment",
+            "state": "missing"
+          },
+          {
+            "path": "idt_student_transfers",
+            "state": "missing"
+          },
+          {
+            "path": "moderation",
+            "state": "missing"
+          },
+          {
+            "path": "schedule",
+            "state": "missing"
+          }
+        ],
+        "sha256": "8ff0006980540caba1d4477983d5c2ab00080059968f0b575573e91cf3e1a716"
+      }
+    },
+    {
+      "id": "closure",
+      "kind": "closure-projections",
+      "paths": []
+    }
+  ],
+  "edges": [
+    {
+      "from": "spec",
+      "to": "product",
+      "kind": "precedes"
+    },
+    {
+      "from": "bundle",
+      "to": "product",
+      "kind": "digest-input"
+    },
+    {
+      "from": "product",
+      "to": "closure",
+      "kind": "byte-identity"
+    }
+  ],
+  "sha256": "e0eb7fab5fe2b714a471c5cc74cb2911c45a00d30408ad75287a65246fc443ab"
+}

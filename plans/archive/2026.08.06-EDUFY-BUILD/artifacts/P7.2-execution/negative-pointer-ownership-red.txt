@@ -1,0 +1,36 @@
+docker compose --env-file .env --env-file .env.docker ps
+NAME          IMAGE                    COMMAND                  SERVICE   CREATED      STATUS                PORTS
+edufy_app     edufy-app                "docker-php-serversi…"   app       2 days ago   Up 2 days (healthy)   8443/tcp, 9000/tcp, 0.0.0.0:8087->8080/tcp, [::]:8087->8080/tcp
+edufy_pgsql   pgvector/pgvector:pg16   "docker-entrypoint.s…"   pgsql     2 days ago   Up 2 days (healthy)   127.0.0.1:5440->5432/tcp
+edufy_redis   redis:7-alpine           "docker-entrypoint.s…"   redis     2 days ago   Up 2 days (healthy)   127.0.0.1:6385->6379/tcp
+docker compose --env-file .env --env-file .env.docker exec app php -r "new PDO('pgsql:host=pgsql;port=5432;dbname='.getenv('DB_DATABASE').'_test', getenv('DB_USERNAME'), getenv('DB_PASSWORD')); echo 'DB_OK'.PHP_EOL;"
+DB_OK
+docker compose --env-file .env --env-file .env.docker exec app php scripts/test-artisan.php tests/Feature/Clubs/Vetting/ClubVettingProcessTest.php --filter=wrong_pointer_is_rejected_by_fk_and_resolver_even_without_fk
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Feature\Clubs\Vetting\ClubVettingProcessTest[39m
+  [31;1m⨯[39;22m[90m [39m[90mwrong pointer is rejected by fk and resolver even without fk[39m[90m        [39m [90m1.16s[39m  
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Clubs\Vetting\ClubVettingProcessTest[22m [90m>[39m wrong pointe…   
+[39;1m  Failed asserting that true is false.[39;22m
+
+  at [32mtests/Feature/Clubs/Vetting/ClubVettingProcessTest.php[39m:[32m284[39m
+    280▕             DB::beginTransaction();
+    281▕             try {
+    282▕                 DB::statement('ALTER TABLE org_club_staff DROP CONSTRAINT org_club_staff_own_verification_fk');
+    283▕                 $own->forceFill(['verification_id' => $v->id])->save();
+  ➜ 284▕                 $this->assertFalse(app(ClubLeadership::class)->canLead(userId: $this->applicant, clubId: $this->club));
+    285▕             } finally {
+    286▕                 DB::rollBack();
+    287▕             }
+    288▕         });
+
+  [33m1   [39m[39;1mtests/Feature/Clubs/Vetting/ClubVettingProcessTest.php[39;22m:[39;1m284[39;22m
+  [33m2   [39m[39;1mModules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php[39;22m:[39;1m64[39;22m
+
+
+  [90mTests:[39m    [31;1m1 failed[39;22m[90m (2 assertions)[39m
+  [90mDuration:[39m [39m1.19s[39m
+  [90mRandom Order Seed:[39m [39m1789479327[39m
+
+make[1]: *** [docker/Makefile:112: test] Error 1
+make: *** [Makefile:9: test] Error 2

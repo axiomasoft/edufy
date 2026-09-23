@@ -1,0 +1,12 @@
+{
+  "plan_id": "2026.08.06-EDUFY-BUILD",
+  "completed_items": [
+    "P6.4"
+  ],
+  "run_id": "1aced8228732d347cf4277f5818e17f36eada3012b4a7606c363b1167e6940f9",
+  "next": "P6.5",
+  "scope_complete": true,
+  "p6_5_authorized": false,
+  "remaining_batch_digest": "0cad528e386311f8c324ba469d67575cc61f1595ad4a1dc1b3a7513e48c5ded9",
+  "validation": "Feature 282/1579; Transfer 30/130 GREEN"
+}

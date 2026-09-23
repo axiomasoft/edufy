@@ -30,24 +30,6 @@
         ]
       }
     ],
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash /home/vostrikov/projects/edufy/.claude/maind-memory.sh"
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash /home/vostrikov/projects/edufy/.claude/maind-health.sh"
-          }
-        ]
-      }
-    ],
     "SessionEnd": [
       {
         "hooks": [
@@ -56,16 +38,9 @@
             "command": "python3 ~/.claude/hooks/run-report/run-report.py"
           }
         ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash /home/vostrikov/projects/edufy/.claude/maind-feature-log.sh"
-          }
-        ]
       }
     ]
   },
-  "autoMemoryEnabled": false
+  "autoMemoryEnabled": false,
+  "plansDirectory": "plans"
 }

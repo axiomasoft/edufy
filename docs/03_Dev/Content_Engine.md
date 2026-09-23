@@ -12,6 +12,8 @@ created: 2026-07-08
 updated: 2026-07-08
 ---
 
+> Производная проекция канона (снимок 2026-07-08). Нормативный источник — docs/03_Dev/design/13_KNOWLEDGE_BASE.md, docs/03_Dev/design/14_CONTENT_PIPELINE.md, docs/03_Dev/design/15_REALTIME_TUTOR.md.
+
 # 🎬 Content Engine — база знаний, видео-продакшн, real-time tutor v2
 
 > [!info] Связанные документы

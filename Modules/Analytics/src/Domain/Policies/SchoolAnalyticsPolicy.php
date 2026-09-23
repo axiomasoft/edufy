@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Analytics\Domain\Policies;
+
+use Analytics\Domain\Models\SchoolAnalyticsDaily;
+use Identity\Contracts\SchoolMembershipReader;
+use Platform\Contracts\TenantContext;
+
+final readonly class SchoolAnalyticsPolicy
+{
+    public function __construct(
+        private TenantContext $tenant,
+        private SchoolMembershipReader $memberships,
+    ) {}
+
+    public function view(string $actorId, SchoolAnalyticsDaily $row): bool
+    {
+        $schoolId = $row->school_id;
+        if ($this->tenant->schoolId() !== null && $this->tenant->schoolId() !== $schoolId) {
+            return false;
+        }
+
+        $facts = $this->memberships->inSchool(userId: $actorId, schoolId: $schoolId);
+
+        return in_array('director', $facts->positions, true) || in_array('admin', $facts->positions, true);
+    }
+}

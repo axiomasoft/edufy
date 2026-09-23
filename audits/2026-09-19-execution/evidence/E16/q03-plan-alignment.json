@@ -1,0 +1,43 @@
+{
+  "captured_at": "2026-09-20T16:40:00Z",
+  "finding": "Q03",
+  "head": "8f2ac44c698fda429e30b03eabecdfc3164f9f31",
+  "product_producer": "8af4a433d8dc184d9deaf2128570882c71b85e85",
+  "plan_lint_before": {"errors": 6, "warnings": 2, "exit": 1},
+  "plan_lint_mid": {"errors": 3, "warnings": 2, "exit": 1, "note": "downstream green on 8af4a43; friction L231/233/234 remaining"},
+  "plan_lint_after": {"errors": 0, "warnings": 2, "exit": 0, "log": "evidence/E16/plan-lint-gate-all.txt"},
+  "this_session": {
+    "arch_suite": "70 passed / 1293 assertions, seed 1789920531",
+    "downstream_green_on_8af4a43": [
+      "P6.6→P7.2",
+      "P6.6→P16.5",
+      "P6.7→P16.6",
+      "P7.4→P10.4",
+      "P7.4→P16.10",
+      "P7.4→P16.12",
+      "P10.4→P16.12"
+    ],
+    "owner_d_for_journal_friction": "D249",
+    "journal_exceptions": [
+      {"target_line": 231, "invalid_fields": ["friction"], "owner_decision": "D249", "actor": "owner"},
+      {"target_line": 233, "invalid_fields": ["friction"], "owner_decision": "D249", "actor": "owner"},
+      {"target_line": 234, "invalid_fields": ["friction"], "owner_decision": "D249", "actor": "owner"}
+    ],
+    "terminal_spec_recapture": [
+      "P9.3 plan-close closed-green current spec_sha256 82b5b66ec1bee4ddaaba59db96fc1c7593ba92ba2c9b43e5e22e0dfaa18ea982",
+      "P10.2 plan-close closed-green current spec_sha256 66b92030b288546d1e43e27f46a3ac25a0aecbb3865856f121e0e2b112c4d12b",
+      "P10.8 plan-close closed-green current spec_sha256 36b1fba2eb0a742c21bde3b88849d18750811f392229b9a5015ba170d92955b9"
+    ]
+  },
+  "not_done": {
+    "journal_friction_L231_233_234": "waived via journal-exceptions.jsonl + D249; bytes unchanged",
+    "downstream_red": [],
+    "P9.2": "owner plan-run",
+    "P13.3": "owner plan-run"
+  },
+  "q03_status": "PASS",
+  "warnings_remaining": [
+    "P0 Semantic Next",
+    "P0 NEEDS CLARIFICATION ×2"
+  ]
+}

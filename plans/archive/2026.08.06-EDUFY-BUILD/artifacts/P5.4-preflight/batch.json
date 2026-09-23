@@ -1,0 +1,24 @@
+{
+  "verdict": "ALLOW",
+  "batch": {
+    "batch_id": "solo",
+    "items": [
+      "P5.4"
+    ],
+    "route": {
+      "model_class": "frontier",
+      "effort": "high"
+    },
+    "exec": "manual",
+    "review": "full",
+    "routing_digest": "ec823dfe74de7609ff1cd3cb2bbf1528184a62f098e8887ad3a8e16312d8ce83",
+    "spec_digest": "14a31653dcbea9b6efa90e7c85fed285102b1d6dda48a643d58d714e83cd0e15",
+    "recommended": false
+  },
+  "requested": [
+    "P5.4"
+  ],
+  "canonical": [
+    "P5.4"
+  ]
+}

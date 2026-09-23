@@ -1,0 +1,47 @@
+{
+  "raw_exit": 2,
+  "tests_failed": [
+    "TenantBypassTest",
+    "NoImplicitSchoolResolutionTest"
+  ],
+  "new_vetting_failures": 0,
+  "unchanged_foreign_sources": [
+    {
+      "path": "Modules/Contingent/src/Domain/Models/StudentTransfer.php",
+      "baseline_commit": "be9963b",
+      "sha256": "7581752b72e8aa2c2a11f9a79940dc726769087a0ce1c266f43eb1361ff011da",
+      "unchanged": true
+    },
+    {
+      "path": "Modules/Contingent/src/Infrastructure/Vetting/ApprovedVettingReader.php",
+      "baseline_commit": "be9963b",
+      "sha256": "08c87417900cbfbeca421cf8ac92e0a07997507ea82ca640aca81380045a6610",
+      "unchanged": true
+    },
+    {
+      "path": "Modules/Files/src/Infrastructure/Erasure/FileErasureHandler.php",
+      "baseline_commit": "be9963b",
+      "sha256": "251ba695986e63ae9d59d75d52eb733e4570205f1fe9a4db62addab1ffaef908",
+      "unchanged": true
+    },
+    {
+      "path": "Modules/Journal/src/Domain/Queries/EpisodeDriftDetector.php",
+      "baseline_commit": "be9963b",
+      "sha256": "d86434f077cbde29b13cb9e10825d43013ac332cc4a448ba83bb04bfd9d043af",
+      "unchanged": true
+    },
+    {
+      "path": "Modules/Notifications/src/Infrastructure/Erasure/NotificationErasureHandler.php",
+      "baseline_commit": "be9963b",
+      "sha256": "650afe54cb89e706a55450c1de46daeb12cb7f595a8d9064f683a9fdd20f4755",
+      "unchanged": true
+    },
+    {
+      "path": "Modules/SchoolOrg/src/Infrastructure/JournalSubjectReader.php",
+      "baseline_commit": "be9963b",
+      "sha256": "5222b2a3dbd82768c9e1a13e5913c31c89f52e1ccb73120d7e02c4f7dedfcd7d",
+      "unchanged": true
+    }
+  ],
+  "policy": "P7.2 Implementation Rules: остальная P16 не является gate. No test/allowlist/suppression changed."
+}

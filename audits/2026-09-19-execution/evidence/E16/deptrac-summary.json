@@ -1,0 +1,12 @@
+{
+  "captured_at": "2026-09-20T16:13:25Z",
+  "head": "8f2ac44c698fda429e30b03eabecdfc3164f9f31",
+  "product_producer": "8af4a433d8dc184d9deaf2128570882c71b85e85",
+  "command": "docker compose exec -T app php vendor/bin/deptrac analyse --report-uncovered --fail-on-uncovered --no-cache --no-progress",
+  "exit": 0,
+  "violations": 0,
+  "uncovered": 0,
+  "allowed": 5724,
+  "notes": "0/0 after MODULE_MAP depends_on + SHARED_LAYERS documentation and DAG cleanup (Billing not AiCore Domain; AiCore not Journal). Allowed 5674→5724 is documented real edges, not fail-on-uncovered suppression. deptrac.yaml not given blanket ignores.",
+  "full_json": "evidence/E16/deptrac-baseline.json"
+}

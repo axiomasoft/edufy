@@ -1,0 +1,34 @@
+[
+  {
+    "command": "docker compose exec -T app php scripts/run-test-artisan.php migrate:rollback --path=Modules/Notifications/database/migrations/2026_09_15_140000_harden_notification_delivery_intents.php --force",
+    "exit": 0
+  },
+  {
+    "command": "docker compose exec -T app php tests/Feature/Notifications/Fixtures/migration-history.php seed",
+    "exit": 0
+  },
+  {
+    "command": "docker compose exec -T app php scripts/run-test-artisan.php migrate --path=Modules/Notifications/database/migrations/2026_09_15_140000_harden_notification_delivery_intents.php --force",
+    "exit": 0
+  },
+  {
+    "command": "docker compose exec -T app php tests/Feature/Notifications/Fixtures/migration-history.php assert",
+    "exit": 0
+  },
+  {
+    "command": "docker compose exec -T app php scripts/run-test-artisan.php migrate:rollback --step=1 --path=Modules/Notifications/database/migrations/2026_09_15_140000_harden_notification_delivery_intents.php --force",
+    "exit": 0
+  },
+  {
+    "command": "docker compose exec -T app php tests/Feature/Notifications/Fixtures/migration-history.php assert",
+    "exit": 0
+  },
+  {
+    "command": "docker compose exec -T app php scripts/run-test-artisan.php migrate --path=Modules/Notifications/database/migrations/2026_09_15_140000_harden_notification_delivery_intents.php --force",
+    "exit": 0
+  },
+  {
+    "command": "docker compose exec -T app php tests/Feature/Notifications/Fixtures/migration-history.php assert",
+    "exit": 0
+  }
+]

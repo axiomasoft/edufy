@@ -1,0 +1,169 @@
+{
+    "phase": "P7",
+    "handlers": {
+        "clubs.close_school_memberships": "Clubs\\Infrastructure\\Listeners\\SchoolEnrollmentClosedListener"
+    },
+    "events": [
+        {
+            "name": "clubs.membership.changed",
+            "schema_version": 1,
+            "owner_module": "Clubs",
+            "class": "Clubs\\Domain\\Events\\ClubMembershipChanged",
+            "payload_fields": [
+                {"name": "membership_id", "type": "uuid", "required": true},
+                {"name": "club_id", "type": "uuid", "required": true},
+                {"name": "student_id", "type": "uuid", "required": true},
+                {"name": "status", "type": "enum", "required": true, "values": ["pending", "active", "rejected", "left", "removed"]}
+            ],
+            "emitters": ["Clubs"],
+            "subscribers": ["notify.route_event"],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
+            "name": "clubs.staff_verification.updated",
+            "schema_version": 1,
+            "owner_module": "Clubs",
+            "class": "Clubs\\Domain\\Events\\ClubStaffVerificationUpdated",
+            "payload_fields": [
+                {
+                    "name": "user_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "club_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "club_staff_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "verification_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "status",
+                    "type": "enum",
+                    "required": true,
+                    "values": [
+                        "submitted",
+                        "prescreen",
+                        "prescreen_hold",
+                        "in_review",
+                        "changes_requested"
+                    ]
+                }
+            ],
+            "emitters": [
+                "Clubs"
+            ],
+            "subscribers": [
+                "notify.route_event"
+            ],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
+            "name": "clubs.staff_verification.resolved",
+            "schema_version": 1,
+            "owner_module": "Clubs",
+            "class": "Clubs\\Domain\\Events\\ClubStaffVerificationResolved",
+            "payload_fields": [
+                {
+                    "name": "user_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "club_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "club_staff_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "verification_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "status",
+                    "type": "enum",
+                    "required": true,
+                    "values": [
+                        "approved",
+                        "rejected",
+                        "withdrawn"
+                    ]
+                },
+                {
+                    "name": "resolution_kind",
+                    "type": "enum",
+                    "required": true,
+                    "values": [
+                        "approved",
+                        "rejected",
+                        "revoked",
+                        "withdrawn"
+                    ]
+                }
+            ],
+            "emitters": [
+                "Clubs"
+            ],
+            "subscribers": [
+                "notify.route_event"
+            ],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
+            "name": "clubs.sessions.materialized",
+            "schema_version": 1,
+            "owner_module": "Clubs",
+            "class": "Clubs\\Domain\\Events\\ClubSessionsMaterialized",
+            "payload_fields": [
+                {"name": "club_id", "type": "uuid", "required": true},
+                {"name": "created", "type": "integer", "required": true},
+                {"name": "updated", "type": "integer", "required": true}
+            ],
+            "emitters": ["Clubs"],
+            "subscribers": ["notify.route_event"],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
+            "name": "clubs.attendance.recorded",
+            "schema_version": 1,
+            "owner_module": "Clubs",
+            "class": "Clubs\\Domain\\Events\\ClubAttendanceRecorded",
+            "payload_fields": [
+                {"name": "attendance_id", "type": "uuid", "required": true},
+                {"name": "session_id", "type": "uuid", "required": true},
+                {"name": "student_id", "type": "uuid", "required": true}
+            ],
+            "emitters": ["Clubs"],
+            "subscribers": ["notify.route_event"],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        }
+    ]
+}

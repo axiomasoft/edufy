@@ -1,0 +1,81 @@
+{
+  "validation": [
+    {
+      "carrier": "make test ARGS=\"tests/Feature/Platform\"",
+      "status": "green",
+      "evidence_ids": [
+        "artifacts/P1.4-validation/feature.log"
+      ]
+    },
+    {
+      "carrier": "make test ARGS=\"--testsuite=Arch\"",
+      "status": "green",
+      "evidence_ids": [
+        "artifacts/P1.4-validation/arch.log"
+      ]
+    },
+    {
+      "carrier": "negative: school_id model without scope -> RED -> rollback -> GREEN",
+      "status": "green",
+      "evidence_ids": [
+        "artifacts/P1.4-validation/negative-scope.log"
+      ]
+    },
+    {
+      "carrier": "make artisan ARGS=\"migrate --pretend\" (D235: безопасный test-artisan DDL)",
+      "status": "green",
+      "evidence_ids": [
+        "artifacts/P1.4-validation/ddl.log"
+      ]
+    },
+    {
+      "carrier": "make composer ARGS=\"exec -- deptrac analyse --fail-on-uncovered\"",
+      "status": "green",
+      "evidence_ids": [
+        "artifacts/P1.4-validation/deptrac.log"
+      ]
+    },
+    {
+      "carrier": "bash scripts/check-carry-forward.sh",
+      "status": "green",
+      "evidence_ids": [
+        "artifacts/P1.4-validation/carry.log"
+      ]
+    },
+    {
+      "carrier": "test-artisan Platform apply -> rollback -> apply on PostgreSQL",
+      "status": "green",
+      "evidence_ids": [
+        "artifacts/P1.4-validation/ddl.log"
+      ]
+    },
+    {
+      "carrier": "physical Platform tables and current/next partitions",
+      "status": "green",
+      "evidence_ids": [
+        "artifacts/P1.4-validation/partitions.log"
+      ]
+    },
+    {
+      "carrier": "git status --short: no new executor changes outside item + bounded prerequisite repair",
+      "status": "green",
+      "evidence_ids": [
+        "artifacts/P1.4-validation/report.md"
+      ]
+    }
+  ],
+  "logs_sha256": {
+    "ddl.log": "e7095d57992dc9acf404c46e2841f76399e4e43ec288987fb7c94c7131c4900f",
+    "feature.log": "05894b079fb9f474f410480734dbbe2d3f911c77609820a9c2187fa43982227f",
+    "deptrac.log": "4e97879df9a0105bb4cf17a9b21e85ba8d3988c7bd98d585ec9d6930564f12ab",
+    "carry.log": "512a38e70e4b8cb01ebf3cd748963b3798ad1926457284b2ad00f87d1fa83e71",
+    "pint.log": "9790843c35caa7fcda1955cf3ab516e578df9e8a3547c9f3e63d458465082e09",
+    "arch.log": "f75e006b41fbacb249fcfc69ad765b2693e3a16680ac9164bf05fc4495fe4c48",
+    "partitions.log": "5b1229f627313e1cc6a588f65c24ec2dfe74f6ab370e7738f6a45ad4d37e20e6",
+    "negative-bypass.log": "e3aeee1399c7aa33b336a85386bc66ffe5f933635103a314a25c6093ba6655f7",
+    "test-artisan-status.log": "f42dd657fa32d8b795ebb8c963d72d85664b1444c1f7e0334a5a2ecfaa3eae2d",
+    "baseline-red.log": "a72a21b74077c4d66925dd1f35439a1c9fa779cf9e07687bd644b13e775e7ca9",
+    "negative-scope.log": "eab9bb4465b222091741eb428f0b6579a81780b68b459585d4922ca8472de150",
+    "pint-initial.log": "6bec25e7e29180da2b431fa490ce27ff9914ece759a94754b12d098ca1fbc4cb"
+  }
+}

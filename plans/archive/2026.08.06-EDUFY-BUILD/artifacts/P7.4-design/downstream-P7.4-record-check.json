@@ -1,0 +1,7 @@
+{
+  "record": "plans/2026.08.06-EDUFY-BUILD/findings/P7.2-downstream-P7.4-4a5e4efd8701-fc97db627dc3.md",
+  "valid": true,
+  "outcome": "green",
+  "command_exit": 2,
+  "limitation": "CLI persisted P7.4 green for make test-preflight only, then rejected an attempt to change pre-existing append-only P16.12 result; no existing finding rewritten. P7.4 product tests unexecuted; green does not prove product coverage."
+}

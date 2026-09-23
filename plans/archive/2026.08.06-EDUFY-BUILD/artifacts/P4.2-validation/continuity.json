@@ -1,0 +1,11 @@
+{
+  "outcome": "continue-root",
+  "reason": "context-telemetry-unavailable",
+  "evidence": [
+    "batch:0000000000000000000000000000000000000000000000000000000000000000",
+    "loaded-inputs:reusable",
+    "cold-start-cost:0"
+  ],
+  "runnable": true,
+  "schema_version": "session-continuity-decision/v1"
+}

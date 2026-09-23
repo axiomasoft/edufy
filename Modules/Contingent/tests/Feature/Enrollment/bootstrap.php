@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+use Contingent\Contracts\EnrollmentData;
+use Contingent\Contracts\EnrollmentService;
+use Contingent\Domain\Models\SchoolStaff;
+use Identity\Contracts\SchoolContextResolver;
+use Identity\Database\Factories\UserRecords;
+use Identity\Domain\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Platform\Contracts\TenantContext;
+use SchoolOrg\Database\Factories\OrgRecords;
+use SchoolOrg\Domain\Models\School;
+use SchoolOrg\Domain\Models\SchoolClass;
+use Tests\TestCase;
+
+uses(TestCase::class, RefreshDatabase::class)->in(__DIR__);
+
+/** @return array{school: School, class: SchoolClass, student: User, actor: User} */
+function enrollmentFixture(?User $student = null, string $position = 'admin'): array
+{
+    $school = OrgRecords::school();
+    $actor = UserRecords::create();
+    $class = app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school, $actor, $position): SchoolClass {
+        SchoolStaff::factory()->create(['school_id' => $school->id, 'user_id' => $actor->id, 'position' => $position]);
+        $year = OrgRecords::year(['school_id' => $school->id]);
+
+        return OrgRecords::schoolClass(['school_id' => $school->id, 'academic_year_id' => $year->id]);
+    });
+
+    return ['school' => $school, 'class' => $class, 'student' => $student ?? UserRecords::create(), 'actor' => $actor];
+}
+
+/** @param array{school: School, class: SchoolClass, student: User, actor: User} $fixture */
+function activateEnrollmentFixture(array $fixture, string $form = 'full_time', ?string $enrolledAt = null): EnrollmentData
+{
+    $result = app(SchoolContextResolver::class)->runForSchool(
+        userId: $fixture['actor']->id,
+        schoolId: $fixture['school']->id,
+        operation: fn () => app(EnrollmentService::class)->activate(
+            studentId: $fixture['student']->id,
+            schoolId: $fixture['school']->id,
+            educationForm: $form,
+            enrolledAt: $enrolledAt ?? now()->toDateString(),
+            actorId: $fixture['actor']->id,
+            classId: in_array($form, ['family', 'self_education'], true) ? null : $fixture['class']->id,
+        ),
+    );
+    assert($result instanceof EnrollmentData);
+
+    return $result;
+}

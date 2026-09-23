@@ -1,0 +1,42 @@
+{
+  "schema_version": "block-candidate/v1",
+  "plan_id": "2026.08.06-EDUFY-BUILD",
+  "item_id": "P2.5",
+  "signal_class": "public-contract-change",
+  "scope_class": "public-contract",
+  "external": false,
+  "scope_coverage": "outside-scope",
+  "boundary_evidence": [
+    "Modules/Platform/src/Contracts/StateMachinePort.php:sha256:96ad6641eb1c5e655822fd6549a65a2f1c9c0a155b7634fb2acec36e71547ef7",
+    "Modules/Platform/src/Infrastructure/StateMachine/NamedStateMachine.php:sha256:c07bc86828fb250d3b93aaba38f8a6eac285b16ff1e8d386318deb9391eb879d",
+    "Modules/Platform/src/Infrastructure/StateMachine/StateMachineRegistry.php:sha256:1198bab88571dcfc9a95f9c532a2956ac5b6edeafab149ce92692a0d2535ec06",
+    "plans/2026.08.06-EDUFY-BUILD/decisions/D27-legacy.md:sha256:06fcf27ce9427568ff9ba81cbd76bab49c84997fa2a4f3a313c339662b57235e"
+  ],
+  "executor_actor": "codex",
+  "evidence_ids": [
+    "Modules/Platform/src/Contracts/StateMachinePort.php:sha256:96ad6641eb1c5e655822fd6549a65a2f1c9c0a155b7634fb2acec36e71547ef7",
+    "Modules/Platform/src/Infrastructure/StateMachine/NamedStateMachine.php:sha256:c07bc86828fb250d3b93aaba38f8a6eac285b16ff1e8d386318deb9391eb879d",
+    "Modules/Platform/src/Infrastructure/StateMachine/StateMachineRegistry.php:sha256:1198bab88571dcfc9a95f9c532a2956ac5b6edeafab149ce92692a0d2535ec06",
+    "Modules/Contingent/src/Domain/Models/SchoolEnrollment.php:sha256:f1a0073ce9444be40ccfedcfac3929a6ae6e31497ea27db62297fa3b09b880dd",
+    "plans/2026.08.06-EDUFY-BUILD/decisions/D27-legacy.md:sha256:06fcf27ce9427568ff9ba81cbd76bab49c84997fa2a4f3a313c339662b57235e"
+  ],
+  "resolutions_tried": [
+    "Existing SchoolEnrollment registration: REPRODUCED LogicException (HasStateMachine missing).",
+    "NamedStateMachine fire path: firstOrFail before Action and unconditional status UPDATE.",
+    "D27 administrative command: no persisted request carrier; no creation edge in current port.",
+    "Pre-created active/left and synthetic Model alternatives rejected against Guard 92/new episode/D27."
+  ],
+  "rag": {
+    "required": false,
+    "status": "not-required",
+    "evidence_ids": []
+  },
+  "review": {
+    "reviewer_actor": "/root/p25_boundary_review",
+    "context": "isolated-child-return",
+    "verdict": "JUSTIFIED",
+    "evidence_ids": [
+      "plans/2026.08.06-EDUFY-BUILD/artifacts/P2.5-validation/review.md:sha256:2f0cae291aa4852b3da087a17da3e0ac6d7f59ff735ec7391271d43c8f48bc96"
+    ]
+  }
+}

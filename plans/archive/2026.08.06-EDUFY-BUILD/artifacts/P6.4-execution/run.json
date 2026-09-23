@@ -1,0 +1,11 @@
+{
+  "schema_version": "plan-recovery/v1",
+  "allowed": true,
+  "code": "START_ITEM",
+  "requested_item": "P6.4",
+  "active_item": "P6.4",
+  "mode": "start",
+  "run_id": "1aced8228732d347cf4277f5818e17f36eada3012b4a7606c363b1167e6940f9",
+  "attempt": 1,
+  "reason": "P6.4: закрепить старт до первой product write"
+}

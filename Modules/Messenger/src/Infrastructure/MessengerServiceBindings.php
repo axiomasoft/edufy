@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Messenger\Infrastructure;
+
+use Illuminate\Contracts\Foundation\Application;
+use Messenger\Application\Bridge\BridgeInbox;
+use Messenger\Application\Gate\MessengerGate;
+use Messenger\Application\Holding\HoldingQueue;
+use Messenger\Application\Holding\ReleaseHeldMessage;
+use Messenger\Application\MessengerEvents;
+use Messenger\Application\Policies\AgeGate;
+use Messenger\Application\Policies\ConnectionPolicyResolver;
+use Messenger\Application\Policies\StoreSchoolMessagePolicy;
+use Messenger\Contracts\MessengerPort;
+use Messenger\Infrastructure\Chatom\ChatomMessengerDriver;
+use Messenger\Infrastructure\Drivers\FakeMessengerDriver;
+use Messenger\Infrastructure\Drivers\MessengerDriverManager;
+use Messenger\Infrastructure\Persistence\ChannelMetaStoreRepository;
+use Messenger\Infrastructure\Persistence\HeldMessageStoreRepository;
+use Messenger\Infrastructure\Persistence\MessagePolicyStoreRepository;
+use Messenger\Infrastructure\Persistence\ModerationRecordStoreRepository;
+
+final class MessengerServiceBindings
+{
+    public static function register(Application $app): void
+    {
+        $app->singleton(FakeMessengerDriver::class, FakeMessengerDriver::class);
+        $app->singleton(ChatomMessengerDriver::class, ChatomMessengerDriver::class);
+        $app->scoped(MessengerPort::class, MessengerDriverManager::class);
+        $app->scoped(ConnectionPolicyResolver::class, ConnectionPolicyResolver::class);
+        $app->scoped(AgeGate::class, AgeGate::class);
+        $app->scoped(MessengerGate::class, MessengerGate::class);
+        $app->scoped(HoldingQueue::class, HoldingQueue::class);
+        $app->scoped(ReleaseHeldMessage::class, ReleaseHeldMessage::class);
+        $app->scoped(BridgeInbox::class, BridgeInbox::class);
+        $app->scoped(MessengerEvents::class, MessengerEvents::class);
+        $app->scoped(StoreSchoolMessagePolicy::class, StoreSchoolMessagePolicy::class);
+        $app->scoped(HeldMessageStoreRepository::class, HeldMessageStoreRepository::class);
+        $app->scoped(MessagePolicyStoreRepository::class, MessagePolicyStoreRepository::class);
+        $app->scoped(ChannelMetaStoreRepository::class, ChannelMetaStoreRepository::class);
+        $app->scoped(ModerationRecordStoreRepository::class, ModerationRecordStoreRepository::class);
+    }
+}

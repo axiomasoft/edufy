@@ -1,0 +1,782 @@
+{
+    "Report": {
+        "Violations": 116,
+        "Skipped violations": 0,
+        "Uncovered": 79,
+        "Allowed": 2286,
+        "Warnings": 0,
+        "Errors": 0
+    },
+    "files": {
+        "\/var\/www\/html\/Modules\/Contingent\/src\/Application\/ClassTransfer\/ClassGroupMembershipProcessHandler.php": {
+            "messages": [
+                {
+                    "message": "Contingent\\Application\\ClassTransfer\\ClassGroupMembershipProcessHandler must not depend on SchoolOrg\\Domain\\Models\\ClassGroup (Contingent on SchoolOrg)",
+                    "line": 70,
+                    "type": "error"
+                },
+                {
+                    "message": "Contingent\\Application\\ClassTransfer\\ClassGroupMembershipProcessHandler must not depend on SchoolOrg\\Domain\\Models\\ClassGroup (Contingent on SchoolOrg)",
+                    "line": 81,
+                    "type": "error"
+                }
+            ],
+            "violations": 2
+        },
+        "\/var\/www\/html\/Modules\/Contingent\/src\/Application\/ClassTransfer\/ClassTransferProcessHandler.php": {
+            "messages": [
+                {
+                    "message": "Contingent\\Application\\ClassTransfer\\ClassTransferProcessHandler must not depend on SchoolOrg\\Domain\\Models\\SchoolClass (Contingent on SchoolOrg)",
+                    "line": 41,
+                    "type": "error"
+                },
+                {
+                    "message": "Contingent\\Application\\ClassTransfer\\ClassTransferProcessHandler must not depend on SchoolOrg\\Domain\\Models\\SchoolClass (Contingent on SchoolOrg)",
+                    "line": 52,
+                    "type": "error"
+                },
+                {
+                    "message": "Contingent\\Application\\ClassTransfer\\ClassTransferProcessHandler must not depend on SchoolOrg\\Domain\\Models\\SchoolClass (Contingent on SchoolOrg)",
+                    "line": 53,
+                    "type": "error"
+                }
+            ],
+            "violations": 3
+        },
+        "\/var\/www\/html\/Modules\/Contingent\/src\/Application\/Documents\/ContingentAttachmentVisibility.php": {
+            "messages": [
+                {
+                    "message": "Contingent\\Application\\Documents\\ContingentAttachmentVisibility must not depend on Files\\Domain\\Models\\File (Contingent on Files)",
+                    "line": 23,
+                    "type": "error"
+                },
+                {
+                    "message": "Contingent\\Application\\Documents\\ContingentAttachmentVisibility must not depend on Files\\Domain\\Models\\File (Contingent on Files)",
+                    "line": 49,
+                    "type": "error"
+                },
+                {
+                    "message": "Contingent\\Application\\Documents\\ContingentAttachmentVisibility must not depend on Files\\Contracts\\AttachableVisibility (Contingent on FilesContracts)",
+                    "line": 15,
+                    "type": "error"
+                }
+            ],
+            "violations": 3
+        },
+        "\/var\/www\/html\/Modules\/Contingent\/src\/Application\/Documents\/RegisterOrder.php": {
+            "messages": [
+                {
+                    "message": "Contingent\\Application\\Documents\\RegisterOrder must not depend on Files\\Contracts\\AttachFile (Contingent on FilesContracts)",
+                    "line": 16,
+                    "type": "error"
+                }
+            ],
+            "violations": 1
+        },
+        "\/var\/www\/html\/Modules\/Contingent\/src\/Application\/Vetting\/VettingProcessHandler.php": {
+            "messages": [
+                {
+                    "message": "Contingent\\Application\\Vetting\\VettingProcessHandler must not depend on Files\\Contracts\\AttachFile (Contingent on FilesContracts)",
+                    "line": 24,
+                    "type": "error"
+                },
+                {
+                    "message": "Contingent\\Application\\Vetting\\VettingProcessHandler must not depend on Files\\Domain\\Models\\File (Contingent on Files)",
+                    "line": 143,
+                    "type": "error"
+                }
+            ],
+            "violations": 2
+        },
+        "\/var\/www\/html\/Modules\/Contingent\/src\/ContingentServiceProvider.php": {
+            "messages": [
+                {
+                    "message": "Contingent\\ContingentServiceProvider must not depend on SchoolOrg\\Domain\\Models\\ClassGroupMember (Contingent on SchoolOrg)",
+                    "line": 108,
+                    "type": "error"
+                },
+                {
+                    "message": "Contingent\\ContingentServiceProvider must not depend on Files\\Contracts\\AttachableRegistry (Contingent on FilesContracts)",
+                    "line": 128,
+                    "type": "error"
+                },
+                {
+                    "message": "Contingent\\ContingentServiceProvider must not depend on Files\\Contracts\\NamedFileReference (Contingent on FilesContracts)",
+                    "line": 144,
+                    "type": "error"
+                },
+                {
+                    "message": "Contingent\\ContingentServiceProvider must not depend on Files\\Contracts\\NamedFileReference (Contingent on FilesContracts)",
+                    "line": 136,
+                    "type": "error"
+                }
+            ],
+            "violations": 4
+        },
+        "\/var\/www\/html\/Modules\/Contingent\/src\/Domain\/Fsm\/Policies\/CanManageClassGroupMembership.php": {
+            "messages": [
+                {
+                    "message": "Contingent\\Domain\\Fsm\\Policies\\CanManageClassGroupMembership must not depend on SchoolOrg\\Domain\\Models\\ClassGroup (Contingent on SchoolOrg)",
+                    "line": 41,
+                    "type": "error"
+                },
+                {
+                    "message": "Contingent\\Domain\\Fsm\\Policies\\CanManageClassGroupMembership must not depend on SchoolOrg\\Domain\\Models\\ClassSubject (Contingent on SchoolOrg)",
+                    "line": 50,
+                    "type": "error"
+                }
+            ],
+            "violations": 2
+        },
+        "\/var\/www\/html\/Modules\/Files\/src\/Contracts\/AntivirusScanner.php": {
+            "messages": [
+                {
+                    "message": "Files\\Contracts\\AntivirusScanner must not depend on Files\\Domain\\Models\\File (FilesContracts on Files)",
+                    "line": 12,
+                    "type": "error"
+                },
+                {
+                    "message": "Files\\Contracts\\AntivirusScanner must not depend on Files\\Domain\\Enums\\ScanStatus (FilesContracts on Files)",
+                    "line": 12,
+                    "type": "error"
+                }
+            ],
+            "violations": 2
+        },
+        "\/var\/www\/html\/Modules\/Files\/src\/Contracts\/AttachFile.php": {
+            "messages": [
+                {
+                    "message": "Files\\Contracts\\AttachFile must not depend on Files\\Domain\\Models\\File (FilesContracts on Files)",
+                    "line": 11,
+                    "type": "error"
+                }
+            ],
+            "violations": 1
+        },
+        "\/var\/www\/html\/Modules\/Files\/src\/Contracts\/AttachableVisibility.php": {
+            "messages": [
+                {
+                    "message": "Files\\Contracts\\AttachableVisibility must not depend on Files\\Domain\\Models\\File (FilesContracts on Files)",
+                    "line": 11,
+                    "type": "error"
+                },
+                {
+                    "message": "Files\\Contracts\\AttachableVisibility must not depend on Files\\Domain\\Models\\File (FilesContracts on Files)",
+                    "line": 13,
+                    "type": "error"
+                },
+                {
+                    "message": "Clubs\\Infrastructure\\Files\\ClubVerificationAttachable must not depend on Files\\Domain\\Models\\File (Clubs on Files)",
+                    "line": 11,
+                    "type": "error"
+                },
+                {
+                    "message": "Clubs\\Infrastructure\\Files\\ClubVerificationAttachable must not depend on Files\\Domain\\Models\\File (Clubs on Files)",
+                    "line": 13,
+                    "type": "error"
+                },
+                {
+                    "message": "Contingent\\Application\\Documents\\ContingentAttachmentVisibility must not depend on Files\\Domain\\Models\\File (Contingent on Files)",
+                    "line": 11,
+                    "type": "error"
+                },
+                {
+                    "message": "Contingent\\Application\\Documents\\ContingentAttachmentVisibility must not depend on Files\\Domain\\Models\\File (Contingent on Files)",
+                    "line": 13,
+                    "type": "error"
+                },
+                {
+                    "message": "Journal\\Application\\Attendance\\JournalAttachmentVisibility must not depend on Files\\Domain\\Models\\File (Journal on Files)",
+                    "line": 11,
+                    "type": "error"
+                },
+                {
+                    "message": "Journal\\Application\\Attendance\\JournalAttachmentVisibility must not depend on Files\\Domain\\Models\\File (Journal on Files)",
+                    "line": 13,
+                    "type": "error"
+                }
+            ],
+            "violations": 8
+        },
+        "\/var\/www\/html\/Modules\/Files\/src\/Contracts\/Hold.php": {
+            "messages": [
+                {
+                    "message": "Files\\Contracts\\Hold must not depend on Files\\Domain\\Models\\File (FilesContracts on Files)",
+                    "line": 12,
+                    "type": "error"
+                }
+            ],
+            "violations": 1
+        },
+        "\/var\/www\/html\/Modules\/Files\/src\/Contracts\/PublishFile.php": {
+            "messages": [
+                {
+                    "message": "Files\\Contracts\\PublishFile must not depend on Files\\Domain\\Models\\File (FilesContracts on Files)",
+                    "line": 11,
+                    "type": "error"
+                }
+            ],
+            "violations": 1
+        },
+        "\/var\/www\/html\/Modules\/Files\/src\/Contracts\/ReleaseHold.php": {
+            "messages": [
+                {
+                    "message": "Files\\Contracts\\ReleaseHold must not depend on Files\\Domain\\Models\\File (FilesContracts on Files)",
+                    "line": 11,
+                    "type": "error"
+                }
+            ],
+            "violations": 1
+        },
+        "\/var\/www\/html\/Modules\/Files\/src\/Contracts\/ResolveDownload.php": {
+            "messages": [
+                {
+                    "message": "Files\\Contracts\\ResolveDownload must not depend on Files\\Domain\\Models\\File (FilesContracts on Files)",
+                    "line": 11,
+                    "type": "error"
+                }
+            ],
+            "violations": 1
+        },
+        "\/var\/www\/html\/Modules\/Files\/src\/Contracts\/UploadFile.php": {
+            "messages": [
+                {
+                    "message": "Files\\Contracts\\UploadFile must not depend on Files\\Domain\\Enums\\AttachmentKind (FilesContracts on Files)",
+                    "line": 12,
+                    "type": "error"
+                },
+                {
+                    "message": "Files\\Contracts\\UploadFile must not depend on Files\\Domain\\Models\\File (FilesContracts on Files)",
+                    "line": 12,
+                    "type": "error"
+                }
+            ],
+            "violations": 2
+        },
+        "\/var\/www\/html\/Modules\/Files\/src\/Domain\/Models\/File.php": {
+            "messages": [
+                {
+                    "message": "Files\\Domain\\Models\\File must not depend on Platform\\Domain\\Models\\BelongsToSchool (Files on SchoolTenancy)",
+                    "line": 34,
+                    "type": "error"
+                }
+            ],
+            "violations": 1
+        },
+        "\/var\/www\/html\/Modules\/Journal\/src\/Application\/Attendance\/JournalAttachmentVisibility.php": {
+            "messages": [
+                {
+                    "message": "Journal\\Application\\Attendance\\JournalAttachmentVisibility must not depend on Files\\Domain\\Enums\\FileVisibility (Journal on Files)",
+                    "line": 17,
+                    "type": "error"
+                },
+                {
+                    "message": "Journal\\Application\\Attendance\\JournalAttachmentVisibility must not depend on Files\\Domain\\Models\\File (Journal on Files)",
+                    "line": 15,
+                    "type": "error"
+                },
+                {
+                    "message": "Journal\\Application\\Attendance\\JournalAttachmentVisibility must not depend on Files\\Domain\\Models\\File (Journal on Files)",
+                    "line": 28,
+                    "type": "error"
+                },
+                {
+                    "message": "Journal\\Application\\Attendance\\JournalAttachmentVisibility must not depend on Files\\Domain\\Models\\File (Journal on Files)",
+                    "line": 33,
+                    "type": "error"
+                }
+            ],
+            "violations": 4
+        },
+        "\/var\/www\/html\/Modules\/Journal\/src\/Application\/Homework\/IssueAssignmentAction.php": {
+            "messages": [
+                {
+                    "message": "Journal\\Application\\Homework\\IssueAssignmentAction must not depend on Contingent\\Domain\\Models\\StudentEnrollment (Journal on Contingent)",
+                    "line": 78,
+                    "type": "error"
+                },
+                {
+                    "message": "Journal\\Application\\Homework\\IssueAssignmentAction must not depend on SchoolOrg\\Domain\\Models\\ClassGroupMember (Journal on SchoolOrg)",
+                    "line": 81,
+                    "type": "error"
+                },
+                {
+                    "message": "Journal\\Application\\Homework\\IssueAssignmentAction must not depend on SchoolOrg\\Domain\\Models\\ClassSubject (Journal on SchoolOrg)",
+                    "line": 105,
+                    "type": "error"
+                }
+            ],
+            "violations": 3
+        },
+        "\/var\/www\/html\/Modules\/Journal\/src\/Contracts\/AssignmentWriter.php": {
+            "messages": [
+                {
+                    "message": "Journal\\Contracts\\AssignmentWriter must not depend on Journal\\Domain\\Models\\Assignment (JournalContracts on Journal)",
+                    "line": 12,
+                    "type": "error"
+                }
+            ],
+            "violations": 1
+        },
+        "\/var\/www\/html\/Modules\/Journal\/src\/Domain\/Models\/Submission.php": {
+            "messages": [
+                {
+                    "message": "Journal\\Domain\\Models\\Submission must not depend on Platform\\Infrastructure\\StateMachine\\HasStateMachine (Journal on Platform)",
+                    "line": 31,
+                    "type": "error"
+                }
+            ],
+            "violations": 1
+        },
+        "\/var\/www\/html\/Modules\/Notifications\/src\/Application\/Digest\/DigestJob.php": {
+            "messages": [
+                {
+                    "message": "Notifications\\Application\\Digest\\DigestJob must not depend on SchoolOrg\\Domain\\Models\\School (Notifications on SchoolOrg)",
+                    "line": 31,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Application\\Digest\\DigestJob must not depend on Identity\\Domain\\Models\\User (Notifications on Identity)",
+                    "line": 71,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Application\\Digest\\DigestJob must not depend on Identity\\Domain\\Models\\User (Notifications on Identity)",
+                    "line": 85,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Application\\Digest\\DigestJob must not depend on Identity\\Domain\\Models\\User (Notifications on Identity)",
+                    "line": 117,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Application\\Digest\\DigestJob must not depend on Identity\\Domain\\Models\\User (Notifications on Identity)",
+                    "line": 115,
+                    "type": "error"
+                }
+            ],
+            "violations": 5
+        },
+        "\/var\/www\/html\/Modules\/Notifications\/src\/Application\/NotifyAction.php": {
+            "messages": [
+                {
+                    "message": "Notifications\\Application\\NotifyAction must not depend on Journal\\Contracts\\ParentVisibility (Notifications on JournalContracts)",
+                    "line": 36,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Application\\NotifyAction must not depend on Identity\\Domain\\Models\\User (Notifications on Identity)",
+                    "line": 47,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Application\\NotifyAction must not depend on Identity\\Domain\\Models\\User (Notifications on Identity)",
+                    "line": 54,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Application\\NotifyAction must not depend on Identity\\Domain\\Models\\User (Notifications on Identity)",
+                    "line": 99,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Application\\NotifyAction must not depend on Identity\\Domain\\Models\\User (Notifications on Identity)",
+                    "line": 100,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Application\\NotifyAction must not depend on Identity\\Domain\\Models\\User (Notifications on Identity)",
+                    "line": 126,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Application\\NotifyAction must not depend on Identity\\Domain\\Models\\User (Notifications on Identity)",
+                    "line": 127,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Application\\NotifyAction must not depend on Identity\\Domain\\Models\\User (Notifications on Identity)",
+                    "line": 131,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Application\\NotifyAction must not depend on Identity\\Domain\\Models\\User (Notifications on Identity)",
+                    "line": 180,
+                    "type": "error"
+                }
+            ],
+            "violations": 9
+        },
+        "\/var\/www\/html\/Modules\/Notifications\/src\/Application\/ResolvePreferencesAction.php": {
+            "messages": [
+                {
+                    "message": "Notifications\\Application\\ResolvePreferencesAction must not depend on Identity\\Domain\\Models\\User (Notifications on Identity)",
+                    "line": 15,
+                    "type": "error"
+                }
+            ],
+            "violations": 1
+        },
+        "\/var\/www\/html\/Modules\/Notifications\/src\/Application\/Routing\/ResolveRecipients.php": {
+            "messages": [
+                {
+                    "message": "Notifications\\Application\\Routing\\ResolveRecipients must not depend on Identity\\Contracts\\ParentRelationshipReader (Notifications on IdentityContracts)",
+                    "line": 17,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Application\\Routing\\ResolveRecipients must not depend on Journal\\Contracts\\NotificationAudienceReader (Notifications on JournalContracts)",
+                    "line": 18,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Application\\Routing\\ResolveRecipients must not depend on Journal\\Contracts\\ParentVisibility (Notifications on JournalContracts)",
+                    "line": 19,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Application\\Routing\\ResolveRecipients must not depend on Identity\\Domain\\Models\\User (Notifications on Identity)",
+                    "line": 52,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Application\\Routing\\ResolveRecipients must not depend on Identity\\Domain\\Models\\User (Notifications on Identity)",
+                    "line": 23,
+                    "type": "error"
+                }
+            ],
+            "violations": 5
+        },
+        "\/var\/www\/html\/Modules\/Notifications\/src\/Contracts\/ChannelDriver.php": {
+            "messages": [
+                {
+                    "message": "Notifications\\Contracts\\ChannelDriver must not depend on Notifications\\Domain\\Enums\\NotificationChannel (NotificationsContracts on Notifications)",
+                    "line": 13,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Contracts\\ChannelDriver must not depend on Identity\\Domain\\Models\\User (NotificationsContracts on Identity)",
+                    "line": 15,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Contracts\\ChannelDriver must not depend on Notifications\\Domain\\Models\\Notification (NotificationsContracts on Notifications)",
+                    "line": 15,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Infrastructure\\Channels\\InAppChannelDriver must not depend on Identity\\Domain\\Models\\User (Notifications on Identity)",
+                    "line": 15,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Infrastructure\\Channels\\UnconfiguredChannelDriver must not depend on Identity\\Domain\\Models\\User (Notifications on Identity)",
+                    "line": 15,
+                    "type": "error"
+                }
+            ],
+            "violations": 5
+        },
+        "\/var\/www\/html\/Modules\/Notifications\/src\/Contracts\/NotificationBus.php": {
+            "messages": [
+                {
+                    "message": "Notifications\\Contracts\\NotificationBus must not depend on Identity\\Domain\\Models\\User (NotificationsContracts on Identity)",
+                    "line": 16,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Contracts\\NotificationBus must not depend on Notifications\\Domain\\Enums\\NotificationCategory (NotificationsContracts on Notifications)",
+                    "line": 16,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Contracts\\NotificationBus must not depend on Notifications\\Domain\\Models\\Notification (NotificationsContracts on Notifications)",
+                    "line": 16,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Contracts\\NotificationBus must not depend on Notifications\\Domain\\Enums\\NotificationChannel (NotificationsContracts on Notifications)",
+                    "line": 18,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Contracts\\NotificationBus must not depend on Notifications\\Domain\\Enums\\NotificationCategory (NotificationsContracts on Notifications)",
+                    "line": 24,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Application\\NotifyAction must not depend on Identity\\Domain\\Models\\User (Notifications on Identity)",
+                    "line": 16,
+                    "type": "error"
+                }
+            ],
+            "violations": 6
+        },
+        "\/var\/www\/html\/Modules\/Notifications\/src\/Contracts\/PreferenceResolver.php": {
+            "messages": [
+                {
+                    "message": "Notifications\\Contracts\\PreferenceResolver must not depend on Notifications\\Domain\\Enums\\NotificationChannel (NotificationsContracts on Notifications)",
+                    "line": 13,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Contracts\\PreferenceResolver must not depend on Identity\\Domain\\Models\\User (NotificationsContracts on Identity)",
+                    "line": 14,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Contracts\\PreferenceResolver must not depend on Notifications\\Domain\\Enums\\NotificationCategory (NotificationsContracts on Notifications)",
+                    "line": 14,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Application\\ResolvePreferencesAction must not depend on Identity\\Domain\\Models\\User (Notifications on Identity)",
+                    "line": 14,
+                    "type": "error"
+                }
+            ],
+            "violations": 4
+        },
+        "\/var\/www\/html\/Modules\/Notifications\/src\/Domain\/Models\/Notification.php": {
+            "messages": [
+                {
+                    "message": "Notifications\\Domain\\Models\\Notification must not depend on Platform\\Domain\\Models\\BelongsToSchool (Notifications on SchoolTenancy)",
+                    "line": 30,
+                    "type": "error"
+                }
+            ],
+            "violations": 1
+        },
+        "\/var\/www\/html\/Modules\/Notifications\/src\/Domain\/Models\/NotificationDeliveryIntent.php": {
+            "messages": [
+                {
+                    "message": "Notifications\\Domain\\Models\\NotificationDeliveryIntent must not depend on Platform\\Domain\\Models\\BelongsToSchool (Notifications on SchoolTenancy)",
+                    "line": 27,
+                    "type": "error"
+                }
+            ],
+            "violations": 1
+        },
+        "\/var\/www\/html\/Modules\/Notifications\/src\/Infrastructure\/Channels\/InAppChannelDriver.php": {
+            "messages": [
+                {
+                    "message": "Notifications\\Infrastructure\\Channels\\InAppChannelDriver must not depend on Identity\\Domain\\Models\\User (Notifications on Identity)",
+                    "line": 19,
+                    "type": "error"
+                }
+            ],
+            "violations": 1
+        },
+        "\/var\/www\/html\/Modules\/Notifications\/src\/Infrastructure\/Channels\/UnconfiguredChannelDriver.php": {
+            "messages": [
+                {
+                    "message": "Notifications\\Infrastructure\\Channels\\UnconfiguredChannelDriver must not depend on Identity\\Domain\\Models\\User (Notifications on Identity)",
+                    "line": 22,
+                    "type": "error"
+                }
+            ],
+            "violations": 1
+        },
+        "\/var\/www\/html\/Modules\/Notifications\/src\/NotificationsServiceProvider.php": {
+            "messages": [
+                {
+                    "message": "Notifications\\NotificationsServiceProvider must not depend on Journal\\Contracts\\ParentVisibility (Notifications on JournalContracts)",
+                    "line": 52,
+                    "type": "error"
+                }
+            ],
+            "violations": 1
+        },
+        "\/var\/www\/html\/Modules\/Platform\/src\/Domain\/Detectors\/UnhandledRetentionDetector.php": {
+            "messages": [
+                {
+                    "message": "Platform\\Domain\\Detectors\\UnhandledRetentionDetector must not depend on Notifications\\Domain\\Models\\Notification (Platform on Notifications)",
+                    "line": 19,
+                    "type": "error"
+                },
+                {
+                    "message": "Platform\\Domain\\Detectors\\UnhandledRetentionDetector must not depend on Notifications\\Domain\\Models\\Notification (Platform on Notifications)",
+                    "line": 23,
+                    "type": "error"
+                }
+            ],
+            "violations": 2
+        },
+        "\/var\/www\/html\/Modules\/Timetable\/src\/Application\/TimetableWriter.php": {
+            "messages": [
+                {
+                    "message": "Timetable\\Application\\TimetableWriter must not depend on SchoolOrg\\Domain\\Models\\ClassSubject (Timetable on SchoolOrg)",
+                    "line": 91,
+                    "type": "error"
+                },
+                {
+                    "message": "Timetable\\Application\\TimetableWriter must not depend on SchoolOrg\\Domain\\Models\\School (Timetable on SchoolOrg)",
+                    "line": 124,
+                    "type": "error"
+                },
+                {
+                    "message": "Timetable\\Application\\TimetableWriter must not depend on SchoolOrg\\Domain\\Models\\ClassSubject (Timetable on SchoolOrg)",
+                    "line": 194,
+                    "type": "error"
+                }
+            ],
+            "violations": 3
+        },
+        "\/var\/www\/html\/Modules\/Timetable\/src\/Domain\/Invariants\/SlotOverlapPredicate.php": {
+            "messages": [
+                {
+                    "message": "Timetable\\Domain\\Invariants\\SlotOverlapPredicate must not depend on SchoolOrg\\Domain\\Models\\ClassSubject (Timetable on SchoolOrg)",
+                    "line": 27,
+                    "type": "error"
+                },
+                {
+                    "message": "Timetable\\Domain\\Invariants\\SlotOverlapPredicate must not depend on SchoolOrg\\Domain\\Models\\ClassSubject (Timetable on SchoolOrg)",
+                    "line": 60,
+                    "type": "error"
+                },
+                {
+                    "message": "Timetable\\Domain\\Invariants\\SlotOverlapPredicate must not depend on SchoolOrg\\Domain\\Models\\ClassSubject (Timetable on SchoolOrg)",
+                    "line": 70,
+                    "type": "error"
+                },
+                {
+                    "message": "Timetable\\Domain\\Invariants\\SlotOverlapPredicate must not depend on SchoolOrg\\Domain\\Models\\ClassSubject (Timetable on SchoolOrg)",
+                    "line": 96,
+                    "type": "error"
+                },
+                {
+                    "message": "Timetable\\Domain\\Invariants\\SlotOverlapPredicate must not depend on SchoolOrg\\Domain\\Models\\ClassSubject (Timetable on SchoolOrg)",
+                    "line": 124,
+                    "type": "error"
+                },
+                {
+                    "message": "Timetable\\Domain\\Invariants\\SlotOverlapPredicate must not depend on SchoolOrg\\Domain\\Models\\ClassSubject (Timetable on SchoolOrg)",
+                    "line": 151,
+                    "type": "error"
+                },
+                {
+                    "message": "Timetable\\Domain\\Invariants\\SlotOverlapPredicate must not depend on SchoolOrg\\Domain\\Models\\ClassSubject (Timetable on SchoolOrg)",
+                    "line": 168,
+                    "type": "error"
+                },
+                {
+                    "message": "Timetable\\Domain\\Invariants\\SlotOverlapPredicate must not depend on SchoolOrg\\Domain\\Models\\ClassSubject (Timetable on SchoolOrg)",
+                    "line": 195,
+                    "type": "error"
+                },
+                {
+                    "message": "Timetable\\Domain\\Invariants\\SlotOverlapPredicate must not depend on SchoolOrg\\Domain\\Models\\ClassSubject (Timetable on SchoolOrg)",
+                    "line": 225,
+                    "type": "error"
+                },
+                {
+                    "message": "Timetable\\Domain\\Invariants\\SlotOverlapPredicate must not depend on SchoolOrg\\Domain\\Models\\ClassSubject (Timetable on SchoolOrg)",
+                    "line": 181,
+                    "type": "error"
+                }
+            ],
+            "violations": 10
+        },
+        "\/var\/www\/html\/Modules\/Timetable\/src\/Domain\/Models\/TimetableEntry.php": {
+            "messages": [
+                {
+                    "message": "Timetable\\Domain\\Models\\TimetableEntry must not depend on SchoolOrg\\Domain\\Models\\ClassSubject (Timetable on SchoolOrg)",
+                    "line": 50,
+                    "type": "error"
+                }
+            ],
+            "violations": 1
+        },
+        "\/var\/www\/html\/Modules\/Platform\/src\/Domain\/Models\/BelongsToSchool.php": {
+            "messages": [
+                {
+                    "message": "Files\\Domain\\Models\\File must not depend on Platform\\Infrastructure\\Tenancy\\BelongsToSchoolScope (Files on SchoolTenancy)",
+                    "line": 14,
+                    "type": "error"
+                },
+                {
+                    "message": "Files\\Domain\\Models\\File must not depend on Platform\\Domain\\Models\\SchoolQueryBuilder (Files on SchoolTenancy)",
+                    "line": 49,
+                    "type": "error"
+                },
+                {
+                    "message": "Files\\Domain\\Models\\File must not depend on Platform\\Domain\\Models\\SchoolQueryBuilder (Files on SchoolTenancy)",
+                    "line": 50,
+                    "type": "error"
+                },
+                {
+                    "message": "Files\\Domain\\Models\\File must not depend on Platform\\Domain\\Models\\SchoolQueryBuilder (Files on SchoolTenancy)",
+                    "line": 46,
+                    "type": "error"
+                },
+                {
+                    "message": "Files\\Domain\\Models\\File must not depend on Platform\\Domain\\Models\\SchoolQueryBuilder (Files on SchoolTenancy)",
+                    "line": 47,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Domain\\Models\\Notification must not depend on Platform\\Infrastructure\\Tenancy\\BelongsToSchoolScope (Notifications on SchoolTenancy)",
+                    "line": 14,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Domain\\Models\\Notification must not depend on Platform\\Domain\\Models\\SchoolQueryBuilder (Notifications on SchoolTenancy)",
+                    "line": 49,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Domain\\Models\\Notification must not depend on Platform\\Domain\\Models\\SchoolQueryBuilder (Notifications on SchoolTenancy)",
+                    "line": 50,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Domain\\Models\\Notification must not depend on Platform\\Domain\\Models\\SchoolQueryBuilder (Notifications on SchoolTenancy)",
+                    "line": 46,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Domain\\Models\\Notification must not depend on Platform\\Domain\\Models\\SchoolQueryBuilder (Notifications on SchoolTenancy)",
+                    "line": 47,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Domain\\Models\\NotificationDeliveryIntent must not depend on Platform\\Infrastructure\\Tenancy\\BelongsToSchoolScope (Notifications on SchoolTenancy)",
+                    "line": 14,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Domain\\Models\\NotificationDeliveryIntent must not depend on Platform\\Domain\\Models\\SchoolQueryBuilder (Notifications on SchoolTenancy)",
+                    "line": 49,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Domain\\Models\\NotificationDeliveryIntent must not depend on Platform\\Domain\\Models\\SchoolQueryBuilder (Notifications on SchoolTenancy)",
+                    "line": 50,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Domain\\Models\\NotificationDeliveryIntent must not depend on Platform\\Domain\\Models\\SchoolQueryBuilder (Notifications on SchoolTenancy)",
+                    "line": 46,
+                    "type": "error"
+                },
+                {
+                    "message": "Notifications\\Domain\\Models\\NotificationDeliveryIntent must not depend on Platform\\Domain\\Models\\SchoolQueryBuilder (Notifications on SchoolTenancy)",
+                    "line": 47,
+                    "type": "error"
+                }
+            ],
+            "violations": 15
+        },
+        "\/var\/www\/html\/Modules\/Platform\/src\/Infrastructure\/StateMachine\/HasStateMachine.php": {
+            "messages": [
+                {
+                    "message": "Journal\\Domain\\Models\\Submission must not depend on Platform\\Infrastructure\\StateMachine\\StateMachineRegistry (Journal on Platform)",
+                    "line": 15,
+                    "type": "error"
+                }
+            ],
+            "violations": 1
+        }
+    }
+}

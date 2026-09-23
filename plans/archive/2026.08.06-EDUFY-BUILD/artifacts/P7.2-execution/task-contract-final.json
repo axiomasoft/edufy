@@ -1,0 +1,365 @@
+{
+  "schema_version": "task-contract/v1",
+  "contract_id": "2026.08.06-edufy-build-p7-2",
+  "version": {
+    "revision": 1,
+    "content_hash": "2d4fc7bc064a485cfcacb8f151dec530657b16af5a36ad533758e1062bcb6b39",
+    "supersedes": null
+  },
+  "goal": {
+    "outcome": "Закрыть F-86: права руководителя возникают только из активного членства\nконкретной секции И выбранного approved-допуска той же строки staff. Реализовать\nполный FSM-22 и finite owner-интеграции D246 без user-wide аттестации.",
+    "non_goals": [
+      "Реальные sanction/prescreen/platform-moderator drivers и ModKit,\nclub_leader messaging/каналы (P10)",
+      "юридическая анкета (P0.13)",
+      "FSM-06/ученические\nчленства (P7.3)",
+      "запись посещаемости/сетка (P7.4)",
+      "детекторы (P7.5)",
+      "HTTP/UI",
+      "деньги секций/OQ-24",
+      "общая абстракция допуска",
+      "переписывание исходов P0/P6/P16."
+    ]
+  },
+  "must": [
+    {
+      "id": "M1",
+      "requirement": "1) Новая CREATE-миграция org_club_staff_verifications по D246: UUIDv7 id,\n   club_staff_id FK RESTRICT, nullable school_id денорм staff, 8 статусов FSM-22,\n   documents jsonb nullable, request_id/case_id, prescreen_content,\n   reviewed_by FK users RESTRICT nullable, review_notes/resolved_at,\n   reused_from_verification_id self FK RESTRICT и reused_from_staff_verification_id\n   FK idt_staff_verifications RESTRICT (nullable, взаимно исключены CHECK), timestamps.\n   Partial unique(club_staff_id) для нетерминалов, index(club_staff_id,status),\n   school/status index и frozen CHECK-домен по D235. Отдельная ALTER-миграция staff\n   verification_id nullable FK RESTRICT",
+      "source_ref": "phases/P7.md:12"
+    },
+    {
+      "id": "M2",
+      "requirement": "pointer обязан принадлежать той же staff.\n   school_id NULL — внешкольная секция, не платформенная аттестация",
+      "source_ref": "phases/P7.md:12"
+    },
+    {
+      "id": "M3",
+      "requirement": "ON DELETE\n   school_id SET NULL следует P7.1. Table/model/UUID/casts/HasStateMachine/tenancy,\n   явная фабрика и apply→rollback→apply.\n2) FSM-22 на StateMachinePort, четырнадцать имён: submit/start_prescreen/\n   prescreen_allow/prescreen_hold/prescreen_reject/prescreen_resolved_allow/\n   prescreen_resolved_reject/request_changes/resubmit/approve/reject/withdraw/\n   fast_track_from_existing/revoke. Prescreen reject возвращает материалы в\n   changes_requested. Membership is_active/ended_at независимы и не переключаются.\n   Approve атомарно выбирает pointer",
+      "source_ref": "phases/P7.md:12"
+    },
+    {
+      "id": "M4",
+      "requirement": "revoke approved→rejected оставляет pointer,\n   историю руководства и детей целыми. Новая проверка после терминала — новая строка.\n3) ClubVettingProcess/binding и auth каждого process entry: кандидат своей секции",
+      "source_ref": "phases/P7.md:12"
+    },
+    {
+      "id": "M5",
+      "requirement": "scoped staff foundation без прав, ended staff не реанимируется. Школьный reviewer\n   — SchoolPermissionReader app.contingent.vetting.review в школе заявки, self-approve\n   запрещён. Внешкольный reviewer/revoke — PlatformModerationReader с default deny",
+      "source_ref": "phases/P7.md:12"
+    },
+    {
+      "id": "M6",
+      "requirement": "school/platform admin не подменяет moderator. Revoke требует причину/решение разбора.\n4) ClubLeadership::canLead(userId,clubId): bool — единственная точка права для\n   активации/посещаемости/состава: active staff И pointer на его approved.\n   D84 обязателен также для adult-only",
+      "source_ref": "phases/P7.md:12"
+    },
+    {
+      "id": "M7",
+      "requirement": "возрастной messaging-гейт — P10.\n   До P7.3/P7.4 проверить физические capability ответы резолвера, без их workflows.\n5) Переиспользование SanctionGate/PrescreenPort. Новый Contingent Contracts\n   TeachingSanctionReader с default false обязателен на approve/fast-track",
+      "source_ref": "phases/P7.md:12"
+    },
+    {
+      "id": "M8",
+      "requirement": "старый permitsFastTrack дополнительно нужен только fast-track.\n   ApprovedStaffVerificationReader + readonly ID DTO/scoped owner implementation\n   читает approved школьный источник той же школы, без foreign Model/Builder.\n   Club reuse — только approved другой секции того же user",
+      "source_ref": "phases/P7.md:12"
+    },
+    {
+      "id": "M9",
+      "requirement": "ID projection и\n   поимённое tenant exception этого owner lookup. Identity PlatformModerationReader\n   default false/empty reviewer IDs. Реальные провайдеры P10 не реализуются",
+      "source_ref": "phases/P7.md:12"
+    },
+    {
+      "id": "M10",
+      "requirement": "без approval-sanction результата даже ручное approve запрещено.\n6) Исправленный P16.5 resubmit: материалы/request/case/content_out и morph links\n   меняются атомарно через Files ReplaceAttachments",
+      "source_ref": "phases/P7.md:12"
+    },
+    {
+      "id": "M11",
+      "requirement": "stale resolution отклонён.\n   Missing/unknown prescreen и hold timeout → только human in_review с incomplete\n   флагом, не provider allow и не approved. Bounded keyset hold-expiry command в\n   scheduler, явный school/NULL context с finally cleanup и stale-case guard.\n7) AttachFile/AttachableRegistry и отдельная Clubs visibility: candidate/reviewer\n   своего контура canView, canPublish=false для сканов. Новый Files owner\n   ReplaceAttachments заменяет UUID-набор в одной transaction, дедуплицирует IDs,\n   проверяет tenant/чужую привязку и откатывает весь набор при ошибке.\n8) Event SSOT Modules/Clubs/resources/events-registry.json: две точные записи D246\n   v1 clubs.staff_verification.updated/resolved",
+      "source_ref": "phases/P7.md:12"
+    },
+    {
+      "id": "M12",
+      "requirement": "notify.route_event, ID/status и\n   resolution_kind, без текстов/документов. Outbox/status/pointer атомарны",
+      "source_ref": "phases/P7.md:12"
+    },
+    {
+      "id": "M13",
+      "requirement": "human таблица D246/FSM-22 сверяется registry-тестом, delivery after commit/inbox.\n   Moderation audience=club_vetting через Clubs Contracts ClubVettingAudienceReader\n   проецирует UUID кандидата/доступных reviewer по status и resolution_kind D246",
+      "source_ref": "phases/P7.md:12"
+    },
+    {
+      "id": "M14",
+      "requirement": "родители не добавляются.\n   До OQ-15 owner представлен reviewer, owner_id не изобретается. DAG Clubs→Files,\n   Notifications→Clubs Contracts, без Clubs→Notifications и общих bypass.",
+      "source_ref": "phases/P7.md:12"
+    }
+  ],
+  "never": [
+    {
+      "id": "N1",
+      "prohibition": "Реальные sanction/prescreen/platform-moderator drivers и ModKit,\nclub_leader messaging/каналы (P10)",
+      "source_ref": "phases/P7.md:68"
+    },
+    {
+      "id": "N2",
+      "prohibition": "юридическая анкета (P0.13)",
+      "source_ref": "phases/P7.md:68"
+    },
+    {
+      "id": "N3",
+      "prohibition": "FSM-06/ученические\nчленства (P7.3)",
+      "source_ref": "phases/P7.md:68"
+    },
+    {
+      "id": "N4",
+      "prohibition": "запись посещаемости/сетка (P7.4)",
+      "source_ref": "phases/P7.md:68"
+    },
+    {
+      "id": "N5",
+      "prohibition": "детекторы (P7.5)",
+      "source_ref": "phases/P7.md:68"
+    },
+    {
+      "id": "N6",
+      "prohibition": "HTTP/UI",
+      "source_ref": "phases/P7.md:68"
+    },
+    {
+      "id": "N7",
+      "prohibition": "деньги секций/OQ-24",
+      "source_ref": "phases/P7.md:68"
+    },
+    {
+      "id": "N8",
+      "prohibition": "общая абстракция допуска",
+      "source_ref": "phases/P7.md:68"
+    },
+    {
+      "id": "N9",
+      "prohibition": "переписывание исходов P0/P6/P16.",
+      "source_ref": "phases/P7.md:68"
+    },
+    {
+      "id": "N10",
+      "prohibition": "active staff без pointer на его approved не\nполучает ни одной из трёх capabilities; wrong staff/user/club pointer и adult-only\nне обходят конъюнкцию. Временное снятие approved/pointer ownership предиката обязано\nпокрасить негатив-тест, затем восстановление и rerun GREEN. Default false санкции\nзапрещает approve; тестовая подстановка не доказывает готовность P10 driver.\nНе подменять moderator admin'ом. Revoke сохраняет CHECK/member history.\nЧужие UUID-вложения откатывают материалы и morph links; чужой reviewer не видит сканы.\nPartial unique/FK и двухсоединительные гонки доказываются PostgreSQL, не in-memory.\nДонор изменил enum/version → exact gap/escalation стороне донора, не самоправка пакета.",
+      "source_ref": "phases/P7.md:157"
+    }
+  ],
+  "done": {
+    "public_acceptance": [
+      {
+        "id": "A1",
+        "predicate": "Посекционный carrier/model/factory с partial unique/pointer;\nполная FSM-22 с revoke; единственный mandatory approved resolver; finite owner\nContracts/default denies; atomic document replacement/private morph policy;\nдве event registry записи v1 и moderation audience projection; все перечисленные\nPostgreSQL/auth/Files/delivery/negative checks с exact evidence.\nПереиспользовано: P0.12 FSM-22, D83/D84, D71/P16.5, P7.1 CHECK,\nP1.4/P1.5 runtime/outbox/inbox, P5.1 Files и D77 routing.\nНовое: согласованные D246 APIs/events/lifecycle, owner bindings и их проверки.\nProduction P10 drivers не объявлены готовыми.",
+        "scope": "public",
+        "check": "`make test-preflight`;\n`make test ARGS=\"--testsuite=Feature --filter=ClubVetting\"`;\n`make test ARGS=\"--testsuite=Arch --filter=ClubVettingContracts\"`;\n`make test ARGS=\"--testsuite=Feature --filter=VettingProcess\"` — сохранённый P16.5.\nПоимённо: configured prescreen/reviewer/санкций нет → approved, pointer/canLead и\nmoderation delivery; active staff без approved отказал во всех трёх capabilities;\nwrong pointer, чужая секция, user и adult-only не обходят gate; missing/active approval санкция\nи missing fast-track SanctionGate отклонены; допустимый club/teacher same-school\nreuse → лишь in_review с одним точным reuse FK, teacher другой школы отклонён;\nprescreen reject/resolved reject → changes_requested, unknown/hold timeout →\nin_review incomplete; дубль nonterminal одной staff отклонён БД, разные секции user\nнезависимы; self/foreign-school reviewer и platform admin вместо moderator отказали;\nconfigured moderator revoke → rejected/canLead=false без изменения членств;\nstale case после resubmit отклонён; replacement rollback и unregistered morph;\nсканы видны candidate/reviewer, третьему лицу и публикации отказ; обе registry\nзаписи v1 совпадают с D246, delivery после commit/inbox duplicate не дублирует,\nбез родителей/текстов; apply→rollback→apply новых CREATE/ALTER через\n`make test-artisan` на `_test`; двухсоединительные barrier duplicate submit/source\nrevoke/reuse; Arch: нет mod_sanctions/mod_appeals/ModKit, foreign Contingent/Files\nModels, выдачи права вне ClubLeadership и лишних DAG bypass; frozen DDL = enum.\n`bash scripts/check-carry-forward.sh` — GREEN.",
+        "evidence_ref": "E11"
+      }
+    ]
+  },
+  "authority": {
+    "class": "routine",
+    "granted": true,
+    "granted_by": "phases/P7/P7.2.md:P7.2",
+    "auto_allowed": [
+      "write the item's declared Files",
+      "run the item's Validation",
+      "close the item with the two-commit topology"
+    ],
+    "stop_boundaries": [
+      "tag/push/release",
+      "fleet rollout",
+      "consumer repositories",
+      "FOREMAN outward parts"
+    ],
+    "loop_budget": {
+      "audit_rounds_max": 2,
+      "same_finding_max": 2
+    },
+    "observed_rounds": 0,
+    "audit_cap_remediation": false
+  },
+  "next": {
+    "form": "run-items",
+    "carrier": "task:plan-exec 2026.08.06-EDUFY-BUILD P7.2",
+    "context": "continue-root",
+    "origin": "approved-goal",
+    "changed_by": null
+  },
+  "route": {
+    "required": {
+      "model_class": "frontier",
+      "effort": "high"
+    },
+    "actual": {
+      "model_class": "frontier",
+      "effort": "high"
+    },
+    "capabilities": []
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "path": "decisions/D246-club-vetting-contract.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E2",
+      "path": "decisions/D246-club-vetting-contract.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E3",
+      "path": "docs/03_Dev/design/processes/FSM-22_club-staff-vetting.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E4",
+      "path": "docs/03_Dev/design/processes/FSM-20_teacher-vetting.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E5",
+      "path": "phases/P6/P6.closed.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E6",
+      "path": "phases/P16/P16.5.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E7",
+      "path": "phases/P5/P5.closed.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E8",
+      "path": "docs/03_Dev/design/contracts/domain-events-v1.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E9",
+      "path": "docs/03_Dev/design/19_MODULE_MAP.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E10",
+      "path": "decisions/D245-remainder-after-implemented-audit.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E11",
+      "path": "`make test-preflight`;\n`make test ARGS=\"--testsuite=Feature --filter=ClubVetting\"`;\n`make test ARGS=\"--testsuite=Arch --filter=ClubVettingContracts\"`;\n`make test ARGS=\"--testsuite=Feature --filter=VettingProcess\"` — сохранённый P16.5.\nПоимённо: configured prescreen/reviewer/санкций нет → approved, pointer/canLead и\nmoderation delivery; active staff без approved отказал во всех трёх capabilities;\nwrong pointer, чужая секция, user и adult-only не обходят gate; missing/active approval санкция\nи missing fast-track SanctionGate отклонены; допустимый club/teacher same-school\nreuse → лишь in_review с одним точным reuse FK, teacher другой школы отклонён;\nprescreen reject/resolved reject → changes_requested, unknown/hold timeout →\nin_review incomplete; дубль nonterminal одной staff отклонён БД, разные секции user\nнезависимы; self/foreign-school reviewer и platform admin вместо moderator отказали;\nconfigured moderator revoke → rejected/canLead=false без изменения членств;\nstale case после resubmit отклонён; replacement rollback и unregistered morph;\nсканы видны candidate/reviewer, третьему лицу и публикации отказ; обе registry\nзаписи v1 совпадают с D246, delivery после commit/inbox duplicate не дублирует,\nбез родителей/текстов; apply→rollback→apply новых CREATE/ALTER через\n`make test-artisan` на `_test`; двухсоединительные barrier duplicate submit/source\nrevoke/reuse; Arch: нет mod_sanctions/mod_appeals/ModKit, foreign Contingent/Files\nModels, выдачи права вне ClubLeadership и лишних DAG bypass; frozen DDL = enum.\n`bash scripts/check-carry-forward.sh` — GREEN.",
+      "proof_class": "cross-checked",
+      "algorithm": "shell-command"
+    }
+  ],
+  "portability": {
+    "tier": "committed-bundle",
+    "execution_inputs": [
+      {
+        "path": "decisions/D246-club-vetting-contract.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "decisions/D246-club-vetting-contract.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "docs/03_Dev/design/processes/FSM-22_club-staff-vetting.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "docs/03_Dev/design/processes/FSM-20_teacher-vetting.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "phases/P6/P6.closed.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "phases/P16/P16.5.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "phases/P5/P5.closed.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "docs/03_Dev/design/contracts/domain-events-v1.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "docs/03_Dev/design/19_MODULE_MAP.md",
+        "kind": "committed",
+        "producer": null
+      },
+      {
+        "path": "decisions/D245-remainder-after-implemented-audit.md",
+        "kind": "committed",
+        "producer": null
+      }
+    ],
+    "provenance_only": [],
+    "privacy": {
+      "minimized": true,
+      "excluded_classes": []
+    },
+    "semantic_carrier": "task:plan-exec",
+    "provider_renderers": {
+      "claude": "/task:plan-exec 2026.08.06-EDUFY-BUILD P7.2",
+      "codex": "$ task:plan-exec 2026.08.06-EDUFY-BUILD P7.2"
+    }
+  },
+  "conflicts": [],
+  "slice": {
+    "subagent_keys": [
+      "goal",
+      "must",
+      "never",
+      "done",
+      "authority",
+      "next",
+      "route",
+      "version"
+    ],
+    "root_only_keys": [
+      "evidence",
+      "portability",
+      "conflicts"
+    ]
+  },
+  "cold_start": {
+    "plan_id": "2026.08.06-EDUFY-BUILD",
+    "item_id": "P7.2",
+    "reads": [
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10"
+    ],
+    "carrier": "task:plan-exec 2026.08.06-EDUFY-BUILD P7.2"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "adapter_attestation": {
+    "canonical_command_sha256": "sha256:4fda4312ee96b6ee71a19efb3095cd79f64c7bde8d614bbb5f5ab2b15915ef07",
+    "command_id": "task:plan-run",
+    "package": "task",
+    "version": "0.17.0"
+  },
+  "commit_sha": "b5457714a9553dea008048396cb205fb4d3f1e88",
+  "continuity": {
+    "evidence": [
+      "batch:0cad528e386311f8c324ba469d67575cc61f1595ad4a1dc1b3a7513e48c5ded9",
+      "loaded-inputs:reusable",
+      "cold-start-cost:0",
+      "lifecycle:scope-complete",
+      "checkpoint:artifacts/P6.4-execution/completed-checkpoint.json"
+    ],
+    "outcome": "continue-root",
+    "reason": "authorized-scope-complete",
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "digests": {
+    "closure": null,
+    "handoff": "sha256:1427f40bc9577bc4c4a93da550c80bfef65199874a0bc1e4354bb117ce04e000",
+    "plan": "sha256:ec823dfe74de7609ff1cd3cb2bbf1528184a62f098e8887ad3a8e16312d8ce83",
+    "state": "sha256:39327fbaf463b98459011e811a92f73ed43ca01acd752cd7e537b3e196582e0b"
+  },
+  "journal": {
+    "command": "plan-run",
+    "line": 178,
+    "result": "closed-green",
+    "run_id": "1aced8228732d347cf4277f5818e17f36eada3012b4a7606c363b1167e6940f9",
+    "sha256": "sha256:bd53c0261c5ecf0ed9c5a764156d9cdcdea134dcb15635bbe1f566f24c4ce1bd"
+  },
+  "next_exact": "run-items: task:plan-run 2026.08.06-EDUFY-BUILD P6.5",
+  "plan_id": "2026.08.06-EDUFY-BUILD",
+  "rationale": {
+    "open_risks": "Arch: прежние 8 tenant-замечаний; Deptrac: прежние forbidden pairs (90→92 usages). Физическая доставка P5 push/email/SMS не проверялась. Plan-lint сохраняет унаследованные нарушения P13.1, P6.2/P6.3 Completion write-site и предупреждения P0.",
+    "remaining": "P6.5–P6.7; исполнение судеб в P7/P10. Текущий scope P6.4 завершён, P6.5 не запускался."
+  },
+  "recommendation": "**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P6.5\n\n```session-continuity-decision/v1\n{\"outcome\": \"continue-root\", \"reason\": \"authorized-scope-complete\", \"evidence\": [\"batch:0cad528e386311f8c324ba469d67575cc61f1595ad4a1dc1b3a7513e48c5ded9\", \"loaded-inputs:reusable\", \"cold-start-cost:0\", \"lifecycle:scope-complete\", \"checkpoint:artifacts/P6.4-execution/completed-checkpoint.json\"], \"runnable\": true, \"schema_version\": \"session-continuity-decision/v1\"}\n```\n\n| Параметр | Значение |\n|:--|:--|\n| Batch | solo: P6.5 |\n| Model | gpt-5.6-terra |\n| Thinking | high |\n| Context | continue-root |\n| Суть | P6.4 закрыт GREEN; следующий пункт — FSM-08/09/10. |",
+  "route": {
+    "batch": "solo: P6.5",
+    "command": null,
+    "context": "continue-root",
+    "continuity": {
+      "evidence": [
+        "batch:0cad528e386311f8c324ba469d67575cc61f1595ad4a1dc1b3a7513e48c5ded9",
+        "loaded-inputs:reusable",
+        "cold-start-cost:0",
+        "lifecycle:scope-complete",
+        "checkpoint:artifacts/P6.4-execution/completed-checkpoint.json"
+      ],
+      "outcome": "continue-root",
+      "reason": "authorized-scope-complete",
+      "runnable": true,
+      "schema_version": "session-continuity-decision/v1"
+    },
+    "model": "gpt-5.6-terra",
+    "thinking": "high"
+  },
+  "schema_version": "terminal-delivery-receipt/v1",
+  "status": "🟢 Done",
+  "subject": "P6.4"
+}

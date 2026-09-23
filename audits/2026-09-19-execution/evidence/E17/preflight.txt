@@ -1,0 +1,79 @@
+=== pwd ===
+/home/vostrikov/projects/edufy
+=== HEAD ===
+8f2ac44c698fda429e30b03eabecdfc3164f9f31
+=== log -1 ===
+8f2ac44 docs(audit): уточнить команду cursor agent для E16
+=== status short counts ===
+short: 92
+porcelain -uall: 92
+=== docker compose ps ===
+NAME          IMAGE                    COMMAND                  SERVICE   CREATED        STATUS                  PORTS
+edufy_app     edufy-app                "docker-php-serversi…"   app       35 hours ago   Up 35 hours (healthy)   8443/tcp, 9000/tcp, 0.0.0.0:8085->8080/tcp, [::]:8085->8080/tcp
+edufy_pgsql   pgvector/pgvector:pg16   "docker-entrypoint.s…"   pgsql     7 days ago     Up 36 hours (healthy)   127.0.0.1:5440->5432/tcp
+edufy_redis   redis:7-alpine           "docker-entrypoint.s…"   redis     35 hours ago   Up 35 hours (healthy)   127.0.0.1:6379->6379/tcp
+=== workers ===
+NAME          IMAGE                    COMMAND                  SERVICE   CREATED        STATUS                  PORTS
+edufy_app     edufy-app                "docker-php-serversi…"   app       35 hours ago   Up 35 hours (healthy)   8443/tcp, 9000/tcp, 0.0.0.0:8085->8080/tcp, [::]:8085->8080/tcp
+edufy_pgsql   pgvector/pgvector:pg16   "docker-entrypoint.s…"   pgsql     7 days ago     Up 36 hours (healthy)   127.0.0.1:5440->5432/tcp
+edufy_redis   redis:7-alpine           "docker-entrypoint.s…"   redis     35 hours ago   Up 35 hours (healthy)   127.0.0.1:6379->6379/tcp
+=== php -v ===
+PHP 8.5.8 (cli) (built: Jul 14 2026 01:27:34) (NTS)
+Copyright (c) The PHP Group
+Built by https://github.com/docker-library/php
+Zend Engine v4.5.8, Copyright (c) Zend Technologies
+    with Zend OPcache v8.5.8, Copyright (c), by Zend Technologies
+=== pg_isready ===
+/var/run/postgresql:5432 - accepting connections
+=== test DB exists ===
+edufy_test
+=== pg_stat_activity non-idle count ===
+0
+=== pg_stat_activity all other pids ===
+ pid | usename | state | application_name | q 
+-----+---------+-------+------------------+---
+(0 rows)
+
+=== cached config ===
+no cached config.php
+=== wrapper migrate:status (tail) ===
+  2026_09_19_100000_create_kb_sources_table .......................... Pending  
+  2026_09_19_100010_create_kb_topics_table ........................... Pending  
+  2026_09_19_100020_create_kb_entries_table .......................... Pending  
+  2026_09_19_100030_create_kb_pretraining_completions_table .......... Pending  
+  2026_09_19_100040_seed_kb_settings ................................. Pending  
+  2026_09_19_100050_allow_kb_region_scope ............................ Pending  
+  2026_09_19_100060_add_rightsholder_fields_to_kb_sources ............ Pending  
+  2026_09_19_100070_add_moderation_check_to_kb_entries ............... Pending  
+  2026_09_19_100080_add_kb_topic_id_to_idt_knowledge_map ............. Pending  
+  2026_09_19_100100_create_cnt_style_profiles_table .................. Pending  
+  2026_09_19_100110_create_cnt_templates_table ....................... Pending  
+  2026_09_19_100120_create_cnt_courses_table ......................... Pending  
+  2026_09_19_100130_create_cnt_modules_table ......................... Pending  
+  2026_09_19_100140_create_cnt_scripts_table ......................... Pending  
+  2026_09_19_100150_create_vid_storyboards_table ..................... Pending  
+  2026_09_19_100160_create_vid_scenes_table .......................... Pending  
+  2026_09_19_100170_create_vid_generation_jobs_table ................. Pending  
+  2026_09_19_100180_create_vid_assets_table .......................... Pending  
+  2026_09_19_100190_add_output_asset_fk_to_vid_generation_jobs ....... Pending  
+  2026_09_19_100200_create_cnt_qa_reviews_table ...................... Pending  
+  2026_09_19_100210_add_video_ref_fk_to_kb_pretraining_completions ... Pending  
+  2026_09_19_100220_seed_content_settings ............................ Pending  
+  2026_09_19_100230_add_age_rating_to_cnt_modules .................... Pending  
+  2026_09_19_100240_add_production_manifest_to_cnt_modules ........... Pending  
+  2026_09_19_100250_add_publication_check_to_cnt_modules ............. Pending  
+  2026_09_19_100250_seed_cross_border_setting ........................ Pending  
+  2026_09_19_100260_seed_content_retention_setting ................... Pending  
+  2026_09_19_120000_add_seq_to_bil_credit_entries .................... Pending  
+  2026_09_19_130110_create_org_ministries_table ...................... Pending  
+  2026_09_19_130120_add_ministry_fk_to_org_regions_table ............. Pending  
+  2026_09_19_130130_create_org_school_ministry_history_table ......... Pending  
+  2026_09_19_130140_create_idt_ministry_staff_table .................. Pending  
+  2026_09_19_130150_create_gov_ministry_school_stats_daily_table ..... Pending  
+  2026_09_19_130160_create_gov_school_contingent_snapshots_table ..... Pending  
+  2026_09_19_130170_add_ministry_id_to_org_schools_table ............. Pending  
+  2026_09_19_130180_register_region_resolution_level ................. Pending  
+  2026_09_19_130190_add_students_active_by_class_to_gov_stats ........ Pending  
+  2026_09_19_130200_seed_gov_settings ................................ Pending  
+  2026_09_19_180000_add_webhook_retry_fields ......................... Pending  
+

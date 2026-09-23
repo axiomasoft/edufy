@@ -1,0 +1,12 @@
+{
+  "requested_scope": [
+    "P6.1"
+  ],
+  "completed_scope": [
+    "P6.1"
+  ],
+  "ready_successor": "P6.2",
+  "successor_in_requested_scope": false,
+  "owner_gate_for_completed_item": null,
+  "note": "Запрошенный solo P6.1 завершён; P6.2 — следующий самостоятельный запрос, без нового подтверждения текущих правок."
+}

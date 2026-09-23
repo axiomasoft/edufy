@@ -1,0 +1,13 @@
+docker compose --env-file .env --env-file .env.docker ps
+NAME          IMAGE                    COMMAND                  SERVICE   CREATED        STATUS                  PORTS
+edufy_app     edufy-app                "docker-php-serversi…"   app       47 hours ago   Up 47 hours (healthy)   8443/tcp, 9000/tcp, 0.0.0.0:8087->8080/tcp, [::]:8087->8080/tcp
+edufy_pgsql   pgvector/pgvector:pg16   "docker-entrypoint.s…"   pgsql     47 hours ago   Up 47 hours (healthy)   127.0.0.1:5440->5432/tcp
+edufy_redis   redis:7-alpine           "docker-entrypoint.s…"   redis     47 hours ago   Up 47 hours (healthy)   127.0.0.1:6385->6379/tcp
+docker compose --env-file .env --env-file .env.docker exec app php -r "new PDO('pgsql:host=pgsql;port=5432;dbname='.getenv('DB_DATABASE').'_test', getenv('DB_USERNAME'), getenv('DB_PASSWORD')); echo 'DB_OK'.PHP_EOL;"
+DB_OK
+docker compose --env-file .env --env-file .env.docker exec app php scripts/run-test-artisan.php migrate --path=Modules/Contingent/database/migrations/2026_09_14_060400_add_agreed_date_and_resolution_to_idt_student_transfers.php --no-interaction
+
+   INFO  Running migrations.  
+
+  2026_09_14_060400_add_agreed_date_and_resolution_to_idt_student_transfers  2.16ms DONE
+

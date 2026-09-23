@@ -1,0 +1,8 @@
+make composer ARGS="--working-dir=plans/2026.08.06-EDUFY-BUILD/artifacts/P2.4-preflight --no-scripts --no-plugins update axioma-studio/azguard-core axioma-studio/azguard-context --dry-run --no-install --no-interaction"
+Isolated manifest + copied lock; temporary vendor-dir; application manifests/vendor unchanged.
+Git ownership warnings emitted while inspecting /opt/azguard; solver completed successfully.
+Lock file operations: 1 install, 1 update, 0 removals
+Locking axioma-studio/azguard-context (dev-main 541444c)
+Upgrading axioma-studio/azguard-core (dev-feat/core-morph-type 929693a => dev-main bc51b4d)
+No security vulnerability advisories found.
+Exit: 0

@@ -1,0 +1,308 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AiCore;
+
+use AiCore\Application\Compliance\CrossBorderInteractiveGate;
+use AiCore\Application\Compliance\CrossBorderReport;
+use AiCore\Application\Compliance\DispatchInteractiveTransfer;
+use AiCore\Application\Compliance\InteractiveAdapterCatalog;
+use AiCore\Application\Compliance\RecordRknNotification;
+use AiCore\Application\Compliance\RegisterRecipientAssessment;
+use AiCore\Application\Crisis\EscalateCrisisNotification;
+use AiCore\Application\Crisis\ReportCrisisEvent;
+use AiCore\Application\Crisis\ReviewCrisisEvent;
+use AiCore\Application\Dictation\ConfirmDictation;
+use AiCore\Application\Dictation\RouteDictationDraft;
+use AiCore\Application\Dictation\StartDictation;
+use AiCore\Application\Jobs\SweepIdleSessionsJob;
+use AiCore\Application\Jobs\SweepStaleRunsJob;
+use AiCore\Application\Lifecycle\ComplianceRetentionHandler;
+use AiCore\Application\Lifecycle\InteractiveErasureHandler;
+use AiCore\Application\Lifecycle\InteractiveRetentionHandler;
+use AiCore\Application\Profile\ReadKnowledgeAggregate;
+use AiCore\Application\Profile\UpdateKnowledgeMap;
+use AiCore\Application\Reconciliation\CreditSpendReport;
+use AiCore\Application\Reconciliation\ReconcileCreditBijection;
+use AiCore\Application\Registry\AgentRegistryImpl;
+use AiCore\Application\Registry\ResolveEffectiveAutonomy;
+use AiCore\Application\Run\CancelAgentRun;
+use AiCore\Application\Run\CompleteAgentRun;
+use AiCore\Application\Run\ConfirmAgentRun;
+use AiCore\Application\Run\RejectAgentRun;
+use AiCore\Application\Run\ResolveSubjectScope;
+use AiCore\Application\Run\StartAgentRun;
+use AiCore\Contracts\AgentRegistry;
+use AiCore\Contracts\AgentRunCancellation;
+use AiCore\Contracts\AgentRunner;
+use AiCore\Contracts\AgentTaskReader;
+use AiCore\Contracts\AtRiskStudentsReader;
+use AiCore\Contracts\AvatarAdapterCatalog;
+use AiCore\Contracts\CrisisDetectionParser;
+use AiCore\Contracts\CrisisReporter;
+use AiCore\Contracts\InteractiveTransferPort;
+use AiCore\Contracts\KnowledgeProfile;
+use AiCore\Contracts\LlmPort;
+use AiCore\Contracts\MeteringPort;
+use AiCore\Contracts\ParentDigestArtifactReader;
+use AiCore\Contracts\TaskConfirmation;
+use AiCore\Contracts\VoiceSessionPort;
+use AiCore\Domain\Compliance\RussianProductionCalendar;
+use AiCore\Domain\Fsm\AiTaskMachine;
+use AiCore\Domain\Models\AiCrisisEvent;
+use AiCore\Domain\Models\AiLessonSummary;
+use AiCore\Domain\Models\AiPrimaryCollection;
+use AiCore\Domain\Models\AiRecommendation;
+use AiCore\Domain\Models\AiTask;
+use AiCore\Domain\Models\AiTaskPayload;
+use AiCore\Domain\Models\KnowledgeMapEntry;
+use AiCore\Domain\Sessions\Models\AiSession;
+use AiCore\Domain\Sessions\Services\AiDisclosureService;
+use AiCore\Domain\Sessions\StateMachines\AiSessionMachine;
+use AiCore\Domain\Sessions\StateMachines\MediaModeMachine;
+use AiCore\Infrastructure\Agents\CrisisAgent;
+use AiCore\Infrastructure\Agents\CrisisDetectionParserService;
+use AiCore\Infrastructure\Billing\EloquentAgentDefaultStateReader;
+use AiCore\Infrastructure\Billing\EloquentAiTaskCreditScan;
+use AiCore\Infrastructure\Billing\EloquentSlotReservationRepository;
+use AiCore\Infrastructure\Compliance\RecordingInteractiveTransfer;
+use AiCore\Infrastructure\Crisis\CrisisAuditReader;
+use AiCore\Infrastructure\Crisis\CrisisReporterImpl;
+use AiCore\Infrastructure\Crisis\CrisisSlaMetrics;
+use AiCore\Infrastructure\Detectors\ActiveSlotEquivalenceDetector;
+use AiCore\Infrastructure\Detectors\AtomicHomeworkMarkDetector;
+use AiCore\Infrastructure\Detectors\AwaitingConfirmationSweepViolationDetector;
+use AiCore\Infrastructure\Detectors\CreditAccountXorViolationDetector;
+use AiCore\Infrastructure\Detectors\CrisisAwaitingConfirmationDetector;
+use AiCore\Infrastructure\Detectors\CrisisEventWithoutNotificationDetector;
+use AiCore\Infrastructure\Detectors\DuplicateActiveSubjectDetector;
+use AiCore\Infrastructure\Detectors\PartialConsumeLedgerDetector;
+use AiCore\Infrastructure\Detectors\PublishedWithoutEntitlementDetector;
+use AiCore\Infrastructure\Detectors\UnconfirmedDomainAttestationDetector;
+use AiCore\Infrastructure\Detectors\WithdrawnSubjectActiveRunDetector;
+use AiCore\Infrastructure\Erasure\AiErasureHandler;
+use AiCore\Infrastructure\Interactive\ConsentCeilingRelay;
+use AiCore\Infrastructure\Interactive\NoAvatarAdapterCatalog;
+use AiCore\Infrastructure\Lifecycle\AiLessonSummaryRetentionPolicy;
+use AiCore\Infrastructure\Lifecycle\AiRecommendationRetentionPolicy;
+use AiCore\Infrastructure\Lifecycle\AiTaskPayloadRetentionPolicy;
+use AiCore\Infrastructure\Lifecycle\AiVlmSessionSubjectResolver;
+use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
+use AiCore\Infrastructure\Lifecycle\CrisisRetentionPolicy;
+use AiCore\Infrastructure\Lifecycle\KnowledgeMapRetentionPolicy;
+use AiCore\Infrastructure\Lifecycle\PrimaryCollectionRetentionPolicy;
+use AiCore\Infrastructure\Llm\FakeLlmDriver;
+use AiCore\Infrastructure\Llm\LlmDriverManager;
+use AiCore\Infrastructure\Metering\TaskFieldsMetering;
+use AiCore\Infrastructure\Persistence\AgentTaskReaderImpl;
+use AiCore\Infrastructure\Persistence\AiTaskWriteGuard;
+use AiCore\Infrastructure\Persistence\KnowledgeMapStoreRepository;
+use AiCore\Infrastructure\Registry\AgentDefinitions;
+use AiCore\Infrastructure\Run\AgentRunCancellationImpl;
+use AiCore\Infrastructure\Voice\FakeVoiceSessionDriver;
+use AiCore\Infrastructure\Voice\VoiceDriverManager;
+use AiCore\Policies\CrisisEventPolicy;
+use AiCore\Presentation\Console\CreditSpendReportCommand;
+use AiCore\Presentation\Console\CrossBorderReportCommand;
+use AiCore\Presentation\Console\EnsureAiPartitionsCommand;
+use AiCore\Presentation\Console\EvalTutorCommand;
+use AiCore\Presentation\Console\ReconcileCreditsCommand;
+use AiCore\Presentation\Console\RunAiDetectorsCommand;
+use AiCore\Presentation\Console\SweepAiSessionsCommand;
+use AiCore\Presentation\Console\SweepAiTasksCommand;
+use BackedEnum;
+use Billing\Contracts\AgentDefaultStateReader;
+use Billing\Contracts\AiTaskCreditScan;
+use Billing\Infrastructure\Gate\SlotReservationRepository;
+use Identity\Contracts\ConsentService;
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Database\Events\ConnectionEstablished;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\ServiceProvider;
+use Platform\Contracts\DataLifecycleRegistry;
+use Platform\Contracts\NamedStateCarrier;
+use Platform\Contracts\PersonalDataSubjectResolvers;
+use Platform\Contracts\StateMachinePort;
+
+// Contracts is the only public module surface. Neighbor modules depend on Contracts,
+// not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
+final class AiCoreServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $modulePath = dirname(__DIR__);
+        $this->mergeConfigFrom(path: $modulePath.'/config/aicore.php', key: 'aicore');
+
+        $this->app->singleton(abstract: AgentRegistry::class, concrete: AgentRegistryImpl::class);
+        $this->app->scoped(abstract: ResolveEffectiveAutonomy::class, concrete: ResolveEffectiveAutonomy::class);
+        $this->app->scoped(abstract: LlmPort::class, concrete: LlmDriverManager::class);
+        $this->app->singleton(abstract: FakeVoiceSessionDriver::class, concrete: FakeVoiceSessionDriver::class);
+        $this->app->scoped(abstract: VoiceSessionPort::class, concrete: VoiceDriverManager::class);
+        $this->app->scoped(abstract: AiDisclosureService::class, concrete: AiDisclosureService::class);
+        $this->app->scoped(abstract: StartDictation::class, concrete: StartDictation::class);
+        $this->app->scoped(abstract: RouteDictationDraft::class, concrete: RouteDictationDraft::class);
+        $this->app->scoped(abstract: ConfirmDictation::class, concrete: ConfirmDictation::class);
+        $this->app->scoped(abstract: MeteringPort::class, concrete: TaskFieldsMetering::class);
+        $this->app->scoped(abstract: AgentRunner::class, concrete: StartAgentRun::class);
+        $this->app->scoped(abstract: AgentTaskReader::class, concrete: AgentTaskReaderImpl::class);
+        $this->app->scoped(abstract: SlotReservationRepository::class, concrete: EloquentSlotReservationRepository::class);
+        $this->app->scoped(abstract: AgentDefaultStateReader::class, concrete: EloquentAgentDefaultStateReader::class);
+        $this->app->scoped(abstract: AiTaskCreditScan::class, concrete: EloquentAiTaskCreditScan::class);
+        $this->app->bind(abstract: AtRiskStudentsReader::class, concrete: Infrastructure\Persistence\AtRiskStudentsReaderImpl::class);
+        $this->app->bind(abstract: ParentDigestArtifactReader::class, concrete: Infrastructure\Persistence\ParentDigestArtifactReaderImpl::class);
+        $this->app->scoped(abstract: AgentRunCancellation::class, concrete: AgentRunCancellationImpl::class);
+        $this->app->scoped(abstract: TaskConfirmation::class, concrete: ConfirmAgentRun::class);
+        $this->app->scoped(abstract: ResolveSubjectScope::class, concrete: ResolveSubjectScope::class);
+        $this->app->scoped(abstract: CompleteAgentRun::class, concrete: CompleteAgentRun::class);
+        $this->app->scoped(abstract: CancelAgentRun::class, concrete: CancelAgentRun::class);
+        $this->app->scoped(abstract: RejectAgentRun::class, concrete: RejectAgentRun::class);
+        $this->app->scoped(abstract: SweepStaleRunsJob::class, concrete: SweepStaleRunsJob::class);
+        $this->app->scoped(abstract: SweepIdleSessionsJob::class, concrete: SweepIdleSessionsJob::class);
+        $this->app->singleton(abstract: FakeLlmDriver::class, concrete: FakeLlmDriver::class);
+        $this->app->scoped(abstract: AiTaskWriteGuard::class, concrete: AiTaskWriteGuard::class);
+        $this->app->scoped(abstract: CrisisReporter::class, concrete: CrisisReporterImpl::class);
+        $this->app->scoped(abstract: ReportCrisisEvent::class, concrete: ReportCrisisEvent::class);
+        $this->app->scoped(abstract: ReviewCrisisEvent::class, concrete: ReviewCrisisEvent::class);
+        $this->app->scoped(abstract: EscalateCrisisNotification::class, concrete: EscalateCrisisNotification::class);
+        $this->app->scoped(abstract: CrisisAuditReader::class, concrete: CrisisAuditReader::class);
+        $this->app->scoped(abstract: CrisisSlaMetrics::class, concrete: CrisisSlaMetrics::class);
+        $this->app->scoped(abstract: CrisisEventPolicy::class, concrete: CrisisEventPolicy::class);
+        $this->app->scoped(abstract: CrisisDetectionParser::class, concrete: CrisisDetectionParserService::class);
+        $this->app->scoped(abstract: CrisisAgent::class, concrete: CrisisAgent::class);
+        $this->app->scoped(abstract: KnowledgeProfile::class, concrete: UpdateKnowledgeMap::class);
+        $this->app->scoped(abstract: UpdateKnowledgeMap::class, concrete: UpdateKnowledgeMap::class);
+        $this->app->scoped(abstract: ReadKnowledgeAggregate::class, concrete: ReadKnowledgeAggregate::class);
+        $this->app->scoped(abstract: ConsentRevocationHandler::class, concrete: ConsentRevocationHandler::class);
+        $this->app->scoped(abstract: KnowledgeMapStoreRepository::class, concrete: KnowledgeMapStoreRepository::class);
+        $this->app->singleton(abstract: AtomicHomeworkMarkDetector::class, concrete: AtomicHomeworkMarkDetector::class);
+        $this->app->singleton(abstract: CrisisAwaitingConfirmationDetector::class, concrete: CrisisAwaitingConfirmationDetector::class);
+        $this->app->singleton(abstract: CrisisEventWithoutNotificationDetector::class, concrete: CrisisEventWithoutNotificationDetector::class);
+        $this->app->singleton(abstract: DuplicateActiveSubjectDetector::class, concrete: DuplicateActiveSubjectDetector::class);
+        $this->app->singleton(abstract: ActiveSlotEquivalenceDetector::class, concrete: ActiveSlotEquivalenceDetector::class);
+        $this->app->singleton(abstract: UnconfirmedDomainAttestationDetector::class, concrete: UnconfirmedDomainAttestationDetector::class);
+        $this->app->singleton(abstract: AwaitingConfirmationSweepViolationDetector::class, concrete: AwaitingConfirmationSweepViolationDetector::class);
+        $this->app->singleton(abstract: WithdrawnSubjectActiveRunDetector::class, concrete: WithdrawnSubjectActiveRunDetector::class);
+        $this->app->singleton(abstract: PublishedWithoutEntitlementDetector::class, concrete: PublishedWithoutEntitlementDetector::class);
+        $this->app->singleton(abstract: CreditAccountXorViolationDetector::class, concrete: CreditAccountXorViolationDetector::class);
+        $this->app->singleton(abstract: PartialConsumeLedgerDetector::class, concrete: PartialConsumeLedgerDetector::class);
+        $this->app->scoped(abstract: ReconcileCreditBijection::class, concrete: ReconcileCreditBijection::class);
+        $this->app->scoped(abstract: CreditSpendReport::class, concrete: CreditSpendReport::class);
+        $this->app->scoped(abstract: AvatarAdapterCatalog::class, concrete: NoAvatarAdapterCatalog::class);
+        $this->app->scoped(abstract: RussianProductionCalendar::class, concrete: RussianProductionCalendar::class);
+        $this->app->scoped(abstract: InteractiveAdapterCatalog::class, concrete: InteractiveAdapterCatalog::class);
+        $this->app->scoped(abstract: RegisterRecipientAssessment::class, concrete: RegisterRecipientAssessment::class);
+        $this->app->scoped(abstract: RecordRknNotification::class, concrete: RecordRknNotification::class);
+        $this->app->scoped(abstract: CrossBorderInteractiveGate::class, concrete: CrossBorderInteractiveGate::class);
+        $this->app->scoped(abstract: CrossBorderReport::class, concrete: CrossBorderReport::class);
+        $this->app->scoped(abstract: DispatchInteractiveTransfer::class, concrete: DispatchInteractiveTransfer::class);
+        $this->app->singleton(abstract: InteractiveTransferPort::class, concrete: RecordingInteractiveTransfer::class);
+    }
+
+    public function boot(): void
+    {
+        $this->app->extend(abstract: ConsentService::class, closure: function (ConsentService $inner, Application $app): ConsentService {
+            return new ConsentCeilingRelay(inner: $inner, app: $app);
+        });
+
+        $this->app->make(AgentDefinitions::class)->registerAll();
+        $this->app->make(PersonalDataSubjectResolvers::class)->register(new AiVlmSessionSubjectResolver);
+
+        $machines = $this->app->make(StateMachinePort::class);
+        $taskMachine = $this->app->make(AiTaskMachine::class);
+        $machines->register(
+            subjectType: 'ai_task',
+            modelClass: AiTask::class,
+            edges: $taskMachine->transitions(),
+        );
+        $machines->registerCreation(
+            subjectType: 'ai_task',
+            edge: 'task.create',
+            transitionFactory: fn () => $taskMachine->creation(),
+        );
+        $sessionMachine = $this->app->make(AiSessionMachine::class);
+        $machines->register(
+            subjectType: 'ai_session',
+            modelClass: AiSession::class,
+            edges: $sessionMachine->transitions(),
+        );
+        $machines->registerCreation(
+            subjectType: 'ai_session',
+            edge: 'session.start',
+            transitionFactory: fn () => $sessionMachine->creation(),
+        );
+        $machines->register(
+            subjectType: 'ai_session_media',
+            modelClass: AiSession::class,
+            edges: $this->app->make(MediaModeMachine::class)->transitions(),
+            carrier: new NamedStateCarrier(
+                fields: ['realtime_media_mode'],
+                read: static function (array $snapshot): string {
+                    $mode = $snapshot['realtime_media_mode'] ?? '';
+                    if ($mode instanceof BackedEnum) {
+                        return is_string($mode->value) ? $mode->value : '';
+                    }
+
+                    return is_string($mode) ? $mode : '';
+                },
+                changes: static fn (string $target): array => ['realtime_media_mode' => $target],
+            ),
+        );
+
+        Event::listen(ConnectionEstablished::class, function (ConnectionEstablished $event): void {
+            $event->connection->beforeExecuting(
+                fn (string $sql) => $this->app->make(AiTaskWriteGuard::class)->check(sql: $sql),
+            );
+        });
+
+        $this->commands([
+            EnsureAiPartitionsCommand::class,
+            RunAiDetectorsCommand::class,
+            SweepAiTasksCommand::class,
+            SweepAiSessionsCommand::class,
+            EvalTutorCommand::class,
+            ReconcileCreditsCommand::class,
+            CreditSpendReportCommand::class,
+            CrossBorderReportCommand::class,
+        ]);
+        $schedule = $this->app->make(Schedule::class);
+        $schedule->command('ai:ensure-partitions')->daily();
+        $schedule->command('ai:tasks:sweep')->everyMinute()->withoutOverlapping();
+        $schedule->command('ai:sessions:sweep')->everyMinute()->withoutOverlapping();
+        $schedule->command('ai:reconcile:credits')->dailyAt('03:00')->withoutOverlapping();
+
+        $modulePath = dirname(__DIR__);
+
+        if (is_file($modulePath.'/routes.php')) {
+            $this->loadRoutesFrom($modulePath.'/routes.php');
+        }
+
+        if (is_dir($modulePath.'/database/migrations')) {
+            $this->loadMigrationsFrom($modulePath.'/database/migrations');
+        }
+
+        $registry = $this->app->make(DataLifecycleRegistry::class);
+        $registry->register(model: KnowledgeMapEntry::class, policy: KnowledgeMapRetentionPolicy::class);
+        $registry->register(model: AiRecommendation::class, policy: AiRecommendationRetentionPolicy::class);
+        $registry->register(model: AiLessonSummary::class, policy: AiLessonSummaryRetentionPolicy::class);
+        $registry->register(model: AiTaskPayload::class, policy: AiTaskPayloadRetentionPolicy::class);
+        $registry->register(model: AiCrisisEvent::class, policy: CrisisRetentionPolicy::class);
+        $registry->register(model: AiPrimaryCollection::class, policy: PrimaryCollectionRetentionPolicy::class);
+        InteractiveRetentionHandler::register(registry: $registry);
+        InteractiveErasureHandler::register(registry: $registry);
+        ComplianceRetentionHandler::register(registry: $registry);
+        $registry->registerErasure(
+            contour: 'ai_personal',
+            handler: AiErasureHandler::class,
+            models: [
+                KnowledgeMapEntry::class,
+                AiRecommendation::class,
+                AiLessonSummary::class,
+                AiTaskPayload::class,
+                AiCrisisEvent::class,
+                AiPrimaryCollection::class,
+            ],
+        );
+    }
+}

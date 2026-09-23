@@ -1,0 +1,11 @@
+{
+  "outcome": "waiting-owner",
+  "reason": "owner-wait",
+  "evidence": [
+    "batch:ec823dfe74de7609ff1cd3cb2bbf1528184a62f098e8887ad3a8e16312d8ce83",
+    "loaded-inputs:reusable",
+    "cold-start-cost:0"
+  ],
+  "runnable": false,
+  "schema_version": "session-continuity-decision/v1"
+}

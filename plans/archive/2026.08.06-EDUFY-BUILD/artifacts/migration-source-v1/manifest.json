@@ -1,0 +1,370 @@
+{
+  "files": [
+    {
+      "bytes": 7,
+      "path": ".claude/.maind-feature-log.last",
+      "sha256": "b4dc1cff6bd7c34152a4cbd8e2d3f644e36e40cad83a71d7dd5f8686259ae0dc"
+    },
+    {
+      "bytes": 2,
+      "path": ".claude/analyze/.gitignore",
+      "sha256": "cdbcae15105d6b781e620813c79c7e868740d4e9cc53ce6f5fcbbc12387adf4b"
+    },
+    {
+      "bytes": 641,
+      "path": ".claude/analyze/usage-trend.ndjson",
+      "sha256": "fdd010e539737ce7a5309510fda500af6811f397fa5971e2f9c69f95872c12a9"
+    },
+    {
+      "bytes": 2,
+      "path": ".claude/runs/.gitignore",
+      "sha256": "cdbcae15105d6b781e620813c79c7e868740d4e9cc53ce6f5fcbbc12387adf4b"
+    },
+    {
+      "bytes": 3126,
+      "path": ".claude/runs/541d87ca-eba9-410d-8b70-0a6f4e9ad457.json",
+      "sha256": "f153392d95c54d6ecad3f53a62c7b692691ef8e98245e8ea5849dabdfd8a7287"
+    },
+    {
+      "bytes": 3502,
+      "path": ".claude/runs/e555afc6-9753-49e7-98e6-5e1a3c0ffa7e.json",
+      "sha256": "005f3e82c82cc10ed02d8209209a62c1b2403d6f64c2943ce520e0bb5c6f9fd4"
+    },
+    {
+      "bytes": 184,
+      "path": ".swissknife/analyst/audit.ndjson",
+      "sha256": "a2e4c84d88da4d7ecebaef975b04e22f55a318153dba0dbac534396a7161bd0c"
+    },
+    {
+      "bytes": 218,
+      "path": ".swissknife/analyst/events.ndjson",
+      "sha256": "349191f37d96eec6277f24f69d090558b6a815511a6c14016b10921b34141311"
+    },
+    {
+      "bytes": 1065,
+      "path": ".swissknife/analyst/lessons/ephemeral/no-verify-25-4-0-eae3e713.json",
+      "sha256": "549cce93c4682b01135306146c8da5260f6200865f64dfd763174588e8037b83"
+    },
+    {
+      "bytes": 12682,
+      "path": "brief/00-brief.md",
+      "sha256": "87bf51f1557ca2e4a357a23eac8e42dc3d651ad2c099c5ed0fbbbc54611f935c"
+    },
+    {
+      "bytes": 26500,
+      "path": "brief/01-refinements.md",
+      "sha256": "291af8c33ceaf61d1c096962fa4b5fbf09506270314148601f1bab2338c247c9"
+    },
+    {
+      "bytes": 17533,
+      "path": "carry-forward/MANIFEST.sha256",
+      "sha256": "6a7244d1a06721420646e0e39e1a4873e18caba5eb9d8082b31e43b5efd3b137"
+    },
+    {
+      "bytes": 3638,
+      "path": "carry-forward/README.md",
+      "sha256": "c67c20553ef8d268b54822f4b1302a6f316972dc215f64009c4fd9cb001eecba"
+    },
+    {
+      "bytes": 84559,
+      "path": "findings/P10-canon-w5-w6-w9-recon.md",
+      "sha256": "707b3be02f3a17269ce9eecbc6c3552853880b070dec6cfcea275038abe8e2a9"
+    },
+    {
+      "bytes": 48543,
+      "path": "findings/P10-chatom-code-vs-spec.md",
+      "sha256": "6cca74540a31811489072f1ecf6ebafeed1a907f57ce7635b555cad7bf71f73f"
+    },
+    {
+      "bytes": 24395,
+      "path": "findings/P10-packages-contracts-recon.md",
+      "sha256": "869eb7fb7326a37d1dfe6e54933a01c0202d70e91adf31b3ff2eb00a7db8aaf5"
+    },
+    {
+      "bytes": 38257,
+      "path": "findings/P11-canon-w10-kb-recon.md",
+      "sha256": "9401db7a4a5b2421e2ff7fdd71449e6448f9005e34bef006c58af4fa6886df85"
+    },
+    {
+      "bytes": 63043,
+      "path": "findings/P12-canon-w11-content-recon.md",
+      "sha256": "ba8180dca12c7f98822c34289226ef1345a013e1c7b3903b2a2f6b0f4828a71d"
+    },
+    {
+      "bytes": 23726,
+      "path": "findings/P12-external-providers-legal-rag.md",
+      "sha256": "50206f7ec97c0df92e23a4a91e6fadb28650bd8c97a8f34c67132bd4e98be93f"
+    },
+    {
+      "bytes": 76918,
+      "path": "findings/P13-canon-wd3-wd5-recon.md",
+      "sha256": "e6bc2d70059d9f45c2fc57026add7d87edf4d01788d5b482ba752c92e116e0df"
+    },
+    {
+      "bytes": 38709,
+      "path": "findings/P13-external-gov-marketplace-rag.md",
+      "sha256": "7624abf83bc330eeccf84b3b3257e4d2ef1920f5be47bce5d5a0e67f4c9d9a86"
+    },
+    {
+      "bytes": 32564,
+      "path": "findings/P14-canon-realtime-voice-recon.md",
+      "sha256": "5ccf2a437507e2060cb22c24bba4d54fa4f46c8fcffda434ff0e812cd5e25b65"
+    },
+    {
+      "bytes": 22572,
+      "path": "findings/P14-external-biometric-voice-legal-rag.md",
+      "sha256": "7a6f680fe45c663e98f3edcfafa6af7970734aa507d829cbc7710b42000f70a0"
+    },
+    {
+      "bytes": 47943,
+      "path": "findings/P2-canon-w1-identity-recon.md",
+      "sha256": "adc465a016a707db7c35f4fd276c8ebf155f0c4fac24bbc6d9cc4696005426fd"
+    },
+    {
+      "bytes": 27867,
+      "path": "findings/P3-canon-w2-schedule-recon.md",
+      "sha256": "8e459c6e8353b6b8f94f26341df9b306bf178dc1e4353a047c66bdfafc267d20"
+    },
+    {
+      "bytes": 32684,
+      "path": "findings/P4-canon-w3-journal-recon.md",
+      "sha256": "93640dcce5839d3c8738f1a71b5360d839506f9f48024129711ab62fcff0502c"
+    },
+    {
+      "bytes": 120654,
+      "path": "findings/P5-canon-w4-files-notifications-recon.md",
+      "sha256": "d5154c635202baff398a282693e139a7e4b75e4c468f605c3082d8bd4a6b40a4"
+    },
+    {
+      "bytes": 182327,
+      "path": "findings/P6-canon-w5-transitions-recon.md",
+      "sha256": "83d0ca5be1b8f55bb6cb36f6d60f39847c63b7337d2c0ce8ec88924d060e92c4"
+    },
+    {
+      "bytes": 58918,
+      "path": "findings/P7-canon-wd2-clubs-recon.md",
+      "sha256": "3d211f7f3fc97b74fd2640cf48a2c5c9c0f6b95fdbb9f52b83471309b083b0d0"
+    },
+    {
+      "bytes": 46156,
+      "path": "findings/P8-canon-w7-ai-core-recon.md",
+      "sha256": "1ef9ec16bacd7a9d61a5b5c76d40ad29070e56d3f02b73fc3eb620d47e172d97"
+    },
+    {
+      "bytes": 119059,
+      "path": "findings/P9-canon-w8-billing-recon.md",
+      "sha256": "f0b282234886b622dc5da5fc35e54a65825516610e10c2165b3c9eda265de09c"
+    },
+    {
+      "bytes": 294521,
+      "path": "findings/canon-revision-audit.md",
+      "sha256": "fb3d44873c0ddd528cd84360a7073b3dbeb103afca22666431cf22f7bb29d1ed"
+    },
+    {
+      "bytes": 81502,
+      "path": "findings/flexcrm-practices-recon.md",
+      "sha256": "5af3f57ce8e9cbd21dc7733d83e577a9a85fda6c51f0ea6a305c9b3ac3cbc473"
+    },
+    {
+      "bytes": 20136,
+      "path": "handoff.md",
+      "sha256": "79209598935425bb88b556cac8c5224909047e1211c15e2c0eb2969c64e5044c"
+    },
+    {
+      "bytes": 30460,
+      "path": "index.md",
+      "sha256": "0f188a1d48e1b1d84aee55761e674d68117b65f10c0650eaaa467b5bd3df22ad"
+    },
+    {
+      "bytes": 16510,
+      "path": "journal.jsonl",
+      "sha256": "d6055e8575d0aee6dd9dc1deb8e93c2fd5a2368007b8bca9941c233cc755377b"
+    },
+    {
+      "bytes": 78374,
+      "path": "open-questions.md",
+      "sha256": "47654d33a13d72917fc3481ee047be729352879ea18c74d2c6b2374a0acc16a0"
+    },
+    {
+      "bytes": 428369,
+      "path": "phases/P0.md",
+      "sha256": "fd524ab88d2207c4ad048cd3e3b7b7a5810676f297b71f8b3ab7bd9d8bb6e533"
+    },
+    {
+      "bytes": 76555,
+      "path": "phases/P1.md",
+      "sha256": "fba5f3a4466a3ddcf5e115ed65a6e5ac9d385680653c79a03b51c7df720d2a3b"
+    },
+    {
+      "bytes": 143187,
+      "path": "phases/P10.md",
+      "sha256": "b0d769f9661146f416f78c2632b30b9c2befb78094e567e41d4beeb86bc0eaa7"
+    },
+    {
+      "bytes": 95332,
+      "path": "phases/P11.md",
+      "sha256": "bb3567dec4b22b535686b5dd589dba84b7b816d749af23e520961b3a0d46a59b"
+    },
+    {
+      "bytes": 114241,
+      "path": "phases/P12.md",
+      "sha256": "40520264982d604023a567640a3a4b9be1ac3997041ad1d23f1af9d0052c7943"
+    },
+    {
+      "bytes": 171240,
+      "path": "phases/P13.md",
+      "sha256": "b2d51f7068dbe8625d508a660cb3d113cae5dc9edc79bf40839145ade7d856f7"
+    },
+    {
+      "bytes": 135747,
+      "path": "phases/P14.md",
+      "sha256": "d03203a72838623ab000692706607232c948843e4f6fff3d6d716fa4357aa2f0"
+    },
+    {
+      "bytes": 40017,
+      "path": "phases/P15.md",
+      "sha256": "283bf98707b2597518b55e09b05f1b35602eabd49ed67fa85c2fee8261e6f0de"
+    },
+    {
+      "bytes": 73959,
+      "path": "phases/P2.md",
+      "sha256": "7be82e4b0342489dd29cb475ab8668a60bfd70582d477d2cdd67844b08842ed3"
+    },
+    {
+      "bytes": 61615,
+      "path": "phases/P3.md",
+      "sha256": "71add227e0f06b13d699e679d25bf923169ae963e03d59b8f3d9aacb8902e7ed"
+    },
+    {
+      "bytes": 97761,
+      "path": "phases/P4.md",
+      "sha256": "daa7de1e22928b471db24558f6b4af74ec5b37d90ddb0d283e5bd7ba57d05873"
+    },
+    {
+      "bytes": 95134,
+      "path": "phases/P5.md",
+      "sha256": "8a3c1378cda3f4bcf0696a089268d60c24f7e94d81f5562c053e0b3c4f524454"
+    },
+    {
+      "bytes": 117398,
+      "path": "phases/P6.md",
+      "sha256": "3c17f514c51b6f100ce9c4df975b5e673b752105be37f3e46fdea349ab071652"
+    },
+    {
+      "bytes": 90746,
+      "path": "phases/P7.md",
+      "sha256": "a9831c5c31a5a4619058cf1d6479a8c017468c3f38e7b625e91bc8a599cd8a82"
+    },
+    {
+      "bytes": 106471,
+      "path": "phases/P8.md",
+      "sha256": "cdc24b9f47d2e7c3584b97e58c769ab2b8947668e5b714560f18e0edd4a3a75c"
+    },
+    {
+      "bytes": 107449,
+      "path": "phases/P9.md",
+      "sha256": "60167d2986dab3162bbef9a5fb2061f8bc3557fd88e3c60240d6beccccb9966a"
+    },
+    {
+      "bytes": 576924,
+      "path": "plan.md",
+      "sha256": "23e1f458f39baae69e9e25b3a0360426119c551c9eda3e597646fcfbb709a622"
+    },
+    {
+      "bytes": 18345,
+      "path": "research/00-user-intent.md",
+      "sha256": "5469177fc3739f56b77ecfc4149611962da42ad97361182a8b7bdad6d8cd123d"
+    },
+    {
+      "bytes": 80128,
+      "path": "research/01-audit-triage.md",
+      "sha256": "11996e1b7597c9a4ccbf41a4949bf1d03e57b03d12a88c879915e804e96c1688"
+    },
+    {
+      "bytes": 14264,
+      "path": "research/02-inherited-decisions.md",
+      "sha256": "e5790a4cf5f1a5c31e2139b60fcfe106d7e11331a42f42ee410195047288af64"
+    },
+    {
+      "bytes": 68804,
+      "path": "research/03-ecosystem-alignment.md",
+      "sha256": "d809b9bad8297ffcd76bbe2241719bcb9052fdeb1137ea1bc84d7f5cf1423a49"
+    },
+    {
+      "bytes": 27223,
+      "path": "research/04-p1-greenfield-and-skeleton.md",
+      "sha256": "2d4eb55f9bd0f1be3f16594c728e7aa332233d3696febb7177a3ef2488ed1f67"
+    },
+    {
+      "bytes": 34499,
+      "path": "research/05-p2-identity-and-membership.md",
+      "sha256": "7cb4594165d48fc42f17d1430fe9882c5255bd5513d7d7960950eedcd3998513"
+    },
+    {
+      "bytes": 35548,
+      "path": "research/06-p3-schedule-and-materialization.md",
+      "sha256": "3b660a16f9a5677a8d06f5a79ee27b3ffbd6af3e0c7cd2e85b449fd9b132637c"
+    },
+    {
+      "bytes": 35568,
+      "path": "research/07-p4-journal-and-homework.md",
+      "sha256": "27f226267fa7365a62719f600a0f9ad1a51b7cbbdc27f46251d760affb31942a"
+    },
+    {
+      "bytes": 48122,
+      "path": "research/08-p5-files-notifications-erasure.md",
+      "sha256": "2e082ae68f73e029933383d41e203cbcd495de93ada3e60d983a47d0c7ee46c8"
+    },
+    {
+      "bytes": 63782,
+      "path": "research/09-p6-transitions-and-coordinators.md",
+      "sha256": "1e88fb6269fcbe2a59f68cc580b6eebe72731b465d8da346fe1ce198757b4f7f"
+    },
+    {
+      "bytes": 45547,
+      "path": "research/10-p7-clubs-and-sections.md",
+      "sha256": "560cea31fc72d3d81054a25dfcbad2313bfc5c1b65f513944fefe1cf75c24b91"
+    },
+    {
+      "bytes": 43190,
+      "path": "research/11-p8-ai-core.md",
+      "sha256": "e4eb9c15e31e158cc9863d59b039ed992d5c1d5eab3e182e6189366d2de6b103"
+    },
+    {
+      "bytes": 41352,
+      "path": "research/12-p9-billing-credits.md",
+      "sha256": "4d601f7443d8ade5d214b24957bda17fe1689dae5dfb5afd416307bb393ef937"
+    },
+    {
+      "bytes": 65919,
+      "path": "research/13-p10-communications-moderation-showcase.md",
+      "sha256": "6509d3f344642f46f7ad0d138798718e1d8f2e995e17dc1406c8fae74bcbc274"
+    },
+    {
+      "bytes": 43778,
+      "path": "research/14-p11-knowledge-base.md",
+      "sha256": "6200ad0fe8f22837cdc6eb21d8a76c793d6a9c780a273cae808604a5a9962934"
+    },
+    {
+      "bytes": 57207,
+      "path": "research/15-p12-content-engine.md",
+      "sha256": "1ed046736d682833a4c9c494b5c58cbc177e1a3693abd93d5fe8110d6d2d72e6"
+    },
+    {
+      "bytes": 54683,
+      "path": "research/16-p13-government-marketplace.md",
+      "sha256": "daafc7f5bd371d8b9b0983c2ae5be89f76eae54d87da2de25933017a56cec89e"
+    },
+    {
+      "bytes": 37529,
+      "path": "research/17-p14-interactive-ai-layer.md",
+      "sha256": "7627e865a6f77c75beb75db96064aae8af0e26e64953a4b324e50590f6957184"
+    },
+    {
+      "bytes": 31523,
+      "path": "roadmap.md",
+      "sha256": "aa870f52f4edc0b7d3ffd124ed657011a1540bb3b0f39e2759d778ec7c0b43ec"
+    }
+  ],
+  "schema": "plan-migration-source-v1"
+}

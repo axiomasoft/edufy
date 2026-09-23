@@ -1,0 +1,63 @@
+{
+  "adapter_attestation": {
+    "canonical_command_sha256": "sha256:fcec0c67bb951c1d274dc40fed4b2c390f498fa22b22c3f9ae3f02275381b82d",
+    "command_id": "task:plan-run",
+    "package": "task",
+    "version": "0.20.4"
+  },
+  "commit_sha": "4e0b71508fb2a597054f1a0abbccc905ab7c21df",
+  "continuity": {
+    "evidence": [
+      "artifacts/P13.9-execution/verification.md",
+      "phases/P13/P13.9.state.md",
+      "lifecycle:scope-complete",
+      "checkpoint:p13.9-20260922"
+    ],
+    "outcome": "continue-root",
+    "reason": "authorized-scope-complete",
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "digests": {
+    "closure": null,
+    "handoff": "sha256:e8f0710c9da85644ae9386f0b9dcd87c3b5bb844909e44b74c1a99eb00cfb5ca",
+    "plan": "sha256:3837c7f6c179d344a5e32d85572e8a65c577691f4139582d9f82694fd4c7a589",
+    "state": "sha256:570d16a9178b0773f98f4f7ff4a0cb9ca5305aeab9b4f443bc0e773f79f8116a"
+  },
+  "journal": {
+    "command": "plan-run",
+    "line": 357,
+    "result": "closed-green",
+    "run_id": "p13.9-20260922",
+    "sha256": "sha256:c3d52991ff5d207b149c80e7b12b3b8126d5c69b22e9463bd1874272c66cd876"
+  },
+  "next_exact": "run-items: task:plan-run 2026.08.06-EDUFY-BUILD P14.5",
+  "plan_id": "2026.08.06-EDUFY-BUILD",
+  "rationale": {
+    "open_risks": "P0.13 has not set a numeric retention floor; the live recording key rejects 0 as perpetual storage and the floor stays 0. Product files remain uncommitted in a mixed worktree.",
+    "remaining": "P13.10 stays Not started. P14.5 was the item waiting on the P13.9 journal. This Next is a recommendation and does not authorize execution."
+  },
+  "recommendation": "**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P14.5\n\n| Параметр | Значение |\n|:--|:--|\n| Batch | solo |\n| Model class | frontier |\n| Plan tier | frontier/high |\n| Thinking | high |\n| Capabilities | repository skills, filesystem read/write, git |\n| Context | continue-root |\n| Executor | recommendation only |\n| D251 row | P14.5 |\n| Суть | P14.5 — правовой контур биометрии после машинной границы live-записи. |\n\n```session-continuity-decision/v1\n{\"outcome\":\"continue-root\",\"reason\":\"authorized-scope-complete\",\"evidence\":[\"artifacts/P13.9-execution/verification.md\",\"phases/P13/P13.9.state.md\",\"lifecycle:scope-complete\",\"checkpoint:p13.9-20260922\"],\"runnable\":true,\"schema_version\":\"session-continuity-decision/v1\"}\n```",
+  "route": {
+    "batch": "solo",
+    "command": null,
+    "context": "continue-root",
+    "continuity": {
+      "evidence": [
+        "artifacts/P13.9-execution/verification.md",
+        "phases/P13/P13.9.state.md",
+        "lifecycle:scope-complete",
+        "checkpoint:p13.9-20260922"
+      ],
+      "outcome": "continue-root",
+      "reason": "authorized-scope-complete",
+      "runnable": true,
+      "schema_version": "session-continuity-decision/v1"
+    },
+    "model": null,
+    "thinking": "high"
+  },
+  "schema_version": "terminal-delivery-receipt/v1",
+  "status": "🟢 Done",
+  "subject": "P13.9"
+}

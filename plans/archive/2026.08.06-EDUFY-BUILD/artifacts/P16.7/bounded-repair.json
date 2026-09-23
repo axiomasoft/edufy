@@ -1,0 +1,86 @@
+{
+  "record": {
+    "schema_version": "repair-decision/v1",
+    "plan_id": "2026.08.06-EDUFY-BUILD",
+    "item_id": "P16.7",
+    "origin": "validation",
+    "original_carrier": {
+      "command": "docker compose exec -T app php scripts/test-artisan.php --compact tests/Feature/Notifications",
+      "digest": "cead74c9a2204b6c2a34810c79bf3d395c360021db16cdb985182f26c0f1f59f",
+      "result": "red"
+    },
+    "baseline": {
+      "reproduced": true,
+      "carrier": {
+        "command": "docker compose exec -T app php scripts/test-artisan.php --compact tests/Feature/Notifications",
+        "digest": "cead74c9a2204b6c2a34810c79bf3d395c360021db16cdb985182f26c0f1f59f",
+        "result": "green"
+      }
+    },
+    "candidate": {
+      "delta_proved": true,
+      "evidence_ids": [
+        "logs/tests-after.log",
+        "logs/durable-history.log",
+        "logs/consumers.log"
+      ]
+    },
+    "affected_paths": [
+      {
+        "path": "tests/Feature/Clubs/Vetting/ClubVettingConcurrencyTest.php",
+        "owner_item": "P16.7",
+        "declared_file": false
+      },
+      {
+        "path": "docs/03_Dev/design/19_MODULE_MAP.md",
+        "owner_item": "P16.7",
+        "declared_file": false
+      }
+    ],
+    "bounded_diff": {
+      "files_changed": 2,
+      "max_files": 2,
+      "reversible": true
+    },
+    "material_surface": {
+      "public": false,
+      "frozen": false,
+      "security": false,
+      "schema": false,
+      "dependency": false,
+      "authority": false,
+      "irreversible": false,
+      "product": false,
+      "test_topology": false
+    },
+    "pre_validation": [
+      {
+        "command": "docker compose exec -T app php scripts/test-artisan.php --compact tests/Feature/Notifications",
+        "digest": "cead74c9a2204b6c2a34810c79bf3d395c360021db16cdb985182f26c0f1f59f",
+        "result": "red"
+      }
+    ],
+    "post_validation": [
+      {
+        "command": "docker compose exec -T app php scripts/test-artisan.php --compact tests/Feature/Notifications",
+        "digest": "cead74c9a2204b6c2a34810c79bf3d395c360021db16cdb985182f26c0f1f59f",
+        "result": "green"
+      }
+    ],
+    "evidence_ids": [
+      "preimages/resume-20260915",
+      "logs/tests-before.log",
+      "logs/tests-after.log",
+      "logs/consumers.log",
+      "phpstan-delta.json"
+    ],
+    "design": null
+  },
+  "decision": {
+    "action": "repair-in-current-attempt",
+    "terminal_allowed": false,
+    "reason_code": "BOUNDED_NONMATERIAL_REPAIR",
+    "repair_digest": "fe640728abf513fd0f71938e5aca55c25b96c1a4c4c23a83687fb8b7b2d47bc5",
+    "post_validation_required": true
+  }
+}

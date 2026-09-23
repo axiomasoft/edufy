@@ -1,0 +1,280 @@
+{
+  "scope": [
+    "C01",
+    "C02",
+    "C03",
+    "C04"
+  ],
+  "head": "f4cef59871c3f2fc560e3d9a251c19a1d6a19a0c",
+  "snapshot_directory": "/tmp/edufy-c01-c04-20260915-071732",
+  "snapshot_files": 2358,
+  "snapshot_archive_sha256": "fc6c6c04ada33535223bf1ace10e0381a79de4c122369e82400d7762b7ef348b",
+  "initial_dirty_tree_preserved": true,
+  "changed_existing_files_outside_package": [],
+  "package_source_files": [
+    {
+      "path": "Modules/Contingent/database/migrations/2026_09_15_080000_create_idt_promotion_facts_table.php",
+      "before_sha256": null,
+      "after_sha256": "f3c70c07cac2797faf1b412b580fa0c201be79a88d071418c1c5a976c3a06437"
+    },
+    {
+      "path": "Modules/Contingent/src/Application/Enrollment/EnrollmentWriter.php",
+      "before_sha256": "0f8bd5b02b9dadea6ace866d72d96631617addd9e5798bf7eed3a10d9a6f64a9",
+      "after_sha256": "2e79b202f8fa5706e3d13f9268ed9edc35925dad29581af28719846af2980cf7"
+    },
+    {
+      "path": "Modules/Contingent/src/Application/Leave/LeaveProcessHandler.php",
+      "before_sha256": "178333d62d8d807ac34ef2abeec30fd48b0e5f51cc3891d1e9855a56328a5412",
+      "after_sha256": "deb86b853c77b4fa7ffb967306f24962807677460925d7d1d9f8bbb3e7c16d7f"
+    },
+    {
+      "path": "Modules/Contingent/src/Application/Promotion/PromotionProcessHandler.php",
+      "before_sha256": "7f879ccc22fedd11edb3f8a334991b7912e168fba04c65e61cebcfb840b00006",
+      "after_sha256": "388d17287de52d4dd88d43a2c8b809ffa2a583e201a967360a204096c958874f"
+    },
+    {
+      "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+      "before_sha256": "0644d42dcfd962299ebf651434c2c1383aaf524d1587cf08e89bad9e2765f5ef",
+      "after_sha256": "7654e35719a4b0197c7e10b10e6974189868c97ef939193a230232dde235da29"
+    },
+    {
+      "path": "Modules/Contingent/src/Contracts/StudentAcademicRecordReader.php",
+      "before_sha256": "eb2e337666ef81edd2a98d14ac649be82ef09cae57e3b2025b58aeccf6432559",
+      "after_sha256": "be76e9c5e67daedf9aa5a53ce940953f2bf6100403b0648f648449e43a4d0b0b"
+    },
+    {
+      "path": "Modules/Contingent/src/Domain/Fsm/AttestationMachine.php",
+      "before_sha256": "c1a9fb4b0267c42d08052e4b3a2f2a12ea61d456c0df00f8be11c9b77f8c8ed4",
+      "after_sha256": "995dcbe58c9998df7c781af2f1f0a5f4e0ce1273a62593e838b583cd270904e0"
+    },
+    {
+      "path": "Modules/Contingent/src/Domain/Fsm/Guards/FormGuard.php",
+      "before_sha256": "e795e97784b3e4c41d3e88a79e6c964a478bf57144e02c0192f522beb8aa6084",
+      "after_sha256": "3bcc526be646a4f524663b9894ab95e203a2ddca708ab0364801481c85436c7f"
+    },
+    {
+      "path": "Modules/Contingent/src/Domain/Fsm/Guards/PromotionGuard.php",
+      "before_sha256": "6d3ece7ec044c1f5a9c1ea50e2fa11626be58cba8af5f84c83563a46fd59119d",
+      "after_sha256": "218a8f4fd465469de89d9a6c410ba8820cd2ee57cafa285350818b211ef85932"
+    },
+    {
+      "path": "Modules/Contingent/src/Domain/Fsm/PromotionMachine.php",
+      "before_sha256": "e89dfe309b38e8600f1cde3d3d981981583f0e0d534c5ad7a02b68ca3067eb66",
+      "after_sha256": "8eb345d9c0b899ed35f5928dfdbcfb2023839fbe7825a886abad47dfb0458610"
+    },
+    {
+      "path": "Modules/Contingent/src/Domain/Fsm/PromotionState.php",
+      "before_sha256": null,
+      "after_sha256": "367052cddfcebb21367e0f8b6e970cb189603c889a4d263aacd65a2e36304a96"
+    },
+    {
+      "path": "Modules/Contingent/src/Domain/Models/PromotionFact.php",
+      "before_sha256": null,
+      "after_sha256": "a49d357be303e6ff8140c63d2fe6f9ee2c05bf8cd5fa1d640fbebbd64180b5cf"
+    },
+    {
+      "path": "Modules/Contingent/src/Domain/Models/StudentEnrollment.php",
+      "before_sha256": "8266b70458e8b0625b32ae6116e025fc3e7b24d3468f2b4cd51ffb339a02b7c6",
+      "after_sha256": "8f533cfa213657a31863dc028fdefbca44c78ec93c68bdcd691db12d002b6177"
+    },
+    {
+      "path": "Modules/Journal/src/Infrastructure/Contingent/JournalStudentAcademicRecordReader.php",
+      "before_sha256": "ffc9a9144fe5535c22f634202d19615ff3992e8b23ba8bdc8f46317e5df722e1",
+      "after_sha256": "c8f768d85856547c7a9ee9e4f70345afd80f105e0b969c46633f3225f5871a51"
+    },
+    {
+      "path": "Modules/SchoolOrg/src/Contracts/SchoolClassReader.php",
+      "before_sha256": "b53c03de654a3dc6ec47a1659febc24ee28bc583de9d8ee278f43f819ea1e20c",
+      "after_sha256": "383dc08a55d9a59d6d39f8ee3b65915c751779fb57673ba0a27a76fd88d49c41"
+    },
+    {
+      "path": "Modules/SchoolOrg/src/Domain/Models/AcademicYear.php",
+      "before_sha256": "bacccfc31ee1e9c50179ba5d4b5e7c5295d4523c24f10583aecbdccc50c97909",
+      "after_sha256": "ea5a0882fa125512a48bf95a8beb8475171186e520a8ac10da13bdf32bacdd1e"
+    },
+    {
+      "path": "Modules/SchoolOrg/src/Infrastructure/SchoolClassEloquentReader.php",
+      "before_sha256": "270f1c1a917a706d442906b357979cb2625ed3468a66509e7b9bd991252e105e",
+      "after_sha256": "75c3ee5e1ddb614430e1065d02d88cce1d9661252539e5c99814efb536141743"
+    },
+    {
+      "path": "docs/03_Dev/design/19_MODULE_MAP.md",
+      "before_sha256": "936a8b5777b7f426b5f64b9b8413be365fea8b6c03fa37500850df343b060b12",
+      "after_sha256": "9e52b33c4ea9571b33e0f84c70be0c582c60b6b8c9f6a6dc04051e942cc4d698"
+    },
+    {
+      "path": "docs/03_Dev/design/processes/FSM-09_year-promotion.md",
+      "before_sha256": "624c11e0dc3fb784af6c1447dae3dff6c0b7d7710fbbeaba41240d9d8b568c40",
+      "after_sha256": "662a0a7442174642e5baaa0bddcb79d2c84bcc7fe3f5743ca56a6ee88f597a8e"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/implemented-scope-audit-2026-09-15.md",
+      "before_sha256": "510f33613cc28b23bab4d8a0726b20c90e68fbc466f1801ffbd5107d968a183a",
+      "after_sha256": "63c5ca76d3ed9cabc76c86c92d129ca2c61d2b3a8e4d8cbf008e784bb0a7d616"
+    },
+    {
+      "path": "tests/Feature/Contingent/Transitions/LeaveFormRegressionTest.php",
+      "before_sha256": null,
+      "after_sha256": "5a638325cb5381b65d61a498a4a552889de232c1220953e440c610b90ca3be50"
+    },
+    {
+      "path": "tests/Feature/Contingent/Transitions/PromotionRegressionTest.php",
+      "before_sha256": null,
+      "after_sha256": "8d9ab62ab3254f5a1ec1e7cda297764a8aed7adacdaf26622206913d6fe26e31"
+    },
+    {
+      "path": "tests/Feature/Contingent/Transitions/PromotionTransitionTest.php",
+      "before_sha256": "3574bad443334a685d5bdf86e855c29f05c6dee64bd0616ea489000887a8e7ea",
+      "after_sha256": "4bf93646e62922c15e9f8bc8282ac0f5f944ed129665f270202475125bc6eca4"
+    }
+  ],
+  "preflight": {
+    "database": "edufy_test",
+    "host": "pgsql",
+    "env": "testing",
+    "disk": "testing",
+    "driver": "local",
+    "root": "/var/www/html/storage/framework/testing"
+  },
+  "tests_sequential": true,
+  "new_permanent_regressions": 52,
+  "tests": {
+    "baseline-tests.log": {
+      "command": "docker compose exec -T app php scripts/test-artisan.php --compact",
+      "result": "3 failed, 398 passed (2478 assertions)",
+      "seed": 1789445936
+    },
+    "final-tests.log": {
+      "command": "docker compose exec -T app php scripts/test-artisan.php --compact",
+      "result": "3 failed, 450 passed (2705 assertions)",
+      "seed": 1789446772
+    },
+    "targeted-tests.log": {
+      "command": "docker compose exec -T app php scripts/test-artisan.php --compact tests/Feature/Contingent/Transitions tests/Feature/Contingent/Invariants Modules/Contingent/tests/Invariants tests/Feature/Journal/Attestation",
+      "result": "91 passed (329 assertions)",
+      "seed": 1789446715
+    },
+    "targeted-restored.log": {
+      "command": "same targeted command, after original-code probes",
+      "result": "91 passed (329 assertions)",
+      "seed": 1789447152
+    },
+    "red-original-c03-c04.log": {
+      "command": "docker compose exec -T app php scripts/test-artisan.php --compact --bootstrap=/tmp/edufy-c01-red-preimages/bootstrap.php --filter='rejects an invalid annual target|preserves inv93 for leave then form|enforces the leave rule at the shared writer' tests/Feature/Contingent/Transitions/PromotionRegressionTest.php tests/Feature/Contingent/Transitions/LeaveFormRegressionTest.php",
+      "result": "21 failed, 3 passed (30 assertions)",
+      "seed": 1789447059
+    },
+    "red-original-c01-c02.log": {
+      "command": "docker compose exec -T app php scripts/test-artisan.php --compact --bootstrap=/tmp/edufy-c01-red-preimages/bootstrap.php /tmp/PromotionDebtProbeTest.php",
+      "result": "2 failed (4 assertions)",
+      "seed": 1789447149
+    },
+    "green-c01-c02.log": {
+      "command": "docker compose exec -T app php scripts/test-artisan.php --compact /tmp/PromotionDebtProbeTest.php",
+      "result": "2 passed (4 assertions)",
+      "seed": 1789447151
+    }
+  },
+  "static": {
+    "arch": {
+      "mode": "included in baseline and final full suite",
+      "before_failed": 2,
+      "after_failed": 2,
+      "new_diagnostics": 0
+    },
+    "deptrac": {
+      "command": "docker compose exec -T app vendor/bin/deptrac analyse --report-uncovered --fail-on-uncovered --no-cache --formatter=json",
+      "before_exit": 1,
+      "after_exit": 1,
+      "before": [
+        117,
+        80
+      ],
+      "after": [
+        117,
+        80
+      ],
+      "diagnostics_equal_ignoring_lines": true
+    },
+    "phpstan": {
+      "command": "docker compose exec -T app vendor/bin/phpstan analyse --no-progress --error-format=json",
+      "before_exit": 1,
+      "after_exit": 1,
+      "before": 1829,
+      "after": 1835,
+      "new_diagnostics": 12,
+      "removed_diagnostics": 6,
+      "new_diagnostics_classification": {
+        "existing_table_ownership_rule_limitation": 2,
+        "existing_shared_tenancy_trait_errors_instantiated_for_new_model": 10
+      }
+    },
+    "pint": {
+      "command": "docker compose exec -T app vendor/bin/pint --test --format=json <20 package PHP files>",
+      "exit": 0
+    },
+    "psr4": {
+      "command": "bash scripts/check-psr4-uniqueness.sh",
+      "exit": 0
+    },
+    "diff_check": {
+      "command": "git diff --check",
+      "exit": 0
+    }
+  },
+  "limitations": [
+    "Full suite retains three baseline failures.",
+    "PHPStan is not green; twelve new diagnostic instances remain visible and are classified in phpstan-delta.json.",
+    "Migration executed only on edufy_test; no production/dev data migration or automatic legacy basis backfill.",
+    "No coverage, load, HTTP/UI or external notification delivery evidence."
+  ],
+  "excluded_invalid_evidence": {
+    "log": "/tmp/edufy-c01-red-original.log",
+    "reason": "Relocated provider loaded the wrong migration directory; 24 failures before assertions. Not used as defect evidence."
+  },
+  "original_code_harness": {
+    "archive": "red-preimages.tar.gz",
+    "provider_exact_original_path": "/tmp/edufy-c01-red/Modules/Contingent/src/ContingentServiceProvider.php",
+    "provider_database_symlink": "/var/www/html/Modules/Contingent/database",
+    "provider_resources_symlink": "/var/www/html/Modules/Contingent/resources",
+    "other_original_classes_directory": "/tmp/edufy-c01-red-preimages",
+    "probe_source": "debt-probe.php.txt"
+  },
+  "raw_static_logs": {
+    "baseline-deptrac.json": {
+      "path": "/tmp/edufy-c01-c04-20260915-071732/baseline-deptrac.json",
+      "sha256": "93829957d92200b0359ffb231827128928bb04949b37cb4823f77479d9fc33ea"
+    },
+    "final-deptrac.json": {
+      "path": "/tmp/edufy-c01-c04-20260915-071732/final-deptrac.json",
+      "sha256": "6cd3063840a32f1d8f3b375534fb5ff03d3ad10af64abd1998a994068f249b4d"
+    },
+    "baseline-phpstan.json": {
+      "path": "/tmp/edufy-c01-c04-20260915-071732/baseline-phpstan.json",
+      "sha256": "6b36c908c454eddc4eb2d34f5be4e4cdab3ad9ca7b0bd318fd40c716cdf5d788"
+    },
+    "final-phpstan.json": {
+      "path": "/tmp/edufy-c01-c04-20260915-071732/final-phpstan.json",
+      "sha256": "c4a449f70f4811c46a8b374d7d48d5dcecc3c25f58a9f9db32a801ceb4f7bced"
+    }
+  },
+  "evidence_sha256": {
+    "baseline-sha256.json": "68014c48ebf37dbd2b9530d7f19f78b083aaee92b8d8a1cd8b19d31e44243c2f",
+    "baseline-status.txt": "4804794bc10d810efbe5acbf2a3433f37462f37216c6f5b2705e4181cc6672c5",
+    "baseline-tests.log": "54b9fc40ddf9634ab47f95b423c301919eb44e00e6a05ab2c92aa1e1b10cdb55",
+    "debt-probe.php.txt": "37f62d8905a50ba9e127117f3a43637b466310172806b894fe5ab6429baacd8c",
+    "deptrac-delta.json": "6b22118b0374b1b5abc0cab1e7c4bdbfbe3c87dac901a72803286928685f4345",
+    "final-tests.log": "2f77c01ee7e704e2106bd9502fae0181217889067953ae7f9b8c935e27ba717a",
+    "green-c01-c02.log": "c2d62f184645c453b00e094d77ed1f7eb38831374c26630b53057e9e288e3d29",
+    "package-preimages.tar.gz": "ff1fe394009818b87c1fec68ef4420646aa8fcc0ea291178b82ae2adb770913f",
+    "package.patch": "d0bcde3e957f0a35d71a4773e9f9fa8a91886b67e0e6c4ef43d7757acd6d5171",
+    "phpstan-delta.json": "8033e41f3701415319dd04e96e1d5b7a3382c90a9a6e28178bfd9c3d7067756e",
+    "pint-check.json": "9e260fa6780b549b10e3fd9d3b1dc737b252b764fdc5a1d784060e1001e91fef",
+    "preflight.json": "e6c79fbd68b6937f7c89f34d8ed3f430e1c0d4b62d593c8914ce8a2d160d5d8c",
+    "red-original-c01-c02.log": "86a7deb2dfebdccab0f34342d33630c0d700d5846b9f013e50a161bc52457023",
+    "red-original-c03-c04.log": "b88d073df3fcc59767415ed8ea0254cc23e24cfa4a6c57df3cc01eaecea61d8a",
+    "red-preimages.tar.gz": "49f86804c348c6635920a5545fae93c0908668561b5a0038cca6c961aca498e9",
+    "targeted-restored.log": "f531127b975f87ff7d301e97bf7fe5c098e7bb8d3e2fa0850b98f16126f74af6",
+    "targeted-tests.log": "2ba681ce925bce574e9a5860d3298442b70af3341c02b3e5f7d5906bfd548ce6"
+  }
+}

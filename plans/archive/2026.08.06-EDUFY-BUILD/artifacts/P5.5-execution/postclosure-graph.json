@@ -1,0 +1,470 @@
+{
+  "schema_version": "evidence-graph/v1",
+  "item_id": "P5.5",
+  "product_paths": [
+    "Modules/Billing/src/BillingServiceProvider.php",
+    "Modules/Billing/src/Infrastructure/Erasure/BillingRetainHandler.php",
+    "Modules/Contingent/src/ContingentServiceProvider.php",
+    "Modules/Contingent/src/Domain/Models/Consent.php",
+    "Modules/Contingent/src/Domain/Models/EnrollmentLeave.php",
+    "Modules/Contingent/src/Domain/Models/ParentLink.php",
+    "Modules/Contingent/src/Domain/Models/SchoolEnrollment.php",
+    "Modules/Contingent/src/Domain/Models/SchoolStaff.php",
+    "Modules/Contingent/src/Domain/Models/StudentEnrollment.php",
+    "Modules/Contingent/src/Domain/Models/StudentTransfer.php",
+    "Modules/Contingent/src/Infrastructure/Erasure/ContingentRetainHandler.php",
+    "Modules/Files/src/FilesServiceProvider.php",
+    "Modules/Files/src/Infrastructure/Erasure/FileErasureHandler.php",
+    "Modules/Files/src/Infrastructure/Lifecycle/FileRetentionSqlGuard.php",
+    "Modules/Identity/src/Domain/Models/AuthSession.php",
+    "Modules/Identity/src/Domain/Models/Consent.php",
+    "Modules/Identity/src/Domain/Models/ParentLink.php",
+    "Modules/Identity/src/Domain/Models/PasswordResetToken.php",
+    "Modules/Identity/src/Domain/Models/User.php",
+    "Modules/Identity/src/IdentityServiceProvider.php",
+    "Modules/Identity/src/Infrastructure/AccountRetentionClockReader.php",
+    "Modules/Identity/src/Infrastructure/Erasure/IdentityErasureHandler.php",
+    "Modules/Journal/src/Domain/Models/AbsenceEpisode.php",
+    "Modules/Journal/src/Domain/Models/Assignment.php",
+    "Modules/Journal/src/Domain/Models/Attendance.php",
+    "Modules/Journal/src/Domain/Models/AttendanceEpisodeEffect.php",
+    "Modules/Journal/src/Domain/Models/BehaviorNote.php",
+    "Modules/Journal/src/Domain/Models/ClassSession.php",
+    "Modules/Journal/src/Domain/Models/Mark.php",
+    "Modules/Journal/src/Domain/Models/MarkDispute.php",
+    "Modules/Journal/src/Domain/Models/Submission.php",
+    "Modules/Journal/src/Infrastructure/Erasure/JournalRetainHandler.php",
+    "Modules/Journal/src/JournalServiceProvider.php",
+    "Modules/Notifications/src/Domain/Models/Notification.php",
+    "Modules/Notifications/src/Domain/Models/NotificationPreference.php",
+    "Modules/Notifications/src/Infrastructure/Erasure/NotificationErasureHandler.php",
+    "Modules/Notifications/src/NotificationsServiceProvider.php",
+    "Modules/Platform/database/factories/ErasureRequestFactory.php",
+    "Modules/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php",
+    "Modules/Platform/src/Application/Erasure/DetectOverdueRequests.php",
+    "Modules/Platform/src/Application/Erasure/RunErasure.php",
+    "Modules/Platform/src/Application/Erasure/SubmitErasureRequest.php",
+    "Modules/Platform/src/Contracts/DataLifecycleRegistry.php",
+    "Modules/Platform/src/Contracts/ErasureHandler.php",
+    "Modules/Platform/src/Contracts/ErasureReport.php",
+    "Modules/Platform/src/Contracts/LifecycleSchoolDirectory.php",
+    "Modules/Platform/src/Contracts/RetentionPolicy.php",
+    "Modules/Platform/src/Domain/Erasure/ErasureStatus.php",
+    "Modules/Platform/src/Domain/Models/ErasureRequest.php",
+    "Modules/Platform/src/Infrastructure/Erasure/AuditLogRetainHandler.php",
+    "Modules/Platform/src/Infrastructure/Erasure/RegistryBinding.php",
+    "Modules/Platform/src/Infrastructure/Lifecycle/RegistryImpl.php",
+    "Modules/Platform/src/Infrastructure/Lifecycle/RetainPersonalDataPolicy.php",
+    "Modules/Platform/src/PlatformServiceProvider.php",
+    "Modules/Platform/src/Presentation/Console/RunErasureCommand.php",
+    "Modules/SchoolOrg/src/Domain/Models/ClassGroupMember.php",
+    "Modules/SchoolOrg/src/Domain/Models/ClassSubject.php",
+    "Modules/SchoolOrg/src/Domain/Models/SchoolEventParticipant.php",
+    "Modules/SchoolOrg/src/Infrastructure/Erasure/SchoolLifecycleDirectory.php",
+    "Modules/SchoolOrg/src/Infrastructure/Erasure/SchoolOrgRetainHandler.php",
+    "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
+    "Modules/Timetable/src/Domain/Models/LessonChange.php",
+    "Modules/Timetable/src/Domain/Models/TimetableEntry.php",
+    "Modules/Timetable/src/Infrastructure/Erasure/TimetableRetainHandler.php",
+    "Modules/Timetable/src/TimetableServiceProvider.php",
+    "tests/Arch/DataLifecycleCoverageTest.php",
+    "tests/Feature/Platform/Erasure/ErasureTest.php"
+  ],
+  "digest_inputs": [
+    "docs/03_Dev/Database_Schema (Edufy).md",
+    "docs/03_Dev/Legal_Compliance.md",
+    "docs/03_Dev/design/domains/DP-08_cross-cutting.md",
+    "plans/2026.08.06-EDUFY-BUILD/inputs/P5.5-erasure-recon-excerpt.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P0/P0.11.state.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P0/P0.12.state.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P0/P0.13.state.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P0/P0.closed.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P1/P1.4.state.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.1.state.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.2.state.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.4.state.md",
+    "plans/2026.08.06-EDUFY-BUILD/research/08-p5-files-notifications-erasure.md"
+  ],
+  "collisions": [],
+  "nodes": [
+    {
+      "id": "spec",
+      "kind": "item-spec",
+      "path": "phases/P5/P5.5.md",
+      "sha256": "7ceac8eb83a279cb2044d98aea8ea0a5bde5e111e3a0290215a886aae0ee21ff"
+    },
+    {
+      "id": "bundle",
+      "kind": "bundle",
+      "sha256": "d23d656520359a740920af0c70916ca1ef20cfa5b92a0d43361c1ccddafd6ae2",
+      "declaration_sha256": "51e1e48dd98fffa034231b019e1c34ad5c43ca96aa725966cdd87c6ab02647d1"
+    },
+    {
+      "id": "product",
+      "kind": "declared-files",
+      "anchor": {
+        "paths": [
+          {
+            "path": "Modules/Billing/src/BillingServiceProvider.php",
+            "state": "file",
+            "sha256": "3f238ed94c6111bd90815213cd696647a8db4a835bb0c2b9ade5a95294e1b71a"
+          },
+          {
+            "path": "Modules/Billing/src/Infrastructure/Erasure/BillingRetainHandler.php",
+            "state": "file",
+            "sha256": "ef373de2cfd471cb90ad53554258a73196dc6a83e2957662afd2dc1fc436e083"
+          },
+          {
+            "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+            "state": "file",
+            "sha256": "05267db3945498435b01d0d444b3961884361bfa7c3d9a8c5ab49263dea33ec2"
+          },
+          {
+            "path": "Modules/Contingent/src/Domain/Models/Consent.php",
+            "state": "file",
+            "sha256": "62b15659dbf74356facf8ea1779f830f46ca572829d62ff1e047b7b541530590"
+          },
+          {
+            "path": "Modules/Contingent/src/Domain/Models/EnrollmentLeave.php",
+            "state": "file",
+            "sha256": "eecabbb723eed571a39685f627877d715fd3ccba7240c9e7631ef5d14318caba"
+          },
+          {
+            "path": "Modules/Contingent/src/Domain/Models/ParentLink.php",
+            "state": "file",
+            "sha256": "1cdd813db2585c9bbece00ecc348f54eb2a970e90d172017f2e6dd1c9348bb29"
+          },
+          {
+            "path": "Modules/Contingent/src/Domain/Models/SchoolEnrollment.php",
+            "state": "file",
+            "sha256": "a5d9ac3c03c026028389102baaac61c9e5ba4fb65579347d01e5e237b5f903b8"
+          },
+          {
+            "path": "Modules/Contingent/src/Domain/Models/SchoolStaff.php",
+            "state": "file",
+            "sha256": "e77427e60fedec96b76c35b021e6b7b014e69fa469b26825697bc08b200cac78"
+          },
+          {
+            "path": "Modules/Contingent/src/Domain/Models/StudentEnrollment.php",
+            "state": "file",
+            "sha256": "1de26752c2a2520e1efa56c0045063b9e9211cf0b9fdbceb3fa3abf485b659f0"
+          },
+          {
+            "path": "Modules/Contingent/src/Domain/Models/StudentTransfer.php",
+            "state": "file",
+            "sha256": "d7c93e44b5101ed372e84383e8ebbb74646d02eac21a3aa8cc16d7b86e2f51c6"
+          },
+          {
+            "path": "Modules/Contingent/src/Infrastructure/Erasure/ContingentRetainHandler.php",
+            "state": "file",
+            "sha256": "15c8eb73a14343643e52091906eadb68d966a36d846f9fcdcce362711069a577"
+          },
+          {
+            "path": "Modules/Files/src/FilesServiceProvider.php",
+            "state": "file",
+            "sha256": "07db36b00f1c8309fc86f07498b0df9da48b1c4ae9694229a4409f23cac6fb3c"
+          },
+          {
+            "path": "Modules/Files/src/Infrastructure/Erasure/FileErasureHandler.php",
+            "state": "file",
+            "sha256": "251ba695986e63ae9d59d75d52eb733e4570205f1fe9a4db62addab1ffaef908"
+          },
+          {
+            "path": "Modules/Files/src/Infrastructure/Lifecycle/FileRetentionSqlGuard.php",
+            "state": "file",
+            "sha256": "ba83bb8463bd0a4206e096be1f502202fdadd4ec697fd2c784e98a7015df74a2"
+          },
+          {
+            "path": "Modules/Identity/src/Domain/Models/AuthSession.php",
+            "state": "file",
+            "sha256": "c4a58c438c308d48f07a7573ae18bf8f283f81eb9dac0ff35354b8f64621044f"
+          },
+          {
+            "path": "Modules/Identity/src/Domain/Models/Consent.php",
+            "state": "file",
+            "sha256": "71ecf9f8c32224a58e405af3b0db583f335b8d2e7f8d08f1aed7a31f034f2176"
+          },
+          {
+            "path": "Modules/Identity/src/Domain/Models/ParentLink.php",
+            "state": "file",
+            "sha256": "2009c0986d141c7427f99fdd70f8670f3f0e1e5f3f4e95abf67300a4ec27f5be"
+          },
+          {
+            "path": "Modules/Identity/src/Domain/Models/PasswordResetToken.php",
+            "state": "file",
+            "sha256": "2e07c3f526c3a1c3ae4fc8e96955d701d2bdd2f85bece175eb33953d80568922"
+          },
+          {
+            "path": "Modules/Identity/src/Domain/Models/User.php",
+            "state": "file",
+            "sha256": "0e2016359c5f992bd6da554765f65dc34e076201aeeb661602a9be70c619eafc"
+          },
+          {
+            "path": "Modules/Identity/src/IdentityServiceProvider.php",
+            "state": "file",
+            "sha256": "def855e96fc358aba7fd203c39adde9f61bb778c48c365abf1411d273ad8976f"
+          },
+          {
+            "path": "Modules/Identity/src/Infrastructure/AccountRetentionClockReader.php",
+            "state": "file",
+            "sha256": "225cb27453a751f7f7309182c0c7e61a0c81e3a57e14a5058b98d2b019482181"
+          },
+          {
+            "path": "Modules/Identity/src/Infrastructure/Erasure/IdentityErasureHandler.php",
+            "state": "file",
+            "sha256": "be4fa61b2109a9a6dd411fd3d9c2abb2074d45774966ebe8b3c46bd5a23cabfe"
+          },
+          {
+            "path": "Modules/Journal/src/Domain/Models/AbsenceEpisode.php",
+            "state": "file",
+            "sha256": "2574ed7bf0b10ead06b9e32c9003903ac6289883733da522dff8454bd93934e2"
+          },
+          {
+            "path": "Modules/Journal/src/Domain/Models/Assignment.php",
+            "state": "file",
+            "sha256": "208c964ffbb0f0644e029483922785cbfd186fe5f712b96a1701a3ec6964a9be"
+          },
+          {
+            "path": "Modules/Journal/src/Domain/Models/Attendance.php",
+            "state": "file",
+            "sha256": "863167f063555039320d7ea2b4cdeb526520f5b45d4b40c6d8edbf11e292988f"
+          },
+          {
+            "path": "Modules/Journal/src/Domain/Models/AttendanceEpisodeEffect.php",
+            "state": "file",
+            "sha256": "2eed8dd21b1954ca30dafdb638067bc42a0ced3fccb2c3301f65b8471a577e9a"
+          },
+          {
+            "path": "Modules/Journal/src/Domain/Models/BehaviorNote.php",
+            "state": "file",
+            "sha256": "b1944db4c98d9e6380573c6a90e2aea7c48b7f76b4555b1294475a4a08ed605f"
+          },
+          {
+            "path": "Modules/Journal/src/Domain/Models/ClassSession.php",
+            "state": "file",
+            "sha256": "993457a1ef7ebecb408bd35350847e2159c01c93ed1379fd37b08b88908075ed"
+          },
+          {
+            "path": "Modules/Journal/src/Domain/Models/Mark.php",
+            "state": "file",
+            "sha256": "04d4d390ec75a9d3a2e22038e76152cf6d5373c433e22801ca1a76dbcc6d1d0a"
+          },
+          {
+            "path": "Modules/Journal/src/Domain/Models/MarkDispute.php",
+            "state": "file",
+            "sha256": "627210e2a6a9685e87f98b238578a36b75954d6308c75ff53df242b847e58c8a"
+          },
+          {
+            "path": "Modules/Journal/src/Domain/Models/Submission.php",
+            "state": "file",
+            "sha256": "00715ea10600e615ebc427dae8a3579a6e9b882e4baf115107a5161456845c05"
+          },
+          {
+            "path": "Modules/Journal/src/Infrastructure/Erasure/JournalRetainHandler.php",
+            "state": "file",
+            "sha256": "d1684971e8075780bd4c1bec4b338f5b08f392bf8756f8f305268056fd984a39"
+          },
+          {
+            "path": "Modules/Journal/src/JournalServiceProvider.php",
+            "state": "file",
+            "sha256": "f29e1ed994fb081d5d451c47a088ee7c8988836d6f746cde0fc00b8ae276aae6"
+          },
+          {
+            "path": "Modules/Notifications/src/Domain/Models/Notification.php",
+            "state": "file",
+            "sha256": "e98c5d9ab0d411aa7aa0ab0d724686c0b618996aa493c0dca47cb94737ea9268"
+          },
+          {
+            "path": "Modules/Notifications/src/Domain/Models/NotificationPreference.php",
+            "state": "file",
+            "sha256": "a38de6fa4538280de177c19f86ede1326c7c80499b4d67173d4dd763d2f94671"
+          },
+          {
+            "path": "Modules/Notifications/src/Infrastructure/Erasure/NotificationErasureHandler.php",
+            "state": "file",
+            "sha256": "650afe54cb89e706a55450c1de46daeb12cb7f595a8d9064f683a9fdd20f4755"
+          },
+          {
+            "path": "Modules/Notifications/src/NotificationsServiceProvider.php",
+            "state": "file",
+            "sha256": "68b64a12593d9f1bcddcca8bc77bde256512a1d0f431854f12570c68bffe7357"
+          },
+          {
+            "path": "Modules/Platform/database/factories/ErasureRequestFactory.php",
+            "state": "file",
+            "sha256": "a8fa610ccef596dc0d8213b055aac9bef42a38f021f33fc96a70895e0647f0d9"
+          },
+          {
+            "path": "Modules/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php",
+            "state": "file",
+            "sha256": "1d798dd5d40437f239751bf6e123b307a561bb1ec85c7fc5d898722affd23225"
+          },
+          {
+            "path": "Modules/Platform/src/Application/Erasure/DetectOverdueRequests.php",
+            "state": "file",
+            "sha256": "4c48245403b11b54cb285f803605855d15453f357f5aef77ed997b16713fa5c7"
+          },
+          {
+            "path": "Modules/Platform/src/Application/Erasure/RunErasure.php",
+            "state": "file",
+            "sha256": "a7e6261d1c4480e83c578ce2191ed9fe46704810c76f89d0957a2cf9a3f33896"
+          },
+          {
+            "path": "Modules/Platform/src/Application/Erasure/SubmitErasureRequest.php",
+            "state": "file",
+            "sha256": "b1b35b9e1ebaa918ff1ab4e88cd572568386efcb9642697f44440a7d2a340dc7"
+          },
+          {
+            "path": "Modules/Platform/src/Contracts/DataLifecycleRegistry.php",
+            "state": "file",
+            "sha256": "5c2cb09e691a50ea2e8b1a8cb624247a23db4ede9f68f85b5da590ddeefdd8f8"
+          },
+          {
+            "path": "Modules/Platform/src/Contracts/ErasureHandler.php",
+            "state": "file",
+            "sha256": "d4e6b149e0c5d2bf9ca5792467223a196f7d0f338308262895a3996ba128715a"
+          },
+          {
+            "path": "Modules/Platform/src/Contracts/ErasureReport.php",
+            "state": "file",
+            "sha256": "31eec77274fb72eb41f68b84295fd9c9eeac287e13b5ca7da4442a4294084a59"
+          },
+          {
+            "path": "Modules/Platform/src/Contracts/LifecycleSchoolDirectory.php",
+            "state": "file",
+            "sha256": "d3673b20c2d3908d47fd52071ff6451ea6504d8eee6f815fb2845d649b541916"
+          },
+          {
+            "path": "Modules/Platform/src/Contracts/RetentionPolicy.php",
+            "state": "file",
+            "sha256": "5eb7932917e0fc30e71c9da08870c0f7648dd3bd64a4e11b45dccb53334ee447"
+          },
+          {
+            "path": "Modules/Platform/src/Domain/Erasure/ErasureStatus.php",
+            "state": "file",
+            "sha256": "b8c46ec9913dceac1a8d7c6330ec136102c9ec7fca73e42e4566cfd0069e9105"
+          },
+          {
+            "path": "Modules/Platform/src/Domain/Models/ErasureRequest.php",
+            "state": "file",
+            "sha256": "c2996ec22b2d5f560d761331a2694dcd6f06931e8c5cc8bf5845d6ceb3a79e33"
+          },
+          {
+            "path": "Modules/Platform/src/Infrastructure/Erasure/AuditLogRetainHandler.php",
+            "state": "file",
+            "sha256": "9e2d3d5bcc269f59f5e29b79dd049940bed62dc0ee53042f74e7e99140adfb42"
+          },
+          {
+            "path": "Modules/Platform/src/Infrastructure/Erasure/RegistryBinding.php",
+            "state": "file",
+            "sha256": "f5d437485663c3ff7e66991ee297726756bc358dde0d234eaf88bc6f5599a3f3"
+          },
+          {
+            "path": "Modules/Platform/src/Infrastructure/Lifecycle/RegistryImpl.php",
+            "state": "file",
+            "sha256": "4c9fbeb2427a7ae779becd258cfa641e2e7b22fdf5478e487cbea651e4575bcd"
+          },
+          {
+            "path": "Modules/Platform/src/Infrastructure/Lifecycle/RetainPersonalDataPolicy.php",
+            "state": "file",
+            "sha256": "bc9a96fcdcfd0cf0e34b650ee8b805aff882180e6eeee925494c64b721bb76a3"
+          },
+          {
+            "path": "Modules/Platform/src/PlatformServiceProvider.php",
+            "state": "file",
+            "sha256": "9b06bdaf39d8009ae2566eb84dcaed2c493911ff363d379e1ffb65f14717b1d9"
+          },
+          {
+            "path": "Modules/Platform/src/Presentation/Console/RunErasureCommand.php",
+            "state": "file",
+            "sha256": "8fdc08cc65e592877bb6d4fe864718e9a282f752398d04ce6ec544999cc7cad2"
+          },
+          {
+            "path": "Modules/SchoolOrg/src/Domain/Models/ClassGroupMember.php",
+            "state": "file",
+            "sha256": "e3a63ba7aa75a16d52b370361e1f7ec2a88b6acb869a5888dfcd32a18d2a92ed"
+          },
+          {
+            "path": "Modules/SchoolOrg/src/Domain/Models/ClassSubject.php",
+            "state": "file",
+            "sha256": "f4bda98c3c4d185d927546645c46febdc212ca67dc7f22d407cc3fceef7b30a6"
+          },
+          {
+            "path": "Modules/SchoolOrg/src/Domain/Models/SchoolEventParticipant.php",
+            "state": "file",
+            "sha256": "ac1a20e93f1ec6dc6411353aa09220bf33abc84d9a4aabae49b6407af66ce752"
+          },
+          {
+            "path": "Modules/SchoolOrg/src/Infrastructure/Erasure/SchoolLifecycleDirectory.php",
+            "state": "file",
+            "sha256": "e679837891fa0371d9209d16cff5523b513b3d90a2e91428e235bd29a484f49d"
+          },
+          {
+            "path": "Modules/SchoolOrg/src/Infrastructure/Erasure/SchoolOrgRetainHandler.php",
+            "state": "file",
+            "sha256": "da060cfc0b1d9c87543c244630f8a1d1b2bede4e6f4bec374a2d9886b91d45e8"
+          },
+          {
+            "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
+            "state": "file",
+            "sha256": "38c7e4041ebe401228c03f89de9f7365b0497f930f8acd9814a8f3171837ea76"
+          },
+          {
+            "path": "Modules/Timetable/src/Domain/Models/LessonChange.php",
+            "state": "file",
+            "sha256": "f2398f7d6911f85c8b85923f498635e275405a0348793ed32122d07fea5c3b94"
+          },
+          {
+            "path": "Modules/Timetable/src/Domain/Models/TimetableEntry.php",
+            "state": "file",
+            "sha256": "7714bccaf1ad8f51bbbb8ee350ecc585de721d62f96e9592d0d67d64e658bde1"
+          },
+          {
+            "path": "Modules/Timetable/src/Infrastructure/Erasure/TimetableRetainHandler.php",
+            "state": "file",
+            "sha256": "b868f68216de9a4bffbe7d452f46ef6a217123a22fb69d87ff44c4ba879de996"
+          },
+          {
+            "path": "Modules/Timetable/src/TimetableServiceProvider.php",
+            "state": "file",
+            "sha256": "f233211853b4cd5f5e4cd0d8473b46c0b77e3d6d2b223e5d2c0083ceb268dbdc"
+          },
+          {
+            "path": "tests/Arch/DataLifecycleCoverageTest.php",
+            "state": "file",
+            "sha256": "f9693bbb3821d0b1fe91264b8e5e856c70a16e838369877da77f678115968598"
+          },
+          {
+            "path": "tests/Feature/Platform/Erasure/ErasureTest.php",
+            "state": "file",
+            "sha256": "7cf5f5449d10e266e5e82726a94eb3d5e4777e9050e12c40d9dc0a8c5267b5d3"
+          }
+        ],
+        "sha256": "b070daba26942e7f07eea3ac54d32f1bec2a8a2f377f0311bf31f6edf160bfd9"
+      }
+    },
+    {
+      "id": "closure",
+      "kind": "closure-projections",
+      "paths": []
+    }
+  ],
+  "edges": [
+    {
+      "from": "spec",
+      "to": "product",
+      "kind": "precedes"
+    },
+    {
+      "from": "bundle",
+      "to": "product",
+      "kind": "digest-input"
+    },
+    {
+      "from": "product",
+      "to": "closure",
+      "kind": "byte-identity"
+    }
+  ],
+  "sha256": "1bfd9d107fe35a11ef87a5eaf62cde1929f5a5034d20ca3880efd5836ad2891d"
+}

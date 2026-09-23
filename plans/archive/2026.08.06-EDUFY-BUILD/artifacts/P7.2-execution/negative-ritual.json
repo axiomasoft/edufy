@@ -1,0 +1,12 @@
+[
+  {
+    "predicate": "approved",
+    "red_exit": 2,
+    "restored_exit": 0
+  },
+  {
+    "predicate": "pointer-ownership",
+    "red_exit": 2,
+    "restored_exit": 0
+  }
+]

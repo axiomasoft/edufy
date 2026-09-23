@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\User\User;
+use Identity\Domain\Models\User;
 
 return [
 

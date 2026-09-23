@@ -1,0 +1,37 @@
+{
+  "schema_version": "plan-context-receipt/v1",
+  "item_id": "P7.2",
+  "snapshot_sha256": "6f623328b4f4ae11cdb17f2427f5f9e540c31907bc8152f2025a7a9a00121fe1",
+  "members": [
+    {
+      "role": "plan-core",
+      "path": "plan.md",
+      "sha256": "e43974c0d25d8ee01ee7b4e6a2dae9a54431e56f0364276e29f2f4d7f9f8ffaf",
+      "bytes": 92808
+    },
+    {
+      "role": "phase-context",
+      "path": "phases/P7/P7.md",
+      "sha256": "c06236a338a97ba444bcff0deb477ebda32f389f7932750775a2c494565ee79a",
+      "bytes": 9437
+    },
+    {
+      "role": "item-spec",
+      "path": "phases/P7/P7.2.md",
+      "sha256": "aed10f41837b58d80805151bc393823ac299198dd23dd70318e8598035f09e07",
+      "bytes": 17873
+    },
+    {
+      "role": "bundle",
+      "path": "bundles/P7.2.json",
+      "sha256": "068ab65e8a3b634ba6457abfb925cac6ed8540298b374e18bd44f684ee548ded",
+      "bytes": 13871
+    },
+    {
+      "role": "item-state",
+      "path": "phases/P7/P7.2.state.md",
+      "sha256": "f1bfe3b6e7649477a84cac7154dfa9b0d798b89e44d25eea944f26b316883178",
+      "bytes": 601
+    }
+  ]
+}

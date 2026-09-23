@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Platform\Database\Factories;
+
+use Illuminate\Database\Eloquent\Factories\Factory;
+use Platform\Contracts\TenantContext;
+use Platform\Domain\Models\DomainEventOutbox;
+
+/** @extends Factory<DomainEventOutbox> */
+final class DomainEventOutboxFactory extends Factory
+{
+    protected $model = DomainEventOutbox::class;
+
+    public function definition(): array
+    {
+        return ['name' => 'platform.fixture.created', 'schema_version' => 1, 'owner_module' => 'platform', 'school_id' => app(TenantContext::class)->schoolId(), 'actor_type' => 'system', 'actor_id' => null, 'payload' => [], 'occurred_at' => now(), 'status' => 'pending', 'attempts' => 0, 'next_attempt_at' => now()];
+    }
+}

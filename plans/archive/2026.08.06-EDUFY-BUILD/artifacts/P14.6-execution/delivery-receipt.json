@@ -1,0 +1,78 @@
+{
+  "adapter_attestation": {
+    "canonical_command_sha256": "sha256:fcec0c67bb951c1d274dc40fed4b2c390f498fa22b22c3f9ae3f02275381b82d",
+    "command_id": "task:plan-run",
+    "package": "task",
+    "version": "0.20.4"
+  },
+  "commit_sha": "4e0b71508fb2a597054f1a0abbccc905ab7c21df",
+  "continuity": {
+    "evidence": [
+      "artifacts/P14.6-execution/verification.md",
+      "phases/P14/P14.6.state.md",
+      "lifecycle:scope-complete",
+      "checkpoint:p14.6-20260922"
+    ],
+    "outcome": "continue-root",
+    "reason": "authorized-scope-complete",
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "digests": {
+    "closure": null,
+    "handoff": "sha256:5f8b8abee49d68da82088cc0452eb192948b7b259e997e7953aa6a57d5daa626",
+    "plan": "sha256:3837c7f6c179d344a5e32d85572e8a65c577691f4139582d9f82694fd4c7a589",
+    "state": "sha256:2852c6abc468e2db869c7a93b1d79008bb90d9dcdb6cd944169e82f32afa60ce"
+  },
+  "journal": {
+    "batch_receipt": {
+      "batch_id": "solo",
+      "completed_prefix": [
+        "P14.6"
+      ],
+      "handoff_digest": "21595b9c693c9c2a9315791d672f43f66fa10cd7f577585cb9ec552d968733fe",
+      "invocation_digest": "208a1998dad99c425a0606c03bbeab07a747d8e2af7cd04e95077410b78ef049",
+      "membership": [
+        "P14.6"
+      ],
+      "routing_digest": "3837c7f6c179d344a5e32d85572e8a65c577691f4139582d9f82694fd4c7a589",
+      "schema_version": "batch-receipt/v1",
+      "spec_digest": "f8d0e3c3b7bb500e7832db3b43c96ba875249b3a9c4bf972939a0c52481a575d",
+      "stop_disposition": "continue"
+    },
+    "command": "plan-run",
+    "line": 361,
+    "result": "closed-green",
+    "run_id": "c381373e2231774faa8198b50d2546886cc9b567710906b1c2ca601895098973",
+    "sha256": "sha256:5f8256dee4babb6dad6cb169c65bf6769ea7a7faf06c0ad36bfa03cf601ca5cb"
+  },
+  "next_exact": "run-items: task:plan-run 2026.08.06-EDUFY-BUILD P14.7",
+  "plan_id": "2026.08.06-EDUFY-BUILD",
+  "rationale": {
+    "open_risks": "The production calendar is encoded only for 2026 under Government decree No. 1466. A transfer date outside that year fails closed. Cursor route evidence for the start came from cli-config, not from the agent argv.",
+    "remaining": "P13.10 stays Not started because it still depends on P9.7. P14.7 is the next ready frontier item. This Next is a recommendation and does not authorize execution."
+  },
+  "recommendation": "**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P14.7\n\n| Параметр | Значение |\n|:--|:--|\n| Batch | solo |\n| Model class | frontier |\n| Plan tier | frontier/high |\n| Thinking | high |\n| Capabilities | repository skills, filesystem read/write, git |\n| Context | continue-root |\n| Executor | recommendation only |\n| D251 row | P14.7 |\n| Суть | P14.7 — кризис-источник интерактивной сессии и guardrails ребёнка. |\n\n```session-continuity-decision/v1\n{\"outcome\":\"continue-root\",\"reason\":\"authorized-scope-complete\",\"evidence\":[\"artifacts/P14.6-execution/verification.md\",\"phases/P14/P14.6.state.md\",\"lifecycle:scope-complete\",\"checkpoint:p14.6-20260922\"],\"runnable\":true,\"schema_version\":\"session-continuity-decision/v1\"}\n```",
+  "route": {
+    "batch": "solo",
+    "command": null,
+    "context": "continue-root",
+    "continuity": {
+      "evidence": [
+        "artifacts/P14.6-execution/verification.md",
+        "phases/P14/P14.6.state.md",
+        "lifecycle:scope-complete",
+        "checkpoint:p14.6-20260922"
+      ],
+      "outcome": "continue-root",
+      "reason": "authorized-scope-complete",
+      "runnable": true,
+      "schema_version": "session-continuity-decision/v1"
+    },
+    "model": null,
+    "thinking": "high"
+  },
+  "schema_version": "terminal-delivery-receipt/v1",
+  "status": "🟢 Done",
+  "subject": "P14.6"
+}

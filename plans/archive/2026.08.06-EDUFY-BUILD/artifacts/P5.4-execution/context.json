@@ -1,0 +1,37 @@
+{
+  "schema_version": "plan-context-receipt/v1",
+  "item_id": "P5.4",
+  "snapshot_sha256": "f024bc5bbb79f50ef6ec1766e2b65234534f375d5c2503184a67125a30f115d7",
+  "members": [
+    {
+      "role": "plan-core",
+      "path": "plan.md",
+      "sha256": "ec823dfe74de7609ff1cd3cb2bbf1528184a62f098e8887ad3a8e16312d8ce83",
+      "bytes": 86423
+    },
+    {
+      "role": "phase-context",
+      "path": "phases/P5/P5.md",
+      "sha256": "41e2a9005e46fe0f3d80c50823b3aadff457c99e111ba33ff9190cc8fe644c2b",
+      "bytes": 11387
+    },
+    {
+      "role": "item-spec",
+      "path": "phases/P5/P5.4.md",
+      "sha256": "2c85b5465efd46acda7b2c6bade608889553ccaaa9108aa8d704c95a6b5390f1",
+      "bytes": 16883
+    },
+    {
+      "role": "bundle",
+      "path": "bundles/P5.4.json",
+      "sha256": "f551a205b90120f07783b97204549036b5665bd6e7bd3ecd47e0639252c4f9a6",
+      "bytes": 15167
+    },
+    {
+      "role": "item-state",
+      "path": "phases/P5/P5.4.state.md",
+      "sha256": "66ac139e1303bc6d45d0e5b7f72cf48756661d98fbc6e0460440023699a094bf",
+      "bytes": 604
+    }
+  ]
+}

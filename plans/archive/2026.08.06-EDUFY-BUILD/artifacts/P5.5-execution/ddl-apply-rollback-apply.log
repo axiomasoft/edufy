@@ -1,0 +1,116 @@
+
+migrate:fresh --force
+docker compose --env-file .env --env-file .env.docker ps
+NAME          IMAGE                    COMMAND                  SERVICE   CREATED        STATUS                  PORTS
+edufy_app     edufy-app                "docker-php-serversi…"   app       42 hours ago   Up 42 hours (healthy)   8443/tcp, 9000/tcp, 0.0.0.0:8087->8080/tcp, [::]:8087->8080/tcp
+edufy_pgsql   pgvector/pgvector:pg16   "docker-entrypoint.s…"   pgsql     42 hours ago   Up 42 hours (healthy)   127.0.0.1:5440->5432/tcp
+edufy_redis   redis:7-alpine           "docker-entrypoint.s…"   redis     42 hours ago   Up 42 hours (healthy)   127.0.0.1:6385->6379/tcp
+docker compose --env-file .env --env-file .env.docker exec app php -r "new PDO('pgsql:host=pgsql;port=5432;dbname='.getenv('DB_DATABASE').'_test', getenv('DB_USERNAME'), getenv('DB_PASSWORD')); echo 'DB_OK'.PHP_EOL;"
+DB_OK
+docker compose --env-file .env --env-file .env.docker exec app php scripts/run-test-artisan.php migrate:fresh --force
+
+  Dropping all tables ........................................... 13.20ms DONE
+
+   INFO  Preparing database.
+
+  Creating migration table ....................................... 5.13ms DONE
+
+   INFO  Running migrations.
+
+  0001_01_01_000001_create_cache_table ........................... 6.05ms DONE
+  0001_01_01_000002_create_jobs_table ........................... 13.27ms DONE
+  2026_01_01_000000_create_az_guard_tables ...................... 12.40ms DONE
+  2026_01_01_000001_add_role_id_to_model_has_scopes .............. 1.29ms DONE
+  2026_01_01_000002_create_az_guard_role_permissions_and_direct_grants  13.01ms DONE
+  2026_01_01_000003_add_panel_id_to_model_has_scopes ............. 2.61ms DONE
+  2026_01_01_000004_make_scope_class_nullable_on_model_has_scopes  1.36ms DONE
+  2026_01_01_000005_add_unique_constraints_to_model_has_roles_and_scopes  7.96ms DONE
+  2026_09_12_010000_create_set_scope_levels_table ................ 6.73ms DONE
+  2026_09_12_010010_create_set_definitions_table ................. 5.18ms DONE
+  2026_09_12_010020_create_set_values_table ...................... 8.84ms DONE
+  2026_09_12_010030_create_audit_log_table ...................... 21.62ms DONE
+  2026_09_13_010040_create_domain_event_outbox_table ............ 10.73ms DONE
+  2026_09_13_010050_create_domain_event_inbox_table .............. 5.87ms DONE
+  2026_09_13_020000_create_org_school_types_table ................ 6.30ms DONE
+  2026_09_13_020010_create_org_school_networks_table ............. 4.38ms DONE
+  2026_09_13_020020_create_org_schools_table .................... 11.19ms DONE
+  2026_09_13_020030_create_org_academic_years_table .............. 6.75ms DONE
+  2026_09_13_020040_create_org_buildings_table ................... 6.54ms DONE
+  2026_09_13_020050_create_org_rooms_table ....................... 8.05ms DONE
+  2026_09_13_020060_create_org_classes_table ..................... 7.06ms DONE
+  2026_09_13_020070_create_org_terms_table ...................... 11.94ms DONE
+  2026_09_13_020080_create_org_calendar_days_table .............. 11.46ms DONE
+  2026_09_13_020090_create_users_table .......................... 17.02ms DONE
+  2026_09_13_020100_create_idt_memberships_table ................. 8.69ms DONE
+  2026_09_13_020101_create_idt_parent_links_table ................ 9.00ms DONE
+  2026_09_13_020102_create_idt_consents_table ................... 13.47ms DONE
+  2026_09_13_020103_create_idt_student_enrollments_table ........ 12.23ms DONE
+  2026_09_13_020104_create_idt_school_enrollments_table .......... 8.86ms DONE
+  2026_09_13_020110_create_idt_transition_coordinators_table .... 12.64ms DONE
+  2026_09_13_020111_create_idt_enrollment_leaves_table ........... 7.99ms DONE
+  2026_09_13_020120_create_org_school_events_table .............. 14.15ms DONE
+  2026_09_13_020121_create_org_school_event_participants_table ... 7.14ms DONE
+  2026_09_13_020130_add_identity_and_school_foreign_keys ......... 5.10ms DONE
+  2026_09_13_020140_add_homeroom_staff_fk_to_org_classes_table ... 3.30ms DONE
+  2026_09_13_030000_create_edu_disciplines_table ................. 6.88ms DONE
+  2026_09_13_030010_create_org_class_groups_table ............... 13.33ms DONE
+  2026_09_13_030020_create_org_class_group_members_table ........ 10.93ms DONE
+  2026_09_13_030030_create_idt_class_subjects_table ............. 14.77ms DONE
+  2026_09_13_030040_create_sch_bell_schedules_table .............. 5.72ms DONE
+  2026_09_13_030050_create_sch_periods_table ..................... 8.69ms DONE
+  2026_09_13_030060_create_sch_timetable_entries_table .......... 29.44ms DONE
+  2026_09_13_030070_create_sch_lesson_changes_table ............. 15.86ms DONE
+  2026_09_13_030080_create_jrn_class_sessions_table ............. 15.95ms DONE
+  2026_09_13_040100_create_jrn_grade_scales_table ................ 4.95ms DONE
+  2026_09_13_040101_create_jrn_grade_categories_table ............ 3.37ms DONE
+  2026_09_13_040102_create_lsn_assignments_table ................ 13.41ms DONE
+  2026_09_13_040103_create_jrn_submissions_table ................ 11.83ms DONE
+  2026_09_13_040104_create_jrn_marks_table ...................... 14.99ms DONE
+  2026_09_13_040105_create_jrn_mark_disputes_table ............... 6.31ms DONE
+  2026_09_13_040106_create_jrn_attendance_table .................. 7.39ms DONE
+  2026_09_13_040107_create_jrn_behavior_notes_table .............. 6.45ms DONE
+  2026_09_13_040108_add_mark_fk_to_jrn_submissions_table ......... 1.44ms DONE
+  2026_09_13_040109_add_scale_fk_to_idt_class_subjects_table ..... 1.40ms DONE
+  2026_09_13_040200_fix_jrn_mark_correction_constraints .......... 3.53ms DONE
+  2026_09_14_000100_add_interval_to_org_class_group_members_table  8.70ms DONE
+  2026_09_14_040400_create_jrn_absence_episodes_table ........... 25.61ms DONE
+  2026_09_14_040500_add_class_subject_to_lsn_assignments_table ... 2.16ms DONE
+  2026_09_14_050100_create_att_files_table ...................... 15.19ms DONE
+  2026_09_14_050200_create_notifications_table ................... 8.89ms DONE
+  2026_09_14_050210_create_ntf_preferences_table ................. 5.59ms DONE
+  2026_09_14_051000_extend_settings_value_contracts .............. 9.49ms DONE
+  2026_09_14_051010_create_settings_territories .................. 8.42ms DONE
+  2026_09_14_051020_add_school_territory ......................... 4.26ms DONE
+  2026_09_14_052000_create_retention_partition_steps ............. 5.68ms DONE
+  2026_09_14_052010_add_file_purge_acknowledgement ............... 2.16ms DONE
+  2026_09_14_120000_create_erasure_requests_table ................ 9.16ms DONE
+
+
+migrate:rollback --path=Modules/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php --step=1 --force
+docker compose --env-file .env --env-file .env.docker ps
+NAME          IMAGE                    COMMAND                  SERVICE   CREATED        STATUS                  PORTS
+edufy_app     edufy-app                "docker-php-serversi…"   app       42 hours ago   Up 42 hours (healthy)   8443/tcp, 9000/tcp, 0.0.0.0:8087->8080/tcp, [::]:8087->8080/tcp
+edufy_pgsql   pgvector/pgvector:pg16   "docker-entrypoint.s…"   pgsql     42 hours ago   Up 42 hours (healthy)   127.0.0.1:5440->5432/tcp
+edufy_redis   redis:7-alpine           "docker-entrypoint.s…"   redis     42 hours ago   Up 42 hours (healthy)   127.0.0.1:6385->6379/tcp
+docker compose --env-file .env --env-file .env.docker exec app php -r "new PDO('pgsql:host=pgsql;port=5432;dbname='.getenv('DB_DATABASE').'_test', getenv('DB_USERNAME'), getenv('DB_PASSWORD')); echo 'DB_OK'.PHP_EOL;"
+DB_OK
+docker compose --env-file .env --env-file .env.docker exec app php scripts/run-test-artisan.php migrate:rollback --path=Modules/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php --step=1 --force
+
+   INFO  Rolling back migrations.
+
+  2026_09_14_120000_create_erasure_requests_table ................ 4.34ms DONE
+
+
+migrate --path=Modules/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php --force
+docker compose --env-file .env --env-file .env.docker ps
+NAME          IMAGE                    COMMAND                  SERVICE   CREATED        STATUS                  PORTS
+edufy_app     edufy-app                "docker-php-serversi…"   app       42 hours ago   Up 42 hours (healthy)   8443/tcp, 9000/tcp, 0.0.0.0:8087->8080/tcp, [::]:8087->8080/tcp
+edufy_pgsql   pgvector/pgvector:pg16   "docker-entrypoint.s…"   pgsql     42 hours ago   Up 42 hours (healthy)   127.0.0.1:5440->5432/tcp
+edufy_redis   redis:7-alpine           "docker-entrypoint.s…"   redis     42 hours ago   Up 42 hours (healthy)   127.0.0.1:6385->6379/tcp
+docker compose --env-file .env --env-file .env.docker exec app php -r "new PDO('pgsql:host=pgsql;port=5432;dbname='.getenv('DB_DATABASE').'_test', getenv('DB_USERNAME'), getenv('DB_PASSWORD')); echo 'DB_OK'.PHP_EOL;"
+DB_OK
+docker compose --env-file .env --env-file .env.docker exec app php scripts/run-test-artisan.php migrate --path=Modules/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php --force
+
+   INFO  Running migrations.
+
+  2026_09_14_120000_create_erasure_requests_table ............... 19.32ms DONE

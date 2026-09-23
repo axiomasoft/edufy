@@ -1,0 +1,1208 @@
+{
+  "counts": {
+    "audit-131|false-positive": 119,
+    "audit-131|true-violation": 8,
+    "audit-131|unknown": 4,
+    "later|false-positive": 12,
+    "package-2|false-positive": 2
+  },
+  "rows": [
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Clubs/database/migrations/2026_09_15_010000_create_org_clubs_table.php",
+      "line": 17,
+      "message": "Table ownership: Clubs uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Clubs/database/migrations/2026_09_15_010000_create_org_clubs_table.php",
+      "line": 34,
+      "message": "Table ownership: Clubs uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Clubs/database/migrations/2026_09_15_010010_create_org_club_staff_table.php",
+      "line": 19,
+      "message": "Table ownership: Clubs uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Clubs/database/migrations/2026_09_15_010010_create_org_club_staff_table.php",
+      "line": 37,
+      "message": "Table ownership: Clubs uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Clubs/database/migrations/2026_09_15_010020_create_org_club_members_table.php",
+      "line": 19,
+      "message": "Table ownership: Clubs uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Clubs/database/migrations/2026_09_15_010020_create_org_club_members_table.php",
+      "line": 42,
+      "message": "Table ownership: Clubs uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Clubs/database/migrations/2026_09_15_010030_create_org_club_schedules_table.php",
+      "line": 19,
+      "message": "Table ownership: Clubs uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Clubs/database/migrations/2026_09_15_010030_create_org_club_schedules_table.php",
+      "line": 41,
+      "message": "Table ownership: Clubs uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Clubs/database/migrations/2026_09_15_010040_create_org_club_sessions_table.php",
+      "line": 21,
+      "message": "Table ownership: Clubs uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Clubs/database/migrations/2026_09_15_010040_create_org_club_sessions_table.php",
+      "line": 44,
+      "message": "Table ownership: Clubs uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Clubs/database/migrations/2026_09_15_010050_create_org_club_attendance_table.php",
+      "line": 19,
+      "message": "Table ownership: Clubs uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Clubs/database/migrations/2026_09_15_010050_create_org_club_attendance_table.php",
+      "line": 35,
+      "message": "Table ownership: Clubs uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Contingent/database/migrations/2026_09_13_020101_create_idt_parent_links_table.php",
+      "line": 13,
+      "message": "Table ownership: Contingent must not access idt_parent_links; it belongs to Identity.",
+      "cohort": "audit-131",
+      "class": "true-violation",
+      "reason": "foreign write; remains an input for P16.12"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Contingent/database/migrations/2026_09_13_020101_create_idt_parent_links_table.php",
+      "line": 31,
+      "message": "Table ownership: Contingent must not access idt_parent_links; it belongs to Identity.",
+      "cohort": "audit-131",
+      "class": "true-violation",
+      "reason": "foreign write; remains an input for P16.12"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Contingent/database/migrations/2026_09_13_020102_create_idt_consents_table.php",
+      "line": 14,
+      "message": "Table ownership: Contingent must not access idt_consents; it belongs to Identity.",
+      "cohort": "audit-131",
+      "class": "true-violation",
+      "reason": "foreign write; remains an input for P16.12"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Contingent/database/migrations/2026_09_13_020102_create_idt_consents_table.php",
+      "line": 39,
+      "message": "Table ownership: Contingent must not access idt_consents; it belongs to Identity.",
+      "cohort": "audit-131",
+      "class": "true-violation",
+      "reason": "foreign write; remains an input for P16.12"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Contingent/database/migrations/2026_09_15_080000_create_idt_promotion_facts_table.php",
+      "line": 16,
+      "message": "Table ownership: Contingent uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "package-2",
+      "class": "false-positive",
+      "reason": "PromotionFact Model::getTable() reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Contingent/database/migrations/2026_09_15_080000_create_idt_promotion_facts_table.php",
+      "line": 37,
+      "message": "Table ownership: Contingent uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "package-2",
+      "class": "false-positive",
+      "reason": "PromotionFact Model::getTable() reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Contingent/src/Domain/Detectors/CoordinatorMembershipMismatchDetector.php",
+      "line": 15,
+      "message": "Table ownership: Contingent must not access idt_student_transfers as transfer; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "alias or system catalog treated as a table name"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Contingent/src/Domain/Detectors/DoubleActiveEpisodeDetector.php",
+      "line": 20,
+      "message": "Table ownership: Contingent must not access idt_school_enrollments as episode; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "alias or system catalog treated as a table name"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Contingent/src/Domain/Detectors/IncompleteTransferDetector.php",
+      "line": 15,
+      "message": "Table ownership: Contingent must not access idt_student_transfers as transfer; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "alias or system catalog treated as a table name"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Contingent/src/Domain/Detectors/LeaveRosterLeakDetector.php",
+      "line": 14,
+      "message": "Table ownership: Contingent must not access idt_student_enrollments as class_enrollment; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "alias or system catalog treated as a table name"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Contingent/src/Domain/Detectors/MissingTenantScopeDetector.php",
+      "line": 16,
+      "message": "Table ownership: Contingent must not access information_schema.tables as tables; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "alias or system catalog treated as a table name"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Contingent/src/Domain/Detectors/OrphanClassEnrollmentsDetector.php",
+      "line": 14,
+      "message": "Table ownership: Contingent must not access idt_student_enrollments as class_enrollment; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "alias or system catalog treated as a table name"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Contingent/src/Domain/Detectors/StatusFlagMismatchDetector.php",
+      "line": 14,
+      "message": "Table ownership: Contingent must not access idt_student_enrollments as class_enrollment; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "alias or system catalog treated as a table name"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Contingent/src/Domain/Detectors/UnverifiedActiveStaffDetector.php",
+      "line": 14,
+      "message": "Table ownership: Contingent must not access idt_school_staff as staff; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "alias or system catalog treated as a table name"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
+      "line": 17,
+      "message": "Table ownership: Files uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
+      "line": 51,
+      "message": "Table ownership: Files uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Files/database/migrations/2026_09_14_052010_add_file_purge_acknowledgement.php",
+      "line": 15,
+      "message": "Table ownership: Files uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Files/database/migrations/2026_09_14_052010_add_file_purge_acknowledgement.php",
+      "line": 26,
+      "message": "Table ownership: Files uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Government/database/migrations/2026_09_14_051010_create_settings_territories.php",
+      "line": 15,
+      "message": "Table ownership: Government uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Government/database/migrations/2026_09_14_051010_create_settings_territories.php",
+      "line": 22,
+      "message": "Table ownership: Government uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Government/database/migrations/2026_09_14_051010_create_settings_territories.php",
+      "line": 37,
+      "message": "Table ownership: Government uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Government/database/migrations/2026_09_14_051010_create_settings_territories.php",
+      "line": 38,
+      "message": "Table ownership: Government uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Identity/database/migrations/2026_09_13_020090_create_users_table.php",
+      "line": 31,
+      "message": "Table ownership: Identity must not access password_reset_tokens; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "unknown",
+      "reason": "framework table has no registry owner"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Identity/database/migrations/2026_09_13_020090_create_users_table.php",
+      "line": 36,
+      "message": "Table ownership: Identity must not access sessions; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "unknown",
+      "reason": "framework table has no registry owner"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Identity/database/migrations/2026_09_13_020090_create_users_table.php",
+      "line": 48,
+      "message": "Table ownership: Identity must not access sessions; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "unknown",
+      "reason": "framework table has no registry owner"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Identity/database/migrations/2026_09_13_020090_create_users_table.php",
+      "line": 49,
+      "message": "Table ownership: Identity must not access password_reset_tokens; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "unknown",
+      "reason": "framework table has no registry owner"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Identity/tests/Feature/Consents/AppendOnlyConsentServiceTest.php",
+      "line": 126,
+      "message": "Table ownership: Identity must not access org_schools; it belongs to SchoolOrg.",
+      "cohort": "audit-131",
+      "class": "true-violation",
+      "reason": "foreign write; remains an input for P16.12"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Identity/tests/Feature/Onboarding/SettingsSchoolOnboardingServiceTest.php",
+      "line": 80,
+      "message": "Table ownership: Identity must not access org_schools; it belongs to SchoolOrg.",
+      "cohort": "audit-131",
+      "class": "true-violation",
+      "reason": "foreign write; remains an input for P16.12"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_13_030080_create_jrn_class_sessions_table.php",
+      "line": 15,
+      "message": "Table ownership: Journal must not access jrn_class_sessions; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_13_030080_create_jrn_class_sessions_table.php",
+      "line": 44,
+      "message": "Table ownership: Journal must not access jrn_class_sessions; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_13_040100_create_jrn_grade_scales_table.php",
+      "line": 14,
+      "message": "Table ownership: Journal must not access jrn_grade_scales; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_13_040100_create_jrn_grade_scales_table.php",
+      "line": 28,
+      "message": "Table ownership: Journal must not access jrn_grade_scales; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_13_040101_create_jrn_grade_categories_table.php",
+      "line": 13,
+      "message": "Table ownership: Journal must not access jrn_grade_categories; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_13_040101_create_jrn_grade_categories_table.php",
+      "line": 26,
+      "message": "Table ownership: Journal must not access jrn_grade_categories; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_13_040103_create_jrn_submissions_table.php",
+      "line": 14,
+      "message": "Table ownership: Journal must not access jrn_submissions; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_13_040103_create_jrn_submissions_table.php",
+      "line": 43,
+      "message": "Table ownership: Journal must not access jrn_submissions; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_13_040104_create_jrn_marks_table.php",
+      "line": 14,
+      "message": "Table ownership: Journal must not access jrn_marks; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_13_040104_create_jrn_marks_table.php",
+      "line": 49,
+      "message": "Table ownership: Journal must not access jrn_marks; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_13_040105_create_jrn_mark_disputes_table.php",
+      "line": 14,
+      "message": "Table ownership: Journal must not access jrn_mark_disputes; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_13_040105_create_jrn_mark_disputes_table.php",
+      "line": 32,
+      "message": "Table ownership: Journal must not access jrn_mark_disputes; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_13_040106_create_jrn_attendance_table.php",
+      "line": 14,
+      "message": "Table ownership: Journal must not access jrn_attendance; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_13_040106_create_jrn_attendance_table.php",
+      "line": 37,
+      "message": "Table ownership: Journal must not access jrn_attendance; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_13_040107_create_jrn_behavior_notes_table.php",
+      "line": 14,
+      "message": "Table ownership: Journal must not access jrn_behavior_notes; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_13_040107_create_jrn_behavior_notes_table.php",
+      "line": 34,
+      "message": "Table ownership: Journal must not access jrn_behavior_notes; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_13_040108_add_mark_fk_to_jrn_submissions_table.php",
+      "line": 13,
+      "message": "Table ownership: Journal must not access jrn_submissions; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_13_040108_add_mark_fk_to_jrn_submissions_table.php",
+      "line": 16,
+      "message": "Table ownership: Journal must not access jrn_marks; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_13_040108_add_mark_fk_to_jrn_submissions_table.php",
+      "line": 23,
+      "message": "Table ownership: Journal must not access jrn_marks; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_13_040108_add_mark_fk_to_jrn_submissions_table.php",
+      "line": 26,
+      "message": "Table ownership: Journal must not access jrn_submissions; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_13_040109_add_scale_fk_to_idt_class_subjects_table.php",
+      "line": 13,
+      "message": "Table ownership: Journal must not access idt_class_subjects; it belongs to SchoolOrg.",
+      "cohort": "audit-131",
+      "class": "true-violation",
+      "reason": "foreign write; remains an input for P16.12"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_13_040109_add_scale_fk_to_idt_class_subjects_table.php",
+      "line": 20,
+      "message": "Table ownership: Journal must not access idt_class_subjects; it belongs to SchoolOrg.",
+      "cohort": "audit-131",
+      "class": "true-violation",
+      "reason": "foreign write; remains an input for P16.12"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_14_040400_create_jrn_absence_episodes_table.php",
+      "line": 14,
+      "message": "Table ownership: Journal must not access jrn_absence_episodes; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_14_040400_create_jrn_absence_episodes_table.php",
+      "line": 35,
+      "message": "Table ownership: Journal must not access jrn_attendance; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_14_040400_create_jrn_absence_episodes_table.php",
+      "line": 44,
+      "message": "Table ownership: Journal must not access jrn_attendance_episode_effects; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_14_040400_create_jrn_absence_episodes_table.php",
+      "line": 63,
+      "message": "Table ownership: Journal must not access jrn_attendance_episode_effects; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_14_040400_create_jrn_absence_episodes_table.php",
+      "line": 65,
+      "message": "Table ownership: Journal must not access jrn_attendance; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_14_040400_create_jrn_absence_episodes_table.php",
+      "line": 70,
+      "message": "Table ownership: Journal must not access jrn_absence_episodes; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Journal/database/migrations/2026_09_14_040500_add_class_subject_to_lsn_assignments_table.php",
+      "line": 15,
+      "message": "Table ownership: Journal uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Journal/database/migrations/2026_09_14_040500_add_class_subject_to_lsn_assignments_table.php",
+      "line": 25,
+      "message": "Table ownership: Journal uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_14_060203_create_jrn_academic_debts_table.php",
+      "line": 14,
+      "message": "Table ownership: Journal must not access jrn_academic_debts; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_14_060203_create_jrn_academic_debts_table.php",
+      "line": 41,
+      "message": "Table ownership: Journal must not access jrn_academic_debts; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_14_060204_create_jrn_academic_debt_attempts_table.php",
+      "line": 14,
+      "message": "Table ownership: Journal must not access jrn_academic_debt_attempts; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_14_060204_create_jrn_academic_debt_attempts_table.php",
+      "line": 34,
+      "message": "Table ownership: Journal must not access jrn_academic_debt_attempts; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_14_060205_create_jrn_gia_admissions_table.php",
+      "line": 14,
+      "message": "Table ownership: Journal must not access jrn_gia_admissions; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_14_060205_create_jrn_gia_admissions_table.php",
+      "line": 39,
+      "message": "Table ownership: Journal must not access jrn_gia_admissions; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_14_060206_create_jrn_gia_results_table.php",
+      "line": 14,
+      "message": "Table ownership: Journal must not access jrn_gia_results; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Journal/database/migrations/2026_09_14_060206_create_jrn_gia_results_table.php",
+      "line": 37,
+      "message": "Table ownership: Journal must not access jrn_gia_results; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Notifications/database/migrations/2026_09_14_050200_create_notifications_table.php",
+      "line": 53,
+      "message": "Table ownership: Notifications uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Notifications/database/migrations/2026_09_14_050210_create_ntf_preferences_table.php",
+      "line": 18,
+      "message": "Table ownership: Notifications uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Notifications/database/migrations/2026_09_14_050210_create_ntf_preferences_table.php",
+      "line": 33,
+      "message": "Table ownership: Notifications uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
+      "line": 17,
+      "message": "Table ownership: Platform uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
+      "line": 25,
+      "message": "Table ownership: Platform uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
+      "line": 38,
+      "message": "Table ownership: Platform uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
+      "line": 39,
+      "message": "Table ownership: Platform uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
+      "line": 15,
+      "message": "Table ownership: Platform uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
+      "line": 33,
+      "message": "Table ownership: Platform uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php",
+      "line": 14,
+      "message": "Table ownership: Platform must not access erasure_requests; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php",
+      "line": 36,
+      "message": "Table ownership: Platform must not access erasure_requests; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_13_020000_create_org_school_types_table.php",
+      "line": 14,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_13_020000_create_org_school_types_table.php",
+      "line": 26,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_13_020010_create_org_school_networks_table.php",
+      "line": 14,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_13_020010_create_org_school_networks_table.php",
+      "line": 25,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_13_020020_create_org_schools_table.php",
+      "line": 16,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_13_020020_create_org_schools_table.php",
+      "line": 38,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_13_020030_create_org_academic_years_table.php",
+      "line": 16,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_13_020030_create_org_academic_years_table.php",
+      "line": 31,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_13_020040_create_org_buildings_table.php",
+      "line": 15,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_13_020040_create_org_buildings_table.php",
+      "line": 27,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_13_020050_create_org_rooms_table.php",
+      "line": 16,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_13_020050_create_org_rooms_table.php",
+      "line": 33,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_13_020060_create_org_classes_table.php",
+      "line": 17,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_13_020060_create_org_classes_table.php",
+      "line": 32,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_13_020070_create_org_terms_table.php",
+      "line": 19,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_13_020070_create_org_terms_table.php",
+      "line": 42,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_13_020080_create_org_calendar_days_table.php",
+      "line": 18,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_13_020080_create_org_calendar_days_table.php",
+      "line": 39,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_13_020120_create_org_school_events_table.php",
+      "line": 14,
+      "message": "Table ownership: SchoolOrg must not access org_school_events; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_13_020120_create_org_school_events_table.php",
+      "line": 46,
+      "message": "Table ownership: SchoolOrg must not access org_school_events; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_13_020121_create_org_school_event_participants_table.php",
+      "line": 14,
+      "message": "Table ownership: SchoolOrg must not access org_school_event_participants; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.foreign",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_13_020121_create_org_school_event_participants_table.php",
+      "line": 39,
+      "message": "Table ownership: SchoolOrg must not access org_school_event_participants; it has no owner in the module registry.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "exact or prefix owner ignored by the previous rule"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_13_030000_create_edu_disciplines_table.php",
+      "line": 14,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_13_030000_create_edu_disciplines_table.php",
+      "line": 24,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_13_030000_create_edu_disciplines_table.php",
+      "line": 31,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_13_030010_create_org_class_groups_table.php",
+      "line": 18,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_13_030010_create_org_class_groups_table.php",
+      "line": 38,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_13_030020_create_org_class_group_members_table.php",
+      "line": 16,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_13_030020_create_org_class_group_members_table.php",
+      "line": 29,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_13_030030_create_idt_class_subjects_table.php",
+      "line": 19,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_13_030030_create_idt_class_subjects_table.php",
+      "line": 38,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_14_000100_add_interval_to_org_class_group_members_table.php",
+      "line": 15,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_14_000100_add_interval_to_org_class_group_members_table.php",
+      "line": 24,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_14_000100_add_interval_to_org_class_group_members_table.php",
+      "line": 32,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_14_051020_add_school_territory.php",
+      "line": 17,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/SchoolOrg/database/migrations/2026_09_14_051020_add_school_territory.php",
+      "line": 28,
+      "message": "Table ownership: SchoolOrg uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Timetable/database/migrations/2026_09_13_030040_create_sch_bell_schedules_table.php",
+      "line": 15,
+      "message": "Table ownership: Timetable uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Timetable/database/migrations/2026_09_13_030040_create_sch_bell_schedules_table.php",
+      "line": 27,
+      "message": "Table ownership: Timetable uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Timetable/database/migrations/2026_09_13_030050_create_sch_periods_table.php",
+      "line": 16,
+      "message": "Table ownership: Timetable uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Timetable/database/migrations/2026_09_13_030050_create_sch_periods_table.php",
+      "line": 31,
+      "message": "Table ownership: Timetable uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Timetable/database/migrations/2026_09_13_030060_create_sch_timetable_entries_table.php",
+      "line": 24,
+      "message": "Table ownership: Timetable uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Timetable/database/migrations/2026_09_13_030060_create_sch_timetable_entries_table.php",
+      "line": 58,
+      "message": "Table ownership: Timetable uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Timetable/database/migrations/2026_09_13_030070_create_sch_lesson_changes_table.php",
+      "line": 21,
+      "message": "Table ownership: Timetable uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    },
+    {
+      "identifier": "edufy.tableOwnership.dynamic",
+      "file": "Modules/Timetable/database/migrations/2026_09_13_030070_create_sch_lesson_changes_table.php",
+      "line": 45,
+      "message": "Table ownership: Timetable uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+      "cohort": "audit-131",
+      "class": "false-positive",
+      "reason": "owned literal or constant migration helper reported as dynamic"
+    }
+  ]
+}

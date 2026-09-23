@@ -1,0 +1,6 @@
+Container runtime, vendor/autoload.php:
+AzGuard\Context\AuthorizationContext: MISSING
+AzGuard\Contracts\ContextGuard: present
+AzGuard\Contracts\PermissionLayer: present
+AzGuard\Contracts\ContextGrantBuilderFactory: MISSING
+Required-API check exit: 1

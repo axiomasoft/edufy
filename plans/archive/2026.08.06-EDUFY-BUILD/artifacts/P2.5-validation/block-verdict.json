@@ -1,0 +1,6 @@
+{
+  "action": "terminal-block",
+  "terminal_allowed": true,
+  "reason_code": "BLOCK_CONFIRMED",
+  "journal_result": null
+}

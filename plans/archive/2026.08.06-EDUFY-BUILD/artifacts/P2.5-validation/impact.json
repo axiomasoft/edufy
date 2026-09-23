@@ -1,0 +1,20 @@
+{
+  "validation": [
+    "focused",
+    "affected-package",
+    "integration"
+  ],
+  "review": "independent",
+  "audit_action": "not-requested",
+  "route_evidence": "reuse",
+  "projections": [
+    "P2.5.state",
+    "status",
+    "decisions",
+    "bundle-P2.6"
+  ],
+  "commits": 1,
+  "context": "continue-root",
+  "semantic_next": "exec-items",
+  "foreign_baseline": "visible-non-gating"
+}

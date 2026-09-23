@@ -1,0 +1,83 @@
+{
+  "record": {
+    "schema_version": "repair-decision/v1",
+    "plan_id": "2026.08.06-EDUFY-BUILD",
+    "item_id": "P2.4",
+    "origin": "validation",
+    "original_carrier": {
+      "command": "container-autoload required AuthorizationContext + ContextGrantBuilderFactory",
+      "digest": "37ec4d7e4ab0135cddb1c5d96370e016a5243ce036f8bb1f112210e1a2b3ee18",
+      "result": "red"
+    },
+    "baseline": {
+      "reproduced": true,
+      "carrier": {
+        "command": "container-autoload required AuthorizationContext + ContextGrantBuilderFactory",
+        "digest": "37ec4d7e4ab0135cddb1c5d96370e016a5243ce036f8bb1f112210e1a2b3ee18",
+        "result": "red"
+      }
+    },
+    "candidate": {
+      "delta_proved": true,
+      "evidence_ids": [
+        "artifacts/P2.4-validation/api-check.txt",
+        "artifacts/P2.4-validation/doctor.txt",
+        "artifacts/P2.4-validation/feature.txt"
+      ]
+    },
+    "affected_paths": [
+      {
+        "path": "composer.json",
+        "owner_item": "P2.4",
+        "declared_file": false
+      },
+      {
+        "path": "composer.lock",
+        "owner_item": "P2.4",
+        "declared_file": false
+      }
+    ],
+    "bounded_diff": {
+      "files_changed": 2,
+      "max_files": 2,
+      "reversible": true
+    },
+    "material_surface": {
+      "dependency": true,
+      "product": false,
+      "public": false,
+      "security": false,
+      "authority": false,
+      "test_topology": false,
+      "frozen": false,
+      "schema": false,
+      "irreversible": false
+    },
+    "pre_validation": [
+      {
+        "command": "container-autoload required AuthorizationContext + ContextGrantBuilderFactory",
+        "digest": "37ec4d7e4ab0135cddb1c5d96370e016a5243ce036f8bb1f112210e1a2b3ee18",
+        "result": "red"
+      }
+    ],
+    "post_validation": [
+      {
+        "command": "container-autoload required AuthorizationContext + ContextGrantBuilderFactory",
+        "digest": "37ec4d7e4ab0135cddb1c5d96370e016a5243ce036f8bb1f112210e1a2b3ee18",
+        "result": "green"
+      }
+    ],
+    "evidence_ids": [
+      "artifacts/P2.4-preflight/api-check.txt",
+      "artifacts/P2.4-validation/api-check.txt"
+    ],
+    "design": null
+  },
+  "decision": {
+    "action": "repair-in-current-attempt",
+    "terminal_allowed": false,
+    "reason_code": "BOUNDED_NONMATERIAL_REPAIR",
+    "repair_digest": "b103ebfb6543cdd01c86e71550c8e6e5cca1df2243f8b7ff95c2203c4f0cb804",
+    "post_validation_required": true
+  }
+}

@@ -1,0 +1,17 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: max
+    paths:
+        - app
+        - Modules
+    configDirectories:
+        - config
+        - Modules/*/config
+
+services:
+    -
+        class: Tests\Arch\Rules\TableOwnershipRule
+        tags:
+            - phpstan.rules.rule

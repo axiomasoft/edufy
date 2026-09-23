@@ -1,0 +1,12 @@
+{
+  "outcome": "cold-start-root",
+  "reason": "owner-pause-no-resume",
+  "evidence": [
+    "owner-request:2026-09-14:new-session-command-after-plan-item",
+    "terminal:P5.4",
+    "next-routing:P5.5:frontier/high:manual",
+    "checkpoint:artifacts/P5.4-execution/completed-checkpoint.json"
+  ],
+  "runnable": true,
+  "schema_version": "session-continuity-decision/v1"
+}

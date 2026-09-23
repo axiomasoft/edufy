@@ -1,0 +1,42 @@
+{
+  "result": "red",
+  "spec": "plans/2026.08.06-EDUFY-BUILD/phases/P6/P6.1.md",
+  "issues": [
+    {
+      "kind": "missing-file",
+      "path": "Modules/Contingent/src/Domain/Models/StudentTransfer.php"
+    },
+    {
+      "kind": "missing-file",
+      "path": "Modules/Contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php"
+    },
+    {
+      "kind": "missing-file",
+      "path": "Modules/Contingent/src/Application/Enrollment/ActivateEnrollment.php"
+    },
+    {
+      "kind": "missing-file",
+      "path": "Modules/Contingent/src/Application/Enrollment/EnrollmentWriter.php"
+    },
+    {
+      "kind": "missing-file",
+      "path": "Modules/Contingent/resources/events-registry.json"
+    },
+    {
+      "kind": "missing-file",
+      "path": "Modules/Platform/src/Infrastructure/Tenancy/TenantSqlGuard.php"
+    },
+    {
+      "kind": "stale-test-path",
+      "actual": "tests/Arch/TenantScopeCoverageTest.php"
+    },
+    {
+      "kind": "acceptance-scope-conflict",
+      "evidence": "P6.1 excludes process machines P6.3–P6.6 but requires their callers before GREEN."
+    },
+    {
+      "kind": "runtime-contract-gap",
+      "evidence": "NamedStateMachine.fire uses subject.status and writeStatus; leave episodes/form/relocation have other or derived state."
+    }
+  ]
+}

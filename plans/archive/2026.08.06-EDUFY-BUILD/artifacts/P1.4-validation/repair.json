@@ -1,0 +1,82 @@
+{
+  "record": {
+    "schema_version": "repair-decision/v1",
+    "plan_id": "2026.08.06-EDUFY-BUILD",
+    "item_id": "P1.4",
+    "origin": "validation",
+    "original_carrier": {
+      "command": "make test-artisan ARGS=\"migrate:status\"",
+      "digest": "f1bf6225ec4c694cbb7864ceb25162ccb31a5c169a765c9041f20b1cf72cb876",
+      "result": "red"
+    },
+    "baseline": {
+      "reproduced": true,
+      "carrier": {
+        "command": "make test-artisan ARGS=\"migrate:status\"",
+        "digest": "f1bf6225ec4c694cbb7864ceb25162ccb31a5c169a765c9041f20b1cf72cb876",
+        "result": "red"
+      }
+    },
+    "candidate": {
+      "delta_proved": true,
+      "evidence_ids": [
+        "P1.4-validation/test-artisan-status.log",
+        "baseline:no-test-artisan-target"
+      ]
+    },
+    "affected_paths": [
+      {
+        "path": "docker/Makefile",
+        "owner_item": "P1.3",
+        "declared_file": false
+      },
+      {
+        "path": "scripts/run-test-artisan.php",
+        "owner_item": "P1.3",
+        "declared_file": false
+      }
+    ],
+    "bounded_diff": {
+      "files_changed": 2,
+      "max_files": 2,
+      "reversible": true
+    },
+    "material_surface": {
+      "public": false,
+      "frozen": false,
+      "security": false,
+      "schema": false,
+      "dependency": false,
+      "authority": false,
+      "irreversible": false,
+      "product": false,
+      "test_topology": true
+    },
+    "pre_validation": [
+      {
+        "command": "make test-artisan ARGS=\"migrate:status\"",
+        "digest": "f1bf6225ec4c694cbb7864ceb25162ccb31a5c169a765c9041f20b1cf72cb876",
+        "result": "red"
+      }
+    ],
+    "post_validation": [
+      {
+        "command": "make test-artisan ARGS=\"migrate:status\"",
+        "digest": "f1bf6225ec4c694cbb7864ceb25162ccb31a5c169a765c9041f20b1cf72cb876",
+        "result": "green"
+      }
+    ],
+    "evidence_ids": [
+      "baseline:no-test-artisan-target",
+      "P1.4-validation/test-artisan-status.log"
+    ],
+    "design": null
+  },
+  "decision": {
+    "action": "repair-in-current-attempt",
+    "terminal_allowed": false,
+    "reason_code": "BOUNDED_NONMATERIAL_REPAIR",
+    "repair_digest": "680fd58bdd76690fa3ac81e8c7c1156a636f33caeb2c699b890c7ea5ae886a01",
+    "post_validation_required": true
+  }
+}

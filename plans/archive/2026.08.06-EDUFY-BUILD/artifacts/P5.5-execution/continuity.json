@@ -1,0 +1,31 @@
+{
+  "work_estimate": {
+    "route_attested": true,
+    "capabilities_attested": true,
+    "capabilities_sufficient": true,
+    "context_attested": false,
+    "context_health": "unavailable",
+    "batch_receipt_valid": true,
+    "remaining_batch_digest": "b96c3627825a0898022af7f090478425254a85fe3f257aa9f4d1a2ac62506d2c",
+    "loaded_inputs_reusable": true,
+    "cold_start_cost": 1,
+    "lifecycle": "owner-pause-no-resume",
+    "isolated_review": false,
+    "reviewer_task": null,
+    "checkpoint": "artifacts/P5.5-execution/completed-checkpoint.json",
+    "external_pause": null,
+    "schema_version": "session-work-estimate/v1"
+  },
+  "decision": {
+    "outcome": "cold-start-root",
+    "reason": "owner-pause-no-resume",
+    "evidence": [
+      "batch:b96c3627825a0898022af7f090478425254a85fe3f257aa9f4d1a2ac62506d2c",
+      "loaded-inputs:reusable",
+      "cold-start-cost:1",
+      "checkpoint:artifacts/P5.5-execution/completed-checkpoint.json"
+    ],
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  }
+}

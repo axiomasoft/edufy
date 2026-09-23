@@ -1,0 +1,283 @@
+{
+  "schema_version": "evidence-graph/v1",
+  "item_id": "P7.2",
+  "product_paths": [
+    "Modules/Clubs/database/factories/ClubStaffVerificationFactory.php",
+    "Modules/Clubs/database/migrations/*_add_verification_id_to_org_club_staff_table.php",
+    "Modules/Clubs/database/migrations/*_create_org_club_staff_verifications_table.php",
+    "Modules/Clubs/resources/events-registry.json",
+    "Modules/Clubs/src/Application/Vetting/**",
+    "Modules/Clubs/src/ClubsServiceProvider.php",
+    "Modules/Clubs/src/Contracts/ClubLeadership.php",
+    "Modules/Clubs/src/Contracts/ClubVettingAudienceReader.php",
+    "Modules/Clubs/src/Contracts/ClubVettingProcess.php",
+    "Modules/Clubs/src/Domain/Enums/ClubStaffVerificationStatus.php",
+    "Modules/Clubs/src/Domain/Events/ClubStaffVerificationResolved.php",
+    "Modules/Clubs/src/Domain/Events/ClubStaffVerificationUpdated.php",
+    "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+    "Modules/Clubs/src/Domain/Fsm/Guards/ClubVetting*.php",
+    "Modules/Clubs/src/Domain/Fsm/Policies/ClubVetting*.php",
+    "Modules/Clubs/src/Domain/Models/ClubStaff.php",
+    "Modules/Clubs/src/Domain/Models/ClubStaffVerification.php",
+    "Modules/Clubs/src/Infrastructure/Files/ClubVerificationAttachable.php",
+    "Modules/Clubs/src/Infrastructure/Vetting/**",
+    "Modules/Clubs/src/Presentation/Console/ExpireClubPrescreenHoldCommand.php",
+    "Modules/Contingent/src/ContingentServiceProvider.php",
+    "Modules/Contingent/src/Contracts/ApprovedStaffVerificationData.php",
+    "Modules/Contingent/src/Contracts/ApprovedStaffVerificationReader.php",
+    "Modules/Contingent/src/Contracts/TeachingSanctionReader.php",
+    "Modules/Contingent/src/Infrastructure/Ports/DenyByDefaultTeachingSanctionReader.php",
+    "Modules/Contingent/src/Infrastructure/Vetting/ApprovedStaffVerificationReaderImpl.php",
+    "Modules/Files/src/Application/ReplaceAttachmentsAction.php",
+    "Modules/Files/src/Contracts/ReplaceAttachments.php",
+    "Modules/Files/src/FilesServiceProvider.php",
+    "Modules/Identity/src/Contracts/PlatformModerationReader.php",
+    "Modules/Identity/src/IdentityServiceProvider.php",
+    "Modules/Identity/src/Infrastructure/Authorization/DenyByDefaultPlatformModerationReader.php",
+    "Modules/Notifications/resources/event-routing.php",
+    "Modules/Notifications/src/Application/Routing/ResolveRecipients.php",
+    "Modules/Platform/src/Infrastructure/Tenancy/TenantSqlGuard.php",
+    "deptrac.yaml",
+    "tests/Arch/ClubVettingContractsTest.php",
+    "tests/Feature/Clubs/Vetting/**",
+    "tests/Feature/Files/ClubVettingAttachmentsTest.php",
+    "tests/Feature/Notifications/ClubVettingRoutingTest.php"
+  ],
+  "digest_inputs": [
+    "Modules/Contingent/src/Application/Vetting/VettingProcessHandler.php",
+    "Modules/Contingent/src/Domain/Fsm/VettingMachine.php",
+    "Modules/Files/src/Application/AttachFileAction.php",
+    "docs/03_Dev/Database_Schema (Edufy).md",
+    "docs/03_Dev/design/19_MODULE_MAP.md",
+    "docs/03_Dev/design/contracts/domain-events-v1.md",
+    "docs/03_Dev/design/processes/FSM-20_teacher-vetting.md",
+    "docs/03_Dev/design/processes/FSM-22_club-staff-vetting.md",
+    "plans/2026.08.06-EDUFY-BUILD/decisions/D245-remainder-after-implemented-audit.md",
+    "plans/2026.08.06-EDUFY-BUILD/decisions/D246-club-vetting-contract.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P0/P0.12.state.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P1/P1.5.state.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P16/P16.5.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P16/P16.5.state.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.1.state.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.closed.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P6/P6.6.state.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P6/P6.closed.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P7/P7.1.state.md"
+  ],
+  "collisions": [],
+  "nodes": [
+    {
+      "id": "spec",
+      "kind": "item-spec",
+      "path": "phases/P7/P7.2.md",
+      "sha256": "42499270ccfd5ced08fb25054a926288e8d341d9e0e6259b8718ca92139e0743"
+    },
+    {
+      "id": "bundle",
+      "kind": "bundle",
+      "sha256": "c74eb93aac13940930f8d3a6af114b480f5b5fd33f7b1a29a7d71dcc5caf67a4",
+      "declaration_sha256": "1b9fb114406bfab07571cdc3320b0e3b423822cf9ba0e8b39de2f06a9b766346"
+    },
+    {
+      "id": "product",
+      "kind": "declared-files",
+      "anchor": {
+        "paths": [
+          {
+            "path": "Modules/Clubs/database/factories/ClubStaffVerificationFactory.php",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Clubs/database/migrations/*_add_verification_id_to_org_club_staff_table.php",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Clubs/database/migrations/*_create_org_club_staff_verifications_table.php",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Clubs/resources/events-registry.json",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Clubs/src/Application/Vetting/**",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+            "state": "file",
+            "sha256": "0ccdb5df435c7d4f37c185835f26347682d5dea3fca2073f2629ff92e060ced6"
+          },
+          {
+            "path": "Modules/Clubs/src/Contracts/ClubLeadership.php",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Clubs/src/Contracts/ClubVettingAudienceReader.php",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Clubs/src/Contracts/ClubVettingProcess.php",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Clubs/src/Domain/Enums/ClubStaffVerificationStatus.php",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Clubs/src/Domain/Events/ClubStaffVerificationResolved.php",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Clubs/src/Domain/Events/ClubStaffVerificationUpdated.php",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Clubs/src/Domain/Fsm/Guards/ClubVetting*.php",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Clubs/src/Domain/Fsm/Policies/ClubVetting*.php",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Clubs/src/Domain/Models/ClubStaff.php",
+            "state": "file",
+            "sha256": "4acff8d35c9a3fe6e2f9756a323c59614945c7d9a0386d8e4335c399879b5621"
+          },
+          {
+            "path": "Modules/Clubs/src/Domain/Models/ClubStaffVerification.php",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Clubs/src/Infrastructure/Files/ClubVerificationAttachable.php",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Clubs/src/Infrastructure/Vetting/**",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Clubs/src/Presentation/Console/ExpireClubPrescreenHoldCommand.php",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+            "state": "file",
+            "sha256": "2f7966f19681286f291539d3fbe4674636af2b60d69a8614f11bb7ed4804bb74"
+          },
+          {
+            "path": "Modules/Contingent/src/Contracts/ApprovedStaffVerificationData.php",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Contingent/src/Contracts/ApprovedStaffVerificationReader.php",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Contingent/src/Contracts/TeachingSanctionReader.php",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Contingent/src/Infrastructure/Ports/DenyByDefaultTeachingSanctionReader.php",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Contingent/src/Infrastructure/Vetting/ApprovedStaffVerificationReaderImpl.php",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Files/src/Application/ReplaceAttachmentsAction.php",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Files/src/Contracts/ReplaceAttachments.php",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Files/src/FilesServiceProvider.php",
+            "state": "file",
+            "sha256": "994ba216687d38c71da1ca1f5de19656095875b89e2c6e8443e2a3ec6a6ae151"
+          },
+          {
+            "path": "Modules/Identity/src/Contracts/PlatformModerationReader.php",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Identity/src/IdentityServiceProvider.php",
+            "state": "file",
+            "sha256": "39834492ffdb9cfe585055502026a39db9d9c96233c295c14f65848a8584e7e6"
+          },
+          {
+            "path": "Modules/Identity/src/Infrastructure/Authorization/DenyByDefaultPlatformModerationReader.php",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Notifications/resources/event-routing.php",
+            "state": "file",
+            "sha256": "6ae7f5fd5d698c29cf7dfb84729d158eb7a0d2139dce91286e013f519d53a4f1"
+          },
+          {
+            "path": "Modules/Notifications/src/Application/Routing/ResolveRecipients.php",
+            "state": "file",
+            "sha256": "788e64a8d636dabc808a45baffb0cf3132ed652836bf569837fbdb3dcdcf6a75"
+          },
+          {
+            "path": "Modules/Platform/src/Infrastructure/Tenancy/TenantSqlGuard.php",
+            "state": "file",
+            "sha256": "15c30f19172c1159135bcd626f456d555de2169aaea9f858d9eda22fb35ed03d"
+          },
+          {
+            "path": "deptrac.yaml",
+            "state": "file",
+            "sha256": "40e0802399bb544aef5a05629ef22ebb5f3dcf28579141f94f67810718f7e330"
+          },
+          {
+            "path": "tests/Arch/ClubVettingContractsTest.php",
+            "state": "missing"
+          },
+          {
+            "path": "tests/Feature/Clubs/Vetting/**",
+            "state": "missing"
+          },
+          {
+            "path": "tests/Feature/Files/ClubVettingAttachmentsTest.php",
+            "state": "missing"
+          },
+          {
+            "path": "tests/Feature/Notifications/ClubVettingRoutingTest.php",
+            "state": "missing"
+          }
+        ],
+        "sha256": "61e43d2863d4c28372a03f1802c10798f2db814971944434c3ea0d07710f269b"
+      }
+    },
+    {
+      "id": "closure",
+      "kind": "closure-projections",
+      "paths": []
+    }
+  ],
+  "edges": [
+    {
+      "from": "spec",
+      "to": "product",
+      "kind": "precedes"
+    },
+    {
+      "from": "bundle",
+      "to": "product",
+      "kind": "digest-input"
+    },
+    {
+      "from": "product",
+      "to": "closure",
+      "kind": "byte-identity"
+    }
+  ],
+  "sha256": "5b4d1c5c7508de5ce8e68697f99afd6a9396b68b949886a177c3fdd748fc78de"
+}

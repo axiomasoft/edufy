@@ -1,0 +1,30 @@
+docker compose --env-file .env --env-file .env.docker ps
+NAME          IMAGE                    COMMAND                  SERVICE   CREATED        STATUS                  PORTS
+edufy_app     edufy-app                "docker-php-serversi…"   app       41 hours ago   Up 41 hours (healthy)   8443/tcp, 9000/tcp, 0.0.0.0:8087->8080/tcp, [::]:8087->8080/tcp
+edufy_pgsql   pgvector/pgvector:pg16   "docker-entrypoint.s…"   pgsql     41 hours ago   Up 41 hours (healthy)   127.0.0.1:5440->5432/tcp
+edufy_redis   redis:7-alpine           "docker-entrypoint.s…"   redis     41 hours ago   Up 41 hours (healthy)   127.0.0.1:6385->6379/tcp
+docker compose --env-file .env --env-file .env.docker exec app php -r "new PDO('pgsql:host=pgsql;port=5432;dbname='.getenv('DB_DATABASE').'_test', getenv('DB_USERNAME'), getenv('DB_PASSWORD')); echo 'DB_OK'.PHP_EOL;"
+DB_OK
+docker compose --env-file .env --env-file .env.docker exec app php scripts/test-artisan.php --testsuite=Feature --filter=Retention --display-all-issues
+
+   PASS  Tests\Feature\Platform\Retention\RetentionTest
+  ✓ retention finalizes real pending detach after timeout and concurren… 4.81s
+  ✓ retention migrations rollback and apply preserve files and neighbor… 1.43s
+  ✓ retention concurrent complaint claim preserves bytes and retry read… 1.70s
+  ✓ retention recovery reattaches detached partition when policy is tig… 1.31s
+  ✓ retention skips active and recent complaint and permanent archive o… 1.40s
+  ✓ retention honors country floor and rejects zero                      1.76s
+  ✓ retention audit requires three calendar years after account deletio… 1.93s
+  ✓ retention provider failure preserves retry marker and does not repo… 1.46s
+  ✓ retention deletes provider bytes keeps tombstone and is idempotent   1.50s
+  ✓ retention provider lease blocks ancestry move without a long transa… 5.45s
+  ✓ retention is only writer of expiry for instance builder and raw upd… 1.24s
+  ✓ retention detaches and drops old notification partition keeps neigh… 1.25s
+  ✓ retention ancestry guard rejects bulk suffix qualified and aliased…  1.16s
+
+   PASS  Tests\Feature\Files\FilesTest
+  ✓ it writes and releases retention holds only through the Files contr… 1.07s
+
+  Tests:    14 passed (79 assertions)
+  Duration: 27.53s
+  Random Order Seed: 1789384518

@@ -1,0 +1,25 @@
+{
+  "ts": "2026-09-15T16:13:02.200391Z",
+  "plan_id": "2026.08.06-EDUFY-BUILD",
+  "item_id": "P7.4",
+  "command": "plan-design",
+  "session_id": "01a0a5ce-f3f0-7633-ad6e-de69155d37fe",
+  "run_id": "01a0a5ce-f3f0-7633-ad6e-de69155d37fe:P7.4:design:D248",
+  "attempt": 1,
+  "actor": "gpt-5.6-sol/high",
+  "friction": [],
+  "result": "no-op",
+  "cost_usd": null,
+  "num_turns": null,
+  "duration_ms": null,
+  "note": "D248: owner-разрешённый design P7.4; typed owner read/binding, Contracts DAG и admin attendance Policy, Files/Inputs/Validation/tests. Product attempt не запускался. write-site: pre_mutation: allow · pre_final: allow. Next P7.4 plan-run, design-root-terminal.",
+  "decision": {
+    "signal_class": "design",
+    "scope_class": "item",
+    "action": "design-contract-refined",
+    "recovered": true,
+    "terminal": false,
+    "decision_id": "D248",
+    "route_evidence": "artifacts/P7.4-design/route-evidence.json"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "adapter_attestation": {
+    "canonical_command_sha256": "sha256:0d77960f5c4f3a6b4fadcedc8f052e50f9c9490a97ad1d7e783d3a7af85f7944",
+    "command_id": "task:plan-run",
+    "package": "task",
+    "version": "0.13.4"
+  },
+  "commit_sha": "045ad0dbc662d4f7beabb801c19f9ca72c45460b",
+  "continuity": {
+    "evidence": [
+      "persisted-context:continue-root"
+    ],
+    "outcome": "continue-root",
+    "reason": "compatible-active-work",
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "digests": {
+    "closure": null,
+    "handoff": "sha256:709deeae64d5093b87a939942c1104df325effd855b68663787ba1b183a49a84",
+    "plan": "sha256:3006b101eaf06ba6dd854ae1267b10219f40a4a078402668cc429ead25b3a187",
+    "state": "sha256:f1e00aa5de1c7b0cc1bf7dc38a93b97f3569bb7e52b21ba3b8fb03860ec7b940"
+  },
+  "journal": {
+    "command": "plan-run",
+    "line": 73,
+    "result": "closed-green",
+    "run_id": "7fdd26ce-3d6b-45fd-a692-8452915269a2",
+    "sha256": "sha256:c1f8052d1b2e360a5451cb13eda4558201c687098ace1a14a00bd5791b14387a"
+  },
+  "next_exact": "task:plan-run 2026.08.06-EDUFY-BUILD P2.3",
+  "plan_id": "2026.08.06-EDUFY-BUILD",
+  "rationale": {
+    "open_risks": "Рабочее дерево содержит независимые изменения, не относящиеся к P2.1/P2.2; они сохранены нетронутыми.",
+    "remaining": "P2.3 закрепляет W1-инварианты тестами; P2.4 вводит контекст и policy; P2.5/P2.6 добавляют сервисный слой."
+  },
+  "recommendation": "**Next:** task:plan-run 2026.08.06-EDUFY-BUILD P2.3\n\n| Параметр | Значение |\n|:--|:--|\n| Batch | solo |\n| Model class | implementation |\n| Model | gpt-5.6-terra |\n| Thinking | high |\n| Context | continue-root |\n| Суть | Проверить W1-инварианты реальными PostgreSQL-вставками и негативными ритуалами, не добавляя сервисный слой. |",
+  "route": {
+    "batch": "solo",
+    "command": null,
+    "context": "continue-root",
+    "model": "gpt-5.6-terra",
+    "thinking": "high"
+  },
+  "schema_version": "terminal-delivery-receipt/v1",
+  "status": "🟢 Done",
+  "subject": "P2.2"
+}

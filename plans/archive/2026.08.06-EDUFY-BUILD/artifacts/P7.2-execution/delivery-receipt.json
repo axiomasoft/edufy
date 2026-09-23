@@ -1,0 +1,65 @@
+{
+  "adapter_attestation": {
+    "canonical_command_sha256": "sha256:4fda4312ee96b6ee71a19efb3095cd79f64c7bde8d614bbb5f5ab2b15915ef07",
+    "command_id": "task:plan-run",
+    "package": "task",
+    "version": "0.18.0"
+  },
+  "commit_sha": "c3aacf5119d2de34c5a7a069f894487b48420771",
+  "continuity": {
+    "evidence": [
+      "batch:42499270ccfd5ced08fb25054a926288e8d341d9e0e6259b8718ca92139e0743",
+      "loaded-inputs:reusable",
+      "cold-start-cost:0",
+      "lifecycle:scope-complete",
+      "checkpoint:P7.2:acceptance-green:73-tests:own-review-green"
+    ],
+    "outcome": "continue-root",
+    "reason": "authorized-scope-complete",
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "digests": {
+    "closure": null,
+    "handoff": "sha256:411bfdf4b0dde2ea4219642349af41470ee58a58a7e25d5aefc33e1afa062b7f",
+    "plan": "sha256:b0df33baa35ed216edc53e758c0c16518bd569df8bcaec12aa52b9dd5e182334",
+    "state": "sha256:71ae673f797fc6fee324bae7f0a4c22a6c41cefc22c8f340dcd2d9961c6ff65f"
+  },
+  "journal": {
+    "command": "plan-run",
+    "line": 215,
+    "result": "closed-green",
+    "run_id": "61541e91177a25582e139cf757d8ae887f9a9b23bfb21158bf683143aeea4cff",
+    "sha256": "sha256:899745ce70dfc5ba1816e54f8ce064646461e32efefcdce6216c7aae479877bc"
+  },
+  "next_exact": "run-items: task:plan-run 2026.08.06-EDUFY-BUILD P16.7",
+  "plan_id": "2026.08.06-EDUFY-BUILD",
+  "rationale": {
+    "open_risks": "До P10.4 production approval/moderator bindings default-deny. Старые глобальные lint/PHPStan/deptrac diagnostics перечислены в validation.md; проверенные изменения P7.2 не добавили runtime grant/bypass или незакрытую Major-находку.",
+    "remaining": "Рекомендация — восстановить текущий P16.7 до GREEN, затем P7.3 сможет потреблять ClubLeadership. P7.2 не имеет Pending Work. Production sanction/prescreen/platform-moderation drivers остаются P10.4; default TeachingSanctionReader false и PlatformModerationReader false/empty намеренно не выдают approved. Test doubles не объявляют production readiness. Исходные чужие P7.1/P16 dirty изменения сохранены."
+  },
+  "recommendation": "**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P16.7\n\n| Параметр | Значение |\n|:--|:--|\n| Batch | solo: P16.7 |\n| Model | gpt-5.6-sol |\n| Thinking | high |\n| Context | continue-root |\n| Суть | P7.2 завершён; P7.3 зависит от незавершённого P16.7. Продолжение сохраняет текущую сессию. |\n\n```session-continuity-decision/v1\n{\"evidence\": [\"batch:42499270ccfd5ced08fb25054a926288e8d341d9e0e6259b8718ca92139e0743\", \"loaded-inputs:reusable\", \"cold-start-cost:0\", \"lifecycle:scope-complete\", \"checkpoint:P7.2:acceptance-green:73-tests:own-review-green\"], \"outcome\": \"continue-root\", \"reason\": \"authorized-scope-complete\", \"runnable\": true, \"schema_version\": \"session-continuity-decision/v1\"}\n```",
+  "route": {
+    "batch": "solo: P16.7",
+    "command": null,
+    "context": "continue-root",
+    "continuity": {
+      "evidence": [
+        "batch:42499270ccfd5ced08fb25054a926288e8d341d9e0e6259b8718ca92139e0743",
+        "loaded-inputs:reusable",
+        "cold-start-cost:0",
+        "lifecycle:scope-complete",
+        "checkpoint:P7.2:acceptance-green:73-tests:own-review-green"
+      ],
+      "outcome": "continue-root",
+      "reason": "authorized-scope-complete",
+      "runnable": true,
+      "schema_version": "session-continuity-decision/v1"
+    },
+    "model": "gpt-5.6-sol",
+    "thinking": "high"
+  },
+  "schema_version": "terminal-delivery-receipt/v1",
+  "status": "🟢 Done",
+  "subject": "P7.2"
+}

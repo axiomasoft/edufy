@@ -1,0 +1,41 @@
+docker compose --env-file .env --env-file .env.docker ps
+NAME          IMAGE                    COMMAND                  SERVICE   CREATED        STATUS                  PORTS
+edufy_app     edufy-app                "docker-php-serversi…"   app       16 hours ago   Up 16 hours (healthy)   8443/tcp, 9000/tcp, 0.0.0.0:8087->8080/tcp, [::]:8087->8080/tcp
+edufy_pgsql   pgvector/pgvector:pg16   "docker-entrypoint.s…"   pgsql     16 hours ago   Up 16 hours (healthy)   127.0.0.1:5440->5432/tcp
+edufy_redis   redis:7-alpine           "docker-entrypoint.s…"   redis     16 hours ago   Up 16 hours (healthy)   127.0.0.1:6385->6379/tcp
+docker compose --env-file .env --env-file .env.docker exec app php -r "new PDO('pgsql:host=pgsql;port=5432;dbname='.getenv('DB_DATABASE').'_test', getenv('DB_USERNAME'), getenv('DB_PASSWORD')); echo 'DB_OK'.PHP_EOL;"
+DB_OK
+docker compose --env-file .env --env-file .env.docker exec app php scripts/test-artisan.php Modules/Contingent/tests/Feature/Enrollment
+
+   PASS  Tests\Feature\Enrollment\ConcurrentEnrollmentTest
+  ✓ parallel activations serialize and create exactly one episode        0.83s
+
+   PASS  Modules\Contingent\tests\Feature\Enrollment\ActivateEnrollmentTest
+  ✓ it activate determines re enrollment from a closed episode and crea… 0.47s
+  ✓ it inv95 rejects calling activation Action from a different creatio… 0.03s
+  ✓ it activate rejects a repeated pair with machine reason and allows…  0.09s
+  ✓ it activate permits the secretary role                               0.04s
+  ✓ it activate creates matching school and class grains with atomic au… 0.05s
+  ✓ it activate creates family and self education school grains without… 0.06s
+  ✓ it activate creates family and self education school grains without… 0.06s
+  ✓ it activate rolls back action and outbox when audit persistence fai… 0.04s
+  ✓ it activate denies actors without an active admin or secretary role… 0.03s
+  ✓ it activate denies actors without an active admin or secretary role… 0.03s
+  ✓ it activate denies actors without an active admin or secretary role… 0.04s
+  ✓ it activate denies foreign school admins and refuses implicit or pl… 0.03s
+  ✓ it inv95 denies model query raw SQL and direct Action writes outsid… 0.05s
+  ✓ it inv95 rejects MERGE COPY and TRUNCATE before PostgreSQL executes… 0.05s
+  ✓ it activate validates student, form, date, class and deferred order… 0.02s
+  ✓ it activate validates student, form, date, class and deferred order… 0.03s
+  ✓ it activate validates student, form, date, class and deferred order… 0.03s
+  ✓ it activate validates student, form, date, class and deferred order… 0.02s
+  ✓ it activate validates student, form, date, class and deferred order… 0.02s
+  ✓ it activate validates student, form, date, class and deferred order… 0.02s
+  ✓ it activate validates student, form, date, class and deferred order… 0.02s
+  ✓ it activate validates student, form, date, class and deferred order… 0.02s
+  ✓ it activate rolls back both grains when outbox publication fails     0.04s
+  ✓ it activate rollback removes both grains audit and outbox on an out… 0.04s
+
+  Tests:    25 passed (119 assertions)
+  Duration: 2.21s
+  Random Order Seed: 1789294973

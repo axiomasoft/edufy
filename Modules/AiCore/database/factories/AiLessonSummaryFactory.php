@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AiCore\Database\Factories;
+
+use AiCore\Domain\Enums\SummaryVisibility;
+use AiCore\Domain\Models\AiLessonSummary;
+use AiCore\Domain\Models\AiTask;
+use Identity\Domain\Models\User;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+/** @extends Factory<AiLessonSummary> */
+final class AiLessonSummaryFactory extends Factory
+{
+    protected $model = AiLessonSummary::class;
+
+    public function definition(): array
+    {
+        return [
+            'school_id' => null,
+            'student_id' => User::factory(),
+            'lesson_id' => null,
+            'audience' => 'parent',
+            'summary' => fake()->paragraph(),
+            'ai_task_id' => AiTask::factory(),
+            'visibility_status' => SummaryVisibility::Published->value,
+        ];
+    }
+}

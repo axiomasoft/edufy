@@ -1,0 +1,21 @@
+**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P7.4
+
+| Параметр | Значение |
+|:--|:--|
+| Batch | solo: P7.4 |
+| Model class | implementation |
+| Model | gpt-5.6-terra |
+| Thinking | high |
+| Capabilities | repository skills, filesystem read/write, git, isolated testing |
+| Context | cold-start-root: design-root-terminal |
+| Суть | Выполнить D248/P7.4: Contracts-ребро Clubs→Journal, typed owner lesson read/binding, школьная attendance Policy и полный учебный цикл секции с fail-closed границами. |
+
+**Native Codex command:**
+
+```bash
+codex -C /home/vostrikov/projects/edufy -m gpt-5.6-terra -c 'model_reasoning_effort="high"' -a never -s danger-full-access '$ task:plan-run 2026.08.06-EDUFY-BUILD P7.4'
+```
+
+```session-continuity-decision/v1
+{"evidence": ["batch:daa74f34ac0e9984e3d162c3a5059ad9167e55751bde02a260280138677709f5", "loaded-inputs:reusable", "cold-start-cost:0", "checkpoint:D248:P7.4-design:typed-boundaries-green"], "outcome": "cold-start-root", "reason": "design-root-terminal", "runnable": true, "schema_version": "session-continuity-decision/v1"}
+```

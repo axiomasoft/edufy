@@ -1,0 +1,13 @@
+{
+  "schema_version": "batch-receipt/v1",
+  "batch_id": "solo",
+  "membership": [
+    "P9.7"
+  ],
+  "invocation_digest": "1129e315abf36c34c4136bf3cf71549bf03341145e35e7976bce78452abcf0db",
+  "completed_prefix": [],
+  "routing_digest": "3837c7f6c179d344a5e32d85572e8a65c577691f4139582d9f82694fd4c7a589",
+  "spec_digest": "8405f8be13f1d8caaadcc018ee7b26982c2f6ba098af046d4127f50d137d5e1c",
+  "handoff_digest": null,
+  "stop_disposition": "continue"
+}

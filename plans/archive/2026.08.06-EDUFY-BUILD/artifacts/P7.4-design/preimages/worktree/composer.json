@@ -1,0 +1,139 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "edufy/edufy",
+    "type": "project",
+    "description": "Edufy application.",
+    "keywords": [
+        "laravel",
+        "edufy"
+    ],
+    "license": "MIT",
+    "repositories": [
+        {
+            "comment": "AzGuard RBAC (\u043b\u043e\u043a\u0430\u043b\u044c\u043d\u044b\u0439 \u043c\u043e\u043d\u043e\u0440\u0435\u043f\u043e\u0437\u0438\u0442\u043e\u0440\u0438\u0439). \u0412 Docker \u043f\u0440\u0438\u043c\u043e\u043d\u0442\u0438\u0440\u043e\u0432\u0430\u043d \u0432 /opt/azguard (\u0441\u043c. compose.yaml); symlink:false \u043a\u043e\u043f\u0438\u0440\u0443\u0435\u0442 \u043f\u0430\u043a\u0435\u0442 \u0432 vendor, \u0447\u0442\u043e\u0431\u044b \u0440\u0430\u043d\u0442\u0430\u0439\u043c \u0431\u044b\u043b \u0441\u0430\u043c\u043e\u0434\u043e\u0441\u0442\u0430\u0442\u043e\u0447\u043d\u044b\u043c. composer \u0437\u0430\u043f\u0443\u0441\u043a\u0430\u0442\u044c \u0432 \u043a\u043e\u043d\u0442\u0435\u0439\u043d\u0435\u0440\u0435: make composer ARGS=\"...\".",
+            "type": "path",
+            "url": "/opt/azguard/packages/{core,context}",
+            "options": {
+                "symlink": false
+            }
+        }
+    ],
+    "require": {
+        "php": "^8.3",
+        "axioma-studio/azguard-context": "@dev",
+        "axioma-studio/azguard-core": "@dev",
+        "laravel/framework": "^13.8",
+        "laravel/tinker": "^3.0",
+        "opis/json-schema": "^2.4.1"
+    },
+    "require-dev": {
+        "deptrac/deptrac": "^3.0",
+        "fakerphp/faker": "^1.23",
+        "larastan/larastan": "^3.12",
+        "laravel/pail": "^1.2.5",
+        "laravel/pao": "^1.0.6",
+        "laravel/pint": "^1.27",
+        "mockery/mockery": "^1.6",
+        "nunomaduro/collision": "^8.6",
+        "pestphp/pest": "^5.0",
+        "pestphp/pest-plugin-laravel": "^5.0",
+        "phpunit/phpunit": "^13.2.6"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Platform\\": "Modules/Platform/src/",
+            "Database\\Factories\\": "database/factories/",
+            "Database\\Seeders\\": "database/seeders/",
+            "Identity\\": "Modules/Identity/src/",
+            "Files\\": "Modules/Files/src/",
+            "Billing\\": "Modules/Billing/src/",
+            "SchoolOrg\\": "Modules/SchoolOrg/src/",
+            "AiCore\\": "Modules/AiCore/src/",
+            "Library\\": "Modules/Library/src/",
+            "Contingent\\": "Modules/Contingent/src/",
+            "Timetable\\": "Modules/Timetable/src/",
+            "Moderation\\": "Modules/Moderation/src/",
+            "Tutoring\\": "Modules/Tutoring/src/",
+            "Journal\\": "Modules/Journal/src/",
+            "Social\\": "Modules/Social/src/",
+            "Clubs\\": "Modules/Clubs/src/",
+            "Messenger\\": "Modules/Messenger/src/",
+            "Marketplace\\": "Modules/Marketplace/src/",
+            "Showcase\\": "Modules/Showcase/src/",
+            "ContentStudio\\": "Modules/ContentStudio/src/",
+            "Analytics\\": "Modules/Analytics/src/",
+            "Government\\": "Modules/Government/src/",
+            "Notifications\\": "Modules/Notifications/src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/",
+            "Platform\\Database\\Factories\\": "Modules/Platform/database/factories/",
+            "SchoolOrg\\Database\\Factories\\": "Modules/SchoolOrg/database/factories/",
+            "Journal\\Database\\Factories\\": "Modules/Journal/database/factories/",
+            "Timetable\\Database\\Factories\\": "Modules/Timetable/database/factories/",
+            "Identity\\Database\\Factories\\": "Modules/Identity/database/factories/",
+            "Notifications\\Database\\Factories\\": "Modules/Notifications/database/factories/",
+            "Contingent\\Database\\Factories\\": "Modules/Contingent/database/factories/",
+            "Platform\\Database\\Seeders\\": "Modules/Platform/database/seeders/",
+            "SchoolOrg\\Database\\Seeders\\": "Modules/SchoolOrg/database/seeders/",
+            "Journal\\Database\\Seeders\\": "Modules/Journal/database/seeders/",
+            "Files\\Database\\Factories\\": "Modules/Files/database/factories/",
+            "Clubs\\Database\\Factories\\": "Modules/Clubs/database/factories/"
+        }
+    },
+    "scripts": {
+        "setup": [
+            "composer install",
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
+            "@php artisan key:generate",
+            "@php artisan migrate --force",
+            "npm install --ignore-scripts",
+            "npm run build"
+        ],
+        "dev": [
+            "Composer\\Config::disableProcessTimeout",
+            "npx concurrently -c \"#93c5fd,#c4b5fd,#fb7185,#fdba74\" \"php artisan serve\" \"php artisan queue:listen --tries=1 --timeout=0\" \"php artisan pail --timeout=0\" \"npm run dev\" --names=server,queue,logs,vite --kill-others"
+        ],
+        "test": [
+            "@php artisan config:clear --ansi @no_additional_args",
+            "@php artisan test"
+        ],
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi"
+        ],
+        "post-update-cmd": [
+            "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
+        ],
+        "post-root-package-install": [
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+        ],
+        "post-create-project-cmd": [
+            "@php artisan key:generate --ansi",
+            "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
+            "@php artisan migrate --graceful --ansi"
+        ],
+        "pre-package-uninstall": [
+            "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
+        ]
+    },
+    "extra": {
+        "laravel": {
+            "dont-discover": []
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "php-http/discovery": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

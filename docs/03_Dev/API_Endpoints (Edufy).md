@@ -14,6 +14,9 @@ created: 2026-06-10
 > [!info] Связанные документы
 > ← [[Архитектура и стек]] | ← [[Database_Schema (Edufy)]] | ← [[PRD]] | → [[Agent_Design]] | → [[Security_Design]]
 
+> [!warning] Периметр документа (D189)
+> Проектирование и реализация HTTP-API (маршруты, контроллеры, ресурсы, публичные политики) и UI — **вне периметра** плана `2026.08.06-EDUFY-BUILD`: его периметр — данные, домен, инварианты и enforcement; единственная HTTP-поверхность плана — входящий вебхук платёжного провайдера (`phases/P9.md`). Этот документ остаётся нормативным входом **для плана-преемника**, который спроектирует и реализует презентационный слой. Правки ниже (P0.16) снимают ложные утверждения о реализованности (D1 — greenfield-сброс `app/**`) и сводят спеку с доменными вердиктами `2026.08.06-EDUFY-BUILD` (P0.3 keyset-пагинация · P0.6 `ON DELETE`/целевые носители · P0.10 мультитенантность · P0.12 детская безопасность) — они не проектируют новую HTTP-поверхность.
+
 ---
 
 ## 1. Base URL и общие правила
@@ -35,11 +38,12 @@ created: 2026-06-10
 }
 ```
 
-**Пагинация:** `?page=1&per_page=20` → `{"data": [...], "meta": {"page": 1, "per_page": 20, "total": 150, "total_pages": 8}}`
+**Пагинация:** контракт keyset-пагинации `Database_Schema (Edufy).md` §0.1 (K-1..K-7) нормативен для ВСЕХ списочных выдач схемы, включая внешний REST — offset-схема `?page=1&per_page=20` → `{"total": 150, "total_pages": 8}` ей противоречит (K-4 прямо запрещает `OFFSET`-пагинацию на insert-heavy носителях) и снимается как описание целевого контракта. Конкретную REST-биндинг-форму курсора (имя query-параметра, состав `meta`) доменный контракт §0.1 не задаёт — заданы только формат самого курсора (K-5: `base64url(json)`) и его инварианты, а не HTTP-обвязка. **Не чиним здесь:** внешний курсорный параметр проектирует план-преемник по контракту §0.1, а не этот документ (D189).
 
-> [!check] Конверт реализован как описано (MVP v1 ✅)
+> [!note] Конверт — целевая конвенция, не факт реализации
 > Дефолтная обёртка Laravel JsonResource: одиночный ресурс → `{"data": {...}}`,
-> коллекция → `{"data": [...], "links": {...}, "meta": {...}}`. Совпадает с контрактом.
+> коллекция → `{"data": [...], "links": {...}, "meta": {...}}` — целевая конвенция для
+> плана-преемника, а не утверждение о существующем коде (D1 снёс `app/Http/**`).
 
 **Идемпотентность:** все POST с side effects принимают заголовок `Idempotency-Key` (обязателен для `/erasure-requests` и платёжных операций Фазы 2).
 
@@ -47,14 +51,15 @@ created: 2026-06-10
 
 ## 2. Аутентификация
 
-> [!note] MVP v1: session/web-guard
-> В v1 API ходит под middleware `['web', 'auth']` — тот же session/web-guard, что и
-> панель (сессия + CSRF), авторизация ролей/прав через [[AzGuard]]. Sanctum в проект
-> **не подключён**. Bearer JWT, WS-тикеты и B2B API Key — целевой контракт **Фазы 2**.
+> [!note] Целевой контракт v1: session/web-guard
+> В v1 API предполагается ходить под middleware `['web', 'auth']` — тот же
+> session/web-guard, что и панель (сессия + CSRF), авторизация ролей/прав через
+> [[AzGuard]]. Sanctum в контракт v1 не входит. Bearer JWT, WS-тикеты и B2B API Key —
+> целевой контракт **Фазы 2**.
 
 | Клиент | Схема | Детали | Статус |
 |:---|:---|:---|:---|
-| Web (родитель, ученик) | Session/web-guard + [[AzGuard]] | Сессионная авторизация (cookie + CSRF), роли/права через AzGuard | MVP v1 ✅ |
+| Web (родитель, ученик) | Session/web-guard + [[AzGuard]] | Сессионная авторизация (cookie + CSRF), роли/права через AzGuard | v1 |
 | Web (родитель, ученик) | Bearer JWT | access (15 мин) + refresh (30 дней, httpOnly cookie) | Phase 2 |
 | WebSocket | JWT в query при handshake → upgrade | Токен одноразовый session-scoped (`POST /sessions/{id}/ws-ticket`), TTL 30 сек | Phase 2 |
 | Камера-смартфон (WebRTC signaling) | Короткоживущий pairing-токен из QR | TTL 5 мин, привязан к сессии онбординга | Phase 2 |
@@ -71,11 +76,11 @@ created: 2026-06-10
 | Метод | Путь | Описание | Авторизация | Статус |
 |:---|:---|:---|:---|:---|
 | POST | `/parents/register` | Регистрация родителя (делегируется AzGuard) | Public | Phase 2 (делегировано AzGuard) |
-| POST | `/students` | Создать профиль ребёнка | parent | MVP v1 ✅ |
-| GET | `/students/{id}` | Профиль ребёнка | parent (own), student (self) | MVP v1 ✅ |
-| POST | `/students/{id}/consents` | Дать/отозвать согласие | parent (own) + re-auth | MVP v1 ✅ |
-| GET | `/students/{id}/consents` | Активные согласия | parent (own) | MVP v1 ✅ |
-| POST | `/students/{id}/erasure-requests` | Right to Erasure (US-003) | parent (own) + 2FA | MVP v1 ✅ |
+| POST | `/students` | Создать профиль ребёнка | parent | v1 |
+| GET | `/students/{id}` | Профиль ребёнка | parent (own), student (self) | v1 |
+| POST | `/students/{id}/consents` | Дать/отозвать согласие | parent (own) + re-auth | v1 |
+| GET | `/students/{id}/consents` | Активные согласия | parent (own) | v1 |
+| POST | `/students/{id}/erasure-requests` | Right to Erasure (US-003) | parent (own) + 2FA | v1 |
 
 > [!note] `POST /parents/register` — не в API v1
 > Регистрация родителя делегирована [[AzGuard]] (панель/UI или внешний Identity-сервис),
@@ -92,7 +97,7 @@ created: 2026-06-10
 | `policy_version` | string | ✅ | Версия текста, который видел родитель |
 
 **Response 201:** `{"id": "...", "granted_at": "..."}` — append-only, отзыв создаёт новую запись.
-**Errors:** 401; 403 `NOT_GUARDIAN` (IDOR-защита: parent_links); 422 `POLICY_VERSION_OUTDATED`.
+**Errors:** 401; 403 `NOT_GUARDIAN` (IDOR-защита: idt_parent_links); 422 `POLICY_VERSION_OUTDATED`.
 
 #### POST /students/{id}/erasure-requests
 
@@ -100,17 +105,17 @@ created: 2026-06-10
 `audit_log`, каскад стирания уходит в фоновую очередь (`ExecuteErasureJob`).
 
 **Response 202 Accepted:** `{"data": {"status": "accepted"}}`
-**Errors:** 401; 403 `NOT_GUARDIAN` (IDOR-защита: parent_links).
+**Errors:** 401; 403 `NOT_GUARDIAN` (IDOR-защита: idt_parent_links).
 
 ### 3.2 Сессии
 
 | Метод | Путь | Описание | Авторизация | Статус |
 |:---|:---|:---|:---|:---|
-| POST | `/sessions` | Старт сессии (consent-gate внутри) | student | MVP v1 ✅ |
+| POST | `/sessions` | Старт сессии (consent-gate внутри) | student | v1 |
 | POST | `/sessions/{id}/ws-ticket` | Одноразовый тикет для WS | student (owner) | Phase 2 |
-| POST | `/sessions/{id}/end` | Завершение | student (owner) | MVP v1 ✅ |
-| GET | `/sessions/{id}` | Состояние/итоги сессии | student (owner), parent (own child) | MVP v1 ✅ |
-| GET | `/students/{id}/sessions` | История сессий (пагинация) | parent (own), student (self) | MVP v1 ✅ |
+| POST | `/sessions/{id}/end` | Завершение | student (owner) | v1 |
+| GET | `/sessions/{id}` | Состояние/итоги сессии | student (owner), parent (own child) | v1 |
+| GET | `/students/{id}/sessions` | История сессий (пагинация) | parent (own), student (self) | v1 |
 
 #### POST /sessions
 
@@ -122,9 +127,9 @@ created: 2026-06-10
 
 | Метод | Путь | Описание | Авторизация | Статус |
 |:---|:---|:---|:---|:---|
-| POST | `/sessions/{id}/tasks` | Создать задачу (текст условия) | student (owner) | MVP v1 ✅ |
+| POST | `/sessions/{id}/tasks` | Создать задачу (текст условия) | student (owner) | v1 |
 | POST | `/sessions/{id}/tasks/photo` | Фото учебника → распознавание условия (F-TASK-1a) | student (owner) | Phase 2 |
-| PATCH | `/sessions/{id}/tasks/{task_id}` | Подтвердить/поправить условие, сменить статус | student (owner) | MVP v1 ✅ |
+| PATCH | `/sessions/{id}/tasks/{task_id}` | Подтвердить/поправить условие, сменить статус | student (owner) | v1 |
 | POST | `/assignments` | Назначить ДЗ (B2B, Фаза 2) | teacher (class scope) | Phase 2 |
 
 #### POST /sessions/{id}/tasks/photo
@@ -137,21 +142,27 @@ created: 2026-06-10
 
 | Метод | Путь | Описание | Авторизация | Статус |
 |:---|:---|:---|:---|:---|
-| GET | `/students/{id}/reports/latest` | Отчёт последней сессии | parent (own) | MVP v1 ✅ |
-| GET | `/students/{id}/reports?period=week` | Сводка за период | parent (own) | MVP v1 ✅ |
-| GET | `/students/{id}/knowledge-map` | Карта знаний | parent (own), teacher (Фаза 2) | MVP v1 ✅ |
+| GET | `/students/{id}/reports/latest` | Отчёт последней сессии | parent (own) | v1 |
+| GET | `/students/{id}/reports?period=week` | Сводка за период | parent (own) | v1 |
+| GET | `/students/{id}/knowledge-map` | Карта знаний | parent (own), teacher (Фаза 2) | v1 |
 | PUT | `/parents/me/notification-settings` | Каналы уведомлений (push/email/telegram) | parent | Phase 2 |
 
 ### 3.5 Кризисные события (внутр. админка)
 
 | Метод | Путь | Описание | Авторизация | Статус |
 |:---|:---|:---|:---|:---|
-| GET | `/admin/crisis-events?reviewed=false` | Очередь ревью | super-admin | MVP v1 ✅ |
-| POST | `/admin/crisis-events/{id}/review` | Verdict: true/false positive | super-admin | MVP v1 ✅ |
+| GET | `/admin/crisis-events?reviewed=false` | Очередь ревью | super-admin | v1 |
+| POST | `/admin/crisis-events/{id}/review` | Verdict: true/false positive | super-admin | v1 |
 
 ---
 
 ## 4. WebSocket-протокол сессии
+
+> [!info] Вход фазы P14 (интерактивная сессия, D32)
+> Раздел описывает интерактивный контур ИИ (real-time tutor, голос, барж-ин) — приоритет
+> владельца по AI-контуру (D32, `plan.md` §2) откладывает интерактив целиком в фазу **P14**
+> `2026.08.06-EDUFY-BUILD`; для неё этот раздел — вход (конверт `ai.session.*`, `plan.md`
+> §7 Contracts). P0.16 только помечает раздел как такой вход — содержание ниже не правится.
 
 Подключение: `wss://rt.edufy.ru/session?ticket=<one-time>`. Все сообщения — JSON-конверт; аудио — бинарные фреймы с однобайтовым префиксом типа.
 
@@ -218,7 +229,7 @@ created: 2026-06-10
 | Код | HTTP | Когда |
 |:---|:---|:---|
 | `CONSENT_REQUIRED` | 403 | Нет активного согласия нужного типа |
-| `NOT_GUARDIAN` | 403 | parent_links не подтверждает связь (IDOR) |
+| `NOT_GUARDIAN` | 403 | idt_parent_links не подтверждает связь (IDOR) |
 | `SESSION_ALREADY_ACTIVE` | 409 | Вторая вкладка / повторный старт |
 | `PLAN_LIMIT_REACHED` | 429 | Лимит тарифа исчерпан |
 | `CAPACITY_QUEUE` | 503 | Очередь на вход > 30 сек |

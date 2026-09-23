@@ -1,0 +1,78 @@
+{
+  "schema_version": "terminal-delivery-receipt/v1",
+  "plan_id": "2026.08.06-EDUFY-BUILD",
+  "subject": "P9.4",
+  "status": "🟢 Done",
+  "next_exact": "run-items: task:plan-run 2026.08.06-EDUFY-BUILD P9.6",
+  "recommendation": "**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P9.6\n\n| Параметр | Значение |\n|:--|:--|\n| Batch | solo |\n| Model class | implementation |\n| Plan tier | implementation/high |\n| Thinking | high |\n| Capabilities | repository skills, filesystem read/write, git |\n| Context | continue-root |\n| Executor | recommendation only |\n| D251 row | P9.6 |\n| Суть | P9.6 — реконсиляция хвоста A/B, отчёт расхода и bill-shock guardrails. P9.5 уже закрыт. P9.7 ждёт слой инвариантов после сверки. |\n\n```session-continuity-decision/v1\n{\"outcome\":\"continue-root\",\"reason\":\"authorized-scope-complete\",\"evidence\":[\"artifacts/P9.4-execution/verification.md\",\"phases/P9/P9.4.state.md\",\"lifecycle:scope-complete\",\"checkpoint:p9.4-20260922\"],\"runnable\":true,\"schema_version\":\"session-continuity-decision/v1\"}\n```",
+  "route": {
+    "batch": "solo",
+    "model": null,
+    "thinking": "high",
+    "context": "continue-root",
+    "command": null,
+    "continuity": {
+      "outcome": "continue-root",
+      "reason": "authorized-scope-complete",
+      "evidence": [
+        "artifacts/P9.4-execution/verification.md",
+        "phases/P9/P9.4.state.md",
+        "lifecycle:scope-complete",
+        "checkpoint:p9.4-20260922"
+      ],
+      "runnable": true,
+      "schema_version": "session-continuity-decision/v1"
+    }
+  },
+  "continuity": {
+    "outcome": "continue-root",
+    "reason": "authorized-scope-complete",
+    "evidence": [
+      "artifacts/P9.4-execution/verification.md",
+      "phases/P9/P9.4.state.md",
+      "lifecycle:scope-complete",
+      "checkpoint:p9.4-20260922"
+    ],
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "rationale": {
+    "remaining": "P9.6 and P9.7 are not started. P9 stays open. P14 stays open because P14.1–P14.4 are Done with deviations. P15.1 is not bundle-ready. This Next is a recommendation and does not authorize execution.",
+    "open_risks": "Cursor route evidence is the live grok-4.7 session. Process argv has no `--model` pin (`ROUTE_LAUNCH_UNAVAILABLE`). Actual frontier/high overshoots the required implementation/high."
+  },
+  "commit_sha": "a3286782f9390eb7ffc37886e7ca92f4f90c720f",
+  "journal": {
+    "line": 367,
+    "sha256": "sha256:da8900082855881de87afa74f69b6708f932cd19ee00fcd99a4cbee3f190393b",
+    "run_id": "3e8d12ab75972c34c09355e658cfc824389adc6b5da03e233c2ef9ff4fe85f71",
+    "result": "closed-green",
+    "command": "plan-run",
+    "batch_receipt": {
+      "batch_id": "solo",
+      "completed_prefix": [
+        "P9.4"
+      ],
+      "handoff_digest": null,
+      "invocation_digest": "d1bfc9daf699891b16eead443cd61f673bc9d3a413f1a2f3df63755b450fbb73",
+      "membership": [
+        "P9.4"
+      ],
+      "routing_digest": "3837c7f6c179d344a5e32d85572e8a65c577691f4139582d9f82694fd4c7a589",
+      "schema_version": "batch-receipt/v1",
+      "spec_digest": "2ee9348c744ab2dba6f114dbe024cffe9b9452ef6e53f499c95ecf50af10704e",
+      "stop_disposition": "continue"
+    }
+  },
+  "adapter_attestation": {
+    "package": "task",
+    "version": "0.20.4",
+    "command_id": "task:plan-run",
+    "canonical_command_sha256": "sha256:fcec0c67bb951c1d274dc40fed4b2c390f498fa22b22c3f9ae3f02275381b82d"
+  },
+  "digests": {
+    "plan": "sha256:3837c7f6c179d344a5e32d85572e8a65c577691f4139582d9f82694fd4c7a589",
+    "handoff": "sha256:5d05bd3111c5a820bfad1fd5cd1349c85337511e61eedcfe095d7f79c64a37fb",
+    "state": "sha256:767811decdc0f021fcc0d70beaf8dd3a1200d44023fb95a80726027bedc3f8ab",
+    "closure": null
+  }
+}

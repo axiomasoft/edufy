@@ -1,0 +1,42 @@
+docker compose --env-file .env --env-file .env.docker ps
+NAME          IMAGE                    COMMAND                  SERVICE   CREATED        STATUS                  PORTS
+edufy_app     edufy-app                "docker-php-serversi…"   app       42 hours ago   Up 42 hours (healthy)   8443/tcp, 9000/tcp, 0.0.0.0:8087->8080/tcp, [::]:8087->8080/tcp
+edufy_pgsql   pgvector/pgvector:pg16   "docker-entrypoint.s…"   pgsql     42 hours ago   Up 42 hours (healthy)   127.0.0.1:5440->5432/tcp
+edufy_redis   redis:7-alpine           "docker-entrypoint.s…"   redis     42 hours ago   Up 42 hours (healthy)   127.0.0.1:6385->6379/tcp
+docker compose --env-file .env --env-file .env.docker exec app php -r "new PDO('pgsql:host=pgsql;port=5432;dbname='.getenv('DB_DATABASE').'_test', getenv('DB_USERNAME'), getenv('DB_PASSWORD')); echo 'DB_OK'.PHP_EOL;"
+DB_OK
+docker compose --env-file .env --env-file .env.docker exec app php scripts/test-artisan.php --testsuite=Feature --filter="Erasure|Retention"
+
+   PASS  Tests\Feature\Platform\Retention\RetentionTest
+  ✓ retention ancestry guard rejects bulk suffix qualified and aliased…  1.46s
+  ✓ retention recovery reattaches detached partition when policy is tig… 1.35s
+  ✓ retention provider failure preserves retry marker and does not repo… 1.49s
+  ✓ retention concurrent complaint claim preserves bytes and retry read… 1.56s
+  ✓ retention is only writer of expiry for instance builder and raw upd… 1.21s
+  ✓ retention provider lease blocks ancestry move without a long transa… 5.32s
+  ✓ retention audit requires three calendar years after account deletio… 1.29s
+  ✓ retention finalizes real pending detach after timeout and concurren… 4.36s
+  ✓ retention detaches and drops old notification partition keeps neigh… 1.33s
+  ✓ retention skips active and recent complaint and permanent archive o… 1.38s
+  ✓ retention deletes provider bytes keeps tombstone and is idempotent   1.51s
+  ✓ retention migrations rollback and apply preserve files and neighbor… 1.25s
+  ✓ retention honors country floor and rejects zero                      1.29s
+
+   PASS  Tests\Feature\Platform\Erasure\ErasureTest
+  ✓ erasure scheduler and command are registered and bounded             1.04s
+  ✓ erasure removes preferences and anonymizes full notification partit… 1.73s
+  ✓ time budget exhaustion leaves a nonterminal retryable request        0.97s
+  ✓ retry skips confirmed file tombstones without revisiting the provid… 1.00s
+  ✓ overdue detector excludes terminal and future requests and respects… 0.97s
+  ✓ missing contour report leaves request in progress and retry complet… 0.96s
+  ✓ file hold is reported as retained and erasure does not destroy held… 1.05s
+  ✓ failed audit never closes the request and retry restores the tail    0.98s
+  ✓ erasure visits every contour preserves archive audit and tombstones… 1.06s
+  ✓ two real connections cannot execute the same subject concurrently    0.98s
+
+   PASS  Tests\Feature\Files\FilesTest
+  ✓ it writes and releases retention holds only through the Files contr… 1.13s
+
+  Tests:    24 passed (158 assertions)
+  Duration: 36.72s
+  Random Order Seed: 1789386747

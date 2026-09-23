@@ -1,0 +1,248 @@
+{
+  "schema_version": "evidence-graph/v1",
+  "item_id": "P6.4",
+  "product_paths": [
+    "AcceptTransfer",
+    "CancelTransfer}.php",
+    "CompleteTransfer",
+    "DonorRelease",
+    "DonorReleaseOutbound",
+    "Modules/Contingent/database/migrations/2026_09_14_060400_add_agreed_date_and_resolution_to_idt_student_transfers.php",
+    "Modules/Contingent/src/Application/Relocation/ClassifyRelocation.php",
+    "Modules/Contingent/src/Application/Transfer/{InitiateTransfer",
+    "Modules/Contingent/src/ContingentServiceProvider.php",
+    "Modules/Contingent/src/Contracts/TransferNotifier.php",
+    "Modules/Contingent/src/Contracts/{TransferProcess.php",
+    "Modules/Contingent/src/Domain/Events/{SchoolEnrollmentOpened.php",
+    "Modules/Contingent/src/Domain/Fsm/Guards/Transfer*.php",
+    "Modules/Contingent/src/Domain/Fsm/Policies/Transfer*.php",
+    "Modules/Contingent/src/Domain/Fsm/{TransferMachine.php",
+    "Modules/Contingent/src/Domain/Models/StudentTransfer.php",
+    "Modules/Contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php",
+    "Modules/Identity/src/Contracts/AccountReader.php",
+    "Modules/Identity/src/Infrastructure/AccountEloquentReader.php",
+    "Modules/Notifications/resources/event-routing.php (строки FSM-02)",
+    "Modules/Notifications/src/Application/NotifyAction.php",
+    "Modules/Notifications/src/Infrastructure/TransferNotifier.php",
+    "Modules/Notifications/src/NotificationsServiceProvider.php",
+    "RejectTransfer",
+    "RelocationRouter.php}",
+    "SubmitExternalDonor",
+    "SubmitTransfer",
+    "TransferCompleted.php}.php",
+    "build-canon-inputs.py}",
+    "deptrac.yaml (точечный leaf-контракт TransferNotifier для consumer-owned DI)",
+    "tests/Feature/Contingent/Foundation/ContingentFoundationTest.php (уникальный subjectType тестового ребра)",
+    "tests/Feature/Contingent/Relocation/**\nplans/2026.08.06-EDUFY-BUILD/artifacts/P6.4-execution/{canon-inputs.md",
+    "tests/Feature/Contingent/Transfer/**",
+    "Дополнительные интеграционные файлы для объявленных рёбер и принятой схемы:\nModules/Contingent/src/Application/Transfer/TransferProcessHandler.php"
+  ],
+  "digest_inputs": [
+    "docs/03_Dev/design/domains/DP-12_transitions-data.md",
+    "docs/03_Dev/design/processes/FSM-02_school-transfer.md",
+    "docs/03_Dev/design/processes/FSM-07_city-relocation.md",
+    "plans/2026.08.06-EDUFY-BUILD/artifacts/P6.4-execution/canon-inputs.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P0/P0.11.state.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P0/P0.6.state.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P0/P0.9.state.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P1/P1.4.state.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P6/P6.1.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P6/P6.1.state.md",
+    "plans/2026.08.06-EDUFY-BUILD/phases/P6/P6.2.state.md",
+    "plans/2026.08.06-EDUFY-BUILD/research/09-p6-transitions-and-coordinators.md"
+  ],
+  "collisions": [],
+  "nodes": [
+    {
+      "id": "spec",
+      "kind": "item-spec",
+      "path": "phases/P6/P6.4.md",
+      "sha256": "882bdcf9812c227ba72bec629b620f56e4a1c947b6eff04e871ceb1482bcc17b"
+    },
+    {
+      "id": "bundle",
+      "kind": "bundle",
+      "sha256": "3b837c83415e9e29ba2ae62cbd73367b430069e7e0781291d8e38d397935f225",
+      "declaration_sha256": "0102b15152e6a66f022e68c27abb34693ed8603b8e374ec728806e0ff95e54b6"
+    },
+    {
+      "id": "product",
+      "kind": "declared-files",
+      "anchor": {
+        "paths": [
+          {
+            "path": "AcceptTransfer",
+            "state": "missing"
+          },
+          {
+            "path": "CancelTransfer}.php",
+            "state": "missing"
+          },
+          {
+            "path": "CompleteTransfer",
+            "state": "missing"
+          },
+          {
+            "path": "DonorRelease",
+            "state": "missing"
+          },
+          {
+            "path": "DonorReleaseOutbound",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Contingent/database/migrations/2026_09_14_060400_add_agreed_date_and_resolution_to_idt_student_transfers.php",
+            "state": "file",
+            "sha256": "efe89c2f6f85933896e6d766b0f49fc3f2da359dd53edb0e8b6478d6b0937447"
+          },
+          {
+            "path": "Modules/Contingent/src/Application/Relocation/ClassifyRelocation.php",
+            "state": "file",
+            "sha256": "fff3983400b97d2245625186be321a72b8787fc79cec1f1bbc95186f905549c2"
+          },
+          {
+            "path": "Modules/Contingent/src/Application/Transfer/{InitiateTransfer",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+            "state": "file",
+            "sha256": "4b3d2a229712ddbacd0bbc38dd9b7e64f3a2557eac34ccba116a98371f8c493a"
+          },
+          {
+            "path": "Modules/Contingent/src/Contracts/TransferNotifier.php",
+            "state": "file",
+            "sha256": "b9e14116acc111332079965976316c382b1748908ca460286446e1fac8f4e59a"
+          },
+          {
+            "path": "Modules/Contingent/src/Contracts/{TransferProcess.php",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Contingent/src/Domain/Events/{SchoolEnrollmentOpened.php",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Contingent/src/Domain/Fsm/Guards/Transfer*.php",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Contingent/src/Domain/Fsm/Policies/Transfer*.php",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Contingent/src/Domain/Fsm/{TransferMachine.php",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Contingent/src/Domain/Models/StudentTransfer.php",
+            "state": "file",
+            "sha256": "7581752b72e8aa2c2a11f9a79940dc726769087a0ce1c266f43eb1361ff011da"
+          },
+          {
+            "path": "Modules/Contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php",
+            "state": "file",
+            "sha256": "82ddd05983a077d17225c68774f013e87db55f10ddb2b8b778c9c70aa67c5a4b"
+          },
+          {
+            "path": "Modules/Identity/src/Contracts/AccountReader.php",
+            "state": "file",
+            "sha256": "f2c9992cd9469b7be41ce797e81aca7b3b24771242c548c50218ee4558874c6a"
+          },
+          {
+            "path": "Modules/Identity/src/Infrastructure/AccountEloquentReader.php",
+            "state": "file",
+            "sha256": "ab6dd8f148abe7ec846637ddf70bb490bdfd03d09e029a6e18ef67e86af36850"
+          },
+          {
+            "path": "Modules/Notifications/resources/event-routing.php (строки FSM-02)",
+            "state": "missing"
+          },
+          {
+            "path": "Modules/Notifications/src/Application/NotifyAction.php",
+            "state": "file",
+            "sha256": "de76ffa6e57480a6aa76b0dfe98614ee80e91520665a67670816b88cecbaa6b8"
+          },
+          {
+            "path": "Modules/Notifications/src/Infrastructure/TransferNotifier.php",
+            "state": "file",
+            "sha256": "b472733e8f5b20f248e253dd2d578f77cc58790e053557f1e0e895564467b083"
+          },
+          {
+            "path": "Modules/Notifications/src/NotificationsServiceProvider.php",
+            "state": "file",
+            "sha256": "6f07bda1a215152ea8533b8b0615b1f6542011f9bd24542be7bc83a50089a2b9"
+          },
+          {
+            "path": "RejectTransfer",
+            "state": "missing"
+          },
+          {
+            "path": "RelocationRouter.php}",
+            "state": "missing"
+          },
+          {
+            "path": "SubmitExternalDonor",
+            "state": "missing"
+          },
+          {
+            "path": "SubmitTransfer",
+            "state": "missing"
+          },
+          {
+            "path": "TransferCompleted.php}.php",
+            "state": "missing"
+          },
+          {
+            "path": "build-canon-inputs.py}",
+            "state": "missing"
+          },
+          {
+            "path": "deptrac.yaml (точечный leaf-контракт TransferNotifier для consumer-owned DI)",
+            "state": "missing"
+          },
+          {
+            "path": "tests/Feature/Contingent/Foundation/ContingentFoundationTest.php (уникальный subjectType тестового ребра)",
+            "state": "missing"
+          },
+          {
+            "path": "tests/Feature/Contingent/Relocation/**\nplans/2026.08.06-EDUFY-BUILD/artifacts/P6.4-execution/{canon-inputs.md",
+            "state": "missing"
+          },
+          {
+            "path": "tests/Feature/Contingent/Transfer/**",
+            "state": "missing"
+          },
+          {
+            "path": "Дополнительные интеграционные файлы для объявленных рёбер и принятой схемы:\nModules/Contingent/src/Application/Transfer/TransferProcessHandler.php",
+            "state": "missing"
+          }
+        ],
+        "sha256": "1e20f4dec53b447d1e44359265de14331d2d8084c39366b6bfe84f9013aea924"
+      }
+    },
+    {
+      "id": "closure",
+      "kind": "closure-projections",
+      "paths": []
+    }
+  ],
+  "edges": [
+    {
+      "from": "spec",
+      "to": "product",
+      "kind": "precedes"
+    },
+    {
+      "from": "bundle",
+      "to": "product",
+      "kind": "digest-input"
+    },
+    {
+      "from": "product",
+      "to": "closure",
+      "kind": "byte-identity"
+    }
+  ],
+  "sha256": "722068f6a15032d381d6c4bacacc7ee87c961da46ec936e57986868526955c6c"
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": "route-run-receipt/v1",
+  "plan_id": "2026.08.06-EDUFY-BUILD",
+  "item_id": "P9.7",
+  "attempt": 1,
+  "session_id": "01791ae3-f630-47ff-8e59-0ad9a7f4d17c",
+  "run_id": "019fd5053716acabe1707b0e25e29dda821246c63835415aa00322a2dbd75e53",
+  "evidence": {
+    "cwd": "/home/vostrikov/projects/edufy",
+    "effort": "high",
+    "invocation": "task:plan-run 2026.08.06-EDUFY-BUILD P9.7",
+    "model": "grok-4.7",
+    "model_class": "frontier",
+    "source": "provider-attestation",
+    "source_version": "cursor-session-identity-v1",
+    "thread_id": "01791ae3-f630-47ff-8e59-0ad9a7f4d17c",
+    "ts": "2026-09-22T15:11:12Z",
+    "launch": "ROUTE_LAUNCH_UNAVAILABLE",
+    "note": "cursor-agent argv has no --model/--workspace/task:; required implementation/high, actual frontier/high overshoot"
+  }
+}

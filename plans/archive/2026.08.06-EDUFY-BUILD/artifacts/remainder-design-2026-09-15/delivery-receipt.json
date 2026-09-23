@@ -1,0 +1,37 @@
+{
+  "schema_version": "handoff-recommendation-receipt/v1",
+  "plan_id": "2026.08.06-EDUFY-BUILD",
+  "subject": "plan",
+  "status": "handoff-persisted",
+  "next_exact": "run-items: task:plan-run 2026.08.06-EDUFY-BUILD P16.1",
+  "recommendation": "**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P16.1\n\n| Параметр | Значение |\n|:--|:--|\n| Batch | solo: P16.1 |\n| Model | gpt-5.6-terra |\n| Thinking | high |\n| Context | cold-start-root: design-root-terminal |\n| Суть | B01/B02/B03/B07/B08: период, полномочия и полноценные итоговые оценки. |\n\n**Native Codex command:**\n```bash\ncodex -C /home/vostrikov/projects/edufy -m gpt-5.6-terra -c 'model_reasoning_effort=\"high\"' -a never -s danger-full-access '$ task:plan-run 2026.08.06-EDUFY-BUILD P16.1'\n```",
+  "route": {
+    "batch": "solo: P16.1",
+    "model": "gpt-5.6-terra",
+    "thinking": "high",
+    "context": "cold-start-root: design-root-terminal",
+    "command": null
+  },
+  "continuity": {
+    "outcome": "cold-start-root",
+    "reason": "design-root-terminal",
+    "evidence": [
+      "persisted-context:design-root-terminal"
+    ],
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "rationale": {
+    "remaining": "26 findings → P16.1–P16.12/P16.14/P16.15; shared types P16.13; свод P16.16. P7–P15 продолжаются по Inputs; независимые работы не ждут всей P16.",
+    "open_risks": "Общие product checks пока красные по evidence пакета 2. Исторические P6 write-site provenance gaps сохранены, не заменены выдуманным allow. Task mapping текущей gpt-6-astra отсутствует; capture не прошёл, product execution не запускался. Новый запуск должен пройти обычную route capture и declared Validation."
+  },
+  "commit_sha": "f4cef59871c3f2fc560e3d9a251c19a1d6a19a0c",
+  "journal": null,
+  "adapter_attestation": null,
+  "digests": {
+    "plan": "sha256:e43974c0d25d8ee01ee7b4e6a2dae9a54431e56f0364276e29f2f4d7f9f8ffaf",
+    "handoff": "sha256:3056e7b72cf7c38549ed2def1b12d96ef7e3c10fd24670755ca18f52fcfe4e6a",
+    "state": null,
+    "closure": null
+  }
+}

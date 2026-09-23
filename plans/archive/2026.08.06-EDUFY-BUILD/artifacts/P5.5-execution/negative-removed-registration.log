@@ -1,0 +1,37 @@
+docker compose --env-file .env --env-file .env.docker ps
+NAME          IMAGE                    COMMAND                  SERVICE   CREATED        STATUS                  PORTS
+edufy_app     edufy-app                "docker-php-serversi…"   app       42 hours ago   Up 42 hours (healthy)   8443/tcp, 9000/tcp, 0.0.0.0:8087->8080/tcp, [::]:8087->8080/tcp
+edufy_pgsql   pgvector/pgvector:pg16   "docker-entrypoint.s…"   pgsql     42 hours ago   Up 42 hours (healthy)   127.0.0.1:5440->5432/tcp
+edufy_redis   redis:7-alpine           "docker-entrypoint.s…"   redis     42 hours ago   Up 42 hours (healthy)   127.0.0.1:6385->6379/tcp
+docker compose --env-file .env --env-file .env.docker exec app php -r "new PDO('pgsql:host=pgsql;port=5432;dbname='.getenv('DB_DATABASE').'_test', getenv('DB_USERNAME'), getenv('DB_PASSWORD')); echo 'DB_OK'.PHP_EOL;"
+DB_OK
+docker compose --env-file .env --env-file .env.docker exec app php scripts/test-artisan.php --testsuite=Arch --filter=erasure
+
+   FAIL  Tests\Arch\DataLifecycleCoverageTest
+  ✓ it fails erasure coverage when a registration is removed or an AI m… 1.13s
+  ⨯ it covers every current personal-data model with an erasure handler… 1.16s
+  ────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Arch\DataLifecycleCoverageTest > it covers…   LogicException
+  Missing erasure handler: Notifications\Domain\Models\Notification
+
+  at Modules/Platform/src/Infrastructure/Lifecycle/RegistryImpl.php:94
+     90▕     }
+     91▕
+     92▕     public function erasureFor(string $model): ErasureHandler
+     93▕     {
+  ➜  94▕         $contour = $this->erasureModels[$model] ?? throw new LogicException("Missing erasure handler: {$model}");
+     95▕
+     96▕         return $this->container->make($this->erasure[$contour]);
+     97▕     }
+     98▕
+
+  1   Modules/Platform/src/Infrastructure/Lifecycle/RegistryImpl.php:94
+  2   tests/Arch/DataLifecycleCoverageTest.php:60
+
+
+  Tests:    1 failed, 1 passed (44 assertions)
+  Duration: 2.33s
+  Random Order Seed: 1789386488
+
+make[1]: *** [docker/Makefile:112: test] Error 2
+make: *** [Makefile:9: test] Error 2
