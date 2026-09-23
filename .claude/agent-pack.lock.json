@@ -52,6 +52,54 @@
           "user_owned": false
         },
         {
+          "src": "agents/spec-writer.md",
+          "target": ".claude/agents/edufy-spec-writer.md",
+          "kind": "template",
+          "base_sha256": "5c36531c029893404dc95780b8c2562ca60e919fc7a8fe3e38122f9e352a23c5",
+          "local_modified": false,
+          "user_owned": false
+        },
+        {
+          "src": "agents/route-mapper.md",
+          "target": ".claude/agents/edufy-route-mapper.md",
+          "kind": "template",
+          "base_sha256": "7d13886e58cc72b8d4b6df658b2f476e9d044212e28b17cba13e21f3475da649",
+          "local_modified": false,
+          "user_owned": false
+        },
+        {
+          "src": "agents/db-impact.md",
+          "target": ".claude/agents/edufy-db-impact.md",
+          "kind": "template",
+          "base_sha256": "2856a5f934cef07ea4123c9f34d4ac9eb91fdc45b4a76c82881aa6a331c9a237",
+          "local_modified": false,
+          "user_owned": false
+        },
+        {
+          "src": "agents/blade-review.md",
+          "target": ".claude/agents/edufy-blade-review.md",
+          "kind": "template",
+          "base_sha256": "e9d12aedd3e6b2019461cb1fb648cc0da83703d609ecb1f0f973b85816963177",
+          "local_modified": false,
+          "user_owned": false
+        },
+        {
+          "src": "agents/test-verifier.md",
+          "target": ".claude/agents/edufy-test-verifier.md",
+          "kind": "template",
+          "base_sha256": "cc63cad2692fe3b706ca2a746f6e9b53c03487dfa2ad65aa6b18af0b4ca314fd",
+          "local_modified": false,
+          "user_owned": false
+        },
+        {
+          "src": "agents/security-review.md",
+          "target": ".claude/agents/edufy-security-review.md",
+          "kind": "template",
+          "base_sha256": "92f7c500ccf8e86640e174fb7418a3c2e1347f87e32ac2f9f62c4f4d860e3c9a",
+          "local_modified": false,
+          "user_owned": false
+        },
+        {
           "src": "workflows/dev-loop.js",
           "target": ".claude/workflows/edufy-dev-loop.js",
           "kind": "template",
@@ -124,14 +172,7 @@
           "user_owned": true
         }
       ],
-      "removed_optional": [
-        "agents/spec-writer.md",
-        "agents/route-mapper.md",
-        "agents/db-impact.md",
-        "agents/blade-review.md",
-        "agents/test-verifier.md",
-        "agents/security-review.md"
-      ]
+      "removed_optional": []
     },
     "_common": {
       "version": "0.5.0",
