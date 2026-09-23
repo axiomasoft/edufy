@@ -1,0 +1,13 @@
+{
+  "schema_version": "batch-receipt/v1",
+  "batch_id": "B-MKT",
+  "membership": [
+    "P13.10"
+  ],
+  "invocation_digest": "558b359b251c050ac1ee9acb2a9254ee07170b4a50ba20f798f5c0b9293c5134",
+  "completed_prefix": [],
+  "routing_digest": "3837c7f6c179d344a5e32d85572e8a65c577691f4139582d9f82694fd4c7a589",
+  "spec_digest": "b9d8af5f9825e706ab38a5c126bd6e57eb42f4b51e9df9f676622c84d0530606",
+  "handoff_digest": null,
+  "stop_disposition": "continue"
+}

@@ -1,0 +1,63 @@
+{
+  "adapter_attestation": {
+    "canonical_command_sha256": "sha256:fcec0c67bb951c1d274dc40fed4b2c390f498fa22b22c3f9ae3f02275381b82d",
+    "command_id": "task:plan-run",
+    "package": "task",
+    "version": "0.20.4"
+  },
+  "commit_sha": "4e0b71508fb2a597054f1a0abbccc905ab7c21df",
+  "continuity": {
+    "evidence": [
+      "artifacts/P14.5-execution/verification.md",
+      "phases/P14/P14.5.state.md",
+      "lifecycle:scope-complete",
+      "checkpoint:p14.5-20260922"
+    ],
+    "outcome": "continue-root",
+    "reason": "authorized-scope-complete",
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "digests": {
+    "closure": null,
+    "handoff": "sha256:21595b9c693c9c2a9315791d672f43f66fa10cd7f577585cb9ec552d968733fe",
+    "plan": "sha256:3837c7f6c179d344a5e32d85572e8a65c577691f4139582d9f82694fd4c7a589",
+    "state": "sha256:d749fb9af251f9577a1e048f752c73a761ee8df9d79a92496d2114656b4118e2"
+  },
+  "journal": {
+    "command": "plan-run",
+    "line": 359,
+    "result": "closed-green",
+    "run_id": "1bf82b4df6a7b8f3d1474167ac175064f75dc716fb32d9990c559baab3cf5238",
+    "sha256": "sha256:bad6cecb796357e7a1aa916afecf51d6d728ac55c615e94d6d65dfe1ed206a0e"
+  },
+  "next_exact": "run-items: task:plan-run 2026.08.06-EDUFY-BUILD P14.6",
+  "plan_id": "2026.08.06-EDUFY-BUILD",
+  "rationale": {
+    "open_risks": "OQ-3 still has no numeric self-consent age; the resolver keeps the legal-representative default. Cursor route adapter still cannot attest grok-4.7. Product files remain uncommitted in a mixed worktree.",
+    "remaining": "P13.10 stays Not started. P14.6 is the next frontier item on the interactive line. This Next is a recommendation and does not authorize execution."
+  },
+  "recommendation": "**Next:** run-items: task:plan-run 2026.08.06-EDUFY-BUILD P14.6\n\n| Параметр | Значение |\n|:--|:--|\n| Batch | solo |\n| Model class | frontier |\n| Plan tier | frontier/high |\n| Thinking | high |\n| Capabilities | repository skills, filesystem read/write, git |\n| Context | continue-root |\n| Executor | recommendation only |\n| D251 row | P14.6 |\n| Суть | P14.6 — трансграничные обязанности оператора после потолка согласия. |\n\n```session-continuity-decision/v1\n{\"outcome\":\"continue-root\",\"reason\":\"authorized-scope-complete\",\"evidence\":[\"artifacts/P14.5-execution/verification.md\",\"phases/P14/P14.5.state.md\",\"lifecycle:scope-complete\",\"checkpoint:p14.5-20260922\"],\"runnable\":true,\"schema_version\":\"session-continuity-decision/v1\"}\n```",
+  "route": {
+    "batch": "solo",
+    "command": null,
+    "context": "continue-root",
+    "continuity": {
+      "evidence": [
+        "artifacts/P14.5-execution/verification.md",
+        "phases/P14/P14.5.state.md",
+        "lifecycle:scope-complete",
+        "checkpoint:p14.5-20260922"
+      ],
+      "outcome": "continue-root",
+      "reason": "authorized-scope-complete",
+      "runnable": true,
+      "schema_version": "session-continuity-decision/v1"
+    },
+    "model": null,
+    "thinking": "high"
+  },
+  "schema_version": "terminal-delivery-receipt/v1",
+  "status": "🟢 Done",
+  "subject": "P14.5"
+}
