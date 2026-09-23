@@ -51,7 +51,7 @@ describe('GovernmentInvariants inv 83', function (): void {
 
         $tenant->runForSchool(
             schoolId: $school->id,
-            operation: function () use ($school, $ministryA, $ministryB): void {
+            operation: function () use ($school, $ministryB): void {
                 expect(SchoolMinistryHistory::query()->where('school_id', $school->id)->count())->toBe(2)
                     ->and(SchoolMinistryHistory::query()->where('school_id', $school->id)->whereNull('valid_to')->value('ministry_id'))
                     ->toBe($ministryB->id)

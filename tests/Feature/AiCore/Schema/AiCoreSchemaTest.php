@@ -65,12 +65,22 @@ it('creates the seven AiCore wave tables with their database constraints', funct
 });
 
 it('rolls back and reapplies the AiCore migration path', function (): void {
+    $foreignFkRollbackPaths = [
+        'Modules/Analytics/database/migrations/2026_09_18_100400_create_jrn_parent_digest_table.php',
+        'Modules/Journal/database/migrations/2026_09_18_080700_add_ai_task_fk_to_journal_tables.php',
+    ];
     $path = 'Modules/AiCore/database/migrations';
 
+    foreach ($foreignFkRollbackPaths as $foreignPath) {
+        expect(Artisan::call('migrate:rollback', ['--path' => $foreignPath, '--force' => true]))->toBe(0);
+    }
     expect(Artisan::call('migrate:rollback', ['--path' => $path, '--force' => true]))->toBe(0);
     expect(Schema::hasTable('ai_tasks'))->toBeFalse();
 
     expect(Artisan::call('migrate', ['--path' => $path, '--force' => true]))->toBe(0);
+    foreach (array_reverse($foreignFkRollbackPaths) as $foreignPath) {
+        expect(Artisan::call('migrate', ['--path' => $foreignPath, '--force' => true]))->toBe(0);
+    }
     expect(Schema::hasTable('ai_tasks'))->toBeTrue();
 });
 

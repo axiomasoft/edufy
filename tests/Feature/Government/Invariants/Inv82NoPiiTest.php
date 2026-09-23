@@ -11,6 +11,7 @@ use Government\Domain\Showcase\Services\AggregateSuppressor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 use Platform\Contracts\DataLifecycleRegistry;
+use Platform\Contracts\SettingsPort;
 use Platform\Contracts\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 
@@ -73,7 +74,7 @@ describe('GovernmentInvariants inv 82', function (): void {
 
     it('negative ritual: disabling secondary suppression exposes differencing leakage', function (): void {
         app(TenantContext::class)->runPlatform(function (): void {
-            $settings = app(\Platform\Contracts\SettingsPort::class);
+            $settings = app(SettingsPort::class);
             $suppressor = new AggregateSuppressor(
                 settings: $settings,
                 tenant: app(TenantContext::class),

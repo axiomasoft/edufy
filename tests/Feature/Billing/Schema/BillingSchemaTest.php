@@ -61,12 +61,18 @@ it('creates the seven billing wave tables with their database constraints', func
 });
 
 it('rolls back and reapplies the Billing migration path', function (): void {
+    $aiTasksCreditFkPath = 'Modules/AiCore/database/migrations/2026_09_18_090700_add_credit_fks_to_ai_tasks_table.php';
+    $marketplacePaymentFkPath = 'Modules/Marketplace/database/migrations/2026_09_21_150070_add_payment_fk_to_mkt_purchases.php';
     $path = 'Modules/Billing/database/migrations';
 
+    expect(Artisan::call('migrate:rollback', ['--path' => $aiTasksCreditFkPath, '--force' => true]))->toBe(0);
+    expect(Artisan::call('migrate:rollback', ['--path' => $marketplacePaymentFkPath, '--force' => true]))->toBe(0);
     expect(Artisan::call('migrate:rollback', ['--path' => $path, '--force' => true]))->toBe(0);
     expect(Schema::hasTable('bil_credit_accounts'))->toBeFalse();
 
     expect(Artisan::call('migrate', ['--path' => $path, '--force' => true]))->toBe(0);
+    expect(Artisan::call('migrate', ['--path' => $marketplacePaymentFkPath, '--force' => true]))->toBe(0);
+    expect(Artisan::call('migrate', ['--path' => $aiTasksCreditFkPath, '--force' => true]))->toBe(0);
     expect(Schema::hasTable('bil_credit_accounts'))->toBeTrue();
 });
 

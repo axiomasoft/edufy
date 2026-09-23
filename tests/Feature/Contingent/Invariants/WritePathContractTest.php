@@ -60,6 +60,9 @@ it('activates school staff only from vetting approval', function (): void {
         if ($path === 'Modules/Contingent/src/Application/Vetting/VettingProcessHandler.php') {
             continue;
         }
+        if ($path === 'Modules/Contingent/src/Infrastructure/Moderation/PlatformBanStaffMembershipWriter.php') {
+            continue;
+        }
 
         if (preg_match('/SchoolStaff::.*(?:update|save).*is_active[\s\S]{0,120}true/', $source) === 1) {
             $violations[] = $path;

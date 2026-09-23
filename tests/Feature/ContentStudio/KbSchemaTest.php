@@ -113,15 +113,27 @@ it('enforces unique pretraining completion per student and topic', function (): 
 });
 
 it('rolls back and reapplies the ContentStudio kb migration path', function (): void {
+    $aiSessionRollbackPaths = [
+        'Modules/AiCore/database/migrations/2026_09_22_080010_add_disclosure_to_ai_sessions_table.php',
+        'Modules/AiCore/database/migrations/2026_09_21_170030_add_ai_session_fk_to_ai_crisis_events_table.php',
+        'Modules/AiCore/database/migrations/2026_09_21_170020_create_ai_vlm_results_table.php',
+        'Modules/AiCore/database/migrations/2026_09_21_170010_create_ai_sessions_table.php',
+    ];
     $kbTopicFkPath = 'Modules/AiCore/database/migrations/2026_09_19_100080_add_kb_topic_id_to_idt_knowledge_map.php';
     $path = 'Modules/ContentStudio/database/migrations';
 
+    foreach ($aiSessionRollbackPaths as $sessionPath) {
+        expect(Artisan::call('migrate:rollback', ['--path' => $sessionPath, '--force' => true]))->toBe(0);
+    }
     expect(Artisan::call('migrate:rollback', ['--path' => $kbTopicFkPath, '--force' => true]))->toBe(0);
     expect(Artisan::call('migrate:rollback', ['--path' => $path, '--force' => true]))->toBe(0);
     expect(Schema::hasTable('kb_entries'))->toBeFalse();
 
     expect(Artisan::call('migrate', ['--path' => $path, '--force' => true]))->toBe(0);
     expect(Artisan::call('migrate', ['--path' => $kbTopicFkPath, '--force' => true]))->toBe(0);
+    foreach (array_reverse($aiSessionRollbackPaths) as $sessionPath) {
+        expect(Artisan::call('migrate', ['--path' => $sessionPath, '--force' => true]))->toBe(0);
+    }
     expect(Schema::hasTable('kb_entries'))->toBeTrue();
 });
 

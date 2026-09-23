@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Contingent\Domain\Models\SchoolEnrollment;
 use Government\Domain\Models\GovSchoolContingentSnapshot;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\SchoolMinistryHistory;
@@ -11,6 +10,7 @@ use Government\Domain\Reporting\Schema\PayloadSchemaValidator;
 use Government\Domain\Reporting\Services\ContingentSnapshotBuilder;
 use Government\Domain\Reporting\Services\ContingentSnapshotExporter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Opis\JsonSchema\Validator;
 use Platform\Contracts\TenantContext;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\School;
@@ -194,7 +194,7 @@ it('negative ritual: additionalProperties true fails tests (b) and (c)', functio
     expect($original)->not->toBeFalse();
 
     $mutated = str_replace('"additionalProperties": false', '"additionalProperties": true', $original);
-    $loose = PayloadSchemaValidator::fromSchemaJson(schemaJson: $mutated, validator: new Opis\JsonSchema\Validator);
+    $loose = PayloadSchemaValidator::fromSchemaJson(schemaJson: $mutated, validator: new Validator);
     $strict = app(PayloadSchemaValidator::class);
 
     expect(fn () => $loose->assertValid(['unexpected_field' => 1]))->not->toThrow(InvalidArgumentException::class);
