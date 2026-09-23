@@ -1,6 +1,6 @@
-# HANDOFF — 2026-09-22 — after P15.1
+# HANDOFF — 2026-09-23 — after P16.10
 
-**Next:** P15.2 is the successor and is not runnable. Its bundle does not resolve `phases/P15/P15.1.state.md` as the revised canon under `docs/03_Dev/**`. No plan-run is ready.
+**Next:** task:plan-run 2026.08.06-EDUFY-BUILD P16.12
 
 | Параметр | Значение |
 |:--|:--|
@@ -11,19 +11,19 @@
 | Capabilities | repository skills, filesystem read/write, git |
 | Context | continue-root |
 | Executor | recommendation only |
-| D251 row | P15.2 |
-| Суть | P15.1 закрыт: 16 = 14 правок канона + 2 вердикта, коммит 4738f40. P15.2 не стартует, пока bundle не резолвит канон после P15.1. |
+| D251 row | P16.12 |
+| Суть | P16.10 закрыт: ownership analyser проверяет writes по карте модулей и доказанным именам таблиц. Чужие writes остаются красными для P16.12. |
 
 ```session-continuity-decision/v1
-{"outcome":"continue-root","reason":"authorized-scope-complete","evidence":["artifacts/P15.1-execution/verification.md","phases/P15/P15.1.state.md","lifecycle:scope-complete","checkpoint:p15.1-20260922"],"runnable":true,"schema_version":"session-continuity-decision/v1"}
+{"outcome":"continue-root","reason":"authorized-scope-complete","evidence":["artifacts/P16.10/verification.md","phases/P16/P16.10.state.md","lifecycle:scope-complete","checkpoint:p16.10-20260923"],"runnable":true,"schema_version":"session-continuity-decision/v1"}
 ```
 
-**Done:** P15.1 closed green. Sixteen class-B debts have an outcome: 14 canon edits and 2 recorded verdicts. Commit 4738f40. Registry `artifacts/P15.1-execution/verification.md`.
+**Done:** P16.10 closed green. The ownership rule resolves exact names, prefixes, exclusions, aliases, and proved constant helpers. Unit Arch 27 passed, seed 1790138327. Foreign writes stay visible.
 
-**Remaining:** P15.2 and P15.3 are not started. P15.2 bundle input does not resolve. P16.10, P16.12, P16.13, and P16.16 are not started. P15 and P16 stay open.
+**Remaining:** P16.12 is the ready successor. P16.13 and P16.16 wait on P16.12. P15.2 waits on P16.16. P15 and P16 stay open.
 
-**Sources of truth:** `phases/P15/P15.1.md`; `artifacts/P15.1-execution/verification.md`; `journal.jsonl`; `phases/P15/P15.1.state.md`.
+**Sources of truth:** `phases/P16/P16.10.md`; `artifacts/P16.10/verification.md`; `journal.jsonl`; `phases/P16/P16.10.state.md`.
 
-**Open risks:** D97 is a recorded non-edit: P8.2 installed `ai.agent_autonomy.*` and F-56 forbids that key. The canon text was not changed. Layout v2 rejects `## 6. Update Log`, so that line lives in the verification file.
+**Open risks:** PHPStan remains exit 1. Ownership still reports 125 foreign writes and 37 unproved dynamic targets. That residue is P16.12 and P16.13, not a suppression.
 
-**Next-form rule:** requested scope P15.1 is complete. The successor is a recommendation and requires a new explicit owner request. It does not authorize a plan-run while the P15.2 bundle input is missing.
+**Next-form rule:** requested scope P16.10 is complete. P16.12 is the next ready execution item and requires a new explicit owner request.

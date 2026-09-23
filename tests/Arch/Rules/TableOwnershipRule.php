@@ -5,85 +5,56 @@ declare(strict_types=1);
 namespace Tests\Arch\Rules;
 
 use PhpParser\Node;
-use PhpParser\Node\Expr\StaticCall;
-use PhpParser\Node\Identifier;
-use PhpParser\Node\Name;
+use PhpParser\Node\Expr;
 use PHPStan\Analyser\Scope;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 use Platform\Application\Registry\ModuleRegistryReader;
 
-/** @implements Rule<StaticCall> */
+/**
+ * Inv.122 write ownership. One resolver reads the module map; proved constant
+ * names (including migration helpers and Model::getTable()) are checked;
+ * unknown write targets stay red. Reads are not writes.
+ *
+ * @implements Rule<Expr>
+ */
 final class TableOwnershipRule implements Rule
 {
-    private static ?TableOwnershipResolver $resolver = null;
+    private static ?OwnershipDecision $decision = null;
 
     public function getNodeType(): string
     {
-        return StaticCall::class;
+        return Expr::class;
     }
 
     public function processNode(Node $node, Scope $scope): array
     {
-        $file = $scope->getFile();
-
-        if ($this->shouldSkipFile($file)) {
+        if (! $node instanceof Expr) {
             return [];
         }
 
-        $module = $this->moduleFor($file);
+        $module = $this->moduleFor($scope->getFile());
 
-        if ($module === null || ! $node->class instanceof Name || ! $node->name instanceof Identifier) {
+        if ($module === null) {
             return [];
         }
 
-        $class = $scope->resolveName($node->class);
+        $names = new ProvableTableName(new ModelTableNames, $scope, FileAstIndex::forFile($scope->getFile()));
+        $errors = [];
 
-        if (! in_array($class, [
-            'Illuminate\\Support\\Facades\\DB',
-            'Illuminate\\Support\\Facades\\Schema',
-        ], true)) {
-            return [];
+        foreach ((new OwnershipWrite($names))->targets($node) as $target) {
+            $error = $this->decision()->error($module, $target);
+
+            if ($error === null) {
+                continue;
+            }
+
+            $errors[] = RuleErrorBuilder::message($error['message'])
+                ->identifier($error['identifier'])
+                ->build();
         }
 
-        $method = $node->name->toString();
-        $isTableTarget = ($class === 'Illuminate\\Support\\Facades\\DB' && $method === 'table')
-            || ($class === 'Illuminate\\Support\\Facades\\Schema'
-                && in_array($method, ['create', 'table', 'drop', 'dropIfExists', 'rename'], true));
-
-        if (! $isTableTarget) {
-            return [];
-        }
-
-        $target = $node->args[0]->value ?? null;
-
-        if (! $target instanceof Node\Scalar\String_) {
-            return [RuleErrorBuilder::message(
-                "Table ownership: {$module} uses a dynamic table target; use a literal table owned by the module or an owner facade."
-            )->identifier('edufy.tableOwnership.dynamic')->build()];
-        }
-
-        $table = SqlTableReference::normalize($target->value);
-
-        if (SqlTableReference::isSystemRelation($target->value)) {
-            return [];
-        }
-
-        $violation = $this->resolver()->tableAccessViolation($module, $table);
-
-        if ($violation === null) {
-            return [];
-        }
-
-        return [RuleErrorBuilder::message(
-            "Table ownership: {$module} must not access {$target->value}; {$violation}."
-        )->identifier('edufy.tableOwnership.foreign')->build()];
-    }
-
-    private function shouldSkipFile(string $file): bool
-    {
-        return str_contains($file, '/database/migrations/')
-            || str_contains($file, '/database/factories/');
+        return $errors;
     }
 
     private function moduleFor(string $file): ?string
@@ -95,12 +66,10 @@ final class TableOwnershipRule implements Rule
         return $matches[1];
     }
 
-    private function resolver(): TableOwnershipResolver
+    private function decision(): OwnershipDecision
     {
-        if (self::$resolver !== null) {
-            return self::$resolver;
-        }
-
-        return self::$resolver = new TableOwnershipResolver(ModuleRegistryReader::fromProjectMap());
+        return self::$decision ??= new OwnershipDecision(
+            new TableOwnershipResolver(ModuleRegistryReader::fromProjectMap()),
+        );
     }
 }

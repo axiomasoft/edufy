@@ -17,11 +17,11 @@ final class TableOwnershipResolver
 
     public function ownerOfTable(string $table): ?string
     {
-        return $this->registry->ownerOfTable($table);
+        return $this->registry->ownerOfTable(SqlTableReference::normalize($table));
     }
 
     public function tableAccessViolation(string $module, string $table): ?string
     {
-        return $this->registry->tableAccessViolation($module, $table);
+        return $this->registry->tableAccessViolation($module, SqlTableReference::normalize($table));
     }
 }
