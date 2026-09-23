@@ -122,6 +122,6 @@ final readonly class MarketPrescreenRunner
             return null;
         }
 
-        return is_string($taskId) && Str::isUuid($taskId) ? $taskId : null;
+        return $taskId;
     }
 }

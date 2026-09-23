@@ -95,7 +95,7 @@ final readonly class ListingPublicationGuard
         if (! is_string($listing['kind'] ?? null) || $listing['kind'] === '' || $listing['price'] === null) {
             return false;
         }
-        if (! isset($listing['age_from'], $listing['age_to']) || $listing['age_from'] === null || $listing['age_to'] === null) {
+        if (! isset($listing['age_from'], $listing['age_to'])) {
             return false;
         }
         $courseId = $listing['course_id'] ?? null;

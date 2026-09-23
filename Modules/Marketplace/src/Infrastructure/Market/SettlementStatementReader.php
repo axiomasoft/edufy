@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Marketplace\Infrastructure\Market;
 
+use Carbon\CarbonImmutable;
 use DateTimeInterface;
 use Marketplace\Contracts\MarketplaceSettlement;
 use Marketplace\Domain\Market\Services\SettlementStatement;
@@ -21,8 +22,8 @@ final readonly class SettlementStatementReader implements MarketplaceSettlement
         return $this->statement->entriesForAuthor(
             authorProfileId: $authorProfileId,
             currency: $currency,
-            from: $from,
-            to: $to,
+            from: $from === null ? null : CarbonImmutable::instance($from),
+            to: $to === null ? null : CarbonImmutable::instance($to),
         );
     }
 

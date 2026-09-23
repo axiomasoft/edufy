@@ -16,8 +16,8 @@ final readonly class SubmissionMachine
     /** @return list<NamedTransition> */
     public function transitions(): array
     {
-        $author = fn (?string $actor, array $subject, array $payload): bool => app(MarketPolicy::class)->author(actorId: $actor, subject: $subject);
-        $moderator = fn (?string $actor, array $subject, array $payload): bool => app(MarketPolicy::class)->moderator(actorId: $actor, subject: $subject);
+        $author = fn (?string $actor, array $subject, array $payload): bool => app(MarketPolicy::class)->author(actorId: $actor, subject: MarketRow::of($subject));
+        $moderator = fn (?string $actor, array $subject, array $payload): bool => app(MarketPolicy::class)->moderator(actorId: $actor, subject: MarketRow::of($subject));
         $system = fn (?string $actor): bool => app(MarketPolicy::class)->system(actorId: $actor);
 
         return [
@@ -27,13 +27,13 @@ final readonly class SubmissionMachine
                 to: 'prescreen',
                 guard: fn (): bool => true,
                 policy: fn (?string $actor, array $subject, array $payload): bool => $system($actor),
-                action: fn (array $subject, array $payload) => app(MarketPrescreenRunner::class)->recordStart(subject: $subject),
+                action: fn (array $subject, array $payload) => app(MarketPrescreenRunner::class)->recordStart(subject: MarketRow::of($subject)),
             ),
             new NamedTransition(
                 name: 'course.queue_for_review',
                 from: ['prescreen'],
                 to: 'in_review',
-                guard: fn (array $subject, array $payload): bool => app(MarketPrescreenRunner::class)->readyForHuman(subject: $subject, payload: $payload),
+                guard: fn (array $subject, array $payload): bool => app(MarketPrescreenRunner::class)->readyForHuman(subject: MarketRow::of($subject), payload: MarketRow::of($payload)),
                 policy: fn (?string $actor, array $subject, array $payload): bool => $system($actor),
                 action: fn (array $subject, array $payload): null => null,
             ),
@@ -43,7 +43,7 @@ final readonly class SubmissionMachine
                 to: 'changes_requested',
                 guard: fn (): bool => true,
                 policy: $moderator,
-                action: fn (array $subject, array $payload) => app(RejectSubmission::class)->notes(subject: $subject, payload: $payload),
+                action: fn (array $subject, array $payload) => app(RejectSubmission::class)->notes(subject: MarketRow::of($subject), payload: MarketRow::of($payload)),
             ),
             new NamedTransition(
                 name: 'course.resubmit',
@@ -51,7 +51,7 @@ final readonly class SubmissionMachine
                 to: 'submitted',
                 guard: fn (): bool => true,
                 policy: $author,
-                action: fn (array $subject, array $payload) => app(SendListingToModeration::class)->notifyModerators(subject: $subject),
+                action: fn (array $subject, array $payload) => app(SendListingToModeration::class)->notifyModerators(subject: MarketRow::of($subject)),
             ),
             new NamedTransition(
                 name: 'course.approve',
@@ -59,7 +59,7 @@ final readonly class SubmissionMachine
                 to: 'approved',
                 guard: fn (): bool => true,
                 policy: $moderator,
-                action: fn (array $subject, array $payload) => app(ApproveSubmission::class)->recorded(subject: $subject, payload: $payload),
+                action: fn (array $subject, array $payload) => app(ApproveSubmission::class)->recorded(subject: MarketRow::of($subject), payload: MarketRow::of($payload)),
             ),
             new NamedTransition(
                 name: 'course.reject',
@@ -67,7 +67,7 @@ final readonly class SubmissionMachine
                 to: 'rejected',
                 guard: fn (): bool => true,
                 policy: $moderator,
-                action: fn (array $subject, array $payload) => app(RejectSubmission::class)->rejected(subject: $subject, payload: $payload),
+                action: fn (array $subject, array $payload) => app(RejectSubmission::class)->rejected(subject: MarketRow::of($subject), payload: MarketRow::of($payload)),
             ),
             new NamedTransition(
                 name: 'course.withdraw_submission',
@@ -75,7 +75,7 @@ final readonly class SubmissionMachine
                 to: 'withdrawn',
                 guard: fn (): bool => true,
                 policy: $author,
-                action: fn (array $subject, array $payload) => app(SendListingToModeration::class)->withdrawRecorded(subject: $subject),
+                action: fn (array $subject, array $payload) => app(SendListingToModeration::class)->withdrawRecorded(subject: MarketRow::of($subject)),
             ),
         ];
     }

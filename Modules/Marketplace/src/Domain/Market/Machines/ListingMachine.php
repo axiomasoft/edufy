@@ -18,8 +18,8 @@ final readonly class ListingMachine
     /** @return list<NamedTransition> */
     public function transitions(): array
     {
-        $author = fn (?string $actor, array $subject, array $payload): bool => app(MarketPolicy::class)->author(actorId: $actor, subject: $subject);
-        $moderator = fn (?string $actor, array $subject, array $payload): bool => app(MarketPolicy::class)->moderator(actorId: $actor, subject: $subject);
+        $author = fn (?string $actor, array $subject, array $payload): bool => app(MarketPolicy::class)->author(actorId: $actor, subject: MarketRow::of($subject));
+        $moderator = fn (?string $actor, array $subject, array $payload): bool => app(MarketPolicy::class)->moderator(actorId: $actor, subject: MarketRow::of($subject));
         $system = fn (?string $actor): bool => app(MarketPolicy::class)->system(actorId: $actor);
         $guard = fn (): ListingPublicationGuard => app(ListingPublicationGuard::class);
 
@@ -28,29 +28,37 @@ final readonly class ListingMachine
                 name: 'course.send_to_moderation',
                 from: ['draft'],
                 to: 'pending',
-                guard: fn (array $subject): bool => $guard()->readyForModeration($subject),
+                guard: fn (array $subject): bool => $guard()->readyForModeration(MarketRow::of($subject)),
                 policy: $author,
-                action: fn (array $subject, array $payload) => app(SendListingToModeration::class)->openSubmission(subject: $subject, actorId: $this->actor($payload)),
+                action: fn (array $subject, array $payload) => app(SendListingToModeration::class)->openSubmission(subject: MarketRow::of($subject), actorId: $this->actor(MarketRow::of($payload))),
             ),
             new NamedTransition(
                 name: 'course.publish',
                 from: ['pending'],
                 to: 'published',
-                guard: fn (array $subject, array $payload): bool => $guard()->publicationAuthorized(
-                    listingId: (string) $subject['id'],
-                    approvingSubmissionId: is_string($payload['_approving_submission_id'] ?? null) ? $payload['_approving_submission_id'] : null,
-                ),
+                guard: function (array $subject, array $payload) use ($guard): bool {
+                    $listingId = MarketRow::string($subject['id'] ?? null);
+
+                    return $listingId !== null && $guard()->publicationAuthorized(
+                        listingId: $listingId,
+                        approvingSubmissionId: MarketRow::string($payload['_approving_submission_id'] ?? null),
+                    );
+                },
                 policy: fn (?string $actor, array $subject, array $payload): bool => $system($actor),
-                action: fn (array $subject, array $payload) => app(PublishListing::class)->recorded(subject: $subject, payload: $payload),
+                action: fn (array $subject, array $payload) => app(PublishListing::class)->recorded(subject: MarketRow::of($subject), payload: MarketRow::of($payload)),
             ),
             new NamedTransition(
                 name: 'course.return_to_draft',
                 from: ['pending'],
                 to: 'draft',
-                guard: fn (array $subject, array $payload): bool => $guard()->canReturnToDraft(
-                    listingId: (string) $subject['id'],
-                    closingSubmissionId: is_string($payload['_closing_submission_id'] ?? null) ? $payload['_closing_submission_id'] : null,
-                ),
+                guard: function (array $subject, array $payload) use ($guard): bool {
+                    $listingId = MarketRow::string($subject['id'] ?? null);
+
+                    return $listingId !== null && $guard()->canReturnToDraft(
+                        listingId: $listingId,
+                        closingSubmissionId: MarketRow::string($payload['_closing_submission_id'] ?? null),
+                    );
+                },
                 policy: fn (?string $actor, array $subject, array $payload): bool => $system($actor),
                 action: fn (): null => null,
             ),
@@ -58,17 +66,21 @@ final readonly class ListingMachine
                 name: 'course.submit_update',
                 from: ['published'],
                 to: 'pending',
-                guard: fn (array $subject): bool => $guard()->readyForModeration($subject),
+                guard: fn (array $subject): bool => $guard()->readyForModeration(MarketRow::of($subject)),
                 policy: $author,
-                action: fn (array $subject, array $payload) => app(SendListingToModeration::class)->openSubmission(subject: $subject, actorId: $this->actor($payload)),
+                action: fn (array $subject, array $payload) => app(SendListingToModeration::class)->openSubmission(subject: MarketRow::of($subject), actorId: $this->actor(MarketRow::of($payload))),
             ),
             new NamedTransition(
                 name: 'course.hide',
                 from: ['published'],
                 to: 'hidden',
-                guard: fn (array $subject): bool => $guard()->hasOpenReport((string) $subject['id']),
+                guard: function (array $subject) use ($guard): bool {
+                    $listingId = MarketRow::string($subject['id'] ?? null);
+
+                    return $listingId !== null && $guard()->hasOpenReport($listingId);
+                },
                 policy: $moderator,
-                action: fn (array $subject, array $payload) => app(RemoveListing::class)->notifyAuthor(subject: $subject, status: 'hidden'),
+                action: fn (array $subject, array $payload) => app(RemoveListing::class)->notifyAuthor(subject: MarketRow::of($subject), status: 'hidden'),
             ),
             new NamedTransition(
                 name: 'course.unhide',
@@ -76,7 +88,7 @@ final readonly class ListingMachine
                 to: 'published',
                 guard: fn (): bool => true,
                 policy: $moderator,
-                action: fn (array $subject, array $payload) => app(RemoveListing::class)->notifyAuthor(subject: $subject, status: 'published'),
+                action: fn (array $subject, array $payload) => app(RemoveListing::class)->notifyAuthor(subject: MarketRow::of($subject), status: 'published'),
             ),
             new NamedTransition(
                 name: 'course.withdraw',
@@ -84,23 +96,27 @@ final readonly class ListingMachine
                 to: 'withdrawn',
                 guard: fn (): bool => true,
                 policy: $author,
-                action: fn (array $subject, array $payload): null => app(WithdrawListing::class)->recorded(subject: $subject),
+                action: fn (array $subject, array $payload): null => app(WithdrawListing::class)->recorded(subject: MarketRow::of($subject)),
             ),
             new NamedTransition(
                 name: 'course.relist',
                 from: ['withdrawn'],
                 to: 'pending',
-                guard: fn (array $subject): bool => $guard()->readyForModeration($subject),
+                guard: fn (array $subject): bool => $guard()->readyForModeration(MarketRow::of($subject)),
                 policy: $author,
-                action: fn (array $subject, array $payload) => app(RelistListing::class)->openSubmission(subject: $subject, actorId: $this->actor($payload)),
+                action: fn (array $subject, array $payload) => app(RelistListing::class)->openSubmission(subject: MarketRow::of($subject), actorId: $this->actor(MarketRow::of($payload))),
             ),
             new NamedTransition(
                 name: 'course.remove',
                 from: ['published', 'hidden', 'withdrawn'],
                 to: 'removed',
-                guard: fn (array $subject): bool => $guard()->hasConfirmedViolation((string) $subject['id']),
+                guard: function (array $subject) use ($guard): bool {
+                    $listingId = MarketRow::string($subject['id'] ?? null);
+
+                    return $listingId !== null && $guard()->hasConfirmedViolation($listingId);
+                },
                 policy: $moderator,
-                action: fn (array $subject, array $payload) => app(RemoveListing::class)->notifyAuthor(subject: $subject, status: 'removed'),
+                action: fn (array $subject, array $payload) => app(RemoveListing::class)->notifyAuthor(subject: MarketRow::of($subject), status: 'removed'),
             ),
         ];
     }
@@ -108,8 +124,6 @@ final readonly class ListingMachine
     /** @param array<string, mixed> $payload */
     private function actor(array $payload): ?string
     {
-        $actorId = $payload['_actor_id'] ?? null;
-
-        return is_string($actorId) ? $actorId : null;
+        return MarketRow::string($payload['_actor_id'] ?? null);
     }
 }

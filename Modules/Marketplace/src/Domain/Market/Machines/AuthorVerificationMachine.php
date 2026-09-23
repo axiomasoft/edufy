@@ -16,17 +16,17 @@ final readonly class AuthorVerificationMachine
     /** @return list<NamedTransition> */
     public function transitions(): array
     {
-        $author = fn (?string $actor, array $subject, array $payload): bool => app(MarketPolicy::class)->author(actorId: $actor, subject: $subject);
-        $moderator = fn (?string $actor, array $subject, array $payload): bool => app(MarketPolicy::class)->moderator(actorId: $actor, subject: $subject);
+        $author = fn (?string $actor, array $subject, array $payload): bool => app(MarketPolicy::class)->author(actorId: $actor, subject: MarketRow::of($subject));
+        $moderator = fn (?string $actor, array $subject, array $payload): bool => app(MarketPolicy::class)->moderator(actorId: $actor, subject: MarketRow::of($subject));
 
         return [
             new NamedTransition(
                 name: 'author.submit',
                 from: ['draft'],
                 to: 'pending_verification',
-                guard: fn (array $subject): bool => $this->profileIsComplete($subject),
+                guard: fn (array $subject): bool => $this->profileIsComplete(MarketRow::of($subject)),
                 policy: $author,
-                action: fn (array $subject, array $payload) => app(SubmitAuthorForVerification::class)->recorded(subject: $subject),
+                action: fn (array $subject, array $payload) => app(SubmitAuthorForVerification::class)->recorded(subject: MarketRow::of($subject)),
             ),
             new NamedTransition(
                 name: 'author.verify',
@@ -34,15 +34,19 @@ final readonly class AuthorVerificationMachine
                 to: 'verified',
                 guard: fn (): bool => true,
                 policy: $moderator,
-                action: fn (array $subject, array $payload) => app(VerifyAuthor::class)->recorded(subject: $subject, actorId: $this->actor($payload)),
+                action: fn (array $subject, array $payload) => app(VerifyAuthor::class)->recorded(subject: MarketRow::of($subject), actorId: $this->actor(MarketRow::of($payload))),
             ),
             new NamedTransition(
                 name: 'author.suspend',
                 from: ['verified'],
                 to: 'suspended',
-                guard: fn (array $subject, array $payload): bool => is_string($payload['reason'] ?? null) && $payload['reason'] !== '',
+                guard: function (array $subject, array $payload): bool {
+                    $reason = MarketRow::of($payload)['reason'] ?? null;
+
+                    return is_string($reason) && $reason !== '';
+                },
                 policy: $moderator,
-                action: fn (array $subject, array $payload) => app(SuspendAuthor::class)->recorded(subject: $subject, actorId: $this->actor($payload)),
+                action: fn (array $subject, array $payload) => app(SuspendAuthor::class)->recorded(subject: MarketRow::of($subject), actorId: $this->actor(MarketRow::of($payload))),
             ),
             new NamedTransition(
                 name: 'author.reinstate',
@@ -50,7 +54,7 @@ final readonly class AuthorVerificationMachine
                 to: 'verified',
                 guard: fn (): bool => true,
                 policy: $moderator,
-                action: fn (array $subject, array $payload) => app(VerifyAuthor::class)->recorded(subject: $subject, actorId: $this->actor($payload)),
+                action: fn (array $subject, array $payload) => app(VerifyAuthor::class)->recorded(subject: MarketRow::of($subject), actorId: $this->actor(MarketRow::of($payload))),
             ),
             new NamedTransition(
                 name: 'author.archive',
@@ -81,8 +85,6 @@ final readonly class AuthorVerificationMachine
     /** @param array<string, mixed> $payload */
     private function actor(array $payload): ?string
     {
-        $actorId = $payload['_actor_id'] ?? null;
-
-        return is_string($actorId) ? $actorId : null;
+        return MarketRow::string($payload['_actor_id'] ?? null);
     }
 }

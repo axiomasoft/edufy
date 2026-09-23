@@ -17,7 +17,6 @@ use Government\Domain\Showcase\Services\JurisdictionFilter;
 use Platform\Contracts\SettingsPort;
 use Platform\Contracts\TenantContext;
 use SchoolOrg\Domain\Models\AcademicYear;
-use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
 
 final readonly class ContingentSnapshotBuilder
@@ -29,6 +28,7 @@ final readonly class ContingentSnapshotBuilder
         private TenantContext $tenant,
     ) {}
 
+    /** @param array<string, mixed> $payload */
     public function buildAnnual(
         string $schoolId,
         string $snapshotDate,
@@ -66,9 +66,7 @@ final readonly class ContingentSnapshotBuilder
                 $yearStart = $academicYear->starts_on->toDateString();
                 $counts = $this->aggregateCounts(schoolId: $schoolId, snapshotDate: $snapshotDate, yearStart: $yearStart);
                 $validatedPayload = $this->payloadValidator->assertValid(payload: $payload);
-                $rolloutDate = (string) $this->tenant->runPlatform(
-                    fn (): mixed => $this->settings->resolve(key: 'gov.contingent_wave_rollout_date'),
-                );
+                $rolloutDate = $this->platformString(key: 'gov.contingent_wave_rollout_date');
                 $isBackfill = $snapshotDate < $rolloutDate;
 
                 return GovSchoolContingentSnapshot::query()->create([
@@ -149,7 +147,7 @@ final readonly class ContingentSnapshotBuilder
                     ->pluck('grade', 'id');
 
                 foreach ($classIds as $classId) {
-                    $grade = (string) ($gradeByClass[$classId] ?? 'unknown');
+                    $grade = $this->gradeLabel($gradeByClass[$classId] ?? null);
                     $studentsByGrade[$grade] = ($studentsByGrade[$grade] ?? 0) + 1;
                 }
             }
@@ -203,5 +201,29 @@ final readonly class ContingentSnapshotBuilder
         $pairs = $this->jurisdiction->jurisdictionPairsForSchoolOn(schoolId: $schoolId, date: $date);
 
         return $pairs[0]['ministry_id'] ?? null;
+    }
+
+    private function platformString(string $key): string
+    {
+        $value = $this->tenant->runPlatform(
+            fn (): mixed => $this->settings->resolve(key: $key),
+        );
+        if (! is_string($value) || $value === '') {
+            throw new \LogicException("Setting {$key} must be a non-empty string.");
+        }
+
+        return $value;
+    }
+
+    private function gradeLabel(mixed $grade): string
+    {
+        if (is_int($grade)) {
+            return (string) $grade;
+        }
+        if (is_string($grade) && $grade !== '') {
+            return $grade;
+        }
+
+        return 'unknown';
     }
 }

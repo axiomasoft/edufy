@@ -6,6 +6,7 @@ namespace Government\Domain\Lifecycle;
 
 use Carbon\CarbonImmutable;
 use Government\Domain\Models\MinistryStaff;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\ErasureHandler;
 use Platform\Contracts\ErasureReport;
@@ -66,7 +67,9 @@ final readonly class MinistryStaffRetentionPolicy implements RetentionPolicy
             days: $days,
             at: $at,
             timestampColumn: 'revoked_at',
-            extraFilter: static fn ($query) => $query->whereNotNull('revoked_at'),
+            extraFilter: static function (EloquentBuilder $query): void {
+                $query->whereNotNull('revoked_at');
+            },
         );
     }
 }

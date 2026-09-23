@@ -21,7 +21,8 @@ final readonly class CommissionResolver
             throw ValidationException::withMessages(['listing' => 'Listing price is required for purchase.']);
         }
 
-        $rate = $this->resolveRate(listing: $listing);
+        $amount = DecimalString::of($amount);
+        $rate = DecimalString::of($this->resolveRate(listing: $listing));
         $commissionAmount = bcmul($amount, $rate, 2);
         $authorAmount = bcsub($amount, $commissionAmount, 2);
 
@@ -57,7 +58,7 @@ final readonly class CommissionResolver
     private function resolveRate(MktListing $listing): string
     {
         if ($listing->commission_rate !== null) {
-            return (string) $listing->commission_rate;
+            return $listing->commission_rate;
         }
 
         $now = Carbon::now('UTC');
@@ -66,10 +67,13 @@ final readonly class CommissionResolver
             ->orderByDesc('effective_at')
             ->value('commission_rate');
 
-        if (! is_string($scheduled) && ! is_numeric($scheduled)) {
+        if (is_int($scheduled)) {
+            return (string) $scheduled;
+        }
+        if (! is_string($scheduled)) {
             throw ValidationException::withMessages(['commission_rate' => 'No effective commission rate is configured.']);
         }
 
-        return (string) $scheduled;
+        return $scheduled;
     }
 }

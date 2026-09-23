@@ -103,7 +103,6 @@ final readonly class MarketNotice
         ));
     }
 
-    /** @param array{type: string, id: ?string} $actor */
     private function publish(DomainEvent $event): void
     {
         $this->events->publish($event);

@@ -50,7 +50,19 @@ final readonly class MktPartnerAgreementStoreRepository
         ]);
     }
 
-    /** @return array<string, mixed>|null */
+    /**
+     * @return array{
+     *     id: string,
+     *     author_profile_id: string,
+     *     version: int,
+     *     content_hash: string,
+     *     body: string,
+     *     effective_from: CarbonImmutable,
+     *     effective_to: CarbonImmutable|null,
+     *     accepted_at: CarbonImmutable|null,
+     *     accepted_by: string|null,
+     * }|null
+     */
     public function findVersion(string $authorProfileId, int $version): ?array
     {
         $agreement = MktPartnerAgreement::query()
@@ -61,11 +73,23 @@ final readonly class MktPartnerAgreementStoreRepository
         return $agreement === null ? null : $this->snapshot(agreement: $agreement);
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array{
+     *     id: string,
+     *     author_profile_id: string,
+     *     version: int,
+     *     content_hash: string,
+     *     body: string,
+     *     effective_from: CarbonImmutable,
+     *     effective_to: CarbonImmutable|null,
+     *     accepted_at: CarbonImmutable|null,
+     *     accepted_by: string|null,
+     * }
+     */
     private function snapshot(MktPartnerAgreement $agreement): array
     {
         return [
-            'id' => (string) $agreement->getKey(),
+            'id' => $agreement->id,
             'author_profile_id' => $agreement->author_profile_id,
             'version' => $agreement->version,
             'content_hash' => $agreement->content_hash,

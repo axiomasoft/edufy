@@ -24,13 +24,16 @@ final readonly class BuildAnnualContingentSnapshotJob
 
         $built = 0;
         foreach ($schoolIds as $schoolId) {
-            $pairs = $this->jurisdiction->jurisdictionPairsForSchoolOn(schoolId: (string) $schoolId, date: $snapshotDate);
+            if (! is_string($schoolId) || $schoolId === '') {
+                continue;
+            }
+            $pairs = $this->jurisdiction->jurisdictionPairsForSchoolOn(schoolId: $schoolId, date: $snapshotDate);
             if ($pairs === []) {
                 continue;
             }
 
             $this->builder->buildAnnual(
-                schoolId: (string) $schoolId,
+                schoolId: $schoolId,
                 snapshotDate: $snapshotDate,
                 ministryId: $pairs[0]['ministry_id'],
             );

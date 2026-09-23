@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Government\Domain\Reporting\Services;
 
 use Government\Domain\Models\GovSchoolContingentSnapshot;
-use Illuminate\Support\Collection;
 use Platform\Contracts\SettingsPort;
 use Platform\Contracts\TenantContext;
 
@@ -21,23 +20,20 @@ final readonly class ContingentSnapshotExporter
      */
     public function exportRows(string $schoolId): array
     {
-        $rolloutDate = (string) $this->tenant->runPlatform(
-            fn (): mixed => $this->settings->resolve(key: 'gov.contingent_wave_rollout_date'),
-        );
+        $rolloutDate = $this->platformString(key: 'gov.contingent_wave_rollout_date');
 
         return $this->tenant->runForSchool(
             schoolId: $schoolId,
             operation: function () use ($schoolId, $rolloutDate): array {
                 $snapshotModel = new GovSchoolContingentSnapshot;
 
-                return GovSchoolContingentSnapshot::query()
+                return array_values(GovSchoolContingentSnapshot::query()
                     ->where(column: $snapshotModel->qualifyColumn('school_id'), operator: '=', value: $schoolId)
                     ->orderBy($snapshotModel->qualifyColumn('snapshot_date'))
                     ->get()
                     ->filter(fn (GovSchoolContingentSnapshot $row): bool => $this->isExportable(row: $row, rolloutDate: $rolloutDate))
                     ->map(fn (GovSchoolContingentSnapshot $row): array => $this->serializeRow(row: $row))
-                    ->values()
-                    ->all();
+                    ->all());
             },
         );
     }
@@ -45,9 +41,7 @@ final readonly class ContingentSnapshotExporter
     public function exportDocument(string $schoolId): string
     {
         $rows = $this->exportRows(schoolId: $schoolId);
-        $format = (string) $this->tenant->runPlatform(
-            fn (): mixed => $this->settings->resolve(key: 'gov.contingent_export_format'),
-        );
+        $format = $this->platformString(key: 'gov.contingent_export_format');
 
         return match ($format) {
             'csv' => $this->toCsv(rows: $rows),
@@ -98,9 +92,7 @@ final readonly class ContingentSnapshotExporter
             return '';
         }
 
-        /** @var Collection<int, array<string, mixed>> $collection */
-        $collection = collect($rows);
-        $headers = array_keys($collection->first());
+        $headers = array_keys($rows[0]);
         $lines = [implode(',', $headers)];
         foreach ($rows as $row) {
             $lines[] = implode(',', array_map(
@@ -110,5 +102,17 @@ final readonly class ContingentSnapshotExporter
         }
 
         return implode("\n", $lines);
+    }
+
+    private function platformString(string $key): string
+    {
+        $value = $this->tenant->runPlatform(
+            fn (): mixed => $this->settings->resolve(key: $key),
+        );
+        if (! is_string($value) || $value === '') {
+            throw new \LogicException("Setting {$key} must be a non-empty string.");
+        }
+
+        return $value;
     }
 }

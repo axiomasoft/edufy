@@ -38,7 +38,7 @@ final readonly class AuthorLedger
             throw new LogicException('Author ledger writes require an active database transaction.');
         }
 
-        $negative = bcsub('0', (string) $purchase->author_amount, 2);
+        $negative = bcsub('0', DecimalString::of($purchase->author_amount), 2);
 
         try {
             $this->append(
@@ -69,8 +69,8 @@ final readonly class AuthorLedger
 
         $prevId = $tail?->id;
         $balanceAfter = $tail === null
-            ? $delta
-            : bcadd((string) $tail->balance_after, $delta, 2);
+            ? DecimalString::of($delta)
+            : bcadd(DecimalString::of($tail->balance_after), DecimalString::of($delta), 2);
 
         MktAuthorLedgerEntry::query()->create([
             'author_profile_id' => $authorProfileId,

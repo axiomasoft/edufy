@@ -59,7 +59,7 @@ final readonly class PurchaseGuard
 
         return $this->consent->allows(
             listingKind: $listing->kind,
-            authorProfileId: $listing->author_profile_id,
+            listingId: $listing->id,
             studentId: $studentId,
         );
     }
@@ -84,7 +84,8 @@ final readonly class PurchaseGuard
             return null;
         }
 
-        if (($explained['source']['level'] ?? '') === 'config') {
+        $source = $explained['source'] ?? null;
+        if (is_array($source) && ($source['level'] ?? null) === 'config') {
             return null;
         }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Marketplace\Domain\Market\Services;
 
 use Carbon\CarbonImmutable;
+use Marketplace\Domain\Market\Enums\MktLedgerEntryType;
 use Marketplace\Domain\Market\Models\MktAuthorLedgerEntry;
 
 final readonly class SettlementStatement
@@ -39,14 +40,14 @@ final readonly class SettlementStatement
             $query->where('created_at', '<=', $to);
         }
 
-        return $query->get()->map(static fn (MktAuthorLedgerEntry $entry): array => [
+        return array_values($query->get()->map(fn (MktAuthorLedgerEntry $entry): array => [
             'id' => $entry->id,
-            'entry_type' => $entry->entry_type->value,
-            'delta' => (string) $entry->delta,
-            'balance_after' => (string) $entry->balance_after,
+            'entry_type' => $this->entryType($entry->entry_type),
+            'delta' => $entry->delta,
+            'balance_after' => $entry->balance_after,
             'purchase_id' => $entry->purchase_id,
             'created_at' => $entry->created_at,
-        ])->all();
+        ])->all());
     }
 
     public function closingBalance(string $authorProfileId, string $currency): string
@@ -59,5 +60,10 @@ final readonly class SettlementStatement
             ->value('balance_after');
 
         return is_string($balance) || is_numeric($balance) ? (string) $balance : '0.00';
+    }
+
+    private function entryType(MktLedgerEntryType $type): string
+    {
+        return $type->value;
     }
 }
