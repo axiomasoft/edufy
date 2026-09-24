@@ -101,6 +101,9 @@ pest()->extend(TestCase::class)
 pest()->extend(TestCase::class)
     ->in('Architecture');
 
+pest()->extend(TestCase::class)
+    ->in('Integration');
+
 pest()->tia()->locally()->defaultBranch('main');
 
 /*

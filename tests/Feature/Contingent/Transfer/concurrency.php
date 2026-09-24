@@ -14,6 +14,7 @@ use Notifications\Domain\Models\NotificationPreference;
 use Platform\Contracts\TenantContext;
 use Platform\Domain\Models\DomainEventOutbox;
 use SchoolOrg\Domain\Models\School;
+use Tests\Support\TestResourceGuard;
 
 $proofCompleted = false;
 register_shutdown_function(function () use (&$proofCompleted): void {
@@ -22,22 +23,17 @@ register_shutdown_function(function () use (&$proofCompleted): void {
     }
 });
 $root = dirname(__DIR__, 4);
-foreach (['APP_ENV' => 'testing', 'DB_DATABASE' => 'edufy_test', 'DB_URL' => '', 'FILESYSTEM_DISK' => 'testing', 'CACHE_STORE' => 'array', 'QUEUE_CONNECTION' => 'sync'] as $key => $value) {
-    $_SERVER[$key] = $_ENV[$key] = $value;
-    putenv("{$key}={$value}");
-}
+require_once $root.'/tests/Support/TestResourceGuard.php';
+TestResourceGuard::configure();
 require $root.'/vendor/autoload.php';
 if (is_file($root.'/bootstrap/cache/config.php')) {
     throw new RuntimeException('Concurrency proof requires uncached testing configuration.');
 }
 $app = require $root.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
+TestResourceGuard::assertSafe($app);
 $db = $app['db']->connection();
 $database = $db->selectOne('SELECT current_database() AS name')->name;
-if (! $app->environment('testing') || ! preg_match('/^[a-z0-9_]+_test$/D', $database)
-    || config('filesystems.default') !== 'testing' || config('filesystems.disks.testing.root') !== $app->storagePath('framework/testing')) {
-    throw new RuntimeException('Actual *_test database and isolated testing storage are required.');
-}
 $tenant = app(TenantContext::class);
 
 if (($argv[1] ?? '') === 'worker') {
