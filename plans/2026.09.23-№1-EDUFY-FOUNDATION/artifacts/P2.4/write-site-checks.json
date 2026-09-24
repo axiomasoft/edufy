@@ -1,0 +1,25 @@
+{
+  "gates": {
+    "pre_mutation": "allow",
+    "pre_final": "allow",
+    "reason_codes": {
+      "pre_mutation": null,
+      "pre_final": null
+    },
+    "content_hash": "df210204f5ca26f36a659fa6552d5c3480ec1d72d924054e127d3562c320808d"
+  },
+  "receipts": [
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E10",
+      "command": "`docker compose -f compose.prod.yaml config --quiet` \u2014 exit 0;\n`bash docker/tests/application-image-contract.sh` \u2014 exit 0 on an isolated\nproject, reporting image digest/revision, `composer`/asset presence,\n`/up`, app/queue/scheduler image equality, and absence of source/vendor/build\nmounts. A deliberate source-mount or `latest` fixture returns nonzero.\nIf P0 shows Docker unavailable, record exact missing capability and leave\nruntime result unverified rather than substituting static grep as GREEN.",
+      "contract_sha256": "df210204f5ca26f36a659fa6552d5c3480ec1d72d924054e127d3562c320808d",
+      "spec_sha256": "38d840bf4d1c939b63ee5cb0e44b7014b2d5ea402f69f487228b1f074e14c851",
+      "head": "a69607c45d16618da218849ffe493099756b7101",
+      "tree": "f98d6652812e162c5373368458cd09405fa0fb7f9928b24ca43a7b48268c2997",
+      "environment_sha256": "9e0e22f7f5cd39f50daec767afe7203bd360196d471b783e95ee23fe076a9e82",
+      "exit_code": 0,
+      "executed_at": "2026-09-24T08:34:10Z"
+    }
+  ]
+}

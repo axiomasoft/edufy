@@ -1,7 +1,10 @@
+export EDUFY_IMAGE
+export APP_REVISION
+
 .PHONY: help up down build restart ps logs logs-core shell artisan composer npm perms \
         workers-up workers-down \
         db-migrate db-fresh db-seed db-create-test test test-preflight test-artisan clear-cache \
-        queue-restart scheduler-restart image \
+        queue-restart scheduler-restart image image-contract \
         prod-up prod-down prod-restart prod-artisan prod-db-migrate prod-deploy-code prod-doctor
 
 # Dev compose читает .env (приложение) и .env.docker (порты/uid/gid).
@@ -26,7 +29,7 @@ help:
 	@echo "  make clear-cache                              — artisan optimize:clear"
 	@echo "  make perms                                    — ACL на storage/ и bootstrap/cache/ для uid 33"
 	@echo "  make workers-up | workers-down                — queue+scheduler (профиль workers, после миграций)"
-	@echo "  make image                                    — собрать edufy/app:latest"
+	@echo "  make image                                    — собрать application из APP_REVISION=<commit>"
 	@echo "PROD (compose.prod.yaml):"
 	@echo "  make prod-up | prod-down | prod-restart"
 	@echo "  make prod-artisan ARGS=\"...\" | prod-db-migrate | prod-deploy-code | prod-doctor"
@@ -133,7 +136,10 @@ scheduler-restart:
 	$(DOCKER_COMPOSE_DEV) --profile workers restart scheduler
 
 image:
-	docker build -t edufy/app:latest -f docker/php/Dockerfile .
+	python3 docker/build-application.py --revision "$(APP_REVISION)" $(if $(EDUFY_IMAGE),--tag "$(EDUFY_IMAGE)")
+
+image-contract:
+	bash docker/tests/application-image-contract.sh
 
 # --- PROD (compose.prod.yaml) ---
 prod-up:
@@ -152,8 +158,8 @@ prod-db-migrate:
 	@$(MAKE) prod-artisan ARGS="migrate --force"
 
 prod-deploy-code:
-	@$(MAKE) prod-artisan ARGS="optimize:clear"
-	@$(MAKE) prod-restart
+	@echo "Select a verified EDUFY_IMAGE and use prod-up to recreate containers; migrations/rollout policy: P7."
+	@exit 1
 
 prod-doctor:
 	@echo "== prod compose ps =="

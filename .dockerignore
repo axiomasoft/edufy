@@ -7,3 +7,10 @@ public/build
 public/hot
 public/media
 .env
+.env.*
+**/.env
+**/.env.*
+**/node_modules
+**/vendor
+**/tests
+**/CONTEXT.md

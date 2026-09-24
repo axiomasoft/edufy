@@ -1,0 +1,312 @@
+{
+  "schema_version": "task-contract/v1",
+  "contract_id": "2026.09.23-№1-edufy-foundation-p2-4",
+  "version": {
+    "revision": 1,
+    "content_hash": "df210204f5ca26f36a659fa6552d5c3480ec1d72d924054e127d3562c320808d",
+    "supersedes": null
+  },
+  "goal": {
+    "outcome": "Собрать один immutable Edufy application image из определённой\nревизии, пригодный для локального app/queue/scheduler и дальнейшей P7 проверки.",
+    "non_goals": [
+      "Production deployment, live secrets, миграция действующей\nБД, upgrade/rollback/restore и release CI gate — P7."
+    ]
+  },
+  "must": [
+    {
+      "id": "M1",
+      "requirement": "Добавить application build stage с code/vendor/assets,\nзакрепить версии runtime и собственных пакетов, убрать source/vendor/build\nmounts из локального production-like состава, дать app/worker/scheduler один\ndigest/tag. Проверить build/run, `/up`, наличие артефактов и revision label.",
+      "source_ref": "phases/P2.md:11"
+    }
+  ],
+  "never": [
+    {
+      "id": "N1",
+      "prohibition": "Production deployment, live secrets, миграция действующей\nБД, upgrade/rollback/restore и release CI gate — P7.",
+      "source_ref": "phases/P2.md:16"
+    }
+  ],
+  "done": {
+    "public_acceptance": [
+      {
+        "id": "A1",
+        "predicate": "First runnable application image contract, deterministic\nbuild inputs and local proof; P7 receives digest/revision, build procedure,\nknown private-package constraints and untested release operations.",
+        "scope": "public",
+        "check": "`docker compose -f compose.prod.yaml config --quiet` — exit 0;\n`bash docker/tests/application-image-contract.sh` — exit 0 on an isolated\nproject, reporting image digest/revision, `composer`/asset presence,\n`/up`, app/queue/scheduler image equality, and absence of source/vendor/build\nmounts. A deliberate source-mount or `latest` fixture returns nonzero.\nIf P0 shows Docker unavailable, record exact missing capability and leave\nruntime result unverified rather than substituting static grep as GREEN.",
+        "evidence_ref": "E10"
+      }
+    ]
+  },
+  "authority": {
+    "class": "routine",
+    "granted": true,
+    "granted_by": "phases/P2/P2.4.md:P2.4",
+    "auto_allowed": [
+      "write the item's declared Files",
+      "run the item's Validation",
+      "close the item with the two-commit topology"
+    ],
+    "stop_boundaries": [
+      "tag/push/release",
+      "fleet rollout",
+      "consumer repositories",
+      "FOREMAN outward parts"
+    ],
+    "loop_budget": {
+      "audit_rounds_max": 2,
+      "same_finding_max": 2
+    },
+    "observed_rounds": 0,
+    "audit_cap_remediation": false
+  },
+  "next": {
+    "form": "exec-items",
+    "carrier": "task:plan-run",
+    "context": "continue-root",
+    "origin": "approved-goal",
+    "changed_by": null
+  },
+  "route": {
+    "required": {
+      "model_class": "frontier",
+      "effort": "high"
+    },
+    "actual": {
+      "model_class": "frontier",
+      "effort": "high"
+    },
+    "capabilities": []
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P0-runtime-baseline.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E2",
+      "path": "findings/P0-runtime-baseline.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E3",
+      "path": "phases/P2/P2.1.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E4",
+      "path": "decisions/D4-own-packages.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E5",
+      "path": "docker/php/Dockerfile",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E6",
+      "path": "compose.prod.yaml",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E7",
+      "path": "composer.json",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E8",
+      "path": "package.json",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E9",
+      "path": "docker/Makefile",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E10",
+      "path": "`docker compose -f compose.prod.yaml config --quiet` — exit 0;\n`bash docker/tests/application-image-contract.sh` — exit 0 on an isolated\nproject, reporting image digest/revision, `composer`/asset presence,\n`/up`, app/queue/scheduler image equality, and absence of source/vendor/build\nmounts. A deliberate source-mount or `latest` fixture returns nonzero.\nIf P0 shows Docker unavailable, record exact missing capability and leave\nruntime result unverified rather than substituting static grep as GREEN.",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    }
+  ],
+  "portability": {
+    "tier": "committed-bundle",
+    "execution_inputs": [
+      {
+        "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P0-runtime-baseline.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P0-runtime-baseline.md",
+        "normalized": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P0-runtime-baseline.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P2/P2.1.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P2/P2.1.md",
+        "normalized": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P2/P2.1.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/decisions/D4-own-packages.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "plans/2026.09.23-№1-EDUFY-FOUNDATION/decisions/D4-own-packages.md",
+        "normalized": "plans/2026.09.23-№1-EDUFY-FOUNDATION/decisions/D4-own-packages.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/research.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "plans/2026.09.23-№1-EDUFY-FOUNDATION/research.md",
+        "normalized": "plans/2026.09.23-№1-EDUFY-FOUNDATION/research.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "findings/P0-runtime-baseline.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "findings/P0-runtime-baseline.md",
+        "normalized": "findings/P0-runtime-baseline.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "phases/P2/P2.1.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "phases/P2/P2.1.md",
+        "normalized": "phases/P2/P2.1.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "decisions/D4-own-packages.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "decisions/D4-own-packages.md",
+        "normalized": "decisions/D4-own-packages.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "docker/php/Dockerfile",
+        "kind": "committed",
+        "producer": null,
+        "original": "docker/php/Dockerfile",
+        "normalized": "docker/php/Dockerfile",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "compose.prod.yaml",
+        "kind": "committed",
+        "producer": null,
+        "original": "compose.prod.yaml",
+        "normalized": "compose.prod.yaml",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "composer.json",
+        "kind": "committed",
+        "producer": null,
+        "original": "composer.json",
+        "normalized": "composer.json",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "package.json",
+        "kind": "committed",
+        "producer": null,
+        "original": "package.json",
+        "normalized": "package.json",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "package-lock.json",
+        "kind": "committed",
+        "producer": null,
+        "original": "package-lock.json",
+        "normalized": "package-lock.json",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "docker/Makefile",
+        "kind": "committed",
+        "producer": null,
+        "original": "docker/Makefile",
+        "normalized": "docker/Makefile",
+        "path_kind": "internal",
+        "rejection": null
+      }
+    ],
+    "provenance_only": [],
+    "privacy": {
+      "minimized": true,
+      "excluded_classes": [
+        "chain-of-thought",
+        "raw-transcript-bodies",
+        "secrets",
+        "tool-payloads"
+      ]
+    },
+    "semantic_carrier": "task:plan-exec",
+    "provider_renderers": {
+      "claude": "/task:plan-exec 2026.09.23-№1-EDUFY-FOUNDATION P2.4",
+      "codex": "$ task:plan-exec 2026.09.23-№1-EDUFY-FOUNDATION P2.4"
+    }
+  },
+  "conflicts": [],
+  "slice": {
+    "subagent_keys": [
+      "goal",
+      "must",
+      "never",
+      "done",
+      "authority",
+      "next",
+      "route",
+      "version"
+    ],
+    "root_only_keys": [
+      "evidence",
+      "portability",
+      "conflicts"
+    ]
+  },
+  "cold_start": {
+    "plan_id": "2026.09.23-№1-EDUFY-FOUNDATION",
+    "item_id": "P2.4",
+    "reads": [
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9"
+    ],
+    "carrier": "task:plan-run"
+  }
+}
