@@ -179,6 +179,20 @@ Arch-тест F-55 (ниже) этим не затронут — он сверя
 > Contracts. Clubs не зависит от Timetable; Journal получает время и effective schedule
 > только через Timetable Contracts. Обратное Journal → Clubs ребро не вводится.
 
+> **P4.1 boundary baseline (2026-09-24).** Реестр остаётся источником module
+> names и допустимых `Contracts`-рёбер. `ModuleBoundaryGuardTest` дополнительно
+> фиксирует exact-symbol baseline существующих internal imports: новый internal
+> symbol или undeclared Contracts edge краснит тест, а не расширяет allowlist
+> автоматически. Осознанный обратный порт ровно один —
+> `Notifications → Contingent\Contracts\TransferNotifier`; он изолирован слоем
+> `TransferNotificationPort`. Исторический `Billing → SchoolOrg` сужен в
+> Deptrac с whole-module до exact `SchoolOrg\Domain\Models\School` через
+> `SchoolOrgSchoolModel`; удалить этот compatibility seam после появления
+> owner-контракта SchoolOrg. Владение таблицами по-прежнему определяется JSON,
+> поэтому `org_regions` принадлежит Government, dynamic write target остаётся
+> ошибкой, а FK из миграции владельца не даёт вызывающему модулю права писать в
+> чужую таблицу.
+
 ## 2. DAG зависимостей
 
 Топологический порядок (каждый модуль зависит только от стоящих ЛЕВЕЕ —

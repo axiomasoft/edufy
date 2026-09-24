@@ -74,6 +74,18 @@ it('keeps deptrac module edges aligned with the registry depends_on plus documen
     }
 });
 
+it('keeps the Billing to SchoolOrg compatibility edge narrowed to the exact School model', function (): void {
+    $deptrac = File::get(base_path('deptrac.yaml'));
+    expect(preg_match('/^    Billing: \[([^\]]+)\]$/m', $deptrac, $matches))->toBe(1);
+    $billingLayers = array_map('trim', explode(',', $matches[1]));
+
+    expect($deptrac)
+        ->toContain("name: SchoolOrgSchoolModel, collectors: [{ type: classLike, value: '^SchoolOrg\\\\Domain\\\\Models\\\\School$' }]")
+        ->and($deptrac)->toContain("must_not: [{ type: classLike, value: '^SchoolOrg\\\\Domain\\\\Models\\\\School$' }]")
+        ->and($billingLayers)->toContain('SchoolOrgSchoolModel')
+        ->and($billingLayers)->not->toContain('SchoolOrg');
+});
+
 it('does not leave composer PSR-4 module roots outside the registry', function (): void {
     $registryNamespaces = array_column(moduleRegistry()->modules(), 'namespace');
     $composer = json_decode(File::get(base_path('composer.json')), true, flags: JSON_THROW_ON_ERROR);

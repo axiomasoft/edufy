@@ -180,6 +180,28 @@ PHP);
         ->and($decision->error('Journal', TableTarget::dynamic())['identifier'] ?? null)->toBe('edufy.tableOwnership.dynamic');
 });
 
+it('rejects a fixture foreign write but permits an owner migration to add a foreign key', function (): void {
+    $foreign = writeTargets(ownershipFixture('table-ownership-foreign-write.php'));
+    $ownerFk = writeTargets(ownershipFixture('table-ownership-owner-fk.php'));
+    $decision = new OwnershipDecision(TableOwnershipResolver::forProjectMap());
+
+    expect($decision->error('Journal', $foreign['foreignWrite'][0])['identifier'] ?? null)
+        ->toBe('edufy.tableOwnership.foreign')
+        ->and($decision->error('Journal', $ownerFk['ownerForeignKey'][0]))
+        ->toBeNull();
+});
+
+function ownershipFixture(string $file): string
+{
+    $source = file_get_contents(__DIR__.'/../../Fixtures/Arch/'.$file);
+
+    if ($source === false) {
+        throw new RuntimeException("Cannot read fixture {$file}");
+    }
+
+    return $source;
+}
+
 /**
  * @return array<string, list<TableTarget>>
  */

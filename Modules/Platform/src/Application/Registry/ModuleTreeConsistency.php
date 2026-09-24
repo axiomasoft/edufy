@@ -24,6 +24,7 @@ final class ModuleTreeConsistency
         'PlatformSharedDomain',
         'PlatformLifecycle',
         'PlatformStateMachine',
+        'SchoolOrgSchoolModel',
     ];
 
     /**
@@ -63,7 +64,7 @@ final class ModuleTreeConsistency
         $extras = [];
 
         foreach ($psr4 as $namespace => $path) {
-            if (! str_starts_with($path, 'Modules/')) {
+            if (preg_match('#^Modules/[^/]+/src/$#', $path) !== 1) {
                 continue;
             }
 
