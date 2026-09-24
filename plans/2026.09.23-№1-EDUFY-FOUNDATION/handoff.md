@@ -24,7 +24,8 @@
 `a48cb022ca4b143f96dd04c1d24e4da9cef1f5673e1843a913220d405580cb94`.
 Проверены closure P2, передача P3.1 и 19 admissions/28 items.
 [Отчёт и пределы](findings/design-audit-2026-09-24-p2-closure.md).
-P3.1 не запускался. Аудит завершён; Next — рекомендация следующего действия.
+P3.1 завершён; аудит описывает дизайновые пределы, а runtime evidence записано
+отдельно в `findings/P3-pilot-evidence.md`.
 
 **P3.2 input:** [pilot evidence](findings/P3-pilot-evidence.md) передаёт
 commit visibility, relay retry, real consumer effect и concurrent-writer gaps.
