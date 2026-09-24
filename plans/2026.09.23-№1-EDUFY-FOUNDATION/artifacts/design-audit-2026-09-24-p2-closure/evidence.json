@@ -1,0 +1,1023 @@
+{
+  "schema": "edufy-design-audit-evidence/v1",
+  "date": "2026-09-24",
+  "verdict": "GREEN",
+  "snapshot": {
+    "fingerprint": "a48cb022ca4b143f96dd04c1d24e4da9cef1f5673e1843a913220d405580cb94",
+    "phases": [
+      "P0",
+      "P1",
+      "P2",
+      "P3",
+      "P4",
+      "P5",
+      "P6",
+      "P7"
+    ],
+    "items": 28
+  },
+  "root_route": {
+    "cwd": "/home/vostrikov/projects/edufy",
+    "effort": "high",
+    "invocation": "$ task:plan-audit 2026.09.23-№1-EDUFY-FOUNDATION design",
+    "model": "gpt-6-astra",
+    "model_class": "frontier",
+    "source": "provider-thread-state",
+    "source_version": "codex-turn-context-v1",
+    "thread_id": "01a0d28f-e886-7d32-b586-f42fc61e0070",
+    "ts": "2026-09-24T08:41:26Z"
+  },
+  "independent_review": {
+    "agent": "design_delta_review",
+    "configured_model": "gpt-5.6-sol",
+    "configured_effort": "xhigh",
+    "verdict": "GREEN",
+    "scope": "P2 closure and P3.1 normalization/handoff; no product writes"
+  },
+  "design_input_sha256": {
+    "plan.md": "f488c6d2f2dfa089d7ae6d8d3769e430cef9ad087b7d79211fd98a3ecd78d08d",
+    "roadmap.md": "410a32ac1fc981fb7e4c1458e349abef09a60e13017c2017962b4858412bb538",
+    "phases/P0/P0.1.md": "956a54856acb2b250f06b595d76d3e525e5fe110fd35742008f8bf11421a660f",
+    "phases/P0/P0.2.md": "54497533b61842a80adb4b8b779c674f4e08a40384d6f09cccf53e7d09b7524a",
+    "phases/P0/P0.3.md": "f44780bd797f640326f8a4ba2980c0898ba8e2ffb1820f77ac5f4c09e94b6236",
+    "phases/P0/P0.md": "e34fdaa783b8e64eb4f6162e2d93d6ab89887519ae2c8bd44ede6212c8ab3051",
+    "phases/P1/P1.1.md": "bbeeab9ea651e1564558768229bf7e6db5e67edc27519fe420c574d4ab2ad69c",
+    "phases/P1/P1.2.md": "56b1f36aa10c24ab1e62b922d59fc32d007edf939f7807638d3bbf06f50d624a",
+    "phases/P1/P1.3.md": "4f9b4035403d4c36ed4f819f29bd5f5abdc086f432cff68bd906d1ecc2769536",
+    "phases/P1/P1.md": "cf5a07acf99c10f4ea95c0f1321b198819a84fa07acc5d929c74c395255e86c2",
+    "phases/P2/P2.1.md": "ecf823e1cbc1130cf46b506916881448793d7a192afe5e08876f11d838a0fa99",
+    "phases/P2/P2.2.md": "507eab7d59f4d622487fc183219ba9cdce9a5520af971f3a308644858022affd",
+    "phases/P2/P2.3.md": "0be5681ce9a2aea0a1c16357020c0948189974f509d3fb62f2419c3cd8f474bb",
+    "phases/P2/P2.4.md": "38d840bf4d1c939b63ee5cb0e44b7014b2d5ea402f69f487228b1f074e14c851",
+    "phases/P2/P2.md": "c0a3fb1ec0639ae102a38e0363b9ddceff97bfd0a576d93e83f76ebf0ada2a01",
+    "phases/P3/P3.1.md": "a515e0c1f071829070c2895d9731997f2b291e402a77aac20edbb3c3dd418ef3",
+    "phases/P3/P3.2.md": "f27c0c2c8e80773017b52dfd98df8c96fdd66bca7df54430ef5c1b826d8a7851",
+    "phases/P3/P3.3.md": "dd60b1fe0e32229f79855cc268855bc390a84cea1511277148d40505f526a3d0",
+    "phases/P3/P3.md": "4164d634a00c11cc7afe4d21289587269e41d30f372b48954d0c19c5d743fe63",
+    "phases/P4/P4.1.md": "66d5b35f98c6e8b32b55ddd92efb333187f6e122ef90f44286f4b28ec6a63925",
+    "phases/P4/P4.2.md": "8a81c689f17257cc63d7ad3b7c0291337824ff5d99ed94ca2dcb02b5e8bc787e",
+    "phases/P4/P4.3.md": "34c8b51f9b85e773b318437392c525036d7a5b7b83b8c69e1d16c07820a90d92",
+    "phases/P4/P4.md": "0541375ce5521a6a5b6f76575a65fd7bb7cd78e5ee745bd0c71b37dcc63b42e8",
+    "phases/P5/P5.1.md": "7b73a4fc6b8cacd9d2fdaff192f8a5f11d45f290359b2f120ce89ea5509346e4",
+    "phases/P5/P5.2.md": "acc0441b779beb818cef6f8965cac44de9f51ed88faea3ac5a57823e06292a9e",
+    "phases/P5/P5.3.md": "025a90d269b6e34572739c12b8fefa81db5af116259792325e31052def734e16",
+    "phases/P5/P5.4.md": "79d717f77dd9a0a52315a8f6cabb511af17af7136ffc73410ab5b2f7cbe811e9",
+    "phases/P5/P5.5.md": "7ac99f80831c90749b4463502cbbe9ce13ede09eb6f4619e8338626202d243cd",
+    "phases/P5/P5.md": "dda846031a168df86d585dd99a7132cbb161f24b9d60c457b23da1ecea5a25d0",
+    "phases/P6/P6.1.md": "42bfdcd1e4f7f8a24e0f4c43bd01fb7667f6bc8eaf8f667a3a6f2a3bfaa48881",
+    "phases/P6/P6.2.md": "300baade07f82260fc7b605808e0beec5b752f8df1cc45c9536b119da1c0579e",
+    "phases/P6/P6.3.md": "9f98cf998009e685b28a9a886a066449e836f7f9c5fc610e7035ec80c5315edb",
+    "phases/P6/P6.4.md": "df7fee4d986be399a8df7f2347527db4a36f6cfa7a7812ad1b2670f6810b183e",
+    "phases/P6/P6.md": "ca25eca4762ddd47aab92c25325edeb4d9b9a03c253ea87e4873051a59f0c069",
+    "phases/P7/P7.1.md": "031ca15bc9ff343bc9e81c15a584aae1faeea5d9f5fff37fb4726d78cfb9d9b7",
+    "phases/P7/P7.2.md": "5892b9f060fb11b05d1135f72d4b06a4004405ad7b58f1e5db2494f850c7dba8",
+    "phases/P7/P7.3.md": "74d2e07bd2359ebe51f57a02a783fed95f0d7b46cdf9e9578bbd4d8f57b7c93a",
+    "phases/P7/P7.md": "fe80f156724ee57df336aa648b44efef0048caf69447c47213d7a89b6a4317a8"
+  },
+  "routing": {
+    "items": {
+      "P0.1": {
+        "item_id": "P0.1",
+        "batch": "B0-BASELINE",
+        "batch_key": "B0-BASELINE",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "light",
+        "line": 73,
+        "recommended": true
+      },
+      "P0.2": {
+        "item_id": "P0.2",
+        "batch": "B0-BASELINE",
+        "batch_key": "B0-BASELINE",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "light",
+        "line": 73,
+        "recommended": true
+      },
+      "P0.3": {
+        "item_id": "P0.3",
+        "batch": "B0-BASELINE",
+        "batch_key": "B0-BASELINE",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "light",
+        "line": 73,
+        "recommended": true
+      },
+      "P1.1": {
+        "item_id": "P1.1",
+        "batch": "B1-CONTRACTS",
+        "batch_key": "B1-CONTRACTS",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 74,
+        "recommended": true
+      },
+      "P1.2": {
+        "item_id": "P1.2",
+        "batch": "B1-CONTRACTS",
+        "batch_key": "B1-CONTRACTS",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 74,
+        "recommended": true
+      },
+      "P1.3": {
+        "item_id": "P1.3",
+        "batch": "B1-CONTRACTS",
+        "batch_key": "B1-CONTRACTS",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 74,
+        "recommended": true
+      },
+      "P2.1": {
+        "item_id": "P2.1",
+        "batch": "B2-SAFETY",
+        "batch_key": "B2-SAFETY",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 75,
+        "recommended": true
+      },
+      "P2.2": {
+        "item_id": "P2.2",
+        "batch": "B2-SAFETY",
+        "batch_key": "B2-SAFETY",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 75,
+        "recommended": true
+      },
+      "P2.3": {
+        "item_id": "P2.3",
+        "batch": "solo",
+        "batch_key": "solo:P2.3",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "light",
+        "line": 76,
+        "recommended": true
+      },
+      "P2.4": {
+        "item_id": "P2.4",
+        "batch": "solo",
+        "batch_key": "solo:P2.4",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "light",
+        "line": 77,
+        "recommended": true
+      },
+      "P3.1": {
+        "item_id": "P3.1",
+        "batch": "solo",
+        "batch_key": "solo:P3.1",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "light",
+        "line": 78,
+        "recommended": true
+      },
+      "P3.2": {
+        "item_id": "P3.2",
+        "batch": "solo",
+        "batch_key": "solo:P3.2",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 79,
+        "recommended": true
+      },
+      "P3.3": {
+        "item_id": "P3.3",
+        "batch": "solo",
+        "batch_key": "solo:P3.3",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "light",
+        "line": 80,
+        "recommended": true
+      },
+      "P4.1": {
+        "item_id": "P4.1",
+        "batch": "B4-BOUNDARIES",
+        "batch_key": "B4-BOUNDARIES",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 81,
+        "recommended": true
+      },
+      "P4.2": {
+        "item_id": "P4.2",
+        "batch": "B4-BOUNDARIES",
+        "batch_key": "B4-BOUNDARIES",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 81,
+        "recommended": true
+      },
+      "P4.3": {
+        "item_id": "P4.3",
+        "batch": "solo",
+        "batch_key": "solo:P4.3",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "light",
+        "line": 82,
+        "recommended": true
+      },
+      "P5.1": {
+        "item_id": "P5.1",
+        "batch": "solo",
+        "batch_key": "solo:P5.1",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 83,
+        "recommended": true
+      },
+      "P5.2": {
+        "item_id": "P5.2",
+        "batch": "solo",
+        "batch_key": "solo:P5.2",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "light",
+        "line": 84,
+        "recommended": true
+      },
+      "P5.3": {
+        "item_id": "P5.3",
+        "batch": "solo",
+        "batch_key": "solo:P5.3",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 85,
+        "recommended": true
+      },
+      "P5.4": {
+        "item_id": "P5.4",
+        "batch": "solo",
+        "batch_key": "solo:P5.4",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 86,
+        "recommended": true
+      },
+      "P5.5": {
+        "item_id": "P5.5",
+        "batch": "solo",
+        "batch_key": "solo:P5.5",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 87,
+        "recommended": true
+      },
+      "P6.1": {
+        "item_id": "P6.1",
+        "batch": "B6-CORE",
+        "batch_key": "B6-CORE",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 88,
+        "recommended": true
+      },
+      "P6.2": {
+        "item_id": "P6.2",
+        "batch": "B6-CORE",
+        "batch_key": "B6-CORE",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 88,
+        "recommended": true
+      },
+      "P6.3": {
+        "item_id": "P6.3",
+        "batch": "B6-DELIVERY",
+        "batch_key": "B6-DELIVERY",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 89,
+        "recommended": true
+      },
+      "P6.4": {
+        "item_id": "P6.4",
+        "batch": "B6-DELIVERY",
+        "batch_key": "B6-DELIVERY",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 89,
+        "recommended": true
+      },
+      "P7.1": {
+        "item_id": "P7.1",
+        "batch": "solo",
+        "batch_key": "solo:P7.1",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "light",
+        "line": 90,
+        "recommended": true
+      },
+      "P7.2": {
+        "item_id": "P7.2",
+        "batch": "B7-RELEASE",
+        "batch_key": "B7-RELEASE",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 91,
+        "recommended": true
+      },
+      "P7.3": {
+        "item_id": "P7.3",
+        "batch": "B7-RELEASE",
+        "batch_key": "B7-RELEASE",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 91,
+        "recommended": true
+      }
+    },
+    "batches": {
+      "B0-BASELINE": {
+        "batch_id": "B0-BASELINE",
+        "items": [
+          "P0.1",
+          "P0.2",
+          "P0.3"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "light",
+        "routing_digest": "f488c6d2f2dfa089d7ae6d8d3769e430cef9ad087b7d79211fd98a3ecd78d08d",
+        "spec_digest": "50688773549237087781af4cbda6c4a0b97d4ea8ab53d3d4510ec9de6d2f13ab",
+        "handoff_digest": "27623d72c102f3e1eb651d95e331e1a2ca042e809d2c7c84bab5dc09b4fff6b6",
+        "recommended": true
+      },
+      "B1-CONTRACTS": {
+        "batch_id": "B1-CONTRACTS",
+        "items": [
+          "P1.1",
+          "P1.2",
+          "P1.3"
+        ],
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "full",
+        "routing_digest": "f488c6d2f2dfa089d7ae6d8d3769e430cef9ad087b7d79211fd98a3ecd78d08d",
+        "spec_digest": "3941328b95b098c65fc39597c3754ccf06d7075c640418da117b7853aaf7c51e",
+        "handoff_digest": "27623d72c102f3e1eb651d95e331e1a2ca042e809d2c7c84bab5dc09b4fff6b6",
+        "recommended": true
+      },
+      "B2-SAFETY": {
+        "batch_id": "B2-SAFETY",
+        "items": [
+          "P2.1",
+          "P2.2"
+        ],
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "full",
+        "routing_digest": "f488c6d2f2dfa089d7ae6d8d3769e430cef9ad087b7d79211fd98a3ecd78d08d",
+        "spec_digest": "db6d252b0dbf44a78d24bc17702ae649a484e14e5c12be9a1964f3f5eb3fe5e0",
+        "handoff_digest": "27623d72c102f3e1eb651d95e331e1a2ca042e809d2c7c84bab5dc09b4fff6b6",
+        "recommended": true
+      },
+      "solo:P2.3": {
+        "batch_id": "solo",
+        "items": [
+          "P2.3"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "light",
+        "routing_digest": "f488c6d2f2dfa089d7ae6d8d3769e430cef9ad087b7d79211fd98a3ecd78d08d",
+        "spec_digest": "0be5681ce9a2aea0a1c16357020c0948189974f509d3fb62f2419c3cd8f474bb",
+        "handoff_digest": "27623d72c102f3e1eb651d95e331e1a2ca042e809d2c7c84bab5dc09b4fff6b6",
+        "recommended": true
+      },
+      "solo:P2.4": {
+        "batch_id": "solo",
+        "items": [
+          "P2.4"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "light",
+        "routing_digest": "f488c6d2f2dfa089d7ae6d8d3769e430cef9ad087b7d79211fd98a3ecd78d08d",
+        "spec_digest": "38d840bf4d1c939b63ee5cb0e44b7014b2d5ea402f69f487228b1f074e14c851",
+        "handoff_digest": "27623d72c102f3e1eb651d95e331e1a2ca042e809d2c7c84bab5dc09b4fff6b6",
+        "recommended": true
+      },
+      "solo:P3.1": {
+        "batch_id": "solo",
+        "items": [
+          "P3.1"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "light",
+        "routing_digest": "f488c6d2f2dfa089d7ae6d8d3769e430cef9ad087b7d79211fd98a3ecd78d08d",
+        "spec_digest": "a515e0c1f071829070c2895d9731997f2b291e402a77aac20edbb3c3dd418ef3",
+        "handoff_digest": "27623d72c102f3e1eb651d95e331e1a2ca042e809d2c7c84bab5dc09b4fff6b6",
+        "recommended": true
+      },
+      "solo:P3.2": {
+        "batch_id": "solo",
+        "items": [
+          "P3.2"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "full",
+        "routing_digest": "f488c6d2f2dfa089d7ae6d8d3769e430cef9ad087b7d79211fd98a3ecd78d08d",
+        "spec_digest": "f27c0c2c8e80773017b52dfd98df8c96fdd66bca7df54430ef5c1b826d8a7851",
+        "handoff_digest": "27623d72c102f3e1eb651d95e331e1a2ca042e809d2c7c84bab5dc09b4fff6b6",
+        "recommended": true
+      },
+      "solo:P3.3": {
+        "batch_id": "solo",
+        "items": [
+          "P3.3"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "light",
+        "routing_digest": "f488c6d2f2dfa089d7ae6d8d3769e430cef9ad087b7d79211fd98a3ecd78d08d",
+        "spec_digest": "dd60b1fe0e32229f79855cc268855bc390a84cea1511277148d40505f526a3d0",
+        "handoff_digest": "27623d72c102f3e1eb651d95e331e1a2ca042e809d2c7c84bab5dc09b4fff6b6",
+        "recommended": true
+      },
+      "B4-BOUNDARIES": {
+        "batch_id": "B4-BOUNDARIES",
+        "items": [
+          "P4.1",
+          "P4.2"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "full",
+        "routing_digest": "f488c6d2f2dfa089d7ae6d8d3769e430cef9ad087b7d79211fd98a3ecd78d08d",
+        "spec_digest": "89d73ea526dc09efb487cdc2921f125ca89a560aeb4ca20c66ac90e04c60f828",
+        "handoff_digest": "27623d72c102f3e1eb651d95e331e1a2ca042e809d2c7c84bab5dc09b4fff6b6",
+        "recommended": true
+      },
+      "solo:P4.3": {
+        "batch_id": "solo",
+        "items": [
+          "P4.3"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "light",
+        "routing_digest": "f488c6d2f2dfa089d7ae6d8d3769e430cef9ad087b7d79211fd98a3ecd78d08d",
+        "spec_digest": "34c8b51f9b85e773b318437392c525036d7a5b7b83b8c69e1d16c07820a90d92",
+        "handoff_digest": "27623d72c102f3e1eb651d95e331e1a2ca042e809d2c7c84bab5dc09b4fff6b6",
+        "recommended": true
+      },
+      "solo:P5.1": {
+        "batch_id": "solo",
+        "items": [
+          "P5.1"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "full",
+        "routing_digest": "f488c6d2f2dfa089d7ae6d8d3769e430cef9ad087b7d79211fd98a3ecd78d08d",
+        "spec_digest": "7b73a4fc6b8cacd9d2fdaff192f8a5f11d45f290359b2f120ce89ea5509346e4",
+        "handoff_digest": "27623d72c102f3e1eb651d95e331e1a2ca042e809d2c7c84bab5dc09b4fff6b6",
+        "recommended": true
+      },
+      "solo:P5.2": {
+        "batch_id": "solo",
+        "items": [
+          "P5.2"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "light",
+        "routing_digest": "f488c6d2f2dfa089d7ae6d8d3769e430cef9ad087b7d79211fd98a3ecd78d08d",
+        "spec_digest": "acc0441b779beb818cef6f8965cac44de9f51ed88faea3ac5a57823e06292a9e",
+        "handoff_digest": "27623d72c102f3e1eb651d95e331e1a2ca042e809d2c7c84bab5dc09b4fff6b6",
+        "recommended": true
+      },
+      "solo:P5.3": {
+        "batch_id": "solo",
+        "items": [
+          "P5.3"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "full",
+        "routing_digest": "f488c6d2f2dfa089d7ae6d8d3769e430cef9ad087b7d79211fd98a3ecd78d08d",
+        "spec_digest": "025a90d269b6e34572739c12b8fefa81db5af116259792325e31052def734e16",
+        "handoff_digest": "27623d72c102f3e1eb651d95e331e1a2ca042e809d2c7c84bab5dc09b4fff6b6",
+        "recommended": true
+      },
+      "solo:P5.4": {
+        "batch_id": "solo",
+        "items": [
+          "P5.4"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "full",
+        "routing_digest": "f488c6d2f2dfa089d7ae6d8d3769e430cef9ad087b7d79211fd98a3ecd78d08d",
+        "spec_digest": "79d717f77dd9a0a52315a8f6cabb511af17af7136ffc73410ab5b2f7cbe811e9",
+        "handoff_digest": "27623d72c102f3e1eb651d95e331e1a2ca042e809d2c7c84bab5dc09b4fff6b6",
+        "recommended": true
+      },
+      "solo:P5.5": {
+        "batch_id": "solo",
+        "items": [
+          "P5.5"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "full",
+        "routing_digest": "f488c6d2f2dfa089d7ae6d8d3769e430cef9ad087b7d79211fd98a3ecd78d08d",
+        "spec_digest": "7ac99f80831c90749b4463502cbbe9ce13ede09eb6f4619e8338626202d243cd",
+        "handoff_digest": "27623d72c102f3e1eb651d95e331e1a2ca042e809d2c7c84bab5dc09b4fff6b6",
+        "recommended": true
+      },
+      "B6-CORE": {
+        "batch_id": "B6-CORE",
+        "items": [
+          "P6.1",
+          "P6.2"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "full",
+        "routing_digest": "f488c6d2f2dfa089d7ae6d8d3769e430cef9ad087b7d79211fd98a3ecd78d08d",
+        "spec_digest": "a01683a156f2f346a252be01eb2f7a6cd12dac627a18320483c3a7ae9c62979a",
+        "handoff_digest": "27623d72c102f3e1eb651d95e331e1a2ca042e809d2c7c84bab5dc09b4fff6b6",
+        "recommended": true
+      },
+      "B6-DELIVERY": {
+        "batch_id": "B6-DELIVERY",
+        "items": [
+          "P6.3",
+          "P6.4"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "full",
+        "routing_digest": "f488c6d2f2dfa089d7ae6d8d3769e430cef9ad087b7d79211fd98a3ecd78d08d",
+        "spec_digest": "38ff58cd26f8cd634b737b59a714f33eb5a21e781a3111312510150664bf2b2f",
+        "handoff_digest": "27623d72c102f3e1eb651d95e331e1a2ca042e809d2c7c84bab5dc09b4fff6b6",
+        "recommended": true
+      },
+      "solo:P7.1": {
+        "batch_id": "solo",
+        "items": [
+          "P7.1"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "light",
+        "routing_digest": "f488c6d2f2dfa089d7ae6d8d3769e430cef9ad087b7d79211fd98a3ecd78d08d",
+        "spec_digest": "031ca15bc9ff343bc9e81c15a584aae1faeea5d9f5fff37fb4726d78cfb9d9b7",
+        "handoff_digest": "27623d72c102f3e1eb651d95e331e1a2ca042e809d2c7c84bab5dc09b4fff6b6",
+        "recommended": true
+      },
+      "B7-RELEASE": {
+        "batch_id": "B7-RELEASE",
+        "items": [
+          "P7.2",
+          "P7.3"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "full",
+        "routing_digest": "f488c6d2f2dfa089d7ae6d8d3769e430cef9ad087b7d79211fd98a3ecd78d08d",
+        "spec_digest": "25f15c5131824a719c110859baa578da8cdb2bc5bb57a79b05076258449abfa2",
+        "handoff_digest": "27623d72c102f3e1eb651d95e331e1a2ca042e809d2c7c84bab5dc09b4fff6b6",
+        "recommended": true
+      }
+    },
+    "routing_digest": "b1fe57696b8a41260cf201041e80480d43a3c75142921a80e62d2b99c82b5ac4"
+  },
+  "producer_edges": {
+    "P0.1": [],
+    "P0.2": [
+      "P0.1"
+    ],
+    "P0.3": [
+      "P0.1",
+      "P0.2"
+    ],
+    "P1.1": [
+      "P0.3"
+    ],
+    "P1.2": [
+      "P0.1",
+      "P0.3",
+      "P1.1"
+    ],
+    "P1.3": [
+      "P0.1",
+      "P0.2",
+      "P1.1",
+      "P1.2"
+    ],
+    "P2.1": [
+      "P0.2",
+      "P0.3"
+    ],
+    "P2.2": [
+      "P0.3",
+      "P1.1",
+      "P2.1"
+    ],
+    "P2.3": [
+      "P0.1",
+      "P1.2",
+      "P2.2"
+    ],
+    "P2.4": [
+      "P0.2",
+      "P2.1"
+    ],
+    "P3.1": [
+      "P0.1",
+      "P1.2",
+      "P1.3",
+      "P2.3"
+    ],
+    "P3.2": [
+      "P1.2",
+      "P2.1",
+      "P3.1"
+    ],
+    "P3.3": [
+      "P0.1",
+      "P0.2",
+      "P2.1",
+      "P3.1",
+      "P3.2"
+    ],
+    "P4.1": [
+      "P3.2",
+      "P3.3"
+    ],
+    "P4.2": [
+      "P1.2",
+      "P3.2",
+      "P3.3",
+      "P4.1"
+    ],
+    "P4.3": [
+      "P0.1",
+      "P3.3",
+      "P4.1",
+      "P4.2"
+    ],
+    "P5.1": [
+      "P1.1",
+      "P1.2",
+      "P1.3",
+      "P3.1",
+      "P3.2",
+      "P4.1",
+      "P4.3"
+    ],
+    "P5.2": [
+      "P3.1",
+      "P3.3",
+      "P4.1",
+      "P4.3",
+      "P5.1"
+    ],
+    "P5.3": [
+      "P3.2",
+      "P4.2",
+      "P4.3",
+      "P5.1",
+      "P5.2"
+    ],
+    "P5.4": [
+      "P3.2",
+      "P4.1",
+      "P4.3",
+      "P5.1",
+      "P5.2",
+      "P5.3"
+    ],
+    "P5.5": [
+      "P1.1",
+      "P4.3",
+      "P5.1",
+      "P5.2",
+      "P5.3",
+      "P5.4"
+    ],
+    "P6.1": [
+      "P2.1",
+      "P3.2",
+      "P4.3"
+    ],
+    "P6.2": [
+      "P1.3",
+      "P4.2",
+      "P5.1",
+      "P5.3",
+      "P5.4",
+      "P5.5",
+      "P6.1"
+    ],
+    "P6.3": [
+      "P4.2",
+      "P5.3",
+      "P6.1",
+      "P6.2"
+    ],
+    "P6.4": [
+      "P1.1",
+      "P5.5",
+      "P6.1",
+      "P6.2",
+      "P6.3"
+    ],
+    "P7.1": [
+      "P0.3",
+      "P3.3",
+      "P4.3",
+      "P5.5",
+      "P6.4"
+    ],
+    "P7.2": [
+      "P0.2",
+      "P2.4",
+      "P7.1"
+    ],
+    "P7.3": [
+      "P2.2",
+      "P5.5",
+      "P6.4",
+      "P7.1",
+      "P7.2"
+    ]
+  },
+  "checks": {
+    "plan_lint_all": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "conflicts": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "execution_sheet": {
+      "rows": 19,
+      "complete": true
+    },
+    "supporting_artifacts": {
+      "complete": true
+    },
+    "views_fresh": {
+      "status": 1,
+      "decisions": 4,
+      "states": 28,
+      "frontier_bundle": 1,
+      "P2_closure": 1
+    },
+    "next_contract": {
+      "item": "P3.1",
+      "compiled": true,
+      "conflicts": []
+    },
+    "P2.4_terminal_contract_matches": [
+      "Scope Included",
+      "Validation",
+      "Deliverables"
+    ]
+  },
+  "limitations": [
+    "FSM-02 sections 2-8 compile to selected section 2; read required range from full source before P3.1.",
+    "No previous authored Git snapshot: exact historical changed-file set unproven.",
+    "No application/runtime tests or phase audit were performed."
+  ],
+  "finalization": {
+    "status": "verified",
+    "design_gate": {
+      "allowed": true,
+      "code": "PLAN_DESIGN_AUDIT_GREEN",
+      "fingerprint": "a48cb022ca4b143f96dd04c1d24e4da9cef1f5673e1843a913220d405580cb94",
+      "phases": [
+        "P0",
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7"
+      ],
+      "items": 28
+    },
+    "product_files_checked": 2904,
+    "product_files_changed": [],
+    "product_files_added": [],
+    "receipt": ".plan-cache/audit-receipt.json",
+    "receipt_verified": true,
+    "next_exact": "run-items: task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P3.1",
+    "final_lint": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "post_journal_views_fresh": {
+      "status": 1,
+      "states": 28,
+      "frontier_bundle": 1
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "adapter_attestation": null,
+  "commit_sha": "10a583ad031350915fc34917ea08fc52fd010aba",
+  "continuity": {
+    "evidence": [
+      "persisted-context:continue-root"
+    ],
+    "outcome": "continue-root",
+    "reason": "compatible-active-work",
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "digests": {
+    "closure": null,
+    "handoff": "sha256:bb76a973d67467c5e15c532d5aa7691ff8cea2ee90a5d4f2bf7e6e40bf0d4899",
+    "plan": "sha256:f488c6d2f2dfa089d7ae6d8d3769e430cef9ad087b7d79211fd98a3ecd78d08d",
+    "state": null
+  },
+  "journal": null,
+  "next_exact": "run-items: task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P3.1",
+  "plan_id": "2026.09.23-№1-EDUFY-FOUNDATION",
+  "rationale": {
+    "open_risks": null,
+    "remaining": "P3–P7. P3 получает P2.1 isolation и P2.3 TransferWorld;"
+  },
+  "recommendation": "**Next:** run-items: task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P3.1\n\n| Параметр | Значение |\n|:--|:--|\n| Batch | solo |\n| Model | frontier |\n| Thinking | high |\n| Review | light |\n| Context | continue-root |\n| Суть | P3.1 — пилот матрицы зачисления и перевода |\n\n```text\n$ task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P3.1\n```",
+  "route": {
+    "batch": "solo",
+    "command": null,
+    "context": "continue-root",
+    "model": "frontier",
+    "thinking": "high"
+  },
+  "schema_version": "handoff-recommendation-receipt/v1",
+  "status": "handoff-persisted",
+  "subject": "design"
+}
