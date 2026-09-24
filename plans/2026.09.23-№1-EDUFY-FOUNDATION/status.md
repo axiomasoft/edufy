@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-24
-inputs_sha256: 5c9e91c0c2b8822519e2c1eec3cd9d3c86e52e314b143459d06690a73d954bd3
+inputs_sha256: 2e37b8897cf6c43c239ab5312bbd4f0d9d5e4b74cee3f389f2d219901b0f1b42
 generated_by: task plan-views status
 -->
 
@@ -26,7 +26,7 @@ generated_by: task plan-views status
 | P0 | Фактическая основа | 3/3 | 🟢 Done |
 | P1 | Доменный язык и карта процессов | 3/3 | 🟢 Done |
 | P2 | Воспроизводимая среда и данные | 4/4 | 🟢 Done |
-| P3 | Эталон проверок и модульный запуск | 1/3 | 🟡 In progress |
+| P3 | Эталон проверок и модульный запуск | 2/3 | 🟡 In progress |
 | P4 | Независимость модулей | 0/3 | ⬜ Not started |
 | P5 | Покрытие процессов ТЗ | 0/5 | ⬜ Not started |
 | P6 | Сбои, конкуренция и восстановление | 0/4 | ⬜ Not started |
@@ -62,7 +62,7 @@ generated_by: task plan-views status
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
 | P3.1 | Пилот матрицы зачисления и перевода | 🟢 Done | 2026-09-24 |
-| P3.2 | Commit, доставка и гонка | ⬜ Not started | — |
+| P3.2 | Commit, доставка и гонка | 🟢 Done | 2026-09-24 |
 | P3.3 | Модульный запуск и измерение | ⬜ Not started | — |
 
 ## Phase P4
@@ -182,6 +182,15 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-24 | gpt-5.6-sol/high | plan-run · local-repair · Enrollment validation carrier: 25 tests GREEN, concurrency worker rejected run-scoped DB because it hard-coded edufy_test. Bounded P2.1 test-topology repair will reuse TestResourceGuard, then rerun the exact carrier. |
 | 2026-09-24 | gpt-5.6-sol/high | plan-run · local-repair · Exact enrollment carrier rerun GREEN: 26 passed, 123 assertions. EnrollmentWorker now derives the run-scoped database and storage through TestResourceGuard instead of hard-coded edufy_test. |
 | 2026-09-24 | gpt-5.6-sol/high | plan-run · closed-green · P3.1 GREEN: 16-case enrollment/transfer pilot; transfer 22/115 and enrollment 26/123 green; five new IDs pass separately; bounded run-scoped worker repair closed. Item commit e601ef1. write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-24 | gpt-5.6-sol/high | plan-run · no-op · write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-24 | gpt-5.6-sol/high | plan-design · no-op · P3.2 Required Reads normalized to addressable repository paths and terminal P2 closure; scope, validation, deliverables and route unchanged; baseline lint adds 0 errors. |
+| 2026-09-24 | gpt-5.6-sol/high | plan-audit · audit-green · Bounded same-session owner override for P3.2 path and closed-phase reference repair; prior independent full audit retained. See findings/design-audit-2026-09-24-b2-owner-override.md; not a new independent full audit. |
+| 2026-09-24 | gpt-5.6-sol/high | plan-design · no-op · P3.2 Files delimiters normalized after evidence-graph admission; path set, annotations, scope, validation, deliverables and route unchanged; baseline lint adds 0 errors. |
+| 2026-09-24 | gpt-5.6-sol/high | plan-audit · audit-green · Bounded same-session owner override for P3.2 Files delimiter repair; prior independent full audit retained. See findings/design-audit-2026-09-24-b2-owner-override.md; not a new independent full audit. |
+| 2026-09-24 | gpt-5.6-sol/high | plan-run · in-progress · — |
+| 2026-09-24 | gpt-5.6-sol/high | plan-run · local-repair · Boundary validation exposed TenantSqlGuard rejecting JSON-path predicates in proof queries. The bounded test-only repair replaces those predicates with scoped Eloquent reads and in-memory payload matching. |
+| 2026-09-24 | gpt-5.6-sol/high | plan-run · local-repair · Exact boundary carrier and fresh reverse-order rerun are GREEN: 3 tests, 35 assertions each; scoped reads preserve TenantSqlGuard invariants. |
+| 2026-09-24 | gpt-5.6-sol/high | plan-run · closed-green · P3.2 GREEN: commit visibility, rollback, real relay consumer delivery, duplicate suppression and concurrent writer race proved. Item commit bf72ca1. write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-24 | gpt-5.6-sol/high | plan-run · no-op · write-site: pre_mutation: allow · pre_final: allow |
 
 ## Owner Gates
