@@ -7,16 +7,23 @@ use Contingent\Contracts\EnrollmentService;
 use Identity\Contracts\SchoolContextResolver;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\TestResourceGuard;
 
-if (getenv('APP_ENV') !== 'testing' || getenv('DB_DATABASE') !== 'edufy_test' || getenv('FILESYSTEM_DISK') !== 'testing') {
+require_once __DIR__.'/TestResourceGuard.php';
+
+TestResourceGuard::configure();
+$expectedDatabase = TestResourceGuard::databaseName();
+
+if (getenv('APP_ENV') !== 'testing' || getenv('DB_DATABASE') !== $expectedDatabase || getenv('FILESYSTEM_DISK') !== 'testing') {
     throw new LogicException('Unsafe enrollment worker process environment');
 }
 require __DIR__.'/../../vendor/autoload.php';
 $app = require __DIR__.'/../../bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
+TestResourceGuard::assertSafe($app);
 $input = json_decode(file_get_contents($argv[1]), true, flags: JSON_THROW_ON_ERROR);
 $role = $argv[2];
-if ($app->environment() !== 'testing' || DB::selectOne('select current_database() as name')->name !== 'edufy_test' || config('filesystems.default') !== 'testing') {
+if ($app->environment() !== 'testing' || DB::selectOne('select current_database() as name')->name !== $expectedDatabase || config('filesystems.default') !== 'testing') {
     throw new LogicException('Unsafe enrollment worker environment');
 }
 DB::select("select set_config('application_name', ?, false)", ['edufy-enroll-p25-'.$role]);
