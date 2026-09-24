@@ -4,23 +4,21 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Foundation\Application;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Notifications\Application\Digest\DigestJob;
 use Notifications\Contracts\NotificationBus;
 use Notifications\Contracts\NotificationCategory;
 use Notifications\Contracts\NotificationData;
+use Tests\Support\TestResourceGuard;
 
 $root = dirname(__DIR__, 4);
 require $root.'/tests/bootstrap.php';
+/** @var Application $app */
 $app = require $root.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
-$database = DB::selectOne('SELECT current_database() AS name')->name;
-$storage = realpath(config('filesystems.disks.testing.root'));
-if ($database !== 'edufy_test' || ! $app->environment('testing') || is_file($root.'/bootstrap/cache/config.php')
-    || config('filesystems.default') !== 'testing' || $storage !== realpath(storage_path('framework/testing'))) {
-    throw new LogicException('Digest worker требует edufy_test/testing и отдельный testing storage.');
-}
+TestResourceGuard::assertSafe($app);
 $fixture = json_decode(file_get_contents($argv[1]), true, flags: JSON_THROW_ON_ERROR);
 $role = $argv[2];
 DB::statement("SET application_name = 'edufy-digest-{$role}'");
