@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-24
-inputs_sha256: 2e37b8897cf6c43c239ab5312bbd4f0d9d5e4b74cee3f389f2d219901b0f1b42
+inputs_sha256: 0c1ee26373845c25284bc75232091fc048c197e19ae63613893da54ecb8f5455
 generated_by: task plan-views status
 -->
 
@@ -26,8 +26,8 @@ generated_by: task plan-views status
 | P0 | Фактическая основа | 3/3 | 🟢 Done |
 | P1 | Доменный язык и карта процессов | 3/3 | 🟢 Done |
 | P2 | Воспроизводимая среда и данные | 4/4 | 🟢 Done |
-| P3 | Эталон проверок и модульный запуск | 2/3 | 🟡 In progress |
-| P4 | Независимость модулей | 0/3 | ⬜ Not started |
+| P3 | Эталон проверок и модульный запуск | 3/3 | 🟢 Done |
+| P4 | Независимость модулей | 2/3 | 🟡 In progress |
 | P5 | Покрытие процессов ТЗ | 0/5 | ⬜ Not started |
 | P6 | Сбои, конкуренция и восстановление | 0/4 | ⬜ Not started |
 | P7 | CI и воспроизводимый выпуск | 0/3 | ⬜ Not started |
@@ -63,14 +63,14 @@ generated_by: task plan-views status
 |:--|:--|:--|:--|
 | P3.1 | Пилот матрицы зачисления и перевода | 🟢 Done | 2026-09-24 |
 | P3.2 | Commit, доставка и гонка | 🟢 Done | 2026-09-24 |
-| P3.3 | Модульный запуск и измерение | ⬜ Not started | — |
+| P3.3 | Модульный запуск и измерение | 🟢 Done | 2026-09-24 |
 
 ## Phase P4
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P4.1 | Карта границ и проверка новых связей | ⬜ Not started | — |
-| P4.2 | Реальный контракт transfer provider/consumer | ⬜ Not started | — |
+| P4.1 | Карта границ и проверка новых связей | 🟢 Done | 2026-09-24 |
+| P4.2 | Реальный контракт transfer provider/consumer | 🟢 Done | 2026-09-24 |
 | P4.3 | Discovery и паспорта всех модулей | ⬜ Not started | — |
 
 ## Phase P5
@@ -192,7 +192,29 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-24 | gpt-5.6-sol/high | plan-run · local-repair · Exact boundary carrier and fresh reverse-order rerun are GREEN: 3 tests, 35 assertions each; scoped reads preserve TenantSqlGuard invariants. |
 | 2026-09-24 | gpt-5.6-sol/high | plan-run · closed-green · P3.2 GREEN: commit visibility, rollback, real relay consumer delivery, duplicate suppression and concurrent writer race proved. Item commit bf72ca1. write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-24 | gpt-5.6-sol/high | plan-run · no-op · write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-24 | Codex | plan-design · no-op · P3.3 terminal P2 references and Files delimiters normalized; path set, scope, validation, deliverables and route unchanged; baseline lint adds 0 errors. |
+| 2026-09-24 | Codex | plan-audit · audit-green · Bounded owner-directed review GREEN for P3.3 path normalization; prior independent full audit retained. See findings/design-audit-2026-09-24-p3-3-owner-override.md; no full re-audit claimed. |
+| 2026-09-24 | Codex | plan-design · no-op · P3.3 existing Inputs/Required Reads delimited and ModuleRegistryReader resolved; inputs, scope, validation, deliverables and route unchanged; baseline lint adds 0 errors. |
+| 2026-09-24 | Codex | plan-audit · audit-green · Bounded owner-directed portability rebind GREEN for P3.3; prior independent full audit retained. See findings/design-audit-2026-09-24-p3-3-owner-override.md; no full re-audit claimed. |
+| 2026-09-24 | Codex | plan-run · in-progress · — |
+| 2026-09-24 | Codex | plan-run · closed-green · P3.3 GREEN: deterministic module runner; Contingent 196/1223, consumers 831/3225, Identity 20/96. Performance target RED at 323.990s direct; P7 tiering recorded. write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-24 | Codex | plan-close · closed-green · P3 direct-close: P3.1–P3.3 GREEN; enrollment/transfer pilot, commit/delivery/race evidence, deterministic module selector. Performance tiering deferred to P7. |
+| 2026-09-24 | Codex | plan-run · local-repair · write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-24 | Codex | plan-design · no-op · P4.1 Required Reads expanded to existing repository paths; read set, scope, validation, deliverables and route unchanged; bundle fresh and baseline lint adds 0 errors. |
+| 2026-09-24 | Codex | plan-audit · audit-green · Bounded owner-directed addressability review GREEN for P4.1; prior independent full audit retained. See findings/design-audit-2026-09-24-p4-1-owner-override.md; no full re-audit claimed. |
+| 2026-09-24 | Codex | plan-design · no-op · P4.1 reads made addressable and impossible P4.1–P4.2 batch split into sequential solo routes; scopes, validation and model/review classes unchanged; bundle fresh and baseline lint adds 0 errors. |
+| 2026-09-24 | Codex | plan-audit · audit-green · Bounded owner-directed addressability/routing review GREEN for P4.1; prior independent full audit retained. See findings/design-audit-2026-09-24-p4-1-owner-override.md; no full re-audit claimed. |
+| 2026-09-24 | gpt-5.6-sol/high | plan-design · no-op · Owner-directed bounded finish rebind: only three P4.1 Files path tokens were delimited; scope, routing, dependencies, validation and product semantics unchanged. |
+| 2026-09-24 | gpt-5.6-sol/high | plan-audit · audit-green · Bounded owner-directed path-token rebind GREEN; prior independent full-plan audit retained. See findings/design-audit-2026-09-24-p4-1-owner-override.md. No new independent full audit claimed. |
+| 2026-09-24 | gpt-5.6-sol/high | plan-run · in-progress · — |
+| 2026-09-24 | gpt-5.6-sol/high | plan-run · closed-green · P4.1 GREEN: exact-symbol import baseline, exact Billing→School seam, SQL/FK ownership fixtures, 20 tests/360 assertions, Deptrac 0 violations/0 uncovered, resources destroyed; commit 2418ace. write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-24 | gpt-5.6-sol/high | plan-design · no-op · Owner-directed bounded P4.2 addressability rebind: abbreviated Required Reads expanded and two new-file tokens delimited; scope, routing, dependencies, validation and product semantics unchanged. |
+| 2026-09-24 | gpt-5.6-sol/high | plan-audit · audit-green · Bounded owner-directed P4.2 addressability review GREEN; prior independent full-plan audit retained. See findings/design-audit-2026-09-24-p4-2-owner-override.md. No new independent full audit claimed. |
+| 2026-09-24 | Codex / GPT-6 | plan-run · in-progress · — |
+| 2026-09-24 | gpt-5.6-sol/high | plan-run · closed-green · P4.2 GREEN: production TransferNotifier binding, tenant/recipient/rollback contract and schema-v1 notify.route_event replay proved; Notifications 47/241 and Contingent consumers 836/3258 GREEN. Run-scoped digest worker repair included; commit 16d9ca8. |
+| 2026-09-24 | gpt-5.6-sol/high | plan-run · local-repair · write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-24 | gpt-5.6-sol/high | plan-run · local-repair · write-site: pre_mutation: allow · pre_final: allow |
 
 ## Owner Gates
 
-- —
+- P3.3: known deviation

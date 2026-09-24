@@ -27,7 +27,8 @@ P0 → P1 → P2 → P3 → P4 → P5 → P6 → P7 → design finish → indepe
 | `task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P3.1` | `frontier/high` | `light` |
 | `task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P3.2` | `frontier/high` | `full` |
 | `task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P3.3` | `frontier/high` | `light` |
-| `task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P4.1 P4.2` | `frontier/high` | `full` |
+| `task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P4.1` | `frontier/high` | `full` |
+| `task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P4.2` | `frontier/high` | `full` |
 | `task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P4.3` | `frontier/high` | `light` |
 | `task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P5.1` | `frontier/high` | `full` |
 | `task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P5.2` | `frontier/high` | `light` |

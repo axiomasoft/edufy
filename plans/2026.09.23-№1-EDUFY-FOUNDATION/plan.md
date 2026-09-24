@@ -78,7 +78,8 @@ Routing покрывает все 28 детализированных items. С�
 | solo | P3.1 | frontier/high | manual | light | recommended: тесты бизнес-матрицы закрываются до отдельного commit/concurrency стенда P3.2 |
 | solo | P3.2 | frontier/high | manual | full | recommended: реальный commit, relay и два PG процесса требуют отдельного изолированного стенда и fault evidence |
 | solo | P3.3 | frontier/high | manual | light | recommended: selector собирается только после обоих P3 evidence и меняет общий runner; его acceptance отдельно измеряет discovery |
-| B4-BOUNDARIES | P4.1–P4.2 | frontier/high | manual | full | recommended: классификация связей и transfer provider/consumer разделяют module map, Deptrac, binding и пилотные тесты |
+| solo | P4.1 | frontier/high | manual | full | required: P4.1 материализует `findings/P4-boundaries.md`, без которого bundle P4.2 fail-closed не собирается |
+| solo | P4.2 | frontier/high | manual | full | required: transfer provider/consumer использует закрытую P4.1 классификацию как execution input |
 | solo | P4.3 | frontier/high | manual | light | recommended: полный проход 21 модуля и их паспортов возможен лишь после зафиксированных P4.1/P4.2 contracts; отдельный объём ограничивает контекст |
 | solo | P5.1 | frontier/high | manual | full | recommended: права и мультишкольный контингент требуют своей security-матрицы; учебный P5.2 может идти дешевле после её closure |
 | solo | P5.2 | frontier/high | manual | light | recommended: учебные факты потребляют завершённые членства P5.1 и свои DP/FSM; коммуникации P5.3 используют другой набор модулей |

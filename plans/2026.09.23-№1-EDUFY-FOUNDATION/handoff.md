@@ -1,53 +1,49 @@
-# HANDOFF — 2026-09-24 — after P3.2
+# HANDOFF — 2026-09-24 — after P4.2
 
-**Next:** ОЖИДАНИЕ: P3.3 Inputs/Required Reads terminal P2.1 path normalization → P3.3 execution
+**Next:** design-finish: task:plan-design 2026.09.23-№1-EDUFY-FOUNDATION finish
 
 | Параметр | Значение |
 |:--|:--|
-| Batch | solo |
+| Batch | n/a |
 | Model | frontier |
 | Thinking | high |
-| Review | light |
+| Review | full |
 | Context | continue-root |
-| Суть | Нормализовать P3.3 terminal P2.1 references перед запуском |
+| Суть | Перепривязать design fingerprint после исправления addressability в P4.3 |
+| Команда | design-finish: task:plan-design 2026.09.23-№1-EDUFY-FOUNDATION finish |
 
 ```text
-ОЖИДАНИЕ: P3.3 Inputs/Required Reads terminal P2.1 path normalization → P3.3 execution
+design-finish: task:plan-design 2026.09.23-№1-EDUFY-FOUNDATION finish
 ```
 
-**Done:** P3.2 GREEN. Integration suite доказывает PostgreSQL
-commit visibility, rollback вместе с outbox, реальную доставку
-`OutboxRelay` → database queue → `notify.route_event`, deduplication и гонку
-двух PostgreSQL workers. Прямой и обратный порядок: 4 теста,
-47 assertions в каждом свежем прогоне (на `bf72ca1`; команды и
-PID записаны в `findings/P3-boundary-evidence.md`). Item commit `bf72ca1`.
+**Done:** P4.2 GREEN (`16d9ca8`). Production binding
+`Contingent\Contracts\TransferNotifier` → Notifications adapter/`Notify`, tenant and
+recipient filtering, caller rollback, unchanged foreign school, schema-v1
+`contingent.transfer.completed` → `notify.route_event`, and inbox replay deduplication are
+covered by the real consumer contract. Notifications direct selection passes 47 tests / 241
+assertions; Contingent with consumers passes 836 tests / 3258 assertions.
 
-**Design gate:** независимый bounded design audit GREEN для fingerprint
-`168e7a1d4c55961068d12ce0dbfc6ef898142afbf0b30a86d3859600eae09d9a`.
-P3.2 path/delimiter repairs зафиксированы в
-`findings/design-audit-2026-09-24-b2-owner-override.md`; scope, acceptance и
-route не менялись.
+**Phase status:** P4.1–P4.2 закрыты; P4.3 получил адресуемую ссылку
+на module map и требует design-finish/audit rebind перед запуском. P4
+закроется после P4.3.
 
-**P3.3 input:** [boundary evidence](findings/P3-boundary-evidence.md) передаёт
-Integration discovery, изолированные resource targets, прямой и
-обратный порядок прогона и P6 failure modes. P3.3 должен включить
-эти tests в `make test-module MODULE=Contingent` без дублей.
+**Remaining:** P4.3–P7. P4.3 завершает module discovery; P5/P6 расширяют
+покрытие и recovery, P7 закрепляет test tiers и release gates.
 
-**Chatom:** frozen `dc3fc722512e91771f2f7c81699e4089eb16f29a`.
-Новый `df2aab38…` отвергнут реальной сборкой: общий storage панелей требует
-явного aliasOf()/отдельных таблиц/connection. Владелец отложил package upgrade
-и API migration до завершения разработки Chatom.
+**Sources of truth:** [P4 boundary inventory](findings/P4-boundaries.md),
+[P4 transfer contract](findings/P4-transfer-contract.md),
+[P4.2 state](phases/P4/P4.2.state.md),
+[P4.3 spec](phases/P4/P4.3.md),
+[module map](../../docs/03_Dev/design/19_MODULE_MAP.md).
 
-**Sources of truth:** [boundary evidence](findings/P3-boundary-evidence.md),
-[pilot evidence](findings/P3-pilot-evidence.md),
-[P3.2 state](phases/P3/P3.2.state.md),
-[transfer contract](findings/P1-transfer-contract.md).
+**Open risks:** Текущий design audit устарел после bounded P4.3 path
+repair; P4.3 не запускать до design-finish и GREEN audit. Затем P4.3
+должен доказать discovery для каждого registry entry, явно отразить пустые
+наборы и не выдавать неполную consumer map за полный impact set. P4.2
+сохраняет terminal-bound input на P2.1 item; lint требует phase-closure digest,
+но прямая правка закрытого spec делает terminal evidence stale.
 
-**Open risks:** `plan-lint --baseline HEAD` reports 4 ERROR / 0 WARN, with
-0 new from the P3.2 working tree (on `bf72ca1`). Two historical errors belong
-to P3.1; P3.3 has two terminal P2.1 path errors in Inputs/Required Reads and
-must normalize them to the P2 closure carrier before execution admission.
-
-**Remaining:** P3.3–P7. P3.3 собирает полный модульный runner и его
-consumer mode. Consumer contracts, release observability и crash recovery остаются
-адресованы P4/P5/P6; production rollout не выполнялся.
+**Workarounds/Deferred/Open questions:**
+- workarounds: —
+- deferred: delivery failure modes и recovery остаются в P6.
+- open_questions: —
