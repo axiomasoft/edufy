@@ -59,8 +59,10 @@ callback semantics и специализированные registry traces ещ�
 RetentionReader factoryprovenance/specialized SQLtrace остаются отдельной
 интеграционной задачей. Не выдавать partialguard/probe за closure.
 
-Real HEAD candidate пока отвергал stale CacheIdentity artifact sourcehash;
-root обновляет positive manifest из нового immutable source checkpoint.
+Historical HEAD candidate отвергал stale CacheIdentity artifact sourcehash.
+Root обновил positive manifest из immutable source checkpoint `51a4b2def5853774bb248e66023be611435874c9`;
+1954 unique source hashes проверены непосредственно из Git blobs.
+[Pin refresh receipt](../artifacts/A2/first-batch/source-pin-refresh.json).
 Даже обновлённый pending candidate не productionartifact/не ownerGREEN.
 15finaltrees,112actualcold/cachedboots, A3–D4 и SocKit blocker остаются открыты.
 Source function research выполнен Perplexity и сверяется с PHP/PHP-Parser

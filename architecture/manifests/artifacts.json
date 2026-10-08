@@ -3361,6 +3361,97 @@
           "reason": "owning module SchoolOrg"
         },
         {
+          "path": "Modules/SchoolOrg/src/Infrastructure/Authorization/AppPanelProvider.php",
+          "sha256": "81865d1ccc8794748b3f3fd3eadf3096de88f7e09e419e2a14670e106218e584",
+          "kind": "owner",
+          "owner": "school",
+          "reason": "owning module SchoolOrg"
+        },
+        {
+          "path": "Modules/SchoolOrg/src/Infrastructure/Authorization/ContingentPermission.php",
+          "sha256": "4d201b9421ae897f4dd50aec9fa56c5ba3f61d51b503cb0beb13dad92ed11282",
+          "kind": "owner",
+          "owner": "school",
+          "reason": "owning module SchoolOrg"
+        },
+        {
+          "path": "Modules/SchoolOrg/src/Infrastructure/Authorization/DirectorRole.php",
+          "sha256": "7bfb1a398e13aa35f48b9b67e42a377ef1f7ea3dc4dcde9366573eed1deb7970",
+          "kind": "owner",
+          "owner": "school",
+          "reason": "owning module SchoolOrg"
+        },
+        {
+          "path": "Modules/SchoolOrg/src/Infrastructure/Authorization/HomeroomTeacherRole.php",
+          "sha256": "bb36c5097d40b83efe71363d282aec855965871746bb75bf2a29cddd27df4d0f",
+          "kind": "owner",
+          "owner": "school",
+          "reason": "owning module SchoolOrg"
+        },
+        {
+          "path": "Modules/SchoolOrg/src/Infrastructure/Authorization/MembershipPermissionLayer.php",
+          "sha256": "cf9a169b0159c6e3773005dbf0eaaaa5d3c906281c48d27314ed299d7a1cc05a",
+          "kind": "owner",
+          "owner": "school",
+          "reason": "owning module SchoolOrg"
+        },
+        {
+          "path": "Modules/SchoolOrg/src/Infrastructure/Authorization/MembershipPermissionReader.php",
+          "sha256": "d565d4fab710af81a6758d59cef773227f2d170c966ae1112f0f708c22946704",
+          "kind": "owner",
+          "owner": "school",
+          "reason": "owning module SchoolOrg"
+        },
+        {
+          "path": "Modules/SchoolOrg/src/Infrastructure/Authorization/MembershipRoleSource.php",
+          "sha256": "e30b8db857aee270de02644fff12b80719a9263918a2650cc844af243d622b0b",
+          "kind": "owner",
+          "owner": "school",
+          "reason": "owning module SchoolOrg"
+        },
+        {
+          "path": "Modules/SchoolOrg/src/Infrastructure/Authorization/MethodistRole.php",
+          "sha256": "33b109df0905b4b015be9265503439a087a71f222abe3f8e58c21eb4fed51c6a",
+          "kind": "owner",
+          "owner": "school",
+          "reason": "owning module SchoolOrg"
+        },
+        {
+          "path": "Modules/SchoolOrg/src/Infrastructure/Authorization/ParentRole.php",
+          "sha256": "868182cf5ee449ac50f1d427c36ef0486ce58d09fddecdbb5262ca8b0c6c85b8",
+          "kind": "owner",
+          "owner": "school",
+          "reason": "owning module SchoolOrg"
+        },
+        {
+          "path": "Modules/SchoolOrg/src/Infrastructure/Authorization/SchoolAdminRole.php",
+          "sha256": "622f8fbfa08555681686c39827d8d38688ae6ee1a775b3221800f759898a5e45",
+          "kind": "owner",
+          "owner": "school",
+          "reason": "owning module SchoolOrg"
+        },
+        {
+          "path": "Modules/SchoolOrg/src/Infrastructure/Authorization/SecretaryRole.php",
+          "sha256": "68e16e8676d8ef4bc00dc5a8b7f24f3fcedf3dd2cc7daec7c7c730703596e43c",
+          "kind": "owner",
+          "owner": "school",
+          "reason": "owning module SchoolOrg"
+        },
+        {
+          "path": "Modules/SchoolOrg/src/Infrastructure/Authorization/StudentRole.php",
+          "sha256": "a76a8c474b4e557d9dddc538ae60d6ffc2165866dea00b3fadce193cec0c45e2",
+          "kind": "owner",
+          "owner": "school",
+          "reason": "owning module SchoolOrg"
+        },
+        {
+          "path": "Modules/SchoolOrg/src/Infrastructure/Authorization/TeacherRole.php",
+          "sha256": "6684c5f9eff79c5691aef4e4e01ed51756466de04806811f3097391dee1ace6e",
+          "kind": "owner",
+          "owner": "school",
+          "reason": "owning module SchoolOrg"
+        },
+        {
           "path": "Modules/SchoolOrg/src/Infrastructure/ClassGroupMembershipEloquentWriter.php",
           "sha256": "ca95ebc5b43988d3afe8e3a1cedb83a6355635baabaf13bfd11eb865ff0d8a9c",
           "kind": "owner",
@@ -3803,7 +3894,7 @@
         },
         {
           "path": "app/Runtime/CacheIdentity.php",
-          "sha256": "ab41e5887e02fa157abd8bb05a0ccd40c87b3f1b7d7ceaf1d8d639bd65f96b9f",
+          "sha256": "d7f7a06694f0ece6ef2fa667de2bb77e8351406201c9741a5782cf06e66d8c26",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -3873,14 +3964,14 @@
         },
         {
           "path": "app/Runtime/RegistrationScope.php",
-          "sha256": "39c94e94206c629d8984b04056f9f392012ee1b62d9d72ef62f003ccd4c3b3f4",
+          "sha256": "8e54a3a307a591fcd7fe921aec81ad4a1536ff266130f040694c278edcbe3e8e",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
         },
         {
           "path": "app/Runtime/RuntimeApplication.php",
-          "sha256": "2d88eee6bafdfa6243368ca730ae9bfcd5aac5cd8493d3082f9e179aa2163364",
+          "sha256": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -3901,7 +3992,7 @@
         },
         {
           "path": "app/Runtime/RuntimeRouter.php",
-          "sha256": "c3bdea6908588beab811f9c79508fc4c793cbbda23ce05c55a918d40cd0cfa9d",
+          "sha256": "ed784709fb9e6b692ea7a3fac9400850fcdd1d57a97ac97ceff8eea0f769a9ef",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -3935,6 +4026,13 @@
           "reason": "reviewed composition bootstrap"
         },
         {
+          "path": "app/Runtime/UnavailableViewEngine.php",
+          "sha256": "053199b65ed1359e3c39820bf8e7886d9d577e9d89379ceb07190182f4bf758c",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "reviewed composition bootstrap"
+        },
+        {
           "path": "artisan",
           "sha256": "295a74348942f571854f3544058942bfb2fa48d1a07909d214a5063e9c9086da",
           "kind": "bootstrap",
@@ -3943,7 +4041,7 @@
         },
         {
           "path": "bootstrap/app.php",
-          "sha256": "f006bd4aa5d8af827fb5fada7afc3bf96baa706bc6f457462de62235ca18f543",
+          "sha256": "eb29ae4b2850a72499f80f90c691025a2a5dcd2e90297fdedc7c71fa863e60a2",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -4257,8 +4355,22 @@
           "reason": "accepted exact kernel entry"
         },
         {
+          "path": "packages/kernel/src/Platform/Domain/Models/BelongsToSchool.php",
+          "sha256": "69e5eb01cca78a171621bbfd396ce3e13130bfcbacb5b3bc273522a37f332662",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
           "path": "packages/kernel/src/Platform/Domain/Models/ModelSnapshot.php",
           "sha256": "a370f3aa6cdb591aaa28954bbc330695698a0c090721418f177390c7f3097b4d",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
+          "path": "packages/kernel/src/Platform/Domain/Models/SchoolQueryBuilder.php",
+          "sha256": "aec4730afd3bfbb9746c4c49b9979df92597e22a05b970c1e1ebbcabafb27bbd",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -4294,6 +4406,13 @@
         {
           "path": "packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachineSqlGuard.php",
           "sha256": "e7cd51f7b6db510fb22d6233175500b069fead3cbf1acbb8e6a6f5ca5451daeb",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
+          "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/BelongsToSchoolScope.php",
+          "sha256": "b4e9b750c8d9e7d717d23115f77d27e8c54de9922db8a83158a285335061c4b3",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -4932,7 +5051,7 @@
         },
         {
           "path": "app/Runtime/CacheIdentity.php",
-          "sha256": "ab41e5887e02fa157abd8bb05a0ccd40c87b3f1b7d7ceaf1d8d639bd65f96b9f",
+          "sha256": "d7f7a06694f0ece6ef2fa667de2bb77e8351406201c9741a5782cf06e66d8c26",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -5002,14 +5121,14 @@
         },
         {
           "path": "app/Runtime/RegistrationScope.php",
-          "sha256": "39c94e94206c629d8984b04056f9f392012ee1b62d9d72ef62f003ccd4c3b3f4",
+          "sha256": "8e54a3a307a591fcd7fe921aec81ad4a1536ff266130f040694c278edcbe3e8e",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
         },
         {
           "path": "app/Runtime/RuntimeApplication.php",
-          "sha256": "2d88eee6bafdfa6243368ca730ae9bfcd5aac5cd8493d3082f9e179aa2163364",
+          "sha256": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -5030,7 +5149,7 @@
         },
         {
           "path": "app/Runtime/RuntimeRouter.php",
-          "sha256": "c3bdea6908588beab811f9c79508fc4c793cbbda23ce05c55a918d40cd0cfa9d",
+          "sha256": "ed784709fb9e6b692ea7a3fac9400850fcdd1d57a97ac97ceff8eea0f769a9ef",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -5064,6 +5183,13 @@
           "reason": "reviewed composition bootstrap"
         },
         {
+          "path": "app/Runtime/UnavailableViewEngine.php",
+          "sha256": "053199b65ed1359e3c39820bf8e7886d9d577e9d89379ceb07190182f4bf758c",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "reviewed composition bootstrap"
+        },
+        {
           "path": "artisan",
           "sha256": "295a74348942f571854f3544058942bfb2fa48d1a07909d214a5063e9c9086da",
           "kind": "bootstrap",
@@ -5072,7 +5198,7 @@
         },
         {
           "path": "bootstrap/app.php",
-          "sha256": "f006bd4aa5d8af827fb5fada7afc3bf96baa706bc6f457462de62235ca18f543",
+          "sha256": "eb29ae4b2850a72499f80f90c691025a2a5dcd2e90297fdedc7c71fa863e60a2",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -5393,8 +5519,22 @@
           "reason": "accepted exact kernel entry"
         },
         {
+          "path": "packages/kernel/src/Platform/Domain/Models/BelongsToSchool.php",
+          "sha256": "69e5eb01cca78a171621bbfd396ce3e13130bfcbacb5b3bc273522a37f332662",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
           "path": "packages/kernel/src/Platform/Domain/Models/ModelSnapshot.php",
           "sha256": "a370f3aa6cdb591aaa28954bbc330695698a0c090721418f177390c7f3097b4d",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
+          "path": "packages/kernel/src/Platform/Domain/Models/SchoolQueryBuilder.php",
+          "sha256": "aec4730afd3bfbb9746c4c49b9979df92597e22a05b970c1e1ebbcabafb27bbd",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -5430,6 +5570,13 @@
         {
           "path": "packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachineSqlGuard.php",
           "sha256": "e7cd51f7b6db510fb22d6233175500b069fead3cbf1acbb8e6a6f5ca5451daeb",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
+          "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/BelongsToSchoolScope.php",
+          "sha256": "b4e9b750c8d9e7d717d23115f77d27e8c54de9922db8a83158a285335061c4b3",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -6143,7 +6290,7 @@
         },
         {
           "path": "app/Runtime/CacheIdentity.php",
-          "sha256": "ab41e5887e02fa157abd8bb05a0ccd40c87b3f1b7d7ceaf1d8d639bd65f96b9f",
+          "sha256": "d7f7a06694f0ece6ef2fa667de2bb77e8351406201c9741a5782cf06e66d8c26",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -6213,14 +6360,14 @@
         },
         {
           "path": "app/Runtime/RegistrationScope.php",
-          "sha256": "39c94e94206c629d8984b04056f9f392012ee1b62d9d72ef62f003ccd4c3b3f4",
+          "sha256": "8e54a3a307a591fcd7fe921aec81ad4a1536ff266130f040694c278edcbe3e8e",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
         },
         {
           "path": "app/Runtime/RuntimeApplication.php",
-          "sha256": "2d88eee6bafdfa6243368ca730ae9bfcd5aac5cd8493d3082f9e179aa2163364",
+          "sha256": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -6241,7 +6388,7 @@
         },
         {
           "path": "app/Runtime/RuntimeRouter.php",
-          "sha256": "c3bdea6908588beab811f9c79508fc4c793cbbda23ce05c55a918d40cd0cfa9d",
+          "sha256": "ed784709fb9e6b692ea7a3fac9400850fcdd1d57a97ac97ceff8eea0f769a9ef",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -6275,6 +6422,13 @@
           "reason": "reviewed composition bootstrap"
         },
         {
+          "path": "app/Runtime/UnavailableViewEngine.php",
+          "sha256": "053199b65ed1359e3c39820bf8e7886d9d577e9d89379ceb07190182f4bf758c",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "reviewed composition bootstrap"
+        },
+        {
           "path": "artisan",
           "sha256": "295a74348942f571854f3544058942bfb2fa48d1a07909d214a5063e9c9086da",
           "kind": "bootstrap",
@@ -6283,7 +6437,7 @@
         },
         {
           "path": "bootstrap/app.php",
-          "sha256": "f006bd4aa5d8af827fb5fada7afc3bf96baa706bc6f457462de62235ca18f543",
+          "sha256": "eb29ae4b2850a72499f80f90c691025a2a5dcd2e90297fdedc7c71fa863e60a2",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -6597,8 +6751,22 @@
           "reason": "accepted exact kernel entry"
         },
         {
+          "path": "packages/kernel/src/Platform/Domain/Models/BelongsToSchool.php",
+          "sha256": "69e5eb01cca78a171621bbfd396ce3e13130bfcbacb5b3bc273522a37f332662",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
           "path": "packages/kernel/src/Platform/Domain/Models/ModelSnapshot.php",
           "sha256": "a370f3aa6cdb591aaa28954bbc330695698a0c090721418f177390c7f3097b4d",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
+          "path": "packages/kernel/src/Platform/Domain/Models/SchoolQueryBuilder.php",
+          "sha256": "aec4730afd3bfbb9746c4c49b9979df92597e22a05b970c1e1ebbcabafb27bbd",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -6634,6 +6802,13 @@
         {
           "path": "packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachineSqlGuard.php",
           "sha256": "e7cd51f7b6db510fb22d6233175500b069fead3cbf1acbb8e6a6f5ca5451daeb",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
+          "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/BelongsToSchoolScope.php",
+          "sha256": "b4e9b750c8d9e7d717d23115f77d27e8c54de9922db8a83158a285335061c4b3",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -6780,7 +6955,7 @@
         },
         {
           "path": "app/Runtime/CacheIdentity.php",
-          "sha256": "ab41e5887e02fa157abd8bb05a0ccd40c87b3f1b7d7ceaf1d8d639bd65f96b9f",
+          "sha256": "d7f7a06694f0ece6ef2fa667de2bb77e8351406201c9741a5782cf06e66d8c26",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -6850,14 +7025,14 @@
         },
         {
           "path": "app/Runtime/RegistrationScope.php",
-          "sha256": "39c94e94206c629d8984b04056f9f392012ee1b62d9d72ef62f003ccd4c3b3f4",
+          "sha256": "8e54a3a307a591fcd7fe921aec81ad4a1536ff266130f040694c278edcbe3e8e",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
         },
         {
           "path": "app/Runtime/RuntimeApplication.php",
-          "sha256": "2d88eee6bafdfa6243368ca730ae9bfcd5aac5cd8493d3082f9e179aa2163364",
+          "sha256": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -6878,7 +7053,7 @@
         },
         {
           "path": "app/Runtime/RuntimeRouter.php",
-          "sha256": "c3bdea6908588beab811f9c79508fc4c793cbbda23ce05c55a918d40cd0cfa9d",
+          "sha256": "ed784709fb9e6b692ea7a3fac9400850fcdd1d57a97ac97ceff8eea0f769a9ef",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -6912,6 +7087,13 @@
           "reason": "reviewed composition bootstrap"
         },
         {
+          "path": "app/Runtime/UnavailableViewEngine.php",
+          "sha256": "053199b65ed1359e3c39820bf8e7886d9d577e9d89379ceb07190182f4bf758c",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "reviewed composition bootstrap"
+        },
+        {
           "path": "artisan",
           "sha256": "295a74348942f571854f3544058942bfb2fa48d1a07909d214a5063e9c9086da",
           "kind": "bootstrap",
@@ -6920,7 +7102,7 @@
         },
         {
           "path": "bootstrap/app.php",
-          "sha256": "f006bd4aa5d8af827fb5fada7afc3bf96baa706bc6f457462de62235ca18f543",
+          "sha256": "eb29ae4b2850a72499f80f90c691025a2a5dcd2e90297fdedc7c71fa863e60a2",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -7227,8 +7409,22 @@
           "reason": "accepted exact kernel entry"
         },
         {
+          "path": "packages/kernel/src/Platform/Domain/Models/BelongsToSchool.php",
+          "sha256": "69e5eb01cca78a171621bbfd396ce3e13130bfcbacb5b3bc273522a37f332662",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
           "path": "packages/kernel/src/Platform/Domain/Models/ModelSnapshot.php",
           "sha256": "a370f3aa6cdb591aaa28954bbc330695698a0c090721418f177390c7f3097b4d",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
+          "path": "packages/kernel/src/Platform/Domain/Models/SchoolQueryBuilder.php",
+          "sha256": "aec4730afd3bfbb9746c4c49b9979df92597e22a05b970c1e1ebbcabafb27bbd",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -7264,6 +7460,13 @@
         {
           "path": "packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachineSqlGuard.php",
           "sha256": "e7cd51f7b6db510fb22d6233175500b069fead3cbf1acbb8e6a6f5ca5451daeb",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
+          "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/BelongsToSchoolScope.php",
+          "sha256": "b4e9b750c8d9e7d717d23115f77d27e8c54de9922db8a83158a285335061c4b3",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -8671,7 +8874,7 @@
         },
         {
           "path": "app/Runtime/CacheIdentity.php",
-          "sha256": "ab41e5887e02fa157abd8bb05a0ccd40c87b3f1b7d7ceaf1d8d639bd65f96b9f",
+          "sha256": "d7f7a06694f0ece6ef2fa667de2bb77e8351406201c9741a5782cf06e66d8c26",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -8741,14 +8944,14 @@
         },
         {
           "path": "app/Runtime/RegistrationScope.php",
-          "sha256": "39c94e94206c629d8984b04056f9f392012ee1b62d9d72ef62f003ccd4c3b3f4",
+          "sha256": "8e54a3a307a591fcd7fe921aec81ad4a1536ff266130f040694c278edcbe3e8e",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
         },
         {
           "path": "app/Runtime/RuntimeApplication.php",
-          "sha256": "2d88eee6bafdfa6243368ca730ae9bfcd5aac5cd8493d3082f9e179aa2163364",
+          "sha256": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -8769,7 +8972,7 @@
         },
         {
           "path": "app/Runtime/RuntimeRouter.php",
-          "sha256": "c3bdea6908588beab811f9c79508fc4c793cbbda23ce05c55a918d40cd0cfa9d",
+          "sha256": "ed784709fb9e6b692ea7a3fac9400850fcdd1d57a97ac97ceff8eea0f769a9ef",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -8803,6 +9006,13 @@
           "reason": "reviewed composition bootstrap"
         },
         {
+          "path": "app/Runtime/UnavailableViewEngine.php",
+          "sha256": "053199b65ed1359e3c39820bf8e7886d9d577e9d89379ceb07190182f4bf758c",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "reviewed composition bootstrap"
+        },
+        {
           "path": "artisan",
           "sha256": "295a74348942f571854f3544058942bfb2fa48d1a07909d214a5063e9c9086da",
           "kind": "bootstrap",
@@ -8811,7 +9021,7 @@
         },
         {
           "path": "bootstrap/app.php",
-          "sha256": "f006bd4aa5d8af827fb5fada7afc3bf96baa706bc6f457462de62235ca18f543",
+          "sha256": "eb29ae4b2850a72499f80f90c691025a2a5dcd2e90297fdedc7c71fa863e60a2",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -9132,8 +9342,22 @@
           "reason": "accepted exact kernel entry"
         },
         {
+          "path": "packages/kernel/src/Platform/Domain/Models/BelongsToSchool.php",
+          "sha256": "69e5eb01cca78a171621bbfd396ce3e13130bfcbacb5b3bc273522a37f332662",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
           "path": "packages/kernel/src/Platform/Domain/Models/ModelSnapshot.php",
           "sha256": "a370f3aa6cdb591aaa28954bbc330695698a0c090721418f177390c7f3097b4d",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
+          "path": "packages/kernel/src/Platform/Domain/Models/SchoolQueryBuilder.php",
+          "sha256": "aec4730afd3bfbb9746c4c49b9979df92597e22a05b970c1e1ebbcabafb27bbd",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -9169,6 +9393,13 @@
         {
           "path": "packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachineSqlGuard.php",
           "sha256": "e7cd51f7b6db510fb22d6233175500b069fead3cbf1acbb8e6a6f5ca5451daeb",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
+          "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/BelongsToSchoolScope.php",
+          "sha256": "b4e9b750c8d9e7d717d23115f77d27e8c54de9922db8a83158a285335061c4b3",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -10227,7 +10458,7 @@
         },
         {
           "path": "app/Runtime/CacheIdentity.php",
-          "sha256": "ab41e5887e02fa157abd8bb05a0ccd40c87b3f1b7d7ceaf1d8d639bd65f96b9f",
+          "sha256": "d7f7a06694f0ece6ef2fa667de2bb77e8351406201c9741a5782cf06e66d8c26",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -10297,14 +10528,14 @@
         },
         {
           "path": "app/Runtime/RegistrationScope.php",
-          "sha256": "39c94e94206c629d8984b04056f9f392012ee1b62d9d72ef62f003ccd4c3b3f4",
+          "sha256": "8e54a3a307a591fcd7fe921aec81ad4a1536ff266130f040694c278edcbe3e8e",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
         },
         {
           "path": "app/Runtime/RuntimeApplication.php",
-          "sha256": "2d88eee6bafdfa6243368ca730ae9bfcd5aac5cd8493d3082f9e179aa2163364",
+          "sha256": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -10325,7 +10556,7 @@
         },
         {
           "path": "app/Runtime/RuntimeRouter.php",
-          "sha256": "c3bdea6908588beab811f9c79508fc4c793cbbda23ce05c55a918d40cd0cfa9d",
+          "sha256": "ed784709fb9e6b692ea7a3fac9400850fcdd1d57a97ac97ceff8eea0f769a9ef",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -10359,6 +10590,13 @@
           "reason": "reviewed composition bootstrap"
         },
         {
+          "path": "app/Runtime/UnavailableViewEngine.php",
+          "sha256": "053199b65ed1359e3c39820bf8e7886d9d577e9d89379ceb07190182f4bf758c",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "reviewed composition bootstrap"
+        },
+        {
           "path": "artisan",
           "sha256": "295a74348942f571854f3544058942bfb2fa48d1a07909d214a5063e9c9086da",
           "kind": "bootstrap",
@@ -10367,7 +10605,7 @@
         },
         {
           "path": "bootstrap/app.php",
-          "sha256": "f006bd4aa5d8af827fb5fada7afc3bf96baa706bc6f457462de62235ca18f543",
+          "sha256": "eb29ae4b2850a72499f80f90c691025a2a5dcd2e90297fdedc7c71fa863e60a2",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -10681,8 +10919,22 @@
           "reason": "accepted exact kernel entry"
         },
         {
+          "path": "packages/kernel/src/Platform/Domain/Models/BelongsToSchool.php",
+          "sha256": "69e5eb01cca78a171621bbfd396ce3e13130bfcbacb5b3bc273522a37f332662",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
           "path": "packages/kernel/src/Platform/Domain/Models/ModelSnapshot.php",
           "sha256": "a370f3aa6cdb591aaa28954bbc330695698a0c090721418f177390c7f3097b4d",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
+          "path": "packages/kernel/src/Platform/Domain/Models/SchoolQueryBuilder.php",
+          "sha256": "aec4730afd3bfbb9746c4c49b9979df92597e22a05b970c1e1ebbcabafb27bbd",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -10718,6 +10970,13 @@
         {
           "path": "packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachineSqlGuard.php",
           "sha256": "e7cd51f7b6db510fb22d6233175500b069fead3cbf1acbb8e6a6f5ca5451daeb",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
+          "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/BelongsToSchoolScope.php",
+          "sha256": "b4e9b750c8d9e7d717d23115f77d27e8c54de9922db8a83158a285335061c4b3",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -11291,7 +11550,7 @@
         },
         {
           "path": "app/Runtime/CacheIdentity.php",
-          "sha256": "ab41e5887e02fa157abd8bb05a0ccd40c87b3f1b7d7ceaf1d8d639bd65f96b9f",
+          "sha256": "d7f7a06694f0ece6ef2fa667de2bb77e8351406201c9741a5782cf06e66d8c26",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -11361,14 +11620,14 @@
         },
         {
           "path": "app/Runtime/RegistrationScope.php",
-          "sha256": "39c94e94206c629d8984b04056f9f392012ee1b62d9d72ef62f003ccd4c3b3f4",
+          "sha256": "8e54a3a307a591fcd7fe921aec81ad4a1536ff266130f040694c278edcbe3e8e",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
         },
         {
           "path": "app/Runtime/RuntimeApplication.php",
-          "sha256": "2d88eee6bafdfa6243368ca730ae9bfcd5aac5cd8493d3082f9e179aa2163364",
+          "sha256": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -11389,7 +11648,7 @@
         },
         {
           "path": "app/Runtime/RuntimeRouter.php",
-          "sha256": "c3bdea6908588beab811f9c79508fc4c793cbbda23ce05c55a918d40cd0cfa9d",
+          "sha256": "ed784709fb9e6b692ea7a3fac9400850fcdd1d57a97ac97ceff8eea0f769a9ef",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -11423,6 +11682,13 @@
           "reason": "reviewed composition bootstrap"
         },
         {
+          "path": "app/Runtime/UnavailableViewEngine.php",
+          "sha256": "053199b65ed1359e3c39820bf8e7886d9d577e9d89379ceb07190182f4bf758c",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "reviewed composition bootstrap"
+        },
+        {
           "path": "artisan",
           "sha256": "295a74348942f571854f3544058942bfb2fa48d1a07909d214a5063e9c9086da",
           "kind": "bootstrap",
@@ -11431,7 +11697,7 @@
         },
         {
           "path": "bootstrap/app.php",
-          "sha256": "f006bd4aa5d8af827fb5fada7afc3bf96baa706bc6f457462de62235ca18f543",
+          "sha256": "eb29ae4b2850a72499f80f90c691025a2a5dcd2e90297fdedc7c71fa863e60a2",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -11745,8 +12011,22 @@
           "reason": "accepted exact kernel entry"
         },
         {
+          "path": "packages/kernel/src/Platform/Domain/Models/BelongsToSchool.php",
+          "sha256": "69e5eb01cca78a171621bbfd396ce3e13130bfcbacb5b3bc273522a37f332662",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
           "path": "packages/kernel/src/Platform/Domain/Models/ModelSnapshot.php",
           "sha256": "a370f3aa6cdb591aaa28954bbc330695698a0c090721418f177390c7f3097b4d",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
+          "path": "packages/kernel/src/Platform/Domain/Models/SchoolQueryBuilder.php",
+          "sha256": "aec4730afd3bfbb9746c4c49b9979df92597e22a05b970c1e1ebbcabafb27bbd",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -11782,6 +12062,13 @@
         {
           "path": "packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachineSqlGuard.php",
           "sha256": "e7cd51f7b6db510fb22d6233175500b069fead3cbf1acbb8e6a6f5ca5451daeb",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
+          "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/BelongsToSchoolScope.php",
+          "sha256": "b4e9b750c8d9e7d717d23115f77d27e8c54de9922db8a83158a285335061c4b3",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -13602,7 +13889,7 @@
         },
         {
           "path": "app/Runtime/CacheIdentity.php",
-          "sha256": "ab41e5887e02fa157abd8bb05a0ccd40c87b3f1b7d7ceaf1d8d639bd65f96b9f",
+          "sha256": "d7f7a06694f0ece6ef2fa667de2bb77e8351406201c9741a5782cf06e66d8c26",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -13672,14 +13959,14 @@
         },
         {
           "path": "app/Runtime/RegistrationScope.php",
-          "sha256": "39c94e94206c629d8984b04056f9f392012ee1b62d9d72ef62f003ccd4c3b3f4",
+          "sha256": "8e54a3a307a591fcd7fe921aec81ad4a1536ff266130f040694c278edcbe3e8e",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
         },
         {
           "path": "app/Runtime/RuntimeApplication.php",
-          "sha256": "2d88eee6bafdfa6243368ca730ae9bfcd5aac5cd8493d3082f9e179aa2163364",
+          "sha256": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -13700,7 +13987,7 @@
         },
         {
           "path": "app/Runtime/RuntimeRouter.php",
-          "sha256": "c3bdea6908588beab811f9c79508fc4c793cbbda23ce05c55a918d40cd0cfa9d",
+          "sha256": "ed784709fb9e6b692ea7a3fac9400850fcdd1d57a97ac97ceff8eea0f769a9ef",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -13734,6 +14021,13 @@
           "reason": "reviewed composition bootstrap"
         },
         {
+          "path": "app/Runtime/UnavailableViewEngine.php",
+          "sha256": "053199b65ed1359e3c39820bf8e7886d9d577e9d89379ceb07190182f4bf758c",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "reviewed composition bootstrap"
+        },
+        {
           "path": "artisan",
           "sha256": "295a74348942f571854f3544058942bfb2fa48d1a07909d214a5063e9c9086da",
           "kind": "bootstrap",
@@ -13742,7 +14036,7 @@
         },
         {
           "path": "bootstrap/app.php",
-          "sha256": "f006bd4aa5d8af827fb5fada7afc3bf96baa706bc6f457462de62235ca18f543",
+          "sha256": "eb29ae4b2850a72499f80f90c691025a2a5dcd2e90297fdedc7c71fa863e60a2",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -14063,8 +14357,22 @@
           "reason": "accepted exact kernel entry"
         },
         {
+          "path": "packages/kernel/src/Platform/Domain/Models/BelongsToSchool.php",
+          "sha256": "69e5eb01cca78a171621bbfd396ce3e13130bfcbacb5b3bc273522a37f332662",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
           "path": "packages/kernel/src/Platform/Domain/Models/ModelSnapshot.php",
           "sha256": "a370f3aa6cdb591aaa28954bbc330695698a0c090721418f177390c7f3097b4d",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
+          "path": "packages/kernel/src/Platform/Domain/Models/SchoolQueryBuilder.php",
+          "sha256": "aec4730afd3bfbb9746c4c49b9979df92597e22a05b970c1e1ebbcabafb27bbd",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -14100,6 +14408,13 @@
         {
           "path": "packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachineSqlGuard.php",
           "sha256": "e7cd51f7b6db510fb22d6233175500b069fead3cbf1acbb8e6a6f5ca5451daeb",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
+          "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/BelongsToSchoolScope.php",
+          "sha256": "b4e9b750c8d9e7d717d23115f77d27e8c54de9922db8a83158a285335061c4b3",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -15898,7 +16213,7 @@
         },
         {
           "path": "app/Runtime/CacheIdentity.php",
-          "sha256": "ab41e5887e02fa157abd8bb05a0ccd40c87b3f1b7d7ceaf1d8d639bd65f96b9f",
+          "sha256": "d7f7a06694f0ece6ef2fa667de2bb77e8351406201c9741a5782cf06e66d8c26",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -15968,14 +16283,14 @@
         },
         {
           "path": "app/Runtime/RegistrationScope.php",
-          "sha256": "39c94e94206c629d8984b04056f9f392012ee1b62d9d72ef62f003ccd4c3b3f4",
+          "sha256": "8e54a3a307a591fcd7fe921aec81ad4a1536ff266130f040694c278edcbe3e8e",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
         },
         {
           "path": "app/Runtime/RuntimeApplication.php",
-          "sha256": "2d88eee6bafdfa6243368ca730ae9bfcd5aac5cd8493d3082f9e179aa2163364",
+          "sha256": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -15996,7 +16311,7 @@
         },
         {
           "path": "app/Runtime/RuntimeRouter.php",
-          "sha256": "c3bdea6908588beab811f9c79508fc4c793cbbda23ce05c55a918d40cd0cfa9d",
+          "sha256": "ed784709fb9e6b692ea7a3fac9400850fcdd1d57a97ac97ceff8eea0f769a9ef",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -16030,6 +16345,13 @@
           "reason": "reviewed composition bootstrap"
         },
         {
+          "path": "app/Runtime/UnavailableViewEngine.php",
+          "sha256": "053199b65ed1359e3c39820bf8e7886d9d577e9d89379ceb07190182f4bf758c",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "reviewed composition bootstrap"
+        },
+        {
           "path": "artisan",
           "sha256": "295a74348942f571854f3544058942bfb2fa48d1a07909d214a5063e9c9086da",
           "kind": "bootstrap",
@@ -16038,7 +16360,7 @@
         },
         {
           "path": "bootstrap/app.php",
-          "sha256": "f006bd4aa5d8af827fb5fada7afc3bf96baa706bc6f457462de62235ca18f543",
+          "sha256": "eb29ae4b2850a72499f80f90c691025a2a5dcd2e90297fdedc7c71fa863e60a2",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -16359,8 +16681,22 @@
           "reason": "accepted exact kernel entry"
         },
         {
+          "path": "packages/kernel/src/Platform/Domain/Models/BelongsToSchool.php",
+          "sha256": "69e5eb01cca78a171621bbfd396ce3e13130bfcbacb5b3bc273522a37f332662",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
           "path": "packages/kernel/src/Platform/Domain/Models/ModelSnapshot.php",
           "sha256": "a370f3aa6cdb591aaa28954bbc330695698a0c090721418f177390c7f3097b4d",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
+          "path": "packages/kernel/src/Platform/Domain/Models/SchoolQueryBuilder.php",
+          "sha256": "aec4730afd3bfbb9746c4c49b9979df92597e22a05b970c1e1ebbcabafb27bbd",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -16396,6 +16732,13 @@
         {
           "path": "packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachineSqlGuard.php",
           "sha256": "e7cd51f7b6db510fb22d6233175500b069fead3cbf1acbb8e6a6f5ca5451daeb",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
+          "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/BelongsToSchoolScope.php",
+          "sha256": "b4e9b750c8d9e7d717d23115f77d27e8c54de9922db8a83158a285335061c4b3",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -16467,7 +16810,14 @@
       "source_files": [
         {
           "path": "Modules/Identity/config/auth.php",
-          "sha256": "94f86c94cf74c11fbadd997573597897aca7100359892e4af9041e0d53dd3ab2",
+          "sha256": "0e79ed9b4de3da8fc161aed8d6d6e0d31a0702cd9e0122817665a09f4474b2fb",
+          "kind": "config",
+          "owner": "identity",
+          "reason": "explicit process config"
+        },
+        {
+          "path": "Modules/Identity/config/az-guard.php",
+          "sha256": "e707062b55eccb154afc4d1d3be8b9f525629aec496b07883f5a0733eaa503fc",
           "kind": "config",
           "owner": "identity",
           "reason": "explicit process config"
@@ -16509,14 +16859,14 @@
         },
         {
           "path": "Modules/Identity/src/Application/Authorization/AuditedContingentRead.php",
-          "sha256": "d58386fa761230bb5ae87f6dcfa8b855a156c9d7eb67458a88c3db73e072e2d0",
+          "sha256": "067b9e3f1a6881648742c961d395bf8835578f9b286b64eab7b0a0a81ef141ca",
           "kind": "owner",
           "owner": "identity",
           "reason": "owning module Identity"
         },
         {
           "path": "Modules/Identity/src/Application/Authorization/ExplicitSchoolContextResolver.php",
-          "sha256": "a122e78015e4421e899355a13393643dbda260745ef6ec2a304e28657c6a2284",
+          "sha256": "a8cf44679729ae7a23c7f09e6b5ad19decccdaf91071cea91755168b3d8b8c3c",
           "kind": "owner",
           "owner": "identity",
           "reason": "owning module Identity"
@@ -16530,7 +16880,7 @@
         },
         {
           "path": "Modules/Identity/src/Application/Bootstrap/AuthorizeSchoolCreation.php",
-          "sha256": "55d39a4faf3f48d77d977f0255f1ca25cbf3d650f3fe74c31e4fc36617909c6f",
+          "sha256": "0ab76e1e76c66840a92a861dc2bb4b94475ead2cc67ef6c67df8ba41b510c719",
           "kind": "owner",
           "owner": "identity",
           "reason": "owning module Identity"
@@ -16544,7 +16894,7 @@
         },
         {
           "path": "Modules/Identity/src/Application/Consents/AppendOnlyConsentService.php",
-          "sha256": "21c7b4d8e76d46893c3cce3304bac2793e23bb40b6ed96ecb3ecac4e66c27e11",
+          "sha256": "e4a54afd7953eeded1b0e659e6d99fe63fd65697c2c0f4add47e44368a3703b3",
           "kind": "owner",
           "owner": "identity",
           "reason": "owning module Identity"
@@ -16572,21 +16922,21 @@
         },
         {
           "path": "Modules/Identity/src/Application/Consents/PrivacyReviewAuthorizer.php",
-          "sha256": "5490433d757575d358c34589e07dd5b2e62187324e84d9a2153ef194b431c571",
+          "sha256": "9f2f53700e402fd313e693852e9e46e11c645f4e25755c5d99ee91e4aa0773e3",
           "kind": "owner",
           "owner": "identity",
           "reason": "owning module Identity"
         },
         {
           "path": "Modules/Identity/src/Application/Onboarding/SettingsSchoolOnboardingService.php",
-          "sha256": "11feb617644fdc488c9bc9137e59540e563cacc364de36e00a7c8ca5a55baec5",
+          "sha256": "d99fbf910afd51073fbd2a0ce64e5da06046be0826e3ba11f2bd9c1a220f756f",
           "kind": "owner",
           "owner": "identity",
           "reason": "owning module Identity"
         },
         {
           "path": "Modules/Identity/src/Application/Users/MergeDuplicateAccounts.php",
-          "sha256": "008151d92ce7a964a040db689ce291b6b882ca912b7a63f7ecaec2497c9b27b8",
+          "sha256": "f3497465df89ba0feb1185b822b0240d2e913db652b9c0c7424044e7d3c360fb",
           "kind": "owner",
           "owner": "identity",
           "reason": "owning module Identity"
@@ -16608,6 +16958,13 @@
         {
           "path": "Modules/Identity/src/Contracts/AccountReader.php",
           "sha256": "0e73cd1f501ff7dbe6c0ebcae7536dad7b2e9965f7d008afa88499106ae33df5",
+          "kind": "owner",
+          "owner": "identity",
+          "reason": "owning module Identity"
+        },
+        {
+          "path": "Modules/Identity/src/Contracts/AccountRetentionClock.php",
+          "sha256": "4abab99b91d86fd7698554cb25a39befc65047614b22963c8326907830773658",
           "kind": "owner",
           "owner": "identity",
           "reason": "owning module Identity"
@@ -16817,14 +17174,14 @@
         },
         {
           "path": "Modules/Identity/src/Domain/Models/User.php",
-          "sha256": "df71b6d70107ee2c0d35fc8547ed6be787719aced9a1de649684878e5492b626",
+          "sha256": "57b18946b6885b1d17bec8d142ff6003045e36ccdf955d0ef5ae9d72159556a6",
           "kind": "owner",
           "owner": "identity",
           "reason": "owning module Identity"
         },
         {
           "path": "Modules/Identity/src/IdentityServiceProvider.php",
-          "sha256": "8198d7ecf77a2f20b0240abf835e4a4a5c89c541aa3ada6933495740e36f6de9",
+          "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a",
           "kind": "owner",
           "owner": "identity",
           "reason": "owning module Identity"
@@ -16845,7 +17202,7 @@
         },
         {
           "path": "Modules/Identity/src/Infrastructure/AccountRetentionClockReader.php",
-          "sha256": "225cb27453a751f7f7309182c0c7e61a0c81e3a57e14a5058b98d2b019482181",
+          "sha256": "a298b59fab3d7faeeefb64eb31c77abee26cbfcdae2ad239f52fe1a4e338a0e3",
           "kind": "owner",
           "owner": "identity",
           "reason": "owning module Identity"
@@ -16879,20 +17236,6 @@
           "reason": "owning module Identity"
         },
         {
-          "path": "Modules/Identity/src/Infrastructure/Authorization/AppPanelProvider.php",
-          "sha256": "5bd02dc7af965fb92afcc90cfe72382d2c40d84feee0811d872a6bc0f3fcea97",
-          "kind": "owner",
-          "owner": "identity",
-          "reason": "owning module Identity"
-        },
-        {
-          "path": "Modules/Identity/src/Infrastructure/Authorization/ContingentPermission.php",
-          "sha256": "f990b9a040c2f14023613aead92cddd151619e4e9c5340814a8c2f505f5e3765",
-          "kind": "owner",
-          "owner": "identity",
-          "reason": "owning module Identity"
-        },
-        {
           "path": "Modules/Identity/src/Infrastructure/Authorization/DenyByDefaultPlatformModerationReader.php",
           "sha256": "62e079bb485bf56ebbe97960de18c956e63b14c07ef2d458e8b81b2d39411b9d",
           "kind": "owner",
@@ -16900,50 +17243,8 @@
           "reason": "owning module Identity"
         },
         {
-          "path": "Modules/Identity/src/Infrastructure/Authorization/DirectorRole.php",
-          "sha256": "52163adf8047cac50e6c673196e561d199443bf59a8bdfa4085da2093dbffa0e",
-          "kind": "owner",
-          "owner": "identity",
-          "reason": "owning module Identity"
-        },
-        {
-          "path": "Modules/Identity/src/Infrastructure/Authorization/HomeroomTeacherRole.php",
-          "sha256": "8fa6aefd94e250f8f3d0e806156876fd3ed58b06541aba6c71e454d6f86023ab",
-          "kind": "owner",
-          "owner": "identity",
-          "reason": "owning module Identity"
-        },
-        {
-          "path": "Modules/Identity/src/Infrastructure/Authorization/MembershipPermissionLayer.php",
-          "sha256": "066d715f33e5644d7df09c1f0e65ecec0f948d27681c99509d0433529c8a3534",
-          "kind": "owner",
-          "owner": "identity",
-          "reason": "owning module Identity"
-        },
-        {
-          "path": "Modules/Identity/src/Infrastructure/Authorization/MembershipPermissionReader.php",
-          "sha256": "eda84569ed8ecef47f7a48846eaf942b1714037addb71ea078dae7bb792719ef",
-          "kind": "owner",
-          "owner": "identity",
-          "reason": "owning module Identity"
-        },
-        {
-          "path": "Modules/Identity/src/Infrastructure/Authorization/MembershipRoleSource.php",
-          "sha256": "9dbfefa6601006eb6b1be28b5a3099b51917974e675a7e75544c3c634b64e98d",
-          "kind": "owner",
-          "owner": "identity",
-          "reason": "owning module Identity"
-        },
-        {
-          "path": "Modules/Identity/src/Infrastructure/Authorization/MethodistRole.php",
-          "sha256": "8df30e9ca89cfd3835ea4fe779cf5cac327395871d2a99a7a4ca100ec15a2a50",
-          "kind": "owner",
-          "owner": "identity",
-          "reason": "owning module Identity"
-        },
-        {
-          "path": "Modules/Identity/src/Infrastructure/Authorization/ParentRole.php",
-          "sha256": "ee6702682716d64b9d962c3edbddb15df1215abee265e5fea6e4d32687a1ce78",
+          "path": "Modules/Identity/src/Infrastructure/Authorization/IdentityPermissionLayer.php",
+          "sha256": "59fc024804aae0d73215806e8e22f3477336ff7600c162ef0b6ba16ad83a0585",
           "kind": "owner",
           "owner": "identity",
           "reason": "owning module Identity"
@@ -16956,36 +17257,22 @@
           "reason": "owning module Identity"
         },
         {
-          "path": "Modules/Identity/src/Infrastructure/Authorization/SchoolAdminRole.php",
-          "sha256": "5527668cf42306d5da2ad9e24ed09de7b0cf15ea928f692649bafabfae4d13e1",
-          "kind": "owner",
-          "owner": "identity",
-          "reason": "owning module Identity"
-        },
-        {
-          "path": "Modules/Identity/src/Infrastructure/Authorization/SecretaryRole.php",
-          "sha256": "66ae7ff5ea2b6ceb24ae47c1ad2b84a25bfe7477c63e28299d7f7044f878d41f",
-          "kind": "owner",
-          "owner": "identity",
-          "reason": "owning module Identity"
-        },
-        {
-          "path": "Modules/Identity/src/Infrastructure/Authorization/StudentRole.php",
-          "sha256": "20a8fc31d2347e2784658a41494c2398d4247399919a4ceb20e9ecfd710b6e1b",
-          "kind": "owner",
-          "owner": "identity",
-          "reason": "owning module Identity"
-        },
-        {
-          "path": "Modules/Identity/src/Infrastructure/Authorization/TeacherRole.php",
-          "sha256": "6beb1cc2590d33857831ba81e675b3b69d33cc53819a963251a85e2dac86eef9",
-          "kind": "owner",
-          "owner": "identity",
-          "reason": "owning module Identity"
-        },
-        {
           "path": "Modules/Identity/src/Infrastructure/CanonicalAccountReader.php",
           "sha256": "28e8b18a6ea43a218daf2ee7c66c1ca20176b463a7a79e24d0bfc572c999c286",
+          "kind": "owner",
+          "owner": "identity",
+          "reason": "owning module Identity"
+        },
+        {
+          "path": "Modules/Identity/src/Infrastructure/Composition/UnavailableSchoolMembershipReader.php",
+          "sha256": "bb869d783c69bb369b4476f58e052e2619bd57d93e29418bc245cf05d9142396",
+          "kind": "owner",
+          "owner": "identity",
+          "reason": "owning module Identity"
+        },
+        {
+          "path": "Modules/Identity/src/Infrastructure/Composition/UnavailableSchoolPermissionReader.php",
+          "sha256": "07f2d525e8cc906f0844e945d95c85129264ba9d4e924d7619bbe4c0b2e4a9f8",
           "kind": "owner",
           "owner": "identity",
           "reason": "owning module Identity"
@@ -17055,7 +17342,7 @@
         },
         {
           "path": "app/Runtime/CacheIdentity.php",
-          "sha256": "ab41e5887e02fa157abd8bb05a0ccd40c87b3f1b7d7ceaf1d8d639bd65f96b9f",
+          "sha256": "d7f7a06694f0ece6ef2fa667de2bb77e8351406201c9741a5782cf06e66d8c26",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -17125,14 +17412,14 @@
         },
         {
           "path": "app/Runtime/RegistrationScope.php",
-          "sha256": "39c94e94206c629d8984b04056f9f392012ee1b62d9d72ef62f003ccd4c3b3f4",
+          "sha256": "8e54a3a307a591fcd7fe921aec81ad4a1536ff266130f040694c278edcbe3e8e",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
         },
         {
           "path": "app/Runtime/RuntimeApplication.php",
-          "sha256": "2d88eee6bafdfa6243368ca730ae9bfcd5aac5cd8493d3082f9e179aa2163364",
+          "sha256": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -17153,7 +17440,7 @@
         },
         {
           "path": "app/Runtime/RuntimeRouter.php",
-          "sha256": "c3bdea6908588beab811f9c79508fc4c793cbbda23ce05c55a918d40cd0cfa9d",
+          "sha256": "ed784709fb9e6b692ea7a3fac9400850fcdd1d57a97ac97ceff8eea0f769a9ef",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -17187,6 +17474,13 @@
           "reason": "reviewed composition bootstrap"
         },
         {
+          "path": "app/Runtime/UnavailableViewEngine.php",
+          "sha256": "053199b65ed1359e3c39820bf8e7886d9d577e9d89379ceb07190182f4bf758c",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "reviewed composition bootstrap"
+        },
+        {
           "path": "artisan",
           "sha256": "295a74348942f571854f3544058942bfb2fa48d1a07909d214a5063e9c9086da",
           "kind": "bootstrap",
@@ -17195,7 +17489,7 @@
         },
         {
           "path": "bootstrap/app.php",
-          "sha256": "f006bd4aa5d8af827fb5fada7afc3bf96baa706bc6f457462de62235ca18f543",
+          "sha256": "eb29ae4b2850a72499f80f90c691025a2a5dcd2e90297fdedc7c71fa863e60a2",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -17509,8 +17803,22 @@
           "reason": "accepted exact kernel entry"
         },
         {
+          "path": "packages/kernel/src/Platform/Domain/Models/BelongsToSchool.php",
+          "sha256": "69e5eb01cca78a171621bbfd396ce3e13130bfcbacb5b3bc273522a37f332662",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
           "path": "packages/kernel/src/Platform/Domain/Models/ModelSnapshot.php",
           "sha256": "a370f3aa6cdb591aaa28954bbc330695698a0c090721418f177390c7f3097b4d",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
+          "path": "packages/kernel/src/Platform/Domain/Models/SchoolQueryBuilder.php",
+          "sha256": "aec4730afd3bfbb9746c4c49b9979df92597e22a05b970c1e1ebbcabafb27bbd",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -17546,6 +17854,13 @@
         {
           "path": "packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachineSqlGuard.php",
           "sha256": "e7cd51f7b6db510fb22d6233175500b069fead3cbf1acbb8e6a6f5ca5451daeb",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
+          "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/BelongsToSchoolScope.php",
+          "sha256": "b4e9b750c8d9e7d717d23115f77d27e8c54de9922db8a83158a285335061c4b3",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -17643,7 +17958,7 @@
         },
         {
           "path": "Modules/Files/src/Application/AttachFile.php",
-          "sha256": "7f191b9dd9baec2023d798d5c131ccc1d669ea1889bbfe76af10a712d08ebc10",
+          "sha256": "9953c6cff5df75f29e6d9309198681b722990fd5c0fd27fb8d4793dce6b2392e",
           "kind": "owner",
           "owner": "files",
           "reason": "owning module Files"
@@ -17657,7 +17972,7 @@
         },
         {
           "path": "Modules/Files/src/Application/PublishFile.php",
-          "sha256": "802ca3369de27d25db1438e578e4074d86cd4dc2cd5127db39c27b6a88e7fb01",
+          "sha256": "b138440e19a204fa977fd5cff8a3a3437963325756baca582c42af4ce0023010",
           "kind": "owner",
           "owner": "files",
           "reason": "owning module Files"
@@ -17678,7 +17993,7 @@
         },
         {
           "path": "Modules/Files/src/Application/ResolveDownload.php",
-          "sha256": "ac90b51f9236da42c981a0c257fa1a8f58f2ce99f9a95d1d9c0c066b8970c14b",
+          "sha256": "2b9edc52c7412b5dc5f51a97aa42be634aabad31d14d4853c785273c9f74db98",
           "kind": "owner",
           "owner": "files",
           "reason": "owning module Files"
@@ -17867,7 +18182,7 @@
         },
         {
           "path": "Modules/Files/src/FilesServiceProvider.php",
-          "sha256": "66c52430e46ecb7dda5f85a96115d632212f557dd1ae9859259d2f6c12e145c4",
+          "sha256": "23d1819cbb60f9a5d9d26704116a1ba750e1aa5d13770c1c169347278d843f1b",
           "kind": "owner",
           "owner": "files",
           "reason": "owning module Files"
@@ -17880,15 +18195,29 @@
           "reason": "owning module Files"
         },
         {
+          "path": "Modules/Files/src/Infrastructure/Composition/AttachmentOwnerAdmission.php",
+          "sha256": "ea6516c7cd7641ad3d0a43dc66c999ad304e0107c590a82d5b44bf874704d205",
+          "kind": "owner",
+          "owner": "files",
+          "reason": "owning module Files"
+        },
+        {
+          "path": "Modules/Files/src/Infrastructure/Composition/RegisterFileSqlGuard.php",
+          "sha256": "237d9421755d82b97c2cf7922463c6e16cb85e13f2f0cc8e480f17d3ab470653",
+          "kind": "owner",
+          "owner": "files",
+          "reason": "owning module Files"
+        },
+        {
           "path": "Modules/Files/src/Infrastructure/Erasure/FileErasureHandler.php",
-          "sha256": "d83d8c10846c64cc7e798f53c62df61e1af25e323fb74e0d547b45382ac28fab",
+          "sha256": "ecae7717607480bc08640974851b01d4e31d04d26915c18f72c42b075f1a5362",
           "kind": "owner",
           "owner": "files",
           "reason": "owning module Files"
         },
         {
           "path": "Modules/Files/src/Infrastructure/Lifecycle/AttachmentRetentionHoldReader.php",
-          "sha256": "702699b3fe87a91fc6f2e6a325709eb3a3df37f1127312ec3aeea3215279d97d",
+          "sha256": "9cb5470200e04f830748c0046bade484ba613c4cd08406fcc1a4816f879b7e0a",
           "kind": "owner",
           "owner": "files",
           "reason": "owning module Files"
@@ -17902,7 +18231,7 @@
         },
         {
           "path": "Modules/Files/src/Infrastructure/Lifecycle/FileRetentionPolicy.php",
-          "sha256": "1cc443dd430e81d337c64b92765f19a15b02b72594250ce4ef06fc5b8d01eeb5",
+          "sha256": "83167f41d6d132261c71f89974b6a6ed5217b1916e3e52c54ce1230e9d31df3c",
           "kind": "owner",
           "owner": "files",
           "reason": "owning module Files"
@@ -17916,7 +18245,7 @@
         },
         {
           "path": "Modules/Files/src/Infrastructure/Registry/AttachableRegistryImpl.php",
-          "sha256": "9cbcee745611c3a6aecb72bcb579bcbc0515a6d27aac1c92eae7a2344273f639",
+          "sha256": "a1f5d1e47c2c251417740ce7cef1dc2ffeedabb9dbf0ec275ba097cda6839c83",
           "kind": "owner",
           "owner": "files",
           "reason": "owning module Files"
@@ -17930,7 +18259,7 @@
         },
         {
           "path": "Modules/Files/src/Infrastructure/Tenancy/FilesTenantSqlExemption.php",
-          "sha256": "ee1508d6fdeec7edfa3d326cfff73df6ac574191cd7ddb081cb870641e93d425",
+          "sha256": "3ebe5e29121b536706ff76a59240d9fe49d04f26221b0949bc2388c47b9b4420",
           "kind": "owner",
           "owner": "files",
           "reason": "owning module Files"
@@ -17979,7 +18308,7 @@
         },
         {
           "path": "app/Runtime/CacheIdentity.php",
-          "sha256": "ab41e5887e02fa157abd8bb05a0ccd40c87b3f1b7d7ceaf1d8d639bd65f96b9f",
+          "sha256": "d7f7a06694f0ece6ef2fa667de2bb77e8351406201c9741a5782cf06e66d8c26",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -18049,14 +18378,14 @@
         },
         {
           "path": "app/Runtime/RegistrationScope.php",
-          "sha256": "39c94e94206c629d8984b04056f9f392012ee1b62d9d72ef62f003ccd4c3b3f4",
+          "sha256": "8e54a3a307a591fcd7fe921aec81ad4a1536ff266130f040694c278edcbe3e8e",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
         },
         {
           "path": "app/Runtime/RuntimeApplication.php",
-          "sha256": "2d88eee6bafdfa6243368ca730ae9bfcd5aac5cd8493d3082f9e179aa2163364",
+          "sha256": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -18077,7 +18406,7 @@
         },
         {
           "path": "app/Runtime/RuntimeRouter.php",
-          "sha256": "c3bdea6908588beab811f9c79508fc4c793cbbda23ce05c55a918d40cd0cfa9d",
+          "sha256": "ed784709fb9e6b692ea7a3fac9400850fcdd1d57a97ac97ceff8eea0f769a9ef",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -18111,6 +18440,13 @@
           "reason": "reviewed composition bootstrap"
         },
         {
+          "path": "app/Runtime/UnavailableViewEngine.php",
+          "sha256": "053199b65ed1359e3c39820bf8e7886d9d577e9d89379ceb07190182f4bf758c",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "reviewed composition bootstrap"
+        },
+        {
           "path": "artisan",
           "sha256": "295a74348942f571854f3544058942bfb2fa48d1a07909d214a5063e9c9086da",
           "kind": "bootstrap",
@@ -18119,7 +18455,7 @@
         },
         {
           "path": "bootstrap/app.php",
-          "sha256": "f006bd4aa5d8af827fb5fada7afc3bf96baa706bc6f457462de62235ca18f543",
+          "sha256": "eb29ae4b2850a72499f80f90c691025a2a5dcd2e90297fdedc7c71fa863e60a2",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -18433,8 +18769,22 @@
           "reason": "accepted exact kernel entry"
         },
         {
+          "path": "packages/kernel/src/Platform/Domain/Models/BelongsToSchool.php",
+          "sha256": "69e5eb01cca78a171621bbfd396ce3e13130bfcbacb5b3bc273522a37f332662",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
           "path": "packages/kernel/src/Platform/Domain/Models/ModelSnapshot.php",
           "sha256": "a370f3aa6cdb591aaa28954bbc330695698a0c090721418f177390c7f3097b4d",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
+          "path": "packages/kernel/src/Platform/Domain/Models/SchoolQueryBuilder.php",
+          "sha256": "aec4730afd3bfbb9746c4c49b9979df92597e22a05b970c1e1ebbcabafb27bbd",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -18470,6 +18820,13 @@
         {
           "path": "packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachineSqlGuard.php",
           "sha256": "e7cd51f7b6db510fb22d6233175500b069fead3cbf1acbb8e6a6f5ca5451daeb",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
+          "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/BelongsToSchoolScope.php",
+          "sha256": "b4e9b750c8d9e7d717d23115f77d27e8c54de9922db8a83158a285335061c4b3",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -18959,7 +19316,7 @@
         },
         {
           "path": "app/Runtime/CacheIdentity.php",
-          "sha256": "ab41e5887e02fa157abd8bb05a0ccd40c87b3f1b7d7ceaf1d8d639bd65f96b9f",
+          "sha256": "d7f7a06694f0ece6ef2fa667de2bb77e8351406201c9741a5782cf06e66d8c26",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -19029,14 +19386,14 @@
         },
         {
           "path": "app/Runtime/RegistrationScope.php",
-          "sha256": "39c94e94206c629d8984b04056f9f392012ee1b62d9d72ef62f003ccd4c3b3f4",
+          "sha256": "8e54a3a307a591fcd7fe921aec81ad4a1536ff266130f040694c278edcbe3e8e",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
         },
         {
           "path": "app/Runtime/RuntimeApplication.php",
-          "sha256": "2d88eee6bafdfa6243368ca730ae9bfcd5aac5cd8493d3082f9e179aa2163364",
+          "sha256": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -19057,7 +19414,7 @@
         },
         {
           "path": "app/Runtime/RuntimeRouter.php",
-          "sha256": "c3bdea6908588beab811f9c79508fc4c793cbbda23ce05c55a918d40cd0cfa9d",
+          "sha256": "ed784709fb9e6b692ea7a3fac9400850fcdd1d57a97ac97ceff8eea0f769a9ef",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -19091,6 +19448,13 @@
           "reason": "reviewed composition bootstrap"
         },
         {
+          "path": "app/Runtime/UnavailableViewEngine.php",
+          "sha256": "053199b65ed1359e3c39820bf8e7886d9d577e9d89379ceb07190182f4bf758c",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "reviewed composition bootstrap"
+        },
+        {
           "path": "artisan",
           "sha256": "295a74348942f571854f3544058942bfb2fa48d1a07909d214a5063e9c9086da",
           "kind": "bootstrap",
@@ -19099,7 +19463,7 @@
         },
         {
           "path": "bootstrap/app.php",
-          "sha256": "f006bd4aa5d8af827fb5fada7afc3bf96baa706bc6f457462de62235ca18f543",
+          "sha256": "eb29ae4b2850a72499f80f90c691025a2a5dcd2e90297fdedc7c71fa863e60a2",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -19420,8 +19784,22 @@
           "reason": "accepted exact kernel entry"
         },
         {
+          "path": "packages/kernel/src/Platform/Domain/Models/BelongsToSchool.php",
+          "sha256": "69e5eb01cca78a171621bbfd396ce3e13130bfcbacb5b3bc273522a37f332662",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
           "path": "packages/kernel/src/Platform/Domain/Models/ModelSnapshot.php",
           "sha256": "a370f3aa6cdb591aaa28954bbc330695698a0c090721418f177390c7f3097b4d",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
+          "path": "packages/kernel/src/Platform/Domain/Models/SchoolQueryBuilder.php",
+          "sha256": "aec4730afd3bfbb9746c4c49b9979df92597e22a05b970c1e1ebbcabafb27bbd",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -19457,6 +19835,13 @@
         {
           "path": "packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachineSqlGuard.php",
           "sha256": "e7cd51f7b6db510fb22d6233175500b069fead3cbf1acbb8e6a6f5ca5451daeb",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
+          "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/BelongsToSchoolScope.php",
+          "sha256": "b4e9b750c8d9e7d717d23115f77d27e8c54de9922db8a83158a285335061c4b3",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -19876,7 +20261,7 @@
         },
         {
           "path": "app/Runtime/CacheIdentity.php",
-          "sha256": "ab41e5887e02fa157abd8bb05a0ccd40c87b3f1b7d7ceaf1d8d639bd65f96b9f",
+          "sha256": "d7f7a06694f0ece6ef2fa667de2bb77e8351406201c9741a5782cf06e66d8c26",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -19946,14 +20331,14 @@
         },
         {
           "path": "app/Runtime/RegistrationScope.php",
-          "sha256": "39c94e94206c629d8984b04056f9f392012ee1b62d9d72ef62f003ccd4c3b3f4",
+          "sha256": "8e54a3a307a591fcd7fe921aec81ad4a1536ff266130f040694c278edcbe3e8e",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
         },
         {
           "path": "app/Runtime/RuntimeApplication.php",
-          "sha256": "2d88eee6bafdfa6243368ca730ae9bfcd5aac5cd8493d3082f9e179aa2163364",
+          "sha256": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -19974,7 +20359,7 @@
         },
         {
           "path": "app/Runtime/RuntimeRouter.php",
-          "sha256": "c3bdea6908588beab811f9c79508fc4c793cbbda23ce05c55a918d40cd0cfa9d",
+          "sha256": "ed784709fb9e6b692ea7a3fac9400850fcdd1d57a97ac97ceff8eea0f769a9ef",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -20008,6 +20393,13 @@
           "reason": "reviewed composition bootstrap"
         },
         {
+          "path": "app/Runtime/UnavailableViewEngine.php",
+          "sha256": "053199b65ed1359e3c39820bf8e7886d9d577e9d89379ceb07190182f4bf758c",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "reviewed composition bootstrap"
+        },
+        {
           "path": "artisan",
           "sha256": "295a74348942f571854f3544058942bfb2fa48d1a07909d214a5063e9c9086da",
           "kind": "bootstrap",
@@ -20016,7 +20408,7 @@
         },
         {
           "path": "bootstrap/app.php",
-          "sha256": "f006bd4aa5d8af827fb5fada7afc3bf96baa706bc6f457462de62235ca18f543",
+          "sha256": "eb29ae4b2850a72499f80f90c691025a2a5dcd2e90297fdedc7c71fa863e60a2",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -20323,8 +20715,22 @@
           "reason": "accepted exact kernel entry"
         },
         {
+          "path": "packages/kernel/src/Platform/Domain/Models/BelongsToSchool.php",
+          "sha256": "69e5eb01cca78a171621bbfd396ce3e13130bfcbacb5b3bc273522a37f332662",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
           "path": "packages/kernel/src/Platform/Domain/Models/ModelSnapshot.php",
           "sha256": "a370f3aa6cdb591aaa28954bbc330695698a0c090721418f177390c7f3097b4d",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
+          "path": "packages/kernel/src/Platform/Domain/Models/SchoolQueryBuilder.php",
+          "sha256": "aec4730afd3bfbb9746c4c49b9979df92597e22a05b970c1e1ebbcabafb27bbd",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -20360,6 +20766,13 @@
         {
           "path": "packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachineSqlGuard.php",
           "sha256": "e7cd51f7b6db510fb22d6233175500b069fead3cbf1acbb8e6a6f5ca5451daeb",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
+          "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/BelongsToSchoolScope.php",
+          "sha256": "b4e9b750c8d9e7d717d23115f77d27e8c54de9922db8a83158a285335061c4b3",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -20745,7 +21158,14 @@
         },
         {
           "path": "Modules/Platform/src/Domain/Models/AuditLog.php",
-          "sha256": "0cd26493f869b740265da931665b98088c876429b124e20100ac5e3f7978b9d9",
+          "sha256": "5acf3f6b552f43a5559e369132f3cfe4a28a9600e71e1b578cdba70906ce738a",
+          "kind": "owner",
+          "owner": "platform",
+          "reason": "owning module Platform"
+        },
+        {
+          "path": "Modules/Platform/src/Domain/Models/AuditQueryBuilder.php",
+          "sha256": "f6df692d897ea093045e7fa60674b40c90d3f11d1abe23f38e5911b959e84312",
           "kind": "owner",
           "owner": "platform",
           "reason": "owning module Platform"
@@ -20753,13 +21173,6 @@
         {
           "path": "Modules/Platform/src/Domain/Models/BelongsToRelatedSchool.php",
           "sha256": "92f3436fde1a511df7865971c2bdeb6a8f20ff73d77044cd2af0cbb785ec1041",
-          "kind": "owner",
-          "owner": "platform",
-          "reason": "owning module Platform"
-        },
-        {
-          "path": "Modules/Platform/src/Domain/Models/BelongsToSchool.php",
-          "sha256": "69e5eb01cca78a171621bbfd396ce3e13130bfcbacb5b3bc273522a37f332662",
           "kind": "owner",
           "owner": "platform",
           "reason": "owning module Platform"
@@ -20809,13 +21222,6 @@
         {
           "path": "Modules/Platform/src/Domain/Models/RetentionPartitionStep.php",
           "sha256": "3aff18dad6d4fea04faedf92671ae3a5199f97ccf164199bcd6db8ea55590db0",
-          "kind": "owner",
-          "owner": "platform",
-          "reason": "owning module Platform"
-        },
-        {
-          "path": "Modules/Platform/src/Domain/Models/SchoolQueryBuilder.php",
-          "sha256": "ca67f0f0fae6ecc85f95bf52185366bda9682d5b7c88e8b719523a3bbe6feec6",
           "kind": "owner",
           "owner": "platform",
           "reason": "owning module Platform"
@@ -21066,13 +21472,6 @@
           "reason": "owning module Platform"
         },
         {
-          "path": "Modules/Platform/src/Infrastructure/Tenancy/BelongsToSchoolScope.php",
-          "sha256": "b4e9b750c8d9e7d717d23115f77d27e8c54de9922db8a83158a285335061c4b3",
-          "kind": "owner",
-          "owner": "platform",
-          "reason": "owning module Platform"
-        },
-        {
           "path": "Modules/Platform/src/Infrastructure/Tenancy/Inv07TenancyAllowlist.php",
           "sha256": "7e6580e3ca31c88a95c467582501bc01e07040d6b2fa405ad4ceb7d74b85637a",
           "kind": "owner",
@@ -21179,7 +21578,7 @@
         },
         {
           "path": "app/Runtime/CacheIdentity.php",
-          "sha256": "ab41e5887e02fa157abd8bb05a0ccd40c87b3f1b7d7ceaf1d8d639bd65f96b9f",
+          "sha256": "d7f7a06694f0ece6ef2fa667de2bb77e8351406201c9741a5782cf06e66d8c26",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -21249,14 +21648,14 @@
         },
         {
           "path": "app/Runtime/RegistrationScope.php",
-          "sha256": "39c94e94206c629d8984b04056f9f392012ee1b62d9d72ef62f003ccd4c3b3f4",
+          "sha256": "8e54a3a307a591fcd7fe921aec81ad4a1536ff266130f040694c278edcbe3e8e",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
         },
         {
           "path": "app/Runtime/RuntimeApplication.php",
-          "sha256": "2d88eee6bafdfa6243368ca730ae9bfcd5aac5cd8493d3082f9e179aa2163364",
+          "sha256": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -21277,7 +21676,7 @@
         },
         {
           "path": "app/Runtime/RuntimeRouter.php",
-          "sha256": "c3bdea6908588beab811f9c79508fc4c793cbbda23ce05c55a918d40cd0cfa9d",
+          "sha256": "ed784709fb9e6b692ea7a3fac9400850fcdd1d57a97ac97ceff8eea0f769a9ef",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -21311,6 +21710,13 @@
           "reason": "reviewed composition bootstrap"
         },
         {
+          "path": "app/Runtime/UnavailableViewEngine.php",
+          "sha256": "053199b65ed1359e3c39820bf8e7886d9d577e9d89379ceb07190182f4bf758c",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "reviewed composition bootstrap"
+        },
+        {
           "path": "artisan",
           "sha256": "295a74348942f571854f3544058942bfb2fa48d1a07909d214a5063e9c9086da",
           "kind": "bootstrap",
@@ -21319,7 +21725,7 @@
         },
         {
           "path": "bootstrap/app.php",
-          "sha256": "f006bd4aa5d8af827fb5fada7afc3bf96baa706bc6f457462de62235ca18f543",
+          "sha256": "eb29ae4b2850a72499f80f90c691025a2a5dcd2e90297fdedc7c71fa863e60a2",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -21626,8 +22032,22 @@
           "reason": "accepted exact kernel entry"
         },
         {
+          "path": "packages/kernel/src/Platform/Domain/Models/BelongsToSchool.php",
+          "sha256": "69e5eb01cca78a171621bbfd396ce3e13130bfcbacb5b3bc273522a37f332662",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
           "path": "packages/kernel/src/Platform/Domain/Models/ModelSnapshot.php",
           "sha256": "a370f3aa6cdb591aaa28954bbc330695698a0c090721418f177390c7f3097b4d",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
+          "path": "packages/kernel/src/Platform/Domain/Models/SchoolQueryBuilder.php",
+          "sha256": "aec4730afd3bfbb9746c4c49b9979df92597e22a05b970c1e1ebbcabafb27bbd",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -21663,6 +22083,13 @@
         {
           "path": "packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachineSqlGuard.php",
           "sha256": "e7cd51f7b6db510fb22d6233175500b069fead3cbf1acbb8e6a6f5ca5451daeb",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
+          "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/BelongsToSchoolScope.php",
+          "sha256": "b4e9b750c8d9e7d717d23115f77d27e8c54de9922db8a83158a285335061c4b3",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -21765,7 +22192,7 @@
         },
         {
           "path": "app/Runtime/CacheIdentity.php",
-          "sha256": "ab41e5887e02fa157abd8bb05a0ccd40c87b3f1b7d7ceaf1d8d639bd65f96b9f",
+          "sha256": "d7f7a06694f0ece6ef2fa667de2bb77e8351406201c9741a5782cf06e66d8c26",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -21835,14 +22262,14 @@
         },
         {
           "path": "app/Runtime/RegistrationScope.php",
-          "sha256": "39c94e94206c629d8984b04056f9f392012ee1b62d9d72ef62f003ccd4c3b3f4",
+          "sha256": "8e54a3a307a591fcd7fe921aec81ad4a1536ff266130f040694c278edcbe3e8e",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
         },
         {
           "path": "app/Runtime/RuntimeApplication.php",
-          "sha256": "2d88eee6bafdfa6243368ca730ae9bfcd5aac5cd8493d3082f9e179aa2163364",
+          "sha256": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -21863,7 +22290,7 @@
         },
         {
           "path": "app/Runtime/RuntimeRouter.php",
-          "sha256": "c3bdea6908588beab811f9c79508fc4c793cbbda23ce05c55a918d40cd0cfa9d",
+          "sha256": "ed784709fb9e6b692ea7a3fac9400850fcdd1d57a97ac97ceff8eea0f769a9ef",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -21897,6 +22324,13 @@
           "reason": "reviewed composition bootstrap"
         },
         {
+          "path": "app/Runtime/UnavailableViewEngine.php",
+          "sha256": "053199b65ed1359e3c39820bf8e7886d9d577e9d89379ceb07190182f4bf758c",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "reviewed composition bootstrap"
+        },
+        {
           "path": "artisan",
           "sha256": "295a74348942f571854f3544058942bfb2fa48d1a07909d214a5063e9c9086da",
           "kind": "bootstrap",
@@ -21905,7 +22339,7 @@
         },
         {
           "path": "bootstrap/app.php",
-          "sha256": "f006bd4aa5d8af827fb5fada7afc3bf96baa706bc6f457462de62235ca18f543",
+          "sha256": "eb29ae4b2850a72499f80f90c691025a2a5dcd2e90297fdedc7c71fa863e60a2",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -22212,8 +22646,22 @@
           "reason": "accepted exact kernel entry"
         },
         {
+          "path": "packages/kernel/src/Platform/Domain/Models/BelongsToSchool.php",
+          "sha256": "69e5eb01cca78a171621bbfd396ce3e13130bfcbacb5b3bc273522a37f332662",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
           "path": "packages/kernel/src/Platform/Domain/Models/ModelSnapshot.php",
           "sha256": "a370f3aa6cdb591aaa28954bbc330695698a0c090721418f177390c7f3097b4d",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
+          "path": "packages/kernel/src/Platform/Domain/Models/SchoolQueryBuilder.php",
+          "sha256": "aec4730afd3bfbb9746c4c49b9979df92597e22a05b970c1e1ebbcabafb27bbd",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -22249,6 +22697,13 @@
         {
           "path": "packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachineSqlGuard.php",
           "sha256": "e7cd51f7b6db510fb22d6233175500b069fead3cbf1acbb8e6a6f5ca5451daeb",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
+          "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/BelongsToSchoolScope.php",
+          "sha256": "b4e9b750c8d9e7d717d23115f77d27e8c54de9922db8a83158a285335061c4b3",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"

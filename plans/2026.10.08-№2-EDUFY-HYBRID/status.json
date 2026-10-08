@@ -62,9 +62,10 @@
   "a2_detail": "execution/A2-batches-draft.md",
   "a2_detail_review": "execution/A2-detail-review.md",
   "a2_execution": "execution/A2-execution.md",
-  "next_step": "Refresh positive artifact manifest from the new immutable source checkpoint; preserve all source status pending. Next cheap batch: authoritative source function/constant inventory + PHP namespaced fallback, then audited Composer/Container finite dynamic resolvers. Remaining13ownerlanes and real15trees/112boots follow reviewed closure; A2/wholeprogramunfinished.",
+  "next_step": "Materialize quarantined candidate from refreshed manifest checkpoint; source statuses remain pending. Next cheap batch implements source functions/constants and PHP namespace fallback, then audited dynamic resolvers; remaining13owner lanes and final15trees/112boots follow independentclosure. WholeA2/programunfinished.",
   "execution_mode": "strong_model_foundation_then_cheaper_owner_lanes",
   "checkpoint": "execution/A2-foundation-checkpoint.md",
   "prompt_pack": "execution/cheap-models/README.md",
-  "a2_first_batch": "execution/A2-cheap-first-batch-checkpoint.md"
+  "a2_first_batch": "execution/A2-cheap-first-batch-checkpoint.md",
+  "first_batch_source_commit": "51a4b2def5853774bb248e66023be611435874c9"
 }
