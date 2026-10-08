@@ -1,0 +1,6 @@
+[08-Oct-2026 18:13:57 UTC] PHP Warning:  file_get_contents(/app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/final-review/school-moves.json): Failed to open stream: No such file or directory in /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/final-review/lint.php on line 9
+[08-Oct-2026 18:13:57 UTC] PHP Fatal error:  Uncaught TypeError: json_decode(): Argument #1 ($json) must be of type string, false given in /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/final-review/lint.php:9
+Stack trace:
+#0 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/final-review/lint.php(9): json_decode()
+#1 {main}
+  thrown in /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/final-review/lint.php on line 9

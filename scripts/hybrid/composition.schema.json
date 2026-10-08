@@ -1055,7 +1055,6 @@
             "required": [
               "a1_ids",
               "capability",
-              "class",
               "depends_on",
               "disposition",
               "event",
@@ -1063,7 +1062,8 @@
               "kind",
               "processes",
               "source",
-              "target"
+              "target",
+              "provider"
             ],
             "properties": {
               "id": {
@@ -1170,8 +1170,72 @@
               "event": {
                 "type": "string",
                 "minLength": 1
+              },
+              "event_semantics": {
+                "enum": [
+                  "class",
+                  "symbolic"
+                ]
+              },
+              "callbacks": {
+                "type": "object",
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "path",
+                        "sha256"
+                      ],
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "sha256": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "line": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "symbol": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
               }
-            }
+            },
+            "oneOf": [
+              {
+                "required": [
+                  "class"
+                ],
+                "not": {
+                  "required": [
+                    "callbacks"
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "callbacks"
+                ],
+                "not": {
+                  "required": [
+                    "class"
+                  ]
+                }
+              }
+            ]
           },
           {
             "type": "object",
@@ -2313,6 +2377,127 @@
                 "const": "alias"
               },
               "class": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "a1_ids",
+              "capability",
+              "class",
+              "depends_on",
+              "disposition",
+              "id",
+              "kind",
+              "processes",
+              "source",
+              "target",
+              "method",
+              "provider"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "a1_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "processes": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "console",
+                    "http",
+                    "realtime",
+                    "scheduler",
+                    "worker"
+                  ]
+                },
+                "uniqueItems": true,
+                "minItems": 1
+              },
+              "provider": {
+                "type": "string",
+                "minLength": 1
+              },
+              "target": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "path",
+                  "sha256"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "line": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "symbol": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "disposition": {
+                "enum": [
+                  "active",
+                  "declaration_only",
+                  "pending_capability",
+                  "replaced"
+                ]
+              },
+              "capability": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "depends_on": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "replacement_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "const": "ability"
+              },
+              "class": {
+                "type": "string",
+                "minLength": 1
+              },
+              "method": {
                 "type": "string",
                 "minLength": 1
               }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile typed owner fragments without PHP, Composer autoload, network or a database.
+"""Compile typed fragments with offline AST inspection, without product autoload/network/DB.
 
 --allow-pending emits a structural draft; it never certifies A2 coverage or source closure.
 """
@@ -8,6 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -17,17 +18,65 @@ FIELDS = {
     'provider': {'registration_mode', 'deferred', 'when'}, 'binding': {'abstract', 'concrete', 'lifetime'},
     'config': {'path'}, 'route': {'action', 'uri', 'methods', 'path', 'middleware'},
     'middleware': {'class'}, 'command': {'class', 'signature', 'path'}, 'schedule': {'command', 'expression', 'callbacks'},
-    'job': {'class'}, 'handler': {'event', 'class', 'method'}, 'policy': {'model', 'class'},
+    'job': {'class'}, 'handler': {'event', 'event_semantics', 'class', 'method', 'callbacks'}, 'policy': {'model', 'class'},
+    'ability': {'class', 'method'},
     'morph': {'class'}, 'fsm': {'model', 'definition'}, 'lifecycle': {'model', 'callbacks'},
     'settings': {'callbacks'}, 'attachment': {'callbacks'}, 'migration': {'path'},
     'package': {'name'}, 'alias': {'class'},
 }
 REQUIRED = {'provider': {'registration_mode'}, 'config': {'path'}, 'route': {'action', 'uri', 'methods'},
-    'middleware': {'class'}, 'command': {'class'}, 'job': {'class'}, 'handler': {'event', 'class'},
-    'policy': {'model', 'class'}, 'morph': {'class'}, 'fsm': {'model'}, 'migration': {'path'},
+    'middleware': {'class'}, 'command': {'class'}, 'job': {'class'}, 'handler': {'event', 'provider'},
+    'policy': {'model', 'class'}, 'ability': {'class', 'method', 'provider'}, 'morph': {'class'}, 'fsm': {'model'}, 'migration': {'path'},
     'package': {'name'}, 'alias': {'class'}, 'binding': {'abstract'}, 'settings': {'callbacks', 'provider'}, 'attachment': {'callbacks', 'provider'}}
 DISPOSITIONS = {'active', 'pending_capability', 'declaration_only', 'replaced'}
 ACTIVE = {'active', 'pending_capability'}
+_AST_METADATA = {}
+
+
+def ast_metadata(root, path):
+    """Parse declarations/registration roles offline; never execute product PHP."""
+    data = local(root, path).read_bytes()
+    key = (str(root), path, digest(data))
+    if key not in _AST_METADATA:
+        scanner = root / 'scripts/hybrid/source-scan.php'
+        request = {'root': str(root), 'paths': [path], 'mode': 'declarations'}
+        result = subprocess.run(['php', str(scanner)], input=canonical(request), capture_output=True)
+        require(result.returncode == 0, 'Offline AST metadata failed: ' + result.stderr.decode(errors='replace'))
+        _AST_METADATA[key] = json.loads(result.stdout)
+    return _AST_METADATA[key]
+
+
+def callable_method(root, class_name, method, resolve_class):
+    def declaration(name):
+        path = resolve_class(name)
+        require(path is not None, 'Missing callable class declaration: ' + name)
+        classes = ast_metadata(root, path)['classes']
+        require(name in classes, 'Missing AST callable declaration: ' + name)
+        return classes[name]
+    target = declaration(class_name)
+    require(target['kind'] == 'class' and not target['abstract'], 'Listener/ability target must be a concrete class')
+    def lookup(name, wanted, seen):
+        require(name not in seen, 'Cyclic callable inheritance/traits')
+        current = declaration(name)
+        if wanted in current['methods']:
+            return current['methods'][wanted]
+        seen = seen | {name}
+        for alias in current['aliases']:
+            if (alias['name'] or alias['method']) == wanted:
+                candidates = [alias['trait']] if alias['trait'] else current['traits']
+                matches = [value for trait in candidates if (value := lookup(trait, alias['method'], seen)) is not None]
+                require(len(matches) == 1, 'Ambiguous trait callable alias')
+                value = dict(matches[0])
+                if alias['public'] is not None:
+                    value['public'] = alias['public']
+                return value
+        matches = [value for trait in current['traits'] if (value := lookup(trait, wanted, seen)) is not None]
+        require(len(matches) <= 1, 'Ambiguous trait callable method')
+        if matches:
+            return matches[0]
+        return lookup(current['parent'], wanted, seen) if current['parent'] else None
+    value = lookup(class_name, method.lower(), set())
+    require(value is not None and value['public'] and not value['abstract'], 'Missing/non-public callable method: ' + class_name + '::' + method)
 
 class CompositionError(ValueError):
     pass
@@ -161,7 +210,7 @@ def source_edges(root, owners, records, record_owners, strict):
             for record_id in ids:
                 require(record_id in records and record_owners[record_id] in {'framework', 'kernel', runtime}, 'Foreign/unknown inert admission record')
                 record = records[record_id]
-                require(record['kind'] in {'route', 'command', 'job', 'handler', 'schedule', 'fsm'}
+                require(record['kind'] in {'route', 'command', 'job', 'handler', 'schedule', 'fsm', 'binding'}
                         and record['disposition'] == 'pending_capability' and record['capability'], 'Inert edge admission must be a pending executable operation')
     require(not strict or all(value == 'accepted' for value in statuses.values()), 'Source closure classification is pending')
     return edges, statuses, coverage
@@ -234,7 +283,10 @@ def validate_fragment(root, fragment, profile, packages, known_modules, capabili
             require(record['capability'] in capabilities, 'Unknown capability: ' + record['capability'])
         if record['disposition'] == 'pending_capability':
             require(bool(record['capability']), 'Pending operation requires capability')
-            require(kind in {'route', 'command', 'job', 'handler', 'schedule', 'fsm'}, 'Pending declaration cannot hide provider/config loading')
+            require(kind in {'route', 'command', 'job', 'handler', 'schedule', 'fsm', 'binding'}, 'Pending declaration cannot hide provider/config loading')
+            if kind == 'binding':
+                require({'abstract', 'concrete', 'lifetime', 'provider'} <= set(record), 'Pending binding needs exact factory/provider/lifetime')
+                require(record['lifetime'] in {'bind', 'singleton', 'scoped'}, 'Invalid pending binding lifetime')
         if record['disposition'] == 'replaced':
             require(isinstance(record.get('replacement_id'), str), 'Replacement record ID required')
         path = source(root, record['source'], record['id']).relative_to(root).as_posix()
@@ -283,6 +335,9 @@ def validate_fragment(root, fragment, profile, packages, known_modules, capabili
             if kind == 'settings':
                 expected = {'authorize'} if record['target'].startswith('scope:') else {'parents'} if record['target'].startswith('parents:') else set()
                 require(expected and set(record['callbacks']) == expected, 'Settings callback set differs from registrar')
+            if kind == 'handler':
+                require(set(record['callbacks']) == {'listener'} and record['callbacks']['listener'] is not None,
+                        'Handler needs exact real listener callback')
             for callback in record['callbacks'].values():
                 if callback is not None:
                     exact(callback, {'path', 'line', 'sha256'}, {'path', 'line', 'sha256'}, 'callback')
@@ -290,6 +345,15 @@ def validate_fragment(root, fragment, profile, packages, known_modules, capabili
                     require(callback['line'] <= len(local(root, callback['path']).read_text().splitlines()), 'Callback line outside source')
                     require(callback['path'] == path, 'Callback must stay in registering owner source')
         class_fields = {'class', 'model', 'provider', 'concrete', 'action', 'event'} & set(record)
+        if kind == 'handler':
+            require(('class' in record) != ('callbacks' in record), 'Handler needs real class or closure listener, never both')
+            require('method' not in record or 'class' in record, 'Method requires actual class listener')
+            require(record.get('event_semantics', 'class') in {'class', 'symbolic'}, 'Unknown event semantics')
+            if record.get('event_semantics') == 'symbolic':
+                require(bool(record['event']), 'Empty symbolic event identifier')
+                require(record['event'] in ast_metadata(root, path)['symbolic_events'].get(path, []),
+                        'Symbolic event needs exact AST Event::listen literal registration witness')
+                class_fields.discard('event')
         if kind == 'provider': class_fields.add('target')
         if 'abstract' in record and '\\' in record['abstract']: class_fields.add('abstract')
         require(all(isinstance(record[key], str) and record[key] for key in class_fields), 'Class fields must be nonempty strings')
@@ -314,6 +378,8 @@ def validate_fragment(root, fragment, profile, packages, known_modules, capabili
                 admitted |= (shared and set(packages[class_package]['consumer_profiles']) == set(known_modules)
                              or not shared and runtime in packages[class_package]['consumer_profiles'])
             require(admitted, 'Foreign executable class: ' + class_name)
+        if kind == 'ability' or kind == 'handler' and 'class' in record:
+            callable_method(root, record['class'], record.get('method', 'handle'), resolve_class)
 
 
 def compile_documents(root=ROOT, strict=True):
@@ -441,6 +507,12 @@ def compile_documents(root=ROOT, strict=True):
         'status': 'structure_only_pending_runtime_and_source_closure', 'profiles': compiled_profiles, 'records': records,
         'capabilities': capabilities, 'source_edges': edges, 'source_edges_status': edge_statuses,
         'source_edges_coverage': edge_coverage}
+    if any(status == 'accepted' for status in edge_statuses.values()):
+        from artifacts import source_coverage_api
+        try:
+            source_coverage_api().verify_accepted_bundle(root, edge_coverage, edge_statuses, output)
+        except (ValueError, OSError, KeyError) as error:
+            raise CompositionError('Accepted staged source gate failed: ' + str(error)) from error
     return {'composition': output, 'activation': {'schema_version': 1, 'authority': 'historical_registration_to_current_target', 'registrations': activation},
         'capabilities': {'schema_version': 1, 'capabilities': capabilities}}, {'profiles': len(profiles), 'modules': len(modules),
         'process_pairs': sum(len(p['processes']) for p in compiled_profiles.values()), 'records': len(records), 'a1_total': len(inventory),

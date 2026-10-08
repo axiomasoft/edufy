@@ -1,0 +1,26 @@
+{
+  "scope": "three exact ignored task-owned generated vendor copies; retained receipts/package inputs/source",
+  "deleted": [
+    {
+      "path": "storage/hybrid/artifact-tooling/projection-test/vendor",
+      "reason": "completed disposable offline Composer projection fixture; immutable receipts preserved",
+      "files": 6231,
+      "bytes": 30176880,
+      "inventory_sha256": "63c31c4bc47b1cecda392c1dd35fe7b59dbf21d0f282987b562fa28cd46a7eac"
+    },
+    {
+      "path": "storage/hybrid/a2-tooling/projection-target-1/vendor",
+      "reason": "completed disposable offline Composer projection fixture; immutable receipts preserved",
+      "files": 6231,
+      "bytes": 30178089,
+      "inventory_sha256": "5cc81f7435e45abf384eff5ff82f1a9e45c20a399d5cc4996d83f59dbd6b45db"
+    },
+    {
+      "path": "storage/hybrid/a2-tooling/projection-target-repeat/vendor",
+      "reason": "completed disposable offline Composer projection fixture; immutable receipts preserved",
+      "files": 6231,
+      "bytes": 30178089,
+      "inventory_sha256": "5cc81f7435e45abf384eff5ff82f1a9e45c20a399d5cc4996d83f59dbd6b45db"
+    }
+  ]
+}

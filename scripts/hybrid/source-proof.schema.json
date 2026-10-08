@@ -1,0 +1,327 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "subject_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "seam_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "operation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "admission_record_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "runner": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "const": "tests/Architecture/Runtime/SourceCoverage/entrypoint-runner.php"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ]
+    },
+    "toolchain": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "php_version": {
+          "const": "8.5.8"
+        },
+        "image_digest": {
+          "const": "sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad"
+        }
+      },
+      "required": [
+        "php_version",
+        "image_digest"
+      ]
+    },
+    "cases": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "requirement": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "admission_record_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "entrypoint": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "kind": {
+                        "const": "route"
+                      },
+                      "target": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "http_method": {
+                        "enum": [
+                          "GET",
+                          "HEAD",
+                          "POST",
+                          "PUT",
+                          "PATCH",
+                          "DELETE",
+                          "OPTIONS"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "target",
+                      "http_method"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "kind": {
+                        "const": "command"
+                      },
+                      "target": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "target"
+                    ]
+                  }
+                ]
+              },
+              "scenario": {
+                "const": "invoke"
+              },
+              "capability": {
+                "type": "string",
+                "minLength": 1
+              },
+              "envelope": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "error": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "code": {
+                        "const": "capability_unavailable"
+                      },
+                      "operation": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "owner": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "operation",
+                      "owner",
+                      "reason"
+                    ]
+                  }
+                },
+                "required": [
+                  "error"
+                ]
+              },
+              "foreign_paths": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "foreign_classes": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "admission_record_id",
+              "entrypoint",
+              "scenario",
+              "capability",
+              "envelope",
+              "foreign_paths",
+              "foreign_classes"
+            ]
+          },
+          "outcome": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "exception": {
+                "const": "App\\Runtime\\CapabilityUnavailable"
+              },
+              "envelope": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "error": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "code": {
+                        "const": "capability_unavailable"
+                      },
+                      "operation": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "owner": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "operation",
+                      "owner",
+                      "reason"
+                    ]
+                  }
+                },
+                "required": [
+                  "error"
+                ]
+              },
+              "foreign_source_absent": {
+                "const": true
+              },
+              "foreign_class_absent": {
+                "const": true
+              },
+              "foreign_autoload_attempts": {
+                "const": 0
+              },
+              "effects": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "constructor": {
+                    "type": "integer",
+                    "const": 0
+                  },
+                  "callback": {
+                    "type": "integer",
+                    "const": 0
+                  },
+                  "serialize": {
+                    "type": "integer",
+                    "const": 0
+                  },
+                  "unserialize": {
+                    "type": "integer",
+                    "const": 0
+                  },
+                  "failed": {
+                    "type": "integer",
+                    "const": 0
+                  },
+                  "db": {
+                    "type": "integer",
+                    "const": 0
+                  },
+                  "network": {
+                    "type": "integer",
+                    "const": 0
+                  },
+                  "dispatch": {
+                    "type": "integer",
+                    "const": 0
+                  }
+                },
+                "required": [
+                  "constructor",
+                  "callback",
+                  "serialize",
+                  "unserialize",
+                  "failed",
+                  "db",
+                  "network",
+                  "dispatch"
+                ]
+              }
+            },
+            "required": [
+              "exception",
+              "envelope",
+              "foreign_source_absent",
+              "foreign_class_absent",
+              "foreign_autoload_attempts",
+              "effects"
+            ]
+          }
+        },
+        "required": [
+          "requirement",
+          "outcome"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "subject_sha256",
+    "seam_id",
+    "operation_id",
+    "admission_record_ids",
+    "runner",
+    "toolchain",
+    "cases"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Supported actual route/console admission proof"
+}

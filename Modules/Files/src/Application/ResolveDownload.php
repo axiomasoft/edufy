@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Files\Application;
 
+use App\Runtime\CompositionManifest;
 use Files\Contracts\AttachableRegistry;
 use Files\Contracts\FileData;
 use Files\Contracts\ResolveDownload as ResolveDownloadContract;
@@ -12,10 +13,15 @@ use Files\Domain\Models\File;
 
 final readonly class ResolveDownload implements ResolveDownloadContract
 {
-    public function __construct(private AttachableRegistry $registry) {}
+    public function __construct(private AttachableRegistry $registry, private CompositionManifest $manifest)
+    {
+        $this->manifest->requireCapability('files.attachments.owner-contract');
+    }
 
     public function resolve(string $fileId, string $actorId): ?FileData
     {
+        $this->manifest->requireCapability('files.attachments.owner-contract');
+
         $file = File::query()->find($fileId);
 
         if ($file === null) {

@@ -1,0 +1,7 @@
+{
+  "command": "Compare original42 entries against git show HEAD, hash all45 current source files, check three old paths absent",
+  "old_entries_unchanged": true,
+  "kernel_entry_count": 45,
+  "hashes_match": true,
+  "old_origins_absent": true
+}

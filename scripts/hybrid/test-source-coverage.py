@@ -211,6 +211,38 @@ class CoverageTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'parse uncertainty'):
                 coverage_api.verify_coverage(root, broken, {}, {}, self.internal, php=self.php)
 
+    def test_lexical_and_literal_resolution_without_runtime_guessing(self):
+        with tempfile.TemporaryDirectory(prefix='lexical-', dir=self.root.parent) as directory:
+            root = Path(directory)
+            (root / 'lexical.php').write_text(r'''<?php namespace Boundary;
+                class Subject extends \stdClass {
+                    public function run() { new self; parent::missing(); static::missing();
+                        new ('Boundary\\Subject'); ('strlen')('value'); new $unknown; }
+                }
+                trait Reusable { public function run() { new self; } }
+            ''')
+            scan = coverage_api.scan(root, php=self.php)
+            sites = list(scan['sites'].values())
+            self.assertTrue(any(s['token_kind'] == 'new' and s['resolved_target'] == 'Boundary\\Subject' for s in sites))
+            self.assertTrue(any(s['token_kind'] == 'static_access' and s['resolved_target'] == 'stdClass' for s in sites))
+            self.assertTrue(any(s['token_kind'] == 'dynamic_class' and s['resolved_target'] == 'Boundary\\Subject' for s in sites))
+            self.assertTrue(any(s['token_kind'] == 'dynamic_function' and s['resolved_target'] == 'strlen' for s in sites))
+            self.assertTrue(any(s['token_kind'] == 'static_access' and s['resolved_target'] is None for s in sites))
+            self.assertTrue(any(s['token_kind'] == 'dynamic_class' and s['resolved_target'] is None for s in sites))
+            self.assertTrue(any(s['enclosing_symbol'] == 'Boundary\\Reusable::run' and s['resolved_target'] is None for s in sites))
+
+    def test_event_identifier_has_only_per_site_contextual_nonloading_role(self):
+        with tempfile.TemporaryDirectory(prefix='event-', dir=self.root.parent) as directory:
+            root = Path(directory)
+            (root / 'event.php').write_text(r'''<?php
+                use Illuminate\Support\Facades\Event;
+                Event::listen('AbsentOwner\\Event', static function () {});
+                app('AbsentOwner\\Event');
+            ''')
+            scan = coverage_api.scan(root, php=self.php)
+            kinds = {s['token_kind'] for s in scan['sites'].values() if s['resolved_target'] == 'AbsentOwner\\Event'}
+            self.assertTrue({'event_name_literal', 'string_target', 'resolver_argument'} <= kinds)
+
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()

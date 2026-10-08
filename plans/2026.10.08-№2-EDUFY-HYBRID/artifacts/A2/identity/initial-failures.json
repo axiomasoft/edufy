@@ -1,0 +1,17 @@
+[
+  {
+    "step": "initial ENOSPC",
+    "actual_result": "mkdir/write failed No space left on device; root df Avail 0; own empty new files removed before bounded root generated-vendor cleanup"
+  },
+  {
+    "step": "initial User positive fixture",
+    "target_exit": 255,
+    "observed_error": "LogicException: DB effect forbidden. Model fill inspected guarded columns; fixture changed to new User->forceFill, no production change"
+  },
+  {
+    "step": "initial interface admission probe",
+    "target_exit": 255,
+    "observed_error": "Error: Class \"SortDirection\" not found while constructing EffectivePermissionResolver; beforeResolving concrete gate bypassed by Container::getClosure raiseEvents:false; fixed factory gates and allowed package polyfill classmap",
+    "evidence_kind": "tool-output observation; earlier raw logs superseded by final successful receipts"
+  }
+]

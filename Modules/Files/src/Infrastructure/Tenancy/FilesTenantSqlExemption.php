@@ -36,6 +36,10 @@ final class FilesTenantSqlExemption implements TenantSqlOwnerExemption
 
     public function bypassesSelect(string $table, array $frames): bool
     {
+        if ($table !== 'att_files') {
+            return false;
+        }
+
         foreach ($frames as $frame) {
             $class = $frame['class'] ?? null;
             if (is_string($class) && str_starts_with($class, AttachmentRetentionHoldReader::class)) {

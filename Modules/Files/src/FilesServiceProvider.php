@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Files;
 
+use App\Runtime\CompositionManifest;
+use App\Runtime\RuntimeSelection;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use Edufy\Kernel\Lifecycle\RetentionReaderRegistrar;
 use Files\Contracts\AntivirusScanner;
 use Files\Contracts\ArchiveAttachments;
 use Files\Contracts\AttachableRegistry;
@@ -19,15 +23,11 @@ use Files\Domain\Models\File;
 use Files\Infrastructure\Erasure\FileErasureHandler;
 use Files\Infrastructure\Lifecycle\AttachmentRetentionHoldReader;
 use Files\Infrastructure\Lifecycle\FileRetentionPolicy;
-use Files\Infrastructure\Lifecycle\FileRetentionSqlGuard;
 use Files\Infrastructure\Registry\AttachableRegistryImpl;
 use Files\Infrastructure\Scan\PendingByDefaultScanner;
 use Files\Infrastructure\Tenancy\FilesTenantSqlExemption;
 use Illuminate\Database\Events\ConnectionEstablished;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
-use Platform\Contracts\DataLifecycleRegistry;
-use Platform\Contracts\RetentionHoldFacts;
 use Platform\Contracts\TenantSqlOwnerExemptions;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
@@ -48,27 +48,39 @@ final class FilesServiceProvider extends ServiceProvider
         $this->app->bind(abstract: ReleaseHold::class, concrete: Application\ReleaseHold::class);
         $this->app->bind(abstract: HasAttachment::class, concrete: Application\AttachFile::class);
         $this->app->scoped(abstract: AttachmentRetentionFacts::class, concrete: AttachmentRetentionHoldReader::class);
+        $this->app->bind(abstract: Application\ResolveDownload::class, concrete: Application\ResolveDownload::class);
+        $this->app->bind(abstract: Application\PublishFile::class, concrete: Application\PublishFile::class);
+        $this->app->bind(abstract: FileRetentionPolicy::class, concrete: FileRetentionPolicy::class);
+        $this->app->bind(abstract: FileErasureHandler::class, concrete: FileErasureHandler::class);
+        foreach ([
+            ResolveDownload::class => 'files.attachments.owner-contract',
+            Application\ResolveDownload::class => 'files.attachments.owner-contract',
+            PublishFile::class => 'files.attachments.owner-contract',
+            Application\PublishFile::class => 'files.attachments.owner-contract',
+            FileRetentionPolicy::class => 'files.retention.settings',
+            FileErasureHandler::class => 'files.erasure.coordinator',
+        ] as $abstract => $capability) {
+            $this->app->beforeResolving($abstract, function () use ($capability): void {
+                $this->app->make(CompositionManifest::class)->requireCapability($capability);
+            });
+        }
     }
 
     public function boot(): void
     {
-        $this->app->make(RetentionHoldFacts::class)->register($this->app->make(AttachmentRetentionHoldReader::class));
-        $this->app->make(DataLifecycleRegistry::class)->register(model: File::class, policy: FileRetentionPolicy::class);
+        $this->app->make(RetentionReaderRegistrar::class)->register(
+            id: 'files.retention.attachment-holds',
+            readerClass: AttachmentRetentionHoldReader::class,
+            factory: fn () => $this->app->make(AttachmentRetentionHoldReader::class),
+        );
+        $this->app->make(LifecycleRegistrar::class)->register(model: File::class, policy: FileRetentionPolicy::class);
         $this->app->make(TenantSqlOwnerExemptions::class)->register(exemption: new FilesTenantSqlExemption);
-        Event::listen(ConnectionEstablished::class, function (ConnectionEstablished $event): void {
-            $event->connection->beforeExecuting(function (string $sql): void {
-                $this->app->make(FileRetentionSqlGuard::class)->check(sql: $sql);
-            });
-        });
+        $this->app['events']->listen(ConnectionEstablished::class, Infrastructure\Composition\RegisterFileSqlGuard::class);
 
-        $this->app->make(DataLifecycleRegistry::class)->registerErasure(contour: 'att_files', handler: FileErasureHandler::class, models: [File::class]);
+        $this->app->make(LifecycleRegistrar::class)->registerErasure(contour: 'att_files', handler: FileErasureHandler::class, models: [File::class]);
         $modulePath = dirname(__DIR__);
 
-        if (is_file($modulePath.'/routes.php')) {
-            $this->loadRoutesFrom($modulePath.'/routes.php');
-        }
-
-        if (is_dir($modulePath.'/database/migrations')) {
+        if ($this->app->make(RuntimeSelection::class)->isProcess('console')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
     }

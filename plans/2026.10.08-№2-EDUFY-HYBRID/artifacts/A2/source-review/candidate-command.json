@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "python3",
+    "scripts/hybrid/artifacts.py",
+    "candidate",
+    "--revision",
+    "55c650f9110cbc75d474bbb4c342647145142b10",
+    "--runtime",
+    "learning",
+    "--package-inputs",
+    "storage/hybrid/source-coverage/packages/inputs-8e2ebb293e205c25b35e18534aff1db25a2dddde590b969a995baf2d0f658ce4.json",
+    "--output",
+    "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/source-review/candidate-head-second",
+    "--php",
+    "target"
+  ],
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Committed source digest mismatch: app/Runtime/CacheIdentity.php\n"
+}

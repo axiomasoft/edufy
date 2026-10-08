@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Files\Application;
 
+use App\Runtime\CompositionManifest;
 use Files\Contracts\AttachableRegistry;
 use Files\Contracts\FileData;
 use Files\Contracts\FileVisibility;
@@ -13,10 +14,15 @@ use LogicException;
 
 final readonly class PublishFile implements PublishFileContract
 {
-    public function __construct(private AttachableRegistry $registry) {}
+    public function __construct(private AttachableRegistry $registry, private CompositionManifest $manifest)
+    {
+        $this->manifest->requireCapability('files.attachments.owner-contract');
+    }
 
     public function publish(string $fileId, string $actorId): FileData
     {
+        $this->manifest->requireCapability('files.attachments.owner-contract');
+
         $file = File::query()->findOrFail($fileId);
         $fact = $file->toData();
 

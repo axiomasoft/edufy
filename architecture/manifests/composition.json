@@ -9068,7 +9068,9 @@
             "Edufy\\Kernel\\KernelServiceProvider",
             "Identity\\IdentityServiceProvider",
             "AzGuard\\AzGuardServiceProvider",
-            "AzGuard\\Context\\AzGuardContextServiceProvider"
+            "AzGuard\\Context\\AzGuardContextServiceProvider",
+            "Identity\\Infrastructure\\Authorization\\AdminPanelProvider",
+            "Identity\\Infrastructure\\Authorization\\ApiPanelProvider"
           ],
           "packages": [
             "laravel/framework",
@@ -9089,7 +9091,8 @@
             "config/queue.php",
             "config/services.php",
             "config/session.php",
-            "Modules/Identity/config/auth.php"
+            "Modules/Identity/config/auth.php",
+            "Modules/Identity/config/az-guard.php"
           ],
           "records": [
             "framework.provider.Events.EventServiceProvider",
@@ -9278,9 +9281,57 @@
             "identity.package.axioma-studio.azguard-core",
             "identity.provider.AzGuard.AzGuardServiceProvider",
             "identity.package.axioma-studio.azguard-context",
-            "identity.provider.AzGuard.Context.AzGuardContextServiceProvider"
+            "identity.provider.AzGuard.Context.AzGuardContextServiceProvider",
+            "identity.provider.AdminPanelProvider",
+            "identity.provider.ApiPanelProvider",
+            "identity.config.azguard",
+            "identity.binding.Identity.Contracts.CanonicalAccountResolver",
+            "identity.binding.Identity.Contracts.ConsentHistory",
+            "identity.binding.Identity.Contracts.PrivacyReviewAuthority",
+            "identity.binding.Identity.Contracts.AccountRetentionClock",
+            "identity.binding.Identity.Contracts.ParentRelationshipReader",
+            "identity.binding.Identity.Contracts.AccountReader",
+            "identity.binding.Identity.Contracts.PlatformAdministratorDirectory",
+            "identity.binding.Identity.Contracts.BootstrapAdmin",
+            "identity.binding.Identity.Contracts.SchoolCreationAuthorizer",
+            "identity.binding.Identity.Contracts.StudentAgeReader",
+            "identity.binding.Identity.Contracts.ConsentWriteAuthorizer",
+            "identity.binding.Identity.Contracts.ConsentService",
+            "identity.binding.Identity.Application.Consents.AppendOnlyConsentService",
+            "identity.binding.Identity.Contracts.SchoolContextResolver",
+            "identity.binding.Identity.Contracts.SchoolOnboardingService",
+            "identity.binding.Identity.Contracts.SchoolPermissionReader",
+            "identity.binding.AzGuard.Contracts.PermissionLayer",
+            "identity.binding.Identity.Contracts.SchoolMembershipReader",
+            "identity.binding.Identity.Application.Authorization.ExplicitSchoolContextResolver",
+            "identity.binding.Identity.Application.Onboarding.SettingsSchoolOnboardingService",
+            "identity.binding.Identity.Application.Consents.PrivacyReviewAuthorizer",
+            "identity.binding.Identity.Application.Bootstrap.AuthorizeSchoolCreation",
+            "identity.binding.Identity.Application.Users.MergeDuplicateAccounts",
+            "identity.binding.Identity.Application.Authorization.AuditedContingentRead",
+            "identity.settings.user",
+            "identity.lifecycle.erasure",
+            "identity.middleware.azguard.roles",
+            "identity.middleware.azguard.panel",
+            "identity.middleware.azguard.check",
+            "identity.middleware.azguard.grant",
+            "identity.middleware.azguard.panel_check",
+            "identity.middleware.check.access",
+            "identity.migration.azguard",
+            "identity.middleware.azguard.context",
+            "identity.ability.direct-grant",
+            "identity.handler.Laravel.Octane.Events.RequestReceived",
+            "identity.handler.Illuminate.Queue.Events.JobProcessing",
+            "identity.handler.AzGuard.Events.GrantGiven",
+            "identity.handler.AzGuard.Events.GrantRevoked",
+            "identity.handler.AzGuard.Events.RoleAttached",
+            "identity.handler.AzGuard.Events.RoleDetached",
+            "identity.handler.AzGuard.Context.Events.ContextGrantGiven",
+            "identity.handler.AzGuard.Context.Events.ContextGrantRevoked"
           ],
-          "migration_paths": []
+          "migration_paths": [
+            "vendor/axioma-studio/azguard-core/database/migrations"
+          ]
         },
         "worker": {
           "providers": [
@@ -9324,7 +9375,9 @@
             "Edufy\\Kernel\\KernelServiceProvider",
             "Identity\\IdentityServiceProvider",
             "AzGuard\\AzGuardServiceProvider",
-            "AzGuard\\Context\\AzGuardContextServiceProvider"
+            "AzGuard\\Context\\AzGuardContextServiceProvider",
+            "Identity\\Infrastructure\\Authorization\\AdminPanelProvider",
+            "Identity\\Infrastructure\\Authorization\\ApiPanelProvider"
           ],
           "packages": [
             "laravel/framework",
@@ -9345,7 +9398,8 @@
             "config/queue.php",
             "config/services.php",
             "config/session.php",
-            "Modules/Identity/config/auth.php"
+            "Modules/Identity/config/auth.php",
+            "Modules/Identity/config/az-guard.php"
           ],
           "records": [
             "framework.provider.Events.EventServiceProvider",
@@ -9533,9 +9587,57 @@
             "identity.package.axioma-studio.azguard-core",
             "identity.provider.AzGuard.AzGuardServiceProvider",
             "identity.package.axioma-studio.azguard-context",
-            "identity.provider.AzGuard.Context.AzGuardContextServiceProvider"
+            "identity.provider.AzGuard.Context.AzGuardContextServiceProvider",
+            "identity.provider.AdminPanelProvider",
+            "identity.provider.ApiPanelProvider",
+            "identity.config.azguard",
+            "identity.binding.Identity.Contracts.CanonicalAccountResolver",
+            "identity.binding.Identity.Contracts.ConsentHistory",
+            "identity.binding.Identity.Contracts.PrivacyReviewAuthority",
+            "identity.binding.Identity.Contracts.AccountRetentionClock",
+            "identity.binding.Identity.Contracts.ParentRelationshipReader",
+            "identity.binding.Identity.Contracts.AccountReader",
+            "identity.binding.Identity.Contracts.PlatformAdministratorDirectory",
+            "identity.binding.Identity.Contracts.BootstrapAdmin",
+            "identity.binding.Identity.Contracts.SchoolCreationAuthorizer",
+            "identity.binding.Identity.Contracts.StudentAgeReader",
+            "identity.binding.Identity.Contracts.ConsentWriteAuthorizer",
+            "identity.binding.Identity.Contracts.ConsentService",
+            "identity.binding.Identity.Application.Consents.AppendOnlyConsentService",
+            "identity.binding.Identity.Contracts.SchoolContextResolver",
+            "identity.binding.Identity.Contracts.SchoolOnboardingService",
+            "identity.binding.Identity.Contracts.SchoolPermissionReader",
+            "identity.binding.AzGuard.Contracts.PermissionLayer",
+            "identity.binding.Identity.Contracts.SchoolMembershipReader",
+            "identity.binding.Identity.Application.Authorization.ExplicitSchoolContextResolver",
+            "identity.binding.Identity.Application.Onboarding.SettingsSchoolOnboardingService",
+            "identity.binding.Identity.Application.Consents.PrivacyReviewAuthorizer",
+            "identity.binding.Identity.Application.Bootstrap.AuthorizeSchoolCreation",
+            "identity.binding.Identity.Application.Users.MergeDuplicateAccounts",
+            "identity.binding.Identity.Application.Authorization.AuditedContingentRead",
+            "identity.settings.user",
+            "identity.lifecycle.erasure",
+            "identity.middleware.azguard.roles",
+            "identity.middleware.azguard.panel",
+            "identity.middleware.azguard.check",
+            "identity.middleware.azguard.grant",
+            "identity.middleware.azguard.panel_check",
+            "identity.middleware.check.access",
+            "identity.migration.azguard",
+            "identity.middleware.azguard.context",
+            "identity.ability.direct-grant",
+            "identity.handler.Laravel.Octane.Events.RequestReceived",
+            "identity.handler.Illuminate.Queue.Events.JobProcessing",
+            "identity.handler.AzGuard.Events.GrantGiven",
+            "identity.handler.AzGuard.Events.GrantRevoked",
+            "identity.handler.AzGuard.Events.RoleAttached",
+            "identity.handler.AzGuard.Events.RoleDetached",
+            "identity.handler.AzGuard.Context.Events.ContextGrantGiven",
+            "identity.handler.AzGuard.Context.Events.ContextGrantRevoked"
           ],
-          "migration_paths": []
+          "migration_paths": [
+            "vendor/axioma-studio/azguard-core/database/migrations"
+          ]
         },
         "scheduler": {
           "providers": [
@@ -9579,7 +9681,9 @@
             "Edufy\\Kernel\\KernelServiceProvider",
             "Identity\\IdentityServiceProvider",
             "AzGuard\\AzGuardServiceProvider",
-            "AzGuard\\Context\\AzGuardContextServiceProvider"
+            "AzGuard\\Context\\AzGuardContextServiceProvider",
+            "Identity\\Infrastructure\\Authorization\\AdminPanelProvider",
+            "Identity\\Infrastructure\\Authorization\\ApiPanelProvider"
           ],
           "packages": [
             "laravel/framework",
@@ -9600,7 +9704,8 @@
             "config/queue.php",
             "config/services.php",
             "config/session.php",
-            "Modules/Identity/config/auth.php"
+            "Modules/Identity/config/auth.php",
+            "Modules/Identity/config/az-guard.php"
           ],
           "records": [
             "framework.provider.Events.EventServiceProvider",
@@ -9788,9 +9893,57 @@
             "identity.package.axioma-studio.azguard-core",
             "identity.provider.AzGuard.AzGuardServiceProvider",
             "identity.package.axioma-studio.azguard-context",
-            "identity.provider.AzGuard.Context.AzGuardContextServiceProvider"
+            "identity.provider.AzGuard.Context.AzGuardContextServiceProvider",
+            "identity.provider.AdminPanelProvider",
+            "identity.provider.ApiPanelProvider",
+            "identity.config.azguard",
+            "identity.binding.Identity.Contracts.CanonicalAccountResolver",
+            "identity.binding.Identity.Contracts.ConsentHistory",
+            "identity.binding.Identity.Contracts.PrivacyReviewAuthority",
+            "identity.binding.Identity.Contracts.AccountRetentionClock",
+            "identity.binding.Identity.Contracts.ParentRelationshipReader",
+            "identity.binding.Identity.Contracts.AccountReader",
+            "identity.binding.Identity.Contracts.PlatformAdministratorDirectory",
+            "identity.binding.Identity.Contracts.BootstrapAdmin",
+            "identity.binding.Identity.Contracts.SchoolCreationAuthorizer",
+            "identity.binding.Identity.Contracts.StudentAgeReader",
+            "identity.binding.Identity.Contracts.ConsentWriteAuthorizer",
+            "identity.binding.Identity.Contracts.ConsentService",
+            "identity.binding.Identity.Application.Consents.AppendOnlyConsentService",
+            "identity.binding.Identity.Contracts.SchoolContextResolver",
+            "identity.binding.Identity.Contracts.SchoolOnboardingService",
+            "identity.binding.Identity.Contracts.SchoolPermissionReader",
+            "identity.binding.AzGuard.Contracts.PermissionLayer",
+            "identity.binding.Identity.Contracts.SchoolMembershipReader",
+            "identity.binding.Identity.Application.Authorization.ExplicitSchoolContextResolver",
+            "identity.binding.Identity.Application.Onboarding.SettingsSchoolOnboardingService",
+            "identity.binding.Identity.Application.Consents.PrivacyReviewAuthorizer",
+            "identity.binding.Identity.Application.Bootstrap.AuthorizeSchoolCreation",
+            "identity.binding.Identity.Application.Users.MergeDuplicateAccounts",
+            "identity.binding.Identity.Application.Authorization.AuditedContingentRead",
+            "identity.settings.user",
+            "identity.lifecycle.erasure",
+            "identity.middleware.azguard.roles",
+            "identity.middleware.azguard.panel",
+            "identity.middleware.azguard.check",
+            "identity.middleware.azguard.grant",
+            "identity.middleware.azguard.panel_check",
+            "identity.middleware.check.access",
+            "identity.migration.azguard",
+            "identity.middleware.azguard.context",
+            "identity.ability.direct-grant",
+            "identity.handler.Laravel.Octane.Events.RequestReceived",
+            "identity.handler.Illuminate.Queue.Events.JobProcessing",
+            "identity.handler.AzGuard.Events.GrantGiven",
+            "identity.handler.AzGuard.Events.GrantRevoked",
+            "identity.handler.AzGuard.Events.RoleAttached",
+            "identity.handler.AzGuard.Events.RoleDetached",
+            "identity.handler.AzGuard.Context.Events.ContextGrantGiven",
+            "identity.handler.AzGuard.Context.Events.ContextGrantRevoked"
           ],
-          "migration_paths": []
+          "migration_paths": [
+            "vendor/axioma-studio/azguard-core/database/migrations"
+          ]
         },
         "console": {
           "providers": [
@@ -9834,7 +9987,9 @@
             "Edufy\\Kernel\\KernelServiceProvider",
             "Identity\\IdentityServiceProvider",
             "AzGuard\\AzGuardServiceProvider",
-            "AzGuard\\Context\\AzGuardContextServiceProvider"
+            "AzGuard\\Context\\AzGuardContextServiceProvider",
+            "Identity\\Infrastructure\\Authorization\\AdminPanelProvider",
+            "Identity\\Infrastructure\\Authorization\\ApiPanelProvider"
           ],
           "packages": [
             "laravel/framework",
@@ -9855,7 +10010,8 @@
             "config/queue.php",
             "config/services.php",
             "config/session.php",
-            "Modules/Identity/config/auth.php"
+            "Modules/Identity/config/auth.php",
+            "Modules/Identity/config/az-guard.php"
           ],
           "records": [
             "framework.provider.Events.EventServiceProvider",
@@ -10044,10 +10200,81 @@
             "identity.package.axioma-studio.azguard-core",
             "identity.provider.AzGuard.AzGuardServiceProvider",
             "identity.package.axioma-studio.azguard-context",
-            "identity.provider.AzGuard.Context.AzGuardContextServiceProvider"
+            "identity.provider.AzGuard.Context.AzGuardContextServiceProvider",
+            "identity.provider.AdminPanelProvider",
+            "identity.provider.ApiPanelProvider",
+            "identity.config.azguard",
+            "identity.binding.Identity.Contracts.CanonicalAccountResolver",
+            "identity.binding.Identity.Contracts.ConsentHistory",
+            "identity.binding.Identity.Contracts.PrivacyReviewAuthority",
+            "identity.binding.Identity.Contracts.AccountRetentionClock",
+            "identity.binding.Identity.Contracts.ParentRelationshipReader",
+            "identity.binding.Identity.Contracts.AccountReader",
+            "identity.binding.Identity.Contracts.PlatformAdministratorDirectory",
+            "identity.binding.Identity.Contracts.BootstrapAdmin",
+            "identity.binding.Identity.Contracts.SchoolCreationAuthorizer",
+            "identity.binding.Identity.Contracts.StudentAgeReader",
+            "identity.binding.Identity.Contracts.ConsentWriteAuthorizer",
+            "identity.binding.Identity.Contracts.ConsentService",
+            "identity.binding.Identity.Application.Consents.AppendOnlyConsentService",
+            "identity.binding.Identity.Contracts.SchoolContextResolver",
+            "identity.binding.Identity.Contracts.SchoolOnboardingService",
+            "identity.binding.Identity.Contracts.SchoolPermissionReader",
+            "identity.binding.AzGuard.Contracts.PermissionLayer",
+            "identity.binding.Identity.Contracts.SchoolMembershipReader",
+            "identity.binding.Identity.Application.Authorization.ExplicitSchoolContextResolver",
+            "identity.binding.Identity.Application.Onboarding.SettingsSchoolOnboardingService",
+            "identity.binding.Identity.Application.Consents.PrivacyReviewAuthorizer",
+            "identity.binding.Identity.Application.Bootstrap.AuthorizeSchoolCreation",
+            "identity.binding.Identity.Application.Users.MergeDuplicateAccounts",
+            "identity.binding.Identity.Application.Authorization.AuditedContingentRead",
+            "identity.settings.user",
+            "identity.lifecycle.erasure",
+            "identity.command.InstallCommand",
+            "identity.command.DoctorCommand",
+            "identity.command.CatalogListCommand",
+            "identity.command.CatalogValidateCommand",
+            "identity.command.RolePermissionsCommand",
+            "identity.command.RoleAssignmentCommand",
+            "identity.command.MakeGuardPanelCommand",
+            "identity.command.MakeGuardPermissionCommand",
+            "identity.command.MakeGuardPolicyCommand",
+            "identity.command.MakeGuardAbilitiesCommand",
+            "identity.command.MakeGuardRoleCommand",
+            "identity.command.ListPermissionsCommand",
+            "identity.command.ListScopedRolesCommand",
+            "identity.command.GrantsListCommand",
+            "identity.command.SyncRolesCommand",
+            "identity.command.CacheResetCommand",
+            "identity.command.GrantCommand",
+            "identity.command.RevokeGrantCommand",
+            "identity.command.PruneGrantsCommand",
+            "identity.command.SuperAdminCommand",
+            "identity.command.ExplainCommand",
+            "identity.command.AbilitiesCommand",
+            "identity.middleware.azguard.roles",
+            "identity.middleware.azguard.panel",
+            "identity.middleware.azguard.check",
+            "identity.middleware.azguard.grant",
+            "identity.middleware.azguard.panel_check",
+            "identity.middleware.check.access",
+            "identity.migration.azguard",
+            "identity.command.ContextGrantCommand",
+            "identity.command.ContextRevokeCommand",
+            "identity.middleware.azguard.context",
+            "identity.ability.direct-grant",
+            "identity.handler.Laravel.Octane.Events.RequestReceived",
+            "identity.handler.Illuminate.Queue.Events.JobProcessing",
+            "identity.handler.AzGuard.Events.GrantGiven",
+            "identity.handler.AzGuard.Events.GrantRevoked",
+            "identity.handler.AzGuard.Events.RoleAttached",
+            "identity.handler.AzGuard.Events.RoleDetached",
+            "identity.handler.AzGuard.Context.Events.ContextGrantGiven",
+            "identity.handler.AzGuard.Context.Events.ContextGrantRevoked"
           ],
           "migration_paths": [
-            "Modules/Identity/database/migrations"
+            "Modules/Identity/database/migrations",
+            "vendor/axioma-studio/azguard-core/database/migrations"
           ]
         }
       }
@@ -10302,7 +10529,29 @@
             "framework.command.migrate:status",
             "framework.command.make:migration",
             "kernel.registrars",
-            "files.provider.Files"
+            "files.provider.Files",
+            "files.binding.ReplaceAttachments",
+            "files.binding.AttachableRegistry",
+            "files.binding.AntivirusScanner",
+            "files.binding.UploadFile",
+            "files.binding.AttachFile",
+            "files.binding.ArchiveAttachments",
+            "files.binding.ResolveDownload",
+            "files.binding.PublishFile",
+            "files.binding.Hold",
+            "files.binding.ReleaseHold",
+            "files.binding.HasAttachment",
+            "files.binding.AttachmentRetentionFacts",
+            "files.binding.concrete.ResolveDownload",
+            "files.binding.concrete.PublishFile",
+            "files.binding.concrete.FileRetentionPolicy",
+            "files.binding.concrete.FileErasureHandler",
+            "files.lifecycle.File",
+            "files.lifecycle.erasure.att_files",
+            "files.retention.reader.attachment-holds",
+            "files.tenant.sql-exemption",
+            "files.handler.connection-established",
+            "files.declaration.routes-absent"
           ],
           "migration_paths": []
         },
@@ -10547,7 +10796,29 @@
             "framework.command.migrate:status",
             "framework.command.make:migration",
             "kernel.registrars",
-            "files.provider.Files"
+            "files.provider.Files",
+            "files.binding.ReplaceAttachments",
+            "files.binding.AttachableRegistry",
+            "files.binding.AntivirusScanner",
+            "files.binding.UploadFile",
+            "files.binding.AttachFile",
+            "files.binding.ArchiveAttachments",
+            "files.binding.ResolveDownload",
+            "files.binding.PublishFile",
+            "files.binding.Hold",
+            "files.binding.ReleaseHold",
+            "files.binding.HasAttachment",
+            "files.binding.AttachmentRetentionFacts",
+            "files.binding.concrete.ResolveDownload",
+            "files.binding.concrete.PublishFile",
+            "files.binding.concrete.FileRetentionPolicy",
+            "files.binding.concrete.FileErasureHandler",
+            "files.lifecycle.File",
+            "files.lifecycle.erasure.att_files",
+            "files.retention.reader.attachment-holds",
+            "files.tenant.sql-exemption",
+            "files.handler.connection-established",
+            "files.declaration.routes-absent"
           ],
           "migration_paths": []
         },
@@ -10792,7 +11063,29 @@
             "framework.command.migrate:status",
             "framework.command.make:migration",
             "kernel.registrars",
-            "files.provider.Files"
+            "files.provider.Files",
+            "files.binding.ReplaceAttachments",
+            "files.binding.AttachableRegistry",
+            "files.binding.AntivirusScanner",
+            "files.binding.UploadFile",
+            "files.binding.AttachFile",
+            "files.binding.ArchiveAttachments",
+            "files.binding.ResolveDownload",
+            "files.binding.PublishFile",
+            "files.binding.Hold",
+            "files.binding.ReleaseHold",
+            "files.binding.HasAttachment",
+            "files.binding.AttachmentRetentionFacts",
+            "files.binding.concrete.ResolveDownload",
+            "files.binding.concrete.PublishFile",
+            "files.binding.concrete.FileRetentionPolicy",
+            "files.binding.concrete.FileErasureHandler",
+            "files.lifecycle.File",
+            "files.lifecycle.erasure.att_files",
+            "files.retention.reader.attachment-holds",
+            "files.tenant.sql-exemption",
+            "files.handler.connection-established",
+            "files.declaration.routes-absent"
           ],
           "migration_paths": []
         },
@@ -11038,7 +11331,29 @@
             "framework.command.make:migration",
             "kernel.registrars",
             "files.provider.Files",
-            "files.migrations.Files"
+            "files.migrations.Files",
+            "files.binding.ReplaceAttachments",
+            "files.binding.AttachableRegistry",
+            "files.binding.AntivirusScanner",
+            "files.binding.UploadFile",
+            "files.binding.AttachFile",
+            "files.binding.ArchiveAttachments",
+            "files.binding.ResolveDownload",
+            "files.binding.PublishFile",
+            "files.binding.Hold",
+            "files.binding.ReleaseHold",
+            "files.binding.HasAttachment",
+            "files.binding.AttachmentRetentionFacts",
+            "files.binding.concrete.ResolveDownload",
+            "files.binding.concrete.PublishFile",
+            "files.binding.concrete.FileRetentionPolicy",
+            "files.binding.concrete.FileErasureHandler",
+            "files.lifecycle.File",
+            "files.lifecycle.erasure.att_files",
+            "files.retention.reader.attachment-holds",
+            "files.tenant.sql-exemption",
+            "files.handler.connection-established",
+            "files.declaration.routes-absent"
           ],
           "migration_paths": [
             "Modules/Files/database/migrations"
@@ -19677,7 +19992,7 @@
       "target": "Identity\\IdentityServiceProvider",
       "source": {
         "path": "Modules/Identity/src/IdentityServiceProvider.php",
-        "sha256": "8198d7ecf77a2f20b0240abf835e4a4a5c89c541aa3ada6933495740e36f6de9"
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
       },
       "disposition": "active",
       "capability": null,
@@ -19700,7 +20015,7 @@
       "target": "auth",
       "source": {
         "path": "Modules/Identity/config/auth.php",
-        "sha256": "94f86c94cf74c11fbadd997573597897aca7100359892e4af9041e0d53dd3ab2"
+        "sha256": "0e79ed9b4de3da8fc161aed8d6d6e0d31a0702cd9e0122817665a09f4474b2fb"
       },
       "disposition": "active",
       "capability": null,
@@ -19719,7 +20034,7 @@
       "target": "Modules/Identity/database/migrations",
       "source": {
         "path": "Modules/Identity/src/IdentityServiceProvider.php",
-        "sha256": "8198d7ecf77a2f20b0240abf835e4a4a5c89c541aa3ada6933495740e36f6de9"
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
       },
       "disposition": "active",
       "capability": null,
@@ -19806,6 +20121,1588 @@
       "depends_on": [],
       "registration_mode": "configured"
     },
+    "identity.provider.AdminPanelProvider": {
+      "id": "identity.provider.AdminPanelProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Identity\\Infrastructure\\Authorization\\AdminPanelProvider",
+      "source": {
+        "path": "Modules/Identity/src/Infrastructure/Authorization/AdminPanelProvider.php",
+        "sha256": "8da1248c12f45bae775344abc5c9e44dc29c947441c2205b400dccfdb66ff5e7"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Identity\\Infrastructure\\Authorization\\AdminPanelProvider",
+      "registration_mode": "nested"
+    },
+    "identity.provider.ApiPanelProvider": {
+      "id": "identity.provider.ApiPanelProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Identity\\Infrastructure\\Authorization\\ApiPanelProvider",
+      "source": {
+        "path": "Modules/Identity/src/Infrastructure/Authorization/ApiPanelProvider.php",
+        "sha256": "2edb2aee3f06f289f1cbc2ae0f497abb15c65018acc0823aaf357eba33cc2a98"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Identity\\Infrastructure\\Authorization\\ApiPanelProvider",
+      "registration_mode": "nested"
+    },
+    "identity.config.azguard": {
+      "id": "identity.config.azguard",
+      "a1_ids": [],
+      "kind": "config",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "az-guard",
+      "source": {
+        "path": "Modules/Identity/config/az-guard.php",
+        "sha256": "e707062b55eccb154afc4d1d3be8b9f525629aec496b07883f5a0733eaa503fc"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Identity\\IdentityServiceProvider",
+      "path": "Modules/Identity/config/az-guard.php"
+    },
+    "identity.binding.Identity.Contracts.CanonicalAccountResolver": {
+      "id": "identity.binding.Identity.Contracts.CanonicalAccountResolver",
+      "a1_ids": [
+        "registration-de56baa7f60c78038208"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Identity\\Contracts\\CanonicalAccountResolver",
+      "source": {
+        "path": "Modules/Identity/src/IdentityServiceProvider.php",
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Identity\\IdentityServiceProvider",
+      "abstract": "Identity\\Contracts\\CanonicalAccountResolver",
+      "concrete": "Identity\\Infrastructure\\CanonicalAccountReader",
+      "lifetime": "bind"
+    },
+    "identity.binding.Identity.Contracts.ConsentHistory": {
+      "id": "identity.binding.Identity.Contracts.ConsentHistory",
+      "a1_ids": [
+        "registration-3eaa0f92535bcb4f1695"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Identity\\Contracts\\ConsentHistory",
+      "source": {
+        "path": "Modules/Identity/src/IdentityServiceProvider.php",
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Identity\\IdentityServiceProvider",
+      "abstract": "Identity\\Contracts\\ConsentHistory",
+      "concrete": "Identity\\Application\\Consents\\ConsentHistoryReader",
+      "lifetime": "scoped"
+    },
+    "identity.binding.Identity.Contracts.PrivacyReviewAuthority": {
+      "id": "identity.binding.Identity.Contracts.PrivacyReviewAuthority",
+      "a1_ids": [
+        "registration-15fa2053a633ad548af8"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Identity\\Contracts\\PrivacyReviewAuthority",
+      "source": {
+        "path": "Modules/Identity/src/IdentityServiceProvider.php",
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+      },
+      "disposition": "pending_capability",
+      "capability": "identity.privacy_review",
+      "depends_on": [],
+      "provider": "Identity\\IdentityServiceProvider",
+      "abstract": "Identity\\Contracts\\PrivacyReviewAuthority",
+      "concrete": "Identity\\Application\\Consents\\PrivacyReviewAuthorizer",
+      "lifetime": "scoped"
+    },
+    "identity.binding.Identity.Contracts.AccountRetentionClock": {
+      "id": "identity.binding.Identity.Contracts.AccountRetentionClock",
+      "a1_ids": [
+        "registration-eb2f9ac285bad6025d09"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Identity\\Contracts\\AccountRetentionClock",
+      "source": {
+        "path": "Modules/Identity/src/IdentityServiceProvider.php",
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Identity\\IdentityServiceProvider",
+      "abstract": "Identity\\Contracts\\AccountRetentionClock",
+      "concrete": "Identity\\Infrastructure\\AccountRetentionClockReader",
+      "lifetime": "scoped"
+    },
+    "identity.binding.Identity.Contracts.ParentRelationshipReader": {
+      "id": "identity.binding.Identity.Contracts.ParentRelationshipReader",
+      "a1_ids": [
+        "registration-c551203c76bb1d9321ec"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Identity\\Contracts\\ParentRelationshipReader",
+      "source": {
+        "path": "Modules/Identity/src/IdentityServiceProvider.php",
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Identity\\IdentityServiceProvider",
+      "abstract": "Identity\\Contracts\\ParentRelationshipReader",
+      "concrete": "Identity\\Infrastructure\\ParentRelationshipReader",
+      "lifetime": "bind"
+    },
+    "identity.binding.Identity.Contracts.AccountReader": {
+      "id": "identity.binding.Identity.Contracts.AccountReader",
+      "a1_ids": [
+        "registration-c7fdcecbcc73db0676b4"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Identity\\Contracts\\AccountReader",
+      "source": {
+        "path": "Modules/Identity/src/IdentityServiceProvider.php",
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Identity\\IdentityServiceProvider",
+      "abstract": "Identity\\Contracts\\AccountReader",
+      "concrete": "Identity\\Infrastructure\\AccountEloquentReader",
+      "lifetime": "bind"
+    },
+    "identity.binding.Identity.Contracts.PlatformAdministratorDirectory": {
+      "id": "identity.binding.Identity.Contracts.PlatformAdministratorDirectory",
+      "a1_ids": [
+        "registration-0a088baa297b03795998"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Identity\\Contracts\\PlatformAdministratorDirectory",
+      "source": {
+        "path": "Modules/Identity/src/IdentityServiceProvider.php",
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Identity\\IdentityServiceProvider",
+      "abstract": "Identity\\Contracts\\PlatformAdministratorDirectory",
+      "concrete": "Identity\\Infrastructure\\AccountEloquentReader",
+      "lifetime": "bind"
+    },
+    "identity.binding.Identity.Contracts.BootstrapAdmin": {
+      "id": "identity.binding.Identity.Contracts.BootstrapAdmin",
+      "a1_ids": [
+        "registration-5643babe98fdf7fa656f"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Identity\\Contracts\\BootstrapAdmin",
+      "source": {
+        "path": "Modules/Identity/src/IdentityServiceProvider.php",
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Identity\\IdentityServiceProvider",
+      "abstract": "Identity\\Contracts\\BootstrapAdmin",
+      "concrete": "Identity\\Application\\Bootstrap\\EnsureBootstrapAdmin",
+      "lifetime": "bind"
+    },
+    "identity.binding.Identity.Contracts.SchoolCreationAuthorizer": {
+      "id": "identity.binding.Identity.Contracts.SchoolCreationAuthorizer",
+      "a1_ids": [
+        "registration-a7832b48006b8b17fa06"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Identity\\Contracts\\SchoolCreationAuthorizer",
+      "source": {
+        "path": "Modules/Identity/src/IdentityServiceProvider.php",
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+      },
+      "disposition": "pending_capability",
+      "capability": "identity.school_creation",
+      "depends_on": [],
+      "provider": "Identity\\IdentityServiceProvider",
+      "abstract": "Identity\\Contracts\\SchoolCreationAuthorizer",
+      "concrete": "Identity\\Application\\Bootstrap\\AuthorizeSchoolCreation",
+      "lifetime": "bind"
+    },
+    "identity.binding.Identity.Contracts.StudentAgeReader": {
+      "id": "identity.binding.Identity.Contracts.StudentAgeReader",
+      "a1_ids": [
+        "registration-ab647edeb85603e770a7"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Identity\\Contracts\\StudentAgeReader",
+      "source": {
+        "path": "Modules/Identity/src/IdentityServiceProvider.php",
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Identity\\IdentityServiceProvider",
+      "abstract": "Identity\\Contracts\\StudentAgeReader",
+      "concrete": "Identity\\Infrastructure\\StudentAgeReader",
+      "lifetime": "bind"
+    },
+    "identity.binding.Identity.Contracts.ConsentWriteAuthorizer": {
+      "id": "identity.binding.Identity.Contracts.ConsentWriteAuthorizer",
+      "a1_ids": [
+        "registration-3c6e959034cad5fc2af9"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Identity\\Contracts\\ConsentWriteAuthorizer",
+      "source": {
+        "path": "Modules/Identity/src/IdentityServiceProvider.php",
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Identity\\IdentityServiceProvider",
+      "abstract": "Identity\\Contracts\\ConsentWriteAuthorizer",
+      "concrete": "Identity\\Application\\Consents\\ParentOrEligibleStudentConsentAuthorizer",
+      "lifetime": "scoped"
+    },
+    "identity.binding.Identity.Contracts.ConsentService": {
+      "id": "identity.binding.Identity.Contracts.ConsentService",
+      "a1_ids": [
+        "registration-9c7c3cb36776f0d6e7d7"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Identity\\Contracts\\ConsentService",
+      "source": {
+        "path": "Modules/Identity/src/IdentityServiceProvider.php",
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Identity\\IdentityServiceProvider",
+      "abstract": "Identity\\Contracts\\ConsentService",
+      "concrete": "Identity\\Application\\Consents\\AppendOnlyConsentService",
+      "lifetime": "scoped"
+    },
+    "identity.binding.Identity.Application.Consents.AppendOnlyConsentService": {
+      "id": "identity.binding.Identity.Application.Consents.AppendOnlyConsentService",
+      "a1_ids": [
+        "registration-9c7c3cb36776f0d6e7d7"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Identity\\Application\\Consents\\AppendOnlyConsentService",
+      "source": {
+        "path": "Modules/Identity/src/IdentityServiceProvider.php",
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Identity\\IdentityServiceProvider",
+      "abstract": "Identity\\Application\\Consents\\AppendOnlyConsentService",
+      "concrete": "Identity\\Application\\Consents\\AppendOnlyConsentService",
+      "lifetime": "scoped"
+    },
+    "identity.binding.Identity.Contracts.SchoolContextResolver": {
+      "id": "identity.binding.Identity.Contracts.SchoolContextResolver",
+      "a1_ids": [
+        "registration-d15705f9cb2e190e3b34"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Identity\\Contracts\\SchoolContextResolver",
+      "source": {
+        "path": "Modules/Identity/src/IdentityServiceProvider.php",
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+      },
+      "disposition": "pending_capability",
+      "capability": "identity.school_context",
+      "depends_on": [],
+      "provider": "Identity\\IdentityServiceProvider",
+      "abstract": "Identity\\Contracts\\SchoolContextResolver",
+      "concrete": "Identity\\Application\\Authorization\\ExplicitSchoolContextResolver",
+      "lifetime": "scoped"
+    },
+    "identity.binding.Identity.Contracts.SchoolOnboardingService": {
+      "id": "identity.binding.Identity.Contracts.SchoolOnboardingService",
+      "a1_ids": [
+        "registration-b0d2990cef26ef8b35d9"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Identity\\Contracts\\SchoolOnboardingService",
+      "source": {
+        "path": "Modules/Identity/src/IdentityServiceProvider.php",
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+      },
+      "disposition": "pending_capability",
+      "capability": "identity.school_onboarding",
+      "depends_on": [],
+      "provider": "Identity\\IdentityServiceProvider",
+      "abstract": "Identity\\Contracts\\SchoolOnboardingService",
+      "concrete": "Identity\\Application\\Onboarding\\SettingsSchoolOnboardingService",
+      "lifetime": "scoped"
+    },
+    "identity.binding.Identity.Contracts.SchoolPermissionReader": {
+      "id": "identity.binding.Identity.Contracts.SchoolPermissionReader",
+      "a1_ids": [
+        "registration-0b429dd49c55f011504e"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Identity\\Contracts\\SchoolPermissionReader",
+      "source": {
+        "path": "Modules/Identity/src/IdentityServiceProvider.php",
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Identity\\IdentityServiceProvider",
+      "abstract": "Identity\\Contracts\\SchoolPermissionReader",
+      "concrete": "Identity\\Infrastructure\\Composition\\UnavailableSchoolPermissionReader",
+      "lifetime": "scoped"
+    },
+    "identity.binding.AzGuard.Contracts.PermissionLayer": {
+      "id": "identity.binding.AzGuard.Contracts.PermissionLayer",
+      "a1_ids": [
+        "registration-56efc27f57d97832d1a0"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Contracts\\PermissionLayer",
+      "source": {
+        "path": "Modules/Identity/src/IdentityServiceProvider.php",
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Identity\\IdentityServiceProvider",
+      "abstract": "AzGuard\\Contracts\\PermissionLayer",
+      "concrete": "Identity\\Infrastructure\\Authorization\\IdentityPermissionLayer",
+      "lifetime": "scoped"
+    },
+    "identity.binding.Identity.Contracts.SchoolMembershipReader": {
+      "id": "identity.binding.Identity.Contracts.SchoolMembershipReader",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Identity\\Contracts\\SchoolMembershipReader",
+      "source": {
+        "path": "Modules/Identity/src/IdentityServiceProvider.php",
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Identity\\IdentityServiceProvider",
+      "abstract": "Identity\\Contracts\\SchoolMembershipReader",
+      "concrete": "Identity\\Infrastructure\\Composition\\UnavailableSchoolMembershipReader",
+      "lifetime": "scoped"
+    },
+    "identity.binding.Identity.Application.Authorization.ExplicitSchoolContextResolver": {
+      "id": "identity.binding.Identity.Application.Authorization.ExplicitSchoolContextResolver",
+      "a1_ids": [
+        "registration-d15705f9cb2e190e3b34"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Identity\\Application\\Authorization\\ExplicitSchoolContextResolver",
+      "source": {
+        "path": "Modules/Identity/src/IdentityServiceProvider.php",
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+      },
+      "disposition": "pending_capability",
+      "capability": "identity.school_context",
+      "depends_on": [],
+      "provider": "Identity\\IdentityServiceProvider",
+      "abstract": "Identity\\Application\\Authorization\\ExplicitSchoolContextResolver",
+      "concrete": "Identity\\Application\\Authorization\\ExplicitSchoolContextResolver",
+      "lifetime": "bind"
+    },
+    "identity.binding.Identity.Application.Onboarding.SettingsSchoolOnboardingService": {
+      "id": "identity.binding.Identity.Application.Onboarding.SettingsSchoolOnboardingService",
+      "a1_ids": [
+        "registration-b0d2990cef26ef8b35d9"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Identity\\Application\\Onboarding\\SettingsSchoolOnboardingService",
+      "source": {
+        "path": "Modules/Identity/src/IdentityServiceProvider.php",
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+      },
+      "disposition": "pending_capability",
+      "capability": "identity.school_onboarding",
+      "depends_on": [],
+      "provider": "Identity\\IdentityServiceProvider",
+      "abstract": "Identity\\Application\\Onboarding\\SettingsSchoolOnboardingService",
+      "concrete": "Identity\\Application\\Onboarding\\SettingsSchoolOnboardingService",
+      "lifetime": "bind"
+    },
+    "identity.binding.Identity.Application.Consents.PrivacyReviewAuthorizer": {
+      "id": "identity.binding.Identity.Application.Consents.PrivacyReviewAuthorizer",
+      "a1_ids": [
+        "registration-15fa2053a633ad548af8"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Identity\\Application\\Consents\\PrivacyReviewAuthorizer",
+      "source": {
+        "path": "Modules/Identity/src/IdentityServiceProvider.php",
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+      },
+      "disposition": "pending_capability",
+      "capability": "identity.privacy_review",
+      "depends_on": [],
+      "provider": "Identity\\IdentityServiceProvider",
+      "abstract": "Identity\\Application\\Consents\\PrivacyReviewAuthorizer",
+      "concrete": "Identity\\Application\\Consents\\PrivacyReviewAuthorizer",
+      "lifetime": "bind"
+    },
+    "identity.binding.Identity.Application.Bootstrap.AuthorizeSchoolCreation": {
+      "id": "identity.binding.Identity.Application.Bootstrap.AuthorizeSchoolCreation",
+      "a1_ids": [
+        "registration-a7832b48006b8b17fa06"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Identity\\Application\\Bootstrap\\AuthorizeSchoolCreation",
+      "source": {
+        "path": "Modules/Identity/src/IdentityServiceProvider.php",
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+      },
+      "disposition": "pending_capability",
+      "capability": "identity.school_creation",
+      "depends_on": [],
+      "provider": "Identity\\IdentityServiceProvider",
+      "abstract": "Identity\\Application\\Bootstrap\\AuthorizeSchoolCreation",
+      "concrete": "Identity\\Application\\Bootstrap\\AuthorizeSchoolCreation",
+      "lifetime": "bind"
+    },
+    "identity.binding.Identity.Application.Users.MergeDuplicateAccounts": {
+      "id": "identity.binding.Identity.Application.Users.MergeDuplicateAccounts",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Identity\\Application\\Users\\MergeDuplicateAccounts",
+      "source": {
+        "path": "Modules/Identity/src/IdentityServiceProvider.php",
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+      },
+      "disposition": "pending_capability",
+      "capability": "identity.account_merge",
+      "depends_on": [],
+      "provider": "Identity\\IdentityServiceProvider",
+      "abstract": "Identity\\Application\\Users\\MergeDuplicateAccounts",
+      "concrete": "Identity\\Application\\Users\\MergeDuplicateAccounts",
+      "lifetime": "bind"
+    },
+    "identity.binding.Identity.Application.Authorization.AuditedContingentRead": {
+      "id": "identity.binding.Identity.Application.Authorization.AuditedContingentRead",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Identity\\Application\\Authorization\\AuditedContingentRead",
+      "source": {
+        "path": "Modules/Identity/src/IdentityServiceProvider.php",
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+      },
+      "disposition": "pending_capability",
+      "capability": "identity.audited_school_read",
+      "depends_on": [],
+      "provider": "Identity\\IdentityServiceProvider",
+      "abstract": "Identity\\Application\\Authorization\\AuditedContingentRead",
+      "concrete": "Identity\\Application\\Authorization\\AuditedContingentRead",
+      "lifetime": "bind"
+    },
+    "identity.settings.user": {
+      "id": "identity.settings.user",
+      "a1_ids": [],
+      "kind": "settings",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "scope:user",
+      "source": {
+        "path": "Modules/Identity/src/IdentityServiceProvider.php",
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Identity\\IdentityServiceProvider",
+      "callbacks": {
+        "authorize": {
+          "path": "Modules/Identity/src/IdentityServiceProvider.php",
+          "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a",
+          "line": 165
+        }
+      }
+    },
+    "identity.lifecycle.erasure": {
+      "id": "identity.lifecycle.erasure",
+      "a1_ids": [],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "identity",
+      "source": {
+        "path": "Modules/Identity/src/IdentityServiceProvider.php",
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Identity\\IdentityServiceProvider"
+    },
+    "identity.command.InstallCommand": {
+      "id": "identity.command.InstallCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:install",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "identity.authorization.guard.install",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\InstallCommand",
+      "signature": "guard:install"
+    },
+    "identity.command.DoctorCommand": {
+      "id": "identity.command.DoctorCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:doctor",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\DoctorCommand",
+      "signature": "guard:doctor {--panel=} {--json : Output a machine-readable JSON payload instead of text}"
+    },
+    "identity.command.CatalogListCommand": {
+      "id": "identity.command.CatalogListCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:catalog",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\CatalogListCommand",
+      "signature": "guard:catalog\n        {--panel= : Filter by panel ID}\n        {--group= : Filter by group}\n        {--format=table : Output format: table, json, csv}"
+    },
+    "identity.command.CatalogValidateCommand": {
+      "id": "identity.command.CatalogValidateCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:catalog:validate",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\CatalogValidateCommand",
+      "signature": "guard:catalog:validate\n        {--panel= : Validate only the given panel}\n        {--strict : Treat warnings as errors}\n        {--json : Output a machine-readable JSON payload instead of text}"
+    },
+    "identity.command.RolePermissionsCommand": {
+      "id": "identity.command.RolePermissionsCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:role-permissions",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "identity.authorization.guard.role_permissions",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\RolePermissionsCommand",
+      "signature": "guard:role-permissions\n        {action          : list | add | remove | sync}\n        {role            : Role name or its ID}\n        {permission_key? : Permission key (for add / remove)}\n        {--panel=app     : Panel ID}\n        {--keys=         : Comma-separated list of keys (for sync)}\n        {--force         : Skip confirmation prompt for sync}"
+    },
+    "identity.command.RoleAssignmentCommand": {
+      "id": "identity.command.RoleAssignmentCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:role",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "identity.authorization.guard.role",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\RoleAssignmentCommand",
+      "signature": "guard:role\n        {action  : assign | detach}\n        {user    : User ID or email}\n        {role    : Role name or class-string}\n        {--model= : User model FQCN (defaults to auth.providers.users.model)}"
+    },
+    "identity.command.MakeGuardPanelCommand": {
+      "id": "identity.command.MakeGuardPanelCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "make:guard-panel",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "identity.authorization.make.guard_panel",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\MakeGuardPanelCommand",
+      "signature": "make:guard-panel\n        {panel : Panel name (e.g. App)}\n        {domain=Documents : Domain inside the panel}\n        {--path=app/Guards : Base path}\n        {--role=Admin : Initial role name}\n        {--with-abilities : Also generate an Abilities DTO}\n        {--force : Overwrite existing files}"
+    },
+    "identity.command.MakeGuardPermissionCommand": {
+      "id": "identity.command.MakeGuardPermissionCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "make:guard-permission",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "identity.authorization.make.guard_permission",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\MakeGuardPermissionCommand",
+      "signature": "make:guard-permission\n        {panel : Panel name (e.g. App)}\n        {domain : Domain name (e.g. Documents)}\n        {name? : Enum case name (e.g. View)}\n        {--path=app/Guards}\n        {--force : Overwrite existing files}"
+    },
+    "identity.command.MakeGuardPolicyCommand": {
+      "id": "identity.command.MakeGuardPolicyCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "make:guard-policy",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "identity.authorization.make.guard_policy",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\MakeGuardPolicyCommand",
+      "signature": "make:guard-policy\n        {panel : Panel name (e.g. App)}\n        {domain : Domain name (e.g. Documents)}\n        {--path=app/Guards}\n        {--force : Overwrite existing files}"
+    },
+    "identity.command.MakeGuardAbilitiesCommand": {
+      "id": "identity.command.MakeGuardAbilitiesCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "make:guard-abilities",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "identity.authorization.make.guard_abilities",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\MakeGuardAbilitiesCommand",
+      "signature": "make:guard-abilities\n        {panel : Panel name (e.g. App)}\n        {domain : Domain name (e.g. Documents)}\n        {--path=app/Guards}\n        {--force : Overwrite existing files}"
+    },
+    "identity.command.MakeGuardRoleCommand": {
+      "id": "identity.command.MakeGuardRoleCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "make:guard-role",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "identity.authorization.make.guard_role",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\MakeGuardRoleCommand",
+      "signature": "make:guard-role\n        {panel? : Panel name (e.g. app)}\n        {name? : Role name (e.g. Editor)}\n        {--force : Overwrite existing files}"
+    },
+    "identity.command.ListPermissionsCommand": {
+      "id": "identity.command.ListPermissionsCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:list-permissions",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\ListPermissionsCommand",
+      "signature": "guard:list-permissions {panel? : Panel ID (leave empty for all panels)}"
+    },
+    "identity.command.ListScopedRolesCommand": {
+      "id": "identity.command.ListScopedRolesCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:list-scoped-roles",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "identity.authorization.guard.list_scoped_roles",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\ListScopedRolesCommand",
+      "signature": "guard:list-scoped-roles\n                            {user : User ID or email}\n                            {--entity= : Filter by entity type (FQCN, e.g. App\\\\Models\\\\Project)}\n                            {--model=  : User model FQCN (defaults to auth.providers.users.model)}"
+    },
+    "identity.command.GrantsListCommand": {
+      "id": "identity.command.GrantsListCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:grants",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "identity.authorization.guard.grants",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\GrantsListCommand",
+      "signature": "guard:grants\n        {--user=        : User ID (filter)}\n        {--panel=       : Panel ID (filter)}\n        {--model=       : User model FQCN (defaults to auth.providers.users.model)}\n        {--all          : Include expired grants}\n        {--format=table : Output format: table, json, csv}"
+    },
+    "identity.command.SyncRolesCommand": {
+      "id": "identity.command.SyncRolesCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:sync-roles",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "identity.authorization.guard.sync_roles",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\SyncRolesCommand",
+      "signature": "guard:sync-roles\n                            {--panel= : Sync only the given panel ID (optional)}\n                            {--dry-run : Preview changes without writing to the database}"
+    },
+    "identity.command.CacheResetCommand": {
+      "id": "identity.command.CacheResetCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:cache-reset",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "identity.authorization.guard.cache_reset",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\CacheResetCommand",
+      "signature": "guard:cache-reset {--force : Skip the confirmation prompt}"
+    },
+    "identity.command.GrantCommand": {
+      "id": "identity.command.GrantCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:grant",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "identity.authorization.guard.grant",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\GrantCommand",
+      "signature": "guard:grant\n        {user-id        : User ID}\n        {permission     : Permission key (e.g. app.documents.export)}\n        {panel          : Panel ID}\n        {--ttl=         : TTL in seconds (omit for no expiry)}\n        {--model=       : User model FQCN (defaults to auth.providers.users.model)}"
+    },
+    "identity.command.RevokeGrantCommand": {
+      "id": "identity.command.RevokeGrantCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:revoke-grant",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "identity.authorization.guard.revoke_grant",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\RevokeGrantCommand",
+      "signature": "guard:revoke-grant\n        {user-id        : User ID}\n        {permission     : Permission key (ignored with --all)}\n        {panel          : Panel ID}\n        {--all          : Revoke all grants for this panel}\n        {--model=       : User model FQCN (defaults to auth.providers.users.model)}\n        {--force        : Skip confirmation prompt for --all}"
+    },
+    "identity.command.PruneGrantsCommand": {
+      "id": "identity.command.PruneGrantsCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:prune-grants",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "identity.authorization.guard.prune_grants",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\PruneGrantsCommand",
+      "signature": "guard:prune-grants\n        {--panel= : Restrict to a specific panel}"
+    },
+    "identity.command.SuperAdminCommand": {
+      "id": "identity.command.SuperAdminCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:super-admin",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "identity.authorization.guard.super_admin",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\SuperAdminCommand",
+      "signature": "guard:super-admin {--user= : ID of the user to promote}"
+    },
+    "identity.command.ExplainCommand": {
+      "id": "identity.command.ExplainCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:explain",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "identity.authorization.guard.explain",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\ExplainCommand",
+      "signature": "guard:explain\n        {user    : User ID}\n        {ability : Permission key / gate ability to explain}\n        {--panel=       : Panel ID (defaults to the resolver default / sole panel)}\n        {--model=       : User model FQCN (defaults to auth.providers.users.model)}\n        {--json         : Output a machine-readable JSON payload instead of text}"
+    },
+    "identity.command.AbilitiesCommand": {
+      "id": "identity.command.AbilitiesCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:abilities",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "identity.authorization.guard.abilities",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\AbilitiesCommand",
+      "signature": "guard:abilities\n        {user      : User ID}\n        {--panel=  : Panel ID (defaults to az-guard.default_panel / sole panel)}\n        {--model=  : User model FQCN (defaults to auth.providers.users.model)}\n        {--json    : Output a machine-readable JSON payload instead of text}"
+    },
+    "identity.middleware.azguard.roles": {
+      "id": "identity.middleware.azguard.roles",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "azguard.roles",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Http\\Middleware\\LoadAzGuardRoles"
+    },
+    "identity.middleware.azguard.panel": {
+      "id": "identity.middleware.azguard.panel",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "azguard.panel",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Http\\Middleware\\SetCurrentPanel"
+    },
+    "identity.middleware.azguard.check": {
+      "id": "identity.middleware.azguard.check",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "azguard.check",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Http\\Middleware\\CheckAccess"
+    },
+    "identity.middleware.azguard.grant": {
+      "id": "identity.middleware.azguard.grant",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "azguard.grant",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Http\\Middleware\\CheckDirectGrant"
+    },
+    "identity.middleware.azguard.panel_check": {
+      "id": "identity.middleware.azguard.panel_check",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "azguard.panel_check",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Http\\Middleware\\PanelCheckAccess"
+    },
+    "identity.middleware.check.access": {
+      "id": "identity.middleware.check.access",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "check.access",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Http\\Middleware\\CheckAccess"
+    },
+    "identity.migration.azguard": {
+      "id": "identity.migration.azguard",
+      "a1_ids": [],
+      "kind": "migration",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "vendor/axioma-studio/azguard-core/database/migrations",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "path": "vendor/axioma-studio/azguard-core/database/migrations"
+    },
+    "identity.command.ContextGrantCommand": {
+      "id": "identity.command.ContextGrantCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:context:grant",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+        "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac"
+      },
+      "disposition": "pending_capability",
+      "capability": "identity.authorization.guard.context.grant",
+      "depends_on": [],
+      "provider": "AzGuard\\Context\\AzGuardContextServiceProvider",
+      "class": "AzGuard\\Context\\Commands\\ContextGrantCommand",
+      "signature": "guard:context:grant\n        {user-id        : User ID}\n        {permission     : Permission key (e.g. app.documents.export)}\n        {panel          : Panel ID}\n        {context-type   : Context type (e.g. workspace)}\n        {context-id     : Context ID}\n        {--model=       : User model FQCN (defaults to auth.providers.users.model)}"
+    },
+    "identity.command.ContextRevokeCommand": {
+      "id": "identity.command.ContextRevokeCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:context:revoke",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+        "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac"
+      },
+      "disposition": "pending_capability",
+      "capability": "identity.authorization.guard.context.revoke",
+      "depends_on": [],
+      "provider": "AzGuard\\Context\\AzGuardContextServiceProvider",
+      "class": "AzGuard\\Context\\Commands\\ContextRevokeCommand",
+      "signature": "guard:context:revoke\n        {user-id        : User ID}\n        {permission     : Permission key (ignored with --all)}\n        {panel          : Panel ID}\n        {context-type   : Context type (e.g. workspace)}\n        {context-id     : Context ID}\n        {--all          : Revoke all context grants for this panel+context}\n        {--model=       : User model FQCN (defaults to auth.providers.users.model)}\n        {--force        : Skip confirmation prompt for --all}"
+    },
+    "identity.middleware.azguard.context": {
+      "id": "identity.middleware.azguard.context",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "azguard.context",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+        "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\Context\\AzGuardContextServiceProvider",
+      "class": "AzGuard\\Context\\Middleware\\SetAuthorizationContext"
+    },
+    "identity.ability.direct-grant": {
+      "id": "identity.ability.direct-grant",
+      "a1_ids": [],
+      "kind": "ability",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "direct-grant",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Auth\\DirectGrantPolicy",
+      "method": "check"
+    },
+    "identity.handler.Laravel.Octane.Events.RequestReceived": {
+      "id": "identity.handler.Laravel.Octane.Events.RequestReceived",
+      "a1_ids": [],
+      "kind": "handler",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Laravel\\Octane\\Events\\RequestReceived",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "event": "Laravel\\Octane\\Events\\RequestReceived",
+      "event_semantics": "symbolic",
+      "callbacks": {
+        "listener": {
+          "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+          "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+          "line": 208
+        }
+      }
+    },
+    "identity.handler.Illuminate.Queue.Events.JobProcessing": {
+      "id": "identity.handler.Illuminate.Queue.Events.JobProcessing",
+      "a1_ids": [],
+      "kind": "handler",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Illuminate\\Queue\\Events\\JobProcessing",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "event": "Illuminate\\Queue\\Events\\JobProcessing",
+      "event_semantics": "class",
+      "callbacks": {
+        "listener": {
+          "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+          "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+          "line": 222
+        }
+      }
+    },
+    "identity.handler.AzGuard.Events.GrantGiven": {
+      "id": "identity.handler.AzGuard.Events.GrantGiven",
+      "a1_ids": [],
+      "kind": "handler",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Events\\GrantGiven",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "event": "AzGuard\\Events\\GrantGiven",
+      "event_semantics": "class",
+      "callbacks": {
+        "listener": {
+          "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+          "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+          "line": 316
+        }
+      }
+    },
+    "identity.handler.AzGuard.Events.GrantRevoked": {
+      "id": "identity.handler.AzGuard.Events.GrantRevoked",
+      "a1_ids": [],
+      "kind": "handler",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Events\\GrantRevoked",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "event": "AzGuard\\Events\\GrantRevoked",
+      "event_semantics": "class",
+      "callbacks": {
+        "listener": {
+          "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+          "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+          "line": 316
+        }
+      }
+    },
+    "identity.handler.AzGuard.Events.RoleAttached": {
+      "id": "identity.handler.AzGuard.Events.RoleAttached",
+      "a1_ids": [],
+      "kind": "handler",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Events\\RoleAttached",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "event": "AzGuard\\Events\\RoleAttached",
+      "event_semantics": "class",
+      "callbacks": {
+        "listener": {
+          "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+          "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+          "line": 323
+        }
+      }
+    },
+    "identity.handler.AzGuard.Events.RoleDetached": {
+      "id": "identity.handler.AzGuard.Events.RoleDetached",
+      "a1_ids": [],
+      "kind": "handler",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Events\\RoleDetached",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "event": "AzGuard\\Events\\RoleDetached",
+      "event_semantics": "class",
+      "callbacks": {
+        "listener": {
+          "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+          "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+          "line": 323
+        }
+      }
+    },
+    "identity.handler.AzGuard.Context.Events.ContextGrantGiven": {
+      "id": "identity.handler.AzGuard.Context.Events.ContextGrantGiven",
+      "a1_ids": [],
+      "kind": "handler",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Context\\Events\\ContextGrantGiven",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+        "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\Context\\AzGuardContextServiceProvider",
+      "event": "AzGuard\\Context\\Events\\ContextGrantGiven",
+      "event_semantics": "class",
+      "callbacks": {
+        "listener": {
+          "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+          "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac",
+          "line": 121
+        }
+      }
+    },
+    "identity.handler.AzGuard.Context.Events.ContextGrantRevoked": {
+      "id": "identity.handler.AzGuard.Context.Events.ContextGrantRevoked",
+      "a1_ids": [],
+      "kind": "handler",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Context\\Events\\ContextGrantRevoked",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+        "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\Context\\AzGuardContextServiceProvider",
+      "event": "AzGuard\\Context\\Events\\ContextGrantRevoked",
+      "event_semantics": "class",
+      "callbacks": {
+        "listener": {
+          "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+          "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac",
+          "line": 121
+        }
+      }
+    },
     "files.provider.Files": {
       "id": "files.provider.Files",
       "a1_ids": [
@@ -19821,7 +21718,7 @@
       "target": "Files\\FilesServiceProvider",
       "source": {
         "path": "Modules/Files/src/FilesServiceProvider.php",
-        "sha256": "66c52430e46ecb7dda5f85a96115d632212f557dd1ae9859259d2f6c12e145c4"
+        "sha256": "23d1819cbb60f9a5d9d26704116a1ba750e1aa5d13770c1c169347278d843f1b"
       },
       "disposition": "active",
       "capability": null,
@@ -19843,12 +21740,597 @@
       "target": "Modules/Files/database/migrations",
       "source": {
         "path": "Modules/Files/src/FilesServiceProvider.php",
-        "sha256": "66c52430e46ecb7dda5f85a96115d632212f557dd1ae9859259d2f6c12e145c4"
+        "sha256": "23d1819cbb60f9a5d9d26704116a1ba750e1aa5d13770c1c169347278d843f1b"
       },
       "disposition": "active",
       "capability": null,
       "depends_on": [],
       "path": "Modules/Files/database/migrations"
+    },
+    "files.binding.ReplaceAttachments": {
+      "id": "files.binding.ReplaceAttachments",
+      "a1_ids": [
+        "registration-d55804554a16e4a5ff5f"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Files\\Contracts\\ReplaceAttachments",
+      "source": {
+        "path": "Modules/Files/src/FilesServiceProvider.php",
+        "sha256": "23d1819cbb60f9a5d9d26704116a1ba750e1aa5d13770c1c169347278d843f1b"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "files.provider.Files"
+      ],
+      "provider": "Files\\FilesServiceProvider",
+      "abstract": "Files\\Contracts\\ReplaceAttachments",
+      "concrete": "Files\\Application\\ReplaceAttachments",
+      "lifetime": "scoped"
+    },
+    "files.binding.AttachableRegistry": {
+      "id": "files.binding.AttachableRegistry",
+      "a1_ids": [
+        "registration-ba0ebe0fb6e70194d2ac"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Files\\Contracts\\AttachableRegistry",
+      "source": {
+        "path": "Modules/Files/src/FilesServiceProvider.php",
+        "sha256": "23d1819cbb60f9a5d9d26704116a1ba750e1aa5d13770c1c169347278d843f1b"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "files.provider.Files"
+      ],
+      "provider": "Files\\FilesServiceProvider",
+      "abstract": "Files\\Contracts\\AttachableRegistry",
+      "concrete": "Files\\Infrastructure\\Registry\\AttachableRegistryImpl",
+      "lifetime": "singleton"
+    },
+    "files.binding.AntivirusScanner": {
+      "id": "files.binding.AntivirusScanner",
+      "a1_ids": [
+        "registration-e5c9009efb695441ba11"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Files\\Contracts\\AntivirusScanner",
+      "source": {
+        "path": "Modules/Files/src/FilesServiceProvider.php",
+        "sha256": "23d1819cbb60f9a5d9d26704116a1ba750e1aa5d13770c1c169347278d843f1b"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "files.provider.Files"
+      ],
+      "provider": "Files\\FilesServiceProvider",
+      "abstract": "Files\\Contracts\\AntivirusScanner",
+      "concrete": "Files\\Infrastructure\\Scan\\PendingByDefaultScanner",
+      "lifetime": "bind"
+    },
+    "files.binding.UploadFile": {
+      "id": "files.binding.UploadFile",
+      "a1_ids": [
+        "registration-ba31c059de92497f48a6"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Files\\Contracts\\UploadFile",
+      "source": {
+        "path": "Modules/Files/src/FilesServiceProvider.php",
+        "sha256": "23d1819cbb60f9a5d9d26704116a1ba750e1aa5d13770c1c169347278d843f1b"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "files.provider.Files"
+      ],
+      "provider": "Files\\FilesServiceProvider",
+      "abstract": "Files\\Contracts\\UploadFile",
+      "concrete": "Files\\Application\\UploadFile",
+      "lifetime": "bind"
+    },
+    "files.binding.AttachFile": {
+      "id": "files.binding.AttachFile",
+      "a1_ids": [
+        "registration-0217af710f60d5342552"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Files\\Contracts\\AttachFile",
+      "source": {
+        "path": "Modules/Files/src/FilesServiceProvider.php",
+        "sha256": "23d1819cbb60f9a5d9d26704116a1ba750e1aa5d13770c1c169347278d843f1b"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "files.provider.Files"
+      ],
+      "provider": "Files\\FilesServiceProvider",
+      "abstract": "Files\\Contracts\\AttachFile",
+      "concrete": "Files\\Application\\AttachFile",
+      "lifetime": "bind"
+    },
+    "files.binding.ArchiveAttachments": {
+      "id": "files.binding.ArchiveAttachments",
+      "a1_ids": [
+        "registration-1ee930abdf1b6ef9ab32"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Files\\Contracts\\ArchiveAttachments",
+      "source": {
+        "path": "Modules/Files/src/FilesServiceProvider.php",
+        "sha256": "23d1819cbb60f9a5d9d26704116a1ba750e1aa5d13770c1c169347278d843f1b"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "files.provider.Files"
+      ],
+      "provider": "Files\\FilesServiceProvider",
+      "abstract": "Files\\Contracts\\ArchiveAttachments",
+      "concrete": "Files\\Application\\ArchiveAttachments",
+      "lifetime": "bind"
+    },
+    "files.binding.ResolveDownload": {
+      "id": "files.binding.ResolveDownload",
+      "a1_ids": [
+        "registration-a7d9b12502bee08b8f7b"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Files\\Contracts\\ResolveDownload",
+      "source": {
+        "path": "Modules/Files/src/FilesServiceProvider.php",
+        "sha256": "23d1819cbb60f9a5d9d26704116a1ba750e1aa5d13770c1c169347278d843f1b"
+      },
+      "disposition": "pending_capability",
+      "capability": "files.attachments.owner-contract",
+      "depends_on": [
+        "files.provider.Files"
+      ],
+      "provider": "Files\\FilesServiceProvider",
+      "abstract": "Files\\Contracts\\ResolveDownload",
+      "concrete": "Files\\Application\\ResolveDownload",
+      "lifetime": "bind",
+      "reason": "B3 owner authorization contract pending; reject before SQL and construction."
+    },
+    "files.binding.PublishFile": {
+      "id": "files.binding.PublishFile",
+      "a1_ids": [
+        "registration-0564ca5386d5ba0da396"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Files\\Contracts\\PublishFile",
+      "source": {
+        "path": "Modules/Files/src/FilesServiceProvider.php",
+        "sha256": "23d1819cbb60f9a5d9d26704116a1ba750e1aa5d13770c1c169347278d843f1b"
+      },
+      "disposition": "pending_capability",
+      "capability": "files.attachments.owner-contract",
+      "depends_on": [
+        "files.provider.Files"
+      ],
+      "provider": "Files\\FilesServiceProvider",
+      "abstract": "Files\\Contracts\\PublishFile",
+      "concrete": "Files\\Application\\PublishFile",
+      "lifetime": "bind",
+      "reason": "B3 owner authorization contract pending; reject before SQL and construction."
+    },
+    "files.binding.Hold": {
+      "id": "files.binding.Hold",
+      "a1_ids": [
+        "registration-bb34558dd2b91c86761d"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Files\\Contracts\\Hold",
+      "source": {
+        "path": "Modules/Files/src/FilesServiceProvider.php",
+        "sha256": "23d1819cbb60f9a5d9d26704116a1ba750e1aa5d13770c1c169347278d843f1b"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "files.provider.Files"
+      ],
+      "provider": "Files\\FilesServiceProvider",
+      "abstract": "Files\\Contracts\\Hold",
+      "concrete": "Files\\Application\\Hold",
+      "lifetime": "bind"
+    },
+    "files.binding.ReleaseHold": {
+      "id": "files.binding.ReleaseHold",
+      "a1_ids": [
+        "registration-16c9a026c41ea73c048d"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Files\\Contracts\\ReleaseHold",
+      "source": {
+        "path": "Modules/Files/src/FilesServiceProvider.php",
+        "sha256": "23d1819cbb60f9a5d9d26704116a1ba750e1aa5d13770c1c169347278d843f1b"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "files.provider.Files"
+      ],
+      "provider": "Files\\FilesServiceProvider",
+      "abstract": "Files\\Contracts\\ReleaseHold",
+      "concrete": "Files\\Application\\ReleaseHold",
+      "lifetime": "bind"
+    },
+    "files.binding.HasAttachment": {
+      "id": "files.binding.HasAttachment",
+      "a1_ids": [
+        "registration-7d0496453a2567d3e381"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Files\\Contracts\\HasAttachment",
+      "source": {
+        "path": "Modules/Files/src/FilesServiceProvider.php",
+        "sha256": "23d1819cbb60f9a5d9d26704116a1ba750e1aa5d13770c1c169347278d843f1b"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "files.provider.Files"
+      ],
+      "provider": "Files\\FilesServiceProvider",
+      "abstract": "Files\\Contracts\\HasAttachment",
+      "concrete": "Files\\Application\\AttachFile",
+      "lifetime": "bind"
+    },
+    "files.binding.AttachmentRetentionFacts": {
+      "id": "files.binding.AttachmentRetentionFacts",
+      "a1_ids": [
+        "registration-c86cb3c9bf05088a74b3"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Files\\Contracts\\AttachmentRetentionFacts",
+      "source": {
+        "path": "Modules/Files/src/FilesServiceProvider.php",
+        "sha256": "23d1819cbb60f9a5d9d26704116a1ba750e1aa5d13770c1c169347278d843f1b"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "files.provider.Files"
+      ],
+      "provider": "Files\\FilesServiceProvider",
+      "abstract": "Files\\Contracts\\AttachmentRetentionFacts",
+      "concrete": "Files\\Infrastructure\\Lifecycle\\AttachmentRetentionHoldReader",
+      "lifetime": "scoped"
+    },
+    "files.binding.concrete.ResolveDownload": {
+      "id": "files.binding.concrete.ResolveDownload",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Files\\Application\\ResolveDownload",
+      "source": {
+        "path": "Modules/Files/src/FilesServiceProvider.php",
+        "sha256": "23d1819cbb60f9a5d9d26704116a1ba750e1aa5d13770c1c169347278d843f1b"
+      },
+      "disposition": "pending_capability",
+      "capability": "files.attachments.owner-contract",
+      "depends_on": [
+        "files.provider.Files"
+      ],
+      "provider": "Files\\FilesServiceProvider",
+      "abstract": "Files\\Application\\ResolveDownload",
+      "concrete": "Files\\Application\\ResolveDownload",
+      "lifetime": "bind",
+      "reason": "Named executable container admission before pending dependencies."
+    },
+    "files.binding.concrete.PublishFile": {
+      "id": "files.binding.concrete.PublishFile",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Files\\Application\\PublishFile",
+      "source": {
+        "path": "Modules/Files/src/FilesServiceProvider.php",
+        "sha256": "23d1819cbb60f9a5d9d26704116a1ba750e1aa5d13770c1c169347278d843f1b"
+      },
+      "disposition": "pending_capability",
+      "capability": "files.attachments.owner-contract",
+      "depends_on": [
+        "files.provider.Files"
+      ],
+      "provider": "Files\\FilesServiceProvider",
+      "abstract": "Files\\Application\\PublishFile",
+      "concrete": "Files\\Application\\PublishFile",
+      "lifetime": "bind",
+      "reason": "Named executable container admission before pending dependencies."
+    },
+    "files.binding.concrete.FileRetentionPolicy": {
+      "id": "files.binding.concrete.FileRetentionPolicy",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Files\\Infrastructure\\Lifecycle\\FileRetentionPolicy",
+      "source": {
+        "path": "Modules/Files/src/FilesServiceProvider.php",
+        "sha256": "23d1819cbb60f9a5d9d26704116a1ba750e1aa5d13770c1c169347278d843f1b"
+      },
+      "disposition": "pending_capability",
+      "capability": "files.retention.settings",
+      "depends_on": [
+        "files.provider.Files"
+      ],
+      "provider": "Files\\FilesServiceProvider",
+      "abstract": "Files\\Infrastructure\\Lifecycle\\FileRetentionPolicy",
+      "concrete": "Files\\Infrastructure\\Lifecycle\\FileRetentionPolicy",
+      "lifetime": "bind",
+      "reason": "Named executable container admission before pending dependencies."
+    },
+    "files.binding.concrete.FileErasureHandler": {
+      "id": "files.binding.concrete.FileErasureHandler",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Files\\Infrastructure\\Erasure\\FileErasureHandler",
+      "source": {
+        "path": "Modules/Files/src/FilesServiceProvider.php",
+        "sha256": "23d1819cbb60f9a5d9d26704116a1ba750e1aa5d13770c1c169347278d843f1b"
+      },
+      "disposition": "pending_capability",
+      "capability": "files.erasure.coordinator",
+      "depends_on": [
+        "files.provider.Files"
+      ],
+      "provider": "Files\\FilesServiceProvider",
+      "abstract": "Files\\Infrastructure\\Erasure\\FileErasureHandler",
+      "concrete": "Files\\Infrastructure\\Erasure\\FileErasureHandler",
+      "lifetime": "bind",
+      "reason": "Named executable container admission before pending dependencies."
+    },
+    "files.lifecycle.File": {
+      "id": "files.lifecycle.File",
+      "a1_ids": [
+        "registration-71a5d3352cef352619f5",
+        "registration-75155a799c38971458a6"
+      ],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Files\\Domain\\Models\\File",
+      "source": {
+        "path": "Modules/Files/src/FilesServiceProvider.php",
+        "sha256": "23d1819cbb60f9a5d9d26704116a1ba750e1aa5d13770c1c169347278d843f1b"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "files.provider.Files"
+      ],
+      "provider": "Files\\FilesServiceProvider"
+    },
+    "files.lifecycle.erasure.att_files": {
+      "id": "files.lifecycle.erasure.att_files",
+      "a1_ids": [
+        "registration-24d2b6291557c61a9a48",
+        "registration-76b4e860a38b7136973a"
+      ],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "att_files",
+      "source": {
+        "path": "Modules/Files/src/FilesServiceProvider.php",
+        "sha256": "23d1819cbb60f9a5d9d26704116a1ba750e1aa5d13770c1c169347278d843f1b"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "files.provider.Files"
+      ],
+      "provider": "Files\\FilesServiceProvider"
+    },
+    "files.retention.reader.attachment-holds": {
+      "id": "files.retention.reader.attachment-holds",
+      "a1_ids": [
+        "registration-3ca73cab33f85eb633a8",
+        "registration-ab8fced7345cdef9eab0",
+        "registration-d6a5d8d9eb8b08c342f1"
+      ],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "files.retention.attachment-holds",
+      "source": {
+        "path": "Modules/Files/src/FilesServiceProvider.php",
+        "sha256": "23d1819cbb60f9a5d9d26704116a1ba750e1aa5d13770c1c169347278d843f1b"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "files.provider.Files"
+      ],
+      "provider": "Files\\FilesServiceProvider"
+    },
+    "files.tenant.sql-exemption": {
+      "id": "files.tenant.sql-exemption",
+      "a1_ids": [
+        "registration-4337415ff234dbc94012",
+        "registration-d9745d9e01fac1df3017"
+      ],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Files\\Infrastructure\\Tenancy\\FilesTenantSqlExemption",
+      "source": {
+        "path": "Modules/Files/src/FilesServiceProvider.php",
+        "sha256": "23d1819cbb60f9a5d9d26704116a1ba750e1aa5d13770c1c169347278d843f1b"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "files.provider.Files"
+      ],
+      "provider": "Files\\FilesServiceProvider"
+    },
+    "files.handler.connection-established": {
+      "id": "files.handler.connection-established",
+      "a1_ids": [
+        "registration-a23ac684f7fe57562578",
+        "registration-fc109c711510a9f9f21d",
+        "registration-5b52bf697527b42223c6"
+      ],
+      "kind": "handler",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Files\\Infrastructure\\Composition\\RegisterFileSqlGuard",
+      "source": {
+        "path": "Modules/Files/src/Infrastructure/Composition/RegisterFileSqlGuard.php",
+        "sha256": "237d9421755d82b97c2cf7922463c6e16cb85e13f2f0cc8e480f17d3ab470653"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "files.provider.Files"
+      ],
+      "provider": "Files\\FilesServiceProvider",
+      "event": "Illuminate\\Database\\Events\\ConnectionEstablished",
+      "class": "Files\\Infrastructure\\Composition\\RegisterFileSqlGuard",
+      "method": "handle"
+    },
+    "files.declaration.routes-absent": {
+      "id": "files.declaration.routes-absent",
+      "a1_ids": [
+        "registration-4f512f544558668319e8"
+      ],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "files.routes.absent",
+      "source": {
+        "path": "Modules/Files/src/FilesServiceProvider.php",
+        "sha256": "23d1819cbb60f9a5d9d26704116a1ba750e1aa5d13770c1c169347278d843f1b"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [
+        "files.provider.Files"
+      ],
+      "provider": "Files\\FilesServiceProvider",
+      "reason": "No Modules/Files/routes.php shipped; preserve dormant A1 route registration evidence."
     },
     "notifications.provider.Notifications": {
       "id": "notifications.provider.Notifications",
@@ -20233,10 +22715,170 @@
       "owner": "identity",
       "reason": "Owner business protocols and integration acceptance pending."
     },
+    "identity.school_context": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_protocol_pending"
+    },
+    "identity.school_onboarding": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_protocol_pending"
+    },
+    "identity.privacy_review": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_protocol_pending"
+    },
+    "identity.school_creation": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_protocol_pending"
+    },
+    "identity.account_merge": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_protocol_pending"
+    },
+    "identity.audited_school_read": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_protocol_pending"
+    },
+    "identity.school_memberships": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_C1_membership_protocol_pending"
+    },
+    "identity.school_permissions": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_C1_permission_protocol_pending"
+    },
+    "identity.consent_audit": {
+      "available": false,
+      "owner": "platform",
+      "reason": "B1_B4_owner_audit_protocol_pending"
+    },
+    "identity.authorization.guard.install": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "identity.authorization.guard.role_permissions": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.role": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "identity.authorization.make.guard_panel": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "identity.authorization.make.guard_permission": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "identity.authorization.make.guard_policy": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "identity.authorization.make.guard_abilities": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "identity.authorization.make.guard_role": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "identity.authorization.guard.list_scoped_roles": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.grants": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.sync_roles": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.cache_reset": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.grant": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.revoke_grant": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.prune_grants": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.super_admin": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.explain": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.abilities": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.context.grant": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.context.revoke": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_grant_scope_pending"
+    },
     "files.business": {
       "available": false,
       "owner": "files",
       "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "files.attachments.owner-contract": {
+      "available": false,
+      "owner": "files",
+      "reason": "B3 owner object authorization and K2 binding protocol pending."
+    },
+    "files.retention.settings": {
+      "available": false,
+      "owner": "files",
+      "reason": "B4 retention settings owner contract pending."
+    },
+    "files.erasure.coordinator": {
+      "available": false,
+      "owner": "files",
+      "reason": "B4 lifecycle context coordinator owner contract pending."
     },
     "notifications.business": {
       "available": false,

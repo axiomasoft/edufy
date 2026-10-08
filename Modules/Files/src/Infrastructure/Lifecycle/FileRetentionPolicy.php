@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Files\Infrastructure\Lifecycle;
 
+use App\Runtime\CompositionManifest;
 use Carbon\CarbonImmutable;
 use Files\Domain\Models\File;
 use Illuminate\Contracts\Filesystem\Factory;
@@ -16,7 +17,22 @@ use RuntimeException;
 
 final readonly class FileRetentionPolicy implements RetentionPolicy
 {
-    public function __construct(private RetentionDays $retention, private TenantContext $tenant, private Factory $storage, private FileRetentionLock $lock) {}
+    private RetentionDays $retention;
+
+    private TenantContext $tenant;
+
+    private Factory $storage;
+
+    private FileRetentionLock $lock;
+
+    public function __construct(private CompositionManifest $manifest)
+    {
+        $this->manifest->requireCapability('files.retention.settings');
+        $this->retention = app(RetentionDays::class);
+        $this->tenant = app(TenantContext::class);
+        $this->storage = app(Factory::class);
+        $this->lock = app(FileRetentionLock::class);
+    }
 
     public function model(): string
     {
@@ -40,6 +56,8 @@ final readonly class FileRetentionPolicy implements RetentionPolicy
 
     public function purge(CarbonImmutable $at): RetentionResult
     {
+        $this->manifest->requireCapability('files.retention.settings');
+
         $result = new RetentionResult;
         // The runner enters every school explicitly; platform rows have a separate null-school scope.
         if ($this->tenant->isPlatform()) {

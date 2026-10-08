@@ -1,0 +1,42 @@
+[
+  {
+    "role": "http",
+    "argv": [
+      "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/final-review/probe.php",
+      "http"
+    ],
+    "exit": 0,
+    "assertions": 285,
+    "unavailable_cases": 93
+  },
+  {
+    "role": "console",
+    "argv": [
+      "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/final-review/probe.php",
+      "console"
+    ],
+    "exit": 0,
+    "assertions": 346,
+    "unavailable_cases": 113
+  },
+  {
+    "role": "worker",
+    "argv": [
+      "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/final-review/probe.php",
+      "worker"
+    ],
+    "exit": 0,
+    "assertions": 285,
+    "unavailable_cases": 93
+  },
+  {
+    "role": "scheduler",
+    "argv": [
+      "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/final-review/probe.php",
+      "scheduler"
+    ],
+    "exit": 0,
+    "assertions": 285,
+    "unavailable_cases": 93
+  }
+]

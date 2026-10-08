@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Identity\Application\Consents;
 
+use App\Runtime\CompositionManifest;
+use Closure;
 use Identity\Contracts\CanonicalAccountResolver;
 use Identity\Contracts\ConsentHistory;
 use Identity\Contracts\ConsentRecord;
@@ -20,27 +22,32 @@ use Platform\Contracts\TenantContext;
 
 final readonly class AppendOnlyConsentService implements ConsentService
 {
+    // Union defaults prevent Container::build() from eagerly autowiring a remote port.
     public function __construct(
-        private ConsentWriteAuthorizer $authorizer,
-        private AuditPort $audit,
-        private TenantContext $tenant,
-        private ConsentHistory $history,
+        private ConsentWriteAuthorizer|Closure|null $authorizer = null,
+        private AuditPort|Closure|null $audit = null,
+        private TenantContext|Closure|null $tenant = null,
+        private ConsentHistory|Closure|null $history = null,
     ) {}
 
     public function grant(ConsentRequest $request): ConsentRecord
     {
+        app(CompositionManifest::class)->requireCapability('identity.consent_audit');
+
         return $this->record(request: $request, granted: true);
     }
 
     public function revoke(ConsentRequest $request): ConsentRecord
     {
+        app(CompositionManifest::class)->requireCapability('identity.consent_audit');
+
         return $this->record(request: $request, granted: false);
     }
 
     public function current(string $studentId, string $type, ConsentScope $scope, ?string $schoolId): ?ConsentRecord
     {
         $this->assertScope(scope: $scope, schoolId: $schoolId);
-        $this->tenant->assertSchool($schoolId);
+        $this->tenant()->assertSchool($schoolId);
 
         if (User::query()->whereKey($studentId)->whereNotNull('merged_into_id')->exists()) {
             return null;
@@ -101,10 +108,10 @@ final readonly class AppendOnlyConsentService implements ConsentService
     private function record(ConsentRequest $request, bool $granted): ConsentRecord
     {
         $this->assertScope(scope: $request->scope, schoolId: $request->schoolId);
-        $this->tenant->assertSchool($request->schoolId);
-        $this->authorizer->authorize(request: $request);
+        $this->tenant()->assertSchool($request->schoolId);
+        $this->authorizer()->authorize(request: $request);
 
-        return $this->history->synchronized(studentId: $request->studentId, operation: function () use ($request, $granted): ConsentRecord {
+        return $this->history()->synchronized(studentId: $request->studentId, operation: function () use ($request, $granted): ConsentRecord {
             foreach (array_unique([$request->actorId, $request->studentId]) as $userId) {
                 app(CanonicalAccountResolver::class)->assertWritable($userId);
             }
@@ -124,7 +131,7 @@ final readonly class AppendOnlyConsentService implements ConsentService
                 'evidence_hash' => $request->evidenceHash,
             ]);
 
-            $this->audit->write(record: new AuditRecord(
+            $this->audit()->write(record: new AuditRecord(
                 action: $granted ? 'identity.consent.granted' : 'identity.consent.revoked',
                 actorId: $request->actorId,
                 schoolId: $request->schoolId,
@@ -163,5 +170,32 @@ final readonly class AppendOnlyConsentService implements ConsentService
             granted: $model->granted,
             grantedAt: $model->granted_at->toAtomString(),
         );
+    }
+    private function authorizer(): ConsentWriteAuthorizer
+    {
+        $dependency = $this->authorizer;
+
+        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(ConsentWriteAuthorizer::class));
+    }
+
+    private function audit(): AuditPort
+    {
+        $dependency = $this->audit;
+
+        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(AuditPort::class));
+    }
+
+    private function tenant(): TenantContext
+    {
+        $dependency = $this->tenant;
+
+        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(TenantContext::class));
+    }
+
+    private function history(): ConsentHistory
+    {
+        $dependency = $this->history;
+
+        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(ConsentHistory::class));
     }
 }

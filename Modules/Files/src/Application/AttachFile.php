@@ -47,6 +47,8 @@ final readonly class AttachFile implements AttachFileContract, HasAttachmentCont
 
     public function hasAttachment(string $attachableType, string $attachableId): bool
     {
+        $this->registry->has($attachableType);
+
         return File::query()
             ->where(column: 'attachable_type', operator: '=', value: $attachableType)
             ->where(column: 'attachable_id', operator: '=', value: $attachableId)

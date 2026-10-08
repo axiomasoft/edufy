@@ -788,6 +788,66 @@
       "wire_export": false,
       "status": "implementation_runtime_review_pending",
       "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-detail-review.md"
+    },
+    {
+      "class": "Platform\\Domain\\Models\\BelongsToSchool",
+      "source": {
+        "path": "packages/kernel/src/Platform/Domain/Models/BelongsToSchool.php",
+        "line": 1,
+        "sha256": "69e5eb01cca78a171621bbfd396ce3e13130bfcbacb5b3bc273522a37f332662"
+      },
+      "destination": "packages/kernel/src/Platform/Domain/Models/BelongsToSchool.php",
+      "owner": "kernel",
+      "business_logic_owner": null,
+      "reason": "Single generic tenant model/scope/builder implementation; AuditLog-specific rules remain Platform-local AuditQueryBuilder. Bounded A2 Files closure dependency reviewed independently.",
+      "wire_export": false,
+      "status": "implementation_runtime_review_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-files-detail.md",
+      "original_source": {
+        "path": "Modules/Platform/src/Domain/Models/BelongsToSchool.php",
+        "sha256": "69e5eb01cca78a171621bbfd396ce3e13130bfcbacb5b3bc273522a37f332662",
+        "line": 1
+      }
+    },
+    {
+      "class": "Platform\\Domain\\Models\\SchoolQueryBuilder",
+      "source": {
+        "path": "packages/kernel/src/Platform/Domain/Models/SchoolQueryBuilder.php",
+        "line": 1,
+        "sha256": "aec4730afd3bfbb9746c4c49b9979df92597e22a05b970c1e1ebbcabafb27bbd"
+      },
+      "destination": "packages/kernel/src/Platform/Domain/Models/SchoolQueryBuilder.php",
+      "owner": "kernel",
+      "business_logic_owner": null,
+      "reason": "Single generic tenant model/scope/builder implementation; AuditLog-specific rules remain Platform-local AuditQueryBuilder. Bounded A2 Files closure dependency reviewed independently.",
+      "wire_export": false,
+      "status": "implementation_runtime_review_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-files-detail.md",
+      "original_source": {
+        "path": "Modules/Platform/src/Domain/Models/SchoolQueryBuilder.php",
+        "sha256": "ca67f0f0fae6ecc85f95bf52185366bda9682d5b7c88e8b719523a3bbe6feec6",
+        "line": 1
+      }
+    },
+    {
+      "class": "Platform\\Infrastructure\\Tenancy\\BelongsToSchoolScope",
+      "source": {
+        "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/BelongsToSchoolScope.php",
+        "line": 1,
+        "sha256": "b4e9b750c8d9e7d717d23115f77d27e8c54de9922db8a83158a285335061c4b3"
+      },
+      "destination": "packages/kernel/src/Platform/Infrastructure/Tenancy/BelongsToSchoolScope.php",
+      "owner": "kernel",
+      "business_logic_owner": null,
+      "reason": "Single generic tenant model/scope/builder implementation; AuditLog-specific rules remain Platform-local AuditQueryBuilder. Bounded A2 Files closure dependency reviewed independently.",
+      "wire_export": false,
+      "status": "implementation_runtime_review_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-files-detail.md",
+      "original_source": {
+        "path": "Modules/Platform/src/Infrastructure/Tenancy/BelongsToSchoolScope.php",
+        "sha256": "b4e9b750c8d9e7d717d23115f77d27e8c54de9922db8a83158a285335061c4b3",
+        "line": 1
+      }
     }
   ],
   "excluded_examples": [

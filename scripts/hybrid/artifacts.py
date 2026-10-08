@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import io
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -17,6 +18,36 @@ ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = 'architecture/manifests/artifacts.json'
 INPUT_MANIFESTS = ['profiles', 'composition', 'kernel', 'contracts', 'packages', 'artifacts']
 EXCLUDED_PARTS = {'tests', '.git', 'node_modules', '__pycache__'}
+_COVERAGE_MODULE = None
+
+
+def source_coverage_api():
+    global _COVERAGE_MODULE
+    if _COVERAGE_MODULE is None:
+        spec = importlib.util.spec_from_file_location('edufy_source_coverage', ROOT / 'scripts/hybrid/source-coverage.py')
+        _COVERAGE_MODULE = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(_COVERAGE_MODULE)
+    return _COVERAGE_MODULE
+
+
+def build_projection(name, value):
+    """Context-specific omission whitelist; never strip arbitrary record/capability keys."""
+    import copy
+    projected = copy.deepcopy(value)
+    def source_spec(spec):
+        for key in ('source_edges_status', 'source_edges_coverage'):
+            spec.pop(key, None)
+        edges = spec.get('source_edges', {})
+        for edge in edges.values() if isinstance(edges, dict) else edges:
+            edge.pop('proof', None)
+    if name == 'composition':
+        source_spec(projected)
+    elif name == 'artifacts':
+        for spec in projected.get('profiles', {}).values():
+            source_spec(spec)
+    elif name == 'source':
+        source_spec(projected)
+    return projected
 
 
 def require(condition, message):
@@ -229,6 +260,11 @@ def refresh_manifest():
             'satisfiers': previous.get('satisfiers', {}), 'source_files': [sources[p] for p in sorted(sources)],
             'source_edges': [edge for edge in composition.get('source_edges', {}).values() if edge.get('runtime') == runtime],
             'source_edges_status': composition.get('source_edges_status', {}).get(runtime, 'pending'), 'excluded_surfaces': exclusions}
+        pointer = composition.get('source_edges_coverage')
+        if pointer is not None:
+            bundle = read_json(local(pointer['path']))
+            if runtime in bundle.get('profiles', {}):
+                result['profiles'][runtime]['source_edges_coverage'] = bundle['profiles'][runtime]['coverage']
     (ROOT / MANIFEST).write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
     print(canonical({'manifest': MANIFEST, 'profiles': len(result['profiles']), 'review_required': True}).decode())
 
@@ -333,13 +369,13 @@ def unpack_package(inputs, record, destination):
     require(tree_sha256(destination) == record['tree_sha256'], 'Materialized package tree differs')
 
 
-def prepare(rev, runtime, inputs_path, output, composer, php):
+def prepare(rev, runtime, inputs_path, output, composer, php, *, candidate=False):
     require(not output.exists() or not any(output.iterdir()), 'Output must be new/empty: ' + str(output))
     output.mkdir(parents=True, exist_ok=True)
     manifests = {name: document(rev, name) for name in INPUT_MANIFESTS}
     require(runtime in manifests['artifacts']['profiles'], 'Unknown artifact runtime')
     spec = manifests['artifacts']['profiles'][runtime]
-    require(spec.get('source_edges_status') == 'accepted', 'Source closure/admission attribution is pending: ' + runtime)
+    require(candidate or spec.get('source_edges_status') == 'accepted', 'Source closure/admission attribution is pending: ' + runtime)
     profile = next((p for p in manifests['profiles']['profiles'] if p['id'] == runtime), None)
     require(profile and spec['modules'] == profile['modules'], 'Runtime module ownership mismatch')
     inputs = read_json(inputs_path)
@@ -367,7 +403,7 @@ def prepare(rev, runtime, inputs_path, output, composer, php):
             require(any(entry['source']['path'] == source['path'] and entry['source']['sha256'] == source['sha256']
                 and runtime in entry['consumers'] for entry in contracts_entries(manifests['contracts'])), 'Unapproved contract file')
     write_json(output / 'runtime/composition.json', composition)
-    for edge in spec['source_edges']:
+    for edge in ([] if candidate else spec['source_edges']):
         if edge.get('load_stage') == 'inert_body':
             proof = edge.get('proof', {})
             require(proof.get('path') and proof.get('sha256'), 'Missing immutable admission proof')
@@ -378,6 +414,14 @@ def prepare(rev, runtime, inputs_path, output, composer, php):
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(proof_bytes)
             edge['proof'] = dict(proof, path=proof_path)
+    if not candidate:
+        pointer = spec.get('source_edges_coverage')
+        require(pointer is not None, 'Accepted artifact requires exact reviewed coverage input')
+        coverage_bytes = committed(rev, pointer['path'])
+        require(digest(coverage_bytes) == pointer['sha256'], 'Committed source coverage differs')
+        coverage_path = 'runtime/source-coverage.json'
+        (output / coverage_path).write_bytes(coverage_bytes)
+        spec['source_edges_coverage'] = {'path': coverage_path, 'sha256': pointer['sha256']}
     work = output / '.build-inputs'
     work.mkdir()
     for filename in ['composer.json', 'composer.lock']:
@@ -387,7 +431,7 @@ def prepare(rev, runtime, inputs_path, output, composer, php):
                 and s['kind'] in {'owner', 'technical', 'contract'} and not s['path'].startswith(('bootstrap/', 'config/'))]
     project_input = {'runtime': runtime, 'revision': rev, 'lock': (work / 'composer.lock').relative_to(ROOT).as_posix(), 'composer_json': (work / 'composer.json').relative_to(ROOT).as_posix(),
         'roots': spec['package_roots'], 'satisfiers': spec['satisfiers'], 'autoload': {'classmap': classmap},
-        'suffix': digest(canonical({'runtime': runtime, 'revision': rev, 'spec': spec}))[:32]}
+        'suffix': digest(canonical({'runtime': runtime, 'revision': rev, 'spec': build_projection('source', spec)}))[:32]}
     write_json(work / 'input.json', project_input)
     plan = invoke_projection('plan', work / 'input.json', work, composer, php)
     package_catalog = {p['composer_name']: p for p in manifests['packages']['packages'] if p['availability'] == 'installed'}
@@ -415,21 +459,35 @@ def prepare(rev, runtime, inputs_path, output, composer, php):
     process_hashes = {role: digest(canonical({'process': process,
         'records': {key: composition['records'][key] for key in process['records']}}))
         for role, process in composition['profiles'][runtime]['processes'].items()}
-    receipt = {'schema_version': 1, 'runtime': runtime, 'allowed_processes': profile['process_roles'], 'revision': rev,
+    receipt = {'schema_version': 0, 'source_gate_state': 'quarantined',
+        'input_manifest_hashing': 'build_projection_v1', 'runtime': runtime, 'allowed_processes': profile['process_roles'], 'revision': rev,
         'composition_path': 'runtime/composition.json', 'composition_sha256': inventory['runtime/composition.json'],
         'process_composition_sha256': process_hashes, 'source_sha256': source_hash,
         'packages_sha256': inventory['runtime/packages.json'], 'autoload_sha256': digest(canonical(autoload)),
         'config_sha256': digest(canonical({p: h for p, h in inventory.items() if p.startswith('config/')})),
         'contracts_sha256': inventory['runtime/contracts.json'], 'root_lock_sha256': inputs['root_lock_sha256'],
         'projected_lock_sha256': inventory['composer.lock'], 'toolchain': tooling, 'files': inventory,
-        'input_manifest_sha256': {name: digest(committed(rev, 'architecture/manifests/' + name + '.json')) for name in INPUT_MANIFESTS}}
+        'input_manifest_sha256': {name: digest(canonical(build_projection(name, manifests[name]))) for name in INPUT_MANIFESTS}}
     write_json(output / 'artifact.json', receipt)
-    return verify(output, composer, php)
+    if candidate:
+        return verify(output, composer, php, _candidate=True)
+    # Even accepted inputs never expose a production receipt before actual closure.
+    result = verify(output, composer, php, _candidate=True, _closure=True)
+    receipt['schema_version'] = 1
+    receipt['source_gate_state'] = 'accepted'
+    temporary = output / '.promotion-receipt'
+    write_json(temporary, receipt)
+    os.replace(temporary, output / 'artifact.json')
+    return dict(result, status='materialized_source_verified', artifact_sha256=digest((output / 'artifact.json').read_bytes()))
 
 
-def verify(output, composer=None, php=None):
+def verify(output, composer=None, php=None, *, _candidate=False, _closure=False):
     receipt = read_json(output / 'artifact.json')
-    require(receipt['schema_version'] == 1, 'Unknown receipt schema')
+    require(receipt['schema_version'] == (0 if _candidate else 1), 'Quarantined candidate is not an accepted artifact' if not _candidate else 'Candidate schema required')
+    if _candidate:
+        require(receipt.get('source_gate_state') == 'quarantined', 'Candidate quarantine state required')
+    else:
+        require(receipt.get('source_gate_state') == 'accepted', 'Accepted source gate receipt required')
     inventory = file_inventory(output)
     inventory.pop('artifact.json', None)
     # This verifies the immutable cold build input. Runtime cache generations are
@@ -443,7 +501,7 @@ def verify(output, composer=None, php=None):
     require(receipt['composition_sha256'] == inventory['runtime/composition.json'], 'Composition bytes mismatch')
     for record in composition['records'].values():
         source = record.get('source', {})
-        if record.get('disposition') == 'active' and source.get('path', '').endswith('.php'):
+        if record.get('disposition') in {'active', 'pending_capability'} and source.get('path', '').endswith('.php'):
             require(inventory.get(source['path']) == source.get('sha256'), 'Active registration source bytes missing/different: ' + record['id'])
     require(receipt['packages_sha256'] == inventory['runtime/packages.json'], 'Package receipt bytes mismatch')
     require(receipt['contracts_sha256'] == inventory['runtime/contracts.json'], 'Contract receipt bytes mismatch')
@@ -452,7 +510,7 @@ def verify(output, composer=None, php=None):
     require(receipt['autoload_sha256'] == digest(canonical(autoload)), 'Autoload metadata digest mismatch')
     require(receipt['config_sha256'] == digest(canonical({p: h for p, h in inventory.items() if p.startswith('config/')})), 'Config files digest mismatch')
     spec = read_json(output / 'runtime/source.json')
-    require(spec.get('source_edges_status') == 'accepted', 'Source closure admission incomplete')
+    require(_candidate or spec.get('source_edges_status') == 'accepted', 'Source closure admission incomplete')
     require(spec['modules'] == composition['profiles'][receipt['runtime']]['modules'], 'Owner module sets differ')
     require(receipt['source_sha256'] == digest(canonical(spec['source_files'])), 'Source manifest digest mismatch')
     declared = {s['path']: s for s in spec['source_files']}
@@ -468,6 +526,14 @@ def verify(output, composer=None, php=None):
             require(path in declared, 'Undeclared module source')
             require(path.split('/')[1] in spec['modules'] or declared[path]['kind'] == 'contract', 'Foreign executable source')
     packages = read_json(output / 'runtime/packages.json')['packages']
+    generated_php = {'vendor/autoload.php', *('vendor/composer/' + name for name in [
+        'ClassLoader.php', 'InstalledVersions.php', 'autoload_classmap.php', 'autoload_files.php',
+        'autoload_namespaces.php', 'autoload_psr4.php', 'autoload_real.php', 'autoload_static.php',
+        'installed.php', 'platform_check.php'])}
+    for path in inventory:
+        if path.endswith('.php'):
+            require(path in declared or path in generated_php or any(path.startswith('vendor/' + name + '/') for name in packages),
+                    'PHP source has no declared/package/generated provenance: ' + path)
     lock = read_json(output / 'composer.lock')
     installed = read_json(output / 'vendor/composer/installed.json')
     require(not lock['packages-dev'] and not installed['dev'] and not installed['dev-package-names'], 'Dev metadata in final artifact')
@@ -479,7 +545,6 @@ def verify(output, composer=None, php=None):
         for key in ['name', 'version', 'require', 'provide', 'replace', 'conflict', 'autoload', 'extra', 'dist', 'source']:
             require(actual.get(key) == package.get(key), 'Installed projection metadata differs: ' + package['name'] + ':' + key)
     inspection = invoke_projection('inspect', output / 'artifact.json', output, composer or shutil.which('composer'), php or 'target')
-    classes = set(inspection['classmap']) | set(inspection['builtin_classes'])
     for name, path in inspection['classmap'].items():
         require(path in inventory, 'Classmap targets missing/foreign path: ' + name)
     for path in inspection['autoload_files']:
@@ -494,12 +559,21 @@ def verify(output, composer=None, php=None):
         expected_versions.update(package.get('replace', {}))
     expected_versions.difference_update(inspection['platform_virtuals'])
     require(set(inspection['installed_versions']) == expected_versions, 'InstalledVersions package/virtual set differs')
-    for edge in spec['source_edges']:
-        require(edge['source']['path'] in declared, 'Unknown source edge input')
-        require(edge['source']['sha256'] == declared[edge['source']['path']]['sha256'], 'Stale dependency edge')
+    if not _candidate or _closure:
+        pointer = spec.get('source_edges_coverage')
+        require(isinstance(pointer, dict) and set(pointer) == {'path', 'sha256'}, 'Accepted artifact requires exact source coverage pointer')
+        coverage_path = output / safe_relative(pointer['path'])
+        require(pointer['path'] in inventory and digest(coverage_path.read_bytes()) == pointer['sha256'], 'Staged source coverage missing/different')
+        edges = {edge.get('id', str(index)): edge for index, edge in enumerate(spec['source_edges'])}
+        require(len(edges) == len(spec['source_edges']), 'Duplicate staged source edge ID')
+        source_coverage_api().verify_staged_gate(output, read_json(coverage_path), edges, composition, receipt['runtime'], inspection,
+                                               packages, php=php or 'target')
+    for edge in ([] if _candidate and not _closure else spec['source_edges']):
+        # The shared typed gate closes class/function/constant/include targets.
+        # Source provenance includes checked locked vendor and generated PHP too.
+        require(edge['source']['path'] in inventory, 'Unknown staged source edge input')
+        require(edge['source']['sha256'] == inventory[edge['source']['path']], 'Stale dependency edge')
         require(edge['load_stage'] in {'declaration', 'boot', 'active_resolution', 'inert_body'}, 'Unknown load stage')
-        if edge['load_stage'] != 'inert_body':
-            require(edge['target'] in classes, 'Unclosed ' + edge['load_stage'] + ' dependency: ' + edge['target'])
         if edge['load_stage'] == 'inert_body':
             require(all(edge.get(k) for k in ['seam_id', 'operation_id', 'admission_record_ids', 'proof']), 'Unproven inert body admission')
             require(all(k in composition['records'] for k in edge['admission_record_ids']), 'Missing inert admission record')
@@ -507,8 +581,48 @@ def verify(output, composer=None, php=None):
             require(isinstance(proof, dict) and proof.get('path') and proof.get('sha256'), 'Missing concrete admission proof')
             require(proof['path'] in inventory and digest((output / safe_relative(proof['path'])).read_bytes()) == proof['sha256'], 'Inert admission proof drift')
     return {'runtime': receipt['runtime'], 'artifact_sha256': digest((output / 'artifact.json').read_bytes()),
-        'files': len(inventory), 'packages': len(packages), 'status': 'materialized_source_verified',
+        'files': len(inventory), 'packages': len(packages), 'status': 'quarantined_integrity_only_source_pending' if _candidate else 'materialized_source_verified',
         'runtime_composition_proof': 'required_separately', 'image_layers_proof': 'D3_pending'}
+
+
+def promote(output, coverage_path, proof_inputs_path, composer=None, php='target'):
+    """Attach JSON to a quarantine; publish schema 1 only after full closure succeeds."""
+    verify(output, composer, php, _candidate=True)
+    receipt = read_json(output / 'artifact.json')
+    spec = read_json(output / 'runtime/source.json')
+    coverage_bytes = local(coverage_path).read_bytes()
+    # No executable evidence may be added: these fixed destinations are inert JSON only.
+    json.loads(coverage_bytes)
+    proof_inputs = read_json(local(proof_inputs_path)) if proof_inputs_path else {}
+    required = {edge['id'] for edge in spec['source_edges'] if edge['load_stage'] == 'inert_body'}
+    require(set(proof_inputs) == required, 'Exact inert proof inputs required')
+    for edge in spec['source_edges']:
+        if edge['load_stage'] != 'inert_body':
+            continue
+        pointer = proof_inputs[edge['id']]
+        require(isinstance(pointer, dict) and set(pointer) == {'path', 'sha256'}, 'Exact immutable proof input required')
+        data = local(pointer['path']).read_bytes()
+        require(digest(data) == pointer['sha256'], 'Pinned promotion proof hash differs')
+        json.loads(data)
+        destination = 'runtime/admission-proofs/' + pointer['sha256'] + '.json'
+        (output / destination).parent.mkdir(parents=True, exist_ok=True)
+        (output / destination).write_bytes(data)
+        edge['proof'] = {'path': destination, 'sha256': pointer['sha256']}
+    (output / 'runtime/source-coverage.json').write_bytes(coverage_bytes)
+    spec['source_edges_coverage'] = {'path': 'runtime/source-coverage.json', 'sha256': digest(coverage_bytes)}
+    spec['source_edges_status'] = 'accepted'
+    write_json(output / 'runtime/source.json', spec)
+    receipt['files'] = file_inventory(output)
+    receipt['files'].pop('artifact.json', None)
+    write_json(output / 'artifact.json', receipt)
+    # Failure leaves schema 0. The ordinary verifier/preflight cannot consume it.
+    result = verify(output, composer, php, _candidate=True, _closure=True)
+    receipt['schema_version'] = 1
+    receipt['source_gate_state'] = 'accepted'
+    temporary = output / '.promotion-receipt'
+    write_json(temporary, receipt)
+    os.replace(temporary, output / 'artifact.json')
+    return dict(result, status='materialized_source_verified', artifact_sha256=digest((output / 'artifact.json').read_bytes()))
 
 
 def retained_snapshot():
@@ -534,12 +648,14 @@ def retained_snapshot():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['refresh-manifest', 'snapshot', 'snapshot-packages', 'prepare', 'verify', 'matrix', 'check'])
+    parser.add_argument('command', choices=['refresh-manifest', 'snapshot', 'snapshot-packages', 'prepare', 'candidate', 'promote', 'verify', 'verify-candidate', 'matrix', 'check'])
     parser.add_argument('--revision')
     parser.add_argument('--runtime')
     parser.add_argument('--package-inputs')
     parser.add_argument('--output')
     parser.add_argument('--artifact')
+    parser.add_argument('--coverage')
+    parser.add_argument('--proof-inputs')
     parser.add_argument('--composer', default=shutil.which('composer'))
     parser.add_argument('--php', default='target', help='Pinned target container (default) or an explicit compatible PHP executable')
     args = parser.parse_args()
@@ -549,8 +665,12 @@ def main():
     if args.command == 'snapshot':
         print(retained_snapshot())
         return
-    if args.command == 'verify':
-        print(canonical(verify(local(args.artifact), args.composer, args.php)).decode())
+    if args.command in {'verify', 'verify-candidate'}:
+        print(canonical(verify(local(args.artifact), args.composer, args.php, _candidate=args.command == 'verify-candidate')).decode())
+        return
+    if args.command == 'promote':
+        require(args.coverage is not None, 'Promotion requires immutable coverage JSON')
+        print(canonical(promote(local(args.artifact), args.coverage, args.proof_inputs, args.composer, args.php)).decode())
         return
     rev = revision(args.revision)
     if args.command == 'snapshot-packages':
@@ -563,8 +683,9 @@ def main():
         return
     inputs = local(args.package_inputs)
     output = local(args.output, exists=False)
-    runtimes = [args.runtime] if args.command == 'prepare' else list(document(rev, 'artifacts')['profiles'])
-    results = [prepare(rev, runtime, inputs, output if args.command == 'prepare' else output / runtime, args.composer, args.php) for runtime in runtimes]
+    runtimes = [args.runtime] if args.command in {'prepare', 'candidate'} else list(document(rev, 'artifacts')['profiles'])
+    results = [prepare(rev, runtime, inputs, output if args.command in {'prepare', 'candidate'} else output / runtime, args.composer, args.php,
+                       candidate=args.command == 'candidate') for runtime in runtimes]
     print(canonical(results).decode())
 
 

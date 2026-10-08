@@ -16,6 +16,14 @@ implementation review и исправлений**: [completion](execution/A1-com
 [review](execution/A1-review.md). Текущий исполняемый срез — A2:
 [детализация/Freeze 1](execution/A2-batches-draft.md) и artifact design
 приняты после независимого [review R1–R4](execution/A2-detail-review.md).
+Следующий проверенный срез: [cheap first batch checkpoint](execution/A2-cheap-first-batch-checkpoint.md).
+Identity и Files прошли независимое bounded acceptance; common source
+mechanisms/typed descriptors исправлены после actual review. Kernel45,
+composition333records/81A1attributed/2005pending. Full source projection
+5408PHP/140646sites/28400unresolved остаётся RED; никаких realownerGREEN.
+Точный следующий шаг — immutable artifact source pin refresh, затем cheap
+sourcefunction/constant fallback + audited dynamicresolver batches.
+
 [Карта исполнения](execution/A2-execution.md): сложное техническое ядро
 сохранено как **ограниченный checkpoint**, а не завершённый A2.
 [Состояние и точный следующий шаг](execution/A2-foundation-checkpoint.md).

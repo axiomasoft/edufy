@@ -1,0 +1,6 @@
+[08-Oct-2026 18:15:11 UTC] PHP Fatal error:  Uncaught RuntimeException: FAIL: membership.schoolIds exact envelope in /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/final-review/probe.php:105
+Stack trace:
+#0 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/final-review/probe.php(112): {closure:/app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/final-review/probe.php:103}()
+#1 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/final-review/probe.php(135): {closure:/app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/final-review/probe.php:108}()
+#2 {main}
+  thrown in /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/final-review/probe.php on line 105

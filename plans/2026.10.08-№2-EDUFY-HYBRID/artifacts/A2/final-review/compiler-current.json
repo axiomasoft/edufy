@@ -1,0 +1,11 @@
+{
+  "profiles": 15,
+  "modules": 21,
+  "process_pairs": 56,
+  "records": 333,
+  "a1_total": 2086,
+  "a1_attributed": 81,
+  "a1_pending": 2005,
+  "source_closure": "pending",
+  "runtime_trace": "not_run"
+}

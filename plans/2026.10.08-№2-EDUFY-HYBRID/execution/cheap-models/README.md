@@ -4,7 +4,21 @@ This is ready to dispatch in bounded batches now. Open the coordinator, first-ba
 
 ## Current state
 
-The whole A→B→C→D program is active; A1 is accepted. A2 is partial. Bootstrap review findings B1–B5 were fixed and accepted by bounded independent source review; the author’s actual target mechanism fixtures passed but do not prove owner artifacts. The kernel review records 42 exact files (33 moves, 9 new) plus two Platform contract exports and target PHP 8.5.8 / 134 assertions. The artifact builder/compiler exists, but the current artifact report says `source_edges_status=pending`, the conservative AST scanner/verifier floor now exists (11 host/target fixture checks), but source-edge completeness is not integrated into artifact verification and actual inert-entrypoint harness remains pending. Proof verification in the current artifact builder checks only listed edges/immutable proof bytes. Current composition evidence is 241 records, 40 A1 mapped and 2046 pending per integrator report. No accepted 15 profile trees or actual 112 separate cold/cached owner boots exist. Check `status.json`, `A2-execution.md`, `A2-bootstrap-report.md`, `A2-artifact-report.md`, `A2-kernel-review.md`, current manifests, and source before launching; newer evidence supersedes these numbers.
+See [latest checked batch](../A2-cheap-first-batch-checkpoint.md) first.
+A1 is accepted; A2 remains partial. Identity and Files owner fixtures and the
+45-file exact kernel have independent bounded reviews. Typed compiler36,
+source13host/13target and actual staged framework8 checks passed. Shared
+candidate/promotion/accepted verifier mechanisms are implemented and reviewed,
+but full source closure is RED:5408PHP/140646sites/28400unresolved. Composition
+is333records/81A1mapped/2005pending, all15source statuses pending. No accepted
+15finaltrees or112cold/cachedownerboots exist. Earlier foundation reports are
+historical; use current source/evidence and latest checkpoint.
+
+Next source dependency: [function/constant resolver](prompts/00a-source-functions-constants.md),
+then audited dynamic mechanisms. Existing scanner/harness must be preserved,
+not rewritten. Actual container/callback/jobs proof and specialized registry
+traces remain dependencies. Source completeness cannot be accepted through
+old edge-only flags/proof hashes; the shared staged verifier enforces the gate.
 
 The A2 source gate requires every shipped PHP file/hash including zero-reference files, every syntax site with stable ID/byte span/token role/resolved symbol/enclosing symbol, exact staged-source equality, closed declaration/boot/active-resolution dependencies, and real inert operation invocation proof. Proof binds seam/operation/admission record IDs, real entrypoint cases, runner/toolchain hash, noncyclic source/classmap/package/process fingerprint, expected outcomes, and zero foreign autoload/effects. `status=accepted`, a non-empty edge list, or a proof hash does not prove completeness/correctness. Keep all profiles pending until collector and semantic verifier pass. A2 further requires 15 owner trees, 56 process compositions, actual traces, ≥112 cold/cached process receipts, negatives, and independent review.
 

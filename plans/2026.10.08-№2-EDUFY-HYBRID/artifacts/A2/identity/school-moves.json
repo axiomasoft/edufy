@@ -1,0 +1,110 @@
+{
+  "checkpoint": "55c650f9110cbc75d474bbb4c342647145142b10",
+  "status": "owner_source_moved_school_registration_and_protocol_pending",
+  "moves": [
+    {
+      "source": "Modules/Identity/src/Infrastructure/Authorization/AppPanelProvider.php",
+      "original_sha256": "5bd02dc7af965fb92afcc90cfe72382d2c40d84feee0811d872a6bc0f3fcea97",
+      "destination": "Modules/SchoolOrg/src/Infrastructure/Authorization/AppPanelProvider.php",
+      "sha256": "81865d1ccc8794748b3f3fd3eadf3096de88f7e09e419e2a14670e106218e584",
+      "namespace": "SchoolOrg\\Infrastructure\\Authorization",
+      "direct_identity_orm_pending": false
+    },
+    {
+      "source": "Modules/Identity/src/Infrastructure/Authorization/ContingentPermission.php",
+      "original_sha256": "f990b9a040c2f14023613aead92cddd151619e4e9c5340814a8c2f505f5e3765",
+      "destination": "Modules/SchoolOrg/src/Infrastructure/Authorization/ContingentPermission.php",
+      "sha256": "4d201b9421ae897f4dd50aec9fa56c5ba3f61d51b503cb0beb13dad92ed11282",
+      "namespace": "SchoolOrg\\Infrastructure\\Authorization",
+      "direct_identity_orm_pending": false
+    },
+    {
+      "source": "Modules/Identity/src/Infrastructure/Authorization/StudentRole.php",
+      "original_sha256": "20a8fc31d2347e2784658a41494c2398d4247399919a4ceb20e9ecfd710b6e1b",
+      "destination": "Modules/SchoolOrg/src/Infrastructure/Authorization/StudentRole.php",
+      "sha256": "a76a8c474b4e557d9dddc538ae60d6ffc2165866dea00b3fadce193cec0c45e2",
+      "namespace": "SchoolOrg\\Infrastructure\\Authorization",
+      "direct_identity_orm_pending": false
+    },
+    {
+      "source": "Modules/Identity/src/Infrastructure/Authorization/ParentRole.php",
+      "original_sha256": "ee6702682716d64b9d962c3edbddb15df1215abee265e5fea6e4d32687a1ce78",
+      "destination": "Modules/SchoolOrg/src/Infrastructure/Authorization/ParentRole.php",
+      "sha256": "868182cf5ee449ac50f1d427c36ef0486ce58d09fddecdbb5262ca8b0c6c85b8",
+      "namespace": "SchoolOrg\\Infrastructure\\Authorization",
+      "direct_identity_orm_pending": false
+    },
+    {
+      "source": "Modules/Identity/src/Infrastructure/Authorization/TeacherRole.php",
+      "original_sha256": "6beb1cc2590d33857831ba81e675b3b69d33cc53819a963251a85e2dac86eef9",
+      "destination": "Modules/SchoolOrg/src/Infrastructure/Authorization/TeacherRole.php",
+      "sha256": "6684c5f9eff79c5691aef4e4e01ed51756466de04806811f3097391dee1ace6e",
+      "namespace": "SchoolOrg\\Infrastructure\\Authorization",
+      "direct_identity_orm_pending": false
+    },
+    {
+      "source": "Modules/Identity/src/Infrastructure/Authorization/SchoolAdminRole.php",
+      "original_sha256": "5527668cf42306d5da2ad9e24ed09de7b0cf15ea928f692649bafabfae4d13e1",
+      "destination": "Modules/SchoolOrg/src/Infrastructure/Authorization/SchoolAdminRole.php",
+      "sha256": "622f8fbfa08555681686c39827d8d38688ae6ee1a775b3221800f759898a5e45",
+      "namespace": "SchoolOrg\\Infrastructure\\Authorization",
+      "direct_identity_orm_pending": false
+    },
+    {
+      "source": "Modules/Identity/src/Infrastructure/Authorization/DirectorRole.php",
+      "original_sha256": "52163adf8047cac50e6c673196e561d199443bf59a8bdfa4085da2093dbffa0e",
+      "destination": "Modules/SchoolOrg/src/Infrastructure/Authorization/DirectorRole.php",
+      "sha256": "7bfb1a398e13aa35f48b9b67e42a377ef1f7ea3dc4dcde9366573eed1deb7970",
+      "namespace": "SchoolOrg\\Infrastructure\\Authorization",
+      "direct_identity_orm_pending": false
+    },
+    {
+      "source": "Modules/Identity/src/Infrastructure/Authorization/MethodistRole.php",
+      "original_sha256": "8df30e9ca89cfd3835ea4fe779cf5cac327395871d2a99a7a4ca100ec15a2a50",
+      "destination": "Modules/SchoolOrg/src/Infrastructure/Authorization/MethodistRole.php",
+      "sha256": "33b109df0905b4b015be9265503439a087a71f222abe3f8e58c21eb4fed51c6a",
+      "namespace": "SchoolOrg\\Infrastructure\\Authorization",
+      "direct_identity_orm_pending": false
+    },
+    {
+      "source": "Modules/Identity/src/Infrastructure/Authorization/SecretaryRole.php",
+      "original_sha256": "66ae7ff5ea2b6ceb24ae47c1ad2b84a25bfe7477c63e28299d7f7044f878d41f",
+      "destination": "Modules/SchoolOrg/src/Infrastructure/Authorization/SecretaryRole.php",
+      "sha256": "68e16e8676d8ef4bc00dc5a8b7f24f3fcedf3dd2cc7daec7c7c730703596e43c",
+      "namespace": "SchoolOrg\\Infrastructure\\Authorization",
+      "direct_identity_orm_pending": false
+    },
+    {
+      "source": "Modules/Identity/src/Infrastructure/Authorization/HomeroomTeacherRole.php",
+      "original_sha256": "8fa6aefd94e250f8f3d0e806156876fd3ed58b06541aba6c71e454d6f86023ab",
+      "destination": "Modules/SchoolOrg/src/Infrastructure/Authorization/HomeroomTeacherRole.php",
+      "sha256": "bb36c5097d40b83efe71363d282aec855965871746bb75bf2a29cddd27df4d0f",
+      "namespace": "SchoolOrg\\Infrastructure\\Authorization",
+      "direct_identity_orm_pending": false
+    },
+    {
+      "source": "Modules/Identity/src/Infrastructure/Authorization/MembershipRoleSource.php",
+      "original_sha256": "9dbfefa6601006eb6b1be28b5a3099b51917974e675a7e75544c3c634b64e98d",
+      "destination": "Modules/SchoolOrg/src/Infrastructure/Authorization/MembershipRoleSource.php",
+      "sha256": "e30b8db857aee270de02644fff12b80719a9263918a2650cc844af243d622b0b",
+      "namespace": "SchoolOrg\\Infrastructure\\Authorization",
+      "direct_identity_orm_pending": true
+    },
+    {
+      "source": "Modules/Identity/src/Infrastructure/Authorization/MembershipPermissionReader.php",
+      "original_sha256": "eda84569ed8ecef47f7a48846eaf942b1714037addb71ea078dae7bb792719ef",
+      "destination": "Modules/SchoolOrg/src/Infrastructure/Authorization/MembershipPermissionReader.php",
+      "sha256": "d565d4fab710af81a6758d59cef773227f2d170c966ae1112f0f708c22946704",
+      "namespace": "SchoolOrg\\Infrastructure\\Authorization",
+      "direct_identity_orm_pending": true
+    },
+    {
+      "source": "Modules/Identity/src/Infrastructure/Authorization/MembershipPermissionLayer.php",
+      "original_sha256": "066d715f33e5644d7df09c1f0e65ecec0f948d27681c99509d0433529c8a3534",
+      "destination": "Modules/SchoolOrg/src/Infrastructure/Authorization/MembershipPermissionLayer.php",
+      "sha256": "cf9a169b0159c6e3773005dbf0eaaaa5d3c906281c48d27314ed299d7a1cc05a",
+      "namespace": "SchoolOrg\\Infrastructure\\Authorization",
+      "direct_identity_orm_pending": true
+    }
+  ]
+}

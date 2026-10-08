@@ -1,0 +1,63 @@
+[
+  {
+    "command": [
+      "python3",
+      "scripts/hybrid/composition.py",
+      "--allow-pending"
+    ],
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "Compiled manifest stale: composition\n"
+  },
+  {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": "composition.compile_documents(strict=False)",
+    "exit_code": 0,
+    "report": {
+      "profiles": 15,
+      "modules": 21,
+      "process_pairs": 56,
+      "records": 323,
+      "a1_total": 2086,
+      "a1_attributed": 81,
+      "a1_pending": 2005,
+      "source_closure": "pending",
+      "runtime_trace": "not_run"
+    }
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/hybrid/source-coverage.py",
+      "scan",
+      "--root",
+      "Modules/Files",
+      "--coverage",
+      "/home/vostrikov/projects/edufy/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/files/source-inventory.json",
+      "--php",
+      "target"
+    ],
+    "exit_code": 0,
+    "stdout": "{\"status\": \"pending_classification\", \"coverage\": \"/home/vostrikov/projects/edufy/plans/2026.10.08-\\u21162-EDUFY-HYBRID/artifacts/A2/files/source-inventory.json\"}\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

@@ -2,6 +2,7 @@
 """Read-only compiler regressions. Mutated documents exist only in memory."""
 import copy
 import json
+import tempfile
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -12,6 +13,7 @@ class CompositionTests(unittest.TestCase):
     def setUpClass(cls):
         cls.documents = {p: c.read(p) for directory in ['architecture/manifests', 'architecture/composition']
                          for p in (c.ROOT / directory).glob('*.json') if p.name != 'schema.json'}
+        _, cls.current_baseline = c.compile_documents(strict=False)
 
     def run_mutation(self, mutate, error):
         documents = copy.deepcopy(self.documents)
@@ -162,8 +164,9 @@ class CompositionTests(unittest.TestCase):
         original_read = c.read
         with patch.object(c, 'read', side_effect=lambda path: copy.deepcopy(documents[path]) if path in documents else original_read(path)):
             _, report = c.compile_documents(strict=False)
-        self.assertEqual(report['records'], 245)
-        self.assertEqual((report['a1_attributed'], report['a1_pending']), (40, 2046))
+        self.assertEqual(report['records'], self.current_baseline['records'] + 4)
+        self.assertEqual((report['a1_attributed'], report['a1_pending']),
+                         (self.current_baseline['a1_attributed'], self.current_baseline['a1_pending']))
 
     def test_symlink_source_is_denied_without_writes(self):
         original = Path.is_symlink
@@ -216,5 +219,46 @@ class CompositionTests(unittest.TestCase):
         edge={'runtime':'school','target':'Identity\\Foreign','source':self.fragment(self.documents)['records'][0]['source'],'load_stage':'inert_body'}
         with self.assertRaisesRegex(c.CompositionError, 'named admission'):
             self.edge_input({'schema_version':1,'source_edges':{'edge':edge},'source_edges_status':{'school':'pending'}})
+
+    def test_symbolic_event_requires_exact_registration_witness(self):
+        def mutate(documents):
+            handler = next(r for r in self.fragment(documents, 'files')['records'] if r['kind'] == 'handler')
+            handler.update(event='Identity\\InventedForeignEvent', event_semantics='symbolic')
+        self.run_mutation(mutate, 'exact AST Event::listen literal')
+
+    def test_handler_and_ability_need_real_public_callable(self):
+        def handler_mutation(documents, mode):
+            record = next(r for r in self.fragment(documents, 'files')['records'] if r['kind'] == 'handler')
+            record['method'] = 'doesNotExist'
+            if mode == 'interface':
+                record['class'] = 'Files\\Contracts\\AttachableVisibility'
+        for mode, expected in [('interface', 'concrete class'), ('method', 'callable method')]:
+            with self.subTest(mode=mode):
+                self.run_mutation(lambda d: handler_mutation(d, mode), expected)
+        def ability_mutation(documents):
+            record = next(r for r in self.fragment(documents, 'identity')['records'] if r['kind'] == 'ability')
+            record['method'] = 'doesNotExist'
+        self.run_mutation(ability_mutation, 'callable method')
+
+    def test_callable_inheritance_traits_and_visibility_without_autoload(self):
+        parent = c.ROOT / 'storage/hybrid/source-coverage'
+        parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix='callable-', dir=parent) as directory:
+            source = Path(directory) / 'callables.php'
+            source.write_text('''<?php namespace CallableFixture;
+                trait Handles { public function handle() {} protected function secret() {} }
+                class Base { public function inherited() {} }
+                class Concrete extends Base { use Handles { secret as public published; } }
+                interface Listener { public function handle(); }
+                abstract class AbstractListener { abstract public function handle(); }
+                throw new \\RuntimeException('Source must never execute');
+            ''')
+            relative = source.relative_to(c.ROOT).as_posix()
+            resolver = lambda name: relative
+            for method in ('handle', 'inherited', 'published'):
+                c.callable_method(c.ROOT, 'CallableFixture\\Concrete', method, resolver)
+            for class_name, method in [('Concrete', 'secret'), ('Concrete', 'missing'), ('Listener', 'handle'), ('AbstractListener', 'handle')]:
+                with self.assertRaises(c.CompositionError):
+                    c.callable_method(c.ROOT, 'CallableFixture\\' + class_name, method, resolver)
 
 if __name__ == '__main__': unittest.main()

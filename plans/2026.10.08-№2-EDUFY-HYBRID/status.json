@@ -3,7 +3,7 @@
   "updated_at": "2026-10-08",
   "status": "active",
   "phase": "A",
-  "step": "A2_foundation_checkpoint_cheap_model_handoff",
+  "step": "A2_cheap_first_batch_checkpoint",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -44,7 +44,11 @@
     "execution/A2-bootstrap-review.md",
     "execution/A2-catalog-artifact-review.md",
     "execution/A2-source-coverage-review.md",
-    "artifacts/A2/checkpoint/integration-checks.json"
+    "artifacts/A2/checkpoint/integration-checks.json",
+    "execution/A2-files-implementation-review.md",
+    "execution/A2-cheap-first-batch-final-review.md",
+    "execution/A2-source-gate-implementation-review.md",
+    "artifacts/A2/first-batch/root-integration-checks.json"
   ],
   "open_findings": [
     "V1",
@@ -58,8 +62,9 @@
   "a2_detail": "execution/A2-batches-draft.md",
   "a2_detail_review": "execution/A2-detail-review.md",
   "a2_execution": "execution/A2-execution.md",
-  "next_step": "Use cheap-model coordinator and first-batch queue. First integrate complete source coverage / actual inert entrypoint proof without flipping pending status; in parallel implement disjoint owner registrations. Independently review, then materialize 15 trees and execute 56 cold + 56 cached owner boots. Whole A2 and subsequent phases remain pending.",
+  "next_step": "Refresh positive artifact manifest from the new immutable source checkpoint; preserve all source status pending. Next cheap batch: authoritative source function/constant inventory + PHP namespaced fallback, then audited Composer/Container finite dynamic resolvers. Remaining13ownerlanes and real15trees/112boots follow reviewed closure; A2/wholeprogramunfinished.",
   "execution_mode": "strong_model_foundation_then_cheaper_owner_lanes",
   "checkpoint": "execution/A2-foundation-checkpoint.md",
-  "prompt_pack": "execution/cheap-models/README.md"
+  "prompt_pack": "execution/cheap-models/README.md",
+  "a2_first_batch": "execution/A2-cheap-first-batch-checkpoint.md"
 }

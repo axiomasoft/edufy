@@ -10273,11 +10273,20 @@
       },
       "category": "container_binding",
       "owner": "files",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "files.binding.ReplaceAttachments"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-ba0ebe0fb6e70194d2ac": {
       "source": {
@@ -10287,11 +10296,20 @@
       },
       "category": "container_binding",
       "owner": "files",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "files.binding.AttachableRegistry"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-e5c9009efb695441ba11": {
       "source": {
@@ -10301,11 +10319,20 @@
       },
       "category": "container_binding",
       "owner": "files",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "files.binding.AntivirusScanner"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-ba31c059de92497f48a6": {
       "source": {
@@ -10315,11 +10342,20 @@
       },
       "category": "container_binding",
       "owner": "files",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "files.binding.UploadFile"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-0217af710f60d5342552": {
       "source": {
@@ -10329,11 +10365,20 @@
       },
       "category": "container_binding",
       "owner": "files",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "files.binding.AttachFile"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-1ee930abdf1b6ef9ab32": {
       "source": {
@@ -10343,11 +10388,20 @@
       },
       "category": "container_binding",
       "owner": "files",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "files.binding.ArchiveAttachments"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-a7d9b12502bee08b8f7b": {
       "source": {
@@ -10357,11 +10411,20 @@
       },
       "category": "container_binding",
       "owner": "files",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "files.binding.ResolveDownload"
+      ],
+      "dispositions": [
+        "pending_capability"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-0564ca5386d5ba0da396": {
       "source": {
@@ -10371,11 +10434,20 @@
       },
       "category": "container_binding",
       "owner": "files",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "files.binding.PublishFile"
+      ],
+      "dispositions": [
+        "pending_capability"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-bb34558dd2b91c86761d": {
       "source": {
@@ -10385,11 +10457,20 @@
       },
       "category": "container_binding",
       "owner": "files",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "files.binding.Hold"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-16c9a026c41ea73c048d": {
       "source": {
@@ -10399,11 +10480,20 @@
       },
       "category": "container_binding",
       "owner": "files",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "files.binding.ReleaseHold"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-7d0496453a2567d3e381": {
       "source": {
@@ -10413,11 +10503,20 @@
       },
       "category": "container_binding",
       "owner": "files",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "files.binding.HasAttachment"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-c86cb3c9bf05088a74b3": {
       "source": {
@@ -10427,11 +10526,20 @@
       },
       "category": "container_binding",
       "owner": "files",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "files.binding.AttachmentRetentionFacts"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-3ca73cab33f85eb633a8": {
       "source": {
@@ -10441,11 +10549,20 @@
       },
       "category": "container_resolution",
       "owner": "files",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "files.retention.reader.attachment-holds"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-ab8fced7345cdef9eab0": {
       "source": {
@@ -10455,11 +10572,20 @@
       },
       "category": "registry_registration",
       "owner": "files",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "files.retention.reader.attachment-holds"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-d6a5d8d9eb8b08c342f1": {
       "source": {
@@ -10469,11 +10595,20 @@
       },
       "category": "container_resolution",
       "owner": "files",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "files.retention.reader.attachment-holds"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-71a5d3352cef352619f5": {
       "source": {
@@ -10483,11 +10618,20 @@
       },
       "category": "lifecycle_registration",
       "owner": "files",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "files.lifecycle.File"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-75155a799c38971458a6": {
       "source": {
@@ -10497,11 +10641,20 @@
       },
       "category": "container_resolution",
       "owner": "files",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "files.lifecycle.File"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-4337415ff234dbc94012": {
       "source": {
@@ -10511,11 +10664,20 @@
       },
       "category": "registry_registration",
       "owner": "files",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "files.tenant.sql-exemption"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-d9745d9e01fac1df3017": {
       "source": {
@@ -10525,11 +10687,20 @@
       },
       "category": "container_resolution",
       "owner": "files",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "files.tenant.sql-exemption"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-a23ac684f7fe57562578": {
       "source": {
@@ -10539,11 +10710,20 @@
       },
       "category": "event_listener",
       "owner": "files",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "files.handler.connection-established"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-fc109c711510a9f9f21d": {
       "source": {
@@ -10553,11 +10733,20 @@
       },
       "category": "provider_callback",
       "owner": "files",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "files.handler.connection-established"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-5b52bf697527b42223c6": {
       "source": {
@@ -10567,11 +10756,20 @@
       },
       "category": "container_resolution",
       "owner": "files",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "files.handler.connection-established"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-24d2b6291557c61a9a48": {
       "source": {
@@ -10581,11 +10779,20 @@
       },
       "category": "lifecycle_registration",
       "owner": "files",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "files.lifecycle.erasure.att_files"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-76b4e860a38b7136973a": {
       "source": {
@@ -10595,11 +10802,20 @@
       },
       "category": "container_resolution",
       "owner": "files",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "files.lifecycle.erasure.att_files"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-4f512f544558668319e8": {
       "source": {
@@ -10609,11 +10825,20 @@
       },
       "category": "composition_loadRoutesFrom",
       "owner": "files",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "files.declaration.routes-absent"
+      ],
+      "dispositions": [
+        "declaration_only"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-4fc8b196469753afb1eb": {
       "source": {
@@ -11899,11 +12124,20 @@
       },
       "category": "container_binding",
       "owner": "identity",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "identity.binding.Identity.Contracts.CanonicalAccountResolver"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-3eaa0f92535bcb4f1695": {
       "source": {
@@ -11913,11 +12147,20 @@
       },
       "category": "container_binding",
       "owner": "identity",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "identity.binding.Identity.Contracts.ConsentHistory"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-15fa2053a633ad548af8": {
       "source": {
@@ -11927,11 +12170,21 @@
       },
       "category": "container_binding",
       "owner": "identity",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "identity.binding.Identity.Contracts.PrivacyReviewAuthority",
+        "identity.binding.Identity.Application.Consents.PrivacyReviewAuthorizer"
+      ],
+      "dispositions": [
+        "pending_capability"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-eb2f9ac285bad6025d09": {
       "source": {
@@ -11941,11 +12194,20 @@
       },
       "category": "container_binding",
       "owner": "identity",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "identity.binding.Identity.Contracts.AccountRetentionClock"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-c551203c76bb1d9321ec": {
       "source": {
@@ -11955,11 +12217,20 @@
       },
       "category": "container_binding",
       "owner": "identity",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "identity.binding.Identity.Contracts.ParentRelationshipReader"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-c7fdcecbcc73db0676b4": {
       "source": {
@@ -11969,11 +12240,20 @@
       },
       "category": "container_binding",
       "owner": "identity",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "identity.binding.Identity.Contracts.AccountReader"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-0a088baa297b03795998": {
       "source": {
@@ -11983,11 +12263,20 @@
       },
       "category": "container_binding",
       "owner": "identity",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "identity.binding.Identity.Contracts.PlatformAdministratorDirectory"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-5643babe98fdf7fa656f": {
       "source": {
@@ -11997,11 +12286,20 @@
       },
       "category": "container_binding",
       "owner": "identity",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "identity.binding.Identity.Contracts.BootstrapAdmin"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-a7832b48006b8b17fa06": {
       "source": {
@@ -12011,11 +12309,21 @@
       },
       "category": "container_binding",
       "owner": "identity",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "identity.binding.Identity.Contracts.SchoolCreationAuthorizer",
+        "identity.binding.Identity.Application.Bootstrap.AuthorizeSchoolCreation"
+      ],
+      "dispositions": [
+        "pending_capability"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-ab647edeb85603e770a7": {
       "source": {
@@ -12025,11 +12333,20 @@
       },
       "category": "container_binding",
       "owner": "identity",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "identity.binding.Identity.Contracts.StudentAgeReader"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-3c6e959034cad5fc2af9": {
       "source": {
@@ -12039,11 +12356,20 @@
       },
       "category": "container_binding",
       "owner": "identity",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "identity.binding.Identity.Contracts.ConsentWriteAuthorizer"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-9c7c3cb36776f0d6e7d7": {
       "source": {
@@ -12053,11 +12379,21 @@
       },
       "category": "container_binding",
       "owner": "identity",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "identity.binding.Identity.Contracts.ConsentService",
+        "identity.binding.Identity.Application.Consents.AppendOnlyConsentService"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-d15705f9cb2e190e3b34": {
       "source": {
@@ -12067,11 +12403,21 @@
       },
       "category": "container_binding",
       "owner": "identity",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "identity.binding.Identity.Contracts.SchoolContextResolver",
+        "identity.binding.Identity.Application.Authorization.ExplicitSchoolContextResolver"
+      ],
+      "dispositions": [
+        "pending_capability"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-b0d2990cef26ef8b35d9": {
       "source": {
@@ -12081,11 +12427,21 @@
       },
       "category": "container_binding",
       "owner": "identity",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "identity.binding.Identity.Contracts.SchoolOnboardingService",
+        "identity.binding.Identity.Application.Onboarding.SettingsSchoolOnboardingService"
+      ],
+      "dispositions": [
+        "pending_capability"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-0b429dd49c55f011504e": {
       "source": {
@@ -12095,11 +12451,20 @@
       },
       "category": "container_binding",
       "owner": "identity",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "identity.binding.Identity.Contracts.SchoolPermissionReader"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-56efc27f57d97832d1a0": {
       "source": {
@@ -12109,11 +12474,20 @@
       },
       "category": "container_binding",
       "owner": "identity",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "identity.binding.AzGuard.Contracts.PermissionLayer"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-68b2708dbeac217cddca": {
       "source": {

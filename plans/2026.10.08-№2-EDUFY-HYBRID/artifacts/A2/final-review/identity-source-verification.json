@@ -1,0 +1,87 @@
+{
+  "sources": 89,
+  "evidence": 34,
+  "index_sha256": "cf03e4d14ef2c8190f35c66a8c5941567ac7198793625c877566c4ff6b9b6ccf",
+  "mismatches": [],
+  "moves": [
+    {
+      "destination": "Modules/SchoolOrg/src/Infrastructure/Authorization/AppPanelProvider.php",
+      "hash_verified": true,
+      "old_absent": true,
+      "only_namespace": true
+    },
+    {
+      "destination": "Modules/SchoolOrg/src/Infrastructure/Authorization/ContingentPermission.php",
+      "hash_verified": true,
+      "old_absent": true,
+      "only_namespace": true
+    },
+    {
+      "destination": "Modules/SchoolOrg/src/Infrastructure/Authorization/StudentRole.php",
+      "hash_verified": true,
+      "old_absent": true,
+      "only_namespace": true
+    },
+    {
+      "destination": "Modules/SchoolOrg/src/Infrastructure/Authorization/ParentRole.php",
+      "hash_verified": true,
+      "old_absent": true,
+      "only_namespace": true
+    },
+    {
+      "destination": "Modules/SchoolOrg/src/Infrastructure/Authorization/TeacherRole.php",
+      "hash_verified": true,
+      "old_absent": true,
+      "only_namespace": true
+    },
+    {
+      "destination": "Modules/SchoolOrg/src/Infrastructure/Authorization/SchoolAdminRole.php",
+      "hash_verified": true,
+      "old_absent": true,
+      "only_namespace": true
+    },
+    {
+      "destination": "Modules/SchoolOrg/src/Infrastructure/Authorization/DirectorRole.php",
+      "hash_verified": true,
+      "old_absent": true,
+      "only_namespace": true
+    },
+    {
+      "destination": "Modules/SchoolOrg/src/Infrastructure/Authorization/MethodistRole.php",
+      "hash_verified": true,
+      "old_absent": true,
+      "only_namespace": true
+    },
+    {
+      "destination": "Modules/SchoolOrg/src/Infrastructure/Authorization/SecretaryRole.php",
+      "hash_verified": true,
+      "old_absent": true,
+      "only_namespace": true
+    },
+    {
+      "destination": "Modules/SchoolOrg/src/Infrastructure/Authorization/HomeroomTeacherRole.php",
+      "hash_verified": true,
+      "old_absent": true,
+      "only_namespace": true
+    },
+    {
+      "destination": "Modules/SchoolOrg/src/Infrastructure/Authorization/MembershipRoleSource.php",
+      "hash_verified": true,
+      "old_absent": true,
+      "only_namespace": false
+    },
+    {
+      "destination": "Modules/SchoolOrg/src/Infrastructure/Authorization/MembershipPermissionReader.php",
+      "hash_verified": true,
+      "old_absent": true,
+      "only_namespace": false
+    },
+    {
+      "destination": "Modules/SchoolOrg/src/Infrastructure/Authorization/MembershipPermissionLayer.php",
+      "hash_verified": true,
+      "old_absent": true,
+      "only_namespace": false
+    }
+  ],
+  "source_drift": []
+}

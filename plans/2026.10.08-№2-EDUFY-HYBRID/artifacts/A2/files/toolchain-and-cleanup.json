@@ -1,0 +1,188 @@
+{
+  "resource_preflight": "target_php checks network none, read-only rootfs, exact bounded output mounts, no DB/ports; Compose down required success",
+  "target_php_sha256": "89d00d87297311b7cce2b7c6fd52c95c3302d46f9225146174ec16b9c0acf9ae",
+  "base_compose_sha256": "9d6158f06ecec25b34597135257bed2e1f3e0ba90f4b4725796e8d443ec25866",
+  "receipts": [
+    {
+      "receipt": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/files/staged-console-receipt.json",
+      "php_argv": [
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-files-owner-stage/Modules/Files/tests/a2-composition.php",
+        "--require-foreign-absent"
+      ],
+      "compose_argv": [
+        "docker",
+        "compose",
+        "-p",
+        "edufy_hybrid_a2_invocation_edfb036a4ff2",
+        "-f",
+        "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-edfb036a4ff2/compose.json"
+      ],
+      "exit_code": 0,
+      "runner_sha256": "b353aea2a05c15f1bd0c155bfdd80faf802ba33a995e24aa3324e9fb2c78c10c",
+      "image_digest": "sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad",
+      "tooling_resource_config": {
+        "services": {
+          "tooling": {
+            "command": [
+              "/app/storage/hybrid/a2-files-owner-stage/Modules/Files/tests/a2-composition.php",
+              "--require-foreign-absent"
+            ],
+            "environment": {
+              "FILES_A2_PROCESS": "console",
+              "FILES_A2_VENDOR_BASE": "/app/vendor"
+            },
+            "volumes": [
+              {
+                "source": "/home/vostrikov/projects/edufy/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/files",
+                "target": "/app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/files",
+                "type": "bind"
+              }
+            ]
+          }
+        }
+      },
+      "resource_config_sha256": "ac81a76f66cdefdf2595b5da74da784eba6d18160a0e58d9d6b18d1b7967272c",
+      "output_log_sha256": "4399ef672caac5de7175d3d5c76025e88d4fd71fd50a5f6be7aa7e06007cb7b8",
+      "cleanup_log": " Container edufy_hybrid_a2_invocation_edfb036a4ff2-tooling-1 Stopping \n Container edufy_hybrid_a2_invocation_edfb036a4ff2-tooling-1 Stopped \n Container edufy_hybrid_a2_invocation_edfb036a4ff2-tooling-1 Removing \n Container edufy_hybrid_a2_invocation_edfb036a4ff2-tooling-1 Removed \n",
+      "cleanup_log_sha256": "772e02f29f273ec1b13980795aff6fb3c674e20c768d84f34be263b7e9482ab3"
+    },
+    {
+      "receipt": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/files/staged-http-receipt.json",
+      "php_argv": [
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-files-owner-stage/Modules/Files/tests/a2-composition.php",
+        "--require-foreign-absent"
+      ],
+      "compose_argv": [
+        "docker",
+        "compose",
+        "-p",
+        "edufy_hybrid_a2_invocation_e9d02dbee52d",
+        "-f",
+        "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-e9d02dbee52d/compose.json"
+      ],
+      "exit_code": 0,
+      "runner_sha256": "b353aea2a05c15f1bd0c155bfdd80faf802ba33a995e24aa3324e9fb2c78c10c",
+      "image_digest": "sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad",
+      "tooling_resource_config": {
+        "services": {
+          "tooling": {
+            "command": [
+              "/app/storage/hybrid/a2-files-owner-stage/Modules/Files/tests/a2-composition.php",
+              "--require-foreign-absent"
+            ],
+            "environment": {
+              "FILES_A2_PROCESS": "http",
+              "FILES_A2_VENDOR_BASE": "/app/vendor"
+            },
+            "volumes": [
+              {
+                "source": "/home/vostrikov/projects/edufy/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/files",
+                "target": "/app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/files",
+                "type": "bind"
+              }
+            ]
+          }
+        }
+      },
+      "resource_config_sha256": "8bf069d6e88848d8dc749536ddd214515326ecb4f3196e5f4b4d0318b224a337",
+      "output_log_sha256": "45edb0573e9472356a0ad19c421ab7c58a7b512be41d01ca57d0a57573a03a02",
+      "cleanup_log": " Container edufy_hybrid_a2_invocation_e9d02dbee52d-tooling-1 Stopping \n Container edufy_hybrid_a2_invocation_e9d02dbee52d-tooling-1 Stopped \n Container edufy_hybrid_a2_invocation_e9d02dbee52d-tooling-1 Removing \n Container edufy_hybrid_a2_invocation_e9d02dbee52d-tooling-1 Removed \n",
+      "cleanup_log_sha256": "75d667073b3bd5885b4a6076a79c11c61219d725932ded76c9b1146e28b6bf79"
+    },
+    {
+      "receipt": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/files/staged-scheduler-receipt.json",
+      "php_argv": [
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-files-owner-stage/Modules/Files/tests/a2-composition.php",
+        "--require-foreign-absent"
+      ],
+      "compose_argv": [
+        "docker",
+        "compose",
+        "-p",
+        "edufy_hybrid_a2_invocation_ea4b3dfb2bfd",
+        "-f",
+        "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-ea4b3dfb2bfd/compose.json"
+      ],
+      "exit_code": 0,
+      "runner_sha256": "b353aea2a05c15f1bd0c155bfdd80faf802ba33a995e24aa3324e9fb2c78c10c",
+      "image_digest": "sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad",
+      "tooling_resource_config": {
+        "services": {
+          "tooling": {
+            "command": [
+              "/app/storage/hybrid/a2-files-owner-stage/Modules/Files/tests/a2-composition.php",
+              "--require-foreign-absent"
+            ],
+            "environment": {
+              "FILES_A2_PROCESS": "scheduler",
+              "FILES_A2_VENDOR_BASE": "/app/vendor"
+            },
+            "volumes": [
+              {
+                "source": "/home/vostrikov/projects/edufy/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/files",
+                "target": "/app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/files",
+                "type": "bind"
+              }
+            ]
+          }
+        }
+      },
+      "resource_config_sha256": "65ab20c524b48aed5eb85b0d8b4004f42bd931360c5d9cbf582a9837e6187974",
+      "output_log_sha256": "649e81288d16763b54fe1d51ff270defe49ce4a8843e1c5aacc2200edc126d96",
+      "cleanup_log": " Container edufy_hybrid_a2_invocation_ea4b3dfb2bfd-tooling-1 Stopping \n Container edufy_hybrid_a2_invocation_ea4b3dfb2bfd-tooling-1 Stopped \n Container edufy_hybrid_a2_invocation_ea4b3dfb2bfd-tooling-1 Removing \n Container edufy_hybrid_a2_invocation_ea4b3dfb2bfd-tooling-1 Removed \n",
+      "cleanup_log_sha256": "586b153318e403dbe82bf58758da4e6b148aaaa732df748591f2a743fb86c4cd"
+    },
+    {
+      "receipt": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/files/staged-worker-receipt.json",
+      "php_argv": [
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-files-owner-stage/Modules/Files/tests/a2-composition.php",
+        "--require-foreign-absent"
+      ],
+      "compose_argv": [
+        "docker",
+        "compose",
+        "-p",
+        "edufy_hybrid_a2_invocation_0e56bc0f5ad0",
+        "-f",
+        "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-0e56bc0f5ad0/compose.json"
+      ],
+      "exit_code": 0,
+      "runner_sha256": "b353aea2a05c15f1bd0c155bfdd80faf802ba33a995e24aa3324e9fb2c78c10c",
+      "image_digest": "sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad",
+      "tooling_resource_config": {
+        "services": {
+          "tooling": {
+            "command": [
+              "/app/storage/hybrid/a2-files-owner-stage/Modules/Files/tests/a2-composition.php",
+              "--require-foreign-absent"
+            ],
+            "environment": {
+              "FILES_A2_PROCESS": "worker",
+              "FILES_A2_VENDOR_BASE": "/app/vendor"
+            },
+            "volumes": [
+              {
+                "source": "/home/vostrikov/projects/edufy/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/files",
+                "target": "/app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/files",
+                "type": "bind"
+              }
+            ]
+          }
+        }
+      },
+      "resource_config_sha256": "c8fb40086d45e25f564cd897ba822b0d9724a69fe355b6afd8aee4469fd2f3f0",
+      "output_log_sha256": "cc2b891615497a5f5f0ba264186bf5424b5e2ce3ef93383a09c77763ac1d020a",
+      "cleanup_log": " Container edufy_hybrid_a2_invocation_0e56bc0f5ad0-tooling-1 Stopping \n Container edufy_hybrid_a2_invocation_0e56bc0f5ad0-tooling-1 Stopped \n Container edufy_hybrid_a2_invocation_0e56bc0f5ad0-tooling-1 Removing \n Container edufy_hybrid_a2_invocation_0e56bc0f5ad0-tooling-1 Removed \n",
+      "cleanup_log_sha256": "8f48f15be692793ae109f341b3ffae27984ac93fff7c26d8aef11b27a51e4df3"
+    }
+  ],
+  "initial_command_hook_rejection": "Initial Python-contained Docker command rejected before execution by security.safe-dirs hook. Two direct named disposable docker run commands executed PASS and their two owned containers were explicitly removed successfully. Final stable receipts use target_php owned Compose up/down."
+}

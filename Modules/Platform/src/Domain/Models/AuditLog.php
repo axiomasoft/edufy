@@ -37,6 +37,11 @@ final class AuditLog extends Model
 
     protected $guarded = [];
 
+    public function newEloquentBuilder($query)
+    {
+        return new AuditQueryBuilder($query);
+    }
+
     protected function casts(): array
     {
         return ['id' => 'integer', 'payload' => 'array', 'created_at' => 'immutable_datetime'];

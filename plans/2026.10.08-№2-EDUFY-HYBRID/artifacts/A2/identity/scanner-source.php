@@ -1,0 +1,311 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+// Offline build tooling: intentionally never load Composer/product autoload.php.
+$project = dirname(__DIR__, 2);
+$parserRoot = $project.'/vendor/nikic/php-parser/lib/PhpParser/';
+spl_autoload_register(static function (string $class) use ($parserRoot): void {
+    if (str_starts_with($class, 'PhpParser\\')) {
+        $path = $parserRoot.str_replace('\\', '/', substr($class, 10)).'.php';
+        if (is_file($path)) {
+            require $path;
+        }
+    }
+});
+
+function canonical(mixed $value): string
+{
+    $normalize = static function (mixed $item) use (&$normalize): mixed {
+        if (is_object($item) || is_array($item) && !array_is_list($item)) {
+            $members = (array) $item;
+            ksort($members, SORT_STRING);
+            return (object) array_map($normalize, $members);
+        }
+        return is_array($item) ? array_map($normalize, $item) : $item;
+    };
+    return json_encode($normalize($value), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_LINE_TERMINATORS | JSON_THROW_ON_ERROR);
+}
+
+final class Sites extends PhpParser\NodeVisitorAbstract
+{
+    public array $sites = [];
+    public array $symbolicEvents = [];
+    private array $stack = [];
+    private array $symbols = [];
+    private array $lexicalClasses = [];
+
+    public function __construct(private string $path) {}
+
+    private function add(PhpParser\Node $node, string $kind, ?string $target): void
+    {
+        // Dependency fixtures may contain binary strings. Keep the site and bytes;
+        // unsupported binary targets stay unresolved instead of dropping a PHP file.
+        if ($target !== null && preg_match('//u', $target) !== 1) {
+            $target = null;
+        }
+        $enclosing = $this->symbols ? end($this->symbols) : '<file>';
+        if (preg_match('//u', $enclosing) !== 1) {
+            $enclosing = '<unresolved-byte-symbol>';
+        }
+        $site = ['path' => $this->path, 'byte_span' => [$node->getStartFilePos(), $node->getEndFilePos() + 1],
+            'token_kind' => $kind, 'resolved_target' => $target,
+            'enclosing_symbol' => $enclosing];
+        $id = hash('sha256', canonical($site));
+        if (isset($this->sites[$id])) {
+            throw new RuntimeException('Duplicate AST site');
+        }
+        $this->sites[$id] = $site;
+    }
+
+    private function pathValue(PhpParser\Node $node): ?string
+    {
+        if ($node instanceof PhpParser\Node\Scalar\String_) {
+            return $node->value;
+        }
+        if ($node instanceof PhpParser\Node\Scalar\MagicConst\Dir) {
+            return dirname($this->path);
+        }
+        if ($node instanceof PhpParser\Node\Scalar\MagicConst\File) {
+            return $this->path;
+        }
+        if ($node instanceof PhpParser\Node\Expr\BinaryOp\Concat) {
+            $left = $this->pathValue($node->left);
+            $right = $this->pathValue($node->right);
+            return $left !== null && $right !== null ? $left.$right : null;
+        }
+        return null;
+    }
+
+    public function enterNode(PhpParser\Node $node)
+    {
+        $parent = $this->stack ? end($this->stack) : null;
+        if ($node instanceof PhpParser\Node\Stmt\ClassLike) {
+            $this->lexicalClasses[] = [
+                'self' => $node instanceof PhpParser\Node\Stmt\Trait_ || !isset($node->namespacedName) ? null : (string) $node->namespacedName,
+                'parent' => $node instanceof PhpParser\Node\Stmt\Class_ && $node->extends !== null
+                    ? (string) ($node->extends->getAttribute('resolvedName') ?? $node->extends) : null,
+            ];
+        }
+        if ($node instanceof PhpParser\Node\Stmt\ClassLike || $node instanceof PhpParser\Node\Stmt\Function_) {
+            $this->symbols[] = isset($node->namespacedName) ? (string) $node->namespacedName
+                : '<anonymous@'.$node->getStartFilePos().'>';
+        } elseif ($node instanceof PhpParser\Node\Stmt\ClassMethod) {
+            $this->symbols[] = ($this->symbols ? end($this->symbols) : '<file>').'::'.$node->name;
+        } elseif ($node instanceof PhpParser\Node\Expr\Closure || $node instanceof PhpParser\Node\Expr\ArrowFunction) {
+            $this->symbols[] = ($this->symbols ? end($this->symbols) : '<file>').'::<closure@'.$node->getStartFilePos().'>';
+        }
+        if ($node instanceof PhpParser\Node\Name) {
+            $kind = 'name';
+            $resolved = $node->getAttribute('resolvedName');
+            $target = $resolved === null ? null : (string) $resolved;
+            if ($parent instanceof PhpParser\Node\Stmt\Namespace_ || $parent instanceof PhpParser\Node\Stmt\GroupUse) {
+                $kind = 'namespace_marker';
+                $target = (string) $node;
+            } elseif ($parent instanceof PhpParser\Node\UseItem) {
+                $kind = 'import_only';
+                $group = count($this->stack) > 1 ? $this->stack[count($this->stack) - 2] : null;
+                $target = ($group instanceof PhpParser\Node\Stmt\GroupUse ? $group->prefix.'\\' : '').$node;
+            } elseif ($parent instanceof PhpParser\Node\Stmt\ClassLike) {
+                $kind = 'inheritance';
+            } elseif ($parent instanceof PhpParser\Node\Stmt\TraitUse || $parent instanceof PhpParser\Node\Stmt\TraitUseAdaptation) {
+                $kind = 'trait';
+            } elseif ($parent instanceof PhpParser\Node\Attribute) {
+                $kind = 'attribute';
+            } elseif ($parent instanceof PhpParser\Node\Expr\New_) {
+                $kind = 'new';
+            } elseif ($parent instanceof PhpParser\Node\Expr\ClassConstFetch) {
+                $kind = strtolower((string) $parent->name) === 'class' ? 'class_string_literal' : 'class_constant';
+                if ($kind === 'class_string_literal') {
+                    foreach ($this->stack as $ancestor) {
+                        if ($ancestor instanceof PhpParser\Node\Arg) {
+                            $kind = 'class_string_consumed';
+                        }
+                    }
+                }
+            } elseif ($parent instanceof PhpParser\Node\Expr\StaticCall || $parent instanceof PhpParser\Node\Expr\StaticPropertyFetch) {
+                $kind = 'static_access';
+            } elseif ($parent instanceof PhpParser\Node\Expr\Instanceof_) {
+                $kind = 'instanceof';
+            } elseif ($parent instanceof PhpParser\Node\Expr\FuncCall) {
+                $kind = 'function_call';
+            } elseif ($parent instanceof PhpParser\Node\Expr\ConstFetch) {
+                $kind = 'constant';
+                if (in_array(strtolower((string) $node), ['null', 'true', 'false'], true)) {
+                    $target = strtolower((string) $node);
+                }
+            } else {
+                $kind = 'type';
+            }
+            if (in_array(strtolower((string) $node), ['self', 'static', 'parent'], true)) {
+                // Trait consumers and late static binding are deliberately unresolved.
+                $lexical = $this->lexicalClasses ? end($this->lexicalClasses) : [];
+                $target = $lexical[strtolower((string) $node)] ?? null;
+            }
+            if (!in_array($kind, ['inheritance', 'trait', 'attribute', 'type', 'import_only', 'namespace_marker'], true)) {
+                foreach ($this->stack as $ancestor) {
+                    if ($ancestor instanceof PhpParser\Node\Param || $ancestor instanceof PhpParser\Node\Stmt\Property
+                        || $ancestor instanceof PhpParser\Node\Stmt\ClassConst || $ancestor instanceof PhpParser\Node\Attribute) {
+                        $kind = 'declaration_'.$kind;
+                        break;
+                    }
+                }
+            }
+            $this->add($node, $kind, $target);
+        }
+        if ($node instanceof PhpParser\Node\Expr\Include_) {
+            $include = $this->pathValue($node->expr);
+            if ($include !== null && str_starts_with($include, './')) {
+                $include = substr($include, 2);
+            }
+            $this->add($node, 'include', $include);
+        }
+        if (($node instanceof PhpParser\Node\Expr\New_ || $node instanceof PhpParser\Node\Expr\StaticCall
+            || $node instanceof PhpParser\Node\Expr\StaticPropertyFetch || $node instanceof PhpParser\Node\Expr\ClassConstFetch
+            || $node instanceof PhpParser\Node\Expr\Instanceof_)
+            && !$node->class instanceof PhpParser\Node\Name && !$node->class instanceof PhpParser\Node\Stmt\Class_) {
+            $this->add($node->class, 'dynamic_class', $node->class instanceof PhpParser\Node\Scalar\String_ ? ltrim($node->class->value, '\\') : null);
+        }
+        if ($node instanceof PhpParser\Node\Expr\FuncCall && !$node->name instanceof PhpParser\Node\Name) {
+            $this->add($node->name, 'dynamic_function', $node->name instanceof PhpParser\Node\Scalar\String_ ? ltrim($node->name->value, '\\') : null);
+        }
+        if (($node instanceof PhpParser\Node\Expr\MethodCall || $node instanceof PhpParser\Node\Expr\NullsafeMethodCall
+            || $node instanceof PhpParser\Node\Expr\StaticCall) && $node->name instanceof PhpParser\Node\Expr) {
+            $this->add($node->name, 'dynamic_method', null);
+        }
+        if ($node instanceof PhpParser\Node\Scalar\String_ && str_contains($node->value, '\\')) {
+            $call = count($this->stack) > 1 ? $this->stack[count($this->stack) - 2] : null;
+            // Event facade listen's first literal is an event identifier, not class resolution.
+            $symbolicEvent = $parent instanceof PhpParser\Node\Arg && $call instanceof PhpParser\Node\Expr\StaticCall
+                && $call->class instanceof PhpParser\Node\Name && $call->name instanceof PhpParser\Node\Identifier
+                && (string) ($call->class->getAttribute('resolvedName') ?? $call->class) === 'Illuminate\\Support\\Facades\\Event'
+                && strtolower((string) $call->name) === 'listen' && ($call->args[0] ?? null) === $parent;
+            $this->add($node, $symbolicEvent ? 'event_name_literal' : 'string_target', ltrim($node->value, '\\'));
+        }
+        if ($node instanceof PhpParser\Node\Expr\FuncCall || $node instanceof PhpParser\Node\Expr\MethodCall
+            || $node instanceof PhpParser\Node\Expr\StaticCall) {
+            $name = strtolower((string) ($node->name instanceof PhpParser\Node\Expr ? '' : $node->name));
+            if ($node instanceof PhpParser\Node\Expr\StaticCall && $node->class instanceof PhpParser\Node\Name
+                && (string) ($node->class->getAttribute('resolvedName') ?? $node->class) === 'Illuminate\\Support\\Facades\\Event'
+                && $name === 'listen' && ($node->args[0]->value ?? null) instanceof PhpParser\Node\Scalar\String_) {
+                $this->symbolicEvents[] = $node->args[0]->value->value;
+            }
+            if (in_array($name, ['app', 'resolve', 'make', 'makewith', 'get', 'bind', 'singleton', 'scoped',
+                'instance', 'alias', 'register', 'commands', 'listen', 'policy', 'morphmap'], true)) {
+                foreach ($node->args as $arg) {
+                    if ($arg instanceof PhpParser\Node\Arg && !$arg->value instanceof PhpParser\Node\Expr\ClassConstFetch) {
+                        if ($node instanceof PhpParser\Node\Expr\StaticCall && $node->class instanceof PhpParser\Node\Name
+                            && (string) ($node->class->getAttribute('resolvedName') ?? $node->class) === 'Illuminate\\Support\\Facades\\Event'
+                            && $name === 'listen' && ($node->args[0] ?? null) === $arg
+                            && $arg->value instanceof PhpParser\Node\Scalar\String_) {
+                            continue;
+                        }
+                        $target = $arg->value instanceof PhpParser\Node\Scalar\String_ ? ltrim($arg->value->value, '\\') : null;
+                        $this->add($arg, 'resolver_argument', $target);
+                    }
+                }
+            }
+        }
+        $this->stack[] = $node;
+        return null;
+    }
+
+    public function leaveNode(PhpParser\Node $node)
+    {
+        array_pop($this->stack);
+        if ($node instanceof PhpParser\Node\Stmt\ClassLike) {
+            array_pop($this->lexicalClasses);
+        }
+        if ($node instanceof PhpParser\Node\Stmt\ClassLike || $node instanceof PhpParser\Node\Stmt\Function_
+            || $node instanceof PhpParser\Node\Stmt\ClassMethod || $node instanceof PhpParser\Node\Expr\Closure
+            || $node instanceof PhpParser\Node\Expr\ArrowFunction) {
+            array_pop($this->symbols);
+        }
+        return null;
+    }
+}
+
+try {
+    $inputBytes = ($argv[1] ?? null) === '--input' ? file_get_contents($argv[2]) : stream_get_contents(STDIN);
+    $input = json_decode($inputBytes, true, 512, JSON_THROW_ON_ERROR);
+    $root = realpath($input['root']);
+    if ($root === false || !str_starts_with($root.'/', $project.'/')) {
+        throw new RuntimeException('Scan root must remain inside Edufy');
+    }
+    $parser = (new PhpParser\ParserFactory())->createForVersion(PhpParser\PhpVersion::fromString('8.5'));
+    $result = ['php_files' => [], 'sites' => []];
+    $declarations = ['classes' => [], 'symbolic_events' => []];
+    foreach ($input['paths'] as $path) {
+        if (!is_string($path) || str_contains($path, '\\') || str_starts_with($path, '/')
+            || preg_match('~(^|/)\.\.?(/|$)~', $path) || realpath($root.'/'.$path) !== $root.'/'.$path) {
+            throw new RuntimeException('Unsafe PHP scan path');
+        }
+        $bytes = file_get_contents($root.'/'.$path);
+        $visitor = new Sites($path);
+        $status = 'parsed';
+        try {
+            $ast = $parser->parse($bytes);
+            $resolver = new PhpParser\NodeTraverser();
+            $resolver->addVisitor(new PhpParser\NodeVisitor\NameResolver(null, ['replaceNodes' => false]));
+            $ast = $resolver->traverse($ast ?? []);
+            $traverser = new PhpParser\NodeTraverser();
+            $traverser->addVisitor($visitor);
+            $traverser->traverse($ast);
+            if (($input['mode'] ?? 'scan') === 'declarations') {
+                foreach ((new PhpParser\NodeFinder())->findInstanceOf($ast, PhpParser\Node\Stmt\ClassLike::class) as $class) {
+                    if (!isset($class->namespacedName)) { continue; }
+                    $methods = [];
+                    foreach ($class->getMethods() as $method) {
+                        $methods[strtolower((string) $method->name)] = ['public' => $method->isPublic(), 'abstract' => $method->isAbstract()];
+                    }
+                    $traits = [];
+                    $aliases = [];
+                    foreach ($class->stmts as $statement) {
+                        if ($statement instanceof PhpParser\Node\Stmt\TraitUse) {
+                            foreach ($statement->traits as $trait) { $traits[] = (string) ($trait->getAttribute('resolvedName') ?? $trait); }
+                            foreach ($statement->adaptations as $adaptation) {
+                                if ($adaptation instanceof PhpParser\Node\Stmt\TraitUseAdaptation\Alias) {
+                                    $aliases[] = ['method' => strtolower((string) $adaptation->method),
+                                        'name' => $adaptation->newName === null ? null : strtolower((string) $adaptation->newName),
+                                        'public' => $adaptation->newModifier === null ? null : $adaptation->newModifier === PhpParser\Modifiers::PUBLIC,
+                                        'trait' => $adaptation->trait === null ? null : (string) ($adaptation->trait->getAttribute('resolvedName') ?? $adaptation->trait)];
+                                } else {
+                                    throw new RuntimeException('Unsupported callable trait precedence metadata');
+                                }
+                            }
+                        }
+                    }
+                    $declarations['classes'][(string) $class->namespacedName] = ['path' => $path,
+                        'kind' => $class instanceof PhpParser\Node\Stmt\Class_ ? 'class' : ($class instanceof PhpParser\Node\Stmt\Trait_ ? 'trait' : 'interface'),
+                        'abstract' => $class instanceof PhpParser\Node\Stmt\Class_ && $class->isAbstract(),
+                        'parent' => $class instanceof PhpParser\Node\Stmt\Class_ && $class->extends !== null
+                            ? (string) ($class->extends->getAttribute('resolvedName') ?? $class->extends) : null,
+                        'traits' => $traits, 'aliases' => $aliases, 'methods' => (object) $methods];
+                }
+                $declarations['symbolic_events'][$path] = $visitor->symbolicEvents;
+            }
+        } catch (PhpParser\Error $error) {
+            if (($input['mode'] ?? 'scan') === 'declarations') { throw $error; }
+            $status = 'parse_error';
+            $visitor->sites = [];
+        }
+        ksort($visitor->sites);
+        $result['php_files'][$path] = ['sha256' => hash('sha256', $bytes), 'parse_status' => $status,
+            'sites_digest' => hash('sha256', canonical((object) $visitor->sites)), 'site_ids' => array_keys($visitor->sites)];
+        $result['sites'] += $visitor->sites;
+    }
+    ksort($result['php_files']);
+    ksort($result['sites']);
+    $result['php_files'] = (object) $result['php_files'];
+    $result['sites'] = (object) $result['sites'];
+    if (($input['mode'] ?? 'scan') === 'declarations') {
+        $declarations['classes'] = (object) $declarations['classes'];
+        $declarations['symbolic_events'] = (object) $declarations['symbolic_events'];
+        echo canonical($declarations)."\n";
+    } else {
+        echo canonical($result)."\n";
+    }
+} catch (Throwable $error) {
+    fwrite(STDERR, $error->getMessage()."\n");
+    exit(1);
+}

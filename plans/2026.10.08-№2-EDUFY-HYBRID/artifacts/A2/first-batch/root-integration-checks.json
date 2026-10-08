@@ -1,0 +1,103 @@
+{
+  "scope": "bounded_owner_and_source_mechanism_checkpoint_not_whole_A2",
+  "tested_source": "current_worktree",
+  "parent_commit": "55c650f9110cbc75d474bbb4c342647145142b10",
+  "host_php": "8.4.1",
+  "source_sha256": {
+    "scripts/hybrid/artifacts.py": "dd2bd1ea78cf27535a6f82683c4d4d2eaead50e7dedc5ad7d61b8d54b054b59c",
+    "scripts/hybrid/composition.py": "82e8213ec0ec8fee69f2831d6f0da9291196328c929b7fb594abdcccdcc65f18",
+    "scripts/hybrid/source-coverage.py": "cfec3f47ee34e5df22b5eb13fa8048c64a7164298a5c4b1037fb916f19ee6e66",
+    "scripts/hybrid/source-scan.php": "0c64f27139ff31bc73759400d38deb8cf120ecefde6d0896e21498892df3f681",
+    "architecture/manifests/kernel.json": "8dd8d0dbba7b34f68648048ee072bb993784815739cc618cce15e698a487cc7c",
+    "architecture/manifests/composition.json": "be5892fb975750e4a4df242d605eb1bb8642286727e012d98f5d0e38b830a6a6",
+    "architecture/manifests/activation.json": "ba69ed88081fab5f93128802a498aaed26ccace6040a91c71d9c1b1dfb28e3d6",
+    "architecture/manifests/capabilities.json": "871ec1ea50d75a72b0a104d9592706c3aeb53044de0777d951463b29a5a64c31",
+    "architecture/composition/identity.json": "0beb79240ad0b5486c8792a96e6be4a3ec87c302947c852cd235d45854716311",
+    "architecture/composition/files.json": "32931d731c48fd69826c44f8d91bf502a2cc8eb943de68a4ad89f51e998f2bec"
+  },
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "scripts/hybrid/catalog.py",
+        "check"
+      ],
+      "expected_exit_code": 0,
+      "exit_code": 0,
+      "stdout": "{\n  \"absent_ecosystem_packages\": 7,\n  \"blocked_behavior_slices\": [\n    \"C5\"\n  ],\n  \"bootstrap_or_behavior_readiness_proven\": false,\n  \"exact_owned_tables\": 168,\n  \"locked_packages\": 137,\n  \"modules\": 21,\n  \"profiles\": 15,\n  \"result\": \"PASS\",\n  \"runtime_process_pairs\": 56,\n  \"schema_version\": 1,\n  \"scope\": \"A1_catalog_consistency_only\",\n  \"skeleton_modules\": [\n    \"Library\",\n    \"Tutoring\"\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/hybrid/test-composition.py"
+      ],
+      "expected_exit_code": 0,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "....................................\n----------------------------------------------------------------------\nRan 36 tests in 5.888s\n\nOK\n"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/hybrid/composition.py",
+        "--allow-pending"
+      ],
+      "expected_exit_code": 0,
+      "exit_code": 0,
+      "stdout": "{\"a1_attributed\": 81, \"a1_pending\": 2005, \"a1_total\": 2086, \"modules\": 21, \"process_pairs\": 56, \"profiles\": 15, \"records\": 333, \"runtime_trace\": \"not_run\", \"source_closure\": \"pending\"}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/hybrid/composition.py"
+      ],
+      "expected_exit_code": 1,
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "A1 registration coverage incomplete: 2005/2086\n"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/hybrid/test-source-coverage.py"
+      ],
+      "expected_exit_code": 0,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ".............\n----------------------------------------------------------------------\nRan 13 tests in 0.719s\n\nOK\n"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/hybrid/test-staged-source-gate.py"
+      ],
+      "expected_exit_code": 0,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "s....\n----------------------------------------------------------------------\nRan 4 tests in 0.169s\n\nOK (skipped=1)\n"
+    },
+    {
+      "command": [
+        "php",
+        "scripts/hybrid/test-kernel.php"
+      ],
+      "expected_exit_code": 0,
+      "exit_code": 0,
+      "stdout": "{\"status\":\"PASS\",\"assertions\":140,\"resources\":\"in_memory_only\",\"php\":\"8.4.1\",\"runtime_matrix\":\"not_run\"}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "expected_exit_code": 0,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}

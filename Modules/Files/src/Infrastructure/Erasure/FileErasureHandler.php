@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Files\Infrastructure\Erasure;
 
+use App\Runtime\CompositionManifest;
 use Files\Domain\Models\File;
 use Files\Infrastructure\Lifecycle\FileRetentionLock;
 use Illuminate\Contracts\Filesystem\Factory;
@@ -17,10 +18,24 @@ use RuntimeException;
 
 final readonly class FileErasureHandler implements ErasureHandler
 {
-    public function __construct(private DataLifecycleRegistry $registry, private FileRetentionLock $lock, private Factory $storage) {}
+    private DataLifecycleRegistry $registry;
+
+    private FileRetentionLock $lock;
+
+    private Factory $storage;
+
+    public function __construct(private CompositionManifest $manifest)
+    {
+        $this->manifest->requireCapability('files.erasure.coordinator');
+        $this->registry = app(DataLifecycleRegistry::class);
+        $this->lock = app(FileRetentionLock::class);
+        $this->storage = app(Factory::class);
+    }
 
     public function erase(string $subjectUserId, ?float $deadline = null): ErasureReport
     {
+        $this->manifest->requireCapability('files.erasure.coordinator');
+
         $counts = ['tombstoned' => 0, 'retained' => 0];
         $this->registry->forEachContext(operation: function () use ($subjectUserId, $deadline, &$counts): void {
             if ($deadline !== null && microtime(true) >= $deadline) {

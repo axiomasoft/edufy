@@ -1,0 +1,20 @@
+[08-Oct-2026 18:04:35 UTC] PHP Fatal error:  Uncaught LogicException: Foreign or changed local registration callback. in /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/identity/probe-tree/packages/kernel/src/KernelServiceProvider.php:80
+Stack trace:
+#0 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/identity/probe-tree/packages/kernel/src/Settings/LocalSettingsScopeRegistry.php(71): Edufy\Kernel\KernelServiceProvider->{closure:Edufy\Kernel\KernelServiceProvider::register():55}()
+#1 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/identity/probe-tree/packages/kernel/src/Settings/LocalSettingsScopeRegistry.php(27): Edufy\Kernel\Settings\LocalSettingsScopeRegistry->admit()
+#2 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/identity/probe-tree/Modules/Identity/src/IdentityServiceProvider.php(165): Edufy\Kernel\Settings\LocalSettingsScopeRegistry->registerScope()
+#3 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/identity/probe-tree/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(36): Identity\IdentityServiceProvider->boot()
+#4 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/identity/probe-tree/vendor/laravel/framework/src/Illuminate/Container/Util.php(43): Illuminate\Container\BoundMethod::{closure:Illuminate\Container\BoundMethod::call():35}()
+#5 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/identity/probe-tree/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(96): Illuminate\Container\Util::unwrapIfClosure()
+#6 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/identity/probe-tree/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(35): Illuminate\Container\BoundMethod::callBoundMethod()
+#7 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/identity/probe-tree/vendor/laravel/framework/src/Illuminate/Container/Container.php(803): Illuminate\Container\BoundMethod::call()
+#8 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/identity/probe-tree/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1158): Illuminate\Container\Container->call()
+#9 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/identity/probe-tree/app/Runtime/RuntimeApplication.php(70): Illuminate\Foundation\Application->bootProvider()
+#10 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/identity/probe-tree/app/Runtime/RegistrationScope.php(17): App\Runtime\RuntimeApplication->{closure:App\Runtime\RuntimeApplication::bootProvider():69}()
+#11 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/identity/probe-tree/app/Runtime/RuntimeApplication.php(69): App\Runtime\RegistrationScope->run()
+#12 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/identity/probe-tree/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1139): App\Runtime\RuntimeApplication->bootProvider()
+#13 [internal function]: Illuminate\Foundation\Application->{closure:Illuminate\Foundation\Application::boot():1138}()
+#14 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/identity/probe-tree/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1138): array_walk()
+#15 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/identity/probe.php(92): Illuminate\Foundation\Application->boot()
+#16 {main}
+  thrown in /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/identity/probe-tree/packages/kernel/src/KernelServiceProvider.php on line 80

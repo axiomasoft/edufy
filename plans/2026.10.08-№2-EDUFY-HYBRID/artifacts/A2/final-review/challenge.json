@@ -1,0 +1,85 @@
+{
+    "status": "PASS",
+    "checks": 16,
+    "local_boundaries": 3,
+    "effects": {
+        "constructor": 0,
+        "callback": 0,
+        "serialize": 0,
+        "unserialize": 0,
+        "failed": 0,
+        "db": 0,
+        "network": 0,
+        "dispatch": 0
+    },
+    "constructor_witnesses": [],
+    "results": [
+        {
+            "build": "Identity\\Application\\Authorization\\ExplicitSchoolContextResolver",
+            "pure": true
+        },
+        {
+            "raiseEvents_false": "Identity\\Application\\Authorization\\ExplicitSchoolContextResolver",
+            "early_admission": true
+        },
+        {
+            "build": "Identity\\Application\\Onboarding\\SettingsSchoolOnboardingService",
+            "pure": true
+        },
+        {
+            "raiseEvents_false": "Identity\\Application\\Onboarding\\SettingsSchoolOnboardingService",
+            "early_admission": true
+        },
+        {
+            "build": "Identity\\Application\\Consents\\PrivacyReviewAuthorizer",
+            "pure": true
+        },
+        {
+            "raiseEvents_false": "Identity\\Application\\Consents\\PrivacyReviewAuthorizer",
+            "early_admission": true
+        },
+        {
+            "build": "Identity\\Application\\Bootstrap\\AuthorizeSchoolCreation",
+            "pure": true
+        },
+        {
+            "raiseEvents_false": "Identity\\Application\\Bootstrap\\AuthorizeSchoolCreation",
+            "early_admission": true
+        },
+        {
+            "build": "Identity\\Application\\Users\\MergeDuplicateAccounts",
+            "pure": true
+        },
+        {
+            "raiseEvents_false": "Identity\\Application\\Users\\MergeDuplicateAccounts",
+            "early_admission": true
+        },
+        {
+            "build": "Identity\\Application\\Authorization\\AuditedContingentRead",
+            "pure": true
+        },
+        {
+            "raiseEvents_false": "Identity\\Application\\Authorization\\AuditedContingentRead",
+            "early_admission": true
+        },
+        {
+            "build": "Identity\\Application\\Consents\\AppendOnlyConsentService",
+            "pure": true
+        },
+        {
+            "interface_consent_read": "current",
+            "local_boundary": true,
+            "audit_untouched": true
+        },
+        {
+            "interface_consent_read": "currentScoped",
+            "local_boundary": true,
+            "audit_untouched": true
+        },
+        {
+            "interface_consent_read": "isGranted",
+            "local_boundary": true,
+            "audit_untouched": true
+        }
+    ]
+}
