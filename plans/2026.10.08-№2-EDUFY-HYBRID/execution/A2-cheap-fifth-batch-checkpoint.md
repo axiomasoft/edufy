@@ -47,3 +47,9 @@ ND-D1 correction/recheck, real owner role probes and independent implementation
 reviews. Remaining owner lanes/fullsource→15trees/56compositions/112actualboots→
 A3–D4 still required; productionSocKit blocker and Library/Tutoring skeletons
 preserved. No final program completion claim.
+
+Accepted common source commit `8f5a6e22fe289976da6ed5d589db5a8cce4fa0f8`.
+Positive inventory verified1960 unique Git blobs across15pending profiles;
+receipt `artifacts/A2/fifth-batch/source-pin-refresh.json`. No whole-source
+acceptance follows pins. Source/pin commits are pushed together; continuation
+checks current remote hash before new work.

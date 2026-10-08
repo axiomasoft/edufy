@@ -16,7 +16,13 @@ implementation review и исправлений**: [completion](execution/A1-com
 [review](execution/A1-review.md). Текущий исполняемый срез — A2:
 [детализация/Freeze 1](execution/A2-batches-draft.md) и artifact design
 приняты после независимого [review R1–R4](execution/A2-detail-review.md).
-Последний проверенный срез: [fourth cheaper-model checkpoint](execution/A2-cheap-fourth-batch-checkpoint.md).
+Последний проверенный срез: [fifth exact-declaration checkpoint](execution/A2-cheap-fifth-batch-checkpoint.md).
+Семь additional Notifications/Transfer declarations перенесены exactbytes/FQN
+и independentlyComposer checked; contracts23,Kernel49. Sourcecommit8f5a6e22fe289976da6ed5d589db5a8cce4fa0f8
+с1960immutable positive pins; all15sourcepending. Academy corrected33pathdetail
+принят,implementation next; NotificationsND-D1 held; Sourcev3launch/contextdetail
+readyunaccepted0coveredproductpositives. Fourth numbers ниже — historical checked
+base, не wholeA2 acceptance.
 Сохранены прежние Identity/Files, школьные declarations/bindings, literal callbacks,
 UTF-8 capture и bounded Learning/Public/Admin. Government и четыре Registry
 production paths прошли отдельные implementation reviews и свежие target probes.

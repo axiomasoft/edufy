@@ -974,13 +974,6 @@
           "reason": "owning module Contingent"
         },
         {
-          "path": "Modules/Contingent/src/Contracts/TransferNotifier.php",
-          "sha256": "b9e14116acc111332079965976316c382b1748908ca460286446e1fac8f4e59a",
-          "kind": "owner",
-          "owner": "school",
-          "reason": "owning module Contingent"
-        },
-        {
           "path": "Modules/Contingent/src/Contracts/TransferProcess.php",
           "sha256": "6425df8ececd574b2c5b272679f307b26fea0182a17be0db6d5000fb1fa97c50",
           "kind": "owner",
@@ -4215,6 +4208,48 @@
           "reason": "exact contract export Identity\\Contracts\\SchoolPermissionReader"
         },
         {
+          "path": "packages/contracts/notifications/src/CategoryDefinition.php",
+          "sha256": "4b6ac472e2f22facf95d57b1de2d654dc521aa0f50e199a82c0cb0012a3c123f",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryDefinition"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryKey.php",
+          "sha256": "b7e68588bad3dd9d400645bc15bed1ce9762abd4a5885101af9bd680a8c16213",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryKey"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryRegistrar.php",
+          "sha256": "0f0d1216241cad5ea5d24d41ac11ed8a00d97024b4db67c29e2e41a696f8bfdd",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryRegistrar"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryRegistry.php",
+          "sha256": "3f44e1af7cdfc9e09aa2422477b73b2345241eff5deb2323887d48102d9652bc",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryRegistry"
+        },
+        {
+          "path": "packages/contracts/notifications/src/NotificationCategory.php",
+          "sha256": "a1d89626db123ac2d1df350eb0853b5d88d98fcc8d5813c0f6d309f3ac870719",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\NotificationCategory"
+        },
+        {
+          "path": "packages/contracts/notifications/src/NotificationChannel.php",
+          "sha256": "f3a7166d7e78923d0dda68ce3e63dd1cad37293792a7f888fbdfe6ba72adaa9e",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\NotificationChannel"
+        },
+        {
           "path": "packages/contracts/platform/src/LifecycleSchoolDirectory.php",
           "sha256": "d3673b20c2d3908d47fd52071ff6451ea6504d8eee6f815fb2845d649b541916",
           "kind": "contract",
@@ -4227,6 +4262,13 @@
           "kind": "contract",
           "owner": "platform",
           "reason": "exact contract export Platform\\Contracts\\SettingsPort"
+        },
+        {
+          "path": "packages/contracts/school/src/TransferNotifier.php",
+          "sha256": "b9e14116acc111332079965976316c382b1748908ca460286446e1fac8f4e59a",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export Contingent\\Contracts\\TransferNotifier"
         },
         {
           "path": "packages/kernel/src/Attachments/AttachmentRegistrar.php",
@@ -5476,6 +5518,48 @@
           "kind": "contract",
           "owner": "government",
           "reason": "exact contract export SchoolOrg\\Contracts\\TerritorySelection"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryDefinition.php",
+          "sha256": "4b6ac472e2f22facf95d57b1de2d654dc521aa0f50e199a82c0cb0012a3c123f",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryDefinition"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryKey.php",
+          "sha256": "b7e68588bad3dd9d400645bc15bed1ce9762abd4a5885101af9bd680a8c16213",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryKey"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryRegistrar.php",
+          "sha256": "0f0d1216241cad5ea5d24d41ac11ed8a00d97024b4db67c29e2e41a696f8bfdd",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryRegistrar"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryRegistry.php",
+          "sha256": "3f44e1af7cdfc9e09aa2422477b73b2345241eff5deb2323887d48102d9652bc",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryRegistry"
+        },
+        {
+          "path": "packages/contracts/notifications/src/NotificationCategory.php",
+          "sha256": "a1d89626db123ac2d1df350eb0853b5d88d98fcc8d5813c0f6d309f3ac870719",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\NotificationCategory"
+        },
+        {
+          "path": "packages/contracts/notifications/src/NotificationChannel.php",
+          "sha256": "f3a7166d7e78923d0dda68ce3e63dd1cad37293792a7f888fbdfe6ba72adaa9e",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\NotificationChannel"
         },
         {
           "path": "packages/contracts/platform/src/LifecycleSchoolDirectory.php",
@@ -6806,6 +6890,48 @@
           "kind": "contract",
           "owner": "school",
           "reason": "exact contract export Identity\\Contracts\\SchoolPermissionReader"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryDefinition.php",
+          "sha256": "4b6ac472e2f22facf95d57b1de2d654dc521aa0f50e199a82c0cb0012a3c123f",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryDefinition"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryKey.php",
+          "sha256": "b7e68588bad3dd9d400645bc15bed1ce9762abd4a5885101af9bd680a8c16213",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryKey"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryRegistrar.php",
+          "sha256": "0f0d1216241cad5ea5d24d41ac11ed8a00d97024b4db67c29e2e41a696f8bfdd",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryRegistrar"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryRegistry.php",
+          "sha256": "3f44e1af7cdfc9e09aa2422477b73b2345241eff5deb2323887d48102d9652bc",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryRegistry"
+        },
+        {
+          "path": "packages/contracts/notifications/src/NotificationCategory.php",
+          "sha256": "a1d89626db123ac2d1df350eb0853b5d88d98fcc8d5813c0f6d309f3ac870719",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\NotificationCategory"
+        },
+        {
+          "path": "packages/contracts/notifications/src/NotificationChannel.php",
+          "sha256": "f3a7166d7e78923d0dda68ce3e63dd1cad37293792a7f888fbdfe6ba72adaa9e",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\NotificationChannel"
         },
         {
           "path": "packages/contracts/platform/src/LifecycleSchoolDirectory.php",
@@ -11081,6 +11207,48 @@
           "reason": "exact contract export Identity\\Contracts\\SchoolMembershipReader"
         },
         {
+          "path": "packages/contracts/notifications/src/CategoryDefinition.php",
+          "sha256": "4b6ac472e2f22facf95d57b1de2d654dc521aa0f50e199a82c0cb0012a3c123f",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryDefinition"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryKey.php",
+          "sha256": "b7e68588bad3dd9d400645bc15bed1ce9762abd4a5885101af9bd680a8c16213",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryKey"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryRegistrar.php",
+          "sha256": "0f0d1216241cad5ea5d24d41ac11ed8a00d97024b4db67c29e2e41a696f8bfdd",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryRegistrar"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryRegistry.php",
+          "sha256": "3f44e1af7cdfc9e09aa2422477b73b2345241eff5deb2323887d48102d9652bc",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryRegistry"
+        },
+        {
+          "path": "packages/contracts/notifications/src/NotificationCategory.php",
+          "sha256": "a1d89626db123ac2d1df350eb0853b5d88d98fcc8d5813c0f6d309f3ac870719",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\NotificationCategory"
+        },
+        {
+          "path": "packages/contracts/notifications/src/NotificationChannel.php",
+          "sha256": "f3a7166d7e78923d0dda68ce3e63dd1cad37293792a7f888fbdfe6ba72adaa9e",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\NotificationChannel"
+        },
+        {
           "path": "packages/contracts/platform/src/LifecycleSchoolDirectory.php",
           "sha256": "d3673b20c2d3908d47fd52071ff6451ea6504d8eee6f815fb2845d649b541916",
           "kind": "contract",
@@ -12248,6 +12416,48 @@
           "kind": "contract",
           "owner": "school",
           "reason": "exact contract export Identity\\Contracts\\SchoolPermissionReader"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryDefinition.php",
+          "sha256": "4b6ac472e2f22facf95d57b1de2d654dc521aa0f50e199a82c0cb0012a3c123f",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryDefinition"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryKey.php",
+          "sha256": "b7e68588bad3dd9d400645bc15bed1ce9762abd4a5885101af9bd680a8c16213",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryKey"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryRegistrar.php",
+          "sha256": "0f0d1216241cad5ea5d24d41ac11ed8a00d97024b4db67c29e2e41a696f8bfdd",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryRegistrar"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryRegistry.php",
+          "sha256": "3f44e1af7cdfc9e09aa2422477b73b2345241eff5deb2323887d48102d9652bc",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryRegistry"
+        },
+        {
+          "path": "packages/contracts/notifications/src/NotificationCategory.php",
+          "sha256": "a1d89626db123ac2d1df350eb0853b5d88d98fcc8d5813c0f6d309f3ac870719",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\NotificationCategory"
+        },
+        {
+          "path": "packages/contracts/notifications/src/NotificationChannel.php",
+          "sha256": "f3a7166d7e78923d0dda68ce3e63dd1cad37293792a7f888fbdfe6ba72adaa9e",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\NotificationChannel"
         },
         {
           "path": "packages/contracts/platform/src/SettingsPort.php",
@@ -14652,6 +14862,48 @@
           "reason": "exact contract export Files\\Contracts\\ScanStatus"
         },
         {
+          "path": "packages/contracts/notifications/src/CategoryDefinition.php",
+          "sha256": "4b6ac472e2f22facf95d57b1de2d654dc521aa0f50e199a82c0cb0012a3c123f",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryDefinition"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryKey.php",
+          "sha256": "b7e68588bad3dd9d400645bc15bed1ce9762abd4a5885101af9bd680a8c16213",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryKey"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryRegistrar.php",
+          "sha256": "0f0d1216241cad5ea5d24d41ac11ed8a00d97024b4db67c29e2e41a696f8bfdd",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryRegistrar"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryRegistry.php",
+          "sha256": "3f44e1af7cdfc9e09aa2422477b73b2345241eff5deb2323887d48102d9652bc",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryRegistry"
+        },
+        {
+          "path": "packages/contracts/notifications/src/NotificationCategory.php",
+          "sha256": "a1d89626db123ac2d1df350eb0853b5d88d98fcc8d5813c0f6d309f3ac870719",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\NotificationCategory"
+        },
+        {
+          "path": "packages/contracts/notifications/src/NotificationChannel.php",
+          "sha256": "f3a7166d7e78923d0dda68ce3e63dd1cad37293792a7f888fbdfe6ba72adaa9e",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\NotificationChannel"
+        },
+        {
           "path": "packages/contracts/platform/src/RetentionDays.php",
           "sha256": "f5526272a8dcdc3435e801f965668c909ad0502e67d36b8cfe1017a0da02875b",
           "kind": "contract",
@@ -17023,6 +17275,48 @@
           "kind": "contract",
           "owner": "school",
           "reason": "exact contract export Identity\\Contracts\\SchoolMembershipReader"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryDefinition.php",
+          "sha256": "4b6ac472e2f22facf95d57b1de2d654dc521aa0f50e199a82c0cb0012a3c123f",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryDefinition"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryKey.php",
+          "sha256": "b7e68588bad3dd9d400645bc15bed1ce9762abd4a5885101af9bd680a8c16213",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryKey"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryRegistrar.php",
+          "sha256": "0f0d1216241cad5ea5d24d41ac11ed8a00d97024b4db67c29e2e41a696f8bfdd",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryRegistrar"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryRegistry.php",
+          "sha256": "3f44e1af7cdfc9e09aa2422477b73b2345241eff5deb2323887d48102d9652bc",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryRegistry"
+        },
+        {
+          "path": "packages/contracts/notifications/src/NotificationCategory.php",
+          "sha256": "a1d89626db123ac2d1df350eb0853b5d88d98fcc8d5813c0f6d309f3ac870719",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\NotificationCategory"
+        },
+        {
+          "path": "packages/contracts/notifications/src/NotificationChannel.php",
+          "sha256": "f3a7166d7e78923d0dda68ce3e63dd1cad37293792a7f888fbdfe6ba72adaa9e",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\NotificationChannel"
         },
         {
           "path": "packages/contracts/platform/src/LifecycleSchoolDirectory.php",
@@ -19722,34 +20016,6 @@
           "reason": "owning module Notifications"
         },
         {
-          "path": "Modules/Notifications/src/Contracts/CategoryDefinition.php",
-          "sha256": "4b6ac472e2f22facf95d57b1de2d654dc521aa0f50e199a82c0cb0012a3c123f",
-          "kind": "owner",
-          "owner": "notifications",
-          "reason": "owning module Notifications"
-        },
-        {
-          "path": "Modules/Notifications/src/Contracts/CategoryKey.php",
-          "sha256": "b7e68588bad3dd9d400645bc15bed1ce9762abd4a5885101af9bd680a8c16213",
-          "kind": "owner",
-          "owner": "notifications",
-          "reason": "owning module Notifications"
-        },
-        {
-          "path": "Modules/Notifications/src/Contracts/CategoryRegistrar.php",
-          "sha256": "0f0d1216241cad5ea5d24d41ac11ed8a00d97024b4db67c29e2e41a696f8bfdd",
-          "kind": "owner",
-          "owner": "notifications",
-          "reason": "owning module Notifications"
-        },
-        {
-          "path": "Modules/Notifications/src/Contracts/CategoryRegistry.php",
-          "sha256": "3f44e1af7cdfc9e09aa2422477b73b2345241eff5deb2323887d48102d9652bc",
-          "kind": "owner",
-          "owner": "notifications",
-          "reason": "owning module Notifications"
-        },
-        {
           "path": "Modules/Notifications/src/Contracts/ChannelDriver.php",
           "sha256": "5c1758f5f2160d95f57addddf637023988892f8f3d8e5c2300517605144ef3e1",
           "kind": "owner",
@@ -19759,20 +20025,6 @@
         {
           "path": "Modules/Notifications/src/Contracts/NotificationBus.php",
           "sha256": "34d55bf77902909d5b9bc712cc569db23878e6b2bd359a26568a73ede8a31c38",
-          "kind": "owner",
-          "owner": "notifications",
-          "reason": "owning module Notifications"
-        },
-        {
-          "path": "Modules/Notifications/src/Contracts/NotificationCategory.php",
-          "sha256": "a1d89626db123ac2d1df350eb0853b5d88d98fcc8d5813c0f6d309f3ac870719",
-          "kind": "owner",
-          "owner": "notifications",
-          "reason": "owning module Notifications"
-        },
-        {
-          "path": "Modules/Notifications/src/Contracts/NotificationChannel.php",
-          "sha256": "f3a7166d7e78923d0dda68ce3e63dd1cad37293792a7f888fbdfe6ba72adaa9e",
           "kind": "owner",
           "owner": "notifications",
           "reason": "owning module Notifications"
@@ -20240,6 +20492,48 @@
           "reason": "exact contract export Identity\\Contracts\\SchoolMembershipReader"
         },
         {
+          "path": "packages/contracts/notifications/src/CategoryDefinition.php",
+          "sha256": "4b6ac472e2f22facf95d57b1de2d654dc521aa0f50e199a82c0cb0012a3c123f",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryDefinition"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryKey.php",
+          "sha256": "b7e68588bad3dd9d400645bc15bed1ce9762abd4a5885101af9bd680a8c16213",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryKey"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryRegistrar.php",
+          "sha256": "0f0d1216241cad5ea5d24d41ac11ed8a00d97024b4db67c29e2e41a696f8bfdd",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryRegistrar"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryRegistry.php",
+          "sha256": "3f44e1af7cdfc9e09aa2422477b73b2345241eff5deb2323887d48102d9652bc",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryRegistry"
+        },
+        {
+          "path": "packages/contracts/notifications/src/NotificationCategory.php",
+          "sha256": "a1d89626db123ac2d1df350eb0853b5d88d98fcc8d5813c0f6d309f3ac870719",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\NotificationCategory"
+        },
+        {
+          "path": "packages/contracts/notifications/src/NotificationChannel.php",
+          "sha256": "f3a7166d7e78923d0dda68ce3e63dd1cad37293792a7f888fbdfe6ba72adaa9e",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\NotificationChannel"
+        },
+        {
           "path": "packages/contracts/platform/src/LifecycleSchoolDirectory.php",
           "sha256": "d3673b20c2d3908d47fd52071ff6451ea6504d8eee6f815fb2845d649b541916",
           "kind": "contract",
@@ -20259,6 +20553,13 @@
           "kind": "contract",
           "owner": "platform",
           "reason": "exact contract export Platform\\Contracts\\SettingsPort"
+        },
+        {
+          "path": "packages/contracts/school/src/TransferNotifier.php",
+          "sha256": "b9e14116acc111332079965976316c382b1748908ca460286446e1fac8f4e59a",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export Contingent\\Contracts\\TransferNotifier"
         },
         {
           "path": "packages/kernel/src/Attachments/AttachmentRegistrar.php",
@@ -21246,6 +21547,48 @@
           "kind": "contract",
           "owner": "school",
           "reason": "exact contract export Identity\\Contracts\\SchoolMembershipReader"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryDefinition.php",
+          "sha256": "4b6ac472e2f22facf95d57b1de2d654dc521aa0f50e199a82c0cb0012a3c123f",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryDefinition"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryKey.php",
+          "sha256": "b7e68588bad3dd9d400645bc15bed1ce9762abd4a5885101af9bd680a8c16213",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryKey"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryRegistrar.php",
+          "sha256": "0f0d1216241cad5ea5d24d41ac11ed8a00d97024b4db67c29e2e41a696f8bfdd",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryRegistrar"
+        },
+        {
+          "path": "packages/contracts/notifications/src/CategoryRegistry.php",
+          "sha256": "3f44e1af7cdfc9e09aa2422477b73b2345241eff5deb2323887d48102d9652bc",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\CategoryRegistry"
+        },
+        {
+          "path": "packages/contracts/notifications/src/NotificationCategory.php",
+          "sha256": "a1d89626db123ac2d1df350eb0853b5d88d98fcc8d5813c0f6d309f3ac870719",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\NotificationCategory"
+        },
+        {
+          "path": "packages/contracts/notifications/src/NotificationChannel.php",
+          "sha256": "f3a7166d7e78923d0dda68ce3e63dd1cad37293792a7f888fbdfe6ba72adaa9e",
+          "kind": "contract",
+          "owner": "notifications",
+          "reason": "exact contract export Notifications\\Contracts\\NotificationChannel"
         },
         {
           "path": "packages/kernel/src/Attachments/AttachmentRegistrar.php",

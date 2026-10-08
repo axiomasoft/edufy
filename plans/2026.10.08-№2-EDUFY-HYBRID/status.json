@@ -3,7 +3,7 @@
   "updated_at": "2026-10-09",
   "status": "active",
   "phase": "A",
-  "step": "A2_fifth_common_checked_source_commit_pins_then_owner_implementation",
+  "step": "A2_fifth_common_pinned_next_cheap_owner_implementation",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -97,7 +97,8 @@
     "execution/A2-notifications-detail-review.md",
     "execution/A2-source-load-order-v3-detail.md",
     "artifacts/A2/fifth-batch/root-integration-checks.json",
-    "artifacts/A2/notifications-detail-review/common-extraction-review-receipt.json"
+    "artifacts/A2/notifications-detail-review/common-extraction-review-receipt.json",
+    "artifacts/A2/fifth-batch/source-pin-refresh.json"
   ],
   "open_findings": [
     "V1",
@@ -111,7 +112,7 @@
   "a2_detail": "execution/A2-batches-draft.md",
   "a2_detail_review": "execution/A2-detail-review.md",
   "a2_execution": "execution/A2-execution.md",
-  "next_step": "Seven pure common moves independently accepted/rootintegrationPASS; commit stable source and factual terminal artifacts→immutablepins→push. Academy corrected detail independentlyPASS exact33pathscope, next cheapimplementation with coordinated ownfragment; held common event/migrate tasks not invented. Sourcev3detail readyunaccepted0productpositives, freshindependentreview needed. NotificationsND-D1 freshcorrection/recheck pending; all15sourcepending/fullA2/A3–D4 incomplete.",
+  "next_step": "Push current acceptedcommon source/pin checkpoint then launch freshcheapAcademy exact33path implementation+explicitacademyfragmentlease afterrootpinbarrier; separate finalreview required. FreshSourcev3indepreview (0covered positives/LA dependencies); NotificationsND-D1 freshdetailfix+recheck. All15sourcepending/wholeA2/A3–D4 incomplete.",
   "execution_mode": "architectural_checkpoint_and_cheaper_continuation",
   "checkpoint": "execution/A2-cheap-fifth-batch-checkpoint.md",
   "prompt_pack": "execution/cheap-models/README.md",
@@ -124,5 +125,6 @@
   "third_batch_source_commit": "6864725e6cf34b25ab2dbcbe306394a5db575653",
   "a2_fourth_batch": "execution/A2-cheap-fourth-batch-checkpoint.md",
   "fourth_batch_source_commit": "31a6a6b697b69d084b15a1edc1d8a8f365f96985",
-  "a2_fifth_batch": "execution/A2-cheap-fifth-batch-checkpoint.md"
+  "a2_fifth_batch": "execution/A2-cheap-fifth-batch-checkpoint.md",
+  "fifth_batch_source_commit": "8f5a6e22fe289976da6ed5d589db5a8cce4fa0f8"
 }
