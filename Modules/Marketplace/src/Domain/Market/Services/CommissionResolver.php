@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Marketplace\Domain\Market\Services;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 use Marketplace\Domain\Market\Models\MktCommissionScheduleEntry;
@@ -14,15 +15,15 @@ final readonly class CommissionResolver
     /**
      * @return array{commission_rate: string, commission_amount: string, author_amount: string, amount: string}
      */
-    public function amountsForListing(MktListing $listing): array
+    public function amountsForListing(MktListing $listing, ?string $agreedAmount = null, ?CarbonImmutable $at = null): array
     {
-        $amount = $listing->price;
+        $amount = $agreedAmount ?? $listing->price;
         if ($amount === null) {
             throw ValidationException::withMessages(['listing' => 'Listing price is required for purchase.']);
         }
 
         $amount = DecimalString::of($amount);
-        $rate = DecimalString::of($this->resolveRate(listing: $listing));
+        $rate = DecimalString::of($this->resolveRate(listing: $listing, at: $at));
         $commissionAmount = bcmul($amount, $rate, 2);
         $authorAmount = bcsub($amount, $commissionAmount, 2);
 
@@ -55,13 +56,13 @@ final readonly class CommissionResolver
         MktListing::query()->whereKey($listingId)->update(['commission_rate' => $commissionRate]);
     }
 
-    private function resolveRate(MktListing $listing): string
+    private function resolveRate(MktListing $listing, ?CarbonImmutable $at = null): string
     {
         if ($listing->commission_rate !== null) {
             return $listing->commission_rate;
         }
 
-        $now = Carbon::now('UTC');
+        $now = $at ?? CarbonImmutable::now('UTC');
         $scheduled = MktCommissionScheduleEntry::query()
             ->where('effective_at', '<=', $now)
             ->orderByDesc('effective_at')

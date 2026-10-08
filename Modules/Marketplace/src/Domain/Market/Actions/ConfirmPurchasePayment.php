@@ -10,6 +10,8 @@ use Marketplace\Domain\Market\Enums\MktPurchaseStatus;
 use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Domain\Market\Services\AuthorLedger;
+use Marketplace\Domain\Market\Services\CommissionResolver;
+use Marketplace\Domain\Market\Services\PurchaseGuard;
 use Marketplace\Infrastructure\Market\MktPurchaseReadRepository;
 use Marketplace\Infrastructure\Market\MktPurchaseStoreRepository;
 use Platform\Contracts\StateMachinePort;
@@ -63,6 +65,12 @@ final readonly class ConfirmPurchasePayment
             }
 
             $paidAt = CarbonImmutable::now('UTC');
+            if (! app(PurchaseGuard::class)->isBuyerAdult(buyerId: $purchase->buyer_id)) {
+                throw new \LogicException('Buyer adulthood must be established at payment.');
+            }
+            $listing = MktListing::query()->lockForUpdate()->findOrFail($purchase->listing_id);
+            $amounts = app(CommissionResolver::class)->amountsForListing(listing: $listing, agreedAmount: $purchase->amount, at: $paidAt);
+            $purchase->update($amounts);
             app(MktPurchaseStoreRepository::class)->markPaidAt(purchaseId: $purchaseId, paidAt: $paidAt);
             $purchase->refresh();
 

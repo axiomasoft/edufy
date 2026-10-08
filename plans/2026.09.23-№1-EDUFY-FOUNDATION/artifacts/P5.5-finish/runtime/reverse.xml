@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="CLI Arguments" tests="7" assertions="66" errors="0" failures="0" skipped="0" time="42.968533">
+    <testsuite name="Tests\Feature\Platform\Retention\RetentionTest" file="Retention (Tests\Feature\Platform\Retention\Retention)" tests="1" assertions="12" errors="0" failures="0" skipped="0" time="7.292476">
+      <testcase name="Message metadata has a separate 1095 day floor and preserves recent delivery facts" file="Retention (Tests\Feature\Platform\Retention\Retention)::Message metadata has a separate 1095 day floor and preserves recent delivery facts" class="Tests\Feature\Platform\Retention\RetentionTest" classname="Tests.Feature.Platform.Retention.RetentionTest" assertions="12" time="7.292476"/>
+    </testsuite>
+    <testsuite name="Tests\Feature\Billing\Gate\CreditGateTest" file="tests/Feature/Billing/Gate/CreditGateTest.php" tests="1" assertions="4" errors="0" failures="0" skipped="0" time="5.456416">
+      <testcase name="`BillingGate CreditGate` → it reserves old queued and running tasks but excludes only expired confirmation and terminal tasks" file="tests/Feature/Billing/Gate/CreditGateTest.php::`BillingGate CreditGate` → it reserves old queued and running tasks but excludes only expired confirmation and terminal tasks" class="Tests\Feature\Billing\Gate\CreditGateTest" classname="Tests.Feature.Billing.Gate.CreditGateTest" assertions="4" time="5.456416"/>
+    </testsuite>
+    <testsuite name="Tests\Feature\Notifications\EnrollmentAcceptanceTest" file="Enrollment Acceptance (Tests\Feature\Notifications\EnrollmentAcceptance)" tests="1" assertions="16" errors="0" failures="0" skipped="0" time="6.982485">
+      <testcase name="Fsm09 ac7 conditional promotion delivers the real debt deadline" file="Enrollment Acceptance (Tests\Feature\Notifications\EnrollmentAcceptance)::Fsm09 ac7 conditional promotion delivers the real debt deadline" class="Tests\Feature\Notifications\EnrollmentAcceptanceTest" classname="Tests.Feature.Notifications.EnrollmentAcceptanceTest" assertions="16" time="6.982485"/>
+    </testsuite>
+    <testsuite name="Tests\Feature\Government\MinistryAccessTest" file="Ministry Access (Tests\Feature\Government\MinistryAccess)" tests="3" assertions="17" errors="0" failures="0" skipped="0" time="16.851229">
+      <testcase name="Export does not query snapshots when audit fails" file="Ministry Access (Tests\Feature\Government\MinistryAccess)::Export does not query snapshots when audit fails" class="Tests\Feature\Government\MinistryAccessTest" classname="Tests.Feature.Government.MinistryAccessTest" assertions="3" time="5.677763"/>
+      <testcase name="Export denies unauthorized actor or foreign jurisdiction before audit" file="Ministry Access (Tests\Feature\Government\MinistryAccess)::Export denies unauthorized actor or foreign jurisdiction before audit" class="Tests\Feature\Government\MinistryAccessTest" classname="Tests.Feature.Government.MinistryAccessTest" assertions="3" time="5.594693"/>
+      <testcase name="Export audits actor and scope before query and filters historical foreign ministry" file="Ministry Access (Tests\Feature\Government\MinistryAccess)::Export audits actor and scope before query and filters historical foreign ministry" class="Tests\Feature\Government\MinistryAccessTest" classname="Tests.Feature.Government.MinistryAccessTest" assertions="11" time="5.578773"/>
+    </testsuite>
+    <testsuite name="Tests\Feature\Government\ContingentSnapshotCountsTest" file="Contingent Snapshot Counts (Tests\Feature\Government\ContingentSnapshotCounts)" tests="1" assertions="17" errors="0" failures="0" skipped="0" time="6.385926">
+      <testcase name="Report counters come from current school year carriers and keep unknown staff separate" file="Contingent Snapshot Counts (Tests\Feature\Government\ContingentSnapshotCounts)::Report counters come from current school year carriers and keep unknown staff separate" class="Tests\Feature\Government\ContingentSnapshotCountsTest" classname="Tests.Feature.Government.ContingentSnapshotCountsTest" assertions="17" time="6.385926"/>
+    </testsuite>
+  </testsuite>
+</testsuites>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\Identity\ParentConsentOwnershipTest" file="Parent Consent Ownership (Tests\Feature\Identity\ParentConsentOwnership)" tests="4" assertions="22" errors="0" failures="0" skipped="0" time="10.431901">
+    <testcase name="Original migration names and identity lifecycle registration are preserved" file="Parent Consent Ownership (Tests\Feature\Identity\ParentConsentOwnership)::Original migration names and identity lifecycle registration are preserved" class="Tests\Feature\Identity\ParentConsentOwnershipTest" classname="Tests.Feature.Identity.ParentConsentOwnershipTest" assertions="5" time="10.345994"/>
+    <testcase name="Author scoped consent does not override other authors or unscoped consent" file="Parent Consent Ownership (Tests\Feature\Identity\ParentConsentOwnership)::Author scoped consent does not override other authors or unscoped consent" class="Tests\Feature\Identity\ParentConsentOwnershipTest" classname="Tests.Feature.Identity.ParentConsentOwnershipTest" assertions="5" time="0.033326"/>
+    <testcase name="Identity is the single owner of parent links and consents" file="Parent Consent Ownership (Tests\Feature\Identity\ParentConsentOwnership)::Identity is the single owner of parent links and consents" class="Tests\Feature\Identity\ParentConsentOwnershipTest" classname="Tests.Feature.Identity.ParentConsentOwnershipTest" assertions="6" time="0.015588"/>
+    <testcase name="Current consent breaks timestamp ties by id and keeps scopes separate" file="Parent Consent Ownership (Tests\Feature\Identity\ParentConsentOwnership)::Current consent breaks timestamp ties by id and keeps scopes separate" class="Tests\Feature\Identity\ParentConsentOwnershipTest" classname="Tests.Feature.Identity.ParentConsentOwnershipTest" assertions="6" time="0.036994"/>
+  </testsuite>
+</testsuites>

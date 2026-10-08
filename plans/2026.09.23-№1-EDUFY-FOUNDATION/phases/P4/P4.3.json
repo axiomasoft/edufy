@@ -1,0 +1,296 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P4.3",
+  "title": "Discovery и паспорта всех модулей",
+  "status": "done",
+  "summary": "Сделать локальный тестовый набор и его реальных потребителей\nобнаруживаемыми для каждого зарегистрированного модуля, с короткой\nинструкцией о границе и ответственности.",
+  "why": "P3.3 строит одну команду на пилоте, но `phpunit.xml` сейчас\nрегистрирует модульные каталоги выборочно. Каталог без suite либо тест\nвне стандартной папки может пропасть из запуска. Пустой выбор нельзя\nпоказывать как успешный результат.",
+  "scope": {
+    "include": [
+      "Сверить 21 registry entry с composer, Providers,\nтестовыми каталогами, PHPUnit suites и P3 test IDs. Расширить\n`make test-module`/selector до полного registry, добавить явное\nownership для cross-cutting tests и event/contract consumers. Для\nкаждого модуля создать краткий `Modules/<Name>/CONTEXT.md` с назначением,\nтерминами, данными, публичными портами, зависимостями, инвариантами,\nentrypoints и фактической командой тестов."
+    ],
+    "exclude": [
+      "Написание отсутствующих бизнес-тестов (P5),\nподсчёт покрытия по числу файлов, массовое перемещение тестов, CI\nобязательность (P7), автоматическое угадывание связей по именам файлов."
+    ]
+  },
+  "depends_on": [
+    "P4.1",
+    "P4.2",
+    "P3.3",
+    "P0.1"
+  ],
+  "decisions": [],
+  "skills": [],
+  "reads": [
+    {
+      "path": "@plan/knowledge/findings-P4-boundaries.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/knowledge/findings-P4-transfer-contract.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/knowledge/findings-P3-module-runner.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/knowledge/findings-P0-test-discovery.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/knowledge/foundation.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/knowledge/findings-P4-boundaries.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/findings-P4-transfer-contract.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/findings-P3-module-runner.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/findings-P0-test-discovery.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "docs/03_Dev/design/19_MODULE_MAP.md",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "scripts/test-module.php",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "Modules/Platform/CONTEXT.md",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "Modules/Journal/CONTEXT.md",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    }
+  ],
+  "task_files": [
+    {
+      "path": "scripts/test-module.php",
+      "change": "any"
+    },
+    {
+      "path": "docs/03_Dev/Test_Strategy.md",
+      "change": "any"
+    },
+    {
+      "path": "Modules/*/CONTEXT.md",
+      "change": "any"
+    },
+    {
+      "path": "@plan/knowledge/findings-P4-module-discovery.json",
+      "change": "any"
+    }
+  ],
+  "rules": [
+    "Обходить имена только через\n`ModuleRegistryReader`; для каждого строить manifest по P3.3\ndeclaration и фактическому PHPUnit discovery. Сравнивать test IDs\n`--list-tests` с исполненными IDs, исключить дубли и raw helpers.\nНеизвестный модуль, unregistered nonempty directory и stale ownership\nдают nonzero. Для нулевого набора показывать `NO TESTS`, причину,\nвладельца и P5 gap; сам запуск возвращает nonzero, пока тесты не\nпоявились. Consumer selection берёт обратные `depends_on` плюс\nдокументированные bindings/events из P4.1/P4.2; неизвестное отношение\nпомечать неполным и указывать широкий fallback, не заявлять полный\nimpact set. Паспорт вручную описывает смысл, но module names/paths/\nedges выводит из registry; при изменении границы обновить оба источника\nв одном срезе. Existing CONTEXT.md расширять, не стирать контекст."
+  ],
+  "guidance": "Начать с Contingent, Notifications, Platform и\nJournal: они демонстрируют central/local/integration и consumer\nразмещения. Затем перебрать остальные registry entries без ручного\nсписка из 21 имени. `tests/Arch` cross-cutting tests приписать owner\nили global gate явно; не дублировать их во всех локальных manifests.\nДля `MODULE=Contingent INCLUDE_CONSUMERS=1` обязан появиться P4.2\nNotifications contract ID. Паспорта связывают ограничения с каноном,\nне копируют все таблицы или приватный код реестра.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "TEST_RUN_ID=p4_discovery_a make test ARGS=\"tests/Unit/Testing/ModuleTestSelectionTest.php\"",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "TEST_RUN_ID=p4_discovery_a make test ARGS=\"tests/Arch/ModuleRegistryConsistencyTest.php\"",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "TEST_RUN_ID=p4_discovery_a make test-module MODULE=<name>",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "TEST_RUN_ID=p4_discovery_a make test-module MODULE=Contingent INCLUDE_CONSUMERS=1",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V5",
+      "cmd": "composer test",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V6",
+      "procedure": "P2.1 isolated resource lifecycle for p4_discovery_a",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V7",
+      "procedure": "Registry ownership, selector negative cases and 21 context passports",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V8",
+      "procedure": "Direct registry module discovery and execution",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V9",
+      "procedure": "Contingent declared consumer impact selection",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V10",
+      "procedure": "P4.3 quality, isolation and cleanup",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "Полный selector/manifest, 21 паспорт или явная\nзапись о блокирующем отсутствующем модуле, `@plan/knowledge/findings-P4-module-discovery.json`\nс test IDs, пустыми наборами, consumer impact map, стоимостью и P5/P7\nвходами; обновлённая инструкция запуска."
+  ],
+  "route": {
+    "class": "frontier",
+    "effort": "high"
+  },
+  "review": {
+    "mode": "self"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "none",
+    "status": "not_needed"
+  },
+  "result": {
+    "started_at": "2026-09-24T13:43:27Z",
+    "finished_at": "2026-09-24T14:55:16Z",
+    "executor": {
+      "provider": "legacy",
+      "model": "frontier/high",
+      "effort": "high"
+    },
+    "notes": "P4.3 GREEN: 21 passports; direct 331 paths/1556 IDs (19 GREEN, 2 NO TESTS); consumer 899/3827 GREEN; resources destroyed. Commit deviation: dirty prerequisite/user overlap preserved. write-site: pre_mutation: allow · pre_final: allow\nwrite-site: pre_mutation: allow · pre_final: allow",
+    "deviations": [
+      "P4.3 GREEN: 21 passports; direct 331 paths/1556 IDs (19 GREEN, 2 NO TESTS); consumer 899/3827 GREEN; resources destroyed. Commit deviation: dirty prerequisite/user overlap preserved. write-site: pre_mutation: allow · pre_final: allow"
+    ],
+    "pending": [],
+    "checks": [
+      {
+        "id": "V6",
+        "exit": 0,
+        "at": "2026-09-24T14:48:51Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      },
+      {
+        "id": "V7",
+        "exit": 0,
+        "at": "2026-09-24T14:48:51Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      },
+      {
+        "id": "V8",
+        "exit": 0,
+        "at": "2026-09-24T14:48:51Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      },
+      {
+        "id": "V9",
+        "exit": 0,
+        "at": "2026-09-24T14:48:51Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      },
+      {
+        "id": "V10",
+        "exit": 0,
+        "at": "2026-09-24T14:48:51Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      }
+    ]
+  },
+  "updated_at": "2026-09-24T14:55:16Z",
+  "sections": [
+    {
+      "id": "Intent",
+      "title": "Intent",
+      "text": "Сделать локальный тестовый набор и его реальных потребителей\nобнаруживаемыми для каждого зарегистрированного модуля, с короткой\nинструкцией о границе и ответственности."
+    },
+    {
+      "id": "Why",
+      "title": "Why",
+      "text": "P3.3 строит одну команду на пилоте, но `phpunit.xml` сейчас\nрегистрирует модульные каталоги выборочно. Каталог без suite либо тест\nвне стандартной папки может пропасть из запуска. Пустой выбор нельзя\nпоказывать как успешный результат."
+    },
+    {
+      "id": "Scope-Included",
+      "title": "Scope Included",
+      "text": "Сверить 21 registry entry с composer, Providers,\nтестовыми каталогами, PHPUnit suites и P3 test IDs. Расширить\n`make test-module`/selector до полного registry, добавить явное\nownership для cross-cutting tests и event/contract consumers. Для\nкаждого модуля создать краткий `Modules/<Name>/CONTEXT.md` с назначением,\nтерминами, данными, публичными портами, зависимостями, инвариантами,\nentrypoints и фактической командой тестов."
+    },
+    {
+      "id": "Scope-Excluded",
+      "title": "Scope Excluded",
+      "text": "Написание отсутствующих бизнес-тестов (P5),\nподсчёт покрытия по числу файлов, массовое перемещение тестов, CI\nобязательность (P7), автоматическое угадывание связей по именам файлов."
+    },
+    {
+      "id": "Inputs",
+      "title": "Inputs",
+      "text": "`@plan/knowledge/findings-P4-boundaries.json`\n(producer P4.1); `@plan/knowledge/findings-P4-transfer-contract.json`\n(producer P4.2); `@plan/knowledge/findings-P3-module-runner.json`\n(producer P3.3); `@plan/knowledge/findings-P0-test-discovery.json`\n(producer P0.1); `@plan/knowledge/foundation.json` §7."
+    },
+    {
+      "id": "Files",
+      "title": "Files",
+      "text": "`scripts/test-module.php` (P3.3 output);\n`tests/Support/ModuleTestSelection.php` (if created by P3.3);\n`tests/Unit/Testing/ModuleTestSelectionTest.php`;\n`tests/Arch/ModuleRegistryConsistencyTest.php`; `phpunit.xml`;\n`docs/03_Dev/Test_Strategy.md`; `Modules/*/CONTEXT.md` (new where absent);\n`@plan/knowledge/findings-P4-module-discovery.json` (new)."
+    },
+    {
+      "id": "Required-Reads",
+      "title": "Required Reads",
+      "text": "1) `@plan/knowledge/findings-P4-boundaries.json`;\n2) `@plan/knowledge/findings-P4-transfer-contract.json`; 3) `@plan/knowledge/findings-P3-module-runner.json`;\n4) `@plan/knowledge/findings-P0-test-discovery.json`;\n5) `docs/03_Dev/design/19_MODULE_MAP.md` §1.1/§2;\n6) `scripts/test-module.php` + selector tests; 7) `phpunit.xml` + `tests/Pest.php`;\n8) existing `Modules/Platform/CONTEXT.md` + `Modules/Journal/CONTEXT.md`."
+    },
+    {
+      "id": "Implementation-Rules",
+      "title": "Implementation Rules",
+      "text": "Обходить имена только через\n`ModuleRegistryReader`; для каждого строить manifest по P3.3\ndeclaration и фактическому PHPUnit discovery. Сравнивать test IDs\n`--list-tests` с исполненными IDs, исключить дубли и raw helpers.\nНеизвестный модуль, unregistered nonempty directory и stale ownership\nдают nonzero. Для нулевого набора показывать `NO TESTS`, причину,\nвладельца и P5 gap; сам запуск возвращает nonzero, пока тесты не\nпоявились. Consumer selection берёт обратные `depends_on` плюс\nдокументированные bindings/events из P4.1/P4.2; неизвестное отношение\nпомечать неполным и указывать широкий fallback, не заявлять полный\nimpact set. Паспорт вручную описывает смысл, но module names/paths/\nedges выводит из registry; при изменении границы обновить оба источника\nв одном срезе. Existing CONTEXT.md расширять, не стирать контекст."
+    },
+    {
+      "id": "Code-Guidance",
+      "title": "Code Guidance",
+      "text": "Начать с Contingent, Notifications, Platform и\nJournal: они демонстрируют central/local/integration и consumer\nразмещения. Затем перебрать остальные registry entries без ручного\nсписка из 21 имени. `tests/Arch` cross-cutting tests приписать owner\nили global gate явно; не дублировать их во всех локальных manifests.\nДля `MODULE=Contingent INCLUDE_CONSUMERS=1` обязан появиться P4.2\nNotifications contract ID. Паспорта связывают ограничения с каноном,\nне копируют все таблицы или приватный код реестра."
+    },
+    {
+      "id": "Validation",
+      "title": "Validation",
+      "text": "После P2.1 preflight и создания выделенного run ID\n`p4_discovery_a`: `TEST_RUN_ID=p4_discovery_a make test ARGS=\"tests/Unit/Testing/ModuleTestSelectionTest.php\"`\n— exit 0 для unknown/empty/duplicate/unregistered/consumer cases;\n`TEST_RUN_ID=p4_discovery_a make test ARGS=\"tests/Arch/ModuleRegistryConsistencyTest.php\"`\n— exit 0; для каждого имени из машинного registry выполнить\n`TEST_RUN_ID=p4_discovery_a make test-module MODULE=<name>` и\nсохранить list/run ID sets, exit status и duration. Модули с тестами\nдолжны пройти без дублей; явно пустые возвращают ожидаемый nonzero и\nпопадают в P5 gap list. Для P4 это допустимый документированный\nрезультат discovery, но не утверждение о покрытии такого модуля.\n`TEST_RUN_ID=p4_discovery_a make test-module MODULE=Contingent INCLUDE_CONSUMERS=1`\n— exit 0 и включает Notifications consumer. `make test-env-destroy\nTEST_RUN_ID=p4_discovery_a` — exit 0. `git diff --check -- scripts\ntests/Unit/Testing phpunit.xml docs/03_Dev/Test_Strategy.md Modules`\n— exit 0. Широкий `composer test` только если изменён общий bootstrap\nили конфигурация discovery влияет на все suites."
+    },
+    {
+      "id": "Deliverables",
+      "title": "Deliverables",
+      "text": "Полный selector/manifest, 21 паспорт или явная\nзапись о блокирующем отсутствующем модуле, `@plan/knowledge/findings-P4-module-discovery.json`\nс test IDs, пустыми наборами, consumer impact map, стоимостью и P5/P7\nвходами; обновлённая инструкция запуска."
+    }
+  ]
+}

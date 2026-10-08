@@ -1,0 +1,16 @@
+{
+  "previous": "interruption.json",
+  "authorization": "User explicitly authorized resumption and completion of P5.8 only",
+  "result": "GREEN",
+  "revision_matches": true,
+  "new_code_changes": false,
+  "resource": "p5_archive_resume",
+  "cleanup_exit": 0,
+  "completed": [
+    "Platform",
+    "Architecture",
+    "migrate:fresh --seed",
+    "CleanInstall"
+  ],
+  "validation": "validation.json"
+}

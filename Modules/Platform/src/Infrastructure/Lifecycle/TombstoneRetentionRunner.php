@@ -89,7 +89,8 @@ final readonly class TombstoneRetentionRunner
             $extraFilter($query);
         }
 
-        foreach ($query->orderBy('id')->lazyById(500) as $candidate) {
+        $keyName = (new $modelClass)->getKeyName();
+        foreach ($query->orderBy($keyName)->lazyById(500, column: $keyName) as $candidate) {
             $result->candidates++;
             $key = $candidate->getKey();
             if (! is_string($key) && ! is_int($key)) {

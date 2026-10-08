@@ -1,0 +1,49 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:document:v1",
+  "id": "findings-P3-boundary-evidence",
+  "title": "commit, delivery and race evidence",
+  "sections": [
+    {
+      "id": "P3.2-commit-delivery-and-race-evidence",
+      "title": "P3.2 — commit, delivery and race evidence",
+      "text": "Date: 2026-09-24. Durable run:\n`0f27886271e0163d02887d063cea0902e934dc2455655794f15aa3c9a186a192`."
+    },
+    {
+      "id": "Isolated-resources",
+      "title": "Isolated resources",
+      "text": "All commands entered through the P2.1 guard. `p3_boundary_a`,\n`p3_boundary_b` and the final reverse-order `p3_boundary_c` resolved to\n`edufy_<run>_test` on `pgsql:5432` and to their own\n`storage/framework/testing/runs/<run>` roots. Creation, preflight and the\ndeclared `migrate --force` command returned exit 0. Cleanup returned exit 0\nfor every run; a final PostgreSQL catalog query and filesystem check found\nnone of the three owned databases or storage roots. No shared dev/prod\nresource was selected or removed."
+    },
+    {
+      "id": "Commit-and-rollback-boundary",
+      "title": "Commit and rollback boundary",
+      "text": "`TransferBoundaryTest` runs under `Tests\\TestCase` without\n`RefreshDatabase`. It opens an outer real PostgreSQL transaction around the\nproduction `transfer.complete` action and reads through an independent PDO\nconnection.\n\n- Before commit, backend `32394` observed the coordinator as `approved`,\n  `completed_at = null`, and zero `contingent.transfer.completed` rows for\n  the transfer.\n- After commit, a reopened connection on backend `32395` observed\n  `completed`, non-null `completed_at`, one matching outbox row and donor A\n  enrollment `left`. The writer backend was `32368`.\n- The production late class-closure rejection left the coordinator\n  `approved`, donor A active and the matching completed outbox count at zero;\n  observer backend `32366` supplied the reverse-order evidence.\n\nThis separates an uncommitted domain write from durable published intent."
+    },
+    {
+      "id": "Delivery-and-duplicate-processing",
+      "title": "Delivery and duplicate processing",
+      "text": "The completed event was observed through four distinct states:\n\n| State | Observation |\n|:--|:--|\n| published | one `domain_event_outbox` row with `status=pending` after commit |\n| claimed | `OutboxRelay::sweep()` returned 1, row became `delivering`, and one `DomainEventDeliveryJob` existed in the run-scoped database queue |\n| consumed | the real `notify.route_event` binding wrote one `domain_event_inbox` row and one Notification carrying the same `event_id` |\n| delivered | after a real `queue:work database --once`, the outbox row became `delivered` |\n\nThe test enqueued the exact same delivery job a second time and ran a second\nreal one-shot worker. Both workers exited 0; inbox remained 1, the\nevent-addressed Notification count remained 1, and the queue became empty.\nNo Queue fake or replacement consumer participated in this proof."
+    },
+    {
+      "id": "Concurrent-writers",
+      "title": "Concurrent writers",
+      "text": "`tests/Feature/Contingent/Transfer/concurrency.php` now derives its database,\nstorage, queue and cache configuration from `TestResourceGuard`; it has no\nhardcoded `edufy_test`. The Integration wrapper starts that existing proof as\na subprocess and enforces a 60-second timeout.\n\nOn `edufy_p3_boundary_c_test`:\n\n- duplicate initiation workers/backends `32312` and `32313` both reached the\n  advisory-lock barrier; exactly one succeeded and one was rejected;\n- recipient acceptance workers/backends `32314` and `32315` both reached the\n  barrier; exactly one succeeded and one was rejected;\n- persisted result was one active B episode, one approved coordinator, one\n  still `pending_recipient`, and one\n  `contingent.school_enrollment.opened` outbox row;\n- donor A and independent C active episodes remained present.\n\nThe barrier PID set and worker-reported PostgreSQL PID set are asserted equal,\nso the test cannot pass through a serial fallback."
+    },
+    {
+      "id": "Commands-and-results",
+      "title": "Commands and results",
+      "text": "| Carrier | Result |\n|:--|:--|\n| `make test-env-create TEST_RUN_ID=p3_boundary_a` | exit 0 |\n| `TEST_RUN_ID=p3_boundary_a make test-preflight` | exit 0; `TEST_RESOURCE_OK edufy_p3_boundary_a_test` |\n| `TEST_RUN_ID=p3_boundary_a make test-artisan ARGS=\"migrate --force\"` | exit 0 |\n| boundary file, final current-code run on `p3_boundary_b` | exit 0; 3 tests, 35 assertions |\n| race file, final current-code run on `p3_boundary_b` | exit 0; 1 test, 12 assertions |\n| reverse order on fresh `p3_boundary_c`: race then boundary | both exit 0; 1/12 then 3/35 |\n| `--testsuite=Integration --list-tests` | exit 0; exactly four P3.2 test IDs, each listed once |\n| scoped Pint, PHP syntax and `git diff --check` | exit 0 |\n| destroy `p3_boundary_a`, `p3_boundary_b`, `p3_boundary_c` | each exit 0; owned database and storage absent afterward |"
+    },
+    {
+      "id": "Bounded-repair-and-remaining-P6-modes",
+      "title": "Bounded repair and remaining P6 modes",
+      "text": "The first delivery carrier reached the tenant SQL guard and was rejected\nbecause the test queried a JSON path directly on a school-scoped table. The\ntest now performs an ordinary scoped Eloquent read and filters the already\ndecoded payload in memory. The second occurrence in the Notification assert\nreceived the same repair. The exact boundary carrier was rerun green; no\nproduction tenancy exception or relay behavior changed.\n\nP3.2 does not claim transport crash coverage, worker kill during handler\nexecution, claim expiry timing, dead-letter exhaustion or operator replay.\nThose relay recovery and crash-window modes remain P6 scope. This item proves\ncommit visibility, rollback, actual consumer delivery, duplicate suppression\nand deterministic concurrent-writer outcomes."
+    }
+  ],
+  "applies_to": [
+    "P3"
+  ],
+  "provenance": {
+    "path": "findings/P3-boundary-evidence.md",
+    "sha256": "4cc5b22173947c3d6828e840788e1d60d05a4a36cda708ed8ca4cf3a1b3eede1"
+  }
+}

@@ -8,7 +8,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Platform\Contracts\TenantContext;
 use SchoolOrg\Domain\Models\School;
 use Social\Application\Posts\PromotePost;
-use Social\Contracts\PostPublicationStatus;
 use Social\Domain\Models\PostMeta;
 use Social\Infrastructure\Detectors\PromotedWithoutPendingDetector;
 use Social\Infrastructure\Drivers\FakeSocialDriver;
@@ -35,7 +34,7 @@ describe('CommunicationsInvariants inv 36', function (): void {
         expect(communicationsRunDetector(fn () => app(PromotedWithoutPendingDetector::class)->postMetaIds()))->toBe([(string) $meta->id]);
     });
 
-    it('creates promoted copies in pending state only', function (): void {
+    it('does not create a public post before human confirmation', function (): void {
         require_once base_path('tests/Feature/Social/support.php');
         socialUseFakeDriver();
         $school = School::factory()->create();
@@ -48,7 +47,10 @@ describe('CommunicationsInvariants inv 36', function (): void {
                 schoolId: $school->id,
                 body: 'public copy',
             );
-            expect(app(FakeSocialDriver::class)->posts[$meta->sockit_post_ref]['status'])->toBe(PostPublicationStatus::Pending->value);
+            expect($meta->sockit_post_ref)->toBeNull()
+                ->and($meta->confirmed_at)->toBeNull()
+                ->and(app(FakeSocialDriver::class)->publishCallCount)->toBe(0)
+                ->and(app(FakeSocialDriver::class)->posts)->toBe([]);
         });
     });
 });

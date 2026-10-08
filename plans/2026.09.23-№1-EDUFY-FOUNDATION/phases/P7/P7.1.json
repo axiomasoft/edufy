@@ -1,0 +1,200 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P7.1",
+  "title": "Обязательные CI gates",
+  "status": "todo",
+  "summary": "Сделать PR/main CI достоверным блокирующим свидетельством для\nпринятых критичных сценариев, контрактов и quality checks.",
+  "why": "Сейчас `.github/workflows/tests.yml` запускает общий `php artisan test`,\nно PHPStan, Deptrac и Pint имеют `continue-on-error: true`. Статус не доказывает\nполноту discovery/selector и не содержит результатов P4–P6.",
+  "scope": {
+    "include": [
+      "Один manifest обязательных selectors из P3/P4/P5/P6;\nпроверка каждого на непустой discovery, дубли, warnings/skips/risky и точный\nexit; блокирующие Pint/PHPStan/Deptrac по принятой политике; явные PR, main\nи nightly наборы, dependency/evidence report, бюджеты cold/warm."
+    ],
+    "exclude": [
+      "Объявлять GREEN по одному changed-files/TIA; молча\nпереписывать принятые coverage-пороги; автоматически гасить старый долг\nшироким baseline; делать flaky зелёным ретраем; image/upgrade gate P7.2–P7.3."
+    ]
+  },
+  "depends_on": [
+    "P0.3",
+    "P3.3",
+    "P4.3",
+    "P5.5",
+    "P6.4",
+    "P6.2",
+    "P1.3"
+  ],
+  "decisions": [
+    "D6"
+  ],
+  "skills": [],
+  "reads": [
+    {
+      "path": "@plan/knowledge/findings-P6-business-faults.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/findings-P6-recovery-readiness.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": ".github/workflows/tests.yml",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "scripts/test-module.php",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "docs/03_Dev/Test_Strategy.md",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/phases/P1/P1.3.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    }
+  ],
+  "task_files": [
+    {
+      "path": ".github/workflows/tests.yml",
+      "change": "any"
+    },
+    {
+      "path": "scripts/test-module.php",
+      "change": "any"
+    },
+    {
+      "path": "scripts/ci-required-tests.php",
+      "change": "any"
+    },
+    {
+      "path": "docs/03_Dev/Test_Strategy.md",
+      "change": "any"
+    },
+    {
+      "path": "@plan/knowledge/findings-P7-ci-gates.json",
+      "change": "any"
+    }
+  ],
+  "rules": [
+    "Reuse the P3/P4 selector and P2.1 resource guard;\ndo not maintain a second path glob. Generate an explicit CI manifest with\nmodule, test ID, consumer reason and originating SC-ID/fault contract.\nCritical fixed selectors must include the P6.2 carriers\n`tests/Integration/Contingent/TransferRecoveryTest.php`,\n`tests/Integration/Billing/WebhookRecoveryTest.php`,\n`tests/Integration/AiCore/TaskRecoveryTest.php`,\n`tests/Integration/Social/ConsentReviewRecoveryTest.php`,\n`tests/Integration/AiCore/ConsentExclusionRecoveryTest.php`,\n`tests/Integration/Journal/AcademicArchiveRecoveryTest.php`, and exact test IDs\nfrom P6.2 canonical/payout reuse/residual evidence in\n`tests/Feature/Identity/CanonicalAccountConcurrencyTest.php` and\n`tests/Feature/Marketplace/AuthorPayoutConcurrencyTest.php`. Bind each checkpoint\nto its expected test ID and business assertion; a Platform-only or empty\nselector cannot satisfy D6. Missing consent/review/archive/canonical/payout\nevidence keeps this gate RED. PR\nruns the affected module plus reverse consumers and all critical fixed\nselectors; shared schema, auth, Platform, event contract or unknown impact\nexpands to the full relevant suite. Main/nightly runs the complete discovered\nsuite. Every required selector must discover at least one expected test;\nmissing, duplicate, skipped, risky, warning or failed tests return nonzero.\nCI invokes the same guarded command as local testing and propagates its\nstatus. PHPStan/Deptrac/Pint become blocking after verified baseline repair;\ntargeted suppressions need owner, reason and removal condition. If baseline\nstill fails, keep gate RED and record exact debt; do not set\n`continue-on-error`. Coverage rules follow the explicit P1.3 revision, with\nbehavioral evidence and any accepted numeric floor represented by a real\nCI check. Report runtime environment, revisions, test IDs, skips, exits and\ncold/warm timing. Private-package refs must fail if unavailable."
+  ],
+  "guidance": "A PR touching Contingent transfer contract selects\nContingent, Notifications consumer and the P3.2/P6 transfer fault IDs; a\nnew unknown module or a removed required test makes manifest generation\nnonzero. A changed migration broadens selection beyond the touched module.\nUse a fixture manifest and stub runner for selector negative tests, not a\ndeliberately broken shared CI workflow.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "make test-env-create TEST_RUN_ID=p7_ci_a",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "TEST_RUN_ID=p7_ci_a make test ARGS=\"tests/Unit/Testing/CiRequiredTestsTest.php\"",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "TEST_RUN_ID=p7_ci_a make test-module MODULE=Contingent INCLUDE_CONSUMERS=1",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "TEST_RUN_ID=p7_ci_a make test",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V5",
+      "cmd": "make test-env-destroy TEST_RUN_ID=p7_ci_a",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V6",
+      "cmd": "git diff --check -- .github/workflows/tests.yml docker/Makefile scripts/ci-required-tests.php docs/03_Dev/Test_Strategy.md",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "Blocking workflow, one tested selector implementation,\nupdated policy and `findings/P7-ci-gates.md` with manifest/test IDs, command,\nrunner, cold/warm time, exit/skips, commit, accepted gaps and exact P7.2 inputs."
+  ],
+  "route": {
+    "class": "frontier",
+    "effort": "high"
+  },
+  "review": {
+    "mode": "self"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "none",
+    "status": "not_needed"
+  },
+  "updated_at": "1970-01-01T00:00:00Z",
+  "sections": [
+    {
+      "id": "Intent",
+      "title": "Intent",
+      "text": "Сделать PR/main CI достоверным блокирующим свидетельством для\nпринятых критичных сценариев, контрактов и quality checks."
+    },
+    {
+      "id": "Why",
+      "title": "Why",
+      "text": "Сейчас `.github/workflows/tests.yml` запускает общий `php artisan test`,\nно PHPStan, Deptrac и Pint имеют `continue-on-error: true`. Статус не доказывает\nполноту discovery/selector и не содержит результатов P4–P6."
+    },
+    {
+      "id": "Scope-Included",
+      "title": "Scope Included",
+      "text": "Один manifest обязательных selectors из P3/P4/P5/P6;\nпроверка каждого на непустой discovery, дубли, warnings/skips/risky и точный\nexit; блокирующие Pint/PHPStan/Deptrac по принятой политике; явные PR, main\nи nightly наборы, dependency/evidence report, бюджеты cold/warm."
+    },
+    {
+      "id": "Scope-Excluded",
+      "title": "Scope Excluded",
+      "text": "Объявлять GREEN по одному changed-files/TIA; молча\nпереписывать принятые coverage-пороги; автоматически гасить старый долг\nшироким baseline; делать flaky зелёным ретраем; image/upgrade gate P7.2–P7.3."
+    },
+    {
+      "id": "Inputs",
+      "title": "Inputs",
+      "text": "@plan/knowledge/findings-P0-triage.json\n(producer P0.3); @plan/knowledge/findings-P3-module-runner.json\n(producer P3.3); @plan/knowledge/findings-P4-module-discovery.json\n(producer P4.3); @plan/knowledge/findings-P5-coverage-reconciliation.json\n(producer P5.5); plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P6-recovery-readiness.md\n(producer P6.4); `findings/P6-business-faults.md` (producer: P6.2);\ndocs/03_Dev/design/processes/SCENARIO_CATALOG.md\n(producer P5.5); @plan/knowledge/foundation.json §7/§11."
+    },
+    {
+      "id": "Files",
+      "title": "Files",
+      "text": "`.github/workflows/tests.yml`; `docker/Makefile`;\n`scripts/test-module.php` (P3.3 output); `scripts/ci-required-tests.php` (new);\n`tests/Unit/Testing/CiRequiredTestsTest.php` (new);\n`docs/03_Dev/Test_Strategy.md`;\n`plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P7-ci-gates.md` (new)."
+    },
+    {
+      "id": "Required-Reads",
+      "title": "Required Reads",
+      "text": "1) @plan/knowledge/findings-P0-triage.json; 2) @plan/knowledge/findings-P3-module-runner.json;\n3) @plan/knowledge/findings-P4-module-discovery.json; 4) @plan/knowledge/findings-P5-coverage-reconciliation.json\nand SCENARIO_CATALOG.md; 5) `findings/P6-recovery-readiness.md` + `findings/P6-business-faults.md` (producer: P6.2);\n6) `.github/workflows/tests.yml` and `phpunit.xml`;\n7) `scripts/test-module.php` and `docker/Makefile`;\n8) `docs/03_Dev/Test_Strategy.md` + `@plan/phases/P1/P1.3.json` (producer: P1.3)."
+    },
+    {
+      "id": "Implementation-Rules",
+      "title": "Implementation Rules",
+      "text": "Reuse the P3/P4 selector and P2.1 resource guard;\ndo not maintain a second path glob. Generate an explicit CI manifest with\nmodule, test ID, consumer reason and originating SC-ID/fault contract.\nCritical fixed selectors must include the P6.2 carriers\n`tests/Integration/Contingent/TransferRecoveryTest.php`,\n`tests/Integration/Billing/WebhookRecoveryTest.php`,\n`tests/Integration/AiCore/TaskRecoveryTest.php`,\n`tests/Integration/Social/ConsentReviewRecoveryTest.php`,\n`tests/Integration/AiCore/ConsentExclusionRecoveryTest.php`,\n`tests/Integration/Journal/AcademicArchiveRecoveryTest.php`, and exact test IDs\nfrom P6.2 canonical/payout reuse/residual evidence in\n`tests/Feature/Identity/CanonicalAccountConcurrencyTest.php` and\n`tests/Feature/Marketplace/AuthorPayoutConcurrencyTest.php`. Bind each checkpoint\nto its expected test ID and business assertion; a Platform-only or empty\nselector cannot satisfy D6. Missing consent/review/archive/canonical/payout\nevidence keeps this gate RED. PR\nruns the affected module plus reverse consumers and all critical fixed\nselectors; shared schema, auth, Platform, event contract or unknown impact\nexpands to the full relevant suite. Main/nightly runs the complete discovered\nsuite. Every required selector must discover at least one expected test;\nmissing, duplicate, skipped, risky, warning or failed tests return nonzero.\nCI invokes the same guarded command as local testing and propagates its\nstatus. PHPStan/Deptrac/Pint become blocking after verified baseline repair;\ntargeted suppressions need owner, reason and removal condition. If baseline\nstill fails, keep gate RED and record exact debt; do not set\n`continue-on-error`. Coverage rules follow the explicit P1.3 revision, with\nbehavioral evidence and any accepted numeric floor represented by a real\nCI check. Report runtime environment, revisions, test IDs, skips, exits and\ncold/warm timing. Private-package refs must fail if unavailable."
+    },
+    {
+      "id": "Code-Guidance",
+      "title": "Code Guidance",
+      "text": "A PR touching Contingent transfer contract selects\nContingent, Notifications consumer and the P3.2/P6 transfer fault IDs; a\nnew unknown module or a removed required test makes manifest generation\nnonzero. A changed migration broadens selection beyond the touched module.\nUse a fixture manifest and stub runner for selector negative tests, not a\ndeliberately broken shared CI workflow."
+    },
+    {
+      "id": "Validation",
+      "title": "Validation",
+      "text": "After P2.1 preflight, `make test-env-create TEST_RUN_ID=p7_ci_a`\n— exit 0; `TEST_RUN_ID=p7_ci_a make test ARGS=\"tests/Unit/Testing/CiRequiredTestsTest.php\"`\n— exit 0 for missing/empty/duplicate/failing-child/unknown-impact cases,\nincluding omitted D6 consent/archive selector or missing residual checkpoint;\n`TEST_RUN_ID=p7_ci_a make test-module MODULE=Contingent INCLUDE_CONSUMERS=1`\n— exit 0 with expected P3/P4/P6 IDs exactly once;\nexecute the generated critical fixed manifest with exact P6.2 checkpoint IDs\n(including consent/review, archive, canonical and payout) — exit 0, skips 0,\nwith discovery and assertion evidence, not just path presence;\n`TEST_RUN_ID=p7_ci_a make test` — exit 0 on the full suite; run the exact\nP1.3 accepted PHPStan, Deptrac, Pint and coverage commands from\n`docs/03_Dev/Test_Strategy.md` — each exit 0; a CI dry run or PR against\nthe workflow proves required jobs are blocking and records URLs/commit;\n`make test-env-destroy TEST_RUN_ID=p7_ci_a` — exit 0;\n`git diff --check -- .github/workflows/tests.yml docker/Makefile scripts/ci-required-tests.php docs/03_Dev/Test_Strategy.md`\n— exit 0. If runner or isolation is unavailable, record unverified/RED;\nstatic YAML inspection alone does not pass the CI gate."
+    },
+    {
+      "id": "Deliverables",
+      "title": "Deliverables",
+      "text": "Blocking workflow, one tested selector implementation,\nupdated policy and `findings/P7-ci-gates.md` with manifest/test IDs, command,\nrunner, cold/warm time, exit/skips, commit, accepted gaps and exact P7.2 inputs."
+    }
+  ]
+}

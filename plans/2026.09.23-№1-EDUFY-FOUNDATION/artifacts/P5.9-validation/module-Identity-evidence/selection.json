@@ -1,0 +1,2012 @@
+{
+    "module": "Identity",
+    "include_consumers": true,
+    "paths": [
+        {
+            "path": "Modules/Clubs/tests/Invariants/Inv01HumanMarkedTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Identity"
+            ]
+        },
+        {
+            "path": "Modules/Clubs/tests/Invariants/Inv07TenancyClubsTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Identity"
+            ]
+        },
+        {
+            "path": "Modules/Clubs/tests/Invariants/Inv09CloseOpenTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Identity"
+            ]
+        },
+        {
+            "path": "Modules/Clubs/tests/Invariants/Inv85MembershipCloseOpenTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Identity"
+            ]
+        },
+        {
+            "path": "Modules/Clubs/tests/Invariants/Inv86ParentGateTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Identity"
+            ]
+        },
+        {
+            "path": "Modules/Clubs/tests/Invariants/Inv87LeadershipFromVettedMembershipTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Identity"
+            ]
+        },
+        {
+            "path": "Modules/Clubs/tests/Invariants/Inv88IdempotentMaterializationTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Identity"
+            ]
+        },
+        {
+            "path": "Modules/Clubs/tests/Invariants/Inv89SocialPerimeterTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Identity"
+            ]
+        },
+        {
+            "path": "Modules/Clubs/tests/Invariants/Inv90NamingAndMappingTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Identity"
+            ]
+        },
+        {
+            "path": "Modules/Contingent/tests/Feature/Enrollment/ActivateEnrollmentTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "Modules/Contingent/tests/Invariants/Inv09CloseOpenTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "Modules/Contingent/tests/Invariants/Inv74MultiSchoolTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "Modules/Contingent/tests/Invariants/Inv75ActiveClassEnrollmentTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "Modules/Contingent/tests/Invariants/Inv91GrainConsistencyTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "Modules/Contingent/tests/Invariants/Inv92ActiveSchoolEpisodeTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "Modules/Contingent/tests/Invariants/Inv93AcademicLeaveStructureTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "Modules/Contingent/tests/Invariants/Inv95SingleWritePathTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "Modules/Contingent/tests/Invariants/Inv96ContinuityIsDerivedTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Arch/AgentRegistryCoverageTest.php",
+            "reasons": [
+                "cross-cutting architecture ownership: agent registry"
+            ]
+        },
+        {
+            "path": "tests/Arch/AiCoreBiometricBoundaryTest.php",
+            "reasons": [
+                "cross-cutting architecture ownership: biometric boundary"
+            ]
+        },
+        {
+            "path": "tests/Arch/AiCoreForeignModelsTest.php",
+            "reasons": [
+                "cross-cutting architecture ownership: foreign models"
+            ]
+        },
+        {
+            "path": "tests/Arch/AiCoreLlmBoundaryTest.php",
+            "reasons": [
+                "cross-cutting architecture ownership: LLM boundary"
+            ]
+        },
+        {
+            "path": "tests/Arch/AiCoreNoGenerativeVideoTest.php",
+            "reasons": [
+                "cross-cutting architecture ownership: video boundary"
+            ]
+        },
+        {
+            "path": "tests/Arch/AiCoreVoiceBoundaryTest.php",
+            "reasons": [
+                "cross-cutting architecture ownership: voice boundary"
+            ]
+        },
+        {
+            "path": "tests/Arch/BillingAiContentContractsSurfaceTest.php",
+            "reasons": [
+                "cross-cutting architecture ownership: AI content billing surface"
+            ]
+        },
+        {
+            "path": "tests/Arch/BillingAiCoreBoundaryTest.php",
+            "reasons": [
+                "cross-cutting architecture ownership: AI billing boundary"
+            ]
+        },
+        {
+            "path": "tests/Arch/BillingPerimeterTest.php",
+            "reasons": [
+                "cross-cutting architecture ownership: billing perimeter"
+            ]
+        },
+        {
+            "path": "tests/Arch/CanonicalAccountGuardTest.php",
+            "reasons": [
+                "cross-cutting architecture ownership: canonical user reference guards"
+            ]
+        },
+        {
+            "path": "tests/Arch/ClubJournalContractsTest.php",
+            "reasons": [
+                "cross-cutting architecture ownership: Journal contract"
+            ]
+        },
+        {
+            "path": "tests/Arch/ClubMembershipContractsTest.php",
+            "reasons": [
+                "cross-cutting architecture ownership: membership contract"
+            ]
+        },
+        {
+            "path": "tests/Arch/ClubVettingContractsTest.php",
+            "reasons": [
+                "cross-cutting architecture ownership: vetting contract"
+            ]
+        },
+        {
+            "path": "tests/Arch/CompletedTransferDetectorQueryTest.php",
+            "reasons": [
+                "cross-cutting architecture ownership: completed transfer detector"
+            ]
+        },
+        {
+            "path": "tests/Arch/ConsentAppendOnlyTest.php",
+            "reasons": [
+                "cross-cutting architecture ownership: append-only consent"
+            ]
+        },
+        {
+            "path": "tests/Arch/ContentStudioProviderBoundaryTest.php",
+            "reasons": [
+                "cross-cutting architecture ownership: provider boundary"
+            ]
+        },
+        {
+            "path": "tests/Arch/IdentityParentConsentOwnershipTest.php",
+            "reasons": [
+                "cross-cutting architecture ownership: parent consent"
+            ]
+        },
+        {
+            "path": "tests/Arch/Inv95CoordinatorIsNotMembershipTest.php",
+            "reasons": [
+                "cross-cutting architecture ownership: coordinator boundary"
+            ]
+        },
+        {
+            "path": "tests/Arch/LedgerWritePathTest.php",
+            "reasons": [
+                "cross-cutting architecture ownership: ledger write path"
+            ]
+        },
+        {
+            "path": "tests/Architecture/MarketplaceBiometricBoundaryTest.php",
+            "reasons": [
+                "cross-cutting architecture ownership: marketplace biometric boundary"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Acceptance/InteractiveEndToEndTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Compliance/CrossBorderGateTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Compliance/LocalizationOrderTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Crisis/CrisisContourTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/HomeworkCheck/HomeworkCheckE2eTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Interactive/ConsentCeilingTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Interactive/CrisisForkOrderTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Interactive/CrisisReadAuditTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Interactive/MediaLadderTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Interactive/OutputSafetyFilterTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Interactive/ProviderIdentificationRejectionTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Interactive/SchemaTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Interactive/SessionBillingTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Interactive/SessionLifecycleTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Interactive/SettingsSeedTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Interactive/SocraticGateTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Invariants/Inv01_05_AiCannotWriteMarksTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Invariants/Inv20_AtomicHomeworkMarkTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Invariants/Inv39_CrisisFailOpenTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Invariants/Inv40_SingleActiveRunTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Invariants/Inv41_42_ConsumeAndAtomicityTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Invariants/Inv43_SweepNoTtlTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Invariants/Inv44_SubjectWithdrawalTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Invariants/Inv45_EntitlementOnPublishTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Invariants/Inv46_48_CreditGateContractTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Invariants/Inv60Test.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Invariants/Inv68Test.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Invariants/Inv69Test.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Invariants/Inv70Test.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Invariants/Inv71Test.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Invariants/Inv72Test.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Invariants/Inv73Test.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Invariants/Inv77_78_PayingContextAndAggregateTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Invariants/Inv80_PerimeterTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Invariants/LifecycleRegistryCoverageTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Invariants/SlotEquivalenceTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/KnowledgeMapMaterialBindingTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Lifecycle/AgentRunnerLifecycleTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Lifecycle/AiTaskFsmTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Lifecycle/AiTaskOutboxTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Lifecycle/AiTaskWriteGuardTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Lifecycle/SweepStaleRunsTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/PersonalData/AiPersonalDataLifecycleTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Reconciliation/CreditBijectionTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Reconciliation/CreditSpendReportTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Registry/AgentRegistryTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Schema/AiCoreSchemaTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Voice/DictationFlowTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Voice/DisclosureCadenceTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Analytics/ParentDigestTest.php",
+            "reasons": [
+                "registry reverse depends_on: Analytics -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Analytics/SchoolAnalyticsIncrementalTest.php",
+            "reasons": [
+                "registry reverse depends_on: Analytics -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Analytics/SourceContractsTest.php",
+            "reasons": [
+                "registry reverse depends_on: Analytics -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Billing/Gate/CreditGateTest.php",
+            "reasons": [
+                "registry reverse depends_on: Billing -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Billing/Grants/GrantsTest.php",
+            "reasons": [
+                "registry reverse depends_on: Billing -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Billing/Invariants/EquationCWaiverTest.php",
+            "reasons": [
+                "registry reverse depends_on: Billing -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Billing/Invariants/Inv02_AppendOnlyChainTest.php",
+            "reasons": [
+                "registry reverse depends_on: Billing -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Billing/Invariants/Inv06_46_SingleConsumePerRunTest.php",
+            "reasons": [
+                "registry reverse depends_on: Billing -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Billing/Invariants/Inv41_ConsumeInCompletionTransactionTest.php",
+            "reasons": [
+                "registry reverse depends_on: Billing -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Billing/Invariants/Inv45_EntitlementRecheckPortTest.php",
+            "reasons": [
+                "registry reverse depends_on: Billing -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Billing/Invariants/Inv47_GrantBurnsFirstTest.php",
+            "reasons": [
+                "registry reverse depends_on: Billing -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Billing/Invariants/Inv48_BalanceGateTest.php",
+            "reasons": [
+                "registry reverse depends_on: Billing -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Billing/Invariants/Inv49_ResetIdempotencyTest.php",
+            "reasons": [
+                "registry reverse depends_on: Billing -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Billing/Invariants/Inv50_NoAutoOverageTest.php",
+            "reasons": [
+                "registry reverse depends_on: Billing -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Billing/Invariants/Inv51_PostpaidRulesTest.php",
+            "reasons": [
+                "registry reverse depends_on: Billing -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Billing/Invariants/Inv52_ManualEntryAuthorityTest.php",
+            "reasons": [
+                "registry reverse depends_on: Billing -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Billing/Invariants/Inv53_OneWayRepairTest.php",
+            "reasons": [
+                "registry reverse depends_on: Billing -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Billing/Invariants/Inv78_PayingContextTest.php",
+            "reasons": [
+                "registry reverse depends_on: Billing -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Billing/Invariants/LifecycleRegistryCoverageTest.php",
+            "reasons": [
+                "registry reverse depends_on: Billing -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Billing/Invariants/RefundEntryRuleTest.php",
+            "reasons": [
+                "registry reverse depends_on: Billing -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Billing/Invariants/WebhookIdempotencyTest.php",
+            "reasons": [
+                "registry reverse depends_on: Billing -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Billing/Ledger/LedgerAppendTest.php",
+            "reasons": [
+                "registry reverse depends_on: Billing -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Billing/Ledger/LedgerCheckpointTest.php",
+            "reasons": [
+                "registry reverse depends_on: Billing -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Billing/Ledger/LedgerConsumeAtomicityTest.php",
+            "reasons": [
+                "registry reverse depends_on: Billing -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Billing/Ledger/LedgerSeqBackfillTest.php",
+            "reasons": [
+                "registry reverse depends_on: Billing -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Billing/Payments/PaymentsTest.php",
+            "reasons": [
+                "registry reverse depends_on: Billing -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Billing/Reconciliation/BurnRateAlertsTest.php",
+            "reasons": [
+                "registry reverse depends_on: Billing -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Billing/Reconciliation/ChainReconciliationTest.php",
+            "reasons": [
+                "registry reverse depends_on: Billing -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Billing/Schema/BillingSchemaTest.php",
+            "reasons": [
+                "registry reverse depends_on: Billing -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Billing/Webhooks/WebhooksTest.php",
+            "reasons": [
+                "registry reverse depends_on: Billing -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Attendance/ClubAttendancePolicyTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Invariants/ClubDetectorsTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Invariants/JournalPerimeterContractTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Invariants/LeadershipResolverContractTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Invariants/MembershipWritePathContractTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Invariants/ModerationPerimeterContractTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Materialization/CalendarFilterTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Materialization/MaterializeClubSessionsJobTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Materialization/SessionUpsertTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Membership/ClubMembershipProcessTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Membership/TransferClosureConsumerTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Overlap/LessonOverlapCheckTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Schedule/TemporalScheduleTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Schema/ClubsSchemaTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Schema/ClubsTenancyIsolationTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Sessions/CreateAdHocSessionTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Sessions/HoldCancelSessionTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Vetting/ClubVettingProcessTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/ContentStudio/AgeClassificationTest.php",
+            "reasons": [
+                "registry reverse depends_on: ContentStudio -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/ContentStudio/ContentDemoCourseTest.php",
+            "reasons": [
+                "registry reverse depends_on: ContentStudio -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/ContentStudio/ContentLifecycleTest.php",
+            "reasons": [
+                "registry reverse depends_on: ContentStudio -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/ContentStudio/ContentPipelineTest.php",
+            "reasons": [
+                "registry reverse depends_on: ContentStudio -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/ContentStudio/ContentSchemaTest.php",
+            "reasons": [
+                "registry reverse depends_on: ContentStudio -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/ContentStudio/CrossBorderGateTest.php",
+            "reasons": [
+                "registry reverse depends_on: ContentStudio -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/ContentStudio/GenerationRetryTest.php",
+            "reasons": [
+                "registry reverse depends_on: ContentStudio -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/ContentStudio/KbDemoCorpusTest.php",
+            "reasons": [
+                "registry reverse depends_on: ContentStudio -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/ContentStudio/KbLegalGateTest.php",
+            "reasons": [
+                "registry reverse depends_on: ContentStudio -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/ContentStudio/KbLegalWorkflowTest.php",
+            "reasons": [
+                "registry reverse depends_on: ContentStudio -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/ContentStudio/KbLifecycleTest.php",
+            "reasons": [
+                "registry reverse depends_on: ContentStudio -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/ContentStudio/KbOverrideGateTest.php",
+            "reasons": [
+                "registry reverse depends_on: ContentStudio -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/ContentStudio/KbPublicationTest.php",
+            "reasons": [
+                "registry reverse depends_on: ContentStudio -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/ContentStudio/KbResolverCacheTest.php",
+            "reasons": [
+                "registry reverse depends_on: ContentStudio -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/ContentStudio/KbResolverIsolationTest.php",
+            "reasons": [
+                "registry reverse depends_on: ContentStudio -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/ContentStudio/KbResolverTest.php",
+            "reasons": [
+                "registry reverse depends_on: ContentStudio -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/ContentStudio/KbSchemaTest.php",
+            "reasons": [
+                "registry reverse depends_on: ContentStudio -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/ContentStudio/ModulePublicationTest.php",
+            "reasons": [
+                "registry reverse depends_on: ContentStudio -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/ContentStudio/PretrainingGateTest.php",
+            "reasons": [
+                "registry reverse depends_on: ContentStudio -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/ContentStudio/ProductionCreditsTest.php",
+            "reasons": [
+                "registry reverse depends_on: ContentStudio -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/ContentStudio/ProductionManifestTest.php",
+            "reasons": [
+                "registry reverse depends_on: ContentStudio -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/ContentStudio/ProviderRegistryTest.php",
+            "reasons": [
+                "registry reverse depends_on: ContentStudio -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/ContentStudio/PublicationGatesTest.php",
+            "reasons": [
+                "registry reverse depends_on: ContentStudio -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/ContentStudio/TemplateRotationTest.php",
+            "reasons": [
+                "registry reverse depends_on: ContentStudio -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Contingent/ContingentSchemaTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Contingent/EnrollmentOrderContractTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Contingent/Foundation/ContingentFoundationTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Contingent/Invariants/Inv07TenancyAllowlistTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Contingent/Invariants/Inv94FutureOnlyTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Contingent/Invariants/TransitionDetectorsTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Contingent/Invariants/WritePathContractTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Contingent/Relocation/RelocationTransferTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Contingent/TenantIsolationTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Contingent/Transfer/TransferMatrixTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Contingent/Transfer/TransferProcessTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Contingent/Transfer/TransferSchemaTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Contingent/Transitions/ClassTransferTransitionTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Contingent/Transitions/EducationFormTransitionTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Contingent/Transitions/ExpulsionTransitionTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Contingent/Transitions/LeaveFormRegressionTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Contingent/Transitions/LeaveTransitionTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Contingent/Transitions/PromotionRegressionTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Contingent/Transitions/PromotionTransitionTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Contingent/Vetting/VettingProcessTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Crisis/CrisisDetectionParserTest.php",
+            "reasons": [
+                "cross-cutting process ownership: crisis contour"
+            ]
+        },
+        {
+            "path": "tests/Feature/Crisis/CrisisForkTest.php",
+            "reasons": [
+                "cross-cutting process ownership: crisis contour"
+            ]
+        },
+        {
+            "path": "tests/Feature/Crisis/CrisisIndependenceTest.php",
+            "reasons": [
+                "cross-cutting process ownership: crisis contour"
+            ]
+        },
+        {
+            "path": "tests/Feature/Crisis/CrisisReadAuditTest.php",
+            "reasons": [
+                "cross-cutting process ownership: crisis contour"
+            ]
+        },
+        {
+            "path": "tests/Feature/Files/ClubVettingAttachmentsTest.php",
+            "reasons": [
+                "registry reverse depends_on: Files -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Files/FilesTest.php",
+            "reasons": [
+                "registry reverse depends_on: Files -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Files/Invariants/FilesDetectorsTest.php",
+            "reasons": [
+                "registry reverse depends_on: Files -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Government/AggregateSuppressionTest.php",
+            "reasons": [
+                "registry reverse depends_on: Government -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Government/ContingentSnapshotTest.php",
+            "reasons": [
+                "registry reverse depends_on: Government -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Government/GovernmentAcceptanceTest.php",
+            "reasons": [
+                "registry reverse depends_on: Government -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Government/GovernmentSchemaTest.php",
+            "reasons": [
+                "registry reverse depends_on: Government -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Government/Invariants/Inv80PerimeterTest.php",
+            "reasons": [
+                "registry reverse depends_on: Government -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Government/Invariants/Inv81RoleCatalogTest.php",
+            "reasons": [
+                "registry reverse depends_on: Government -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Government/Invariants/Inv82NoPiiTest.php",
+            "reasons": [
+                "registry reverse depends_on: Government -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Government/Invariants/Inv83JurisdictionHistoryTest.php",
+            "reasons": [
+                "registry reverse depends_on: Government -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Government/Invariants/Inv84JurisdictionFilterTest.php",
+            "reasons": [
+                "registry reverse depends_on: Government -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Government/MinistryAccessTest.php",
+            "reasons": [
+                "registry reverse depends_on: Government -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Government/MinistryDashboardTest.php",
+            "reasons": [
+                "registry reverse depends_on: Government -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Government/MinistryVettingTest.php",
+            "reasons": [
+                "registry reverse depends_on: Government -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Government/RegionResolutionLevelTest.php",
+            "reasons": [
+                "registry reverse depends_on: Government -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Government/SchoolJurisdictionTest.php",
+            "reasons": [
+                "registry reverse depends_on: Government -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Identity/CanonicalAccountTest.php",
+            "reasons": [
+                "module owner: Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Identity/ParentConsentOwnershipTest.php",
+            "reasons": [
+                "module owner: Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Identity/SchoolContextTest.php",
+            "reasons": [
+                "module owner: Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Identity/UserSchemaTest.php",
+            "reasons": [
+                "module owner: Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Invariants/ContentEngine/Inv436fz_AgeManifestGateTest.php",
+            "reasons": [
+                "cross-cutting invariant ownership: content engine"
+            ]
+        },
+        {
+            "path": "tests/Feature/Invariants/ContentEngine/Inv45_EntitlementOnPublishTest.php",
+            "reasons": [
+                "cross-cutting invariant ownership: content engine"
+            ]
+        },
+        {
+            "path": "tests/Feature/Invariants/ContentEngine/Inv63_VidJobsRequireAiTaskTest.php",
+            "reasons": [
+                "cross-cutting invariant ownership: content engine"
+            ]
+        },
+        {
+            "path": "tests/Feature/Invariants/ContentEngine/Inv64_QaBeforePublishTest.php",
+            "reasons": [
+                "cross-cutting invariant ownership: content engine"
+            ]
+        },
+        {
+            "path": "tests/Feature/Invariants/ContentEngine/Inv65_StyleProfileOnDispatchTest.php",
+            "reasons": [
+                "cross-cutting invariant ownership: content engine"
+            ]
+        },
+        {
+            "path": "tests/Feature/Invariants/ContentEngine/Inv66_ModuleFsmTopologyTest.php",
+            "reasons": [
+                "cross-cutting invariant ownership: content engine"
+            ]
+        },
+        {
+            "path": "tests/Feature/Invariants/ContentEngine/Inv67_LegalPublicationGateTest.php",
+            "reasons": [
+                "cross-cutting invariant ownership: content engine"
+            ]
+        },
+        {
+            "path": "tests/Feature/Invariants/ContentEngine/LifecycleRegistryCoverageTest.php",
+            "reasons": [
+                "cross-cutting invariant ownership: content engine"
+            ]
+        },
+        {
+            "path": "tests/Feature/Invariants/ContentEngineIsolationTest.php",
+            "reasons": [
+                "cross-cutting invariant ownership: content engine isolation"
+            ]
+        },
+        {
+            "path": "tests/Feature/Invariants/KnowledgeBase/Inv07_ResolverTenancyBoundaryTest.php",
+            "reasons": [
+                "cross-cutting invariant ownership: knowledge base"
+            ]
+        },
+        {
+            "path": "tests/Feature/Invariants/KnowledgeBase/Inv59_LegalPublicationGateTest.php",
+            "reasons": [
+                "cross-cutting invariant ownership: knowledge base"
+            ]
+        },
+        {
+            "path": "tests/Feature/Invariants/KnowledgeBase/Inv60_OutOfWaveScopeTest.php",
+            "reasons": [
+                "cross-cutting invariant ownership: knowledge base"
+            ]
+        },
+        {
+            "path": "tests/Feature/Invariants/KnowledgeBase/Inv61_ModerationBeforePublishTest.php",
+            "reasons": [
+                "cross-cutting invariant ownership: knowledge base"
+            ]
+        },
+        {
+            "path": "tests/Feature/Invariants/KnowledgeBase/Inv62_ClassOverrideSameGatesTest.php",
+            "reasons": [
+                "cross-cutting invariant ownership: knowledge base"
+            ]
+        },
+        {
+            "path": "tests/Feature/Invariants/KnowledgeBase/Inv77_KnowledgeAggregateOnlyTest.php",
+            "reasons": [
+                "cross-cutting invariant ownership: knowledge base"
+            ]
+        },
+        {
+            "path": "tests/Feature/Invariants/KnowledgeBase/LifecycleRegistryCoverageTest.php",
+            "reasons": [
+                "cross-cutting invariant ownership: knowledge base"
+            ]
+        },
+        {
+            "path": "tests/Feature/Invariants/KnowledgeBasePerimeterTest.php",
+            "reasons": [
+                "cross-cutting invariant ownership: knowledge base perimeter"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/Attendance/AttendanceTest.php",
+            "reasons": [
+                "registry reverse depends_on: Journal -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/Attestation/AttestationTest.php",
+            "reasons": [
+                "registry reverse depends_on: Journal -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/Homework/HomeworkWorkflowTest.php",
+            "reasons": [
+                "registry reverse depends_on: Journal -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/Homework/SubmissionBoundaryTest.php",
+            "reasons": [
+                "registry reverse depends_on: Journal -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/Invariants/JournalDetectorsTest.php",
+            "reasons": [
+                "registry reverse depends_on: Journal -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/Invariants/WriteFacadeContractTest.php",
+            "reasons": [
+                "registry reverse depends_on: Journal -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/Marks/JournalWorkflowTest.php",
+            "reasons": [
+                "registry reverse depends_on: Journal -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/Read/StudentLessonReaderTest.php",
+            "reasons": [
+                "registry reverse depends_on: Journal -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/Schema/JournalSchemaTest.php",
+            "reasons": [
+                "registry reverse depends_on: Journal -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/Schema/MarkCorrectionConstraintsTest.php",
+            "reasons": [
+                "registry reverse depends_on: Journal -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/TermMark/ActiveTeachingsQueryTest.php",
+            "reasons": [
+                "registry reverse depends_on: Journal -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/TermMark/FinalMarkBoundaryTest.php",
+            "reasons": [
+                "registry reverse depends_on: Journal -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/TermMark/FinalizeTermTest.php",
+            "reasons": [
+                "registry reverse depends_on: Journal -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/TransferLearningFactsTest.php",
+            "reasons": [
+                "registry reverse depends_on: Journal -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/AuthorLedgerTest.php",
+            "reasons": [
+                "registry reverse depends_on: Marketplace -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/AuthorVerificationTest.php",
+            "reasons": [
+                "registry reverse depends_on: Marketplace -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/Invariants/Inv100PremoderationTest.php",
+            "reasons": [
+                "registry reverse depends_on: Marketplace -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/Invariants/Inv101LiveSafetyTest.php",
+            "reasons": [
+                "registry reverse depends_on: Marketplace -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/Invariants/Inv102AccessSurvivesTest.php",
+            "reasons": [
+                "registry reverse depends_on: Marketplace -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/Invariants/Inv97NoSchoolScopeTest.php",
+            "reasons": [
+                "registry reverse depends_on: Marketplace -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/Invariants/Inv98AdultBuyerTest.php",
+            "reasons": [
+                "registry reverse depends_on: Marketplace -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/Invariants/Inv99AppendOnlyMoneyTest.php",
+            "reasons": [
+                "registry reverse depends_on: Marketplace -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/Invariants/LifecycleRegistryCoverageTest.php",
+            "reasons": [
+                "registry reverse depends_on: Marketplace -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/ListingModerationTest.php",
+            "reasons": [
+                "registry reverse depends_on: Marketplace -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/LiveRecordingRetentionTest.php",
+            "reasons": [
+                "registry reverse depends_on: Marketplace -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/LiveSessionGuardTest.php",
+            "reasons": [
+                "registry reverse depends_on: Marketplace -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/MarketplaceAcceptanceTest.php",
+            "reasons": [
+                "registry reverse depends_on: Marketplace -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/MarketplaceSchemaTest.php",
+            "reasons": [
+                "registry reverse depends_on: Marketplace -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/PlatformEconomyComplianceTest.php",
+            "reasons": [
+                "registry reverse depends_on: Marketplace -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/PurchaseGuardTest.php",
+            "reasons": [
+                "registry reverse depends_on: Marketplace -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/TransferAccessRetentionTest.php",
+            "reasons": [
+                "registry reverse depends_on: Marketplace -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Messenger/BridgeInboxTest.php",
+            "reasons": [
+                "registry reverse depends_on: Messenger -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Messenger/ChatomDriverTest.php",
+            "reasons": [
+                "registry reverse depends_on: Messenger -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Messenger/DenyByDefaultTest.php",
+            "reasons": [
+                "registry reverse depends_on: Messenger -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Messenger/HoldingQueueTest.php",
+            "reasons": [
+                "registry reverse depends_on: Messenger -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Messenger/MessengerGateTest.php",
+            "reasons": [
+                "registry reverse depends_on: Messenger -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Messenger/PackageRoutesClosedTest.php",
+            "reasons": [
+                "registry reverse depends_on: Messenger -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Messenger/PipelineCompositionTest.php",
+            "reasons": [
+                "registry reverse depends_on: Messenger -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Messenger/PrescreenAgeBandTest.php",
+            "reasons": [
+                "registry reverse depends_on: Messenger -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Messenger/TransferCommunicationsTest.php",
+            "reasons": [
+                "registry reverse depends_on: Messenger -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Moderation/ClubVettingDriversTest.php",
+            "reasons": [
+                "registry reverse depends_on: Moderation -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Moderation/Fsm21AppealTest.php",
+            "reasons": [
+                "registry reverse depends_on: Moderation -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Moderation/Fsm21ComplaintTest.php",
+            "reasons": [
+                "registry reverse depends_on: Moderation -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Moderation/Fsm21SanctionTest.php",
+            "reasons": [
+                "registry reverse depends_on: Moderation -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Moderation/HeldQueueTest.php",
+            "reasons": [
+                "registry reverse depends_on: Moderation -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Moderation/NoAutoEscalationTest.php",
+            "reasons": [
+                "registry reverse depends_on: Moderation -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Moderation/NotificationRoutingTest.php",
+            "reasons": [
+                "registry reverse depends_on: Moderation -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Moderation/PrescreenMappingTest.php",
+            "reasons": [
+                "registry reverse depends_on: Moderation -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Notifications/ClubVettingRoutingTest.php",
+            "reasons": [
+                "registry reverse depends_on: Notifications -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Notifications/Digest/DigestWindowTest.php",
+            "reasons": [
+                "registry reverse depends_on: Notifications -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Notifications/DurableDeliveryTest.php",
+            "reasons": [
+                "registry reverse depends_on: Notifications -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Notifications/GovernmentVettingRoutingTest.php",
+            "reasons": [
+                "registry reverse depends_on: Notifications -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Notifications/Invariants/Inv54CrisisFloorTest.php",
+            "reasons": [
+                "registry reverse depends_on: Notifications -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Notifications/NotificationsTest.php",
+            "reasons": [
+                "registry reverse depends_on: Notifications -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Notifications/Routing/EventRoutingRegistryTest.php",
+            "reasons": [
+                "registry reverse depends_on: Notifications -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Notifications/Routing/TransferConsumerContractTest.php",
+            "reasons": [
+                "registry reverse depends_on: Notifications -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/SchoolOrg/Models/SchoolOrgSchemaTest.php",
+            "reasons": [
+                "registry reverse depends_on: SchoolOrg -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/SchoolOrg/SchoolEventsTest.php",
+            "reasons": [
+                "registry reverse depends_on: SchoolOrg -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Showcase/EnrollmentRequestFsmTest.php",
+            "reasons": [
+                "registry reverse depends_on: Showcase -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Showcase/PublicNewsTest.php",
+            "reasons": [
+                "registry reverse depends_on: Showcase -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Showcase/ShowcaseWriterTest.php",
+            "reasons": [
+                "registry reverse depends_on: Showcase -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Social/ConsentRevocationReviewTest.php",
+            "reasons": [
+                "registry reverse depends_on: Social -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Social/ContourResolutionTest.php",
+            "reasons": [
+                "registry reverse depends_on: Social -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Social/FloorMatrixTest.php",
+            "reasons": [
+                "registry reverse depends_on: Social -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Social/PerimeterLintTest.php",
+            "reasons": [
+                "registry reverse depends_on: Social -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Social/PostMetaGatesTest.php",
+            "reasons": [
+                "registry reverse depends_on: Social -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Timetable/Invariants/Inv13TeacherOverlapTest.php",
+            "reasons": [
+                "registry reverse depends_on: Timetable -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Timetable/Invariants/Inv14StudentOverlapTest.php",
+            "reasons": [
+                "registry reverse depends_on: Timetable -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Timetable/Invariants/LessonChangeOverlapTest.php",
+            "reasons": [
+                "registry reverse depends_on: Timetable -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Timetable/Invariants/RoomOverlapModeTest.php",
+            "reasons": [
+                "registry reverse depends_on: Timetable -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Timetable/Invariants/WriteFacadeContractTest.php",
+            "reasons": [
+                "registry reverse depends_on: Timetable -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Timetable/Materialization/MaterializationTest.php",
+            "reasons": [
+                "registry reverse depends_on: Timetable -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Timetable/Prerequisites/ClassSubjectPrerequisitesTest.php",
+            "reasons": [
+                "registry reverse depends_on: Timetable -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Timetable/Read/LessonWindowReaderTest.php",
+            "reasons": [
+                "registry reverse depends_on: Timetable -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Timetable/TimetableWriterTest.php",
+            "reasons": [
+                "registry reverse depends_on: Timetable -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Tutoring/TutorSessionEconomyTest.php",
+            "reasons": [
+                "registry reverse depends_on: Tutoring -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Integration/Contingent/TransferBoundaryTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Integration/Contingent/TransferRaceTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Unit/ContentStudio/KbCacheResolverTest.php",
+            "reasons": [
+                "registry reverse depends_on: ContentStudio -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Unit/Journal/Calculation/TermMarkCalculatorTest.php",
+            "reasons": [
+                "registry reverse depends_on: Journal -> Identity"
+            ]
+        },
+        {
+            "path": "Modules/Contingent/tests/Feature/Enrollment/ConcurrentEnrollmentTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "Modules/Identity/tests/Feature/Consents/AppendOnlyConsentServiceTest.php",
+            "reasons": [
+                "module owner: Identity"
+            ]
+        },
+        {
+            "path": "Modules/Identity/tests/Feature/Onboarding/SettingsSchoolOnboardingServiceTest.php",
+            "reasons": [
+                "module owner: Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/Lifecycle/InteractiveRetentionTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/AiCore/PersonalData/ConsentExclusionReviewTest.php",
+            "reasons": [
+                "registry reverse depends_on: AiCore -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Billing/Ledger/LedgerConcurrencyTest.php",
+            "reasons": [
+                "registry reverse depends_on: Billing -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Billing/Webhooks/WebhookConcurrencyTest.php",
+            "reasons": [
+                "registry reverse depends_on: Billing -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Schedule/TemporalScheduleMigrationTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Vetting/ClubVettingConcurrencyTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Contingent/Documents/DocumentAuthorizationTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Contingent/Documents/StudentDocumentsTest.php",
+            "reasons": [
+                "registry reverse depends_on: Contingent -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Files/AcademicArchiveLifecycleTest.php",
+            "reasons": [
+                "registry reverse depends_on: Files -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Government/MinistryVettingConcurrencyTest.php",
+            "reasons": [
+                "registry reverse depends_on: Government -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Identity/AuditedContingentReadTest.php",
+            "reasons": [
+                "module owner: Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Identity/CanonicalAccountConcurrencyTest.php",
+            "reasons": [
+                "module owner: Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/FinalizedStatementTest.php",
+            "reasons": [
+                "registry reverse depends_on: Journal -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/Homework/HomeworkAiCheckConcurrencyTest.php",
+            "reasons": [
+                "registry reverse depends_on: Journal -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Moderation/PendingSnapshotAccessTest.php",
+            "reasons": [
+                "registry reverse depends_on: Moderation -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Notifications/DigestConcurrencyTest.php",
+            "reasons": [
+                "registry reverse depends_on: Notifications -> Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/SchoolOrg/ClassGroupMembershipConcurrencyTest.php",
+            "reasons": [
+                "registry reverse depends_on: SchoolOrg -> Identity"
+            ]
+        }
+    ],
+    "consumers": [
+        {
+            "name": "Files",
+            "reason": "registry reverse depends_on: Files -> Identity"
+        },
+        {
+            "name": "Billing",
+            "reason": "registry reverse depends_on: Billing -> Identity"
+        },
+        {
+            "name": "SchoolOrg",
+            "reason": "registry reverse depends_on: SchoolOrg -> Identity"
+        },
+        {
+            "name": "AiCore",
+            "reason": "registry reverse depends_on: AiCore -> Identity"
+        },
+        {
+            "name": "Contingent",
+            "reason": "registry reverse depends_on: Contingent -> Identity"
+        },
+        {
+            "name": "Timetable",
+            "reason": "registry reverse depends_on: Timetable -> Identity"
+        },
+        {
+            "name": "Moderation",
+            "reason": "registry reverse depends_on: Moderation -> Identity"
+        },
+        {
+            "name": "Tutoring",
+            "reason": "registry reverse depends_on: Tutoring -> Identity"
+        },
+        {
+            "name": "Journal",
+            "reason": "registry reverse depends_on: Journal -> Identity"
+        },
+        {
+            "name": "Social",
+            "reason": "registry reverse depends_on: Social -> Identity"
+        },
+        {
+            "name": "Clubs",
+            "reason": "registry reverse depends_on: Clubs -> Identity"
+        },
+        {
+            "name": "Messenger",
+            "reason": "registry reverse depends_on: Messenger -> Identity"
+        },
+        {
+            "name": "Marketplace",
+            "reason": "registry reverse depends_on: Marketplace -> Identity"
+        },
+        {
+            "name": "Showcase",
+            "reason": "registry reverse depends_on: Showcase -> Identity"
+        },
+        {
+            "name": "ContentStudio",
+            "reason": "registry reverse depends_on: ContentStudio -> Identity"
+        },
+        {
+            "name": "Analytics",
+            "reason": "registry reverse depends_on: Analytics -> Identity"
+        },
+        {
+            "name": "Government",
+            "reason": "registry reverse depends_on: Government -> Identity"
+        },
+        {
+            "name": "Notifications",
+            "reason": "registry reverse depends_on: Notifications -> Identity"
+        }
+    ],
+    "limitations": [
+        "Selection covers registry reverse depends_on plus explicit event/contract consumers; unknown dynamic relationships require `make test`."
+    ],
+    "status": "ready",
+    "empty_reason": null,
+    "p5_gap": null
+}

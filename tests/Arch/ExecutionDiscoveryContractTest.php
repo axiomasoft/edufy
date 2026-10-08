@@ -2,11 +2,6 @@
 
 declare(strict_types=1);
 
-use DOMDocument;
-use DOMElement;
-use DOMNodeList;
-use DOMXPath;
-
 it('includes Identity feature tests once in the same module-suite shape', function (): void {
     $document = new DOMDocument;
     $document->load(base_path('phpunit.xml'));
@@ -73,4 +68,34 @@ it('keeps the execution guideline on the container test scripts', function (): v
         ->and($strategy)->toContain('scripts/test-artisan.php')
         ->and($strategy)->toContain('scripts/run-test-artisan.php')
         ->and($strategy)->not->toContain('php8.4');
+});
+
+it('registers both architecture directories and exposes the guarded module runner', function (): void {
+    $document = new DOMDocument;
+    $document->load(base_path('phpunit.xml'));
+    $xpath = new DOMXPath($document);
+    $nodes = $xpath->query('/phpunit/testsuites/testsuite[@name="Arch"]/directory');
+
+    if (! $nodes instanceof DOMNodeList) {
+        throw new RuntimeException('Arch suite directories were not found.');
+    }
+
+    $directories = [];
+    foreach ($nodes as $node) {
+        if ($node instanceof DOMElement) {
+            $directories[] = trim($node->textContent);
+        }
+    }
+
+    $makefile = file_get_contents(base_path('docker/Makefile'));
+    $runner = file_get_contents(base_path('scripts/test-module.php'));
+
+    expect($directories)->toBe(['tests/Arch', 'tests/Architecture'])
+        ->and($makefile)->toContain('test-module:')
+        ->and($makefile)->toContain('php scripts/test-module.php')
+        ->and($runner)->toContain("scripts/test-resource-run.sh',\n            'test'")
+        ->and($runner)->toContain('--module-manifest=')
+        ->and($runner)->toContain('--list-tests-xml=')
+        ->and($runner)->toContain('--log-junit=')
+        ->and($runner)->toContain('--log-events-text=');
 });

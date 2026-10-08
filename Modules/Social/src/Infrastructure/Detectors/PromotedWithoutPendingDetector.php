@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Social\Infrastructure\Detectors;
 
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Platform\Domain\Models\ModelSnapshot;
 
@@ -13,7 +14,15 @@ final readonly class PromotedWithoutPendingDetector
     public function postMetaIds(): array
     {
         return ModelSnapshot::stringList(
-            DB::table('soc_post_meta')->whereNotNull('source_post_ref')->orderBy('id')->pluck('id')->all(),
+            DB::table('soc_post_meta as meta')
+                ->whereNotNull('meta.source_post_ref')
+                ->whereNotExists(function (Builder $query): void {
+                    $query->selectRaw('1')->from('soc_post_promotions as promotion')
+                        ->whereColumn('promotion.sockit_post_ref', 'meta.sockit_post_ref')
+                        ->whereColumn('promotion.school_id', 'meta.school_id')
+                        ->whereNotNull('promotion.confirmed_at');
+                })
+                ->orderBy('meta.id')->pluck('meta.id')->all(),
         );
     }
 }

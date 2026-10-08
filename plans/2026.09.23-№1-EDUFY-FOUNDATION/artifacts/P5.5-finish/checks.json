@@ -1,0 +1,86 @@
+[
+  {
+    "name": "allowlist-recheck",
+    "command": "make test 'ARGS=tests/Feature/Government/Invariants/Inv82NoPiiTest.php --log-junit=/var/www/html/storage/framework/testing/runs/p5_finish_a/allowlist-recheck.xml'",
+    "exit": 0,
+    "duration_seconds": 6.173,
+    "revision_sha256": "b1fb5ad069bf15d1d987383a1341fbabdfbea30094d6494661a6fa13b4d3ff2c"
+  },
+  {
+    "name": "module-Government-verified",
+    "command": "make test-module MODULE=Government INCLUDE_CONSUMERS=1",
+    "exit": 0,
+    "duration_seconds": 148.477,
+    "revision_sha256": "b1fb5ad069bf15d1d987383a1341fbabdfbea30094d6494661a6fa13b4d3ff2c"
+  },
+  {
+    "name": "report",
+    "command": "make test 'ARGS=tests/Feature/Government/ContingentSnapshotCountsTest.php --filter=report_counters_come --log-junit=/var/www/html/storage/framework/testing/runs/p5_finish_a/report.xml'",
+    "exit": 0,
+    "duration_seconds": 5.381,
+    "revision_sha256": "b1fb5ad069bf15d1d987383a1341fbabdfbea30094d6494661a6fa13b4d3ff2c"
+  },
+  {
+    "name": "export-scope",
+    "command": "make test 'ARGS=tests/Feature/Government/MinistryAccessTest.php --filter=export_audits_actor --log-junit=/var/www/html/storage/framework/testing/runs/p5_finish_a/export-scope.xml'",
+    "exit": 0,
+    "duration_seconds": 6.208,
+    "revision_sha256": "b1fb5ad069bf15d1d987383a1341fbabdfbea30094d6494661a6fa13b4d3ff2c"
+  },
+  {
+    "name": "export-denial",
+    "command": "make test 'ARGS=tests/Feature/Government/MinistryAccessTest.php --filter=export_denies_unauthorized --log-junit=/var/www/html/storage/framework/testing/runs/p5_finish_a/export-denial.xml'",
+    "exit": 0,
+    "duration_seconds": 6.206,
+    "revision_sha256": "b1fb5ad069bf15d1d987383a1341fbabdfbea30094d6494661a6fa13b4d3ff2c"
+  },
+  {
+    "name": "export-failure",
+    "command": "make test 'ARGS=tests/Feature/Government/MinistryAccessTest.php --filter=export_does_not_query --log-junit=/var/www/html/storage/framework/testing/runs/p5_finish_a/export-failure.xml'",
+    "exit": 0,
+    "duration_seconds": 6.03,
+    "revision_sha256": "b1fb5ad069bf15d1d987383a1341fbabdfbea30094d6494661a6fa13b4d3ff2c"
+  },
+  {
+    "name": "deadline",
+    "command": "make test 'ARGS=tests/Feature/Notifications/EnrollmentAcceptanceTest.php --filter=fsm09_ac7 --log-junit=/var/www/html/storage/framework/testing/runs/p5_finish_a/deadline.xml'",
+    "exit": 0,
+    "duration_seconds": 9.587,
+    "revision_sha256": "b1fb5ad069bf15d1d987383a1341fbabdfbea30094d6494661a6fa13b4d3ff2c"
+  },
+  {
+    "name": "reservation",
+    "command": "make test 'ARGS=tests/Feature/Billing/Gate/CreditGateTest.php '\"'\"'--filter=reserves old queued'\"'\"' --log-junit=/var/www/html/storage/framework/testing/runs/p5_finish_a/reservation.xml'",
+    "exit": 0,
+    "duration_seconds": 7.074,
+    "revision_sha256": "b1fb5ad069bf15d1d987383a1341fbabdfbea30094d6494661a6fa13b4d3ff2c"
+  },
+  {
+    "name": "metadata",
+    "command": "make test 'ARGS=tests/Feature/Platform/Retention/RetentionTest.php --filter=message_metadata_has_a_separate --log-junit=/var/www/html/storage/framework/testing/runs/p5_finish_a/metadata.xml'",
+    "exit": 0,
+    "duration_seconds": 8.078,
+    "revision_sha256": "b1fb5ad069bf15d1d987383a1341fbabdfbea30094d6494661a6fa13b4d3ff2c"
+  },
+  {
+    "name": "reverse",
+    "command": "make test 'ARGS=tests/Feature/Government/ContingentSnapshotCountsTest.php tests/Feature/Government/MinistryAccessTest.php tests/Feature/Notifications/EnrollmentAcceptanceTest.php tests/Feature/Billing/Gate/CreditGateTest.php tests/Feature/Platform/Retention/RetentionTest.php '\"'\"'--filter=report_counters_come|export_audits_actor|export_denies_unauthorized|export_does_not_query|fsm09_ac7|reserves old queued|message_metadata_has_a_separate'\"'\"' --order-by=reverse --log-junit=/var/www/html/storage/framework/testing/runs/p5_finish_a/reverse.xml'",
+    "exit": 0,
+    "duration_seconds": 43.446,
+    "revision_sha256": "b1fb5ad069bf15d1d987383a1341fbabdfbea30094d6494661a6fa13b4d3ff2c"
+  },
+  {
+    "name": "module-Notifications",
+    "command": "make test-module MODULE=Notifications INCLUDE_CONSUMERS=1",
+    "exit": 0,
+    "duration_seconds": 72.363,
+    "revision_sha256": "b1fb5ad069bf15d1d987383a1341fbabdfbea30094d6494661a6fa13b4d3ff2c"
+  },
+  {
+    "name": "affected-regressions",
+    "command": "make test 'ARGS=tests/Feature/Billing/Gate tests/Feature/Billing/Invariants/Inv48_BalanceGateTest.php tests/Feature/AiCore/Invariants/Inv41_42_ConsumeAndAtomicityTest.php tests/Feature/AiCore/Invariants/Inv43_SweepNoTtlTest.php tests/Feature/AiCore/Invariants/Inv46_48_CreditGateContractTest.php tests/Feature/AiCore/Invariants/SlotEquivalenceTest.php tests/Feature/Contingent/Transitions/PromotionRegressionTest.php tests/Feature/Contingent/Transitions/PromotionTransitionTest.php tests/Feature/Journal/Attestation/AttestationTest.php tests/Feature/Messenger tests/Feature/Platform/Retention/RetentionTest.php tests/Feature/Platform/SettingsHierarchyTest.php --log-junit=/var/www/html/storage/framework/testing/runs/p5_finish_a/affected-regressions.xml'",
+    "exit": 0,
+    "duration_seconds": 272.022,
+    "revision_sha256": "b1fb5ad069bf15d1d987383a1341fbabdfbea30094d6494661a6fa13b4d3ff2c"
+  }
+]

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\Journal\Schema\JournalSchemaTest" file="tests/Feature/Journal/Schema/JournalSchemaTest.php" tests="2" assertions="4" errors="0" failures="0" skipped="0" time="7.563508">
+    <testsuite name="it INV115 rejects a denormalized audience that differs from its teaching carrier" tests="2" assertions="4" errors="0" failures="0" skipped="0" time="7.563508">
+      <testcase name="it INV115 rejects a denormalized audience that differs from its teaching carrier with data set &quot;('session')&quot;" file="tests/Feature/Journal/Schema/JournalSchemaTest.php::it INV115 rejects a denormalized audience that differs from its teaching carrier with data set &quot;('session')&quot;" class="Tests\Feature\Journal\Schema\JournalSchemaTest" classname="Tests.Feature.Journal.Schema.JournalSchemaTest" assertions="2" time="7.528847"/>
+      <testcase name="it INV115 rejects a denormalized audience that differs from its teaching carrier with data set &quot;('timetable')&quot;" file="tests/Feature/Journal/Schema/JournalSchemaTest.php::it INV115 rejects a denormalized audience that differs from its teaching carrier with data set &quot;('timetable')&quot;" class="Tests\Feature\Journal\Schema\JournalSchemaTest" classname="Tests.Feature.Journal.Schema.JournalSchemaTest" assertions="2" time="0.034661"/>
+    </testsuite>
+  </testsuite>
+</testsuites>

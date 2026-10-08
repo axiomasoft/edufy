@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\Government\MinistryAccessTest" file="Ministry Access (Tests\Feature\Government\MinistryAccess)" tests="1" assertions="3" errors="0" failures="0" skipped="0" time="5.894871">
+    <testcase name="Does not read dashboard statistics when the audit port fails" file="Ministry Access (Tests\Feature\Government\MinistryAccess)::Does not read dashboard statistics when the audit port fails" class="Tests\Feature\Government\MinistryAccessTest" classname="Tests.Feature.Government.MinistryAccessTest" assertions="3" time="5.894871"/>
+  </testsuite>
+</testsuites>

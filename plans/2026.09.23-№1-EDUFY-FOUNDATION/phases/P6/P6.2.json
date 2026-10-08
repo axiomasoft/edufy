@@ -1,0 +1,262 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P6.2",
+  "title": "Конкуренция и порядок критичных бизнес-эффектов",
+  "status": "todo",
+  "summary": "Доказать сохранность transfer, денег, consent/review, AI и\nархивной ведомости при повторе, конфликте, прерывании и восстановлении.",
+  "why": "Platform inbox защищает пару event/consumer. Это не доказывает\nатомарность реального resolution/snapshot, отсутствие повторной payout\nили защиту от параллельного изменения consent/canonical account.",
+  "scope": {
+    "include": [
+      "Три исходные цепочки P5: A→B transfer с notification\nи сохранением C; Billing webhook→payment→credit/entitlement; AiCore task\ncompletion/failure→credit/recipient intent, включая кризисный приоритет\nпри соответствующем SC-ID. Обязательные D6 цепочки: Identity consent\nrevoke→вычислимые Social/AiCore review selections→human resolution и\nexclusion/tombstone; Journal finalization→immutable statement snapshot→\nFiles archival linkage/lifecycle. Для каждой — commit/rollback, kill/restart,\nповтор, конкуренция writer/worker и значимый out-of-order. Для canonical\nmerge/write и author payout переиспользовать конкретное P5.9/P5.10 evidence;\nнедостающий crash/retry checkpoint добавить в их названные carriers."
+    ],
+    "exclude": [
+      "Повтор всех P5 AC, новый бизнес-процесс без source\nAC/INV, новая review queue table, изменение retention/consent policy,\nновый event bus, внешний provider ack P6.3 и live payout. Существующий\nSC-ID получает fault-вариант; искусственный новый SC-ID не создаётся."
+    ]
+  },
+  "depends_on": [
+    "P6.1",
+    "P5.5",
+    "P5.6",
+    "P5.1",
+    "P5.3",
+    "P5.4",
+    "P4.2",
+    "P5.7",
+    "P5.8",
+    "P5.9",
+    "P5.10",
+    "P3.2"
+  ],
+  "decisions": [
+    "D6"
+  ],
+  "skills": [],
+  "reads": [
+    {
+      "path": "@plan/knowledge/findings-P6-platform-faults.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/knowledge/findings-P5-coverage-reconciliation.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/knowledge/findings-P5-gov-staff-vetting.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/knowledge/findings-P5-org-contingent.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/knowledge/findings-P5-communications.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/knowledge/findings-P5-economy-ai-content.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/knowledge/findings-P4-transfer-contract.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/knowledge/findings-P5-privacy-review.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/knowledge/findings-P5-academic-archive.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/knowledge/findings-P5-canonical-identity.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/knowledge/findings-P5-author-payout.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/knowledge/findings-P5-repair-source-clauses.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/findings-P5-critical-fault-index.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/knowledge/foundation.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "docs/03_Dev/design/processes/FSM-02_school-transfer.md",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "docs/03_Dev/design/domains/DP-12_transitions-data.md",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "docs/03_Dev/design/domains/DP-07_billing-credits.md",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "docs/03_Dev/design/domains/DP-06_ai-agents.md",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "Modules/Journal/src/Application/Finalization/FinalizeTerm.php",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    }
+  ],
+  "task_files": [
+    {
+      "path": "Modules/{Contingent,Notifications,Billing,AiCore,Social,Moderation,Identity,Journal,Files,Marketplace}/src/",
+      "change": "any"
+    },
+    {
+      "path": "@plan/knowledge/findings-P6-business-faults.json",
+      "change": "any"
+    },
+    {
+      "path": "docs/03_Dev/design/processes/SCENARIO_CATALOG.md",
+      "change": "any"
+    }
+  ],
+  "rules": [
+    "Для каждого SC-ID записать реальный owner action,\ntransaction/lock, business key, event/version (если есть), consumer, effect,\nack и инвариант. Fault hooks только для управляемого прерывания; production\nowner/read path выполняется реально. Два PostgreSQL процесса/соединения,\nразные backend PID, readiness barrier, bounded timeout, подтверждённый\nkill и новый PID после restart; cleanup в finally. P2.1 run target заменить\nстарый hardcoded edufy_test в Billing worker до гонки. Serialization/deadlock\nretry повторяет всю транзакцию с пересчётом решения и пределом попыток.\n\nОбязательная D6 матрица (Platform K1/K2 не заменяют эти business assertions):\n\n| Chain / carrier | Checkpoints и гонка | Наблюдаемый результат |\n|:--|:--|:--|\n| ConsentReviewRecoveryTest | До commit revoke; после commit до selection/delivery; до commit human resolution; после commit resolution до ответа/ack; revoke/regrant/resolve race | Rollback не создаёт episode/решение; committed revoke обнаруживается вычислимой очередью после restart без queue table; один append-only resolution на episode+target и один разрешённый human effect; другой target/школа сохранены; новый episode не закрывается старым resolution; без human decision нет автоматического ретрокаскада |\n| ConsentExclusionRecoveryTest | Те же commit/retry windows для school/platform revoke, exclusion и erasure/tombstone; гонка resolution с enrichment/read | Запрет новых вкладов и рекомендаций после committed revoke; вычислимая review/tombstone выборка восстанавливается; один resolution/effect по episode+target; разрешённый aggregate исключает нужный вклад, чужой scope/ lawful archive/hold сохранён; replay не возвращает исключённый вклад |\n| AcademicArchiveRecoveryTest | До commit finalization+snapshot+archive linkage; после commit до ответа; duplicate finalization/correction; lifecycle против retention; реальные дополнительные async windows, если P5.8 их ввела | До commit полный rollback; после commit одна полная immutable ведомость минимум двух учеников с одним archive linkage и тем же ID при retry; old revision/composition/values/signer сохранены после correction и journal retention; mismatch key/payload denied; lawful archive не потерян |\n| CanonicalAccountConcurrencyTest (P5.9 reuse/residual) | Merge против user-linked write; kill до/после merge commit, retry merge | Согласованный lock protocol; rollback не оставляет redirect; committed merge даёт один audit и тот же effective ID при retry, без новых alias writes, cycle, union прав или переписывания historical FK |\n| AuthorPayoutConcurrencyTest (P5.10 reuse/residual) | Payout X против sale/refund/другой payout; kill до/после ledger commit, retry X | Нет частичной проводки; один RUB payout на reference X, тот же ledger ID при retry, точный balance; чужой автор/другая currency не затронуты |\n\nДля синхронного owner action kill после commit до ответа — настоящая граница\nнеопределённого результата; outbox/ack не выдумывать. Snapshot и archive\nregistration по P5.8 атомарны: ошибка linkage откатывает finalization.\nЕсли реальные artifact bytes/consumer требуют async delivery, дополнительно\nпроверить effect-before-ack и повторную запись/удаление файла через durable\nintent, отсутствие потерянного archive и orphan artifacts; зафиксировать\nвыбранный протокол и его IDs. Процессовый kill до commit подтверждается\nrollback при закрытии соединения, а не exception внутри общей test transaction.\n\nНаличие P5.9/P5.10 файла не закрывает residual matrix: привязать каждую\nстроку к точным test IDs и checkpoint assertions в evidence. Если их нет,\nдобавить адресный fault-вариант в тот же named carrier и исполнить. Критичный\nнепроверенный checkpoint остаётся RED. Значимый порядок событий защищать\nversion gate, сериализацией по aggregate или reread owning state; сохранить\nвыбранный вариант. Считать ledger/credit по business key, transfer — по\nmembership/history/rights A/B/C, AI — по result/credit/consent/recipient.\nНе подменять owning consumer fake, queue/inbox count или HTTP status."
+  ],
+  "guidance": "Duplicate payment webhook и kill после commit дают один\npurchase credit, paid invoice и entitlement после restart. Transfer сохраняет\nисторию A и активность C; late event не уведомляет чужую школу. Completed\nпосле failed проверяет допустимый FSM outcome и один разрешённый credit effect.\nRevoke с двумя targets A и target B: после restart targets A обнаруживаются;\nretry human resolution одного не закрывает второй или B. Архивная ведомость\nдвух учеников после retry возвращает исходный ID, correction создаёт связанную\nновую revision, retention не меняет captured значения старой ведомости.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "make test-env-create TEST_RUN_ID=p6_business_a",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "TEST_RUN_ID=p6_business_a make test-preflight",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "TEST_RUN_ID=p6_business_a make test ARGS=\"<exact path> --colors=never --fail-on-skipped\"",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "TEST_RUN_ID=p6_business_a make test-module MODULE=Contingent INCLUDE_CONSUMERS=1",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V5",
+      "cmd": "make test-env-destroy TEST_RUN_ID=p6_business_a",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V6",
+      "cmd": "git diff --check -- Modules tests/Integration tests/Feature/Identity tests/Feature/Marketplace docs/03_Dev/design/processes/SCENARIO_CATALOG.md",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "Реальные fault fixtures, bounded owning fixes,\n`findings/P6-business-faults.md` с SC-ID/INV→owner/action→business key→\ncheckpoint→before/after rows/IDs/counts→test ID→revision/command/exit/skips,\nPID/restart evidence, order policy, P5.9/P5.10 reuse/residual matrix и critical\nRED gaps. P6.3 получает внешние intents; P6.4 и P7.1 получают все шесть named\nintegration carriers плюс точные canonical/payout test IDs как обязательные\ncritical selectors. Generic Platform tests не закрывают D6 business faults."
+  ],
+  "route": {
+    "class": "frontier",
+    "effort": "high"
+  },
+  "review": {
+    "mode": "requested"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "none",
+    "status": "not_needed"
+  },
+  "updated_at": "1970-01-01T00:00:00Z",
+  "sections": [
+    {
+      "id": "Intent",
+      "title": "Intent",
+      "text": "Доказать сохранность transfer, денег, consent/review, AI и\nархивной ведомости при повторе, конфликте, прерывании и восстановлении."
+    },
+    {
+      "id": "Why",
+      "title": "Why",
+      "text": "Platform inbox защищает пару event/consumer. Это не доказывает\nатомарность реального resolution/snapshot, отсутствие повторной payout\nили защиту от параллельного изменения consent/canonical account."
+    },
+    {
+      "id": "Scope-Included",
+      "title": "Scope Included",
+      "text": "Три исходные цепочки P5: A→B transfer с notification\nи сохранением C; Billing webhook→payment→credit/entitlement; AiCore task\ncompletion/failure→credit/recipient intent, включая кризисный приоритет\nпри соответствующем SC-ID. Обязательные D6 цепочки: Identity consent\nrevoke→вычислимые Social/AiCore review selections→human resolution и\nexclusion/tombstone; Journal finalization→immutable statement snapshot→\nFiles archival linkage/lifecycle. Для каждой — commit/rollback, kill/restart,\nповтор, конкуренция writer/worker и значимый out-of-order. Для canonical\nmerge/write и author payout переиспользовать конкретное P5.9/P5.10 evidence;\nнедостающий crash/retry checkpoint добавить в их названные carriers."
+    },
+    {
+      "id": "Scope-Excluded",
+      "title": "Scope Excluded",
+      "text": "Повтор всех P5 AC, новый бизнес-процесс без source\nAC/INV, новая review queue table, изменение retention/consent policy,\nновый event bus, внешний provider ack P6.3 и live payout. Существующий\nSC-ID получает fault-вариант; искусственный новый SC-ID не создаётся."
+    },
+    {
+      "id": "Inputs",
+      "title": "Inputs",
+      "text": "`findings/P6-platform-faults.md` (producer: P6.1);\n`@plan/knowledge/findings-P5-coverage-reconciliation.json` (producer: P5.5 после D6);\n`@plan/knowledge/findings-P5-gov-staff-vetting.json` (producer: P5.6);\n`@plan/knowledge/findings-P5-org-contingent.json` (producer: P5.1);\n`@plan/knowledge/findings-P5-communications.json` (producer: P5.3);\n`@plan/knowledge/findings-P5-economy-ai-content.json` (producer: P5.4);\n`@plan/knowledge/findings-P4-transfer-contract.json` (producer: P4.2);\n`@plan/knowledge/findings-P5-privacy-review.json` §1 (producer: P5.7);\n`@plan/knowledge/findings-P5-academic-archive.json` §1 (producer: P5.8);\n`@plan/knowledge/findings-P5-canonical-identity.json` §1 (producer: P5.9);\n`@plan/knowledge/findings-P5-author-payout.json` §1 (producer: P5.10);\n`@plan/knowledge/findings-P5-repair-source-clauses.json`;\n`@plan/knowledge/findings-P5-critical-fault-index.json` (producer: P5.5);\n`@plan/knowledge/foundation.json` §9."
+    },
+    {
+      "id": "Files",
+      "title": "Files",
+      "text": "`Modules/{Contingent,Notifications,Billing,AiCore,Social,Moderation,Identity,Journal,Files,Marketplace}/src/`\n(addressable owning fixes only for the listed chains);\n`tests/Integration/Contingent/TransferRecoveryTest.php` (new);\n`tests/Integration/Billing/WebhookRecoveryTest.php` (new);\n`tests/Integration/AiCore/TaskRecoveryTest.php` (new);\n`tests/Integration/Social/ConsentReviewRecoveryTest.php` (new);\n`tests/Integration/AiCore/ConsentExclusionRecoveryTest.php` (new);\n`tests/Integration/Journal/AcademicArchiveRecoveryTest.php` (new);\n`tests/Feature/Identity/CanonicalAccountConcurrencyTest.php` (producer: P5.9; residual checkpoints only);\n`tests/Feature/Marketplace/AuthorPayoutConcurrencyTest.php` (producer: P5.10; residual checkpoints only);\n`tests/Feature/Billing/Webhooks/WebhookConcurrencyTest.php` (adapt);\n`findings/P6-business-faults.md` (new);\n`docs/03_Dev/design/processes/SCENARIO_CATALOG.md` (evidence links/status only)."
+    },
+    {
+      "id": "Required-Reads",
+      "title": "Required Reads",
+      "text": "1) `@plan/knowledge/findings-P5-repair-source-clauses.json`;\n2) `docs/03_Dev/design/processes/FSM-02_school-transfer.md`;\n3) `docs/03_Dev/design/domains/DP-12_transitions-data.md` §2.3 (transfer consequences);\n4) `docs/03_Dev/design/domains/DP-07_billing-credits.md` §2.1/§2.3/§4.1 (credit write/payment FSM/invariants);\n5) `docs/03_Dev/design/domains/DP-06_ai-agents.md` §2/§4.1 (task FSM/confirmation/credit effects/invariants);\n6) `tests/Integration/Contingent/TransferRaceTest.php` (producer: P3.2) + `tests/Feature/Billing/Webhooks/WebhookConcurrencyTest.php` + `tests/Feature/Identity/CanonicalAccountConcurrencyTest.php` (producer: P5.9) + `tests/Feature/Marketplace/AuthorPayoutConcurrencyTest.php` (producer: P5.10);\n7) `tests/Feature/AiCore/Lifecycle/AiTaskOutboxTest.php` + `tests/Feature/Notifications/DurableDeliveryTest.php` + `Modules/Journal/src/Application/Finalization/FinalizeTerm.php`."
+    },
+    {
+      "id": "Implementation-Rules",
+      "title": "Implementation Rules",
+      "text": "Для каждого SC-ID записать реальный owner action,\ntransaction/lock, business key, event/version (если есть), consumer, effect,\nack и инвариант. Fault hooks только для управляемого прерывания; production\nowner/read path выполняется реально. Два PostgreSQL процесса/соединения,\nразные backend PID, readiness barrier, bounded timeout, подтверждённый\nkill и новый PID после restart; cleanup в finally. P2.1 run target заменить\nстарый hardcoded edufy_test в Billing worker до гонки. Serialization/deadlock\nretry повторяет всю транзакцию с пересчётом решения и пределом попыток.\n\nОбязательная D6 матрица (Platform K1/K2 не заменяют эти business assertions):\n\n| Chain / carrier | Checkpoints и гонка | Наблюдаемый результат |\n|:--|:--|:--|\n| ConsentReviewRecoveryTest | До commit revoke; после commit до selection/delivery; до commit human resolution; после commit resolution до ответа/ack; revoke/regrant/resolve race | Rollback не создаёт episode/решение; committed revoke обнаруживается вычислимой очередью после restart без queue table; один append-only resolution на episode+target и один разрешённый human effect; другой target/школа сохранены; новый episode не закрывается старым resolution; без human decision нет автоматического ретрокаскада |\n| ConsentExclusionRecoveryTest | Те же commit/retry windows для school/platform revoke, exclusion и erasure/tombstone; гонка resolution с enrichment/read | Запрет новых вкладов и рекомендаций после committed revoke; вычислимая review/tombstone выборка восстанавливается; один resolution/effect по episode+target; разрешённый aggregate исключает нужный вклад, чужой scope/ lawful archive/hold сохранён; replay не возвращает исключённый вклад |\n| AcademicArchiveRecoveryTest | До commit finalization+snapshot+archive linkage; после commit до ответа; duplicate finalization/correction; lifecycle против retention; реальные дополнительные async windows, если P5.8 их ввела | До commit полный rollback; после commit одна полная immutable ведомость минимум двух учеников с одним archive linkage и тем же ID при retry; old revision/composition/values/signer сохранены после correction и journal retention; mismatch key/payload denied; lawful archive не потерян |\n| CanonicalAccountConcurrencyTest (P5.9 reuse/residual) | Merge против user-linked write; kill до/после merge commit, retry merge | Согласованный lock protocol; rollback не оставляет redirect; committed merge даёт один audit и тот же effective ID при retry, без новых alias writes, cycle, union прав или переписывания historical FK |\n| AuthorPayoutConcurrencyTest (P5.10 reuse/residual) | Payout X против sale/refund/другой payout; kill до/после ledger commit, retry X | Нет частичной проводки; один RUB payout на reference X, тот же ledger ID при retry, точный balance; чужой автор/другая currency не затронуты |\n\nДля синхронного owner action kill после commit до ответа — настоящая граница\nнеопределённого результата; outbox/ack не выдумывать. Snapshot и archive\nregistration по P5.8 атомарны: ошибка linkage откатывает finalization.\nЕсли реальные artifact bytes/consumer требуют async delivery, дополнительно\nпроверить effect-before-ack и повторную запись/удаление файла через durable\nintent, отсутствие потерянного archive и orphan artifacts; зафиксировать\nвыбранный протокол и его IDs. Процессовый kill до commit подтверждается\nrollback при закрытии соединения, а не exception внутри общей test transaction.\n\nНаличие P5.9/P5.10 файла не закрывает residual matrix: привязать каждую\nстроку к точным test IDs и checkpoint assertions в evidence. Если их нет,\nдобавить адресный fault-вариант в тот же named carrier и исполнить. Критичный\nнепроверенный checkpoint остаётся RED. Значимый порядок событий защищать\nversion gate, сериализацией по aggregate или reread owning state; сохранить\nвыбранный вариант. Считать ledger/credit по business key, transfer — по\nmembership/history/rights A/B/C, AI — по result/credit/consent/recipient.\nНе подменять owning consumer fake, queue/inbox count или HTTP status."
+    },
+    {
+      "id": "Code-Guidance",
+      "title": "Code Guidance",
+      "text": "Duplicate payment webhook и kill после commit дают один\npurchase credit, paid invoice и entitlement после restart. Transfer сохраняет\nисторию A и активность C; late event не уведомляет чужую школу. Completed\nпосле failed проверяет допустимый FSM outcome и один разрешённый credit effect.\nRevoke с двумя targets A и target B: после restart targets A обнаруживаются;\nretry human resolution одного не закрывает второй или B. Архивная ведомость\nдвух учеников после retry возвращает исходный ID, correction создаёт связанную\nновую revision, retention не меняет captured значения старой ведомости."
+    },
+    {
+      "id": "Validation",
+      "title": "Validation",
+      "text": "После P2.1 preflight:\n`make test-env-create TEST_RUN_ID=p6_business_a` и\n`TEST_RUN_ID=p6_business_a make test-preflight` — exit 0.\nКаждый из шести integration carriers из Files выполнить отдельно через\n`TEST_RUN_ID=p6_business_a make test ARGS=\"<exact path> --colors=never --fail-on-skipped\"`;\nпотом те же шесть вместе в reverse и random order (seed сохранить).\nCanonicalAccountConcurrencyTest и AuthorPayoutConcurrencyTest выполнить\nотдельно той же командой после привязки reuse/residual assertions.\nКаждая команда — exit 0, skips 0; PID/barrier/kill/restart evidence и business\nrows/IDs/counts сохранены. `TEST_RUN_ID=p6_business_a make test-module MODULE=Contingent INCLUDE_CONSUMERS=1`\nи те же команды MODULE=Billing/AiCore/Social/Journal/Files/Identity/Marketplace\n— exit 0; selectors реально включают named fault IDs и relevant consumers.\nModeration/Notifications — такая же module-команда, если chain использует\nих consumer или изменён code/contract/registry. Изменение публичных contracts\nтребует scoped arch check. Необъяснённый skip/потеря target/snapshot/history,\nдвойной resolution/payout, утечка чужого scope или критичный checkpoint без\nреального assertion — RED. `make test-env-destroy TEST_RUN_ID=p6_business_a`\nи `git diff --check -- Modules tests/Integration tests/Feature/Identity tests/Feature/Marketplace docs/03_Dev/design/processes/SCENARIO_CATALOG.md`\n— exit 0; cleanup обязателен при любом исходе."
+    },
+    {
+      "id": "Deliverables",
+      "title": "Deliverables",
+      "text": "Реальные fault fixtures, bounded owning fixes,\n`findings/P6-business-faults.md` с SC-ID/INV→owner/action→business key→\ncheckpoint→before/after rows/IDs/counts→test ID→revision/command/exit/skips,\nPID/restart evidence, order policy, P5.9/P5.10 reuse/residual matrix и critical\nRED gaps. P6.3 получает внешние intents; P6.4 и P7.1 получают все шесть named\nintegration carriers плюс точные canonical/payout test IDs как обязательные\ncritical selectors. Generic Platform tests не закрывают D6 business faults."
+    }
+  ]
+}

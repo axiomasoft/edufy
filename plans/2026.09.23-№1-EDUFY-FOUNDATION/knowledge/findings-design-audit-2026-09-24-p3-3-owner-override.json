@@ -1,0 +1,22 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:document:v1",
+  "id": "findings-design-audit-2026-09-24-p3-3-owner-override",
+  "title": "P3.3 design delta review — 2026-09-24",
+  "sections": [
+    {
+      "id": "P3.3-design-delta-review-2026-09-24",
+      "title": "P3.3 design delta review — 2026-09-24",
+      "text": "**Scope:** bounded pre-execution review of the P3.3 carrier normalization\nexplicitly required by the post-P3.2 handoff. This is not a new full review of\nall 28 items. The independent audit for the unchanged plan design remains the\nevidence for scope, dependencies, routing and validation outside this delta.\n\n**Delta:** P3.3 now addresses the terminal P2 phase through\n`@plan/phases/P2/phase.json` in both `Inputs` and `Required Reads`. Its six declared\n`Files` paths are individually delimited so the evidence-graph parser can\ndistinguish paths from `(new)` annotations. The declared path set, annotations,\n`Scope Included`, `Scope Excluded`, implementation rules, validation and\ndeliverables are unchanged.\n\n**Checks:** the P3.3 state and bundle were regenerated from the normalized\ncarrier. `plan-lint.py ... --baseline HEAD --gate new` reports zero new errors\nand zero warnings. The remaining two diagnostics belong to the already GREEN\nP3.1 carrier and are preserved as the documented foreign baseline. A direct\ndiff review found no change to P3.3 execution authority, route or acceptance.\n\n**Findings:** none in the bounded delta.\n\n**Limit:** this owner-directed normalization review is a transparent exception\nfor the new fingerprint. It does not claim a second reviewer or a new\nindependent full-plan audit. Product acceptance still requires P3.3's declared\nvalidation evidence and terminal event."
+    },
+    {
+      "id": "Portability-rebind",
+      "title": "Portability rebind",
+      "text": "Pre-mutation admission then exposed the remaining legacy declaration form:\nP3.3's existing `Inputs` and `Required Reads` paths were not backtick-declared,\nso Task Contract compiled no committed execution inputs. The same paths are now\ndelimited, and the shorthand `ModuleRegistryReader.php` is resolved to its\nexisting repository path. No input was added or removed. The state and bundle\nwere regenerated, baseline lint still adds no errors, and this bounded review\nremains limited to syntax/addressability."
+    }
+  ],
+  "applies_to": [],
+  "provenance": {
+    "path": "findings/design-audit-2026-09-24-p3-3-owner-override.md",
+    "sha256": "e70188716efbc71681fd174bd102b91768af093398346ad9ed79e4fb1b8c84db"
+  }
+}

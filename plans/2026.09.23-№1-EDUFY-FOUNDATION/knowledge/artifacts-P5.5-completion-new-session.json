@@ -1,0 +1,42 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:document:v1",
+  "id": "artifacts-P5.5-completion-new-session",
+  "title": "Передача после P5.5 attempt 3",
+  "sections": [
+    {
+      "id": "P5.5-attempt-3",
+      "title": "Передача после P5.5 attempt 3",
+      "text": "Рабочий каталог `/home/vostrikov/projects/edufy`, план `2026.09.23-№1-EDUFY-FOUNDATION`. Начать с `plans/ACTIVE.md`, затем status, handoff, contracts и P5.5. Текущий **whole-source verdict RED, canonical result blocked**. P6 не запускался и не готов. Правильный следующий шаг — закрыть INV-34/38 после появления production SocKit, а не запускать P6.1."
+    },
+    {
+      "id": "section",
+      "title": "Где находится результат",
+      "text": "Текущие evidence: `@plan/knowledge/artifacts-P5.5-completion-assessment.json`, `attempt-3-missing-dependencies.md`, `attempt-3-validation.json`, `semantic-review.json`, `canonical-finalize.json`, `delivery-receipt.json`. Attempt 2 JUnit/validation сохранены; их 176/49 counts superseded текущими 178/47.\n\nAttempt **3**, run `f52783ee86f98d3d34ccbf4f58da2e6a7b30c0da1416d527d5f4209af2dc7687`. Attempt 2 terminal на journal line 174 не переписывать и не добавлять второй terminal того run. Новый retry — только штатным Task prepare, когда SocKit SDK реально установлен."
+    },
+    {
+      "id": "attempt-3",
+      "title": "Что изменено и проверено в attempt 3",
+      "text": "- **INV-29:** host moderator-hide на установленном Chatom: `HideMessage` + `delete(Everyone)` + `ReviewHistory` overlay. Ordinary history пуст; reviewer видит body только у hidden; author-deleted body снят; audit `hidden_by`/`hidden_at`. Isolated JUnit 2/19 PASS.\n- **INV-35:** Social `ArchiveClassSurface` + `soc_class_surfaces`; deny пока `AcademicYear.is_current`; после архива class/post_meta сохранены, historical audience читаема. Isolated JUnit 1/10 PASS. Registry `owns_tables` обновлён; PHPStan scoped PASS.\n- **INV-34/38:** production SocKit отсутствует. Конкретные API/adapter перечислены в `attempt-3-missing-dependencies.md`. Fake/detector не запускались как замена.\n\nOwned serial test resource `p55inv29a` копируется в `test-resource-evidence/attempt-3` и уничтожается. Для нового DB test создать новый unique owned resource. Не повторять attempt 2 individual/reverse/Platform/Files suites без новых изменений."
+    },
+    {
+      "id": "GREEN",
+      "title": "Что блокирует GREEN",
+      "text": "- **INV-34**, Social/Moderation/SocKit: нет `axioma-studio/sockit`, нет `SockitSocialDriver`, `PublishPost` не вызывает `PrescreenGate`, нет production `PrescreenProvider::screen` и атомарного case/`mod_reports` linkage.\n- **INV-38**, Social/SocKit: нет production hide-cascade comments/reactions за `SocialPort::hide`.\n\nINV-29 и INV-35 больше не return gates. Точные требования: `@plan/knowledge/findings-P5-critical-fault-index.json` и ledger. Нельзя заменить отсутствующий SDK smoke test и открыть P6."
+    },
+    {
+      "id": "workspace-SKM",
+      "title": "Состояние workspace и SKM",
+      "text": "Большой unrelated dirty overlay сохранён. Без commit/deploy/production migrations. Не сбрасывать рабочее дерево. SKM cleanup attempt 2 остаётся: umbrella 0.24.9, Task 0.24.4, Core 0.19.4. Локальный Task journal patch в `/home/vostrikov/projects/packages/swissknifeman` не опубликован."
+    },
+    {
+      "id": "section-2",
+      "title": "Запуск новой сессии",
+      "text": "Для младшей модели использовать [continue-with-sol.md](continue-with-sol.md). Интеграционную работу INV-34/38 считать отдельной содержательной частью **после** установки SDK. Готовой команды запуска P6 нет."
+    }
+  ],
+  "applies_to": [],
+  "provenance": {
+    "path": "artifacts/P5.5-completion/new-session.md",
+    "sha256": "1595da7b2b75eb8c5fcd8e0078f2e4efc30cfff5bd3a1e8ee49f5211be3f17ae"
+  }
+}

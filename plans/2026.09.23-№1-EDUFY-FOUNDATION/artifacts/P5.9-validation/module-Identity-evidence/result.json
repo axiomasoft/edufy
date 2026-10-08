@@ -1,0 +1,13 @@
+{
+    "module": "Identity",
+    "include_consumers": true,
+    "paths": 321,
+    "test_ids": 1458,
+    "timings_seconds": {
+        "preflight": 0.191,
+        "discovery": 0.554,
+        "run": 1053.433
+    },
+    "artifacts": "storage/framework/testing/runs/p5_identity_alias_a/module-runner/identity-consumers",
+    "exit_code": 0
+}

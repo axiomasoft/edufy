@@ -19,6 +19,7 @@ use SchoolOrg\Domain\Models\Discipline;
 use SchoolOrg\Domain\Models\Room;
 use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
+use Tests\Support\TestResourceGuard;
 use Timetable\Contracts\TimetableEntryInput;
 use Timetable\Contracts\TimetableWriter;
 use Timetable\Domain\Models\BellSchedule;
@@ -27,22 +28,12 @@ use Timetable\Domain\Models\TimetableEntry;
 
 // Standalone proof: two committed-fixture connections cross the writer's real advisory-lock barrier.
 $root = dirname(__DIR__, 4);
-foreach (['APP_ENV' => 'testing', 'DB_DATABASE' => 'edufy_test', 'DB_URL' => '', 'FILESYSTEM_DISK' => 'testing', 'CACHE_STORE' => 'array', 'QUEUE_CONNECTION' => 'sync'] as $key => $value) {
-    $_SERVER[$key] = $_ENV[$key] = $value;
-    putenv("{$key}={$value}");
-}
-require $root.'/vendor/autoload.php';
-if (is_file($root.'/bootstrap/cache/config.php')) {
-    throw new RuntimeException('Concurrent test requires uncached testing configuration.');
-}
+require $root.'/tests/bootstrap.php';
 $app = require $root.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
+TestResourceGuard::assertSafe($app);
 $db = $app['db']->connection();
 $database = $db->selectOne('SELECT current_database() AS name')->name;
-if ($app->environment() !== 'testing' || ! preg_match('/^[a-z0-9_]+_test$/D', $database)
-    || config('filesystems.default') !== 'testing' || config('filesystems.disks.testing.root') !== $app->storagePath('framework/testing')) {
-    throw new RuntimeException('Concurrent test requires actual *_test database and isolated testing storage.');
-}
 CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-09-13 10:00:00', 'UTC'));
 $tenant = app(TenantContext::class);
 

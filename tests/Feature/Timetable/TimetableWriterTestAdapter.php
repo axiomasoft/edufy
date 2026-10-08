@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Queue;
 use Timetable\Contracts\LessonChangeInput;
 use Timetable\Contracts\SubstitutionInput;
 use Timetable\Contracts\TimetableEntryInput;
@@ -44,5 +45,7 @@ final readonly class TimetableWriterTestAdapter
 
 function timetableWriter(): TimetableWriterTestAdapter
 {
+    Queue::fake();
+
     return new TimetableWriterTestAdapter(app(TimetableWriter::class));
 }

@@ -1,0 +1,49 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:document:v1",
+  "id": "findings-P5-economy-ai-content",
+  "title": "финансы, AI и контент",
+  "sections": [
+    {
+      "id": "P5.4-AI",
+      "title": "P5.4 — финансы, AI и контент",
+      "text": "Дата: 2026-09-25. Execution run:\n`a89a1b9509b5860341a5d5369de236f2b61cec2a21c19a076a9fbd4cf9a43bf2`.\nBaseline revision: `857e98cd87aeae9934c95fb06c704a38102b34db` плюс сохранённый\nworktree overlay. Изолированный resource: `p5_economy_a` /\n`edufy_p5_economy_a_test`."
+    },
+    {
+      "id": "section",
+      "title": "Результат",
+      "text": "P5.4 GREEN для принятой поверхности DP-06/07/13 и FSM-03. Каталог получил\n16 finance/AI/content/marketplace SC-ID. Существующие owner implementations\nподтвердили атомарные append-only credit/refund flows, idempotent webhook,\npaying-context и entitlement gates, human attestation для AI mark, consent\nceiling, publication FSM и marketplace access safety.\n\nP4 оставил Tutoring и Library без самостоятельных executable carriers. Этот\nпробел закрыт двумя integration tests без нового public API: Tutoring проходит\nчерез реальные `StartSession`/`CloseSession`, AiCore и Billing; Library — через\nпубличный `LibrarySegmentPort` и реальный ContentStudio resolver. Добавлен\nmarketplace regression, в котором paid purchase переживает настоящий A→B\nContingent transfer. Product defect в принятом срезе не обнаружен; изменения\nограничены тремя test carriers, каталогом и этим findings."
+    },
+    {
+      "id": "Scenario-evidence",
+      "title": "Scenario evidence",
+      "text": "| SC-ID | Проверяемый outcome | Carrier / существенные assertions |\n|:--|:--|:--|\n| SC-BILLING-001 | Completed priced run имеет один consume; surrounding rollback не оставляет spend | `LedgerConsumeAtomicityTest.php`, `SessionBillingTest.php`; transaction rollback, unique run/reference, exact aggregate |\n| SC-BILLING-002 | Повтор webhook применяется один раз к inbox/payment/purchase | `WebhookIdempotencyTest.php`; exact row counts и detector clean |\n| SC-BILLING-003 | Параллельные reserve не overspend; paying context обязателен | `Inv48_BalanceGateTest.php`, `Inv78_PayingContextTest.php`; balance 10/estimate 8 пропускает один worker |\n| SC-BILLING-004 | Refund и ledger reversal атомарны и idempotent | `RefundEntryRuleTest.php`; failed append rolls back, duplicate delivery даёт одну entry |\n| SC-AI-001 | AI mark появляется только после human attestation; reject/override не подменяют AI output | `HomeworkCheckE2eTest.php`, `Inv01_05_AiCannotWriteMarksTest.php`; один mark, unattested insert deny |\n| SC-AI-002 | Base/biometric/voice consent задают fail-closed ceiling | `ConsentCeilingTest.php`; revoke немедленно снижает до `library_assist`, embedding columns отсутствуют |\n| SC-TUTOR-001 | Повтор close сохраняет один session aggregate, одну completed task и один consume | `TutorSessionEconomyTest.php`; 1 passed / 8 assertions |\n| SC-CONTENT-001 | Legal, QA и entitlement gates обязательны для publication | `PublicationGatesTest.php`; school no-entitlement deny, platform `n/a` audited |\n| SC-CONTENT-002 | Module lifecycle допускает только named edges, включая archive | `ContentPipelineTest.php`; direct/skip transitions deny |\n| SC-LIBRARY-001 | Public contract возвращает только segment опубликованного module | `LibrarySegmentContractTest.php`; 1 passed / 8 assertions, QA-pending невидим |\n| SC-MARKET-001 | Verify→publish→parent purchase→recorded live→refund reversal проходит целиком | `MarketplaceAcceptanceTest.php`; real DB owner actions, fake external providers |\n| SC-MARKET-002 | Paid access и один sale income сохраняются после real school transfer | `TransferAccessRetentionTest.php`; 1 passed / 7 assertions |\n| SC-MARKET-003 | Minor/unrelated adult deny; adult self-purchase allow; missing threshold fail closed | `PurchaseGuardTest.php` |\n| SC-MARKET-004 | Withdrawn listing/author suspension не отнимают paid access | `PurchaseGuardTest.php`, `Inv102AccessSurvivesTest.php` |\n| SC-MARKET-005 | Listing-scoped consent, verified author, sanctions, provider и recording gates защищают live | `Inv101LiveSafetyTest.php`, `LiveSessionGuardTest.php` |\n| SC-MARKET-006 | Duplicate paid webhook не удваивает income; refund append-only | `AuthorLedgerTest.php`; один `sale_income`, отдельный `refund_reversal` |\n\nНовые критичные carriers запущены отдельно: Library — 1 test/8 assertions,\nTutoring — 1/8, Marketplace transfer — 1/7. Затем те же три файла выполнены\nв обратном порядке: 3 tests/23 assertions, exit 0. Risk-matrix из 15\nсуществующих Billing/AiCore/Marketplace/ContentStudio файлов дала 64\ntests/191 assertions, exit 0, random seed `1790306916`."
+    },
+    {
+      "id": "section-2",
+      "title": "Владельцы и границы",
+      "text": "- Денежный факт школы владеет Billing: `CreditLedger` добавляет immutable\n  credit entries, а AiCore/Tutoring сохраняют ссылку на owner entry. Author\n  economy владеет Marketplace; `sale_income` и `refund_reversal` добавляются,\n  а не переписываются.\n- Право ContentStudio на school-scope publication проверяется до named publish\n  edge; platform scope не симулирует entitlement, а фиксирует проверяемый\n  `n/a` audit outcome.\n- AI output сам не пишет Journal mark. Mark создаётся owning action только\n  после teacher attestation; отклонение AI не создаёт оценки и не мешает\n  последующей ручной оценке.\n- Consent ограничивает новые interactive/live operations. Его отсутствие или\n  отзыв не повышает media ceiling и не превращает participation consent в\n  distribution consent.\n- Публичные package boundaries остаются за owning adapters D4. Проверенные\n  product paths используют существующие contracts; архитектурные carriers\n  запрещают прямые provider SDK imports за пределами AiCore/ContentStudio.\n  Новый vendor API или package surface не добавлялся."
+    },
+    {
+      "id": "Real-fake-boundary",
+      "title": "Real и fake boundary",
+      "text": "DB transactions, state machines, owner services, registered contracts,\nContingent transfer и ledger assertions исполнялись реально. Payment webhook\npayload и LLM/media/conference providers использовали принятые fake drivers;\nпоэтому GREEN доказывает внутренний contract handling, но не внешнюю доставку,\nprovider settlement или vendor SLA. Это соответствует Scope Excluded P5.4."
+    },
+    {
+      "id": "Module-validation",
+      "title": "Module validation",
+      "text": "| Carrier | Discovery/execution | Result |\n|:--|:--|:--|\n| Billing + consumers | 166 paths / 647 IDs | 647 passed, 2,058 assertions, exit 0 |\n| AiCore + consumers | 135 paths / 580 IDs | 580 passed, 1,901 assertions, exit 0 |\n| Marketplace + consumers | 18 paths / 62 IDs | 62 passed, 152 assertions, exit 0 |\n| ContentStudio + consumers | 43 paths / 166 IDs | 166 passed, 498 assertions, exit 0 |\n| Tutoring + consumers | 22 paths / 79 IDs | 79 passed, 190 assertions, exit 0 |\n| Library + consumers | 45 paths / 168 IDs | 168 passed, 514 assertions, exit 0 |\n\nNo skip, warning or risky result was reported. Files code and contract were not\nchanged and no P5.4 SC-ID assigned Files as an executing owner, so its module\nselector was not required. The module runner explicitly limits its claim to\nregistry reverse dependencies and known contract/event consumers; unknown\ndynamic relationships still require the broader suite."
+    },
+    {
+      "id": "Handoff-to-P6-P7",
+      "title": "Handoff to P6/P7",
+      "text": "- P6 owns provider-acknowledgment crash windows, relay retry/backoff,\n  dead-letter recovery and reconciliation after an external success with a\n  local failure. P5.4 proves normal and duplicate paths, not chaos recovery.\n- External payment settlement, real AI/media calls and legal launch validation\n  remain outside this isolated acceptance run. DP-13 policy evidence here is\n  executable product behavior, not a legal conclusion.\n- P7 should keep the three new tests addressable in discovery and module\n  selection. The historical P4 module passports that said Library/Tutoring had\n  no tests should be refreshed with the final documentation wave rather than\n  treated as current runtime evidence.\n\nNo scoped commit was created because uncommitted P0–P5.3 work overlaps the\nsame plan, catalog, factories and module carriers; extracting a standalone\ncommit would omit required prerequisites."
+    }
+  ],
+  "applies_to": [
+    "P5"
+  ],
+  "provenance": {
+    "path": "findings/P5-economy-ai-content.md",
+    "sha256": "0394c402d2d1ffb47bbaea410705434c243fb791de0960952fb274038e94c893"
+  }
+}

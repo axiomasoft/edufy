@@ -10,6 +10,7 @@ use Notifications\Application\Digest\DeterministicJitter;
 use Notifications\Application\Digest\DigestJob;
 use Notifications\Application\Digest\DigestWindow;
 use Notifications\Application\RecipientSettings;
+use Notifications\Contracts\CategoryKey;
 use Notifications\Contracts\NotificationBus;
 use Notifications\Contracts\NotificationCategory;
 use Notifications\Contracts\NotificationChannel;
@@ -79,7 +80,7 @@ it('marks source notifications only when it atomically creates a digest', functi
                 $this->enqueued = &$enqueued;
             }
 
-            public function notify(string $recipientId, NotificationCategory $category, array $payload, ?string $schoolId = null): NotificationData
+            public function notify(string $recipientId, NotificationCategory|CategoryKey $category, array $payload, ?string $schoolId = null): NotificationData
             {
                 throw new LogicException('Digest must not make an external notification call in its transaction.');
             }
@@ -96,11 +97,11 @@ it('marks source notifications only when it atomically creates a digest', functi
                 return 0;
             }
 
-            public function deferParentNotification(string $parentId, string $schoolId, NotificationCategory $category, array $payload, DateTimeImmutable $dueAt, string $visibility, string $entityId): void {}
+            public function deferParentNotification(string $parentId, string $schoolId, NotificationCategory|CategoryKey $category, array $payload, DateTimeImmutable $dueAt, string $visibility, string $entityId): void {}
         };
         $preferences = new class implements PreferenceResolver
         {
-            public function resolve(string $recipientId, NotificationCategory $category): array
+            public function resolve(string $recipientId, NotificationCategory|CategoryKey $category): array
             {
                 return [NotificationChannel::InApp];
             }

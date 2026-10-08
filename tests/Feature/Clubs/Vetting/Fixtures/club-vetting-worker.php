@@ -14,15 +14,22 @@ use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Platform\Contracts\TenantContext;
+use Tests\Support\TestResourceGuard;
 
-if (getenv('APP_ENV') !== 'testing' || getenv('DB_DATABASE') !== 'edufy_test' || getenv('FILESYSTEM_DISK') !== 'testing') {
+$root = dirname(__DIR__, 5);
+require_once $root.'/tests/Support/TestResourceGuard.php';
+TestResourceGuard::configure();
+$expectedDatabase = TestResourceGuard::databaseName();
+
+if (getenv('APP_ENV') !== 'testing' || getenv('DB_DATABASE') !== $expectedDatabase || getenv('FILESYSTEM_DISK') !== 'testing') {
     throw new LogicException('Unsafe club vetting worker environment');
 }
 
-require dirname(__DIR__, 5).'/vendor/autoload.php';
-$app = require dirname(__DIR__, 5).'/bootstrap/app.php';
+require $root.'/vendor/autoload.php';
+$app = require $root.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
-if (! $app->environment('testing') || DB::selectOne('SELECT current_database() AS name')->name !== 'edufy_test' || config('filesystems.default') !== 'testing') {
+TestResourceGuard::assertSafe($app);
+if (! $app->environment('testing') || DB::selectOne('SELECT current_database() AS name')->name !== $expectedDatabase || config('filesystems.default') !== 'testing') {
     throw new LogicException('Unsafe club vetting worker configuration');
 }
 

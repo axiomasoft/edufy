@@ -1,0 +1,133 @@
+{
+    "module": "Marketplace",
+    "include_consumers": false,
+    "paths": [
+        {
+            "path": "tests/Architecture/MarketplaceBiometricBoundaryTest.php",
+            "reasons": [
+                "cross-cutting architecture ownership: marketplace biometric boundary"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/AuthorLedgerTest.php",
+            "reasons": [
+                "module owner: Marketplace"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/AuthorPayoutTest.php",
+            "reasons": [
+                "module owner: Marketplace"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/AuthorVerificationTest.php",
+            "reasons": [
+                "module owner: Marketplace"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/Invariants/Inv100PremoderationTest.php",
+            "reasons": [
+                "module owner: Marketplace"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/Invariants/Inv101LiveSafetyTest.php",
+            "reasons": [
+                "module owner: Marketplace"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/Invariants/Inv102AccessSurvivesTest.php",
+            "reasons": [
+                "module owner: Marketplace"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/Invariants/Inv97NoSchoolScopeTest.php",
+            "reasons": [
+                "module owner: Marketplace"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/Invariants/Inv98AdultBuyerTest.php",
+            "reasons": [
+                "module owner: Marketplace"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/Invariants/Inv99AppendOnlyMoneyTest.php",
+            "reasons": [
+                "module owner: Marketplace"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/Invariants/LifecycleRegistryCoverageTest.php",
+            "reasons": [
+                "module owner: Marketplace"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/ListingModerationTest.php",
+            "reasons": [
+                "module owner: Marketplace"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/LiveRecordingRetentionTest.php",
+            "reasons": [
+                "module owner: Marketplace"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/LiveSessionGuardTest.php",
+            "reasons": [
+                "module owner: Marketplace"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/MarketplaceAcceptanceTest.php",
+            "reasons": [
+                "module owner: Marketplace"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/MarketplaceSchemaTest.php",
+            "reasons": [
+                "module owner: Marketplace"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/PlatformEconomyComplianceTest.php",
+            "reasons": [
+                "module owner: Marketplace"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/PurchaseGuardTest.php",
+            "reasons": [
+                "module owner: Marketplace"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/TransferAccessRetentionTest.php",
+            "reasons": [
+                "module owner: Marketplace"
+            ]
+        },
+        {
+            "path": "tests/Feature/Marketplace/AuthorPayoutConcurrencyTest.php",
+            "reasons": [
+                "module owner: Marketplace"
+            ]
+        }
+    ],
+    "consumers": [],
+    "limitations": [
+        "Direct selection does not claim consumer completeness; use INCLUDE_CONSUMERS=1 or `make test` for wider impact."
+    ],
+    "status": "ready",
+    "empty_reason": null,
+    "p5_gap": null
+}

@@ -38,6 +38,11 @@ final readonly class SocialDriverManager implements SocialPort
         return $this->resolve()->hydrate(postRefs: $postRefs, viewerUserId: $viewerUserId);
     }
 
+    public function publicPostRefs(array $postRefs): array
+    {
+        return $this->resolve()->publicPostRefs(postRefs: $postRefs);
+    }
+
     public function joinGroup(SocialGroupRef $groupRef, string $userId): void
     {
         $this->resolve()->joinGroup(groupRef: $groupRef, userId: $userId);

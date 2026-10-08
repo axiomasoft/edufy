@@ -1,0 +1,40 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D10",
+  "title": "Точная коррекция ошибочного повторного start",
+  "date": "2026-09-27",
+  "status": "accepted",
+  "decision": "Разрешена только migration `journal-migrations/p55-qualified-duplicate-start/manifest.json`:\nsource SHA `e7e82a1274b363f459701149d9ba43c7745f4289a53059802be2536adc2cf127`, target SHA `9a3b73e6ba4b7ba8c967d1773c38d0a4d752625cc100ed45feafaafaaa1a6d3c`.\nСтрока 170, before `a06c8b7da967a96559f82c8829e4cab4a4adfa1e7cd31839d962a9d1c477d474`,\nafter `955a93d1e33a96ff04d96f04555331acc995444eba45e733ece5fcbdf761a4bc`: только `result`\n`in-progress` → `no-op`. Item, attempt, run, session, timestamp и note остаются.\nНастоящий start строки 153 сохраняется побайтно; complete preimage и receipt\nобязательны. Target новый run не создаёт и terminal результата не объявляет.\n\nQualified duplicate распознаётся лишь при единственном раннем start того же\nplan/item/attempt/run, корректном derivation run из его session, порядке дат\nи отсутствии terminal этого run. Первый/единственный start, другой run и\nуже завершённый run сбрасывать запрещено. Canonical migration должна\nпроверить accepted D10 и все source/target/line digests до записи.\n\nSource patch и адресные Task tests сохраняются с Edufy completion evidence;\nunrelated dirty Task changes не затрагиваются. Итоговый P5.5 terminal будет\nзаписан только после фактической проверки оставшихся требований.",
+  "rationale": "После отчёта о конфликте журнала и неполных acceptance proofs владелец поручил\n«добивай все», сохранив требование рационального исполнения. Исполнитель\nтрактует это как разрешение необходимого обратимого ремонта собственной\nошибки учёта, а не как разрешение обходить terminal guard или переписывать\nпродуктовый результат. Новое изменение Task затрагивает только штатный\nsealed migration путь; строгий terminal-order guard не изменяется.",
+  "applies_to": [
+    "P5.5"
+  ],
+  "supersedes": [],
+  "actor": {
+    "provider": "legacy",
+    "model": "Design finish 2026-09-26: Codex / gpt-6-astra/high; owner-authorized repair 2026-09-27: gpt-6-sol/xhigh",
+    "effort": "xhigh"
+  },
+  "sections": [
+    {
+      "id": "Preamble",
+      "title": "Preamble",
+      "text": "---\nid: D10\ndate: 2026-09-27\nstatus: accepted\nitem: P5.5\nitems: [P5.5]\nsupersedes: []\nsuperseded_by: null\n---"
+    },
+    {
+      "id": "D10-start",
+      "title": "D10 — Точная коррекция ошибочного повторного start",
+      "text": ""
+    },
+    {
+      "id": "section",
+      "title": "Почему",
+      "text": "После отчёта о конфликте журнала и неполных acceptance proofs владелец поручил\n«добивай все», сохранив требование рационального исполнения. Исполнитель\nтрактует это как разрешение необходимого обратимого ремонта собственной\nошибки учёта, а не как разрешение обходить terminal guard или переписывать\nпродуктовый результат. Новое изменение Task затрагивает только штатный\nsealed migration путь; строгий terminal-order guard не изменяется."
+    },
+    {
+      "id": "section-2",
+      "title": "Решение",
+      "text": "Разрешена только migration `journal-migrations/p55-qualified-duplicate-start/manifest.json`:\nsource SHA `e7e82a1274b363f459701149d9ba43c7745f4289a53059802be2536adc2cf127`, target SHA `9a3b73e6ba4b7ba8c967d1773c38d0a4d752625cc100ed45feafaafaaa1a6d3c`.\nСтрока 170, before `a06c8b7da967a96559f82c8829e4cab4a4adfa1e7cd31839d962a9d1c477d474`,\nafter `955a93d1e33a96ff04d96f04555331acc995444eba45e733ece5fcbdf761a4bc`: только `result`\n`in-progress` → `no-op`. Item, attempt, run, session, timestamp и note остаются.\nНастоящий start строки 153 сохраняется побайтно; complete preimage и receipt\nобязательны. Target новый run не создаёт и terminal результата не объявляет.\n\nQualified duplicate распознаётся лишь при единственном раннем start того же\nplan/item/attempt/run, корректном derivation run из его session, порядке дат\nи отсутствии terminal этого run. Первый/единственный start, другой run и\nуже завершённый run сбрасывать запрещено. Canonical migration должна\nпроверить accepted D10 и все source/target/line digests до записи.\n\nSource patch и адресные Task tests сохраняются с Edufy completion evidence;\nunrelated dirty Task changes не затрагиваются. Итоговый P5.5 terminal будет\nзаписан только после фактической проверки оставшихся требований."
+    }
+  ]
+}

@@ -22,6 +22,7 @@ use Contingent\Contracts\LeaveProcess;
 use Contingent\Contracts\PlatformBanStaffMembership;
 use Contingent\Contracts\PromotionProcess;
 use Contingent\Contracts\SchoolStudentReader;
+use Contingent\Contracts\StudentEducationLifecycle;
 use Contingent\Contracts\StudentFileExport;
 use Contingent\Contracts\VettingProcess;
 use Contingent\Domain\Fsm\AttestationMachine;
@@ -51,6 +52,7 @@ use Contingent\Infrastructure\ActiveStudentRosterEloquentReader;
 use Contingent\Infrastructure\Enrollment\EnrollmentWriteGuard;
 use Contingent\Infrastructure\Erasure\ContingentRetainHandler;
 use Contingent\Infrastructure\SchoolMembershipEloquentReader;
+use Contingent\Infrastructure\StudentEducationLifecycleReader;
 use Contingent\Infrastructure\Tenancy\ContingentTenantSqlExemption;
 use Files\Contracts\AttachableRegistry;
 use Files\Contracts\NamedFileReference;
@@ -75,6 +77,7 @@ final class ContingentServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(abstract: StudentEducationLifecycle::class, concrete: StudentEducationLifecycleReader::class);
         $this->app->scoped(abstract: Contracts\ApprovedStaffVerificationReader::class, concrete: Infrastructure\Vetting\ApprovedStaffVerificationReaderImpl::class);
         $this->app->bind(abstract: PlatformBanStaffMembership::class, concrete: Infrastructure\Moderation\PlatformBanStaffMembershipWriter::class);
         $this->app->bind(abstract: JournalStudentReader::class, concrete: Infrastructure\JournalStudentReader::class);
@@ -162,6 +165,7 @@ final class ContingentServiceProvider extends ServiceProvider
         $machines->registerCreation(subjectType: 'attestation', edge: 'form.attestation_open', transitionFactory: fn () => $this->app->make(AttestationMachine::class)->creation());
         $machines->registerCreation(subjectType: 'expulsion', edge: 'expulsion.request', transitionFactory: fn () => $this->app->make(ExpulsionMachine::class)->creation());
         $machines->registerCreation(subjectType: 'class_transfer', edge: 'class_transfer.request', transitionFactory: fn () => $this->app->make(ClassTransferMachine::class)->creation());
+        $machines->registerCreation(subjectType: 'class_assignment', edge: 'class_transfer.assign', transitionFactory: fn () => $this->app->make(ClassTransferMachine::class)->assignment());
         $machines->registerCreation(subjectType: 'class_group_membership', edge: 'class_transfer.assign_group', transitionFactory: fn () => $this->app->make(ClassGroupMembershipMachine::class)->creation());
         $machines->registerCreation(subjectType: 'vetting', edge: 'vetting.submit', transitionFactory: fn () => $this->app->make(VettingMachine::class)->creation());
         $machines->registerCreation(subjectType: 'vetting', edge: 'vetting.fast_track_from_existing', transitionFactory: fn () => $this->app->make(VettingMachine::class)->fastTrackCreation());

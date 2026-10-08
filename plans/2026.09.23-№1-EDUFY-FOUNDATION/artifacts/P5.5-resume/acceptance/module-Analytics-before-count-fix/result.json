@@ -1,0 +1,13 @@
+{
+    "module": "Analytics",
+    "include_consumers": true,
+    "paths": 18,
+    "test_ids": 95,
+    "timings_seconds": {
+        "preflight": 0.272,
+        "discovery": 1.34,
+        "run": 66.419
+    },
+    "artifacts": "storage/framework/testing/runs/p5_close_a/module-runner/analytics-consumers",
+    "exit_code": 0
+}

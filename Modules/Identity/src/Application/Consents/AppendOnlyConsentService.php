@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Identity\Application\Consents;
 
+use Identity\Contracts\CanonicalAccountResolver;
+use Identity\Contracts\ConsentHistory;
 use Identity\Contracts\ConsentRecord;
 use Identity\Contracts\ConsentRequest;
 use Identity\Contracts\ConsentScope;
 use Identity\Contracts\ConsentService;
 use Identity\Contracts\ConsentWriteAuthorizer;
 use Identity\Domain\Models\Consent;
-use Illuminate\Support\Facades\DB;
+use Identity\Domain\Models\User;
 use InvalidArgumentException;
 use Platform\Contracts\AuditPort;
 use Platform\Contracts\AuditRecord;
@@ -22,6 +24,7 @@ final readonly class AppendOnlyConsentService implements ConsentService
         private ConsentWriteAuthorizer $authorizer,
         private AuditPort $audit,
         private TenantContext $tenant,
+        private ConsentHistory $history,
     ) {}
 
     public function grant(ConsentRequest $request): ConsentRecord
@@ -39,6 +42,10 @@ final readonly class AppendOnlyConsentService implements ConsentService
         $this->assertScope(scope: $scope, schoolId: $schoolId);
         $this->tenant->assertSchool($schoolId);
 
+        if (User::query()->whereKey($studentId)->whereNotNull('merged_into_id')->exists()) {
+            return null;
+        }
+
         $consent = Consent::query()
             ->where(column: 'student_id', operator: '=', value: $studentId)
             ->where(column: 'type', operator: '=', value: $type)
@@ -47,6 +54,13 @@ final readonly class AppendOnlyConsentService implements ConsentService
             ->orderByDesc(column: 'granted_at')
             ->orderByDesc(column: 'id')
             ->first();
+
+        // A merge invalidates pre-merge security evidence; a fresh canonical consent
+        // must be explicitly recorded. Alias grants and denials never get unioned.
+        if ($consent !== null && User::withTrashed()->where('merged_into_id', $studentId)
+            ->where('merged_at', '>=', $consent->granted_at)->exists()) {
+            return null;
+        }
 
         return $consent === null ? null : $this->recordFrom(model: $consent);
     }
@@ -61,6 +75,10 @@ final readonly class AppendOnlyConsentService implements ConsentService
 
     public function currentScoped(string $studentId, string $type, string $scopeType, string $scopeId): ?ConsentRecord
     {
+        if (User::query()->whereKey($studentId)->whereNotNull('merged_into_id')->exists()) {
+            return null;
+        }
+
         $consent = Consent::query()
             ->where(column: 'student_id', operator: '=', value: $studentId)
             ->where(column: 'type', operator: '=', value: $type)
@@ -69,6 +87,13 @@ final readonly class AppendOnlyConsentService implements ConsentService
             ->orderByDesc(column: 'granted_at')
             ->orderByDesc(column: 'id')
             ->first();
+
+        // A merge invalidates pre-merge security evidence; a fresh canonical consent
+        // must be explicitly recorded. Alias grants and denials never get unioned.
+        if ($consent !== null && User::withTrashed()->where('merged_into_id', $studentId)
+            ->where('merged_at', '>=', $consent->granted_at)->exists()) {
+            return null;
+        }
 
         return $consent === null ? null : $this->recordFrom(model: $consent);
     }
@@ -79,7 +104,11 @@ final readonly class AppendOnlyConsentService implements ConsentService
         $this->tenant->assertSchool($request->schoolId);
         $this->authorizer->authorize(request: $request);
 
-        return DB::transaction(function () use ($request, $granted): ConsentRecord {
+        return $this->history->synchronized(studentId: $request->studentId, operation: function () use ($request, $granted): ConsentRecord {
+            foreach (array_unique([$request->actorId, $request->studentId]) as $userId) {
+                app(CanonicalAccountResolver::class)->assertWritable($userId);
+            }
+
             $consent = Consent::query()->create(attributes: [
                 'parent_id' => $request->actorId,
                 'student_id' => $request->studentId,

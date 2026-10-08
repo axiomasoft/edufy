@@ -65,7 +65,7 @@ final class ClubVettingContractsTest extends TestCase
             self::assertEquals($entry, $events[$index]);
             self::assertSame($entry['name'], $entry['class']::name());
             self::assertSame(1, $entry['class']::version());
-            foreach (['plans/2026.08.06-EDUFY-BUILD/decisions/D246-club-vetting-contract.md', 'docs/03_Dev/design/processes/FSM-22_club-staff-vetting.md'] as $path) {
+            foreach (['docs/03_Dev/design/processes/FSM-22_club-staff-vetting.md'] as $path) {
                 $human = file_get_contents(base_path($path));
                 self::assertSame(1, preg_match('/^\| '.preg_quote($entry['name'], '/').' \| '.preg_quote($entry['class'], '/').' \| (.*) \|$/m', $human, $row), $path);
                 self::assertStringContainsString('status enum', $row[1]);

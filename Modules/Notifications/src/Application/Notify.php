@@ -10,12 +10,15 @@ use Identity\Contracts\AccountReader;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Journal\Contracts\ParentVisibility;
+use Notifications\Contracts\CategoryKey;
+use Notifications\Contracts\CategoryRegistry;
 use Notifications\Contracts\ChannelDriver;
 use Notifications\Contracts\NotificationBus;
 use Notifications\Contracts\NotificationCategory;
 use Notifications\Contracts\NotificationChannel;
 use Notifications\Contracts\NotificationData;
 use Notifications\Contracts\NotificationDeliveryData;
+use Notifications\Contracts\NotificationProducer;
 use Notifications\Contracts\PreferenceResolver;
 use Notifications\Domain\Models\Notification;
 use Notifications\Domain\Models\NotificationDeliveryIntent;
@@ -38,6 +41,7 @@ final readonly class Notify implements NotificationBus, TransferNotifier
         private array $drivers,
         private AccountReader $accounts,
         private RecipientSettings $recipientSettings,
+        private ?NotificationProducer $producer = null,
     ) {}
 
     /**
@@ -46,14 +50,16 @@ final readonly class Notify implements NotificationBus, TransferNotifier
      */
     public function notifyRecipients(array $userIds, array $payload, string $schoolId): void
     {
+        $this->authorize(category: NotificationCategory::Enrollment);
         $this->tenant->assertSchool($schoolId);
         foreach ($this->accounts->notificationRecipientIds(userIds: $userIds) as $recipientId) {
             $this->saveNotification(recipientId: $recipientId, category: NotificationCategory::Enrollment, payload: $payload, schoolId: $schoolId, deferDelivery: true);
         }
     }
 
-    public function notify(string $recipientId, NotificationCategory $category, array $payload, ?string $schoolId = null): NotificationData
+    public function notify(string $recipientId, NotificationCategory|CategoryKey $category, array $payload, ?string $schoolId = null): NotificationData
     {
+        $this->authorize(category: $category);
         if ($this->accounts->notificationRecipientIds(userIds: [$recipientId]) === []) {
             throw new \LogicException('Адресат недоступен.');
         }
@@ -162,8 +168,9 @@ final readonly class Notify implements NotificationBus, TransferNotifier
         return count($intents);
     }
 
-    public function deferParentNotification(string $parentId, string $schoolId, NotificationCategory $category, array $payload, DateTimeImmutable $dueAt, string $visibility, string $entityId): void
+    public function deferParentNotification(string $parentId, string $schoolId, NotificationCategory|CategoryKey $category, array $payload, DateTimeImmutable $dueAt, string $visibility, string $entityId): void
     {
+        $this->authorize(category: $category);
         $this->tenant->assertSchool($schoolId);
         if ($this->accounts->notificationRecipientIds(userIds: [$parentId]) === []) {
             return;
@@ -331,8 +338,14 @@ final readonly class Notify implements NotificationBus, TransferNotifier
         });
     }
 
+    private function authorize(NotificationCategory|CategoryKey $category): void
+    {
+        $producer = $this->producer ?? app(NotificationProducer::class);
+        app(CategoryRegistry::class)->assertEmitter(category: $category, moduleShort: $producer->module());
+    }
+
     /** @param array<string, mixed> $payload */
-    private function saveNotification(string $recipientId, NotificationCategory $category, array $payload, ?string $schoolId, bool $deferDelivery): Notification
+    private function saveNotification(string $recipientId, NotificationCategory|CategoryKey $category, array $payload, ?string $schoolId, bool $deferDelivery): Notification
     {
         $resolvedSchoolId = $schoolId ?? $this->tenant->schoolId();
         $this->tenant->assertSchool($resolvedSchoolId);
@@ -347,7 +360,7 @@ final readonly class Notify implements NotificationBus, TransferNotifier
 
                 continue;
             }
-            if ($category !== NotificationCategory::Crisis && $dailyDigest) {
+            if (! app(CategoryRegistry::class)->definition(category: $category)->isCrisisFloor && $dailyDigest) {
                 continue;
             }
             $driver = $this->drivers[$channel->value] ?? new UnconfiguredChannelDriver(channel: $channel);
@@ -371,7 +384,7 @@ final readonly class Notify implements NotificationBus, TransferNotifier
         return new NotificationData(id: $notification->id, createdAt: $notification->created_at->toDateTimeImmutable(), recipientId: $notification->notifiable_id, category: $notification->category->value, payload: $payload ?? $notification->data, schoolId: $notification->school_id, deliveredInDigest: (bool) $notification->delivered_in_digest);
     }
 
-    private function auditRejectedChannel(Notification $notification, NotificationChannel $channel, ?string $schoolId, NotificationCategory $category): void
+    private function auditRejectedChannel(Notification $notification, NotificationChannel $channel, ?string $schoolId, NotificationCategory|CategoryKey $category): void
     {
         $this->audit->write(record: new AuditRecord(
             action: 'notifications.channel_rejected',

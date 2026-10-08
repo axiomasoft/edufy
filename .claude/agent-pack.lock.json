@@ -2,7 +2,7 @@
   "schema": 1,
   "packs": {
     "backend-laravel": {
-      "version": "0.12.2",
+      "version": "0.12.3",
       "source": "harness:configs/claude-code/agent-packs/backend-laravel",
       "answers": {
         "PACK_PREFIX": "edufy",
@@ -31,7 +31,7 @@
           "src": "agents/slice-builder.md",
           "target": ".claude/agents/edufy-slice-builder.md",
           "kind": "template",
-          "base_sha256": "d256be0f728a53039c4b98f93b37a2ce2b82e2f9476440c09f69c92fa131c9a0",
+          "base_sha256": "876d2eb286f01167f87b7556870320e809e6f85cffb9376ec5d42f30395cc31d",
           "local_modified": false,
           "user_owned": false
         },
@@ -39,7 +39,7 @@
           "src": "agents/test-writer.md",
           "target": ".claude/agents/edufy-test-writer.md",
           "kind": "template",
-          "base_sha256": "109e0523279473e2ab8932b9aad2d509bf435c4225b457618b074ee89e86c88c",
+          "base_sha256": "cbd583d945811a795c5cf2399b0c98697f5e7633636b6e8466cbe619d1933e72",
           "local_modified": false,
           "user_owned": false
         },
@@ -47,7 +47,7 @@
           "src": "agents/reviewer.md",
           "target": ".claude/agents/edufy-reviewer.md",
           "kind": "template",
-          "base_sha256": "124ef664f27fdd6ced10fe094e9a06b4144760b0efc96d7578aceb60898d951e",
+          "base_sha256": "a99048eb2f0565edb4d64009d547537a7d29922c0a2c2795db02ecebd93f079e",
           "local_modified": false,
           "user_owned": false
         },
@@ -55,7 +55,7 @@
           "src": "agents/spec-writer.md",
           "target": ".claude/agents/edufy-spec-writer.md",
           "kind": "template",
-          "base_sha256": "5c36531c029893404dc95780b8c2562ca60e919fc7a8fe3e38122f9e352a23c5",
+          "base_sha256": "1333b1d61e61c2debe88972d3872a26829cdaed2aed94096cb92a6b00ce3f463",
           "local_modified": false,
           "user_owned": false
         },
@@ -63,7 +63,7 @@
           "src": "agents/route-mapper.md",
           "target": ".claude/agents/edufy-route-mapper.md",
           "kind": "template",
-          "base_sha256": "7d13886e58cc72b8d4b6df658b2f476e9d044212e28b17cba13e21f3475da649",
+          "base_sha256": "d6b9453158efa2e42ec473a3eea5c82da18a113be5d414e73283aed95fb65bda",
           "local_modified": false,
           "user_owned": false
         },
@@ -71,7 +71,7 @@
           "src": "agents/db-impact.md",
           "target": ".claude/agents/edufy-db-impact.md",
           "kind": "template",
-          "base_sha256": "2856a5f934cef07ea4123c9f34d4ac9eb91fdc45b4a76c82881aa6a331c9a237",
+          "base_sha256": "ebe453df7ee5374ff05bd419fe3a92f997a61c8045de58dfb2a2f61d64712fe0",
           "local_modified": false,
           "user_owned": false
         },
@@ -79,7 +79,7 @@
           "src": "agents/blade-review.md",
           "target": ".claude/agents/edufy-blade-review.md",
           "kind": "template",
-          "base_sha256": "e9d12aedd3e6b2019461cb1fb648cc0da83703d609ecb1f0f973b85816963177",
+          "base_sha256": "c12ffb0f0eb13a3653d07e8aa7e88d746958de874a2e27cf27a5f8e2f1eeda59",
           "local_modified": false,
           "user_owned": false
         },
@@ -87,7 +87,7 @@
           "src": "agents/test-verifier.md",
           "target": ".claude/agents/edufy-test-verifier.md",
           "kind": "template",
-          "base_sha256": "cc63cad2692fe3b706ca2a746f6e9b53c03487dfa2ad65aa6b18af0b4ca314fd",
+          "base_sha256": "eadd4b34b38310e4b8299bc4b3a733a94d4bbf01a4b6e9f077bca24c57113998",
           "local_modified": false,
           "user_owned": false
         },
@@ -95,7 +95,7 @@
           "src": "agents/security-review.md",
           "target": ".claude/agents/edufy-security-review.md",
           "kind": "template",
-          "base_sha256": "92f7c500ccf8e86640e174fb7418a3c2e1347f87e32ac2f9f62c4f4d860e3c9a",
+          "base_sha256": "2104c53cce8a2240dbc958a6ee1edd6daac311a13f5a527a3b3eff6ea8e5a924",
           "local_modified": false,
           "user_owned": false
         },
@@ -103,7 +103,7 @@
           "src": "workflows/dev-loop.js",
           "target": ".claude/workflows/edufy-dev-loop.js",
           "kind": "template",
-          "base_sha256": "6f663ad250842733020644cfd9673aa68718509d527255d341ad0e1de8a37ccb",
+          "base_sha256": "40a3645036157cd2e24b4289a4b77d48a089e8c0c3c96b0d5ca65a0a07950d99",
           "local_modified": false,
           "user_owned": false
         },
@@ -111,7 +111,7 @@
           "src": "hooks/review-gate.sh",
           "target": ".claude/hooks/review-gate.sh",
           "kind": "verbatim",
-          "base_sha256": "c0d78e9502efafa8071dc239f945bbc9654dd7776bc30f85f5ada2002a79f787",
+          "base_sha256": "a7806d32fac7c41eb01a246f84b9336c0badc56405ba3c4343899d74899471f0",
           "local_modified": false,
           "user_owned": false
         },
@@ -119,7 +119,7 @@
           "src": "hooks/review-gate.env.ini",
           "target": ".claude/review-gate.env.ini",
           "kind": "template",
-          "base_sha256": "3faa18398a00f0ef4836bc54d0cc215d2d37706dc84d36bf159d8e181a3bb938",
+          "base_sha256": "3f56020ba0bceb953823ae31e89e7067d37680108b9566b21353f7986930fd47",
           "local_modified": true,
           "user_owned": true
         },
@@ -135,7 +135,7 @@
           "src": "docs/subagents-and-workflows.md",
           "target": "docs/05_AI/guidelines/subagents-and-workflows.md",
           "kind": "template",
-          "base_sha256": "e2ae01855f6fb69462d525aff15725a612ea6a812a3687872578983185d270cf",
+          "base_sha256": "570c45629dd9069c71417bacb7d49600930678c85acbbae5a71116d7ba082022",
           "local_modified": true,
           "user_owned": false
         },
@@ -143,7 +143,7 @@
           "src": "rules/api-controllers.md",
           "target": ".claude/rules/api-controllers.md",
           "kind": "verbatim",
-          "base_sha256": "367e429790b1782565827292a017da908f65e018c36f11eef39f039bc5cb81d2",
+          "base_sha256": "a8588724990cffa991bf338b6863b7656d38de8d4022f1dedf85efedab5401d0",
           "local_modified": false,
           "user_owned": false
         },
@@ -151,7 +151,7 @@
           "src": "rules/migrations.md",
           "target": ".claude/rules/migrations.md",
           "kind": "verbatim",
-          "base_sha256": "ae1a0080818950b0d5e2f3a3af548b781bd3b2acf0ee6d8306cac9dc3f2c519c",
+          "base_sha256": "5300e61f10425b13b2b9ffebecd8586f555aa61dbbae27edcff1b528da01a49f",
           "local_modified": false,
           "user_owned": false
         },
@@ -159,7 +159,7 @@
           "src": "rules/tests.md",
           "target": ".claude/rules/tests.md",
           "kind": "template",
-          "base_sha256": "8c06c784f7cc1752dee8dd4f6b709a58a14f17413f5f7ea9dd4350cbfd1727f4",
+          "base_sha256": "475c76a2a8a25c5c048e17c55c77d3fd341a74fee37a5a05dd592511ec2f5aa8",
           "local_modified": false,
           "user_owned": false
         },
@@ -167,7 +167,7 @@
           "src": "rules/reviewer-overrides.md",
           "target": ".claude/rules/edufy-reviewer-overrides.md",
           "kind": "template",
-          "base_sha256": "e481aa00d841b09c2a74fb242b56481dcdc919e7c6ec942cd032329f47c05249",
+          "base_sha256": "6a0e1a09f3637d4f9fb4079ff1f1bc10fde4aea47b9df4139ccf29aacae1282a",
           "local_modified": true,
           "user_owned": true
         }
@@ -175,7 +175,7 @@
       "removed_optional": []
     },
     "_common": {
-      "version": "0.5.0",
+      "version": "0.5.1",
       "source": "harness:configs/claude-code/agent-packs/_common",
       "answers": {
         "PACK_PREFIX": "edufy",
@@ -186,7 +186,7 @@
           "src": "agents/orchestrator.md",
           "target": ".claude/agents/edufy-orchestrator.md",
           "kind": "template",
-          "base_sha256": "d5c3fb4904208e31a7cfc862e4e86804ae98f46f727e652b28dd67b70ab08d17",
+          "base_sha256": "02cf862a76959cfd4e571ae032170cb110848dd2a087f72be130852652270e99",
           "local_modified": false,
           "user_owned": false
         },
@@ -194,7 +194,7 @@
           "src": "rules/generated-assets.md",
           "target": ".claude/rules/generated-assets.md",
           "kind": "verbatim",
-          "base_sha256": "02a9217f324349f244bd2eba23b4b625a5e1c6521ffd3eb2a658aff42b97f57b",
+          "base_sha256": "e40f70f6b3218b46522b5906451e48c05e8c1663c05c90f06d357c663a121e36",
           "local_modified": false,
           "user_owned": false
         }

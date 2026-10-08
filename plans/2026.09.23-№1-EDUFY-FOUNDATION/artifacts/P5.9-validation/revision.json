@@ -1,0 +1,25 @@
+{
+  "head": "857e98cd87aeae9934c95fb06c704a38102b34db",
+  "files": {
+    "Modules/Contingent/src/Infrastructure/StudentEducationLifecycleReader.php": "68af740ae5fa110eeacdc702f0103aeb4d71be834215c850ac1717a292375b57",
+    "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a",
+    "Modules/Identity/src/Application/Authorization/ExplicitSchoolContextResolver.php": "a122e78015e4421e899355a13393643dbda260745ef6ec2a304e28657c6a2284",
+    "Modules/Identity/src/Application/Consents/AppendOnlyConsentService.php": "21c7b4d8e76d46893c3cce3304bac2793e23bb40b6ed96ecb3ecac4e66c27e11",
+    "Modules/Identity/src/Application/Users/MergeDuplicateAccounts.php": "008151d92ce7a964a040db689ce291b6b882ca912b7a63f7ecaec2497c9b27b8",
+    "Modules/Identity/src/Contracts/CanonicalAccountResolver.php": "999061f14f318c1299aa092cde1f8c805706bb70946766714dd9703dcec26cf2",
+    "Modules/Identity/src/Domain/Models/User.php": "df71b6d70107ee2c0d35fc8547ed6be787719aced9a1de649684878e5492b626",
+    "Modules/Identity/src/IdentityServiceProvider.php": "8198d7ecf77a2f20b0240abf835e4a4a5c89c541aa3ada6933495740e36f6de9",
+    "Modules/Identity/src/Infrastructure/AccountEloquentReader.php": "71f70deb46cab7bcd3b164c905b068ca18914daf63dd12b862b59c785b3b5f1b",
+    "Modules/Identity/src/Infrastructure/Authorization/AdminPermission.php": "cf35ff6de535e528f09360fb460b62344887fbc2a51b6d20d5c694542b813b58",
+    "Modules/Identity/src/Infrastructure/Authorization/MembershipPermissionLayer.php": "066d715f33e5644d7df09c1f0e65ecec0f948d27681c99509d0433529c8a3534",
+    "Modules/Identity/src/Infrastructure/Authorization/MembershipRoleSource.php": "9dbfefa6601006eb6b1be28b5a3099b51917974e675a7e75544c3c634b64e98d",
+    "Modules/Identity/src/Infrastructure/Authorization/PlatformAdminRole.php": "3960a6d080d958a8380d77528b03286621e174b0e2f87611246a579f19cc6c9d",
+    "Modules/Identity/src/Infrastructure/CanonicalAccountReader.php": "28e8b18a6ea43a218daf2ee7c66c1ca20176b463a7a79e24d0bfc572c999c286",
+    "Modules/Journal/src/Infrastructure/Contingent/JournalStudentAcademicRecordReader.php": "205b74a85c459e846ad55fa5284f3006da39bccf9a0d7670fd3074e1bcdd8bf2",
+    "Modules/Journal/src/Infrastructure/ParentDigestEloquentReader.php": "03c27ec607aa5cd5d870cc11525eb3f83ac1b2a6ff2fc51814b6011f64107d0f",
+    "tests/Feature/Identity/CanonicalAccountConcurrencyTest.php": "7288641780b4ea569231efc2b1561c5932daddbcc061fb078ea1a96ae55848a4",
+    "tests/Feature/Identity/CanonicalAccountTest.php": "f3cebd14806716b4c3a328525386e367a5ef0cdbb01821c7fca7d2d307c098b7",
+    "tests/Feature/Identity/Fixtures/canonical-account-worker.php": "999d0951a02931314e3156b4ae3909ddf0c3654f73b7291b21854f421ccb7d7f",
+    "tests/Arch/IdentityParentConsentOwnershipTest.php": "4f700a1de82b71d784399775f3bffb7704730114dec4f812ed6c33a907cf0142"
+  }
+}

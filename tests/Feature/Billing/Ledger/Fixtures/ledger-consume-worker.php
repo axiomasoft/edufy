@@ -7,19 +7,14 @@ use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Platform\Contracts\TenantContext;
+use Tests\Support\TestResourceGuard;
 
-if (getenv('APP_ENV') !== 'testing' || getenv('DB_DATABASE') !== 'edufy_test' || getenv('FILESYSTEM_DISK') !== 'testing') {
-    throw new LogicException('Unsafe ledger worker environment.');
-}
-
-require dirname(__DIR__, 5).'/vendor/autoload.php';
-$app = require dirname(__DIR__, 5).'/bootstrap/app.php';
+$root = dirname(__DIR__, 5);
+require $root.'/tests/bootstrap.php';
+$app = require $root.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 config(['cache.default' => 'array']);
-
-if (! $app->environment('testing') || DB::selectOne('SELECT current_database() AS name')->name !== 'edufy_test' || config('filesystems.default') !== 'testing') {
-    throw new LogicException('Unsafe ledger worker configuration.');
-}
+TestResourceGuard::assertSafe($app);
 
 [$script, $configPath, $slot] = $argv;
 /** @var array{account_id:string,barrier:string,amount:string} $config */

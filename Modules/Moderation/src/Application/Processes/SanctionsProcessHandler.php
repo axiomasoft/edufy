@@ -209,6 +209,7 @@ final readonly class SanctionsProcessHandler
      */
     public function appealResolveAction(array $subject, array $payload, AppealStatus $status): void
     {
+        $sanction = Sanction::query()->findOrFail($this->stringField(data: $subject, key: 'sanction_id'));
         Appeal::query()->whereKey($subject['id'])->update([
             'reviewed_by' => $payload['_actor_id'] ?? null,
             'resolution_notes' => $payload['resolution_notes'] ?? null,
@@ -217,7 +218,7 @@ final readonly class SanctionsProcessHandler
         $this->events->publish(new ModerationAppealResolved(
             tenant: $this->tenant,
             registry: $this->registry,
-            payload: ['appeal_id' => $subject['id'], 'sanction_id' => $subject['sanction_id'], 'status' => $status->value],
+            payload: ['appeal_id' => $subject['id'], 'sanction_id' => $subject['sanction_id'], 'user_id' => $sanction->user_id, 'status' => $status->value],
             actor: ['type' => ($payload['_actor_id'] ?? null) === null ? 'system' : 'user', 'id' => $payload['_actor_id'] ?? null],
         ));
     }

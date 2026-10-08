@@ -18,6 +18,7 @@ it('Inv54 detector turns red when the database crisis-floor check is physically 
 
     try {
         DB::statement('ALTER TABLE ntf_preferences DROP CONSTRAINT ntf_preferences_crisis_inapp_enabled');
+        DB::statement('DROP TRIGGER ntf_preferences_category_floor ON ntf_preferences');
         $preference = NotificationPreference::factory()->create([
             'user_id' => User::factory()->create()->id,
             'category' => NotificationCategory::Crisis,

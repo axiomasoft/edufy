@@ -9,15 +9,20 @@ use Contingent\Domain\Models\StudentTransfer;
 use Database\Seeders\DatabaseSeeder;
 use Identity\Domain\Models\User;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Database\Connection;
+use Illuminate\Foundation\Application;
+use Illuminate\Support\Facades\DB;
 use Notifications\Contracts\NotificationChannel;
 use Notifications\Domain\Models\NotificationPreference;
 use Platform\Contracts\TenantContext;
 use Platform\Domain\Models\DomainEventOutbox;
 use SchoolOrg\Domain\Models\School;
+use Tests\Support\EnrollmentOrderFixture;
 use Tests\Support\TestResourceGuard;
 
 $proofCompleted = false;
 register_shutdown_function(function () use (&$proofCompleted): void {
+    /** @var bool $proofCompleted */
     if (! $proofCompleted) {
         exit(1);
     }
@@ -29,14 +34,18 @@ require $root.'/vendor/autoload.php';
 if (is_file($root.'/bootstrap/cache/config.php')) {
     throw new RuntimeException('Concurrency proof requires uncached testing configuration.');
 }
+/** @var Application $app */
 $app = require $root.'/bootstrap/app.php';
-$app->make(Kernel::class)->bootstrap();
+app(Kernel::class)->bootstrap();
 TestResourceGuard::assertSafe($app);
-$db = $app['db']->connection();
-$database = $db->selectOne('SELECT current_database() AS name')->name;
+$db = DB::connection();
+/** @var object{name:string} $databaseRow */
+$databaseRow = $db->selectOne('SELECT current_database() AS name');
+$database = $databaseRow->name;
 $tenant = app(TenantContext::class);
 
 if (($argv[1] ?? '') === 'worker') {
+    /** @var array{operation:'initiate',school:string,actor:string,payload:array<string,mixed>,name:string}|array{operation:'accept',school:string,actor:string,id:string,name:string} $input */
     $input = json_decode($argv[2], true, flags: JSON_THROW_ON_ERROR);
     $db->select('SELECT set_config(?, ?, false)', ['application_name', $input['name']]);
     $tenant->runForSchool(schoolId: $input['school'], operation: function () use ($input, $db): void {
@@ -44,18 +53,20 @@ if (($argv[1] ?? '') === 'worker') {
             $process = app(TransferProcess::class);
             $value = $input['operation'] === 'initiate'
                 ? $process->initiate(payload: $input['payload'], actorId: $input['actor'])
-                : $process->fire(edge: 'transfer.accept', transferId: $input['id'], payload: [], actorId: $input['actor']);
+                : $process->fire(edge: 'transfer.accept', transferId: $input['id'], payload: EnrollmentOrderFixture::payload([], edge: 'transfer.accept', subjectId: $input['id']), actorId: $input['actor']);
             $result = ['status' => 'succeeded', 'value' => $value];
         } catch (LogicException $error) {
             $result = ['status' => 'rejected', 'reason' => $error->getMessage()];
         }
-        echo json_encode(['pid' => $db->selectOne('SELECT pg_backend_pid() AS pid')->pid, ...$result], JSON_THROW_ON_ERROR).PHP_EOL;
+        /** @var object{pid:int} $backend */
+        $backend = $db->selectOne('SELECT pg_backend_pid() AS pid');
+        echo json_encode(['pid' => $backend->pid, ...$result], JSON_THROW_ON_ERROR).PHP_EOL;
     });
     $proofCompleted = true;
     exit(0);
 }
 
-$app->make(DatabaseSeeder::class)->run();
+app(DatabaseSeeder::class)->run();
 User::created(function (User $user): void {
     foreach (NotificationChannel::cases() as $channel) {
         NotificationPreference::factory()->create(['user_id' => $user->id, 'category' => 'enrollment', 'channel' => $channel, 'is_enabled' => $channel === NotificationChannel::InApp]);
@@ -77,10 +88,15 @@ foreach (range(0, 2) as $index) {
     });
 }
 
-/** Both workers must reach a real lock barrier on independent connections before release. */
+/** Both workers must reach a real lock barrier on independent connections before release.
+ * @param  list<array<string,mixed>>  $inputs
+ * @return array{barrier_connections:list<int>,workers:list<array<string,mixed>>}
+ */
 function transferRace(array $inputs, string $lock): array
 {
     global $db, $root;
+    /** @var Connection $db */
+    /** @var string $root */
     $prefix = 'p64-'.bin2hex(random_bytes(6));
     $workers = [];
     $db->beginTransaction();
@@ -99,6 +115,7 @@ function transferRace(array $inputs, string $lock): array
         $deadline = microtime(true) + 15;
         do {
             $db->select('SELECT pg_stat_clear_snapshot()');
+            /** @var list<object{pid:int}> $waiting */
             $waiting = $db->select('SELECT pid FROM pg_stat_activity WHERE application_name IN (?, ?) AND wait_event_type = ?', [$prefix.'0', $prefix.'1', 'Lock']);
             if (count($waiting) === 2) {
                 break;
@@ -119,7 +136,9 @@ function transferRace(array $inputs, string $lock): array
             if (proc_close($process) !== 0) {
                 throw new RuntimeException('Worker failed: '.$error.$output);
             }
-            $results[] = json_decode($output, true, flags: JSON_THROW_ON_ERROR);
+            /** @var array<string,mixed> $result */
+            $result = json_decode($output, true, flags: JSON_THROW_ON_ERROR);
+            $results[] = $result;
         }
         $statuses = array_column($results, 'status');
         sort($statuses);
@@ -149,7 +168,7 @@ $tenant->runForSchool(schoolId: $schools[0], operation: function () use ($studen
     if ($rows->count() !== 1) {
         throw new RuntimeException('Duplicate initiation must persist exactly one coordinator.');
     }
-    app(TransferProcess::class)->fire(edge: 'transfer.cancel', transferId: $rows->firstOrFail()->id, payload: [], actorId: $actors[0]);
+    app(TransferProcess::class)->fire(edge: 'transfer.cancel', transferId: $rows->firstOrFail()->id, payload: EnrollmentOrderFixture::payload([], edge: 'transfer.cancel', subjectId: $rows->firstOrFail()->id), actorId: $actors[0]);
 });
 $ids = [];
 foreach ([0, 1] as $index) {
@@ -157,7 +176,7 @@ foreach ([0, 1] as $index) {
         $process = app(TransferProcess::class);
         $id = $process->initiate(payload: ['student_id' => $student->id, 'from_school_id' => $schools[$index], 'to_school_id' => $schools[2]], actorId: $actors[$index]);
         $process->fire(edge: 'transfer.submit', transferId: $id, payload: [], actorId: $actors[$index]);
-        $process->fire(edge: 'transfer.donor_release', transferId: $id, payload: ['agreed_exit_date' => '2026-09-15'], actorId: $actors[$index]);
+        $process->fire(edge: 'transfer.donor_release', transferId: $id, payload: EnrollmentOrderFixture::payload(['agreed_exit_date' => '2026-09-15'], edge: 'transfer.donor_release', subjectId: $id), actorId: $actors[$index]);
 
         return $id;
     });

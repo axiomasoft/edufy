@@ -1,0 +1,55 @@
+Retrieved through Perplexity MCP on 2026-10-08. Third-party synthesis, not repository evidence.
+
+Recommendation: RabbitMQ is not necessary merely to deploy Government independently while retaining shared PostgreSQL. Prefer A now: replace event-wide processing ownership with durable per-consumer deliveries. Choose B when broker-level routing, buffering, or transport isolation justifies another operational dependency. This is a design review of your description, not a repository inspection.
+
+## A versus B
+
+
+## A — PostgreSQL delivery rows
+
+Recommended model: unique (event_id, consumer_key) rows containing status, attempts, available_at, lease expiry/token, and pinned subscription/handler contract version. Government polls only its keys; other consumers progress independently.
+Claim eligible rows with FOR UPDATE SKIP LOCKED, then either process within that transaction or commit a short lease reservation. PostgreSQL explicitly supports SKIP LOCKED for queue-like tables; it is not a general consistent-read mechanism. It does not itself provide retries, lease recovery, fairness, or processing order.
+For committed leases, require reclaim after expiry and token-checked completion. Inside the processing transaction, lock the delivery row and validate ownership before changing business state; a stale worker must not commit effects after another worker reclaimed ownership.
+Recommendation: use NOTIFY only as a wake-up hint, with startup and periodic polling. Notifications reach listening clients and are emitted only after commit; durable delivery rows, not notifications, establish outstanding work.
+
+## B — RabbitMQ per-consumer queues
+
+Retain the transactional outbox. Publish persistent messages to durable queues, use publisher confirms, and acknowledge consumption only after PostgreSQL commit. Confirms establish broker acceptance/persistence—not successful subscriber processing. Unacknowledged deliveries are requeued following channel/connection loss; duplicates remain possible.
+Provision and verify every pinned destination. A confirm can acknowledge an unroutable publication; mandatory detects zero routes, not a missing member of an intended fan-out. Recommendation: explicit per-consumer publication/tracking avoids relying on mutable bindings.
+B isolates queue backlogs but still requires inbox deduplication, retry/backoff policy, contract compatibility, and application-level subscriber completion records. Immediate requeue can create costly retry loops.
+
+## Exact processing guarantees
+
+Recommended invariant for either option:
+- Begin one transaction on the actual PostgreSQL connection used by every participating write.
+- Insert unique inbox (event_id, consumer_key) using conflict-safe insertion; execute the handler only if insertion succeeds.
+- Commit inbox, business mutations, and delivery completion together. For B, acknowledge afterward.
+This design gives at-most-one committed database effect per deduplication key, assuming every handler follows the protocol and inbox records remain retained. With durable retry and eventual successful execution, it yields effectively-once database effects—not exactly-once invocation. External HTTP/email effects need their own idempotency or outgoing outbox; sharing a database server across separate connections is insufficient. AWS explicitly warns that outbox delivery can duplicate and recommends tracking processed messages.
+Laravel after_commit prevents dispatch before transaction commit; it does not make a later broker enqueue atomic with that commit. Keep the outbox as recovery authority. Where Laravel’s reservation settings apply, keep worker timeout shorter than retry_after.
+
+## Catalog pinning and coexistence
+
+Recommendations:
+- Pin an immutable subscription catalog version and resolved required-consumer set when creating the event; materialize deliveries atomically or through an idempotent, recoverable expansion step.
+- Define delivered as all pinned required deliveries successfully committed—not merely published, attempted, or dead-lettered.
+- Keep consumer identity stable across deployments; pin contract versions separately. Preserve old payload/handler support until backlog drains.
+- During cutover, fence incompatible old workers. Compatible old/new workers may compete only through the same delivery/inbox protocol.
+- Prefer versioned data envelopes over cross-runtime PHP job objects; otherwise retain compatible job classes and restart long-lived Laravel workers during deployment.
+
+## Required failure tests
+
+- Kill before commit, after business writes, and after commit-before-ack: expect rollback or duplicate no-op.
+- Concurrent duplicates: exactly one committed effect.
+- Expired lease plus resumed stale worker: stale commit rejected.
+- Poison Government delivery: unrelated consumers continue.
+- Crash during delivery expansion; change catalog mid-backlog: pinned recipients remain unchanged.
+- Run old/new binaries against pending serialized jobs and contracts.
+- B: lose confirms, restart broker, remove a destination; verify recovery without falsely marking all subscribers complete.
+
+Sources:
+1. [postgresql](https://www.postgresql.org/docs/current/sql-select.html)
+2. [postgresql](https://www.postgresql.org/docs/current/sql-notify.html)
+3. [rabbitmq](https://www.rabbitmq.com/docs/confirms)
+4. [aws.amazon](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html)
+5. [laravel](https://laravel.com/framework/docs/12.x/queues)
+

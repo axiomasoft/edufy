@@ -8,6 +8,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Notifications\Application\Digest\DigestJob;
+use Notifications\Contracts\CategoryKey;
 use Notifications\Contracts\NotificationBus;
 use Notifications\Contracts\NotificationCategory;
 use Notifications\Contracts\NotificationData;
@@ -30,7 +31,7 @@ if ($role === 'first') {
     {
         public function __construct(private NotificationBus $inner, private string $barrier) {}
 
-        public function notify(string $recipientId, NotificationCategory $category, array $payload, ?string $schoolId = null): NotificationData
+        public function notify(string $recipientId, NotificationCategory|CategoryKey $category, array $payload, ?string $schoolId = null): NotificationData
         {
             return $this->inner->notify($recipientId, $category, $payload, $schoolId);
         }
@@ -55,7 +56,7 @@ if ($role === 'first') {
             return $this->inner->sweepDigestIntents($limit);
         }
 
-        public function deferParentNotification(string $parentId, string $schoolId, NotificationCategory $category, array $payload, DateTimeImmutable $dueAt, string $visibility, string $entityId): void {}
+        public function deferParentNotification(string $parentId, string $schoolId, NotificationCategory|CategoryKey $category, array $payload, DateTimeImmutable $dueAt, string $visibility, string $entityId): void {}
     });
 }
 $count = app(DigestJob::class)->run(now()->toDateTimeImmutable());

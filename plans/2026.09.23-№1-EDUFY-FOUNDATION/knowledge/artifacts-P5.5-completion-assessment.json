@@ -1,0 +1,22 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:document:v1",
+  "id": "artifacts-P5.5-completion-assessment",
+  "title": "итог attempt 3",
+  "sections": [
+    {
+      "id": "P5.5-attempt-3",
+      "title": "P5.5 — итог attempt 3",
+      "text": "**Вердикт: RED / blocked.** INV-29 и INV-35 доказаны на isolated resource `p55inv29a`. INV-34 и INV-38 остаются production SocKit gates. Whole-source GREEN не подтверждён. P6 не запускался и не готов.\n\nAttempt 3 / run `f52783ee86f98d3d34ccbf4f58da2e6a7b30c0da1416d527d5f4209af2dc7687`. Attempt 2 terminal (journal line 174, run `82ef78474363549f0d363c78bcfd48383a55e2eda3f250d743688ac6287aae85`) не переписывался. Staff Task `prepare` вернул `PLAN_DESIGN_FINISH_MISSING`; старт записан owner-directed по D8.\n\nСверены все 225 исходных clauses (139 INV + 86 AC): **178 full, 47 partial, 0 missing**. Partial обозначает конкретную недоказанную часть требования, а не автоматически дефект. Каждая такая строка имеет owner, reason, criticality и return condition в [semantic-review.json](semantic-review.json)."
+    },
+    {
+      "id": "section",
+      "title": "Критические границы",
+      "text": "| Clause | Итог attempt 3 |\n|:--|:--|\n| **INV-29** | **full.** Host `HideMessage` пишет `msg_moderation_records(status=hidden, hidden_by, hidden_at)` и вызывает установленный Chatom `MessageService::delete(..., DeleteScope::Everyone)`. Ordinary `history()` пуст; `ReviewHistory` оставляет body только у moderator-hidden, author-deleted body снимается. Detector `HiddenWithoutModeratorDetector` пуст. JUnit: [attempt-3/inv29.xml](test-resource-evidence/attempt-3/inv29.xml) — 2 tests / 19 assertions, exit 0. |\n| **INV-35** | **full.** Host owner = Social `ArchiveClassSurface` + SchoolOrg `AcademicYear.is_current`. Архив до конца года запрещён; после `is_current=false` поверхность архивируется без физического удаления `org_classes`/`soc_post_meta`; historical audience остаётся читаемой. Таблица `soc_class_surfaces` внесена в Social `owns_tables`. JUnit: [attempt-3/inv35.xml](test-resource-evidence/attempt-3/inv35.xml) — 1 test / 10 assertions, exit 0. PHPStan scoped PASS после `phpstan clear-result-cache`. |\n| **INV-34** | **partial / blocked.** Нет production SocKit. Human/AI actor boundary attempt 2 остаётся. Fake/detector не заменяют интеграцию. |\n| **INV-38** | **partial / blocked.** Host `SocialPort::hide` и fake driver не доказывают cascade comments/reactions. |\n\nТочные отсутствующие зависимости INV-34/38: [attempt-3-missing-dependencies.md](attempt-3-missing-dependencies.md). Владельцы: [fault index](../../findings/P5-critical-fault-index.md).\n\nAttempt 2 bounded repairs B1–B4/D1 и passing suites не повторялись без новых изменений. Pint scoped PASS на изменённых PHP. Production migrations/deploy/commit не выполнялись. Owned serial resource `p55inv29a` удаляется после копирования JUnit."
+    }
+  ],
+  "applies_to": [],
+  "provenance": {
+    "path": "artifacts/P5.5-completion/assessment.md",
+    "sha256": "300c7fd4d803981110465d9a471b1d064e229a6bbff2aacad5eb724c609e1d2b"
+  }
+}

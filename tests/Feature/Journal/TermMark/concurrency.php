@@ -11,19 +11,14 @@ use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\SetDefinition;
 use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
 use Tests\Feature\Journal\Marks\JournalFixture;
+use Tests\Support\TestResourceGuard;
 
 $root = dirname(__DIR__, 4);
-foreach (['APP_ENV' => 'testing', 'DB_DATABASE' => 'edufy_test', 'DB_URL' => '', 'FILESYSTEM_DISK' => 'testing', 'CACHE_STORE' => 'array', 'QUEUE_CONNECTION' => 'sync'] as $key => $value) {
-    $_SERVER[$key] = $_ENV[$key] = $value;
-    putenv("{$key}={$value}");
-}
-require $root.'/vendor/autoload.php';
+require $root.'/tests/bootstrap.php';
 $app = require $root.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
+TestResourceGuard::assertSafe($app);
 $database = $app['db']->connection()->selectOne('SELECT current_database() AS name')->name;
-if ($app->environment() !== 'testing' || ! preg_match('/^[a-z0-9_]+_test$/D', $database)) {
-    throw new RuntimeException('Concurrent test requires an actual *_test database.');
-}
 CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-09-14 10:00:00', 'UTC'));
 
 if (($argv[1] ?? '') === 'worker') {

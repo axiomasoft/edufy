@@ -6,21 +6,16 @@ use Contingent\Contracts\ClassGroupMembershipProcess;
 use Identity\Contracts\SchoolContextResolver;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\TestResourceGuard;
 
-if (getenv('APP_ENV') !== 'testing' || getenv('DB_DATABASE') !== 'edufy_test' || getenv('FILESYSTEM_DISK') !== 'testing') {
-    throw new LogicException('Unsafe class group membership worker environment');
-}
+$root = dirname(__DIR__, 4);
+require $root.'/tests/bootstrap.php';
 
-require dirname(__DIR__, 4).'/vendor/autoload.php';
-
-$app = require dirname(__DIR__, 4).'/bootstrap/app.php';
+$app = require $root.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 $input = json_decode(file_get_contents($argv[1]), true, flags: JSON_THROW_ON_ERROR);
 $role = $argv[2];
-
-if ($app->environment() !== 'testing' || DB::selectOne('SELECT current_database() AS name')->name !== 'edufy_test' || config('filesystems.default') !== 'testing') {
-    throw new LogicException('Unsafe class group membership worker environment');
-}
+TestResourceGuard::assertSafe($app);
 
 DB::select("SELECT set_config('application_name', ?, false)", ['edufy-class-group-'.$role]);
 $assign = fn (string $groupId): string => app(SchoolContextResolver::class)->runForSchool(userId: $input['actor_id'], schoolId: $input['school_id'], operation: fn () => app(ClassGroupMembershipProcess::class)->assign(['group_id' => $groupId, 'student_id' => $input['student_id'], 'joined_at' => '2026-09-01'], $input['actor_id']));

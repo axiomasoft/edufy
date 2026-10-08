@@ -10,6 +10,7 @@ use Database\Seeders\DatabaseSeeder;
 use Identity\Domain\Models\User;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\PendingCommand;
 use LogicException;
 use Notifications\Contracts\NotificationChannel;
 use Notifications\Domain\Models\Notification;
@@ -22,19 +23,23 @@ use Platform\Infrastructure\Outbox\DomainEventDeliveryJob;
 use Platform\Infrastructure\Outbox\OutboxRelay;
 use Symfony\Component\Process\Process;
 use Tests\Support\EnrollmentFixture;
+use Tests\Support\EnrollmentOrderFixture;
 use Tests\Support\TestResourceGuard;
 use Tests\TestCase;
 use Throwable;
 
 require_once __DIR__.'/../../../Modules/Contingent/tests/Feature/Enrollment/bootstrap.php';
 
+/** @phpstan-type TransferFixture array{a: array{school: \SchoolOrg\Domain\Models\School, class: \SchoolOrg\Domain\Models\SchoolClass, student: User, actor: User}, b: array{school: \SchoolOrg\Domain\Models\School, class: \SchoolOrg\Domain\Models\SchoolClass, student: User, actor: User}, enrollment: \Contingent\Contracts\EnrollmentData, id: string} */
 final class TransferBoundaryTest extends TestCase
 {
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->artisan('migrate:fresh', ['--force' => true])->assertExitCode(0);
+        $command = $this->artisan('migrate:fresh', ['--force' => true]);
+        self::assertInstanceOf(PendingCommand::class, $command);
+        $command->assertExitCode(0);
         $this->seed(DatabaseSeeder::class);
         User::created(function (User $user): void {
             foreach (NotificationChannel::cases() as $channel) {
@@ -59,9 +64,11 @@ final class TransferBoundaryTest extends TestCase
     {
         $fixture = $this->transferFixture();
         $this->accept($fixture);
-        $primaryPid = (int) DB::selectOne('SELECT pg_backend_pid() AS pid')->pid;
+        /** @var object{pid:int} $backend */
+        $backend = DB::selectOne('SELECT pg_backend_pid() AS pid');
+        $primaryPid = $backend->pid;
         $observer = $this->observer();
-        $beforePid = (int) $observer->query('SELECT pg_backend_pid()')->fetchColumn();
+        $beforePid = (int) $this->scalar($observer, 'SELECT pg_backend_pid()');
 
         DB::beginTransaction();
         try {
@@ -91,7 +98,7 @@ final class TransferBoundaryTest extends TestCase
 
         $observer = null;
         $afterObserver = $this->observer();
-        $afterPid = (int) $afterObserver->query('SELECT pg_backend_pid()')->fetchColumn();
+        $afterPid = (int) $this->scalar($afterObserver, 'SELECT pg_backend_pid()');
         $after = $this->transferRow(connection: $afterObserver, transferId: $fixture['id']);
         self::assertSame('completed', $after['status']);
         self::assertNotNull($after['completed_at']);
@@ -132,7 +139,7 @@ final class TransferBoundaryTest extends TestCase
             );
             self::fail('The late class closure must reject completion.');
         } catch (LogicException) {
-            self::assertTrue(true);
+            self::assertSame(0, DB::transactionLevel());
         }
 
         $observer = $this->observer();
@@ -144,14 +151,15 @@ final class TransferBoundaryTest extends TestCase
 
         fwrite(STDOUT, json_encode([
             'rollback' => 'green',
-            'observer_backend_pid' => (int) $observer->query('SELECT pg_backend_pid()')->fetchColumn(),
+            'observer_backend_pid' => (int) $this->scalar($observer, 'SELECT pg_backend_pid()'),
             'transfer_id' => $fixture['id'],
         ], JSON_THROW_ON_ERROR).PHP_EOL);
     }
 
     public function test_real_database_queue_consumes_once_and_duplicate_job_has_no_second_effect(): void
     {
-        $queue = (string) config('queue.connections.database.queue');
+        $queue = config('queue.connections.database.queue');
+        self::assertIsString($queue);
         config(['queue.default' => 'database']);
         $fixture = $this->transferFixture();
         $this->accept($fixture);
@@ -179,15 +187,29 @@ final class TransferBoundaryTest extends TestCase
                 return $event;
             },
         );
+        $closureEvent = app(TenantContext::class)->runForSchool(
+            schoolId: $fixture['a']['school']->id,
+            operation: fn (): DomainEventOutbox => DomainEventOutbox::query()
+                ->where('name', 'contingent.school_enrollment.closed')
+                ->get()
+                ->sole(fn (DomainEventOutbox $candidate): bool => ($candidate->payload['enrollment_id'] ?? null) === $fixture['enrollment']->enrollmentId),
+        );
         self::assertSame('pending', $event->status);
-        self::assertSame(1, app(OutboxRelay::class)->sweep());
+        self::assertSame('pending', $closureEvent->status);
+        self::assertSame(2, app(OutboxRelay::class)->sweep());
         $claimed = app(TenantContext::class)->runForSchool(
             schoolId: $fixture['b']['school']->id,
             operation: fn (): DomainEventOutbox => DomainEventOutbox::query()->findOrFail($event->id),
         );
+        $claimedClosure = app(TenantContext::class)->runForSchool(
+            schoolId: $fixture['a']['school']->id,
+            operation: fn (): DomainEventOutbox => DomainEventOutbox::query()->findOrFail($closureEvent->id),
+        );
         self::assertSame('delivering', $claimed->status);
         self::assertNotNull($claimed->claimed_by);
-        self::assertSame(1, DB::table('jobs')->where('queue', $queue)->count());
+        self::assertSame('delivering', $claimedClosure->status);
+        self::assertNotNull($claimedClosure->claimed_by);
+        self::assertSame(3, DB::table('jobs')->where('queue', $queue)->count());
         self::assertSame(0, DomainEventInbox::query()->where('event_id', $event->id)->count());
 
         Bus::dispatch((new DomainEventDeliveryJob(
@@ -195,16 +217,22 @@ final class TransferBoundaryTest extends TestCase
             claimToken: $claimed->claimed_by,
             consumerKey: 'notify.route_event',
         ))->onConnection('database')->onQueue($queue));
-        self::assertSame(2, DB::table('jobs')->where('queue', $queue)->count());
+        self::assertSame(4, DB::table('jobs')->where('queue', $queue)->count());
 
-        $firstWorker = $this->runQueueWorker(queue: $queue);
-        $secondWorker = $this->runQueueWorker(queue: $queue);
-        self::assertSame(0, $firstWorker->getExitCode(), $firstWorker->getErrorOutput().$firstWorker->getOutput());
-        self::assertSame(0, $secondWorker->getExitCode(), $secondWorker->getErrorOutput().$secondWorker->getOutput());
+        $workers = [];
+        for ($attempt = 0; $attempt < 4; $attempt++) {
+            $worker = $this->runQueueWorker(queue: $queue);
+            self::assertSame(0, $worker->getExitCode(), $worker->getErrorOutput().$worker->getOutput());
+            $workers[] = $worker;
+        }
 
         $delivered = app(TenantContext::class)->runForSchool(
             schoolId: $fixture['b']['school']->id,
             operation: fn (): DomainEventOutbox => DomainEventOutbox::query()->findOrFail($event->id),
+        );
+        $deliveredClosure = app(TenantContext::class)->runForSchool(
+            schoolId: $fixture['a']['school']->id,
+            operation: fn (): DomainEventOutbox => DomainEventOutbox::query()->findOrFail($closureEvent->id),
         );
         $notificationCount = app(TenantContext::class)->runForSchool(
             schoolId: $fixture['b']['school']->id,
@@ -214,7 +242,10 @@ final class TransferBoundaryTest extends TestCase
                 ->count(),
         );
         self::assertSame('delivered', $delivered->status);
+        self::assertSame('delivered', $deliveredClosure->status);
         self::assertSame(1, DomainEventInbox::query()->where('event_id', $event->id)->where('consumer_key', 'notify.route_event')->count());
+        self::assertSame(1, DomainEventInbox::query()->where('event_id', $closureEvent->id)->where('consumer_key', 'notify.route_event')->count());
+        self::assertSame(1, DomainEventInbox::query()->where('event_id', $closureEvent->id)->where('consumer_key', 'clubs.close_school_memberships')->count());
         self::assertSame(1, $notificationCount);
         self::assertSame(0, DB::table('jobs')->where('queue', $queue)->count());
 
@@ -224,18 +255,12 @@ final class TransferBoundaryTest extends TestCase
             'consumer' => 'notify.route_event',
             'inbox_rows' => 1,
             'notifications' => $notificationCount,
-            'worker_exit_codes' => [$firstWorker->getExitCode(), $secondWorker->getExitCode()],
+            'closure_event_id' => $closureEvent->id,
+            'worker_exit_codes' => array_map(fn (Process $worker): ?int => $worker->getExitCode(), $workers),
         ], JSON_THROW_ON_ERROR).PHP_EOL);
     }
 
-    /**
-     * @return array{
-     *     a: array{school: object, class: object, student: User, actor: User},
-     *     b: array{school: object, class: object, student: User, actor: User},
-     *     enrollment: object,
-     *     id: string,
-     * }
-     */
+    /** @return TransferFixture */
     private function transferFixture(): array
     {
         $a = enrollmentFixture();
@@ -251,7 +276,7 @@ final class TransferBoundaryTest extends TestCase
                     'to_school_id' => $b['school']->id,
                 ], actorId: $a['actor']->id);
                 $process->fire(edge: 'transfer.submit', transferId: $id, payload: [], actorId: $a['actor']->id);
-                $process->fire(edge: 'transfer.donor_release', transferId: $id, payload: ['agreed_exit_date' => '2026-09-15'], actorId: $a['actor']->id);
+                $process->fire(edge: 'transfer.donor_release', transferId: $id, payload: EnrollmentOrderFixture::payload(['agreed_exit_date' => '2026-09-15'], edge: 'transfer.donor_release', subjectId: $id), actorId: $a['actor']->id);
 
                 return $id;
             },
@@ -260,6 +285,7 @@ final class TransferBoundaryTest extends TestCase
         return ['a' => $a, 'b' => $b, 'enrollment' => $enrollment, 'id' => $id];
     }
 
+    /** @param TransferFixture $fixture */
     private function accept(array $fixture): void
     {
         app(TenantContext::class)->runForSchool(
@@ -267,14 +293,25 @@ final class TransferBoundaryTest extends TestCase
             operation: fn () => app(TransferProcess::class)->fire(
                 edge: 'transfer.accept',
                 transferId: $fixture['id'],
-                payload: [],
+                payload: EnrollmentOrderFixture::payload([], edge: 'transfer.accept', subjectId: $fixture['id']),
                 actorId: $fixture['b']['actor']->id,
             ),
         );
     }
 
+    private function scalar(PDO $connection, string $query): string
+    {
+        $statement = $connection->query($query);
+        self::assertInstanceOf(\PDOStatement::class, $statement);
+        $value = $statement->fetchColumn();
+        self::assertTrue(is_scalar($value));
+
+        return (string) $value;
+    }
+
     private function observer(): PDO
     {
+        /** @var array{host:string,port:int,database:string,username:string,password:string} $connection */
         $connection = config('database.connections.pgsql');
         $observer = new PDO(
             dsn: "pgsql:host={$connection['host']};port={$connection['port']};dbname={$connection['database']}",
@@ -282,7 +319,7 @@ final class TransferBoundaryTest extends TestCase
             password: $connection['password'],
             options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_PERSISTENT => false],
         );
-        $database = (string) $observer->query('SELECT current_database()')->fetchColumn();
+        $database = (string) $this->scalar($observer, 'SELECT current_database()');
         self::assertSame(TestResourceGuard::databaseName(), $database);
 
         return $observer;
@@ -296,7 +333,10 @@ final class TransferBoundaryTest extends TestCase
         $row = $statement->fetch(PDO::FETCH_ASSOC);
         self::assertIsArray($row);
 
-        return ['status' => (string) $row['status'], 'completed_at' => $row['completed_at']];
+        self::assertIsString($row['status']);
+        self::assertTrue(is_string($row['completed_at']) || $row['completed_at'] === null);
+
+        return ['status' => $row['status'], 'completed_at' => $row['completed_at']];
     }
 
     private function completedEventCount(PDO $connection, string $transferId): int

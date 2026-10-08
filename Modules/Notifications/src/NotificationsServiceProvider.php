@@ -7,11 +7,15 @@ use Identity\Contracts\AccountReader;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
 use Journal\Contracts\ParentVisibility;
+use Notifications\Application\Categories\DatabaseCategoryRegistry;
+use Notifications\Application\Categories\TrustedNotificationProducer;
 use Notifications\Application\Notify;
 use Notifications\Application\ResolvePreferences;
 use Notifications\Application\Routing\EventRoutingRegistry;
+use Notifications\Contracts\CategoryRegistry;
 use Notifications\Contracts\NotificationBus;
 use Notifications\Contracts\NotificationChannel;
+use Notifications\Contracts\NotificationProducer;
 use Notifications\Contracts\PreferenceResolver;
 use Notifications\Domain\Models\Notification;
 use Notifications\Domain\Models\NotificationDeliveryIntent;
@@ -33,6 +37,9 @@ final class NotificationsServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(CategoryRegistry::class, DatabaseCategoryRegistry::class);
+        $this->app->scoped(TrustedNotificationProducer::class);
+        $this->app->bind(NotificationProducer::class, fn () => $this->app->make(TrustedNotificationProducer::class));
         $this->app->bind(abstract: TransferNotifier::class, concrete: Infrastructure\TransferNotifier::class);
         $this->app->singleton(EventRoutingRegistry::class, function (): EventRoutingRegistry {
             $routes = require dirname(__DIR__).'/resources/event-routing.php';

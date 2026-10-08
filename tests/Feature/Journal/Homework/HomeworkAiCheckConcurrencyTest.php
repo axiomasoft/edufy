@@ -95,17 +95,11 @@ final class HomeworkAiCheckConcurrencyTest extends TestCase
         ], JSON_THROW_ON_ERROR));
 
         $worker = base_path('tests/Feature/Journal/Homework/Fixtures/homework-ai-check-worker.php');
-        $env = [
-            'APP_ENV' => 'testing',
-            'DB_DATABASE' => 'edufy_test',
-            'FILESYSTEM_DISK' => 'testing',
-        ];
-
         $operations = ['confirm', 'reject'];
         $processes = [];
         foreach ($operations as $index => $operation) {
             $slot = (string) ($index + 1);
-            $process = new Process([PHP_BINARY, $worker, $configPath, $slot, $operation], base_path(), $env, null, 60);
+            $process = new Process([PHP_BINARY, $worker, $configPath, $slot, $operation], base_path(), null, null, 60);
             $process->start();
             $processes[$operation] = $process;
         }

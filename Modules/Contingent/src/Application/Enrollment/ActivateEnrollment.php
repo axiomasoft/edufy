@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Contingent\Application\Enrollment;
 
+use Contingent\Application\Documents\RequireEnrollmentOrder;
 use Contingent\Application\Support\TypedArray;
 use Contingent\Contracts\EnrollmentData;
 use Contingent\Domain\Enums\EnrollmentEntryBasis;
 use Contingent\Domain\Events\Enrolled;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
+use Contingent\Infrastructure\Enrollment\EnrollmentWriteGuard;
 use Platform\Contracts\EventBus;
 use Platform\Contracts\EventRegistry;
 use Platform\Contracts\StateMachinePort;
@@ -17,7 +19,7 @@ use Platform\Contracts\TenantContext;
 
 final readonly class ActivateEnrollment
 {
-    public function __construct(private StateMachinePort $machines, private EventBus $events, private EventRegistry $registry, private TenantContext $tenant) {}
+    public function __construct(private StateMachinePort $machines, private EventBus $events, private EventRegistry $registry, private TenantContext $tenant, private RequireEnrollmentOrder $orders, private EnrollmentWriteGuard $writes) {}
 
     public function activate(string $studentId, string $schoolId, string $educationForm, string $enrolledAt, string $actorId, ?string $classId = null, ?string $entryOrderId = null): EnrollmentData
     {
@@ -36,13 +38,15 @@ final readonly class ActivateEnrollment
      */
     public function persist(array $payload, ?string $actorId): string
     {
+        $this->writes->assertAllowed(insert: true, fixtures: false);
         $this->tenant->assertSchool(TypedArray::string($payload, 'school_id'));
+        $orderId = $this->orders->id(orderId: TypedArray::optionalString($payload, 'entry_order_id'), schoolId: TypedArray::string($payload, 'school_id'));
         $basis = SchoolEnrollment::query()->where(column: 'student_id', operator: '=', value: TypedArray::string($payload, 'student_id'))->where(column: 'status', operator: '=', value: 'left')->exists() ? EnrollmentEntryBasis::ReEnrollment : EnrollmentEntryBasis::Initial;
-        $school = SchoolEnrollment::query()->create(attributes: ['student_id' => TypedArray::string($payload, 'student_id'), 'school_id' => TypedArray::string($payload, 'school_id'), 'status' => 'active', 'education_form' => TypedArray::string($payload, 'education_form'), 'entry_basis' => $basis->value, 'enrolled_at' => TypedArray::string($payload, 'enrolled_at')]);
+        $school = SchoolEnrollment::query()->create(attributes: ['entry_order_id' => $orderId, 'student_id' => TypedArray::string($payload, 'student_id'), 'school_id' => TypedArray::string($payload, 'school_id'), 'status' => 'active', 'education_form' => TypedArray::string($payload, 'education_form'), 'entry_basis' => $basis->value, 'enrolled_at' => TypedArray::string($payload, 'enrolled_at')]);
         $class = null;
         $classId = TypedArray::optionalString($payload, 'class_id');
         if ($classId !== null) {
-            $class = StudentEnrollment::query()->create(attributes: ['student_id' => TypedArray::string($payload, 'student_id'), 'school_id' => TypedArray::string($payload, 'school_id'), 'class_id' => $classId, 'enrolled_at' => TypedArray::string($payload, 'enrolled_at'), 'is_active' => true]);
+            $class = StudentEnrollment::query()->create(attributes: ['entry_order_id' => $orderId, 'student_id' => TypedArray::string($payload, 'student_id'), 'school_id' => TypedArray::string($payload, 'school_id'), 'class_id' => $classId, 'enrolled_at' => TypedArray::string($payload, 'enrolled_at'), 'is_active' => true]);
         }
         $this->events->publish(new Enrolled(tenant: $this->tenant, registry: $this->registry, payload: ['enrollment_id' => $school->id, 'student_id' => TypedArray::string($payload, 'student_id'), 'education_form' => TypedArray::string($payload, 'education_form'), 'entry_basis' => $basis->value, ...($class === null ? [] : ['class_enrollment_id' => $class->id])], actor: ['type' => 'user', 'id' => $actorId]));
 

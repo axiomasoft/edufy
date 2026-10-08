@@ -1,0 +1,17 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:document:v1",
+  "id": "findings-design-audit-2026-09-24-p5-successor-addressability-owner-override",
+  "title": "P5 successor addressability design rebind — 2026-09-24",
+  "sections": [
+    {
+      "id": "P5-successor-addressability-design-rebind-2026-09-24",
+      "title": "P5 successor addressability design rebind — 2026-09-24",
+      "text": "**Fingerprint:** `735396928d4b98209db482dd89fd08dedc220f77cb49ebe58ada2c1280763148`.\n\n**Scope:** bounded same-session review of the deterministic P5.3–P5.5 carrier\nrepair explicitly authorized by the repository owner during the active P5.1\n`plan-run`.\n\n**Delta:** existing paths are now Markdown path literals, not-yet-produced\nfindings are explicitly typed with their producer item, and the P5.4/P5.5\nmandatory read sets stay inside the plan read budget by relying on predecessor\nfindings and selective linked-section reads. The P5.1 generated write-site\nprojection was also reconciled with its already-recorded terminal evidence.\nNo item scope, dependency, deliverable, implementation rule, validation,\nroute, review class, product evidence, or execution authority changed.\n\n**Checks:** design finish covers 8 phases and 28 items; the execution sheet\ncontains 20 exact admissions; `plan-lint.py --gate all` reports 0 errors and\n0 warnings; the successor state views regenerate against the repaired specs.\n\n**Verdict:** GREEN for the bounded non-semantic delta. The prior independent\nwhole-plan audit is retained; this same-session owner-authorized rebind is not\nrepresented as a new independent full review. No product execution was\nperformed by this review."
+    }
+  ],
+  "applies_to": [],
+  "provenance": {
+    "path": "findings/design-audit-2026-09-24-p5-successor-addressability-owner-override.md",
+    "sha256": "a9d11d7d32092ed12be9815a1caecb31c954385b8ab300d4bd75b6d6cc346c94"
+  }
+}

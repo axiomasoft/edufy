@@ -1,6 +1,22 @@
 # ACTIVE
 
-**Active:** [2026.09.23-№1-EDUFY-FOUNDATION](2026.09.23-№1-EDUFY-FOUNDATION/plan.md)
-**Updated:** 2026-09-24
+**Текущее направление:** [№2 — Изолированные контуры Edufy с общей PostgreSQL](2026.10.08-№2-EDUFY-HYBRID/plan.md).
+**Обновлено:** 2026-10-08, редакция 2 по уточнению владельца.
+**Статус:** архитектурный каркас подготовлен; текущая проверка завершена, исполнение не начато. Работа остановлена по указанию владельца. Следующий шаг по его новой команде — **детализация фазы A**, затем определение и выполнение её пунктов; A1 ещё не начат.
+[Результат проверки и открытые поправки](2026.10.08-№2-EDUFY-HYBRID/architecture-verification.md).
+[Handoff](2026.10.08-№2-EDUFY-HYBRID/handoff.md) · [Перепланирование FOUNDATION](2026.10.08-№2-EDUFY-HYBRID/foundation-reconciliation.md).
 
-**Stage:** P0/P1 закрыты 3/3 GREEN, P2 — 4/4 GREEN. Design audit текущего fingerprint `a48cb022…` — GREEN; отчёт `findings/design-audit-2026-09-24-p2-closure.md`. Следующий шаг: P3.1 — пилот матрицы зачисления и перевода.
+Проект не запущен: все реальные профили и изоляция модулей готовятся сейчас, без промежуточной цели core + Government. Не требуется сначала завершить старую архитектуру. История FOUNDATION сохранена ниже; её старые next-step указания относятся к прежнему плану, а не заменяют A1. Canonical статусы старого плана не объявлены complete/paused.
+
+## Исторический контекст FOUNDATION
+
+**Предыдущий план:** [2026.09.23-№1-EDUFY-FOUNDATION](2026.09.23-№1-EDUFY-FOUNDATION/plan.json)
+**Updated:** 2026-09-27
+
+**Execution policy:** D8/D9/D11 — direct execution без нового design gate; bounded repairs разрешены и проверены.
+
+**Stage:** P0–P4 закрыты; P5.1–P5.4/P5.6–P5.10 GREEN. P5.5 attempt 3 завершён канонически **blocked / whole-source RED**. INV-29 и INV-35 доказаны. Оставшиеся critical gates: INV-34/38 — production SocKit (пакет и adapter отсутствуют). Source clauses: 178 full / 47 partial / 0 missing.
+
+Attempt 2 terminal (journal line 174) сохранён. P6 не запускался и не готов; next ready bundle отсутствует. Следующий шаг — установить `axioma-studio/sockit` + `SockitSocialDriver` и доказать prescreen/report/cascade, не продолжать закрытый attempt 3 и не открывать P6.
+
+См. [handoff](2026.09.23-№1-EDUFY-FOUNDATION/views/handoff.md), [assessment](2026.09.23-№1-EDUFY-FOUNDATION/knowledge/artifacts-P5.5-completion-assessment.json), [новую сессию](2026.09.23-№1-EDUFY-FOUNDATION/knowledge/artifacts-P5.5-completion-new-session.json), [зависимости](2026.09.23-№1-EDUFY-FOUNDATION/knowledge/artifacts-P5.5-completion-attempt-3-missing-dependencies.json).

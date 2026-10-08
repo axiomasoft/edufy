@@ -9,9 +9,11 @@ use AiCore\Domain\Events\AiTaskAwaitingConfirmation;
 use AiCore\Domain\Events\AiTaskCompleted;
 use AiCore\Domain\Events\AiTaskFailed;
 use AiCore\Domain\Models\AiTask;
+use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
 use AiCore\Infrastructure\Persistence\AiTaskWriteGuard;
 use Billing\Application\Gate\ReleaseReservation;
 use Billing\Contracts\CreditLedger;
+use Identity\Contracts\ConsentHistory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
@@ -82,6 +84,14 @@ final readonly class AiTaskRunWriter
     public function writeOutput(string $taskId, array $output): void
     {
         $this->writes->assertAllowed(insert: false, operation: 'payload');
+        $task = AiTask::query()->findOrFail($taskId);
+        if ($task->student_id !== null && in_array($task->agent_code, ['lesson_summary', 'recommendations'], true)) {
+            // Called inside the state-machine transaction; serialize output with revoke.
+            app(ConsentHistory::class)->synchronized(studentId: $task->student_id, operation: function () use ($task): void {
+                app(ConsentRevocationHandler::class)->assertProfileUpdatesAllowed(
+                    studentId: $task->student_id, schoolId: $task->school_id);
+            });
+        }
         $updated = DB::table('ai_task_payloads')
             ->where('ai_task_id', $taskId)
             ->orderByDesc('created_at')
@@ -209,7 +219,7 @@ final readonly class AiTaskRunWriter
             return;
         }
 
-        $entry = app(CreditLedger::class)->consume(
+        app(CreditLedger::class)->consume(
             accountId: $creditAccountId,
             amount: number_format($creditsCost, 4, '.', ''),
             referenceType: (new AiTask)->getMorphClass(),
@@ -217,7 +227,6 @@ final readonly class AiTaskRunWriter
             actorId: is_string($payload['confirmed_by'] ?? null) ? $payload['confirmed_by'] : null,
         );
 
-        AiTask::query()->whereKey($taskId)->update(['credit_entry_id' => $entry->id]);
     }
 
     /** @param array<string, mixed> $payload */

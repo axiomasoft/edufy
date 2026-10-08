@@ -33,6 +33,9 @@ final readonly class Hold implements HoldContract
             if ($file->expires_at !== null) {
                 throw new LogicException('A committed tombstone cannot be retained or resurrected.');
             }
+            if ($file->retention_hold_reason === 'legal_hold' && $reason !== 'legal_hold') {
+                return $file->toData();
+            }
             if (in_array($file->retention_hold_reason, ['academic_archive', 'legal_hold'], true) && $reason === 'investigation') {
                 return $file->toData();
             }

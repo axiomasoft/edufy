@@ -1,0 +1,320 @@
+{
+  "item": "P5.9",
+  "status": "GREEN",
+  "mode": "owner-directed-direct-execution",
+  "authority": "decisions/D8-no-further-design-gate.md",
+  "run_id": "8d92da7c07784676b95d9362cc54a64e",
+  "head": "857e98cd87aeae9934c95fb06c704a38102b34db",
+  "revision": "revision.json",
+  "revision_matches_current": true,
+  "php_manifest": "php-files.txt",
+  "baseline": "baseline.json",
+  "checks": [
+    {
+      "name": "create",
+      "command": [
+        "make",
+        "test-env-create",
+        "TEST_RUN_ID=p5_identity_alias_a"
+      ],
+      "exit": 0,
+      "log": "create.log",
+      "source": "execution tool result recorded after invocation",
+      "log_sha256": "ff1c8a54795fc5c68302f5d750fa69658e9978c6893d606ea34959655ef758af"
+    },
+    {
+      "name": "preflight",
+      "command": [
+        "make",
+        "test-preflight"
+      ],
+      "TEST_RUN_ID": "p5_identity_alias_a",
+      "exit": 0,
+      "log": "preflight.log",
+      "log_sha256": "1247b6f8427caee65b58fe60ebbc86d6a31de27e7f808015519b2f1b4820186c"
+    },
+    {
+      "name": "behavior",
+      "command": [
+        "make",
+        "test",
+        "ARGS=tests/Feature/Identity/CanonicalAccountTest.php --colors=never --fail-on-skipped"
+      ],
+      "TEST_RUN_ID": "p5_identity_alias_a",
+      "start": "2026-09-27T06:35:34.056860+00:00",
+      "end": "2026-09-27T06:35:40.798320+00:00",
+      "exit": 0,
+      "log": "behavior.log",
+      "log_sha256": "0aad28d245585c4b5b1bc035ed32cd35c642a5636d185748a898a4f61d506fcb",
+      "seed": 1790490934,
+      "tests": 9,
+      "assertions": 68,
+      "skips": 0
+    },
+    {
+      "name": "concurrency",
+      "command": [
+        "make",
+        "test",
+        "ARGS=tests/Feature/Identity/CanonicalAccountConcurrencyTest.php --colors=never --fail-on-skipped"
+      ],
+      "TEST_RUN_ID": "p5_identity_alias_a",
+      "start": "2026-09-27T06:35:40.798479+00:00",
+      "end": "2026-09-27T06:35:59.149421+00:00",
+      "exit": 0,
+      "log": "concurrency.log",
+      "log_sha256": "ad018b93ee0bc78eb2e32c544829596236086df53d8e358626493a244e855e7d",
+      "seed": 1790490941,
+      "tests": 3,
+      "assertions": 16,
+      "skips": 0
+    },
+    {
+      "name": "reverse",
+      "command": [
+        "make",
+        "test",
+        "ARGS=tests/Feature/Identity/CanonicalAccountTest.php tests/Feature/Identity/CanonicalAccountConcurrencyTest.php --order-by=reverse --colors=never --fail-on-skipped"
+      ],
+      "TEST_RUN_ID": "p5_identity_alias_a",
+      "start": "2026-09-27T06:35:59.149576+00:00",
+      "end": "2026-09-27T06:36:24.528668+00:00",
+      "exit": 0,
+      "log": "reverse.log",
+      "log_sha256": "4681ccdaa8e38e26b1e1391caf179f81401a53ab78de42a4c846601ff9bc6858",
+      "tests": 12,
+      "assertions": 84,
+      "skips": 0
+    },
+    {
+      "name": "random",
+      "command": [
+        "make",
+        "test",
+        "ARGS=tests/Feature/Identity/CanonicalAccountTest.php tests/Feature/Identity/CanonicalAccountConcurrencyTest.php --order-by=random --colors=never --fail-on-skipped"
+      ],
+      "TEST_RUN_ID": "p5_identity_alias_a",
+      "start": "2026-09-27T06:36:24.528840+00:00",
+      "end": "2026-09-27T06:36:48.523880+00:00",
+      "exit": 0,
+      "log": "random.log",
+      "log_sha256": "535bc50e9e83565c08b8876cafbeb6ec20bb17e5401b92b152eb42a9ce5c08f7",
+      "seed": 1790490985,
+      "tests": 12,
+      "assertions": 84,
+      "skips": 0
+    },
+    {
+      "name": "module-Identity",
+      "command": [
+        "make",
+        "test-module",
+        "MODULE=Identity",
+        "INCLUDE_CONSUMERS=1"
+      ],
+      "TEST_RUN_ID": "p5_identity_alias_a",
+      "start": "2026-09-27T06:36:48.524043+00:00",
+      "end": "2026-09-27T06:54:22.808969+00:00",
+      "exit": 0,
+      "log": "module-Identity.log",
+      "log_sha256": "fcf1c2034d48f158c541c0d8198e3ff53ff9efeda1591f71ac8ef421ea064dc5",
+      "tests": 1458,
+      "assertions": 6162,
+      "skips": 0,
+      "test_ids_evidence": "module-Identity-evidence/junit.xml"
+    },
+    {
+      "name": "module-Journal",
+      "command": [
+        "make",
+        "test-module",
+        "MODULE=Journal",
+        "INCLUDE_CONSUMERS=1"
+      ],
+      "TEST_RUN_ID": "p5_identity_alias_a",
+      "start": "2026-09-27T06:54:22.810072+00:00",
+      "end": "2026-09-27T06:58:51.333956+00:00",
+      "exit": 0,
+      "log": "module-Journal.log",
+      "log_sha256": "fc2c14cff8f68cc70cde4ad1926b0214d273cff07a6fc6e7931ccd5213e3cc67",
+      "tests": 303,
+      "assertions": 1696,
+      "skips": 0,
+      "test_ids_evidence": "module-Journal-evidence/junit.xml"
+    },
+    {
+      "name": "module-Contingent",
+      "command": [
+        "make",
+        "test-module",
+        "MODULE=Contingent",
+        "INCLUDE_CONSUMERS=1"
+      ],
+      "TEST_RUN_ID": "p5_identity_alias_a",
+      "start": "2026-09-27T06:58:51.334183+00:00",
+      "end": "2026-09-27T07:11:28.021945+00:00",
+      "exit": 0,
+      "log": "module-Contingent.log",
+      "log_sha256": "a8326807cd57a177d20bbe4ba0ef00b4f76dda2e700e9c44a621caef9db736e9",
+      "tests": 950,
+      "assertions": 4240,
+      "skips": 0,
+      "test_ids_evidence": "module-Contingent-evidence/junit.xml"
+    },
+    {
+      "name": "arch",
+      "command": [
+        "make",
+        "test",
+        "ARGS=tests/Arch --colors=never --fail-on-skipped"
+      ],
+      "TEST_RUN_ID": "p5_identity_alias_a",
+      "start": "2026-09-27T07:11:28.022389+00:00",
+      "end": "2026-09-27T07:13:15.782762+00:00",
+      "exit": 0,
+      "log": "arch.log",
+      "log_sha256": "29ee7edbb1f67460e034be6e01da2fdbe717a28adde6a56da26dc7d370d71b30",
+      "seed": 1790493088,
+      "tests": 81,
+      "assertions": 1604,
+      "skips": 0
+    },
+    {
+      "name": "fresh-seed",
+      "command": [
+        "make",
+        "test-artisan",
+        "ARGS=migrate:fresh --seed --force"
+      ],
+      "TEST_RUN_ID": "p5_identity_alias_a",
+      "start": "2026-09-27T07:13:15.782923+00:00",
+      "end": "2026-09-27T07:13:26.510261+00:00",
+      "exit": 0,
+      "log": "fresh-seed.log",
+      "log_sha256": "ed40200961b24011b853d4fcd75e86c6abb28881edd3d5af322c74979f05ee08"
+    },
+    {
+      "name": "clean-install",
+      "command": [
+        "make",
+        "test",
+        "ARGS=tests/Feature/Installation/CleanInstallTest.php --colors=never --fail-on-skipped"
+      ],
+      "TEST_RUN_ID": "p5_identity_alias_a",
+      "start": "2026-09-27T07:13:26.510424+00:00",
+      "end": "2026-09-27T07:13:38.888551+00:00",
+      "exit": 0,
+      "log": "clean-install.log",
+      "log_sha256": "a528adaf6f0754301c765932f500afb66404ab0438d2a1b69ecd2bd28f4e9603",
+      "seed": 1790493206,
+      "tests": 5,
+      "assertions": 34,
+      "skips": 0
+    },
+    {
+      "name": "pint",
+      "command": [
+        "docker",
+        "compose",
+        "--env-file",
+        ".env",
+        "--env-file",
+        ".env.docker",
+        "exec",
+        "-T",
+        "app",
+        "vendor/bin/pint",
+        "--test",
+        "Modules/Contingent/src/Infrastructure/StudentEducationLifecycleReader.php",
+        "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "Modules/Identity/src/Application/Authorization/ExplicitSchoolContextResolver.php",
+        "Modules/Identity/src/Application/Consents/AppendOnlyConsentService.php",
+        "Modules/Identity/src/Application/Users/MergeDuplicateAccounts.php",
+        "Modules/Identity/src/Contracts/CanonicalAccountResolver.php",
+        "Modules/Identity/src/Domain/Models/User.php",
+        "Modules/Identity/src/IdentityServiceProvider.php",
+        "Modules/Identity/src/Infrastructure/AccountEloquentReader.php",
+        "Modules/Identity/src/Infrastructure/Authorization/AdminPermission.php",
+        "Modules/Identity/src/Infrastructure/Authorization/MembershipPermissionLayer.php",
+        "Modules/Identity/src/Infrastructure/Authorization/MembershipRoleSource.php",
+        "Modules/Identity/src/Infrastructure/Authorization/PlatformAdminRole.php",
+        "Modules/Identity/src/Infrastructure/CanonicalAccountReader.php",
+        "Modules/Journal/src/Infrastructure/Contingent/JournalStudentAcademicRecordReader.php",
+        "Modules/Journal/src/Infrastructure/ParentDigestEloquentReader.php",
+        "tests/Feature/Identity/CanonicalAccountConcurrencyTest.php",
+        "tests/Feature/Identity/CanonicalAccountTest.php",
+        "tests/Feature/Identity/Fixtures/canonical-account-worker.php",
+        "tests/Arch/IdentityParentConsentOwnershipTest.php"
+      ],
+      "exit": 0,
+      "log": "pint.log",
+      "log_sha256": "7834066d4590fa87395657475d31fae017df29ada6491834f8fc44d5bbc9efca"
+    },
+    {
+      "name": "phpstan",
+      "command": [
+        "docker",
+        "compose",
+        "--env-file",
+        ".env",
+        "--env-file",
+        ".env.docker",
+        "exec",
+        "-T",
+        "app",
+        "vendor/bin/phpstan",
+        "analyse",
+        "--no-progress",
+        "--memory-limit=1G",
+        "Modules/Contingent/src/Infrastructure/StudentEducationLifecycleReader.php",
+        "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "Modules/Identity/src/Application/Authorization/ExplicitSchoolContextResolver.php",
+        "Modules/Identity/src/Application/Consents/AppendOnlyConsentService.php",
+        "Modules/Identity/src/Application/Users/MergeDuplicateAccounts.php",
+        "Modules/Identity/src/Contracts/CanonicalAccountResolver.php",
+        "Modules/Identity/src/Domain/Models/User.php",
+        "Modules/Identity/src/IdentityServiceProvider.php",
+        "Modules/Identity/src/Infrastructure/AccountEloquentReader.php",
+        "Modules/Identity/src/Infrastructure/Authorization/AdminPermission.php",
+        "Modules/Identity/src/Infrastructure/Authorization/MembershipPermissionLayer.php",
+        "Modules/Identity/src/Infrastructure/Authorization/MembershipRoleSource.php",
+        "Modules/Identity/src/Infrastructure/Authorization/PlatformAdminRole.php",
+        "Modules/Identity/src/Infrastructure/CanonicalAccountReader.php",
+        "Modules/Journal/src/Infrastructure/Contingent/JournalStudentAcademicRecordReader.php",
+        "Modules/Journal/src/Infrastructure/ParentDigestEloquentReader.php",
+        "tests/Feature/Identity/CanonicalAccountConcurrencyTest.php",
+        "tests/Feature/Identity/CanonicalAccountTest.php",
+        "tests/Feature/Identity/Fixtures/canonical-account-worker.php",
+        "tests/Arch/IdentityParentConsentOwnershipTest.php"
+      ],
+      "exit": 0,
+      "log": "phpstan.log",
+      "log_sha256": "2609cfceb21d02ca19e8aeecbad7123db8f52237933d413859249d8010f6f9b8"
+    },
+    {
+      "name": "cleanup",
+      "command": [
+        "make",
+        "test-env-destroy",
+        "TEST_RUN_ID=p5_identity_alias_a"
+      ],
+      "exit": 0,
+      "log": "cleanup.log",
+      "log_sha256": "ba79dfd47b9165e0ff3f5c55b8f977b213bd229a8bdc87025652ce396d5317f8"
+    },
+    {
+      "name": "diff-check",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit": 0,
+      "log": "diff-check.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "test_layout_note": "Identity module ran the identical SQL guard assertion at its original CanonicalAccountGuardTest location. The final placement in IdentityParentConsentOwnershipTest is covered by the final full Architecture run; production revision was unchanged.",
+  "scope": "P5.9 only; P5.10 not started; P5.5 attempt 2 unchanged",
+  "resource_destroyed": true
+}

@@ -16,9 +16,11 @@ use Social\Application\Resolvers\ActorResolver;
 use Social\Application\Resolvers\ContourResolver;
 use Social\Application\Resolvers\TenantResolver;
 use Social\Application\SocialEvents;
+use Social\Application\Surfaces\ArchiveClassSurface;
 use Social\Contracts\SocialPort;
 use Social\Infrastructure\Drivers\FakeSocialDriver;
 use Social\Infrastructure\Drivers\SocialDriverManager;
+use Social\Infrastructure\Persistence\ClassSurfaceStoreRepository;
 
 final class SocialServiceBindings
 {
@@ -36,6 +38,8 @@ final class SocialServiceBindings
         $app->scoped(PromotePost::class, PromotePost::class);
         $app->scoped(GroupMembershipGate::class, GroupMembershipGate::class);
         $app->scoped(JoinGroup::class, JoinGroup::class);
+        $app->scoped(ArchiveClassSurface::class, ArchiveClassSurface::class);
+        $app->scoped(ClassSurfaceStoreRepository::class, ClassSurfaceStoreRepository::class);
         $app->scoped(SocialEvents::class, SocialEvents::class);
     }
 }

@@ -1,0 +1,7 @@
+{
+  "previous_manifest_sha256": "6b4982d2ccd84dc239d924aed941e137e94dbb6803ab59ea7f82f74a2c7f49b9",
+  "catalog_previous_sha256": "2aed05eef65ab8a5b2513edb240d81f892126776e3db073968a41586c0a5b1b4",
+  "catalog_final_sha256": "4e6b870801dc00345cbb090d2616ce38c45efb6293be8b0306ba9810c18ea65e",
+  "note": "Only catalog output changed after runtime source capture; PHP/test hashes unchanged.",
+  "semantic_review_sha256": "ed6b11b783a92d3d16b9e7645b2aae76581df328cf7be8cde36143570d0937fc"
+}

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Journal\Application\Finalization;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Journal\Application\Marks\JournalEvents;
 use Journal\Application\Marks\MarkValueValidator;
@@ -17,6 +18,8 @@ use Journal\Domain\Calculation\TermMarkCalculator;
 use Journal\Domain\Events\FinalMarkFinalized;
 use Journal\Domain\Events\MarkCorrected;
 use Journal\Domain\Events\TermFinalized;
+use Journal\Domain\Models\FinalizedStatement;
+use Journal\Domain\Models\FinalizedStatementEntry;
 use Journal\Domain\Models\GradeCategory;
 use Journal\Domain\Models\GradeScale;
 use Journal\Domain\Models\Mark;
@@ -25,6 +28,7 @@ use Journal\Domain\Queries\ActiveTeachingsQuery;
 use Journal\Domain\Queries\EffectiveMarkQuery;
 use Journal\Policies\JournalPolicy;
 use Platform\Contracts\SettingsPort;
+use Platform\Contracts\TenantContext;
 use Platform\Domain\Models\ModelSnapshot;
 use SchoolOrg\Contracts\JournalSubjectReader;
 
@@ -39,6 +43,7 @@ final readonly class FinalizeTerm implements TermMarkFinalizer
         private JournalEvents $events,
         private MarkValueValidator $values,
         private JournalSubjectReader $subjects,
+        private StatementArchive $archive,
     ) {}
 
     /**
@@ -61,6 +66,39 @@ final readonly class FinalizeTerm implements TermMarkFinalizer
      * @return array<string, MarkData>
      */
     public function finalize(string $studentId, string $termId, array $classSubjectIds, string $actorId, bool $confirmed = false): array
+    {
+        $composition = array_map(fn (string $subjectId): array => ['student_id' => $studentId, 'class_subject_id' => $subjectId], $classSubjectIds);
+        $statement = $this->finalizeStatement(composition: $composition, termId: $termId, actorId: $actorId, idempotencyKey: (string) Str::uuid7(), confirmed: $confirmed);
+        $result = [];
+        foreach (FinalizedStatementEntry::query()->where('statement_id', $statement->id)->get() as $entry) {
+            $result[$entry->class_subject_id] = new MarkData(id: $entry->captured_mark_id, rootId: $entry->captured_mark_id, studentId: $entry->student_id, value: $entry->value, correctsMarkId: null);
+        }
+
+        return $result;
+    }
+
+    /** @param non-empty-list<array{student_id:string,class_subject_id:string}> $composition */
+    public function finalizeStatement(array $composition, string $termId, string $actorId, string $idempotencyKey, bool $confirmed = false, ?string $signatureRef = null): FinalizedStatement
+    {
+        if (! $confirmed) {
+            throw new JournalException('Statement requires explicit human confirmation.');
+        }
+
+        return $this->archive->finalize(composition: $composition, periodId: $termId, kind: 'term', actorId: $actorId, key: $idempotencyKey, signatureRef: $signatureRef, finalize: function () use ($composition, $termId, $actorId): array {
+            $marks = [];
+            foreach ($composition as $row) {
+                $result = $this->finalizeTermRows(studentId: $row['student_id'], termId: $termId, classSubjectIds: [$row['class_subject_id']], actorId: $actorId, confirmed: true);
+                $marks[] = Mark::query()->findOrFail($result[$row['class_subject_id']]->id);
+            }
+
+            return $marks;
+        });
+    }
+
+    /** @param non-empty-list<string> $classSubjectIds
+     * @return array<string, MarkData>
+     */
+    private function finalizeTermRows(string $studentId, string $termId, array $classSubjectIds, string $actorId, bool $confirmed = false): array
     {
         return DB::transaction(callback: function () use ($studentId, $termId, $classSubjectIds, $actorId, $confirmed): array {
             $result = [];
@@ -114,6 +152,24 @@ final readonly class FinalizeTerm implements TermMarkFinalizer
     }
 
     public function finalizeFinal(FinalMarkInput $input): MarkData
+    {
+        if (! $input->confirmed) {
+            throw new JournalException('Statement requires explicit human confirmation.');
+        }
+        $statement = $this->archive->finalize(
+            composition: [['student_id' => $input->studentId, 'class_subject_id' => $input->classSubjectId]],
+            periodId: $input->academicYearId, kind: $input->kind, actorId: $input->actorId,
+            key: (string) Str::uuid7(),
+            finalize: function () use ($input): array {
+                return [Mark::query()->findOrFail($this->finalizeFinalRow($input)->id)];
+            },
+        );
+        $entry = FinalizedStatementEntry::query()->where('statement_id', $statement->id)->firstOrFail();
+
+        return new MarkData(id: $entry->captured_mark_id, rootId: $entry->captured_mark_id, studentId: $entry->student_id, value: $entry->value, correctsMarkId: null);
+    }
+
+    private function finalizeFinalRow(FinalMarkInput $input): MarkData
     {
         if (! in_array($input->kind, ['year', 'exam'], true)) {
             throw new JournalException('Итоговая оценка может быть только годовой или экзаменационной.');
@@ -183,6 +239,7 @@ final readonly class FinalizeTerm implements TermMarkFinalizer
     public function correct(string $markId, string $value, string $actorId): MarkData
     {
         return DB::transaction(callback: function () use ($markId, $value, $actorId): MarkData {
+            DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['statement-corrections:'.app(TenantContext::class)->schoolId()]);
             $mark = Mark::query()->whereKey($markId)->lockForUpdate()->firstOrFail();
             if (! in_array($mark->mark_kind->value, ['term', 'year', 'exam'], true)) {
                 throw new JournalException('Этим сценарием исправляются только итоговые оценки.');
@@ -198,6 +255,7 @@ final readonly class FinalizeTerm implements TermMarkFinalizer
             $attributes['graded_by'] = $actorId;
             $attributes['corrects_mark_id'] = $markId;
             $corrected = Mark::query()->create(attributes: $attributes);
+            $this->archive->correct(before: $mark, after: $corrected, actorId: $actorId);
             $root = $this->effective->roots(markIds: [$markId])[$markId];
             $this->events->publish(class: MarkCorrected::class, payload: ['mark_id' => $corrected->id, 'corrects_mark_id' => $markId, 'student_id' => $mark->student_id], actorId: $actorId);
 

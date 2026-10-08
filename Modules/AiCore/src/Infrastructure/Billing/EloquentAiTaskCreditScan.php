@@ -6,6 +6,7 @@ namespace AiCore\Infrastructure\Billing;
 
 use AiCore\Domain\Models\AiTask;
 use Billing\Contracts\AiTaskCreditScan;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;
 use Platform\Domain\Models\ModelSnapshot;
@@ -18,7 +19,12 @@ final readonly class EloquentAiTaskCreditScan implements AiTaskCreditScan
         return ModelSnapshot::stringList(DB::table('ai_tasks')
             ->where('status', 'completed')
             ->where('credits_cost', '>', 0)
-            ->whereNull('credit_entry_id')
+            ->whereNotExists(function (Builder $query): void {
+                $query->selectRaw('1')->from('bil_credit_entries as entry')
+                    ->whereColumn('entry.reference_id', 'ai_tasks.id')
+                    ->where('entry.reference_type', (new AiTask)->getMorphClass())
+                    ->where('entry.entry_type', 'consume');
+            })
             ->where('finished_at', '<=', now()->subMinutes(5))
             ->orderBy('id')
             ->pluck('id')

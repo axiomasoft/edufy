@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\Notifications\CategoryRegistryTest" file="tests/Feature/Notifications/CategoryRegistryTest.php" tests="1" assertions="1" errors="0" failures="0" skipped="0" time="10.583424">
+    <testcase name="it rejects preference keys absent from the registry through a foreign key" file="tests/Feature/Notifications/CategoryRegistryTest.php::it rejects preference keys absent from the registry through a foreign key" class="Tests\Feature\Notifications\CategoryRegistryTest" classname="Tests.Feature.Notifications.CategoryRegistryTest" assertions="1" time="10.583424"/>
+  </testsuite>
+</testsuites>

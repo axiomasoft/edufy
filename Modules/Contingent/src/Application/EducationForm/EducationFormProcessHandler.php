@@ -47,11 +47,11 @@ final readonly class EducationFormProcessHandler implements EducationFormProcess
     public function alternative(array $subject, array $payload): void
     {
         $date = $this->date($payload);
-        StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: TypedArray::string($subject, 'student_id'))->where(column: 'school_id', operator: '=', value: TypedArray::string($subject, 'school_id'))->where(column: 'is_active', operator: '=', value: true)->each(function (StudentEnrollment $row) use ($date): void {
-            $this->enrollments->closeClassEnrollment(classEnrollmentId: $row->id, leftAt: $date, leftReason: 'form_change');
+        StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: TypedArray::string($subject, 'student_id'))->where(column: 'school_id', operator: '=', value: TypedArray::string($subject, 'school_id'))->where(column: 'is_active', operator: '=', value: true)->each(function (StudentEnrollment $row) use ($date, $payload): void {
+            $this->enrollments->closeClassEnrollment(classEnrollmentId: $row->id, leftAt: $date, leftReason: 'form_change', exitOrderId: TypedArray::optionalString($payload, 'exit_order_id') ?? TypedArray::optionalString($payload, 'order_id'));
         });
         $this->set(subject: $subject, payload: $payload);
-        $this->machines->create(edge: 'form.attestation_open', subjectType: 'attestation', payload: ['student_id' => TypedArray::string($subject, 'student_id'), 'school_id' => TypedArray::string($subject, 'school_id'), 'class_id' => $this->class($payload), 'transitioned_at' => $date], actorId: $this->actor($payload));
+        $this->machines->create(edge: 'form.attestation_open', subjectType: 'attestation', payload: ['student_id' => TypedArray::string($subject, 'student_id'), 'school_id' => TypedArray::string($subject, 'school_id'), 'class_id' => $this->class($payload), 'transitioned_at' => $date, 'order_id' => $payload['order_id'] ?? $payload['entry_order_id'] ?? null], actorId: $this->actor($payload));
     }
 
     /**
@@ -62,15 +62,15 @@ final readonly class EducationFormProcessHandler implements EducationFormProcess
     {
         $date = $this->date($payload);
         $attestation = StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: TypedArray::string($subject, 'student_id'))->where(column: 'school_id', operator: '=', value: TypedArray::string($subject, 'school_id'))->where(column: 'is_active', operator: '=', value: true)->firstOrFail();
-        $this->machines->fire(edge: 'form.attestation_close', subjectType: 'attestation', subjectId: $attestation->id, actorId: $this->actor($payload), payload: ['transitioned_at' => $date]);
+        $this->machines->fire(edge: 'form.attestation_close', subjectType: 'attestation', subjectId: $attestation->id, actorId: $this->actor($payload), payload: ['transitioned_at' => $date, 'order_id' => $payload['order_id'] ?? $payload['exit_order_id'] ?? null]);
         $this->set(subject: $subject, payload: [...$payload, 'education_form' => 'full_time']);
-        $this->enrollments->openClassEnrollment(studentId: TypedArray::string($subject, 'student_id'), schoolId: TypedArray::string($subject, 'school_id'), classId: $this->class($payload), enrolledAt: $date);
+        $this->enrollments->openClassEnrollment(studentId: TypedArray::string($subject, 'student_id'), schoolId: TypedArray::string($subject, 'school_id'), classId: $this->class($payload), enrolledAt: $date, entryOrderId: TypedArray::optionalString($payload, 'entry_order_id') ?? TypedArray::optionalString($payload, 'order_id'));
     }
 
     /** @param array<string, mixed> $payload */
     public function openAttestation(array $payload, ?string $actorId): string
     {
-        return $this->enrollments->openClassEnrollment(studentId: $this->id($payload, 'student_id'), schoolId: $this->id($payload, 'school_id'), classId: $this->class($payload), enrolledAt: $this->date($payload));
+        return $this->enrollments->openClassEnrollment(studentId: $this->id($payload, 'student_id'), schoolId: $this->id($payload, 'school_id'), classId: $this->class($payload), enrolledAt: $this->date($payload), entryOrderId: TypedArray::optionalString($payload, 'entry_order_id') ?? TypedArray::optionalString($payload, 'order_id'));
     }
 
     /**
@@ -79,7 +79,7 @@ final readonly class EducationFormProcessHandler implements EducationFormProcess
      */
     public function closeAttestation(array $subject, array $payload): void
     {
-        $this->enrollments->closeClassEnrollment(classEnrollmentId: TypedArray::string($subject, 'id'), leftAt: $this->date($payload), leftReason: 'attestation_end');
+        $this->enrollments->closeClassEnrollment(classEnrollmentId: TypedArray::string($subject, 'id'), leftAt: $this->date($payload), leftReason: 'attestation_end', exitOrderId: TypedArray::optionalString($payload, 'exit_order_id') ?? TypedArray::optionalString($payload, 'order_id'));
     }
 
     /**

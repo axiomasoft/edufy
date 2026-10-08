@@ -37,7 +37,9 @@ it('isolates all eleven school_id carriers plus three related school carriers fo
             $room = Room::factory()->create(['school_id' => $school, 'building_id' => $building->id]);
             $staff = SchoolStaff::factory()->create(['school_id' => $school, 'user_id' => $actor->id, 'position' => 'teacher']);
             $class = SchoolClass::factory()->create(['school_id' => $school, 'academic_year_id' => $year->id, 'room_id' => $room->id, 'homeroom_staff_id' => $staff->id]);
-            $day = CalendarDay::factory()->create(['school_id' => $school, 'academic_year_id' => $year->id, 'class_id' => $class->id]);
+            // This scenario verifies tenant carriers, not schedule recalculation. The
+            // synchronous queue flushes scoped bindings after CalendarDay::saved.
+            $day = CalendarDay::factory()->createQuietly(['school_id' => $school, 'academic_year_id' => $year->id, 'class_id' => $class->id]);
             $enrollment = SchoolEnrollment::factory()->create(['school_id' => $school, 'student_id' => $student->id]);
             $classEnrollment = StudentEnrollment::factory()->create(['school_id' => $school, 'class_id' => $class->id, 'student_id' => $student->id]);
             $consent = Consent::factory()->create(['school_id' => $school, 'parent_id' => $actor->id, 'student_id' => $student->id]);

@@ -3,11 +3,15 @@
 declare(strict_types=1);
 
 use Identity\Domain\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Journal\Contracts\ClassSessionWriter;
+use Journal\Contracts\PlannedSession;
 use Journal\Database\Seeders\GradeScalePresetSeeder;
 use Journal\Domain\Models\Assignment;
+use Journal\Domain\Models\ClassSession;
 use Journal\Domain\Models\GradeScale;
 use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\Submission;
@@ -18,6 +22,10 @@ use SchoolOrg\Domain\Models\ClassGroup;
 use SchoolOrg\Domain\Models\ClassSubject;
 use SchoolOrg\Domain\Models\Discipline;
 use SchoolOrg\Domain\Models\School;
+use SchoolOrg\Domain\Models\SchoolClass;
+use Timetable\Domain\Models\BellSchedule;
+use Timetable\Domain\Models\Period;
+use Timetable\Domain\Models\TimetableEntry;
 
 it('creates the eight journal and assignment carriers with their hot-query indexes', function (): void {
     foreach (['jrn_grade_scales', 'jrn_grade_categories', 'lsn_assignments', 'jrn_submissions', 'jrn_marks', 'jrn_mark_disputes', 'jrn_attendance', 'jrn_behavior_notes'] as $table) {
@@ -103,3 +111,50 @@ it('isolates assignments and submissions by their denormalized school identifier
             ->and(Submission::query()->count())->toBe(0);
     });
 });
+
+it('INV115 rejects both or neither audience on every teaching carrier in PostgreSQL', function (string $carrier, bool $both): void {
+    $school = School::factory()->create();
+    app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school, $carrier, $both): void {
+        $year = AcademicYear::factory()->create(['school_id' => $school->id]);
+        $class = SchoolClass::factory()->create(['school_id' => $school->id, 'academic_year_id' => $year->id]);
+        $group = ClassGroup::factory()->create(['school_id' => $school->id, 'academic_year_id' => $year->id]);
+        $subject = ClassSubject::factory()->create(['school_id' => $school->id, 'class_id' => $class->id, 'group_id' => null, 'discipline_id' => Discipline::factory()]);
+        if ($carrier === 'subject') {
+            $row = $subject;
+        } elseif ($carrier === 'session') {
+            $row = ClassSession::factory()->create(['school_id' => $school->id, 'class_subject_id' => $subject->id, 'class_id' => $class->id, 'group_id' => null]);
+        } else {
+            $bell = BellSchedule::factory()->create(['school_id' => $school->id]);
+            $period = Period::factory()->create(['school_id' => $school->id, 'bell_schedule_id' => $bell->id]);
+            $row = TimetableEntry::withoutEvents(fn () => TimetableEntry::query()->create(['school_id' => $school->id, 'class_subject_id' => $subject->id, 'class_id' => $class->id, 'group_id' => null, 'period_id' => $period->id, 'weekday' => 1, 'week_parity' => 'any', 'valid_from' => '2026-09-01']));
+        }
+        expect(fn () => DB::transaction(fn () => $row::query()->where('school_id', $school->id)->whereKey($row->id)->update([
+            'class_id' => $both ? $class->id : null, 'group_id' => $both ? $group->id : null,
+        ])))->toThrow(QueryException::class);
+        expect($row->fresh()->class_id)->toBe($class->id)->and($row->fresh()->group_id)->toBeNull();
+    });
+})->with(['subject', 'session', 'timetable'])->with(['both' => [true], 'neither' => [false]]);
+
+it('INV115 rejects a denormalized audience that differs from its teaching carrier', function (string $carrier): void {
+    $school = School::factory()->create();
+    app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school, $carrier): void {
+        $year = AcademicYear::factory()->create(['school_id' => $school->id]);
+        $class = SchoolClass::factory()->create(['school_id' => $school->id, 'academic_year_id' => $year->id]);
+        $otherClass = SchoolClass::factory()->create(['school_id' => $school->id, 'academic_year_id' => $year->id]);
+        $subject = ClassSubject::factory()->create(['school_id' => $school->id, 'class_id' => $class->id, 'group_id' => null, 'discipline_id' => Discipline::factory()]);
+        if ($carrier === 'session') {
+            $candidate = new PlannedSession(classSubjectId: $subject->id, classId: $otherClass->id, groupId: null, timetableEntryId: null, periodId: null, plannedTeacherId: null, roomId: null);
+            expect(fn () => DB::transaction(fn () => app(ClassSessionWriter::class)->synchronize(schoolId: $school->id, date: '2026-09-27', candidates: [$candidate])))->toThrow(LogicException::class);
+            expect(ClassSession::query()->where('class_subject_id', $subject->id)->exists())->toBeFalse();
+
+            return;
+        } else {
+            $bell = BellSchedule::factory()->create(['school_id' => $school->id]);
+            $period = Period::factory()->create(['school_id' => $school->id, 'bell_schedule_id' => $bell->id]);
+            $model = TimetableEntry::class;
+            $attributes = ['school_id' => $school->id, 'class_subject_id' => $subject->id, 'class_id' => $otherClass->id, 'group_id' => null, 'period_id' => $period->id];
+        }
+        expect(fn () => $model::factory()->create($attributes))->toThrow(LogicException::class);
+        expect($model::query()->where('class_subject_id', $subject->id)->exists())->toBeFalse();
+    });
+})->with(['session', 'timetable']);

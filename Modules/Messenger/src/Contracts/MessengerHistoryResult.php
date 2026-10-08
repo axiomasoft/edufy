@@ -11,7 +11,9 @@ final readonly class MessengerHistoryResult
      *     ref: string,
      *     sender_id: string,
      *     body: ?string,
-     *     attachments?: list<array{type: string, url: string, size_bytes: int, name: ?string, meta: array<string, mixed>}>|null
+     *     attachments?: list<array{type: string, url: string, size_bytes: int, name: ?string, meta: array<string, mixed>}>|null,
+     *     deleted?: bool,
+     *     moderation_hidden?: bool
      * }>  $messages
      */
     public function __construct(public array $messages) {}

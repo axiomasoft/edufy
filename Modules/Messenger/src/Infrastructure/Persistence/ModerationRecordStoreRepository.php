@@ -26,4 +26,55 @@ class ModerationRecordStoreRepository
             'report_id' => $reportId,
         ]);
     }
+
+    public function hideByModerator(
+        string $chatomMessageRef,
+        string $moderatorUserId,
+        ?string $schoolId = null,
+    ): ModerationRecord {
+        $record = ModerationRecord::query()
+            ->where(column: 'chatom_message_ref', operator: '=', value: $chatomMessageRef)
+            ->first();
+
+        $attributes = [
+            'status' => ModerationRecordStatus::Hidden,
+            'hidden_by' => $moderatorUserId,
+            'hidden_at' => now(),
+        ];
+
+        if ($record instanceof ModerationRecord) {
+            $record->update($attributes);
+
+            return $record->refresh();
+        }
+
+        return ModerationRecord::query()->create([
+            'chatom_message_ref' => $chatomMessageRef,
+            'school_id' => $schoolId,
+            ...$attributes,
+        ]);
+    }
+
+    /**
+     * @param  list<string>  $chatomMessageRefs
+     * @return array<string, ModerationRecord>
+     */
+    public function hiddenByMessageRefs(array $chatomMessageRefs): array
+    {
+        if ($chatomMessageRefs === []) {
+            return [];
+        }
+
+        /** @var array<string, ModerationRecord> $hidden */
+        $hidden = [];
+
+        foreach (ModerationRecord::query()
+            ->whereIn(column: 'chatom_message_ref', values: $chatomMessageRefs)
+            ->where(column: 'status', operator: '=', value: ModerationRecordStatus::Hidden)
+            ->get() as $record) {
+            $hidden[$record->chatom_message_ref] = $record;
+        }
+
+        return $hidden;
+    }
 }

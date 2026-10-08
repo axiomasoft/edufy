@@ -37,10 +37,6 @@ final readonly class CanActivateEnrollment
         if ($date === false || $date->format('Y-m-d') !== $enrolledAt || $enrolledAt > now()->toDateString()) {
             throw new EnrollmentException('enrollment-date-invalid');
         }
-        // Реестр приказов и *_order_id FK создаёт P6.2. Свободные *_order_ref запрещены каноном 111.
-        if (($payload['entry_order_id'] ?? null) !== null) {
-            throw new EnrollmentException('enrollment-order-unavailable');
-        }
         $classId = $payload['class_id'] ?? null;
         if ($form === EducationForm::FullTime && $classId === null) {
             throw new EnrollmentException('class-required');

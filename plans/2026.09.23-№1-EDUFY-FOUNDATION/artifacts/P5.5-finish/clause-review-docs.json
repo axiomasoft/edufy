@@ -1,0 +1,496 @@
+{
+  "schema": "edufy-p55-clause-review-docs/v1",
+  "run_id": "82ef78474363549f0d363c78bcfd48383a55e2eda3f250d743688ac6287aae85",
+  "ledger": "../P5.5-resume/acceptance/clause-ledger.json",
+  "scope": "Bounded manual review of six rows still labelled missing-full-clause-proof; not a full 208-row re-audit.",
+  "counts": {
+    "reviewed": 6,
+    "full": 3,
+    "partial": 3,
+    "missing": 0
+  },
+  "rows": [
+    {
+      "id": "INV-63",
+      "source_locator": "docs/03_Dev/Database_Schema (Edufy).md#63",
+      "source_file_sha256": "abf63ceaca846ba23669f359bd44fb7e394d2cfb893685a1943533310f930db1",
+      "original_clause_digest": {
+        "algorithm": "sha256",
+        "value": "14bbdc9eb5199cd985eb7daaf637439e16e2d532a71e7086b8ed749488fe0f73",
+        "basis": "canonical source inventory row digest preserved in clause-ledger.json"
+      },
+      "original_clause": "Единство биллинга: ни одна `vid_generation_jobs` не существует без связанного `ai_tasks` (`ai_task_id` NOT NULL) — паттерн инв. 41 (DP-06).",
+      "scenario_ids": [
+        "SC-CONTENT-003"
+      ],
+      "owners": [
+        "ContentStudio/Library · invalid publication"
+      ],
+      "test_evidence": [
+        {
+          "path": "tests/Feature/Invariants/ContentEngine/Inv63_VidJobsRequireAiTaskTest.php",
+          "sha256": "a54919ce084333bfba00c569fe6111e7ca4c99062b1b5c02774b90734c828b9c",
+          "tests": [
+            {
+              "method": "creates generation jobs with ai_task_id through the pipeline gateway",
+              "assertion_expressions": [
+                {
+                  "line": 38,
+                  "expression": "expect(contentRunDetector(fn () => app(VidJobsWithoutAiTaskDetector::class)->violationCount()))->toBe(0)"
+                },
+                {
+                  "line": 39,
+                  "expression": "->and(VidGenerationJob::query()->where('module_id', $this->module->id)->whereNotNull('ai_task_id')->exists())->toBeTrue();"
+                }
+              ],
+              "source_excerpt": "38:         expect(contentRunDetector(fn () => app(VidJobsWithoutAiTaskDetector::class)->violationCount()))->toBe(0)\n39:             ->and(VidGenerationJob::query()->where('module_id', $this->module->id)->whereNotNull('ai_task_id')->exists())->toBeTrue();"
+            },
+            {
+              "method": "detector counts rows missing ai_task_id",
+              "assertion_expressions": [
+                {
+                  "line": 61,
+                  "expression": "expect(contentRunDetector(fn () => app(VidJobsWithoutAiTaskDetector::class)->violationCount()))->toBe(1);"
+                }
+              ],
+              "source_excerpt": "61:         expect(contentRunDetector(fn () => app(VidJobsWithoutAiTaskDetector::class)->violationCount()))->toBe(1);"
+            },
+            {
+              "method": "negative ritual: inserting a job without ai_task_id violates NOT NULL",
+              "assertion_expressions": [
+                {
+                  "line": 70,
+                  "expression": "expect(fn () => DB::table('vid_generation_jobs')->insert(["
+                },
+                {
+                  "line": 81,
+                  "expression": "]))->toThrow(QueryException::class);"
+                }
+              ],
+              "source_excerpt": "70:             expect(fn () => DB::table('vid_generation_jobs')->insert([\n71:                 'id' => (string) Str::uuid7(),\n72:                 'module_id' => $module->id,\n73:                 'scene_id' => null,\n74:                 'job_type' => VidJobType::VideoGen->value,\n75:                 'provider_adapter' => 'probe',\n76:                 'status' => VidJobStatus::Queued->value,\n77:                 'attempt' => 1,\n78:                 'ai_task_id' => null,\n79:                 'created_at' => now('UTC'),\n80:                 'updated_at' => now('UTC'),\n81:             ]))->toThrow(QueryException::class);"
+            }
+          ]
+        }
+      ],
+      "runtime_evidence": [
+        {
+          "evidence": "artifacts/P5.5-resume/acceptance/module-Files/junit.xml",
+          "command": "TEST_RUN_ID=p5_close_a make test-module MODULE=Files INCLUDE_CONSUMERS=1",
+          "revision_manifest": "module-Files/revision.json",
+          "test_file_sha256_matches_manifest": true,
+          "exit": 0,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "test_ids": [
+            "Tests\\Feature\\Invariants\\ContentEngine\\Inv63VidJobsRequireAiTaskTest::`ContentEngineInvariants inv 63` → it creates generation jobs with ai_task_id through the pipeline gateway",
+            "Tests\\Feature\\Invariants\\ContentEngine\\Inv63VidJobsRequireAiTaskTest::`ContentEngineInvariants inv 63` → it detector counts rows missing ai_task_id",
+            "Tests\\Feature\\Invariants\\ContentEngine\\Inv63VidJobsRequireAiTaskTest::`ContentEngineInvariants inv 63` → it negative ritual: inserting a job without ai_task_id violates NOT NULL"
+          ]
+        },
+        {
+          "evidence": "artifacts/P5.5-resume/acceptance/module-Platform/junit.xml",
+          "command": "TEST_RUN_ID=p5_close_a make test-module MODULE=Platform INCLUDE_CONSUMERS=1",
+          "revision_manifest": "module-Platform/revision.json",
+          "test_file_sha256_matches_manifest": true,
+          "exit": 0,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "test_ids": [
+            "Tests\\Feature\\Invariants\\ContentEngine\\Inv63VidJobsRequireAiTaskTest::`ContentEngineInvariants inv 63` → it creates generation jobs with ai_task_id through the pipeline gateway",
+            "Tests\\Feature\\Invariants\\ContentEngine\\Inv63VidJobsRequireAiTaskTest::`ContentEngineInvariants inv 63` → it detector counts rows missing ai_task_id",
+            "Tests\\Feature\\Invariants\\ContentEngine\\Inv63VidJobsRequireAiTaskTest::`ContentEngineInvariants inv 63` → it negative ritual: inserting a job without ai_task_id violates NOT NULL"
+          ]
+        }
+      ],
+      "verdict": "full",
+      "reason": "The source clause is the structural requirement ai_task_id NOT NULL. A valid pipeline-created row is observed; after deliberately dropping NOT NULL the detector finds the violation; the normal schema rejects a direct NULL insert. Together these assertions cover the source-defined invariant. This does not claim extra FK behavior beyond the clause."
+    },
+    {
+      "id": "INV-97",
+      "source_locator": "docs/03_Dev/Database_Schema (Edufy).md#97",
+      "source_file_sha256": "abf63ceaca846ba23669f359bd44fb7e394d2cfb893685a1943533310f930db1",
+      "original_clause_digest": {
+        "algorithm": "sha256",
+        "value": "f7d7ddf853db12a3d7eb8b0ff8a7921ac6b68413a478b1140095c5dd0fe37bd8",
+        "basis": "canonical source inventory row digest preserved in clause-ledger.json"
+      },
+      "original_clause": "Маркетплейс — платформенный контур: `school_id` в `mkt_` не существует; входит в периметр инв. 80.",
+      "scenario_ids": [
+        "SC-MARKET-001"
+      ],
+      "owners": [
+        "Marketplace/Billing · разрыв purchase-to-refund"
+      ],
+      "test_evidence": [
+        {
+          "path": "tests/Feature/Marketplace/Invariants/Inv97NoSchoolScopeTest.php",
+          "sha256": "c0a1e1a3f700c8766d3bbd967371ae59bce2541468c35535007cd3bd70c2637c",
+          "tests": [
+            {
+              "method": "detector finds zero school_id mentions in mkt migrations",
+              "assertion_expressions": [
+                {
+                  "line": 13,
+                  "expression": "expect(MarketplacePerimeterModelList::migrationSchoolIdViolations())->toBe([]);"
+                }
+              ],
+              "source_excerpt": "13:         expect(MarketplacePerimeterModelList::migrationSchoolIdViolations())->toBe([]);"
+            },
+            {
+              "method": "lists every mkt model explicitly for inv 80 perimeter",
+              "assertion_expressions": [
+                {
+                  "line": 19,
+                  "expression": "expect($models)->toHaveCount(9)"
+                }
+              ],
+              "source_excerpt": "19:         expect($models)->toHaveCount(9)\n20:             ->and($models)->toContain(MktPurchase::class);"
+            },
+            {
+              "method": "includes marketplace perimeter models in government inv 80 list",
+              "assertion_expressions": [
+                {
+                  "line": 26,
+                  "expression": "expect($gov)->toContain($model);"
+                }
+              ],
+              "source_excerpt": "24:         $gov = GovernmentPerimeterModelList::models();\n25:         foreach (MarketplacePerimeterModelList::models() as $model) {\n26:             expect($gov)->toContain($model);\n27:         }"
+            },
+            {
+              "method": "negative ritual: deliberate perimeter reference is caught by scan",
+              "assertion_expressions": [
+                {
+                  "line": 33,
+                  "expression": "expect(MarketplacePerimeterModelList::scanForViolations(source: $sample))"
+                }
+              ],
+              "source_excerpt": "33:         expect(MarketplacePerimeterModelList::scanForViolations(source: $sample))\n34:             ->toContain(MktPurchase::class);\n35:     });"
+            }
+          ]
+        }
+      ],
+      "runtime_evidence": [
+        {
+          "evidence": "artifacts/P5.5-resume/acceptance/module-Files/junit.xml",
+          "command": "TEST_RUN_ID=p5_close_a make test-module MODULE=Files INCLUDE_CONSUMERS=1",
+          "revision_manifest": "module-Files/revision.json",
+          "test_file_sha256_matches_manifest": true,
+          "exit": 0,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "test_ids": [
+            "Tests\\Feature\\Marketplace\\Invariants\\Inv97NoSchoolScopeTest::`MarketplaceInvariants inv 97` → it detector finds zero school_id mentions in mkt migrations",
+            "Tests\\Feature\\Marketplace\\Invariants\\Inv97NoSchoolScopeTest::`MarketplaceInvariants inv 97` → it lists every mkt model explicitly for inv 80 perimeter",
+            "Tests\\Feature\\Marketplace\\Invariants\\Inv97NoSchoolScopeTest::`MarketplaceInvariants inv 97` → it includes marketplace perimeter models in government inv 80 list",
+            "Tests\\Feature\\Marketplace\\Invariants\\Inv97NoSchoolScopeTest::`MarketplaceInvariants inv 97` → it negative ritual: deliberate perimeter reference is caught by scan"
+          ]
+        },
+        {
+          "evidence": "artifacts/P5.5-resume/acceptance/module-Platform/junit.xml",
+          "command": "TEST_RUN_ID=p5_close_a make test-module MODULE=Platform INCLUDE_CONSUMERS=1",
+          "revision_manifest": "module-Platform/revision.json",
+          "test_file_sha256_matches_manifest": true,
+          "exit": 0,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "test_ids": [
+            "Tests\\Feature\\Marketplace\\Invariants\\Inv97NoSchoolScopeTest::`MarketplaceInvariants inv 97` → it detector finds zero school_id mentions in mkt migrations",
+            "Tests\\Feature\\Marketplace\\Invariants\\Inv97NoSchoolScopeTest::`MarketplaceInvariants inv 97` → it lists every mkt model explicitly for inv 80 perimeter",
+            "Tests\\Feature\\Marketplace\\Invariants\\Inv97NoSchoolScopeTest::`MarketplaceInvariants inv 97` → it includes marketplace perimeter models in government inv 80 list",
+            "Tests\\Feature\\Marketplace\\Invariants\\Inv97NoSchoolScopeTest::`MarketplaceInvariants inv 97` → it negative ritual: deliberate perimeter reference is caught by scan"
+          ]
+        }
+      ],
+      "verdict": "full",
+      "reason": "For this source revision, the clause is the migration perimeter rule plus inclusion in INV-80. The runtime detector scans the Marketplace migration directory and returns no school_id violations; a deliberate bad model reference is caught; the explicit nine-model list is included in the Government perimeter. These are direct assertions of both source-clause parts, not inferred from test names."
+    },
+    {
+      "id": "FSM-23/AC-2",
+      "source_locator": "docs/03_Dev/design/processes/FSM-23_gov-staff-appointment.md",
+      "source_file_sha256": "98480ee76960d10120d485097437e3ce8119793cc3f71d547e2294b3a1464a5f",
+      "original_clause_digest": {
+        "algorithm": "sha256",
+        "value": "f3df01586e6a8fc0acf1dc8e628b9215fc934dde8915ada06824c1f9f84c68c3",
+        "basis": "canonical source inventory row digest preserved in clause-ledger.json"
+      },
+      "original_clause": "(отказ Guard — заявка без основания).** Given заявка с пустым `basis_reference`; When `gov_vetting.submit`; Then Guard отклоняет, строка не создаётся.",
+      "scenario_ids": [
+        "SC-GOV-009"
+      ],
+      "owners": [
+        "Government/Identity/Platform · непроверенный взрослый получает данные всех школ юрисдикции"
+      ],
+      "test_evidence": [
+        {
+          "path": "tests/Feature/Government/MinistryVettingTest.php",
+          "sha256": "f6c0b690af3e85dfa87a6ec710c21a269f4d0a1fd6e96d656b5abe95feab84da",
+          "tests": [
+            {
+              "method": "SC-GOV-009 AC2 rejects missing basis and invalid or elapsed dates before creation",
+              "assertion_expressions": [
+                {
+                  "line": 71,
+                  "expression": "expect(fn () => $this->process->submit(payload: array_replace($this->basis, $delta), actorId: $this->candidate->id))->toThrow(LogicException::class);"
+                },
+                {
+                  "line": 72,
+                  "expression": "expect(MinistryStaffVerification::query()->count())->toBe(0)->and(MinistryStaff::query()->count())->toBe(0);"
+                }
+              ],
+              "source_excerpt": "69: it('SC-GOV-009 AC2 rejects missing basis and invalid or elapsed dates before creation', function (array $delta): void {\n70:     ($this->platform)(function () use ($delta): void {\n71:         expect(fn () => $this->process->submit(payload: array_replace($this->basis, $delta), actorId: $this->candidate->id))->toThrow(LogicException::class);\n72:         expect(MinistryStaffVerification::query()->count())->toBe(0)->and(MinistryStaff::query()->count())->toBe(0);\n73:     });"
+            }
+          ]
+        }
+      ],
+      "runtime_evidence": [
+        {
+          "evidence": "artifacts/P5.5-resume/acceptance/module-Government/junit.xml",
+          "command": "TEST_RUN_ID=p5_close_a make test-module MODULE=Government INCLUDE_CONSUMERS=1",
+          "revision_manifest": "module-Government/revision.json",
+          "test_file_sha256_matches_manifest": true,
+          "exit": 0,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "test_ids": [
+            "Tests\\Feature\\Government\\MinistryVettingTest::it SC-GOV-009 AC2 rejects missing basis and invalid or elapsed dates before creation with data set \"(['  '])\"",
+            "Tests\\Feature\\Government\\MinistryVettingTest::it SC-GOV-009 AC2 rejects missing basis and invalid or elapsed dates before creation with data set \"(['request'])\"",
+            "Tests\\Feature\\Government\\MinistryVettingTest::it SC-GOV-009 AC2 rejects missing basis and invalid or elapsed dates before creation with data set \"([null])\"",
+            "Tests\\Feature\\Government\\MinistryVettingTest::it SC-GOV-009 AC2 rejects missing basis and invalid or elapsed dates before creation with data set \"(['2026-02-30'])\"",
+            "Tests\\Feature\\Government\\MinistryVettingTest::it SC-GOV-009 AC2 rejects missing basis and invalid or elapsed dates before creation with data set \"(['2026-09-25'])\""
+          ]
+        }
+      ],
+      "verdict": "full",
+      "reason": "The original AC is the single empty-basis rejection clause. The exact MinistryVettingTest method submits basis_reference containing whitespace and asserts LogicException plus zero verification/membership rows. The module run executed the corresponding parameterized test case with the current file hash."
+    },
+    {
+      "id": "INV-50",
+      "source_locator": "docs/03_Dev/Database_Schema (Edufy).md#50",
+      "source_file_sha256": "abf63ceaca846ba23669f359bd44fb7e394d2cfb893685a1943533310f930db1",
+      "original_clause_digest": {
+        "algorithm": "sha256",
+        "value": "425a47c1246981fd4d5502ca1fe3829fbdd3dd8e028579ea9f17d7513498ec66",
+        "basis": "canonical source inventory row digest preserved in clause-ledger.json"
+      },
+      "original_clause": "Для feature slug=ai_credits `unit_price=0` ВСЕГДА: per-unit auto-billed overage не существует конструктивно; пополнение — только явная `purchase`-запись.",
+      "scenario_ids": [
+        "SC-BILLING-005"
+      ],
+      "owners": [
+        "Billing/AiCore · money integrity"
+      ],
+      "test_evidence": [
+        {
+          "path": "tests/Feature/Billing/Invariants/Inv50_NoAutoOverageTest.php",
+          "sha256": "28024fb0b052733899a26baea3f9e005c97109ef8b36f9d6eb90e678bc185407",
+          "tests": [
+            {
+              "method": "detector contract: only purchase and plan_grant paths create positive non-grant credits",
+              "assertion_expressions": [
+                {
+                  "line": 49,
+                  "expression": "expect($positiveTypes)->toEqualCanonicalizing(["
+                }
+              ],
+              "source_excerpt": "25: describe('BillingInvariants inv 50', function (): void {\n26:     it('detector contract: only purchase and plan_grant paths create positive non-grant credits', function (): void {\n27:         $account = ledgerAccount(balance: '0.0000');\n28: \n29:         billingRunDetector(function () use ($account): void {\n30:             $ledger = app(CreditLedger::class);\n31:             $ledger->grant(accountId: $account->id, amount: '100.0000', periodKey: '2026-09');\n32:             $ledger->purchase(\n33:                 accountId: $account->id,\n34:                 amount: '25.0000',\n35:                 referenceType: 'bil_invoices',\n36:                 referenceId: (string) Str::uuid7(),\n37:             );\n38:         });\n39: \n40:         $positiveTypes = CreditEntry::query()\n41:             ->where('account_id', $account->id)\n42:             ->where('delta', '>', 0)\n43:             ->pluck('entry_type')\n44:             ->map(fn (CreditEntryType $type): string => $type->value)\n45:             ->unique()\n46:             ->values()\n47:             ->all();\n48: \n49:         expect($positiveTypes)->toEqualCanonicalizing([\n50:             CreditEntryType::PlanGrant->value,\n51:             CreditEntryType::Purchase->value,\n52:         ]);"
+            },
+            {
+              "method": "keeps billing source free of auto-overage code paths",
+              "assertion_expressions": [
+                {
+                  "line": 70,
+                  "expression": "expect($violations)->toBeEmpty('Billing must not contain auto-overage code paths: '.implode(', ', $violations));"
+                }
+              ],
+              "source_excerpt": "54: \n55:     it('keeps billing source free of auto-overage code paths', function (): void {\n56:         $violations = [];\n57:         foreach (File::allFiles(base_path('Modules/Billing/src')) as $file) {\n58:             if ($file->getExtension() !== 'php' || str_contains($file->getPathname(), '/Infrastructure/Detectors/')) {\n59:                 continue;\n60:             }\n61:             $source = file_get_contents($file->getPathname());\n62:             if (! is_string($source)) {\n63:                 continue;\n64:             }\n65:             if (preg_match('/\\b(auto_overage|feature_usages)\\b/i', $source) === 1) {\n66:                 $violations[] = $file->getRelativePathname();\n67:             }\n68:         }\n69: \n70:         expect($violations)->toBeEmpty('Billing must not contain auto-overage code paths: '.implode(', ', $violations));\n71:     });"
+            }
+          ]
+        }
+      ],
+      "runtime_evidence": [
+        {
+          "evidence": "artifacts/P5.5-resume/acceptance/module-Platform/junit.xml",
+          "command": "TEST_RUN_ID=p5_close_a make test-module MODULE=Platform INCLUDE_CONSUMERS=1",
+          "revision_manifest": "module-Platform/revision.json",
+          "test_file_sha256_matches_manifest": true,
+          "exit": 0,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "test_ids": [
+            "Tests\\Feature\\Billing\\Invariants\\Inv50NoAutoOverageTest::`BillingInvariants inv 50` → it detector contract: only purchase and plan_grant paths create positive non-grant credits",
+            "Tests\\Feature\\Billing\\Invariants\\Inv50NoAutoOverageTest::`BillingInvariants inv 50` → it keeps billing source free of auto-overage code paths"
+          ]
+        }
+      ],
+      "verdict": "partial",
+      "reason": "Assertions show only purchase/plan_grant positive credits in a controlled account and scan Billing source for auto-overage tokens. The source clause also requires unit_price=0 across all ai_credits seed/fixture definitions; this carrier does not enumerate or assert that condition."
+    },
+    {
+      "id": "INV-54",
+      "source_locator": "docs/03_Dev/Database_Schema (Edufy).md#54",
+      "source_file_sha256": "abf63ceaca846ba23669f359bd44fb7e394d2cfb893685a1943533310f930db1",
+      "original_clause_digest": {
+        "algorithm": "sha256",
+        "value": "891f3edf876a07999ffe7c02625aef1e5c866d1f6bc189d390af7932601a4c8c",
+        "basis": "canonical source inventory row digest preserved in clause-ledger.json"
+      },
+      "original_clause": "`ntf_preferences(category=crisis)` — минимум ОДИН канал (`inapp`) недоотключаем структурно И не подчиняется `ntf.digest_mode`.",
+      "scenario_ids": [
+        "SC-NOTIFY-001"
+      ],
+      "owners": [
+        "Notifications · lost crisis"
+      ],
+      "test_evidence": [
+        {
+          "path": "tests/Feature/Notifications/Invariants/Inv54CrisisFloorTest.php",
+          "sha256": "485f436ed43dc92db27a7d4a9addc46761d2c67e86a412d099d5eb559139039a",
+          "tests": [
+            {
+              "method": "Inv54 detector turns red when the database crisis-floor check is physically removed",
+              "assertion_expressions": [
+                {
+                  "line": 28,
+                  "expression": "expect(app(CrisisFloorBreachDetector::class)->preferenceIds())->toBe([$preference->id]);"
+                }
+              ],
+              "source_excerpt": "15: it('Inv54 detector turns red when the database crisis-floor check is physically removed', function (): void {\n16:     $connection = DB::connection();\n17:     $connection->beginTransaction();\n18: \n19:     try {\n20:         DB::statement('ALTER TABLE ntf_preferences DROP CONSTRAINT ntf_preferences_crisis_inapp_enabled');\n21:         $preference = NotificationPreference::factory()->create([\n22:             'user_id' => User::factory()->create()->id,\n23:             'category' => NotificationCategory::Crisis,\n24:             'channel' => NotificationChannel::InApp,\n25:             'is_enabled' => false,\n26:         ]);\n27: \n28:         expect(app(CrisisFloorBreachDetector::class)->preferenceIds())->toBe([$preference->id]);\n29:     } finally {"
+            }
+          ]
+        }
+      ],
+      "runtime_evidence": [
+        {
+          "evidence": "artifacts/P5.5-resume/acceptance/module-Notifications/junit.xml",
+          "command": "TEST_RUN_ID=p5_close_a make test-module MODULE=Notifications INCLUDE_CONSUMERS=1",
+          "revision_manifest": "module-Notifications/revision.json",
+          "test_file_sha256_matches_manifest": true,
+          "exit": 0,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "test_ids": [
+            "Tests\\Feature\\Notifications\\Invariants\\Inv54CrisisFloorTest::it Inv54 detector turns red when the database crisis-floor check is physically removed"
+          ]
+        },
+        {
+          "evidence": "artifacts/P5.5-resume/acceptance/module-Platform/junit.xml",
+          "command": "TEST_RUN_ID=p5_close_a make test-module MODULE=Platform INCLUDE_CONSUMERS=1",
+          "revision_manifest": "module-Platform/revision.json",
+          "test_file_sha256_matches_manifest": true,
+          "exit": 0,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "test_ids": [
+            "Tests\\Feature\\Notifications\\Invariants\\Inv54CrisisFloorTest::it Inv54 detector turns red when the database crisis-floor check is physically removed"
+          ]
+        }
+      ],
+      "verdict": "partial",
+      "reason": "The one test physically removes the database crisis-floor constraint and confirms the breach detector detects a disabled in-app preference. It does not directly assert the preference service rejects disabling that channel or that crisis bypasses digest_mode."
+    },
+    {
+      "id": "INV-88",
+      "source_locator": "docs/03_Dev/Database_Schema (Edufy).md#88",
+      "source_file_sha256": "abf63ceaca846ba23669f359bd44fb7e394d2cfb893685a1943533310f930db1",
+      "original_clause_digest": {
+        "algorithm": "sha256",
+        "value": "a0d2e83a47d4d5aaaa22e09b6a4bccb1b349ad5b4daa3f20ae05e6068c2660a1",
+        "basis": "canonical source inventory row digest preserved in clause-ledger.json"
+      },
+      "original_clause": "Материализация занятий секции (`org_club_sessions`) — паттерн инв. 15/16 (`jrn_class_sessions`).",
+      "scenario_ids": [
+        "SC-CLUB-004"
+      ],
+      "owners": [
+        "Clubs · duplicated or rewritten session"
+      ],
+      "test_evidence": [
+        {
+          "path": "Modules/Clubs/tests/Invariants/Inv88IdempotentMaterializationTest.php",
+          "sha256": "98b1c8152a82031ec2433f5afada93e3a2ee24177e1e0b462138c30236a70b5a",
+          "tests": [
+            {
+              "method": "Inv88 keeps materialization idempotent and protects held sessions",
+              "assertion_expressions": [
+                {
+                  "line": 102,
+                  "expression": "expect($first['created'])->toBe(1)"
+                },
+                {
+                  "line": 103,
+                  "expression": "->and($second['protected'])->toBe(1)"
+                },
+                {
+                  "line": 104,
+                  "expression": "->and(clubsInvariantRunAsPlatform(fn (): string => ClubSession::query()->sole()->status->value))->toBe('held');"
+                }
+              ],
+              "source_excerpt": "102:     expect($first['created'])->toBe(1)\n103:         ->and($second['protected'])->toBe(1)\n104:         ->and(clubsInvariantRunAsPlatform(fn (): string => ClubSession::query()->sole()->status->value))->toBe('held');"
+            },
+            {
+              "method": "Inv88 applies the school calendar only when follow_school_calendar is enabled",
+              "assertion_expressions": [
+                {
+                  "line": 117,
+                  "expression": "expect($filter->skips(date: '2026-09-08', followSchoolCalendar: true))->toBeTrue()"
+                },
+                {
+                  "line": 118,
+                  "expression": "->and($filter->skips(date: '2026-09-08', followSchoolCalendar: false))->toBeFalse();"
+                }
+              ],
+              "source_excerpt": "117:     expect($filter->skips(date: '2026-09-08', followSchoolCalendar: true))->toBeTrue()\n118:         ->and($filter->skips(date: '2026-09-08', followSchoolCalendar: false))->toBeFalse();"
+            }
+          ]
+        }
+      ],
+      "runtime_evidence": [
+        {
+          "evidence": "artifacts/P5.5-resume/acceptance/module-Files/junit.xml",
+          "command": "TEST_RUN_ID=p5_close_a make test-module MODULE=Files INCLUDE_CONSUMERS=1",
+          "revision_manifest": "module-Files/revision.json",
+          "test_file_sha256_matches_manifest": true,
+          "exit": 0,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "test_ids": [
+            "Modules\\Clubs\\tests\\Invariants\\Inv88IdempotentMaterializationTest::it Inv88 keeps materialization idempotent and protects held sessions",
+            "Modules\\Clubs\\tests\\Invariants\\Inv88IdempotentMaterializationTest::it Inv88 applies the school calendar only when follow_school_calendar is enabled"
+          ]
+        },
+        {
+          "evidence": "artifacts/P5.5-resume/acceptance/module-Platform/junit.xml",
+          "command": "TEST_RUN_ID=p5_close_a make test-module MODULE=Platform INCLUDE_CONSUMERS=1",
+          "revision_manifest": "module-Platform/revision.json",
+          "test_file_sha256_matches_manifest": true,
+          "exit": 0,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "test_ids": [
+            "Modules\\Clubs\\tests\\Invariants\\Inv88IdempotentMaterializationTest::it Inv88 keeps materialization idempotent and protects held sessions",
+            "Modules\\Clubs\\tests\\Invariants\\Inv88IdempotentMaterializationTest::it Inv88 applies the school calendar only when follow_school_calendar is enabled"
+          ]
+        }
+      ],
+      "verdict": "partial",
+      "reason": "The carrier proves one materialized session remains unique and held after a repeat, and checks the follow_school_calendar switch. The source points to the broader INV-15/16 materialization pattern; these assertions do not establish all of that referenced pattern or multi-slot/window behavior."
+    }
+  ],
+  "p55_completion_contract": {
+    "source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P5/P5.5.md §Validation, §Deliverables",
+    "requires": "Complete source-to-SC/owner/assertion-or-test-ID/command/evidence/revision reconciliation for agreed AC/INV/sections; each row must have an evidence link or an explicit gap.",
+    "requires_product_acceptance_of_all_225_inv_ac": false,
+    "critical_rule": "Any critical uncovered, failing, or ambiguous case keeps P5.5 RED and must be enumerated; fault index does not replace the full reconciliation.",
+    "meaning_of_208_statuses": "missing-full-clause-proof is an evidence-completeness status; by itself it neither proves a product defect nor marks every row a critical blocker."
+  }
+}

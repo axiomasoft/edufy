@@ -89,6 +89,7 @@ $definitions = [
     ['key' => 'platform.inbox_retention_days', 'category' => 'platform', 'value_type' => 'int', 'default_value' => 14, 'scope_levels' => [], 'constraints' => ['min' => 1, 'max' => 90]],
     ['key' => 'att.investigation_hold_days', 'category' => 'attachments', 'value_type' => 'int', 'default_value' => 90, 'scope_levels' => [], 'constraints' => ['min' => 0, 'max' => 365]],
     ['key' => 'privacy.msg_retention_days', 'category' => 'privacy', 'value_type' => 'int', 'default_value' => 1095, 'scope_levels' => [], 'constraints' => ['min' => 180, 'max' => 3650, 'platform_minimum' => 180]],
+    ['key' => 'privacy.msg_metadata_retention_days', 'category' => 'privacy', 'value_type' => 'int', 'default_value' => 1095, 'scope_levels' => [], 'constraints' => ['min' => 1095, 'max' => 3650, 'platform_minimum' => 1095]],
     ['key' => 'privacy.soc_retention_days', 'category' => 'privacy', 'value_type' => 'int', 'default_value' => 1095, 'scope_levels' => [], 'constraints' => ['min' => 365, 'max' => 3650, 'platform_minimum' => 365]],
     ['key' => 'privacy.crisis_event_retention_years', 'category' => 'privacy', 'value_type' => 'int', 'default_value' => 3, 'scope_levels' => [], 'constraints' => ['min' => 3, 'max' => 10, 'platform_minimum' => 3]],
     ['key' => 'idt.child_account_creation_mode', 'category' => 'identity', 'value_type' => 'enum', 'default_value' => 'hybrid', 'scope_levels' => ['school'], 'constraints' => ['enum' => ['admin_only', 'parent_self_service', 'hybrid']]],
@@ -112,6 +113,7 @@ $definitions = [
     ['key' => 'billing.checkpoint_cadence_hours', 'category' => 'billing', 'value_type' => 'int', 'default_value' => 24, 'scope_levels' => [], 'constraints' => ['min' => 1, 'max' => 168]],
     ['key' => 'mod.held_queue_sla_hours', 'category' => 'moderation', 'value_type' => 'int', 'default_value' => 24, 'scope_levels' => ['school'], 'constraints' => ['min' => 1, 'max' => 168]],
     ['key' => 'mod.teacher_appeal_window_days', 'category' => 'moderation', 'value_type' => 'int', 'default_value' => 30, 'scope_levels' => [], 'constraints' => ['min' => 1, 'max' => 365]],
+    ['key' => 'soc.consent_revocation_review_sla_hours', 'category' => 'social', 'value_type' => 'int', 'default_value' => 72, 'scope_levels' => ['school'], 'constraints' => ['min' => 1, 'max' => 720]],
     ['key' => 'mod.pending_snapshot_ttl_hours', 'category' => 'moderation', 'value_type' => 'int', 'default_value' => 72, 'scope_levels' => [], 'constraints' => ['min' => 1, 'max' => 720]],
     ['key' => 'privacy.ai_profile_revocation_review_sla_hours', 'category' => 'privacy', 'value_type' => 'int', 'default_value' => 72, 'scope_levels' => ['school'], 'constraints' => ['min' => 1, 'max' => 720]],
     ['key' => 'gov.appointment_max_months', 'category' => 'gov', 'value_type' => 'int', 'default_value' => 12, 'scope_levels' => [], 'constraints' => ['min' => 1, 'max' => 60]],
@@ -158,25 +160,32 @@ foreach ($definitions as &$definition) {
     $definition += ['schema_version' => 1, 'resolution' => 'replace', 'minimum_key' => null];
     $schema = $shape($definition['default_value']);
     if ($definition['value_type'] === 'enum') {
-        $schema['enum'] = $definition['constraints']['enum'];
+        $schema['enum'] = $definition['constraints']['enum'] ?? [];
     }
     if ($definition['value_type'] === 'decimal') {
         $schema['pattern'] = '^-?[0-9]+(?:\.[0-9]+)?$';
     }
     if ($definition['key'] === 'msg.parent_teacher_hours') {
+        /** @var array<string, array<string, mixed>> $properties */
+        $properties = $schema['properties'] ?? [];
         foreach (['from', 'to'] as $field) {
-            $schema['properties'][$field]['pattern'] = '^(?:[01][0-9]|2[0-3]):[0-5][0-9]$';
+            $properties[$field]['pattern'] = '^(?:[01][0-9]|2[0-3]):[0-5][0-9]$';
         }
+        $schema['properties'] = $properties;
     }
     if ($definition['key'] === 'ntf.channel_allowlist') {
-        foreach ($schema['properties'] as &$category) {
+        /** @var array<string, array{items: array<string, mixed>, uniqueItems?: bool}> $properties */
+        $properties = $schema['properties'] ?? [];
+        foreach ($properties as &$category) {
             $category['items']['enum'] = ['inapp', 'push', 'email', 'sms'];
             $category['uniqueItems'] = true;
         }
         unset($category);
+        $schema['properties'] = $properties;
     }
     if ($definition['key'] === 'billing.burn_alert_thresholds') {
-        $schema['items'] += ['minimum' => 0, 'maximum' => 100];
+        $items = $schema['items'] ?? [];
+        $schema['items'] = (is_array($items) ? $items : []) + ['minimum' => 0, 'maximum' => 100];
         $schema['uniqueItems'] = true;
     }
     $definition['value_schema'] ??= ['$schema' => 'https://json-schema.org/draft/2020-12/schema'] + $schema;

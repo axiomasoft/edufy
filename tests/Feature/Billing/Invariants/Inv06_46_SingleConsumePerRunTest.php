@@ -35,7 +35,7 @@ describe('BillingInvariants inv 6/46', function (): void {
             ->and(billingRunDetector(fn () => app(ConsumeWithoutReferenceDetector::class)->entryIds()))->toBe([]);
     });
 
-    it('detector returns completed priced tasks missing credit_entry_id after the grace window', function (): void {
+    it('detector returns completed priced tasks missing a canonical consume after the grace window', function (): void {
         $school = School::factory()->create();
         $account = ledgerAccount(balance: '100.0000');
         $taskId = (string) Str::uuid7();
@@ -52,7 +52,6 @@ describe('BillingInvariants inv 6/46', function (): void {
                     'status' => AiTaskStatus::Completed->value,
                     'credits_cost' => '2.0000',
                     'credit_account_id' => $account->id,
-                    'credit_entry_id' => null,
                     'finished_at' => now()->subMinutes(10),
                 ]);
             },

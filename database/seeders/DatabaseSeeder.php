@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use AiCore\Database\Seeders\AiAgentsSeeder;
+use Government\Database\Seeders\TerritoryReferenceSeeder;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
@@ -22,6 +23,7 @@ class DatabaseSeeder extends Seeder
             SetDefinitionsSeeder::class,
             AiAgentsSeeder::class,
             SchoolOrgScopeLevelsSeeder::class,
+            TerritoryReferenceSeeder::class,
         ]);
     }
 }

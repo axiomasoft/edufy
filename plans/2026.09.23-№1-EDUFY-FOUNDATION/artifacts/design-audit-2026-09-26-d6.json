@@ -1,0 +1,2742 @@
+{
+  "snapshot": {
+    "fingerprint": "62bf1f04ebccd9706582f1888f10abe2c71b65ba76b22d86d82cd4f03d6c41e6",
+    "phases": [
+      "P0",
+      "P1",
+      "P2",
+      "P3",
+      "P4",
+      "P5",
+      "P6",
+      "P7"
+    ],
+    "items": 33
+  },
+  "routing": {
+    "items": {
+      "P0.1": {
+        "item_id": "P0.1",
+        "batch": "B0-BASELINE",
+        "batch_key": "B0-BASELINE",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "light",
+        "line": 74,
+        "recommended": true
+      },
+      "P0.2": {
+        "item_id": "P0.2",
+        "batch": "B0-BASELINE",
+        "batch_key": "B0-BASELINE",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "light",
+        "line": 74,
+        "recommended": true
+      },
+      "P0.3": {
+        "item_id": "P0.3",
+        "batch": "B0-BASELINE",
+        "batch_key": "B0-BASELINE",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "light",
+        "line": 74,
+        "recommended": true
+      },
+      "P1.1": {
+        "item_id": "P1.1",
+        "batch": "B1-CONTRACTS",
+        "batch_key": "B1-CONTRACTS",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 75,
+        "recommended": true
+      },
+      "P1.2": {
+        "item_id": "P1.2",
+        "batch": "B1-CONTRACTS",
+        "batch_key": "B1-CONTRACTS",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 75,
+        "recommended": true
+      },
+      "P1.3": {
+        "item_id": "P1.3",
+        "batch": "B1-CONTRACTS",
+        "batch_key": "B1-CONTRACTS",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 75,
+        "recommended": true
+      },
+      "P2.1": {
+        "item_id": "P2.1",
+        "batch": "B2-SAFETY",
+        "batch_key": "B2-SAFETY",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 76,
+        "recommended": true
+      },
+      "P2.2": {
+        "item_id": "P2.2",
+        "batch": "B2-SAFETY",
+        "batch_key": "B2-SAFETY",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 76,
+        "recommended": true
+      },
+      "P2.3": {
+        "item_id": "P2.3",
+        "batch": "solo",
+        "batch_key": "solo:P2.3",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "light",
+        "line": 77,
+        "recommended": true
+      },
+      "P2.4": {
+        "item_id": "P2.4",
+        "batch": "solo",
+        "batch_key": "solo:P2.4",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "light",
+        "line": 78,
+        "recommended": true
+      },
+      "P3.1": {
+        "item_id": "P3.1",
+        "batch": "solo",
+        "batch_key": "solo:P3.1",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "light",
+        "line": 79,
+        "recommended": true
+      },
+      "P3.2": {
+        "item_id": "P3.2",
+        "batch": "solo",
+        "batch_key": "solo:P3.2",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 80,
+        "recommended": true
+      },
+      "P3.3": {
+        "item_id": "P3.3",
+        "batch": "solo",
+        "batch_key": "solo:P3.3",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "light",
+        "line": 81,
+        "recommended": true
+      },
+      "P4.1": {
+        "item_id": "P4.1",
+        "batch": "solo",
+        "batch_key": "solo:P4.1",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 82,
+        "recommended": false
+      },
+      "P4.2": {
+        "item_id": "P4.2",
+        "batch": "solo",
+        "batch_key": "solo:P4.2",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 83,
+        "recommended": false
+      },
+      "P4.3": {
+        "item_id": "P4.3",
+        "batch": "solo",
+        "batch_key": "solo:P4.3",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "light",
+        "line": 84,
+        "recommended": true
+      },
+      "P5.1": {
+        "item_id": "P5.1",
+        "batch": "solo",
+        "batch_key": "solo:P5.1",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 85,
+        "recommended": true
+      },
+      "P5.2": {
+        "item_id": "P5.2",
+        "batch": "solo",
+        "batch_key": "solo:P5.2",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "light",
+        "line": 86,
+        "recommended": true
+      },
+      "P5.3": {
+        "item_id": "P5.3",
+        "batch": "solo",
+        "batch_key": "solo:P5.3",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 87,
+        "recommended": true
+      },
+      "P5.4": {
+        "item_id": "P5.4",
+        "batch": "solo",
+        "batch_key": "solo:P5.4",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 88,
+        "recommended": true
+      },
+      "P5.5": {
+        "item_id": "P5.5",
+        "batch": "solo",
+        "batch_key": "solo:P5.5",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 89,
+        "recommended": true
+      },
+      "P5.6": {
+        "item_id": "P5.6",
+        "batch": "solo",
+        "batch_key": "solo:P5.6",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 90,
+        "recommended": false
+      },
+      "P5.7": {
+        "item_id": "P5.7",
+        "batch": "solo",
+        "batch_key": "solo:P5.7",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 91,
+        "recommended": false
+      },
+      "P5.8": {
+        "item_id": "P5.8",
+        "batch": "solo",
+        "batch_key": "solo:P5.8",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 92,
+        "recommended": false
+      },
+      "P5.9": {
+        "item_id": "P5.9",
+        "batch": "solo",
+        "batch_key": "solo:P5.9",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 93,
+        "recommended": false
+      },
+      "P5.10": {
+        "item_id": "P5.10",
+        "batch": "solo",
+        "batch_key": "solo:P5.10",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 94,
+        "recommended": false
+      },
+      "P6.1": {
+        "item_id": "P6.1",
+        "batch": "B6-CORE",
+        "batch_key": "B6-CORE",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 95,
+        "recommended": true
+      },
+      "P6.2": {
+        "item_id": "P6.2",
+        "batch": "B6-CORE",
+        "batch_key": "B6-CORE",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 95,
+        "recommended": true
+      },
+      "P6.3": {
+        "item_id": "P6.3",
+        "batch": "B6-DELIVERY",
+        "batch_key": "B6-DELIVERY",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 96,
+        "recommended": true
+      },
+      "P6.4": {
+        "item_id": "P6.4",
+        "batch": "B6-DELIVERY",
+        "batch_key": "B6-DELIVERY",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 96,
+        "recommended": true
+      },
+      "P7.1": {
+        "item_id": "P7.1",
+        "batch": "solo",
+        "batch_key": "solo:P7.1",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "light",
+        "line": 97,
+        "recommended": true
+      },
+      "P7.2": {
+        "item_id": "P7.2",
+        "batch": "B7-RELEASE",
+        "batch_key": "B7-RELEASE",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 98,
+        "recommended": true
+      },
+      "P7.3": {
+        "item_id": "P7.3",
+        "batch": "B7-RELEASE",
+        "batch_key": "B7-RELEASE",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 98,
+        "recommended": true
+      }
+    },
+    "batches": {
+      "B0-BASELINE": {
+        "batch_id": "B0-BASELINE",
+        "items": [
+          "P0.1",
+          "P0.2",
+          "P0.3"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "light",
+        "routing_digest": "07d29f67b5b6717ab87fe63662486086385d5c2b9e3bdeb6f01177ebc2755278",
+        "spec_digest": "50688773549237087781af4cbda6c4a0b97d4ea8ab53d3d4510ec9de6d2f13ab",
+        "handoff_digest": "23d21774a1bc984af678e06da9db60c8fd0eddd8fe15271b6b4672713ae64045",
+        "recommended": true
+      },
+      "B1-CONTRACTS": {
+        "batch_id": "B1-CONTRACTS",
+        "items": [
+          "P1.1",
+          "P1.2",
+          "P1.3"
+        ],
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "full",
+        "routing_digest": "07d29f67b5b6717ab87fe63662486086385d5c2b9e3bdeb6f01177ebc2755278",
+        "spec_digest": "3941328b95b098c65fc39597c3754ccf06d7075c640418da117b7853aaf7c51e",
+        "handoff_digest": "23d21774a1bc984af678e06da9db60c8fd0eddd8fe15271b6b4672713ae64045",
+        "recommended": true
+      },
+      "B2-SAFETY": {
+        "batch_id": "B2-SAFETY",
+        "items": [
+          "P2.1",
+          "P2.2"
+        ],
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "full",
+        "routing_digest": "07d29f67b5b6717ab87fe63662486086385d5c2b9e3bdeb6f01177ebc2755278",
+        "spec_digest": "db6d252b0dbf44a78d24bc17702ae649a484e14e5c12be9a1964f3f5eb3fe5e0",
+        "handoff_digest": "23d21774a1bc984af678e06da9db60c8fd0eddd8fe15271b6b4672713ae64045",
+        "recommended": true
+      },
+      "solo:P2.3": {
+        "batch_id": "solo",
+        "items": [
+          "P2.3"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "light",
+        "routing_digest": "07d29f67b5b6717ab87fe63662486086385d5c2b9e3bdeb6f01177ebc2755278",
+        "spec_digest": "0be5681ce9a2aea0a1c16357020c0948189974f509d3fb62f2419c3cd8f474bb",
+        "handoff_digest": "23d21774a1bc984af678e06da9db60c8fd0eddd8fe15271b6b4672713ae64045",
+        "recommended": true
+      },
+      "solo:P2.4": {
+        "batch_id": "solo",
+        "items": [
+          "P2.4"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "light",
+        "routing_digest": "07d29f67b5b6717ab87fe63662486086385d5c2b9e3bdeb6f01177ebc2755278",
+        "spec_digest": "38d840bf4d1c939b63ee5cb0e44b7014b2d5ea402f69f487228b1f074e14c851",
+        "handoff_digest": "23d21774a1bc984af678e06da9db60c8fd0eddd8fe15271b6b4672713ae64045",
+        "recommended": true
+      },
+      "solo:P3.1": {
+        "batch_id": "solo",
+        "items": [
+          "P3.1"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "light",
+        "routing_digest": "07d29f67b5b6717ab87fe63662486086385d5c2b9e3bdeb6f01177ebc2755278",
+        "spec_digest": "a515e0c1f071829070c2895d9731997f2b291e402a77aac20edbb3c3dd418ef3",
+        "handoff_digest": "23d21774a1bc984af678e06da9db60c8fd0eddd8fe15271b6b4672713ae64045",
+        "recommended": true
+      },
+      "solo:P3.2": {
+        "batch_id": "solo",
+        "items": [
+          "P3.2"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "full",
+        "routing_digest": "07d29f67b5b6717ab87fe63662486086385d5c2b9e3bdeb6f01177ebc2755278",
+        "spec_digest": "8d3c0d76c47e1e23e93107c335a64fb63e346f7a97ec3c03b021eedcda023d83",
+        "handoff_digest": "23d21774a1bc984af678e06da9db60c8fd0eddd8fe15271b6b4672713ae64045",
+        "recommended": true
+      },
+      "solo:P3.3": {
+        "batch_id": "solo",
+        "items": [
+          "P3.3"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "light",
+        "routing_digest": "07d29f67b5b6717ab87fe63662486086385d5c2b9e3bdeb6f01177ebc2755278",
+        "spec_digest": "faa2fdf85d7cca6f10126c3e0706f07825ad87904a3bf6d80d38c83b31d2f918",
+        "handoff_digest": "23d21774a1bc984af678e06da9db60c8fd0eddd8fe15271b6b4672713ae64045",
+        "recommended": true
+      },
+      "solo:P4.1": {
+        "batch_id": "solo",
+        "items": [
+          "P4.1"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "full",
+        "routing_digest": "07d29f67b5b6717ab87fe63662486086385d5c2b9e3bdeb6f01177ebc2755278",
+        "spec_digest": "84f7ce9074a623bd54143ef41f3e6e1b416d5195f77afe71efc5d500ca1d1765",
+        "handoff_digest": "23d21774a1bc984af678e06da9db60c8fd0eddd8fe15271b6b4672713ae64045",
+        "recommended": false
+      },
+      "solo:P4.2": {
+        "batch_id": "solo",
+        "items": [
+          "P4.2"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "full",
+        "routing_digest": "07d29f67b5b6717ab87fe63662486086385d5c2b9e3bdeb6f01177ebc2755278",
+        "spec_digest": "87a7bc21932f33f2bf67c401a4a2ec7c22220bc89b5884d02746964a7b9532d8",
+        "handoff_digest": "23d21774a1bc984af678e06da9db60c8fd0eddd8fe15271b6b4672713ae64045",
+        "recommended": false
+      },
+      "solo:P4.3": {
+        "batch_id": "solo",
+        "items": [
+          "P4.3"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "light",
+        "routing_digest": "07d29f67b5b6717ab87fe63662486086385d5c2b9e3bdeb6f01177ebc2755278",
+        "spec_digest": "22358ae3420169e9663c83060ee73a12531292d8030216332203a4f4ac894145",
+        "handoff_digest": "23d21774a1bc984af678e06da9db60c8fd0eddd8fe15271b6b4672713ae64045",
+        "recommended": true
+      },
+      "solo:P5.1": {
+        "batch_id": "solo",
+        "items": [
+          "P5.1"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "full",
+        "routing_digest": "07d29f67b5b6717ab87fe63662486086385d5c2b9e3bdeb6f01177ebc2755278",
+        "spec_digest": "723084c7f09aef6bbc8f9835c5256119e5224af35d5a3117b661ed4de5c1376f",
+        "handoff_digest": "23d21774a1bc984af678e06da9db60c8fd0eddd8fe15271b6b4672713ae64045",
+        "recommended": true
+      },
+      "solo:P5.2": {
+        "batch_id": "solo",
+        "items": [
+          "P5.2"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "light",
+        "routing_digest": "07d29f67b5b6717ab87fe63662486086385d5c2b9e3bdeb6f01177ebc2755278",
+        "spec_digest": "d7ca4e140753756eada3e50ceb6d4ea548dc0b34d8ebeb45094d110d0e50a82a",
+        "handoff_digest": "23d21774a1bc984af678e06da9db60c8fd0eddd8fe15271b6b4672713ae64045",
+        "recommended": true
+      },
+      "solo:P5.3": {
+        "batch_id": "solo",
+        "items": [
+          "P5.3"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "full",
+        "routing_digest": "07d29f67b5b6717ab87fe63662486086385d5c2b9e3bdeb6f01177ebc2755278",
+        "spec_digest": "49212e1eb88467e79b53573336ed32e4f6b64e96bf46ed34ac6d58b146114d30",
+        "handoff_digest": "23d21774a1bc984af678e06da9db60c8fd0eddd8fe15271b6b4672713ae64045",
+        "recommended": true
+      },
+      "solo:P5.4": {
+        "batch_id": "solo",
+        "items": [
+          "P5.4"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "full",
+        "routing_digest": "07d29f67b5b6717ab87fe63662486086385d5c2b9e3bdeb6f01177ebc2755278",
+        "spec_digest": "301be045b2102192b7411629b130d35ff80427f6549c211a4649582e07466356",
+        "handoff_digest": "23d21774a1bc984af678e06da9db60c8fd0eddd8fe15271b6b4672713ae64045",
+        "recommended": true
+      },
+      "solo:P5.5": {
+        "batch_id": "solo",
+        "items": [
+          "P5.5"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "full",
+        "routing_digest": "07d29f67b5b6717ab87fe63662486086385d5c2b9e3bdeb6f01177ebc2755278",
+        "spec_digest": "dfe43956762a75deef18baa3318f4989b4845fb771288e60e8566922ab1d1665",
+        "handoff_digest": "23d21774a1bc984af678e06da9db60c8fd0eddd8fe15271b6b4672713ae64045",
+        "recommended": true
+      },
+      "solo:P5.6": {
+        "batch_id": "solo",
+        "items": [
+          "P5.6"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "full",
+        "routing_digest": "07d29f67b5b6717ab87fe63662486086385d5c2b9e3bdeb6f01177ebc2755278",
+        "spec_digest": "f592504092e4708d17b6db79cd074f25567897e42717197f37f707b6ae444b44",
+        "handoff_digest": "23d21774a1bc984af678e06da9db60c8fd0eddd8fe15271b6b4672713ae64045",
+        "recommended": false
+      },
+      "solo:P5.7": {
+        "batch_id": "solo",
+        "items": [
+          "P5.7"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "full",
+        "routing_digest": "07d29f67b5b6717ab87fe63662486086385d5c2b9e3bdeb6f01177ebc2755278",
+        "spec_digest": "77a6364927e9ac09ea136d2f677e1f47fa60f33c526504b0567bf244146be8b6",
+        "handoff_digest": "23d21774a1bc984af678e06da9db60c8fd0eddd8fe15271b6b4672713ae64045",
+        "recommended": false
+      },
+      "solo:P5.8": {
+        "batch_id": "solo",
+        "items": [
+          "P5.8"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "full",
+        "routing_digest": "07d29f67b5b6717ab87fe63662486086385d5c2b9e3bdeb6f01177ebc2755278",
+        "spec_digest": "f81097ac1a8221cadeb45294bf083bd82b27059fa94a05c8dac38a3788d19e9e",
+        "handoff_digest": "23d21774a1bc984af678e06da9db60c8fd0eddd8fe15271b6b4672713ae64045",
+        "recommended": false
+      },
+      "solo:P5.9": {
+        "batch_id": "solo",
+        "items": [
+          "P5.9"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "full",
+        "routing_digest": "07d29f67b5b6717ab87fe63662486086385d5c2b9e3bdeb6f01177ebc2755278",
+        "spec_digest": "f8731befc97a9173ab121729c40212105de38fcbbe6ae96363b97ffbc234c167",
+        "handoff_digest": "23d21774a1bc984af678e06da9db60c8fd0eddd8fe15271b6b4672713ae64045",
+        "recommended": false
+      },
+      "solo:P5.10": {
+        "batch_id": "solo",
+        "items": [
+          "P5.10"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "full",
+        "routing_digest": "07d29f67b5b6717ab87fe63662486086385d5c2b9e3bdeb6f01177ebc2755278",
+        "spec_digest": "a0c150cfe528a9acebff6e7b928e8dcc768d81efaaaadfc44b575a8b21d2be24",
+        "handoff_digest": "23d21774a1bc984af678e06da9db60c8fd0eddd8fe15271b6b4672713ae64045",
+        "recommended": false
+      },
+      "B6-CORE": {
+        "batch_id": "B6-CORE",
+        "items": [
+          "P6.1",
+          "P6.2"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "full",
+        "routing_digest": "07d29f67b5b6717ab87fe63662486086385d5c2b9e3bdeb6f01177ebc2755278",
+        "spec_digest": "3e0fe2114b6ca9fcfa1819928617a0cf4a068bce205da2d0be6a8584d7d62ae0",
+        "handoff_digest": "23d21774a1bc984af678e06da9db60c8fd0eddd8fe15271b6b4672713ae64045",
+        "recommended": true
+      },
+      "B6-DELIVERY": {
+        "batch_id": "B6-DELIVERY",
+        "items": [
+          "P6.3",
+          "P6.4"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "full",
+        "routing_digest": "07d29f67b5b6717ab87fe63662486086385d5c2b9e3bdeb6f01177ebc2755278",
+        "spec_digest": "38ff58cd26f8cd634b737b59a714f33eb5a21e781a3111312510150664bf2b2f",
+        "handoff_digest": "23d21774a1bc984af678e06da9db60c8fd0eddd8fe15271b6b4672713ae64045",
+        "recommended": true
+      },
+      "solo:P7.1": {
+        "batch_id": "solo",
+        "items": [
+          "P7.1"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "light",
+        "routing_digest": "07d29f67b5b6717ab87fe63662486086385d5c2b9e3bdeb6f01177ebc2755278",
+        "spec_digest": "031ca15bc9ff343bc9e81c15a584aae1faeea5d9f5fff37fb4726d78cfb9d9b7",
+        "handoff_digest": "23d21774a1bc984af678e06da9db60c8fd0eddd8fe15271b6b4672713ae64045",
+        "recommended": true
+      },
+      "B7-RELEASE": {
+        "batch_id": "B7-RELEASE",
+        "items": [
+          "P7.2",
+          "P7.3"
+        ],
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "review": "full",
+        "routing_digest": "07d29f67b5b6717ab87fe63662486086385d5c2b9e3bdeb6f01177ebc2755278",
+        "spec_digest": "25f15c5131824a719c110859baa578da8cdb2bc5bb57a79b05076258449abfa2",
+        "handoff_digest": "23d21774a1bc984af678e06da9db60c8fd0eddd8fe15271b6b4672713ae64045",
+        "recommended": true
+      }
+    },
+    "routing_digest": "a64411859b44e3e02bc7d190f1544de3d1115b446df9ee0664ce9ee09bb06416"
+  },
+  "dependencies": {
+    "P0.1": [],
+    "P0.2": [
+      "P0.1"
+    ],
+    "P0.3": [
+      "P0.1",
+      "P0.2"
+    ],
+    "P1.1": [
+      "P0.3"
+    ],
+    "P1.2": [
+      "P0.1",
+      "P0.3",
+      "P1.1"
+    ],
+    "P1.3": [
+      "P0.1",
+      "P0.2",
+      "P1.1",
+      "P1.2"
+    ],
+    "P2.1": [
+      "P0.2",
+      "P0.3"
+    ],
+    "P2.2": [
+      "P0.3",
+      "P1.1"
+    ],
+    "P2.3": [
+      "P0.1",
+      "P1.2"
+    ],
+    "P2.4": [
+      "P0.2",
+      "P2.1",
+      "P2.2"
+    ],
+    "P3.1": [
+      "P0.1",
+      "P1.2",
+      "P1.3",
+      "P2.3"
+    ],
+    "P3.2": [
+      "P1.2",
+      "P1.3",
+      "P2.1",
+      "P2.2",
+      "P2.3",
+      "P2.4",
+      "P3.1"
+    ],
+    "P3.3": [
+      "P0.1",
+      "P0.2",
+      "P1.1",
+      "P2.1",
+      "P2.2",
+      "P2.3",
+      "P2.4",
+      "P3.1",
+      "P3.2"
+    ],
+    "P4.1": [
+      "P1.1",
+      "P3.2",
+      "P3.3"
+    ],
+    "P4.2": [
+      "P1.2",
+      "P3.2",
+      "P3.3",
+      "P4.1"
+    ],
+    "P4.3": [
+      "P0.1",
+      "P1.1",
+      "P2.1",
+      "P3.2",
+      "P3.3",
+      "P4.1",
+      "P4.2"
+    ],
+    "P5.1": [
+      "P1.1",
+      "P1.2",
+      "P1.3",
+      "P3.1",
+      "P3.2",
+      "P4.1",
+      "P4.3"
+    ],
+    "P5.2": [
+      "P1.2",
+      "P1.3",
+      "P3.1",
+      "P3.3",
+      "P4.1",
+      "P4.3",
+      "P5.1"
+    ],
+    "P5.3": [
+      "P1.3",
+      "P3.1",
+      "P3.2",
+      "P4.2",
+      "P4.3",
+      "P5.1",
+      "P5.2"
+    ],
+    "P5.4": [
+      "P1.3",
+      "P3.1",
+      "P3.2",
+      "P4.1",
+      "P4.3",
+      "P5.1",
+      "P5.2",
+      "P5.3"
+    ],
+    "P5.5": [
+      "P1.1",
+      "P1.3",
+      "P3.1",
+      "P4.3",
+      "P5.1",
+      "P5.10",
+      "P5.2",
+      "P5.3",
+      "P5.4"
+    ],
+    "P5.6": [
+      "P1.1",
+      "P2.2"
+    ],
+    "P5.7": [
+      "P5.6"
+    ],
+    "P5.8": [
+      "P5.7"
+    ],
+    "P5.9": [
+      "P1.1",
+      "P5.8"
+    ],
+    "P5.10": [
+      "P5.9"
+    ],
+    "P6.1": [
+      "P3.2",
+      "P4.3",
+      "P5.5"
+    ],
+    "P6.2": [
+      "P1.2",
+      "P1.3",
+      "P3.1",
+      "P3.2",
+      "P4.2",
+      "P5.1",
+      "P5.10",
+      "P5.2",
+      "P5.3",
+      "P5.4",
+      "P5.5",
+      "P5.6",
+      "P5.7",
+      "P5.8",
+      "P5.9",
+      "P6.1"
+    ],
+    "P6.3": [
+      "P4.2",
+      "P5.3",
+      "P6.1",
+      "P6.2"
+    ],
+    "P6.4": [
+      "P1.1",
+      "P3.2",
+      "P5.5",
+      "P6.1",
+      "P6.2",
+      "P6.3"
+    ],
+    "P7.1": [
+      "P0.3",
+      "P1.3",
+      "P2.1",
+      "P2.4",
+      "P3.1",
+      "P3.2",
+      "P3.3",
+      "P4.3",
+      "P5.1",
+      "P5.10",
+      "P5.2",
+      "P5.3",
+      "P5.4",
+      "P5.5",
+      "P5.6",
+      "P5.7",
+      "P5.8",
+      "P5.9",
+      "P6.2",
+      "P6.4"
+    ],
+    "P7.2": [
+      "P0.2",
+      "P2.2",
+      "P2.4",
+      "P7.1"
+    ],
+    "P7.3": [
+      "P1.3",
+      "P2.1",
+      "P2.2",
+      "P2.4",
+      "P3.3",
+      "P4.3",
+      "P5.5",
+      "P6.4",
+      "P7.1",
+      "P7.2"
+    ]
+  },
+  "cycles": [],
+  "recovery": {
+    "P5.5": {
+      "schema_version": "plan-recovery/v1",
+      "allowed": false,
+      "code": "OUT_OF_ORDER_REQUEST",
+      "requested_item": "P5.5",
+      "active_item": "P5.10",
+      "mode": "start",
+      "run_id": null,
+      "attempt": 1,
+      "reason": "P5.5 зависит от незавершённого P5.10; start P5.10 в текущем invocation, затем продолжить successor после terminal event"
+    },
+    "P5.7": {
+      "schema_version": "plan-recovery/v1",
+      "allowed": true,
+      "code": "START_ITEM",
+      "requested_item": "P5.7",
+      "active_item": "P5.7",
+      "mode": "start",
+      "run_id": null,
+      "attempt": 1,
+      "reason": "P5.7: закрепить старт до первой product write"
+    },
+    "P5.8": {
+      "schema_version": "plan-recovery/v1",
+      "allowed": false,
+      "code": "OUT_OF_ORDER_REQUEST",
+      "requested_item": "P5.8",
+      "active_item": "P5.7",
+      "mode": "start",
+      "run_id": null,
+      "attempt": 1,
+      "reason": "P5.8 зависит от незавершённого P5.7; start P5.7 в текущем invocation, затем продолжить successor после terminal event"
+    },
+    "P5.9": {
+      "schema_version": "plan-recovery/v1",
+      "allowed": false,
+      "code": "OUT_OF_ORDER_REQUEST",
+      "requested_item": "P5.9",
+      "active_item": "P5.8",
+      "mode": "start",
+      "run_id": null,
+      "attempt": 1,
+      "reason": "P5.9 зависит от незавершённого P5.8; start P5.8 в текущем invocation, затем продолжить successor после terminal event"
+    },
+    "P5.10": {
+      "schema_version": "plan-recovery/v1",
+      "allowed": false,
+      "code": "OUT_OF_ORDER_REQUEST",
+      "requested_item": "P5.10",
+      "active_item": "P5.9",
+      "mode": "start",
+      "run_id": null,
+      "attempt": 1,
+      "reason": "P5.10 зависит от незавершённого P5.9; start P5.9 в текущем invocation, затем продолжить successor после terminal event"
+    },
+    "P6.1": {
+      "schema_version": "plan-recovery/v1",
+      "allowed": false,
+      "code": "OUT_OF_ORDER_REQUEST",
+      "requested_item": "P6.1",
+      "active_item": "P5.5",
+      "mode": "resume",
+      "run_id": "82ef78474363549f0d363c78bcfd48383a55e2eda3f250d743688ac6287aae85",
+      "attempt": 2,
+      "reason": "P6.1 зависит от незавершённого P5.5; resume P5.5 в текущем invocation, затем продолжить successor после terminal event"
+    }
+  },
+  "lifecycle": {
+    "validation": [
+      "focused",
+      "affected-package",
+      "integration"
+    ],
+    "review": "independent",
+    "audit_action": "return-owning-continuation",
+    "route_evidence": "reuse",
+    "projections": [],
+    "commits": 1,
+    "context": "continue-root",
+    "semantic_next": "exec-items",
+    "foreign_baseline": "visible-non-gating"
+  },
+  "design_context": {
+    "plan_id": "2026.09.23-№1-EDUFY-FOUNDATION",
+    "phase_id": "finish",
+    "schema": {
+      "layout": "v2",
+      "item_fields": [
+        "Intent",
+        "Why",
+        "Scope Included",
+        "Scope Excluded",
+        "Inputs",
+        "Files",
+        "Required Reads",
+        "Implementation Rules",
+        "Code Guidance",
+        "Validation",
+        "Deliverables"
+      ],
+      "handoff_fields": [
+        "Next",
+        "Done",
+        "Remaining",
+        "Sources of truth"
+      ],
+      "supporting_artifacts": "self-contained-design/v1",
+      "reference": "runtime/plan-protocol/references/plan-layout-v2.md"
+    },
+    "phases": {
+      "P0": [
+        "P0.1",
+        "P0.2",
+        "P0.3"
+      ],
+      "P1": [
+        "P1.1",
+        "P1.2",
+        "P1.3"
+      ],
+      "P2": [
+        "P2.1",
+        "P2.2",
+        "P2.3",
+        "P2.4"
+      ],
+      "P3": [
+        "P3.1",
+        "P3.2",
+        "P3.3"
+      ],
+      "P4": [
+        "P4.1",
+        "P4.2",
+        "P4.3"
+      ],
+      "P5": [
+        "P5.1",
+        "P5.2",
+        "P5.3",
+        "P5.4",
+        "P5.5",
+        "P5.6",
+        "P5.7",
+        "P5.8",
+        "P5.9",
+        "P5.10"
+      ],
+      "P6": [
+        "P6.1",
+        "P6.2",
+        "P6.3",
+        "P6.4"
+      ],
+      "P7": [
+        "P7.1",
+        "P7.2",
+        "P7.3"
+      ]
+    },
+    "routing": {
+      "P0.1": {
+        "item_id": "P0.1",
+        "batch": "B0-BASELINE",
+        "batch_key": "B0-BASELINE",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "light",
+        "line": 74,
+        "recommended": true
+      },
+      "P0.2": {
+        "item_id": "P0.2",
+        "batch": "B0-BASELINE",
+        "batch_key": "B0-BASELINE",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "light",
+        "line": 74,
+        "recommended": true
+      },
+      "P0.3": {
+        "item_id": "P0.3",
+        "batch": "B0-BASELINE",
+        "batch_key": "B0-BASELINE",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "light",
+        "line": 74,
+        "recommended": true
+      },
+      "P1.1": {
+        "item_id": "P1.1",
+        "batch": "B1-CONTRACTS",
+        "batch_key": "B1-CONTRACTS",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 75,
+        "recommended": true
+      },
+      "P1.2": {
+        "item_id": "P1.2",
+        "batch": "B1-CONTRACTS",
+        "batch_key": "B1-CONTRACTS",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 75,
+        "recommended": true
+      },
+      "P1.3": {
+        "item_id": "P1.3",
+        "batch": "B1-CONTRACTS",
+        "batch_key": "B1-CONTRACTS",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 75,
+        "recommended": true
+      },
+      "P2.1": {
+        "item_id": "P2.1",
+        "batch": "B2-SAFETY",
+        "batch_key": "B2-SAFETY",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 76,
+        "recommended": true
+      },
+      "P2.2": {
+        "item_id": "P2.2",
+        "batch": "B2-SAFETY",
+        "batch_key": "B2-SAFETY",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 76,
+        "recommended": true
+      },
+      "P2.3": {
+        "item_id": "P2.3",
+        "batch": "solo",
+        "batch_key": "solo:P2.3",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "light",
+        "line": 77,
+        "recommended": true
+      },
+      "P2.4": {
+        "item_id": "P2.4",
+        "batch": "solo",
+        "batch_key": "solo:P2.4",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "light",
+        "line": 78,
+        "recommended": true
+      },
+      "P3.1": {
+        "item_id": "P3.1",
+        "batch": "solo",
+        "batch_key": "solo:P3.1",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "light",
+        "line": 79,
+        "recommended": true
+      },
+      "P3.2": {
+        "item_id": "P3.2",
+        "batch": "solo",
+        "batch_key": "solo:P3.2",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 80,
+        "recommended": true
+      },
+      "P3.3": {
+        "item_id": "P3.3",
+        "batch": "solo",
+        "batch_key": "solo:P3.3",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "light",
+        "line": 81,
+        "recommended": true
+      },
+      "P4.1": {
+        "item_id": "P4.1",
+        "batch": "solo",
+        "batch_key": "solo:P4.1",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 82,
+        "recommended": false
+      },
+      "P4.2": {
+        "item_id": "P4.2",
+        "batch": "solo",
+        "batch_key": "solo:P4.2",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 83,
+        "recommended": false
+      },
+      "P4.3": {
+        "item_id": "P4.3",
+        "batch": "solo",
+        "batch_key": "solo:P4.3",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "light",
+        "line": 84,
+        "recommended": true
+      },
+      "P5.1": {
+        "item_id": "P5.1",
+        "batch": "solo",
+        "batch_key": "solo:P5.1",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 85,
+        "recommended": true
+      },
+      "P5.2": {
+        "item_id": "P5.2",
+        "batch": "solo",
+        "batch_key": "solo:P5.2",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "light",
+        "line": 86,
+        "recommended": true
+      },
+      "P5.3": {
+        "item_id": "P5.3",
+        "batch": "solo",
+        "batch_key": "solo:P5.3",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 87,
+        "recommended": true
+      },
+      "P5.4": {
+        "item_id": "P5.4",
+        "batch": "solo",
+        "batch_key": "solo:P5.4",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 88,
+        "recommended": true
+      },
+      "P5.5": {
+        "item_id": "P5.5",
+        "batch": "solo",
+        "batch_key": "solo:P5.5",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 89,
+        "recommended": true
+      },
+      "P5.6": {
+        "item_id": "P5.6",
+        "batch": "solo",
+        "batch_key": "solo:P5.6",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 90,
+        "recommended": false
+      },
+      "P5.7": {
+        "item_id": "P5.7",
+        "batch": "solo",
+        "batch_key": "solo:P5.7",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 91,
+        "recommended": false
+      },
+      "P5.8": {
+        "item_id": "P5.8",
+        "batch": "solo",
+        "batch_key": "solo:P5.8",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 92,
+        "recommended": false
+      },
+      "P5.9": {
+        "item_id": "P5.9",
+        "batch": "solo",
+        "batch_key": "solo:P5.9",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 93,
+        "recommended": false
+      },
+      "P5.10": {
+        "item_id": "P5.10",
+        "batch": "solo",
+        "batch_key": "solo:P5.10",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 94,
+        "recommended": false
+      },
+      "P6.1": {
+        "item_id": "P6.1",
+        "batch": "B6-CORE",
+        "batch_key": "B6-CORE",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 95,
+        "recommended": true
+      },
+      "P6.2": {
+        "item_id": "P6.2",
+        "batch": "B6-CORE",
+        "batch_key": "B6-CORE",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 95,
+        "recommended": true
+      },
+      "P6.3": {
+        "item_id": "P6.3",
+        "batch": "B6-DELIVERY",
+        "batch_key": "B6-DELIVERY",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 96,
+        "recommended": true
+      },
+      "P6.4": {
+        "item_id": "P6.4",
+        "batch": "B6-DELIVERY",
+        "batch_key": "B6-DELIVERY",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 96,
+        "recommended": true
+      },
+      "P7.1": {
+        "item_id": "P7.1",
+        "batch": "solo",
+        "batch_key": "solo:P7.1",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "light",
+        "line": 97,
+        "recommended": true
+      },
+      "P7.2": {
+        "item_id": "P7.2",
+        "batch": "B7-RELEASE",
+        "batch_key": "B7-RELEASE",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 98,
+        "recommended": true
+      },
+      "P7.3": {
+        "item_id": "P7.3",
+        "batch": "B7-RELEASE",
+        "batch_key": "B7-RELEASE",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "exec": "manual",
+        "declared_exec": "manual",
+        "review": "full",
+        "line": 98,
+        "recommended": true
+      }
+    },
+    "supporting_artifacts": {
+      "contract": "self-contained-design/v1",
+      "phases": {
+        "P0": {
+          "normative": [],
+          "capture": null,
+          "present": []
+        },
+        "P1": {
+          "normative": [],
+          "capture": null,
+          "present": []
+        },
+        "P2": {
+          "normative": [],
+          "capture": null,
+          "present": []
+        },
+        "P3": {
+          "normative": [],
+          "capture": null,
+          "present": []
+        },
+        "P4": {
+          "normative": [],
+          "capture": null,
+          "present": []
+        },
+        "P5": {
+          "normative": [],
+          "capture": null,
+          "present": []
+        },
+        "P6": {
+          "normative": [],
+          "capture": null,
+          "present": []
+        },
+        "P7": {
+          "normative": [],
+          "capture": null,
+          "present": []
+        }
+      },
+      "errors": [],
+      "complete": true
+    },
+    "execution_sheet": {
+      "contract": "execution-sheet/v1",
+      "path": "roadmap.md",
+      "rows": [
+        {
+          "batch_id": "B0-BASELINE",
+          "items": [
+            "P0.1",
+            "P0.2",
+            "P0.3"
+          ],
+          "command": "task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P0.1 P0.2 P0.3",
+          "route": {
+            "model_class": "frontier",
+            "effort": "high"
+          },
+          "review": "light",
+          "recommended": true
+        },
+        {
+          "batch_id": "B1-CONTRACTS",
+          "items": [
+            "P1.1",
+            "P1.2",
+            "P1.3"
+          ],
+          "command": "task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P1.1 P1.2 P1.3",
+          "route": {
+            "model_class": "implementation",
+            "effort": "high"
+          },
+          "review": "full",
+          "recommended": true
+        },
+        {
+          "batch_id": "B2-SAFETY",
+          "items": [
+            "P2.1",
+            "P2.2"
+          ],
+          "command": "task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P2.1 P2.2",
+          "route": {
+            "model_class": "implementation",
+            "effort": "high"
+          },
+          "review": "full",
+          "recommended": true
+        },
+        {
+          "batch_id": "solo",
+          "items": [
+            "P2.3"
+          ],
+          "command": "task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P2.3",
+          "route": {
+            "model_class": "frontier",
+            "effort": "high"
+          },
+          "review": "light",
+          "recommended": true
+        },
+        {
+          "batch_id": "solo",
+          "items": [
+            "P2.4"
+          ],
+          "command": "task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P2.4",
+          "route": {
+            "model_class": "frontier",
+            "effort": "high"
+          },
+          "review": "light",
+          "recommended": true
+        },
+        {
+          "batch_id": "solo",
+          "items": [
+            "P3.1"
+          ],
+          "command": "task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P3.1",
+          "route": {
+            "model_class": "frontier",
+            "effort": "high"
+          },
+          "review": "light",
+          "recommended": true
+        },
+        {
+          "batch_id": "solo",
+          "items": [
+            "P3.2"
+          ],
+          "command": "task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P3.2",
+          "route": {
+            "model_class": "frontier",
+            "effort": "high"
+          },
+          "review": "full",
+          "recommended": true
+        },
+        {
+          "batch_id": "solo",
+          "items": [
+            "P3.3"
+          ],
+          "command": "task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P3.3",
+          "route": {
+            "model_class": "frontier",
+            "effort": "high"
+          },
+          "review": "light",
+          "recommended": true
+        },
+        {
+          "batch_id": "solo",
+          "items": [
+            "P4.1"
+          ],
+          "command": "task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P4.1",
+          "route": {
+            "model_class": "frontier",
+            "effort": "high"
+          },
+          "review": "full",
+          "recommended": false
+        },
+        {
+          "batch_id": "solo",
+          "items": [
+            "P4.2"
+          ],
+          "command": "task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P4.2",
+          "route": {
+            "model_class": "frontier",
+            "effort": "high"
+          },
+          "review": "full",
+          "recommended": false
+        },
+        {
+          "batch_id": "solo",
+          "items": [
+            "P4.3"
+          ],
+          "command": "task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P4.3",
+          "route": {
+            "model_class": "frontier",
+            "effort": "high"
+          },
+          "review": "light",
+          "recommended": true
+        },
+        {
+          "batch_id": "solo",
+          "items": [
+            "P5.1"
+          ],
+          "command": "task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P5.1",
+          "route": {
+            "model_class": "frontier",
+            "effort": "high"
+          },
+          "review": "full",
+          "recommended": true
+        },
+        {
+          "batch_id": "solo",
+          "items": [
+            "P5.2"
+          ],
+          "command": "task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P5.2",
+          "route": {
+            "model_class": "frontier",
+            "effort": "high"
+          },
+          "review": "light",
+          "recommended": true
+        },
+        {
+          "batch_id": "solo",
+          "items": [
+            "P5.3"
+          ],
+          "command": "task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P5.3",
+          "route": {
+            "model_class": "frontier",
+            "effort": "high"
+          },
+          "review": "full",
+          "recommended": true
+        },
+        {
+          "batch_id": "solo",
+          "items": [
+            "P5.4"
+          ],
+          "command": "task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P5.4",
+          "route": {
+            "model_class": "frontier",
+            "effort": "high"
+          },
+          "review": "full",
+          "recommended": true
+        },
+        {
+          "batch_id": "solo",
+          "items": [
+            "P5.5"
+          ],
+          "command": "task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P5.5",
+          "route": {
+            "model_class": "frontier",
+            "effort": "high"
+          },
+          "review": "full",
+          "recommended": true
+        },
+        {
+          "batch_id": "solo",
+          "items": [
+            "P5.6"
+          ],
+          "command": "task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P5.6",
+          "route": {
+            "model_class": "frontier",
+            "effort": "high"
+          },
+          "review": "full",
+          "recommended": false
+        },
+        {
+          "batch_id": "solo",
+          "items": [
+            "P5.7"
+          ],
+          "command": "task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P5.7",
+          "route": {
+            "model_class": "frontier",
+            "effort": "high"
+          },
+          "review": "full",
+          "recommended": false
+        },
+        {
+          "batch_id": "solo",
+          "items": [
+            "P5.8"
+          ],
+          "command": "task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P5.8",
+          "route": {
+            "model_class": "frontier",
+            "effort": "high"
+          },
+          "review": "full",
+          "recommended": false
+        },
+        {
+          "batch_id": "solo",
+          "items": [
+            "P5.9"
+          ],
+          "command": "task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P5.9",
+          "route": {
+            "model_class": "frontier",
+            "effort": "high"
+          },
+          "review": "full",
+          "recommended": false
+        },
+        {
+          "batch_id": "solo",
+          "items": [
+            "P5.10"
+          ],
+          "command": "task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P5.10",
+          "route": {
+            "model_class": "frontier",
+            "effort": "high"
+          },
+          "review": "full",
+          "recommended": false
+        },
+        {
+          "batch_id": "B6-CORE",
+          "items": [
+            "P6.1",
+            "P6.2"
+          ],
+          "command": "task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P6.1 P6.2",
+          "route": {
+            "model_class": "frontier",
+            "effort": "high"
+          },
+          "review": "full",
+          "recommended": true
+        },
+        {
+          "batch_id": "B6-DELIVERY",
+          "items": [
+            "P6.3",
+            "P6.4"
+          ],
+          "command": "task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P6.3 P6.4",
+          "route": {
+            "model_class": "frontier",
+            "effort": "high"
+          },
+          "review": "full",
+          "recommended": true
+        },
+        {
+          "batch_id": "solo",
+          "items": [
+            "P7.1"
+          ],
+          "command": "task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P7.1",
+          "route": {
+            "model_class": "frontier",
+            "effort": "high"
+          },
+          "review": "light",
+          "recommended": true
+        },
+        {
+          "batch_id": "B7-RELEASE",
+          "items": [
+            "P7.2",
+            "P7.3"
+          ],
+          "command": "task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P7.2 P7.3",
+          "route": {
+            "model_class": "frontier",
+            "effort": "high"
+          },
+          "review": "full",
+          "recommended": true
+        }
+      ],
+      "errors": [],
+      "complete": true
+    },
+    "design_gate": {
+      "allowed": false,
+      "code": "PLAN_DESIGN_AUDIT_MISSING",
+      "fingerprint": "62bf1f04ebccd9706582f1888f10abe2c71b65ba76b22d86d82cd4f03d6c41e6",
+      "phases": [
+        "P0",
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7"
+      ],
+      "items": 33
+    },
+    "handoff": "# HANDOFF — 2026-09-26 — after P7\n\n**Next:** audit-design: task:plan-audit 2026.09.23-№1-EDUFY-FOUNDATION design\n\n| Параметр | Значение |\n|:--|:--|\n| Batch | whole-plan design audit |\n| Model | frontier |\n| Thinking | xhigh |\n| Context | continue-root |\n| Суть | Независимый аудит текущего fingerprint перед D6 repairs |\n\n```text\n$ task:plan-audit 2026.09.23-№1-EDUFY-FOUNDATION design\n```\n\n```session-continuity-decision/v1\n{\"schema_version\":\"session-continuity-decision/v1\",\"outcome\":\"continue-root\",\"reason\":\"authorized-scope-complete\",\"evidence\":[\"lifecycle:scope-complete\",\"checkpoint:findings/design-finish-2026-09-26-d6.md\"],\"runnable\":true}\n```\n\n**Done:** Завершён дизайн D6: 33 items / 25 admissions; конкретная приёмка P5.7–P5.10, immutable E8 inputs и ациклические completion edges. P5.6 проверен заново; актуальные pre_mutation/pre_final allow получены каноническим evaluator, история не переписана.\n\n**Phase status:** P5.1–P5.4/P5.6 GREEN, P5.5 attempt 2 In progress с RED coverage;\nP5.7–P5.10 Not started. Scope D6 принят; разрешение повторно не требуется.\nОткрытый run P5.5 сохранён:\n`82ef78474363549f0d363c78bcfd48383a55e2eda3f250d743688ac6287aae85`.\n\n**Remaining:** Независимый GREEN design audit точного нового fingerprint; после него P5.7 → P5.8 → P5.9 → P5.10 → возобновление того же P5.5 run → P6. Команды исполнения брать из roadmap; этот handoff рекомендует только аудит.\n\n**Open risks:** Coverage RED сохраняется; design self-check и повторные P5.6 тесты не доказывают ещё не реализованные D6 clauses. Audit GREEN текущего fingerprint пока отсутствует.\n\n**Sources of truth:** [design delta и проверки](findings/design-finish-2026-09-26-d6.md),\n[итоговые проверки](artifacts/design-finish-2026-09-26-d6.json),\n[D6](decisions/D6-coverage-repairs-before-p6.md), [P5](phases/P5/P5.md),\n[execution sheet](roadmap.md), [E8 manifest](artifacts/D6-inputs/manifest.json),\n[P5.6 fresh evidence](artifacts/P5.6-design-finish-revalidation.json).\n\n**Workarounds/Deferred/Open questions:** Устранён дефект finalize-design в owning Task source: закрытый item больше не требует повторной сборки удалённых им входов, terminal-spec lint сохранён; 21 regression/facade test GREEN. Patch сохранён в artifacts. Изменения приложения не выполнялись; чужой dirty worktree сохранён. Commit/push/release не выполнялись.\n",
+    "baseline_errors": []
+  },
+  "P5.7_bundle_sha256": "46e60ebfd0742506b80de0495d9f4a86e6f194c39fe7949c66fa1aad879dc2af",
+  "E8_digests": {
+    "artifacts/D6-inputs/coverage-attempt2.md": true,
+    "artifacts/D6-inputs/scenario-catalog-attempt2.md": true
+  },
+  "P5.5_resume_bundle": {
+    "entries": 31,
+    "required_repair_outputs": [
+      "findings/P5-privacy-review.md",
+      "findings/P5-academic-archive.md",
+      "findings/P5-canonical-identity.md",
+      "findings/P5-author-payout.md"
+    ],
+    "bundled_repair_outputs": [],
+    "manifest_sha256": "3e57c7e87ce943b576307234f6019afd89deeadd11bf6ef29d847d3d33ee65a5"
+  },
+  "input_checks": [
+    {
+      "item": "P5.8",
+      "field": "Inputs",
+      "ordinal": 6,
+      "path": "findings/P5-privacy-review.md",
+      "kind": "future-or-missing",
+      "raw": "`findings/P5-privacy-review.md` (producer: P5.7)."
+    },
+    {
+      "item": "P5.9",
+      "field": "Inputs",
+      "ordinal": 6,
+      "path": "findings/P5-academic-archive.md",
+      "kind": "future-or-missing",
+      "raw": "`findings/P5-academic-archive.md` (producer: P5.8)."
+    },
+    {
+      "item": "P5.10",
+      "field": "Inputs",
+      "ordinal": 6,
+      "path": "findings/P5-canonical-identity.md",
+      "kind": "future-or-missing",
+      "raw": "`findings/P5-canonical-identity.md` (producer: P5.9)."
+    },
+    {
+      "item": "P6.1",
+      "field": "Inputs",
+      "ordinal": 1,
+      "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P3-boundary-evidence.md",
+      "selector": {
+        "kind": "section",
+        "anchor": "9"
+      },
+      "kind": "existing-selector-error",
+      "error": "/home/vostrikov/projects/edufy/plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P3-boundary-evidence.md: section '9' не найдена",
+      "raw": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P3-boundary-evidence.md (producer P3.2) · plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P4-module-discovery.md (producer P4.3) · plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P2/P2.1.md (producer P2.1) · plans/2026.09.23-№1-EDUFY-FOUNDATION/foundation.md §9"
+    },
+    {
+      "item": "P6.1",
+      "field": "Inputs",
+      "ordinal": 1,
+      "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P4-module-discovery.md",
+      "selector": {
+        "kind": "section",
+        "anchor": "9"
+      },
+      "kind": "existing-selector-error",
+      "error": "/home/vostrikov/projects/edufy/plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P4-module-discovery.md: section '9' не найдена",
+      "raw": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P3-boundary-evidence.md (producer P3.2) · plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P4-module-discovery.md (producer P4.3) · plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P2/P2.1.md (producer P2.1) · plans/2026.09.23-№1-EDUFY-FOUNDATION/foundation.md §9"
+    },
+    {
+      "item": "P6.1",
+      "field": "Inputs",
+      "ordinal": 1,
+      "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P2/P2.1.md",
+      "selector": {
+        "kind": "section",
+        "anchor": "9"
+      },
+      "kind": "existing-selector-error",
+      "error": "/home/vostrikov/projects/edufy/plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P2/P2.1.md: section '9' не найдена",
+      "raw": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P3-boundary-evidence.md (producer P3.2) · plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P4-module-discovery.md (producer P4.3) · plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P2/P2.1.md (producer P2.1) · plans/2026.09.23-№1-EDUFY-FOUNDATION/foundation.md §9"
+    },
+    {
+      "item": "P6.2",
+      "field": "Inputs",
+      "ordinal": 1,
+      "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P6-platform-faults.md",
+      "kind": "future-or-missing",
+      "raw": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P6-platform-faults.md (producer P6.1)"
+    },
+    {
+      "item": "P6.2",
+      "field": "Required Reads",
+      "ordinal": 1,
+      "path": "findings/P6-platform-faults.md",
+      "kind": "future-or-missing",
+      "raw": "findings/P6-platform-faults.md;"
+    },
+    {
+      "item": "P6.3",
+      "field": "Inputs",
+      "ordinal": 1,
+      "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P6-business-faults.md",
+      "kind": "future-or-missing",
+      "raw": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P6-business-faults.md (producer P6.2)"
+    },
+    {
+      "item": "P6.3",
+      "field": "Inputs",
+      "ordinal": 2,
+      "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P6-platform-faults.md",
+      "kind": "future-or-missing",
+      "raw": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P6-platform-faults.md (producer P6.1)"
+    },
+    {
+      "item": "P6.3",
+      "field": "Required Reads",
+      "ordinal": 1,
+      "path": "findings/P6-business-faults.md",
+      "kind": "future-or-missing",
+      "raw": "findings/P6-business-faults.md + findings/P6-platform-faults.md;"
+    },
+    {
+      "item": "P6.3",
+      "field": "Required Reads",
+      "ordinal": 1,
+      "path": "findings/P6-platform-faults.md",
+      "kind": "future-or-missing",
+      "raw": "findings/P6-business-faults.md + findings/P6-platform-faults.md;"
+    },
+    {
+      "item": "P6.3",
+      "field": "Required Reads",
+      "ordinal": 5,
+      "path": "Domain/Models/NotificationDeliveryIntent.php",
+      "kind": "future-or-missing",
+      "raw": "Modules/Notifications/src/Application/Notify.php + Domain/Models/NotificationDeliveryIntent.php;"
+    },
+    {
+      "item": "P6.3",
+      "field": "Required Reads",
+      "ordinal": 7,
+      "path": "Presentation/Console/RelayNotificationDeliveryIntentsCommand.php",
+      "kind": "future-or-missing",
+      "raw": "Modules/Notifications/src/Infrastructure/Listeners/RouteDomainEventListener.php + Presentation/Console/RelayNotificationDeliveryIntentsCommand.php;"
+    },
+    {
+      "item": "P6.4",
+      "field": "Inputs",
+      "ordinal": 1,
+      "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P6-platform-faults.md",
+      "kind": "future-or-missing",
+      "raw": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P6-platform-faults.md (producer P6.1)"
+    },
+    {
+      "item": "P6.4",
+      "field": "Inputs",
+      "ordinal": 2,
+      "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P6-business-faults.md",
+      "kind": "future-or-missing",
+      "raw": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P6-business-faults.md (producer P6.2)"
+    },
+    {
+      "item": "P6.4",
+      "field": "Inputs",
+      "ordinal": 3,
+      "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P6-external-delivery.md",
+      "kind": "future-or-missing",
+      "raw": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P6-external-delivery.md (producer P6.3)"
+    },
+    {
+      "item": "P6.4",
+      "field": "Required Reads",
+      "ordinal": 1,
+      "path": "findings/P6-platform-faults.md",
+      "kind": "future-or-missing",
+      "raw": "findings/P6-platform-faults.md + findings/P6-business-faults.md;"
+    },
+    {
+      "item": "P6.4",
+      "field": "Required Reads",
+      "ordinal": 1,
+      "path": "findings/P6-business-faults.md",
+      "kind": "future-or-missing",
+      "raw": "findings/P6-platform-faults.md + findings/P6-business-faults.md;"
+    },
+    {
+      "item": "P6.4",
+      "field": "Required Reads",
+      "ordinal": 2,
+      "path": "findings/P6-external-delivery.md",
+      "kind": "future-or-missing",
+      "raw": "findings/P6-external-delivery.md + findings/P5-coverage-reconciliation.md;"
+    },
+    {
+      "item": "P6.4",
+      "field": "Required Reads",
+      "ordinal": 7,
+      "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+      "selector": {
+        "kind": "section",
+        "anchor": "3.20"
+      },
+      "kind": "existing-selector-error",
+      "error": "/home/vostrikov/projects/edufy/Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php: section '3.20' не найдена",
+      "raw": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php + 2026_09_13_010050_create_domain_event_inbox_table.php + docs/03_Dev/Database_Schema (Edufy).md §3.20;"
+    },
+    {
+      "item": "P6.4",
+      "field": "Required Reads",
+      "ordinal": 8,
+      "path": "tests/Integration/Platform/OutboxFaultTest.php",
+      "kind": "future-or-missing",
+      "raw": "tests/Feature/Platform/Events/DomainEventsTest.php + tests/Integration/Platform/OutboxFaultTest.php (producer P6.1)"
+    },
+    {
+      "item": "P7.1",
+      "field": "Inputs",
+      "ordinal": 5,
+      "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P6-recovery-readiness.md",
+      "kind": "future-or-missing",
+      "raw": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P6-recovery-readiness.md (producer P6.4)"
+    },
+    {
+      "item": "P7.1",
+      "field": "Required Reads",
+      "ordinal": 5,
+      "path": "findings/P6-recovery-readiness.md",
+      "kind": "future-or-missing",
+      "raw": "findings/P6-recovery-readiness.md;"
+    },
+    {
+      "item": "P7.2",
+      "field": "Inputs",
+      "ordinal": 1,
+      "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P7-ci-gates.md",
+      "kind": "future-or-missing",
+      "raw": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P7-ci-gates.md (producer P7.1)"
+    },
+    {
+      "item": "P7.2",
+      "field": "Required Reads",
+      "ordinal": 1,
+      "path": "findings/P7-ci-gates.md",
+      "kind": "future-or-missing",
+      "raw": "findings/P7-ci-gates.md;"
+    },
+    {
+      "item": "P7.3",
+      "field": "Inputs",
+      "ordinal": 1,
+      "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P7-ci-gates.md",
+      "kind": "future-or-missing",
+      "raw": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P7-ci-gates.md (producer P7.1)"
+    },
+    {
+      "item": "P7.3",
+      "field": "Inputs",
+      "ordinal": 2,
+      "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P7-image-evidence.md",
+      "kind": "future-or-missing",
+      "raw": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P7-image-evidence.md (producer P7.2)"
+    },
+    {
+      "item": "P7.3",
+      "field": "Inputs",
+      "ordinal": 3,
+      "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P6-recovery-readiness.md",
+      "kind": "future-or-missing",
+      "raw": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P6-recovery-readiness.md (producer P6.4)"
+    },
+    {
+      "item": "P7.3",
+      "field": "Required Reads",
+      "ordinal": 1,
+      "path": "findings/P7-ci-gates.md",
+      "kind": "future-or-missing",
+      "raw": "findings/P7-ci-gates.md + findings/P7-image-evidence.md;"
+    },
+    {
+      "item": "P7.3",
+      "field": "Required Reads",
+      "ordinal": 1,
+      "path": "findings/P7-image-evidence.md",
+      "kind": "future-or-missing",
+      "raw": "findings/P7-ci-gates.md + findings/P7-image-evidence.md;"
+    },
+    {
+      "item": "P7.3",
+      "field": "Required Reads",
+      "ordinal": 2,
+      "path": "findings/P6-recovery-readiness.md",
+      "kind": "future-or-missing",
+      "raw": "findings/P6-recovery-readiness.md + its Outbox_Recovery_Runbook.md;"
+    },
+    {
+      "item": "P7.3",
+      "field": "Required Reads",
+      "ordinal": 8,
+      "path": "docker/tests/release-image-contract.sh",
+      "kind": "future-or-missing",
+      "raw": "docker/tests/release-image-contract.sh"
+    }
+  ],
+  "actual_route": {
+    "model_class": "implementation",
+    "effort": "xhigh",
+    "source": "provider-thread-state",
+    "ts": "2026-09-26T20:51:33Z",
+    "model": "gpt-6-sol",
+    "thread_id": "01a0df4c-145d-7591-b26a-c3f66d8b8ee6",
+    "source_version": "codex-turn-context-v1",
+    "cwd": "/home/vostrikov/projects/edufy",
+    "invocation": "$ task:plan-audit 2026.09.23-№1-EDUFY-FOUNDATION design"
+  },
+  "P5.6_revalidation_logs": [
+    {
+      "name": "single-MinistryVettingTest",
+      "exit": 0,
+      "log_matches_archive": true
+    },
+    {
+      "name": "single-MinistryVettingConcurrencyTest",
+      "exit": 0,
+      "log_matches_archive": true
+    },
+    {
+      "name": "single-GovernmentSchemaTest",
+      "exit": 0,
+      "log_matches_archive": true
+    },
+    {
+      "name": "single-MinistryAccessTest",
+      "exit": 0,
+      "log_matches_archive": true
+    },
+    {
+      "name": "single-CleanInstallTest",
+      "exit": 0,
+      "log_matches_archive": true
+    },
+    {
+      "name": "single-GovernmentVettingRoutingTest",
+      "exit": 0,
+      "log_matches_archive": true
+    },
+    {
+      "name": "reverse-random",
+      "exit": 2,
+      "log_matches_archive": true
+    },
+    {
+      "name": "reverse-random-retry",
+      "exit": 0,
+      "log_matches_archive": true
+    },
+    {
+      "name": "government",
+      "exit": 0,
+      "log_matches_archive": true
+    },
+    {
+      "name": "identity",
+      "exit": 0,
+      "log_matches_archive": true
+    },
+    {
+      "name": "notifications",
+      "exit": 0,
+      "log_matches_archive": true
+    },
+    {
+      "name": "diff",
+      "exit": 0,
+      "log_matches_archive": true
+    }
+  ],
+  "P5.5_resume_after_repairs_counterfactual": {
+    "schema_version": "plan-recovery/v1",
+    "allowed": true,
+    "code": "RESUME_ITEM",
+    "requested_item": "P5.5",
+    "active_item": "P5.5",
+    "mode": "resume",
+    "run_id": "82ef78474363549f0d363c78bcfd48383a55e2eda3f250d743688ac6287aae85",
+    "attempt": 2,
+    "reason": "P5.5: продолжить durable execution"
+  },
+  "verdict": "audit-red",
+  "findings": [
+    {
+      "id": "M1",
+      "severity": "Major",
+      "reason_code": "FUTURE_BUNDLE_INPUT_UNRESOLVABLE",
+      "owner_items": [
+        "P6.1",
+        "P6.3",
+        "P6.4"
+      ],
+      "continuation": "design-phase: task:plan-design 2026.09.23-№1-EDUFY-FOUNDATION P6",
+      "reproduced": true,
+      "recovered": false,
+      "terminal": false
+    },
+    {
+      "id": "M2",
+      "severity": "Major",
+      "reason_code": "REPAIR_EVIDENCE_NOT_DECLARED_IN_BUNDLE",
+      "owner_items": [
+        "P5.5"
+      ],
+      "continuation": "design-phase: task:plan-design 2026.09.23-№1-EDUFY-FOUNDATION P5",
+      "reproduced": true,
+      "recovered": false,
+      "terminal": false
+    },
+    {
+      "id": "M3",
+      "severity": "Major",
+      "reason_code": "PRIVACY_ACCEPTANCE_OMITS_ADOPTED_BOUNDARY",
+      "owner_items": [
+        "P5.7"
+      ],
+      "continuation": "design-phase: task:plan-design 2026.09.23-№1-EDUFY-FOUNDATION P5",
+      "reproduced": false,
+      "proof_kind": "static-acceptance-counterexample",
+      "recovered": false,
+      "terminal": false
+    },
+    {
+      "id": "M4",
+      "severity": "Major",
+      "reason_code": "D6_FAULT_EFFECTS_OUTSIDE_DECLARED_ACCEPTANCE",
+      "owner_items": [
+        "P6.2"
+      ],
+      "continuation": "design-phase: task:plan-design 2026.09.23-№1-EDUFY-FOUNDATION P6",
+      "reproduced": false,
+      "proof_kind": "static-scope-handoff-contradiction",
+      "recovered": false,
+      "terminal": false
+    },
+    {
+      "id": "N1",
+      "severity": "Minor",
+      "owner_items": [
+        "P5.10"
+      ],
+      "reason_code": "RUB_ONLY_DOMAIN_NOT_EXPLICIT"
+    },
+    {
+      "id": "N2",
+      "severity": "Minor",
+      "reason_code": "HISTORICAL_PHASE_PROSE_STALE"
+    }
+  ],
+  "normative_checks": {
+    "INV132": {
+      "source": "docs/03_Dev/Database_Schema (Edufy).md",
+      "source_lines": [
+        6638,
+        6642,
+        6915
+      ],
+      "mandatory": [
+        "no-school-role-raw-read",
+        "case-open-age-ttl",
+        "durable-read-audit",
+        "audit-trail-detector"
+      ],
+      "card": "phases/P5/P5.7.md",
+      "card_lines": [
+        64,
+        69,
+        78
+      ]
+    },
+    "INV133": {
+      "source_line": 6916,
+      "mandatory": "computed-ai-review-selection-without-persistent-queue"
+    },
+    "payout_currency": {
+      "source_line": 5138,
+      "migration": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
+      "migration_line": 38,
+      "domain": "RUB-only"
+    }
+  },
+  "digest_bindings": {
+    "manifest_sha256": "b8f547c2a01df1e06caf52b11aefecc71ddc1fb401b7057df635a77ae4bc6376",
+    "source_clauses_sha256": "41d19d114435dd42a0dc18d6ff3f810e3d54d1cd4fa7e06e11206d96506413a8"
+  },
+  "product_preservation": {
+    "paths_checked": 2681,
+    "changed_paths": [],
+    "before_digest": "5e66eab0dcf80480fe6f631a262af48bbd16e1d0591bddeb4019808e38033e89",
+    "unchanged": true,
+    "after_digest": "5e66eab0dcf80480fe6f631a262af48bbd16e1d0591bddeb4019808e38033e89"
+  },
+  "journal_before": {
+    "bytes": 157634,
+    "lines": 158,
+    "sha256": "998c78763fa704f0d13e8b66d2a39ffe9d11d6742acb4b06ad47f27c4f4dcb6b"
+  },
+  "deterministic_checks": {
+    "plan_lint": {
+      "exit": 0,
+      "errors": 0,
+      "warnings": 0
+    },
+    "canon_conflicts": {
+      "exit": 0,
+      "errors": 0,
+      "warnings": 0
+    },
+    "status_before": {
+      "exit": 0,
+      "carriers": 1
+    },
+    "decisions": {
+      "exit": 0,
+      "carriers": 4
+    },
+    "item_states": {
+      "exit": 0,
+      "carriers": 33
+    }
+  },
+  "owner_constraint": "No further audits; do not automatically start a repeat audit or reinterpret RED as GREEN.",
+  "delivery_guard_refusal": {
+    "code": "PHASE_REENTRY_UNJUSTIFIED",
+    "reason_code": "PLAN_DESIGN_NOT_NEEDED",
+    "attempted_next": "design-phase: task:plan-design 2026.09.23-№1-EDUFY-FOUNDATION P5",
+    "source": "task.plan_delivery.build_handoff_receipt",
+    "bookkeeping_only": true,
+    "recovered_by": "persist-non-executable-waiting-next-with-current-design-gate",
+    "guard_bypassed": false
+  },
+  "semantic_next": "waiting: PLAN_DESIGN_AUDIT_NOT_GREEN — исправление M1–M4 в P5/P6",
+  "design_gate_after": {
+    "allowed": false,
+    "code": "PLAN_DESIGN_AUDIT_NOT_GREEN",
+    "fingerprint": "62bf1f04ebccd9706582f1888f10abe2c71b65ba76b22d86d82cd4f03d6c41e6",
+    "phases": [
+      "P0",
+      "P1",
+      "P2",
+      "P3",
+      "P4",
+      "P5",
+      "P6",
+      "P7"
+    ],
+    "items": 33
+  },
+  "audit_event_appended": true,
+  "prior_journal_bytes_preserved": true,
+  "final_checks": {
+    "plan_lint": {
+      "exit": 0,
+      "errors": 0,
+      "warnings": 0
+    },
+    "status": {
+      "exit": 0,
+      "carriers": 1
+    },
+    "decisions": {
+      "exit": 0,
+      "carriers": 4
+    },
+    "item_states": {
+      "exit": 0,
+      "carriers": 33
+    },
+    "receipt_verify": {
+      "exit": 0
+    },
+    "scoped_diff_check": {
+      "exit": 0
+    },
+    "product_paths_equal": true,
+    "product_paths_count": 2681,
+    "authored_design_snapshot_equal": true,
+    "prior_journal_prefix_equal": true,
+    "appended_audit_events": 1,
+    "P5.5_run_unchanged": true
+  },
+  "report_sha256": "444fc97cbf615173989e2bae4066c7ffe624335b44f828bdc4f7aa307b12dc4e"
+}

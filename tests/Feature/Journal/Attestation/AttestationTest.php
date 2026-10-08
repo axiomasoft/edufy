@@ -2,9 +2,16 @@
 
 declare(strict_types=1);
 
+use Carbon\CarbonImmutable;
 use Contingent\Contracts\GiaAdmission as GiaAdmissionPort;
+use Contingent\Domain\Models\EnrollmentLeave;
+use Contingent\Domain\Models\SchoolEnrollment;
 use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
+use Journal\Application\Attestation\RecordDebtAttempt;
+use Journal\Contracts\JournalException;
+use Journal\Domain\Models\AbsenceEpisode;
 use Journal\Domain\Models\AcademicDebt;
 use Journal\Domain\Models\AcademicDebtAttempt;
 use Journal\Domain\Models\GiaAdmission;
@@ -16,6 +23,8 @@ use SchoolOrg\Domain\Models\ClassGroup;
 use SchoolOrg\Domain\Models\ClassSubject;
 use SchoolOrg\Domain\Models\Discipline;
 use SchoolOrg\Domain\Models\School;
+use Tests\Feature\Journal\Marks\JournalFixture;
+use Tests\TestCase;
 
 it('publishes a fail-closed GIA admission predicate backed by journal rows', function (): void {
     $school = School::factory()->create();
@@ -68,5 +77,43 @@ it('persists debt attempts and GIA results through their canonical foreign keys'
 
         expect(AcademicDebtAttempt::query()->where(column: 'debt_id', operator: '=', value: $debt->id)->count())->toBe(1)
             ->and(GiaResult::query()->where(column: 'admission_id', operator: '=', value: $admission->id)->count())->toBe(1);
+    });
+});
+
+it('INV107 rejects duplicate third and incorrectly commissioned attempts at the database boundary', function (array $invalid): void {
+    /** @var array<string,mixed> $invalid */
+    $f = JournalFixture::make();
+    JournalFixture::run($f, function () use ($f, $invalid): void {
+        $debt = AcademicDebt::factory()->create(['school_id' => $f['school']->id, 'student_id' => $f['student']->id, 'class_subject_id' => $f['subject']->id, 'academic_year_id' => $f['year']->id, 'created_by' => $f['teacher']->id]);
+        AcademicDebtAttempt::factory()->create(['debt_id' => $debt->id, 'attempt_no' => 1, 'by_commission' => false]);
+        expect(fn () => DB::transaction(fn () => AcademicDebtAttempt::factory()->create(['debt_id' => $debt->id, ...$invalid])))->toThrow(QueryException::class);
+        expect(AcademicDebtAttempt::query()->where('debt_id', $debt->id)->count())->toBe(1);
+    });
+})->with([
+    'duplicate first attempt' => [['attempt_no' => 1, 'by_commission' => false]],
+    'third attempt' => [['attempt_no' => 3, 'by_commission' => false]],
+    'second without commission' => [['attempt_no' => 2, 'by_commission' => false]],
+    'first by commission' => [['attempt_no' => 1, 'by_commission' => true]],
+]);
+
+it('INV107 enforces the annual deadline and excludes the union of confirmed illness and academic leave', function (): void {
+    /** @var TestCase $this */
+    $this->travelTo(CarbonImmutable::parse('2026-09-14', 'UTC'));
+    $f = JournalFixture::make();
+    JournalFixture::run($f, function () use ($f): void {
+        $debt = AcademicDebt::factory()->create(['school_id' => $f['school']->id, 'student_id' => $f['student']->id, 'class_subject_id' => $f['subject']->id, 'academic_year_id' => $f['year']->id, 'created_by' => $f['teacher']->id, 'opened_on' => '2025-09-01', 'deadline_on' => '2026-09-01']);
+        $service = app(RecordDebtAttempt::class);
+        expect(fn () => $service->schedule(debtId: $debt->id, attemptNo: 1, scheduledOn: '2026-09-02', byCommission: false, actorId: $f['teacher']->id))->toThrow(JournalException::class);
+        AbsenceEpisode::factory()->create(['school_id' => $f['school']->id, 'student_id' => $f['student']->id, 'starts_on' => '2026-01-01', 'ends_on' => '2026-01-10', 'reason' => 'sick', 'status' => 'confirmed', 'confirmed_by' => $f['teacher']->id, 'confirmed_at' => now()]);
+        $enrollment = SchoolEnrollment::query()->where('student_id', $f['student']->id)->firstOrFail();
+        EnrollmentLeave::factory()->create(['enrollment_id' => $enrollment->id, 'school_id' => $f['school']->id, 'starts_at' => '2026-01-05', 'ended_at' => '2026-01-16', 'created_by' => $f['teacher']->id]);
+        // Fifteen excluded days, not twenty-one: overlapping episodes count only once.
+        $first = $service->schedule(debtId: $debt->id, attemptNo: 1, scheduledOn: '2026-09-16', byCommission: false, actorId: $f['teacher']->id);
+        $service->record(attemptId: $first->id, heldOn: '2026-09-16', result: 'failed', actorId: $f['teacher']->id);
+        expect(fn () => $service->schedule(debtId: $debt->id, attemptNo: 2, scheduledOn: '2026-09-17', byCommission: true, commissionRef: 'commission-1', actorId: $f['teacher']->id))->toThrow(JournalException::class);
+        $second = $service->schedule(debtId: $debt->id, attemptNo: 2, scheduledOn: '2026-09-16', byCommission: true, commissionRef: 'commission-1', actorId: $f['teacher']->id);
+        expect($second->by_commission)->toBeTrue()->and($debt->refresh()->attempts_used)->toBe(1);
+        expect(fn () => $service->record(attemptId: $second->id, heldOn: '2026-09-17', result: 'passed', actorId: $f['teacher']->id))->toThrow(JournalException::class);
+        expect(fn () => $service->schedule(debtId: $debt->id, attemptNo: 1, scheduledOn: '2026-09-16', byCommission: false, actorId: $f['student']->id))->toThrow(JournalException::class);
     });
 });

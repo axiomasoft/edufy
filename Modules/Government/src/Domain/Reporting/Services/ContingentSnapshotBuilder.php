@@ -6,6 +6,7 @@ namespace Government\Domain\Reporting\Services;
 
 use Contingent\Domain\Enums\EnrollmentEntryBasis;
 use Contingent\Domain\Enums\EnrollmentExitBasis;
+use Contingent\Domain\Models\EducationDocument;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
@@ -14,6 +15,8 @@ use Government\Domain\Models\GovSchoolContingentSnapshot;
 use Government\Domain\Reporting\ContingentFormRevision;
 use Government\Domain\Reporting\Schema\PayloadSchemaValidator;
 use Government\Domain\Showcase\Services\JurisdictionFilter;
+use Illuminate\Database\Eloquent\Collection;
+use Journal\Contracts\SchoolAttestationCountsReader;
 use Platform\Contracts\SettingsPort;
 use Platform\Contracts\TenantContext;
 use SchoolOrg\Domain\Models\AcademicYear;
@@ -26,6 +29,7 @@ final readonly class ContingentSnapshotBuilder
         private JurisdictionFilter $jurisdiction,
         private SettingsPort $settings,
         private TenantContext $tenant,
+        private SchoolAttestationCountsReader $attestation,
     ) {}
 
     /** @param array<string, mixed> $payload */
@@ -58,18 +62,24 @@ final readonly class ContingentSnapshotBuilder
 
                 $resolvedRevision = $revision ?? ContingentFormRevision::currentForAcademicYear(yearName: $academicYear->name);
 
-                $ministryId ??= $this->resolveMinistryId(schoolId: $schoolId, date: $snapshotDate);
+                $jurisdictionMinistry = $this->resolveMinistryId(schoolId: $schoolId, date: $snapshotDate);
+                if ($ministryId !== null && $ministryId !== $jurisdictionMinistry) {
+                    throw new \LogicException('Snapshot ministry is outside the school jurisdiction.');
+                }
+                $ministryId = $jurisdictionMinistry;
                 if ($ministryId === null) {
                     throw new \LogicException('School has no ministry jurisdiction on snapshot date.');
                 }
 
                 $yearStart = $academicYear->starts_on->toDateString();
                 $counts = $this->aggregateCounts(schoolId: $schoolId, snapshotDate: $snapshotDate, yearStart: $yearStart);
+                $reportCounts = $this->reportCounts(schoolId: $schoolId, academicYearId: $academicYear->id, snapshotDate: $snapshotDate, yearStart: $yearStart);
                 $validatedPayload = $this->payloadValidator->assertValid(payload: $payload);
                 $rolloutDate = $this->platformString(key: 'gov.contingent_wave_rollout_date');
                 $isBackfill = $snapshotDate < $rolloutDate;
 
                 return GovSchoolContingentSnapshot::query()->create([
+                    ...$reportCounts,
                     'school_id' => $schoolId,
                     'ministry_id' => $ministryId,
                     'academic_year_id' => $academicYear->id,
@@ -131,13 +141,16 @@ final readonly class ContingentSnapshotBuilder
             ->all();
         $studentsByGrade = [];
         if ($studentIds !== []) {
-            $classIds = StudentEnrollment::query()
+            $classEnrollments = StudentEnrollment::query()
                 ->where(column: 'school_id', operator: '=', value: $schoolId)
                 ->whereIn('student_id', $studentIds)
-                ->where(column: 'is_active', operator: '=', value: true)
-                ->where(column: 'enrolled_at', operator: '<=', value: $snapshotDate)
+                ->where(column: 'enrolled_at', operator: '<=', value: $snapshotDate);
+            $classIds = (clone $classEnrollments)
+                ->whereNull('left_at')
                 ->pluck('class_id')
-                ->unique()
+                ->merge((clone $classEnrollments)
+                    ->where(column: 'left_at', operator: '>', value: $snapshotDate)
+                    ->pluck('class_id'))
                 ->all();
 
             if ($classIds !== []) {
@@ -175,16 +188,7 @@ final readonly class ContingentSnapshotBuilder
             ->where(column: 'exit_basis', operator: '=', value: EnrollmentExitBasis::Graduation->value)
             ->count();
 
-        $staffTotal = SchoolStaff::query()
-            ->where(column: 'school_id', operator: '=', value: $schoolId)
-            ->where(column: 'is_active', operator: '=', value: true)
-            ->whereNull('fired_at')
-            ->count()
-            + SchoolStaff::query()
-                ->where(column: 'school_id', operator: '=', value: $schoolId)
-                ->where(column: 'is_active', operator: '=', value: true)
-                ->where(column: 'fired_at', operator: '>', value: $snapshotDate)
-                ->count();
+        $staffTotal = $this->staffAt(schoolId: $schoolId, snapshotDate: $snapshotDate)->count();
 
         return [
             'students_total' => $studentsTotal,
@@ -193,6 +197,40 @@ final readonly class ContingentSnapshotBuilder
             'withdrawals_count' => $withdrawalsCount,
             'graduates_count' => $graduatesCount,
             'staff_total' => $staffTotal,
+        ];
+    }
+
+    /** @return Collection<int, SchoolStaff> */
+    private function staffAt(string $schoolId, string $snapshotDate): Collection
+    {
+        $staff = SchoolStaff::query()->where('school_id', $schoolId);
+        $employed = (clone $staff)->whereNull('fired_at')->get()
+            ->merge((clone $staff)->where('fired_at', '>', $snapshotDate)->get());
+
+        return $employed->filter(fn (SchoolStaff $row): bool => $row->hired_at === null || $row->hired_at->toDateString() <= $snapshotDate);
+    }
+
+    /** @return array{gia_participants_count: int, gia_passed_count: int, certificates_issued_count: int, certificates_with_honors_count: int, staff_by_category: array<string, array<string, int>>} */
+    private function reportCounts(string $schoolId, string $academicYearId, string $snapshotDate, string $yearStart): array
+    {
+        $certificates = EducationDocument::query()->where('school_id', $schoolId)
+            ->where('academic_year_id', $academicYearId)->where('doc_kind', 'certificate')
+            ->whereBetween('issued_on', [$yearStart, $snapshotDate]);
+        $staff = ['qualification_category' => [], 'education_level' => []];
+        foreach ($this->staffAt(schoolId: $schoolId, snapshotDate: $snapshotDate) as $row) {
+            $category = $row->qualification_category ?? 'unknown';
+            if ($row->category_assigned_on !== null && $row->category_assigned_on->toDateString() > $snapshotDate) {
+                $category = 'unknown';
+            }
+            $education = $row->education_level ?? 'unknown';
+            $staff['qualification_category'][$category] = ($staff['qualification_category'][$category] ?? 0) + 1;
+            $staff['education_level'][$education] = ($staff['education_level'][$education] ?? 0) + 1;
+        }
+
+        return [...$this->attestation->counts(schoolId: $schoolId, academicYearId: $academicYearId, yearStart: $yearStart, snapshotDate: $snapshotDate),
+            'certificates_issued_count' => (clone $certificates)->count(),
+            'certificates_with_honors_count' => $certificates->where('with_honors', true)->count(),
+            'staff_by_category' => $staff,
         ];
     }
 

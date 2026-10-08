@@ -6,6 +6,12 @@ parameters:
     paths:
         - app
         - Modules
+    # Function fixtures are required by the affected integration tests at runtime.
+    scanFiles:
+        - tests/Feature/Billing/Ledger/support.php
+        - tests/Feature/Billing/Payments/support.php
+        - tests/Feature/Marketplace/market-helpers.php
+        - tests/Feature/Messenger/support.php
     configDirectories:
         - config
         - Modules/*/config

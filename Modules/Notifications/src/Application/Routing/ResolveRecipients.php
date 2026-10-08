@@ -41,6 +41,9 @@ final readonly class ResolveRecipients
                 studentId: $this->requiredPayload($event, 'student_id'),
                 roles: $this->crisisRoles->resolve(),
             );
+        } elseif ($route['audience'] === 'user_if_present') {
+            $userId = $event->payload['user_id'] ?? null;
+            $recipientIds = is_string($userId) && $userId !== '' ? [$userId] : [];
         } elseif ($route['audience'] === 'user') {
             $recipientIds = [$this->requiredPayload($event, 'user_id')];
         } elseif ($route['audience'] === 'billing') {
@@ -76,7 +79,7 @@ final readonly class ResolveRecipients
      */
     public function potentialParentIds(EventEnvelopeData $event, array $route): array
     {
-        if (in_array($route['audience'], ['user', 'club_vetting', 'crisis', 'billing', 'school_admin', 'enrollment_decision'], true)) {
+        if (in_array($route['audience'], ['user', 'user_if_present', 'club_vetting', 'crisis', 'billing', 'school_admin', 'enrollment_decision'], true)) {
             return [];
         }
         $studentIds = match ($route['audience']) {

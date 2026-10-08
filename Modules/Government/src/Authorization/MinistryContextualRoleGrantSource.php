@@ -10,6 +10,7 @@ use AzGuard\Registry\Contracts\GrantSource;
 use AzGuard\Registry\Sources\ClassRoleGrantSource;
 use AzGuard\Registry\Values\PermissionSet;
 use Government\Domain\Models\MinistryStaff;
+use Government\Domain\Models\MinistryStaffVerification;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Override;
 
@@ -35,6 +36,7 @@ final readonly class MinistryContextualRoleGrantSource implements GrantSource
         $membership = MinistryStaff::query()
             ->where(column: 'user_id', operator: '=', value: $user->getAuthIdentifier())
             ->where(column: 'ministry_id', operator: '=', value: (string) $context->contextId)
+            ->where('is_active', true)
             ->first();
 
         if ($membership === null || ! $this->membershipGrantsRole(membership: $membership)) {
@@ -55,7 +57,8 @@ final readonly class MinistryContextualRoleGrantSource implements GrantSource
 
     public function membershipGrantsRole(MinistryStaff $membership): bool
     {
-        if (! $membership->is_active) {
+        $membership = MinistryStaff::query()->find($membership->id);
+        if ($membership === null || ! $membership->is_active) {
             return false;
         }
 
@@ -63,6 +66,11 @@ final readonly class MinistryContextualRoleGrantSource implements GrantSource
             return false;
         }
 
-        return true;
+        return $membership->expires_at !== null
+            && $membership->expires_at->toDateString() >= today()->toDateString()
+            && $membership->verification_id !== null
+            && MinistryStaffVerification::query()->whereKey($membership->verification_id)
+                ->where('user_id', $membership->user_id)->where('ministry_id', $membership->ministry_id)
+                ->where('status', 'approved')->exists();
     }
 }

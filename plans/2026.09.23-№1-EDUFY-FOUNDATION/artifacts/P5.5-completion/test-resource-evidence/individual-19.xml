@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\Notifications\CategoryRegistryTest" file="tests/Feature/Notifications/CategoryRegistryTest.php" tests="1" assertions="4" errors="0" failures="0" skipped="0" time="11.165746">
+    <testcase name="it uses registry defaults and channels for dynamic categories and honors explicit school policy" file="tests/Feature/Notifications/CategoryRegistryTest.php::it uses registry defaults and channels for dynamic categories and honors explicit school policy" class="Tests\Feature\Notifications\CategoryRegistryTest" classname="Tests.Feature.Notifications.CategoryRegistryTest" assertions="4" time="11.165746"/>
+  </testsuite>
+</testsuites>

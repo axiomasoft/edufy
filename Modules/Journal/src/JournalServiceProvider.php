@@ -7,11 +7,16 @@ use AiCore\Contracts\HomeworkIntegrityScan;
 use Contingent\Contracts\GiaAdmission as GiaAdmissionPort;
 use Contingent\Contracts\StudentAcademicRecordReader;
 use Files\Contracts\AttachableRegistry;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Events\ConnectionEstablished;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Journal\Application\Attendance\JournalAttachmentVisibility;
 use Journal\Application\Attendance\MarkAttendance;
 use Journal\Application\Disputes\MarkDisputeWriter;
 use Journal\Application\Finalization\FinalizeTerm;
+use Journal\Application\Finalization\StatementAttachmentPolicy;
 use Journal\Application\Homework\CancelAiCheckForSubmission;
 use Journal\Application\Homework\ConfirmAiCheck;
 use Journal\Application\Homework\HomeworkAiCheckObserver;
@@ -36,6 +41,7 @@ use Journal\Contracts\MarkWriter;
 use Journal\Contracts\NotificationAudienceReader;
 use Journal\Contracts\ParentDigestReader;
 use Journal\Contracts\ParentVisibility;
+use Journal\Contracts\SchoolAttestationCountsReader;
 use Journal\Contracts\SchoolJournalAnalyticsReader;
 use Journal\Contracts\StudentLessonReader;
 use Journal\Contracts\SubmissionWriter;
@@ -49,6 +55,8 @@ use Journal\Domain\Models\Attendance;
 use Journal\Domain\Models\AttendanceEpisodeEffect;
 use Journal\Domain\Models\BehaviorNote;
 use Journal\Domain\Models\ClassSession;
+use Journal\Domain\Models\FinalizedStatement;
+use Journal\Domain\Models\FinalizedStatementEntry;
 use Journal\Domain\Models\GiaAdmission;
 use Journal\Domain\Models\GiaResult;
 use Journal\Domain\Models\Mark;
@@ -58,6 +66,9 @@ use Journal\Infrastructure\Ai\AiCheckPortAdapter;
 use Journal\Infrastructure\Ai\HomeworkIntegrityScanAdapter;
 use Journal\Infrastructure\Dictation\DictatedBehaviorNoteWriter;
 use Journal\Infrastructure\Erasure\JournalRetainHandler;
+use Journal\Infrastructure\Lifecycle\JournalRowRetention;
+use Journal\Infrastructure\Lifecycle\StatementRetentionPolicy;
+use Journal\Infrastructure\Lifecycle\StatementWriteGuard;
 use Journal\Policies\AuthorOrHomeroomDisputeResolver;
 use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\StateMachinePort;
@@ -68,6 +79,7 @@ final class JournalServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(SchoolAttestationCountsReader::class, Infrastructure\Government\SchoolAttestationCountsReader::class);
         $this->app->bind(abstract: AssignmentWriter::class, concrete: IssueAssignment::class);
         $this->app->bind(abstract: AiCheckPort::class, concrete: AiCheckPortAdapter::class);
         $this->app->bind(abstract: HomeworkIntegrityScan::class, concrete: HomeworkIntegrityScanAdapter::class);
@@ -98,9 +110,18 @@ final class JournalServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        $this->app->make(DataLifecycleRegistry::class)->registerErasure(contour: 'jrn_archive', handler: JournalRetainHandler::class, models: [Mark::class, Attendance::class, AbsenceEpisode::class, AttendanceEpisodeEffect::class, BehaviorNote::class, MarkDispute::class, Submission::class, Assignment::class, ClassSession::class, AcademicDebt::class, AcademicDebtAttempt::class, GiaAdmission::class, GiaResult::class], retentionBasis: 'DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён.');
+        $bind = function (Connection $connection): void {
+            $connection->beforeExecuting(fn (string $sql) => $this->app->make(StatementWriteGuard::class)->check($sql));
+        };
+        Event::listen(ConnectionEstablished::class, fn (ConnectionEstablished $event) => $bind($event->connection));
+        $bind(DB::connection());
+        $this->app->make(DataLifecycleRegistry::class)->register(model: FinalizedStatement::class, policy: StatementRetentionPolicy::class);
+        $this->app->make(DataLifecycleRegistry::class)->register(model: Mark::class, policy: JournalRowRetention::class);
+        $this->app->make(DataLifecycleRegistry::class)->registerErasure(contour: 'jrn_archive', handler: JournalRetainHandler::class, models: [FinalizedStatement::class, FinalizedStatementEntry::class, Mark::class, Attendance::class, AbsenceEpisode::class, AttendanceEpisodeEffect::class, BehaviorNote::class, MarkDispute::class, Submission::class, Assignment::class, ClassSession::class, AcademicDebt::class, AcademicDebtAttempt::class, GiaAdmission::class, GiaResult::class], retentionBasis: 'DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён.');
 
         $attachments = $this->app->make(AttachableRegistry::class);
+        $statementPolicy = $this->app->make(StatementAttachmentPolicy::class);
+        $attachments->register(attachableType: FinalizedStatement::class, visibility: $statementPolicy, archivePolicy: $statementPolicy);
         $attachments->register(attachableType: Submission::class, visibility: $this->app->make(JournalAttachmentVisibility::class), archivePolicy: $this->app->make(SubmissionAttachmentArchivePolicy::class));
         $attachments->register(attachableType: AbsenceEpisode::class, visibility: $this->app->make(JournalAttachmentVisibility::class));
 

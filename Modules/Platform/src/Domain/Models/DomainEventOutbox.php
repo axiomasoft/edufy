@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Platform\Domain\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -11,6 +12,11 @@ use Illuminate\Database\Eloquent\Model;
 use Platform\Database\Factories\DomainEventOutboxFactory;
 
 /**
+ * @property string $id
+ * @property string $status
+ * @property string|null $claimed_by
+ * @property int $schema_version
+ * @property CarbonImmutable $occurred_at
  * @property string $name
  * @property string|null $actor_id
  * @property string|null $actor_type

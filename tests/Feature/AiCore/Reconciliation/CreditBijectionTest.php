@@ -9,6 +9,7 @@ use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiTask;
 use Billing\Contracts\CreditEntryType;
 use Billing\Contracts\CreditLedger;
+use Billing\Contracts\CreditLedgerQuery;
 use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\CreditEntry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -35,7 +36,7 @@ afterEach(function (): void {
 });
 
 describe('AiCoreReconciliation credit bijection', function (): void {
-    it('backfills a completed task without credit_entry_id exactly once', function (): void {
+    it('backfills a completed task without a canonical consume exactly once', function (): void {
         $school = School::factory()->create();
         $account = app(TenantContext::class)->runPlatform(
             fn (): CreditAccount => CreditAccount::factory()->create([
@@ -63,7 +64,6 @@ describe('AiCoreReconciliation credit bijection', function (): void {
                     'status' => AiTaskStatus::Completed->value,
                     'credits_cost' => '3.5000',
                     'credit_account_id' => $account->id,
-                    'credit_entry_id' => null,
                     'finished_at' => now()->subMinutes(10),
                 ]);
             },
@@ -73,7 +73,7 @@ describe('AiCoreReconciliation credit bijection', function (): void {
             $first = app(ReconcileCreditBijection::class)->execute();
             $entryId = app(TenantContext::class)->runForSchool(
                 schoolId: $school->id,
-                operation: fn (): ?string => AiTask::query()->findOrFail($taskId)->credit_entry_id,
+                operation: fn (): ?string => app(CreditLedgerQuery::class)->consumeEntryId(referenceType: $taskMorph, referenceId: $taskId),
             );
 
             expect($first['tasks_backfilled'])->toBe(1)

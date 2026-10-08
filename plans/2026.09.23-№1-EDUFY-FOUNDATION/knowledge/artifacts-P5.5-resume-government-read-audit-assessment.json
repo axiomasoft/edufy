@@ -1,0 +1,17 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:document:v1",
+  "id": "artifacts-P5.5-resume-government-read-audit-assessment",
+  "title": "Government dashboard read audit, bounded continuation",
+  "sections": [
+    {
+      "id": "P5.5-Government-dashboard-read-audit-bounded-continuation",
+      "title": "P5.5 — Government dashboard read audit, bounded continuation",
+      "text": "Same attempt **2**, same run\n`82ef78474363549f0d363c78bcfd48383a55e2eda3f250d743688ac6287aae85`.\nDashboard subset **PASS**; full P5.5 remains **RED**. No P6 work or new design gate.\n\n`MinistrySchoolDashboardReader::read` retains its public signature and jurisdiction /\npermission checks. After those checks it calls `AuditPort::sensitiveRead` before\nquerying the aggregate, with actor, role, gov panel, school and ministry scope.\nThe audit contains the read surface, without copying aggregate values. Audit failure\nprevents the statistics query. An outer transaction is rejected by the existing\nAuditPort contract so the read audit cannot be rolled back by the caller.\n\nThree new cases failed against the original reader (reproduction.log).\nFour new cases now prove audit presence and exact context at the statistics query,\naudit-failure denial, outer-transaction denial, and unauthorized denial before audit\nor statistics. The existing foreign-jurisdiction case also rejects audit calls.\nThe previous seven ministry cases are retained; this file now uses PHPUnit with\nDatabaseMigrations because Pest globally attaches transactional RefreshDatabase.\nNo global fixture policy or isolation guard was weakened.\n\nGovernment plus consumers: **85 tests / 336 assertions**, failures/errors/skips 0,\nexit 0. Four new cases passed individually and in reverse order. Pint and PHPStan\npassed for the two changed files. Commands, source digests and log hashes are in\n[commands.jsonl](commands.jsonl); JUnit and selection are saved under\n[module-Government/](module-Government/junit.xml). See [validation](validation.json).\nThe first reverse command had a shell-quoting error before test execution; its\nexact error evidence is retained. The corrected command passed.\n\nB2 remains open for `ContingentSnapshotExporter`: its existing API lacks actor /\nauthority information for the audited export. This subset does not certify full\nINV-130, B1 counters/perimeter, B3 notification deadline, B4 reservation carrier/TTL,\nD1 metadata retention, or the 208 previously listed full-clause evidence gaps.\nOriginal acceptance artifacts remain unchanged. The earlier duplicate-start journal\nconflict still prevents canonical terminal closure; no history edit, new start,\nnew attempt or bypass was used."
+    }
+  ],
+  "applies_to": [],
+  "provenance": {
+    "path": "artifacts/P5.5-resume/government-read-audit/assessment.md",
+    "sha256": "f14c4e76f2361dd8bc10249dfc1fa4c13f03505e52cc709c38bd2e15a8399881"
+  }
+}

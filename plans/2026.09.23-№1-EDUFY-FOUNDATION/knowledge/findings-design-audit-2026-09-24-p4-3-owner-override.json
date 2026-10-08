@@ -1,0 +1,17 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:document:v1",
+  "id": "findings-design-audit-2026-09-24-p4-3-owner-override",
+  "title": "P4.3 bounded addressability audit — 2026-09-24",
+  "sections": [
+    {
+      "id": "P4.3-bounded-addressability-audit-2026-09-24",
+      "title": "P4.3 bounded addressability audit — 2026-09-24",
+      "text": "**Fingerprint:** `0ba2130e18d463be22cc8f8c0966710c06bd4d06b14370a4bc93e74eaa4f9e94`.\n\n**Scope:** owner-directed same-session review of the P4.3 addressability delta.\nPrior independent whole-plan audits and the subsequent bounded P4 reviews remain\nthe evidence outside this exact delta.\n\n**Delta:** P4.3 `Required Reads` now resolves the existing module map as\n`docs/03_Dev/design/19_MODULE_MAP.md §1.1/§2`. No item scope, dependency,\nimplementation rule, validation, deliverable, route, review class or execution\nauthority changed.\n\n**Checks:** the target file and named sections exist; design finish covers 8\nphases and 28 items; the execution sheet still contains 19 exact admissions;\n`plan-lint.py --gate all` reports 0 errors and 0 warnings. P4.1 and P4.2 specs\nstill match their terminal evidence hashes, so no completed item was reopened.\n\n**Verdict:** GREEN for the bounded delta. P4.3 may proceed under its existing\n`frontier/high`, `light` review admission. No product execution was performed by\nthis audit."
+    }
+  ],
+  "applies_to": [],
+  "provenance": {
+    "path": "findings/design-audit-2026-09-24-p4-3-owner-override.md",
+    "sha256": "4a2fee4ec7950df742ce2dc4a95e76b6a72094a84dd367ccb151a9d61bf09328"
+  }
+}

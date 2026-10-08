@@ -6,6 +6,7 @@ namespace Identity\Infrastructure\Authorization;
 
 use AzGuard\Roles\BaseRole;
 use Identity\Contracts\SchoolMembershipReader;
+use Identity\Domain\Models\User;
 use Platform\Contracts\TenantContext;
 
 final readonly class MembershipRoleSource
@@ -15,6 +16,9 @@ final readonly class MembershipRoleSource
     /** @return list<class-string<BaseRole>> */
     public function roles(string $userId, ?string $classId = null): array
     {
+        if (User::query()->whereKey($userId)->whereNotNull('merged_into_id')->exists()) {
+            return [];
+        }
         $school = $this->tenant->schoolId();
         if ($school === null) {
             return [];

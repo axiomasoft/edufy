@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\Identity\StudentAgeBoundaryTest" file="tests/Feature/Identity/StudentAgeBoundaryTest.php" tests="2" assertions="2" errors="0" failures="0" skipped="0" time="10.537936">
+    <testsuite name="it evaluates age on the current UTC date including the birthday boundary" tests="2" assertions="2" errors="0" failures="0" skipped="0" time="10.537936">
+      <testcase name="it evaluates age on the current UTC date including the birthday boundary with data set &quot;dataset &quot;birthday tomorrow&quot;&quot;" file="tests/Feature/Identity/StudentAgeBoundaryTest.php::it evaluates age on the current UTC date including the birthday boundary with data set &quot;dataset &quot;birthday tomorrow&quot;&quot;" class="Tests\Feature\Identity\StudentAgeBoundaryTest" classname="Tests.Feature.Identity.StudentAgeBoundaryTest" assertions="1" time="10.512447"/>
+      <testcase name="it evaluates age on the current UTC date including the birthday boundary with data set &quot;dataset &quot;birthday today&quot;&quot;" file="tests/Feature/Identity/StudentAgeBoundaryTest.php::it evaluates age on the current UTC date including the birthday boundary with data set &quot;dataset &quot;birthday today&quot;&quot;" class="Tests\Feature\Identity\StudentAgeBoundaryTest" classname="Tests.Feature.Identity.StudentAgeBoundaryTest" assertions="1" time="0.025489"/>
+    </testsuite>
+  </testsuite>
+</testsuites>

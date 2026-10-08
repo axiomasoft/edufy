@@ -1,0 +1,32 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:document:v1",
+  "id": "findings-design-audit-2026-09-23-p0-closure-rebind",
+  "title": "Bounded design audit — P0 closure contract rebind",
+  "sections": [
+    {
+      "id": "Bounded-design-audit-P0-closure-contract-rebind",
+      "title": "Bounded design audit — P0 closure contract rebind",
+      "text": "**Дата:** 2026-09-23  \n**Вердикт:** GREEN  \n**Fingerprint:** `5782f75eaa8ce3a0fa59f08d022eaec063d84d6a70a87e7bcde26bfa9e4c1efa`"
+    },
+    {
+      "id": "section",
+      "title": "Скоуп",
+      "text": "Независимо проверена единственная authoring-delta после исполнения P0:\nв `@plan/phases/P0/phase.json` добавлен канонический blockquote `Контракт фазы P0`,\nнеобходимый генератору phase closure. Он переформулирует уже\nпринятые output/acceptance, не добавляя новый product scope."
+    },
+    {
+      "id": "section-2",
+      "title": "Проверки",
+      "text": "- `plan-lint`: 0 errors, 0 warnings.\n- Текущий compiler: 19 admissions / 28 items; все rows по-прежнему\n  `manual` / `frontier/high`; routing digest `9ab36821…`.\n- SHA-256 item-spec P0.1/P0.2/P0.3 совпадают с уже записанным\n  terminal evidence. Скоуп и acceptance исполнённых items не изменились.\n- В `@plan/plan.json` и provider-native handoff сохранён явный выбор\n  **GPT-5.6 Sol High**; Terra не используется."
+    },
+    {
+      "id": "section-3",
+      "title": "Предел",
+      "text": "Внешний Task adapter может менять provider default для semantic class\n`frontier`; это не design-delta. План поэтому обязует каждый будущий\nCodex launch подтвердить `model=gpt-5.6-sol`, `model_class=frontier`,\n`effort=high`; generic default не заменяет owner pin."
+    }
+  ],
+  "applies_to": [],
+  "provenance": {
+    "path": "findings/design-audit-2026-09-23-p0-closure-rebind.md",
+    "sha256": "f9d5c593c0ce54705c6a51535e6c9035bc24b962ceeace98d4b225b53a126a83"
+  }
+}

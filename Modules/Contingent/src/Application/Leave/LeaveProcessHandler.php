@@ -41,8 +41,8 @@ final readonly class LeaveProcessHandler implements LeaveProcess
     {
         $date = $this->date($payload['starts_at'] ?? null);
         $actorId = $this->actor($payload);
-        StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: TypedArray::string($subject, 'student_id'))->where(column: 'school_id', operator: '=', value: TypedArray::string($subject, 'school_id'))->where(column: 'is_active', operator: '=', value: true)->each(function (StudentEnrollment $class) use ($date): void {
-            $this->enrollments->closeClassEnrollment(classEnrollmentId: $class->id, leftAt: $date, leftReason: 'academic_leave');
+        StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: TypedArray::string($subject, 'student_id'))->where(column: 'school_id', operator: '=', value: TypedArray::string($subject, 'school_id'))->where(column: 'is_active', operator: '=', value: true)->each(function (StudentEnrollment $class) use ($date, $payload): void {
+            $this->enrollments->closeClassEnrollment(classEnrollmentId: $class->id, leftAt: $date, leftReason: 'academic_leave', exitOrderId: TypedArray::optionalString($payload, 'exit_order_id') ?? TypedArray::optionalString($payload, 'order_id'));
         });
         $leaveId = $this->machines->create(edge: 'leave.open_episode', subjectType: 'leave_episode', payload: ['enrollment_id' => TypedArray::string($subject, 'id'), 'school_id' => TypedArray::string($subject, 'school_id'), 'starts_at' => $date, 'planned_until' => $this->nullableDate($payload['planned_until'] ?? null), 'reason' => is_string($payload['reason'] ?? null) ? $payload['reason'] : null], actorId: $actorId);
         $this->enrollments->markSchoolStatus(enrollmentId: TypedArray::string($subject, 'id'), status: 'academic_leave');
@@ -59,7 +59,7 @@ final readonly class LeaveProcessHandler implements LeaveProcess
         $leave = EnrollmentLeave::query()->where(column: 'enrollment_id', operator: '=', value: TypedArray::string($subject, 'id'))->whereNull('ended_at')->lockForUpdate()->firstOrFail();
         $this->machines->fire(edge: 'leave.close_episode', subjectType: 'leave_episode', subjectId: $leave->id, actorId: $this->actor($payload), payload: ['ended_at' => $date]);
         $this->enrollments->markSchoolStatus(enrollmentId: TypedArray::string($subject, 'id'), status: 'active');
-        $this->enrollments->openClassEnrollment(studentId: TypedArray::string($subject, 'student_id'), schoolId: TypedArray::string($subject, 'school_id'), classId: $this->classId($payload), enrolledAt: $date);
+        $this->enrollments->openClassEnrollment(studentId: TypedArray::string($subject, 'student_id'), schoolId: TypedArray::string($subject, 'school_id'), classId: $this->classId($payload), enrolledAt: $date, entryOrderId: TypedArray::optionalString($payload, 'entry_order_id') ?? TypedArray::optionalString($payload, 'order_id'));
         $this->events->publish(new LeaveReturned(tenant: $this->tenant, registry: $this->registry, payload: ['enrollment_id' => TypedArray::string($subject, 'id'), 'student_id' => TypedArray::string($subject, 'student_id'), 'leave_id' => $leave->id, 'ended_at' => $date], actor: ['type' => 'user', 'id' => $this->actor($payload)]));
     }
 

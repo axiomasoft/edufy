@@ -1,6 +1,6 @@
 {
   "adapter_attestation": null,
-  "commit_sha": "10a583ad031350915fc34917ea08fc52fd010aba",
+  "commit_sha": "857e98cd87aeae9934c95fb06c704a38102b34db",
   "continuity": {
     "evidence": [
       "persisted-context:continue-root"
@@ -12,20 +12,20 @@
   },
   "digests": {
     "closure": null,
-    "handoff": "sha256:bb76a973d67467c5e15c532d5aa7691ff8cea2ee90a5d4f2bf7e6e40bf0d4899",
-    "plan": "sha256:f488c6d2f2dfa089d7ae6d8d3769e430cef9ad087b7d79211fd98a3ecd78d08d",
+    "handoff": "sha256:a9cc215fed9fe1970fc36eda013d0f9241cc2f4d227a03882db0327ad0e6a82f",
+    "plan": "sha256:07d29f67b5b6717ab87fe63662486086385d5c2b9e3bdeb6f01177ebc2755278",
     "state": null
   },
   "journal": null,
-  "next_exact": "run-items: task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P3.1",
+  "next_exact": "waiting: PLAN_DESIGN_AUDIT_NOT_GREEN — исправление M1–M4 в P5/P6",
   "plan_id": "2026.09.23-№1-EDUFY-FOUNDATION",
   "rationale": {
-    "open_risks": null,
-    "remaining": "P3–P7. P3 получает P2.1 isolation и P2.3 TransferWorld;"
+    "open_risks": "M1–M4 открыты. Положительный lint проверяет структуру, но не снимает воспроизводимые bundle ошибки или недостающую acceptance. Сохранить существующий P5.5 run `82ef78474363549f0d363c78bcfd48383a55e2eda3f250d743688ac6287aae85`; не создавать фиктивные будущие outputs, новый execution attempt или terminal GREEN.",
+    "remaining": "В одном design repair исправить P5: mandatory D6 findings в P5.5 bundle и полноту INV-132/133 в P5.7; затем P6: addressable Inputs/Required Reads P6.1/P6.3/P6.4 и bounded D6 fault acceptance P6.2. Точный owning continuation P6 — design-phase: task:plan-design 2026.09.23-№1-EDUFY-FOUNDATION P6. N1/N2 — неблокирующие уточнения. Не выполнять продуктовые successors и не подменять RED самостоятельным GREEN."
   },
-  "recommendation": "**Next:** run-items: task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P3.1\n\n| Параметр | Значение |\n|:--|:--|\n| Batch | solo |\n| Model | frontier |\n| Thinking | high |\n| Review | light |\n| Context | continue-root |\n| Суть | P3.1 — пилот матрицы зачисления и перевода |\n\n```text\n$ task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P3.1\n```",
+  "recommendation": "**Next:** waiting: PLAN_DESIGN_AUDIT_NOT_GREEN — исправление M1–M4 в P5/P6\n\n| Параметр | Значение |\n|:--|:--|\n| Batch | design repair P5, затем P6 |\n| Model | frontier |\n| Thinking | high |\n| Context | continue-root |\n| Суть | Исправить M1–M4 последнего design audit |",
   "route": {
-    "batch": "solo",
+    "batch": "design repair P5, затем P6",
     "command": null,
     "context": "continue-root",
     "model": "frontier",

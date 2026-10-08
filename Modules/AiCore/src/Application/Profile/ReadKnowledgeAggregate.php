@@ -16,6 +16,8 @@ final readonly class ReadKnowledgeAggregate
         $row = DB::query()
             ->from((new KnowledgeMapEntry)->getTable())
             ->where('student_id', $studentId)
+            ->where('excluded_from_aggregate', false)
+            ->whereNull('tombstoned_at')
             ->select([
                 DB::raw('COUNT(DISTINCT discipline_id) AS discipline_count'),
                 DB::raw('COUNT(*) AS topic_count'),

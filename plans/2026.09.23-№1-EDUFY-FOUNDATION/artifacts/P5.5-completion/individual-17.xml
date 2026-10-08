@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\Notifications\CategoryRegistryTest" file="tests/Feature/Notifications/CategoryRegistryTest.php" tests="1" assertions="2" errors="0" failures="0" skipped="0" time="11.514988">
+    <testcase name="it rejects a producer without an owned class and a registration from unowned code" file="tests/Feature/Notifications/CategoryRegistryTest.php::it rejects a producer without an owned class and a registration from unowned code" class="Tests\Feature\Notifications\CategoryRegistryTest" classname="Tests.Feature.Notifications.CategoryRegistryTest" assertions="2" time="11.514988"/>
+  </testsuite>
+</testsuites>

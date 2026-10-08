@@ -11,6 +11,7 @@ use Billing\Contracts\CreditEntryData;
 use Billing\Contracts\CreditLedger;
 use Billing\Contracts\CreditLedgerQuery;
 use Billing\Infrastructure\Metrics\BillingMetrics;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Platform\Contracts\AuditPort;
@@ -80,7 +81,12 @@ final readonly class ReconcileCreditBijection
         $query = AiTask::query()
             ->where('status', AiTaskStatus::Completed->value)
             ->where('credits_cost', '>', 0)
-            ->whereNull('credit_entry_id')
+            ->whereNotExists(function (Builder $query) use ($taskMorph): void {
+                $query->selectRaw('1')->from('bil_credit_entries as entry')
+                    ->whereColumn('entry.reference_id', 'ai_tasks.id')
+                    ->where('entry.reference_type', $taskMorph)
+                    ->where('entry.entry_type', 'consume');
+            })
             ->where('finished_at', '<=', $cutoff)
             ->orderBy('id');
 
@@ -112,7 +118,6 @@ final readonly class ReconcileCreditBijection
         );
 
         if (is_string($existingId)) {
-            $this->updateTaskCreditEntry(task: $task, entryId: $existingId);
             Cache::forever($cacheKey, true);
 
             return false;
@@ -131,7 +136,6 @@ final readonly class ReconcileCreditBijection
             actorId: $task->initiated_by,
         );
 
-        $this->updateTaskCreditEntry(task: $task, entryId: $entry->id);
         $this->recordRepair(
             kind: 'task_backfill',
             accountId: $accountId,
@@ -208,22 +212,6 @@ final readonly class ReconcileCreditBijection
         Cache::forever($cacheKey, true);
 
         return true;
-    }
-
-    private function updateTaskCreditEntry(AiTask $task, string $entryId): void
-    {
-        if (is_string($task->school_id) && $task->school_id !== '') {
-            $this->tenant->runForSchool(
-                schoolId: $task->school_id,
-                operation: fn (): int => AiTask::query()->whereKey($task->id)->update(['credit_entry_id' => $entryId]),
-            );
-
-            return;
-        }
-
-        $this->tenant->runPlatform(
-            fn (): int => AiTask::query()->whereKey($task->id)->whereNull('school_id')->update(['credit_entry_id' => $entryId]),
-        );
     }
 
     private function recordRepair(string $kind, string $accountId, string $referenceId, string $entryId): void

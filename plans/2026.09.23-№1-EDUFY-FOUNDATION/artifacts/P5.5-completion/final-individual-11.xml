@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\Identity\StudentAgeBoundaryTest" file="tests/Feature/Identity/StudentAgeBoundaryTest.php" tests="2" assertions="6" errors="0" failures="0" skipped="0" time="12.628423">
+    <testsuite name="it fails closed when the birth date is unknown or in the future" tests="2" assertions="6" errors="0" failures="0" skipped="0" time="12.628423">
+      <testcase name="it fails closed when the birth date is unknown or in the future with data set &quot;dataset &quot;unknown&quot;&quot;" file="tests/Feature/Identity/StudentAgeBoundaryTest.php::it fails closed when the birth date is unknown or in the future with data set &quot;dataset &quot;unknown&quot;&quot;" class="Tests\Feature\Identity\StudentAgeBoundaryTest" classname="Tests.Feature.Identity.StudentAgeBoundaryTest" assertions="3" time="12.601325"/>
+      <testcase name="it fails closed when the birth date is unknown or in the future with data set &quot;dataset &quot;future&quot;&quot;" file="tests/Feature/Identity/StudentAgeBoundaryTest.php::it fails closed when the birth date is unknown or in the future with data set &quot;dataset &quot;future&quot;&quot;" class="Tests\Feature\Identity\StudentAgeBoundaryTest" classname="Tests.Feature.Identity.StudentAgeBoundaryTest" assertions="3" time="0.027098"/>
+    </testsuite>
+  </testsuite>
+</testsuites>

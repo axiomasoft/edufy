@@ -6,6 +6,7 @@ namespace Government\Database\Factories;
 
 use Government\Domain\Models\GovSchoolContingentSnapshot;
 use Government\Domain\Models\Ministry;
+use Government\Domain\Reporting\ContingentFormRevision;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use SchoolOrg\Database\Factories\OrgRecords;
 
@@ -33,7 +34,7 @@ final class GovSchoolContingentSnapshotFactory extends Factory
             'graduates_count' => 0,
             'staff_total' => 30,
             'payload' => [],
-            'payload_schema_version' => 'oo1-483-v1',
+            'payload_schema_version' => ContingentFormRevision::PAYLOAD_SCHEMA_VERSION,
             'submitted_at' => null,
             'is_backfill' => false,
         ];

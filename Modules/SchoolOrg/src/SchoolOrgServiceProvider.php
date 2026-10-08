@@ -9,6 +9,7 @@ use Illuminate\Support\ServiceProvider;
 use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\LifecycleSchoolDirectory;
 use Platform\Contracts\SettingsScopeRegistrar;
+use SchoolOrg\Application\Onboarding\EnsureSchool;
 use SchoolOrg\Contracts\ClassGroupMembershipWriter;
 use SchoolOrg\Contracts\ClassSubjectStudentReader;
 use SchoolOrg\Contracts\ClassTeachingReader;
@@ -18,6 +19,7 @@ use SchoolOrg\Contracts\ScheduleRecalculator;
 use SchoolOrg\Contracts\ScheduleSource;
 use SchoolOrg\Contracts\SchoolClassReader;
 use SchoolOrg\Contracts\SchoolMinistryDenormWriter;
+use SchoolOrg\Contracts\SchoolOnboarder;
 use SchoolOrg\Contracts\SchoolReader;
 use SchoolOrg\Domain\Models\CalendarDay;
 use SchoolOrg\Domain\Models\ClassGroupMember;
@@ -52,6 +54,7 @@ final class SchoolOrgServiceProvider extends ServiceProvider
         $this->app->bind(abstract: HomeroomClassReader::class, concrete: HomeroomClassEloquentReader::class);
         $this->app->bind(abstract: ClassTeachingReader::class, concrete: ClassTeachingEloquentReader::class);
         $this->app->bind(abstract: SchoolReader::class, concrete: SchoolEloquentReader::class);
+        $this->app->bind(abstract: SchoolOnboarder::class, concrete: EnsureSchool::class);
         $this->app->bind(abstract: SchoolMinistryDenormWriter::class, concrete: SchoolMinistryDenormEloquentWriter::class);
         $this->app->bind(abstract: SchoolClassReader::class, concrete: SchoolClassEloquentReader::class);
     }

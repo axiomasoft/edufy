@@ -1,0 +1,13 @@
+{
+    "module": "Contingent",
+    "include_consumers": true,
+    "paths": 193,
+    "test_ids": 950,
+    "timings_seconds": {
+        "preflight": 0.181,
+        "discovery": 0.453,
+        "run": 755.987
+    },
+    "artifacts": "storage/framework/testing/runs/p5_identity_alias_a/module-runner/contingent-consumers",
+    "exit_code": 0
+}

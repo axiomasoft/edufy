@@ -1,0 +1,107 @@
+[
+  {
+    "evidence": "artifacts/P5.5-resume/acceptance/module-Analytics/junit.xml",
+    "sha256": "60ad3625ece4f9cb9018932127ae66954e572bc28f3194a4f1b1c1f74c009d73",
+    "revision_manifest": "module-Analytics/revision.json",
+    "exit": 0,
+    "command": "TEST_RUN_ID=p5_close_a make test-module MODULE=Analytics INCLUDE_CONSUMERS=1"
+  },
+  {
+    "evidence": "artifacts/P5.5-resume/acceptance/module-Analytics-before-count-fix/junit.xml",
+    "sha256": "9a7b584aa46b69ec09c8c930f4fa0425b2a2890a61d5d0c8aae5f54b566c7f18",
+    "revision_manifest": "module-Analytics-before-count-fix/revision.json",
+    "exit": 0,
+    "command": "TEST_RUN_ID=p5_close_a make test-module MODULE=Analytics INCLUDE_CONSUMERS=1"
+  },
+  {
+    "evidence": "artifacts/P5.5-resume/acceptance/module-Files/junit.xml",
+    "sha256": "6332ddca168e1490fe0132390655d1019b8eeac226f2becea8d8d73aefd2fe28",
+    "revision_manifest": "module-Files/revision.json",
+    "exit": 0,
+    "command": "TEST_RUN_ID=p5_close_a make test-module MODULE=Files INCLUDE_CONSUMERS=1"
+  },
+  {
+    "evidence": "artifacts/P5.5-resume/acceptance/module-Government/junit.xml",
+    "sha256": "bccb2af15ff0e6431d9674f0b8ee5568e4b426950fe18b95caa45a695535c0c7",
+    "revision_manifest": "module-Government/revision.json",
+    "exit": 0,
+    "command": "TEST_RUN_ID=p5_close_a make test-module MODULE=Government INCLUDE_CONSUMERS=1"
+  },
+  {
+    "evidence": "artifacts/P5.5-resume/acceptance/module-Government-before-count-fix/junit.xml",
+    "sha256": "4251864b557c6569463decf858eb6eb5feeb2dd9a9250e1f13015f64a4c90f0a",
+    "revision_manifest": "module-Government-before-count-fix/revision.json",
+    "exit": 0,
+    "command": "TEST_RUN_ID=p5_close_a make test-module MODULE=Government INCLUDE_CONSUMERS=1"
+  },
+  {
+    "evidence": "artifacts/P5.5-resume/acceptance/module-Notifications/junit.xml",
+    "sha256": "f2e213fc98e8a2f60c35925a8687d737752fb2fd30333afa3e86c35e3b94e13e",
+    "revision_manifest": "module-Notifications/revision.json",
+    "exit": 0,
+    "command": "TEST_RUN_ID=p5_close_a make test-module MODULE=Notifications INCLUDE_CONSUMERS=1"
+  },
+  {
+    "evidence": "artifacts/P5.5-resume/acceptance/module-Platform/junit.xml",
+    "sha256": "11fab71ce44246d418c96fd3add19149d2d4562cd061fa6e5e2aa8903efb071c",
+    "revision_manifest": "module-Platform/revision.json",
+    "exit": 0,
+    "command": "TEST_RUN_ID=p5_close_a make test-module MODULE=Platform INCLUDE_CONSUMERS=1"
+  },
+  {
+    "evidence": "artifacts/P5.9-validation/module-Contingent-evidence/junit.xml",
+    "sha256": "19b0f467a88d8b712d04e043d5477c59161bf74af17b7be9822548ba52e266a6",
+    "revision_manifest": "artifacts/P5.9-validation/revision.json",
+    "exit": 0,
+    "command": "TEST_RUN_ID=p5_identity_alias_a make test-module MODULE=Contingent INCLUDE_CONSUMERS=1"
+  },
+  {
+    "evidence": "artifacts/P5.9-validation/module-Identity-evidence/junit.xml",
+    "sha256": "e9dae1c4e1a0809178f07b179328816c93e616c1f53ac97d731c5a9fdb410b0d",
+    "revision_manifest": "artifacts/P5.9-validation/revision.json",
+    "exit": 0,
+    "command": "TEST_RUN_ID=p5_identity_alias_a make test-module MODULE=Identity INCLUDE_CONSUMERS=1"
+  },
+  {
+    "evidence": "artifacts/P5.9-validation/module-Journal-evidence/junit.xml",
+    "sha256": "1b7874774f5ded6afc8caa7def3f689175138c60854c44629767b22b6a6ecf12",
+    "revision_manifest": "artifacts/P5.9-validation/revision.json",
+    "exit": 0,
+    "command": "TEST_RUN_ID=p5_identity_alias_a make test-module MODULE=Journal INCLUDE_CONSUMERS=1"
+  },
+  {
+    "evidence": "artifacts/P5.5-attempt2-validation.json#analytics",
+    "sha256": "1afb0b90d86c4ce0da92cd8ae4b111678d6fc9524f4d40642a680fa9c15da091",
+    "revision_manifest": "historical-E8-test-hashes",
+    "exit": 0,
+    "command": "Historical E8: TEST_RUN_ID=p5_close_a make test-module MODULE=analytics INCLUDE_CONSUMERS=1"
+  },
+  {
+    "evidence": "artifacts/P5.5-attempt2-validation.json#government",
+    "sha256": "1afb0b90d86c4ce0da92cd8ae4b111678d6fc9524f4d40642a680fa9c15da091",
+    "revision_manifest": "historical-E8-test-hashes",
+    "exit": 0,
+    "command": "Historical E8: TEST_RUN_ID=p5_close_a make test-module MODULE=government INCLUDE_CONSUMERS=1"
+  },
+  {
+    "evidence": "artifacts/P5.5-attempt2-validation.json#notifications",
+    "sha256": "1afb0b90d86c4ce0da92cd8ae4b111678d6fc9524f4d40642a680fa9c15da091",
+    "revision_manifest": "historical-E8-test-hashes",
+    "exit": 0,
+    "command": "Historical E8: TEST_RUN_ID=p5_close_a make test-module MODULE=notifications INCLUDE_CONSUMERS=1"
+  },
+  {
+    "evidence": "artifacts/P5.5-attempt2-validation.json#platform",
+    "sha256": "1afb0b90d86c4ce0da92cd8ae4b111678d6fc9524f4d40642a680fa9c15da091",
+    "revision_manifest": "historical-E8-test-hashes",
+    "exit": 0,
+    "command": "Historical E8: TEST_RUN_ID=p5_close_a make test-module MODULE=platform INCLUDE_CONSUMERS=1"
+  },
+  {
+    "evidence": "artifacts/P5.5-attempt2-validation.json#files",
+    "sha256": "1afb0b90d86c4ce0da92cd8ae4b111678d6fc9524f4d40642a680fa9c15da091",
+    "revision_manifest": "historical-E8-test-hashes",
+    "exit": 0,
+    "command": "Historical E8: TEST_RUN_ID=p5_close_a make test-module MODULE=files INCLUDE_CONSUMERS=1"
+  }
+]

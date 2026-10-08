@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\Marketplace\AuthorLedgerTest" file="tests/Feature/Marketplace/AuthorLedgerTest.php" tests="1" assertions="4" errors="0" failures="0" skipped="0" time="7.666715">
+    <testcase name="it INV104 records the exact negative author amount in the purchase currency" file="tests/Feature/Marketplace/AuthorLedgerTest.php::it INV104 records the exact negative author amount in the purchase currency" class="Tests\Feature\Marketplace\AuthorLedgerTest" classname="Tests.Feature.Marketplace.AuthorLedgerTest" assertions="4" time="7.666715"/>
+  </testsuite>
+</testsuites>

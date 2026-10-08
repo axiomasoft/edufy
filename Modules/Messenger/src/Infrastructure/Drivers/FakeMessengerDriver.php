@@ -17,7 +17,7 @@ final class FakeMessengerDriver implements MessengerPort
     /** @var array<string, array{kind: ChannelKind, members: list<string>}> */
     private array $channels = [];
 
-    /** @var array<string, list<array{ref: string, sender_id: string, body: ?string}>> */
+    /** @var array<string, list<array{ref: string, sender_id: string, body: ?string, deleted?: bool}>> */
     private array $messages = [];
 
     public int $sendCallCount = 0;
@@ -97,11 +97,55 @@ final class FakeMessengerDriver implements MessengerPort
         unset($channelRef, $messageRef, $scope);
     }
 
+    public function hide(MessengerChannelRef $channelRef, MessengerMessageRef $messageRef, string $moderatorUserId): void
+    {
+        unset($moderatorUserId);
+
+        foreach ($this->messages[$channelRef->ref] ?? [] as $index => $message) {
+            if ($message['ref'] !== $messageRef->ref) {
+                continue;
+            }
+
+            $this->messages[$channelRef->ref][$index] = [
+                'ref' => $message['ref'],
+                'sender_id' => $message['sender_id'],
+                'body' => $message['body'],
+                'deleted' => true,
+            ];
+
+            return;
+        }
+
+        throw new \InvalidArgumentException('Unknown fake messenger message.');
+    }
+
     public function history(MessengerChannelRef $channelRef, ?string $cursor = null, int $limit = 50): MessengerHistoryResult
     {
         unset($cursor);
 
-        return new MessengerHistoryResult(messages: array_slice($this->messages[$channelRef->ref] ?? [], 0, $limit));
+        $visible = array_values(array_filter(
+            $this->messages[$channelRef->ref] ?? [],
+            static fn (array $message): bool => ! ($message['deleted'] ?? false),
+        ));
+
+        return new MessengerHistoryResult(messages: array_slice($visible, 0, $limit));
+    }
+
+    public function reviewHistory(MessengerChannelRef $channelRef, ?string $cursor = null, int $limit = 50): MessengerHistoryResult
+    {
+        unset($cursor);
+
+        $messages = [];
+        foreach (array_slice($this->messages[$channelRef->ref] ?? [], 0, $limit) as $message) {
+            $messages[] = [
+                'ref' => $message['ref'],
+                'sender_id' => $message['sender_id'],
+                'body' => $message['body'],
+                'deleted' => (bool) ($message['deleted'] ?? false),
+            ];
+        }
+
+        return new MessengerHistoryResult(messages: $messages);
     }
 
     public function erase(string $subjectUserId): ErasurePortResult

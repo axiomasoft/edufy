@@ -1,0 +1,11 @@
+{
+  "status_fresh": true,
+  "decisions_fresh": true,
+  "states_fresh": 33,
+  "receipt_verified": true,
+  "P5.7_read_budget": {
+    "weight_tokens": 79704,
+    "admission_pass": true
+  },
+  "next_exact": "waiting: PLAN_DESIGN_AUDIT_MISSING — исправленный дизайн завершён; execution не допущен"
+}

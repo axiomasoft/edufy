@@ -7,6 +7,7 @@ namespace Files\Infrastructure\Lifecycle;
 use Files\Contracts\AttachmentRetentionFacts;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Platform\Contracts\RetentionHoldLookupFailed;
 use Platform\Contracts\RetentionHoldReader;
 use Throwable;
@@ -15,7 +16,7 @@ final readonly class AttachmentRetentionHoldReader implements AttachmentRetentio
 {
     public function skipReason(string $table, string $rowId): ?string
     {
-        if ($table === 'msg_held_messages') {
+        if ($table === 'msg_held_messages' || ! Str::isUuid($rowId)) {
             return null;
         }
 

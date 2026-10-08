@@ -1,0 +1,8 @@
+{
+  "invariant": 105,
+  "source": "docs/03_Dev/Database_Schema (Edufy).md#105",
+  "scenario_ids": ["SC-MARKET-007"],
+  "historical_status": "implemented without evidence",
+  "historical_boundary": "Payout fields/enum and structural uniqueness existed; executable owner payout/idempotency evidence was absent.",
+  "source_index_sha256": "17aa53f72465be6a070fb419cc9a1b75af24806a2584e4a6482c945c8e739178"
+}

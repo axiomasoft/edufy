@@ -8,6 +8,11 @@ use Messenger\Domain\Models\ChannelMeta;
 
 final readonly class ChannelMetaRetentionPolicy extends AbstractMessengerRetentionPolicy
 {
+    public function settingKey(): string
+    {
+        return 'privacy.msg_metadata_retention_days';
+    }
+
     protected function modelClass(): string
     {
         return ChannelMeta::class;

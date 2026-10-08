@@ -1,0 +1,12 @@
+{
+  "action": "approval-required",
+  "terminal": true,
+  "reason": "B1-B4/D1 require owning repair scopes/source dispositions outside P5.5 declared producer files; D8 forbids a new design gate",
+  "signal_class": "authority",
+  "scope_class": "P5.5 declared producer files; owning source/public contracts",
+  "recovered": false,
+  "evidence_ids": [
+    "assessment.md#B1-B4-D1",
+    "clause-ledger.json"
+  ]
+}

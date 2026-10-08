@@ -15,7 +15,7 @@ final readonly class ContingentFormRevision
 
     public const OKUD = '0609562';
 
-    public const PAYLOAD_SCHEMA_VERSION = 'oo1-483-v1';
+    public const PAYLOAD_SCHEMA_VERSION = 'oo1-483-v2';
 
     public function __construct(
         public string $formRegulationRef,

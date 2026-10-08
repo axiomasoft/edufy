@@ -11,6 +11,6 @@ final class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        return $panel->id('admin')->label('Платформа')->roleClasses([PlatformAdminRole::class]);
+        return $panel->id('admin')->label('Платформа')->permissionEnums([AdminPermission::class])->roleClasses([PlatformAdminRole::class]);
     }
 }

@@ -1,0 +1,17 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:document:v1",
+  "id": "artifacts-P5.5-resume-previous-handoff",
+  "title": "HANDOFF — 2026-09-27 — P5.10 GREEN",
+  "sections": [
+    {
+      "id": "HANDOFF-2026-09-27-P5.10-GREEN",
+      "title": "HANDOFF — 2026-09-27 — P5.10 GREEN",
+      "text": "**Execution policy — D8:** Новый дизайн и design audit не требуются.\nOwner-directed direct execution; design admission/finalize gate не запускались.\nОбязательная приёмка реализации сохранена. См.\n[D8](@plan/decisions/D8.json).\n\n**Current:** Выполнен только P5.10. Работа остановлена на его границе;\nP5.5 не возобновлялся, P6 не запускался. Субагенты не использовались.\n\n**Done:** Marketplace получил публичный owner contract и action для записи уже\nподтверждённой выплаты. Только live platform administrator в явном platform\ncontext может записать payout каноническому author account. Один внешний\nreference с тем же payload возвращает исходный entry; конфликт, non-RUB,\nнеположительная сумма, alias receiver и обычный author отвергаются. Ledger и\naudit атомарны. Sale/refund/payout используют один author+currency advisory\nserialization protocol и сохраняют append-only balance chain. Реальный payment\nprovider не вызывается. [Repair contract and evidence](@plan/knowledge/findings-P5-author-payout.json).\n\n**Validation:** Behavior 5/29; concurrency 3/36; reverse/random 8/65, random\nseed 1790494908; Marketplace+consumers 70/217; Pint/PHPStan по manifest 7 PHP\nfiles. Все обязательные команды exit 0, tests skips 0. Exact IDs, logs и hashes\nсохранены; migration не потребовалась. Ресурс `p5_payout_a` уничтожен,\n`git diff --check` GREEN. [Validation](artifacts/P5.10-validation/validation.json),\n[revision](artifacts/P5.10-validation/revision.json).\n\n**Closure:** Terminal GREEN P5.10 сохранён в journal; state/status projections\nобновлены. Новый design audit, admission или независимый implementation audit\nне заявляются; выполнена single-agent self-review.\n\n**Phase status:** P0–P4 закрыты; P5.1–P5.4/P5.6–P5.10 GREEN. P5.5 run\n`82ef78474363549f0d363c78bcfd48383a55e2eda3f250d743688ac6287aae85`\nостаётся attempt 2 / in-progress с историческим RED coverage. По плану только\nбудущий отдельный запрос может возобновить P5.5; P6 остаётся gated. Это указание\nсостояния, не запуск следующего пункта.\n\n**Limits:** Две реальные выплаты с разными reference не дедуплицируются INV-105.\nP6 должен проверить crash/ack-loss вокруг ledger+audit commit, конкуренцию разных\nreference, deadlock retry и merge/erasure одновременно с receiver resolution.\nОграничения P5.7–P5.9 сохранены; балансы alias/canonical не объединяются.\n\n**Preserved:** Посторонние worktree changes, исторические audits/coverage RED и\nоткрытый P5.5. Commit не создавался. Scope доказательств — repair manifest,\nowning SC-MARKET-007 и plan-local artifacts, а не весь dirty diff репозитория."
+    }
+  ],
+  "applies_to": [],
+  "provenance": {
+    "path": "artifacts/P5.5-resume/previous-handoff.md",
+    "sha256": "0e2fa48dbdea14dc29a10061ba357eaacced3308bf7d2bd0830f42d4eae0f23b"
+  }
+}

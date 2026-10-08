@@ -21,6 +21,9 @@ final readonly class MembershipPermissionLayer implements PermissionLayer
     {
         $authId = $user->getAuthIdentifier();
         $userId = is_scalar($authId) ? (string) $authId : '';
+        if (User::query()->whereKey($userId)->whereNotNull('merged_into_id')->exists()) {
+            return PermissionSet::empty();
+        }
         if ($panelId === 'admin') {
             return $this->tenant->isPlatform() && $this->memberships->schoolIds($userId) === [] && $user instanceof User && $user->is_platform_admin
                 ? PermissionSet::fromKeys($this->permissionKeys(new PlatformAdminRole)) : PermissionSet::empty();

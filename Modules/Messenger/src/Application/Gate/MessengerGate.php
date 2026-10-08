@@ -226,9 +226,19 @@ final readonly class MessengerGate
         $this->driver->delete(channelRef: $channelRef, messageRef: $messageRef, scope: $scope);
     }
 
+    public function hide(MessengerChannelRef $channelRef, MessengerMessageRef $messageRef, string $moderatorUserId): void
+    {
+        $this->driver->hide(channelRef: $channelRef, messageRef: $messageRef, moderatorUserId: $moderatorUserId);
+    }
+
     public function history(MessengerChannelRef $channelRef, ?string $cursor = null, int $limit = 50): MessengerHistoryResult
     {
         return $this->driver->history(channelRef: $channelRef, cursor: $cursor, limit: $limit);
+    }
+
+    public function reviewHistory(MessengerChannelRef $channelRef, ?string $cursor = null, int $limit = 50): MessengerHistoryResult
+    {
+        return $this->driver->reviewHistory(channelRef: $channelRef, cursor: $cursor, limit: $limit);
     }
 
     private function assertAllowed(GateConnectionContext $context): void

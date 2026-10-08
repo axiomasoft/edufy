@@ -1,0 +1,392 @@
+{
+    "module": "Journal",
+    "include_consumers": true,
+    "paths": [
+        {
+            "path": "Modules/Clubs/tests/Invariants/Inv01HumanMarkedTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Journal"
+            ]
+        },
+        {
+            "path": "Modules/Clubs/tests/Invariants/Inv07TenancyClubsTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Journal"
+            ]
+        },
+        {
+            "path": "Modules/Clubs/tests/Invariants/Inv09CloseOpenTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Journal"
+            ]
+        },
+        {
+            "path": "Modules/Clubs/tests/Invariants/Inv85MembershipCloseOpenTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Journal"
+            ]
+        },
+        {
+            "path": "Modules/Clubs/tests/Invariants/Inv86ParentGateTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Journal"
+            ]
+        },
+        {
+            "path": "Modules/Clubs/tests/Invariants/Inv87LeadershipFromVettedMembershipTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Journal"
+            ]
+        },
+        {
+            "path": "Modules/Clubs/tests/Invariants/Inv88IdempotentMaterializationTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Journal"
+            ]
+        },
+        {
+            "path": "Modules/Clubs/tests/Invariants/Inv89SocialPerimeterTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Journal"
+            ]
+        },
+        {
+            "path": "Modules/Clubs/tests/Invariants/Inv90NamingAndMappingTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Arch/ClubJournalContractsTest.php",
+            "reasons": [
+                "cross-cutting architecture ownership: Journal contract"
+            ]
+        },
+        {
+            "path": "tests/Arch/ClubMembershipContractsTest.php",
+            "reasons": [
+                "cross-cutting architecture ownership: membership contract"
+            ]
+        },
+        {
+            "path": "tests/Arch/ClubVettingContractsTest.php",
+            "reasons": [
+                "cross-cutting architecture ownership: vetting contract"
+            ]
+        },
+        {
+            "path": "tests/Feature/Analytics/ParentDigestTest.php",
+            "reasons": [
+                "registry reverse depends_on: Analytics -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Analytics/SchoolAnalyticsIncrementalTest.php",
+            "reasons": [
+                "registry reverse depends_on: Analytics -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Analytics/SourceContractsTest.php",
+            "reasons": [
+                "registry reverse depends_on: Analytics -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Attendance/ClubAttendancePolicyTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Invariants/ClubDetectorsTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Invariants/JournalPerimeterContractTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Invariants/LeadershipResolverContractTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Invariants/MembershipWritePathContractTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Invariants/ModerationPerimeterContractTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Materialization/CalendarFilterTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Materialization/MaterializeClubSessionsJobTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Materialization/SessionUpsertTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Membership/ClubMembershipProcessTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Membership/TransferClosureConsumerTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Overlap/LessonOverlapCheckTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Schedule/TemporalScheduleTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Schema/ClubsSchemaTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Schema/ClubsTenancyIsolationTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Sessions/CreateAdHocSessionTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Sessions/HoldCancelSessionTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Vetting/ClubVettingProcessTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/Attendance/AttendanceTest.php",
+            "reasons": [
+                "module owner: Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/Attestation/AttestationTest.php",
+            "reasons": [
+                "module owner: Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/Homework/HomeworkWorkflowTest.php",
+            "reasons": [
+                "module owner: Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/Homework/SubmissionBoundaryTest.php",
+            "reasons": [
+                "module owner: Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/Invariants/JournalDetectorsTest.php",
+            "reasons": [
+                "module owner: Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/Invariants/WriteFacadeContractTest.php",
+            "reasons": [
+                "module owner: Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/Marks/JournalWorkflowTest.php",
+            "reasons": [
+                "module owner: Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/Read/StudentLessonReaderTest.php",
+            "reasons": [
+                "module owner: Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/Schema/JournalSchemaTest.php",
+            "reasons": [
+                "module owner: Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/Schema/MarkCorrectionConstraintsTest.php",
+            "reasons": [
+                "module owner: Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/TermMark/ActiveTeachingsQueryTest.php",
+            "reasons": [
+                "module owner: Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/TermMark/FinalMarkBoundaryTest.php",
+            "reasons": [
+                "module owner: Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/TermMark/FinalizeTermTest.php",
+            "reasons": [
+                "module owner: Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/TransferLearningFactsTest.php",
+            "reasons": [
+                "module owner: Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Notifications/ClubVettingRoutingTest.php",
+            "reasons": [
+                "registry reverse depends_on: Notifications -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Notifications/Digest/DigestWindowTest.php",
+            "reasons": [
+                "registry reverse depends_on: Notifications -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Notifications/DurableDeliveryTest.php",
+            "reasons": [
+                "registry reverse depends_on: Notifications -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Notifications/GovernmentVettingRoutingTest.php",
+            "reasons": [
+                "registry reverse depends_on: Notifications -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Notifications/Invariants/Inv54CrisisFloorTest.php",
+            "reasons": [
+                "registry reverse depends_on: Notifications -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Notifications/NotificationsTest.php",
+            "reasons": [
+                "registry reverse depends_on: Notifications -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Notifications/Routing/EventRoutingRegistryTest.php",
+            "reasons": [
+                "registry reverse depends_on: Notifications -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Notifications/Routing/TransferConsumerContractTest.php",
+            "reasons": [
+                "registry reverse depends_on: Notifications -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Unit/Journal/Calculation/TermMarkCalculatorTest.php",
+            "reasons": [
+                "module owner: Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Schedule/TemporalScheduleMigrationTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Vetting/ClubVettingConcurrencyTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/FinalizedStatementTest.php",
+            "reasons": [
+                "module owner: Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Journal/Homework/HomeworkAiCheckConcurrencyTest.php",
+            "reasons": [
+                "module owner: Journal"
+            ]
+        },
+        {
+            "path": "tests/Feature/Notifications/DigestConcurrencyTest.php",
+            "reasons": [
+                "registry reverse depends_on: Notifications -> Journal"
+            ]
+        }
+    ],
+    "consumers": [
+        {
+            "name": "Clubs",
+            "reason": "registry reverse depends_on: Clubs -> Journal"
+        },
+        {
+            "name": "Analytics",
+            "reason": "registry reverse depends_on: Analytics -> Journal"
+        },
+        {
+            "name": "Notifications",
+            "reason": "registry reverse depends_on: Notifications -> Journal"
+        }
+    ],
+    "limitations": [
+        "Selection covers registry reverse depends_on plus explicit event/contract consumers; unknown dynamic relationships require `make test`."
+    ],
+    "status": "ready",
+    "empty_reason": null,
+    "p5_gap": null
+}

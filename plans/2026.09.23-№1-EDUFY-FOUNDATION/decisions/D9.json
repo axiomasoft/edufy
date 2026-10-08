@@ -1,0 +1,40 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D9",
+  "title": "Доделать P5.5 рациональными owning repairs",
+  "date": "2026-09-27",
+  "status": "accepted",
+  "decision": "Исполнитель трактует поручение как разрешение на необходимые ограниченные\nремонты обнаруженных разрывов в owning modules, их contracts, migrations,\nfixtures и assertions, сохраняя исходные INV/AC. Отдельные новые фазы ремонта\nи новый design gate не вводятся. Уже разрешённый D8 остаётся в силе.\nПредпочитать существующие носители и тесты, не строить общие новые подсистемы.\n\nB1: Government считает canon counters из Journal/Contingent и исключает\nsection-2 payload; необходимые кадровые поля остаются у Contingent.\nB2: экспорт требует явных actor/ministry и проверяет authority перед durable\nread audit. B3: срок читается из Journal и попадает в реальную parent delivery.\nB4: admission использует canon indexed ai_tasks и awaiting-only TTL.\nD1: раздельные сроки content/host metadata без вывода о статусе ОРИ;\nOQ-1 не получает выдуманный юридический ответ.\n\nSame P5.5 attempt 2/run сохраняется. Исторические artifacts и unrelated dirty\nwork не переписываются. Полный GREEN не выводится из количества тестов;\nкаждый фактический пробел остаётся явным до проверки/исправления.\nP6 не запускается этим поручением.",
+  "rationale": "Основание: после сообщения о B1–B4/D1 владелец поручил «доделывай 5.5»,\nзатем уточнил «делай рационально не уходи в дебри».",
+  "applies_to": [
+    "P5.5"
+  ],
+  "supersedes": [],
+  "actor": {
+    "provider": "legacy",
+    "model": "Design finish 2026-09-26: Codex / gpt-6-astra/high; owner-authorized repair 2026-09-27: gpt-6-sol/xhigh",
+    "effort": "xhigh"
+  },
+  "sections": [
+    {
+      "id": "Preamble",
+      "title": "Preamble",
+      "text": "---\nid: D9\ndate: 2026-09-27\nstatus: accepted\nitem: P5.5\nitems: [P5.5]\nsupersedes: []\nsuperseded_by: null\n---"
+    },
+    {
+      "id": "D9-P5.5-owning-repairs",
+      "title": "D9 — Доделать P5.5 рациональными owning repairs",
+      "text": ""
+    },
+    {
+      "id": "section",
+      "title": "Почему",
+      "text": "Основание: после сообщения о B1–B4/D1 владелец поручил «доделывай 5.5»,\nзатем уточнил «делай рационально не уходи в дебри»."
+    },
+    {
+      "id": "section-2",
+      "title": "Решение",
+      "text": "Исполнитель трактует поручение как разрешение на необходимые ограниченные\nремонты обнаруженных разрывов в owning modules, их contracts, migrations,\nfixtures и assertions, сохраняя исходные INV/AC. Отдельные новые фазы ремонта\nи новый design gate не вводятся. Уже разрешённый D8 остаётся в силе.\nПредпочитать существующие носители и тесты, не строить общие новые подсистемы.\n\nB1: Government считает canon counters из Journal/Contingent и исключает\nsection-2 payload; необходимые кадровые поля остаются у Contingent.\nB2: экспорт требует явных actor/ministry и проверяет authority перед durable\nread audit. B3: срок читается из Journal и попадает в реальную parent delivery.\nB4: admission использует canon indexed ai_tasks и awaiting-only TTL.\nD1: раздельные сроки content/host metadata без вывода о статусе ОРИ;\nOQ-1 не получает выдуманный юридический ответ.\n\nSame P5.5 attempt 2/run сохраняется. Исторические artifacts и unrelated dirty\nwork не переписываются. Полный GREEN не выводится из количества тестов;\nкаждый фактический пробел остаётся явным до проверки/исправления.\nP6 не запускается этим поручением."
+    }
+  ]
+}

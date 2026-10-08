@@ -1,0 +1,46 @@
+{
+  "adapter_attestation": null,
+  "commit_sha": "857e98cd87aeae9934c95fb06c704a38102b34db",
+  "continuity": {
+    "evidence": [
+      "P5.5 RED: out-of-scope source/public contracts and unresolved acceptance links"
+    ],
+    "outcome": "waiting-owner",
+    "reason": "owner-wait",
+    "runnable": false,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "digests": {
+    "closure": null,
+    "handoff": "sha256:53e2e934914890443f3bc4125ab4c2efa62df4017419a366d15490765e47813a",
+    "plan": "sha256:14bbf3a8413c330312e76136a676a2e2c166867f7620a15b0d40d1ec89b2c7c4",
+    "state": null
+  },
+  "journal": null,
+  "next_exact": "owner: определить scope ремонтов B1–B4, disposition D1 и закрытия оставшихся acceptance gaps P5.5; P6 остаётся закрыт.",
+  "plan_id": "2026.09.23-№1-EDUFY-FOUNDATION",
+  "rationale": {
+    "open_risks": "Полные compound clauses остаются непроверенными в 208 строках;",
+    "remaining": "B1 Government report counters/perimeter; B2 dashboard/export"
+  },
+  "recommendation": "**Next:** owner: определить scope ремонтов B1–B4, disposition D1 и закрытия оставшихся acceptance gaps P5.5; P6 остаётся закрыт.\n\n| Поле | Значение |\n|:--|:--|\n| Context | waiting-owner |\n\n```session-continuity-decision/v1\n{\"schema_version\":\"session-continuity-decision/v1\",\"outcome\":\"waiting-owner\",\"reason\":\"owner-wait\",\"evidence\":[\"P5.5 RED: out-of-scope source/public contracts and unresolved acceptance links\"],\"runnable\":false}\n```",
+  "route": {
+    "batch": null,
+    "command": null,
+    "context": "waiting-owner",
+    "continuity": {
+      "evidence": [
+        "P5.5 RED: out-of-scope source/public contracts and unresolved acceptance links"
+      ],
+      "outcome": "waiting-owner",
+      "reason": "owner-wait",
+      "runnable": false,
+      "schema_version": "session-continuity-decision/v1"
+    },
+    "model": null,
+    "thinking": null
+  },
+  "schema_version": "handoff-recommendation-receipt/v1",
+  "status": "handoff-persisted",
+  "subject": "P5.5"
+}

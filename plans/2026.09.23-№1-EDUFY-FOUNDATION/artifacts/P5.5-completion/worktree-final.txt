@@ -1,0 +1,520 @@
+ M Modules/AiCore/src/Application/Profile/ReadKnowledgeAggregate.php
+ M Modules/AiCore/src/Application/Reconciliation/ReconcileCreditBijection.php
+ M Modules/AiCore/src/Application/Run/AiTaskRunWriter.php
+ M Modules/AiCore/src/Application/Run/StartAgentRun.php
+ M Modules/AiCore/src/Domain/Models/AiLessonSummary.php
+ M Modules/AiCore/src/Domain/Models/AiRecommendation.php
+ M Modules/AiCore/src/Domain/Models/KnowledgeMapEntry.php
+ M Modules/AiCore/src/Infrastructure/Billing/EloquentAiTaskCreditScan.php
+ M Modules/AiCore/src/Infrastructure/Billing/EloquentSlotReservationRepository.php
+ M Modules/AiCore/src/Infrastructure/Erasure/AiErasureHandler.php
+ M Modules/AiCore/src/Infrastructure/Lifecycle/ConsentRevocationHandler.php
+ M Modules/AiCore/src/Infrastructure/Persistence/KnowledgeMapStoreRepository.php
+ M Modules/Billing/src/Application/Gate/ComputeAvailableCredits.php
+ M Modules/Contingent/database/factories/EnrollmentOrderFactory.php
+ M Modules/Contingent/resources/events-registry.json
+ M Modules/Contingent/src/Application/ClassTransfer/ClassTransferProcessHandler.php
+ M Modules/Contingent/src/Application/EducationForm/EducationFormProcessHandler.php
+ M Modules/Contingent/src/Application/Enrollment/ActivateEnrollment.php
+ M Modules/Contingent/src/Application/Enrollment/EnrollmentWriter.php
+ M Modules/Contingent/src/Application/Expulsion/ExpulsionProcessHandler.php
+ M Modules/Contingent/src/Application/Leave/LeaveProcessHandler.php
+ M Modules/Contingent/src/Application/Promotion/PromotionProcessHandler.php
+ M Modules/Contingent/src/Application/Transfer/TransferProcessHandler.php
+ M Modules/Contingent/src/ContingentServiceProvider.php
+ M Modules/Contingent/src/Contracts/ClassTransferProcess.php
+ M Modules/Contingent/src/Contracts/EnrollmentService.php
+ M Modules/Contingent/src/Contracts/StudentAcademicRecordReader.php
+ M Modules/Contingent/src/Domain/Fsm/ClassTransferMachine.php
+ M Modules/Contingent/src/Domain/Fsm/Guards/CanActivateEnrollment.php
+ M Modules/Contingent/src/Domain/Models/SchoolEnrollment.php
+ M Modules/Contingent/src/Domain/Models/SchoolStaff.php
+ M Modules/Contingent/src/Domain/Models/StudentEnrollment.php
+ M Modules/Contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php
+ M Modules/Contingent/tests/Feature/Enrollment/ActivateEnrollmentTest.php
+ M Modules/Contingent/tests/Feature/Enrollment/ConcurrentEnrollmentTest.php
+ M Modules/Contingent/tests/Feature/Enrollment/bootstrap.php
+ M Modules/Files/src/Application/ArchiveAttachments.php
+ M Modules/Files/src/Application/Hold.php
+ M Modules/Files/src/Application/ReleaseHold.php
+ M Modules/Files/src/Contracts/ArchiveAttachments.php
+ M Modules/Files/src/Infrastructure/Lifecycle/AttachmentRetentionHoldReader.php
+ M Modules/Government/database/factories/GovSchoolContingentSnapshotFactory.php
+ M Modules/Government/database/factories/MinistryStaffFactory.php
+ M Modules/Government/resources/events-registry.json
+ M Modules/Government/src/Application/Ministry/MinistrySchoolDashboardReader.php
+ M Modules/Government/src/Authorization/MinistryContextualRoleGrantSource.php
+ D Modules/Government/src/Domain/Ministry/Actions/GrantMinistryMembership.php
+ M Modules/Government/src/Domain/Ministry/Actions/RevokeMinistryMembership.php
+ M Modules/Government/src/Domain/Ministry/Jobs/ExpireMinistryMembershipsJob.php
+ D Modules/Government/src/Domain/Ministry/Services/MinistryStaffService.php
+ M Modules/Government/src/Domain/Models/GovSchoolContingentSnapshot.php
+ M Modules/Government/src/Domain/Models/MinistryStaff.php
+ M Modules/Government/src/Domain/Reporting/ContingentFormRevision.php
+ M Modules/Government/src/Domain/Reporting/Schema/contingent_payload.schema.json
+ M Modules/Government/src/Domain/Reporting/Services/ContingentSnapshotBuilder.php
+ M Modules/Government/src/Domain/Reporting/Services/ContingentSnapshotExporter.php
+ M Modules/Government/src/Domain/Showcase/GovContingentColumnAllowlist.php
+ M Modules/Government/src/GovernmentServiceProvider.php
+ M Modules/Identity/src/Application/Authorization/ExplicitSchoolContextResolver.php
+ M Modules/Identity/src/Application/Consents/AppendOnlyConsentService.php
+ M Modules/Identity/src/Domain/Models/User.php
+ M Modules/Identity/src/IdentityServiceProvider.php
+ M Modules/Identity/src/Infrastructure/AccountEloquentReader.php
+ M Modules/Identity/src/Infrastructure/Authorization/AdminPanelProvider.php
+ M Modules/Identity/src/Infrastructure/Authorization/MembershipPermissionLayer.php
+ M Modules/Identity/src/Infrastructure/Authorization/MembershipRoleSource.php
+ M Modules/Identity/src/Infrastructure/Authorization/PlatformAdminRole.php
+ M Modules/Identity/src/Infrastructure/StudentAgeReader.php
+ M Modules/Journal/CONTEXT.md
+ M Modules/Journal/src/Application/Finalization/FinalizeTerm.php
+ M Modules/Journal/src/Domain/Queries/MarkQueryBuilder.php
+ M Modules/Journal/src/Infrastructure/Contingent/JournalStudentAcademicRecordReader.php
+ M Modules/Journal/src/Infrastructure/ParentDigestEloquentReader.php
+ M Modules/Journal/src/JournalServiceProvider.php
+ M Modules/Marketplace/src/Domain/Market/Actions/ConfirmPurchasePayment.php
+ M Modules/Marketplace/src/Domain/Market/Services/AuthorLedger.php
+ M Modules/Marketplace/src/Domain/Market/Services/CommissionResolver.php
+ M Modules/Marketplace/src/MarketplaceServiceProvider.php
+ M Modules/Messenger/src/Infrastructure/Lifecycle/BridgeEventRetentionPolicy.php
+ M Modules/Messenger/src/Infrastructure/Lifecycle/ChannelMetaRetentionPolicy.php
+ M Modules/Moderation/resources/events-registry.json
+ M Modules/Moderation/src/Application/Prescreen/VerdictMapper.php
+ M Modules/Moderation/src/Application/Processes/SanctionsProcessHandler.php
+ M Modules/Moderation/src/Domain/Models/HeldContent.php
+ M Modules/Moderation/src/Infrastructure/Lifecycle/ModerationRetentionHoldReader.php
+ M Modules/Notifications/resources/event-routing.php
+ M Modules/Notifications/src/Application/Digest/DigestJob.php
+ M Modules/Notifications/src/Application/Notify.php
+ M Modules/Notifications/src/Application/ResolvePreferences.php
+ M Modules/Notifications/src/Application/Routing/ResolveRecipients.php
+ M Modules/Notifications/src/Contracts/NotificationBus.php
+ M Modules/Notifications/src/Contracts/PreferenceResolver.php
+ M Modules/Notifications/src/Domain/Detectors/CrisisFloorBreachDetector.php
+ M Modules/Notifications/src/Domain/Models/Notification.php
+ M Modules/Notifications/src/Domain/Models/NotificationDeliveryIntent.php
+ M Modules/Notifications/src/Domain/Models/NotificationPreference.php
+ M Modules/Notifications/src/Infrastructure/Listeners/RouteDomainEventListener.php
+ M Modules/Notifications/src/Infrastructure/Policy/ChannelAllowlist.php
+ M Modules/Notifications/src/NotificationsServiceProvider.php
+ M Modules/Platform/CONTEXT.md
+ M Modules/Platform/database/seeders/SetScopeLevelsSeeder.php
+ M Modules/Platform/src/Application/Registry/ModuleRegistryReader.php
+ M Modules/Platform/src/Domain/Models/DomainEventOutbox.php
+ M Modules/Platform/src/Infrastructure/Lifecycle/TombstoneRetentionRunner.php
+ M Modules/Platform/src/Infrastructure/StateMachine/NamedStateMachine.php
+ M Modules/Platform/src/PlatformServiceProvider.php
+ M Modules/SchoolOrg/database/seeders/SchoolOrgScopeLevelsSeeder.php
+ M Modules/SchoolOrg/src/SchoolOrgServiceProvider.php
+ M Modules/Social/src/Application/Posts/PostMetaService.php
+ M Modules/Social/src/Application/Posts/PromotePost.php
+ M Modules/Social/src/Application/Posts/PublishPost.php
+ M Modules/Social/src/Contracts/SocialPort.php
+ M Modules/Social/src/Infrastructure/Detectors/PromotedWithoutPendingDetector.php
+ M Modules/Social/src/Infrastructure/Drivers/FakeSocialDriver.php
+ M Modules/Social/src/Infrastructure/Drivers/SocialDriverManager.php
+ M Modules/Social/src/Infrastructure/Erasure/SocialErasureHandler.php
+ M Modules/Social/src/SocialServiceProvider.php
+ M bootstrap/app.php
+ M composer.json
+ M config/filesystems.php
+ M config/settings.php
+ M database/seeders/DatabaseSeeder.php
+ M deptrac.yaml
+ M docker/Makefile
+ M docs/03_Dev/Test_Strategy.md
+ M docs/03_Dev/design/03_GLOSSARY.md
+ M docs/03_Dev/design/04_ACCESS_MODEL.md
+ M docs/03_Dev/design/19_MODULE_MAP.md
+ M docs/03_Dev/design/domains/DP-10_ministry-contour.md
+ M docs/03_Dev/design/domains/DP-12_transitions-data.md
+ M docs/03_Dev/design/processes/99_PROCESS_COVERAGE.md
+ M docs/03_Dev/design/processes/FSM-02_school-transfer.md
+ M docs/03_Dev/design/processes/SCENARIO_CATALOG.md
+ M phpstan.neon
+ M phpunit.xml
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/.plan-cache/audit-receipt.json"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/.plan-cache/design-receipt.json"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/brief/brief.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/bundles/P4.3.json"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/decisions/_archive.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/decisions/_current.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/decisions/_index.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/foundation.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/handoff.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/implementation-map.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/index.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/journal.jsonl"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/open-questions.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P4/P4.3.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P4/P4.3.state.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P4/P4.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P5/P5.1.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P5/P5.1.state.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P5/P5.2.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P5/P5.2.state.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P5/P5.3.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P5/P5.3.state.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P5/P5.4.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P5/P5.4.state.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P5/P5.5.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P5/P5.5.state.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P5/P5.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P6/P6.1.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P6/P6.1.state.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P6/P6.2.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P6/P6.2.state.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P6/P6.3.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P6/P6.3.state.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P6/P6.4.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P6/P6.4.state.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P6/P6.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P7/P7.1.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P7/P7.1.state.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P7/P7.2.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P7/P7.2.state.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P7/P7.3.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P7/P7.3.state.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/plan.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/roadmap.md"
+ M "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/status.md"
+ M plans/ACTIVE.md
+ M scripts/run-test-artisan.php
+ M scripts/test-artisan.php
+ M tests/Arch/AppIsBootstrapOnlyTest.php
+ M tests/Arch/ClubVettingContractsTest.php
+ M tests/Arch/ExecutionDiscoveryContractTest.php
+ M tests/Arch/IdentityParentConsentOwnershipTest.php
+ M tests/Arch/ModuleRegistryConsistencyTest.php
+ M tests/Feature/AiCore/Invariants/Inv46_48_CreditGateContractTest.php
+ M tests/Feature/AiCore/Lifecycle/AgentRunnerLifecycleTest.php
+ M tests/Feature/AiCore/Lifecycle/AiTaskFsmTest.php
+ M tests/Feature/AiCore/PersonalData/AiPersonalDataLifecycleTest.php
+ M tests/Feature/AiCore/Reconciliation/CreditBijectionTest.php
+ M tests/Feature/AiCore/Schema/AiCoreSchemaTest.php
+ M tests/Feature/Billing/Gate/CreditGateTest.php
+ M tests/Feature/Billing/Gate/support.php
+ M tests/Feature/Billing/Invariants/Inv06_46_SingleConsumePerRunTest.php
+ M tests/Feature/Billing/Invariants/Inv48_BalanceGateTest.php
+ M tests/Feature/Billing/Invariants/Inv78_PayingContextTest.php
+ M tests/Feature/Billing/Ledger/Fixtures/ledger-consume-worker.php
+ M tests/Feature/Billing/Ledger/LedgerConcurrencyTest.php
+ M tests/Feature/Billing/Ledger/LedgerConsumeAtomicityTest.php
+ M tests/Feature/Billing/Schema/BillingSchemaTest.php
+ M tests/Feature/Billing/Webhooks/Fixtures/webhook-process-worker.php
+ M tests/Feature/Billing/Webhooks/WebhookConcurrencyTest.php
+ M tests/Feature/Clubs/Invariants/ClubDetectorsTest.php
+ M tests/Feature/Clubs/Membership/concurrency.php
+ M tests/Feature/Clubs/Vetting/Fixtures/club-vetting-worker.php
+ M tests/Feature/ContentStudio/ProductionManifestTest.php
+ M tests/Feature/Contingent/Documents/StudentDocumentsTest.php
+ M tests/Feature/Contingent/Foundation/ContingentFoundationTest.php
+ M tests/Feature/Contingent/Relocation/RelocationTransferTest.php
+ M tests/Feature/Contingent/TenantIsolationTest.php
+ M tests/Feature/Contingent/Transfer/TransferMatrixTest.php
+ M tests/Feature/Contingent/Transfer/TransferProcessTest.php
+ M tests/Feature/Contingent/Transfer/concurrency.php
+ M tests/Feature/Contingent/Transitions/ClassTransferTransitionTest.php
+ M tests/Feature/Contingent/Transitions/EducationFormTransitionTest.php
+ M tests/Feature/Contingent/Transitions/ExpulsionTransitionTest.php
+ M tests/Feature/Contingent/Transitions/LeaveFormRegressionTest.php
+ M tests/Feature/Contingent/Transitions/LeaveTransitionTest.php
+ M tests/Feature/Contingent/Transitions/PromotionRegressionTest.php
+ M tests/Feature/Contingent/Transitions/PromotionTransitionTest.php
+ M tests/Feature/Contingent/Vetting/VettingProcessTest.php
+ M tests/Feature/Files/AcademicArchiveLifecycleTest.php
+ M tests/Feature/Government/ContingentSnapshotTest.php
+ M tests/Feature/Government/GovernmentSchemaTest.php
+ M tests/Feature/Government/MinistryAccessTest.php
+ M tests/Feature/Identity/ParentConsentOwnershipTest.php
+ M tests/Feature/Invariants/Communications/Inv36_PromotionStagingTest.php
+ M tests/Feature/Journal/Attendance/concurrency.php
+ M tests/Feature/Journal/Attestation/AttestationTest.php
+ M tests/Feature/Journal/Homework/Fixtures/homework-ai-check-worker.php
+ M tests/Feature/Journal/Homework/HomeworkAiCheckConcurrencyTest.php
+ M tests/Feature/Journal/Marks/JournalFixture.php
+ M tests/Feature/Journal/Marks/JournalWorkflowTest.php
+ M tests/Feature/Journal/Marks/concurrency.php
+ M tests/Feature/Journal/Schema/JournalSchemaTest.php
+ M tests/Feature/Journal/TermMark/concurrency.php
+ M tests/Feature/Marketplace/AuthorLedgerTest.php
+ M tests/Feature/Marketplace/PurchaseGuardTest.php
+ M tests/Feature/Messenger/MessengerGateTest.php
+ M tests/Feature/Moderation/PrescreenMappingTest.php
+ M tests/Feature/Notifications/ClubVettingRoutingTest.php
+ M tests/Feature/Notifications/Digest/DigestWindowTest.php
+ M tests/Feature/Notifications/DurableDeliveryTest.php
+ M tests/Feature/Notifications/Fixtures/digest-worker.php
+ M tests/Feature/Notifications/Fixtures/migration-history.php
+ M tests/Feature/Notifications/Invariants/Inv54CrisisFloorTest.php
+ M tests/Feature/Notifications/NotificationsTest.php
+ M tests/Feature/Notifications/Routing/EventRoutingRegistryTest.php
+ M tests/Feature/Notifications/Routing/TransferConsumerContractTest.php
+ M tests/Feature/Platform/Fixtures/settings-worker.php
+ M tests/Feature/Platform/Retention/Fixtures/retention-worker.php
+ M tests/Feature/Platform/Retention/RetentionTest.php
+ M tests/Feature/Platform/SettingsMigrationTest.php
+ M tests/Feature/Platform/SettingsSeedTest.php
+ M tests/Feature/SchoolOrg/ClassGroupMembershipConcurrencyTest.php
+ M tests/Feature/SchoolOrg/Fixtures/class-group-membership-worker.php
+ M tests/Feature/SchoolOrg/Models/SchoolOrgSchemaTest.php
+ M tests/Feature/Social/PostMetaGatesTest.php
+ M tests/Feature/Timetable/Invariants/concurrency.php
+ M tests/Feature/Timetable/Materialization/concurrency.php
+ M tests/Feature/Timetable/TimetableWriterTest.php
+ M tests/Feature/Timetable/TimetableWriterTestAdapter.php
+ M tests/Integration/Contingent/TransferBoundaryTest.php
+ M tests/Support/EnrollmentWorker.php
+ M tests/Support/ModuleTestSelection.php
+ M tests/TestCase.php
+ M tests/bootstrap.php
+?? Modules/AiCore/CONTEXT.md
+?? Modules/AiCore/database/migrations/2026_09_27_090005_create_ai_privacy_review_resolutions.php
+?? Modules/AiCore/database/migrations/2026_09_27_090010_add_personal_artifact_review_state.php
+?? Modules/AiCore/database/migrations/2026_09_27_160010_remove_reverse_credit_entry_from_ai_tasks.php
+?? Modules/AiCore/src/Application/Profile/ConsentExclusionReview.php
+?? Modules/AiCore/src/Domain/Models/PrivacyReviewResolution.php
+?? Modules/AiCore/src/Infrastructure/Lifecycle/GuardsPersonalArtifactWrites.php
+?? Modules/AiCore/src/Infrastructure/Notifications/
+?? Modules/Analytics/CONTEXT.md
+?? Modules/Billing/CONTEXT.md
+?? Modules/Billing/src/Infrastructure/Notifications/
+?? Modules/Clubs/CONTEXT.md
+?? Modules/Clubs/src/Infrastructure/Notifications/
+?? Modules/ContentStudio/CONTEXT.md
+?? Modules/Contingent/CONTEXT.md
+?? Modules/Contingent/database/migrations/2026_09_27_100010_add_class_enrollment_orders.php
+?? Modules/Contingent/database/migrations/2026_09_27_150000_add_staff_reporting_attributes.php
+?? Modules/Contingent/src/Application/Documents/RequireEnrollmentOrder.php
+?? Modules/Contingent/src/Contracts/StudentEducationLifecycle.php
+?? Modules/Contingent/src/Infrastructure/Notifications/
+?? Modules/Contingent/src/Infrastructure/StudentEducationLifecycleReader.php
+?? Modules/Files/CONTEXT.md
+?? Modules/Government/CONTEXT.md
+?? Modules/Government/database/factories/MinistryStaffVerificationFactory.php
+?? Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php
+?? Modules/Government/database/migrations/2026_09_27_150010_add_contingent_report_counters.php
+?? Modules/Government/database/seeders/
+?? Modules/Government/src/Application/Vetting/
+?? Modules/Government/src/Contracts/MinistryVettingProcess.php
+?? Modules/Government/src/Domain/Events/
+?? Modules/Government/src/Domain/Fsm/
+?? Modules/Government/src/Domain/Models/MinistryStaffVerification.php
+?? Modules/Government/src/Infrastructure/EloquentTerritoryReader.php
+?? Modules/Government/src/Infrastructure/Files/
+?? Modules/Government/src/Infrastructure/Notifications/
+?? Modules/Government/src/Infrastructure/Vetting/
+?? Modules/Identity/CONTEXT.md
+?? Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php
+?? Modules/Identity/src/Application/Bootstrap/
+?? Modules/Identity/src/Application/Consents/ConsentHistoryReader.php
+?? Modules/Identity/src/Application/Consents/PrivacyReviewAuthorizer.php
+?? Modules/Identity/src/Application/Users/MergeDuplicateAccounts.php
+?? Modules/Identity/src/Contracts/BootstrapAdmin.php
+?? Modules/Identity/src/Contracts/CanonicalAccountResolver.php
+?? Modules/Identity/src/Contracts/ConsentHistory.php
+?? Modules/Identity/src/Contracts/PlatformAdministratorDirectory.php
+?? Modules/Identity/src/Contracts/PrivacyReviewAuthority.php
+?? Modules/Identity/src/Contracts/SchoolCreationAuthorizer.php
+?? Modules/Identity/src/Infrastructure/Authorization/AdminPermission.php
+?? Modules/Identity/src/Infrastructure/CanonicalAccountReader.php
+?? Modules/Journal/database/migrations/2026_09_27_100000_create_finalized_statements.php
+?? Modules/Journal/src/Application/Attestation/
+?? Modules/Journal/src/Application/Finalization/StatementArchive.php
+?? Modules/Journal/src/Application/Finalization/StatementAttachmentPolicy.php
+?? Modules/Journal/src/Contracts/SchoolAttestationCountsReader.php
+?? Modules/Journal/src/Domain/Models/FinalizedStatement.php
+?? Modules/Journal/src/Domain/Models/FinalizedStatementEntry.php
+?? Modules/Journal/src/Infrastructure/Government/
+?? Modules/Journal/src/Infrastructure/Lifecycle/
+?? Modules/Journal/src/Infrastructure/Notifications/
+?? Modules/Library/CONTEXT.md
+?? Modules/Marketplace/CONTEXT.md
+?? Modules/Marketplace/src/Contracts/RecordAuthorPayout.php
+?? Modules/Marketplace/src/Domain/Market/Actions/RecordAuthorPayout.php
+?? Modules/Marketplace/src/Infrastructure/Notifications/
+?? Modules/Messenger/CONTEXT.md
+?? Modules/Messenger/src/Infrastructure/Notifications/
+?? Modules/Moderation/CONTEXT.md
+?? Modules/Moderation/src/Application/Queue/PendingSnapshotReadDetector.php
+?? Modules/Moderation/src/Application/Queue/ReadPendingSnapshot.php
+?? Modules/Moderation/src/Infrastructure/Notifications/
+?? Modules/Notifications/CONTEXT.md
+?? Modules/Notifications/database/migrations/2026_09_27_160020_create_ntf_categories_table.php
+?? Modules/Notifications/src/Application/Categories/
+?? Modules/Notifications/src/Contracts/CategoryDefinition.php
+?? Modules/Notifications/src/Contracts/CategoryKey.php
+?? Modules/Notifications/src/Contracts/CategoryRegistrar.php
+?? Modules/Notifications/src/Contracts/CategoryRegistry.php
+?? Modules/Notifications/src/Contracts/NotificationProducer.php
+?? Modules/Notifications/src/Domain/Models/NotificationCategoryRecord.php
+?? Modules/Notifications/src/Infrastructure/Casts/
+?? Modules/Platform/src/Contracts/AuditReadFeed.php
+?? Modules/Platform/src/Contracts/ErasureReviewSource.php
+?? Modules/Platform/src/Contracts/ModuleCatalog.php
+?? Modules/Platform/src/Infrastructure/Audit/AuditReadRepository.php
+?? Modules/Platform/src/Infrastructure/Erasure/ErasureReviewReader.php
+?? Modules/Platform/src/Infrastructure/StateMachine/StateMachinePolicyDenied.php
+?? Modules/SchoolOrg/CONTEXT.md
+?? Modules/SchoolOrg/src/Application/Onboarding/
+?? Modules/SchoolOrg/src/Contracts/SchoolOnboarder.php
+?? Modules/SchoolOrg/src/Contracts/TerritoryReader.php
+?? Modules/SchoolOrg/src/Contracts/TerritorySelection.php
+?? Modules/Showcase/CONTEXT.md
+?? Modules/Showcase/src/Infrastructure/Notifications/
+?? Modules/Social/CONTEXT.md
+?? Modules/Social/database/migrations/2026_09_27_090000_create_privacy_review_resolutions.php
+?? Modules/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php
+?? Modules/Social/src/Application/Privacy/ConsentRevocationReview.php
+?? Modules/Social/src/Domain/Models/ConsentReviewResolution.php
+?? Modules/Social/src/Domain/Models/PostPromotion.php
+?? Modules/Social/src/Infrastructure/Lifecycle/PostPromotionRetentionPolicy.php
+?? Modules/Social/src/Infrastructure/Notifications/
+?? Modules/Timetable/CONTEXT.md
+?? Modules/Tutoring/CONTEXT.md
+?? app/Console/
+?? audits/2026-09-23-audit-1.md
+?? audits/2026-09-23-audit-2.md
+?? audits/2026-09-23-audit-3.md
+?? docs/03_Dev/Installation.md
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/D6-inputs/"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/P5.10-validation/"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/P5.5-attempt2-admission.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/P5.5-attempt2-boundary-evidence.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/P5.5-attempt2-check-inventory.py"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/P5.5-attempt2-design-checks.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/P5.5-attempt2-handoff-receipt.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/P5.5-attempt2-local-repair-after.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/P5.5-attempt2-local-repair-before.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/P5.5-attempt2-read-budget.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/P5.5-attempt2-repair-decision.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/P5.5-attempt2-repair-outcome.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/P5.5-attempt2-runtime-evidence.tar.gz"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/P5.5-attempt2-source-inventory.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/P5.5-attempt2-source-manifest.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/P5.5-attempt2-validation.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/P5.5-completion/"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/P5.5-finish/"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/P5.5-resume/"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/P5.6-design-finish-revalidation.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/P5.6-design-finish-revalidation.tar.gz"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/P5.6-terminal-receipt.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/P5.6-validation.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/P5.7-validation/"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/P5.8-validation/"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/P5.9-validation/"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/P7-lock-inputs.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/P7-lock-inputs.py"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/design-audit-2026-09-26-d6.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/design-finish-2026-09-26-d6.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/design-repair-2026-09-27-d6-checks.py"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/design-repair-2026-09-27-d6-finish.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/design-repair-2026-09-27-d6-input-checks.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/design-repair-2026-09-27-d6-symbolic-bundles.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/design-repair-2026-09-27-d6-symbolic-bundles.py"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/design-repair-2026-09-27-d6-view-checks.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/design-repair-2026-09-27-d6.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/design-repair-2026-09-27-d6.patch"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/task-deferred-reconciliation-fix.patch"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/task-deferred-reconciliation-regression.py"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/artifacts/task-finalize-closed-inputs.patch"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/bundles/P5.1.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/bundles/P5.10.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/bundles/P5.2.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/bundles/P5.3.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/bundles/P5.4.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/bundles/P5.5.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/bundles/P5.6.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/bundles/P5.7.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/bundles/P5.8.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/bundles/P5.9.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/bundles/P6.1.json"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/decisions/D10-p55-qualified-start-correction.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/decisions/D11-p55-source-completion.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/decisions/D5-fsm23-repair-before-p6.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/decisions/D6-coverage-repairs-before-p6.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/decisions/D7-p57-owner-execution-override.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/decisions/D8-no-further-design-gate.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/decisions/D9-p55-completion-repairs.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/findings/P4-module-discovery.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/findings/P5-academic-archive.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/findings/P5-author-payout.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/findings/P5-canonical-identity.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/findings/P5-communications.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/findings/P5-coverage-reconciliation-attempt1.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/findings/P5-coverage-reconciliation.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/findings/P5-coverage-resume-2026-09-27.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/findings/P5-critical-fault-index.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/findings/P5-economy-ai-content.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/findings/P5-gov-staff-vetting.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/findings/P5-learning.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/findings/P5-org-contingent.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/findings/P5-privacy-review.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/findings/P5-repair-source-clauses.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/findings/P6-outbox-source-clauses.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/findings/design-audit-2026-09-24-p4-3-files-syntax.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/findings/design-audit-2026-09-24-p4-3-owner-override.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/findings/design-audit-2026-09-24-p4-3-portability-syntax.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/findings/design-audit-2026-09-24-p4-phase-closure.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/findings/design-audit-2026-09-24-p5-1-addressability-owner-override.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/findings/design-audit-2026-09-24-p5-2-addressability-owner-override.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/findings/design-audit-2026-09-24-p5-3-read-budget-owner-override.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/findings/design-audit-2026-09-24-p5-successor-addressability-owner-override.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/findings/design-audit-2026-09-26-d6.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/findings/design-finish-2026-09-26-d6.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/findings/design-repair-2026-09-27-d6.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/journal-migrations/"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P4/P4.closed.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P5/P5.10.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P5/P5.10.state.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P5/P5.6.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P5/P5.6.state.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P5/P5.7.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P5/P5.7.state.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P5/P5.8.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P5/P5.8.state.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P5/P5.9.md"
+?? "plans/2026.09.23-\342\204\2261-EDUFY-FOUNDATION/phases/P5/P5.9.state.md"
+?? scripts/test-module.php
+?? scripts/test-resource-cleanup.php
+?? scripts/test-resource-guard.php
+?? scripts/test-resource-negative-fixture.py
+?? scripts/test-resource-probe.php
+?? scripts/test-resource-run.sh
+?? tests/Feature/AiCore/PersonalData/ConsentExclusionReviewTest.php
+?? tests/Feature/Clubs/Membership/TransferClosureConsumerTest.php
+?? tests/Feature/Contingent/EnrollmentOrderContractTest.php
+?? tests/Feature/Government/ContingentSnapshotCountsTest.php
+?? tests/Feature/Government/MinistryVettingConcurrencyTest.php
+?? tests/Feature/Government/MinistryVettingTest.php
+?? tests/Feature/Identity/CanonicalAccountConcurrencyTest.php
+?? tests/Feature/Identity/CanonicalAccountTest.php
+?? tests/Feature/Identity/Fixtures/
+?? tests/Feature/Identity/PrivacyReviewFixtures.php
+?? tests/Feature/Identity/StudentAgeBoundaryTest.php
+?? tests/Feature/Infrastructure/
+?? tests/Feature/Installation/
+?? tests/Feature/Journal/FinalizedStatementTest.php
+?? tests/Feature/Journal/Fixtures/
+?? tests/Feature/Journal/TransferLearningFactsTest.php
+?? tests/Feature/Library/
+?? tests/Feature/Marketplace/AuthorPayoutConcurrencyTest.php
+?? tests/Feature/Marketplace/AuthorPayoutTest.php
+?? tests/Feature/Marketplace/Fixtures/
+?? tests/Feature/Marketplace/TransferAccessRetentionTest.php
+?? tests/Feature/Messenger/AuthorTombstoneProjectionTest.php
+?? tests/Feature/Messenger/TransferCommunicationsTest.php
+?? tests/Feature/Moderation/NotificationRoutingTest.php
+?? tests/Feature/Moderation/PendingSnapshotAccessTest.php
+?? tests/Feature/Notifications/CategoryRegistryTest.php
+?? tests/Feature/Notifications/EnrollmentAcceptanceTest.php
+?? tests/Feature/Notifications/GovernmentVettingRoutingTest.php
+?? tests/Feature/Social/CommunicationActorBoundaryTest.php
+?? tests/Feature/Social/ConsentRevocationReviewTest.php
+?? tests/Feature/Tutoring/
+?? tests/Support/EnrollmentOrderFixture.php
+?? tests/Support/ModuleTestProcess.php
+?? tests/Support/NotificationFixtures.php
+?? tests/Support/Scenarios/
+?? tests/Support/TestResourceGuard.php
+?? tests/Unit/Testing/

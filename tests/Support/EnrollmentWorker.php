@@ -6,6 +6,7 @@ use Contingent\Contracts\EnrollmentException;
 use Contingent\Contracts\EnrollmentService;
 use Identity\Contracts\SchoolContextResolver;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\TestResourceGuard;
 
@@ -18,16 +19,21 @@ if (getenv('APP_ENV') !== 'testing' || getenv('DB_DATABASE') !== $expectedDataba
     throw new LogicException('Unsafe enrollment worker process environment');
 }
 require __DIR__.'/../../vendor/autoload.php';
+/** @var Application $app */
 $app = require __DIR__.'/../../bootstrap/app.php';
-$app->make(Kernel::class)->bootstrap();
+app(Kernel::class)->bootstrap();
 TestResourceGuard::assertSafe($app);
-$input = json_decode(file_get_contents($argv[1]), true, flags: JSON_THROW_ON_ERROR);
+/** @var list<string> $argv */
+/** @var array{actor:string,school:string,student:string,class:string,order:string,barrier:string} $input */
+$input = json_decode(file_get_contents($argv[1]) ?: throw new LogicException('Missing worker fixture.'), true, flags: JSON_THROW_ON_ERROR);
 $role = $argv[2];
-if ($app->environment() !== 'testing' || DB::selectOne('select current_database() as name')->name !== $expectedDatabase || config('filesystems.default') !== 'testing') {
+/** @var object{name:string} $database */
+$database = DB::selectOne('select current_database() as name');
+if ($app->environment() !== 'testing' || $database->name !== $expectedDatabase || config('filesystems.default') !== 'testing') {
     throw new LogicException('Unsafe enrollment worker environment');
 }
 DB::select("select set_config('application_name', ?, false)", ['edufy-enroll-p25-'.$role]);
-$activate = fn () => app(SchoolContextResolver::class)->runForSchool(userId: $input['actor'], schoolId: $input['school'], operation: fn () => app(EnrollmentService::class)->activate(studentId: $input['student'], schoolId: $input['school'], educationForm: 'full_time', enrolledAt: date('Y-m-d'), actorId: $input['actor'], classId: $input['class']));
+$activate = fn () => app(SchoolContextResolver::class)->runForSchool(userId: $input['actor'], schoolId: $input['school'], operation: fn () => app(EnrollmentService::class)->activate(studentId: $input['student'], schoolId: $input['school'], educationForm: 'full_time', enrolledAt: date('Y-m-d'), actorId: $input['actor'], classId: $input['class'], entryOrderId: $input['order']));
 try {
     if ($role === 'a') {
         DB::transaction(function () use ($input, $activate): void {

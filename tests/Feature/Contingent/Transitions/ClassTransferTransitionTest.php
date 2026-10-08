@@ -12,10 +12,11 @@ use Platform\Domain\Models\DomainEventOutbox;
 use SchoolOrg\Domain\Models\ClassGroup;
 use SchoolOrg\Domain\Models\ClassGroupMember;
 use SchoolOrg\Domain\Models\SchoolClass;
+use Tests\Support\EnrollmentOrderFixture;
 
 require_once __DIR__.'/../../../../Modules/Contingent/tests/Feature/Enrollment/bootstrap.php';
 
-it('reassigns a class and closes all prior group memberships through the named group edge', function (): void {
+it('SC-CLASS-001 reassigns a class and closes all prior group memberships through the named group edge', function (): void {
     $f = enrollmentFixture();
     $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
 
@@ -27,7 +28,7 @@ it('reassigns a class and closes all prior group memberships through the named g
         $process = app(ClassTransferProcess::class);
         $transferId = $process->request(['from_class_enrollment_id' => $active->classEnrollmentId, 'to_class_id' => $target->id], $f['actor']->id);
         $process->fire('class_transfer.approve', $transferId, [], $f['actor']->id);
-        $process->fire('class_transfer.execute', $transferId, ['enrolled_at' => '2026-09-15'], $f['actor']->id);
+        $process->fire('class_transfer.execute', $transferId, EnrollmentOrderFixture::payload(['enrolled_at' => '2026-09-15'], edge: 'class_transfer.execute', subjectId: $transferId), $f['actor']->id);
 
         expect(StudentEnrollment::query()->findOrFail($active->classEnrollmentId)->is_active)->toBeFalse()
             ->and(StudentEnrollment::query()->where('student_id', $f['student']->id)->where('class_id', $target->id)->where('is_active', true)->exists())->toBeTrue()
@@ -98,7 +99,7 @@ it('cancels an unapproved class transfer without touching either class enrollmen
     });
 });
 
-it('does not let a school B administrator operate a school A class transfer', function (): void {
+it('SC-CLASS-002 does not let a school B administrator operate a school A class transfer', function (): void {
     $a = enrollmentFixture();
     $active = activateEnrollmentFixture($a, enrolledAt: '2026-09-01');
     $b = enrollmentFixture(student: $a['student']);

@@ -6,6 +6,7 @@ namespace Government\Database\Factories;
 
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\MinistryStaff;
+use Government\Domain\Models\MinistryStaffVerification;
 use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -20,6 +21,11 @@ final class MinistryStaffFactory extends Factory
             'user_id' => User::factory(),
             'ministry_id' => Ministry::factory(),
             'position' => fake()->jobTitle(),
+            'expires_at' => now()->addMonthsNoOverflow(6)->toDateString(),
+            'verification_id' => fn (array $a) => MinistryStaffVerification::factory()->approved()->create([
+                'user_id' => $a['user_id'], 'ministry_id' => $a['ministry_id'],
+                'requested_until' => $a['expires_at'],
+            ])->id,
             'appointed_at' => now('UTC')->toDateString(),
             'revoked_at' => null,
             'is_active' => true,

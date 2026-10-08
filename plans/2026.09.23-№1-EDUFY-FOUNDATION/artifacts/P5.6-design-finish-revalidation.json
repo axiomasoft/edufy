@@ -1,0 +1,203 @@
+{
+  "purpose": "Fresh revalidation reconciliation during design finish; no historical pre_final claim, no new execution attempt",
+  "historical_run_id": "c8f700e62d691e0f49db91858ca3c398b82e6c61b7df6cb105e005ebc9df21fc",
+  "spec_unchanged": true,
+  "product_context_before": {
+    "schema_version": "validation-context/v1",
+    "spec_sha256": "f592504092e4708d17b6db79cd074f25567897e42717197f37f707b6ae444b44",
+    "head": "857e98cd87aeae9934c95fb06c704a38102b34db",
+    "tree": "4f4189f80345a49a25ca3346b8b7b7fca22b3c23856e599e6a5837f0d25f8853",
+    "environment_sha256": "9e0e22f7f5cd39f50daec767afe7203bd360196d471b783e95ee23fe076a9e82"
+  },
+  "product_context_after": {
+    "schema_version": "validation-context/v1",
+    "spec_sha256": "f592504092e4708d17b6db79cd074f25567897e42717197f37f707b6ae444b44",
+    "head": "857e98cd87aeae9934c95fb06c704a38102b34db",
+    "tree": "4f4189f80345a49a25ca3346b8b7b7fca22b3c23856e599e6a5837f0d25f8853",
+    "environment_sha256": "9e0e22f7f5cd39f50daec767afe7203bd360196d471b783e95ee23fe076a9e82"
+  },
+  "runs": [
+    {
+      "name": "single-MinistryVettingTest",
+      "command": "TEST_RUN_ID=p5_gov_vetting_a make test 'ARGS=tests/Feature/Government/MinistryVettingTest.php --colors=never --fail-on-skipped'",
+      "exit": 0,
+      "summary": [
+        "Tests:    18 passed (93 assertions)",
+        "Duration: 5.42s",
+        "Random Order Seed: 1790451380"
+      ],
+      "log_sha256": "b30076b7a3c3f2ff6353bf14f853882f7ae8996d0a56fce9a1f5def609e7e9f8"
+    },
+    {
+      "name": "single-MinistryVettingConcurrencyTest",
+      "command": "TEST_RUN_ID=p5_gov_vetting_a make test 'ARGS=tests/Feature/Government/MinistryVettingConcurrencyTest.php --colors=never --fail-on-skipped'",
+      "exit": 0,
+      "summary": [
+        "Tests:    1 passed (14 assertions)",
+        "Duration: 6.26s",
+        "Random Order Seed: 1790451385"
+      ],
+      "log_sha256": "da9d5efd98aa20c3c3244c49c8fb29ef965defeb10a41b1b77dbb4055f4edf24"
+    },
+    {
+      "name": "single-GovernmentSchemaTest",
+      "command": "TEST_RUN_ID=p5_gov_vetting_a make test 'ARGS=tests/Feature/Government/GovernmentSchemaTest.php --colors=never --fail-on-skipped'",
+      "exit": 0,
+      "summary": [
+        "Tests:    13 passed (28 assertions)",
+        "Duration: 5.13s",
+        "Random Order Seed: 1790451392"
+      ],
+      "log_sha256": "dc7eded4643ed35fb625ddb31540448b8e4f83e57b189f57fe726c8ff604afbe"
+    },
+    {
+      "name": "single-MinistryAccessTest",
+      "command": "TEST_RUN_ID=p5_gov_vetting_a make test 'ARGS=tests/Feature/Government/MinistryAccessTest.php --colors=never --fail-on-skipped'",
+      "exit": 0,
+      "summary": [
+        "Tests:    7 passed (22 assertions)",
+        "Duration: 5.34s",
+        "Random Order Seed: 1790451398"
+      ],
+      "log_sha256": "51adf2957af391db1ed74b57331fe4872c1730ac64e62b35102098fa495f89e8"
+    },
+    {
+      "name": "single-CleanInstallTest",
+      "command": "TEST_RUN_ID=p5_gov_vetting_a make test 'ARGS=tests/Feature/Installation/CleanInstallTest.php --colors=never --fail-on-skipped'",
+      "exit": 0,
+      "summary": [
+        "Tests:    5 passed (34 assertions)",
+        "Duration: 6.57s",
+        "Random Order Seed: 1790451404"
+      ],
+      "log_sha256": "18dfbdc0d220d22fb5e4f886feb1e790664a63e147bf39df8ad476442cbdd153"
+    },
+    {
+      "name": "single-GovernmentVettingRoutingTest",
+      "command": "TEST_RUN_ID=p5_gov_vetting_a make test 'ARGS=tests/Feature/Notifications/GovernmentVettingRoutingTest.php --colors=never --fail-on-skipped'",
+      "exit": 0,
+      "summary": [
+        "Tests:    2 passed (6 assertions)",
+        "Duration: 5.02s",
+        "Random Order Seed: 1790451411"
+      ],
+      "log_sha256": "1f119389443871dec6a9909dcdbfcd629368d3e4de75f986923df9da5488825d"
+    },
+    {
+      "name": "reverse-random",
+      "command": "TEST_RUN_ID=p5_gov_vetting_a make test 'ARGS=tests/Feature/Notifications/GovernmentVettingRoutingTest.php tests/Feature/Installation/CleanInstallTest.php tests/Feature/Government/MinistryAccessTest.php tests/Feature/Government/GovernmentSchemaTest.php tests/Feature/Government/MinistryVettingConcurrencyTest.php tests/Feature/Government/MinistryVettingTest.php --order-by=random --random-order-seed=20260926 --colors=never --fail-on-skipped'",
+      "exit": 2,
+      "summary": [],
+      "log_sha256": "2b9115b90acae2f6968c6881cc0a48be369e55f880389fde5f684c76d82058d8"
+    },
+    {
+      "name": "reverse-random-retry",
+      "command": "TEST_RUN_ID=p5_gov_vetting_a make test 'ARGS=tests/Feature/Notifications/GovernmentVettingRoutingTest.php tests/Feature/Installation/CleanInstallTest.php tests/Feature/Government/MinistryAccessTest.php tests/Feature/Government/GovernmentSchemaTest.php tests/Feature/Government/MinistryVettingConcurrencyTest.php tests/Feature/Government/MinistryVettingTest.php --order-by=random --colors=never --fail-on-skipped'",
+      "exit": 0,
+      "summary": [
+        "Tests:    46 passed (197 assertions)",
+        "Duration: 19.07s",
+        "Random Order Seed: 1790451452"
+      ],
+      "log_sha256": "0ec78acb02be4756413cdeb8ed9c0570dbe233b5be6f362f24b6939657051ab6"
+    },
+    {
+      "name": "government",
+      "command": "TEST_RUN_ID=p5_gov_vetting_a make test-module MODULE=Government INCLUDE_CONSUMERS=1",
+      "exit": 0,
+      "summary": [
+        "Tests:    79 passed (295 assertions)",
+        "Duration: 28.18s",
+        "MODULE_TEST_RESULT {\"module\":\"Government\",\"include_consumers\":true,\"paths\":15,\"test_ids\":79,\"timings_seconds\":{\"preflight\":0.202,\"discovery\":0.382,\"run\":28.528},\"artifacts\":\"storage/framework/testing/runs/p5_gov_vetting_a/module-runner/government-consumers\",\"exit_code\":0}"
+      ],
+      "log_sha256": "687f0d15044514c0f5b77b05a162616ff6609b0f34e180c4ba9cfd71fa58373d",
+      "junit_totals": {
+        "name": "/var/www/html/storage/framework/testing/runs/p5_gov_vetting_a/module-runner/government-consumers/phpunit.xml",
+        "tests": "79",
+        "assertions": "295",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "time": "28.089803"
+      }
+    },
+    {
+      "name": "identity",
+      "command": "TEST_RUN_ID=p5_gov_vetting_a make test-module MODULE=Identity INCLUDE_CONSUMERS=1",
+      "exit": 0,
+      "summary": [
+        "Tests:    1420 passed (5834 assertions)",
+        "Duration: 562.48s",
+        "MODULE_TEST_RESULT {\"module\":\"Identity\",\"include_consumers\":true,\"paths\":313,\"test_ids\":1420,\"timings_seconds\":{\"preflight\":0.192,\"discovery\":0.685,\"run\":562.854},\"artifacts\":\"storage/framework/testing/runs/p5_gov_vetting_a/module-runner/identity-consumers\",\"exit_code\":0}"
+      ],
+      "log_sha256": "500630239241c0067de7fe304c46b5c2d44cf5712d372e2d072ab8084327fcff",
+      "junit_totals": {
+        "name": "/var/www/html/storage/framework/testing/runs/p5_gov_vetting_a/module-runner/identity-consumers/phpunit.xml",
+        "tests": "1420",
+        "assertions": "5834",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "time": "561.947653"
+      }
+    },
+    {
+      "name": "notifications",
+      "command": "TEST_RUN_ID=p5_gov_vetting_a make test-module MODULE=Notifications INCLUDE_CONSUMERS=1",
+      "exit": 0,
+      "summary": [
+        "Tests:    49 passed (249 assertions)",
+        "Duration: 17.76s",
+        "MODULE_TEST_RESULT {\"module\":\"Notifications\",\"include_consumers\":true,\"paths\":9,\"test_ids\":49,\"timings_seconds\":{\"preflight\":0.182,\"discovery\":0.393,\"run\":18.12},\"artifacts\":\"storage/framework/testing/runs/p5_gov_vetting_a/module-runner/notifications-consumers\",\"exit_code\":0}"
+      ],
+      "log_sha256": "ebcbc7642a138cc1114d7411eee214efe97dc759f82feca182a69ac48f83a555",
+      "junit_totals": {
+        "name": "/var/www/html/storage/framework/testing/runs/p5_gov_vetting_a/module-runner/notifications-consumers/phpunit.xml",
+        "tests": "49",
+        "assertions": "249",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "time": "17.680966"
+      }
+    },
+    {
+      "name": "diff",
+      "command": "TEST_RUN_ID=p5_gov_vetting_a git diff --check -- Modules/Government Modules/Identity tests/Feature/Government tests/Feature/Installation docs/03_Dev/design/processes",
+      "exit": 0,
+      "summary": [],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "resource": {
+    "id": "p5_gov_vetting_a",
+    "create_exit": 0,
+    "preflight_exit": 0,
+    "destroy_exit": 0,
+    "storage_removed": true
+  },
+  "conditional_selectors": "Government required; Identity and Notifications own P5.6 modified code/registry. Files/Moderation source contracts unchanged by P5.6; no app changes in this design invocation.",
+  "validation_receipts": [
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E13",
+      "command": "After P2.1 preflight:\n`make test-env-create TEST_RUN_ID=p5_gov_vetting_a` — exit 0;\nrun the new MinistryVetting happy-path/guard/range/self-approval/schema/expiry\ntests separately with `TEST_RUN_ID=p5_gov_vetting_a make test ARGS=\"<path>\"`,\nthen together in reverse/random order — exit 0 and no hidden skips;\n`TEST_RUN_ID=p5_gov_vetting_a make test-module MODULE=Government INCLUDE_CONSUMERS=1`\n— exit 0 and selector contains every new test ID; run Identity, Files,\nModeration or Notifications module+consumer selectors only when their code,\ncontract or registry changed; verify two-connection concurrent approval/renewal,\nretry-safe expiry, direct SQL constraint rejection and denial before the job;\n`make test-env-destroy TEST_RUN_ID=p5_gov_vetting_a` — exit 0;\n`git diff --check -- Modules/Government Modules/Identity tests/Feature/Government tests/Feature/Installation docs/03_Dev/design/processes`\n— exit 0. Any active unverified/unbounded row, ministry self-approval, duplicate\nactive row or post-expiry grant is RED.",
+      "contract_sha256": "be8d53c52a3904a2426cce6d7e00f547df7ab636a18f7d007045c10a2a1296c9",
+      "spec_sha256": "f592504092e4708d17b6db79cd074f25567897e42717197f37f707b6ae444b44",
+      "head": "857e98cd87aeae9934c95fb06c704a38102b34db",
+      "tree": "4f4189f80345a49a25ca3346b8b7b7fca22b3c23856e599e6a5837f0d25f8853",
+      "environment_sha256": "9e0e22f7f5cd39f50daec767afe7203bd360196d471b783e95ee23fe076a9e82",
+      "exit_code": 0,
+      "executed_at": "2026-09-26T19:52:16Z"
+    }
+  ],
+  "boundaries": {
+    "pre_mutation": "allow",
+    "pre_final": "allow",
+    "reason_codes": {
+      "pre_mutation": null,
+      "pre_final": null
+    },
+    "content_hash": "be8d53c52a3904a2426cce6d7e00f547df7ab636a18f7d007045c10a2a1296c9"
+  }
+}

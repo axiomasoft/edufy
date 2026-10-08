@@ -1,0 +1,266 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P3.3",
+  "title": "Модульный запуск и измерение",
+  "status": "done",
+  "summary": "Дать одну достоверную команду для всех тестов выбранного\nмодуля и опционально его затронутых потребителей, с измеренной стоимостью.",
+  "why": "`make test ARGS=\"<path>\"` выбирает один каталог, тогда как\nContingent тестируется и в `tests/Feature/Contingent`, и в\n`Modules/Contingent/tests`, а P3.2 добавляет отдельный Integration suite.\n`phpunit.xml` регистрирует модульные каталоги выборочно; простой поиск\nфайлов может пропустить тест или запустить его дважды.",
+  "scope": {
+    "include": [
+      "Ввести `make test-module MODULE=<name>` и\n`INCLUDE_CONSUMERS=1` в том же интерфейсе; выбрать тесты по каноническому\nmodule registry, фактическим suite/discovery и явным ownership/consumer\nисключениям. Сохранить единый guard P2.1 и exit status. Проверить\nContingent, Identity и пустой/неизвестный выбор. Измерить cold/warm\nвремя и состав быстрых, integration и consumer прогонов."
+    ],
+    "exclude": [
+      "Считать changed-files/TIA доказательством полноты;\nвключать `--parallel` без отдельной process-token изоляции; скрывать\nwarning/skip/flaky за повтором; переписывать все тесты и финальные CI\nrules P7. Автоматическая карта всех архитектурных зависимостей — P4."
+    ]
+  },
+  "depends_on": [
+    "P0.1",
+    "P0.2",
+    "P3.1",
+    "P3.2"
+  ],
+  "decisions": [],
+  "skills": [],
+  "reads": [
+    {
+      "path": "@plan/knowledge/findings-P0-test-discovery.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/knowledge/findings-P0-runtime-baseline.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/knowledge/findings-P3-pilot-evidence.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/knowledge/findings-P3-boundary-evidence.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/phases/P2/phase.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/knowledge/foundation.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/knowledge/findings-P0-test-discovery.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/findings-P0-runtime-baseline.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/findings-P3-pilot-evidence.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/findings-P3-boundary-evidence.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/phases/P2/phase.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "scripts/test-artisan.php",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "docs/03_Dev/design/19_MODULE_MAP.md",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "Modules/Platform/src/Application/Registry/ModuleRegistryReader.php",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    }
+  ],
+  "task_files": [
+    {
+      "path": "scripts/test-module.php",
+      "change": "any"
+    },
+    {
+      "path": "docs/03_Dev/Test_Strategy.md",
+      "change": "any"
+    },
+    {
+      "path": "@plan/knowledge/findings-P3-module-runner.json",
+      "change": "any"
+    }
+  ],
+  "rules": [
+    "Разрешить `MODULE` только из машинного блока\n19_MODULE_MAP через ModuleRegistryReader; для прямого выбора собрать\n`tests/Feature/<Module>`, `tests/Unit/<Module>`,\n`tests/Integration/<Module>` и `Modules/<Module>/tests` плюс явные\ncross-cutting test ownership из одной небольшой декларации. Сверить\nкандидатов с P0 discovery и текущим `phpunit.xml`: непустой каталог вне\nsuite — ошибка с точным путём, а не тихий skip. Дедуплицировать реальные\ntest IDs до запуска; `--list-tests` и run должны использовать один\nи тот же выбранный PHPUnit config/manifest. Исполнить каждый test ID\nровно один раз через штатный `scripts/test-artisan.php` и P2.1 guard,\nсохранить stdout/stderr и дочерний exit status; fail-on-empty/unknown/\nwarning/risky/failure. Для `INCLUDE_CONSUMERS=1` взять обратные\n`depends_on` из registry, дополнить явными event/contract consumer\nтестами из P1/P3 evidence; вывести точный список и причину каждого\nconsumer. Если отношение неизвестно, сообщить ограничение и дать\nкоманду более широкого прогона; не объявлять selection полным.\nНе включать сырые helper `bootstrap.php`/`concurrency.php` как test IDs.\n`--parallel` до принятого P2.1 process-token контракта возвращает\nпонятную ошибку."
+  ],
+  "guidance": "Для Contingent ожидаются центральные\n`tests/Feature/Contingent`, локальные `Modules/Contingent/tests` и\n`tests/Integration/Contingent`; Identity local tests должны встретиться\nодин раз. Конструировать временный manifest только внутри run-scoped\nкаталога, сохраняя bootstrap/env из `phpunit.xml`. Сверить list-test IDs\nс JUnit/result IDs, нормализовав формат Pest имен; несовпадение/дубль\nделает запуск красным. Отрицательные selector cases проверить\nизолированными fixture registry/runner без намеренной порчи приложения.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "make test-env-create TEST_RUN_ID=p3_module_a",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "TEST_RUN_ID=p3_module_a make test-module MODULE=Contingent",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "TEST_RUN_ID=p3_module_a make test-module MODULE=Contingent INCLUDE_CONSUMERS=1",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "TEST_RUN_ID=p3_module_a make test-module MODULE=Identity",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V5",
+      "cmd": "TEST_RUN_ID=p3_module_a make test-module MODULE=NoSuchModule",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V6",
+      "cmd": "TEST_RUN_ID=p3_module_a make test ARGS=\"tests/Unit/Testing/ModuleTestSelectionTest.php\"",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V7",
+      "cmd": "make test-env-destroy TEST_RUN_ID=p3_module_a",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V8",
+      "cmd": "git diff --check -- docker/Makefile scripts/test-module.php tests/Unit/Testing/ModuleTestSelectionTest.php docs/03_Dev/Test_Strategy.md",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V9",
+      "procedure": "P3.3 Validation: create; Contingent direct/consumer; Identity; unknown; selector unit; destroy; diff-check",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "Рабочая команда и selector, обновлённая тестовая\nполитика, `@plan/knowledge/findings-P3-module-runner.json` с discovery/run сравнением,\nизмерениями, consumer map, ограничениями и входами P4/P7."
+  ],
+  "route": {
+    "class": "frontier",
+    "effort": "high"
+  },
+  "review": {
+    "mode": "self"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "none",
+    "status": "not_needed"
+  },
+  "result": {
+    "started_at": "2026-09-24T10:10:38Z",
+    "finished_at": "2026-09-24T11:27:13Z",
+    "executor": {
+      "provider": "legacy",
+      "model": "Codex"
+    },
+    "notes": "P3.3 GREEN: deterministic module runner; Contingent 196/1223, consumers 831/3225, Identity 20/96. Performance target RED at 323.990s direct; P7 tiering recorded. write-site: pre_mutation: allow · pre_final: allow\nwrite-site: pre_mutation: allow · pre_final: allow",
+    "deviations": [
+      "P3.3 GREEN: deterministic module runner; Contingent 196/1223, consumers 831/3225, Identity 20/96. Performance target RED at 323.990s direct; P7 tiering recorded. write-site: pre_mutation: allow · pre_final: allow"
+    ],
+    "pending": [],
+    "checks": [
+      {
+        "id": "V9",
+        "exit": 0,
+        "at": "2026-09-24T11:20:46Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      }
+    ]
+  },
+  "updated_at": "2026-09-24T11:27:13Z",
+  "sections": [
+    {
+      "id": "Intent",
+      "title": "Intent",
+      "text": "Дать одну достоверную команду для всех тестов выбранного\nмодуля и опционально его затронутых потребителей, с измеренной стоимостью."
+    },
+    {
+      "id": "Why",
+      "title": "Why",
+      "text": "`make test ARGS=\"<path>\"` выбирает один каталог, тогда как\nContingent тестируется и в `tests/Feature/Contingent`, и в\n`Modules/Contingent/tests`, а P3.2 добавляет отдельный Integration suite.\n`phpunit.xml` регистрирует модульные каталоги выборочно; простой поиск\nфайлов может пропустить тест или запустить его дважды."
+    },
+    {
+      "id": "Scope-Included",
+      "title": "Scope Included",
+      "text": "Ввести `make test-module MODULE=<name>` и\n`INCLUDE_CONSUMERS=1` в том же интерфейсе; выбрать тесты по каноническому\nmodule registry, фактическим suite/discovery и явным ownership/consumer\nисключениям. Сохранить единый guard P2.1 и exit status. Проверить\nContingent, Identity и пустой/неизвестный выбор. Измерить cold/warm\nвремя и состав быстрых, integration и consumer прогонов."
+    },
+    {
+      "id": "Scope-Excluded",
+      "title": "Scope Excluded",
+      "text": "Считать changed-files/TIA доказательством полноты;\nвключать `--parallel` без отдельной process-token изоляции; скрывать\nwarning/skip/flaky за повтором; переписывать все тесты и финальные CI\nrules P7. Автоматическая карта всех архитектурных зависимостей — P4."
+    },
+    {
+      "id": "Inputs",
+      "title": "Inputs",
+      "text": "`@plan/knowledge/findings-P0-test-discovery.json`\n(producer P0.1); `@plan/knowledge/findings-P0-runtime-baseline.json`\n(producer P0.2); `@plan/knowledge/findings-P3-pilot-evidence.json`\n(producer P3.1); `@plan/knowledge/findings-P3-boundary-evidence.json`\n(producer P3.2); `@plan/phases/P2/phase.json`\n(producer P2 closure); `@plan/knowledge/foundation.json` §7."
+    },
+    {
+      "id": "Files",
+      "title": "Files",
+      "text": "`docker/Makefile`; `scripts/test-module.php` (new);\n`tests/Support/ModuleTestSelection.php` (new, if selector needs a class);\n`tests/Unit/Testing/ModuleTestSelectionTest.php` (new);\n`tests/Arch/ExecutionDiscoveryContractTest.php`;\n`docs/03_Dev/Test_Strategy.md`;\n`@plan/knowledge/findings-P3-module-runner.json` (new)."
+    },
+    {
+      "id": "Required-Reads",
+      "title": "Required Reads",
+      "text": "1) `@plan/knowledge/findings-P0-test-discovery.json`;\n2) `@plan/knowledge/findings-P0-runtime-baseline.json`; 3) `@plan/knowledge/findings-P3-pilot-evidence.json`;\n4) `@plan/knowledge/findings-P3-boundary-evidence.json`; 5) `@plan/phases/P2/phase.json`;\n6) `docker/Makefile` + `scripts/test-artisan.php`;\n7) `phpunit.xml` + `tests/Pest.php`;\n8) `docs/03_Dev/design/19_MODULE_MAP.md` +\n`Modules/Platform/src/Application/Registry/ModuleRegistryReader.php`."
+    },
+    {
+      "id": "Implementation-Rules",
+      "title": "Implementation Rules",
+      "text": "Разрешить `MODULE` только из машинного блока\n19_MODULE_MAP через ModuleRegistryReader; для прямого выбора собрать\n`tests/Feature/<Module>`, `tests/Unit/<Module>`,\n`tests/Integration/<Module>` и `Modules/<Module>/tests` плюс явные\ncross-cutting test ownership из одной небольшой декларации. Сверить\nкандидатов с P0 discovery и текущим `phpunit.xml`: непустой каталог вне\nsuite — ошибка с точным путём, а не тихий skip. Дедуплицировать реальные\ntest IDs до запуска; `--list-tests` и run должны использовать один\nи тот же выбранный PHPUnit config/manifest. Исполнить каждый test ID\nровно один раз через штатный `scripts/test-artisan.php` и P2.1 guard,\nсохранить stdout/stderr и дочерний exit status; fail-on-empty/unknown/\nwarning/risky/failure. Для `INCLUDE_CONSUMERS=1` взять обратные\n`depends_on` из registry, дополнить явными event/contract consumer\nтестами из P1/P3 evidence; вывести точный список и причину каждого\nconsumer. Если отношение неизвестно, сообщить ограничение и дать\nкоманду более широкого прогона; не объявлять selection полным.\nНе включать сырые helper `bootstrap.php`/`concurrency.php` как test IDs.\n`--parallel` до принятого P2.1 process-token контракта возвращает\nпонятную ошибку."
+    },
+    {
+      "id": "Code-Guidance",
+      "title": "Code Guidance",
+      "text": "Для Contingent ожидаются центральные\n`tests/Feature/Contingent`, локальные `Modules/Contingent/tests` и\n`tests/Integration/Contingent`; Identity local tests должны встретиться\nодин раз. Конструировать временный manifest только внутри run-scoped\nкаталога, сохраняя bootstrap/env из `phpunit.xml`. Сверить list-test IDs\nс JUnit/result IDs, нормализовав формат Pest имен; несовпадение/дубль\nделает запуск красным. Отрицательные selector cases проверить\nизолированными fixture registry/runner без намеренной порчи приложения."
+    },
+    {
+      "id": "Validation",
+      "title": "Validation",
+      "text": "После P2.1 preflight:\n`make test-env-create TEST_RUN_ID=p3_module_a` — exit 0;\n`TEST_RUN_ID=p3_module_a make test-module MODULE=Contingent` — exit 0,\nlist/run ID sets совпадают, каждый ID один раз и включены P3.1/P3.2;\n`TEST_RUN_ID=p3_module_a make test-module MODULE=Contingent INCLUDE_CONSUMERS=1`\n— exit 0, список consumer paths и причины сохранены;\n`TEST_RUN_ID=p3_module_a make test-module MODULE=Identity` — exit 0,\nлокальные Identity tests без дублей;\n`TEST_RUN_ID=p3_module_a make test-module MODULE=NoSuchModule`\n— nonzero без старта тестов;\n`TEST_RUN_ID=p3_module_a make test ARGS=\"tests/Unit/Testing/ModuleTestSelectionTest.php\"`\n— exit 0 и проверены empty/failing-child/duplicate/unregistered cases;\n`make test-env-destroy TEST_RUN_ID=p3_module_a` — exit 0.\nЗафиксировать время команд cold/warm, окружение, test IDs, skipped,\nwarnings и exit status; `git diff --check -- docker/Makefile scripts/test-module.php tests/Unit/Testing/ModuleTestSelectionTest.php docs/03_Dev/Test_Strategy.md`\n— exit 0. Если замер превысил цель @plan/knowledge/foundation.json §7, результат красный\nдля performance-цели и получает причину/следующий срез; не скрывать его."
+    },
+    {
+      "id": "Deliverables",
+      "title": "Deliverables",
+      "text": "Рабочая команда и selector, обновлённая тестовая\nполитика, `@plan/knowledge/findings-P3-module-runner.json` с discovery/run сравнением,\nизмерениями, consumer map, ограничениями и входами P4/P7."
+    }
+  ]
+}

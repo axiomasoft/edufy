@@ -14,22 +14,22 @@
   `composer test` only when the affected behavior requires it.
 
 <!-- swissknifeman:hub:start -->
-<!-- swissknifeman hub: stub — скиллы и task-команды подключаются нативно; индекс и правила приоритета здесь не дублируются. -->
-<!-- swissknifeman:registry sha=5b8274432dfe skills=232 -->
-<!-- Полный индекс: `skiller status` или generate-hub.sh --target <dir> --full-index. -->
+<!-- swissknifeman hub: stub — skills and task-commands are connected natively; index and priority rules are not duplicated here. -->
+<!-- swissknifeman:registry sha=273bdbe54ab3 skills=232 -->
+<!-- Full index: `skiller status` or generate-hub.sh --target <dir> --full-index. -->
 <!-- swissknifeman:hub:end -->
-<!-- maind:healthcheck hash=d57d460c986f (managed by maind — не редактировать вручную) -->
-## ⚠ ПРИОРИТЕТ №1 — связь с mAInd (общая память + граф)
+<!-- maind:healthcheck hash=bef748bec91a (managed by maind — do not edit manually) -->
+## mAInd — temporary project context and graph
 
-Перед началом работы убедись, что проект подключён к хабу **mAInd**. Это критично:
-без связи изменения этой сессии **не попадут** в общую память и граф — в истории
-разработки появятся невосстановимые пробелы, и дальнейшие связи будет не вывести.
+Memory defaults to this project's private scope `project:edufy`. Read `ns:*` or `global`
+only for an explicit cross-project request and when the scope is authorized.
 
-1. Проверь связь: `maind health --cwd`
-2. Если статус `partial` / `standalone` — почини: `maind health --cwd --fix`
-   (поднимет демон памяти и допишет MCP-серверы хаба в этот проект).
-3. Приступай к задаче только при статусе `connected`.
+Store only short useful temporary context: 48-hour default TTL, 72-hour maximum,
+800 characters, at most 8 live entries per scope. Use one replaceable `active-handoff`
+for continuity, then forget it when work finishes. Keep plans, decisions, progress,
+commit history and durable rules in repository artifacts. Empty memory is normal.
 
-Память **общая** (демон mAInd), scope этого проекта — `project:edufy`; факты всей экосистемы — в
-scope `global`. Связи проекта с остальными: `maind graph --project edufy`.
+Use `maind health --cwd` for connection symptoms or setup changes; repair with
+`maind health --cwd --fix`. A memory outage does not block ordinary repository work.
+Project connections: `maind graph --project edufy`.
 <!-- /maind:healthcheck -->

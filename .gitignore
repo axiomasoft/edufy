@@ -39,3 +39,6 @@ Thumbs.db
 # Provider-generated skills and runtime state
 /.claude/skills/
 /.claude/.maind-feature-log.last
+.grok/config.toml
+.claude/settings.local.json
+.claude/agent-pack.lock.json

@@ -1,0 +1,11 @@
+{
+  "schema": "edufy-p5.10-run/v1",
+  "item": "P5.10",
+  "run_id": "857b61e5c86f3aa7ba5d9d65c92d476a",
+  "resource": "p5_payout_a",
+  "base_revision": "857e98cd87aeae9934c95fb06c704a38102b34db",
+  "spec_sha256": "6fd63b3af279968964bff7da645ebd9c6d436326d64579d7aa1959b0a6ff8ed8",
+  "design_gate_used": false,
+  "subagents_used": false,
+  "policy": "D8 owner-directed direct execution"
+}

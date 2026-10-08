@@ -1,0 +1,59 @@
+{
+  "scope_decision": "D6 accepted by owner in this turn",
+  "new_items": [
+    "P5.7",
+    "P5.8",
+    "P5.9",
+    "P5.10"
+  ],
+  "lint_errors": [
+    "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P5/P5.md:15: item P5.6: закрыт «🟢 Done» без напечатанных кодов границ pre_mutation/pre_final в Completion Notes (ожидается строка `write-site: pre_mutation: <код> · pre_final: <код>`)"
+  ],
+  "dry_bundle_models": [
+    {
+      "item": "P5.7",
+      "static_bundle": "valid",
+      "manifest_sha256": "7f89ea7915611d76e74c16da920ce0bca7e60bf1c883da301f3752e0c7279624",
+      "materialized": false
+    },
+    {
+      "item": "P5.8",
+      "static_bundle": "future-producer-not-created",
+      "detail": "unresolvable_entry: `findings/P5-privacy-review.md` (producer P5.7).",
+      "materialized": false
+    },
+    {
+      "item": "P5.9",
+      "static_bundle": "future-producer-not-created",
+      "detail": "unresolvable_entry: `findings/P5-academic-archive.md` (producer P5.8).",
+      "materialized": false
+    },
+    {
+      "item": "P5.10",
+      "static_bundle": "future-producer-not-created",
+      "detail": "unresolvable_entry: `findings/P5-canonical-identity.md` (producer P5.9).",
+      "materialized": false
+    }
+  ],
+  "design_gate": {
+    "allowed": false,
+    "code": "PLAN_DESIGN_FINISH_MISSING",
+    "fingerprint": "797bc29ddd8d801d1693522621c2d63580b361e3592d2ec0c1c96183b7eb4de2",
+    "phases": [
+      "P0",
+      "P1",
+      "P2",
+      "P3",
+      "P4",
+      "P5",
+      "P6",
+      "P7"
+    ],
+    "items": 33
+  },
+  "facade_context_error": {
+    "code": "ROUTE_LAUNCH_MISMATCH",
+    "detail": "Current steering reply has no exact Task plan-design invocation; no route fabricated or guard bypassed."
+  },
+  "note": "Authored/reviewable design; not design finish/audit GREEN. P5.6 pre-existing write-site note issue is not concealed."
+}

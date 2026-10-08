@@ -11,11 +11,14 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Platform\Contracts\PersonalData;
+use Platform\Infrastructure\StateMachine\HasStateMachine;
 
 /**
  * @property string $id
  * @property string $user_id
  * @property string $ministry_id
+ * @property string|null $verification_id
+ * @property CarbonImmutable|null $expires_at
  * @property string|null $position
  * @property CarbonImmutable|null $appointed_at
  * @property CarbonImmutable|null $revoked_at
@@ -28,13 +31,14 @@ use Platform\Contracts\PersonalData;
 final class MinistryStaff extends Model
 {
     /** @use HasFactory<MinistryStaffFactory> */
-    use HasFactory, HasUuids;
+    use HasFactory, HasStateMachine, HasUuids;
 
     protected $guarded = [];
 
     protected function casts(): array
     {
         return [
+            'expires_at' => 'immutable_date:Y-m-d',
             'appointed_at' => 'immutable_date:Y-m-d',
             'revoked_at' => 'immutable_date:Y-m-d',
             'is_active' => 'boolean',

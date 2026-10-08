@@ -1,0 +1,37 @@
+{
+  "adapter_attestation": null,
+  "commit_sha": "857e98cd87aeae9934c95fb06c704a38102b34db",
+  "continuity": {
+    "evidence": [
+      "persisted-context:continue-root"
+    ],
+    "outcome": "continue-root",
+    "reason": "compatible-active-work",
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "digests": {
+    "closure": null,
+    "handoff": "sha256:efe573bf739b7cc45b8355e372eb843491fa74bb2968fac1449742e1abaadbef",
+    "plan": "sha256:1c7cd3c3e0499660c9420b864fc88b365c6a58d1359ad6ac68e2b0f39f695419",
+    "state": null
+  },
+  "journal": null,
+  "next_exact": "design-finish: task:plan-design 2026.09.23-№1-EDUFY-FOUNDATION finish",
+  "plan_id": "2026.09.23-№1-EDUFY-FOUNDATION",
+  "rationale": {
+    "open_risks": "INV-126/133/139 отсутствуют; INV-12/105/107/110/111/132 и",
+    "remaining": "выполнить design finish/audit нового fingerprint; устранить"
+  },
+  "recommendation": "**Next:** design-finish: task:plan-design 2026.09.23-№1-EDUFY-FOUNDATION finish\n\n| Параметр | Значение |\n|:--|:--|\n| Model | frontier |\n| Thinking | high |\n| Context | continue-root |\n\n```text\n$ task:plan-design 2026.09.23-№1-EDUFY-FOUNDATION finish\n```",
+  "route": {
+    "batch": null,
+    "command": null,
+    "context": "continue-root",
+    "model": "frontier",
+    "thinking": "high"
+  },
+  "schema_version": "handoff-recommendation-receipt/v1",
+  "status": "handoff-persisted",
+  "subject": "P5.5"
+}

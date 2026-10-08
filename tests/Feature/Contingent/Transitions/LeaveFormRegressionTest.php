@@ -15,9 +15,11 @@ use Platform\Contracts\StateMachinePort;
 use Platform\Contracts\TenantContext;
 use Platform\Domain\Models\AuditLog;
 use Platform\Domain\Models\DomainEventOutbox;
+use Tests\Support\EnrollmentOrderFixture;
 
 require_once __DIR__.'/../../../../Modules/Contingent/tests/Feature/Enrollment/bootstrap.php';
 
+/** @return array{array<mixed>,array<mixed>,array<mixed>,int,int} */
 function leaveFormEffects(): array
 {
     return [StudentEnrollment::query()->get()->toArray(), SchoolEnrollment::query()->get()->toArray(), EnrollmentLeave::query()->get()->toArray(), AuditLog::query()->count(), DomainEventOutbox::query()->count()];
@@ -27,10 +29,10 @@ it('preserves inv93 for leave then form and rejects direct attestation opening',
     $f = enrollmentFixture();
     $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
     app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active, $form): void {
-        app(LeaveProcess::class)->grant($active->enrollmentId, ['starts_at' => '2026-09-10'], $f['actor']->id);
+        app(LeaveProcess::class)->grant($active->enrollmentId, EnrollmentOrderFixture::payload(['starts_at' => '2026-09-10'], edge: 'leave.grant'), $f['actor']->id);
         $before = leaveFormEffects();
         $payload = ['education_form' => $form, 'class_id' => $f['class']->id, 'transitioned_at' => '2026-09-15'];
-        expect(fn () => app(EducationFormProcess::class)->fire('form.switch_to_alternative', $active->enrollmentId, $payload, $f['actor']->id))->toThrow(LogicException::class)
+        expect(fn () => app(EducationFormProcess::class)->fire('form.switch_to_alternative', $active->enrollmentId, EnrollmentOrderFixture::payload($payload, edge: 'form.switch_to_alternative', subjectId: $active->enrollmentId), $f['actor']->id))->toThrow(LogicException::class)
             ->and(fn () => app(StateMachinePort::class)->create('form.attestation_open', 'attestation', [...$payload, 'student_id' => $f['student']->id, 'school_id' => $f['school']->id], $f['actor']->id))->toThrow(LogicException::class)
             ->and(leaveFormEffects())->toBe($before)
             ->and(StudentEnrollment::query()->where('is_active', true)->count())->toBe(0);
@@ -45,7 +47,7 @@ it('enforces the leave rule at the shared writer even with a permissive creation
     $f = enrollmentFixture();
     $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
     app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active): void {
-        app(LeaveProcess::class)->grant($active->enrollmentId, ['starts_at' => '2026-09-10'], $f['actor']->id);
+        app(LeaveProcess::class)->grant($active->enrollmentId, EnrollmentOrderFixture::payload(['starts_at' => '2026-09-10'], edge: 'leave.grant'), $f['actor']->id);
         $machines = app(StateMachinePort::class);
         $machines->registerCreation('writer_leave_probe', 'form.attestation_open', fn () => new NamedCreationTransition(
             name: 'form.attestation_open', from: '[*]', to: 'attestation_active', guard: fn () => true, policy: fn () => true,
@@ -66,22 +68,22 @@ it('preserves inv93 for form then leave then return without touching the other s
     app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active): void {
         $forms = app(EducationFormProcess::class);
         $leaves = app(LeaveProcess::class);
-        $forms->fire('form.switch_to_alternative', $active->enrollmentId, ['education_form' => 'family', 'transitioned_at' => '2026-09-05', 'class_id' => $f['class']->id], $f['actor']->id);
+        $forms->fire('form.switch_to_alternative', $active->enrollmentId, EnrollmentOrderFixture::payload(['education_form' => 'family', 'transitioned_at' => '2026-09-05', 'class_id' => $f['class']->id], edge: 'form.switch_to_alternative', subjectId: $active->enrollmentId), $f['actor']->id);
         $attestation = StudentEnrollment::query()->where('is_active', true)->sole();
-        $leaves->grant($active->enrollmentId, ['starts_at' => '2026-09-10'], $f['actor']->id);
-        expect($attestation->fresh()->left_reason->value)->toBe('academic_leave')->and(StudentEnrollment::query()->where('is_active', true)->count())->toBe(0);
+        $leaves->grant($active->enrollmentId, EnrollmentOrderFixture::payload(['starts_at' => '2026-09-10'], edge: 'leave.grant'), $f['actor']->id);
+        expect($attestation->refresh()->left_reason?->value)->toBe('academic_leave')->and(StudentEnrollment::query()->where('is_active', true)->count())->toBe(0);
         $before = leaveFormEffects();
         $school = SchoolEnrollment::query()->findOrFail($active->enrollmentId);
         expect(app(FormGuard::class)->canReturnToRegular($school->attributesToArray(), ['class_id' => $f['class']->id]))->toBeFalse()
-            ->and(fn () => $forms->fire('form.return_to_regular', $active->enrollmentId, ['transitioned_at' => '2026-09-15', 'class_id' => $f['class']->id], $f['actor']->id))->toThrow(LogicException::class)
+            ->and(fn () => $forms->fire('form.return_to_regular', $active->enrollmentId, EnrollmentOrderFixture::payload(['transitioned_at' => '2026-09-15', 'class_id' => $f['class']->id], edge: 'form.return_to_regular', subjectId: $active->enrollmentId), $f['actor']->id))->toThrow(LogicException::class)
             ->and(leaveFormEffects())->toBe($before);
-        $leaves->fire('leave.return', $active->enrollmentId, ['returned_at' => '2026-09-15', 'class_id' => $f['class']->id], $f['actor']->id);
-        expect($school->fresh()->status->value)->toBe('active')->and($school->fresh()->education_form->value)->toBe('family')
+        $leaves->fire('leave.return', $active->enrollmentId, EnrollmentOrderFixture::payload(['returned_at' => '2026-09-15', 'class_id' => $f['class']->id], edge: 'leave.return', subjectId: $active->enrollmentId), $f['actor']->id);
+        expect($school->refresh()->status->value)->toBe('active')->and($school->refresh()->education_form->value)->toBe('family')
             ->and(EnrollmentLeave::query()->whereNull('ended_at')->count())->toBe(0)->and(StudentEnrollment::query()->where('is_active', true)->count())->toBe(1);
-        $forms->fire('form.return_to_regular', $active->enrollmentId, ['transitioned_at' => '2026-09-16', 'class_id' => $f['class']->id], $f['actor']->id);
-        expect($school->fresh()->education_form->value)->toBe('full_time')->and(StudentEnrollment::query()->where('is_active', true)->count())->toBe(1);
+        $forms->fire('form.return_to_regular', $active->enrollmentId, EnrollmentOrderFixture::payload(['transitioned_at' => '2026-09-16', 'class_id' => $f['class']->id], edge: 'form.return_to_regular', subjectId: $active->enrollmentId), $f['actor']->id);
+        expect($school->refresh()->education_form->value)->toBe('full_time')->and(StudentEnrollment::query()->where('is_active', true)->count())->toBe(1);
         $before = leaveFormEffects();
-        expect(fn () => $leaves->fire('leave.return', $active->enrollmentId, ['returned_at' => '2026-09-16', 'class_id' => $f['class']->id], $f['actor']->id))->toThrow(LogicException::class)->and(leaveFormEffects())->toBe($before);
+        expect(fn () => $leaves->fire('leave.return', $active->enrollmentId, EnrollmentOrderFixture::payload(['returned_at' => '2026-09-16', 'class_id' => $f['class']->id], edge: 'leave.return', subjectId: $active->enrollmentId), $f['actor']->id))->toThrow(LogicException::class)->and(leaveFormEffects())->toBe($before);
     });
     app(TenantContext::class)->runForSchool($b['school']->id, fn () => expect(leaveFormEffects())->toBe($bBefore));
 });
@@ -92,7 +94,7 @@ it('rolls back all leave return writes if opening or publication fails', functio
     $b = enrollmentFixture();
     app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active, $b, $failure): void {
         $leaves = app(LeaveProcess::class);
-        $leaves->grant($active->enrollmentId, ['starts_at' => '2026-09-10'], $f['actor']->id);
+        $leaves->grant($active->enrollmentId, EnrollmentOrderFixture::payload(['starts_at' => '2026-09-10'], edge: 'leave.grant'), $f['actor']->id);
         $before = leaveFormEffects();
         if ($failure === 'outbox') {
             DB::connection()->beforeExecuting(function (string $sql): void {
@@ -101,7 +103,7 @@ it('rolls back all leave return writes if opening or publication fails', functio
                 }
             });
         }
-        expect(fn () => $leaves->fire('leave.return', $active->enrollmentId, ['returned_at' => '2026-09-15', 'class_id' => $failure === 'class' ? $b['class']->id : $f['class']->id], $f['actor']->id))->toThrow($failure === 'class' ? LogicException::class : RuntimeException::class)
+        expect(fn () => $leaves->fire('leave.return', $active->enrollmentId, EnrollmentOrderFixture::payload(['returned_at' => '2026-09-15', 'class_id' => $failure === 'class' ? $b['class']->id : $f['class']->id], edge: 'leave.return', subjectId: $active->enrollmentId), $f['actor']->id))->toThrow($failure === 'class' ? LogicException::class : RuntimeException::class)
             ->and(leaveFormEffects())->toBe($before);
     });
 })->with(['class', 'outbox']);

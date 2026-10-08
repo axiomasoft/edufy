@@ -17,6 +17,7 @@ use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Infrastructure\Agents\CrisisAgent;
 use AiCore\Infrastructure\Agents\HomeworkCheckAgent;
+use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
 use Billing\Application\Gate\ReserveCredits;
 use Billing\Contracts\CreditGate;
 use Billing\Contracts\CreditGateSubject;
@@ -62,6 +63,11 @@ final readonly class StartAgentRun implements AgentRunner
         }
 
         $scope = $this->scope->resolve(request: $request, definition: $definition);
+
+        if ($scope->studentId !== null && in_array($definition->code, ['lesson_summary', 'recommendations'], true)) {
+            app(ConsentRevocationHandler::class)->assertProfileUpdatesAllowed(
+                studentId: $scope->studentId, schoolId: $scope->schoolId);
+        }
 
         $existing = $this->findActiveTask(request: $request);
         if ($existing !== null) {

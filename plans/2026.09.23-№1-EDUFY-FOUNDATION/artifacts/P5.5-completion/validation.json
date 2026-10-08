@@ -1,0 +1,185 @@
+{
+  "schema": "p55-completion-validation/v1",
+  "captured_at": "2026-09-27T15:14:14.631633+00:00",
+  "run_id": "82ef78474363549f0d363c78bcfd48383a55e2eda3f250d743688ac6287aae85",
+  "attempt": 2,
+  "runtime": [
+    {
+      "junit": "root-final.xml",
+      "sha256": "91316af46a4abb3448b008f82d0ccf0e8937332c956a86df4890cf3748090e60",
+      "tests": 182,
+      "assertions": 709,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "junit": "notifications-consumers-verified.xml",
+      "sha256": "4144d48a49aa2dd2ca3e106487140764dd040a4c5ea33ad2cf0b501c8db3e4eb",
+      "tests": 61,
+      "assertions": 317,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "junit": "marketplace-direct.xml",
+      "sha256": "bb7135c36972d0f2bb10654505dc20f3673415b842106b7e2e91ea98d9456dc1",
+      "tests": 77,
+      "assertions": 247,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "junit": "identity-direct.xml",
+      "sha256": "54a9df3d2d3c63dea2d13a6d7fd4de129879827a71cd4d2ed8d8a3ca035e58ce",
+      "tests": 39,
+      "assertions": 200,
+      "failures": 1,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "junit": "social-messenger-final.xml",
+      "sha256": "c560113e410378e8c25b8c4c8d123ff275ce7195744ba630f25481e0977e6778",
+      "tests": 47,
+      "assertions": 194,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "junit": "audience-retention-final.xml",
+      "sha256": "4b96a311623e63f48897b78a3f6402678fa56dd167a0ce65754ded6c2a1ffe08",
+      "tests": 9,
+      "assertions": 27,
+      "failures": 1,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "junit": "outbox-retention-verified.xml",
+      "sha256": "3ac671dc950f690191a137bd44af5d0697932b11facdfa304fa950a44feed9a1",
+      "tests": 1,
+      "assertions": 9,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "junit": "architecture-final.xml",
+      "sha256": "9e5d8c146213f91914c6836065b163e4efeb3b8f7d6ea311958dc56d9f309d26",
+      "tests": 2,
+      "assertions": 352,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "junit": "alias-guard-final.xml",
+      "sha256": "49e9a2a0eb28e935979b492d6f1008bbe7e5f29b148811c90bbadbc02c622610",
+      "tests": 1,
+      "assertions": 2,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "junit": "new-cases-reverse.xml",
+      "sha256": "01da9878752c10d59b0cb274e0f9798d234cf3cedda07ceda110a3005e9803d0",
+      "tests": 31,
+      "assertions": 114,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "junit": "final-new-cases-reverse.xml",
+      "sha256": "f72b2bce59bf7d87204ac632160b55c717e5b5fd4d792ee89afb90d09e48f0a9",
+      "tests": 29,
+      "assertions": 106,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    }
+  ],
+  "new_cases": {
+    "definitions": 39,
+    "individual_test_cases": 60,
+    "all_exit_zero": true,
+    "stable_test_hashes": true,
+    "records": [
+      "individual-results.json",
+      "final-individual-results.json"
+    ]
+  },
+  "static": {
+    "pint": {
+      "exit": 0,
+      "files": 117,
+      "log": "pint-completion-check.log"
+    },
+    "phpstan_production": {
+      "exit": 0,
+      "files": 79,
+      "log": "phpstan-completion-production.log",
+      "excluded_legacy_files": [
+        "NamedStateMachine.php",
+        "050200_create_notifications_table.php",
+        "NotificationErasureHandler.php"
+      ],
+      "legacy_diagnostics": 4,
+      "legacy_evidence": [
+        "phpstan-policy-audit.log",
+        "named-fsm-legacy-analysis.json",
+        "phpstan-categories.log"
+      ]
+    },
+    "deptrac": {
+      "exit": 0,
+      "violations": 0,
+      "log": "deptrac-verified.log"
+    },
+    "diff_check": {
+      "exit": 0,
+      "scope": "Modules tests docs/03_Dev/design/processes"
+    }
+  },
+  "resource": {
+    "id": "p5_all_a",
+    "owned": true,
+    "serial": true,
+    "cleanup": "complete",
+    "destroy_exit": 0,
+    "database_absent": true,
+    "storage_absent": true,
+    "evidence": "resource-destroy.log",
+    "preserved": "test-resource-evidence"
+  },
+  "production_migrations_applied": false,
+  "commits_created": false,
+  "historical_baselines": "A/F preserved; reuse restricted to unchanged relevant source/test hashes",
+  "acceptance": {
+    "verdict": "RED",
+    "canonical_result": "blocked",
+    "source_counts": {
+      "full": 176,
+      "partial": 49,
+      "missing": 0
+    },
+    "critical_return_gates": [
+      "INV-29",
+      "INV-34",
+      "INV-35",
+      "INV-38"
+    ],
+    "assessment": "assessment.md",
+    "ledger": "semantic-review.json",
+    "p6_ready": false
+  },
+  "known_repaired_failures": {
+    "identity-direct.xml": "alias guard repaired; alias-guard-final.xml PASS",
+    "audience-retention-final.xml": "strict JSON map-order assertion repaired; outbox-retention-verified.xml PASS; all eight audience cases passed"
+  }
+}

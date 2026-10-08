@@ -1,0 +1,52 @@
+{
+  "status": "PASS",
+  "scope": "Design/document consistency only; no application correctness or runtime readiness claim",
+  "plan_revision": 2,
+  "counts": {
+    "profiles": 15,
+    "modules": 21,
+    "implementation_slices": 20,
+    "declared_edges": 99,
+    "import_edge_groups": 126,
+    "foundation_items": 33,
+    "audit_sections": 27,
+    "markdown_files_including_ACTIVE": 16,
+    "local_links": 150,
+    "unchanged_source_inputs": 1796
+  },
+  "foundation_historical_statuses": {
+    "done": 25,
+    "blocked": 1,
+    "todo": 7
+  },
+  "not_run": [
+    "Edufy application tests/bootstrap",
+    "Edufy target migrations/roles",
+    "Edufy integration/concurrency/fault tests",
+    "load",
+    "build/deployment"
+  ],
+  "separate_mechanism_lab_results": [
+    "research/verification/bootstrap-php85.json",
+    "research/verification/postgres-results.json"
+  ],
+  "errors": [],
+  "document_sha256": {
+    "plans/2026.10.08-№2-EDUFY-HYBRID/architecture-verification.md": "822c1d73ccc88ab54054f997ea56620cb0106b7d7fda0a031680e83e3f404558",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/boundaries.md": "a8623a91359e71ed8f0cce7d08f791c0d55ded611fac9671ce637fdc90dc8444",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/contracts.md": "724b8b66aac5e2332d0765e333530cb06d7745df9855e03deb9e5225be25ac7d",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/evidence.md": "7718b4de8dbe958104f968ccf0cf58306e2301039cbf74b27ea2f57567ea8e85",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/foundation-reconciliation.md": "b06fe8b897503d67c6400139b5ea03db40d0a12ccc9629697903ef474133077b",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/handoff.md": "09cea30db6054b10418c8ed67e274321f6d0ef54d4b67427f47e5c1d7b837c9d",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/plan.md": "eb998bc0283b6e54673f5bcfe68eb34a8bba9d335df019207b3b331240e0a0f2",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/research/sources.md": "5914f7c8269414936f55031ad5d98ada0c1a066ed34d92186d769abe158ba3ef",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/testing-and-agents.md": "1ecc2051975463ce618d282d2691143e1ee35bec62330823146dd093846112df",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/waves/A-foundation.md": "029c251d2761b6fe3e2785bfc6dfe1a485517fb15ce9048bdad2568353804005",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/waves/B-government.md": "87fe1b25d09a38b7bbdc50c22579664657508f9bea38d8ee1832250327d18c7c",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/waves/B-services.md": "623e28222dca94b9f9150b054ff3860afcdacc56b917fd6b5814c3704d9c803d",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/waves/C-domains.md": "accef498fdfbd5026c1718d638530c061c23f31c6701e9541012a23a264e7e17",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/waves/C-release.md": "3b6dd9a845bcf7d2f4b2fd6eb51df05162704a17454a6fb2df83db4c1d405dc6",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/waves/D-verification.md": "8a6cb7724e2cd45e7e3b031ab1658cf93f38be3e916c88e662436015afc8fcb5",
+    "plans/ACTIVE.md": "2a9b8e86d7f286f306be5e2a086ca6273910aff24cd7c8fe185585625aeae64d"
+  }
+}

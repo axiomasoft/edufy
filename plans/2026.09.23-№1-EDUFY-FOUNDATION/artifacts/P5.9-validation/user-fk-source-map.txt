@@ -1,0 +1,132 @@
+Modules/Identity/database/migrations/2026_09_13_020090_create_users_table.php:14:        Schema::create('users', function (Blueprint $table): void {
+Modules/Identity/database/migrations/2026_09_13_020090_create_users_table.php:29:        DB::statement("ALTER TABLE users ADD CONSTRAINT users_birth_date_domain CHECK (birth_date IS NULL OR (birth_date >= DATE '1900-01-01' AND birth_date < DATE '2100-01-01'))");
+Modules/Identity/database/migrations/2026_09_13_020090_create_users_table.php:50:        Schema::dropIfExists('users');
+Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php:14:        Schema::table('users', function (Blueprint $table): void {
+Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php:15:            $table->foreignUuid('merged_into_id')->nullable()->index()->constrained('users')->restrictOnDelete();
+Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php:19:            ALTER TABLE users ADD CONSTRAINT users_merge_pair CHECK (
+Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php:37:                    SELECT merged_into_id INTO target_alias FROM users WHERE id = NEW.merged_into_id FOR SHARE;
+Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php:39:                        OR EXISTS (SELECT 1 FROM users WHERE merged_into_id = NEW.id) THEN
+Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php:45:            CREATE TRIGGER idt_merge_shape BEFORE INSERT OR UPDATE ON users
+Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php:59:                    SELECT merged_into_id INTO alias FROM users WHERE id = ref FOR SHARE;
+Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php:75:                    WHERE c.contype = 'f' AND c.confrelid = 'users'::regclass AND c.conrelid <> 'users'::regclass
+Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php:92:            ALTER TABLE users DROP CONSTRAINT users_merge_pair;
+Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php:94:        Schema::table('users', function (Blueprint $table): void {
+Modules/Identity/database/migrations/2026_09_13_020102_create_idt_consents_table.php:30:            $table->foreign('parent_id')->references('id')->on('users')->restrictOnDelete();
+Modules/Identity/database/migrations/2026_09_13_020102_create_idt_consents_table.php:31:            $table->foreign('student_id')->references('id')->on('users')->restrictOnDelete();
+Modules/Identity/database/migrations/2026_09_13_020101_create_idt_parent_links_table.php:24:            $table->foreign('parent_id')->references('id')->on('users')->restrictOnDelete();
+Modules/Identity/database/migrations/2026_09_13_020101_create_idt_parent_links_table.php:25:            $table->foreign('student_id')->references('id')->on('users')->restrictOnDelete();
+Modules/Analytics/database/migrations/2026_09_18_100400_create_jrn_parent_digest_table.php:20:            $table->foreignUuid('parent_id')->constrained(table: 'users')->restrictOnDelete();
+Modules/Analytics/database/migrations/2026_09_18_100400_create_jrn_parent_digest_table.php:21:            $table->foreignUuid('student_id')->constrained(table: 'users')->restrictOnDelete();
+Modules/SchoolOrg/database/migrations/2026_09_13_030020_create_org_class_group_members_table.php:22:            $table->foreign('student_id')->references('id')->on('users')->restrictOnDelete();
+Modules/Identity/src/Domain/Models/User.php:37:#[Table(name: 'users')]
+Modules/SchoolOrg/database/migrations/2026_09_13_020121_create_org_school_event_participants_table.php:26:            $table->foreign('user_id')->references('id')->on('users')->restrictOnDelete();
+Modules/SchoolOrg/database/migrations/2026_09_13_020121_create_org_school_event_participants_table.php:27:            $table->foreign('about_student_id')->references('id')->on('users')->restrictOnDelete();
+Modules/SchoolOrg/database/migrations/2026_09_13_020121_create_org_school_event_participants_table.php:28:            $table->foreign('marked_by')->references('id')->on('users')->restrictOnDelete();
+Modules/SchoolOrg/database/migrations/2026_09_13_030030_create_idt_class_subjects_table.php:30:            $table->foreign('teacher_id')->references('id')->on('users')->nullOnDelete();
+Modules/SchoolOrg/database/migrations/2026_09_13_020120_create_org_school_events_table.php:34:            $table->foreign('organizer_id')->references('id')->on('users')->restrictOnDelete();
+Modules/Identity/src/Infrastructure/Erasure/IdentityErasureHandler.php:32:        return new ErasureReport(action: 'deactivate', counts: ['users_deactivated' => $changed]);
+Modules/Showcase/database/migrations/2026_09_18_100320_create_pub_enrollment_requests_table.php:29:            $table->foreignUuid('processed_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+Modules/Showcase/database/migrations/2026_09_18_100320_create_pub_enrollment_requests_table.php:31:            $table->foreignUuid('student_user_id')->nullable()->constrained(table: 'users')->restrictOnDelete();
+Modules/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php:22:            $table->foreignUuid('user_id')->constrained(table: 'users')->restrictOnDelete();
+Modules/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php:26:            $table->foreignUuid('issued_by')->constrained(table: 'users')->restrictOnDelete();
+Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php:23:            $table->foreignUuid('reporter_id')->nullable()->constrained(table: 'users')->restrictOnDelete();
+Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php:31:            $table->foreignUuid('resolved_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+Modules/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php:35:                'type' => 'users',
+Modules/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php:38:                'target_table' => 'users',
+Modules/Moderation/database/migrations/2026_09_18_100040_create_mod_held_content_table.php:28:            $table->foreignUuid('resolved_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+Modules/AiCore/database/migrations/2026_09_18_080600_create_ai_crisis_events_table.php:19:            $table->foreignUuid('student_id')->constrained(table: 'users')->cascadeOnDelete();
+Modules/AiCore/database/migrations/2026_09_18_080600_create_ai_crisis_events_table.php:27:            $table->foreignUuid('reviewed_by')->nullable()->constrained(table: 'users')->nullOnDelete();
+Modules/Moderation/database/migrations/2026_09_18_100030_create_mod_appeals_table.php:20:            $table->foreignUuid('submitted_by')->constrained(table: 'users')->restrictOnDelete();
+Modules/Moderation/database/migrations/2026_09_18_100030_create_mod_appeals_table.php:22:            $table->foreignUuid('reviewed_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+Modules/AiCore/database/migrations/2026_09_21_170010_create_ai_sessions_table.php:16:            $table->foreignUuid('student_id')->constrained(table: 'users')->cascadeOnDelete();
+Modules/AiCore/database/migrations/2026_09_18_080100_create_ai_tasks_table.php:24:            $table->foreignUuid('initiated_by')->nullable()->constrained(table: 'users')->nullOnDelete();
+Modules/AiCore/database/migrations/2026_09_18_080100_create_ai_tasks_table.php:25:            $table->foreignUuid('student_id')->nullable()->constrained(table: 'users')->nullOnDelete();
+Modules/AiCore/database/migrations/2026_09_18_080100_create_ai_tasks_table.php:31:            $table->foreignUuid('confirmed_by')->nullable()->constrained(table: 'users')->nullOnDelete();
+Modules/Moderation/database/factories/ReportFactory.php:19:            'reportable_type' => 'users',
+Modules/AiCore/database/migrations/2026_09_18_080300_create_ai_lesson_summaries_table.php:21:            $table->foreignUuid('student_id')->constrained(table: 'users')->restrictOnDelete();
+Modules/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php:21:            $table->foreignUuid('author_id')->constrained(table: 'users')->restrictOnDelete();
+Modules/AiCore/database/migrations/2026_09_18_080400_create_ai_recommendations_table.php:20:            $table->foreignUuid('student_id')->constrained(table: 'users')->restrictOnDelete();
+Modules/AiCore/database/migrations/2026_09_18_081000_create_idt_knowledge_map_table.php:18:            $table->foreignUuid('student_id')->constrained(table: 'users')->cascadeOnDelete();
+Modules/Journal/database/migrations/2026_09_14_060206_create_jrn_gia_results_table.php:17:            $table->foreignUuid('student_id')->constrained(table: 'users')->restrictOnDelete();
+Modules/AiCore/database/migrations/2026_09_18_081100_add_student_id_to_ai_task_payloads_table.php:15:            $table->foreignUuid('student_id')->nullable()->constrained(table: 'users')->nullOnDelete();
+Modules/Journal/database/migrations/2026_09_13_040103_create_jrn_submissions_table.php:18:            $table->foreignUuid('student_id')->constrained(table: 'users')->restrictOnDelete();
+Modules/Journal/database/migrations/2026_09_13_040103_create_jrn_submissions_table.php:29:            $table->foreignUuid('reviewed_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+Modules/AiCore/database/migrations/2026_09_18_081200_create_ai_task_slots_table.php:21:            $table->foreignUuid('initiated_by')->nullable()->constrained(table: 'users')->nullOnDelete();
+Modules/Journal/database/migrations/2026_09_13_040105_create_jrn_mark_disputes_table.php:18:            $table->foreignUuid('raised_by')->constrained(table: 'users')->restrictOnDelete();
+Modules/Journal/database/migrations/2026_09_13_040105_create_jrn_mark_disputes_table.php:21:            $table->foreignUuid('resolved_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+Modules/Journal/database/migrations/2026_09_14_040400_create_jrn_absence_episodes_table.php:17:            $table->foreignUuid('student_id')->constrained(table: 'users')->restrictOnDelete();
+Modules/Journal/database/migrations/2026_09_14_040400_create_jrn_absence_episodes_table.php:25:            $table->foreignUuid('declared_by')->constrained(table: 'users')->restrictOnDelete();
+Modules/Journal/database/migrations/2026_09_14_040400_create_jrn_absence_episodes_table.php:26:            $table->foreignUuid('confirmed_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+Modules/Journal/database/migrations/2026_09_14_040400_create_jrn_absence_episodes_table.php:49:            $table->foreignUuid('student_id')->constrained(table: 'users')->restrictOnDelete();
+Modules/Journal/database/migrations/2026_09_14_040400_create_jrn_absence_episodes_table.php:52:            $table->foreignUuid('applied_by')->constrained(table: 'users')->restrictOnDelete();
+Modules/Journal/database/migrations/2026_09_13_030080_create_jrn_class_sessions_table.php:25:            $table->foreignUuid('conducted_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+Modules/Journal/database/migrations/2026_09_13_030080_create_jrn_class_sessions_table.php:26:            $table->foreignUuid('planned_teacher_id')->nullable()->constrained(table: 'users')->restrictOnDelete();
+Modules/Moderation/src/Domain/Fsm/Guards/SanctionsGuard.php:25:        if (($payload['reportable_type'] ?? null) !== 'users') {
+Modules/Journal/database/migrations/2026_09_13_040104_create_jrn_marks_table.php:17:            $table->foreignUuid('student_id')->constrained(table: 'users')->restrictOnDelete();
+Modules/Journal/database/migrations/2026_09_13_040104_create_jrn_marks_table.php:30:            $table->foreignUuid('graded_by')->constrained(table: 'users')->restrictOnDelete();
+Modules/Journal/database/migrations/2026_09_14_060204_create_jrn_academic_debt_attempts_table.php:24:            $table->foreignUuid('recorded_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+Modules/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php:21:            // 2026.08.06-EDUFY-BUILD P2.2 замыкает FK updated_by → users (ON DELETE SET NULL).
+Modules/Journal/database/migrations/2026_09_14_060205_create_jrn_gia_admissions_table.php:17:            $table->foreignUuid('student_id')->constrained(table: 'users')->restrictOnDelete();
+Modules/Journal/database/migrations/2026_09_13_040102_create_lsn_assignments_table.php:18:            $table->foreignUuid('created_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+Modules/Journal/database/migrations/2026_09_13_040102_create_lsn_assignments_table.php:21:            $table->foreignUuid('student_id')->nullable()->constrained(table: 'users')->restrictOnDelete();
+Modules/Social/database/migrations/2026_09_18_100200_create_soc_post_meta_table.php:22:            $table->foreignUuid('about_student_id')->nullable()->constrained(table: 'users')->restrictOnDelete();
+Modules/Journal/database/migrations/2026_09_13_040107_create_jrn_behavior_notes_table.php:17:            $table->foreignUuid('student_id')->constrained(table: 'users')->restrictOnDelete();
+Modules/Journal/database/migrations/2026_09_13_040107_create_jrn_behavior_notes_table.php:19:            $table->foreignUuid('author_id')->constrained(table: 'users')->restrictOnDelete();
+Modules/Journal/database/migrations/2026_09_14_060203_create_jrn_academic_debts_table.php:17:            $table->foreignUuid('student_id')->constrained(table: 'users')->restrictOnDelete();
+Modules/Journal/database/migrations/2026_09_14_060203_create_jrn_academic_debts_table.php:28:            $table->foreignUuid('created_by')->constrained(table: 'users')->restrictOnDelete();
+Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php:12:        DB::statement('ALTER TABLE set_values ADD CONSTRAINT set_values_updated_by_fk FOREIGN KEY (updated_by) REFERENCES users (id) ON DELETE SET NULL');
+Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php:13:        DB::statement('ALTER TABLE audit_log ADD CONSTRAINT audit_log_actor_id_fk FOREIGN KEY (actor_id) REFERENCES users (id) ON DELETE SET NULL');
+Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php:15:        DB::statement('ALTER TABLE domain_event_outbox ADD CONSTRAINT domain_event_outbox_actor_id_fk FOREIGN KEY (actor_id) REFERENCES users (id) ON DELETE SET NULL');
+Modules/Social/database/migrations/2026_09_18_100220_create_soc_poll_votes_table.php:17:            $table->foreignUuid('voter_id')->constrained(table: 'users')->restrictOnDelete();
+Modules/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php:13:        // P2.2 замыкает actor_id → users, school_id → org_schools (ON DELETE SET NULL).
+Modules/Journal/database/migrations/2026_09_13_040106_create_jrn_attendance_table.php:18:            $table->foreignUuid('student_id')->constrained(table: 'users')->restrictOnDelete();
+Modules/Journal/database/migrations/2026_09_13_040106_create_jrn_attendance_table.php:24:            $table->foreignUuid('marked_by')->constrained(table: 'users')->restrictOnDelete();
+Modules/ContentStudio/database/migrations/2026_09_19_100100_create_cnt_style_profiles_table.php:23:            $table->foreignUuid('created_by')->constrained(table: 'users')->restrictOnDelete();
+Modules/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php:16:            $table->foreignUuid('subject_user_id')->constrained(table: 'users')->restrictOnDelete();
+Modules/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php:17:            $table->foreignUuid('requested_by')->constrained(table: 'users')->restrictOnDelete();
+Modules/ContentStudio/database/migrations/2026_09_19_100030_create_kb_pretraining_completions_table.php:17:            $table->foreignUuid('student_id')->constrained(table: 'users')->restrictOnDelete();
+Modules/ContentStudio/database/migrations/2026_09_19_100020_create_kb_entries_table.php:30:            $table->foreignUuid('moderated_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+Modules/ContentStudio/database/migrations/2026_09_19_100020_create_kb_entries_table.php:32:            $table->foreignUuid('created_by')->constrained(table: 'users')->restrictOnDelete();
+Modules/ContentStudio/database/migrations/2026_09_19_100140_create_cnt_scripts_table.php:25:            $table->foreignUuid('approved_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+Modules/Platform/database/seeders/SetScopeLevelsSeeder.php:16:            ['user', 10, 'users', 'identity', ['set'], 'Персональная настройка'],
+Modules/ContentStudio/database/migrations/2026_09_19_100230_add_age_rating_to_cnt_modules.php:19:            $table->foreignUuid('age_rated_by')->nullable()->after('age_rating_basis')->constrained(table: 'users')->restrictOnDelete();
+Modules/ContentStudio/database/migrations/2026_09_19_100200_create_cnt_qa_reviews_table.php:20:            $table->foreignUuid('reviewed_by')->constrained(table: 'users')->restrictOnDelete();
+Modules/Moderation/src/Application/Reports/HeldMessageReportWriter.php:18:            'reportable_type' => 'users',
+Modules/ContentStudio/database/migrations/2026_09_19_100150_create_vid_storyboards_table.php:23:            $table->foreignUuid('approved_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+Modules/Moderation/src/Application/Processes/SanctionsProcessHandler.php:43:            'reportable_type' => $payload['reportable_type'] ?? 'users',
+Modules/ContentStudio/database/migrations/2026_09_19_100000_create_kb_sources_table.php:29:            $table->foreignUuid('created_by')->constrained(table: 'users')->restrictOnDelete();
+Modules/Marketplace/database/migrations/2026_09_21_150090_create_mkt_partner_agreements_table.php:25:            $table->foreignUuid('accepted_by')->nullable()->constrained(table: 'users')->nullOnDelete();
+Modules/Marketplace/database/migrations/2026_09_21_150030_create_mkt_submissions_table.php:21:            $table->foreignUuid('submitted_by')->constrained(table: 'users')->restrictOnDelete();
+Modules/Marketplace/database/migrations/2026_09_21_150030_create_mkt_submissions_table.php:24:            $table->foreignUuid('reviewed_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+Modules/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php:20:            $table->foreignUuid('buyer_id')->constrained(table: 'users')->restrictOnDelete();
+Modules/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php:21:            $table->foreignUuid('student_id')->constrained(table: 'users')->restrictOnDelete();
+Modules/Marketplace/database/migrations/2026_09_21_150010_create_mkt_author_profiles_table.php:18:            $table->foreignUuid('user_id')->unique()->constrained(table: 'users')->restrictOnDelete();
+Modules/Marketplace/database/migrations/2026_09_21_150010_create_mkt_author_profiles_table.php:24:            $table->foreignUuid('verified_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+Modules/Billing/src/Infrastructure/Isolation/BillingPerimeterModelList.php:33:        return ['users', 'Identity\\Domain\\Models\\User'];
+Modules/ContentStudio/src/Application/Lifecycle/ContentErasureHandler.php:21:        private UserRecordWriter $users,
+Modules/ContentStudio/src/Application/Lifecycle/ContentErasureHandler.php:96:        return $this->users->firstOrCreateByEmail(
+Modules/Billing/src/Infrastructure/Gate/CreditAccountResolverImpl.php:17:    private const USER_HOLDER_TYPES = ['users', 'Identity\\Domain\\Models\\User'];
+Modules/ContentStudio/src/Application/Lifecycle/ErasureHandler.php:19:        private UserRecordWriter $users,
+Modules/ContentStudio/src/Application/Lifecycle/ErasureHandler.php:55:        return $this->users->firstOrCreateByEmail(
+Modules/Marketplace/src/Domain/Lifecycle/PurchaseLifecycleHandler.php:62:    public function __construct(private UserRecordWriter $users) {}
+Modules/Marketplace/src/Domain/Lifecycle/PurchaseLifecycleHandler.php:104:        $this->users->ensureErasureTombstone($tombstoneId);
+Modules/Clubs/database/migrations/2026_09_15_020000_create_org_club_staff_verifications_table.php:25:            $table->foreignUuid('reviewed_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+Modules/Contingent/database/migrations/2026_09_13_020103_create_idt_student_enrollments_table.php:24:            $table->foreign('student_id')->references('id')->on('users')->restrictOnDelete();
+Modules/Contingent/database/migrations/2026_09_13_020110_create_idt_transition_coordinators_table.php:27:            $table->foreign('student_id')->references('id')->on('users')->restrictOnDelete();
+Modules/Contingent/database/migrations/2026_09_13_020110_create_idt_transition_coordinators_table.php:32:            $table->foreign('initiated_by')->references('id')->on('users')->restrictOnDelete();
+Modules/Contingent/database/migrations/2026_09_13_020104_create_idt_school_enrollments_table.php:25:            $table->foreign('student_id')->references('id')->on('users')->restrictOnDelete();
+Modules/Contingent/database/migrations/2026_09_13_020100_create_idt_memberships_table.php:24:            $table->foreign('user_id')->references('id')->on('users')->restrictOnDelete();
+Modules/Contingent/database/migrations/2026_09_14_060102_create_idt_staff_verifications_table.php:27:            $table->foreign('reviewed_by')->references('id')->on('users')->restrictOnDelete();
+Modules/Contingent/database/migrations/2026_09_13_020111_create_idt_enrollment_leaves_table.php:24:            $table->foreign('created_by')->references('id')->on('users')->restrictOnDelete();
+Modules/Contingent/database/migrations/2026_09_14_060100_create_idt_student_expulsions_table.php:25:            $table->foreign('student_id')->references('id')->on('users')->restrictOnDelete();
+Modules/Contingent/database/migrations/2026_09_14_060100_create_idt_student_expulsions_table.php:27:            $table->foreign('initiated_by')->references('id')->on('users')->restrictOnDelete();
+Modules/Contingent/database/migrations/2026_09_14_060201_create_idt_education_documents_table.php:17:            $table->foreignUuid('student_id')->constrained(table: 'users')->restrictOnDelete();
+Modules/Contingent/database/migrations/2026_09_14_060201_create_idt_education_documents_table.php:26:            $table->foreignUuid('issued_by')->constrained(table: 'users')->restrictOnDelete();
+Modules/Contingent/database/migrations/2026_09_14_060101_create_org_class_transfers_table.php:25:            $table->foreign('student_id')->references('id')->on('users')->restrictOnDelete();
+Modules/Contingent/database/migrations/2026_09_14_060101_create_org_class_transfers_table.php:28:            $table->foreign('initiated_by')->references('id')->on('users')->restrictOnDelete();
+Modules/Contingent/database/migrations/2026_09_14_060200_create_idt_enrollment_orders_table.php:22:            $table->foreignUuid('signed_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+Modules/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php:21:            $table->foreignUuid('sender_id')->constrained(table: 'users')->restrictOnDelete();
+Modules/Clubs/src/Domain/Detectors/MinorWithoutParentApprovalDetector.php:67:            ->join('users as student', 'student.id', '=', 'membership.student_id')
+Modules/Messenger/database/migrations/2026_09_18_100100_create_msg_policies_table.php:24:            $table->foreignUuid('updated_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+Modules/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php:27:            $table->foreignUuid('hidden_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+Modules/Messenger/database/migrations/2026_09_18_100110_create_msg_channel_meta_table.php:28:            $table->foreignUuid('provisioned_by')->nullable()->constrained(table: 'users')->restrictOnDelete();

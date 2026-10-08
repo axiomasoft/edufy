@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Identity\Infrastructure;
 
+use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Identity\Contracts\AgeBand;
@@ -52,6 +53,8 @@ final readonly class StudentAgeReader implements Reader
             ? DateTimeImmutable::createFromInterface($birthDate)
             : new DateTimeImmutable($birthDate);
 
-        return $born->diff(new DateTimeImmutable('today'))->y;
+        $today = CarbonImmutable::today('UTC');
+
+        return $born > $today ? null : $born->diff($today)->y;
     }
 }

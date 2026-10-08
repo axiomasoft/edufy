@@ -145,6 +145,19 @@ final readonly class ChatomMessengerDriver implements MessengerPort
         );
     }
 
+    public function hide(MessengerChannelRef $channelRef, MessengerMessageRef $messageRef, string $moderatorUserId): void
+    {
+        $channel = $this->findChannel(channelRef: $channelRef);
+        $message = $this->findMessage(channel: $channel, messageRef: $messageRef);
+        $actor = $this->resolveChatable(userId: $moderatorUserId);
+
+        Chatom::messages()->delete(
+            message: $message,
+            actor: $actor,
+            scope: DeleteScope::Everyone,
+        );
+    }
+
     public function history(MessengerChannelRef $channelRef, ?string $cursor = null, int $limit = 50): MessengerHistoryResult
     {
         $channel = $this->findChannel(channelRef: $channelRef);
@@ -154,15 +167,30 @@ final readonly class ChatomMessengerDriver implements MessengerPort
 
         /** @var Message $message */
         foreach ($paginator->items() as $message) {
-            $hostAttachments = $this->attachmentMapper->fromMessage(message: $message);
-            $body = $message->getAttribute(key: 'body');
+            $messages[] = $this->mapHistoryMessage(message: $message, includeDeleted: false);
+        }
 
-            $messages[] = [
-                'ref' => ModelSnapshot::scalarKeyString(model: $message),
-                'sender_id' => $this->stringAttribute(model: $message, key: 'sender_id'),
-                'body' => is_string($body) ? $body : null,
-                'attachments' => $hostAttachments === [] ? null : $hostAttachments,
-            ];
+        return new MessengerHistoryResult(messages: $messages);
+    }
+
+    public function reviewHistory(MessengerChannelRef $channelRef, ?string $cursor = null, int $limit = 50): MessengerHistoryResult
+    {
+        unset($cursor);
+
+        $channel = $this->findChannel(channelRef: $channelRef);
+        $query = Message::query()
+            ->withTrashed()
+            ->with(relations: 'attachments')
+            ->where(column: 'channel_id', operator: '=', value: $channel->getKey())
+            ->latest('created_at')
+            ->orderByDesc((new Message)->getKeyName())
+            ->limit($limit);
+
+        $messages = [];
+
+        /** @var Message $message */
+        foreach ($query->get() as $message) {
+            $messages[] = $this->mapHistoryMessage(message: $message, includeDeleted: true);
         }
 
         return new MessengerHistoryResult(messages: $messages);
@@ -195,19 +223,45 @@ final readonly class ChatomMessengerDriver implements MessengerPort
         return $channel;
     }
 
-    private function findMessage(Channel $channel, MessengerMessageRef $messageRef): Message
+    /**
+     * @return array{
+     *     ref: string,
+     *     sender_id: string,
+     *     body: ?string,
+     *     attachments: list<array{type: string, url: string, size_bytes: int, name: ?string, meta: array<string, mixed>}>|null,
+     *     deleted?: bool
+     * }
+     */
+    private function mapHistoryMessage(Message $message, bool $includeDeleted): array
     {
-        $paginator = Chatom::messages()->history(channel: $channel, limit: 100);
-        $targetRef = $messageRef->ref;
+        $hostAttachments = $this->attachmentMapper->fromMessage(message: $message);
+        $body = $message->getAttribute(key: 'body');
 
-        /** @var Message $message */
-        foreach ($paginator->items() as $message) {
-            if (ModelSnapshot::scalarKeyString(model: $message) === $targetRef) {
-                return $message;
-            }
+        $mapped = [
+            'ref' => ModelSnapshot::scalarKeyString(model: $message),
+            'sender_id' => $this->stringAttribute(model: $message, key: 'sender_id'),
+            'body' => is_string($body) ? $body : null,
+            'attachments' => $hostAttachments === [] ? null : $hostAttachments,
+        ];
+
+        if ($includeDeleted) {
+            $mapped['deleted'] = $message->trashed();
         }
 
-        throw new \InvalidArgumentException("Unknown chatom message [{$messageRef->ref}].");
+        return $mapped;
+    }
+
+    private function findMessage(Channel $channel, MessengerMessageRef $messageRef): Message
+    {
+        $message = Message::query()
+            ->where(column: 'channel_id', operator: '=', value: $channel->getKey())
+            ->find($messageRef->ref);
+
+        if (! $message instanceof Message) {
+            throw new \InvalidArgumentException("Unknown chatom message [{$messageRef->ref}].");
+        }
+
+        return $message;
     }
 
     private function stringAttribute(Message $model, string $key): string

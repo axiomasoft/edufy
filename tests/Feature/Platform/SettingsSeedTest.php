@@ -8,19 +8,22 @@ use Platform\Contracts\SettingsPort;
 use Platform\Contracts\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\SetDefinition;
+use Tests\TestCase;
 
 beforeEach(function (): void {
+    /** @var TestCase $this */
     $this->seed(SetScopeLevelsSeeder::class);
     $this->seed(SetDefinitionsSeeder::class);
 });
 
 it('seeds every resolvable canonical definition exactly once', function (): void {
+    /** @var TestCase $this */
     $definitions = SetDefinitionsSeeder::definitions();
-    $keys = collect($definitions)->pluck('key');
+    $keys = array_column($definitions, 'key');
 
-    expect($definitions)->toHaveCount(126)
+    expect($definitions)->toHaveCount(127)
         ->and($keys)->not->toContain('msg.teacher_student_dm_min_age_years')
-        ->and($keys->filter(fn (string $key): bool => str_starts_with($key, 'ai.agent_autonomy.')))->toHaveCount(9);
+        ->and(array_filter($keys, fn (string $key): bool => str_starts_with($key, 'ai.agent_autonomy.')))->toHaveCount(9);
 
     app(TenantContext::class)->runPlatform(function () use ($definitions): void {
         $settings = app(SettingsPort::class);
@@ -34,7 +37,7 @@ it('seeds every resolvable canonical definition exactly once', function (): void
     $this->seed(SetDefinitionsSeeder::class);
 
     expect(DB::table('set_definitions')->count())->toBe($firstCount)
-        ->and($firstCount)->toBe(126);
+        ->and($firstCount)->toBe(127);
 });
 
 it('binds the Platform factory explicitly to its model', function (): void {

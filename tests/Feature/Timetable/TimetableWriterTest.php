@@ -154,12 +154,13 @@ it('allows a future substitution for an already active grid entry', function ():
     try {
         app(TenantContext::class)->runForSchool(schoolId: timetableKey($school), operation: function () use ($school, $originalTeacher, $substitute): void {
             $fixtures = timetableFixtures(school: $school, teacherId: timetableKey($originalTeacher));
+            $writer = timetableWriter();
             $entry = TimetableEntry::factory()->create(array_replace(
                 timetableEntryAttributes(fixtures: $fixtures, period: $fixtures['period'], teacherId: timetableKey($originalTeacher)),
                 ['valid_from' => '2026-09-01'],
             ));
 
-            $clone = timetableWriter()->cloneForSubstitution(
+            $clone = $writer->cloneForSubstitution(
                 entry: $entry,
                 teacherId: timetableKey($substitute),
                 reason: 'Medical leave',

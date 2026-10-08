@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Notifications\Infrastructure\Listeners;
 
 use Journal\Contracts\NotificationAudienceReader;
+use Notifications\Application\Categories\TrustedNotificationProducer;
 use Notifications\Application\Routing\EventRoutingRegistry;
 use Notifications\Application\Routing\ResolveRecipients;
+use Notifications\Contracts\CategoryKey;
 use Notifications\Contracts\NotificationBus;
 use Notifications\Contracts\NotificationCategory;
 use Platform\Contracts\EventEnvelopeData;
@@ -22,12 +24,23 @@ final readonly class RouteDomainEventListener
 
     public function handle(EventEnvelopeData $event): void
     {
+        app(TrustedNotificationProducer::class)->forEvent(event: $event, operation: fn () => $this->route(event: $event));
+    }
+
+    private function route(EventEnvelopeData $event): void
+    {
         $route = $this->routing->routeFor(eventName: $event->name);
-        $category = NotificationCategory::from($route['category']);
+        $category = NotificationCategory::tryFrom($route['category']) ?? new CategoryKey($route['category']);
 
         $recipients = $this->recipients->resolve(event: $event, route: $route);
+        $payload = ['event_id' => $event->eventId, 'event_name' => $event->name];
+        if ($event->name === 'contingent.promotion.applied'
+            && ($event->payload['outcome'] ?? null) === 'promoted_conditionally'
+            && is_string($event->payload['deadline_on'] ?? null)) {
+            $payload['deadline_on'] = $event->payload['deadline_on'];
+        }
         foreach ($recipients as $recipientId) {
-            $this->notifications->notify(recipientId: $recipientId, category: $category, payload: ['event_id' => $event->eventId, 'event_name' => $event->name], schoolId: $event->schoolId);
+            $this->notifications->notify(recipientId: $recipientId, category: $category, payload: $payload, schoolId: $event->schoolId);
         }
         if (! isset($route['visibility']) || $event->schoolId === null) {
             return;

@@ -1,0 +1,33 @@
+Query (2026-10-08):
+Act as an adversarial architectural reviewer, not agree with our proposed design. Prelaunch Laravel 13 monorepo, 21 modules grouped into 14 owner services + admin BFF; one immutable code image can contain all source but APP_RUNTIME selects allowed providers/routes/jobs/package adapters; common PostgreSQL16 with service schemas/logins; small shared technical kernel; HTTP/events across services; narrow owner SECURITY DEFINER SQL K1 canonical-account reference lock, K2 clean attachment binding in caller transaction; PostgreSQL outbox/per-consumer delivery, local inbox+effect. Owner wants early module-isolated agent development and no duplicated business logic; implementation explicitly not yet authorized, only verification. In <=650 words give strongest concrete counterexamples and design flaws: cached Laravel package/provider/config manifests + Composer autoload class availability; selecting providers does not prevent foreign class access; synchronous central Identity validation availability vs revocation; shared-DB cross-owner functions reintroducing lock/DDL coupling; relay crash/fencing/recipient pinning; same-service FK fixtures vs module-only tests; 15 profiles operational sizing. Identify feasible lab experiments before implementation and what cannot be proved. Cite official primary sources only (Laravel source/docs, PostgreSQL docs, authoritative architecture docs); no invented facts about our repo and no promise of 100% or permanent optimality.
+
+Saved response:
+Verdict: Do not approve implementation yet. The proposed boundaries select execution paths; they do not establish code isolation or independent failure domains. These are counterexamples to test, not claims about your repository.
+
+## Strongest counterexamples
+
+- Cache/profile mismatch. Build config:cache under runtime A, then launch B: configuration-derived selection can remain A despite changed environment. Package discovery has a separate disk manifest; provider/service and route caches must also be examined—not presumed runtime-aware. One immutable source image is feasible; one unqualified cache set is not demonstrated safe. Require profile-keyed artifacts or isolated startup generation, plus rejection of runtime/artifact mismatch.
+- Provider exclusion is not class exclusion. If Composer exposes Foreign\PricingRule, another module can instantiate it directly or use app(Foreign\PricingRule::class): Laravel resolves concrete dependencies without provider registration. Laravel 13’s Bind attributes can also resolve implementations without provider bindings. Thus foreign business logic remains callable even when foreign routes/providers are absent. SQL permissions may prevent foreign writes, not foreign calculation or architectural dependency. “No duplicated logic” must mean calling the owner contract—not importing its implementation.
+- Identity creates an explicit availability/revocation choice. With mandatory synchronous validation and fail-closed behavior, Identity timeout denies otherwise healthy service operations. Cached validation permits use after revocation; RFC 7662 explicitly documents that window. Even uncached validation has a check-to-effect race: revoke after validation but before commit. Specify whether authorization means valid at admission or at effect, with bounded staleness and outage policy. K1 reference existence is not authorization.
+- K1/K2 are transactional coupling, not merely narrow APIs. A caller invoking K2 and then holding its transaction open can retain attachment-owner locks until commit, delaying cleanup or conflicting DDL. Opposite account/attachment lock ordering can deadlock across callers. If K1 uses FOR KEY SHARE, it protects against deletion/key changes, not ordinary status updates; it cannot establish active-account semantics by itself. K2 must atomically validate clean status, tenant, binding eligibility and competing claims; a read-then-bind permits races. Define whether later reclassification invalidates existing bindings. Definer rights additionally require trusted search_path, restricted EXECUTE, and least-privilege ownership. Function signature/return-type evolution creates deployment compatibility obligations.
+- Outbox does not establish relay correctness. Send succeeds; relay crashes before recording delivery: duplicate. Record delivery first; crash before send: loss. Lease expires while relay A pauses; B delivers; A resumes: a lease alone does not fence stale completion. Require claim-generation checks on acknowledgements, stable event/consumer identities, and atomic inbox+database effect. External effects require their own idempotency mechanism. AWS explicitly warns about duplicate delivery. If retries recompute recipients after subscription changes, an existing event can gain or lose recipients. Pin intended recipients durably at a defined point; distinguish later replay/backfill from original delivery.
+- Module-only tests can conceal owner invariants. A module requiring a same-service sibling FK either needs legitimate parent fixtures/migrations or is not independently database-testable. Disabling constraints or mocking the relationship tests a weaker system. Use module unit tests plus full-owner PostgreSQL integration tests; do not equate module-only boot with deployability.
+- Fifteen profiles are not fifteen processes. Inventory HTTP replicas, workers, relays, schedulers, migrations, credentials and connection pools per profile. Shared deployment tooling or DB exhaustion can correlate failures. Profile count alone cannot size resources.
+
+## Verification labs only
+
+Use disposable harnesses, not product implementation:
+- Boot all profiles with fresh, stale and deliberately wrong caches; probe foreign class resolution, routes, commands and jobs.
+- Partition Identity; race revocation against delayed effects.
+- Race K1/K2 against deletion, reclassification, competing binds and DDL; inspect locks and privilege escapes.
+- Kill/pause competing relays around send/ack; mutate subscriptions mid-retry.
+- Exercise FK-complete owner fixtures and aggregate connection/load budgets.
+These can falsify claims. They cannot prove all interleavings, future dependency safety, production sizing without representative workloads, or permanent architectural optimality.
+
+Sources:
+1. [laravel](https://laravel.com/docs/13.x/container)
+2. [rfc-editor](https://www.rfc-editor.org/rfc/rfc7662.html)
+3. [postgresql](https://www.postgresql.org/docs/16/explicit-locking.html)
+4. [postgresql](https://www.postgresql.org/docs/16/sql-createfunction.html)
+5. [aws.amazon](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html)
+

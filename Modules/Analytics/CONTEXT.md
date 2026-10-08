@@ -1,0 +1,40 @@
+# Analytics — паспорт модуля
+
+**Registry:** `Analytics` · `analytics` · `Analytics\` · `Modules/Analytics/src/`
+
+**Registry dependencies:** `Platform`, `Identity`, `SchoolOrg`, `Contingent`, `Journal`, `Clubs`, `Tutoring`, `AiCore`, `Moderation`, `Showcase`, `Billing`
+
+## Назначение
+
+Read models for parent digests, school/director analytics and dashboard boundaries.
+
+## Термины
+
+- Read model is a derived projection; it does not own source-domain writes.
+- Suppression hides small cohorts or sensitive slices before exposure.
+
+## Данные
+
+Owns `jrn_parent_digest`, `jrn_school_analytics_daily` and `parent_dashboards`.
+
+## Публичные порты
+
+`Modules/Analytics/src/Contracts/` currently has no stable public interface beyond its placeholder;
+source access is through producer Contracts.
+
+## Зависимости
+
+Consumes the registry-declared source Contracts; it does not write producer tables.
+
+## Инварианты
+
+- Projections are school-scoped and incrementally idempotent.
+- Small-cohort/PII suppression occurs before government or dashboard exposure.
+
+## Точки входа
+
+`Modules/Analytics/src/AnalyticsServiceProvider.php`, projection jobs and read-model services.
+
+## Тесты
+
+Run `TEST_RUN_ID=<id> make test-module MODULE=Analytics`.

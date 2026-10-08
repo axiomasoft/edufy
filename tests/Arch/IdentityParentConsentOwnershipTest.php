@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Arch;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
 final class IdentityParentConsentOwnershipTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_only_identity_module_declares_eloquent_models_for_idt_parent_links_and_consents(): void
     {
         $owners = [];
@@ -46,5 +50,24 @@ final class IdentityParentConsentOwnershipTest extends TestCase
         );
         self::assertNotContains('Consent', $names);
         self::assertNotContains('ParentLink', $names);
+    }
+
+    public function test_every_user_foreign_key_has_an_enabled_alias_write_guard(): void
+    {
+        $missing = DB::select(<<<'SQL'
+            SELECT c.conrelid::regclass::text AS carrier, a.attname AS column_name
+            FROM pg_constraint c
+            JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = ANY(c.conkey)
+            WHERE c.contype = 'f' AND c.confrelid = 'users'::regclass AND c.conrelid <> 'users'::regclass
+              AND NOT EXISTS (
+                SELECT 1 FROM pg_trigger t JOIN pg_proc p ON p.oid = t.tgfoid
+                WHERE t.tgrelid = c.conrelid AND p.proname = 'idt_guard_canonical_reference'
+                  AND t.tgenabled = 'O' AND (t.tgtype::int & 23) = 23
+                  AND a.attname = ANY(string_to_array(encode(t.tgargs, 'escape'), E'\\000'))
+              )
+            SQL);
+        $this->assertSame([], $missing);
+        $coverage = DB::select("SELECT oid FROM pg_trigger WHERE tgname = 'idt_canonical_reference'");
+        $this->assertGreaterThan(50, count($coverage));
     }
 }

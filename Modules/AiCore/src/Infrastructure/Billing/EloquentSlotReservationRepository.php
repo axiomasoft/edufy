@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Billing;
 
+use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Models\AiTaskSlot;
 use Billing\Contracts\SlotReservation;
 use Billing\Infrastructure\Gate\SlotReservationRepository;
@@ -17,12 +18,11 @@ final readonly class EloquentSlotReservationRepository implements SlotReservatio
     {
         $cutoff = now()->subMinutes($ttlMinutes);
 
-        $sum = AiTaskSlot::query()
-            ->where('credit_account_id', $accountId)
-            ->where('started_at', '>', $cutoff)
-            ->sum('estimate');
+        $tasks = AiTask::query()->where('credit_account_id', $accountId);
+        $active = ModelSnapshot::numericFromScalar((clone $tasks)->whereIn('status', ['queued', 'running'])->sum('estimate'));
+        $confirming = ModelSnapshot::numericFromScalar($tasks->where('status', 'awaiting_confirmation')->where('created_at', '>', $cutoff)->sum('estimate'));
 
-        return ModelSnapshot::numericFromScalar($sum);
+        return bcadd($active, $confirming, 4);
     }
 
     /**
@@ -87,10 +87,7 @@ final readonly class EloquentSlotReservationRepository implements SlotReservatio
     {
         $cutoff = now()->subMinutes($ttlMinutes);
 
-        $plan = DB::select('EXPLAIN SELECT COALESCE(SUM(estimate), 0) FROM ai_task_slots WHERE credit_account_id = ? AND started_at > ?', [
-            $accountId,
-            $cutoff,
-        ]);
+        $plan = DB::select("EXPLAIN SELECT COALESCE(SUM(estimate), 0) FROM ai_tasks WHERE credit_account_id = ? AND status IN ('queued','running','awaiting_confirmation') AND (status <> 'awaiting_confirmation' OR created_at > ?)", [$accountId, $cutoff]);
 
         return json_encode($plan, JSON_THROW_ON_ERROR);
     }

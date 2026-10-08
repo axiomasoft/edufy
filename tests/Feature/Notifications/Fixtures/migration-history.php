@@ -8,18 +8,15 @@ use Illuminate\Support\Facades\DB;
 use Notifications\Domain\Models\Notification;
 use Notifications\Domain\Models\NotificationDeliveryIntent;
 use Platform\Contracts\TenantContext;
+use Tests\Support\TestResourceGuard;
 
 $root = dirname(__DIR__, 4);
 require $root.'/tests/bootstrap.php';
 $app = require $root.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
+TestResourceGuard::assertSafe($app);
 $db = DB::selectOne('SELECT current_database() AS name')->name;
 $storage = realpath(config('filesystems.disks.testing.root'));
-if ($db !== 'edufy_test' || ! $app->environment('testing') || is_file($root.'/bootstrap/cache/config.php')
-    || config('filesystems.default') !== 'testing' || $storage !== realpath(storage_path('framework/testing'))
-    || $storage === realpath(storage_path('app/private')) || $storage === realpath(storage_path('app/public'))) {
-    throw new LogicException('Migration fixture требует edufy_test/testing и отдельный testing storage.');
-}
 $receipt = storage_path('framework/testing/p167-migration-history.json');
 $result = app(TenantContext::class)->runPlatform(operation: function () use ($receipt): array {
     if (($GLOBALS['argv'][1] ?? '') === 'seed') {

@@ -8,9 +8,8 @@ use AzGuard\Roles\BaseRole;
 
 final class PlatformAdminRole extends BaseRole
 {
-    /** Каталог permissions добавляют доменные волны; wildcard запрещён. */
     public function permissions(): array
     {
-        return [];
+        return ['admin.'.AdminPermission::SchoolCreate->value, 'admin.'.AdminPermission::AccountMerge->value];
     }
 }

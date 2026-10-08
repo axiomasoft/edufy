@@ -1,0 +1,13 @@
+{
+    "module": "Journal",
+    "include_consumers": true,
+    "paths": 61,
+    "test_ids": 303,
+    "timings_seconds": {
+        "preflight": 0.181,
+        "discovery": 0.403,
+        "run": 141.878
+    },
+    "artifacts": "storage/framework/testing/runs/p5_archive_a/module-runner/journal-consumers",
+    "exit_code": 0
+}

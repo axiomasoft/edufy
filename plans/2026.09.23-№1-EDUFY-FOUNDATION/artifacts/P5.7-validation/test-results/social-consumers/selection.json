@@ -1,0 +1,320 @@
+{
+    "module": "Social",
+    "include_consumers": true,
+    "paths": [
+        {
+            "path": "Modules/Clubs/tests/Invariants/Inv01HumanMarkedTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Social"
+            ]
+        },
+        {
+            "path": "Modules/Clubs/tests/Invariants/Inv07TenancyClubsTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Social"
+            ]
+        },
+        {
+            "path": "Modules/Clubs/tests/Invariants/Inv09CloseOpenTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Social"
+            ]
+        },
+        {
+            "path": "Modules/Clubs/tests/Invariants/Inv85MembershipCloseOpenTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Social"
+            ]
+        },
+        {
+            "path": "Modules/Clubs/tests/Invariants/Inv86ParentGateTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Social"
+            ]
+        },
+        {
+            "path": "Modules/Clubs/tests/Invariants/Inv87LeadershipFromVettedMembershipTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Social"
+            ]
+        },
+        {
+            "path": "Modules/Clubs/tests/Invariants/Inv88IdempotentMaterializationTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Social"
+            ]
+        },
+        {
+            "path": "Modules/Clubs/tests/Invariants/Inv89SocialPerimeterTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Social"
+            ]
+        },
+        {
+            "path": "Modules/Clubs/tests/Invariants/Inv90NamingAndMappingTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Social"
+            ]
+        },
+        {
+            "path": "tests/Arch/ClubJournalContractsTest.php",
+            "reasons": [
+                "cross-cutting architecture ownership: Journal contract"
+            ]
+        },
+        {
+            "path": "tests/Arch/ClubMembershipContractsTest.php",
+            "reasons": [
+                "cross-cutting architecture ownership: membership contract"
+            ]
+        },
+        {
+            "path": "tests/Arch/ClubVettingContractsTest.php",
+            "reasons": [
+                "cross-cutting architecture ownership: vetting contract"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Attendance/ClubAttendancePolicyTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Invariants/ClubDetectorsTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Invariants/JournalPerimeterContractTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Invariants/LeadershipResolverContractTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Invariants/MembershipWritePathContractTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Invariants/ModerationPerimeterContractTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Materialization/CalendarFilterTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Materialization/MaterializeClubSessionsJobTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Materialization/SessionUpsertTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Membership/ClubMembershipProcessTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Membership/TransferClosureConsumerTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Overlap/LessonOverlapCheckTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Schedule/TemporalScheduleTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Schema/ClubsSchemaTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Schema/ClubsTenancyIsolationTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Sessions/CreateAdHocSessionTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Sessions/HoldCancelSessionTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Vetting/ClubVettingProcessTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Messenger/BridgeInboxTest.php",
+            "reasons": [
+                "registry reverse depends_on: Messenger -> Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Messenger/ChatomDriverTest.php",
+            "reasons": [
+                "registry reverse depends_on: Messenger -> Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Messenger/DenyByDefaultTest.php",
+            "reasons": [
+                "registry reverse depends_on: Messenger -> Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Messenger/HoldingQueueTest.php",
+            "reasons": [
+                "registry reverse depends_on: Messenger -> Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Messenger/MessengerGateTest.php",
+            "reasons": [
+                "registry reverse depends_on: Messenger -> Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Messenger/PackageRoutesClosedTest.php",
+            "reasons": [
+                "registry reverse depends_on: Messenger -> Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Messenger/PipelineCompositionTest.php",
+            "reasons": [
+                "registry reverse depends_on: Messenger -> Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Messenger/PrescreenAgeBandTest.php",
+            "reasons": [
+                "registry reverse depends_on: Messenger -> Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Messenger/TransferCommunicationsTest.php",
+            "reasons": [
+                "registry reverse depends_on: Messenger -> Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Showcase/EnrollmentRequestFsmTest.php",
+            "reasons": [
+                "registry reverse depends_on: Showcase -> Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Showcase/PublicNewsTest.php",
+            "reasons": [
+                "registry reverse depends_on: Showcase -> Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Showcase/ShowcaseWriterTest.php",
+            "reasons": [
+                "registry reverse depends_on: Showcase -> Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Social/ConsentRevocationReviewTest.php",
+            "reasons": [
+                "module owner: Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Social/ContourResolutionTest.php",
+            "reasons": [
+                "module owner: Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Social/FloorMatrixTest.php",
+            "reasons": [
+                "module owner: Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Social/PerimeterLintTest.php",
+            "reasons": [
+                "module owner: Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Social/PostMetaGatesTest.php",
+            "reasons": [
+                "module owner: Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Schedule/TemporalScheduleMigrationTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Social"
+            ]
+        },
+        {
+            "path": "tests/Feature/Clubs/Vetting/ClubVettingConcurrencyTest.php",
+            "reasons": [
+                "registry reverse depends_on: Clubs -> Social"
+            ]
+        }
+    ],
+    "consumers": [
+        {
+            "name": "Clubs",
+            "reason": "registry reverse depends_on: Clubs -> Social"
+        },
+        {
+            "name": "Messenger",
+            "reason": "registry reverse depends_on: Messenger -> Social"
+        },
+        {
+            "name": "Showcase",
+            "reason": "registry reverse depends_on: Showcase -> Social"
+        }
+    ],
+    "limitations": [
+        "Selection covers registry reverse depends_on plus explicit event/contract consumers; unknown dynamic relationships require `make test`."
+    ],
+    "status": "ready",
+    "empty_reason": null,
+    "p5_gap": null
+}

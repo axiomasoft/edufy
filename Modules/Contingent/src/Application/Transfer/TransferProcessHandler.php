@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Contingent\Application\Transfer;
 
+use Contingent\Application\Support\TypedArray;
 use Contingent\Contracts\EnrollmentService;
 use Contingent\Contracts\TransferNotifier;
 use Contingent\Contracts\TransferProcess;
 use Contingent\Domain\Enums\EducationForm;
+use Contingent\Domain\Events\SchoolEnrollmentClosed;
 use Contingent\Domain\Events\SchoolEnrollmentOpened;
 use Contingent\Domain\Events\TransferCompleted;
 use Contingent\Domain\Fsm\Guards\TransferGuard;
@@ -95,8 +97,8 @@ final readonly class TransferProcessHandler implements TransferProcess
     public function release(array $subject, array $payload): void
     {
         $date = $this->date($payload['agreed_exit_date'] ?? null);
-        $orderId = $payload['exit_order_id'] ?? null;
-        if ($orderId !== null && ! $this->tenant->runForSchool(schoolId: $this->requiredId($subject['from_school_id']), operation: fn (): bool => EnrollmentOrder::query()->whereKey($orderId)->where(column: 'school_id', operator: '=', value: $subject['from_school_id'])->exists())) {
+        $orderId = $payload['exit_order_id'] ?? $payload['order_id'] ?? null;
+        if ($orderId === null || ! $this->tenant->runForSchool(schoolId: $this->requiredId($subject['from_school_id']), operation: fn (): bool => EnrollmentOrder::query()->whereKey($orderId)->where(column: 'school_id', operator: '=', value: $subject['from_school_id'])->exists())) {
             throw new LogicException('Приказ должен принадлежать школе-донору.');
         }
         StudentTransfer::query()->whereKey($subject['id'])->update(['agreed_exit_date' => $date, 'exit_order_id' => $orderId]);
@@ -115,7 +117,7 @@ final readonly class TransferProcessHandler implements TransferProcess
         }
         $form = EducationForm::from(is_string($payload['education_form'] ?? null) ? $payload['education_form'] : 'full_time')->value;
         $this->tenant->runForSchool(schoolId: $this->requiredId($subject['to_school_id']), operation: function () use ($subject, $payload, $date, $form): void {
-            $id = $this->enrollments->openSchoolEpisode(studentId: $subject['student_id'], schoolId: $this->requiredId($subject['to_school_id']), educationForm: $form, enrolledAt: $date, entryBasis: 'transfer_in');
+            $id = $this->enrollments->openSchoolEpisode(studentId: $subject['student_id'], schoolId: $this->requiredId($subject['to_school_id']), educationForm: $form, enrolledAt: $date, entryBasis: 'transfer_in', entryOrderId: TypedArray::optionalString($payload, 'entry_order_id') ?? TypedArray::optionalString($payload, 'order_id'));
             StudentTransfer::query()->whereKey($subject['id'])->update(['to_enrollment_id' => $id, 'agreed_exit_date' => $date]);
             $this->events->publish(new SchoolEnrollmentOpened(tenant: $this->tenant, registry: $this->registry, payload: ['student_id' => $subject['student_id'], 'enrollment_id' => $id, 'enrolled_at' => $date, 'education_form' => $form, 'entry_basis' => 'transfer_in'], actor: ['type' => 'user', 'id' => $this->requiredId($payload['_actor_id'])]));
         });
@@ -140,11 +142,11 @@ final readonly class TransferProcessHandler implements TransferProcess
     {
         $date = $this->date($subject['agreed_exit_date'] ?? null);
         if ($subject['from_school_id'] !== null) {
-            $this->tenant->runForSchool(schoolId: $this->requiredId($subject['from_school_id']), operation: function () use ($subject, $date): void {
+            $this->tenant->runForSchool(schoolId: $this->requiredId($subject['from_school_id']), operation: function () use ($subject, $payload, $date): void {
                 $this->enrollments->closeSchoolEpisode(enrollmentId: $this->requiredId($subject['from_enrollment_id']), leftAt: $date, exitBasis: 'transfer', exitOrderId: $subject['exit_order_id']);
-                StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: $subject['student_id'])->where(column: 'school_id', operator: '=', value: $subject['from_school_id'])->where(column: 'is_active', operator: '=', value: true)->chunkById(count: 100, callback: function ($rows) use ($date): void {
+                StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: $subject['student_id'])->where(column: 'school_id', operator: '=', value: $subject['from_school_id'])->where(column: 'is_active', operator: '=', value: true)->chunkById(count: 100, callback: function ($rows) use ($date, $subject): void {
                     foreach ($rows as $row) {
-                        $this->enrollments->closeClassEnrollment(classEnrollmentId: $row->id, leftAt: $date, leftReason: 'school_transfer');
+                        $this->enrollments->closeClassEnrollment(classEnrollmentId: $row->id, leftAt: $date, leftReason: 'school_transfer', exitOrderId: $subject['exit_order_id']);
                     }
                 });
                 EnrollmentLeave::query()->where(column: 'enrollment_id', operator: '=', value: $subject['from_enrollment_id'])->whereNull('ended_at')->chunkById(count: 100, callback: function ($rows) use ($date): void {
@@ -152,6 +154,17 @@ final readonly class TransferProcessHandler implements TransferProcess
                         $this->enrollments->closeLeaveEpisode(leaveId: $leave->id, endedAt: $date);
                     }
                 });
+                $this->events->publish(new SchoolEnrollmentClosed(
+                    tenant: $this->tenant,
+                    registry: $this->registry,
+                    payload: [
+                        'student_id' => $subject['student_id'],
+                        'enrollment_id' => $this->requiredId($subject['from_enrollment_id']),
+                        'left_at' => $date,
+                        'exit_basis' => 'transfer',
+                    ],
+                    actor: ['type' => 'user', 'id' => $this->requiredId($payload['_actor_id'])],
+                ));
             });
         }
         StudentTransfer::query()->whereKey($subject['id'])->update(['completed_at' => now()]);
@@ -167,11 +180,11 @@ final readonly class TransferProcessHandler implements TransferProcess
     {
         if ($subject['to_enrollment_id'] !== null) {
             $date = $this->date($payload['left_at'] ?? now()->toDateString());
-            $this->tenant->runForSchool(schoolId: $this->requiredId($subject['to_school_id']), operation: function () use ($subject, $date): void {
-                $this->enrollments->closeSchoolEpisode(enrollmentId: $this->requiredId($subject['to_enrollment_id']), leftAt: $date, exitBasis: 'other');
-                StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: $subject['student_id'])->where(column: 'is_active', operator: '=', value: true)->chunkById(count: 100, callback: function ($rows) use ($date): void {
+            $this->tenant->runForSchool(schoolId: $this->requiredId($subject['to_school_id']), operation: function () use ($subject, $date, $payload): void {
+                $this->enrollments->closeSchoolEpisode(enrollmentId: $this->requiredId($subject['to_enrollment_id']), leftAt: $date, exitBasis: 'other', exitOrderId: TypedArray::optionalString($payload, 'exit_order_id') ?? TypedArray::optionalString($payload, 'order_id'));
+                StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: $subject['student_id'])->where(column: 'is_active', operator: '=', value: true)->chunkById(count: 100, callback: function ($rows) use ($date, $payload): void {
                     foreach ($rows as $row) {
-                        $this->enrollments->closeClassEnrollment(classEnrollmentId: $row->id, leftAt: $date, leftReason: 'withdrawal');
+                        $this->enrollments->closeClassEnrollment(classEnrollmentId: $row->id, leftAt: $date, leftReason: 'withdrawal', exitOrderId: TypedArray::optionalString($payload, 'exit_order_id') ?? TypedArray::optionalString($payload, 'order_id'));
                     }
                 });
                 EnrollmentLeave::query()->where(column: 'enrollment_id', operator: '=', value: $subject['to_enrollment_id'])->whereNull('ended_at')->chunkById(count: 100, callback: function ($rows) use ($date): void {

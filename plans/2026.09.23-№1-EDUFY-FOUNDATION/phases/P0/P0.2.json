@@ -1,0 +1,208 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P0.2",
+  "title": "Безопасный runtime baseline и стоимость проверок",
+  "status": "done",
+  "summary": "Получить измеренные исходы ограниченного набора тестов и текущих CI gates без обращения к dev/prod данным.",
+  "why": "P2/P3/P7 нужны реальные ограничения среды, достоверный exit status и источник стоимости; старые цифры аудитов или длительность одного случайного прогона не подходят.",
+  "scope": {
+    "include": [
+      "После preflight выполнить четыре представительные пробы из P0.1 (Unit, Arch, Transfer, модульный Identity) и зарегистрированную Arch suite; измерить cold/warm wall time, выделить boot/schema/fixtures/test там, где это наблюдаемо без изменения runner; проверить runner exit status на реальном успешном и реальном неуспешном исходе либо честно отметить отсутствие безопасного неуспешного примера. Запустить текущие PHPStan, Deptrac и Pint в режиме проверки и зафиксировать CI blocking/advisory статус по workflow."
+    ],
+    "exclude": [
+      "`composer test`, полный test suite, parallel/coverage/mutation, фиктивное внесение ошибки ради красного теста, создание baseline PHPStan, массовое исправление найденных предупреждений."
+    ]
+  },
+  "depends_on": [
+    "P0.1"
+  ],
+  "decisions": [],
+  "skills": [],
+  "reads": [
+    {
+      "path": "@plan/knowledge/findings-P0-test-discovery.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/foundation.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/knowledge/implementation-map.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "scripts/run-test-artisan.php",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "scripts/test-artisan.php",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": ".github/workflows/tests.yml",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    }
+  ],
+  "task_files": [
+    {
+      "path": "@plan/knowledge/findings-P0-runtime-baseline.json",
+      "change": "any"
+    }
+  ],
+  "rules": [
+    "Записать HEAD, app image/container identity, PHP version, DB name/host без credentials, test disk и измеритель. Сначала `make test-preflight`, затем `make test-artisan ARGS=\"migrate:status\"`; убедиться в том же `edufy_test` и суффиксе `_test`, `APP_ENV=testing`, testing disk, отсутствии cached config и других разделяемых ресурсов. Если доказательства расходятся, не выполнять мутирующие тесты и пометить baseline недоступным с адресным дефектом P2. Для каждого выбранного файла использовать `make test ARGS=\"<path>\"`; Arch suite — `make test ARGS=\"--testsuite=Arch\"`. Снять cold и один warm повтор на неизменном составе, сохранить wall time, число тестов/assertions, exit status, предупреждения, DB reset/boot наблюдения и условия кеша; повтор не превращает flaky красный результат в зелёный. Gate-команды в app-контейнере соответствуют `.github/workflows/tests.yml`: `php vendor/bin/deptrac analyse --report-uncovered --fail-on-uncovered --no-cache --no-progress`, `php vendor/bin/phpstan analyse --no-progress --memory-limit=1G`, `php vendor/bin/pint --test Modules app tests config database routes scripts bootstrap/app.php bootstrap/providers.php`. Запускать их через действующий Compose app service; если образ/инструмент недоступен, сохранить причину, не подставлять host PHP. Не публиковать env/secrets или огромные логи; сохранить минимальный воспроизводимый excerpt и точный код выхода."
+  ],
+  "guidance": "В отчёте одна строка на команду: цель, точная команда, preflight/effective target, число обнаруженных/запущенных тестов, cold/warm секунды, exit code, итог и доказательство. Отдельно таблица gates: фактический результат локального прогона, `continue-on-error` в CI и смысл будущего изменения. Например, `phpstan` exit 1 означает подтверждённую текущую проблему только вместе с фактическим выводом и ревизией; число «199» из аудита не переносить без замера. Сравнить `Unit` с полной Laravel-загрузкой в `tests/Pest.php`; ускорение лишь кандидат P3. Если прямой runner и `make test` расходятся по exit status, фиксировать минимальную команду и маршрут исправления, не скрывать расхождение.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "test -s plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P0-runtime-baseline.md",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "rg -q 'exit|код выхода' plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P0-runtime-baseline.md",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "git diff --check -- plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P0-runtime-baseline.md",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "procedure": "test -s plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P0-runtime-baseline.md",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V5",
+      "procedure": "rg -q 'exit|код выхода' plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P0-runtime-baseline.md",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V6",
+      "procedure": "git diff --check -- plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P0-runtime-baseline.md",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "`@plan/knowledge/findings-P0-runtime-baseline.json` с методикой, таблицами прогонов и gates, воспроизводимыми excerpts, ограничениями и явными `не проверено`."
+  ],
+  "route": {
+    "class": "frontier",
+    "effort": "high"
+  },
+  "review": {
+    "mode": "self"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "none",
+    "status": "not_needed"
+  },
+  "result": {
+    "started_at": "2026-09-23T19:18:38Z",
+    "finished_at": "2026-09-23T20:07:02Z",
+    "executor": {
+      "provider": "legacy",
+      "model": "frontier/high",
+      "effort": "high"
+    },
+    "notes": "P0.2 GREEN as measured baseline: four representative files pass; Arch suite reproducibly fails on stale D246 path; Deptrac/Pint pass and PHPStan reports 37 advisory errors.\nwrite-site: pre_mutation: allow · pre_final: allow",
+    "deviations": [],
+    "pending": [],
+    "checks": [
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-09-23T19:28:24Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-09-23T19:28:24Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      },
+      {
+        "id": "V6",
+        "exit": 0,
+        "at": "2026-09-23T19:28:24Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      }
+    ]
+  },
+  "updated_at": "2026-09-23T20:07:02Z",
+  "sections": [
+    {
+      "id": "Intent",
+      "title": "Intent",
+      "text": "Получить измеренные исходы ограниченного набора тестов и текущих CI gates без обращения к dev/prod данным."
+    },
+    {
+      "id": "Why",
+      "title": "Why",
+      "text": "P2/P3/P7 нужны реальные ограничения среды, достоверный exit status и источник стоимости; старые цифры аудитов или длительность одного случайного прогона не подходят."
+    },
+    {
+      "id": "Scope-Included",
+      "title": "Scope Included",
+      "text": "После preflight выполнить четыре представительные пробы из P0.1 (Unit, Arch, Transfer, модульный Identity) и зарегистрированную Arch suite; измерить cold/warm wall time, выделить boot/schema/fixtures/test там, где это наблюдаемо без изменения runner; проверить runner exit status на реальном успешном и реальном неуспешном исходе либо честно отметить отсутствие безопасного неуспешного примера. Запустить текущие PHPStan, Deptrac и Pint в режиме проверки и зафиксировать CI blocking/advisory статус по workflow."
+    },
+    {
+      "id": "Scope-Excluded",
+      "title": "Scope Excluded",
+      "text": "`composer test`, полный test suite, parallel/coverage/mutation, фиктивное внесение ошибки ради красного теста, создание baseline PHPStan, массовое исправление найденных предупреждений."
+    },
+    {
+      "id": "Inputs",
+      "title": "Inputs",
+      "text": "`@plan/knowledge/findings-P0-test-discovery.json` (producer: P0.1) · `@plan/knowledge/foundation.json` §7 · `@plan/knowledge/implementation-map.json` §2."
+    },
+    {
+      "id": "Files",
+      "title": "Files",
+      "text": "`@plan/knowledge/findings-P0-runtime-baseline.json`."
+    },
+    {
+      "id": "Required-Reads",
+      "title": "Required Reads",
+      "text": "1) `@plan/knowledge/findings-P0-test-discovery.json`; 2) `docker/Makefile`; 3) `scripts/run-test-artisan.php`; 4) `scripts/test-artisan.php`; 5) `tests/TestCase.php`; 6) `phpunit.xml`; 7) `.github/workflows/tests.yml`; 8) `composer.json` scripts section."
+    },
+    {
+      "id": "Implementation-Rules",
+      "title": "Implementation Rules",
+      "text": "Записать HEAD, app image/container identity, PHP version, DB name/host без credentials, test disk и измеритель. Сначала `make test-preflight`, затем `make test-artisan ARGS=\"migrate:status\"`; убедиться в том же `edufy_test` и суффиксе `_test`, `APP_ENV=testing`, testing disk, отсутствии cached config и других разделяемых ресурсов. Если доказательства расходятся, не выполнять мутирующие тесты и пометить baseline недоступным с адресным дефектом P2. Для каждого выбранного файла использовать `make test ARGS=\"<path>\"`; Arch suite — `make test ARGS=\"--testsuite=Arch\"`. Снять cold и один warm повтор на неизменном составе, сохранить wall time, число тестов/assertions, exit status, предупреждения, DB reset/boot наблюдения и условия кеша; повтор не превращает flaky красный результат в зелёный. Gate-команды в app-контейнере соответствуют `.github/workflows/tests.yml`: `php vendor/bin/deptrac analyse --report-uncovered --fail-on-uncovered --no-cache --no-progress`, `php vendor/bin/phpstan analyse --no-progress --memory-limit=1G`, `php vendor/bin/pint --test Modules app tests config database routes scripts bootstrap/app.php bootstrap/providers.php`. Запускать их через действующий Compose app service; если образ/инструмент недоступен, сохранить причину, не подставлять host PHP. Не публиковать env/secrets или огромные логи; сохранить минимальный воспроизводимый excerpt и точный код выхода."
+    },
+    {
+      "id": "Code-Guidance",
+      "title": "Code Guidance",
+      "text": "В отчёте одна строка на команду: цель, точная команда, preflight/effective target, число обнаруженных/запущенных тестов, cold/warm секунды, exit code, итог и доказательство. Отдельно таблица gates: фактический результат локального прогона, `continue-on-error` в CI и смысл будущего изменения. Например, `phpstan` exit 1 означает подтверждённую текущую проблему только вместе с фактическим выводом и ревизией; число «199» из аудита не переносить без замера. Сравнить `Unit` с полной Laravel-загрузкой в `tests/Pest.php`; ускорение лишь кандидат P3. Если прямой runner и `make test` расходятся по exit status, фиксировать минимальную команду и маршрут исправления, не скрывать расхождение."
+    },
+    {
+      "id": "Validation",
+      "title": "Validation",
+      "text": "`test -s @plan/knowledge/findings-P0-runtime-baseline.json` — exit 0; `rg -q 'exit|код выхода' @plan/knowledge/findings-P0-runtime-baseline.json` — exit 0; `git diff --check -- @plan/knowledge/findings-P0-runtime-baseline.json` — exit 0. Ручная приёмка сверяет команду/preflight/время/код выхода каждой пробы и каждого gate; красный диагностический gate приемлем как измеренный baseline, но не как успешная продуктовая проверка."
+    },
+    {
+      "id": "Deliverables",
+      "title": "Deliverables",
+      "text": "`@plan/knowledge/findings-P0-runtime-baseline.json` с методикой, таблицами прогонов и gates, воспроизводимыми excerpts, ограничениями и явными `не проверено`."
+    }
+  ]
+}

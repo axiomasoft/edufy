@@ -1,0 +1,142 @@
+{
+  "signal_class": "acceptance",
+  "scope_class": "item",
+  "action": "close-green",
+  "recovered": false,
+  "terminal": true,
+  "terminal_evidence": {
+    "schema_version": "terminal-evidence/v1",
+    "spec_sha256": "3732e4c04ff7f41b2bacdfdf02237c378fd8d140c10b4bc9c7b5bef5a165cf12",
+    "repair_exhausted": null,
+    "validation": [
+      {
+        "carrier": "create",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.9-validation/create.log",
+          "artifacts/P5.9-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "preflight",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.9-validation/preflight.log",
+          "artifacts/P5.9-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "behavior",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.9-validation/behavior.log",
+          "artifacts/P5.9-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "concurrency",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.9-validation/concurrency.log",
+          "artifacts/P5.9-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "reverse",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.9-validation/reverse.log",
+          "artifacts/P5.9-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "random",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.9-validation/random.log",
+          "artifacts/P5.9-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "module-Identity",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.9-validation/module-Identity.log",
+          "artifacts/P5.9-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "module-Journal",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.9-validation/module-Journal.log",
+          "artifacts/P5.9-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "module-Contingent",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.9-validation/module-Contingent.log",
+          "artifacts/P5.9-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "arch",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.9-validation/arch.log",
+          "artifacts/P5.9-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "fresh-seed",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.9-validation/fresh-seed.log",
+          "artifacts/P5.9-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "clean-install",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.9-validation/clean-install.log",
+          "artifacts/P5.9-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "pint",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.9-validation/pint.log",
+          "artifacts/P5.9-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "phpstan",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.9-validation/phpstan.log",
+          "artifacts/P5.9-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "cleanup",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.9-validation/cleanup.log",
+          "artifacts/P5.9-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "diff-check",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.9-validation/diff-check.log",
+          "artifacts/P5.9-validation/validation.json"
+        ]
+      }
+    ]
+  }
+}

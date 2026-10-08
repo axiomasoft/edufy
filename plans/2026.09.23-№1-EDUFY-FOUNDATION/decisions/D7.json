@@ -1,0 +1,40 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D7",
+  "title": "Прямое исполнение P5.7 по указанию владельца",
+  "date": "2026-09-27",
+  "status": "accepted",
+  "decision": "Указание разрешает выполнить согласованный P5.7 без нового design audit.\nОно не отменяет INV-126/132/133, проверки полномочий, изоляцию тестовых\nресурсов или обязательную Validation карточки. D6 продолжает определять\nscope; historical RED audit и finished design fingerprint не переписываются.\n\nИсполнение записывается как owner-directed direct execution. Оно не\nвыдаётся за runtime admission или независимый GREEN design audit.\nКанонический journal writer сохраняет фактические start/terminal evidence;\ngenerated state/status обновляются штатными view writers. Task runtime и\nего общие gate rules не модифицируются.\n\nДоказательства: `@plan/knowledge/artifacts-P5.7-validation-owner-override.json`,\n`artifacts/P5.7-validation/run.json`, `@plan/knowledge/findings-P5-privacy-review.json`.\nЭто решение относится к P5.7 текущего запроса; остальные пункты не\nисполняются автоматически. P5.5 attempt 2 сохраняется для будущей сверки.",
+  "rationale": "После `$ task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P5.7` runtime\nвернул `PLAN_DESIGN_GATE_BLOCKED: PLAN_DESIGN_AUDIT_MISSING`.\nАгент сообщил об остановке и сохранившемся ограничении «аудитов больше\nне будет». Ответ владельца: **«Игнорируй, делай»**.",
+  "applies_to": [
+    "P5.7"
+  ],
+  "supersedes": [],
+  "actor": {
+    "provider": "legacy",
+    "model": "Design finish 2026-09-26: Codex / gpt-6-astra/high; owner-authorized repair 2026-09-27: gpt-6-sol/xhigh",
+    "effort": "xhigh"
+  },
+  "sections": [
+    {
+      "id": "Preamble",
+      "title": "Preamble",
+      "text": "---\nid: D7\ndate: 2026-09-27\nstatus: accepted\nitem: P5.7\nitems: [P5.7]\nsupersedes: []\nsuperseded_by: null\n---"
+    },
+    {
+      "id": "D7-P5.7",
+      "title": "D7 — Прямое исполнение P5.7 по указанию владельца",
+      "text": ""
+    },
+    {
+      "id": "section",
+      "title": "Почему",
+      "text": "После `$ task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P5.7` runtime\nвернул `PLAN_DESIGN_GATE_BLOCKED: PLAN_DESIGN_AUDIT_MISSING`.\nАгент сообщил об остановке и сохранившемся ограничении «аудитов больше\nне будет». Ответ владельца: **«Игнорируй, делай»**."
+    },
+    {
+      "id": "section-2",
+      "title": "Решение",
+      "text": "Указание разрешает выполнить согласованный P5.7 без нового design audit.\nОно не отменяет INV-126/132/133, проверки полномочий, изоляцию тестовых\nресурсов или обязательную Validation карточки. D6 продолжает определять\nscope; historical RED audit и finished design fingerprint не переписываются.\n\nИсполнение записывается как owner-directed direct execution. Оно не\nвыдаётся за runtime admission или независимый GREEN design audit.\nКанонический journal writer сохраняет фактические start/terminal evidence;\ngenerated state/status обновляются штатными view writers. Task runtime и\nего общие gate rules не модифицируются.\n\nДоказательства: `@plan/knowledge/artifacts-P5.7-validation-owner-override.json`,\n`artifacts/P5.7-validation/run.json`, `@plan/knowledge/findings-P5-privacy-review.json`.\nЭто решение относится к P5.7 текущего запроса; остальные пункты не\nисполняются автоматически. P5.5 attempt 2 сохраняется для будущей сверки."
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\Social\ConsentRevocationReviewTest" file="Consent Revocation Review (Tests\Feature\Social\ConsentRevocationReview)" tests="1" assertions="15" errors="0" failures="0" skipped="0" time="5.770738">
+    <testcase name="Computed public targets human resolution retry scope and sla" file="Consent Revocation Review (Tests\Feature\Social\ConsentRevocationReview)::Computed public targets human resolution retry scope and sla" class="Tests\Feature\Social\ConsentRevocationReviewTest" classname="Tests.Feature.Social.ConsentRevocationReviewTest" assertions="15" time="5.770738"/>
+  </testsuite>
+</testsuites>

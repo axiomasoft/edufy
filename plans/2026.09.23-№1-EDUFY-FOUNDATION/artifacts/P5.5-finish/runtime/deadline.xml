@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\Notifications\EnrollmentAcceptanceTest" file="Enrollment Acceptance (Tests\Feature\Notifications\EnrollmentAcceptance)" tests="1" assertions="16" errors="0" failures="0" skipped="0" time="9.126813">
+    <testcase name="Fsm09 ac7 conditional promotion delivers the real debt deadline" file="Enrollment Acceptance (Tests\Feature\Notifications\EnrollmentAcceptance)::Fsm09 ac7 conditional promotion delivers the real debt deadline" class="Tests\Feature\Notifications\EnrollmentAcceptanceTest" classname="Tests.Feature.Notifications.EnrollmentAcceptanceTest" assertions="16" time="9.126813"/>
+  </testsuite>
+</testsuites>

@@ -11,6 +11,7 @@ use Marketplace\Domain\Market\Enums\MktLedgerEntryType;
 use Marketplace\Domain\Market\Enums\MktPurchaseStatus;
 use Marketplace\Domain\Market\Models\MktAuthorLedgerEntry;
 use Marketplace\Domain\Market\Models\MktPurchase;
+use Marketplace\Domain\Market\Services\CommissionResolver;
 use Platform\Contracts\TenantContext;
 
 require_once __DIR__.'/../Billing/Ledger/support.php';
@@ -78,3 +79,73 @@ it('records refund_reversal without mutating prior ledger rows (AC-5e)', functio
 });
 
 // Negative ritual (e): dropping mkt_author_ledger_append_only_trigger must fail refund_reversal append-only proof — restore trigger before merge.
+
+it('INV99 snapshots commission at payment and preserves it after listing and schedule changes', function (): void {
+    [, , , $listing] = marketPurchaseFixture();
+    $parent = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
+    $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+    marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
+    $externalId = (string) Str::uuid7();
+    $purchaseId = marketStartPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $student->id, externalId: $externalId);
+    marketSeedCommissionSchedule(rate: '0.2500');
+    app(CommissionResolver::class)->applyListingCommissionRate(listingId: $listing->id, commissionRate: '0.2500');
+    $listing->update(['price' => '2000.00']);
+
+    marketConfirmPurchaseWebhook(externalPaymentId: $externalId, eventId: 'inv99_payment');
+    $purchase = MktPurchase::query()->findOrFail($purchaseId);
+    expect($purchase->status)->toBe(MktPurchaseStatus::Paid)
+        ->and($purchase->commission_rate)->toBe('0.2500')
+        ->and($purchase->amount)->toBe('1500.00')
+        ->and($purchase->commission_amount)->toBe('375.00')
+        ->and($purchase->author_amount)->toBe('1125.00');
+    $paidAmounts = [$purchase->commission_rate, $purchase->commission_amount, $purchase->author_amount];
+
+    marketSeedCommissionSchedule(rate: '0.3500');
+    app(CommissionResolver::class)->applyListingCommissionRate(listingId: $listing->id, commissionRate: '0.3500');
+    marketConfirmPurchaseWebhook(externalPaymentId: $externalId, eventId: 'inv99_replayed_payment');
+    $purchase->refresh();
+    expect([$purchase->commission_rate, $purchase->commission_amount, $purchase->author_amount])->toBe($paidAmounts)
+        ->and(MktAuthorLedgerEntry::query()->where('purchase_id', $purchaseId)->where('entry_type', MktLedgerEntryType::SaleIncome->value)->sole()->delta)->toBe($purchase->author_amount);
+});
+
+it('INV104 records the exact negative author amount in the purchase currency', function (): void {
+    [, , , $listing] = marketPurchaseFixture();
+    $parent = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
+    $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+    marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
+    $purchase = marketPaidPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $student->id);
+
+    app(RefundPurchase::class)->execute(purchaseId: $purchase->id);
+    $reversal = MktAuthorLedgerEntry::query()->where('purchase_id', $purchase->id)->where('entry_type', MktLedgerEntryType::RefundReversal->value)->sole();
+    expect($purchase->refresh()->status)->toBe(MktPurchaseStatus::Refunded)
+        ->and($reversal->purchase_id)->toBe($purchase->id)
+        ->and($reversal->currency)->toBe($purchase->currency)
+        ->and($reversal->delta)->toBe(bcsub('0', $purchase->author_amount, 2));
+});
+
+it('INV104 rolls purchase status and reversal back together when the ledger insert fails', function (): void {
+    [, , , $listing] = marketPurchaseFixture();
+    $parent = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
+    $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+    marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
+    $purchase = marketPaidPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $student->id);
+    $before = MktAuthorLedgerEntry::query()->where('purchase_id', $purchase->id)->get()->map->getRawOriginal()->all();
+    $dispatcher = MktAuthorLedgerEntry::getEventDispatcher();
+    if ($dispatcher === null) {
+        throw new LogicException('Ledger fixture requires the model event dispatcher.');
+    }
+    MktAuthorLedgerEntry::setEventDispatcher(clone $dispatcher);
+    MktAuthorLedgerEntry::creating(function (MktAuthorLedgerEntry $entry): void {
+        if ($entry->entry_type === MktLedgerEntryType::RefundReversal) {
+            throw new RuntimeException('inv104 reversal insert failed');
+        }
+    });
+    try {
+        expect(fn () => app(RefundPurchase::class)->execute(purchaseId: $purchase->id))->toThrow(RuntimeException::class, 'inv104 reversal insert failed');
+        expect($purchase->refresh()->status)->toBe(MktPurchaseStatus::Paid)
+            ->and(MktAuthorLedgerEntry::query()->where('purchase_id', $purchase->id)->get()->map->getRawOriginal()->all())->toBe($before)
+            ->and(MktAuthorLedgerEntry::query()->where('purchase_id', $purchase->id)->where('entry_type', MktLedgerEntryType::RefundReversal->value)->count())->toBe(0);
+    } finally {
+        MktAuthorLedgerEntry::setEventDispatcher($dispatcher);
+    }
+});

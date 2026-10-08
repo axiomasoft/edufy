@@ -53,7 +53,11 @@ return [
             'report' => false,
         ],
 
-        's3' => [
+        's3' => env('APP_ENV') === 'testing' ? [
+            'driver' => 'local',
+            'root' => storage_path('app/s3'),
+            'throw' => true,
+        ] : [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
             'secret' => env('AWS_SECRET_ACCESS_KEY'),

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Enrollment;
 
+use Contingent\Domain\Models\EnrollmentOrder;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
@@ -24,11 +25,12 @@ final class ConcurrentEnrollmentTest extends TestCase
     public function test_parallel_activations_serialize_and_create_exactly_one_episode(): void
     {
         $fixture = enrollmentFixture();
+        $order = app(TenantContext::class)->runForSchool($fixture['school']->id, fn (): string => EnrollmentOrder::factory()->create(['school_id' => $fixture['school']->id])->id);
         $barrier = storage_path('framework/testing/enrollment-'.Str::uuid());
         if (! is_dir(dirname($barrier))) {
             mkdir(dirname($barrier), 0755, true);
         }
-        file_put_contents($barrier.'.json', json_encode(['school' => $fixture['school']->id, 'student' => $fixture['student']->id, 'actor' => $fixture['actor']->id, 'class' => $fixture['class']->id, 'barrier' => $barrier], JSON_THROW_ON_ERROR));
+        file_put_contents($barrier.'.json', json_encode(['order' => $order, 'school' => $fixture['school']->id, 'student' => $fixture['student']->id, 'actor' => $fixture['actor']->id, 'class' => $fixture['class']->id, 'barrier' => $barrier], JSON_THROW_ON_ERROR));
         $worker = base_path('tests/Support/EnrollmentWorker.php');
         $first = new Process([PHP_BINARY, $worker, $barrier.'.json', 'a'], base_path(), timeout: 25);
         $second = new Process([PHP_BINARY, $worker, $barrier.'.json', 'b'], base_path(), timeout: 25);

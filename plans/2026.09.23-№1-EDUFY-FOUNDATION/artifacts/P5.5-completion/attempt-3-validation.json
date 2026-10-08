@@ -1,0 +1,61 @@
+{
+  "schema": "p55-attempt-3-validation/v1",
+  "captured_at": "2026-09-27T16:40:00Z",
+  "run_id": "f52783ee86f98d3d34ccbf4f58da2e6a7b30c0da1416d527d5f4209af2dc7687",
+  "attempt": 3,
+  "isolated_resource": "p55inv29a",
+  "runtime": [
+    {
+      "junit": "test-resource-evidence/attempt-3/inv29.xml",
+      "sha256": "7b6659cf2f2549e13ebe82c1b0bf11994c180d83a0f5b4675945ba7e5d58b0fc",
+      "tests": 2,
+      "assertions": 19,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "junit": "test-resource-evidence/attempt-3/inv35.xml",
+      "sha256": "9bf7d7037d643267866aa2a55594336328f840dab6fbb87e7b484130885b6c67",
+      "tests": 1,
+      "assertions": 10,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    }
+  ],
+  "static": {
+    "pint_scoped": "PASS",
+    "phpstan_scoped": "PASS after phpstan clear-result-cache; soc_class_surfaces registered"
+  },
+  "source_counts": {
+    "full": 178,
+    "partial": 47,
+    "missing": 0
+  },
+  "critical_return_gates": [
+    "INV-34",
+    "INV-38"
+  ],
+  "closed_gates": [
+    "INV-29",
+    "INV-35"
+  ],
+  "missing_dependencies": "attempt-3-missing-dependencies.md",
+  "production_migrations_applied": false,
+  "commits_created": false,
+  "resource": {
+    "id": "p55inv29a",
+    "owned": true,
+    "serial": true,
+    "cleanup": "complete",
+    "database_absent": true,
+    "storage_absent": true,
+    "preserved": "test-resource-evidence/attempt-3"
+  },
+  "p6_ready": false,
+  "acceptance": {
+    "verdict": "RED",
+    "canonical_result": "blocked"
+  }
+}

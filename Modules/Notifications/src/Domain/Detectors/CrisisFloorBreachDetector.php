@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Notifications\Domain\Detectors;
 
 use LogicException;
-use Notifications\Contracts\NotificationCategory;
 use Notifications\Contracts\NotificationChannel;
+use Notifications\Domain\Models\NotificationCategoryRecord;
 use Notifications\Domain\Models\NotificationPreference;
 
 final readonly class CrisisFloorBreachDetector
@@ -16,7 +16,7 @@ final readonly class CrisisFloorBreachDetector
     {
         $ids = [];
         foreach (NotificationPreference::query()
-            ->where('category', NotificationCategory::Crisis->value)
+            ->whereIn('category', NotificationCategoryRecord::query()->where('is_crisis_floor', true)->select('key'))
             ->where('channel', NotificationChannel::InApp->value)
             ->where('is_enabled', false)
             ->orderBy('id')

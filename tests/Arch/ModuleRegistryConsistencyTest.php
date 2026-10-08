@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\File;
 use Platform\Application\Registry\ModuleRegistryReader;
 use Platform\Application\Registry\ModuleTreeConsistency;
+use Tests\Support\ModuleTestSelection;
 
 /**
  * Deptrac edges allowed beyond map depends_on (shared ports / tenancy), keyed by consumer module.
@@ -41,6 +42,43 @@ it('keeps the module dependency map topological', function (): void {
     foreach ($modules as $module) {
         foreach ($module['depends_on'] as $dependency) {
             expect($positions[$dependency])->toBeLessThan($positions[$module['name']]);
+        }
+    }
+});
+
+it('keeps every registered test attributable to one module owner or one global gate', function (): void {
+    $selector = ModuleTestSelection::fromProject(base_path());
+
+    expect($selector->ownershipIssues())->toBeEmpty();
+});
+
+it('keeps one registry-bound context passport for every module', function (): void {
+    $modules = moduleRegistry()->modules();
+    $requiredSections = [
+        '## Назначение',
+        '## Термины',
+        '## Данные',
+        '## Публичные порты',
+        '## Зависимости',
+        '## Инварианты',
+        '## Точки входа',
+        '## Тесты',
+    ];
+
+    foreach ($modules as $module) {
+        $path = base_path("Modules/{$module['name']}/CONTEXT.md");
+        expect(File::isFile($path))->toBeTrue("Missing module passport: {$path}");
+        $contents = File::get($path);
+        $dependencies = $module['depends_on'] === []
+            ? '—'
+            : implode(', ', array_map(static fn (string $dependency): string => "`{$dependency}`", $module['depends_on']));
+
+        expect($contents)
+            ->toContain("**Registry:** `{$module['name']}` · `{$module['module_short']}` · `{$module['namespace']}` · `{$module['path']}`")
+            ->toContain("**Registry dependencies:** {$dependencies}");
+
+        foreach ($requiredSections as $section) {
+            expect($contents)->toContain($section);
         }
     }
 });

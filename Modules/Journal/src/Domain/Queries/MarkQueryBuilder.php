@@ -4,14 +4,40 @@ declare(strict_types=1);
 
 namespace Journal\Domain\Queries;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Journal\Domain\Models\Mark;
+use Journal\Infrastructure\Lifecycle\JournalRowRetention;
 use LogicException;
 use Platform\Contracts\TenantContext;
 
 /** @extends Builder<Mark> */
 final class MarkQueryBuilder extends Builder
 {
+    /** Lifecycle-only deletion; ordinary delete/update paths remain forbidden. */
+    public function purgeRetained(CarbonImmutable $at): int
+    {
+        $allowed = false;
+        foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
+            if (($frame['class'] ?? null) === JournalRowRetention::class && $frame['function'] === 'purge') {
+                $allowed = true;
+                break;
+            }
+        }
+        if (! $allowed) {
+            throw new LogicException('Mark deletion requires its retention policy.');
+        }
+
+        return $this->where('created_at', '<', $at->subYears(5))->deleteExpired();
+    }
+
+    private function deleteExpired(): int
+    {
+        $deleted = parent::delete();
+
+        return is_int($deleted) ? $deleted : 0;
+    }
+
     public function update(array $values)
     {
         throw new LogicException('Оценка неизменяема: создайте коррекцию через MarkWriter.');

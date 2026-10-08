@@ -8,8 +8,10 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Notifications\Contracts\CategoryKey;
 use Notifications\Contracts\NotificationCategory;
 use Notifications\Contracts\NotificationChannel;
+use Notifications\Infrastructure\Casts\CategoryCast;
 use Platform\Contracts\PersonalData;
 use Platform\Domain\Models\BelongsToSchool;
 
@@ -28,7 +30,7 @@ use Platform\Domain\Models\BelongsToSchool;
  * @property CarbonImmutable $due_at
  * @property string $kind
  * @property string $dedup_key
- * @property NotificationCategory|null $category
+ * @property NotificationCategory|CategoryKey|null $category
  * @property array<string, mixed> $payload
  * @property string $status
  * @property int $attempts
@@ -51,7 +53,7 @@ final class NotificationDeliveryIntent extends Model
     {
         return [
             'channel' => NotificationChannel::class,
-            'category' => NotificationCategory::class,
+            'category' => CategoryCast::class,
             'payload' => 'array',
             'notification_created_at' => 'immutable_datetime',
             'window_starts_at' => 'immutable_datetime',

@@ -19,6 +19,11 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use LogicException;
+use Messenger\Domain\Models\BridgeEvent;
+use Messenger\Domain\Models\ChannelMeta;
+use Messenger\Infrastructure\Lifecycle\BridgeEventRetentionPolicy;
+use Messenger\Infrastructure\Lifecycle\ChannelMetaRetentionPolicy;
+use Messenger\Infrastructure\Lifecycle\HeldMessageRetentionPolicy;
 use Notifications\Domain\Models\Notification;
 use Platform\Application\Lifecycle\RunRetentionPurge;
 use Platform\Contracts\AuditPort;
@@ -27,7 +32,9 @@ use Platform\Contracts\RetentionDays;
 use Platform\Contracts\SettingsPort;
 use Platform\Contracts\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
+use Platform\Domain\Models\DomainEventOutbox;
 use Platform\Domain\Models\RetentionPartitionStep;
+use Platform\Infrastructure\Outbox\DeadLetterStore;
 use SchoolOrg\Domain\Models\School;
 use Tests\TestCase;
 
@@ -69,6 +76,35 @@ final class RetentionTest extends TestCase
         return $this->tenant->runForSchool(schoolId: $this->school->id, operation: fn () => $file->refresh());
     }
 
+    public function test_outbox_retention_preserves_unacknowledged_dead_letter_payload_until_explicit_acknowledgement(): void
+    {
+        $payload = ['entity_id' => (string) Str::uuid7(), 'reason' => 'created'];
+        $row = $this->tenant->runPlatform(operation: fn () => DomainEventOutbox::factory()->create([
+            'status' => 'dead', 'created_at' => now()->subYears(5), 'payload' => $payload,
+        ]));
+
+        $this->assertThrows(
+            fn () => app(RunRetentionPurge::class)->execute(contour: 'domain_event_outbox'),
+            \InvalidArgumentException::class,
+            'Unknown retention contour.',
+        );
+        $this->tenant->runPlatform(operation: function () use ($row, $payload): void {
+            $row->refresh();
+            self::assertSame('dead', $row->status);
+            self::assertNull($row->getAttribute('acknowledged_at'));
+            self::assertEquals($payload, $row->payload);
+            self::assertTrue(app(DeadLetterStore::class)->acknowledge(eventId: $row->id));
+            self::assertNotNull($row->fresh()->getAttribute('acknowledged_at'));
+        });
+        // Acknowledgement releases the safety floor; INV121 does not require an
+        // unregistered contour to be purged or impose a cleanup deadline.
+        $this->assertThrows(
+            fn () => app(RunRetentionPurge::class)->execute(contour: 'domain_event_outbox'),
+            \InvalidArgumentException::class,
+            'Unknown retention contour.',
+        );
+    }
+
     public function test_retention_deletes_provider_bytes_keeps_tombstone_and_is_idempotent(): void
     {
         $old = $this->file();
@@ -107,7 +143,7 @@ final class RetentionTest extends TestCase
         $file = $this->file();
         $this->tenant->runPlatform(operation: function (): void {
             app(SettingsPort::class)->put(key: 'privacy.att_retention_floor_days', level: 'country', scopeId: $this->school->country_id, value: 900);
-            foreach (['privacy.att_retention_days', 'privacy.msg_retention_days', 'privacy.soc_retention_days', 'privacy.crisis_event_retention_years', 'ntf.retention_days'] as $key) {
+            foreach (['privacy.att_retention_days', 'privacy.msg_retention_days', 'privacy.msg_metadata_retention_days', 'privacy.soc_retention_days', 'privacy.crisis_event_retention_years', 'ntf.retention_days'] as $key) {
                 try {
                     app(SettingsPort::class)->put(key: $key, level: 'platform', scopeId: null, value: 0);
                     $this->fail("Zero accepted: {$key}");
@@ -118,6 +154,38 @@ final class RetentionTest extends TestCase
         });
         $this->assertSame(0, $this->runFiles()['purged']);
         $this->assertTrue(Storage::disk('testing')->exists($file->storage_key));
+    }
+
+    public function test_message_metadata_has_a_separate_1095_day_floor_and_preserves_recent_delivery_facts(): void
+    {
+        $this->tenant->runPlatform(function (): void {
+            app(SettingsPort::class)->put(key: 'privacy.msg_retention_days', level: 'platform', scopeId: null, value: 180);
+            $this->assertSame(180, app(RetentionDays::class)->days('privacy.msg_retention_days'));
+            $this->assertSame(1095, app(RetentionDays::class)->days('privacy.msg_metadata_retention_days'));
+            $this->assertSame('privacy.msg_retention_days', app(HeldMessageRetentionPolicy::class)->settingKey());
+            $this->assertSame('privacy.msg_metadata_retention_days', app(BridgeEventRetentionPolicy::class)->settingKey());
+            try {
+                app(SettingsPort::class)->put(key: 'privacy.msg_metadata_retention_days', level: 'platform', scopeId: null, value: 1094);
+                $this->fail('Metadata floor was weakened.');
+            } catch (ValidationException) {
+                $this->addToAssertionCount(1);
+            }
+            $event = BridgeEvent::factory()->create(['event_id' => (string) Str::ulid(), 'chatom_message_ref' => 'delivery-ref', 'created_at' => now()->subDays(200)]);
+            $result = app(BridgeEventRetentionPolicy::class)->purge(CarbonImmutable::now());
+            $this->assertSame(0, $result->purged);
+            $this->assertSame('delivery-ref', $event->refresh()->chatom_message_ref);
+            $this->travel(900)->days();
+            $result = app(BridgeEventRetentionPolicy::class)->purge(CarbonImmutable::now());
+            $this->assertSame(1, $result->purged);
+            $this->assertNull($event->refresh()->chatom_message_ref);
+            $this->assertSame('delivered', $event->status->value);
+        });
+        $this->tenant->runForSchool(schoolId: $this->school->id, operation: function (): void {
+            $actor = User::factory()->create();
+            $meta = ChannelMeta::factory()->create(['school_id' => $this->school->id, 'kind' => 'direct', 'provisioned_by' => $actor->id, 'created_at' => now()->subDays(200)]);
+            $this->assertSame(0, app(ChannelMetaRetentionPolicy::class)->purge(CarbonImmutable::now())->purged);
+            $this->assertSame($actor->id, $meta->refresh()->provisioned_by);
+        });
     }
 
     public function test_retention_is_only_writer_of_expiry_for_instance_builder_and_raw_updates(): void

@@ -1,0 +1,17 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:document:v1",
+  "id": "findings-design-audit-2026-09-24-p4-3-files-syntax",
+  "title": "P4.3 Files-syntax design audit — 2026-09-24",
+  "sections": [
+    {
+      "id": "P4.3-Files-syntax-design-audit-2026-09-24",
+      "title": "P4.3 Files-syntax design audit — 2026-09-24",
+      "text": "**Fingerprint:** `5084e6b795afe92483423199525ecacd06f0bfa4b0c762b8f194c4ab717e0367`.\n\n**Scope:** bounded same-session review of the deterministic P4.3 carrier repair\nrequired by the execution evidence-graph gate.\n\n**Delta:** the seven existing entries in P4.3 `Files` are now Markdown path\nliterals. Explanatory prose remains outside the literals. No path, item scope,\ndependency, implementation rule, validation, deliverable, route, review class,\nor execution authority changed.\n\n**Checks:** the word diff contains only backtick delimiters around the existing\npaths; design finish covers 8 phases and 28 items; the execution sheet still\ncontains 19 exact admissions; `plan-lint.py --gate all` reports 0 errors and\n0 warnings; `git diff --check` passes for the repaired item and handoff.\n\n**Verdict:** GREEN for the bounded non-semantic delta. P4.3 may proceed under\nits existing `frontier/high`, `light` review admission. No product execution was\nperformed by this review."
+    }
+  ],
+  "applies_to": [],
+  "provenance": {
+    "path": "findings/design-audit-2026-09-24-p4-3-files-syntax.md",
+    "sha256": "eda11df35593e281cf957dbd53986680ccec9161fffcbf25169a791bab153c24"
+  }
+}

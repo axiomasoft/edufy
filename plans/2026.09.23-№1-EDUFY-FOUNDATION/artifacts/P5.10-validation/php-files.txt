@@ -1,0 +1,7 @@
+Modules/Marketplace/src/Contracts/RecordAuthorPayout.php
+Modules/Marketplace/src/Domain/Market/Actions/RecordAuthorPayout.php
+Modules/Marketplace/src/Domain/Market/Services/AuthorLedger.php
+Modules/Marketplace/src/MarketplaceServiceProvider.php
+tests/Feature/Marketplace/AuthorPayoutConcurrencyTest.php
+tests/Feature/Marketplace/AuthorPayoutTest.php
+tests/Feature/Marketplace/Fixtures/author-payout-worker.php

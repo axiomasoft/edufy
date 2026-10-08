@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Contingent\Application\Enrollment;
 
+use Contingent\Application\Documents\RequireEnrollmentOrder;
 use Contingent\Contracts\EnrollmentData;
 use Contingent\Contracts\EnrollmentService;
 use Contingent\Domain\Enums\ClassEnrollmentLeftReason;
@@ -12,7 +13,6 @@ use Contingent\Domain\Enums\EnrollmentEntryBasis;
 use Contingent\Domain\Enums\EnrollmentExitBasis;
 use Contingent\Domain\Enums\SchoolEnrollmentStatus;
 use Contingent\Domain\Models\EnrollmentLeave;
-use Contingent\Domain\Models\EnrollmentOrder;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
 use Contingent\Infrastructure\Enrollment\EnrollmentWriteGuard;
@@ -30,6 +30,7 @@ final readonly class EnrollmentWriter implements EnrollmentService
         private EnrollmentWriteGuard $writes,
         private TenantContext $tenant,
         private SchoolClassReader $classes,
+        private RequireEnrollmentOrder $orders,
     ) {}
 
     public function activate(string $studentId, string $schoolId, string $educationForm, string $enrolledAt, string $actorId, ?string $classId = null, ?string $entryOrderId = null): EnrollmentData
@@ -46,13 +47,11 @@ final readonly class EnrollmentWriter implements EnrollmentService
         if ($row->status === SchoolEnrollmentStatus::Left || $leftAt < $row->enrolled_at->format('Y-m-d')) {
             throw new LogicException('Cannot close this school episode.');
         }
-        if ($exitOrderId !== null && ! EnrollmentOrder::query()->whereKey($exitOrderId)->where(column: 'school_id', operator: '=', value: $row->school_id)->exists()) {
-            throw new LogicException('Exit order must belong to the enrollment school.');
-        }
+        $exitOrderId = $this->orders->id(orderId: $exitOrderId, schoolId: $row->school_id);
         SchoolEnrollment::query()->whereKey($row->id)->update(['status' => 'left', 'left_at' => $leftAt, 'exit_basis' => $exitBasis, 'exit_order_id' => $exitOrderId]);
     }
 
-    public function openSchoolEpisode(string $studentId, string $schoolId, string $educationForm, string $enrolledAt, string $entryBasis): string
+    public function openSchoolEpisode(string $studentId, string $schoolId, string $educationForm, string $enrolledAt, string $entryBasis, ?string $entryOrderId = null): string
     {
         $this->writes->assertOperation(__FUNCTION__);
         $this->tenant->assertSchool($schoolId);
@@ -64,7 +63,9 @@ final readonly class EnrollmentWriter implements EnrollmentService
             throw new LogicException('School episode already open.');
         }
 
-        return SchoolEnrollment::query()->create(['student_id' => $studentId, 'school_id' => $schoolId, 'education_form' => $educationForm, 'enrolled_at' => $enrolledAt, 'entry_basis' => $entryBasis, 'status' => 'active'])->id;
+        $entryOrderId = $this->orders->id(orderId: $entryOrderId, schoolId: $schoolId);
+
+        return SchoolEnrollment::query()->create(['entry_order_id' => $entryOrderId, 'student_id' => $studentId, 'school_id' => $schoolId, 'education_form' => $educationForm, 'enrolled_at' => $enrolledAt, 'entry_basis' => $entryBasis, 'status' => 'active'])->id;
     }
 
     public function markSchoolStatus(string $enrollmentId, string $status): void
@@ -80,7 +81,7 @@ final readonly class EnrollmentWriter implements EnrollmentService
         SchoolEnrollment::query()->whereKey($row->id)->update(['status' => $status]);
     }
 
-    public function closeClassEnrollment(string $classEnrollmentId, string $leftAt, string $leftReason): void
+    public function closeClassEnrollment(string $classEnrollmentId, string $leftAt, string $leftReason, ?string $exitOrderId = null): void
     {
         $this->writes->assertOperation(__FUNCTION__);
         $this->date($leftAt);
@@ -89,10 +90,11 @@ final readonly class EnrollmentWriter implements EnrollmentService
         if (! $row->is_active || $leftAt < $row->enrolled_at->format('Y-m-d')) {
             throw new LogicException('Cannot close this class enrollment.');
         }
-        StudentEnrollment::query()->whereKey($row->id)->update(['is_active' => false, 'left_at' => $leftAt, 'left_reason' => $leftReason]);
+        $exitOrderId = $this->orders->id(orderId: $exitOrderId, schoolId: $row->school_id);
+        StudentEnrollment::query()->whereKey($row->id)->update(['exit_order_id' => $exitOrderId, 'is_active' => false, 'left_at' => $leftAt, 'left_reason' => $leftReason]);
     }
 
-    public function openClassEnrollment(string $studentId, string $schoolId, string $classId, string $enrolledAt, bool $conditionalPromotion = false): string
+    public function openClassEnrollment(string $studentId, string $schoolId, string $classId, string $enrolledAt, bool $conditionalPromotion = false, ?string $entryOrderId = null): string
     {
         $this->writes->assertOperation(__FUNCTION__);
         $this->tenant->assertSchool($schoolId);
@@ -102,15 +104,18 @@ final readonly class EnrollmentWriter implements EnrollmentService
             throw new LogicException('Class is outside the current school.');
         }
         $this->lockPair(studentId: $studentId, schoolId: $schoolId);
-        $episode = SchoolEnrollment::query()->where(column: 'student_id', operator: '=', value: $studentId)->whereIn(column: 'status', values: ['active', 'academic_leave'])->lockForUpdate()->firstOrFail();
+        $episode = SchoolEnrollment::query()->where(column: 'student_id', operator: '=', value: $studentId)->where(column: 'school_id', operator: '=', value: $schoolId)->whereIn(column: 'status', values: ['active', 'academic_leave'])->lockForUpdate()->firstOrFail();
         if ($episode->status !== SchoolEnrollmentStatus::Active) {
             throw new LogicException('Class enrollment requires an active school episode.');
         }
-        if ($enrolledAt < $episode->enrolled_at->format('Y-m-d') || StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: $studentId)->where(column: 'is_active', operator: '=', value: true)->exists()) {
+        if ($enrolledAt < $episode->enrolled_at->format('Y-m-d') || StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: $studentId)->where(column: 'school_id', operator: '=', value: $schoolId)->where(column: 'is_active', operator: '=', value: true)->exists()) {
             throw new LogicException('Class enrollment already open or predates the school episode.');
         }
 
+        $entryOrderId = $this->orders->id(orderId: $entryOrderId, schoolId: $schoolId);
+
         return StudentEnrollment::query()->create([
+            'entry_order_id' => $entryOrderId,
             'student_id' => $studentId,
             'school_id' => $schoolId,
             'class_id' => $classId,

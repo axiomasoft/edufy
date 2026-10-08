@@ -6,13 +6,12 @@ use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 use Platform\Application\Lifecycle\RunRetentionPurge;
 use SchoolOrg\Domain\Models\School;
+use Tests\Support\TestResourceGuard;
 
 require dirname(__DIR__, 4).'/bootstrap.php';
 $app = require dirname(__DIR__, 5).'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
-if (! $app->environment('testing') || config('database.connections.pgsql.database') !== 'edufy_test') {
-    throw new LogicException('Retention worker requires edufy_test.');
-}
+TestResourceGuard::assertSafe($app);
 [$script, $operation, $target, $value, $token] = $argv;
 DB::select(query: "SELECT set_config('application_name', ?, false)", bindings: ['retention-worker-'.$token]);
 DB::statement("SET statement_timeout = '4s'");

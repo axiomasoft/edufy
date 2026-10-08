@@ -1,0 +1,199 @@
+--- a/packages/task/lib/task/plan_recovery.py
++++ b/packages/task/lib/task/plan_recovery.py
+@@ -85,6 +85,42 @@
+         if closure_path.resolve().relative_to(repo_root.resolve()).as_posix() in inputs:
+             producers.add(producer)
+     return producers
++
++
++def design_ready_items(plan_dir) -> frozenset[str]:
++    """Validate the producer graph before selecting current execution reads.
++
++    An active reconciliation can depend on later repair items. Its historic
++    bundle stays evidence until those producers close; lint must validate the
++    actual ready frontier, without turning unknown producers or cycles into
++    silently deferred work.
++    """
++    root = Path(plan_dir)
++    items = plan_downstream._all_items(root)
++    dependencies = {item: _dependencies(root, item, items) for item in items}
++    visited, active = set(), set()
++
++    def visit(item):
++        if item not in dependencies:
++            raise RecoveryError({"code": "PLAN_DEPENDENCY_UNKNOWN", "active_item": item,
++                                 "reason": f"unknown producer {item}"})
++        if item in active:
++            raise RecoveryError({"code": "PLAN_DEPENDENCY_CYCLE", "active_item": item,
++                                 "reason": f"producer cycle through {item}"})
++        if item in visited:
++            return
++        active.add(item)
++        for producer in sorted(dependencies[item], key=_key):
++            visit(producer)
++        active.remove(item)
++        visited.add(item)
++
++    for item in dependencies:
++        visit(item)
++    positions = _positions(root)
++    return frozenset(item for item, producers in dependencies.items()
++                     if all(positions.get(producer, {}).get("result") in _READY_RESULTS
++                            for producer in producers))
+ 
+ 
+ def inspect(plan_dir, item_id: str) -> dict:
+--- a/packages/task/lib/task/plan_lint_checks/engine.py
++++ b/packages/task/lib/task/plan_lint_checks/engine.py
+@@ -160,7 +160,7 @@
+                        f"Routing Batch {batch} не является adjacent-цепочкой")
+ 
+ 
+-def _next_runnable_item(phases, all_items):
++def _next_runnable_item(phases, all_items, *, ready_items=None):
+     """Return the first item that may enter an execution dispatch.
+ 
+     Bundles are generated evidence, not authoring input.  A future item can
+@@ -176,6 +176,8 @@
+             if status in TERMINAL_STATUSES:
+                 continue
+             if status in ("⬜ Not started", STATUS_IN_PROGRESS):
++                if ready_items is not None and item_id not in ready_items:
++                    continue
+                 return item_id
+             return None
+     return None
+@@ -185,7 +187,13 @@
+     """Fail closed when the next executable Layout-v2 item lacks a fresh bundle."""
+     if layout != "v2":
+         return
+-    item_id = _next_runnable_item(phases, all_items)
++    from task import plan_recovery
++    try:
++        ready_items = plan_recovery.design_ready_items(plan_dir)
++    except (plan_recovery.RecoveryError, ValueError) as exc:
++        diag.error(Path(plan_dir) / "plan.md", None, str(exc))
++        return
++    item_id = _next_runnable_item(phases, all_items, ready_items=ready_items)
+     if item_id is None:
+         return
+ 
+--- a/packages/task/lib/task/plan_gates.py
++++ b/packages/task/lib/task/plan_gates.py
+@@ -744,6 +744,15 @@
+                         and item.get("status") not in TERMINAL_ITEM_STATUSES]
+     if not active_items:
+         return
++    from task import plan_recovery
++    try:
++        ready_items = plan_recovery.design_ready_items(plan_dir)
++    except (plan_recovery.RecoveryError, ValueError) as exc:
++        _error(diag, plan_dir / "plan.md", str(exc))
++        return
++    active_items = [item for item in active_items if item["item_id"] in ready_items]
++    if not active_items:
++        return
+ 
+     admission = measured["totals"].get("admission") or {}
+     contract = admission.get("contract")
+--- /dev/null
++++ b/packages/task/tests/test_plan_deferred_reconciliation.py
+@@ -0,0 +1,98 @@
++"""Deferred reconciliation keeps its active run without requiring future outputs."""
++import tempfile
++import unittest
++from pathlib import Path
++from unittest.mock import patch
++
++try:
++    from .fixtures import item_spec_md, write_valid_plan
++except ImportError:
++    from fixtures import item_spec_md, write_valid_plan
++
++from task import (plan_bundle, plan_gates, plan_item_state, plan_lint,
++                  plan_recovery, plan_status)
++from task.plan_lint_checks.engine import _lint_next_runnable_bundle
++
++
++class DeferredReconciliationTests(unittest.TestCase):
++    def setUp(self):
++        self.tmp = tempfile.TemporaryDirectory()
++        self.addCleanup(self.tmp.cleanup)
++        self.plan = write_valid_plan(Path(self.tmp.name), "RECONCILE")
++        (self.plan / "journal.jsonl").write_text("")
++        plan_item_state.build_states(self.plan, item_id="P1.1")
++        with patch("task.task_contract.pre_mutation", return_value=None):
++            self.started = plan_recovery.start(
++                self.plan, "P1.1", command="plan-run", actor="test/high",
++                session_id="test", contract={"cold_start": {
++                    "plan_id": self.plan.name, "item_id": "P1.1"}})
++        producer = self.plan / "phases/P1/P1.2.md"
++        producer.write_text(item_spec_md("P1.2").replace("lib/pkg/config.py", "brief/00-brief.md").replace(
++            "**Files:** brief/00-brief.md",
++            "**Files:** `findings/repair.md`").replace(
++            "**Deliverables:** валидация + тест.",
++            "**Deliverables:** `findings/repair.md`.") )
++        consumer = self.plan / "phases/P1/P1.1.md"
++        consumer.write_text(consumer.read_text().replace(
++            "**Inputs:** `lib/pkg/config.py`.",
++            "**Inputs:** `lib/pkg/config.py`; `findings/repair.md` (producer: P1.2)."))
++        for item in ("P1.1", "P1.2"):
++            plan_item_state.build_states(self.plan, item_id=item, materialize_successor=False)
++        plan_bundle.build(self.plan, "P1.2")
++        plan_status.build_status(self.plan)
++        self.journal_before = (self.plan / "journal.jsonl").read_bytes()
++        self.phases = {"P1": {"path": self.plan / "phases/P1/P1.md",
++                               "items": {"P1.1": {}, "P1.2": {}}}}
++        self.items = {"P1.1": {"status": "🟡 In progress"},
++                      "P1.2": {"status": "⬜ Not started"}}
++
++    def bundle_diagnostics(self):
++        diag = plan_lint.Diagnostics()
++        _lint_next_runnable_bundle(self.plan, "v2", self.phases, self.items, diag)
++        return diag
++
++    def test_deferred_active_consumer_does_not_require_unproduced_bundle(self):
++        self.assertFalse(plan_recovery.inspect(self.plan, "P1.1")["allowed"])
++        self.assertTrue(plan_recovery.inspect(self.plan, "P1.2")["allowed"])
++        self.assertFalse(self.bundle_diagnostics().errors)
++        diag = plan_lint.Diagnostics()
++        plan_gates.lint_read_budget(self.plan, "v2", diag)
++        self.assertFalse(diag.errors, diag.errors)
++        self.assertFalse((self.plan / "findings/repair.md").exists())
++        self.assertEqual((self.plan / "journal.jsonl").read_bytes(), self.journal_before)
++        position = plan_recovery._positions(self.plan)["P1.1"]
++        self.assertEqual(position["run_id"], self.started["run_id"])
++        self.assertEqual(position["attempt"], self.started["attempt"])
++
++    def test_actual_ready_producer_still_requires_fresh_bundle(self):
++        (self.plan / "bundles/P1.2.json").write_text("{}")
++        self.assertTrue(any("P1.2 устарел" in row
++                            for row in self.bundle_diagnostics().errors))
++
++    def test_undeclared_missing_input_still_fails(self):
++        spec = self.plan / "phases/P1/P1.2.md"
++        spec.write_text(spec.read_text().replace(
++            "**Inputs:** `brief/00-brief.md`.", "**Inputs:** `missing/own.md`."))
++        self.assertTrue(any("unresolvable_entry" in row
++                            for row in self.bundle_diagnostics().errors))
++
++    def test_dependency_cycle_is_not_silently_deferred(self):
++        spec = self.plan / "phases/P1/P1.2.md"
++        spec.write_text(spec.read_text().replace(
++            "**Inputs:** `brief/00-brief.md`.",
++            "**Inputs:** `phases/P1/P1.1.state.md` (producer: P1.1)."))
++        self.assertTrue(any("PLAN_DEPENDENCY_CYCLE" in row
++                            for row in self.bundle_diagnostics().errors))
++        diag = plan_lint.Diagnostics()
++        plan_gates.lint_read_budget(self.plan, "v2", diag)
++        self.assertTrue(any("PLAN_DEPENDENCY_CYCLE" in row for row in diag.errors))
++
++    def test_unknown_producer_is_not_silently_deferred(self):
++        spec = self.plan / "phases/P1/P1.1.md"
++        spec.write_text(spec.read_text().replace("producer: P1.2", "producer: P9.9"))
++        self.assertTrue(any("PLAN_DEPENDENCY_UNKNOWN" in row
++                            for row in self.bundle_diagnostics().errors))
++
++
++if __name__ == "__main__":
++    unittest.main()

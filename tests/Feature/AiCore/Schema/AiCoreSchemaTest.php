@@ -9,6 +9,7 @@ use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiLessonSummary;
 use AiCore\Domain\Models\AiRecommendation;
 use AiCore\Domain\Models\AiTask;
+use AiCore\Domain\Models\AiTaskPayload;
 use AiCore\Domain\Models\TchReport;
 use Carbon\CarbonImmutable;
 use Identity\Domain\Models\User;
@@ -97,10 +98,10 @@ it('creates payload partitions through the horizon command idempotently', functi
     expect($createdAgain)->toBe(0);
 
     app(TenantContext::class)->runPlatform(function () use ($horizon): void {
-        DB::table('ai_task_payloads')->insert([
+        AiTaskPayload::factory()->create([
             'id' => (string) Str::uuid7(),
             'ai_task_id' => AiTask::factory()->create()->id,
-            'input' => json_encode(['probe' => true], JSON_THROW_ON_ERROR),
+            'input' => ['probe' => true],
             'created_at' => $horizon,
         ]);
     });

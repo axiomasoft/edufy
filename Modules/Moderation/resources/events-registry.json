@@ -78,6 +78,7 @@
             "payload_fields": [
                 {"name": "appeal_id", "type": "uuid", "required": true},
                 {"name": "sanction_id", "type": "uuid", "required": true},
+                {"name": "user_id", "type": "uuid", "required": false},
                 {"name": "status", "type": "enum", "required": true, "values": ["upheld", "overturned"]}
             ],
             "emitters": ["Moderation"],

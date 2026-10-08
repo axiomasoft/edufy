@@ -1,0 +1,19 @@
+{
+  "status": "nonterminal owner-requested handoff",
+  "new_application_tests": 0,
+  "checks": {
+    "evidence_script": 0,
+    "plan_views_state": 0,
+    "plan_views_status": 0,
+    "scoped_diff_check": 0,
+    "new_file_whitespace_and_links": "pass"
+  },
+  "sha256": {
+    "handoff.md": "83632b768d8a54294b3aa32668269e1aaf2ada6af395b4cf2c83c3702227cd63",
+    "findings/P5-coverage-resume-2026-09-27.md": "68368f398eee0f2ee22bbba4c90fee5495b58e38fac2cd501e70d2a27512b2cb",
+    "findings/P5-critical-fault-index.md": "ef2952cdbb05ac02e69517ee08b3a263eeab3be7cc123d614717145f1a08d739",
+    "artifacts/P5.5-resume/check-evidence.py": "2d5e3d4d8bbfbe8fb116ef6ab9c709b9dd1b85d143f3e27b7e2da30913112cde",
+    "artifacts/P5.5-resume/audit.json": "799f2b14f7bbd910ebdffa561cdea98949cea8a6b4103a6e10e98f4434a588d2",
+    "artifacts/P5.5-resume/handoff.json": "2b0a52ab0a442121d8978a9545f37cbc673910d9ffe24b4b49a1d1cce1990f13"
+  }
+}

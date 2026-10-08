@@ -1,0 +1,13 @@
+{
+    "module": "Government",
+    "include_consumers": true,
+    "paths": 16,
+    "test_ids": 85,
+    "timings_seconds": {
+        "preflight": 0.201,
+        "discovery": 0.433,
+        "run": 90.256
+    },
+    "artifacts": "storage/framework/testing/runs/p5_gov_a/module-runner/government-consumers",
+    "exit_code": 0
+}

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Contingent\Application\Support\TypedArray;
 use Contingent\Contracts\EnrollmentService;
 use Contingent\Domain\Enums\ClassTransferStatus;
 use Contingent\Domain\Enums\EnrollmentExitBasis;
@@ -10,6 +11,7 @@ use Contingent\Domain\Enums\StaffVerificationStatus;
 use Contingent\Domain\Fsm\MachineRegistry;
 use Contingent\Domain\Models\ClassTransfer;
 use Contingent\Domain\Models\EnrollmentLeave;
+use Contingent\Domain\Models\EnrollmentOrder;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StaffVerification;
@@ -20,12 +22,14 @@ use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Notifications\Application\Routing\ResolveRecipients;
+use Platform\Contracts\DomainEvent;
 use Platform\Contracts\EventEnvelopeData;
 use Platform\Contracts\EventRegistry;
 use Platform\Contracts\NamedCreationTransition;
@@ -41,6 +45,7 @@ use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
 use Tests\Support\EnrollmentFixture;
 
+/** @return array{order:string,school:string,student:string,actor:string,class:SchoolClass,otherClass:SchoolClass,episode:SchoolEnrollment,classEpisode:StudentEnrollment,staff:SchoolStaff} */
 function contingentFoundationFixture(): array
 {
     $school = School::factory()->create()->id;
@@ -48,6 +53,7 @@ function contingentFoundationFixture(): array
     $actor = User::factory()->create()->id;
 
     return app(TenantContext::class)->runForSchool(schoolId: $school, operation: function () use ($school, $student, $actor): array {
+        $order = EnrollmentOrder::factory()->create(['school_id' => $school])->id;
         $year = AcademicYear::factory()->create(['school_id' => $school]);
         $class = SchoolClass::factory()->create(['school_id' => $school, 'academic_year_id' => $year->id]);
         $otherClass = SchoolClass::factory()->create(['school_id' => $school, 'academic_year_id' => $year->id, 'name' => '7B']);
@@ -55,7 +61,7 @@ function contingentFoundationFixture(): array
         $classEpisode = StudentEnrollment::factory()->create(['school_id' => $school, 'student_id' => $student, 'class_id' => $class->id, 'enrolled_at' => '2026-09-01']);
         $staff = SchoolStaff::factory()->create(['school_id' => $school, 'user_id' => $actor]);
 
-        return compact('school', 'student', 'actor', 'class', 'otherClass', 'episode', 'classEpisode', 'staff');
+        return compact('order', 'school', 'student', 'actor', 'class', 'otherClass', 'episode', 'classEpisode', 'staff');
     });
 }
 
@@ -78,12 +84,20 @@ it('ContingentFoundation freezes three SQL status domains and rejects invalid st
         ];
         foreach ($rows as [$model, $enum, $attributes]) {
             $table = (new $model)->getTable();
-            $check = DB::selectOne(query: 'SELECT pg_get_constraintdef(oid) AS domain FROM pg_constraint WHERE conname = ?', bindings: [$table.'_status_domain'])->domain;
+            $record = DB::selectOne(query: 'SELECT pg_get_constraintdef(oid) AS domain FROM pg_constraint WHERE conname = ?', bindings: [$table.'_status_domain']);
+            if (! is_object($record) || ! isset($record->domain) || ! is_string($record->domain)) {
+                throw new LogicException('Missing SQL constraint.');
+            }
+            $check = $record->domain;
             preg_match_all("/'([^']+)'/", $check, $matches);
             expect($matches[1])->toEqualCanonicalizing(array_column($enum::cases(), 'value'));
             expect(fn () => DB::transaction(fn () => $model::query()->insert([...$attributes, 'id' => (string) Str::uuid(), 'school_id' => $f['school'], 'status' => 'outside_domain'])))->toThrow(QueryException::class);
         }
-        $check = DB::selectOne(query: 'SELECT pg_get_constraintdef(oid) AS domain FROM pg_constraint WHERE conname = ?', bindings: ['idt_student_expulsions_basis_domain'])->domain;
+        $record = DB::selectOne(query: 'SELECT pg_get_constraintdef(oid) AS domain FROM pg_constraint WHERE conname = ?', bindings: ['idt_student_expulsions_basis_domain']);
+        if (! is_object($record) || ! isset($record->domain) || ! is_string($record->domain)) {
+            throw new LogicException('Missing SQL constraint.');
+        }
+        $check = $record->domain;
         preg_match_all("/'([^']+)'/", $check, $matches);
         expect($matches[1])->toEqualCanonicalizing(array_values(array_diff(array_column(EnrollmentExitBasis::cases(), 'value'), ['transfer'])));
         expect(fn () => DB::transaction(fn () => StudentExpulsion::query()->insert(['id' => (string) Str::uuid(), 'school_id' => $f['school'], 'student_id' => $f['student'], 'enrollment_id' => $f['episode']->id, 'initiated_by' => $f['actor'], 'requested_at' => now(), 'status' => 'requested', 'basis_hint' => 'transfer'])))->toThrow(QueryException::class);
@@ -150,12 +164,12 @@ it('ContingentFoundation adds exactly nine operations and executes each through 
     expect(array_map(fn (ReflectionMethod $m) => $m->name, (new ReflectionClass(EnrollmentService::class))->getMethods()))->toHaveCount(10);
     app(TenantContext::class)->runForSchool(schoolId: $f['school'], operation: function () use ($f, $writer): void {
         $classId = contingentFoundationEdge('class_transfer.execute', function () use ($writer, $f): string {
-            $writer->closeClassEnrollment(classEnrollmentId: $f['classEpisode']->id, leftAt: '2026-09-02', leftReason: 'class_transfer');
+            $writer->closeClassEnrollment(classEnrollmentId: $f['classEpisode']->id, leftAt: '2026-09-02', leftReason: 'class_transfer', exitOrderId: $f['order']);
 
-            return $writer->openClassEnrollment(studentId: $f['student'], schoolId: $f['school'], classId: $f['otherClass']->id, enrolledAt: '2026-09-02');
+            return $writer->openClassEnrollment(studentId: $f['student'], schoolId: $f['school'], classId: $f['otherClass']->id, enrolledAt: '2026-09-02', entryOrderId: $f['order']);
         });
         contingentFoundationEdge('leave.grant', function () use ($writer, $f, $classId): string {
-            $writer->closeClassEnrollment(classEnrollmentId: $classId, leftAt: '2026-09-03', leftReason: 'academic_leave');
+            $writer->closeClassEnrollment(classEnrollmentId: $classId, leftAt: '2026-09-03', leftReason: 'academic_leave', exitOrderId: $f['order']);
             $writer->markSchoolStatus(enrollmentId: $f['episode']->id, status: 'academic_leave');
 
             return $f['episode']->id;
@@ -174,7 +188,7 @@ it('ContingentFoundation adds exactly nine operations and executes each through 
         $classId = contingentFoundationEdge('leave.return', function () use ($writer, $f): string {
             $writer->markSchoolStatus(enrollmentId: $f['episode']->id, status: 'active');
 
-            return $writer->openClassEnrollment(studentId: $f['student'], schoolId: $f['school'], classId: $f['class']->id, enrolledAt: '2026-09-08');
+            return $writer->openClassEnrollment(studentId: $f['student'], schoolId: $f['school'], classId: $f['class']->id, enrolledAt: '2026-09-08', entryOrderId: $f['order']);
         });
         contingentFoundationEdge('form.change', function () use ($writer, $f): string {
             $writer->changeEducationForm(enrollmentId: $f['episode']->id, educationForm: 'distance');
@@ -182,15 +196,15 @@ it('ContingentFoundation adds exactly nine operations and executes each through 
             return $f['episode']->id;
         });
         contingentFoundationEdge('expulsion.finalize', function () use ($writer, $f, $classId): string {
-            $writer->closeClassEnrollment(classEnrollmentId: $classId, leftAt: '2026-09-09', leftReason: 'withdrawal');
-            $writer->closeSchoolEpisode(enrollmentId: $f['episode']->id, leftAt: '2026-09-09', exitBasis: 'parent_decision');
+            $writer->closeClassEnrollment(classEnrollmentId: $classId, leftAt: '2026-09-09', leftReason: 'withdrawal', exitOrderId: $f['order']);
+            $writer->closeSchoolEpisode(enrollmentId: $f['episode']->id, leftAt: '2026-09-09', exitBasis: 'parent_decision', exitOrderId: $f['order']);
 
             return $f['episode']->id;
         });
-        $new = contingentFoundationEdge('transfer.accept', fn () => $writer->openSchoolEpisode(studentId: $f['student'], schoolId: $f['school'], educationForm: 'full_time', enrolledAt: '2026-09-10', entryBasis: 'transfer_in'));
+        $new = contingentFoundationEdge('transfer.accept', fn () => $writer->openSchoolEpisode(studentId: $f['student'], schoolId: $f['school'], educationForm: 'full_time', enrolledAt: '2026-09-10', entryBasis: 'transfer_in', entryOrderId: $f['order']));
         expect($new)->not->toBe($f['episode']->id);
         expect(StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: $f['student'])->count())->toBe(3);
-        expect(EnrollmentLeave::query()->findOrFail($leaveId)->ended_at->format('Y-m-d'))->toBe('2026-09-08');
+        expect(EnrollmentLeave::query()->findOrFail($leaveId)->ended_at?->format('Y-m-d'))->toBe('2026-09-08');
         expect(SchoolEnrollment::query()->findOrFail($f['episode']->id)->status->value)->toBe('left');
     });
 });
@@ -199,11 +213,11 @@ it('ContingentFoundation refuses direct writer calls, writes from Guard or Polic
     $f = contingentFoundationFixture();
     $writer = app(EnrollmentService::class);
     $calls = [
-        fn () => $writer->closeSchoolEpisode(enrollmentId: $f['episode']->id, leftAt: '2026-09-04', exitBasis: 'other'),
-        fn () => $writer->openSchoolEpisode(studentId: $f['student'], schoolId: $f['school'], educationForm: 'full_time', enrolledAt: '2026-09-04', entryBasis: 'initial'),
+        fn () => $writer->closeSchoolEpisode(enrollmentId: $f['episode']->id, leftAt: '2026-09-04', exitBasis: 'other', exitOrderId: $f['order']),
+        fn () => $writer->openSchoolEpisode(studentId: $f['student'], schoolId: $f['school'], educationForm: 'full_time', enrolledAt: '2026-09-04', entryBasis: 'initial', entryOrderId: $f['order']),
         fn () => $writer->markSchoolStatus(enrollmentId: $f['episode']->id, status: 'academic_leave'),
-        fn () => $writer->closeClassEnrollment(classEnrollmentId: $f['classEpisode']->id, leftAt: '2026-09-04', leftReason: 'academic_leave'),
-        fn () => $writer->openClassEnrollment(studentId: $f['student'], schoolId: $f['school'], classId: $f['class']->id, enrolledAt: '2026-09-04'),
+        fn () => $writer->closeClassEnrollment(classEnrollmentId: $f['classEpisode']->id, leftAt: '2026-09-04', leftReason: 'academic_leave', exitOrderId: $f['order']),
+        fn () => $writer->openClassEnrollment(studentId: $f['student'], schoolId: $f['school'], classId: $f['class']->id, enrolledAt: '2026-09-04', entryOrderId: $f['order']),
         fn () => $writer->openLeaveEpisode(enrollmentId: $f['episode']->id, startsAt: '2026-09-04', plannedUntil: null, actorId: $f['actor']),
         fn () => $writer->extendLeaveEpisode(leaveId: $f['episode']->id, plannedUntil: '2026-09-05'),
         fn () => $writer->closeLeaveEpisode(leaveId: $f['episode']->id, endedAt: '2026-09-05'),
@@ -239,7 +253,7 @@ it('ContingentFoundation changes coordinator status only through a registered tr
         $verification = StaffVerification::factory()->create(['school_id' => $f['school'], 'school_staff_id' => $f['staff']->id]);
         expect(fn () => StudentExpulsion::query()->whereKey($expulsion->id)->update(['status' => 'approved']))->toThrow(LogicException::class);
         expect(fn () => DB::update(query: 'UPDATE idt_student_expulsions SET status = ? WHERE id = ?', bindings: ['approved', $expulsion->id]))->toThrow(LogicException::class);
-        $expulsion->status = 'approved';
+        $expulsion->status = ExpulsionStatus::Approved;
         expect(fn () => $expulsion->save())->toThrow(LogicException::class);
         $machines = app(StateMachinePort::class);
         $machines->register(subjectType: 'foundation_nested_expulsion', modelClass: StudentExpulsion::class, edges: [new NamedTransition(name: 'foundation.take_in_review', from: ['requested'], to: 'in_review', guard: fn () => true, policy: fn () => true, action: function () use ($machines, $verification): void {
@@ -247,8 +261,8 @@ it('ContingentFoundation changes coordinator status only through a registered tr
             throw new LogicException('inner action failed');
         })]);
         expect(fn () => $machines->fire(edge: 'foundation.take_in_review', subjectType: 'foundation_nested_expulsion', subjectId: $expulsion->id))->toThrow(LogicException::class, 'inner action failed');
-        expect($expulsion->fresh()->status->value)->toBe('requested');
-        expect($verification->fresh()->status->value)->toBe('submitted');
+        expect($expulsion->refresh()->status->value)->toBe('requested');
+        expect($verification->refresh()->status->value)->toBe('submitted');
         expect(AuditLog::query()->count())->toBe(0);
         expect($machines->fire(edge: 'vetting.start_prescreen', subjectType: 'vetting', subjectId: $verification->id))->toBe('prescreen');
     });
@@ -256,9 +270,11 @@ it('ContingentFoundation changes coordinator status only through a registered tr
 
 it('ContingentFoundation declares eight processes and ten validated event envelopes with all route categories', function (): void {
     expect(app(MachineRegistry::class)->topologies())->toHaveCount(8);
-    $registry = json_decode(file_get_contents(base_path('Modules/Contingent/resources/events-registry.json')), true, flags: JSON_THROW_ON_ERROR);
+    /** @var array{events:list<array{name:string,class:class-string<DomainEvent>,payload_fields:list<array{name:string,type:'uuid'|'date'|'enum',required:bool,values?:non-empty-list<string>}>}>} $registry */
+    $registry = json_decode(file_get_contents(base_path('Modules/Contingent/resources/events-registry.json')) ?: throw new LogicException('Missing event registry.'), true, flags: JSON_THROW_ON_ERROR);
     $events = array_filter($registry['events'], fn (array $event) => $event['name'] !== 'contingent.enrollment.activated');
     expect($events)->toHaveCount(10);
+    /** @var array<string,array{category:string,audience:string,entity_field?:string,visibility?:string}> $routes */
     $routes = require base_path('Modules/Notifications/resources/event-routing.php');
     $school = School::factory()->create()->id;
     app(TenantContext::class)->runForSchool(schoolId: $school, operation: function () use ($events, $routes): void {
@@ -272,7 +288,7 @@ it('ContingentFoundation declares eight processes and ten validated event envelo
                     continue;
                 }
                 $payload[$field['name']] = match ($field['type']) {
-                    'uuid' => (string) Str::uuid(), 'date' => '2026-09-01', 'enum' => $field['values'][0]
+                    'uuid' => (string) Str::uuid(), 'date' => '2026-09-01', 'enum' => ($field['values'] ?? throw new LogicException('Missing enum values.'))[0]
                 };
             }
             $envelope = new $event['class'](tenant: app(TenantContext::class), registry: app(EventRegistry::class), payload: $payload);
@@ -283,6 +299,10 @@ it('ContingentFoundation declares eight processes and ten validated event envelo
     });
 });
 
+/** @property string $id
+ * @property string $education_form
+ * @property string|null $ended_at
+ */
 final class ContingentFoundationStateCarrier extends Model
 {
     use BelongsToSchool, HasStateMachine;
@@ -308,18 +328,18 @@ it('ContingentFoundation supports alternative and derived carriers and forbids c
     app(TenantContext::class)->runForSchool(schoolId: $school, operation: function () use ($school): void {
         $row = ContingentFoundationStateCarrier::query()->create(['id' => (string) Str::uuid(), 'school_id' => $school, 'education_form' => 'full_time']);
         $machines = app(StateMachinePort::class);
-        $machines->register(subjectType: 'foundation_form', modelClass: ContingentFoundationStateCarrier::class, edges: [new NamedTransition(name: 'form.change', from: ['full_time'], to: 'distance', guard: fn () => true, policy: fn () => true, action: fn () => null)], carrier: new NamedStateCarrier(fields: ['education_form'], read: fn (array $snapshot): string => $snapshot['education_form'], changes: fn (string $target): array => ['education_form' => $target]));
+        $machines->register(subjectType: 'foundation_form', modelClass: ContingentFoundationStateCarrier::class, edges: [new NamedTransition(name: 'form.change', from: ['full_time'], to: 'distance', guard: fn () => true, policy: fn () => true, action: fn () => null)], carrier: new NamedStateCarrier(fields: ['education_form'], read: fn (array $snapshot): string => TypedArray::string($snapshot, 'education_form'), changes: fn (string $target): array => ['education_form' => $target]));
         $machines->register(subjectType: 'foundation_leave', modelClass: ContingentFoundationStateCarrier::class, edges: [new NamedTransition(name: 'leave.close_episode', from: ['open'], to: 'closed', guard: fn () => true, policy: fn () => true, action: fn () => null)], carrier: new NamedStateCarrier(fields: ['ended_at'], read: fn (array $snapshot): string => $snapshot['ended_at'] === null ? 'open' : 'closed', changes: fn (string $target, array $payload): array => ['ended_at' => $payload['ended_at']]));
         expect(fn () => contingentFoundationEdge('outer.inspect', fn () => $row->id, guard: function () use ($machines, $row): bool {
             $machines->fire(edge: 'form.change', subjectType: 'foundation_form', subjectId: $row->id);
 
             return true;
         }))->toThrow(LogicException::class, 'composition');
-        expect($row->fresh()->education_form)->toBe('full_time');
+        expect($row->refresh()->education_form)->toBe('full_time');
         expect(fn () => ContingentFoundationStateCarrier::query()->whereKey($row->id)->update(['education_form' => 'distance']))->toThrow(LogicException::class);
         expect($machines->fire(edge: 'form.change', subjectType: 'foundation_form', subjectId: $row->id))->toBe('distance');
         expect($machines->fire(edge: 'leave.close_episode', subjectType: 'foundation_leave', subjectId: $row->id, payload: ['ended_at' => '2026-09-04']))->toBe('closed');
-        expect($row->fresh()->ended_at)->toBe('2026-09-04');
+        expect($row->refresh()->ended_at)->toBe('2026-09-04');
     });
 });
 
@@ -331,7 +351,7 @@ it('ContingentFoundation rolls back enrollment effects and prevents an inner Gua
             $writer->markSchoolStatus(enrollmentId: $f['episode']->id, status: 'academic_leave');
             throw new LogicException('rollback effects');
         }))->toThrow(LogicException::class, 'rollback effects');
-        expect($f['episode']->fresh()->status->value)->toBe('active');
+        expect($f['episode']->refresh()->status->value)->toBe('active');
         expect(fn () => contingentFoundationEdge('leave.grant', function () use ($writer, $f): string {
             return contingentFoundationEdge('leave.grant', fn () => $f['episode']->id, guard: function () use ($writer, $f): bool {
                 $writer->markSchoolStatus(enrollmentId: $f['episode']->id, status: 'academic_leave');
@@ -339,7 +359,7 @@ it('ContingentFoundation rolls back enrollment effects and prevents an inner Gua
                 return true;
             });
         }))->toThrow(LogicException::class, 'enrollment-write-outside-named-edge');
-        expect($f['episode']->fresh()->status->value)->toBe('active');
+        expect($f['episode']->refresh()->status->value)->toBe('active');
         expect(AuditLog::query()->count())->toBe(0);
     });
 });
@@ -351,6 +371,7 @@ it('ContingentFoundation routes staff verification to the declared user without 
     $school = School::factory()->create()->id;
     app(TenantContext::class)->runForSchool(schoolId: $school, operation: function () use ($staff): void {
         $event = new EventEnvelopeData(eventId: (string) Str::uuid(), name: 'contingent.staff_verification.resolved', schemaVersion: 1, occurredAt: new DateTimeImmutable, schoolId: app(TenantContext::class)->schoolId(), actor: ['type' => 'system', 'id' => null], payload: ['user_id' => $staff->id]);
+        /** @var array<string,array{category:string,audience:string,entity_field?:string,visibility?:string}> $routes */
         $routes = require base_path('Modules/Notifications/resources/event-routing.php');
         $recipients = app(ResolveRecipients::class)->resolve(event: $event, route: $routes[$event->name]);
         expect($recipients)->toBe([$staff->id]);
@@ -362,9 +383,9 @@ it('ContingentFoundation reads actual enrollment form and leave state while thei
     app(TenantContext::class)->runForSchool(schoolId: $f['school'], operation: function () use ($f): void {
         $writer = app(EnrollmentService::class);
         $machines = app(StateMachinePort::class);
-        $machines->register(subjectType: 'foundation_owned_form', modelClass: SchoolEnrollment::class, edges: [new NamedTransition(name: 'form.change', from: ['full_time'], to: 'distance', guard: fn () => true, policy: fn () => true, action: fn () => $writer->changeEducationForm(enrollmentId: $f['episode']->id, educationForm: 'distance'))], carrier: new NamedStateCarrier(fields: ['education_form'], read: fn (array $snapshot): string => $snapshot['education_form']));
+        $machines->register(subjectType: 'foundation_owned_form', modelClass: SchoolEnrollment::class, edges: [new NamedTransition(name: 'form.change', from: ['full_time'], to: 'distance', guard: fn () => true, policy: fn () => true, action: fn () => $writer->changeEducationForm(enrollmentId: $f['episode']->id, educationForm: 'distance'))], carrier: new NamedStateCarrier(fields: ['education_form'], read: fn (array $snapshot): string => TypedArray::string($snapshot, 'education_form')));
         expect($machines->fire(edge: 'form.change', subjectType: 'foundation_owned_form', subjectId: $f['episode']->id))->toBe('distance');
-        expect($f['episode']->fresh()->education_form->value)->toBe('distance');
+        expect($f['episode']->refresh()->education_form->value)->toBe('distance');
         $leaveId = contingentFoundationEdge('leave.open_episode', fn () => $writer->openLeaveEpisode(enrollmentId: $f['episode']->id, startsAt: '2026-09-02', plannedUntil: null, actorId: $f['actor']));
         $machines->register(subjectType: 'foundation_owned_leave', modelClass: EnrollmentLeave::class, edges: [new NamedTransition(name: 'leave.close_episode', from: ['open'], to: 'closed', guard: fn () => true, policy: fn () => true, action: fn () => $writer->closeLeaveEpisode(leaveId: $leaveId, endedAt: '2026-09-04'))], carrier: new NamedStateCarrier(fields: ['ended_at'], read: fn (array $snapshot): string => $snapshot['ended_at'] === null ? 'open' : 'closed'));
         expect($machines->fire(edge: 'leave.close_episode', subjectType: 'foundation_owned_leave', subjectId: $leaveId))->toBe('closed');
@@ -375,7 +396,11 @@ it('ContingentFoundation reads actual enrollment form and leave state while thei
 it('ContingentFoundation backfills legacy leave rows reversibly and preserves original temporal constraints', function (): void {
     $f = contingentFoundationFixture();
     $leaveId = app(TenantContext::class)->runForSchool(schoolId: $f['school'], operation: fn () => EnrollmentLeave::factory()->create(['enrollment_id' => $f['episode']->id, 'created_by' => $f['actor'], 'starts_at' => '2026-09-02'])->id);
+    /** @var Migration $migration */
     $migration = require base_path('Modules/Contingent/database/migrations/2026_09_14_060103_add_school_id_and_open_episode_unique_to_idt_enrollment_leaves.php');
+    if (! method_exists($migration, 'up') || ! method_exists($migration, 'down')) {
+        throw new LogicException('Expected reversible migration.');
+    }
     $migration->down();
     expect(Schema::hasColumn('idt_enrollment_leaves', 'school_id'))->toBeFalse();
     $migration->up();
@@ -394,26 +419,26 @@ it('ContingentFoundation covers revised promotion declarations and canonical can
     app(TenantContext::class)->runForSchool(schoolId: $f['school'], operation: function () use ($f): void {
         $writer = app(EnrollmentService::class);
         $classId = contingentFoundationEdge('promotion.promote_conditionally', function () use ($f, $writer): string {
-            $writer->closeClassEnrollment(classEnrollmentId: $f['classEpisode']->id, leftAt: '2026-09-03', leftReason: 'year_end');
+            $writer->closeClassEnrollment(classEnrollmentId: $f['classEpisode']->id, leftAt: '2026-09-03', leftReason: 'year_end', exitOrderId: $f['order']);
 
-            return $writer->openClassEnrollment(studentId: $f['student'], schoolId: $f['school'], classId: $f['otherClass']->id, enrolledAt: '2026-09-03');
+            return $writer->openClassEnrollment(studentId: $f['student'], schoolId: $f['school'], classId: $f['otherClass']->id, enrolledAt: '2026-09-03', entryOrderId: $f['order']);
         });
         $classId = contingentFoundationEdge('promotion.retain_after_debt', function () use ($f, $writer, $classId): string {
-            $writer->closeClassEnrollment(classEnrollmentId: $classId, leftAt: '2026-09-04', leftReason: 'year_end');
+            $writer->closeClassEnrollment(classEnrollmentId: $classId, leftAt: '2026-09-04', leftReason: 'year_end', exitOrderId: $f['order']);
 
-            return $writer->openClassEnrollment(studentId: $f['student'], schoolId: $f['school'], classId: $f['class']->id, enrolledAt: '2026-09-04');
+            return $writer->openClassEnrollment(studentId: $f['student'], schoolId: $f['school'], classId: $f['class']->id, enrolledAt: '2026-09-04', entryOrderId: $f['order']);
         });
-        contingentFoundationEdge('expulsion.finalize', function () use ($classId, $writer): string {
-            $writer->closeClassEnrollment(classEnrollmentId: $classId, leftAt: '2026-09-05', leftReason: 'withdrawal');
+        contingentFoundationEdge('expulsion.finalize', function () use ($classId, $writer, $f): string {
+            $writer->closeClassEnrollment(classEnrollmentId: $classId, leftAt: '2026-09-05', leftReason: 'withdrawal', exitOrderId: $f['order']);
 
             return $classId;
         });
         contingentFoundationEdge('transfer.cancel', function () use ($f, $writer): string {
-            $writer->closeSchoolEpisode(enrollmentId: $f['episode']->id, leftAt: '2026-09-05', exitBasis: 'other');
+            $writer->closeSchoolEpisode(enrollmentId: $f['episode']->id, leftAt: '2026-09-05', exitBasis: 'other', exitOrderId: $f['order']);
 
             return $f['episode']->id;
         });
-        expect($f['episode']->fresh()->status->value)->toBe('left');
+        expect($f['episode']->refresh()->status->value)->toBe('left');
     });
 });
 
@@ -425,7 +450,7 @@ it('ContingentFoundation executes a transfer status carrier with its exact dual-
         $machines = app(StateMachinePort::class);
         $machines->register(subjectType: 'foundation_transfer', modelClass: StudentTransfer::class, edges: [new NamedTransition(name: 'transfer.submit', from: ['draft'], to: 'pending_donor', guard: fn () => true, policy: fn () => true, action: fn () => null)]);
         expect($machines->fire(edge: 'transfer.submit', subjectType: 'foundation_transfer', subjectId: $transfer->id))->toBe('pending_donor');
-        expect($transfer->fresh()->status->value)->toBe('pending_donor');
+        expect($transfer->refresh()->status->value)->toBe('pending_donor');
         expect(fn () => StudentTransfer::query()->whereKey($transfer->id)->update(['status' => 'approved']))->toThrow(LogicException::class);
     });
 });

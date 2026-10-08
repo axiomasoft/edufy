@@ -1,0 +1,13 @@
+{
+    "module": "Marketplace",
+    "include_consumers": false,
+    "paths": 20,
+    "test_ids": 77,
+    "timings_seconds": {
+        "preflight": 0.182,
+        "discovery": 0.342,
+        "run": 63.733
+    },
+    "artifacts": "storage/framework/testing/runs/p5_all_a/module-runner/marketplace-direct",
+    "exit_code": 0
+}

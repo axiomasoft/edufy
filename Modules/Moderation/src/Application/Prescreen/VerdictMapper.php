@@ -56,7 +56,6 @@ final readonly class VerdictMapper
         return [
             'state' => 'published',
             'published_body' => $published,
-            'original_body' => $originalBody,
         ];
     }
 

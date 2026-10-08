@@ -4,7 +4,16 @@ declare(strict_types=1);
 
 namespace Government\Domain\Reporting\Services;
 
+use AzGuard\Contracts\PermissionResolverInterface;
+use Government\Application\Ministry\MinistryContextRunner;
+use Government\Authorization\GovPermission;
+use Government\Contracts\MinistryJurisdiction;
 use Government\Domain\Models\GovSchoolContingentSnapshot;
+use Government\Domain\Reporting\Schema\PayloadSchemaValidator;
+use Identity\Domain\Models\User;
+use Illuminate\Auth\Access\AuthorizationException;
+use Platform\Contracts\AuditPort;
+use Platform\Contracts\AuditRecord;
 use Platform\Contracts\SettingsPort;
 use Platform\Contracts\TenantContext;
 
@@ -13,34 +22,68 @@ final readonly class ContingentSnapshotExporter
     public function __construct(
         private SettingsPort $settings,
         private TenantContext $tenant,
+        private MinistryJurisdiction $jurisdiction,
+        private MinistryContextRunner $context,
+        private PermissionResolverInterface $permissions,
+        private AuditPort $audit,
+        private PayloadSchemaValidator $payloadValidator,
     ) {}
 
     /**
      * @return list<array<string, mixed>>
      */
-    public function exportRows(string $schoolId): array
+    public function exportRows(string $schoolId, string $officialUserId, string $ministryId): array
     {
         $rolloutDate = $this->platformString(key: 'gov.contingent_wave_rollout_date');
 
-        return $this->tenant->runForSchool(
+        /** @var list<array<string, mixed>> $rows */
+        $rows = $this->tenant->runForSchool(
             schoolId: $schoolId,
-            operation: function () use ($schoolId, $rolloutDate): array {
-                $snapshotModel = new GovSchoolContingentSnapshot;
+            operation: function () use ($schoolId, $rolloutDate, $officialUserId, $ministryId): array {
+                if (! $this->jurisdiction->isSchoolUnderMinistry(ministryId: $ministryId, schoolId: $schoolId)) {
+                    throw new AuthorizationException('School is outside ministry jurisdiction.');
+                }
 
-                return array_values(GovSchoolContingentSnapshot::query()
-                    ->where(column: $snapshotModel->qualifyColumn('school_id'), operator: '=', value: $schoolId)
-                    ->orderBy($snapshotModel->qualifyColumn('snapshot_date'))
-                    ->get()
-                    ->filter(fn (GovSchoolContingentSnapshot $row): bool => $this->isExportable(row: $row, rolloutDate: $rolloutDate))
-                    ->map(fn (GovSchoolContingentSnapshot $row): array => $this->serializeRow(row: $row))
-                    ->all());
+                /** @var list<array<string, mixed>> $authorizedRows */
+                $authorizedRows = $this->context->runForMinistry(userId: $officialUserId, ministryId: $ministryId, operation: function () use ($schoolId, $rolloutDate, $officialUserId, $ministryId): array {
+                    $user = User::query()->findOrFail($officialUserId);
+                    if (! $this->permissions->forUser(user: $user, panelId: 'gov')->grants('gov.'.GovPermission::SchoolsDashboardView->value)) {
+                        throw new AuthorizationException('Ministry export permission required.');
+                    }
+
+                    /** @var list<array<string, mixed>> $auditedRows */
+                    $auditedRows = $this->audit->sensitiveRead(record: new AuditRecord(
+                        action: 'gov.contingent_snapshot.export', actorId: $officialUserId,
+                        actorRole: $user->is_platform_admin ? 'platform_admin' : 'ministry_official',
+                        panel: 'gov', schoolId: $schoolId, accessKind: 'read',
+                        objectType: 'gov_school_contingent_snapshots', objectId: $schoolId,
+                        scopeType: 'ministry', scopeId: $ministryId,
+                    ), read: function () use ($schoolId, $rolloutDate, $ministryId): array {
+                        $snapshotModel = new GovSchoolContingentSnapshot;
+
+                        return array_values(GovSchoolContingentSnapshot::query()
+                            ->where(column: $snapshotModel->qualifyColumn('school_id'), operator: '=', value: $schoolId)
+                            ->where(column: $snapshotModel->qualifyColumn('ministry_id'), operator: '=', value: $ministryId)
+                            ->orderBy($snapshotModel->qualifyColumn('snapshot_date'))
+                            ->get()
+                            ->filter(fn (GovSchoolContingentSnapshot $row): bool => $this->isExportable(row: $row, rolloutDate: $rolloutDate))
+                            ->map(fn (GovSchoolContingentSnapshot $row): array => $this->serializeRow(row: $row))
+                            ->all());
+                    });
+
+                    return $auditedRows;
+                });
+
+                return $authorizedRows;
             },
         );
+
+        return $rows;
     }
 
-    public function exportDocument(string $schoolId): string
+    public function exportDocument(string $schoolId, string $officialUserId, string $ministryId): string
     {
-        $rows = $this->exportRows(schoolId: $schoolId);
+        $rows = $this->exportRows(schoolId: $schoolId, officialUserId: $officialUserId, ministryId: $ministryId);
         $format = $this->platformString(key: 'gov.contingent_export_format');
 
         return match ($format) {
@@ -78,7 +121,12 @@ final readonly class ContingentSnapshotExporter
             'withdrawals_count' => $row->withdrawals_count,
             'graduates_count' => $row->graduates_count,
             'staff_total' => $row->staff_total,
-            'payload' => $row->payload,
+            'gia_participants_count' => $row->gia_participants_count,
+            'gia_passed_count' => $row->gia_passed_count,
+            'certificates_issued_count' => $row->certificates_issued_count,
+            'certificates_with_honors_count' => $row->certificates_with_honors_count,
+            'staff_by_category' => $row->staff_by_category,
+            'payload' => $this->payloadValidator->assertValid($row->payload ?? []),
             'payload_schema_version' => $row->payload_schema_version,
         ];
     }

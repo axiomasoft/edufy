@@ -10,6 +10,8 @@ use Messenger\Application\Gate\MessengerGate;
 use Messenger\Application\Holding\HoldingQueue;
 use Messenger\Application\Holding\ReleaseHeldMessage;
 use Messenger\Application\MessengerEvents;
+use Messenger\Application\Moderation\HideMessage;
+use Messenger\Application\Moderation\ReviewHistory;
 use Messenger\Application\Policies\AgeGate;
 use Messenger\Application\Policies\ConnectionPolicyResolver;
 use Messenger\Application\Policies\StoreSchoolMessagePolicy;
@@ -34,6 +36,8 @@ final class MessengerServiceBindings
         $app->scoped(MessengerGate::class, MessengerGate::class);
         $app->scoped(HoldingQueue::class, HoldingQueue::class);
         $app->scoped(ReleaseHeldMessage::class, ReleaseHeldMessage::class);
+        $app->scoped(HideMessage::class, HideMessage::class);
+        $app->scoped(ReviewHistory::class, ReviewHistory::class);
         $app->scoped(BridgeInbox::class, BridgeInbox::class);
         $app->scoped(MessengerEvents::class, MessengerEvents::class);
         $app->scoped(StoreSchoolMessagePolicy::class, StoreSchoolMessagePolicy::class);

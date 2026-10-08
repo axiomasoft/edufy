@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="CLI Arguments" tests="4" assertions="137" errors="0" failures="0" skipped="0" time="5.664628">
+    <testsuite name="Tests\Feature\Platform\SettingsSeedTest" file="tests/Feature/Platform/SettingsSeedTest.php" tests="2" assertions="133" errors="0" failures="0" skipped="0" time="5.616928">
+      <testcase name="it seeds every resolvable canonical definition exactly once" file="tests/Feature/Platform/SettingsSeedTest.php::it seeds every resolvable canonical definition exactly once" class="Tests\Feature\Platform\SettingsSeedTest" classname="Tests.Feature.Platform.SettingsSeedTest" assertions="132" time="5.447925"/>
+      <testcase name="it binds the Platform factory explicitly to its model" file="tests/Feature/Platform/SettingsSeedTest.php::it binds the Platform factory explicitly to its model" class="Tests\Feature\Platform\SettingsSeedTest" classname="Tests.Feature.Platform.SettingsSeedTest" assertions="1" time="0.169003"/>
+    </testsuite>
+    <testsuite name="Tests\Unit\Arch\ModuleBoundaryGuardTest" file="tests/Unit/Arch/ModuleBoundaryGuardTest.php" tests="2" assertions="4" errors="0" failures="0" skipped="0" time="0.047700">
+      <testcase name="it pins every current cross-module internal import to an exact reviewed symbol" file="tests/Unit/Arch/ModuleBoundaryGuardTest.php::it pins every current cross-module internal import to an exact reviewed symbol" class="Tests\Unit\Arch\ModuleBoundaryGuardTest" classname="Tests.Unit.Arch.ModuleBoundaryGuardTest" assertions="1" time="0.031860"/>
+      <testcase name="it rejects an internal import and permits a declared Contracts import" file="tests/Unit/Arch/ModuleBoundaryGuardTest.php::it rejects an internal import and permits a declared Contracts import" class="Tests\Unit\Arch\ModuleBoundaryGuardTest" classname="Tests.Unit.Arch.ModuleBoundaryGuardTest" assertions="3" time="0.015840"/>
+    </testsuite>
+  </testsuite>
+</testsuites>

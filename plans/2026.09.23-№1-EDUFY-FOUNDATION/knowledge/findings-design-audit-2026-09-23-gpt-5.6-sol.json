@@ -1,0 +1,32 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:document:v1",
+  "id": "findings-design-audit-2026-09-23-gpt-5.6-sol",
+  "title": "Независимый design audit маршрута GPT-5.6 Sol — 2026-09-23",
+  "sections": [
+    {
+      "id": "design-audit-GPT-5.6-Sol-2026-09-23",
+      "title": "Независимый design audit маршрута GPT-5.6 Sol — 2026-09-23",
+      "text": "**Вердикт:** GREEN для fingerprint `3822c68e5a930da0cc25d788d6add1ead5675b8dcedd44b0baad64adfde9b317`."
+    },
+    {
+      "id": "changed-risk-delta",
+      "title": "Проверенный changed-risk delta",
+      "text": "- `plan-work.py design-gate` подтвердил завершённый design snapshot: 8 фаз, 28 items и ожидаемый до этого audit результат `PLAN_DESIGN_AUDIT_MISSING`.\n- Штатный `task.task_contract.compile_batch_routing` скомпилировал 19 admissions, покрывающих все 28 items ровно один раз. Все rows имеют `declared_exec=manual`, нормализуются в `task:plan-run` и требуют `frontier/high`; routing digest: `9ab3682181c79773f19f2aae67e1c1783528a4ad5e4ee2f7ea9bed7a67e8f264`.\n- Все 19 строк `@plan/plan.json` точно совпадают с compiler result по membership, команде, маршруту и review depth. Группы остаются phase-local и adjacent; item closure и producer→consumer зависимости внутри групп сохраняются.\n- Установленный Codex adapter Task маппит `frontier/high` в `gpt-5.6-sol/high`; `@plan/plan.json` требует тот же selector и provider attestation до первой product-journal mutation. Terra, `auto` и меньший effort маршрут не удовлетворяют.\n- Состав P0–P7 и 28 item contracts не изменён данным route delta. Phase graph остаётся P0 → P1 → P2 → P3 → P4 → P5 → P6 → P7 с дополнительными явно объявленными predecessor edges; readiness каждого item по-прежнему проверяется перед запуском."
+    },
+    {
+      "id": "section",
+      "title": "Детерминированные проверки",
+      "text": "- `plan-lint.py <plan-dir>`: 0 ошибок, 0 предупреждений.\n- `plan-lint.py --conflicts`: 0 расхождений, 0 предупреждений.\n- `plan-views.py status --check`: 1 carrier fresh; после terminal audit event carrier пересобран и повторно проверен.\n- `plan-views.py decisions --check`: 4 carriers fresh.\n- `plan-views.py state --all --check`: 28 carriers fresh.\n- `plan_work.design_context(..., finish=True)`: execution sheet complete (19 rows), supporting artifacts complete, baseline errors 0."
+    },
+    {
+      "id": "Findings",
+      "title": "Findings и пределы вывода",
+      "text": "Blocker/Major/Minor findings в проверенном changed-risk delta нет. Это design audit маршрутизации и статических contract carriers: product items, DB isolation, tests, CI, image и release rehearsal не выполнялись. Их GREEN/RED устанавливают соответствующие P0–P7 items, а не этот audit.\n\nAudit receipt не был сфабрикован: штатный writer отклонил valid batched handoff `P0.1-P0.3` с `NEXT_ITEM_NOT_READY`, потому что ещё не существует declared producer output P0.1 `@plan/knowledge/findings-P0-test-discovery.json`, который читает P0.2. Lint одновременно требует показать весь remaining adjacent suffix B0-BASELINE. Это audit-bookkeeping/tooling ограничение, не дефект текущего design fingerprint; старый receipt не считается текущим доказательством."
+    }
+  ],
+  "applies_to": [],
+  "provenance": {
+    "path": "findings/design-audit-2026-09-23-gpt-5.6-sol.md",
+    "sha256": "38358f5bd1ab85c1b5b9e1b9351ec0d936388e9d0a2f8e400788ba5e9aac7963"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:document:v1",
+  "id": "findings-P2-test-resource-isolation",
+  "title": "изоляция тестовых ресурсов",
+  "sections": [
+    {
+      "id": "P2.1",
+      "title": "P2.1 — изоляция тестовых ресурсов",
+      "text": "2026-09-24. Один `TEST_RUN_ID` задаёт PostgreSQL БД\n`edufy_<id>_test`, отдельный Laravel storage root и имена для stateful\ncache/queue. `scripts/test-resource-run.sh` обслуживает create, preflight,\ntest, artisan и selective destroy. Guard проверяет после bootstrap\nresolved DSN, `current_database()`, серверный адрес и порт, диски,\ncache/session/queue/mail и внешние адаптеры. У каждой БД и storage root есть\nмаркер владельца; destroy отвергает чужой ресурс. Laravel `--parallel`\nотклоняется до отдельной проверки process-token изоляции."
+    },
+    {
+      "id": "section",
+      "title": "Проверки",
+      "text": "| Проверка | Результат |\n|:--|:--|\n| `make test-env-create TEST_RUN_ID=p2_isolation_a` и `TEST_RUN_ID=p2_isolation_a make test-preflight` | Оба exit 0; фактическая БД `edufy_p2_isolation_a_test` на `pgsql:5432`. |\n| Guarded `migrate --force`, затем `migrate:status` | Оба exit 0. На пустой БД `migrate:status` ожидаемо возвращал nonzero до миграции. |\n| `TEST_RUN_ID=p2_isolation_a make test ARGS=\"tests/Feature/Infrastructure/TestResourceIsolationTest.php\"` | Exit 0; 1 test, 5 assertions. |\n| `TEST_CACHE_MODE=database TEST_QUEUE_MODE=database` для того же теста | Exit 0; 1 test, 5 assertions. |\n| `DB_URL` к неверной БД | `make test-preflight` exit 2 до DDL. |\n| Неверный `DB_HOST` на прямом guard | Exit 1 до DDL. |\n| `--parallel` | `make test` exit 2 до запуска теста. |\n| Отдельный config-cache fixture (`python3 scripts/test-resource-negative-fixture.py`) | Exit 0; зафиксирован `CONFIG_CACHE_REJECTED child_exit=255` до DDL. |\n| Два одновременных run ID с `probe write` | Оба exit 0; одинаковые file/cache/queue keys имеют разные run-scoped значения. |\n| Destroy A, затем `probe read` B, затем destroy B | Все exit 0; B сохранил БД, файл, cache и job после удаления A. |\n\nТочные команды и ограничения описаны в `docs/03_Dev/Test_Strategy.md` §4.\nСозданные для проверки БД и каталоги A/B и финального прогона удалены через\nсобственный destroy. Dev/prod target не использовался."
+    },
+    {
+      "id": "section-2",
+      "title": "Граница доказательства",
+      "text": "Доказаны два одновременных отдельных serial runs, включая database\ncache/queue и selective cleanup. Laravel worker process tokens остаются\nнепроверенными, поэтому `--parallel` закрыт. Redis намеренно fail closed;\nфактический Redis namespace и очистка не заявлены."
+    }
+  ],
+  "applies_to": [
+    "P2"
+  ],
+  "provenance": {
+    "path": "findings/P2-test-resource-isolation.md",
+    "sha256": "25ced99b26c80dfb3cab46d6295050ab12158ac41a0d8005e8ef74863334fb2c"
+  }
+}

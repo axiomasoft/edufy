@@ -12,6 +12,7 @@ use Illuminate\Support\Str;
 use Platform\Contracts\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Symfony\Component\Process\Process;
+use Tests\Support\TestResourceGuard;
 use Tests\TestCase;
 
 require_once __DIR__.'/support.php';
@@ -51,8 +52,10 @@ final class LedgerConcurrencyTest extends TestCase
 
         $worker = base_path('tests/Feature/Billing/Ledger/Fixtures/ledger-consume-worker.php');
         $env = [
+            'TEST_RUN_ID' => TestResourceGuard::runId(),
             'APP_ENV' => 'testing',
-            'DB_DATABASE' => 'edufy_test',
+            'DB_DATABASE' => TestResourceGuard::databaseName(),
+            'LARAVEL_STORAGE_PATH' => TestResourceGuard::storageRoot(),
             'FILESYSTEM_DISK' => 'testing',
         ];
         $processes = [];

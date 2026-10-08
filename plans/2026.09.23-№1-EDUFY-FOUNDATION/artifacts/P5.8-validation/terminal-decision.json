@@ -1,0 +1,182 @@
+{
+  "signal_class": "acceptance",
+  "scope_class": "item",
+  "action": "close-green",
+  "recovered": true,
+  "terminal": true,
+  "terminal_evidence": {
+    "schema_version": "terminal-evidence/v1",
+    "spec_sha256": "198c26ed7231dc5cd532808a97478396861a9d119c0e0eec1f9aa3728379f9bf",
+    "repair_exhausted": null,
+    "validation": [
+      {
+        "carrier": "individual-FinalizedStatementTest",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.8-validation/individual-FinalizedStatementTest.log",
+          "artifacts/P5.8-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "individual-AttestationTest",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.8-validation/individual-AttestationTest.log",
+          "artifacts/P5.8-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "individual-StudentDocumentsTest",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.8-validation/individual-StudentDocumentsTest.log",
+          "artifacts/P5.8-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "individual-EnrollmentOrderContractTest",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.8-validation/individual-EnrollmentOrderContractTest.log",
+          "artifacts/P5.8-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "individual-AcademicArchiveLifecycleTest",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.8-validation/individual-AcademicArchiveLifecycleTest.log",
+          "artifacts/P5.8-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "reverse",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.8-validation/reverse.log",
+          "artifacts/P5.8-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "random",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.8-validation/random.log",
+          "artifacts/P5.8-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "module-Journal",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.8-validation/module-Journal.log",
+          "artifacts/P5.8-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "module-Contingent",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.8-validation/module-Contingent.log",
+          "artifacts/P5.8-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "module-Files",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.8-validation/module-Files.log",
+          "artifacts/P5.8-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "module-Platform-resume",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.8-validation/module-Platform-resume.log",
+          "artifacts/P5.8-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "group-concurrency",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.8-validation/group-concurrency.log",
+          "artifacts/P5.8-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "arch-resume",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.8-validation/arch-resume.log",
+          "artifacts/P5.8-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "fresh-seed-resume",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.8-validation/fresh-seed-resume.log",
+          "artifacts/P5.8-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "clean-install-resume",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.8-validation/clean-install-resume.log",
+          "artifacts/P5.8-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "pint",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.8-validation/pint.log",
+          "artifacts/P5.8-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "phpstan",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.8-validation/phpstan-group-final.log",
+          "artifacts/P5.8-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "resume-create",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.8-validation/resume-create.log",
+          "artifacts/P5.8-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "resume-preflight",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.8-validation/resume-preflight.log",
+          "artifacts/P5.8-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "cleanup-resume",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.8-validation/cleanup-resume.log",
+          "artifacts/P5.8-validation/validation.json"
+        ]
+      },
+      {
+        "carrier": "diff-check-resume",
+        "status": "green",
+        "evidence_ids": [
+          "artifacts/P5.8-validation/diff-check-resume.log",
+          "artifacts/P5.8-validation/validation.json"
+        ]
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 {
   "adapter_attestation": null,
-  "commit_sha": "a69607c45d16618da218849ffe493099756b7101",
+  "commit_sha": "857e98cd87aeae9934c95fb06c704a38102b34db",
   "continuity": {
     "evidence": [
       "persisted-context:continue-root"
@@ -12,23 +12,23 @@
   },
   "digests": {
     "closure": null,
-    "handoff": "sha256:315320dfe064f6a039cefe241e7ec16bd34aefe62724e7a593d125000e1e451a",
-    "plan": "sha256:31ced0eaa511793301b20034df0e1527b51974c5ede0b3de3a789795b9b95365",
+    "handoff": "sha256:bdfa1c0570962ef429adf7f34433cdd3593849ac885a397a3b3e4a9c138a4d24",
+    "plan": "sha256:faa4f05a9e9aef5eeda22cee11f0653143f87cb7268ebcb1fc7ad6a82ec4bdc8",
     "state": null
   },
   "journal": null,
-  "next_exact": "audit-design: task:plan-audit 2026.09.23-№1-EDUFY-FOUNDATION design",
+  "next_exact": "waiting: PLAN_DESIGN_AUDIT_MISSING — исправленный дизайн завершён; execution не допущен",
   "plan_id": "2026.09.23-№1-EDUFY-FOUNDATION",
   "rationale": {
-    "open_risks": "P2.1 ещё не подтвердил изолированный тестовый target. P3/P4/P5/P6 не дали фактических selector, consumer, SC-ID и fault результатов. Текущий CI имеет неблокирующие PHPStan/Deptrac/Pint; production Compose использует `latest` и host mounts. Ни один runtime, image или release gate не GREEN. Внешний unknown ack зависит от provider idempotency/lookup.",
-    "remaining": "После маршрутной замены Terra на GPT-5.6 Sol нужны новые design finish и независимый GREEN design audit текущего fingerprint. Затем P0.1–P7.3 идут по execution sheet и зависимостям; первый admission — B0-BASELINE через `task:plan-run`."
+    "open_risks": "Runtime evidence будущих repairs ещё нет. После finish штатный",
+    "remaining": "Запрошенное исправление дизайна завершено. Будущая реализация:"
   },
-  "recommendation": "**Next:** audit-design: task:plan-audit 2026.09.23-№1-EDUFY-FOUNDATION design\n\n| Параметр | Значение |\n|:--|:--|\n| Batch | n/a |\n| Model | frontier |\n| Thinking | xhigh |\n| Review | full |\n| Context | continue-root |\n| Суть | Независимо проверить новый design fingerprint после перевода всех admissions на GPT-5.6 Sol |\n\n```text\n$ task:plan-audit 2026.09.23-№1-EDUFY-FOUNDATION design\n```",
+  "recommendation": "**Next:** waiting: PLAN_DESIGN_AUDIT_MISSING — исправленный дизайн завершён; execution не допущен\n\n| Параметр | Значение |\n|:--|:--|\n| Batch | completed owner-authorized design repair |\n| Model | implementation |\n| Thinking | xhigh |\n| Context | continue-root |\n| Суть | M1–M4/N1/N2 исправлены; новый audit не запускается |",
   "route": {
-    "batch": "n/a",
+    "batch": "completed owner-authorized design repair",
     "command": null,
     "context": "continue-root",
-    "model": "frontier",
+    "model": "implementation",
     "thinking": "xhigh"
   },
   "schema_version": "handoff-recommendation-receipt/v1",

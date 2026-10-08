@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\Contingent\Transitions\EducationFormTransitionTest" file="tests/Feature/Contingent/Transitions/EducationFormTransitionTest.php" tests="1" assertions="6" errors="0" failures="0" skipped="0" time="11.111510">
+    <testcase name="it FSM-10 AC-5 denies school B staff returning a school A student to regular form and audits the attempt" file="tests/Feature/Contingent/Transitions/EducationFormTransitionTest.php::it FSM-10 AC-5 denies school B staff returning a school A student to regular form and audits the attempt" class="Tests\Feature\Contingent\Transitions\EducationFormTransitionTest" classname="Tests.Feature.Contingent.Transitions.EducationFormTransitionTest" assertions="6" time="11.111510"/>
+  </testsuite>
+</testsuites>

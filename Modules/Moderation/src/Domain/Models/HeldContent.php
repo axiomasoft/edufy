@@ -34,6 +34,8 @@ final class HeldContent extends Model
 
     protected $guarded = [];
 
+    protected $hidden = ['original_body', 'body'];
+
     public function allowsPlatformSchoolRows(): bool
     {
         return true;

@@ -1,0 +1,44 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:document:v1",
+  "id": "findings-P4-transfer-contract",
+  "title": "transfer provider/consumer contract",
+  "sections": [
+    {
+      "id": "P4.2-transfer-provider-consumer-contract",
+      "title": "P4.2 — transfer provider/consumer contract",
+      "text": "Date: 2026-09-24. Contract version: `transfer-notifications/v1`."
+    },
+    {
+      "id": "Contract-examples",
+      "title": "Contract examples",
+      "text": "These examples define the consumer expectations before the P4.2 executable\nproof. `TransferNotifier` receives identifiers and scalar payload data only;\nthe current school context must equal `school_id`. The provider filters\nrecipient IDs through Identity and stores Notifications-owned rows in the\nsame transaction as the caller.\n\n| Example | Input and context | Result | Notification rows | Delivery-intent rows | Foreign effect |\n|:--|:--|:--|:--|:--|:--|\n| valid recipient in B | existing Identity user, `school_id=B`, tenant B | accepted through the production binding | one enrollment notification in B | zero; transfer port defers channel callbacks rather than creating durable digest/parent intents | C remains byte-for-byte unchanged |\n| foreign school scope | existing user, `school_id=B`, tenant A | `LogicException` from `TenantContext::assertSchool` | zero in A and B | zero | none |\n| empty/unavailable recipient | empty list or unknown UUID, tenant B | accepted as an empty effective audience | zero | zero | none |\n| caller transaction rolls back | valid user in B, then caller throws | exception propagates and caller rollback owns atomicity | zero after rollback | zero | none |\n| same completed event twice | schema-v1 envelope, real `notify.route_event` subscriber and inbox, tenant B | first inbox process returns true; replay returns false | one event-addressed enrollment notification in B | zero | pre-existing C notification remains unchanged |\n\nThe last row defines replay at the supported consumer boundary:\n`InboxDeduplicator` plus the registered subscriber. Calling the listener\ndirectly twice is outside the delivery contract because it bypasses the inbox."
+    },
+    {
+      "id": "Binding-and-route",
+      "title": "Binding and route",
+      "text": "- Provider port: `Contingent\\Contracts\\TransferNotifier::notifyRecipients`.\n- Production adapter: `Notifications\\Infrastructure\\TransferNotifier`.\n- Concrete bus: `Notifications\\Application\\Notify`, resolved lazily by the\n  adapter so scoped dependencies are current when a transfer edge runs.\n- Recipient authority: `Identity\\Contracts\\AccountReader`; missing account IDs\n  are removed without creating a notification.\n- Event: `contingent.transfer.completed`, schema version 1.\n- Subscriber: `notify.route_event` resolves to\n  `Notifications\\Infrastructure\\Listeners\\RouteDomainEventListener`.\n- Route: enrollment category, student audience. The event school is the active\n  delivery scope; actor identity remains in the event envelope and is not\n  promoted to recipient authority."
+    },
+    {
+      "id": "Compatibility-and-ownership",
+      "title": "Compatibility and ownership",
+      "text": "P4.2 keeps the P4.1 reverse-port exception exact. Contingent does not import\nNotifications internals, and Notifications does not read Contingent tables.\nThe public method signature and schema-v1 event payload remain unchanged.\nThe consumer map explicitly associates the executable contract test with the\nContingent consumer run so a provider change selects it."
+    },
+    {
+      "id": "Validation-evidence",
+      "title": "Validation evidence",
+      "text": "All mutating commands used the P2.1-owned database\n`edufy_p4_contract_a_test` and storage root\n`storage/framework/testing/runs/p4_contract_a`.\n\n| Carrier | Result |\n|:--|:--|\n| `make test-env-create TEST_RUN_ID=p4_contract_a` and guarded preflight | exit 0; exact isolated database/storage reported |\n| `TransferConsumerContractTest.php` | exit 0; 5 tests, 32 assertions |\n| `make test-module MODULE=Notifications` | exit 0; 47 discovered and executed test IDs, 241 assertions; the contract file appears once |\n| `make test-module MODULE=Contingent INCLUDE_CONSUMERS=1` | exit 0; 836 discovered and executed test IDs, 3,258 assertions; the contract file and P3.2 `TransferBoundaryTest` appear once |\n| P3.2 boundary proof inside the consumer carrier | commit visibility, rollback, actual `notify.route_event` delivery and duplicate job all GREEN; two worker exits 0, inbox 1, notification 1 |\n| PHP syntax, scoped Pint and `git diff --check` | exit 0 |\n| `make test-env-destroy TEST_RUN_ID=p4_contract_a` | exit 0; owned storage removed and resources destroyed |\n\nThe five executable contract IDs cover the production binding and valid\nrecipient filter, foreign-school rejection, empty/unavailable recipients,\ncaller rollback, and schema-v1 subscriber replay with school C preserved.\n\nThe first Notifications module run exposed an older test-topology defect:\n`digest-worker.php` required the fixed database `edufy_test`. The bounded\nrepair replaced that local check with the P2.1 `TestResourceGuard::assertSafe`\ncontract. The exact Notifications module carrier was replayed GREEN; no\nnotification product behavior changed."
+    },
+    {
+      "id": "Deferred-failure-modes",
+      "title": "Deferred failure modes",
+      "text": "Worker termination during handler execution, stale claim recovery,\ndead-letter exhaustion, channel acknowledgement ambiguity and operator replay\nremain P6 scope. P3.2 already proves commit visibility, real queue delivery and\nduplicate-job suppression; P4.2 proves the provider/consumer meaning selected\nfor a contract change."
+    }
+  ],
+  "applies_to": [
+    "P4"
+  ],
+  "provenance": {
+    "path": "findings/P4-transfer-contract.md",
+    "sha256": "41d8464cfdac1eea7f0445bc1c3c1aad9e3c110f824b76d99b192f1deca98db7"
+  }
+}

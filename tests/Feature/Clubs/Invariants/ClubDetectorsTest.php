@@ -95,7 +95,7 @@ it('runs all eight club detectors and returns deliberately corrupted rows', func
         'starts_at' => '15:00:00',
         'ends_at' => '16:00:00',
     ]));
-    $tenant->runForSchool($school->id, fn (): CalendarDay => CalendarDay::factory()->create([
+    $tenant->runForSchool($school->id, fn (): CalendarDay => CalendarDay::factory()->createQuietly([
         'school_id' => $school->id,
         'academic_year_id' => $year->id,
         'date' => '2026-09-14',

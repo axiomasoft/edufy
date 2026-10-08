@@ -23,8 +23,10 @@ use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
 use Tests\Support\EnrollmentFixture;
 
+/** @phpstan-type Fixture array{school: School, year: AcademicYear, class: SchoolClass, teacher: User, student: User, parent: User, scale: GradeScale, subject: ClassSubject, term: AcademicTerm, session: ClassSession} */
 final class JournalFixture
 {
+    /** @return Fixture */
     public static function make(bool $conduct = true): array
     {
         app(DatabaseSeeder::class)->run();
@@ -54,11 +56,17 @@ final class JournalFixture
         });
     }
 
+    /** @param Fixture $fixture */
     public static function input(array $fixture, string $value = '3'): MarkInput
     {
         return new MarkInput(studentId: $fixture['student']->id, classSubjectId: $fixture['subject']->id, kind: 'current', value: $value, scaleId: $fixture['scale']->id, classSessionId: $fixture['session']->id, termId: $fixture['term']->id);
     }
 
+    /** @template T
+     * @param  Fixture  $fixture
+     * @param  callable(): T  $operation
+     * @return T
+     */
     public static function run(array $fixture, callable $operation): mixed
     {
         return app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: $operation);

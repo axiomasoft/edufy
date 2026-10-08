@@ -18,7 +18,7 @@ use Platform\Contracts\TenantContext;
 use SchoolOrg\Contracts\ScheduleSource;
 use SchoolOrg\Domain\Models\School;
 
-it('keeps an applicant inactive until a school reviewer approves the vetting record', function (): void {
+it('SC-VETTING-001 keeps an applicant inactive until a school reviewer approves the vetting record', function (): void {
     $school = School::factory()->create()->id;
     $applicant = User::factory()->create()->id;
     $reviewer = User::factory()->create()->id;
@@ -60,7 +60,7 @@ it('rejects a duplicate open verification for the same school staff member', fun
     });
 });
 
-it('denies fast track while the sanction port has no configured implementation', function (): void {
+it('SC-VETTING-002 denies fast track while the sanction port has no configured implementation', function (): void {
     $school = School::factory()->create()->id;
     $applicant = User::factory()->create()->id;
 
@@ -113,7 +113,7 @@ it('accepts an asynchronous moderation resolution only for the saved hold case',
     });
 });
 
-it('reuses only the same applicant approved verification in another school when sanctions permit it', function (): void {
+it('SC-VETTING-003 reuses only the same applicant approved verification in another school when sanctions permit it', function (): void {
     $schoolA = School::factory()->create()->id;
     $schoolB = School::factory()->create()->id;
     $applicant = User::factory()->create()->id;

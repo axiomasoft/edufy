@@ -19,6 +19,8 @@ use Platform\Contracts\PersonalData;
 use Platform\Domain\Models\BelongsToSchool;
 
 /**
+ * @property string|null $entry_order_id
+ * @property string|null $exit_order_id
  * @property string $id
  * @property string $student_id
  * @property string $school_id

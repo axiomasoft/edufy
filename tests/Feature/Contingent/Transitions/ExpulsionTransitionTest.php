@@ -12,10 +12,11 @@ use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
 use Platform\Contracts\TenantContext;
 use Platform\Domain\Models\DomainEventOutbox;
+use Tests\Support\EnrollmentOrderFixture;
 
 require_once __DIR__.'/../../../../Modules/Contingent/tests/Feature/Enrollment/bootstrap.php';
 
-it('closes only the selected school and its active class enrollment through named expulsion edges', function (): void {
+it('SC-EXPULSION-001 closes only the selected school and its active class enrollment through named expulsion edges', function (): void {
     $a = enrollmentFixture();
     $first = activateEnrollmentFixture($a);
     $b = enrollmentFixture(student: $a['student']);
@@ -27,12 +28,12 @@ it('closes only the selected school and its active class enrollment through name
         $id = $process->request(['student_id' => $a['student']->id, 'enrollment_id' => $first->enrollmentId, 'basis_hint' => 'graduation'], $a['actor']->id);
         $process->fire('expulsion.take_in_review', $id, [], $a['actor']->id);
         $process->fire('expulsion.approve', $id, [], $a['actor']->id);
-        $process->fire('expulsion.finalize', $id, ['left_at' => now()->toDateString(), 'exit_order_id' => $order->id], $a['actor']->id);
+        $process->fire('expulsion.finalize', $id, EnrollmentOrderFixture::payload(['left_at' => now()->toDateString(), 'exit_order_id' => $order->id], edge: 'expulsion.finalize', subjectId: $id), $a['actor']->id);
 
         expect(SchoolEnrollment::query()->findOrFail($first->enrollmentId)->status->value)->toBe('left')
             ->and(SchoolEnrollment::query()->findOrFail($first->enrollmentId)->exit_order_id)->toBe($order->id)
             ->and(StudentEnrollment::query()->findOrFail($first->classEnrollmentId)->is_active)->toBeFalse()
-            ->and(StudentEnrollment::query()->findOrFail($first->classEnrollmentId)->left_reason->value)->toBe('graduation')
+            ->and(StudentEnrollment::query()->findOrFail($first->classEnrollmentId)->left_reason?->value)->toBe('graduation')
             ->and(DomainEventOutbox::query()->where('name', 'contingent.school_enrollment.closed')->count())->toBe(1);
     });
 
@@ -53,7 +54,7 @@ it('cancels an expulsion before finalization without changing enrollment state',
     });
 });
 
-it('allows a linked parent to request expulsion and closes the class as withdrawal', function (): void {
+it('SC-EXPULSION-002 allows a linked parent to request expulsion and closes the class as withdrawal', function (): void {
     $f = enrollmentFixture();
     $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
     $parent = User::factory()->create();
@@ -64,10 +65,10 @@ it('allows a linked parent to request expulsion and closes the class as withdraw
         $id = $process->request(['enrollment_id' => $active->enrollmentId, 'basis_hint' => 'parent_decision'], $parent->id);
         $process->fire('expulsion.take_in_review', $id, [], $f['actor']->id);
         $process->fire('expulsion.approve', $id, [], $f['actor']->id);
-        $process->fire('expulsion.finalize', $id, ['left_at' => '2026-09-15'], $f['actor']->id);
+        $process->fire('expulsion.finalize', $id, EnrollmentOrderFixture::payload(['left_at' => '2026-09-15'], edge: 'expulsion.finalize', subjectId: $id), $f['actor']->id);
 
-        expect(SchoolEnrollment::query()->findOrFail($active->enrollmentId)->exit_basis->value)->toBe('parent_decision')
-            ->and(StudentEnrollment::query()->findOrFail($active->classEnrollmentId)->left_reason->value)->toBe('withdrawal');
+        expect(SchoolEnrollment::query()->findOrFail($active->enrollmentId)->exit_basis?->value)->toBe('parent_decision')
+            ->and(StudentEnrollment::query()->findOrFail($active->classEnrollmentId)->left_reason?->value)->toBe('withdrawal');
     });
 });
 
@@ -83,7 +84,7 @@ it('blocks finalization while an outbound school transfer is active', function (
         $process->fire('expulsion.take_in_review', $id, [], $a['actor']->id);
         $process->fire('expulsion.approve', $id, [], $a['actor']->id);
 
-        expect(fn () => $process->fire('expulsion.finalize', $id, ['left_at' => '2026-09-15'], $a['actor']->id))->toThrow(LogicException::class);
+        expect(fn () => $process->fire('expulsion.finalize', $id, EnrollmentOrderFixture::payload(['left_at' => '2026-09-15'], edge: 'expulsion.finalize', subjectId: $id), $a['actor']->id))->toThrow(LogicException::class);
     });
 });
 

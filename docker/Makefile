@@ -1,9 +1,14 @@
+export TEST_RUN_ID
+export TEST_QUEUE_MODE
+export TEST_CACHE_MODE
 export EDUFY_IMAGE
 export APP_REVISION
+export MODULE
+export INCLUDE_CONSUMERS
 
 .PHONY: help up down build restart ps logs logs-core shell artisan composer npm perms \
         workers-up workers-down \
-        db-migrate db-fresh db-seed db-create-test test test-preflight test-artisan clear-cache \
+        db-migrate db-fresh db-seed db-create-test test-env-create test-env-destroy test test-module test-preflight test-artisan clear-cache \
         queue-restart scheduler-restart image image-contract \
         prod-up prod-down prod-restart prod-artisan prod-db-migrate prod-deploy-code prod-doctor
 
@@ -25,7 +30,10 @@ help:
 	@echo "  make composer ARGS=\"install\" | npm ARGS=\"i\"   — composer / npm"
 	@echo "  make db-migrate | db-fresh | db-seed          — миграции / сиды"
 	@echo "  make db-create-test                           — создать edufy_test + pgvector"
-	@echo "  make test | test-preflight                    — PHP-тесты / пре-флайт БД"
+	@echo "  make test-env-create TEST_RUN_ID=<id>         — выделить test DB и storage"
+	@echo "  TEST_RUN_ID=<id> make test | test-preflight   — PHP-тесты / preflight"
+	@echo "  TEST_RUN_ID=<id> make test-module MODULE=<name> [INCLUDE_CONSUMERS=1]"
+	@echo "  make test-env-destroy TEST_RUN_ID=<id>        — удалить только ресурсы запуска"
 	@echo "  make clear-cache                              — artisan optimize:clear"
 	@echo "  make perms                                    — ACL на storage/ и bootstrap/cache/ для uid 33"
 	@echo "  make workers-up | workers-down                — queue+scheduler (профиль workers, после миграций)"
@@ -105,18 +113,24 @@ db-seed:
 db-create-test:
 	bash docker/postgres/create-test-db.sh dev
 
-# Пре-флайт: контейнеры подняты и тестовая БД доступна (см. phpunit.xml: edufy_test).
+test-env-create:
+	@bash scripts/test-resource-run.sh create
+
+test-env-destroy:
+	@bash scripts/test-resource-run.sh destroy
+
+# Все тестовые входы используют один run-scoped guard и фактическое подключение.
 test-preflight:
-	$(DOCKER_COMPOSE_DEV) ps
-	$(DOCKER_COMPOSE_DEV) exec app php -r "new PDO('pgsql:host=pgsql;port=5432;dbname='.getenv('DB_DATABASE').'_test', getenv('DB_USERNAME'), getenv('DB_PASSWORD')); echo 'DB_OK'.PHP_EOL;"
+	@bash scripts/test-resource-run.sh preflight
 
 test:
-	@$(MAKE) test-preflight
-	$(DOCKER_COMPOSE_DEV) exec app php scripts/test-artisan.php $(ARGS)
+	@bash scripts/test-resource-run.sh test $(ARGS)
+
+test-module:
+	@php scripts/test-module.php $(ARGS)
 
 test-artisan:
-	@$(MAKE) test-preflight
-	$(DOCKER_COMPOSE_DEV) exec app php scripts/run-test-artisan.php $(ARGS)
+	@bash scripts/test-resource-run.sh artisan $(ARGS)
 
 clear-cache:
 	$(DOCKER_COMPOSE_DEV) exec app php artisan optimize:clear

@@ -6,6 +6,7 @@ namespace Platform\Application\Registry;
 
 use InvalidArgumentException;
 use LogicException;
+use Platform\Contracts\ModuleCatalog;
 use RuntimeException;
 
 /**
@@ -24,7 +25,7 @@ use RuntimeException;
  * }
  * @phpstan-type RegistryDocument array{modules: list<ModuleEntry>}
  */
-final class ModuleRegistryReader
+final class ModuleRegistryReader implements ModuleCatalog
 {
     /** @var list<ModuleEntry> */
     private array $modules;

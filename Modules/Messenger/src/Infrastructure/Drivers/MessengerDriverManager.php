@@ -79,9 +79,19 @@ final readonly class MessengerDriverManager implements MessengerPort
         $this->resolve()->delete(channelRef: $channelRef, messageRef: $messageRef, scope: $scope);
     }
 
+    public function hide(MessengerChannelRef $channelRef, MessengerMessageRef $messageRef, string $moderatorUserId): void
+    {
+        $this->resolve()->hide(channelRef: $channelRef, messageRef: $messageRef, moderatorUserId: $moderatorUserId);
+    }
+
     public function history(MessengerChannelRef $channelRef, ?string $cursor = null, int $limit = 50): MessengerHistoryResult
     {
         return $this->resolve()->history(channelRef: $channelRef, cursor: $cursor, limit: $limit);
+    }
+
+    public function reviewHistory(MessengerChannelRef $channelRef, ?string $cursor = null, int $limit = 50): MessengerHistoryResult
+    {
+        return $this->resolve()->reviewHistory(channelRef: $channelRef, cursor: $cursor, limit: $limit);
     }
 
     public function erase(string $subjectUserId): ErasurePortResult

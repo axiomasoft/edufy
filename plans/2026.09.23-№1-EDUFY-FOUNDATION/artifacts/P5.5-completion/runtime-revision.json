@@ -1,0 +1,93 @@
+{
+  "captured_at": "2026-09-27T14:42:06.153517+00:00",
+  "head": "857e98cd87aeae9934c95fb06c704a38102b34db",
+  "dirty": true,
+  "hash_manifest": "current-file-hashes.json",
+  "runtime": [
+    {
+      "junit": "root-final.xml",
+      "exit": 0,
+      "tests": 182,
+      "assertions": 709
+    },
+    {
+      "junit": "notifications-consumers-verified.xml",
+      "exit": 0,
+      "tests": 61,
+      "assertions": 317
+    },
+    {
+      "junit": "marketplace-direct.xml",
+      "exit": 0,
+      "tests": 77,
+      "assertions": 247
+    },
+    {
+      "junit": "identity-direct.xml",
+      "exit": 1,
+      "passed": 38,
+      "failed": 1,
+      "assertions": 200,
+      "failed_case": "missing canonical alias triggers on new Social staging table; repaired and scoped architecture run follows"
+    },
+    {
+      "junit": "social-messenger-final.xml",
+      "exit": 0,
+      "tests": 47,
+      "assertions": 194
+    },
+    {
+      "junit": "outbox-retention-verified.xml",
+      "exit": 0,
+      "tests": 1,
+      "assertions": 9
+    },
+    {
+      "junit": "audience-retention-final.xml",
+      "exit": 1,
+      "passed": 8,
+      "failed": 1,
+      "failed_case": "retention test strict JSON object key-order comparison; final dedicated proof follows"
+    },
+    {
+      "junit": "new-cases-reverse.xml",
+      "exit": 0,
+      "tests": 31,
+      "assertions": 114
+    },
+    {
+      "junit": "architecture-final.xml",
+      "exit": 0,
+      "tests": 2,
+      "assertions": 352
+    },
+    {
+      "junit": "alias-guard-final.xml",
+      "exit": 0,
+      "tests": 1,
+      "assertions": 2
+    },
+    {
+      "junit": "final-new-cases-reverse.xml",
+      "exit": 0,
+      "tests": 29,
+      "assertions": 106
+    }
+  ],
+  "limitations": [
+    "No production migration or deploy",
+    "Provider crash/exactly-once promotion publication not certified",
+    "NamedStateMachine has two pre-existing dynamic-table PHPStan diagnostics; no suppression added"
+  ],
+  "individual": {
+    "definitions": 39,
+    "cases": 60,
+    "records": [
+      "individual-results.json",
+      "final-individual-results.json"
+    ],
+    "all_exit_zero": true,
+    "no_empty_selection": true,
+    "test_files_stable": true
+  }
+}

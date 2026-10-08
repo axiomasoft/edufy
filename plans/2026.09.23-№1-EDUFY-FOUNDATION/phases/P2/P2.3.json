@@ -1,0 +1,286 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P2.3",
+  "title": "Минимальные builders предпосылок",
+  "status": "done",
+  "summary": "Дать P3 небольшие самостоятельные fixtures для transfer-пилота,\nиспользующие опорные данные P2.2 и явных акторов/контексты.",
+  "why": "Составной seeder с конечным состоянием перевода скроет доступ,\nпереход и события. Уже существуют factory для Country, School, User и\nenrollment; они подходят для предусловий, но не доказывают процесс.",
+  "scope": {
+    "include": [
+      "Создать test-support builders для RU/региона, школ A/B/C,\nплатформенного администратора, школьных акторов и ученика с исходным\nчленством. Зафиксировать время, генератор и стабильные IDs/keys; вывести\nкороткий API для отдельного теста и пример ошибочного контекста."
+    ],
+    "exclude": [
+      "Выполнение перевода, большая демонстрационная БД,\nкопирование application transition в builder, общий глобальный fixture всех тестов."
+    ]
+  },
+  "depends_on": [
+    "P1.2",
+    "P2.2",
+    "P0.1"
+  ],
+  "decisions": [],
+  "skills": [],
+  "reads": [
+    {
+      "path": "@plan/knowledge/findings-P1-transfer-contract.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/phases/P2/P2.2.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/foundation.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/findings-P0-test-discovery.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/findings-P2-clean-install.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "Modules/Government/database/factories/CountryFactory.php",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "Modules/Government/database/factories/RegionFactory.php",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "Modules/SchoolOrg/database/factories/SchoolFactory.php",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "Modules/Contingent/database/factories/SchoolEnrollmentFactory.php",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "Modules/Contingent/database/factories/StudentEnrollmentFactory.php",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    }
+  ],
+  "task_files": [
+    {
+      "path": "Modules/Government/database/factories/CountryFactory.php",
+      "change": "any"
+    },
+    {
+      "path": "Modules/Government/database/factories/RegionFactory.php",
+      "change": "any"
+    },
+    {
+      "path": "Modules/SchoolOrg/database/factories/SchoolFactory.php",
+      "change": "any"
+    },
+    {
+      "path": "Modules/Identity/database/factories/UserFactory.php",
+      "change": "any"
+    },
+    {
+      "path": "Modules/Contingent/database/factories/SchoolEnrollmentFactory.php",
+      "change": "any"
+    },
+    {
+      "path": "Modules/Contingent/database/factories/StudentEnrollmentFactory.php",
+      "change": "any"
+    }
+  ],
+  "rules": [
+    "Builder creates only prerequisite records and\nuses the owning module's factory/API for each carrier. It returns named IDs\nand actor/context objects, not a mutable global singleton. Every test can\nconstruct a fresh world in any order; no hidden dependency on another test\nor demo seed. Where the setup itself is the business action under test,\ncall the real application path instead of direct factory insert. Fixture\nIDs, clock, timezone and random seed are stable per run; the builder does\nnot disable model events across the scenario. Respect P1 transfer's A/B/C\nmembership and history semantics; one-active-school assumption is invalid."
+  ],
+  "guidance": "`TransferWorld::withSchools('A','B','C')` may insert\nschool/reference prerequisites; P3 then invokes the actual transfer accept\nand complete actions. Build a second actor bound to another region and\nassert its scope differs before P3 uses it for deny cases. Return school\nIDs and actor IDs explicitly so failed assertions identify the carrier.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "make test-env-create TEST_RUN_ID=p2_builders_a",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "TEST_RUN_ID=p2_builders_a make test ARGS=\"tests/Feature/Installation/TransferWorldTest.php\"",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "make test-env-create TEST_RUN_ID=p2_builders_b",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "TEST_RUN_ID=p2_builders_b make test ARGS=\"tests/Feature/Installation/TransferWorldTest.php\"",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V5",
+      "cmd": "make test-env-destroy TEST_RUN_ID=p2_builders_a",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V6",
+      "cmd": "make test-env-destroy TEST_RUN_ID=p2_builders_b",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V7",
+      "cmd": "git diff --check -- tests/Support/Scenarios/TransferWorld.php tests/Feature/Installation/TransferWorldTest.php",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V8",
+      "procedure": "make test-env-create TEST_RUN_ID=p2_builders_a; TEST_RUN_ID=p2_builders_a make test ARGS=\"tests/Feature/Installation/TransferWorldTest.php\"",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V9",
+      "procedure": "make test-env-create TEST_RUN_ID=p2_builders_b; TEST_RUN_ID=p2_builders_b make test ARGS=\"tests/Feature/Installation/TransferWorldTest.php\"",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V10",
+      "procedure": "make test-env-destroy for p2_builders_a and p2_builders_b; scoped Pint and git diff --check",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V11",
+      "procedure": "task_contract pre_mutation and pre_final with route-run and validation receipts",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "Reusable test builder and focused examples for P3;\nexplicit list of assumptions from P1.2 and any uncovered owning API gap."
+  ],
+  "route": {
+    "class": "frontier",
+    "effort": "high"
+  },
+  "review": {
+    "mode": "self"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "none",
+    "status": "not_needed"
+  },
+  "result": {
+    "started_at": "2026-09-24T07:55:51Z",
+    "finished_at": "2026-09-24T08:08:00Z",
+    "executor": {
+      "provider": "legacy",
+      "model": "gpt-5.6-sol/high",
+      "effort": "high"
+    },
+    "notes": "P2.3 GREEN: deterministic A/B/C prerequisites; A+C active, B/transfer empty. Assumptions: accept opens B, complete closes A, C stays; B class is FSM-05. API gap: none; P3 calls TransferProcess. write-site: pre_mutation: allow · pre_final: allow\nwrite-site: pre_mutation: allow · pre_final: allow",
+    "deviations": [],
+    "pending": [],
+    "checks": [
+      {
+        "id": "V8",
+        "exit": 0,
+        "at": "2026-09-24T08:06:33Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      },
+      {
+        "id": "V9",
+        "exit": 0,
+        "at": "2026-09-24T08:06:33Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      },
+      {
+        "id": "V10",
+        "exit": 0,
+        "at": "2026-09-24T08:06:33Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      },
+      {
+        "id": "V11",
+        "exit": 0,
+        "at": "2026-09-24T08:06:33Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      }
+    ]
+  },
+  "updated_at": "2026-09-24T08:08:00Z",
+  "sections": [
+    {
+      "id": "Intent",
+      "title": "Intent",
+      "text": "Дать P3 небольшие самостоятельные fixtures для transfer-пилота,\nиспользующие опорные данные P2.2 и явных акторов/контексты."
+    },
+    {
+      "id": "Why",
+      "title": "Why",
+      "text": "Составной seeder с конечным состоянием перевода скроет доступ,\nпереход и события. Уже существуют factory для Country, School, User и\nenrollment; они подходят для предусловий, но не доказывают процесс."
+    },
+    {
+      "id": "Scope-Included",
+      "title": "Scope Included",
+      "text": "Создать test-support builders для RU/региона, школ A/B/C,\nплатформенного администратора, школьных акторов и ученика с исходным\nчленством. Зафиксировать время, генератор и стабильные IDs/keys; вывести\nкороткий API для отдельного теста и пример ошибочного контекста."
+    },
+    {
+      "id": "Scope-Excluded",
+      "title": "Scope Excluded",
+      "text": "Выполнение перевода, большая демонстрационная БД,\nкопирование application transition в builder, общий глобальный fixture всех тестов."
+    },
+    {
+      "id": "Inputs",
+      "title": "Inputs",
+      "text": "`@plan/knowledge/findings-P1-transfer-contract.json`\n(producer P1.2); `@plan/phases/P2/P2.2.json`\n(producer P2.2); `@plan/knowledge/foundation.json` §5/§6;\n`@plan/knowledge/findings-P0-test-discovery.json`\n(producer P0.1)."
+    },
+    {
+      "id": "Files",
+      "title": "Files",
+      "text": "`tests/Support/Scenarios/TransferWorld.php` (new);\n`tests/Feature/Installation/TransferWorldTest.php` (new);\n`Modules/Government/database/factories/CountryFactory.php` +\n`Modules/Government/database/factories/RegionFactory.php`;\n`Modules/SchoolOrg/database/factories/SchoolFactory.php`;\n`Modules/Identity/database/factories/UserFactory.php`;\n`Modules/Contingent/database/factories/SchoolEnrollmentFactory.php` +\n`Modules/Contingent/database/factories/StudentEnrollmentFactory.php`\n(factory fixes only if evidence requires)."
+    },
+    {
+      "id": "Required-Reads",
+      "title": "Required Reads",
+      "text": "1) `@plan/knowledge/findings-P1-transfer-contract.json`;\n2) `@plan/phases/P2/P2.2.json` and `@plan/knowledge/findings-P2-clean-install.json`;\n3) `@plan/knowledge/foundation.json` §5/§6;\n4) `@plan/knowledge/findings-P0-test-discovery.json`;\n5) `tests/Feature/Contingent/Transfer/TransferProcessTest.php`;\n6) `Modules/Government/database/factories/CountryFactory.php` + `Modules/Government/database/factories/RegionFactory.php`;\n7) `Modules/SchoolOrg/database/factories/SchoolFactory.php`;\n8) `Modules/Contingent/database/factories/SchoolEnrollmentFactory.php` + `Modules/Contingent/database/factories/StudentEnrollmentFactory.php`."
+    },
+    {
+      "id": "Implementation-Rules",
+      "title": "Implementation Rules",
+      "text": "Builder creates only prerequisite records and\nuses the owning module's factory/API for each carrier. It returns named IDs\nand actor/context objects, not a mutable global singleton. Every test can\nconstruct a fresh world in any order; no hidden dependency on another test\nor demo seed. Where the setup itself is the business action under test,\ncall the real application path instead of direct factory insert. Fixture\nIDs, clock, timezone and random seed are stable per run; the builder does\nnot disable model events across the scenario. Respect P1 transfer's A/B/C\nmembership and history semantics; one-active-school assumption is invalid."
+    },
+    {
+      "id": "Code-Guidance",
+      "title": "Code Guidance",
+      "text": "`TransferWorld::withSchools('A','B','C')` may insert\nschool/reference prerequisites; P3 then invokes the actual transfer accept\nand complete actions. Build a second actor bound to another region and\nassert its scope differs before P3 uses it for deny cases. Return school\nIDs and actor IDs explicitly so failed assertions identify the carrier."
+    },
+    {
+      "id": "Validation",
+      "title": "Validation",
+      "text": "`make test-env-create TEST_RUN_ID=p2_builders_a` — exit 0;\n`TEST_RUN_ID=p2_builders_a make test ARGS=\"tests/Feature/Installation/TransferWorldTest.php\"`\n— exit 0 after P2.1 preflight; `make test-env-create TEST_RUN_ID=p2_builders_b`\n— exit 0; `TEST_RUN_ID=p2_builders_b make test ARGS=\"tests/Feature/Installation/TransferWorldTest.php\"`\n— exit 0; затем `make test-env-destroy TEST_RUN_ID=p2_builders_a` и\n`make test-env-destroy TEST_RUN_ID=p2_builders_b` — обе exit 0.\nТест строит миры в разных порядках на двух run resources и проверяет\nминимальные prerequisite rows,\nstable actor/scope, no transfer or final-state rows, and independent cleanup.\n`git diff --check -- tests/Support/Scenarios/TransferWorld.php tests/Feature/Installation/TransferWorldTest.php`\n— exit 0."
+    },
+    {
+      "id": "Deliverables",
+      "title": "Deliverables",
+      "text": "Reusable test builder and focused examples for P3;\nexplicit list of assumptions from P1.2 and any uncovered owning API gap."
+    }
+  ]
+}

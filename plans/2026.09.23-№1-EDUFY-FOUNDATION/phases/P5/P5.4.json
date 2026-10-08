@@ -1,0 +1,292 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P5.4",
+  "title": "Финансы, AI и контент",
+  "status": "done",
+  "summary": "Проверить платёжно-кредитные и AI/content/marketplace\nрезультаты вместе с правом доступа, согласием и компенсирующим исходом.",
+  "why": "Отдельный успешный API ответ может скрывать лишнее списание,\nневерный entitlement, публикацию без допуска или утечку данных.",
+  "scope": {
+    "include": [
+      "Сопоставить DP-06/07/13 и FSM-03 с Billing, AiCore,\nTutoring, Library, ContentStudio, Marketplace, Files. Отобрать значимые\nсценарии grant/consume/refund, повтор webhook, entitlement, AI consent\nceiling и paying context, домашнюю AI-проверку, модерацию/публикацию,\nпокупку и удержание доступа после перехода школы. Переиспользовать\nсуществующие tests только в пределах их assertions."
+    ],
+    "exclude": [
+      "Реальные платёжные и AI внешние вызовы без\nизолированного контрактного стенда; полная chaos/recovery матрица P6;\nвнедрение нового vendor API без подтверждённого пробела."
+    ]
+  },
+  "depends_on": [
+    "P5.3",
+    "P5.1",
+    "P5.2",
+    "P4.3",
+    "P4.1",
+    "P3.2"
+  ],
+  "decisions": [
+    "D4"
+  ],
+  "skills": [],
+  "reads": [
+    {
+      "path": "docs/03_Dev/design/processes/SCENARIO_CATALOG.md",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/findings-P5-communications.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/findings-P4-module-discovery.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/findings-P4-boundaries.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/findings-P3-boundary-evidence.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/knowledge/foundation.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/decisions/D4.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "docs/03_Dev/design/domains/DP-06_ai-agents.md",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "docs/03_Dev/design/domains/DP-07_billing-credits.md",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "docs/03_Dev/design/domains/DP-13_tutor-marketplace.md",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "docs/03_Dev/design/processes/FSM-03_tutor-course-lifecycle.md",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    }
+  ],
+  "task_files": [
+    {
+      "path": "docs/03_Dev/design/processes/SCENARIO_CATALOG.md",
+      "change": "any"
+    },
+    {
+      "path": "Modules/{Billing,AiCore,Tutoring,Library,ContentStudio,Marketplace,Files}/src/",
+      "change": "any"
+    },
+    {
+      "path": "@plan/knowledge/findings-P5-economy-ai-content.json",
+      "change": "any"
+    }
+  ],
+  "rules": [
+    "Зафиксировать владельца денежной записи,\nentitlement и AI результата; один SC-ID описывает бизнес-исход, повтор\nтого же вызова — вариант, если не меняется смысл. На успешном и\nотказном пути сверить ledger/credit, права, публикацию и отсутствие\nдвойного эффекта. Успех mock payment/provider не доказывает реальную\nграницу: использовать принятый contract harness и явно пометить\nнепроверенную внешнюю доставку. AI не пишет оценки без разрешённого\nowning action; отзыв согласия/смена контекста ограничивает новые\nоперации. Публичный package boundary проходит через owning adapter D4.\nНовый дефект исправить совместимым срезом и consumer test."
+  ],
+  "guidance": "Опорные `Billing/Ledger/LedgerConsumeAtomicityTest.php`,\n`Billing/Invariants/WebhookIdempotencyTest.php`,\n`AiCore/Invariants/Inv01_05_AiCannotWriteMarksTest.php`,\n`AiCore/HomeworkCheck/HomeworkCheckE2eTest.php`,\n`Marketplace/PurchaseGuardTest.php`,\n`ContentStudio/ContentLifecycleTest.php`. Пример: повтор webhook не\nсоздаёт вторую покупку/credit; запрещённый AI ответ не публикуется и\nне списывает кредит, если канон требует расхода только при completion.\nСверить точный момент списания с DP-07, не выводить его из тестового имени.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "make test-env-create TEST_RUN_ID=p5_economy_a",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "TEST_RUN_ID=p5_economy_a make test-module MODULE=Billing INCLUDE_CONSUMERS=1",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "make test-env-destroy TEST_RUN_ID=p5_economy_a",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "git diff --check -- Modules tests docs/03_Dev/design/processes/SCENARIO_CATALOG.md",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V5",
+      "procedure": "P2.1 isolated resource lifecycle for p5_economy_a",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V6",
+      "procedure": "Billing, AiCore, Marketplace and ContentStudio module selectors with consumers",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V7",
+      "procedure": "Assigned Tutoring and Library module selectors with consumers",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V8",
+      "procedure": "New critical Library, Tutoring and transfer-access scenarios",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V9",
+      "procedure": "Finance, AI, publication and marketplace risk matrix",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V10",
+      "procedure": "P5.4 catalog, findings, scoped style, diff and Task contract",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "Каталог и `@plan/knowledge/findings-P5-economy-ai-content.json`:\nисточники, test IDs/assertions, денежные и consent boundaries,\nисправления, gaps и P6 fault кандидаты."
+  ],
+  "route": {
+    "class": "frontier",
+    "effort": "high"
+  },
+  "review": {
+    "mode": "requested"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "none",
+    "status": "not_needed"
+  },
+  "result": {
+    "started_at": "2026-09-25T03:20:34Z",
+    "finished_at": "2026-09-26T16:18:59Z",
+    "executor": {
+      "provider": "legacy",
+      "model": "gpt-5.6-sol/high",
+      "effort": "high"
+    },
+    "notes": "P5.4 GREEN: 16 finance/AI/content/marketplace SC-IDs; six owner/consumer selectors and three new critical carriers passed; isolated resources destroyed. Dirty prerequisite overlap preserved. write-site: pre_mutation: allow · pre_final: allow\nwrite-site: pre_mutation: allow · pre_final: allow",
+    "deviations": [
+      "P5.4 GREEN: 16 finance/AI/content/marketplace SC-IDs; six owner/consumer selectors and three new critical carriers passed; isolated resources destroyed. Dirty prerequisite overlap preserved. write-site: pre_mutation: allow · pre_final: allow"
+    ],
+    "pending": [],
+    "checks": [
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-09-25T03:42:43Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      },
+      {
+        "id": "V6",
+        "exit": 0,
+        "at": "2026-09-25T03:42:43Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      },
+      {
+        "id": "V7",
+        "exit": 0,
+        "at": "2026-09-25T03:42:43Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      },
+      {
+        "id": "V8",
+        "exit": 0,
+        "at": "2026-09-25T03:42:43Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      },
+      {
+        "id": "V9",
+        "exit": 0,
+        "at": "2026-09-25T03:42:43Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      },
+      {
+        "id": "V10",
+        "exit": 0,
+        "at": "2026-09-25T03:42:43Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      }
+    ]
+  },
+  "updated_at": "2026-09-26T16:18:59Z",
+  "sections": [
+    {
+      "id": "Intent",
+      "title": "Intent",
+      "text": "Проверить платёжно-кредитные и AI/content/marketplace\nрезультаты вместе с правом доступа, согласием и компенсирующим исходом."
+    },
+    {
+      "id": "Why",
+      "title": "Why",
+      "text": "Отдельный успешный API ответ может скрывать лишнее списание,\nневерный entitlement, публикацию без допуска или утечку данных."
+    },
+    {
+      "id": "Scope-Included",
+      "title": "Scope Included",
+      "text": "Сопоставить DP-06/07/13 и FSM-03 с Billing, AiCore,\nTutoring, Library, ContentStudio, Marketplace, Files. Отобрать значимые\nсценарии grant/consume/refund, повтор webhook, entitlement, AI consent\nceiling и paying context, домашнюю AI-проверку, модерацию/публикацию,\nпокупку и удержание доступа после перехода школы. Переиспользовать\nсуществующие tests только в пределах их assertions."
+    },
+    {
+      "id": "Scope-Excluded",
+      "title": "Scope Excluded",
+      "text": "Реальные платёжные и AI внешние вызовы без\nизолированного контрактного стенда; полная chaos/recovery матрица P6;\nвнедрение нового vendor API без подтверждённого пробела."
+    },
+    {
+      "id": "Inputs",
+      "title": "Inputs",
+      "text": "`docs/03_Dev/design/processes/SCENARIO_CATALOG.md` (producer: P5.3) ·\n`@plan/knowledge/findings-P5-communications.json` (producer: P5.3; carries P5.1/P5.2 gaps forward) ·\n`@plan/knowledge/findings-P4-module-discovery.json` (producer: P4.3) ·\n`@plan/knowledge/findings-P4-boundaries.json` (producer: P4.1) ·\n`@plan/knowledge/findings-P3-boundary-evidence.json` (producer: P3.2) ·\n`@plan/knowledge/foundation.json` §4/§9 ·\n`@plan/decisions/D4.json`"
+    },
+    {
+      "id": "Files",
+      "title": "Files",
+      "text": "`docs/03_Dev/design/processes/SCENARIO_CATALOG.md`;\n`Modules/{Billing,AiCore,Tutoring,Library,ContentStudio,Marketplace,Files}/src/`;\n`tests/Feature/{Billing,AiCore,Marketplace,ContentStudio,Files}/`;\nлокальные/integration tests для Tutoring/Library по P4 discovery;\n`@plan/knowledge/findings-P5-economy-ai-content.json` (new)."
+    },
+    {
+      "id": "Required-Reads",
+      "title": "Required Reads",
+      "text": "1) `docs/03_Dev/design/processes/SCENARIO_CATALOG.md` (producer: P5.3);\n2) `@plan/knowledge/findings-P5-communications.json` (producer: P5.3);\n3) `@plan/knowledge/findings-P4-module-discovery.json` + `@plan/knowledge/findings-P4-boundaries.json`;\n4) `docs/03_Dev/design/domains/DP-06_ai-agents.md` + `docs/03_Dev/design/domains/DP-07_billing-credits.md` + `docs/03_Dev/design/domains/DP-13_tutor-marketplace.md`;\n5) `docs/03_Dev/design/processes/FSM-03_tutor-course-lifecycle.md`;\n6) `tests/Feature/Billing/Invariants/Inv06_46_SingleConsumePerRunTest.php` + `tests/Feature/Billing/Webhooks/WebhooksTest.php`;\n7) `tests/Feature/AiCore/Interactive/ConsentCeilingTest.php` + `tests/Feature/AiCore/Interactive/SessionBillingTest.php`;\n8) `tests/Feature/Marketplace/MarketplaceAcceptanceTest.php` + `tests/Feature/ContentStudio/PublicationGatesTest.php`."
+    },
+    {
+      "id": "Implementation-Rules",
+      "title": "Implementation Rules",
+      "text": "Зафиксировать владельца денежной записи,\nentitlement и AI результата; один SC-ID описывает бизнес-исход, повтор\nтого же вызова — вариант, если не меняется смысл. На успешном и\nотказном пути сверить ledger/credit, права, публикацию и отсутствие\nдвойного эффекта. Успех mock payment/provider не доказывает реальную\nграницу: использовать принятый contract harness и явно пометить\nнепроверенную внешнюю доставку. AI не пишет оценки без разрешённого\nowning action; отзыв согласия/смена контекста ограничивает новые\nоперации. Публичный package boundary проходит через owning adapter D4.\nНовый дефект исправить совместимым срезом и consumer test."
+    },
+    {
+      "id": "Code-Guidance",
+      "title": "Code Guidance",
+      "text": "Опорные `Billing/Ledger/LedgerConsumeAtomicityTest.php`,\n`Billing/Invariants/WebhookIdempotencyTest.php`,\n`AiCore/Invariants/Inv01_05_AiCannotWriteMarksTest.php`,\n`AiCore/HomeworkCheck/HomeworkCheckE2eTest.php`,\n`Marketplace/PurchaseGuardTest.php`,\n`ContentStudio/ContentLifecycleTest.php`. Пример: повтор webhook не\nсоздаёт вторую покупку/credit; запрещённый AI ответ не публикуется и\nне списывает кредит, если канон требует расхода только при completion.\nСверить точный момент списания с DP-07, не выводить его из тестового имени."
+    },
+    {
+      "id": "Validation",
+      "title": "Validation",
+      "text": "После P2.1 preflight:\n`make test-env-create TEST_RUN_ID=p5_economy_a` — exit 0;\n`TEST_RUN_ID=p5_economy_a make test-module MODULE=Billing INCLUDE_CONSUMERS=1`,\nтакие же команды для `MODULE=AiCore`, `MODULE=Marketplace`,\n`MODULE=ContentStudio` — exit 0 для реализованных кейсов;\n`MODULE=Tutoring`, `MODULE=Library`, `MODULE=Files` запускать при\nих изменённом контракте и для приписанных им SC-IDs. Каждый новый\nкритичный test ID выполнить отдельно и в переставленном порядке;\nсохранить revision, exit, skips, ledger/entitlement assertions и\nreal/mock boundary. `make test-env-destroy TEST_RUN_ID=p5_economy_a`\n— exit 0; `git diff --check -- Modules tests docs/03_Dev/design/processes/SCENARIO_CATALOG.md`\n— exit 0. Двойное списание/утечка/неверный entitlement остаются RED."
+    },
+    {
+      "id": "Deliverables",
+      "title": "Deliverables",
+      "text": "Каталог и `@plan/knowledge/findings-P5-economy-ai-content.json`:\nисточники, test IDs/assertions, денежные и consent boundaries,\nисправления, gaps и P6 fault кандидаты."
+    }
+  ]
+}

@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Government\Domain\Ministry\Jobs;
 
+use Government\Contracts\MinistryVettingProcess;
 use Government\Domain\Models\MinistryStaff;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Carbon;
+use Platform\Contracts\TenantContext;
 
 final class ExpireMinistryMembershipsJob implements ShouldQueue
 {
@@ -18,14 +19,13 @@ final class ExpireMinistryMembershipsJob implements ShouldQueue
 
     public function handle(): void
     {
-        $today = Carbon::now()->toDateString();
-
-        MinistryStaff::query()
-            ->where(column: 'is_active', operator: '=', value: true)
-            ->whereNotNull('revoked_at')
-            ->where(column: 'revoked_at', operator: '<=', value: $today)
-            ->update([
-                'is_active' => false,
-            ]);
+        app(TenantContext::class)->runPlatform(function (): void {
+            MinistryStaff::query()->where('is_active', true)->where('expires_at', '<', today()->toDateString())
+                ->orderBy('id')->chunkById(100, function ($memberships): void {
+                    foreach ($memberships as $membership) {
+                        app(MinistryVettingProcess::class)->expire(membershipId: $membership->id);
+                    }
+                });
+        });
     }
 }

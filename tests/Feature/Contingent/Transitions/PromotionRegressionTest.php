@@ -8,6 +8,7 @@ use Contingent\Domain\Fsm\PromotionState;
 use Contingent\Domain\Models\PromotionFact;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
+use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Journal\Domain\Models\AcademicDebt;
@@ -21,11 +22,14 @@ use Platform\Domain\Models\DomainEventOutbox;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\ClassSubject;
 use SchoolOrg\Domain\Models\Discipline;
+use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
 use Tests\Support\EnrollmentFixture;
+use Tests\Support\EnrollmentOrderFixture;
 
 require_once __DIR__.'/../../../../Modules/Contingent/tests/Feature/Enrollment/bootstrap.php';
 
+/** @param array{school: School, class: SchoolClass, student: User, actor: User} $fixture */
 function promotionTestClass(array $fixture, int $year, int $grade): SchoolClass
 {
     $academicYear = AcademicYear::query()->firstOrCreate(
@@ -36,6 +40,7 @@ function promotionTestClass(array $fixture, int $year, int $grade): SchoolClass
     return SchoolClass::factory()->create(['school_id' => $fixture['school']->id, 'academic_year_id' => $academicYear->id, 'grade' => $grade]);
 }
 
+/** @param array{school: School, class: SchoolClass, student: User, actor: User} $fixture */
 function promotionTestDebt(array $fixture, SchoolClass $class): AcademicDebt
 {
     $subject = ClassSubject::factory()->create(['school_id' => $fixture['school']->id, 'class_id' => $class->id, 'group_id' => null, 'discipline_id' => Discipline::factory()]);
@@ -43,15 +48,19 @@ function promotionTestDebt(array $fixture, SchoolClass $class): AcademicDebt
     return AcademicDebt::factory()->create(['school_id' => $fixture['school']->id, 'student_id' => $fixture['student']->id, 'academic_year_id' => $class->academic_year_id, 'class_subject_id' => $subject->id, 'created_by' => $fixture['actor']->id]);
 }
 
+/** @param array{school: School, class: SchoolClass, student: User, actor: User} $fixture
+ * @return array{StudentEnrollment, AcademicDebt, SchoolClass}
+ */
 function promotionTestConditional(array $fixture, string $sourceId): array
 {
     $next = promotionTestClass($fixture, 2027, $fixture['class']->grade + 1);
     $debt = promotionTestDebt($fixture, $fixture['class']);
-    app(PromotionProcess::class)->fire(edge: 'promotion.promote_conditionally', classEnrollmentId: $sourceId, payload: ['transitioned_at' => '2027-06-01', 'next_class_id' => $next->id], actorId: $fixture['actor']->id);
+    app(PromotionProcess::class)->fire(edge: 'promotion.promote_conditionally', classEnrollmentId: $sourceId, payload: EnrollmentOrderFixture::payload(['transitioned_at' => '2027-06-01', 'next_class_id' => $next->id], edge: 'promotion.promote_conditionally', subjectId: null), actorId: $fixture['actor']->id);
 
     return [StudentEnrollment::query()->where('student_id', $fixture['student']->id)->where('is_active', true)->firstOrFail(), $debt, $next];
 }
 
+/** @return list<int> */
 function promotionTestEffects(): array
 {
     return [PromotionFact::query()->count(), DomainEventOutbox::query()->count(), AuditLog::query()->count(), StudentEnrollment::query()->count()];
@@ -61,11 +70,11 @@ it('preserves the source membership and debt year and denies premature or wrong-
     $f = enrollmentFixture();
     $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
     app(TenantContext::class)->runForSchool(schoolId: $f['school']->id, operation: function () use ($f, $active): void {
-        [$conditional, $debt, $next] = promotionTestConditional($f, $active->classEnrollmentId);
+        [$conditional, $debt, $next] = promotionTestConditional($f, $active->classEnrollmentId ?? throw new LogicException('Expected class enrollment.'));
         $basis = app(PromotionState::class)->basis($conditional->attributesToArray());
-        expect($basis->from_enrollment_id)->toBe($active->classEnrollmentId)
-            ->and($basis->academic_year_id)->toBe($f['class']->academic_year_id)
-            ->and($debt->fresh()->status->value)->toBe('open')
+        expect($basis?->from_enrollment_id)->toBe($active->classEnrollmentId)
+            ->and($basis?->academic_year_id)->toBe($f['class']->academic_year_id)
+            ->and($debt->refresh()->status->value)->toBe('open')
             ->and(app(StudentAcademicRecordReader::class)->allAcademicDebtsLiquidated($f['student']->id, $next->academic_year_id))->toBeFalse();
         $newDebt = promotionTestDebt($f, $next);
         $newDebt->update(['status' => 'liquidated', 'resolved_on' => '2027-06-05']);
@@ -82,28 +91,28 @@ it('opens only the matching resolution edge and preserves history without duplic
     $f = enrollmentFixture();
     $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
     app(TenantContext::class)->runForSchool(schoolId: $f['school']->id, operation: function () use ($f, $active, $resolution, $allowed, $state): void {
-        [$conditional, $debt, $next] = promotionTestConditional($f, $active->classEnrollmentId);
+        [$conditional, $debt, $next] = promotionTestConditional($f, $active->classEnrollmentId ?? throw new LogicException('Expected class enrollment.'));
         $original = $conditional->getAttributes();
         $newDebt = promotionTestDebt($f, $next); // New-year debt cannot block resolution of the original basis.
         $debt->update($resolution === 'liquidated'
             ? ['status' => 'liquidated', 'resolved_on' => '2027-06-05']
             : ['status' => 'expired', 'resolution' => $resolution, 'resolved_on' => '2027-06-05']);
         $retained = promotionTestClass($f, 2027, 7);
-        $payload = ['transitioned_at' => '2027-06-10', 'retained_class_id' => $retained->id];
+        $payload = EnrollmentOrderFixture::payload(['transitioned_at' => '2027-06-10', 'retained_class_id' => $retained->id]);
         foreach (array_diff(['promotion.clear_debt', 'promotion.reroute_after_debt', 'promotion.retain_after_debt'], [$allowed]) as $edge) {
             $before = promotionTestEffects();
             expect(fn () => app(PromotionProcess::class)->fire($edge, $conditional->id, $payload, $f['actor']->id))->toThrow(LogicException::class)
                 ->and(promotionTestEffects())->toBe($before);
         }
         app(PromotionProcess::class)->fire($allowed, $conditional->id, $payload, $f['actor']->id);
-        $fresh = $conditional->fresh();
+        $fresh = $conditional->refresh();
         $current = StudentEnrollment::query()->where('student_id', $f['student']->id)->where('is_active', true)->firstOrFail();
         expect($fresh->conditional_promotion)->toBeTrue()
             ->and(app(PromotionState::class)->read($current->attributesToArray()))->toBe($state)
-            ->and($newDebt->fresh()->status->value)->toBe('open')
+            ->and($newDebt->refresh()->status->value)->toBe('open')
             ->and(PromotionFact::query()->where('from_enrollment_id', $conditional->id)->where('stage', 'debt_resolution')->count())->toBe(1);
         if ($allowed === 'promotion.retain_after_debt') {
-            expect($fresh->left_reason->value)->toBe('debt_not_liquidated')->and($current->class_id)->toBe($retained->id)->and($current->conditional_promotion)->toBeFalse();
+            expect($fresh->left_reason?->value)->toBe('debt_not_liquidated')->and($current->class_id)->toBe($retained->id)->and($current->conditional_promotion)->toBeFalse();
         } else {
             expect($fresh->getAttributes())->toBe($original);
         }
@@ -123,17 +132,17 @@ it('makes the next annual cycle available after debt resolution', function (stri
     app(TenantContext::class)->runForSchool($f['school']->id, fn () => $f['class']->update(['grade' => 8]));
     $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
     app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active, $edge, $resolution): void {
-        [$conditional, $debt, $next] = promotionTestConditional($f, $active->classEnrollmentId);
+        [$conditional, $debt, $next] = promotionTestConditional($f, $active->classEnrollmentId ?? throw new LogicException('Expected class enrollment.'));
         $debt->update($resolution === 'liquidated' ? ['status' => 'liquidated', 'resolved_on' => '2027-06-05'] : ['status' => 'expired', 'resolution' => $resolution, 'resolved_on' => '2027-06-05']);
         app(PromotionProcess::class)->fire($resolution === 'liquidated' ? 'promotion.clear_debt' : 'promotion.reroute_after_debt', $conditional->id, [], $f['actor']->id);
-        $payload = ['transitioned_at' => '2028-06-01'];
+        $payload = EnrollmentOrderFixture::payload(['transitioned_at' => '2028-06-01']);
         if ($edge === 'promotion.promote') {
             $payload['next_class_id'] = promotionTestClass($f, 2028, 10)->id;
         } else {
             GiaAdmission::factory()->admitted()->create(['school_id' => $f['school']->id, 'student_id' => $f['student']->id, 'academic_year_id' => $next->academic_year_id, 'level' => 'basic_general']);
         }
         app(PromotionProcess::class)->fire($edge, $conditional->id, $payload, $f['actor']->id);
-        expect($conditional->fresh()->is_active)->toBeFalse()->and($conditional->fresh()->conditional_promotion)->toBeTrue();
+        expect($conditional->refresh()->is_active)->toBeFalse()->and($conditional->refresh()->conditional_promotion)->toBeTrue();
         $before = promotionTestEffects();
         expect(fn () => app(PromotionProcess::class)->fire($edge, $conditional->id, $payload, $f['actor']->id))->toThrow(LogicException::class)->and(promotionTestEffects())->toBe($before);
     });
@@ -165,7 +174,7 @@ it('rejects an invalid annual target without closing the source', function (stri
             $target->update(['is_active' => false]);
         }
         $before = promotionTestEffects();
-        expect(fn () => app(PromotionProcess::class)->fire($edge, $active->classEnrollmentId, ['transitioned_at' => '2027-06-01', 'next_class_id' => $targetId], $f['actor']->id))->toThrow(LogicException::class)
+        expect(fn () => app(PromotionProcess::class)->fire($edge, $active->classEnrollmentId ?? throw new LogicException('Expected class enrollment.'), ['transitioned_at' => '2027-06-01', 'next_class_id' => $targetId], $f['actor']->id))->toThrow(LogicException::class)
             ->and(StudentEnrollment::query()->findOrFail($active->classEnrollmentId)->is_active)->toBeTrue()
             ->and(promotionTestEffects())->toBe($before);
     });
@@ -176,9 +185,9 @@ it('retains annually in the same grade of the next year', function (): void {
     $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
     app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active): void {
         $target = promotionTestClass($f, 2027, 7);
-        app(PromotionProcess::class)->fire('promotion.retain', $active->classEnrollmentId, ['transitioned_at' => '2027-06-01', 'next_class_id' => $target->id], $f['actor']->id);
+        app(PromotionProcess::class)->fire('promotion.retain', $active->classEnrollmentId ?? throw new LogicException('Expected class enrollment.'), EnrollmentOrderFixture::payload(['transitioned_at' => '2027-06-01', 'next_class_id' => $target->id], edge: 'promotion.retain', subjectId: $active->classEnrollmentId), $f['actor']->id);
         expect(StudentEnrollment::query()->where('is_active', true)->sole()->class_id)->toBe($target->id)
-            ->and(StudentEnrollment::query()->findOrFail($active->classEnrollmentId)->left_reason->value)->toBe('year_end');
+            ->and(StudentEnrollment::query()->findOrFail($active->classEnrollmentId)->left_reason?->value)->toBe('year_end');
     });
 });
 
@@ -186,12 +195,12 @@ it('rejects a debt retention target in a different year or grade', function (int
     $f = enrollmentFixture();
     $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
     app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active, $year, $grade): void {
-        [$conditional, $debt] = promotionTestConditional($f, $active->classEnrollmentId);
+        [$conditional, $debt] = promotionTestConditional($f, $active->classEnrollmentId ?? throw new LogicException('Expected class enrollment.'));
         $debt->update(['status' => 'expired', 'resolution' => 'repeat_year', 'resolved_on' => '2027-06-05']);
         $target = promotionTestClass($f, $year, $grade);
         $before = promotionTestEffects();
-        expect(fn () => app(PromotionProcess::class)->fire('promotion.retain_after_debt', $conditional->id, ['transitioned_at' => '2027-06-10', 'retained_class_id' => $target->id], $f['actor']->id))->toThrow(LogicException::class)
-            ->and($conditional->fresh()->is_active)->toBeTrue()->and(promotionTestEffects())->toBe($before);
+        expect(fn () => app(PromotionProcess::class)->fire('promotion.retain_after_debt', $conditional->id, EnrollmentOrderFixture::payload(['transitioned_at' => '2027-06-10', 'retained_class_id' => $target->id], edge: 'promotion.retain_after_debt', subjectId: $conditional->id), $f['actor']->id))->toThrow(LogicException::class)
+            ->and($conditional->refresh()->is_active)->toBeTrue()->and(promotionTestEffects())->toBe($before);
     });
 })->with([[2026, 7], [2028, 7], [2027, 8], [2027, 6]]);
 
@@ -202,12 +211,13 @@ it('rolls back promotion memberships facts audit and outbox on publication failu
         $source = StudentEnrollment::query()->findOrFail($active->classEnrollmentId);
         $target = promotionTestClass($f, 2027, 8);
         if ($edge !== 'promotion.promote_conditionally') {
-            [$source, $debt] = promotionTestConditional($f, $active->classEnrollmentId);
+            [$source, $debt] = promotionTestConditional($f, $active->classEnrollmentId ?? throw new LogicException('Expected class enrollment.'));
             $debt->update($edge === 'promotion.clear_debt' ? ['status' => 'liquidated', 'resolved_on' => '2027-06-05'] : ['status' => 'expired', 'resolution' => $edge === 'promotion.reroute_after_debt' ? 'individual_plan' : 'repeat_year', 'resolved_on' => '2027-06-05']);
             $target = promotionTestClass($f, 2027, 7);
         } else {
             promotionTestDebt($f, $f['class']);
         }
+        $payload = EnrollmentOrderFixture::payload(['transitioned_at' => '2027-06-10', 'next_class_id' => $target->id, 'retained_class_id' => $target->id]);
         $before = promotionTestEffects();
         $original = $source->getAttributes();
         DB::connection()->beforeExecuting(function (string $sql): void {
@@ -215,8 +225,8 @@ it('rolls back promotion memberships facts audit and outbox on publication failu
                 throw new RuntimeException('publication failed');
             }
         });
-        expect(fn () => app(PromotionProcess::class)->fire($edge, $source->id, ['transitioned_at' => '2027-06-10', 'next_class_id' => $target->id, 'retained_class_id' => $target->id], $f['actor']->id))->toThrow(RuntimeException::class, 'publication failed')
-            ->and($source->fresh()->getAttributes())->toBe($original)->and(promotionTestEffects())->toBe($before);
+        expect(fn () => app(PromotionProcess::class)->fire($edge, $source->id, $payload, $f['actor']->id))->toThrow(RuntimeException::class, 'publication failed')
+            ->and($source->refresh()->getAttributes())->toBe($original)->and(promotionTestEffects())->toBe($before);
     });
 })->with(['promotion.promote_conditionally', 'promotion.clear_debt', 'promotion.reroute_after_debt', 'promotion.retain_after_debt']);
 
@@ -228,7 +238,7 @@ it('does not accept a lying promotion action as a reached state', function (): v
         $state = app(PromotionState::class);
         $machines->register('promotion_no_effect', StudentEnrollment::class, [new NamedTransition(name: 'promotion.promote', from: ['enrolled_current_year'], to: 'promoted', guard: fn () => true, policy: fn () => true, action: fn () => 'promoted')], new NamedStateCarrier(fields: ['is_active'], read: $state->read(...), verify: fn ($result, $snapshot, $target) => $state->verify($snapshot, $target)));
         $before = promotionTestEffects();
-        expect(fn () => $machines->fire('promotion.promote', 'promotion_no_effect', $active->classEnrollmentId, $f['actor']->id))->toThrow(LogicException::class, 'Owner Action did not reach')
+        expect(fn () => $machines->fire('promotion.promote', 'promotion_no_effect', $active->classEnrollmentId ?? throw new LogicException('Expected class enrollment.'), $f['actor']->id))->toThrow(LogicException::class, 'Owner Action did not reach')
             ->and(promotionTestEffects())->toBe($before);
     });
 });
@@ -239,20 +249,20 @@ it('keeps debts facts and class memberships isolated between schools of the same
     $b = enrollmentFixture(student: $a['student']);
     $bActive = activateEnrollmentFixture($b, enrolledAt: '2026-09-01');
     $bBefore = app(TenantContext::class)->runForSchool($b['school']->id, function () use ($b, $bActive): array {
-        [$conditional, $debt] = promotionTestConditional($b, $bActive->classEnrollmentId);
+        [$conditional, $debt] = promotionTestConditional($b, $bActive->classEnrollmentId ?? throw new LogicException('Expected class enrollment.'));
         $debt->update(['status' => 'liquidated', 'resolved_on' => '2027-06-05']);
 
         return [StudentEnrollment::query()->get()->toArray(), SchoolEnrollment::query()->get()->toArray(), PromotionFact::query()->get()->toArray(), AcademicDebt::query()->get()->toArray(), promotionTestEffects()];
     });
     app(TenantContext::class)->runForSchool($a['school']->id, function () use ($a, $aActive, $b): void {
-        [$conditional, $debt] = promotionTestConditional($a, $aActive->classEnrollmentId);
+        [$conditional, $debt] = promotionTestConditional($a, $aActive->classEnrollmentId ?? throw new LogicException('Expected class enrollment.'));
         $before = promotionTestEffects();
         expect(fn () => app(PromotionProcess::class)->fire('promotion.clear_debt', $conditional->id, [], $a['actor']->id))->toThrow(LogicException::class)
             ->and(promotionTestEffects())->toBe($before);
         $debt->update(['status' => 'liquidated', 'resolved_on' => '2027-06-05']);
         expect(fn () => app(PromotionProcess::class)->fire('promotion.clear_debt', $conditional->id, [], $b['actor']->id))->toThrow(LogicException::class);
         app(PromotionProcess::class)->fire('promotion.clear_debt', $conditional->id, [], $a['actor']->id);
-        expect(app(PromotionState::class)->read($conditional->fresh()->attributesToArray()))->toBe('promoted');
+        expect(app(PromotionState::class)->read($conditional->refresh()->attributesToArray()))->toBe('promoted');
     });
     app(TenantContext::class)->runForSchool($b['school']->id, function () use ($bBefore): void {
         expect([StudentEnrollment::query()->get()->toArray(), SchoolEnrollment::query()->get()->toArray(), PromotionFact::query()->get()->toArray(), AcademicDebt::query()->get()->toArray(), promotionTestEffects()])->toBe($bBefore);
@@ -263,7 +273,7 @@ it('requires all original debts to be liquidated and never resolves an expired d
     $f = enrollmentFixture();
     $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
     app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active): void {
-        [$conditional, $first] = promotionTestConditional($f, $active->classEnrollmentId);
+        [$conditional, $first] = promotionTestConditional($f, $active->classEnrollmentId ?? throw new LogicException('Expected class enrollment.'));
         $second = promotionTestDebt($f, $f['class']);
         $first->update(['status' => 'liquidated', 'resolved_on' => '2027-06-05']);
         expect(fn () => app(PromotionProcess::class)->fire('promotion.clear_debt', $conditional->id, [], $f['actor']->id))->toThrow(LogicException::class);
@@ -281,13 +291,13 @@ it('rejects foreign and inactive current-year debt retention classes', function 
     $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
     $b = enrollmentFixture();
     app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active, $b, $invalid): void {
-        [$conditional, $debt] = promotionTestConditional($f, $active->classEnrollmentId);
+        [$conditional, $debt] = promotionTestConditional($f, $active->classEnrollmentId ?? throw new LogicException('Expected class enrollment.'));
         $debt->update(['status' => 'expired', 'resolution' => 'repeat_year', 'resolved_on' => '2027-06-05']);
         $target = promotionTestClass($f, 2027, 7);
         $target->update(['is_active' => false]);
         $before = promotionTestEffects();
-        expect(fn () => app(PromotionProcess::class)->fire('promotion.retain_after_debt', $conditional->id, ['transitioned_at' => '2027-06-10', 'retained_class_id' => $invalid === 'school' ? $b['class']->id : $target->id], $f['actor']->id))->toThrow(LogicException::class)
-            ->and(promotionTestEffects())->toBe($before)->and($conditional->fresh()->is_active)->toBeTrue();
+        expect(fn () => app(PromotionProcess::class)->fire('promotion.retain_after_debt', $conditional->id, EnrollmentOrderFixture::payload(['transitioned_at' => '2027-06-10', 'retained_class_id' => $invalid === 'school' ? $b['class']->id : $target->id], edge: 'promotion.retain_after_debt', subjectId: $conditional->id), $f['actor']->id))->toThrow(LogicException::class)
+            ->and(promotionTestEffects())->toBe($before)->and($conditional->refresh()->is_active)->toBeTrue();
     });
 })->with(['school', 'inactive']);
 
@@ -308,14 +318,14 @@ it('rejects ambiguous next-year calendars and facts contradicting the source deb
     app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active): void {
         $target = promotionTestClass($f, 2027, 8);
         $ambiguous = AcademicYear::factory()->create(['school_id' => $f['school']->id, 'name' => 'duplicate-calendar', 'starts_on' => '2027-09-01', 'ends_on' => '2028-05-31']);
-        expect(fn () => app(PromotionProcess::class)->fire('promotion.promote', $active->classEnrollmentId, ['transitioned_at' => '2027-06-01', 'next_class_id' => $target->id], $f['actor']->id))->toThrow(LogicException::class);
+        expect(fn () => app(PromotionProcess::class)->fire('promotion.promote', $active->classEnrollmentId ?? throw new LogicException('Expected class enrollment.'), EnrollmentOrderFixture::payload(['transitioned_at' => '2027-06-01', 'next_class_id' => $target->id], edge: 'promotion.promote', subjectId: $active->classEnrollmentId), $f['actor']->id))->toThrow(LogicException::class);
         $ambiguous->delete();
-        [$conditional, $debt] = promotionTestConditional($f, $active->classEnrollmentId);
+        [$conditional, $debt] = promotionTestConditional($f, $active->classEnrollmentId ?? throw new LogicException('Expected class enrollment.'));
         $debt->update(['status' => 'liquidated', 'resolved_on' => '2027-06-05']);
         app(PromotionProcess::class)->fire('promotion.clear_debt', $conditional->id, [], $f['actor']->id);
         $debt->update(['status' => 'open', 'resolved_on' => null]);
-        expect(app(PromotionState::class)->read($conditional->fresh()->attributesToArray()))->toBe('promoted_conditionally');
+        expect(app(PromotionState::class)->read($conditional->refresh()->attributesToArray()))->toBe('promoted_conditionally');
         $third = promotionTestClass($f, 2028, 9);
-        expect(fn () => app(PromotionProcess::class)->fire('promotion.promote', $conditional->id, ['transitioned_at' => '2028-06-01', 'next_class_id' => $third->id], $f['actor']->id))->toThrow(LogicException::class);
+        expect(fn () => app(PromotionProcess::class)->fire('promotion.promote', $conditional->id, EnrollmentOrderFixture::payload(['transitioned_at' => '2028-06-01', 'next_class_id' => $third->id], edge: 'promotion.promote', subjectId: $conditional->id), $f['actor']->id))->toThrow(LogicException::class);
     });
 });

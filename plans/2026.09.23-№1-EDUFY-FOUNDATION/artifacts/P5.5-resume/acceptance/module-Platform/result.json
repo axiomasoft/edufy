@@ -1,0 +1,13 @@
+{
+    "module": "Platform",
+    "include_consumers": true,
+    "paths": 351,
+    "test_ids": 1639,
+    "timings_seconds": {
+        "preflight": 0.222,
+        "discovery": 0.654,
+        "run": 2365.879
+    },
+    "artifacts": "storage/framework/testing/runs/p5_close_a/module-runner/platform-consumers",
+    "exit_code": 0
+}

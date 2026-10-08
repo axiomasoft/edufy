@@ -15,7 +15,7 @@ use Social\Contracts\SocialSurface;
 
 final class FakeSocialDriver implements SocialPort
 {
-    /** @var array<string, array{author_id: string, body: ?string, status: string, surface: string}> */
+    /** @var array<string, array{author_id: string, body: ?string, status: string, surface: string, privacy: array<string, mixed>}> */
     public array $posts = [];
 
     /** @var array<string, list<string>> */
@@ -55,6 +55,12 @@ final class FakeSocialDriver implements SocialPort
             ],
             array_filter($postRefs, fn (string $ref): bool => isset($this->posts[$ref])),
         ));
+    }
+
+    public function publicPostRefs(array $postRefs): array
+    {
+        return array_values(array_filter($postRefs, fn (string $ref): bool => ($this->posts[$ref]['status'] ?? null) === PostPublicationStatus::Published->value
+            && ($this->posts[$ref]['privacy']['scope'] ?? null) === 'public'));
     }
 
     public function joinGroup(SocialGroupRef $groupRef, string $userId): void

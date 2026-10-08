@@ -6,13 +6,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Platform\Contracts\SettingsPort;
 use Platform\Contracts\TenantContext;
+use Tests\Support\TestResourceGuard;
 
 require dirname(__DIR__, 3).'/bootstrap.php';
 $app = require dirname(__DIR__, 4).'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
-if (! $app->environment('testing') || config('database.connections.pgsql.database') !== 'edufy_test') {
-    throw new LogicException('Settings worker requires the isolated test database.');
-}
+TestResourceGuard::assertSafe($app);
 [$script, $key, $level, $id, $value, $revision, $token] = $argv;
 DB::select("SELECT set_config('application_name', ?, false)", ['settings-worker-'.$token]);
 DB::statement("SET statement_timeout TO '10s'");

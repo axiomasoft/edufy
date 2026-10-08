@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\Notifications\CategoryRegistryTest" file="tests/Feature/Notifications/CategoryRegistryTest.php" tests="1" assertions="5" errors="0" failures="0" skipped="0" time="10.947016">
+    <testcase name="it registers an owner module category without extending the compatibility enum and emits it" file="tests/Feature/Notifications/CategoryRegistryTest.php::it registers an owner module category without extending the compatibility enum and emits it" class="Tests\Feature\Notifications\CategoryRegistryTest" classname="Tests.Feature.Notifications.CategoryRegistryTest" assertions="5" time="10.947016"/>
+  </testsuite>
+</testsuites>

@@ -7,5 +7,5 @@ namespace Notifications\Contracts;
 interface PreferenceResolver
 {
     /** @return list<NotificationChannel> */
-    public function resolve(string $recipientId, NotificationCategory $category): array;
+    public function resolve(string $recipientId, NotificationCategory|CategoryKey $category): array;
 }

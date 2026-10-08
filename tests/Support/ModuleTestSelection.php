@@ -18,9 +18,36 @@ final class ModuleTestSelection
 {
     /** @var array<string, array<string, string>> */
     private const OwnedPaths = [
+        'AiCore' => [
+            'tests/Arch/AgentRegistryCoverageTest.php' => 'cross-cutting architecture ownership: agent registry',
+            'tests/Arch/AiCoreBiometricBoundaryTest.php' => 'cross-cutting architecture ownership: biometric boundary',
+            'tests/Arch/AiCoreForeignModelsTest.php' => 'cross-cutting architecture ownership: foreign models',
+            'tests/Arch/AiCoreLlmBoundaryTest.php' => 'cross-cutting architecture ownership: LLM boundary',
+            'tests/Arch/AiCoreNoGenerativeVideoTest.php' => 'cross-cutting architecture ownership: video boundary',
+            'tests/Arch/AiCoreVoiceBoundaryTest.php' => 'cross-cutting architecture ownership: voice boundary',
+            'tests/Feature/Crisis' => 'cross-cutting process ownership: crisis contour',
+        ],
+        'Billing' => [
+            'tests/Arch/BillingAiContentContractsSurfaceTest.php' => 'cross-cutting architecture ownership: AI content billing surface',
+            'tests/Arch/BillingAiCoreBoundaryTest.php' => 'cross-cutting architecture ownership: AI billing boundary',
+            'tests/Arch/BillingPerimeterTest.php' => 'cross-cutting architecture ownership: billing perimeter',
+            'tests/Arch/LedgerWritePathTest.php' => 'cross-cutting architecture ownership: ledger write path',
+        ],
+        'Clubs' => [
+            'tests/Arch/ClubJournalContractsTest.php' => 'cross-cutting architecture ownership: Journal contract',
+            'tests/Arch/ClubMembershipContractsTest.php' => 'cross-cutting architecture ownership: membership contract',
+            'tests/Arch/ClubVettingContractsTest.php' => 'cross-cutting architecture ownership: vetting contract',
+        ],
         'Contingent' => [
             'tests/Arch/CompletedTransferDetectorQueryTest.php' => 'cross-cutting architecture ownership: completed transfer detector',
             'tests/Arch/Inv95CoordinatorIsNotMembershipTest.php' => 'cross-cutting architecture ownership: coordinator boundary',
+        ],
+        'ContentStudio' => [
+            'tests/Arch/ContentStudioProviderBoundaryTest.php' => 'cross-cutting architecture ownership: provider boundary',
+            'tests/Feature/Invariants/ContentEngine' => 'cross-cutting invariant ownership: content engine',
+            'tests/Feature/Invariants/ContentEngineIsolationTest.php' => 'cross-cutting invariant ownership: content engine isolation',
+            'tests/Feature/Invariants/KnowledgeBase' => 'cross-cutting invariant ownership: knowledge base',
+            'tests/Feature/Invariants/KnowledgeBasePerimeterTest.php' => 'cross-cutting invariant ownership: knowledge base perimeter',
         ],
         'Identity' => [
             'tests/Arch/ConsentAppendOnlyTest.php' => 'cross-cutting architecture ownership: append-only consent',
@@ -30,9 +57,33 @@ final class ModuleTestSelection
             'tests/Architecture/MarketplaceBiometricBoundaryTest.php' => 'cross-cutting architecture ownership: marketplace biometric boundary',
         ],
         'Platform' => [
+            'tests/Arch/DataLifecycleCoverageTest.php' => 'cross-cutting architecture ownership: data lifecycle registry',
             'tests/Arch/ExecutionDiscoveryContractTest.php' => 'cross-cutting architecture ownership: execution discovery',
+            'tests/Arch/Inv07TenancyAllowlistTest.php' => 'cross-cutting architecture ownership: tenancy allowlist',
             'tests/Arch/ModuleRegistryConsistencyTest.php' => 'cross-cutting architecture ownership: module registry',
+            'tests/Arch/TenantBypassTest.php' => 'cross-cutting architecture ownership: tenant bypass',
+            'tests/Arch/TenantScopeCoverageTest.php' => 'cross-cutting architecture ownership: tenant scope coverage',
+            'tests/Arch/TenantSqlGuardMetadataSeamTest.php' => 'cross-cutting architecture ownership: SQL guard metadata seam',
+            'tests/Unit/Arch' => 'cross-cutting unit ownership: architecture tooling',
+            'tests/Unit/Testing' => 'cross-cutting unit ownership: test tooling',
         ],
+    ];
+
+    /** @var array<string, string> */
+    private const GlobalPaths = [
+        'tests/Arch/AppIsBootstrapOnlyTest.php' => 'global architecture gate: application bootstrap boundary',
+        'tests/Arch/FoundationContractsSurfaceTest.php' => 'global architecture gate: foundation contract surface',
+        'tests/Arch/IsolationPerimeterTest.php' => 'global architecture gate: isolation perimeter',
+        'tests/Arch/NoImplicitSchoolResolutionTest.php' => 'global architecture gate: school resolution',
+        'tests/Arch/RemainingContractsSurfaceTest.php' => 'global architecture gate: remaining contract surface',
+        'tests/Arch/SingleWritePathTest.php' => 'global architecture gate: single write path',
+        'tests/Feature/HealthCheckTest.php' => 'global application gate: health endpoint',
+        'tests/Feature/Infrastructure' => 'global infrastructure gate',
+        'tests/Feature/Installation' => 'global installation gate',
+        'tests/Feature/Invariants/Communications' => 'global integration gate: communications invariants',
+        'tests/Feature/Invariants/CommunicationsPerimeterTest.php' => 'global integration gate: communications perimeter',
+        'tests/Feature/Lifecycle/CommunicationsLifecycleTest.php' => 'global integration gate: communications lifecycle',
+        'tests/Feature/Schema/CommunicationsSchemaTest.php' => 'global integration gate: communications schema',
     ];
 
     /** @var array<string, array<string, string>> */
@@ -44,11 +95,22 @@ final class ModuleTestSelection
         ],
     ];
 
+    /** @var array<string, array<string, string>> */
+    private const ExplicitConsumers = [
+        'Contingent' => [
+            'Notifications' => 'documented binding/event consumer: transfer-notifications/v1',
+        ],
+    ];
+
     /** @param list<string> $registeredPaths */
     public function __construct(
         private string $projectRoot,
         private ModuleRegistryReader $registry,
         private array $registeredPaths,
+        private array $ownedPaths = [],
+        private array $globalPaths = [],
+        private array $explicitConsumerPaths = [],
+        private array $explicitConsumers = [],
     ) {
         $resolved = realpath($this->projectRoot);
 
@@ -71,6 +133,10 @@ final class ModuleTestSelection
             registeredPaths: self::registeredPathsFromConfig(
                 rtrim($projectRoot, DIRECTORY_SEPARATOR).'/phpunit.xml',
             ),
+            ownedPaths: self::OwnedPaths,
+            globalPaths: self::GlobalPaths,
+            explicitConsumerPaths: self::ExplicitConsumerPaths,
+            explicitConsumers: self::ExplicitConsumers,
         );
     }
 
@@ -80,7 +146,10 @@ final class ModuleTestSelection
      *     include_consumers: bool,
      *     paths: list<array{path: string, reasons: list<string>}>,
      *     consumers: list<array{name: string, reason: string}>,
-     *     limitations: list<string>
+     *     limitations: list<string>,
+     *     status: 'ready'|'no-tests',
+     *     empty_reason: null|string,
+     *     p5_gap: null|string
      * }
      */
     public function select(string $moduleName, bool $includeConsumers): array
@@ -89,11 +158,13 @@ final class ModuleTestSelection
             throw new RuntimeException("Unknown MODULE={$moduleName}; choose one of: ".implode(', ', $this->registry->moduleNames()));
         }
 
+        $this->assertOwnershipCurrent();
+
         /** @var array<string, list<string>> $candidates */
         $candidates = [];
         $consumers = [];
         $this->addModuleCandidates($candidates, $moduleName, "module owner: {$moduleName}");
-        $this->addDeclaredPaths($candidates, self::OwnedPaths[$moduleName] ?? []);
+        $this->addDeclaredPaths($candidates, $this->ownedPaths[$moduleName] ?? []);
 
         if ($includeConsumers) {
             foreach ($this->registry->modules() as $module) {
@@ -105,19 +176,22 @@ final class ModuleTestSelection
                 $reason = "registry reverse depends_on: {$consumer} -> {$moduleName}";
                 $consumers[] = ['name' => $consumer, 'reason' => $reason];
                 $this->addModuleCandidates($candidates, $consumer, $reason);
-                $this->addDeclaredPaths($candidates, self::OwnedPaths[$consumer] ?? []);
+                $this->addDeclaredPaths($candidates, $this->ownedPaths[$consumer] ?? []);
             }
 
-            foreach (self::ExplicitConsumerPaths[$moduleName] ?? [] as $path => $reason) {
+            foreach ($this->explicitConsumerPaths[$moduleName] ?? [] as $path => $reason) {
                 $candidates[$path][] = $reason;
+            }
+
+            foreach ($this->explicitConsumers[$moduleName] ?? [] as $consumer => $reason) {
+                if (! in_array($consumer, array_column($consumers, 'name'), true)) {
+                    $consumers[] = ['name' => $consumer, 'reason' => $reason];
+                }
             }
         }
 
         $paths = $this->expandAndValidate($candidates);
-
-        if ($paths === []) {
-            throw new RuntimeException("MODULE={$moduleName} selected no registered *Test.php files.");
-        }
+        $empty = $paths === [];
 
         return [
             'module' => $moduleName,
@@ -127,7 +201,105 @@ final class ModuleTestSelection
             'limitations' => $includeConsumers
                 ? ['Selection covers registry reverse depends_on plus explicit event/contract consumers; unknown dynamic relationships require `make test`.']
                 : ['Direct selection does not claim consumer completeness; use INCLUDE_CONSUMERS=1 or `make test` for wider impact.'],
+            'status' => $empty ? 'no-tests' : 'ready',
+            'empty_reason' => $empty ? 'No registered *Test.php files are attributed to the module.' : null,
+            'p5_gap' => $empty ? "P5 must add business evidence for {$moduleName}." : null,
         ];
+    }
+
+    /** @return list<string> */
+    public function ownershipIssues(): array
+    {
+        $issues = [];
+        /** @var array<string, string> $attributed */
+        $attributed = [];
+
+        foreach ($this->ownedPaths as $moduleName => $paths) {
+            if (! $this->registry->hasModule($moduleName)) {
+                $issues[] = "Ownership declares unknown module {$moduleName}.";
+            }
+
+            foreach ($paths as $path => $reason) {
+                $this->attributeDeclaredPath($attributed, $issues, $path, "owner {$moduleName}: {$reason}");
+            }
+        }
+
+        foreach ($this->globalPaths as $path => $reason) {
+            $this->attributeDeclaredPath($attributed, $issues, $path, "global gate: {$reason}");
+        }
+
+        foreach ($this->explicitConsumerPaths as $provider => $paths) {
+            if (! $this->registry->hasModule($provider)) {
+                $issues[] = "Consumer map declares unknown provider {$provider}.";
+            }
+
+            foreach (array_keys($paths) as $path) {
+                $absolute = $this->absolutePath($path);
+
+                if (! is_file($absolute) || ! str_ends_with($absolute, 'Test.php')) {
+                    $issues[] = "Stale consumer path: {$provider} -> {$path}.";
+
+                    continue;
+                }
+
+                if (! $this->isRegistered($absolute)) {
+                    $issues[] = "Consumer path is outside phpunit.xml suites: {$provider} -> {$path}.";
+                }
+            }
+        }
+
+        foreach ($this->explicitConsumers as $provider => $consumers) {
+            if (! $this->registry->hasModule($provider)) {
+                $issues[] = "Consumer relationship declares unknown provider {$provider}.";
+            }
+
+            foreach (array_keys($consumers) as $consumer) {
+                if (! $this->registry->hasModule($consumer)) {
+                    $issues[] = "Consumer relationship declares unknown consumer {$consumer}.";
+                }
+            }
+        }
+
+        foreach ($this->registeredTestFiles() as $path) {
+            if ($this->conventionalOwner($path) !== null || isset($attributed[$path])) {
+                continue;
+            }
+
+            $issues[] = "Cross-cutting test has no owner or global gate: {$path}.";
+        }
+
+        foreach (glob($this->projectRoot.'/Modules/*/tests') ?: [] as $directory) {
+            $files = $this->testFiles($directory);
+            if ($files === []) {
+                continue;
+            }
+
+            $moduleName = basename(dirname($directory));
+            if (! $this->registry->hasModule($moduleName)) {
+                $issues[] = "Unregistered non-empty module test directory: Modules/{$moduleName}/tests.";
+
+                continue;
+            }
+
+            foreach ($files as $file) {
+                if (! $this->isRegistered($file)) {
+                    $issues[] = 'Module test file is outside phpunit.xml suites: '.$this->relativePath($file).'.';
+                }
+            }
+        }
+
+        sort($issues);
+
+        return array_values(array_unique($issues));
+    }
+
+    public function assertOwnershipCurrent(): void
+    {
+        $issues = $this->ownershipIssues();
+
+        if ($issues !== []) {
+            throw new RuntimeException('Module test ownership is stale: '.implode(' ', $issues));
+        }
     }
 
     /** @param list<array{path: string, reasons: list<string>}> $paths */
@@ -326,6 +498,81 @@ final class ModuleTestSelection
         foreach ($declaredPaths as $path => $reason) {
             $candidates[$path][] = $reason;
         }
+    }
+
+    /**
+     * @param  array<string, string>  $attributed
+     * @param  list<string>  $issues
+     */
+    private function attributeDeclaredPath(array &$attributed, array &$issues, string $path, string $owner): void
+    {
+        $absolute = $this->absolutePath($path);
+
+        if (! file_exists($absolute)) {
+            $issues[] = "Stale ownership path: {$path}.";
+
+            return;
+        }
+
+        $files = is_file($absolute) ? [$absolute] : $this->testFiles($absolute);
+        if ($files === []) {
+            $issues[] = "Ownership path contains no *Test.php files: {$path}.";
+
+            return;
+        }
+
+        foreach ($files as $file) {
+            $relative = $this->relativePath($file);
+            if (! $this->isRegistered($file)) {
+                $issues[] = "Ownership path is outside phpunit.xml suites: {$relative}.";
+
+                continue;
+            }
+
+            if (isset($attributed[$relative])) {
+                $issues[] = "Test ownership is duplicated: {$relative} ({$attributed[$relative]}; {$owner}).";
+
+                continue;
+            }
+
+            $attributed[$relative] = $owner;
+        }
+    }
+
+    /** @return list<string> */
+    private function registeredTestFiles(): array
+    {
+        $files = [];
+
+        foreach ($this->registeredPaths as $registered) {
+            $absolute = $this->absolutePath($registered);
+            if (! file_exists($absolute)) {
+                continue;
+            }
+
+            foreach (is_file($absolute) ? [$absolute] : $this->testFiles($absolute) as $file) {
+                $files[] = $this->relativePath($file);
+            }
+        }
+
+        sort($files);
+
+        return array_values(array_unique($files));
+    }
+
+    private function conventionalOwner(string $path): ?string
+    {
+        if (preg_match('#^tests/(?:Feature|Unit|Integration)/([^/]+)/#', $path, $match) === 1
+            && $this->registry->hasModule($match[1])) {
+            return $match[1];
+        }
+
+        if (preg_match('#^Modules/([^/]+)/tests/#', $path, $match) === 1
+            && $this->registry->hasModule($match[1])) {
+            return $match[1];
+        }
+
+        return null;
     }
 
     /** @param array<string, list<string>> $candidates

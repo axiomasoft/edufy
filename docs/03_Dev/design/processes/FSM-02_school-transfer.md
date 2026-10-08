@@ -52,7 +52,7 @@ end/start enrollment с transfer-кодами, переходное двойно
 |:--|:--|:--|
 | Родитель | подтверждённый `idt_parent_links` к ученику | инициирует (`transfer.initiate`) и отзывает (`transfer.cancel`) |
 | Админ/секретарь школы-донора | `idt_school_staff` донора | `initiate` (по обращению семьи), `donor_release`, `donor_release_outbound`, `cancel` |
-| Директор школы-донора | `idt_school_staff` донора (руководитель) | внутришкольное утверждение выбытия — платформа фиксирует `exit_order_ref`; отдельного ребра нет (цепочка CCSD-класса живёт внутри школы) |
+| Директор школы-донора | `idt_school_staff` донора (руководитель) | внутришкольное утверждение выбытия — платформа фиксирует `exit_order_id` на акт `idt_enrollment_orders`; отдельного ребра нет (цепочка CCSD-класса живёт внутри школы) |
 | Админ/секретарь школы-приёмника | `idt_school_staff` приёмника | `initiate`, `accept`, `reject`, `complete`, `cancel` |
 | Платформенный админ | платформенная роль | fallback `donor_release` при простое донора (edge-case 6) |
 
@@ -94,11 +94,11 @@ stateDiagram-v2
 | `transfer.initiate` | `[*]` → `draft` | у ученика есть активный эпизод `idt_school_enrollments` в `from_school` (если донор на платформе); `from_school_id` и `to_school_id` не совпадают; нет другой нетерминальной transfer-строки того же ученика с той же парой школ | родитель; админ донора или приёмника (по обращению семьи) | создать `idt_student_transfers(status=draft, initiated_by, reason?, requested_at)`; `from_enrollment_id` = активный эпизод донора |
 | `transfer.submit` | `draft` → `pending_donor` | `from_school_id` NOT NULL (донор на платформе) | инициатор заявки; админ вовлечённой школы | `ntf_` `category=enrollment` админам донора |
 | `transfer.submit_external_donor` | `draft` → `pending_recipient` | `from_school_id` IS NULL И `to_school_id` NOT NULL (донор вне платформы — его подтверждение не собирается) | инициатор; админ приёмника | `ntf_` `category=enrollment` админам приёмника |
-| `transfer.donor_release` | `pending_donor` → `pending_recipient` | `to_school_id` NOT NULL; `from_enrollment_id` указывает на строку `is_active=true` | админ/секретарь донора; fallback — платформенный админ (edge-case 6) | зафиксировать согласованную дату выбытия и `exit_order_ref` (в payload/строке заявки — носитель поля см. §7 №1); `ntf_` `category=enrollment` приёмнику и инициатору |
+| `transfer.donor_release` | `pending_donor` → `pending_recipient` | `to_school_id` NOT NULL; `from_enrollment_id` указывает на строку `is_active=true` | админ/секретарь донора; fallback — платформенный админ (edge-case 6) | зафиксировать согласованную дату выбытия и `exit_order_id` (ссылка на `idt_enrollment_orders`, D-12); `ntf_` `category=enrollment` приёмнику и инициатору |
 | `transfer.donor_release_outbound` | `pending_donor` → `approved` | `to_school_id` IS NULL (приёмник вне платформы — принимать некому) | админ/секретарь донора | как у `donor_release`, без уведомления приёмника |
 | `transfer.accept` | `pending_recipient` → `approved` | у ученика НЕТ активного эпизода в `to_school` (инв. 92; параллельные школы не в счёт — скоуп пары) | админ/секретарь приёмника (решение о местах — его компетенция, не Guard) | открыть приёмную строку `idt_school_enrollments(status=active, entry_basis=transfer_in, enrolled_at=согласованная дата)`; записать `to_enrollment_id`; начинается легальное двойное членство донор+приёмник (инв. 75, TR-паттерн сц.10); `ntf_` `category=enrollment` сторонам |
 | `transfer.reject` | `pending_recipient` → `cancelled` | — | админ/секретарь приёмника | причина — в audit_log/строке (носитель — §7 №2); `ntf_` `category=enrollment` инициатору; новая попытка = новая заявка (`transfer.initiate`) |
-| `transfer.complete` | `approved` → `completed` | если донор на платформе: `from_enrollment_id` задан и строка ещё `is_active=true`; если приёмник на платформе: `to_enrollment_id` задан и строка активна (инв. 95: completed обязан ссылаться на закрытую донорскую и открытую приёмную — закрытие донора и есть Action этого ребра) | админ приёмника; для outbound-ветки — админ донора | close донорских членств: школьная строка (`status=left`, `exit_basis=transfer`, `exit_order_ref`, `left_at`), класс-строки (`left_reason=school_transfer`, инв. 9 канона), открытый эпизод отпуска `idt_enrollment_leaves` донорской строки, если есть (`ended_at` — перевод из `academic_leave`, edge-case 8; требование `FSM-08` §7 №1), ШКОЛЬНЫЕ секции донора `org_club_members` — close шагом процесса, внешкольные не трогаются (DP-11 сц.8, инв. 85); пост-шаги матрицы судеб DP-12 §2.3 (digest-строка контекста B — сервисный триггер; soc-членства донора close); всё остальное матрицы — бездействие по правилу (инв. 94); `completed_at`; `ntf_` `category=enrollment` сторонам |
+| `transfer.complete` | `approved` → `completed` | если донор на платформе: `from_enrollment_id` задан и строка ещё `is_active=true`; если приёмник на платформе: `to_enrollment_id` задан и строка активна (инв. 95: completed обязан ссылаться на закрытую донорскую и открытую приёмную — закрытие донора и есть Action этого ребра) | админ приёмника; для outbound-ветки — админ донора | close донорских членств: школьная строка (`status=left`, `exit_basis=transfer`, `exit_order_id`, `left_at`), класс-строки (`left_reason=school_transfer`, инв. 9 канона), открытый эпизод отпуска `idt_enrollment_leaves` донорской строки, если есть (`ended_at` — перевод из `academic_leave`, edge-case 8; требование `FSM-08` §7 №1), ШКОЛЬНЫЕ секции донора `org_club_members` — close шагом процесса, внешкольные не трогаются (DP-11 сц.8, инв. 85); пост-шаги матрицы судеб DP-12 §2.3 (digest-строка контекста B — сервисный триггер; soc-членства донора close); всё остальное матрицы — бездействие по правилу (инв. 94); `completed_at`; `ntf_` `category=enrollment` сторонам |
 | `transfer.cancel` | `draft \| pending_donor \| pending_recipient \| approved` → `cancelled` | — | инициатор (родитель); админ вовлечённой школы | если приёмная строка уже открыта (отмена из `approved`) — close её шагом отмены (`exit_basis=other`, edge-case 7); `ntf_` `category=enrollment` сторонам |
 
 ## 5. Edge-cases
@@ -159,7 +159,7 @@ stateDiagram-v2
 | Элемент | Носитель | Источник канона |
 |:--|:--|:--|
 | Состояние процесса | `idt_student_transfers.status` + `initiated_by`, `reason`, `requested_at`, `completed_at`, `from/to_school_id`, `from/to_enrollment_id` | delta-schema §1.1 №12 (DP-12 D-2) |
-| Донорское членство | `idt_school_enrollments`: close (`status=left`, `exit_basis=transfer`, `exit_order_ref`, `left_at`) | delta-schema §1.1 №11 |
+| Донорское членство | `idt_school_enrollments`: close (`status=left`, `exit_basis=transfer`, `exit_order_id`, `left_at`) | DP-12 D-12 (замена прежнего `exit_order_ref`) |
 | Приёмное членство | `idt_school_enrollments`: open (`entry_basis=transfer_in`, `enrolled_at`) | delta-schema §1.1 №11 |
 | Класс-строки донора | `idt_student_enrollments.left_reason=school_transfer` | delta-schema §1.2 №22 (DP-12 D-4) |
 | Секции донора | `org_club_members` close (школьные), внешкольные не трогаются | delta-schema §1.1 №7; DP-11 сц.8 |
@@ -182,7 +182,7 @@ completed, cancelled` **подтверждён без изменений — 6 �
 
 | # | Кандидат | Зачем | Тип |
 |:-:|:--|:--|:--|
-| 1 | `idt_student_transfers.+agreed_exit_date date?` и `+exit_order_ref str(100)?` | `donor_release` фиксирует согласованную дату выбытия и реквизит приказа ДО того, как донорская строка закрыта (`complete`); сейчас носитель этих фактов на фазе `pending_recipient`/`approved` — только audit_log | additive nullable колонки |
+| 1 | `idt_student_transfers.+agreed_exit_date date?` и `+exit_order_id → idt_enrollment_orders` (D-12 заменила прежний `exit_order_ref`) | `donor_release` фиксирует согласованную дату выбытия и ссылку на акт ДО того, как донорская строка закрыта (`complete`); носитель согласуется с DP-12 D-12 | additive date + FK по действующей D-12 |
 | 2 | `idt_student_transfers.+resolution_note str(200)?` | причина отказа приёмника / отмены — родителю в уведомление и в разбор; `reason` занят обоснованием самой заявки | additive nullable колонка |
 
 ## 8. AC (Given / When / Then)

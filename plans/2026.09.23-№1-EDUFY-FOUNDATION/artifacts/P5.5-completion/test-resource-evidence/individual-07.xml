@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\Social\PostMetaGatesTest" file="tests/Feature/Social/PostMetaGatesTest.php" tests="1" assertions="1" errors="0" failures="0" skipped="0" time="10.999798">
+    <testcase name="`Social post meta gates` → it allows minor group membership with current social_participation consent" file="tests/Feature/Social/PostMetaGatesTest.php::`Social post meta gates` → it allows minor group membership with current social_participation consent" class="Tests\Feature\Social\PostMetaGatesTest" classname="Tests.Feature.Social.PostMetaGatesTest" assertions="1" time="10.999798"/>
+  </testsuite>
+</testsuites>

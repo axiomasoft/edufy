@@ -1,0 +1,295 @@
+[
+  {
+    "foundation_item": "P0.1",
+    "historical_status": "done",
+    "target_slices": [
+      "A1",
+      "A4"
+    ],
+    "action": "Повторить discovery в новых module/service compositions; сведения о версиях переиспользовать."
+  },
+  {
+    "foundation_item": "P0.2",
+    "historical_status": "done",
+    "target_slices": [
+      "A1",
+      "D2"
+    ],
+    "action": "Повторить baseline на выбранном dataset и ресурсах; старые timings не доказательство новой архитектуры."
+  },
+  {
+    "foundation_item": "P0.3",
+    "historical_status": "done",
+    "target_slices": [
+      "A1"
+    ],
+    "action": "Перераспределить риски по новому ledger."
+  },
+  {
+    "foundation_item": "P1.1",
+    "historical_status": "done",
+    "target_slices": [
+      "A1",
+      "B2",
+      "C1"
+    ],
+    "action": "Сохранить бизнес-термины/полномочия; отделить identity от domain membership."
+  },
+  {
+    "foundation_item": "P1.2",
+    "historical_status": "done",
+    "target_slices": [
+      "C1"
+    ],
+    "action": "Переиспользовать сценарий перевода; учебную атомарность проверить в school."
+  },
+  {
+    "foundation_item": "P1.3",
+    "historical_status": "done",
+    "target_slices": [
+      "A4",
+      "A5"
+    ],
+    "action": "Переатрибутировать кейсы и добавить уровни component/contract/integration."
+  },
+  {
+    "foundation_item": "P2.1",
+    "historical_status": "done",
+    "target_slices": [
+      "A4"
+    ],
+    "action": "Переиспользовать resource guard; добавить scopes runtime/worker/cache/SQL contracts."
+  },
+  {
+    "foundation_item": "P2.2",
+    "historical_status": "done",
+    "target_slices": [
+      "A3",
+      "D4"
+    ],
+    "action": "Повторить чистую установку по owner schemas; прежний bootstrap заменяется."
+  },
+  {
+    "foundation_item": "P2.3",
+    "historical_status": "done",
+    "target_slices": [
+      "A4"
+    ],
+    "action": "Переиспользовать маленькие builders; исключить скрытые foreign migrations."
+  },
+  {
+    "foundation_item": "P2.4",
+    "historical_status": "done",
+    "target_slices": [
+      "D3"
+    ],
+    "action": "Расширить готовый immutable build, не создавать заново."
+  },
+  {
+    "foundation_item": "P3.1",
+    "historical_status": "done",
+    "target_slices": [
+      "C1"
+    ],
+    "action": "Переиспользовать business cases, выполнить под новой school-role."
+  },
+  {
+    "foundation_item": "P3.2",
+    "historical_status": "done",
+    "target_slices": [
+      "B1",
+      "D2"
+    ],
+    "action": "Переиспользовать race fixtures; проверить новый per-consumer protocol."
+  },
+  {
+    "foundation_item": "P3.3",
+    "historical_status": "done",
+    "target_slices": [
+      "A4",
+      "D1"
+    ],
+    "action": "Runner расширяется до реальной изоляции; фильтр suites недостаточен."
+  },
+  {
+    "foundation_item": "P4.1",
+    "historical_status": "done",
+    "target_slices": [
+      "A1",
+      "A5"
+    ],
+    "action": "Manifest/grants/runtime checks дополняют существующие arch guards."
+  },
+  {
+    "foundation_item": "P4.2",
+    "historical_status": "done",
+    "target_slices": [
+      "A5",
+      "C1"
+    ],
+    "action": "Переиспользовать provider/consumer метод и transfer semantics."
+  },
+  {
+    "foundation_item": "P4.3",
+    "historical_status": "done",
+    "target_slices": [
+      "A1",
+      "D4"
+    ],
+    "action": "21 паспорт сохраняется; dependencies и commands актуализировать."
+  },
+  {
+    "foundation_item": "P5.1",
+    "historical_status": "done",
+    "target_slices": [
+      "C1",
+      "B2"
+    ],
+    "action": "Организационные/контингентные правила сохранить, проверить Identity boundary."
+  },
+  {
+    "foundation_item": "P5.2",
+    "historical_status": "done",
+    "target_slices": [
+      "C1",
+      "C3"
+    ],
+    "action": "Учебные сценарии и клубные seams проверять у соответствующих owners."
+  },
+  {
+    "foundation_item": "P5.3",
+    "historical_status": "done",
+    "target_slices": [
+      "C5",
+      "B5"
+    ],
+    "action": "Повторить с отдельными community/moderation/notifications и реальными packages."
+  },
+  {
+    "foundation_item": "P5.4",
+    "historical_status": "done",
+    "target_slices": [
+      "C4"
+    ],
+    "action": "Сохранить денежные/публикационные правила; общие транзакции заменить explicit workflows."
+  },
+  {
+    "foundation_item": "P5.5",
+    "historical_status": "blocked",
+    "target_slices": [
+      "C5",
+      "B4",
+      "D2"
+    ],
+    "action": "SocKit blocker остаётся C5; агрегаты/lifecycle распределены C1/C2/B4. Старый attempt 3 не продолжать под прежним scope."
+  },
+  {
+    "foundation_item": "P5.6",
+    "historical_status": "done",
+    "target_slices": [
+      "C2",
+      "B2",
+      "B3"
+    ],
+    "action": "Vetting/incomplete/expiry сохранить; Identity/Files/Moderation границы проверить заново."
+  },
+  {
+    "foundation_item": "P5.7",
+    "historical_status": "done",
+    "target_slices": [
+      "C1",
+      "C4"
+    ],
+    "action": "Сохранить consent/pending snapshot; версии и owner checks через новые APIs."
+  },
+  {
+    "foundation_item": "P5.8",
+    "historical_status": "done",
+    "target_slices": [
+      "C1",
+      "B3"
+    ],
+    "action": "Архивные доказательства сохраняются; Files capabilities проверить."
+  },
+  {
+    "foundation_item": "P5.9",
+    "historical_status": "done",
+    "target_slices": [
+      "B2",
+      "D2"
+    ],
+    "action": "Canonical merge business invariant сохранить через K1 и race tests."
+  },
+  {
+    "foundation_item": "P5.10",
+    "historical_status": "done",
+    "target_slices": [
+      "C4",
+      "D2"
+    ],
+    "action": "Payout once сохранить внутри commerce; повторить concurrency/replay."
+  },
+  {
+    "foundation_item": "P6.1",
+    "historical_status": "todo",
+    "target_slices": [
+      "B1",
+      "D2"
+    ],
+    "action": "Невыполненное требование перенесено в per-consumer crash/fence proof."
+  },
+  {
+    "foundation_item": "P6.2",
+    "historical_status": "todo",
+    "target_slices": [
+      "C1",
+      "C4",
+      "D2"
+    ],
+    "action": "Невыполненное требование распределено по owners критичных эффектов."
+  },
+  {
+    "foundation_item": "P6.3",
+    "historical_status": "todo",
+    "target_slices": [
+      "B5",
+      "C4",
+      "D2"
+    ],
+    "action": "Невыполненное требование external intents/reconciliation."
+  },
+  {
+    "foundation_item": "P6.4",
+    "historical_status": "todo",
+    "target_slices": [
+      "B1",
+      "D3"
+    ],
+    "action": "Невыполненное требование replay/catalog/pending-version compatibility."
+  },
+  {
+    "foundation_item": "P7.1",
+    "historical_status": "todo",
+    "target_slices": [
+      "A5",
+      "D1"
+    ],
+    "action": "Невыполненное требование CI теперь включает все profiles/модульную изоляцию."
+  },
+  {
+    "foundation_item": "P7.2",
+    "historical_status": "todo",
+    "target_slices": [
+      "D3"
+    ],
+    "action": "Невыполненное требование production artifact по каждому runtime."
+  },
+  {
+    "foundation_item": "P7.3",
+    "historical_status": "todo",
+    "target_slices": [
+      "D4"
+    ],
+    "action": "Невыполненное требование install/restore/release rehearsal общей БД."
+  }
+]

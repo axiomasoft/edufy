@@ -10,9 +10,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Notifications\Application\RecipientSettings;
 use Notifications\Contracts\NotificationBus;
-use Notifications\Contracts\NotificationCategory;
 use Notifications\Contracts\PreferenceResolver;
 use Notifications\Domain\Models\Notification;
+use Notifications\Domain\Models\NotificationCategoryRecord;
 use Notifications\Domain\Models\NotificationDeliveryIntent;
 use Notifications\Infrastructure\Policy\ChannelAllowlist;
 use Platform\Contracts\LifecycleSchoolDirectory;
@@ -50,7 +50,7 @@ final readonly class DigestJob
         $after = null;
         do {
             $query = Notification::query()->whereNull('read_at')->where('delivered_in_digest', false)
-                ->where('category', '!=', NotificationCategory::Crisis->value)->where('created_at', '<=', $now);
+                ->whereNotIn('category', NotificationCategoryRecord::query()->where('is_crisis_floor', true)->select('key'))->where('created_at', '<=', $now);
             if ($after !== null) {
                 $query->where('notifiable_id', '>', $after);
             }
@@ -95,7 +95,7 @@ final readonly class DigestJob
             $cursor = null;
             do {
                 $query = Notification::query()->where('notifiable_type', 'Identity\\Domain\\Models\\User')->where('notifiable_id', $userId)
-                    ->whereNull('read_at')->where('delivered_in_digest', false)->where('category', '!=', NotificationCategory::Crisis->value)
+                    ->whereNull('read_at')->where('delivered_in_digest', false)->whereNotIn('category', NotificationCategoryRecord::query()->where('is_crisis_floor', true)->select('key'))
                     ->where('created_at', '<=', $window->endsAt)->orderBy('created_at')->orderBy('id');
                 $sources = $cursor === null
                     ? (clone $query)->limit(200)->get()

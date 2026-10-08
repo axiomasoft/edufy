@@ -23,7 +23,7 @@ afterEach(function (): void {
 });
 
 describe('BillingInvariants inv 48', function (): void {
-    it('detector contract: aggregate explain plan does not reference ai_tasks', function (): void {
+    it('detector contract: aggregate explain plan uses the canonical ai_tasks carrier', function (): void {
         $school = School::factory()->create();
         $account = gateSchoolAccount(school: $school, balance: '10.0000');
 
@@ -34,7 +34,8 @@ describe('BillingInvariants inv 48', function (): void {
             ),
         );
 
-        expect($plan)->not->toContain('ai_tasks');
+        assert(is_string($plan));
+        expect($plan)->toContain('ai_tasks');
     });
 
     it('serializes parallel reserves so balance 10 and estimate 8 allow only one slot', function (): void {
@@ -53,7 +54,7 @@ describe('BillingInvariants inv 48', function (): void {
             if ($decision->isReserved()) {
                 $created++;
                 DB::table('ai_task_slots')->insert([
-                    'task_id' => (string) Str::uuid7(),
+                    'task_id' => gatePersistTask(accountId: $account->id, schoolId: $school->id, estimate: '8.0000'),
                     'agent_code' => 'recommendations',
                     'subject_type' => 'lsn_lessons',
                     'subject_id' => (string) Str::uuid7(),

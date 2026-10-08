@@ -6,8 +6,12 @@ use Identity\Domain\Models\User;
 use Illuminate\Support\Str;
 use Messenger\Application\Gate\GateConnectionContext;
 use Messenger\Application\Gate\MessengerGate;
+use Messenger\Application\Gate\MessengerGateException;
 use Messenger\Application\Policies\ConnectionPolicyResolver;
+use Messenger\Contracts\ChannelKind;
 use Messenger\Contracts\GateDenyCode;
+use Messenger\Contracts\MessengerChannelRef;
+use Messenger\Contracts\MessengerPort;
 use Messenger\Domain\Models\MessagePolicy;
 use SchoolOrg\Contracts\ClassTeachingReader;
 use SchoolOrg\Domain\Models\School;
@@ -15,6 +19,34 @@ use SchoolOrg\Domain\Models\School;
 require_once __DIR__.'/support.php';
 
 describe('MessengerGate authorization', function (): void {
+    it('denies stranger-child mutations before any driver side effect', function (string $operation): void {
+        messengerSeedPolicies();
+        $fixture = messengerClassFixture(enrollStudent: true, teacherTeaches: false);
+        messengerMockStudentAge(isMinor: true);
+        $driver = Mockery::mock(MessengerPort::class);
+        $driver->shouldNotReceive('createChannel', 'direct', 'addMember');
+        app()->instance(MessengerPort::class, $driver);
+        app()->forgetInstance(MessengerGate::class);
+        messengerRunForSchool(schoolId: $fixture['school']->id, operation: function () use ($fixture, $operation): void {
+            $context = new GateConnectionContext(
+                actorUserId: $fixture['teacher']->id, actorRole: 'teacher',
+                targetUserId: $fixture['student']->id, targetRole: 'student',
+                schoolId: $fixture['school']->id, classId: $fixture['class']->id,
+            );
+            $gate = app(MessengerGate::class);
+            try {
+                match ($operation) {
+                    'createChannel' => $gate->createChannel(actorContext: $context, kind: ChannelKind::Direct, memberUserIds: [$fixture['teacher']->id, $fixture['student']->id]),
+                    'direct' => $gate->direct(context: $context, peerUserId: $fixture['student']->id, peerRole: 'student'),
+                    'addMember' => $gate->addMember(context: $context, channelRef: new MessengerChannelRef(ref: (string) Str::uuid7())),
+                };
+                test()->fail('Forbidden driver mutation was reached.');
+            } catch (MessengerGateException $exception) {
+                expect($exception->denyCode)->toBe(GateDenyCode::AdultStrangerChild);
+            }
+        });
+    })->with(['createChannel', 'direct', 'addMember']);
+
     it('denies at least twelve role pairs without a policy row using policy_missing', function (): void {
         messengerSeedPolicies();
 

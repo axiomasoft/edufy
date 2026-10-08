@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\Messenger\MessengerGateTest" file="tests/Feature/Messenger/MessengerGateTest.php" tests="3" assertions="12" errors="0" failures="0" skipped="0" time="10.470932">
+    <testsuite name="`MessengerGate authorization` → it denies stranger-child mutations before any driver side effect" tests="3" assertions="12" errors="0" failures="0" skipped="0" time="10.470932">
+      <testcase name="`MessengerGate authorization` → it denies stranger-child mutations before any driver side effect with data set &quot;('createChannel')&quot;" file="tests/Feature/Messenger/MessengerGateTest.php::`MessengerGate authorization` → it denies stranger-child mutations before any driver side effect with data set &quot;('createChannel')&quot;" class="Tests\Feature\Messenger\MessengerGateTest" classname="Tests.Feature.Messenger.MessengerGateTest" assertions="4" time="10.269516"/>
+      <testcase name="`MessengerGate authorization` → it denies stranger-child mutations before any driver side effect with data set &quot;('addMember')&quot;" file="tests/Feature/Messenger/MessengerGateTest.php::`MessengerGate authorization` → it denies stranger-child mutations before any driver side effect with data set &quot;('addMember')&quot;" class="Tests\Feature\Messenger\MessengerGateTest" classname="Tests.Feature.Messenger.MessengerGateTest" assertions="4" time="0.094450"/>
+      <testcase name="`MessengerGate authorization` → it denies stranger-child mutations before any driver side effect with data set &quot;('direct')&quot;" file="tests/Feature/Messenger/MessengerGateTest.php::`MessengerGate authorization` → it denies stranger-child mutations before any driver side effect with data set &quot;('direct')&quot;" class="Tests\Feature\Messenger\MessengerGateTest" classname="Tests.Feature.Messenger.MessengerGateTest" assertions="4" time="0.106966"/>
+    </testsuite>
+  </testsuite>
+</testsuites>

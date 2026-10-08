@@ -241,8 +241,8 @@ it('rejects a second entitlement for the same account feature code', function ()
     });
 });
 
-it('adds both deferred credit foreign keys on ai_tasks without cascading deletes into runs', function (): void {
-    expect(Schema::hasColumn('ai_tasks', 'credit_entry_id'))->toBeTrue();
+it('keeps only the account foreign key on ai_tasks and the canonical consume reference in the ledger', function (): void {
+    expect(Schema::hasColumn('ai_tasks', 'credit_entry_id'))->toBeFalse();
 
     $foreignKeys = collect(DB::select(<<<'SQL'
         SELECT conname, confdeltype::text AS delete_action
@@ -253,7 +253,7 @@ it('adds both deferred credit foreign keys on ai_tasks without cascading deletes
         SQL));
 
     expect($foreignKeys->pluck('conname')->all())
-        ->toContain('ai_tasks_credit_account_id_foreign', 'ai_tasks_credit_entry_id_foreign');
+        ->toBe(['ai_tasks_credit_account_id_foreign']);
     expect($foreignKeys->pluck('delete_action')->unique()->all())->toBe(['r']);
 });
 

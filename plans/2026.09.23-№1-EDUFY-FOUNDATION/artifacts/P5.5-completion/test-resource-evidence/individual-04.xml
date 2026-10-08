@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\Social\PostMetaGatesTest" file="tests/Feature/Social/PostMetaGatesTest.php" tests="1" assertions="4" errors="0" failures="0" skipped="0" time="10.818589">
+    <testcase name="`Social post meta gates` → it erases promotion staging content and prevents its later publication" file="tests/Feature/Social/PostMetaGatesTest.php::`Social post meta gates` → it erases promotion staging content and prevents its later publication" class="Tests\Feature\Social\PostMetaGatesTest" classname="Tests.Feature.Social.PostMetaGatesTest" assertions="4" time="10.818589"/>
+  </testsuite>
+</testsuites>

@@ -6,6 +6,7 @@ namespace AiCore\Domain\Models;
 
 use AiCore\Contracts\KnowledgeMapEntryData;
 use AiCore\Database\Factories\KnowledgeMapEntryFactory;
+use AiCore\Infrastructure\Lifecycle\GuardsPersonalArtifactWrites;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -14,6 +15,9 @@ use Illuminate\Database\Eloquent\Model;
 use Platform\Contracts\PersonalData;
 
 /**
+ * @property bool $excluded_from_aggregate
+ * @property CarbonImmutable|null $tombstoned_at
+ * @property string|null $source_school_id
  * @property string $id
  * @property string $student_id
  * @property string $discipline_id
@@ -32,6 +36,8 @@ use Platform\Contracts\PersonalData;
 #[Table(name: 'idt_knowledge_map')]
 final class KnowledgeMapEntry extends Model
 {
+    use GuardsPersonalArtifactWrites;
+
     /** @use HasFactory<KnowledgeMapEntryFactory> */
     use HasFactory, HasUuids;
 
@@ -40,6 +46,8 @@ final class KnowledgeMapEntry extends Model
     protected function casts(): array
     {
         return [
+            'excluded_from_aggregate' => 'boolean',
+            'tombstoned_at' => 'immutable_datetime',
             'mastery' => 'float',
             'error_patterns' => 'array',
             'last_practiced_at' => 'immutable_datetime',

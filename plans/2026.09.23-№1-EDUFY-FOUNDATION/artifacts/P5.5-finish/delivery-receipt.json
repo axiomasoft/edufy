@@ -1,0 +1,48 @@
+{
+  "adapter_attestation": null,
+  "commit_sha": "857e98cd87aeae9934c95fb06c704a38102b34db",
+  "continuity": {
+    "evidence": [
+      "lifecycle:scope-complete",
+      "checkpoint:P5.5 D9 technical repairs and full links-or-gap reconciliation completed; canonical journal conflict persisted in artifacts/P5.5-finish/journal-conflict.json"
+    ],
+    "outcome": "continue-root",
+    "reason": "authorized-scope-complete",
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "digests": {
+    "closure": null,
+    "handoff": "sha256:99e364f6aa5eccf224507cecb6f7b08d8b60b4b463a022eb6334e3c2d6e53e50",
+    "plan": "sha256:14bbf3a8413c330312e76136a676a2e2c166867f7620a15b0d40d1ec89b2c7c4",
+    "state": null
+  },
+  "journal": null,
+  "next_exact": "P5.5 — восстановить canonical terminal того же attempt 2/run после штатного исправления qualified duplicate-start в Task; сохранить RED whole-source verdict и явные gaps. P6 остаётся закрыт.",
+  "plan_id": "2026.09.23-№1-EDUFY-FOUNDATION",
+  "rationale": {
+    "open_risks": null,
+    "remaining": null
+  },
+  "recommendation": "**Next:** P5.5 — восстановить canonical terminal того же attempt 2/run после штатного исправления qualified duplicate-start в Task; сохранить RED whole-source verdict и явные gaps. P6 остаётся закрыт.\n\n| Поле | Значение |\n|:--|:--|\n| Context | continue-root |\n\n```session-continuity-decision/v1\n{\"schema_version\":\"session-continuity-decision/v1\",\"outcome\":\"continue-root\",\"reason\":\"authorized-scope-complete\",\"evidence\":[\"lifecycle:scope-complete\",\"checkpoint:P5.5 D9 technical repairs and full links-or-gap reconciliation completed; canonical journal conflict persisted in artifacts/P5.5-finish/journal-conflict.json\"],\"runnable\":true}\n```",
+  "route": {
+    "batch": null,
+    "command": null,
+    "context": "continue-root",
+    "continuity": {
+      "evidence": [
+        "lifecycle:scope-complete",
+        "checkpoint:P5.5 D9 technical repairs and full links-or-gap reconciliation completed; canonical journal conflict persisted in artifacts/P5.5-finish/journal-conflict.json"
+      ],
+      "outcome": "continue-root",
+      "reason": "authorized-scope-complete",
+      "runnable": true,
+      "schema_version": "session-continuity-decision/v1"
+    },
+    "model": null,
+    "thinking": null
+  },
+  "schema_version": "handoff-recommendation-receipt/v1",
+  "status": "handoff-persisted",
+  "subject": "P5.5"
+}

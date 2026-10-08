@@ -18,6 +18,10 @@ final readonly class ExplicitSchoolContextResolver implements SchoolContextResol
 
     public function availableSchools(string $userId): array
     {
+        if (User::query()->whereKey($userId)->whereNotNull('merged_into_id')->exists()) {
+            return [];
+        }
+
         return $this->memberships->schoolIds(userId: $userId);
     }
 

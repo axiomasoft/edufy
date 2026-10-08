@@ -1,0 +1,75 @@
+Retrieved through Perplexity MCP on 2026-10-08. Third-party synthesis, not repository evidence.
+
+Verdict: Yes—your stated controls can support separately deploying the Government app and core education app, but only within a maintained compatibility envelope. They do not provide independent schema evolution or database failure isolation. Read-only views need deliberate RLS identity handling, and an outbox guarantees atomic recording of delivery intent—not completion by every consumer. RabbitMQ is not required for the first extraction; a PostgreSQL durable delivery mechanism can suffice if you implement its recovery and per-consumer processing semantics. These are engineering conclusions from the primary sources below, not findings from inspecting your project.
+
+## 1. Shared database and independent deployments
+
+
+## Answer: independent application releases, not unrestricted independent changes
+
+Fact: AWS’s shared-database guidance explicitly requires backward-compatible database changes and says tables or columns can be dropped only when no longer referenced by current and previous versions of all services. It also explicitly identifies development-time and runtime coupling. Azure similarly identifies shared database schemas as a source of service coupling.
+Engineering conclusion: one writer per table, narrow grants, and expand-contract migrations make independent application deployment feasible when:
+- The deployed database contract works with both applications’ currently running versions.
+- Compatibility also covers old workers and application versions that remain eligible for rollback.
+- Contract-breaking schema changes wait until all affected readers have migrated.
+Single-writer ownership limits write conflicts; it does not eliminate dependencies from readers. The Government app’s SQL queries and views still depend on core-owned data shape and meaning. This is conditional deployment independence, rather than full data autonomy.
+
+## Residual coupling
+
+Recommendation: define “independent deployment” as “either app can release without releasing the other while preserving the shared contract.” Do not use it to mean “either app can change its exposed schema without coordination.” Expand first; migrate readers and writers; contract only after the compatibility and rollback window closes. That operational interpretation matches AWS’s explicit current-and-previous-version requirement.
+Laravel-specific fact: php artisan migrate --isolated acquires a cache-backed atomic lock, and Laravel requires all servers to communicate with the same central cache server. It is migration execution serialization—not a proof that two applications’ migrations are compatible. Recommendation: establish explicit migration ownership and coordination rather than assuming two independently configured --isolated commands solve this.
+Direct sources:
+- AWS: https://docs.aws.amazon.com/prescriptive-guidance/latest/modernization-data-persistence/shared-database.html
+- Azure: https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/microservices
+- PostgreSQL locks: https://www.postgresql.org/docs/current/explicit-locking.html
+- Laravel migrations: https://laravel.com/framework/docs/migrations
+
+## 2. Read-only PostgreSQL views under RLS
+
+
+## View owner versus security_invoker
+
+Fact: by default, underlying table privileges are checked using the view owner’s privileges. If those tables have RLS, the view owner’s policies apply. With security_invoker = true, PostgreSQL instead uses the invoking user’s underlying-table privileges and RLS policies. The invoker must have appropriate privileges on both the view and its base relations.
+The consequential trade-off is:
+Recommendation: choose explicitly between an invoker-RLS interface and an owner-mediated, view-only interface. Neither mode is universally safer; they enforce different privilege contracts. If a view’s own filtering is intended as a row-security boundary, PostgreSQL says to use security_barrier. That option does not replace the need to choose the correct RLS identity.
+
+## What FORCE ROW LEVEL SECURITY actually fixes
+
+Facts:
+- Table owners normally bypass RLS.
+- ALTER TABLE ... FORCE ROW LEVEL SECURITY subjects the table owner to RLS.
+- Superusers and roles with BYPASSRLS still bypass RLS.
+- With RLS enabled and no applicable policy, access is default-deny.
+Therefore, a default view owned by the underlying table owner can unexpectedly bypass tenant filtering unless the relevant protection is in place. FORCE addresses the table-owner bypass; it does not convert an owner-based view into an invoker view, and does not neutralize superuser/BYPASSRLS access.
+Recommendation: separate runtime reader/writer roles from object-owning migration roles, and test using the actual application role. Do not validate isolation using a privileged migration connection. Also audit functions called by views: their execution identity follows their own SECURITY INVOKER or SECURITY DEFINER declaration.
+A view is not inherently read-only: simple views can be automatically updatable. Restrict the reporting role’s grants accordingly rather than relying on the word “view” to prohibit writes.
+
+## Connection pools and SET LOCAL context
+
+Fact: SET LOCAL applies only until the current transaction ends, whether by commit or rollback. Outside a transaction block it warns and has no effect. Rolling back to a savepoint preceding the setting also cancels it. After transaction completion, any existing session-level setting becomes effective again.
+Recommendation: the isolation-sensitive unit must be:
+```
+BEGIN; SET LOCAL app.tenant_id = 'validated-tenant-id'; -- All queries depending on that context execute here. COMMIT;
+```
+The context setup and protected queries must use the same database transaction and backend connection. This applies to read-only requests too. In Laravel, use the same named connection for transaction setup, context assignment, and queries; do not assume context set on one connection reaches another. The requirement follows directly from PostgreSQL’s transaction-local semantics.
+Important limitations:
+- Do not set context once when a pooled connection or long-lived worker starts; set it for each transaction.
+- Avoid leaving a tenant-specific session-level SET behind: SET LOCAL temporarily overrides it, then restores it.
+- Make missing context fail closed.
+- A context value is an input to a policy, not proof of authorization. If the application role can supply arbitrary tenant context, RLS based solely on that value cannot independently prove the caller is entitled to that tenant.
+The last two items are security recommendations/inferences, not automatic PostgreSQL guarantees.
+- View semantics: https://www.postgresql.org/docs/current/sql-createview.html
+- RLS and bypass rules: https://www.postgresql.org/docs/current/ddl-rowsecurity.html
+- Transaction-local settings: https://www.postgresql.org/docs/current/sql-set.html
+
+## 3. Outbox guarant
+
+Sources:
+1. [aws.amazon](https://docs.aws.amazon.com/prescriptive-guidance/latest/modernization-data-persistence/shared-database.html)
+2. [postgresql](https://www.postgresql.org/docs/current/sql-createview.html)
+3. [postgresql](https://www.postgresql.org/docs/current/explicit-locking.html)
+4. [postgresql](https://www.postgresql.org/docs/current/ddl-rowsecurity.html)
+5. [laravel](https://laravel.com/framework/docs/migrations)
+6. [https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/microservices](https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/microservices)
+7. [postgresql](https://www.postgresql.org/docs/current/sql-set.html)
+

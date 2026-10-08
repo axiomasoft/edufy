@@ -28,6 +28,7 @@ it('NotificationRouting routes every currently emitted P2–P4 event through dat
         'journal.mark.published', 'journal.mark.corrected', 'journal.dispute.resolved',
         'journal.behavior.recorded', 'journal.absence.marked', 'journal.homework.issued',
         'journal.homework.returned',
+        'moderation.complaint.reported', 'moderation.sanction.issued', 'moderation.appeal.resolved',
     ] as $event) {
         expect(NotificationCategory::tryFrom($registry->routeFor(eventName: $event)['category']))->not->toBeNull();
     }

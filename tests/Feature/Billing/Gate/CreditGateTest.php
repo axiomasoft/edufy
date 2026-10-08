@@ -60,7 +60,7 @@ describe('BillingGate CreditGate', function (): void {
             if ($decision->isReserved()) {
                 $reserved++;
                 DB::table('ai_task_slots')->insert([
-                    'task_id' => (string) Str::uuid7(),
+                    'task_id' => gatePersistTask(accountId: $account->id, schoolId: $school->id, estimate: '1.0000'),
                     'agent_code' => 'recommendations',
                     'subject_type' => 'lsn_lessons',
                     'subject_id' => (string) Str::uuid7(),
@@ -95,7 +95,7 @@ describe('BillingGate CreditGate', function (): void {
             if ($decision->isReserved()) {
                 $created++;
                 DB::table('ai_task_slots')->insert([
-                    'task_id' => (string) Str::uuid7(),
+                    'task_id' => gatePersistTask(accountId: $account->id, schoolId: $school->id, estimate: '8.0000'),
                     'agent_code' => 'recommendations',
                     'subject_type' => 'lsn_lessons',
                     'subject_id' => (string) Str::uuid7(),
@@ -110,7 +110,7 @@ describe('BillingGate CreditGate', function (): void {
         expect($created)->toBe(1);
     });
 
-    it('excludes slots older than TTL from available while keeping the row and task status', function (): void {
+    it('excludes awaiting_confirmation tasks older than 24 hours while preserving task and slot', function (): void {
         $school = School::factory()->create();
         $account = gateSchoolAccount(school: $school, balance: '5.0000');
         gateSetReservationTtlMinutes(minutes: 60);
@@ -129,8 +129,8 @@ describe('BillingGate CreditGate', function (): void {
                     'estimate' => '5.0000',
                     'credits_cost' => '5.0000',
                     'credit_account_id' => $account->id,
-                    'created_at' => now()->subHours(2),
-                    'updated_at' => now()->subHours(2),
+                    'created_at' => now()->subHours(25),
+                    'updated_at' => now()->subHours(25),
                 ]);
             },
         );
@@ -142,7 +142,7 @@ describe('BillingGate CreditGate', function (): void {
             'subject_id' => (string) Str::uuid7(),
             'credit_account_id' => $account->id,
             'estimate' => '5.0000',
-            'started_at' => now()->subHours(2),
+            'started_at' => now()->subHours(25),
             'contour' => 'confirmable',
         ]);
 
@@ -261,7 +261,24 @@ describe('BillingGate CreditGate', function (): void {
         expect(app(EscalateExpiredReservations::class)->execute())->toBe(0);
     });
 
-    it('aggregate explain plan does not reference ai_tasks', function (): void {
+    it('reserves old queued and running tasks but excludes only expired confirmation and terminal tasks', function (): void {
+        $school = School::factory()->create();
+        $account = gateSchoolAccount(school: $school, balance: '20.0000');
+        app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school, $account): void {
+            foreach ([['queued', 30, '3.0000'], ['running', 30, '4.0000'], ['awaiting_confirmation', 25, '5.0000'], ['awaiting_confirmation', 2, '2.0000'], ['completed', 1, '7.0000']] as [$status, $hours, $estimate]) {
+                AiTask::factory()->create(['school_id' => $school->id, 'credit_account_id' => $account->id, 'agent_id' => DB::table('ai_agents')->value('id'), 'agent_code' => 'recommendations', 'status' => $status, 'estimate' => $estimate, 'credits_cost' => $estimate, 'created_at' => now()->subHours($hours)]);
+            }
+        });
+        expect(app(ComputeAvailableCredits::class)->execute($account))->toBe('11.0000');
+        app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function (): void {
+            expect(AiTask::query()->where('status', 'awaiting_confirmation')->count())->toBe(2);
+        });
+        $index = DB::selectOne("SELECT indexdef FROM pg_indexes WHERE indexname = 'ai_tasks_gate_idx'");
+        assert($index instanceof stdClass && is_string($index->indexdef));
+        expect($index->indexdef)->toContain('INCLUDE (estimate)')->toContain('awaiting_confirmation');
+    });
+
+    it('aggregate explain plan uses the canonical ai_tasks carrier', function (): void {
         $school = School::factory()->create();
         $account = gateSchoolAccount(school: $school, balance: '10.0000');
         gateSetReservationTtlMinutes(minutes: 60);
@@ -273,7 +290,7 @@ describe('BillingGate CreditGate', function (): void {
             ),
         );
 
-        expect($plan)->not->toContain('ai_tasks');
+        expect($plan)->toContain('ai_tasks');
     });
 
     it('binds a priced CreditGate implementation from Billing', function (): void {

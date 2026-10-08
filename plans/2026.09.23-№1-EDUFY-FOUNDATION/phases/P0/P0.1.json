@@ -1,0 +1,201 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P0.1",
+  "title": "Версии и discovery тестов",
+  "status": "done",
+  "summary": "Зафиксировать версии фактического test runtime и воспроизводимую карту «файл → suite → обнаруженный тест» для центральных и модульных каталогов.",
+  "why": "Найденные `*Test.php` не доказывают, что PHPUnit/Pest или CI их запускают; ошибочная карта сделает будущую команду модуля и каталог требований недостоверными.",
+  "scope": {
+    "include": [
+      "Сверить `composer.lock` с PHP/Pest/PHPUnit внутри app-контейнера; перечислить тестовые пути и suite из `phpunit.xml`, центральные и `Modules/*/tests`; выполнить list/discovery штатным runner после безопасного preflight; показать зарегистрированные, обнаруженные и пропущенные файлы по причинам. Выделить представительные Unit, Arch, Transfer и модульные тесты для P0.2."
+    ],
+    "exclude": [
+      "Исполнение бизнес-тестов, исправление runner, переписывание suite и оценка покрытия требований по числу файлов."
+    ]
+  },
+  "depends_on": [],
+  "decisions": [],
+  "skills": [],
+  "reads": [
+    {
+      "path": "@plan/knowledge/foundation.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/knowledge/research.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/knowledge/implementation-map.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "scripts/test-artisan.php",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": ".github/workflows/tests.yml",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    }
+  ],
+  "task_files": [
+    {
+      "path": "@plan/knowledge/findings-P0-test-discovery.json",
+      "change": "any"
+    }
+  ],
+  "rules": [
+    "Записать HEAD, состояние рабочих файлов, lock-версии и фактические `php -v`/`composer show` в app-контейнере без секретов. Статический перечень получить по `rg --files tests Modules | rg 'Test\\.php$'`; отдельно построить перечень путей, объявленных в `phpunit.xml`, включая `Modules/Contingent/tests`, `Modules/Clubs/tests`, `Modules/Identity/tests`. Перед `make test ARGS=\"--list-tests\"` выполнить `make test-preflight` и проверить `make test-artisan ARGS=\"migrate:status\"`: wrapper запрещает cached config и проверяет фактическое имя БД `_test`, testing environment/disk; убедиться, что `edufy_test` и тот же Compose project относятся к этому запуску. Если изоляция не доказана, runtime discovery пометить `не проверено` с точной причиной; не запускать тесты через обычный `make artisan`. Не печатать `.env` или пароли. Сопоставить список test IDs с файлами, не считать директории за test cases; `pest()->tia()` требует явной проверки, что list не скрывает тесты по локальному кешу."
+  ],
+  "guidance": "Таблица результата: путь, owning module/центральная область, suite, число статических файлов, число обнаруженных test IDs, способ получения, пропуски и причина. Для registered module без suite сохранить явный gap; не перемещать его тесты молча. Пример: `tests/Feature/Contingent/Transfer/TransferProcessTest.php` и `Modules/Identity/tests/Feature/Consents/AppendOnlyConsentServiceTest.php` должны обнаруживаться в Feature; совпадение namespace не является способом discovery. Список выбранных P0.2 проб содержит `tests/Unit/Journal/Calculation/TermMarkCalculatorTest.php`, `tests/Arch/ModuleRegistryConsistencyTest.php`, Transfer test и один модульный Identity test либо объяснённую замену.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "test -s plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P0-test-discovery.md",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "rg -q 'registered|discovered|не проверено' plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P0-test-discovery.md",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "git diff --check -- plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P0-test-discovery.md",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "procedure": "test -s plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P0-test-discovery.md",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V5",
+      "procedure": "rg -q 'registered|discovered|не проверено' plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P0-test-discovery.md",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V6",
+      "procedure": "git diff --check -- plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P0-test-discovery.md",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "`@plan/knowledge/findings-P0-test-discovery.json` с точной ревизией, конфигурацией, методикой/исходом discovery и кандидатами P0.2; незапущенные проверки и причины перечислены."
+  ],
+  "route": {
+    "class": "frontier",
+    "effort": "high"
+  },
+  "review": {
+    "mode": "self"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "none",
+    "status": "not_needed"
+  },
+  "result": {
+    "started_at": "2026-09-23T19:03:06Z",
+    "finished_at": "2026-09-23T20:07:02Z",
+    "executor": {
+      "provider": "legacy",
+      "model": "frontier/high",
+      "effort": "high"
+    },
+    "notes": "P0.1 GREEN: container/runtime versions and registered/discovered test map captured; one unregistered tests/Architecture gap routed to P3.\nwrite-site: pre_mutation: allow · pre_final: allow",
+    "deviations": [],
+    "pending": [],
+    "checks": [
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-09-23T19:16:31Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-09-23T19:16:31Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      },
+      {
+        "id": "V6",
+        "exit": 0,
+        "at": "2026-09-23T19:16:31Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      }
+    ]
+  },
+  "updated_at": "2026-09-23T20:07:02Z",
+  "sections": [
+    {
+      "id": "Intent",
+      "title": "Intent",
+      "text": "Зафиксировать версии фактического test runtime и воспроизводимую карту «файл → suite → обнаруженный тест» для центральных и модульных каталогов."
+    },
+    {
+      "id": "Why",
+      "title": "Why",
+      "text": "Найденные `*Test.php` не доказывают, что PHPUnit/Pest или CI их запускают; ошибочная карта сделает будущую команду модуля и каталог требований недостоверными."
+    },
+    {
+      "id": "Scope-Included",
+      "title": "Scope Included",
+      "text": "Сверить `composer.lock` с PHP/Pest/PHPUnit внутри app-контейнера; перечислить тестовые пути и suite из `phpunit.xml`, центральные и `Modules/*/tests`; выполнить list/discovery штатным runner после безопасного preflight; показать зарегистрированные, обнаруженные и пропущенные файлы по причинам. Выделить представительные Unit, Arch, Transfer и модульные тесты для P0.2."
+    },
+    {
+      "id": "Scope-Excluded",
+      "title": "Scope Excluded",
+      "text": "Исполнение бизнес-тестов, исправление runner, переписывание suite и оценка покрытия требований по числу файлов."
+    },
+    {
+      "id": "Inputs",
+      "title": "Inputs",
+      "text": "`@plan/knowledge/foundation.json` §2/§7 · `@plan/knowledge/research.json` §«Проверка аудитов» · `@plan/knowledge/implementation-map.json` §1–§2."
+    },
+    {
+      "id": "Files",
+      "title": "Files",
+      "text": "`@plan/knowledge/findings-P0-test-discovery.json`."
+    },
+    {
+      "id": "Required-Reads",
+      "title": "Required Reads",
+      "text": "1) `@plan/knowledge/implementation-map.json` §1–§2; 2) `phpunit.xml`; 3) `tests/Pest.php`; 4) `tests/bootstrap.php`; 5) `tests/TestCase.php`; 6) `scripts/test-artisan.php`; 7) `docker/Makefile`; 8) `.github/workflows/tests.yml`."
+    },
+    {
+      "id": "Implementation-Rules",
+      "title": "Implementation Rules",
+      "text": "Записать HEAD, состояние рабочих файлов, lock-версии и фактические `php -v`/`composer show` в app-контейнере без секретов. Статический перечень получить по `rg --files tests Modules | rg 'Test\\.php$'`; отдельно построить перечень путей, объявленных в `phpunit.xml`, включая `Modules/Contingent/tests`, `Modules/Clubs/tests`, `Modules/Identity/tests`. Перед `make test ARGS=\"--list-tests\"` выполнить `make test-preflight` и проверить `make test-artisan ARGS=\"migrate:status\"`: wrapper запрещает cached config и проверяет фактическое имя БД `_test`, testing environment/disk; убедиться, что `edufy_test` и тот же Compose project относятся к этому запуску. Если изоляция не доказана, runtime discovery пометить `не проверено` с точной причиной; не запускать тесты через обычный `make artisan`. Не печатать `.env` или пароли. Сопоставить список test IDs с файлами, не считать директории за test cases; `pest()->tia()` требует явной проверки, что list не скрывает тесты по локальному кешу."
+    },
+    {
+      "id": "Code-Guidance",
+      "title": "Code Guidance",
+      "text": "Таблица результата: путь, owning module/центральная область, suite, число статических файлов, число обнаруженных test IDs, способ получения, пропуски и причина. Для registered module без suite сохранить явный gap; не перемещать его тесты молча. Пример: `tests/Feature/Contingent/Transfer/TransferProcessTest.php` и `Modules/Identity/tests/Feature/Consents/AppendOnlyConsentServiceTest.php` должны обнаруживаться в Feature; совпадение namespace не является способом discovery. Список выбранных P0.2 проб содержит `tests/Unit/Journal/Calculation/TermMarkCalculatorTest.php`, `tests/Arch/ModuleRegistryConsistencyTest.php`, Transfer test и один модульный Identity test либо объяснённую замену."
+    },
+    {
+      "id": "Validation",
+      "title": "Validation",
+      "text": "`test -s @plan/knowledge/findings-P0-test-discovery.json` — exit 0; `rg -q 'registered|discovered|не проверено' @plan/knowledge/findings-P0-test-discovery.json` — exit 0; `git diff --check -- @plan/knowledge/findings-P0-test-discovery.json` — exit 0. Ручная приёмка сверяет минимум четыре пробных файла, все объявленные suite, команду discovery и её exit status; статический счёт не подменяет discovery."
+    },
+    {
+      "id": "Deliverables",
+      "title": "Deliverables",
+      "text": "`@plan/knowledge/findings-P0-test-discovery.json` с точной ревизией, конфигурацией, методикой/исходом discovery и кандидатами P0.2; незапущенные проверки и причины перечислены."
+    }
+  ]
+}

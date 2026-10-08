@@ -1,0 +1,23 @@
+{
+  "signal_class": "acceptance",
+  "scope_class": "item",
+  "action": "terminal-block",
+  "recovered": true,
+  "terminal": true,
+  "reason_code": "BLOCK_CONFIRMED",
+  "evidence_ids": [
+    "INV-29",
+    "INV-34",
+    "INV-35",
+    "INV-38"
+  ],
+  "reason": "Whole-source acceptance RED: concrete mandatory moderator-hide, production SocKit prescreen/report/cascade and host archive/history proof gates remain. Scoped repairs and checks are complete; passing fake/detector checks cannot certify these source obligations.",
+  "continuation": "Process exact source gates with owning integrations before P5.5 retry; P6 is not ready.",
+  "evidence_sha256": {
+    "assessment.md": "f59b3ad3f1ed6114f0790c382895764fd0a0d79ef7c311d54eef403a9bd3365e",
+    "validation.json": "a8597e0b855b9203d814aa9a1df65eccbd14444b17f64c17371b5f6d4f843f8a",
+    "semantic-review.json": "ed6b11b783a92d3d16b9e7645b2aae76581df328cf7be8cde36143570d0937fc",
+    "current-file-hashes.json": "0882f088d3a5fad1dada09008f92ba09c2c6a7f4279530afe4947b76aec97f45",
+    "runtime-revision.json": "c6d92b10eba6a1e90186b8211817b27da306f198959ee0dd830de16a05e1efaa"
+  }
+}

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Moderation\Infrastructure\Lifecycle;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Moderation\Contracts\ActiveComplaintReader;
 use Moderation\Domain\Enums\ReportStatus;
 use Moderation\Domain\Enums\SanctionStatus;
@@ -43,7 +44,7 @@ final readonly class ModerationRetentionHoldReader implements ActiveComplaintRea
 
     private function hasActiveSanctionForRow(string $table, string $rowId): bool
     {
-        if (DB::table('mod_sanctions')
+        if (Str::isUuid($rowId) && DB::table('mod_sanctions')
             ->where('status', SanctionStatus::Active->value)
             ->where('scope_type', $table)
             ->where('scope_id', $rowId)
@@ -53,7 +54,7 @@ final readonly class ModerationRetentionHoldReader implements ActiveComplaintRea
 
         $reportIds = DB::table('mod_reports')
             ->where('reportable_type', $table)
-            ->where('reportable_id', $rowId)
+            ->where(Str::isUuid($rowId) ? 'reportable_id' : 'reportable_ref', $rowId)
             ->pluck('id');
 
         if ($reportIds->isEmpty()) {

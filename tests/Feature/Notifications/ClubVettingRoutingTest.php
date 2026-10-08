@@ -19,6 +19,7 @@ use LogicException;
 use Mockery;
 use Notifications\Application\Routing\EventRoutingRegistry;
 use Notifications\Application\Routing\ResolveRecipients;
+use Notifications\Contracts\CategoryKey;
 use Notifications\Contracts\NotificationBus;
 use Notifications\Contracts\NotificationCategory;
 use Notifications\Contracts\NotificationData;
@@ -62,7 +63,7 @@ final class ClubVettingRoutingTest extends TestCase
         app(TenantContext::class)->runForSchool(schoolId: $fixture['school'], operation: function () use ($fixture, $status, $kind, $includeReviewer): void {
             $event = $this->envelope($fixture, $status, $kind);
             $routing = app(EventRoutingRegistry::class)->routeFor(eventName: $event->name);
-            self::assertSame(['category' => 'moderation', 'audience' => 'club_vetting'], $routing);
+            self::assertSame(['category' => 'clubs', 'audience' => 'club_vetting'], $routing);
             $recipients = app(ResolveRecipients::class);
             $ids = $recipients->resolve(event: $event, route: $routing);
             self::assertEqualsCanonicalizing($includeReviewer ? [$fixture['candidate'], $fixture['reviewer']] : [$fixture['candidate']], $ids);
@@ -127,7 +128,7 @@ final class ClubVettingRoutingTest extends TestCase
         app(TenantContext::class)->runForSchool(schoolId: $fixture['school'], operation: function () use ($fixture, $status, $kind): void {
             $this->expectException(LogicException::class);
             $event = $this->envelope($fixture, $status, $kind);
-            app(ResolveRecipients::class)->resolve(event: $event, route: ['category' => 'moderation', 'audience' => 'club_vetting']);
+            app(ResolveRecipients::class)->resolve(event: $event, route: ['category' => 'clubs', 'audience' => 'club_vetting']);
         });
     }
 
@@ -151,8 +152,8 @@ final class ClubVettingRoutingTest extends TestCase
             $event = new EventEnvelopeData(eventId: $row->id, name: $row->name, schemaVersion: $row->schema_version, occurredAt: $row->occurred_at->toDateTimeImmutable(), schoolId: $row->school_id, actor: ['type' => $row->actor_type, 'id' => $row->actor_id], payload: $row->payload);
             $bus = Mockery::mock(NotificationBus::class);
             $bus->shouldNotReceive('deferParentNotification');
-            $bus->shouldReceive('notify')->twice()->andReturnUsing(function (string $recipientId, NotificationCategory $category, array $payload, ?string $schoolId) use ($event): NotificationData {
-                self::assertSame(NotificationCategory::Moderation, $category);
+            $bus->shouldReceive('notify')->twice()->andReturnUsing(function (string $recipientId, NotificationCategory|CategoryKey $category, array $payload, ?string $schoolId) use ($event): NotificationData {
+                self::assertSame('clubs', $category->value);
                 self::assertSame(['event_id' => $event->eventId, 'event_name' => $event->name], $payload);
                 self::assertSame($event->schoolId, $schoolId);
 

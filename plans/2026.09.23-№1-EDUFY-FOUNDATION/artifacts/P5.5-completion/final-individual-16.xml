@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\Invariants\Communications\Inv36PromotionStagingTest" file="tests/Feature/Invariants/Communications/Inv36_PromotionStagingTest.php" tests="1" assertions="4" errors="0" failures="0" skipped="0" time="10.193854">
+    <testcase name="`CommunicationsInvariants inv 36` → it does not create a public post before human confirmation" file="tests/Feature/Invariants/Communications/Inv36_PromotionStagingTest.php::`CommunicationsInvariants inv 36` → it does not create a public post before human confirmation" class="Tests\Feature\Invariants\Communications\Inv36PromotionStagingTest" classname="Tests.Feature.Invariants.Communications.Inv36PromotionStagingTest" assertions="4" time="10.193854"/>
+  </testsuite>
+</testsuites>

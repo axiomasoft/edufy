@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\Platform\Retention\RetentionTest" file="Retention (Tests\Feature\Platform\Retention\Retention)" tests="1" assertions="9" errors="0" failures="0" skipped="0" time="13.125647">
+    <testcase name="Outbox retention preserves unacknowledged dead letter payload until explicit acknowledgement" file="Retention (Tests\Feature\Platform\Retention\Retention)::Outbox retention preserves unacknowledged dead letter payload until explicit acknowledgement" class="Tests\Feature\Platform\Retention\RetentionTest" classname="Tests.Feature.Platform.Retention.RetentionTest" assertions="9" time="13.125647"/>
+  </testsuite>
+</testsuites>

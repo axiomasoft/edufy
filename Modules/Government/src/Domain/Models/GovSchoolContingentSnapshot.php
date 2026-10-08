@@ -25,6 +25,11 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $admissions_count
  * @property int $withdrawals_count
  * @property int $graduates_count
+ * @property int|null $gia_participants_count
+ * @property int|null $gia_passed_count
+ * @property int|null $certificates_issued_count
+ * @property int|null $certificates_with_honors_count
+ * @property array<string, array<string, int>>|null $staff_by_category
  * @property int|null $staff_total
  * @property array<string, mixed>|null $payload
  * @property string|null $payload_schema_version
@@ -45,6 +50,7 @@ final class GovSchoolContingentSnapshot extends Model
     {
         return [
             'students_by_grade' => 'array',
+            'staff_by_category' => 'array',
             'payload' => 'array',
             'payload_schema_version' => 'string',
             'is_backfill' => 'boolean',

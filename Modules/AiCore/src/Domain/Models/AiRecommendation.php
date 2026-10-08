@@ -6,6 +6,7 @@ namespace AiCore\Domain\Models;
 
 use AiCore\Database\Factories\AiRecommendationFactory;
 use AiCore\Domain\Enums\RecommendationStatus;
+use AiCore\Infrastructure\Lifecycle\GuardsPersonalArtifactWrites;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -15,6 +16,8 @@ use Platform\Contracts\PersonalData;
 use Platform\Domain\Models\BelongsToSchool;
 
 /**
+ * @property bool $excluded_from_aggregate
+ * @property CarbonImmutable|null $tombstoned_at
  * @property string $id
  * @property string $student_id
  * @property string|null $school_id
@@ -40,6 +43,8 @@ final class AiRecommendation extends Model
     /** @use HasFactory<AiRecommendationFactory> */
     use BelongsToSchool, HasFactory, HasUuids;
 
+    use GuardsPersonalArtifactWrites;
+
     protected $guarded = [];
 
     public function allowsPlatformSchoolRows(): bool
@@ -50,6 +55,8 @@ final class AiRecommendation extends Model
     protected function casts(): array
     {
         return [
+            'excluded_from_aggregate' => 'boolean',
+            'tombstoned_at' => 'immutable_datetime',
             'evidence' => 'array',
             'status' => RecommendationStatus::class,
             'is_premium' => 'boolean',

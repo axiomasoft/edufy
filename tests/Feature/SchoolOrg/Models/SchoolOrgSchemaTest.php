@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Platform\Contracts\TenantContext;
@@ -19,7 +20,31 @@ use SchoolOrg\Domain\Models\SchoolClass;
 use SchoolOrg\Domain\Models\SchoolNetwork;
 use SchoolOrg\Domain\Models\SchoolType;
 
-it('creates every SchoolOrg model through its factory in its school context', function (): void {
+it('rejects invalid moved study weekdays at the calendar write boundary', function (string $type, ?int $weekday): void {
+    $school = School::factory()->create();
+    $schoolId = schoolOrgModelKey($school);
+    app(TenantContext::class)->runForSchool(schoolId: $schoolId, operation: function () use ($schoolId, $type, $weekday): void {
+        $year = AcademicYear::factory()->create(['school_id' => $schoolId]);
+        try {
+            DB::transaction(fn () => CalendarDay::withoutEvents(fn () => CalendarDay::factory()->create([
+                'school_id' => $schoolId, 'academic_year_id' => schoolOrgModelKey($year),
+                'day_type' => $type, 'moved_from_weekday' => $weekday,
+            ])));
+            test()->fail('Invalid calendar weekday must be rejected before persistence.');
+        } catch (QueryException $exception) {
+            expect($exception->getCode())->toBe('23514')
+                ->and($exception->getMessage())->toContain('org_calendar_days_moved_weekday');
+        }
+        expect(CalendarDay::query()->where('academic_year_id', schoolOrgModelKey($year))->exists())->toBeFalse();
+    });
+})->with([
+    'missing moved weekday' => ['study_moved', null],
+    'weekday below range' => ['study_moved', 0],
+    'weekday above range' => ['study_moved', 8],
+    'weekday on a holiday' => ['holiday', 1],
+]);
+
+it('SC-ORG-001 creates every SchoolOrg model through its factory in its school context', function (): void {
     $type = SchoolType::factory()->create();
     $network = SchoolNetwork::factory()->create();
     $school = School::factory()->create(['type_id' => schoolOrgModelKey($type), 'network_id' => schoolOrgModelKey($network)]);
@@ -32,7 +57,9 @@ it('creates every SchoolOrg model through its factory in its school context', fu
         $room = Room::factory()->create(['school_id' => $schoolId, 'building_id' => schoolOrgModelKey($building)]);
         $class = SchoolClass::factory()->create(['school_id' => $schoolId, 'academic_year_id' => schoolOrgModelKey($year), 'room_id' => schoolOrgModelKey($room)]);
         $term = AcademicTerm::factory()->create(['school_id' => $schoolId, 'academic_year_id' => schoolOrgModelKey($year)]);
-        $calendarDay = CalendarDay::factory()->create(['school_id' => $schoolId, 'academic_year_id' => schoolOrgModelKey($year), 'class_id' => schoolOrgModelKey($class)]);
+        $calendarDay = CalendarDay::withoutEvents(
+            fn () => CalendarDay::factory()->create(['school_id' => $schoolId, 'academic_year_id' => schoolOrgModelKey($year), 'class_id' => schoolOrgModelKey($class)]),
+        );
 
         expect([$year, $building, $room, $class, $term, $calendarDay])->each->toHaveKey('id');
     });

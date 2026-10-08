@@ -11,6 +11,8 @@ use Government\Contracts\MinistrySeeLevel;
 use Government\Contracts\MinistryVisibilityTarget;
 use Government\Domain\Models\GovMinistrySchoolStatsDaily;
 use Identity\Domain\Models\User;
+use Platform\Contracts\AuditPort;
+use Platform\Contracts\AuditRecord;
 use Platform\Contracts\TenantContext;
 
 final readonly class MinistrySchoolDashboardReader
@@ -20,6 +22,7 @@ final readonly class MinistrySchoolDashboardReader
         private MinistryContextRunner $context,
         private PermissionResolverInterface $permissions,
         private TenantContext $tenant,
+        private AuditPort $audit,
     ) {}
 
     /**
@@ -54,23 +57,42 @@ final readonly class MinistrySchoolDashboardReader
                             return null;
                         }
 
-                        $stats = new GovMinistrySchoolStatsDaily;
-                        $row = GovMinistrySchoolStatsDaily::query()
-                            ->where(column: $stats->qualifyColumn('ministry_id'), operator: '=', value: $ministryId)
-                            ->where(column: $stats->qualifyColumn('school_id'), operator: '=', value: $schoolId)
-                            ->orderByDesc(column: 'date')
-                            ->first();
+                        /** @var array<string, mixed>|null $result */
+                        $result = $this->audit->sensitiveRead(
+                            record: new AuditRecord(
+                                action: 'gov.school_dashboard.read',
+                                actorId: $officialUserId,
+                                actorRole: $user->is_platform_admin ? 'platform_admin' : 'ministry_official',
+                                panel: 'gov',
+                                schoolId: $schoolId,
+                                accessKind: 'read',
+                                objectType: 'gov_ministry_school_stats_daily',
+                                objectId: $schoolId,
+                                scopeType: 'ministry',
+                                scopeId: $ministryId,
+                            ),
+                            read: function () use ($ministryId, $schoolId): ?array {
+                                $stats = new GovMinistrySchoolStatsDaily;
+                                $row = GovMinistrySchoolStatsDaily::query()
+                                    ->where(column: $stats->qualifyColumn('ministry_id'), operator: '=', value: $ministryId)
+                                    ->where(column: $stats->qualifyColumn('school_id'), operator: '=', value: $schoolId)
+                                    ->orderByDesc(column: 'date')
+                                    ->first();
 
-                        if ($row === null) {
-                            return null;
-                        }
+                                if ($row === null) {
+                                    return null;
+                                }
 
-                        return [
-                            'school_id' => $schoolId,
-                            'students_active_count' => $row->students_active_count,
-                            'attendance_rate' => $row->attendance_rate !== null ? (float) $row->attendance_rate : null,
-                            'avg_mark' => $row->avg_mark !== null ? (float) $row->avg_mark : null,
-                        ];
+                                return [
+                                    'school_id' => $schoolId,
+                                    'students_active_count' => $row->students_active_count,
+                                    'attendance_rate' => $row->attendance_rate !== null ? (float) $row->attendance_rate : null,
+                                    'avg_mark' => $row->avg_mark !== null ? (float) $row->avg_mark : null,
+                                ];
+                            },
+                        );
+
+                        return $result;
                     },
                 );
 

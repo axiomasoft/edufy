@@ -39,7 +39,7 @@ describe('BillingInvariants inv 78', function (): void {
 
         aiInSchool(schoolId: $school->id, operation: function () use ($school, $agent): void {
             DB::statement('ALTER TABLE ai_tasks DROP CONSTRAINT IF EXISTS ai_tasks_credit_account_xor');
-            AiTask::withoutEvents(fn () => AiTask::query()->insert([
+            AiTask::factory()->create([
                 'id' => (string) Str::uuid7(),
                 'agent_id' => $agent->id,
                 'agent_code' => $agent->code,
@@ -51,7 +51,7 @@ describe('BillingInvariants inv 78', function (): void {
                 'estimate' => 0,
                 'created_at' => now(),
                 'updated_at' => now(),
-            ]));
+            ]);
         });
 
         expect(billingRunDetector(fn () => app(CreditAccountXorViolationDetector::class)->taskIds()))->not->toBeEmpty();

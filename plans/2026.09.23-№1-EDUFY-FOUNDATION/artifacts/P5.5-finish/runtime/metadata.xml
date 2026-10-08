@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\Platform\Retention\RetentionTest" file="Retention (Tests\Feature\Platform\Retention\Retention)" tests="1" assertions="12" errors="0" failures="0" skipped="0" time="7.582622">
+    <testcase name="Message metadata has a separate 1095 day floor and preserves recent delivery facts" file="Retention (Tests\Feature\Platform\Retention\Retention)::Message metadata has a separate 1095 day floor and preserves recent delivery facts" class="Tests\Feature\Platform\Retention\RetentionTest" classname="Tests.Feature.Platform.Retention.RetentionTest" assertions="12" time="7.582622"/>
+  </testsuite>
+</testsuites>

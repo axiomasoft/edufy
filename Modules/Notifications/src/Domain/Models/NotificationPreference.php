@@ -9,15 +9,18 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Notifications\Contracts\CategoryKey;
+use Notifications\Contracts\CategoryRegistry;
 use Notifications\Contracts\NotificationCategory;
 use Notifications\Contracts\NotificationChannel;
 use Notifications\Database\Factories\NotificationPreferenceFactory;
+use Notifications\Infrastructure\Casts\CategoryCast;
 use Platform\Contracts\PersonalData;
 
 /**
  * @property string $id
  * @property string $user_id
- * @property NotificationCategory $category
+ * @property NotificationCategory|CategoryKey $category
  * @property NotificationChannel $channel
  * @property bool $is_enabled
  * @property CarbonImmutable $created_at
@@ -32,10 +35,20 @@ final class NotificationPreference extends Model
 
     protected $guarded = [];
 
+    protected static function booted(): void
+    {
+        self::creating(function (self $preference): void {
+            if (! array_key_exists('is_enabled', $preference->getAttributes())) {
+                $category = $preference->category;
+                $preference->is_enabled = app(CategoryRegistry::class)->definition(category: $category)->defaultEnabled;
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [
-            'category' => NotificationCategory::class,
+            'category' => CategoryCast::class,
             'channel' => NotificationChannel::class,
             'is_enabled' => 'boolean',
         ];

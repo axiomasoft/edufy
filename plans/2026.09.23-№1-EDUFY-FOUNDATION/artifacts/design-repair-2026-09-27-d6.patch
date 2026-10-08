@@ -1,0 +1,995 @@
+--- a/plan.md
++++ b/plan.md
+@@ -9,7 +9,7 @@
+ | Title | План №1 — Надёжная основа и проверяемые бизнес-процессы Edufy |
+ | Layout | v2 |
+ | Document Type | Executable Master Plan — P0–P7 детализированы; D6 добавляет repairs P5.7–P5.10 до повторной P5.5 и P6 |
+-| Authoring Model | Design finish 2026-09-26: Codex / gpt-6-astra/high, provider-thread-state |
++| Authoring Model | Design finish 2026-09-26: Codex / gpt-6-astra/high; owner-authorized repair 2026-09-27: gpt-6-sol/xhigh |
+ | Repository | edufy |
+ | Related Packages | Существующие пакеты из composer.lock; новые зависимости выбираются по доказанной необходимости |
+ | Execution Mode | phase-first |
+@@ -58,8 +58,11 @@
+ - Различать заявленный кейс, найденный тест, фактический запуск и результат.
+ - Status/decision views/item state генерировать штатными владельцами Task.
+   Журнал дополнять фактами; skeleton и непройденные gates не маркировать зелёными.
+-- После design finish провести независимый design audit; до GREEN текущего
+-  дизайна не рекомендовать plan-exec/plan-run.
++- Последний независимый design audit 2026-09-26 завершён RED; замечания
++  исправлены в owner-authorized repair 2026-09-27. По требованию владельца
++  новый аудит автоматически не запускается. Локальные checks не заменяют
++  независимый audit GREEN; до допуска текущего дизайна не рекомендовать
++  plan-exec/plan-run.
+ 
+ ## 3. Routing
+ 
+--- a/foundation.md
++++ b/foundation.md
+@@ -1,10 +1,12 @@
+ # EDUFY FOUNDATION — надёжная основа и проверяемые бизнес-процессы
+ 
+-Дата: 2026-09-23. Статус: общий план подготовлен; детализация фаз — SOL.
++Основание: 2026-09-23; состояние уточнено 2026-09-27. P0–P7 детализированы;
++P0–P4 закрыты, P5 частично исполнена, P6/P7 ещё не исполнялись.
++Текущий допуск и Next — в [handoff](handoff.md), результаты — в [status](status.md).
+ 
+ Это стратегический план укрепления существующего приложения. Он задаёт результат,
+ порядок, ограничения и критерии перехода между фазами. Исполняемые задания, перечни
+-изменяемых классов и окончательные команды проверок появятся при детализации фаз.
++изменяемых классов и команды проверок закреплены в детализированных карточках фаз.
+ Подготовка плана не означает, что описанные изменения уже реализованы.
+ 
+ Уточнение пользователя: неприкасаемых участков кода нет; обоснованные улучшения
+@@ -286,10 +288,13 @@
+ паспорта запуска на весь реестр модулей. Критерий удобства: для обычного изменения
+ разработчику не приходится искать пути и собирать длинный `--filter` вручную.
+ 
+-## 8. Фазы для последующей детализации SOL
+-
+-Здесь задан общий уровень. В phases/ существуют карточки-скелеты; их детализация
+-выполняется отдельно. Каждая фаза завершается наблюдаемым результатом.
++## 8. Фазы и ожидаемые результаты
++
++Здесь задан общий уровень; в phases/ находятся детализированные контракты P0–P7.
++Завершение дизайна не означает завершение реализации. Исторические формулировки
++P1/P3/P4 о будущей работе относятся к моменту создания этих фаз; текущие
++результаты подтверждаются closed carriers, журналом и status.md.
++Каждая фаза завершается наблюдаемым результатом.
+ Сроки и размер задач определяются после baseline; календарь из аудитов не принимается
+ как оценка трудозатрат проекта.
+ 
+@@ -389,4 +394,5 @@
+ 6. CI возвращает достоверный статус, релизный артефакт воспроизводим, документация
+    позволяет следующему исполнителю продолжить работу без повторного аудита проекта.
+ 
+-P0 детализирована; следующий шаг — детализация **P1** по [handoff](handoff.md).
++Дизайн P0–P7 детализирован. Текущий шаг и условия допуска исполнения —
++в [handoff](handoff.md); старые описания будущей детализации не задают Next.
+--- a/implementation-map.md
++++ b/implementation-map.md
+@@ -2,7 +2,11 @@
+ 
+ Этот документ сохраняет практические выводы исследования внутри плана. Он дополняет
+ [концепцию](foundation.md) и [доказательства с источниками](research.md), не объявляет
+-фазы детализированными. Пути к коду ниже разрешаются от корня Edufy. Состояние проверено
++исполнение фаз завершённым. P0–P7 детализированы; P0–P4 закрыты, P5 частично
++исполнена. Дальнейшая навигация — status.md/handoff.md и current item contracts.
++Исторические описания состояния в этой карте и P1/P3/P4 — baseline исследования,
++а не текущая команда или отрицание уже полученного terminal evidence.
++Пути к коду ниже разрешаются от корня Edufy. Исходное состояние проверено
+ 2026-09-23 на рабочем дереве с HEAD `a69607c`; после изменения соответствующих файлов
+ перепроверять затронутый факт, а не повторять весь аудит.
+ 
+@@ -123,4 +127,6 @@
+ задание «найти лучшие практики». При расхождении реального кода с записанными фактами
+ исполнитель фиксирует конкретное расхождение и обновляет затронутый контракт.
+ Общий слой хранит основания; рабочие патчи и точные acceptance каждого среза появляются
+-при отдельно запрошенной детализации соответствующей фазы.
++в уже детализированных карточках соответствующих фаз. Текущее состояние
++runner/discovery и фактические команды брать из terminal evidence P2–P4
++и актуального item, сохраняя приведённый выше baseline как исторический.
+--- a/brief/brief.md
++++ b/brief/brief.md
+@@ -17,7 +17,14 @@
+ 
+ Сначала одной командой общий слой плана, затем отдельная детализация каждой фазы SOL.
+ Вызов `task:plan-design 2026.09.23-№1-EDUFY-FOUNDATION` завершил общий слой существующего
+-плана. Последующий отдельный вызов с `P0` детализировал только P0; P1–P7 остаются skeleton.
++плана; последующие вызовы детализировали P0–P7. На 2026-09-27 P0–P4 закрыты,
++P5 частично исполнена, P6/P7 имеют подробные будущие контракты. Актуальные
++статусы — в `status.md` и `handoff.md`, а не в исторических описаниях фаз.
++
++Текущий запрос владельца «фикси прямо здесь» разрешает исправление замечаний
++финального design audit в существующем плане. Ограничение «аудитов больше
++не будет» сохраняется: новый аудит и исполнение product items этим запросом
++не запускаются.
+ 
+ ## Уточнения владельца
+ 
+--- a/phases/P5/P5.md
++++ b/phases/P5/P5.md
+@@ -86,13 +86,42 @@
+ проверяемые по `manifest.json` (SHA-256
+ `b8f547c2a01df1e06caf52b11aefecc71ddc1fb401b7057df635a77ae4bc6376`).
+ `findings/P5-repair-source-clauses.md` связан SHA-256
+-`41d19d114435dd42a0dc18d6ff3f810e3d54d1cd4fa7e06e11206d96506413a8`.
++`bb7325388132b15c2df0d0b17b2008d7db5a4428b8443192c3f9c78b8d328876`.
+ Это факты текущего RED, которым не нужен
+ будущий GREEN P5.5. Карточки сохраняют последовательность P5.7 → P5.8 →
+ P5.9 → P5.10 явными producer edges. P5.5 зависит от завершения этих четырёх
+-repairs; P6.1 получает явную зависимость от P5.5. Наличие прежнего отчёта
++repairs; все четыре findings объявлены в Inputs P5.5 и попадут в canonical
++bundle при resume после terminal GREEN. P6.1 получает явную зависимость от P5.5. Наличие прежнего отчёта
+ не снимает completion gate. Открытый run P5.5 сохраняется до его возобновления;
+ design finish не создаёт новый attempt и не завершает текущий.
++
++## E8 source scope and read budget
++
++Mandatory detailed inventory index P5.7–P5.10 — `artifacts/D6-inputs/source-index.json`,
++SHA-256 `17aa53f72465be6a070fb419cc9a1b75af24806a2584e4a6482c945c8e739178`.
++P5.5 получает `artifacts/D6-inputs/source-scope.json` — все 139 INV/86 AC
++с прежней classification и digest detailed index. Test/SC mappings уже
++находятся в его mandatory live catalog; повторять их в стартовом inventory
++не требуется. Ни один requirement ID не удалён.
++Это полная карта 139 INV и 86 FSM AC исходного E8 inventory, привязанная к его
++SHA-256/run ID. Сохранены все IDs, source locators, SC-ID/test-path mappings,
++исходные classifications/counts и hash каждой полной исходной строки.
++Канонические clauses owning repair читаются из `P5-repair-source-clauses.md`;
++P5.5 по-прежнему сверяет ВСЕ INV/AC/SC-ID, а не только D6.
++
++Полный historical JSON не меняется. Он содержит многократно повторённые runtime
++IDs/оговорки и превышает лимит одного mandatory read. Уплотнение index удаляет
++эту повторяемость из стартового контекста, сохраняя source scope. При адресной
++сверке исходную строку извлекать программно по INV или source+AC из original
++inventory, проверить canonical JSON row SHA-256 из index, затем читать только
++эту строку и соответствующий исходный clause. Штатный reader:
++`python3 plans/2026.09.23-№1-EDUFY-FOUNDATION/artifacts/D6-inputs/read-source-row.py --inv 139`
++или тот же reader с `--source docs/03_Dev/design/processes/FSM-23_gov-staff-appointment.md --ac AC-6`.
++Reader сверяет source/row digests и отвергает неизвестный/неоднозначный ID.
++Перед использованием index
++проверить digest полного original; mismatch — RED, без переноса старого статуса
++в verified. Dynamic clause reads и обязательные новые producer findings не
++отменяются. Отчёт P5.5 сохраняет полную scope/count/classification матрицу.
+ 
+ ## Scoped static validation
+ 
+--- a/phases/P5/P5.5.md
++++ b/phases/P5/P5.5.md
+@@ -30,34 +30,45 @@
+ `plans/2026.09.23-№1-EDUFY-FOUNDATION/decisions/D3-school-creation-actor.md`;
+ `plans/2026.09.23-№1-EDUFY-FOUNDATION/decisions/D4-own-packages.md`;
+ `decisions/D6-coverage-repairs-before-p6.md`;
+-`phases/P5/P5.10.md` (producer: P5.10; GREEN замыкает последовательную цепочку P5.7–P5.10).
++`findings/P5-privacy-review.md` §1 (producer: P5.7);
++`findings/P5-academic-archive.md` §1 (producer: P5.8);
++`findings/P5-canonical-identity.md` §1 (producer: P5.9);
++`findings/P5-author-payout.md` §1 (producer: P5.10);
++`artifacts/D6-inputs/read-source-row.py`;
++`artifacts/D6-inputs/source-scope.json` (исторический E8 source scope).
+ 
+ **Files:** `docs/03_Dev/design/processes/SCENARIO_CATALOG.md`;
+ `docs/03_Dev/design/processes/99_PROCESS_COVERAGE.md` (ссылка/оговорка);
+ `Modules/{Analytics,Government,Platform,Files,Notifications}/src/`;
+ `tests/Feature/{Analytics,Government,Platform,Files,Notifications}/`;
+ локальные/integration tests по P4 discovery;
+-`findings/P5-coverage-reconciliation.md` (new).
++`findings/P5-coverage-reconciliation.md` (new);
++`findings/P5-critical-fault-index.md` (new; future P6.2 input).
+ 
+-**Required Reads:** 1) `docs/03_Dev/design/processes/SCENARIO_CATALOG.md` + the four P5 findings listed in Inputs;
+-2) `plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P4-module-discovery.md`;
+-3) `plans/2026.09.23-№1-EDUFY-FOUNDATION/foundation.md` §4/§11;
+-4) `docs/03_Dev/design/processes/99_PROCESS_COVERAGE.md` §1 (then linked FSM/DP/delta sections for unresolved catalog rows);
+-5) `docs/03_Dev/design/domains/DP-08_cross-cutting.md` + `docs/03_Dev/design/domains/DP-09_multi-school-identity.md` + `docs/03_Dev/design/domains/DP-10_ministry-contour.md` §2/§4 (стартовый контекст; сценарии и дельты читать адресно при сверке соответствующих SC-ID);
+-6) `docs/03_Dev/design/04_ACCESS_MODEL.md`;
+-7) `tests/Feature/Analytics/SourceContractsTest.php` + `tests/Feature/Analytics/ParentDigestTest.php`;
+-8) `tests/Feature/Government/AggregateSuppressionTest.php` + `tests/Feature/Government/Invariants/Inv82NoPiiTest.php`;
+-9) `tests/Feature/Platform/Retention/RetentionTest.php` + `tests/Feature/Files/AcademicArchiveLifecycleTest.php`.
++**Required Reads:** 1) `docs/03_Dev/design/domains/DP-08_cross-cutting.md` §2.2/§2.4/§4.1 (retention/read-models/invariants);
++2) `docs/03_Dev/design/domains/DP-09_multi-school-identity.md` §2/§4.1 (identity/tenant invariants);
++3) `docs/03_Dev/design/domains/DP-10_ministry-contour.md` §2/§4 (membership/visibility/consent aggregates);
++4) `docs/03_Dev/design/04_ACCESS_MODEL.md` §0/§1/§2/§3 (platform invariant/actors/scopes/visibility);
++5) `tests/Feature/Analytics/SourceContractsTest.php` + `tests/Feature/Analytics/ParentDigestTest.php`;
++6) `tests/Feature/Government/AggregateSuppressionTest.php` + `tests/Feature/Government/Invariants/Inv82NoPiiTest.php`;
++7) `tests/Feature/Platform/Retention/RetentionTest.php` + `tests/Feature/Files/AcademicArchiveLifecycleTest.php`.
+ 
+-**Implementation Rules:** Required Reads задаёт стартовый контекст. Полный
++**Implementation Rules:** Required Reads задаёт адресный стартовый контекст
++агрегатов/lifecycle. Full live catalog, весь E8 scope и предыдущие findings
++уже объявлены в Inputs; не повторять их декларации в Required Reads.
++Privacy/AI/canonical/archive/payout clauses и результаты — source-row reader
++и четыре новых producer summaries §1. Матрица 99 остаётся проектной,
++не runtime evidence; весь source scope INV/AC/SC-ID сохраняется.
+ Возобновлять существующий attempt 2 только после GREEN P5.7–P5.10;
+ не создавать новый run и не переименовывать прежний RED в terminal GREEN.
+-При возобновлении включить в bundle уже произведённые
++Канонический bundle при возобновлении разрешает и хеширует объявленные в Inputs
+ `findings/P5-privacy-review.md`, `findings/P5-academic-archive.md`,
+ `findings/P5-canonical-identity.md`, `findings/P5-author-payout.md`.
+-До появления этих outputs зависимость задаёт P5.10 в Inputs, а его
+-producer chain требует P5.9 → P5.8 → P5.7. Это completion gate,
+-а не доказательство выполненной реализации. Четыре findings читать
++Каждый отчёт требует terminal GREEN своего producer; до появления настоящих
++outputs bundle зависимой P5.5 не материализуется. P5.10 дополнительно замыкает
++producer chain P5.9 → P5.8 → P5.7. Это completion gate,
++а не доказательство выполненной реализации. Не редактировать item spec или
++generated bundle при resume для добавления уже объявленных входов. Четыре findings читать
+ при адресной сверке соответствующих clauses, сохраняя полный source scope.
+ Полный source scope не сужается: при обходе INV/AC/SC-ID читать соответствующие
+ сценарии/дельты/оговорки из оригинала по E8 inventory и findings P5.7–P5.10;
+@@ -98,7 +109,12 @@
+ — exit 0. Критичный uncovered/failing/ambiguous case — RED; итоговое
+ решение о покрытии перечисляет такие случаи и не выдаёт общий GREEN.
+ 
+-**Deliverables:** Каталог, `findings/P5-coverage-reconciliation.md`
++**Deliverables:** `findings/P5-critical-fault-index.md` (≤3000 estimated tokens):
++актуальные SC-ID/source INV/AC→owner→business effect→test IDs/revision/gaps
++для transfer, payment/credit, AI task, consent/review/exclusion, academic archive,
++canonical merge и author payout из полного каталога/новых D6 findings.
++Все critical RED перечислены; этот fault index не заменяет полную P5.5 reconciliation.
++Остальные deliverables: Каталог, `findings/P5-coverage-reconciliation.md`
+ с матрицей источников, дубликатами/пустыми областями, evidence ревизий,
+ критичными gaps и владельцами; адресные входы P6 fault/recovery и P7 CI.
+ 
+--- a/phases/P5/P5.7.md
++++ b/phases/P5/P5.7.md
+@@ -12,13 +12,14 @@
+ Identity consent scope/event integration; Moderation open-case/TTL/read-audit
+ boundary. Регистрировать реальные потребители и lifecycle handlers.
+ 
+-**Scope Excluded:** Авто-депубликация, новая queue table вместо вычислимой
+-Social выборки, raw SQL к SocKit/Chatom, расширение moderator visibility,
++**Scope Excluded:** Авто-депубликация, новая persistent queue table вместо вычислимых
++Social/AiCore выборок, raw SQL к SocKit/Chatom, расширение moderator visibility,
+ смена legal policy, общая recovery matrix P6.
+ 
+ **Inputs:** `decisions/D6-coverage-repairs-before-p6.md`;
+ `artifacts/D6-inputs/coverage-attempt2.md` (зафиксированный RED E8);
+-`artifacts/P5.5-attempt2-source-inventory.json`;
++`artifacts/D6-inputs/read-source-row.py`;
++`artifacts/D6-inputs/source-index.json`;
+ `findings/P5-repair-source-clauses.md`;
+ `artifacts/D6-inputs/scenario-catalog-attempt2.md`;
+ `phases/P5/P5.6.md` (producer: P5.6; завершённый FSM-23 repair).
+@@ -54,20 +55,35 @@
+ устойчивым ключом revocation+target. Без разрешённого human decision прошлый
+ пост не скрывать. Повтор revoke/delivery не дублирует resolution; новое
+ согласие/новый отзыв не переиспользуют решение старого эпизода молча.
+-AiCore связывает scope consent с происхождением вклада. School revoke блокирует
++AiCore review/tombstone очередь также вычислима: выборка по consent/erasure
++эпизоду и person-level targets без персистентной таблицы очереди (INV-133).
++Append-only human resolutions хранятся отдельно, как у Social;
++повтор события не дублирует эпизод/решение, новая revoke-задача не считается
++решённой историческим resolution. AiCore связывает scope consent с происхождением вклада. School revoke блокирует
+ соответствующий вклад, platform revoke — все person-level вклады ребёнка;
+ regrant проверяется как новый consent episode и не переиспользует прошлое решение.
+ После revoke новые обогащения и новые AI-выжимки/рекомендации запрещены;
+ `ai.summary_publication` не обходит запрет. Human exclusion устраняет вклад
+ из aggregate. Erasure создаёт обязательную задачу tombstone и разрешается
+ через существующий lifecycle с сохранением lawful archive/hold. Human resolution
+-требует owning privacy authority; school moderator не получает чужие raw данные.
++требует owning privacy authority. Это не даёт школьной роли доступа к raw
++pending snapshot: INV-132 разрешает этот read только платформенному контуру,
++школьный moderator denied даже по кейсу своей школы.
+ Scope consent определяется действующим Identity contract, новые scope здесь
+ не вводятся. No cross-school escalation.
+ SLA измерять от факта отзыва, detector перечисляет реально просроченные
+ неразрешённые targets; zero доказывать после resolution, не пустым fixture.
+-Pending raw read разрешён только уполномоченному actor по связанному открытому
+-case в TTL и после durable read audit; отказ audit запрещает выдачу bytes.
++Pending raw read — единственный audited read service для уполномоченного
++platform actor по связанному открытому case. TTL считать от case opened_at:
++возраст ≤ `mod.pending_snapshot_ttl_hours`, ровно на границе read допустим,
++старше — denied. Свежий snapshot или его повторное создание не обнуляют
++возраст кейса. До выдачи bytes записать durable `access_kind=read` audit с
++actor/role/contour, snapshot/case IDs, opened_at/read_at и состоянием кейса
++на момент чтения; raw body в audit не включать. Отказ audit запрещает read.
++Другие DTO/list/read entrypoints не раскрывают original_body в обход service.
++Detector проверяет фактическую read-ленту: нет raw-read events без связанного
++открытого на момент чтения кейса, вне TTL или со школьной ролью. Законный
++read до последующего закрытия кейса не становится нарушением задним числом.
+ 
+ **Code Guidance:** Revoke media consent для ребёнка в школе A с двумя
+ публичными постами (depicted и about), private постом и постом школы B.
+@@ -75,7 +91,10 @@
+ AI fixture содержит вклады A/B: допустимый school revoke A не раскрывает/не
+ удаляет B; platform revoke блокирует будущие вклады обеих школ. Если consent
+ этого типа допускает только platform scope, school-specific revoke отклоняется.
+-Expired/closed/wrong-case raw read denied; успешный read оставляет аудит.
++Expired/closed/wrong-case raw read denied; успешный platform read оставляет
++аудит. School moderator denied для своего открытого case; свежий snapshot
++при старом case denied. Detector на намеренно некорректных audit fixtures
++показывает соответствующие IDs; на законном read→close fixture — zero.
+ 
+ **Validation:** Все обязательные команды — exit 0; tests — skips 0.
+ Сначала выделить ресурс и проверить фактическую БД/storage:
+@@ -118,8 +137,18 @@
+ Cleanup обязателен и при RED; не подменяет непройденную приёмку.
+ 
+ Behavior checks: два connection race revoke/resolve, оба consent scope,
+-regrant→revoke, SLA backlog и audit failure до выдачи raw bytes.
++regrant→revoke, вычислимые Social/AI очереди без persistent queue tables,
++SLA backlog и audit failure до выдачи raw bytes. PendingSnapshotAccessTest
++обязательно проверяет platform allow, school-role deny даже для своего case,
++TTL от case opened_at (до/ровно/после границы), fresh-snapshot/old-case deny,
++closed/wrong-case deny, отсутствие raw в остальных read outputs и detector
++по фактической audit-ленте, включая законный historical read после case close.
+ 
+-**Deliverables:** SC-SOCIAL-002/AI-005/MODERATION-002 с адресными assertion IDs,
++**Deliverables:** `findings/P5-privacy-review.md` начинает `## 1. Repair contract and evidence`
++(≤1500 estimated tokens): все owning source IDs/clauses, outcome/RED gaps,
++алгоритм/границы, actor/scope/transaction, exact assertion/test IDs, commands,
++revision/exit/skips и адресные P6 fault checkpoints. Appendices сохраняют полные
++логи/детали; section 1 не объявляет verified без реального evidence.
++Весь файл хешируется consumer bundle даже при selector §1. Остальные deliverables: SC-SOCIAL-002/AI-005/MODERATION-002 с адресными assertion IDs,
+ командами и revision; `findings/P5-privacy-review.md`, включая detector,
+ resolution authority, tenant, retry и raw-read evidence. Next P5.8; P6 gated.
+--- a/phases/P5/P5.10.md
++++ b/phases/P5/P5.10.md
+@@ -15,10 +15,11 @@
+ 
+ **Inputs:** `decisions/D6-coverage-repairs-before-p6.md`;
+ `artifacts/D6-inputs/coverage-attempt2.md` (зафиксированный RED E8);
+-`artifacts/P5.5-attempt2-source-inventory.json`;
++`artifacts/D6-inputs/read-source-row.py`;
++`artifacts/D6-inputs/source-index.json`;
+ `findings/P5-repair-source-clauses.md`;
+ `artifacts/D6-inputs/scenario-catalog-attempt2.md`;
+-`findings/P5-canonical-identity.md` (producer: P5.9).
++`findings/P5-canonical-identity.md` §1 (producer: P5.9).
+ 
+ **Files:** `Modules/Marketplace/src/Domain/Market/`;
+ `Modules/Marketplace/src/Contracts/`; `Modules/Marketplace/src/MarketplaceServiceProvider.php`
+@@ -44,6 +45,9 @@
+ обновлять только в строках owning scope, сохраняя чужие изменения.
+ Owner action принимает подтверждённый reference,
+ canonical author, currency и положительную сумму; ledger delta отрицательная.
++Принятый currency domain — только `RUB`: сохранить существующий
++`CHECK(currency='RUB')`. Любую non-RUB валюту отклонять до ledger/audit effects;
++multi-currency поддержку этот repair не вводит.
+ Разрешён только trusted reconciliation/finance actor через adopted authority;
+ обычный author не объявляет себе paid outcome. В транзакции блокировать ledger
+ serialization key author+currency, проверить существующий payout reference,
+@@ -61,7 +65,8 @@
+ 
+ **Code Guidance:** Sale income 100.00, payout 30.00/reference X, retry X:
+ одна payout row, balance_after 70.00. Параллельный duplicate даёт один outcome;
+-X с 31.00 отвергнут, новая валюта не расходует чужой currency balance.
++X с 31.00 отвергнут; non-RUB валюта denied без новой ledger/audit строки и без
++изменения RUB balance, как для нового reference, так и для retry X.
+ Внешний provider не вызывается: это запись уже подтверждённого факта выплаты.
+ 
+ **Validation:** Все обязательные команды — exit 0; tests — skips 0.
+@@ -93,9 +98,15 @@
+ Cleanup обязателен и при RED; не подменяет непройденную приёмку.
+ 
+ Behavior checks: authority, одинаковый reference/payload, conflict,
+-currency separation и concurrent payout/sale/refund. Живой provider не вызывается.
++RUB-only guard (app boundary и direct SQL CHECK), изоляция разных authors и
++concurrent payout/sale/refund. Живой provider не вызывается.
+ 
+-**Deliverables:** SC-MARKET-007 со source→assertion→command→revision evidence,
++**Deliverables:** `findings/P5-author-payout.md` начинает `## 1. Repair contract and evidence`
++(≤1500 estimated tokens): все owning source IDs/clauses, outcome/RED gaps,
++алгоритм/границы, actor/scope/transaction, exact assertion/test IDs, commands,
++revision/exit/skips и адресные P6 fault checkpoints. Appendices сохраняют полные
++логи/детали; section 1 не объявляет verified без реального evidence.
++Весь файл хешируется consumer bundle даже при selector §1. Остальные deliverables: SC-MARKET-007 со source→assertion→command→revision evidence,
+ `findings/P5-author-payout.md`; после GREEN всех четырёх repairs — повторная
+ P5.5 с их findings и E8 inventory, точным clause-level review сложных AC/INV.
+ P6 начинается только после GREEN повторной P5.5.
+--- a/findings/P5-repair-source-clauses.md
++++ b/findings/P5-repair-source-clauses.md
+@@ -1,7 +1,9 @@
+ # Канонические clauses для D6 repairs
+ 
+-Источник: `docs/03_Dev/Database_Schema (Edufy).md`; извлечено E8,
+-не новая редакция требований. Полные источники и runtime границы в
++Источник: `docs/03_Dev/Database_Schema (Edufy).md`; body clauses извлечены E8,
++enforcement INV-132/133 добавлен при owner-authorized repair M3 2026-09-26.
++Это дополнение выдержки действующего канона, не новая редакция требований.
++Полные источники и runtime границы в
+ `artifacts/P5.5-attempt2-source-inventory.json`.
+ 
+ ## P5.7
+@@ -14,9 +16,23 @@
+ 
+ **Нередактированный PENDING-снапшот — только по открытому кейсу, с TTL и read-событием** (`F-91`). Доступ к исходному телу UGC до PII-redaction легален при ОДНОВРЕМЕННОМ выполнении трёх условий: (а) существует открытый `mod_reports`/ModerationCase, к которому относится снапшот; (б) с момента открытия кейса прошло не больше `mod.pending_snapshot_ttl_hours`; (в) факт открытия записан `audit_log(access_kind='read')` (инв. 130). Правило жило в `18_UGC_MODERATION.md` §5 как «кандидат в enforcement-реестр P6» и в реестр не попало: оператор поддержки открывал снапшот с телефоном мамы ребёнка вне разбора, без TTL и без следа.
+ 
++**Enforcement INV-132 (таблица enforcement, источник: строка 6915):**
++сервис модерации — единственный путь raw read; возраст считается от открытия
++case, а не создания snapshot. Школьная роль не получает snapshot ни при каком
++кейсе, включая собственную школу: read принадлежит платформенному контуру.
++Detector сверяет фактические read events audit_log с парным открытым на момент
++read кейсом и TTL. Позднее закрытие не отменяет законность прошлого read.
++
+ ### INV-133
+ 
+ **Person-level AI-артефакты подчиняются каскадной матрице** (`F-92`). Матрица «событие × контур» (DP-08 §2.3) обязана нести столбец person-level AI-артефактов (`idt_knowledge_map`, `idt_student_profiles`, `ai_recommendations`, `ai_lesson_summaries`), а события «отзыв `consent(ai_behavior_analysis)`» и «erasure» — явные действия по нему. Точная форма (инв. 55 не нарушается — ретроактивного АВТОкаскада нет): отзыв консента блокирует ДАЛЬНЕЙШЕЕ обогащение профиля и **порождает обязательную задачу** на исключение person-level артефактов ребёнка из кросс-школьного агрегата (инв. 77) со сроком `privacy.ai_profile_revocation_review_sla_hours`; erasure — задачу на tombstone-очистку тем же паттерном, что инв. 126. Детектор просрочки — 0 отозванных консентов старше SLA с неразрешённой задачей.
++
++**Enforcement INV-133 (таблица enforcement, источник: строка 6916):**
++AI review selection вычислима, персистентной таблицы очереди нет, как у Social
++INV-126. Отдельно хранятся решения человека по episode/target; detector
++выявляет реальные неразрешённые targets после SLA, не считает пустой fixture
++доказательством. При revoke запрещено будущее enrichment; при erasure
++обязательна tombstone-задача с сохранением lawful archive/hold.
+ 
+ ## P5.8
+ 
+@@ -51,4 +67,3 @@
+ ### INV-105
+ 
+ Выплата автора идемпотентна по внешнему reference: `payout`-проводка несёт `payout_reference_key`, и пара `(author_profile_id, payout_reference_key)` уникальна среди `payout` — повторная отправка одной и той же выплаты не создаёт вторую проводку. Реальная двойная выплата, пришедшая РАЗНЫМИ reference'ами, этим инвариантом не ловится и остаётся предметом реконсиляции — граница названа явно, а не умолчана. **P0.7 — контингент и аттестация (F-36/F-37/F-38/F-40/F-41; носители — §3.18):**
+-
+--- a/phases/P6/P6.md
++++ b/phases/P6/P6.md
+@@ -3,7 +3,10 @@
+ ## Phase Context
+ 
+ P6 расширяет доказанный в P3 transfer pilot на критичные цепочки P5 и
+-реальные границы Platform/Notifications/Billing/AiCore. Это дизайн будущих
++реальные границы Platform/Notifications/Billing/AiCore, а также D6
++consent/review (Identity/Social/AiCore/Moderation) и архивной ведомости
++(Journal/Files). Canonical merge и payout используют адресное P5.9/P5.10
++evidence с обязательной проверкой residual crash/retry gaps. Это дизайн будущих
+ проверок и исправлений; ни один runtime результат пока не заявлен.
+ 
+ **Зависимости:** P2.1 — изоляция БД/очереди и run ID; P3.2 — реальный
+@@ -47,14 +50,18 @@
+ [implementation map](../../implementation-map.md) §3/§5,
+ [research](../../research.md), [decisions](../../decisions/_current.md).
+ Канон доставки: `docs/03_Dev/design/contracts/domain-events-v1.md` §4–6
+-и `docs/03_Dev/Database_Schema (Edufy).md` §3.20.
++и `docs/03_Dev/Database_Schema (Edufy).md` §3.20. Для bundle P6.4 этот
++раздел адресуется exact excerpt `findings/P6-outbox-source-clauses.md`,
++source SHA-256 `abf63ceaca846ba23669f359bd44fb7e394d2cfb893685a1943533310f930db1`;
++полный исходник не переименован и остаётся нормативным источником.
+ 
+ ## Item index
+ 
+ - [P6.1 — Platform outbox/inbox: crash и stale worker](P6.1.md):
+   durable intent, fan-out, claim, ack, retry и dead letter.
+ - [P6.2 — Конкуренция и порядок критичных бизнес-эффектов](P6.2.md):
+-  transfer, денежная запись и AI/уведомления на реальных соединениях.
++  transfer, деньги, AI/уведомления, consent/review и archive finalization
++  на реальных соединениях; canonical/payout reuse с residual checkpoints.
+ - [P6.3 — Внешняя доставка и безопасный повтор](P6.3.md):
+   notification intents, provider idempotency и сверка неопределённого ack.
+ - [P6.4 — Диагностика, replay и совместимость pending событий](P6.4.md):
+@@ -69,5 +76,7 @@
+ ## Phase Handoff
+ 
+ Фаза не исполнялась. P7 получает selector критичных fault-проверок,
+-runbook, compatibility matrix и RED gaps для release gates. Следующий
++runbook, compatibility matrix и RED gaps для release gates. D6 business
++fault matrix из P6.2 передаётся с точными test IDs; обязательные consent/review
++и archive carriers нельзя заменить generic Platform outbox/inbox tests. Следующий
+ шаг дизайна всего плана — в [handoff](../../handoff.md).
+--- a/phases/P6/P6.1.md
++++ b/phases/P6/P6.1.md
+@@ -17,11 +17,11 @@
+ **Scope Excluded:** Бизнес-семантика конкретного подписчика P6.2;
+ внешний HTTP/channel effect P6.3; production worker deployment P7.
+ 
+-**Inputs:** plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P3-boundary-evidence.md
+-(producer P3.2) · plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P4-module-discovery.md
+-(producer P4.3) · plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P2/P2.1.md
+-(producer P2.1) · plans/2026.09.23-№1-EDUFY-FOUNDATION/foundation.md §9;
+-docs/03_Dev/design/contracts/domain-events-v1.md §4–6;
++**Inputs:** `findings/P3-boundary-evidence.md` (producer: P3.2);
++`findings/P4-module-discovery.md` (producer: P4.3);
++`phases/P2/P2.1.md` (producer: P2.1);
++`foundation.md` §9;
++`docs/03_Dev/design/contracts/domain-events-v1.md` §4/§5/§6;
+ `findings/P5-coverage-reconciliation.md` (producer: P5.5; GREEN после D6 repairs).
+ 
+ **Files:** `Modules/Platform/src/Infrastructure/Outbox/{OutboxWriter,OutboxRelay,InboxDeduplicator,DeadLetterStore,DomainEventDeliveryJob}.php`;
+@@ -33,7 +33,7 @@
+ 
+ **Required Reads:** 1) `findings/P3-boundary-evidence.md` + `phases/P2/P2.1.md`;
+ 2) `findings/P4-module-discovery.md`;
+-3) `docs/03_Dev/design/contracts/domain-events-v1.md` §4–6;
++3) `docs/03_Dev/design/contracts/domain-events-v1.md` §4/§5/§6;
+ 4) `Modules/Platform/src/Infrastructure/Outbox/OutboxWriter.php` +
+ `Modules/Platform/src/Infrastructure/Outbox/OutboxRelay.php`;
+ 5) `Modules/Platform/src/Infrastructure/Outbox/InboxDeduplicator.php` +
+--- a/phases/P6/P6.2.md
++++ b/phases/P6/P6.2.md
+@@ -1,95 +1,135 @@
+ ### P6.2 — Конкуренция и порядок критичных бизнес-эффектов
+ 
+-**Intent:** Доказать, что повтор, конфликт и перестановка доставок не
+-нарушают согласованные transfer, денежные и AI/уведомительные инварианты.
++**Intent:** Доказать сохранность transfer, денег, consent/review, AI и
++архивной ведомости при повторе, конфликте, прерывании и восстановлении.
+ 
+-**Why:** Исправный Platform inbox защищает пару event/consumer, но не
+-защищает от двух разных команд, устаревшей версии агрегата или
+-повторного бизнес-эффекта на другом write path.
++**Why:** Platform inbox защищает пару event/consumer. Это не доказывает
++атомарность реального resolution/snapshot, отсутствие повторной payout
++или защиту от параллельного изменения consent/canonical account.
+ 
+-**Scope Included:** Три адресные цепочки из результатов P5:
+-A→B transfer с notification/сохранением C; Billing webhook→payment→
+-credit/entitlement; AiCore task completion/failure→credit/recipient
+-intent, включая кризисный приоритет при наличии такого SC-ID. Для
+-каждой — гонка writer/worker, повтор команды/события, out-of-order
+-старая/новая версия, временная недоступность owning consumer.
++**Scope Included:** Три исходные цепочки P5: A→B transfer с notification
++и сохранением C; Billing webhook→payment→credit/entitlement; AiCore task
++completion/failure→credit/recipient intent, включая кризисный приоритет
++при соответствующем SC-ID. Обязательные D6 цепочки: Identity consent
++revoke→вычислимые Social/AiCore review selections→human resolution и
++exclusion/tombstone; Journal finalization→immutable statement snapshot→
++Files archival linkage/lifecycle. Для каждой — commit/rollback, kill/restart,
++повтор, конкуренция writer/worker и значимый out-of-order. Для canonical
++merge/write и author payout переиспользовать конкретное P5.9/P5.10 evidence;
++недостающий crash/retry checkpoint добавить в их названные carriers.
+ 
+-**Scope Excluded:** Повторное покрытие всех P5 AC; тесты только числа
+-HTTP ответов; новый бизнес-процесс без source AC/INV; внешний provider
+-ack P6.3. Если выбранный SC-ID уже доказан P5, здесь добавляется
+-fault-вариант того же результата, а не искусственный новый SC-ID.
++**Scope Excluded:** Повтор всех P5 AC, новый бизнес-процесс без source
++AC/INV, новая review queue table, изменение retention/consent policy,
++новый event bus, внешний provider ack P6.3 и live payout. Существующий
++SC-ID получает fault-вариант; искусственный новый SC-ID не создаётся.
+ 
+-**Inputs:** plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P6-platform-faults.md
+-(producer P6.1) · plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P5-coverage-reconciliation.md
+-(producer P5.5 после D6/P5.7–P5.10) · plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P5-gov-staff-vetting.md
+-(producer P5.6) · plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P5-org-contingent.md
+-(producer P5.1) · plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P5-communications.md
+-(producer P5.3) · plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P5-economy-ai-content.md
+-(producer P5.4) · plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P4-transfer-contract.md
+-(producer P4.2) · docs/03_Dev/design/processes/SCENARIO_CATALOG.md
+-(producer P1.3/P5.5) · plans/2026.09.23-№1-EDUFY-FOUNDATION/foundation.md §9.
++**Inputs:** `findings/P6-platform-faults.md` (producer: P6.1);
++`findings/P5-coverage-reconciliation.md` (producer: P5.5 после D6);
++`findings/P5-gov-staff-vetting.md` (producer: P5.6);
++`findings/P5-org-contingent.md` (producer: P5.1);
++`findings/P5-communications.md` (producer: P5.3);
++`findings/P5-economy-ai-content.md` (producer: P5.4);
++`findings/P4-transfer-contract.md` (producer: P4.2);
++`findings/P5-privacy-review.md` §1 (producer: P5.7);
++`findings/P5-academic-archive.md` §1 (producer: P5.8);
++`findings/P5-canonical-identity.md` §1 (producer: P5.9);
++`findings/P5-author-payout.md` §1 (producer: P5.10);
++`findings/P5-repair-source-clauses.md`;
++`findings/P5-critical-fault-index.md` (producer: P5.5);
++`foundation.md` §9.
+ 
+-**Files:** `Modules/{Contingent,Notifications,Billing,AiCore}/src/`
+-(addressable owning fixes only); `tests/Integration/Contingent/TransferRecoveryTest.php`
+-(new); `tests/Integration/Billing/WebhookRecoveryTest.php` (new);
++**Files:** `Modules/{Contingent,Notifications,Billing,AiCore,Social,Moderation,Identity,Journal,Files,Marketplace}/src/`
++(addressable owning fixes only for the listed chains);
++`tests/Integration/Contingent/TransferRecoveryTest.php` (new);
++`tests/Integration/Billing/WebhookRecoveryTest.php` (new);
+ `tests/Integration/AiCore/TaskRecoveryTest.php` (new);
++`tests/Integration/Social/ConsentReviewRecoveryTest.php` (new);
++`tests/Integration/AiCore/ConsentExclusionRecoveryTest.php` (new);
++`tests/Integration/Journal/AcademicArchiveRecoveryTest.php` (new);
++`tests/Feature/Identity/CanonicalAccountConcurrencyTest.php` (producer: P5.9; residual checkpoints only);
++`tests/Feature/Marketplace/AuthorPayoutConcurrencyTest.php` (producer: P5.10; residual checkpoints only);
+ `tests/Feature/Billing/Webhooks/WebhookConcurrencyTest.php` (adapt);
+-`findings/P6-business-faults.md` (new); `docs/03_Dev/design/processes/SCENARIO_CATALOG.md`
+-(links/status only when evidence changes).
++`findings/P6-business-faults.md` (new);
++`docs/03_Dev/design/processes/SCENARIO_CATALOG.md` (evidence links/status only).
+ 
+-**Required Reads:** 1) findings/P6-platform-faults.md;
+-2) findings/P5-coverage-reconciliation.md + findings/P5-gov-staff-vetting.md + SCENARIO_CATALOG.md (affected SC-IDs only);
+-3) findings/P5-org-contingent.md + findings/P4-transfer-contract.md;
+-4) findings/P5-communications.md + findings/P5-economy-ai-content.md;
+-5) docs/03_Dev/design/processes/FSM-02_school-transfer.md + docs/03_Dev/design/domains/DP-12_transitions-data.md;
+-6) docs/03_Dev/design/domains/DP-07_billing-credits.md + docs/03_Dev/design/domains/DP-06_ai-agents.md (affected AC/INV);
+-7) tests/Integration/Contingent/TransferRaceTest.php (producer P3.2) + tests/Feature/Billing/Webhooks/WebhookConcurrencyTest.php;
+-8) tests/Feature/AiCore/Lifecycle/AiTaskOutboxTest.php + tests/Feature/Notifications/DurableDeliveryTest.php.
++**Required Reads:** 1) `findings/P5-repair-source-clauses.md`;
++2) `docs/03_Dev/design/processes/FSM-02_school-transfer.md`;
++3) `docs/03_Dev/design/domains/DP-12_transitions-data.md` §2.3 (transfer consequences);
++4) `docs/03_Dev/design/domains/DP-07_billing-credits.md` §2.1/§2.3/§4.1 (credit write/payment FSM/invariants);
++5) `docs/03_Dev/design/domains/DP-06_ai-agents.md` §2/§4.1 (task FSM/confirmation/credit effects/invariants);
++6) `tests/Integration/Contingent/TransferRaceTest.php` (producer: P3.2) + `tests/Feature/Billing/Webhooks/WebhookConcurrencyTest.php` + `tests/Feature/Identity/CanonicalAccountConcurrencyTest.php` (producer: P5.9) + `tests/Feature/Marketplace/AuthorPayoutConcurrencyTest.php` (producer: P5.10);
++7) `tests/Feature/AiCore/Lifecycle/AiTaskOutboxTest.php` + `tests/Feature/Notifications/DurableDeliveryTest.php` + `Modules/Journal/src/Application/Finalization/FinalizeTerm.php`.
+ 
+-**Implementation Rules:** Для каждого SC-ID записать producer/action,
+-transaction/lock, event/version, consumer, эффект и инвариант. Две
+-реальные PostgreSQL сессии с readiness barrier, разными backend PID,
+-ограниченным timeout и cleanup в `finally`; старый hardcoded
+-`edufy_test` в Billing worker заменить P2.1 run target до гонки.
+-Serialization/deadlock retry, если нужен, повторяет всю транзакцию с
+-пересчётом решения и пределом попыток. Порядок событий проверять только
+-если он меняет результат: отклонить старую версию, сериализовать по
+-агрегату или перечитать текущий owning state, зафиксировав выбранный
+-вариант в contract. Проверять ledger/credit по устойчивому business
+-key, не по одному inbox ID; transfer A/B/C — membership, историю и
+-чужие права; AI — результат, credit, consent/recipient. Не делать
+-fake owning consumer или внешнего эффекта частью доказательства
+-реальной delivery. Если P5 оставил критичный SC-ID без определённого
+-исхода, сохранить RED и вынести точный продуктовый вопрос владельцу.
++**Implementation Rules:** Для каждого SC-ID записать реальный owner action,
++transaction/lock, business key, event/version (если есть), consumer, effect,
++ack и инвариант. Fault hooks только для управляемого прерывания; production
++owner/read path выполняется реально. Два PostgreSQL процесса/соединения,
++разные backend PID, readiness barrier, bounded timeout, подтверждённый
++kill и новый PID после restart; cleanup в finally. P2.1 run target заменить
++старый hardcoded edufy_test в Billing worker до гонки. Serialization/deadlock
++retry повторяет всю транзакцию с пересчётом решения и пределом попыток.
+ 
+-**Code Guidance:** Пример: два одинаковых payment webhook с одним
+-external event ID и worker kill после commit дают один `purchase`
+-credit entry, один paid invoice, один entitlement; повтор после restart
+-не меняет сумму. Для transfer A→B при C одновременно принимаемые
+-решения завершаются допустимым исходом FSM-02, история A и активность
+-C сохраняются; запоздалое `transfer.complete` не создаёт уведомление
+-чужой школе. Для AiCore completed после failed (или наоборот)
+-исполнитель сначала устанавливает разрешённый FSM порядок, затем
+-проверяет ровно один разрешённый credit effect и отсутствие
+-неразрешённого recipient.
++Обязательная D6 матрица (Platform K1/K2 не заменяют эти business assertions):
++
++| Chain / carrier | Checkpoints и гонка | Наблюдаемый результат |
++|:--|:--|:--|
++| ConsentReviewRecoveryTest | До commit revoke; после commit до selection/delivery; до commit human resolution; после commit resolution до ответа/ack; revoke/regrant/resolve race | Rollback не создаёт episode/решение; committed revoke обнаруживается вычислимой очередью после restart без queue table; один append-only resolution на episode+target и один разрешённый human effect; другой target/школа сохранены; новый episode не закрывается старым resolution; без human decision нет автоматического ретрокаскада |
++| ConsentExclusionRecoveryTest | Те же commit/retry windows для school/platform revoke, exclusion и erasure/tombstone; гонка resolution с enrichment/read | Запрет новых вкладов и рекомендаций после committed revoke; вычислимая review/tombstone выборка восстанавливается; один resolution/effect по episode+target; разрешённый aggregate исключает нужный вклад, чужой scope/ lawful archive/hold сохранён; replay не возвращает исключённый вклад |
++| AcademicArchiveRecoveryTest | До commit finalization+snapshot+archive linkage; после commit до ответа; duplicate finalization/correction; lifecycle против retention; реальные дополнительные async windows, если P5.8 их ввела | До commit полный rollback; после commit одна полная immutable ведомость минимум двух учеников с одним archive linkage и тем же ID при retry; old revision/composition/values/signer сохранены после correction и journal retention; mismatch key/payload denied; lawful archive не потерян |
++| CanonicalAccountConcurrencyTest (P5.9 reuse/residual) | Merge против user-linked write; kill до/после merge commit, retry merge | Согласованный lock protocol; rollback не оставляет redirect; committed merge даёт один audit и тот же effective ID при retry, без новых alias writes, cycle, union прав или переписывания historical FK |
++| AuthorPayoutConcurrencyTest (P5.10 reuse/residual) | Payout X против sale/refund/другой payout; kill до/после ledger commit, retry X | Нет частичной проводки; один RUB payout на reference X, тот же ledger ID при retry, точный balance; чужой автор/другая currency не затронуты |
++
++Для синхронного owner action kill после commit до ответа — настоящая граница
++неопределённого результата; outbox/ack не выдумывать. Snapshot и archive
++registration по P5.8 атомарны: ошибка linkage откатывает finalization.
++Если реальные artifact bytes/consumer требуют async delivery, дополнительно
++проверить effect-before-ack и повторную запись/удаление файла через durable
++intent, отсутствие потерянного archive и orphan artifacts; зафиксировать
++выбранный протокол и его IDs. Процессовый kill до commit подтверждается
++rollback при закрытии соединения, а не exception внутри общей test transaction.
++
++Наличие P5.9/P5.10 файла не закрывает residual matrix: привязать каждую
++строку к точным test IDs и checkpoint assertions в evidence. Если их нет,
++добавить адресный fault-вариант в тот же named carrier и исполнить. Критичный
++непроверенный checkpoint остаётся RED. Значимый порядок событий защищать
++version gate, сериализацией по aggregate или reread owning state; сохранить
++выбранный вариант. Считать ledger/credit по business key, transfer — по
++membership/history/rights A/B/C, AI — по result/credit/consent/recipient.
++Не подменять owning consumer fake, queue/inbox count или HTTP status.
++
++**Code Guidance:** Duplicate payment webhook и kill после commit дают один
++purchase credit, paid invoice и entitlement после restart. Transfer сохраняет
++историю A и активность C; late event не уведомляет чужую школу. Completed
++после failed проверяет допустимый FSM outcome и один разрешённый credit effect.
++Revoke с двумя targets A и target B: после restart targets A обнаруживаются;
++retry human resolution одного не закрывает второй или B. Архивная ведомость
++двух учеников после retry возвращает исходный ID, correction создаёт связанную
++новую revision, retention не меняет captured значения старой ведомости.
+ 
+ **Validation:** После P2.1 preflight:
+-`make test-env-create TEST_RUN_ID=p6_business_a` — exit 0;
+-`TEST_RUN_ID=p6_business_a make test ARGS="tests/Integration/Contingent/TransferRecoveryTest.php"`,
+-такие же отдельные команды для
+-`tests/Integration/Billing/WebhookRecoveryTest.php` и
+-`tests/Integration/AiCore/TaskRecoveryTest.php` — exit 0, каждый
+-проверяет два PID, kill/restart и business rows, без скрытого skip;
+-`TEST_RUN_ID=p6_business_a make test-module MODULE=Contingent INCLUDE_CONSUMERS=1`,
+-такие же команды для `MODULE=Billing` и `MODULE=AiCore` — exit 0,
+-selector включает новые IDs и relevant Notifications consumer;
+-новые tests проходят отдельно и в переставленном порядке;
+-`make test-env-destroy TEST_RUN_ID=p6_business_a` — exit 0;
+-`git diff --check -- Modules tests/Integration docs/03_Dev/design/processes/SCENARIO_CATALOG.md`
+-— exit 0. Двойной денежный эффект, чужой получатель, потеря истории или
+-необъяснённый исход гонки — RED.
++`make test-env-create TEST_RUN_ID=p6_business_a` и
++`TEST_RUN_ID=p6_business_a make test-preflight` — exit 0.
++Каждый из шести integration carriers из Files выполнить отдельно через
++`TEST_RUN_ID=p6_business_a make test ARGS="<exact path> --colors=never --fail-on-skipped"`;
++потом те же шесть вместе в reverse и random order (seed сохранить).
++CanonicalAccountConcurrencyTest и AuthorPayoutConcurrencyTest выполнить
++отдельно той же командой после привязки reuse/residual assertions.
++Каждая команда — exit 0, skips 0; PID/barrier/kill/restart evidence и business
++rows/IDs/counts сохранены. `TEST_RUN_ID=p6_business_a make test-module MODULE=Contingent INCLUDE_CONSUMERS=1`
++и те же команды MODULE=Billing/AiCore/Social/Journal/Files/Identity/Marketplace
++— exit 0; selectors реально включают named fault IDs и relevant consumers.
++Moderation/Notifications — такая же module-команда, если chain использует
++их consumer или изменён code/contract/registry. Изменение публичных contracts
++требует scoped arch check. Необъяснённый skip/потеря target/snapshot/history,
++двойной resolution/payout, утечка чужого scope или критичный checkpoint без
++реального assertion — RED. `make test-env-destroy TEST_RUN_ID=p6_business_a`
++и `git diff --check -- Modules tests/Integration tests/Feature/Identity tests/Feature/Marketplace docs/03_Dev/design/processes/SCENARIO_CATALOG.md`
++— exit 0; cleanup обязателен при любом исходе.
+ 
+-**Deliverables:** Воспроизводимые business fault fixtures, адресные
+-исправления в owning modules, `findings/P6-business-faults.md` с
+-SC-ID→checkpoint→assertion→test ID→revision/exit/skips, выбранной
+-order policy, критичными gaps и входом внешней границы P6.3.
++**Deliverables:** Реальные fault fixtures, bounded owning fixes,
++`findings/P6-business-faults.md` с SC-ID/INV→owner/action→business key→
++checkpoint→before/after rows/IDs/counts→test ID→revision/command/exit/skips,
++PID/restart evidence, order policy, P5.9/P5.10 reuse/residual matrix и critical
++RED gaps. P6.3 получает внешние intents; P6.4 и P7.1 получают все шесть named
++integration carriers плюс точные canonical/payout test IDs как обязательные
++critical selectors. Generic Platform tests не закрывают D6 business faults.
+--- a/phases/P6/P6.3.md
++++ b/phases/P6/P6.3.md
+@@ -29,7 +29,7 @@
+ (producer P6.1) · plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P5-communications.md
+ (producer P5.3) · plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P4-transfer-contract.md
+ (producer P4.2) · plans/2026.09.23-№1-EDUFY-FOUNDATION/decisions/D4-own-packages.md ·
+-docs/03_Dev/design/contracts/domain-events-v1.md §4–5.
++docs/03_Dev/design/contracts/domain-events-v1.md §4/§5.
+ 
+ **Files:** `Modules/Notifications/src/Application/Notify.php`;
+ `Modules/Notifications/src/Domain/Models/NotificationDeliveryIntent.php`;
+@@ -41,14 +41,14 @@
+ `findings/P6-external-delivery.md` (new);
+ owning package adapter only if confirmed gap.
+ 
+-**Required Reads:** 1) findings/P6-business-faults.md + findings/P6-platform-faults.md;
+-2) findings/P5-communications.md + findings/P4-transfer-contract.md;
+-3) decisions/D4-own-packages.md;
+-4) docs/03_Dev/design/contracts/domain-events-v1.md §4–5;
+-5) Modules/Notifications/src/Application/Notify.php + Domain/Models/NotificationDeliveryIntent.php;
+-6) Modules/Notifications/src/Contracts/ChannelDriver.php + NotificationDeliveryData.php;
+-7) Modules/Notifications/src/Infrastructure/Listeners/RouteDomainEventListener.php + Presentation/Console/RelayNotificationDeliveryIntentsCommand.php;
+-8) tests/Feature/Notifications/DurableDeliveryTest.php + DigestConcurrencyTest.php.
++**Required Reads:** 1) `findings/P6-business-faults.md` + `findings/P6-platform-faults.md`;
++2) `findings/P5-communications.md` + `findings/P4-transfer-contract.md`;
++3) `decisions/D4-own-packages.md`;
++4) `docs/03_Dev/design/contracts/domain-events-v1.md` §4/§5;
++5) `Modules/Notifications/src/Application/Notify.php` + `Modules/Notifications/src/Domain/Models/NotificationDeliveryIntent.php`;
++6) `Modules/Notifications/src/Contracts/ChannelDriver.php` + `Modules/Notifications/src/Contracts/NotificationDeliveryData.php`;
++7) `Modules/Notifications/src/Infrastructure/Listeners/RouteDomainEventListener.php` + `Modules/Notifications/src/Presentation/Console/RelayNotificationDeliveryIntentsCommand.php`;
++8) `tests/Feature/Notifications/DurableDeliveryTest.php` + `tests/Feature/Notifications/DigestConcurrencyTest.php`.
+ 
+ **Implementation Rules:** Для принятого критичного канала записывать
+ `NotificationDeliveryIntent` в той же транзакции, что Notification/
+--- a/phases/P6/P6.4.md
++++ b/phases/P6/P6.4.md
+@@ -23,14 +23,14 @@
+ автоматический replay всех dead letters; обход внешнего unknown ack
+ без сверки P6.3.
+ 
+-**Inputs:** plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P6-platform-faults.md
+-(producer P6.1) · plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P6-business-faults.md
+-(producer P6.2) · plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P6-external-delivery.md
+-(producer P6.3) · plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P5-coverage-reconciliation.md
+-(producer P5.5) · plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P7/P7.md
+-(future consumer) · docs/03_Dev/design/contracts/domain-events-v1.md §2/§4/§6 ·
+-plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P1-language-authority.md
+-(producer P1.1).
++**Inputs:** `findings/P6-platform-faults.md` (producer: P6.1);
++`findings/P6-business-faults.md` (producer: P6.2);
++`findings/P6-external-delivery.md` (producer: P6.3);
++`findings/P5-coverage-reconciliation.md` (producer: P5.5);
++`phases/P7/P7.md` (future consumer);
++`docs/03_Dev/design/contracts/domain-events-v1.md` §2/§4/§6;
++`findings/P6-outbox-source-clauses.md` §3.20;
++`findings/P1-language-authority.md` (producer: P1.1).
+ 
+ **Files:** `Modules/Platform/src/Infrastructure/Outbox/{OutboxRelay,DeadLetterStore}.php`;
+ `Modules/Platform/src/Presentation/Console/RelaySweepCommand.php`;
+@@ -41,16 +41,20 @@
+ `docs/04_Execution/Outbox_Recovery_Runbook.md` (new);
+ `findings/P6-recovery-readiness.md` (new).
+ 
+-**Required Reads:** 1) findings/P6-platform-faults.md + findings/P6-business-faults.md;
+-2) findings/P6-external-delivery.md + findings/P5-coverage-reconciliation.md;
+-3) docs/03_Dev/design/contracts/domain-events-v1.md §2/§4/§6;
+-4) Modules/Platform/src/Infrastructure/Outbox/OutboxRelay.php + DeadLetterStore.php;
+-5) Modules/Platform/src/Presentation/Console/RelaySweepCommand.php + PlatformServiceProvider.php;
+-6) Modules/Platform/src/Contracts/AuditPort.php + findings/P1-language-authority.md;
+-7) Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php + 2026_09_13_010050_create_domain_event_inbox_table.php + docs/03_Dev/Database_Schema (Edufy).md §3.20;
+-8) tests/Feature/Platform/Events/DomainEventsTest.php + tests/Integration/Platform/OutboxFaultTest.php (producer P6.1).
++**Required Reads:** 1) `findings/P6-platform-faults.md` + `findings/P6-business-faults.md`;
++2) `findings/P6-external-delivery.md` + `findings/P5-coverage-reconciliation.md`;
++3) `docs/03_Dev/design/contracts/domain-events-v1.md` §2/§4/§6;
++4) `Modules/Platform/src/Infrastructure/Outbox/OutboxRelay.php` + `Modules/Platform/src/Infrastructure/Outbox/DeadLetterStore.php`;
++5) `Modules/Platform/src/Presentation/Console/RelaySweepCommand.php` + `Modules/Platform/src/PlatformServiceProvider.php`;
++6) `Modules/Platform/src/Contracts/AuditPort.php` + `findings/P1-language-authority.md`;
++7) `Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php` + `Modules/Platform/database/migrations/2026_09_13_010050_create_domain_event_inbox_table.php`;
++8) `tests/Feature/Platform/Events/DomainEventsTest.php` + `tests/Integration/Platform/OutboxFaultTest.php` (producer: P6.1).
+ 
+-**Implementation Rules:** Предлагаемые CLI signatures:
++**Implementation Rules:** Вход §3.20 — exact excerpt из
++`findings/P6-outbox-source-clauses.md`; source SHA-256
++`abf63ceaca846ba23669f359bd44fb7e394d2cfb893685a1943533310f930db1`.
++Перед исполнением проверить исходный schema digest; mismatch блокирует
++этот source contract до обновления excerpt/bindings. Предлагаемые CLI signatures:
+ `domain-events:inspect {event-id}` и
+ `domain-events:replay {event-id} --actor=<uuid> --reason=<text>`.
+ Inspection is read-only, accepts exact ID,
+--- a/phases/P7/P7.1.md
++++ b/phases/P7/P7.1.md
+@@ -21,7 +21,8 @@
+ (producer P3.3); plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P4-module-discovery.md
+ (producer P4.3); plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P5-coverage-reconciliation.md
+ (producer P5.5); plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P6-recovery-readiness.md
+-(producer P6.4); docs/03_Dev/design/processes/SCENARIO_CATALOG.md
++(producer P6.4); `findings/P6-business-faults.md` (producer: P6.2);
++docs/03_Dev/design/processes/SCENARIO_CATALOG.md
+ (producer P5.5); plans/2026.09.23-№1-EDUFY-FOUNDATION/foundation.md §7/§11.
+ 
+ **Files:** `.github/workflows/tests.yml`; `docker/Makefile`;
+@@ -32,14 +33,27 @@
+ 
+ **Required Reads:** 1) findings/P0-triage.md; 2) findings/P3-module-runner.md;
+ 3) findings/P4-module-discovery.md; 4) findings/P5-coverage-reconciliation.md
+-and SCENARIO_CATALOG.md; 5) findings/P6-recovery-readiness.md;
++and SCENARIO_CATALOG.md; 5) `findings/P6-recovery-readiness.md` + `findings/P6-business-faults.md` (producer: P6.2);
+ 6) `.github/workflows/tests.yml` and `phpunit.xml`;
+ 7) `scripts/test-module.php` and `docker/Makefile`;
+-8) `docs/03_Dev/Test_Strategy.md` and P1.3 policy result.
++8) `docs/03_Dev/Test_Strategy.md` + `phases/P1/P1.3.md` (producer: P1.3).
+ 
+ **Implementation Rules:** Reuse the P3/P4 selector and P2.1 resource guard;
+ do not maintain a second path glob. Generate an explicit CI manifest with
+-module, test ID, consumer reason and originating SC-ID/fault contract. PR
++module, test ID, consumer reason and originating SC-ID/fault contract.
++Critical fixed selectors must include the P6.2 carriers
++`tests/Integration/Contingent/TransferRecoveryTest.php`,
++`tests/Integration/Billing/WebhookRecoveryTest.php`,
++`tests/Integration/AiCore/TaskRecoveryTest.php`,
++`tests/Integration/Social/ConsentReviewRecoveryTest.php`,
++`tests/Integration/AiCore/ConsentExclusionRecoveryTest.php`,
++`tests/Integration/Journal/AcademicArchiveRecoveryTest.php`, and exact test IDs
++from P6.2 canonical/payout reuse/residual evidence in
++`tests/Feature/Identity/CanonicalAccountConcurrencyTest.php` and
++`tests/Feature/Marketplace/AuthorPayoutConcurrencyTest.php`. Bind each checkpoint
++to its expected test ID and business assertion; a Platform-only or empty
++selector cannot satisfy D6. Missing consent/review/archive/canonical/payout
++evidence keeps this gate RED. PR
+ runs the affected module plus reverse consumers and all critical fixed
+ selectors; shared schema, auth, Platform, event contract or unknown impact
+ expands to the full relevant suite. Main/nightly runs the complete discovered
+@@ -63,9 +77,13 @@
+ 
+ **Validation:** After P2.1 preflight, `make test-env-create TEST_RUN_ID=p7_ci_a`
+ — exit 0; `TEST_RUN_ID=p7_ci_a make test ARGS="tests/Unit/Testing/CiRequiredTestsTest.php"`
+-— exit 0 for missing/empty/duplicate/failing-child/unknown-impact cases;
++— exit 0 for missing/empty/duplicate/failing-child/unknown-impact cases,
++including omitted D6 consent/archive selector or missing residual checkpoint;
+ `TEST_RUN_ID=p7_ci_a make test-module MODULE=Contingent INCLUDE_CONSUMERS=1`
+ — exit 0 with expected P3/P4/P6 IDs exactly once;
++execute the generated critical fixed manifest with exact P6.2 checkpoint IDs
++(including consent/review, archive, canonical and payout) — exit 0, skips 0,
++with discovery and assertion evidence, not just path presence;
+ `TEST_RUN_ID=p7_ci_a make test` — exit 0 on the full suite; run the exact
+ P1.3 accepted PHPStan, Deptrac, Pint and coverage commands from
+ `docs/03_Dev/Test_Strategy.md` — each exit 0; a CI dry run or PR against
+--- a/phases/P7/P7.3.md
++++ b/phases/P7/P7.3.md
+@@ -31,13 +31,14 @@
+ `plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P7-release-evidence.md` (new).
+ 
+ **Required Reads:** 1) findings/P7-ci-gates.md + findings/P7-image-evidence.md;
+-2) findings/P6-recovery-readiness.md + its Outbox_Recovery_Runbook.md;
++2) `findings/P6-recovery-readiness.md` (producer: P6.4) +
++`docs/04_Execution/Outbox_Recovery_Runbook.md` (producer: P6.4);
+ 3) findings/P5-coverage-reconciliation.md;
+-4) phases/P2/P2.2.md and its clean-install runbook;
+-5) compose.prod.yaml + docker/Makefile;
++4) `phases/P2/P2.2.md` + `docs/03_Dev/Installation.md` (producer: P2.2);
++5) `compose.prod.yaml` + `docker/Makefile`;
+ 6) docs/03_Dev/Installation.md + docs/03_Dev/Test_Strategy.md;
+-7) docs/03_Dev/design/contracts/domain-events-v1.md §4–6;
+-8) docker/tests/release-image-contract.sh.
++7) docs/03_Dev/design/contracts/domain-events-v1.md §4/§5/§6;
++8) `docker/tests/release-image-contract.sh` (producer: P7.2).
+ 
+ **Implementation Rules:** Rehearsal provisions a unique Compose project and
+ dedicated database ending `_test`, verifies target identity before DDL or
+--- a/phases/P7/P7.2.md
++++ b/phases/P7/P7.2.md
+@@ -30,15 +30,23 @@
+ `plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P7-image-evidence.md` (new).
+ 
+ **Required Reads:** 1) findings/P7-ci-gates.md;
+-2) phases/P2/P2.4.md and its image contract output;
+-3) docker/php/Dockerfile and compose.prod.yaml;
++2) `phases/P2/P2.4.md` + `docker/tests/application-image-contract.sh` (producer: P2.4);
++3) `docker/php/Dockerfile` + `compose.prod.yaml`;
+ 4) docker/tests/application-image-contract.sh;
+-5) composer.json, composer.lock and package-lock.json;
++5) `composer.json` + `artifacts/P7-lock-inputs.json` + `artifacts/P7-lock-inputs.py` + `package-lock.json`;
+ 6) decisions/D4-own-packages.md;
+ 7) `.github/workflows/tests.yml` and docker/Makefile;
+ 8) docs/03_Dev/Installation.md.
+ 
+-**Implementation Rules:** Build from a clean checkout of the exact Git SHA;
++**Implementation Rules:** Mandatory Composer read input is the digest-bound
++`artifacts/P7-lock-inputs.json`: all prod/dev package names, versions and
++source/dist revisions, lock content hash and platform/stability inputs.
++Before bundle capture run `python3 plans/2026.09.23-№1-EDUFY-FOUNDATION/artifacts/P7-lock-inputs.py --check`;
++if stale, regenerate this derived artifact from the selected checkout, then
++recapture the bundle. Never edit the original lock for read-budget purposes.
++Composer install/audit and image build consume the entire original lock;
++the summary is an identity/provenance input, not a replacement lock.
++Build from a clean checkout of the exact Git SHA;
+ Composer/npm resolve locks and private AzGuard/Chatom by immutable commit or
+ artifact digest, never mutable branch alone. Fail closed when an input is
+ missing. Do not persist tokens in image layers, image config, build logs or
+@@ -62,7 +70,9 @@
+ be a fetch hint but the recorded build input must resolve to immutable SHA;
+ moving `main` cannot silently change an accepted release input.
+ 
+-**Validation:** `docker compose -f compose.prod.yaml config --quiet` — exit 0;
++**Validation:** `python3 plans/2026.09.23-№1-EDUFY-FOUNDATION/artifacts/P7-lock-inputs.py --check`
++— exit 0 with every original package/revision and matching source digest;
++`docker compose -f compose.prod.yaml config --quiet` — exit 0;
+ `bash docker/tests/application-image-contract.sh` — exit 0 for P2.4 checks;
+ `bash docker/tests/release-image-contract.sh` — exit 0 on isolated project
+ and nonzero for host-change, mismatched digest and missing-source fixtures;
+--- a/phases/P5/P5.8.md
++++ b/phases/P5/P5.8.md
+@@ -16,10 +16,11 @@
+ 
+ **Inputs:** `decisions/D6-coverage-repairs-before-p6.md`;
+ `artifacts/D6-inputs/coverage-attempt2.md` (зафиксированный RED E8);
+-`artifacts/P5.5-attempt2-source-inventory.json`;
++`artifacts/D6-inputs/read-source-row.py`;
++`artifacts/D6-inputs/source-index.json`;
+ `findings/P5-repair-source-clauses.md`;
+ `artifacts/D6-inputs/scenario-catalog-attempt2.md`;
+-`findings/P5-privacy-review.md` (producer: P5.7).
++`findings/P5-privacy-review.md` §1 (producer: P5.7).
+ 
+ **Files:** `Modules/Journal/`; `Modules/Contingent/src/` и
+ `Modules/Contingent/database/` (document/order enforcement only);
+@@ -117,6 +118,11 @@
+ Behavior checks: immutable SQL writes, concurrent duplicate finalization,
+ rollback, correction→retention, foreign tenant и все clauses INV-107/110/111.
+ 
+-**Deliverables:** SC-TERM-003/ATTESTATION-001/DOCUMENT-001 runtime evidence и
++**Deliverables:** `findings/P5-academic-archive.md` начинает `## 1. Repair contract and evidence`
++(≤1500 estimated tokens): все owning source IDs/clauses, outcome/RED gaps,
++алгоритм/границы, actor/scope/transaction, exact assertion/test IDs, commands,
++revision/exit/skips и адресные P6 fault checkpoints. Appendices сохраняют полные
++логи/детали; section 1 не объявляет verified без реального evidence.
++Весь файл хешируется consumer bundle даже при selector §1. Остальные deliverables: SC-TERM-003/ATTESTATION-001/DOCUMENT-001 runtime evidence и
+ `findings/P5-academic-archive.md`: schema/algorithm, atomicity, archive policy,
+ negative guards и source→assertion связи. Next P5.9; P6 gated.
+--- a/phases/P5/P5.9.md
++++ b/phases/P5/P5.9.md
+@@ -16,10 +16,11 @@
+ 
+ **Inputs:** `decisions/D6-coverage-repairs-before-p6.md`;
+ `artifacts/D6-inputs/coverage-attempt2.md` (зафиксированный RED E8);
+-`artifacts/P5.5-attempt2-source-inventory.json`;
++`artifacts/D6-inputs/read-source-row.py`;
++`artifacts/D6-inputs/source-index.json`;
+ `findings/P5-repair-source-clauses.md`;
+ `artifacts/D6-inputs/scenario-catalog-attempt2.md`;
+-`findings/P5-academic-archive.md` (producer: P5.8).
++`findings/P5-academic-archive.md` §1 (producer: P5.8).
+ 
+ **Files:** `Modules/Identity/`; `Modules/Platform/src/` (owner boundary/write guard integration only);
+ `Modules/*/src/` (только вызовы canonical user resolver и guard user-linked writes;
+@@ -107,7 +108,12 @@
+ Behavior checks: authority/aliases/cycle/chain/direct SQL guards, race merge
+ против нового user-linked write и реальные consumers без union прав.
+ 
+-**Deliverables:** INV-12 carrier+resolver+guard и реальные consumer assertions;
++**Deliverables:** `findings/P5-canonical-identity.md` начинает `## 1. Repair contract and evidence`
++(≤1500 estimated tokens): все owning source IDs/clauses, outcome/RED gaps,
++алгоритм/границы, actor/scope/transaction, exact assertion/test IDs, commands,
++revision/exit/skips и адресные P6 fault checkpoints. Appendices сохраняют полные
++логи/детали; section 1 не объявляет verified без реального evidence.
++Весь файл хешируется consumer bundle даже при selector §1. Остальные deliverables: INV-12 carrier+resolver+guard и реальные consumer assertions;
+ SC-IDENTITY-002 evidence; `findings/P5-canonical-identity.md` с affected caller map,
+ authority conflicts, SQL bypass/race tests и сохранением исторических FK.
+ Next P5.10; P6 gated.
+--- a/roadmap.md
++++ b/roadmap.md
+@@ -93,7 +93,9 @@
+ исторические исходные пути, даже если реализация затем заменила их.
+ 
+ D6 (2026-09-26): новые P5.7–P5.10 добавлены после E8. Старый design audit
+-не допускает их выполнение; нужен новый design finish/audit. Семантический
++не допускает их выполнение. Новый design finish после исправлений не является
++audit GREEN. Владелец запретил дальнейшие аудиты; автоматический audit Next
++не создаётся, текущий gate сохраняется явно в handoff. Семантический
+ порядок: P5.7 → P5.8 → P5.9 → P5.10 → повторная P5.5 GREEN → P6.
+ P5.5 attempt 2 остаётся открытым, а completion edges разрешают repairs до
+ его возобновления. Его terminal GREEN не выдумывается и новый run не создаётся.

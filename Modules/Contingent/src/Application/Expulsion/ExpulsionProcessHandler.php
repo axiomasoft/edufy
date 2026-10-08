@@ -88,8 +88,8 @@ final readonly class ExpulsionProcessHandler implements ExpulsionProcess
         $expulsion = StudentExpulsion::query()->whereKey($snapshot['id'])->firstOrFail();
         $basis = $expulsion->basis_hint->value;
         $date = TypedArray::optionalString($payload, 'left_at') ?? now()->toDateString();
-        $this->enrollments->closeSchoolEpisode(enrollmentId: $expulsion->enrollment_id, leftAt: $date, exitBasis: $basis, exitOrderId: TypedArray::optionalString($payload, 'exit_order_id'));
-        StudentEnrollment::query()->where('student_id', $expulsion->student_id)->where('school_id', $expulsion->school_id)->where('is_active', true)->get()->each(fn (StudentEnrollment $row) => $this->enrollments->closeClassEnrollment(classEnrollmentId: $row->id, leftAt: $date, leftReason: $basis === 'graduation' ? 'graduation' : 'withdrawal'));
+        $this->enrollments->closeSchoolEpisode(enrollmentId: $expulsion->enrollment_id, leftAt: $date, exitBasis: $basis, exitOrderId: TypedArray::optionalString($payload, 'exit_order_id') ?? TypedArray::optionalString($payload, 'order_id'));
+        StudentEnrollment::query()->where('student_id', $expulsion->student_id)->where('school_id', $expulsion->school_id)->where('is_active', true)->get()->each(fn (StudentEnrollment $row) => $this->enrollments->closeClassEnrollment(classEnrollmentId: $row->id, leftAt: $date, leftReason: $basis === 'graduation' ? 'graduation' : 'withdrawal', exitOrderId: TypedArray::optionalString($payload, 'exit_order_id') ?? TypedArray::optionalString($payload, 'order_id')));
         EnrollmentLeave::query()->where('enrollment_id', $expulsion->enrollment_id)->whereNull('ended_at')->get()->each(fn (EnrollmentLeave $leave) => $this->enrollments->closeLeaveEpisode(leaveId: $leave->id, endedAt: $date));
         StudentExpulsion::query()->whereKey($expulsion->id)->update(['resolved_at' => now()]);
         $actorId = TypedArray::optionalString($payload, '_actor_id');

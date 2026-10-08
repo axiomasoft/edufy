@@ -18,6 +18,18 @@ final readonly class ClassTransferMachine
         return new NamedCreationTransition(name: 'class_transfer.request', from: 'enrolled', to: 'requested', guard: fn (array $payload): bool => isset($payload['from_class_enrollment_id'], $payload['to_class_id']), policy: $this->policy->request(...), action: $this->handler->create(...));
     }
 
+    public function assignment(): NamedCreationTransition
+    {
+        return new NamedCreationTransition(
+            name: 'class_transfer.assign',
+            from: 'unassigned',
+            to: 'reassigned',
+            guard: $this->handler->canAssign(...),
+            policy: $this->policy->request(...),
+            action: $this->handler->createAssignment(...),
+        );
+    }
+
     /** @return list<NamedTransition> */
     public function transitions(): array
     {

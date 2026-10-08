@@ -1,0 +1,34 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:document:v1",
+  "id": "findings-P5-critical-fault-index",
+  "title": "P5 critical fault index — current P5.5 disposition",
+  "sections": [
+    {
+      "id": "P5-critical-fault-index-current-P5.5-disposition",
+      "title": "P5 critical fault index — current P5.5 disposition",
+      "text": "2026-09-27 attempt 3 · Current clause basis: [semantic review](../artifacts/P5.5-completion/semantic-review.json), [attempt-3 missing deps](../artifacts/P5.5-completion/attempt-3-missing-dependencies.md), [coverage reconciliation](P5-coverage-reconciliation.md). Whole-source acceptance is **RED**. No legal ORI verdict is made."
+    },
+    {
+      "id": "Critical-return-gates",
+      "title": "Critical return gates",
+      "text": "| Clause / owner | Current proof | Remaining gate and return condition |\n|:--|:--|:--|\n| INV-29 · Messenger/Moderation/Chatom | **full (attempt 3).** `ModeratorHideProjectionTest` on installed Chatom: ordinary history empty; reviewer retains hidden body; author-deleted body stripped; `msg_moderation_records.hidden_by/hidden_at` set; detector empty. Author tombstone remains independently proved. | Closed. Do not re-run without code change. |\n| INV-35 · Social/SchoolOrg archive | **full (attempt 3).** Host owner `ArchiveClassSurface`; deny while `AcademicYear.is_current`; after year end archive retains class/post_meta and historical audience. `soc_class_surfaces` registered in Social `owns_tables`. | Closed. Do not re-run without code change. |\n| INV-34 · Social/SocKit | `CommunicationActorBoundaryTest` rejects an AI-agent UUID before host provider/meta writes and allows an explicit human PublishPost linked to an AI task. | Production package `axioma-studio/sockit` is not in composer.lock. Missing adapter `SockitSocialDriver` (`SocialDriverManager` only `'fake'`). Missing hook `PrescreenProvider::screen(PrescreenRequest)` (`sockit.moderation.prescreen` v1.2.0). Host `PublishPost` does not call `PrescreenGate`. Prove verdict-before-publication and ModerationCase/`mod_reports` linkage on the production adapter. |\n| INV-38 · Social/SocKit | Host `SocialPort` hide/restore contract is tested on FakeSocialDriver. | Same missing SDK/adapter. Parent hide cascade onto comments/reactions is the SocKit package primitive behind `SocialPort::hide`. Prove children disappear from ordinary reads while moderation retention remains intact. |\n\nINV-34 and INV-38 remain the external SocKit integration group and keep whole-source RED. INV-29/35 are no longer return gates. The other partial clauses stay in the JSON ledger; this index does not promote them into defects."
+    },
+    {
+      "id": "Accepted-bounded-repairs",
+      "title": "Accepted bounded repairs",
+      "text": "- B1/B2: Government carrier-derived counters, jurisdiction/date scope, and audit-before-query actor/export boundaries.\n- B3: FSM-09 AC-7 real conditional transition, orders, state, and linked-parent notice.\n- B4: Billing gate uses canonical task/ledger state and the awaiting-confirmation TTL rule.\n- D1: metadata retention key/floor and hold lookup repaired on existing carriers.\n- INV-4/31: about/depic consent checked before public provider call; revoked/missing consent denial and current-consent positives pass.\n- INV-36: host promotion waits for human confirmation, rechecks consent, creates linked public copy once, and handles erasure.\n- INV-41: reverse credit link removed; current canonical ledger linkage and rollback pass. Retry-new-task independence remains a bounded partial clause.\n- INV-98/99/104/115/121/124: payment-time age, commission snapshot, exact/atomic refund reversal, teaching audience constraints, dead-letter retention, and category ownership have current passing assertions."
+    },
+    {
+      "id": "Current-validation-and-boundaries",
+      "title": "Current validation and boundaries",
+      "text": "Passing current results include root 182/709, Notifications 61/317, Marketplace 77/247, Social/Messenger 47/194 from attempt 2, plus isolated attempt-3 INV-29 2/19 and INV-35 1/10. The individual suite ran 39 definitions/60 cases; reverse runs passed 31/114 and 29/106. Attempt-3 scoped Pint/PHPStan passed on changed Messenger/Social files. `runtime-revision.json` preserves the intermediate aggregate failures and their focused passing reruns.\n\nExternal payment, LLM, and SocKit integration/crash recovery remain provider-boundary work; Chatom moderator-hide is now host-proved. This index does not turn remaining SocKit limits into host product defects. The D10 journal repair resolved the duplicate-start bookkeeping conflict; see [decision](../decisions/D10-p55-qualified-start-correction.md) and [receipt](../artifacts/P5.5-completion/journal-repair-receipt.json). It did not assert P5 terminal acceptance or open P6."
+    }
+  ],
+  "applies_to": [
+    "P5"
+  ],
+  "provenance": {
+    "path": "findings/P5-critical-fault-index.md",
+    "sha256": "4c9f1a373b85dabb8f54aaf91677dc4291f968d52399efd1d1d8fd4d8f76c9d4"
+  }
+}

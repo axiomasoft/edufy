@@ -1,8 +1,17 @@
-# Platform — настройки
+# Platform — паспорт модуля
+
+**Registry:** `Platform` · `platform` · `Platform\` · `Modules/Platform/src/`
+
+**Registry dependencies:** —
+
+## Назначение
+
+Shared kernel Edufy: tenant context, settings inheritance, audit, lifecycle,
+transactional domain events and the state-machine adapter shared by product modules.
 
 Этот словарь уточняет настройки Edufy из `docs/03_Dev/design/03_GLOSSARY.md`.
 
-## Язык
+## Термины
 
 **Определение настройки (SettingDefinition)**: описание одной поведенческой настройки: её смысл, формат, значение по умолчанию и допустимые области применения.
 _Не использовать_: политика как общий синоним настройки.
@@ -22,9 +31,39 @@ _Не использовать_: дефолт хранения как синон
 **Полное переопределение**: замена значения целиком, включая структурированное значение. Пропущенные части не наследуются из более общего значения.
 _Не использовать_: частичная правка для такого переопределения.
 
-## Реализация
+## Данные
+
+Owns `set_*`, `audit_log`, `domain_event_outbox`, `domain_event_inbox`,
+`retention_partition_steps` and `erasure_requests` as declared by the registry.
+
+## Публичные порты
 
 Каталог находится в `config/settings.php`; контракт потребителя — `SettingsPort`, контракт
 регистрации владельцев носителей — `SettingsScopeRegistrar`. `set_values` хранит полиморфные
 переопределения; синхронизация каталога атомарна и проверяет совместимость сохранённых значений.
 Использование и границы: [Settings.md](../../docs/03_Dev/Settings.md).
+
+Public surface: `Modules/Platform/src/Contracts/`; key ports include `TenantContext`,
+`EventBus`, `SettingsPort`, `AuditPort`, `DataLifecycleRegistry` and `StateMachinePort`.
+
+## Зависимости
+
+Platform is the root of the registry DAG and owns the `statecraft` package adapter.
+Product modules may depend on its Contracts; Platform must not import product internals.
+
+## Инварианты
+
+- Active school scope is explicit and foreign-school access fails closed.
+- Outbox delivery is at-least-once; consumers deduplicate through the inbox.
+- Settings floors and retention floors cannot be weakened by narrower scopes.
+
+## Точки входа
+
+`Modules/Platform/src/PlatformServiceProvider.php`, registered event relay/listeners,
+settings catalog synchronization and lifecycle registries.
+
+## Тесты
+
+Run `TEST_RUN_ID=<id> make test-module MODULE=Platform`. Cross-cutting tests explicitly
+owned by Platform cover registry, tenancy, lifecycle and test tooling; global gates remain
+in the Arch/installation suites and are not duplicated into this manifest.

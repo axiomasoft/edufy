@@ -145,11 +145,17 @@ describe('AiTaskLifecycle FSM legal edges', function (): void {
             schoolId: $school->id,
             agentCode: AgentCode::HomeworkCheck->value,
             subjectType: 'jrn_submissions',
+            input: ['prompt' => 'probe lifecycle', 'confirm_required' => false],
         ));
 
         aiInSchool(
             schoolId: $school->id,
-            operation: fn () => expect(AiTask::query()->findOrFail($handle->taskId)->status)->toBe(AiTaskStatus::AwaitingConfirmation),
+            operation: function () use ($handle): void {
+                $task = AiTask::query()->findOrFail($handle->taskId);
+                expect($task->status)->toBe(AiTaskStatus::AwaitingConfirmation)
+                    ->and($task->confirm_required)->toBeTrue()
+                    ->and($task->confirmed_at)->toBeNull();
+            },
         );
     });
 

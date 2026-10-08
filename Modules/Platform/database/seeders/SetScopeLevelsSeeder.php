@@ -23,18 +23,12 @@ final class SetScopeLevelsSeeder extends Seeder
             ['country', 80, 'org_countries', 'gov', ['set'], 'Страна школы'],
             ['platform', 99, null, 'platform', ['set', 'kb'], 'Платформенный хвост каскада'],
         ] as [$key, $precedence, $carrier, $owner, $resolvers, $description]) {
-            // Повторный bootstrap не отменяет активацию, выполненную владельцем волны.
+            // Новые записи активируются по доступным carriers; повтор не меняет выбор оператора.
             SetScopeLevel::query()->firstOrCreate(attributes: ['key' => $key], values: [
                 'precedence' => $precedence, 'carrier_table' => $carrier, 'owner_module' => $owner,
-                'resolvers' => $resolvers, 'description' => $description, 'is_active' => $key === 'platform',
+                'resolvers' => $resolvers, 'description' => $description,
+                'is_active' => in_array($key, ['platform', 'country', 'region', 'school', 'class', 'class_subject', 'network', 'school_type'], true),
             ]);
         }
-    }
-
-    public static function activateSchoolOrgCarriers(): void
-    {
-        SetScopeLevel::query()
-            ->whereIn(column: 'key', values: ['school', 'class', 'class_subject', 'network', 'school_type'])
-            ->update(values: ['is_active' => true]);
     }
 }

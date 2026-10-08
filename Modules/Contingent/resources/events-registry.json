@@ -48,8 +48,7 @@
                 "Contingent"
             ],
             "subscribers": [
-                "notify.route_event",
-                "clubs.close_school_memberships"
+                "notify.route_event"
             ],
             "cancellable": false,
             "status": "active",
@@ -96,7 +95,8 @@
                 "Contingent"
             ],
             "subscribers": [
-                "notify.route_event"
+                "notify.route_event",
+                "clubs.close_school_memberships"
             ],
             "cancellable": false,
             "status": "active",
@@ -382,6 +382,11 @@
                 {
                     "name": "to_class_enrollment_id",
                     "type": "uuid",
+                    "required": false
+                },
+                {
+                    "name": "deadline_on",
+                    "type": "date",
                     "required": false
                 }
             ],

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\SchoolOrg;
 
 use Contingent\Contracts\EnrollmentService;
+use Contingent\Domain\Models\EnrollmentOrder;
 use Contingent\Domain\Models\SchoolStaff;
 use Identity\Contracts\SchoolContextResolver;
 use Identity\Domain\Models\User;
@@ -35,7 +36,7 @@ final class ClassGroupMembershipConcurrencyTest extends TestCase
 
             return SchoolClass::factory()->create(['school_id' => $school->id, 'academic_year_id' => $year->id]);
         });
-        app(SchoolContextResolver::class)->runForSchool(userId: $actor->id, schoolId: $school->id, operation: fn () => app(EnrollmentService::class)->activate(studentId: $student->id, schoolId: $school->id, educationForm: 'full_time', enrolledAt: '2026-09-01', actorId: $actor->id, classId: $class->id));
+        app(SchoolContextResolver::class)->runForSchool(userId: $actor->id, schoolId: $school->id, operation: fn () => app(EnrollmentService::class)->activate(studentId: $student->id, schoolId: $school->id, educationForm: 'full_time', enrolledAt: '2026-09-01', actorId: $actor->id, classId: $class->id, entryOrderId: EnrollmentOrder::factory()->create(['school_id' => $school->id])->id));
         $groups = app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: fn (): array => [
             ClassGroup::factory()->create(['school_id' => $school->id, 'academic_year_id' => $class->academic_year_id, 'class_id' => $class->id, 'kind' => 'language']),
             ClassGroup::factory()->create(['school_id' => $school->id, 'academic_year_id' => $class->academic_year_id, 'class_id' => $class->id, 'kind' => 'language']),
@@ -59,20 +60,29 @@ final class ClassGroupMembershipConcurrencyTest extends TestCase
             $first->start();
             $this->await(fn (): bool => is_file($barrier.'.ready'), $first);
             $second->start();
-            $this->await(fn (): bool => DB::selectOne("SELECT count(*) AS count FROM pg_stat_activity WHERE application_name = 'edufy-class-group-second' AND wait_event_type = 'Lock'")->count > 0, $second);
+            $this->await(function (): bool {
+                /** @var object{count:int|string} $waiting */
+                $waiting = DB::selectOne("SELECT count(*) AS count FROM pg_stat_activity WHERE application_name = 'edufy-class-group-second' AND wait_event_type = 'Lock'");
+
+                return (int) $waiting->count > 0;
+            }, $second);
             touch($barrier.'.release');
             $first->wait();
             $second->wait();
 
             $this->assertTrue($first->isSuccessful(), $first->getErrorOutput());
             $this->assertTrue($second->isSuccessful(), $second->getErrorOutput());
-            $this->assertSame('assigned', json_decode($first->getOutput(), true, flags: JSON_THROW_ON_ERROR)['result']);
-            $this->assertSame('rejected', json_decode($second->getOutput(), true, flags: JSON_THROW_ON_ERROR)['result']);
+            /** @var array{result:string} $firstResult */
+            $firstResult = json_decode($first->getOutput(), true, flags: JSON_THROW_ON_ERROR);
+            /** @var array{result:string} $secondResult */
+            $secondResult = json_decode($second->getOutput(), true, flags: JSON_THROW_ON_ERROR);
+            $this->assertSame('assigned', $firstResult['result']);
+            $this->assertSame('rejected', $secondResult['result']);
             app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: fn () => $this->assertSame(1, ClassGroupMember::query()->where('student_id', $student->id)->whereNull('left_at')->count()));
         } finally {
             $first->stop();
             $second->stop();
-            foreach (glob($barrier.'.*') as $path) {
+            foreach (glob($barrier.'.*') ?: [] as $path) {
                 unlink($path);
             }
         }

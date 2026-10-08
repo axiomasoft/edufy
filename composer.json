@@ -73,7 +73,11 @@
             "ContentStudio\\": "Modules/ContentStudio/src/",
             "Analytics\\": "Modules/Analytics/src/",
             "Government\\": "Modules/Government/src/",
-            "Notifications\\": "Modules/Notifications/src/"
+            "Notifications\\": "Modules/Notifications/src/",
+            "Platform\\Database\\Seeders\\": "Modules/Platform/database/seeders/",
+            "SchoolOrg\\Database\\Seeders\\": "Modules/SchoolOrg/database/seeders/",
+            "AiCore\\Database\\Seeders\\": "Modules/AiCore/database/seeders/",
+            "Government\\Database\\Seeders\\": "Modules/Government/database/seeders/"
         }
     },
     "autoload-dev": {
@@ -86,10 +90,7 @@
             "Identity\\Database\\Factories\\": "Modules/Identity/database/factories/",
             "Notifications\\Database\\Factories\\": "Modules/Notifications/database/factories/",
             "Contingent\\Database\\Factories\\": "Modules/Contingent/database/factories/",
-            "Platform\\Database\\Seeders\\": "Modules/Platform/database/seeders/",
-            "SchoolOrg\\Database\\Seeders\\": "Modules/SchoolOrg/database/seeders/",
             "Journal\\Database\\Seeders\\": "Modules/Journal/database/seeders/",
-            "AiCore\\Database\\Seeders\\": "Modules/AiCore/database/seeders/",
             "Files\\Database\\Factories\\": "Modules/Files/database/factories/",
             "Clubs\\Database\\Factories\\": "Modules/Clubs/database/factories/",
             "Billing\\Database\\Factories\\": "Modules/Billing/database/factories/",

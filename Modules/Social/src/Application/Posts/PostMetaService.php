@@ -28,13 +28,10 @@ final readonly class PostMetaService
         ?string $sourcePostRef = null,
         ?string $aiTaskId = null,
     ): PostMeta {
-        if ($aboutStudentId !== null) {
-            $this->assertAboutStudentMembership(aboutStudentId: $aboutStudentId, schoolId: $schoolId);
-        }
-
-        if ($depictedStudentIds !== null && $depictedStudentIds !== []) {
-            $this->assertMediaPublicationConsents(studentIds: $depictedStudentIds, schoolId: $schoolId);
-        }
+        $this->assertPublicationMetadata(
+            schoolId: $schoolId, aboutStudentId: $aboutStudentId,
+            depictedStudentIds: $depictedStudentIds,
+        );
 
         return PostMeta::query()->create([
             'sockit_post_ref' => $sockitPostRef,
@@ -45,6 +42,27 @@ final readonly class PostMetaService
             'source_post_ref' => $sourcePostRef,
             'ai_task_id' => $aiTaskId,
         ]);
+    }
+
+    /** @param list<string>|null $depictedStudentIds */
+    public function assertPublicationMetadata(
+        ?string $schoolId,
+        ?string $aboutStudentId,
+        ?array $depictedStudentIds,
+        bool $isPublic = false,
+    ): void {
+        if ($aboutStudentId !== null) {
+            $this->assertAboutStudentMembership(aboutStudentId: $aboutStudentId, schoolId: $schoolId);
+        }
+        $studentIds = $depictedStudentIds ?? [];
+        if ($isPublic && $aboutStudentId !== null) {
+            $studentIds[] = $aboutStudentId;
+        }
+        if ($studentIds !== []) {
+            $this->assertMediaPublicationConsents(
+                studentIds: array_values(array_unique($studentIds)), schoolId: $schoolId,
+            );
+        }
     }
 
     /**

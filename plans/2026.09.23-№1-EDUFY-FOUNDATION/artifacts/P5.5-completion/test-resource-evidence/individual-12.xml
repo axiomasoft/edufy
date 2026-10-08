@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\Identity\ParentConsentOwnershipTest" file="Parent Consent Ownership (Tests\Feature\Identity\ParentConsentOwnership)" tests="1" assertions="5" errors="0" failures="0" skipped="0" time="10.892958">
+    <testcase name="Author scoped consent does not override other authors or unscoped consent" file="Parent Consent Ownership (Tests\Feature\Identity\ParentConsentOwnership)::Author scoped consent does not override other authors or unscoped consent" class="Tests\Feature\Identity\ParentConsentOwnershipTest" classname="Tests.Feature.Identity.ParentConsentOwnershipTest" assertions="5" time="10.892958"/>
+  </testsuite>
+</testsuites>

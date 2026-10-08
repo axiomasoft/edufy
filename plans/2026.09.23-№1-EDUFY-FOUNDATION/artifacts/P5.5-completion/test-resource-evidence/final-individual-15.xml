@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\Messenger\AuthorTombstoneProjectionTest" file="tests/Feature/Messenger/AuthorTombstoneProjectionTest.php" tests="1" assertions="3" errors="0" failures="0" skipped="0" time="10.875363">
+    <testcase name="it tombstones a deleted message from the sender history while retaining its stored row" file="tests/Feature/Messenger/AuthorTombstoneProjectionTest.php::it tombstones a deleted message from the sender history while retaining its stored row" class="Tests\Feature\Messenger\AuthorTombstoneProjectionTest" classname="Tests.Feature.Messenger.AuthorTombstoneProjectionTest" assertions="3" time="10.875363"/>
+  </testsuite>
+</testsuites>

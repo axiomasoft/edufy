@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Contingent\Application\Documents;
+
+use Contingent\Contracts\EnrollmentException;
+use Contingent\Domain\Models\EnrollmentOrder;
+use Illuminate\Support\Str;
+use Platform\Contracts\TenantContext;
+
+final readonly class RequireEnrollmentOrder
+{
+    public function __construct(private TenantContext $tenant) {}
+
+    public function id(?string $orderId, string $schoolId): string
+    {
+        $this->tenant->assertSchool($schoolId);
+        if ($orderId === null || ! Str::isUuid($orderId)
+            || ! EnrollmentOrder::query()->whereKey($orderId)->where('school_id', $schoolId)->lockForUpdate()->exists()) {
+            throw new EnrollmentException('enrollment-order-unavailable');
+        }
+
+        return $orderId;
+    }
+}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\Notifications\CategoryRegistryTest" file="tests/Feature/Notifications/CategoryRegistryTest.php" tests="1" assertions="9" errors="0" failures="0" skipped="0" time="11.162196">
+    <testcase name="it rejects wrong owners and unknown or inactive categories before creating notification or parent intent" file="tests/Feature/Notifications/CategoryRegistryTest.php::it rejects wrong owners and unknown or inactive categories before creating notification or parent intent" class="Tests\Feature\Notifications\CategoryRegistryTest" classname="Tests.Feature.Notifications.CategoryRegistryTest" assertions="9" time="11.162196"/>
+  </testsuite>
+</testsuites>

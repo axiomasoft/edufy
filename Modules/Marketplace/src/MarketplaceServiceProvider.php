@@ -11,11 +11,13 @@ use Illuminate\Support\ServiceProvider;
 use Marketplace\Contracts\AuthorStanding;
 use Marketplace\Contracts\LiveConferenceProvider;
 use Marketplace\Contracts\MarketplaceSettlement;
+use Marketplace\Contracts\RecordAuthorPayout;
 use Marketplace\Domain\Lifecycle\AuthorProfileLifecycleHandler;
 use Marketplace\Domain\Lifecycle\LedgerRetentionVerdict;
 use Marketplace\Domain\Lifecycle\LiveRecordingLifecycleHandler;
 use Marketplace\Domain\Lifecycle\PurchaseLifecycleHandler;
 use Marketplace\Domain\Market\Actions\ConfirmPurchasePayment;
+use Marketplace\Domain\Market\Actions\RecordAuthorPayout as RecordAuthorPayoutAction;
 use Marketplace\Domain\Market\Machines\AuthorVerificationMachine;
 use Marketplace\Domain\Market\Machines\ListingMachine;
 use Marketplace\Domain\Market\Machines\PurchaseMachine;
@@ -43,6 +45,7 @@ final class MarketplaceServiceProvider extends ServiceProvider
     {
         $this->app->scoped(abstract: AuthorStanding::class, concrete: AuthorStandingReader::class);
         $this->app->scoped(abstract: MarketplaceSettlement::class, concrete: SettlementStatementReader::class);
+        $this->app->scoped(abstract: RecordAuthorPayout::class, concrete: RecordAuthorPayoutAction::class);
         $this->app->scoped(abstract: LiveConferenceProvider::class, concrete: NullLiveConferenceProvider::class);
     }
 

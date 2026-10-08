@@ -1,0 +1,284 @@
+Modules/Notifications/database/factories/NotificationFactory.php:20:        $user = User::factory();
+Modules/Notifications/database/factories/NotificationFactory.php:25:            'notifiable_type' => User::class,
+Modules/Notifications/database/factories/NotificationPreferenceFactory.php:21:            'user_id' => User::factory(),
+Modules/AiCore/database/factories/KnowledgeMapEntryFactory.php:20:            'student_id' => User::factory(),
+Modules/AiCore/database/factories/AiRecommendationFactory.php:21:            'student_id' => User::factory(),
+Modules/Notifications/src/NotificationsServiceProvider.php:6:use Identity\Contracts\AccountReader;
+Modules/Notifications/src/NotificationsServiceProvider.php:62:                accounts: $this->app->make(AccountReader::class),
+Modules/AiCore/database/factories/AiCrisisEventFactory.php:19:            'student_id' => User::factory(),
+Modules/AiCore/database/factories/TchReportFactory.php:22:            'author_id' => User::factory(),
+Modules/AiCore/database/factories/AiLessonSummaryFactory.php:22:            'student_id' => User::factory(),
+Modules/Notifications/src/Application/Routing/ResolveRecipients.php:8:use Identity\Contracts\AccountReader;
+Modules/Notifications/src/Application/Routing/ResolveRecipients.php:26:        private ?AccountReader $accounts = null,
+Modules/Notifications/src/Application/Routing/ResolveRecipients.php:74:        return ($this->accounts ?? app(AccountReader::class))->notificationRecipientIds(userIds: array_values(array_unique($recipientIds)));
+Modules/Analytics/src/Application/Digest/ParentDigestProjector.php:105:                ->where(column: 'parent_id', operator: '=', value: $parentId)
+Modules/Analytics/src/Application/Digest/ParentDigestProjector.php:106:                ->where(column: 'student_id', operator: '=', value: $studentId)
+Modules/Notifications/src/Application/ResolvePreferences.php:17:            ->where(column: 'user_id', operator: '=', value: $recipientId)
+Modules/Analytics/src/Infrastructure/Erasure/ParentDigestErasureHandler.php:24:                    ->where('parent_id', $subjectUserId)
+Modules/Notifications/src/Application/Digest/DigestJob.php:8:use Identity\Contracts\AccountReader;
+Modules/Notifications/src/Application/Digest/DigestJob.php:29:        private AccountReader $accounts,
+Modules/Notifications/src/Application/Notify.php:9:use Identity\Contracts\AccountReader;
+Modules/Notifications/src/Application/Notify.php:39:        private AccountReader $accounts,
+Modules/Notifications/src/Infrastructure/Erasure/NotificationErasureHandler.php:21:        $preferences = NotificationPreference::query()->where('user_id', $subjectUserId)->delete();
+Modules/AiCore/src/Infrastructure/Erasure/AiErasureHandler.php:41:                foreach ($model::query()->where('student_id', $subjectUserId)->where($type === 'knowledge' ? 'source_school_id' : 'school_id', app(TenantContext::class)->schoolId())->get() as $target) {
+Modules/AiCore/src/Infrastructure/Erasure/AiErasureHandler.php:47:                            ->where('episode_id', $request['id'])->where('student_id', $subjectUserId)->where('target_type', $type)
+Modules/AiCore/src/Infrastructure/Erasure/AiErasureHandler.php:71:            $counts['personal_artifacts_retained'] += KnowledgeMapEntry::query()->where('student_id', $subjectUserId)->where('source_school_id', $school)->count()
+Modules/AiCore/src/Infrastructure/Erasure/AiErasureHandler.php:72:                + AiRecommendation::query()->where('student_id', $subjectUserId)->where('school_id', $school)->count()
+Modules/AiCore/src/Infrastructure/Erasure/AiErasureHandler.php:73:                + AiLessonSummary::query()->where('student_id', $subjectUserId)->where('school_id', $school)->count();
+Modules/AiCore/src/Infrastructure/Erasure/AiErasureHandler.php:78:                ->where('student_id', $subjectUserId)
+Modules/AiCore/src/Infrastructure/Erasure/AiErasureHandler.php:86:                ->where('student_id', $subjectUserId)
+Modules/AiCore/src/Infrastructure/Erasure/AiErasureHandler.php:91:                ->whereNull('student_id')
+Modules/AiCore/src/Infrastructure/Erasure/AiErasureHandler.php:96:                    ->where('student_id', $subjectUserId)
+Modules/AiCore/src/Infrastructure/Erasure/AiErasureHandler.php:101:                ->where('student_id', $subjectUserId)
+Modules/AiCore/src/Infrastructure/Persistence/AtRiskStudentsReaderImpl.php:22:            ->whereIn(column: 'student_id', values: $studentIds)
+Modules/SchoolOrg/src/Infrastructure/ClassGroupMembershipEloquentWriter.php:104:            ->where($memberTable.'.student_id', $studentId)
+Modules/SchoolOrg/src/Infrastructure/ClassGroupMembershipEloquentWriter.php:129:            ->where($memberTable.'.student_id', $studentId)
+Modules/AiCore/src/Infrastructure/Persistence/KnowledgeMapStoreRepository.php:31:                ->where('student_id', $studentId)
+Modules/SchoolOrg/src/Infrastructure/JournalSubjectReader.php:51:            ->where(column: 'student_id', operator: '=', value: $studentId)
+Modules/SchoolOrg/src/Infrastructure/JournalSubjectReader.php:66:        $activeIds = ModelSnapshot::stringList((clone $members)->whereNull('left_at')->orderBy('student_id')->pluck('student_id')->all());
+Modules/SchoolOrg/src/Infrastructure/JournalSubjectReader.php:67:        $futureExitIds = ModelSnapshot::stringList((clone $members)->where(column: 'left_at', operator: '>', value: $date)->orderBy('student_id')->pluck('student_id')->all());
+Modules/SchoolOrg/src/Infrastructure/JournalSubjectReader.php:80:            $query = ClassGroupMember::query()->where('group_id', $groupId)->whereIn('student_id', $batch)->where('joined_at', '<=', $date);
+Modules/SchoolOrg/src/Infrastructure/JournalSubjectReader.php:83:                ...ModelSnapshot::stringList((clone $query)->whereNull('left_at')->pluck('student_id')->all()),
+Modules/SchoolOrg/src/Infrastructure/JournalSubjectReader.php:84:                ...ModelSnapshot::stringList((clone $query)->where('left_at', '>', $date)->pluck('student_id')->all()),
+Modules/SchoolOrg/src/Infrastructure/JournalSubjectReader.php:98:            ->where(column: 'student_id', operator: '=', value: $studentId)
+Modules/AiCore/src/Application/Run/ResolveSubjectScope.php:74:            'ai_recommendations' => DB::table('ai_recommendations')->where('id', $subjectId)->first(['school_id', 'student_id']),
+Modules/AiCore/src/Application/Run/ResolveSubjectScope.php:75:            'ai_lesson_summaries' => DB::table('ai_lesson_summaries')->where('id', $subjectId)->first(['school_id', 'student_id']),
+Modules/Identity/tests/Feature/Consents/AppendOnlyConsentServiceTest.php:43:        $secondParent = User::factory()->create()->id;
+Modules/Identity/tests/Feature/Consents/AppendOnlyConsentServiceTest.php:93:        $student = User::factory()->create(['birth_date' => now()->subYears(16)->toDateString()])->id;
+Modules/Identity/tests/Feature/Consents/AppendOnlyConsentServiceTest.php:117:        $parent = User::factory()->create()->id;
+Modules/Identity/tests/Feature/Consents/AppendOnlyConsentServiceTest.php:118:        $student = User::factory()->create()->id;
+Modules/Identity/tests/Feature/Onboarding/SettingsSchoolOnboardingServiceTest.php:63:        $parent = User::factory()->create()->id;
+Modules/Identity/tests/Feature/Onboarding/SettingsSchoolOnboardingServiceTest.php:64:        $student = User::factory()->create()->id;
+Modules/Identity/tests/Feature/Onboarding/SettingsSchoolOnboardingServiceTest.php:72:            $this->assertTrue(ParentLink::query()->where(column: 'parent_id', operator: '=', value: $parent)->where(column: 'student_id', operator: '=', value: $student)->exists());
+Modules/Identity/database/factories/UserFactory.php:14:    protected $model = User::class;
+Modules/Identity/database/factories/UserRecords.php:15:        return User::factory()->create($attributes);
+Modules/Journal/database/factories/AbsenceEpisodeFactory.php:19:        return ['school_id' => School::factory(), 'student_id' => User::factory(), 'starts_on' => '2026-09-01', 'ends_on' => '2026-09-14', 'reason' => 'sick', 'excuse_kind' => 'medical_certificate', 'status' => 'declared', 'declared_by' => User::factory()];
+Modules/Journal/database/factories/BehaviorNoteFactory.php:19:        return ['school_id' => School::factory(), 'student_id' => User::factory(), 'class_session_id' => null, 'author_id' => User::factory(), 'kind' => 'observation', 'severity' => null, 'text' => 'Observed participation.', 'is_visible_to_parent' => true, 'ai_task_id' => null];
+Modules/Showcase/src/Infrastructure/Erasure/ShowcaseErasureHandler.php:22:                ->where('student_user_id', $subjectUserId)
+Modules/Journal/database/factories/MarkFactory.php:21:        return ['school_id' => School::factory(), 'student_id' => User::factory(), 'class_subject_id' => ClassSubject::factory(), 'class_session_id' => null, 'assignment_id' => null, 'submission_id' => null, 'term_id' => null, 'academic_year_id' => null, 'mark_kind' => 'current', 'value' => '5', 'numeric_value' => 5, 'scale_id' => GradeScale::factory(), 'category_id' => null, 'weight' => 1, 'comment' => null, 'graded_by' => User::factory(), 'source' => 'manual', 'ai_task_id' => null, 'corrects_mark_id' => null];
+Modules/Journal/database/factories/AssignmentFactory.php:25:            'created_by' => User::factory(),
+Modules/Journal/database/factories/AssignmentFactory.php:28:            'student_id' => User::factory(),
+Modules/Journal/database/factories/MarkDisputeFactory.php:20:        return ['school_id' => School::factory(), 'mark_id' => Mark::factory(), 'raised_by' => User::factory(), 'reason' => 'Please review this mark.', 'status' => 'open', 'resolved_by' => null, 'resolution' => null, 'resolved_at' => null];
+Modules/AiCore/src/Application/Profile/ConsentExclusionReview.php:90:                $existing = PrivacyReviewResolution::query()->where('student_id', $studentId)->where('episode_id', $episodeId)
+Modules/AiCore/src/Application/Profile/ConsentExclusionReview.php:175:            foreach ($model::query()->where('student_id', $studentId)->where($type === 'knowledge' ? 'source_school_id' : 'school_id', $school)->get() as $target) {
+Modules/Journal/database/factories/GiaAdmissionFactory.php:20:        return ['school_id' => School::factory(), 'student_id' => User::factory(), 'academic_year_id' => AcademicYear::factory(), 'level' => 'basic_general', 'status' => 'pending'];
+Modules/AiCore/src/Application/Profile/ReadKnowledgeAggregate.php:18:            ->where('student_id', $studentId)
+Modules/Government/database/factories/MinistryStaffFactory.php:21:            'user_id' => User::factory(),
+Modules/Journal/database/factories/AttendanceEpisodeEffectFactory.php:29:            'applied_by' => User::factory(),
+Modules/Journal/database/factories/SubmissionFactory.php:20:        return ['school_id' => School::factory(), 'assignment_id' => Assignment::factory(), 'student_id' => User::factory(), 'attempt' => 1, 'status' => 'assigned', 'submitted_at' => null, 'content_text' => null, 'answers' => null, 'ai_task_id' => null, 'ai_feedback' => null, 'ai_suggested_value' => null, 'ai_confidence' => null, 'teacher_feedback' => null, 'reviewed_by' => null, 'reviewed_at' => null, 'mark_id' => null];
+Modules/Government/database/factories/MinistryStaffVerificationFactory.php:19:        return ['user_id' => User::factory(), 'ministry_id' => Ministry::factory(),
+Modules/Government/database/factories/MinistryStaffVerificationFactory.php:30:            'reviewed_by' => User::factory()->state(['is_platform_admin' => true]), 'resolved_at' => now()]);
+Modules/Government/src/Domain/Fsm/Policies/MinistryVettingPolicy.php:10:use Identity\Contracts\AccountReader;
+Modules/Government/src/Domain/Fsm/Policies/MinistryVettingPolicy.php:15:    public function __construct(private AccountReader $accounts, private TenantContext $tenant) {}
+Modules/Government/src/Domain/Fsm/Policies/MinistryVettingPolicy.php:29:        $membership = MinistryStaff::query()->where('user_id', $actorId)->where('ministry_id', $payload['ministry_id'])->where('is_active', true)->first();
+Modules/Journal/database/factories/AcademicDebtFactory.php:21:        return ['school_id' => School::factory(), 'student_id' => User::factory(), 'class_subject_id' => ClassSubject::factory(), 'academic_year_id' => AcademicYear::factory(), 'opened_on' => '2026-05-30', 'deadline_on' => '2027-05-30', 'status' => 'open', 'created_by' => fake()->uuid()];
+Modules/Government/database/factories/SchoolMinistryHistoryFactory.php:26:            'created_by' => User::factory(),
+Modules/Journal/database/factories/AttendanceFactory.php:20:        return ['school_id' => School::factory(), 'class_session_id' => ClassSession::factory(), 'student_id' => User::factory(), 'date' => '2026-09-14', 'status' => 'present', 'minutes_late' => null, 'excuse_type' => null, 'comment' => null, 'marked_by' => User::factory()];
+Modules/Identity/src/Application/Consents/AppendOnlyConsentService.php:44:            ->where(column: 'student_id', operator: '=', value: $studentId)
+Modules/Identity/src/Application/Consents/AppendOnlyConsentService.php:66:            ->where(column: 'student_id', operator: '=', value: $studentId)
+Modules/Moderation/src/Domain/Fsm/Guards/SanctionsGuard.php:31:            && SchoolStaff::query()->where('user_id', $targetId)->exists();
+Modules/Identity/src/Application/Consents/ParentOrEligibleStudentConsentAuthorizer.php:23:            ->where(column: 'parent_id', operator: '=', value: $request->actorId)
+Modules/Identity/src/Application/Consents/ParentOrEligibleStudentConsentAuthorizer.php:24:            ->where(column: 'student_id', operator: '=', value: $request->studentId)
+Modules/Identity/src/Application/Consents/ParentOrEligibleStudentConsentAuthorizer.php:42:        $birthDate = User::query()->findOrFail($request->studentId)->birth_date;
+Modules/Government/src/Domain/Fsm/Guards/MinistryVettingGuard.php:9:use Identity\Contracts\AccountReader;
+Modules/Government/src/Domain/Fsm/Guards/MinistryVettingGuard.php:15:    public function __construct(private SettingsPort $settings, private AccountReader $accounts) {}
+Modules/Government/src/Domain/Fsm/Guards/MinistryVettingGuard.php:41:            && ! MinistryStaffVerification::query()->where('user_id', $payload['user_id'])->where('ministry_id', $payload['ministry_id'])
+Modules/Identity/src/Application/Consents/ConsentHistoryReader.php:22:        foreach (Consent::query()->where('student_id', $studentId)->where('type', $type)
+Modules/AiCore/src/Application/Lifecycle/InteractiveErasureHandler.php:43:                ->where('student_id', $subjectUserId)
+Modules/AiCore/src/Application/Lifecycle/InteractiveErasureHandler.php:47:                ->where('student_id', $subjectUserId)
+Modules/AiCore/src/Application/Lifecycle/InteractiveErasureHandler.php:65:                ->where('student_id', $subjectUserId)
+Modules/Identity/src/Contracts/AccountReader.php:7:interface AccountReader
+Modules/Identity/src/Application/Users/UserRecordWriter.php:15:        $user = User::query()->firstOrCreate(
+Modules/Identity/src/Application/Users/UserRecordWriter.php:25:        if (User::withTrashed()->whereKey($tombstoneId)->exists()) {
+Modules/Identity/src/Application/Users/UserRecordWriter.php:29:        User::query()->forceCreate([
+Modules/AiCore/src/Application/Interactive/Consent/InteractiveConsentGate.php:73:                        ->where(column: 'student_id', operator: '=', value: $studentId)
+Modules/Identity/src/IdentityServiceProvider.php:15:use Identity\Contracts\AccountReader;
+Modules/Identity/src/IdentityServiceProvider.php:54:        $this->app->bind(abstract: AccountReader::class, concrete: AccountEloquentReader::class);
+Modules/Identity/src/IdentityServiceProvider.php:76:        $this->app->make(DataLifecycleRegistry::class)->registerErasure(contour: 'identity', handler: IdentityErasureHandler::class, models: [AuthSession::class, PasswordResetToken::class, User::class, Consent::class, ParentLink::class], retentionBasis: 'DP-08 §2.3: каркас учётной записи и доказательства явной заявки на удаление.');
+Modules/Identity/src/IdentityServiceProvider.php:79:            return $id !== null && User::query()->whereKey($id)->exists()
+Modules/Identity/src/Application/Bootstrap/EnsureBootstrapAdmin.php:21:        $existing = User::query()->where('email', $email)->first();
+Modules/Identity/src/Application/Bootstrap/EnsureBootstrapAdmin.php:30:        if (User::query()->where('is_platform_admin', true)->exists()) {
+Modules/Identity/src/Application/Bootstrap/EnsureBootstrapAdmin.php:34:        $user = User::query()->create([
+Modules/Journal/src/Domain/Fsm/SubmissionMachine.php:82:                ->where(column: 'student_id', operator: '=', value: $snapshot['student_id'])
+Modules/Identity/src/Application/Bootstrap/AuthorizeSchoolCreation.php:31:        $user = User::query()->find($actorId);
+Modules/Identity/src/Infrastructure/StudentAgeReader.php:45:        $birthDate = User::query()->whereKey($userId)->value('birth_date');
+Modules/Identity/src/Application/Authorization/ExplicitSchoolContextResolver.php:39:        $user = User::query()->findOrFail($userId);
+Modules/Identity/src/Infrastructure/Erasure/IdentityErasureHandler.php:21:            $user = User::withTrashed()->lockForUpdate()->findOrFail($subjectUserId);
+Modules/Identity/src/Infrastructure/Erasure/IdentityErasureHandler.php:26:            AuthSession::query()->where('user_id', $subjectUserId)->delete();
+Modules/Messenger/src/Application/Policies/AgeGate.php:20:        $birthDate = User::query()->whereKey($targetUserId)->value('birth_date');
+Modules/Identity/src/Infrastructure/ParentRelationshipReader.php:17:            $result = [...$result, ...ModelSnapshot::stringList(ParentLink::query()->where(column: 'parent_id', operator: '=', value: $parentId)->whereIn(column: 'student_id', values: $batch)->pluck('student_id')->all())];
+Modules/Identity/src/Infrastructure/ParentRelationshipReader.php:28:            foreach (ParentLink::query()->whereIn(column: 'student_id', values: $batch)->get(['student_id', 'parent_id']) as $link) {
+Modules/Identity/src/Infrastructure/ParentRelationshipReader.php:39:            ->where(column: 'parent_id', operator: '=', value: $parentId)
+Modules/Identity/src/Infrastructure/AccountRetentionClockReader.php:15:        $user = User::withTrashed()->whereKey($accountId)->sharedLock()->first();
+Modules/Identity/src/Infrastructure/AccountEloquentReader.php:7:use Identity\Contracts\AccountReader;
+Modules/Identity/src/Infrastructure/AccountEloquentReader.php:11:final readonly class AccountEloquentReader implements AccountReader, PlatformAdministratorDirectory
+Modules/Identity/src/Infrastructure/AccountEloquentReader.php:21:            foreach (User::query()->whereIn('id', $batch)->pluck('id') as $id) {
+Modules/Identity/src/Infrastructure/AccountEloquentReader.php:34:        return User::query()->whereKey($userId)->where(column: 'is_platform_admin', operator: '=', value: true)->exists();
+Modules/Identity/src/Infrastructure/AccountEloquentReader.php:41:            User::query()->where('is_platform_admin', true)->orderBy('id')->pluck('id')->all(),
+Modules/Identity/src/Infrastructure/AccountEloquentReader.php:47:        return User::query()->whereKey($userId)->exists();
+Modules/Identity/src/Infrastructure/Authorization/MembershipPermissionReader.php:26:        $user = User::query()->find($actorId);
+Modules/Moderation/src/Application/Ports/PlatformModerationReaderAdapter.php:20:        $user = User::query()->find($userId);
+Modules/Journal/src/Domain/Queries/EpisodeDriftDetector.php:36:            (clone $joined)->whereColumn('e.student_id', '!=', 'jrn_attendance.student_id'),
+Modules/Government/src/Application/Ministry/MinistryContextRunner.php:25:            $user = User::query()->findOrFail($userId);
+Modules/Government/src/Application/Ministry/MinistrySchoolDashboardReader.php:50:                        $user = User::query()->findOrFail($officialUserId);
+Modules/Journal/src/Application/Attestation/RecordDebtAttempt.php:60:        foreach (AbsenceEpisode::query()->where('student_id', $debt->student_id)->where('reason', 'sick')->where('status', 'confirmed')->get() as $episode) {
+Modules/Government/src/Application/Vetting/MinistryVettingProcessHandler.php:191:            $previous = MinistryStaff::query()->where('user_id', $v->user_id)->where('ministry_id', $v->ministry_id)->where('is_active', true)->lockForUpdate()->first();
+Modules/Government/src/Domain/Lifecycle/MinistryStaffRetentionHandler.php:82:            ->where(column: 'user_id', operator: '=', value: $subjectUserId)
+Modules/Platform/src/Infrastructure/Erasure/ErasureReviewReader.php:17:        foreach (ErasureRequest::query()->where('subject_user_id', $studentId)->where('status', '!=', ErasureStatus::Rejected)->get() as $request) {
+Modules/Moderation/src/Infrastructure/Erasure/ModerationErasureHandler.php:28:                ->where('user_id', $subjectUserId)
+Modules/Journal/src/Application/Finalization/StatementArchive.php:72:            foreach (FinalizedStatementEntry::query()->where('statement_id', $old->id)->orderBy('student_id')->orderBy('class_subject_id')->get() as $entry) {
+Modules/Social/src/Application/Posts/PostMetaService.php:76:            ->where(column: 'student_id', operator: '=', value: $aboutStudentId)
+Modules/Social/src/Application/Posts/PostMetaService.php:81:                ->where(column: 'student_id', operator: '=', value: $aboutStudentId)
+Modules/Moderation/src/Infrastructure/Ports/ActiveTeachingSanctionLookup.php:17:            ->where('user_id', $userId)
+Modules/Moderation/src/Application/Processes/SanctionsProcessHandler.php:314:                ->where('user_id', $sanction->user_id)
+Modules/Moderation/src/Application/Processes/SanctionsProcessHandler.php:330:            ->where('user_id', $sanction->user_id)
+Modules/Moderation/src/Application/Processes/SanctionsProcessHandler.php:336:                ->where('user_id', $sanction->user_id)
+Modules/Journal/src/Application/Finalization/FinalizeTerm.php:112:                    ->where(column: 'student_id', operator: '=', value: $studentId)
+Modules/Journal/src/Application/Finalization/FinalizeTerm.php:192:                ->where(column: 'student_id', operator: '=', value: $input->studentId)
+Modules/Journal/src/Application/Finalization/FinalizeTerm.php:273:            ->where(column: 'student_id', operator: '=', value: $studentId)
+Modules/Journal/src/Application/Finalization/FinalizeTerm.php:317:            ->where(column: 'student_id', operator: '=', value: $input->studentId)
+Modules/Journal/src/Application/Finalization/FinalizeTerm.php:427:            ->where(column: 'student_id', operator: '=', value: $input->studentId)
+Modules/Government/src/Authorization/MinistryContextualRoleGrantSource.php:37:            ->where(column: 'user_id', operator: '=', value: $user->getAuthIdentifier())
+Modules/Government/src/Authorization/MinistryContextualRoleGrantSource.php:73:                ->where('user_id', $membership->user_id)->where('ministry_id', $membership->ministry_id)
+Modules/Social/src/Application/Privacy/ConsentRevocationReview.php:59:            ->where(fn ($query) => $query->where('about_student_id', $studentId)->orWhereJsonContains('depicted_student_ids', $studentId))->get();
+Modules/Social/src/Application/Privacy/ConsentRevocationReview.php:86:            $existing = ConsentReviewResolution::query()->where('student_id', $studentId)->where('episode_id', $episodeId)->where('target_id', $targetId)->first();
+Modules/Journal/src/Infrastructure/ParentDigestEloquentReader.php:20:        $marks = Mark::query()->where(column: 'student_id', operator: '=', value: $studentId);
+Modules/Journal/src/Infrastructure/ParentDigestEloquentReader.php:39:            ->where(column: 'student_id', operator: '=', value: $studentId)
+Modules/Journal/src/Infrastructure/ParentDigestEloquentReader.php:79:        $query = Mark::query()->where(column: 'student_id', operator: '=', value: $studentId);
+Modules/Government/src/Domain/Reporting/Services/ContingentSnapshotBuilder.php:136:                ->whereIn('student_id', $studentIds)
+Modules/Journal/src/Application/Homework/Submit.php:66:                ->where('student_id', $submission->student_id)
+Modules/Social/src/Application/Resolvers/ContourResolver.php:41:            $homeroomUserId = SchoolStaff::query()->whereKey($homeroomStaffId)->value('user_id');
+Modules/Social/src/Application/Resolvers/ActorResolver.php:25:        if (! User::query()->whereKey($userId)->exists()) {
+Modules/ContentStudio/database/factories/KbEntryFactory.php:31:            'created_by' => User::factory(),
+Modules/Journal/src/Application/Attendance/ApplyAbsenceEpisode.php:42:                $rows = Attendance::query()->where('student_id', $episode->student_id)->whereIn('class_session_id', $sessions->pluck('id')->all())->get()->keyBy('class_session_id');
+Modules/ContentStudio/database/factories/CntStyleProfileFactory.php:21:            'created_by' => User::factory(),
+Modules/Journal/src/Infrastructure/StudentLessonReader.php:10:use Identity\Contracts\AccountReader;
+Modules/Journal/src/Infrastructure/StudentLessonReader.php:29:        private AccountReader $accounts,
+Modules/Journal/src/Application/Attendance/RevertAbsenceEpisode.php:46:            AbsenceEpisode::query()->where('student_id', $episode->student_id)->where('id', '!=', $episodeId)->whereIn('status', ['declared', 'confirmed'])->orderBy('id')->chunkById(100, function ($episodes) use ($actorId): void {
+Modules/ContentStudio/database/factories/KbSourceFactory.php:35:            'created_by' => User::factory(),
+Modules/ContentStudio/database/factories/KbPretrainingCompletionFactory.php:20:            'student_id' => User::factory(),
+Modules/Journal/src/Application/Attendance/MarkAttendance.php:44:                AttendanceEpisodeEffect::query()->where('student_id', $mark->studentId)->where('class_session_id', $sessionId)->where('overridden', false)->update(['overridden' => true]);
+Modules/Journal/src/Application/Attendance/MarkAttendance.php:45:                AbsenceEpisode::query()->where('student_id', $mark->studentId)->whereIn('status', ['declared', 'confirmed'])->where('starts_on', '<=', $session->date->format('Y-m-d'))->chunkById(100, function ($episodes) use ($mark, $session, $actorId): void {
+Modules/ContentStudio/database/factories/CntQaReviewFactory.php:22:            'reviewed_by' => User::factory(),
+Modules/Social/src/Infrastructure/Erasure/SocialErasureHandler.php:39:                    ->where('about_student_id', $subjectUserId)
+Modules/Social/src/Infrastructure/Erasure/SocialErasureHandler.php:43:                    ->where('about_student_id', $subjectUserId)
+Modules/Journal/src/Infrastructure/Contingent/JournalGiaAdmission.php:15:            ->where(column: 'student_id', operator: '=', value: $studentId)
+Modules/Clubs/tests/Invariants/Inv09CloseOpenTest.php:31:        expect(ClubMember::query()->where('student_id', clubsInvariantModelKey($student))->count())->toBe(2)
+Modules/Journal/src/Infrastructure/Contingent/JournalStudentAcademicRecordReader.php:17:        $admissions = GiaAdmission::query()->where(column: 'student_id', operator: '=', value: $studentId)->orderBy(column: 'decided_on')->get()->map(fn (GiaAdmission $admission): array => ['id' => $admission->id, 'level' => $admission->level, 'status' => $admission->status->value, 'decided_on' => $admission->decided_on?->toDateString()])->all();
+Modules/Journal/src/Infrastructure/Contingent/JournalStudentAcademicRecordReader.php:18:        $results = GiaResult::query()->where(column: 'student_id', operator: '=', value: $studentId)->orderBy(column: 'held_on')->get()->map(fn (GiaResult $result): array => ['id' => $result->id, 'discipline_id' => $result->discipline_id, 'exam_form' => $result->exam_form->value, 'held_on' => $result->held_on->toDateString(), 'passed' => $result->passed])->all();
+Modules/Journal/src/Infrastructure/Contingent/JournalStudentAcademicRecordReader.php:21:            hasOpenAcademicDebt: AcademicDebt::query()->where(column: 'student_id', operator: '=', value: $studentId)->where(column: 'status', operator: '=', value: 'open')->exists(),
+Modules/Journal/src/Infrastructure/Contingent/JournalStudentAcademicRecordReader.php:30:            ->where(column: 'student_id', operator: '=', value: $studentId)
+Modules/Journal/src/Infrastructure/Contingent/JournalStudentAcademicRecordReader.php:39:            ->where('student_id', $studentId)->where('academic_year_id', $academicYearId);
+Modules/Journal/src/Infrastructure/Contingent/JournalStudentAcademicRecordReader.php:49:            ->where(column: 'student_id', operator: '=', value: $studentId)
+Modules/Files/database/factories/FileFactory.php:24:            'uploaded_by' => User::factory(),
+Modules/ContentStudio/src/Application/Lifecycle/ErasureHandler.php:32:                ->where('student_id', $subjectUserId)
+Modules/Marketplace/database/factories/MktPurchaseFactory.php:22:            'buyer_id' => User::factory(),
+Modules/Marketplace/database/factories/MktPurchaseFactory.php:23:            'student_id' => User::factory(),
+Modules/Contingent/src/Infrastructure/JournalStudentReader.php:18:        $query->where(column: 'student_id', operator: '=', value: $studentId)->where(column: 'enrolled_at', operator: '<=', value: $date);
+Modules/Contingent/src/Infrastructure/JournalStudentReader.php:33:            $query->whereIn('student_id', $batch)->where('enrolled_at', '<=', $date);
+Modules/Contingent/src/Infrastructure/JournalStudentReader.php:34:            $ids = [...$ids, ...TypedArray::stringList((clone $query)->whereNull('left_at')->pluck('student_id')), ...TypedArray::stringList((clone $query)->where('left_at', '>', $date)->pluck('student_id'))];
+Modules/Contingent/src/Infrastructure/JournalStudentReader.php:43:            ->where(column: 'student_id', operator: '=', value: $studentId)
+Modules/Clubs/src/Domain/Fsm/Policies/ClubVettingPolicy.php:36:            return ClubStaff::query()->whereKey($subject['club_staff_id'])->where('user_id', $actorId)->exists();
+Modules/Marketplace/database/factories/MktAuthorProfileFactory.php:20:            'user_id' => User::factory(),
+Modules/Contingent/tests/Feature/Enrollment/ActivateEnrollmentTest.php:233:                ->and(SchoolEnrollment::query()->where('student_id', $f['student']->id)->count())->toBe(1);
+Modules/Contingent/database/factories/EnrollmentOrderFactory.php:19:        return ['school_id' => School::factory(), 'order_no' => fake()->unique()->uuid(), 'issued_on' => '2026-09-01', 'order_type' => 'admission', 'signed_by' => User::factory(), 'is_external' => false];
+Modules/Contingent/src/Infrastructure/Moderation/PlatformBanStaffMembershipWriter.php:17:            ->where('user_id', $userId)
+Modules/Contingent/src/Infrastructure/Moderation/PlatformBanStaffMembershipWriter.php:25:            ->where('user_id', $userId)
+Modules/Contingent/src/Infrastructure/Moderation/PlatformBanStaffMembershipWriter.php:33:        SchoolStaff::query()->where('user_id', $userId)->update(['is_active' => true, 'fired_at' => null]);
+Modules/Contingent/src/Infrastructure/Moderation/PlatformBanStaffMembershipWriter.php:39:            ->where('user_id', $userId)
+Modules/Clubs/src/Domain/Detectors/OrphanSchoolMembershipDetector.php:22:                    ->whereColumn('school_enrollment.student_id', 'membership.student_id')
+Modules/Marketplace/database/factories/MktSubmissionFactory.php:22:            'submitted_by' => User::factory(),
+Modules/Clubs/src/Domain/Fsm/Guards/ClubMembershipGuard.php:28:        return ! ClubMember::query()->where('club_id', $clubId)->where('student_id', $studentId)->whereIn('status', ['pending', 'active'])->exists();
+Modules/Contingent/tests/Invariants/Inv92ActiveSchoolEpisodeTest.php:42:            ->where('student_id', invariantModelKey($returnedStudent))
+Modules/Contingent/database/factories/EducationDocumentFactory.php:20:        return ['school_id' => School::factory(), 'student_id' => User::factory(), 'academic_year_id' => AcademicYear::factory(), 'level' => 'basic_general', 'blank_number' => fake()->unique()->bothify('??######'), 'registry_no' => fake()->unique()->numberBetween(1, 9999), 'issued_on' => '2026-06-20', 'issued_by' => fake()->uuid()];
+Modules/Contingent/tests/Invariants/Inv74MultiSchoolTest.php:31:                ->where('student_id', invariantModelKey($student))
+Modules/Clubs/src/Policies/ClubAttendancePolicy.php:103:            ->where('student_id', $studentId)
+Modules/Contingent/tests/Invariants/Inv91GrainConsistencyTest.php:56:                ->whereColumn('idt_school_enrollments.student_id', 'idt_student_enrollments.student_id')
+Modules/Contingent/tests/Invariants/Inv09CloseOpenTest.php:48:        expect(StudentEnrollment::query()->where('student_id', invariantModelKey($student))->count())
+Modules/Contingent/tests/Invariants/Inv93AcademicLeaveStructureTest.php:35:            ->where('student_id', invariantModelKey($student))
+Modules/Contingent/src/Infrastructure/Tenancy/ContingentTenantSqlExemption.php:88:            $directoryPattern = '/^select distinct "school_id" from "(idt_school_enrollments|idt_student_enrollments|idt_school_staff)" where "(student_id|user_id)" (= \?|in \((?:\?, )*\?\)) and "(status|is_active)" (in \(\?, \?\)|= \?)$/i';
+Modules/Contingent/src/Infrastructure/Tenancy/ContingentTenantSqlExemption.php:102:            $children = $this->stringBindings($connection->table('idt_parent_links')->where(column: 'parent_id', operator: '=', value: $userId)->pluck('student_id')->all());
+Modules/Contingent/src/Domain/Fsm/Policies/VettingPolicy.php:28:            && SchoolStaff::query()->whereKey($payload['school_staff_id'])->where('user_id', $actorId)->exists()
+Modules/Contingent/src/Domain/Fsm/Policies/VettingPolicy.php:31:            && StaffVerification::query()->whereKey($payload['id'])->whereHas('schoolStaff', fn ($query) => $query->where('user_id', $actorId))->exists()
+Modules/Contingent/src/Domain/Fsm/Policies/TransferPolicy.php:7:use Identity\Contracts\AccountReader;
+Modules/Contingent/src/Domain/Fsm/Policies/TransferPolicy.php:16:    public function __construct(private SchoolMembershipReader $memberships, private TenantContext $tenant, private AccountReader $accounts, private ParentRelationshipReader $parentLinks) {}
+Modules/ContentStudio/src/Application/Knowledge/RecordPretrainingCompletion.php:17:                ->where('student_id', $studentId)
+Modules/Marketplace/src/Domain/Lifecycle/PurchaseLifecycleHandler.php:66:        $asStudent = MktPurchase::query()->where('student_id', $subjectUserId)->count();
+Modules/Marketplace/src/Domain/Lifecycle/PurchaseLifecycleHandler.php:67:        $asBuyer = MktPurchase::query()->where('buyer_id', $subjectUserId)->count();
+Modules/Marketplace/src/Domain/Lifecycle/PurchaseLifecycleHandler.php:79:            ->where('student_id', $subjectUserId)
+Modules/Marketplace/src/Domain/Lifecycle/PurchaseLifecycleHandler.php:82:            ->where('buyer_id', $subjectUserId)
+Modules/Contingent/src/Infrastructure/Vetting/ApprovedStaffVerificationReaderImpl.php:26:            ->whereHas('schoolStaff', fn ($query) => $query->where('user_id', $userId)->where('is_active', true))
+Modules/Contingent/src/Infrastructure/Vetting/ApprovedStaffVerificationReaderImpl.php:37:            ->where('user_id', $userId)->where('is_active', true)->lockForUpdate()->first();
+Modules/Clubs/src/Application/Membership/ClubMembershipWriter.php:88:        $ids = ModelSnapshot::stringList(ClubMember::query()->where('student_id', $studentId)->where('school_id', $schoolId)->whereIn('status', ['pending', 'active'])->lockForUpdate()->pluck('id')->all());
+Modules/Contingent/src/Infrastructure/Vetting/ApprovedVettingReader.php:24:            ->where('staff.user_id', $userId)
+Modules/Contingent/src/Infrastructure/ActiveStudentRosterEloquentReader.php:37:                ->whereIn(column: 'student_id', values: $studentIds)
+Modules/Marketplace/src/Domain/Lifecycle/AuthorProfileLifecycleHandler.php:80:            ->where('user_id', $subjectUserId)
+Modules/Contingent/src/Infrastructure/StudentEducationLifecycleReader.php:15:        $ids = SchoolEnrollment::query()->where('student_id', $studentId)->pluck('id');
+Modules/Contingent/src/Infrastructure/StudentEducationLifecycleReader.php:23:        if (SchoolEnrollment::query()->where('student_id', $studentId)->whereIn('status', ['active', 'academic_leave'])->exists()) {
+Modules/Contingent/src/Infrastructure/StudentEducationLifecycleReader.php:26:        $row = SchoolEnrollment::query()->where('student_id', $studentId)->where('status', 'left')->orderByDesc('left_at')->first();
+Modules/Contingent/src/Domain/Fsm/Guards/LeaveGuard.php:28:            && ! StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: $subject['student_id'])
+Modules/Marketplace/src/Domain/Lifecycle/LiveRecordingLifecycleHandler.php:41:            ->where('student_id', $subjectUserId)
+Modules/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php:27:        $schoolIds = TypedArray::stringList(DB::table('idt_school_enrollments')->where(column: 'student_id', operator: '=', value: $userId)->whereIn(column: 'status', values: ['active', 'academic_leave'])->distinct()->pluck('school_id'));
+Modules/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php:28:        $schoolIds = [...$schoolIds, ...TypedArray::stringList(DB::table('idt_student_enrollments')->where(column: 'student_id', operator: '=', value: $userId)->where(column: 'is_active', operator: '=', value: true)->distinct()->pluck('school_id'))];
+Modules/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php:29:        $schoolIds = [...$schoolIds, ...TypedArray::stringList(DB::table('idt_school_staff')->where(column: 'user_id', operator: '=', value: $userId)->where(column: 'is_active', operator: '=', value: true)->distinct()->pluck('school_id'))];
+Modules/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php:32:            $schoolIds = [...$schoolIds, ...TypedArray::stringList(DB::table('idt_school_enrollments')->whereIn(column: 'student_id', values: $children)->whereIn(column: 'status', values: ['active', 'academic_leave'])->distinct()->pluck('school_id'))];
+Modules/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php:33:            $schoolIds = [...$schoolIds, ...TypedArray::stringList(DB::table('idt_student_enrollments')->whereIn(column: 'student_id', values: $children)->where(column: 'is_active', operator: '=', value: true)->distinct()->pluck('school_id'))];
+Modules/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php:42:        $student = SchoolEnrollment::query()->where(column: 'student_id', operator: '=', value: $userId)->whereIn(column: 'status', values: ['active', 'academic_leave'])->exists()
+Modules/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php:43:            || StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: $userId)->where(column: 'is_active', operator: '=', value: true)->exists();
+Modules/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php:45:        $parent = $children !== [] && (SchoolEnrollment::query()->whereIn(column: 'student_id', values: $children)->whereIn(column: 'status', values: ['active', 'academic_leave'])->exists()
+Modules/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php:46:            || StudentEnrollment::query()->whereIn(column: 'student_id', values: $children)->where(column: 'is_active', operator: '=', value: true)->exists());
+Modules/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php:47:        $staff = SchoolStaff::query()->where(column: 'user_id', operator: '=', value: $userId)->where(column: 'is_active', operator: '=', value: true)->get(['id', 'position']);
+Modules/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php:75:            ...TypedArray::stringList((clone $base)->where(DB::raw('lower(position)'), '=', 'admin')->pluck('user_id')),
+Modules/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php:76:            ...TypedArray::stringList((clone $base)->where(DB::raw('lower(position)'), '=', 'director')->pluck('user_id')),
+Modules/Contingent/src/Domain/Fsm/Guards/FormGuard.php:49:            ->where(column: 'student_id', operator: '=', value: $subject['student_id'])
+Modules/Contingent/src/Domain/Fsm/Guards/FormGuard.php:62:            && SchoolEnrollment::query()->where('student_id', $payload['student_id'])
+Modules/ContentStudio/src/Application/Knowledge/IsPretrainingSatisfied.php:40:            ->where('student_id', $studentId)
+Modules/Contingent/src/Domain/Fsm/Guards/CanActivateEnrollment.php:12:use Identity\Contracts\AccountReader;
+Modules/Contingent/src/Domain/Fsm/Guards/CanActivateEnrollment.php:20:    public function __construct(private AccountReader $accounts, private SchoolClassReader $classes, private TenantContext $tenant) {}
+Modules/Contingent/src/Domain/Fsm/Guards/CanActivateEnrollment.php:55:        if (SchoolEnrollment::query()->where(column: 'student_id', operator: '=', value: $studentId)->whereIn(column: 'status', values: ['active', 'academic_leave'])->exists()) {
+Modules/Marketplace/src/Domain/Live/Services/LiveSessionGuard.php:31:        $authorUserId = MktAuthorProfile::query()->whereKey($session->author_profile_id)->value('user_id');
+Modules/Contingent/src/Domain/Fsm/Guards/TransferGuard.php:37:        return ! StudentTransfer::query()->where(column: 'student_id', operator: '=', value: $student)
+Modules/Contingent/src/Domain/Fsm/Guards/TransferGuard.php:67:            ->where(column: 'student_id', operator: '=', value: $studentId)
+Modules/Contingent/src/Domain/Fsm/Guards/TransferGuard.php:81:                ->whereKey($id)->lockForUpdate()->where(column: 'student_id', operator: '=', value: $subject['student_id'])
+Modules/Contingent/src/Infrastructure/CrisisStakeholderEloquentReader.php:45:            ->where(column: 'student_id', operator: '=', value: $studentId)
+Modules/Contingent/src/Domain/Fsm/PromotionState.php:25:            ->where('student_id', $subject['student_id'])
+Modules/Contingent/src/Domain/Fsm/PromotionState.php:86:                && SchoolEnrollment::query()->where('student_id', $fact->student_id)->where('school_id', $fact->school_id)
+Modules/Clubs/src/Application/Vetting/ClubVettingProcessHandler.php:219:        $staff = ClubStaff::query()->where('club_id', $club->id)->where('user_id', $payload['user_id'])->orderByDesc('is_active')->orderByDesc('id')->lockForUpdate()->first();
+Modules/Clubs/src/Application/Sessions/CreateAdHocSession.php:116:            ...$members()->whereNull('left_at')->pluck('student_id')->all(),
+Modules/Clubs/src/Application/Sessions/CreateAdHocSession.php:117:            ...$members()->where('left_at', '>', $startsAt)->pluck('student_id')->all(),
+Modules/Clubs/src/Application/Materialization/MaterializeClubSessionsJob.php:70:                        ...$activeMembers()->whereNull('left_at')->pluck('student_id')->all(),
+Modules/Clubs/src/Application/Materialization/MaterializeClubSessionsJob.php:71:                        ...$activeMembers()->where('left_at', '>', $startsAt)->pluck('student_id')->all(),
+Modules/Clubs/src/Infrastructure/ClubMembershipEloquentReader.php:17:            ->where(column: 'student_id', operator: '=', value: $studentId)
+Modules/Clubs/src/Infrastructure/Vetting/ClubLeadershipReader.php:14:        return ClubStaff::query()->where('user_id', $userId)->where('club_id', $clubId)->where('is_active', true)
+Modules/Timetable/database/factories/LessonChangeFactory.php:18:        return ['school_id' => fake()->uuid(), 'date' => today()->toDateString(), 'timetable_entry_id' => null, 'change_type' => 'cancelled', 'moved_to_date' => null, 'substitute_teacher_id' => null, 'room_id' => null, 'period_id' => null, 'class_subject_id' => null, 'comment' => null, 'created_by' => User::factory()];
+Modules/Marketplace/src/Domain/Market/Policies/MarketPolicy.php:77:        $userId = MktAuthorProfile::query()->whereKey($profileId)->value('user_id');
+Modules/Contingent/src/Domain/Detectors/OrphanClassEnrollmentsDetector.php:22:                        ->whereColumn('school_enrollment.student_id', 'idt_student_enrollments.student_id')
+Modules/Marketplace/src/Domain/Market/Services/MarketNotice.php:53:        $authorId = MktAuthorProfile::query()->whereKey($listing->author_profile_id)->value('user_id');
+Modules/Marketplace/src/Domain/Market/Services/MarketNotice.php:94:        $authorId = MktAuthorProfile::query()->whereKey($listing->author_profile_id)->value('user_id');
+Modules/Marketplace/src/Domain/Market/Models/MktSubmission.php:60:        return $this->belongsTo(related: User::class, foreignKey: 'submitted_by');
+Modules/Marketplace/src/Domain/Market/Models/MktAuthorProfile.php:65:        return $this->belongsTo(related: User::class);
+Modules/Marketplace/src/Domain/Market/Models/MktPurchase.php:70:        return $this->belongsTo(related: User::class, foreignKey: 'buyer_id');
+Modules/Marketplace/src/Domain/Market/Models/MktPurchase.php:76:        return $this->belongsTo(related: User::class, foreignKey: 'student_id');
+Modules/Contingent/src/Application/Expulsion/ExpulsionProcessHandler.php:76:                ->where('student_id', $snapshot['student_id'] ?? null)
+Modules/Contingent/src/Application/Expulsion/ExpulsionProcessHandler.php:92:        StudentEnrollment::query()->where('student_id', $expulsion->student_id)->where('school_id', $expulsion->school_id)->where('is_active', true)->get()->each(fn (StudentEnrollment $row) => $this->enrollments->closeClassEnrollment(classEnrollmentId: $row->id, leftAt: $date, leftReason: $basis === 'graduation' ? 'graduation' : 'withdrawal', exitOrderId: TypedArray::optionalString($payload, 'exit_order_id') ?? TypedArray::optionalString($payload, 'order_id')));
+Modules/Contingent/src/Application/Promotion/PromotionProcessHandler.php:65:        $school = SchoolEnrollment::query()->where(column: 'student_id', operator: '=', value: $this->id($subject, 'student_id'))->where(column: 'school_id', operator: '=', value: $this->id($subject, 'school_id'))->whereIn(column: 'status', values: ['active', 'academic_leave'])->firstOrFail();
+Modules/Contingent/src/Application/Leave/LeaveProcessHandler.php:44:        StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: TypedArray::string($subject, 'student_id'))->where(column: 'school_id', operator: '=', value: TypedArray::string($subject, 'school_id'))->where(column: 'is_active', operator: '=', value: true)->each(function (StudentEnrollment $class) use ($date, $payload): void {
+Modules/Contingent/src/Application/Documents/ExportStudentFile.php:26:        if ($role === null || ! SchoolEnrollment::query()->where(column: 'student_id', operator: '=', value: $studentId)->exists()) {
+Modules/Contingent/src/Application/Documents/ExportStudentFile.php:32:            $documents = EducationDocument::query()->where(column: 'student_id', operator: '=', value: $studentId)->orderBy(column: 'issued_on')->get()->map(fn (EducationDocument $document): array => ['id' => $document->id, 'level' => $document->level->value, 'kind' => $document->doc_kind->value, 'issued_on' => $document->issued_on->toDateString(), 'blank_number' => $document->blank_number])->all();
+Modules/Contingent/src/Application/Documents/ContingentAttachmentVisibility.php:12:use Identity\Contracts\AccountReader;
+Modules/Contingent/src/Application/Documents/ContingentAttachmentVisibility.php:21:        private AccountReader $accounts,
+Modules/Contingent/src/Application/ClassTransfer/ClassGroupMembershipProcessHandler.php:112:            && StudentEnrollment::query()->where('student_id', $studentId)->where('class_id', $group->class_id)->where('is_active', true)->exists()
+Modules/Contingent/src/Application/ClassTransfer/ClassGroupMembershipProcessHandler.php:129:            && StudentEnrollment::query()->where('student_id', $studentId)->where('class_id', $group->class_id)->where('is_active', true)->exists()
+Modules/Contingent/src/Application/EducationForm/EducationFormProcessHandler.php:50:        StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: TypedArray::string($subject, 'student_id'))->where(column: 'school_id', operator: '=', value: TypedArray::string($subject, 'school_id'))->where(column: 'is_active', operator: '=', value: true)->each(function (StudentEnrollment $row) use ($date, $payload): void {
+Modules/Contingent/src/Application/EducationForm/EducationFormProcessHandler.php:64:        $attestation = StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: TypedArray::string($subject, 'student_id'))->where(column: 'school_id', operator: '=', value: TypedArray::string($subject, 'school_id'))->where(column: 'is_active', operator: '=', value: true)->firstOrFail();
+Modules/Contingent/src/Application/Enrollment/ActivateEnrollment.php:29:        $class = StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: $studentId)->where(column: 'is_active', operator: '=', value: true)->first();
+Modules/Contingent/src/Application/Enrollment/ActivateEnrollment.php:44:        $basis = SchoolEnrollment::query()->where(column: 'student_id', operator: '=', value: TypedArray::string($payload, 'student_id'))->where(column: 'status', operator: '=', value: 'left')->exists() ? EnrollmentEntryBasis::ReEnrollment : EnrollmentEntryBasis::Initial;
+Modules/Contingent/src/Application/ClassTransfer/ClassTransferProcessHandler.php:82:            ->where('student_id', $payload['student_id'] ?? null)
+Modules/Contingent/src/Application/ClassTransfer/ClassTransferProcessHandler.php:94:                ->where('student_id', $school->student_id)
+Modules/Contingent/src/Application/ClassTransfer/ClassTransferProcessHandler.php:117:                ->where('student_id', $snapshot['student_id'] ?? null)
+Modules/Contingent/src/Application/ClassTransfer/ClassTransferProcessHandler.php:130:        $from = StudentEnrollment::query()->where('student_id', $transfer->student_id)->where('class_id', $transfer->from_class_id)->where('is_active', true)->firstOrFail();
+Modules/Contingent/src/Application/Enrollment/EnrollmentWriter.php:62:        if (SchoolEnrollment::query()->where(column: 'student_id', operator: '=', value: $studentId)->whereIn(column: 'status', values: ['active', 'academic_leave'])->exists()) {
+Modules/Contingent/src/Application/Enrollment/EnrollmentWriter.php:107:        $episode = SchoolEnrollment::query()->where(column: 'student_id', operator: '=', value: $studentId)->where(column: 'school_id', operator: '=', value: $schoolId)->whereIn(column: 'status', values: ['active', 'academic_leave'])->lockForUpdate()->firstOrFail();
+Modules/Contingent/src/Application/Enrollment/EnrollmentWriter.php:111:        if ($enrolledAt < $episode->enrolled_at->format('Y-m-d') || StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: $studentId)->where(column: 'school_id', operator: '=', value: $schoolId)->where(column: 'is_active', operator: '=', value: true)->exists()) {
+Modules/Contingent/src/Application/Transfer/TransferProcessHandler.php:147:                StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: $subject['student_id'])->where(column: 'school_id', operator: '=', value: $subject['from_school_id'])->where(column: 'is_active', operator: '=', value: true)->chunkById(count: 100, callback: function ($rows) use ($date, $subject): void {
+Modules/Contingent/src/Application/Transfer/TransferProcessHandler.php:185:                StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: $subject['student_id'])->where(column: 'is_active', operator: '=', value: true)->chunkById(count: 100, callback: function ($rows) use ($date, $payload): void {

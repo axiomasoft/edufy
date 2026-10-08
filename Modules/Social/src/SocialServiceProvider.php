@@ -9,10 +9,12 @@ use Platform\Contracts\DataLifecycleRegistry;
 use Social\Domain\Models\Poll;
 use Social\Domain\Models\PollVote;
 use Social\Domain\Models\PostMeta;
+use Social\Domain\Models\PostPromotion;
 use Social\Infrastructure\Erasure\SocialErasureHandler;
 use Social\Infrastructure\Lifecycle\PollRetentionPolicy;
 use Social\Infrastructure\Lifecycle\PollVoteRetentionPolicy;
 use Social\Infrastructure\Lifecycle\PostMetaRetentionPolicy;
+use Social\Infrastructure\Lifecycle\PostPromotionRetentionPolicy;
 use Social\Infrastructure\SocialServiceBindings;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
@@ -41,12 +43,13 @@ final class SocialServiceProvider extends ServiceProvider
 
         $registry = $this->app->make(DataLifecycleRegistry::class);
         $registry->register(model: PostMeta::class, policy: PostMetaRetentionPolicy::class);
+        $registry->register(model: PostPromotion::class, policy: PostPromotionRetentionPolicy::class);
         $registry->register(model: Poll::class, policy: PollRetentionPolicy::class);
         $registry->register(model: PollVote::class, policy: PollVoteRetentionPolicy::class);
         $registry->registerErasure(
             contour: 'soc_host',
             handler: SocialErasureHandler::class,
-            models: [PostMeta::class, Poll::class, PollVote::class],
+            models: [PostMeta::class, PostPromotion::class, Poll::class, PollVote::class],
         );
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Contingent\Application\Enrollment\ActivateEnrollment;
 use Contingent\Contracts\EnrollmentException;
 use Contingent\Contracts\EnrollmentService;
+use Contingent\Domain\Models\EnrollmentOrder;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
 use Identity\Contracts\SchoolContextResolver;
@@ -224,6 +225,7 @@ it('activates enrollment after a public showcase request reaches approved throug
                 enrolledAt: now()->toDateString(),
                 actorId: $f['actor']->id,
                 classId: $f['class']->id,
+                entryOrderId: EnrollmentOrder::factory()->create(['school_id' => $f['school']->id])->id,
             );
 
             $request = EnrollmentRequest::query()->findOrFail($requestId);

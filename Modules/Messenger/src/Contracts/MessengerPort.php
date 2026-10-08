@@ -40,7 +40,11 @@ interface MessengerPort
 
     public function delete(MessengerChannelRef $channelRef, MessengerMessageRef $messageRef, string $scope): void;
 
+    public function hide(MessengerChannelRef $channelRef, MessengerMessageRef $messageRef, string $moderatorUserId): void;
+
     public function history(MessengerChannelRef $channelRef, ?string $cursor = null, int $limit = 50): MessengerHistoryResult;
+
+    public function reviewHistory(MessengerChannelRef $channelRef, ?string $cursor = null, int $limit = 50): MessengerHistoryResult;
 
     public function erase(string $subjectUserId): ErasurePortResult;
 }

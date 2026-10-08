@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\Marketplace\PurchaseGuardTest" file="tests/Feature/Marketplace/PurchaseGuardTest.php" tests="1" assertions="2" errors="0" failures="0" skipped="0" time="12.306825">
+    <testcase name="it INV98 rejects purchase when the buyer birth date is unknown" file="tests/Feature/Marketplace/PurchaseGuardTest.php::it INV98 rejects purchase when the buyer birth date is unknown" class="Tests\Feature\Marketplace\PurchaseGuardTest" classname="Tests.Feature.Marketplace.PurchaseGuardTest" assertions="2" time="12.306825"/>
+  </testsuite>
+</testsuites>

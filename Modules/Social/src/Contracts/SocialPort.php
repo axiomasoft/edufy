@@ -22,6 +22,11 @@ interface SocialPort
      */
     public function hydrate(array $postRefs, string $viewerUserId): array;
 
+    /** @param list<string> $postRefs
+     * @return list<string> Published posts whose effective package visibility is public.
+     */
+    public function publicPostRefs(array $postRefs): array;
+
     public function joinGroup(SocialGroupRef $groupRef, string $userId): void;
 
     public function leaveGroup(SocialGroupRef $groupRef, string $userId): void;

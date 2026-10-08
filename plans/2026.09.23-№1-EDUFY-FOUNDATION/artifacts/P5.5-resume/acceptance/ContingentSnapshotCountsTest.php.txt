@@ -1,0 +1,84 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Government;
+
+use Contingent\Contracts\ClassTransferProcess;
+use Database\Seeders\SetDefinitionsSeeder;
+use Government\Domain\Models\Ministry;
+use Government\Domain\Reporting\Services\ContingentSnapshotBuilder;
+use Identity\Domain\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Platform\Contracts\TenantContext;
+use Platform\Database\Seeders\SetScopeLevelsSeeder;
+use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
+use SchoolOrg\Domain\Models\SchoolClass;
+use Tests\Support\EnrollmentOrderFixture;
+use Tests\TestCase;
+
+require_once __DIR__.'/../../../Modules/Contingent/tests/Feature/Enrollment/bootstrap.php';
+
+final class ContingentSnapshotCountsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed([SetScopeLevelsSeeder::class, SchoolOrgScopeLevelsSeeder::class, SetDefinitionsSeeder::class]);
+    }
+
+    public function test_counts_students_in_the_same_grade_without_counting_classes_or_foreign_school_memberships(): void
+    {
+        $fixture = enrollmentFixture();
+        activateEnrollmentFixture($fixture, enrolledAt: '2026-09-01');
+        $second = [...$fixture, 'student' => User::factory()->create()];
+        activateEnrollmentFixture($second, enrolledAt: '2026-09-01');
+        $foreign = enrollmentFixture();
+        activateEnrollmentFixture($foreign, enrolledAt: '2026-09-01');
+        $ministry = Ministry::factory()->create();
+
+        $snapshot = app(ContingentSnapshotBuilder::class)->buildAnnual(
+            schoolId: $fixture['school']->id, snapshotDate: '2026-09-20', ministryId: $ministry->id,
+        );
+
+        $this->assertSame(2, $snapshot->students_total);
+        $this->assertSame(['7' => 2], $snapshot->students_by_grade);
+        $this->assertSame(2, $snapshot->admissions_count);
+        $this->assertSame(0, $snapshot->withdrawals_count);
+        $this->assertSame(0, $snapshot->graduates_count);
+    }
+
+    public function test_historical_grade_counts_use_membership_on_the_snapshot_date_after_a_later_class_transfer(): void
+    {
+        $fixture = enrollmentFixture();
+        $active = activateEnrollmentFixture($fixture, enrolledAt: '2026-09-01');
+        app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: function () use ($fixture, $active): void {
+            $target = SchoolClass::factory()->create([
+                'school_id' => $fixture['school']->id, 'academic_year_id' => $fixture['class']->academic_year_id,
+                'name' => '7B', 'grade' => 7,
+            ]);
+            $process = app(ClassTransferProcess::class);
+            $id = $process->request(
+                payload: ['from_class_enrollment_id' => $active->classEnrollmentId, 'to_class_id' => $target->id],
+                actorId: $fixture['actor']->id,
+            );
+            $process->fire(edge: 'class_transfer.approve', transferId: $id, payload: [], actorId: $fixture['actor']->id);
+            $process->fire(
+                edge: 'class_transfer.execute', transferId: $id,
+                payload: EnrollmentOrderFixture::payload(['enrolled_at' => '2026-09-21'], edge: 'class_transfer.execute', subjectId: $id),
+                actorId: $fixture['actor']->id,
+            );
+        });
+        $ministry = Ministry::factory()->create();
+        $builder = app(ContingentSnapshotBuilder::class);
+        $before = $builder->buildAnnual(schoolId: $fixture['school']->id, snapshotDate: '2026-09-20', ministryId: $ministry->id);
+        $after = $builder->buildAnnual(schoolId: $fixture['school']->id, snapshotDate: '2026-09-21', ministryId: $ministry->id);
+
+        $this->assertSame(1, $before->students_total);
+        $this->assertSame(['7' => 1], $before->students_by_grade);
+        $this->assertSame(1, $after->students_total);
+        $this->assertSame(['7' => 1], $after->students_by_grade);
+    }
+}

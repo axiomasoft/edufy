@@ -1,0 +1,44 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:document:v1",
+  "id": "findings-P2-application-image",
+  "title": "Первый application image",
+  "sections": [
+    {
+      "id": "P2.4-application-image",
+      "title": "P2.4 — Первый application image",
+      "text": "**Дата:** 2026-09-24. **Результат:** GREEN, локальный isolated contract, exit 0.\n\n- Image: `edufy/app:ca6a1ec92bcc9f576cc3ba888bd8207c85f71e44`.\n- Local image ID: `sha256:08a07b2c1de51f1d8e3c276258a97b70d6bc517349187162544a310cb574b8da` (не registry RepoDigest).\n- App revision: `ca6a1ec92bcc9f576cc3ba888bd8207c85f71e44`, сохранена в `refs/edufy/image-snapshots/ca6a1ec92bcc9f576cc3ba888bd8207c85f71e44`.\n- Dependency provenance: `dd1921521983958e3305901cfff32dc7df42985d76ec425f922ca2e0072a2439`.\n- AzGuard: `253cbf4cce0226545cd96ca8c6bcbefe329b1403`.\n- Chatom: `dc3fc722512e91771f2f7c81699e4089eb16f29a`."
+    },
+    {
+      "id": "section",
+      "title": "Реализация",
+      "text": "Multi-stage PHP runtime/dependencies/frontend/application; отдельный default\ndevelopment target сохраняет dev Compose. PHP/Node и service images закреплены\nпо digest. Application получает source/vendor/assets из сборки, non-root,\nrevision/dependency labels. Composer и npm install используют locks.\nPrivate path packages экспортируются из закреплённых Git objects с проверкой\nSHA-256 архива, metadata и соответствия lock references; live mounts отсутствуют.\n`composer.lock` и `package-lock.json` не менялись, API пакетов не обновлялись.\n\n`docker/build-application.py` и `docker/application-sources.json` — необходимые\nbuild inputs/helpers в scope P2.4. `.dockerignore` исключает secrets/test sources.\nВ image включён module-map: без него `ModuleRegistryReader` не загружается.\nCompose задаёт общий image для трёх ролей, только dedicated storage mount,\nотдельный project name и отсутствие frontend-build/fixed container names.\n\nBuild snapshot создаётся через отдельный temporary Git index + commit-tree:\nсодержит текущие runtime изменения P2.1–P2.3, не меняет HEAD или индекс владельца.\nЭто самостоятельная зафиксированная build revision, а не утверждение о clean HEAD."
+    },
+    {
+      "id": "section-2",
+      "title": "Доказательства",
+      "text": "Полная команда `bash docker/tests/application-image-contract.sh` — exit 0.\nВнутри: `docker compose -f compose.prod.yaml config --quiet` с dummy env — exit 0.\n[Машинный результат](../artifacts/P2.4/contract.json),\n[полный лог](../artifacts/P2.4/contract-output.txt).\n\n- `/up` HTTP 200; production vendor/autoload, Composer platform check, Vite manifest\n  и все перечисленные assets присутствуют; .env/.git/node_modules/private source dirs отсутствуют.\n- app/queue/scheduler имеют одинаковый local image ID и revision; запускаются\n  без root, worker commands присутствуют, restart count 0.\n- Фактическая БД проверена через SQL в PostgreSQL и Laravel до `migrate --force`;\n  миграции прошли только в новой `edufy_image_57e4617a7b97_test`.\n- Правка host `public/robots.txt` после сборки не меняет container checksum и HTTP body;\n  файл восстановлен. Единственный runtime mount — project-owned storage;\n  worker читает запись app в том же volume.\n- `latest`, source mount и недоступный private source отвергнуты с exit 1.\n- Containers и volumes только `edufy_image_57e4617a7b97` удалены; shared dev stack не тронут.\n- Bash/Python syntax, development-target build и `git diff --check` — exit 0. Full application suite не запускалась:\n  scope — build/runtime artifact, без изменения бизнес-логики."
+    },
+    {
+      "id": "Chatom",
+      "title": "Chatom: проверенный отказ новой версии",
+      "text": "Владелец попросил закрепить текущую версию, а upgrade/API migration выполнить\nпосле разработки Chatom. После сообщения о новом commit проверен\n`df2aab38eb0385cc81277149eacd89814bf36bc8`: manifest совместим с lock, но build\nпадает при `package:discover`: `school_messenger` shares storage with `default`,\nтребуется `aliasOf()` или отдельные tables/connection.\n[Сохранённый отказ](../artifacts/P2.4/chatom-new-api-rejected.txt).\nОставлен работоспособный pin `dc3fc722…`; ни обхода проверки, ни миграции панелей."
+    },
+    {
+      "id": "P7",
+      "title": "Передача P7",
+      "text": "Процедура сборки/проверки — [Installation](../../../docs/03_Dev/Installation.md).\nImage не опубликован и production deployment не выполнялся. Upgrade/rollback/restore,\nworker draining, release gates и полная совместимость будущего Chatom API не проверены.\nПобитовая идентичность rebuild не заявлена: OS dependencies и Vite fonts требуют сети.\nBuild commit ref локален; P7 должен доставить commit objects/private archives и\nвыбранный image в release storage, после чего закрепить registry digest."
+    },
+    {
+      "id": "section-3",
+      "title": "Закрытие плана",
+      "text": "P2 закрыт direct-close по 4/4 GREEN; независимый phase audit не заявлен.\nДля closure generator выходной контракт P2 приведён к каноническому quoted\nзаголовку без изменения смысла. Linter потребовал также нормализовать адреса\nInputs/Files/Required Reads следующего P3.1; перечень смысловых источников и\nproduct scope сохранены. `plan-lint` — 0 errors/0 warnings.\nНовый design fingerprint записан как finish и ожидает независимый design audit;\nстарый audit GREEN не перенесён на новые bytes. Это следующий semantic Next."
+    }
+  ],
+  "applies_to": [
+    "P2"
+  ],
+  "provenance": {
+    "path": "findings/P2-application-image.md",
+    "sha256": "f85e5011a8535386595e14755b8aa56f24cdb3458b841378b6355c652053b451"
+  }
+}

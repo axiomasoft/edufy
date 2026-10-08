@@ -1,0 +1,39 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:document:v1",
+  "id": "findings-P3-module-runner",
+  "title": "module runner evidence",
+  "sections": [
+    {
+      "id": "P3.3-module-runner-evidence",
+      "title": "P3.3 — module runner evidence",
+      "text": "Date: 2026-09-24. Revision at measurement: `d9d2b35` plus the current\nuncommitted plan work. Environment: Linux 7.0.0-31 x86_64, PHP 8.5.8,\nPostgreSQL 16.14, Pest 5.0.4. The isolated target was\n`edufy_p3_module_a_test` with storage under\n`storage/framework/testing/runs/p3_module_a`."
+    },
+    {
+      "id": "Result",
+      "title": "Result",
+      "text": "`make test-module MODULE=<Name>` is a guarded, fail-closed entrypoint. It\naccepts only names from the machine-readable module registry, builds one\nPHPUnit manifest from registered suites, lists IDs and executes that same\nmanifest once, then compares discovery IDs with runtime preparation events\nand the JUnit case count. Real paths and IDs are deduplicated. Empty,\nunregistered, duplicate, failing-child, warning, risky, failure and mismatched\nID outcomes are red. `--parallel` is rejected until process-token isolation is\nproved.\n\nThe generated manifest uses deterministic file order. Transaction-based tests\nrun before files using `DatabaseMigrations`; otherwise a migration test can\nreplace the shared schema underneath a later transaction test. This does not\nparallelize or hide any ID.\n\n| Command | Paths | IDs | Assertions | Preflight | Discovery | Run | Exit |\n|:--|--:|--:|--:|--:|--:|--:|--:|\n| `MODULE=Contingent` warm | 35 | 196 | 1,223 | 0.191 s | 0.393 s | 323.990 s | 0 |\n| `MODULE=Contingent INCLUDE_CONSUMERS=1` warm | 160 | 831 | 3,225 | 0.181 s | 0.423 s | 546.985 s | 0 |\n| `MODULE=Identity` warm | 8 | 20 | 96 | 0.474 s | 0.927 s | 102.666 s | 0 |\n\nAll three green runs had equal discovery/runtime ID sets, no duplicate IDs,\nno skipped tests, no PHPUnit warnings or risky tests. Pest printed an\ninformational notice that TIA was unavailable because pcov/Xdebug was absent;\nTIA is not used as completeness evidence.\n\nThe first measured Contingent diagnostic (cold relative to this work) ran\n373.20 s and exposed two failures among 196 IDs. The first consumer diagnostic\nran 573.696 s and exposed nine failures among 831 IDs. Those failures were not\nhidden by retry: they identified deterministic schema-reset ordering, fixture\nevents unrelated to the asserted behavior, and concurrency workers hard-coded\nto the retired `edufy_test` target. Focused repairs were proven separately\n(22 tests, 176 assertions) before the complete green reruns above."
+    },
+    {
+      "id": "Selection-and-consumer-map",
+      "title": "Selection and consumer map",
+      "text": "Direct Contingent selection combines:\n\n- `Modules/Contingent/tests/**/*Test.php`;\n- `tests/Feature/Contingent/**/*Test.php`;\n- `tests/Integration/Contingent/**/*Test.php`;\n- `tests/Arch/CompletedTransferDetectorQueryTest.php` and\n  `tests/Arch/Inv95CoordinatorIsNotMembershipTest.php`, with explicit\n  cross-cutting ownership reasons.\n\n`INCLUDE_CONSUMERS=1` added every registered test under the direct reverse\ndependencies `Moderation`, `Journal`, `Social`, `Clubs`, `Messenger`,\n`Marketplace`, `Showcase`, `ContentStudio`, `Analytics`, and `Government`.\nEach emitted path carries the reason\n`registry reverse depends_on: <Consumer> -> Contingent`. The expansion also\nadded:\n\n- `tests/Feature/Notifications/DurableDeliveryTest.php` — explicit P3.2\n  `notify.route_event` delivery consumer;\n- `tests/Feature/Notifications/Routing/EventRoutingRegistryTest.php` —\n  explicit transfer-event routing contract consumer;\n- `tests/Architecture/MarketplaceBiometricBoundaryTest.php` — explicit\n  Marketplace cross-cutting ownership.\n\nThe measured consumer delta was 125 paths (160 total minus 35 direct). The\nselector prints every concrete path and reason before execution; selection is\nderived from current registered `*Test.php` files, so this document records\nthe stable roots and exceptions rather than freezing a second 125-entry file\ninventory that would immediately drift.\n\nThis is not a completeness claim for reflection, runtime registration or\nother unknown dynamic relationships. For those changes the fallback remains\nthe broader guarded `make test`."
+    },
+    {
+      "id": "Negative-and-supporting-evidence",
+      "title": "Negative and supporting evidence",
+      "text": "- `MODULE=NoSuchModule` returned make exit 2 before test discovery and printed\n  the exact registry allowlist.\n- `MODULE=Identity ARGS=--parallel` returned make exit 2 before test discovery\n  with the process-token isolation explanation.\n- `tests/Unit/Testing/ModuleTestSelectionTest.php`: 7 tests, 17 assertions,\n  exit 0; covers empty/unknown, unregistered directory, real-path and ID\n  duplicates, deterministic migration ordering, normalization and exact child\n  exit propagation.\n- `tests/Arch/ExecutionDiscoveryContractTest.php` is green and proves both\n  architecture directories, the Make target and the shared manifest/list/run\n  contract. The stale archived D246 carrier was removed from\n  `ClubVettingContractsTest`; its current FSM-22 carrier is green.\n- Full `--testsuite=Arch`: 77 passed / 2 failed. The failures belong to\n  pre-existing dirty installation work: new production seeder PSR-4 roots are\n  not represented by the current module-root-only assertion, and\n  `app/Console/Commands/BootstrapCommand.php` conflicts with the old\n  bootstrap-only app assertion. P3.3-specific architecture checks passed; this\n  item did not overwrite that work."
+    },
+    {
+      "id": "Performance-decision-and-next-slices",
+      "title": "Performance decision and next slices",
+      "text": "The Foundation §7 `≤ 10 s` warmed small-module target is **RED**:\nContingent took 323.990 s and Identity 102.666 s. The consumer sweep also\nexceeds the `≤ 5 min` preliminary PR target at 546.985 s, although that\ntarget requires a fixed CI runner and warm caches and therefore is not adopted\nas a gate here.\n\nThe main measured cause is migration-based isolation: each\n`DatabaseMigrations` data set performs a full schema cycle, producing\n10–20-second individual cases. Real multi-process commit/race/delivery tests\nalso intentionally cost roughly 10–20 seconds each. The runner is correct but\nthe selected Contingent set is not a \"small module\" tier.\n\nP4 should replace manually maintained cross-cutting ownership where the code\ngraph can prove it and reconcile module/bootstrap architecture assertions with\nthe installation slice. P7 should split pure/transaction/DDL/concurrency tiers,\nmeasure boot, schema, seeding and test bodies separately, and set CI budgets on\na fixed runner. Parallel execution remains closed until every process receives\nan isolated DB, storage, queue and cache token."
+    }
+  ],
+  "applies_to": [
+    "P3"
+  ],
+  "provenance": {
+    "path": "findings/P3-module-runner.md",
+    "sha256": "c537bf23ff6700882e905489f92bab71f041930b066c304f6e56b0d5871d1ddf"
+  }
+}

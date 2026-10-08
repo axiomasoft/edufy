@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\Moderation\PendingSnapshotAccessTest" file="Pending Snapshot Access (Tests\Feature\Moderation\PendingSnapshotAccess)" tests="3" assertions="19" errors="0" failures="0" skipped="0" time="18.645534">
+    <testcase name="Platform reader case ttl boundary and durable historical read" file="Pending Snapshot Access (Tests\Feature\Moderation\PendingSnapshotAccess)::Platform reader case ttl boundary and durable historical read" class="Tests\Feature\Moderation\PendingSnapshotAccessTest" classname="Tests.Feature.Moderation.PendingSnapshotAccessTest" assertions="13" time="6.305938"/>
+    <testcase name="Detector returns actual invalid event ids" file="Pending Snapshot Access (Tests\Feature\Moderation\PendingSnapshotAccess)::Detector returns actual invalid event ids" class="Tests\Feature\Moderation\PendingSnapshotAccessTest" classname="Tests.Feature.Moderation.PendingSnapshotAccessTest" assertions="1" time="6.139651"/>
+    <testcase name="School role wrong case closed case and audit failure never return bytes" file="Pending Snapshot Access (Tests\Feature\Moderation\PendingSnapshotAccess)::School role wrong case closed case and audit failure never return bytes" class="Tests\Feature\Moderation\PendingSnapshotAccessTest" classname="Tests.Feature.Moderation.PendingSnapshotAccessTest" assertions="5" time="6.199945"/>
+  </testsuite>
+</testsuites>

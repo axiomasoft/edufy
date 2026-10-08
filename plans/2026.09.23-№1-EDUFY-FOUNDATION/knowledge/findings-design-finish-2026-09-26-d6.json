@@ -1,0 +1,37 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:document:v1",
+  "id": "findings-design-finish-2026-09-26-d6",
+  "title": "PLAN1 — D6 design finish, 2026-09-26",
+  "sections": [
+    {
+      "id": "PLAN1-D6-design-finish-2026-09-26",
+      "title": "PLAN1 — D6 design finish, 2026-09-26",
+      "text": "Scope: `$ task:plan-design 2026.09.23-№1-EDUFY-FOUNDATION finish`.\nProvider route: `gpt-6-astra/high`, captured from the current provider thread.\nThis is a design self-check and bookkeeping reconciliation, not an independent audit."
+    },
+    {
+      "id": "Authored-delta",
+      "title": "Authored delta",
+      "text": "- All eight phases retain 33 items / 25 execution admissions. D6's four owning\n  repairs remain sequential, each `frontier/high`, `full` review.\n- Repairs consume immutable E8 RED snapshots, preserving the unfinished P5.5\n  result without a circular dependency on its future GREEN. Snapshot manifest\n  and source-clause digests are bound in P5.\n- Machine-readable completion edges are P5.6 → P5.7 → P5.8 → P5.9 → P5.10 →\n  P5.5 → P6.1. Explicit producer annotations use separate semicolon entries.\n  P5.5 resumes its existing attempt 2; design does not append a terminal result\n  or open a duplicate run. Four repair findings remain clause-level resume reads.\n- New repair acceptance has named test carriers, independent/reordered runs,\n  module selectors, conditional consumer/schema/architecture checks, scoped\n  static commands and resource cleanup. No acceptance was weakened.\n- Clarified privacy review scope/AI future-read denial, complete document guards,\n  archival snapshots surviving source-row retention, merge/write locking and\n  shared payout/sale/refund serialization. These stay within accepted D6.\n- Removed stale plan counts, unstarted-execution claims and obsolete navigation."
+    },
+    {
+      "id": "P5.6-boundary-reconciliation",
+      "title": "P5.6 boundary reconciliation",
+      "text": "The old journal records GREEN and validation evidence, but lacked a validation\nreceipt for `pre_final` and the canonical write-site note. Historical provider\noutput confirms its successful prepare/start; it does not prove a historical\npre-final check. No historical allow is invented.\n\nIts Required Reads name two direct-grant classes deliberately deleted by the\nimplementation. The original P5.6 spec is preserved byte-for-byte. A bounded\nfix in the owning Task source makes design finalization dry-render unfinished\nitems only; closed contracts still undergo canonical terminal-spec/evidence lint.\nThe regression reproduces deletion of a formerly required input, preserves the\nsealed spec and historical bundle, verifies stale terminal evidence is still\nreported, and verifies unfinished work with a missing input still fails.\n\nTask source: `packages/task/lib/task/plan_work.py` and\n`packages/task/tests/test_plan_work.py` in the configured Swissknifeman checkout.\nPatch: `artifacts/task-finalize-closed-inputs.patch`. The configured facade uses\nthis source directly. No plugin cache, version, connection or installed manifest\nwas edited. No release/reinstall claim. Scoped tests: 21 passed after the fix;\nthe deleted-input regression failed before it. The unrelated roadmap file in\nthat checkout remains untouched.\n\nA fresh replay of the declared P5.6 Validation is used to establish current\nboundary receipts. It changes no product code and opens no execution attempt.\nThe test-resource guard proves `edufy_p5_gov_vetting_a_test` and its own storage.\nThe originally attempted fixed random seed was rejected by Pest's active TIA\nmode before tests; retry uses the accepted `--order-by=random` and retains its\nobserved seed. Both results are preserved."
+    },
+    {
+      "id": "Verification",
+      "title": "Verification",
+      "text": "P5.6 current revalidation: six files independently total 46 tests / 197\nassertions; same set reordered/random 46 / 197; Government+consumers 79 / 295;\nIdentity+consumers 1,420 / 5,834; Notifications+consumers 49 / 249. All final\nchecks exit 0, no skips. Resource creation/preflight/destroy and scoped diff\ncheck exit 0. Product validation context is identical before/after; original\nP5.6 specification hash is unchanged. `task_contract.evaluate` with the newly\nproduced validation receipt reports pre_mutation=allow and pre_final=allow.\nEvidence: `artifacts/P5.6-design-finish-revalidation.json` and its raw log archive.\nAn append-only plan-design observation projects the measured codes into state;\nthe original terminal journal record and run identity are preserved.\n\nFinalization succeeded. Fingerprint:\n`62bf1f04ebccd9706582f1888f10abe2c71b65ba76b22d86d82cd4f03d6c41e6`.\nPlan lint: 0 errors / 0 warnings; all 33 generated item states, status and\ndecisions views are fresh; dependency graph is acyclic; persisted handoff\nreceipt matches exactly. P5.7 dry bundle is valid. No new execution bundle\nwas persisted. Design gate is `PLAN_DESIGN_AUDIT_MISSING`, as expected before\nindependent audit. Full results: `artifacts/design-finish-2026-09-26-d6.json`."
+    },
+    {
+      "id": "Limits-and-continuation",
+      "title": "Limits and continuation",
+      "text": "P5 coverage remains RED until P5.7–P5.10 and the resumed P5.5 pass. Revalidation\nof P5.6 proves only its existing assertions. Source statutes and retention policy\nwere not reinterpreted or independently researched. No live payout, deployment,\napplication implementation, commit or push is part of this design invocation.\nThe successor is one independent `task:plan-audit … design`; execution requires\nGREEN for the exact newly finished fingerprint."
+    }
+  ],
+  "applies_to": [],
+  "provenance": {
+    "path": "findings/design-finish-2026-09-26-d6.md",
+    "sha256": "6495f8c4f0c6915892f80c710d519ef194e384290396d601c3e68f56e7354f74"
+  }
+}

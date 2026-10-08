@@ -11,7 +11,7 @@ use Platform\Domain\Models\AuditLog;
 
 require_once __DIR__.'/../../../../Modules/Contingent/tests/Feature/Enrollment/bootstrap.php';
 
-it('Relocation AC-1 and AC-2 records a route without executing the target machine', function (string $route): void {
+it('SC-RELOCATION-001 records a route without executing the target machine', function (string $route): void {
     $f = enrollmentFixture();
     $active = activateEnrollmentFixture(fixture: $f, enrolledAt: '2026-09-01');
     app(TenantContext::class)->runForSchool(schoolId: $f['school']->id, operation: function () use ($f, $active, $route): void {

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\Billing\Ledger\LedgerConsumeAtomicityTest" file="tests/Feature/Billing/Ledger/LedgerConsumeAtomicityTest.php" tests="1" assertions="3" errors="0" failures="0" skipped="0" time="11.514691">
+    <testcase name="`BillingLedger consume atomicity` → it links a completed priced task from the canonical ledger only" file="tests/Feature/Billing/Ledger/LedgerConsumeAtomicityTest.php::`BillingLedger consume atomicity` → it links a completed priced task from the canonical ledger only" class="Tests\Feature\Billing\Ledger\LedgerConsumeAtomicityTest" classname="Tests.Feature.Billing.Ledger.LedgerConsumeAtomicityTest" assertions="3" time="11.514691"/>
+  </testsuite>
+</testsuites>

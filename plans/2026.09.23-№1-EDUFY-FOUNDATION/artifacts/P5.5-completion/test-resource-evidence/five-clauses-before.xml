@@ -1,0 +1,407 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="CLI Arguments" tests="15" assertions="19" errors="8" failures="3" skipped="0" time="13.481934">
+    <testsuite name="Tests\Feature\Journal\Schema\JournalSchemaTest" file="tests/Feature/Journal/Schema/JournalSchemaTest.php" tests="8" assertions="0" errors="8" failures="0" skipped="0" time="11.604358">
+      <testsuite name="it INV115 rejects both or neither audience on every teaching carrier in PostgreSQL" tests="6" assertions="0" errors="6" failures="0" skipped="0" time="11.555127">
+        <testcase name="it INV115 rejects both or neither audience on every teaching carrier in PostgreSQL with data set &quot;('session') / dataset &quot;neither&quot;&quot;" file="tests/Feature/Journal/Schema/JournalSchemaTest.php::it INV115 rejects both or neither audience on every teaching carrier in PostgreSQL with data set &quot;('session') / dataset &quot;neither&quot;&quot;" class="Tests\Feature\Journal\Schema\JournalSchemaTest" classname="Tests.Feature.Journal.Schema.JournalSchemaTest" assertions="0" time="11.402250">
+          <error type="Illuminate\Database\QueryException">it INV115 rejects both or neither audience on every teaching carrier in PostgreSQL with data set "('session') / dataset "neither""Illuminate\Database\QueryException: SQLSTATE[23503]: Foreign key violation: 7 ERROR:  insert or update on table "idt_class_subjects" violates foreign key constraint "idt_class_subjects_discipline_id_foreign"
+DETAIL:  Key (discipline_id)=(f2af81e8-355f-35c0-abe1-5fc4c9730cf6) is not present in table "edu_disciplines". (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_p5_all_a_test, SQL: insert into "idt_class_subjects" ("school_id", "class_id", "group_id", "discipline_id", "teacher_id", "hours_per_week", "scale_id", "ai_enabled", "id", "updated_at", "created_at") values (01a0e355-7333-711a-9d63-bc8b9b3f31fc, 01a0e355-7337-73e8-bf0a-4878a366e791, ?, f2af81e8-355f-35c0-abe1-5fc4c9730cf6, ?, ?, ?, 1, 01a0e355-733d-7292-9f11-e8efbcd3e670, 2026-09-27 14:47:03, 2026-09-27 14:47:03))
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:846
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:813
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:590
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:554
+at vendor/laravel/framework/src/Illuminate/Database/Query/Builder.php:4220
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Builder.php:2336
+at Modules/Platform/src/Domain/Models/SchoolQueryBuilder.php:92
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1614
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1407
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:379
+at vendor/laravel/framework/src/Illuminate/Collections/Traits/EnumeratesValues.php:275
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:374
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:330
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:324
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:121
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:64
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:43
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:117
+Caused by
+PDOException: SQLSTATE[23503]: Foreign key violation: 7 ERROR:  insert or update on table "idt_class_subjects" violates foreign key constraint "idt_class_subjects_discipline_id_foreign"
+DETAIL:  Key (discipline_id)=(f2af81e8-355f-35c0-abe1-5fc4c9730cf6) is not present in table "edu_disciplines".
+
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:846
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:813
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:590
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:554
+at vendor/laravel/framework/src/Illuminate/Database/Query/Builder.php:4220
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Builder.php:2336
+at Modules/Platform/src/Domain/Models/SchoolQueryBuilder.php:92
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1614
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1407
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:379
+at vendor/laravel/framework/src/Illuminate/Collections/Traits/EnumeratesValues.php:275
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:374
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:330
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:324
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:121
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:64
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:43
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:117</error>
+        </testcase>
+        <testcase name="it INV115 rejects both or neither audience on every teaching carrier in PostgreSQL with data set &quot;('subject') / dataset &quot;neither&quot;&quot;" file="tests/Feature/Journal/Schema/JournalSchemaTest.php::it INV115 rejects both or neither audience on every teaching carrier in PostgreSQL with data set &quot;('subject') / dataset &quot;neither&quot;&quot;" class="Tests\Feature\Journal\Schema\JournalSchemaTest" classname="Tests.Feature.Journal.Schema.JournalSchemaTest" assertions="0" time="0.026590">
+          <error type="Illuminate\Database\QueryException">it INV115 rejects both or neither audience on every teaching carrier in PostgreSQL with data set "('subject') / dataset "neither""Illuminate\Database\QueryException: SQLSTATE[23503]: Foreign key violation: 7 ERROR:  insert or update on table "idt_class_subjects" violates foreign key constraint "idt_class_subjects_discipline_id_foreign"
+DETAIL:  Key (discipline_id)=(98818040-7fb8-3223-bf63-b367ee2082e2) is not present in table "edu_disciplines". (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_p5_all_a_test, SQL: insert into "idt_class_subjects" ("school_id", "class_id", "group_id", "discipline_id", "teacher_id", "hours_per_week", "scale_id", "ai_enabled", "id", "updated_at", "created_at") values (01a0e355-735a-7337-9452-6e60a20a130a, 01a0e355-735e-7335-b2b2-d63d9aac4c4d, ?, 98818040-7fb8-3223-bf63-b367ee2082e2, ?, ?, ?, 1, 01a0e355-7361-73d3-abcb-6e36a16631e6, 2026-09-27 14:47:03, 2026-09-27 14:47:03))
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:846
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:813
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:590
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:554
+at vendor/laravel/framework/src/Illuminate/Database/Query/Builder.php:4220
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Builder.php:2336
+at Modules/Platform/src/Domain/Models/SchoolQueryBuilder.php:92
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1614
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1407
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:379
+at vendor/laravel/framework/src/Illuminate/Collections/Traits/EnumeratesValues.php:275
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:374
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:330
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:324
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:121
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:64
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:43
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:117
+Caused by
+PDOException: SQLSTATE[23503]: Foreign key violation: 7 ERROR:  insert or update on table "idt_class_subjects" violates foreign key constraint "idt_class_subjects_discipline_id_foreign"
+DETAIL:  Key (discipline_id)=(98818040-7fb8-3223-bf63-b367ee2082e2) is not present in table "edu_disciplines".
+
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:846
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:813
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:590
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:554
+at vendor/laravel/framework/src/Illuminate/Database/Query/Builder.php:4220
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Builder.php:2336
+at Modules/Platform/src/Domain/Models/SchoolQueryBuilder.php:92
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1614
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1407
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:379
+at vendor/laravel/framework/src/Illuminate/Collections/Traits/EnumeratesValues.php:275
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:374
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:330
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:324
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:121
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:64
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:43
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:117</error>
+        </testcase>
+        <testcase name="it INV115 rejects both or neither audience on every teaching carrier in PostgreSQL with data set &quot;('timetable') / dataset &quot;both&quot;&quot;" file="tests/Feature/Journal/Schema/JournalSchemaTest.php::it INV115 rejects both or neither audience on every teaching carrier in PostgreSQL with data set &quot;('timetable') / dataset &quot;both&quot;&quot;" class="Tests\Feature\Journal\Schema\JournalSchemaTest" classname="Tests.Feature.Journal.Schema.JournalSchemaTest" assertions="0" time="0.026854">
+          <error type="Illuminate\Database\QueryException">it INV115 rejects both or neither audience on every teaching carrier in PostgreSQL with data set "('timetable') / dataset "both""Illuminate\Database\QueryException: SQLSTATE[23503]: Foreign key violation: 7 ERROR:  insert or update on table "idt_class_subjects" violates foreign key constraint "idt_class_subjects_discipline_id_foreign"
+DETAIL:  Key (discipline_id)=(20e729e6-6a3c-3b97-bc3c-4aa1e2848e5a) is not present in table "edu_disciplines". (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_p5_all_a_test, SQL: insert into "idt_class_subjects" ("school_id", "class_id", "group_id", "discipline_id", "teacher_id", "hours_per_week", "scale_id", "ai_enabled", "id", "updated_at", "created_at") values (01a0e355-7373-705f-9f5c-e87de88138d2, 01a0e355-7378-717f-92e9-0318860b226e, ?, 20e729e6-6a3c-3b97-bc3c-4aa1e2848e5a, ?, ?, ?, 1, 01a0e355-737c-71c1-9856-8d12f5dc03af, 2026-09-27 14:47:03, 2026-09-27 14:47:03))
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:846
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:813
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:590
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:554
+at vendor/laravel/framework/src/Illuminate/Database/Query/Builder.php:4220
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Builder.php:2336
+at Modules/Platform/src/Domain/Models/SchoolQueryBuilder.php:92
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1614
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1407
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:379
+at vendor/laravel/framework/src/Illuminate/Collections/Traits/EnumeratesValues.php:275
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:374
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:330
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:324
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:121
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:64
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:43
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:117
+Caused by
+PDOException: SQLSTATE[23503]: Foreign key violation: 7 ERROR:  insert or update on table "idt_class_subjects" violates foreign key constraint "idt_class_subjects_discipline_id_foreign"
+DETAIL:  Key (discipline_id)=(20e729e6-6a3c-3b97-bc3c-4aa1e2848e5a) is not present in table "edu_disciplines".
+
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:846
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:813
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:590
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:554
+at vendor/laravel/framework/src/Illuminate/Database/Query/Builder.php:4220
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Builder.php:2336
+at Modules/Platform/src/Domain/Models/SchoolQueryBuilder.php:92
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1614
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1407
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:379
+at vendor/laravel/framework/src/Illuminate/Collections/Traits/EnumeratesValues.php:275
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:374
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:330
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:324
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:121
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:64
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:43
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:117</error>
+        </testcase>
+        <testcase name="it INV115 rejects both or neither audience on every teaching carrier in PostgreSQL with data set &quot;('timetable') / dataset &quot;neither&quot;&quot;" file="tests/Feature/Journal/Schema/JournalSchemaTest.php::it INV115 rejects both or neither audience on every teaching carrier in PostgreSQL with data set &quot;('timetable') / dataset &quot;neither&quot;&quot;" class="Tests\Feature\Journal\Schema\JournalSchemaTest" classname="Tests.Feature.Journal.Schema.JournalSchemaTest" assertions="0" time="0.032988">
+          <error type="Illuminate\Database\QueryException">it INV115 rejects both or neither audience on every teaching carrier in PostgreSQL with data set "('timetable') / dataset "neither""Illuminate\Database\QueryException: SQLSTATE[23503]: Foreign key violation: 7 ERROR:  insert or update on table "idt_class_subjects" violates foreign key constraint "idt_class_subjects_discipline_id_foreign"
+DETAIL:  Key (discipline_id)=(4473e670-1115-3834-984b-6b67813df5d8) is not present in table "edu_disciplines". (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_p5_all_a_test, SQL: insert into "idt_class_subjects" ("school_id", "class_id", "group_id", "discipline_id", "teacher_id", "hours_per_week", "scale_id", "ai_enabled", "id", "updated_at", "created_at") values (01a0e355-738f-7258-abf1-004dce184e5a, 01a0e355-7396-702a-9d18-9920ddb11fe9, ?, 4473e670-1115-3834-984b-6b67813df5d8, ?, ?, ?, 1, 01a0e355-739b-70dd-9398-4edb35cd9a1f, 2026-09-27 14:47:03, 2026-09-27 14:47:03))
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:846
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:813
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:590
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:554
+at vendor/laravel/framework/src/Illuminate/Database/Query/Builder.php:4220
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Builder.php:2336
+at Modules/Platform/src/Domain/Models/SchoolQueryBuilder.php:92
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1614
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1407
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:379
+at vendor/laravel/framework/src/Illuminate/Collections/Traits/EnumeratesValues.php:275
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:374
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:330
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:324
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:121
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:64
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:43
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:117
+Caused by
+PDOException: SQLSTATE[23503]: Foreign key violation: 7 ERROR:  insert or update on table "idt_class_subjects" violates foreign key constraint "idt_class_subjects_discipline_id_foreign"
+DETAIL:  Key (discipline_id)=(4473e670-1115-3834-984b-6b67813df5d8) is not present in table "edu_disciplines".
+
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:846
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:813
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:590
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:554
+at vendor/laravel/framework/src/Illuminate/Database/Query/Builder.php:4220
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Builder.php:2336
+at Modules/Platform/src/Domain/Models/SchoolQueryBuilder.php:92
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1614
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1407
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:379
+at vendor/laravel/framework/src/Illuminate/Collections/Traits/EnumeratesValues.php:275
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:374
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:330
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:324
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:121
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:64
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:43
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:117</error>
+        </testcase>
+        <testcase name="it INV115 rejects both or neither audience on every teaching carrier in PostgreSQL with data set &quot;('subject') / dataset &quot;both&quot;&quot;" file="tests/Feature/Journal/Schema/JournalSchemaTest.php::it INV115 rejects both or neither audience on every teaching carrier in PostgreSQL with data set &quot;('subject') / dataset &quot;both&quot;&quot;" class="Tests\Feature\Journal\Schema\JournalSchemaTest" classname="Tests.Feature.Journal.Schema.JournalSchemaTest" assertions="0" time="0.036726">
+          <error type="Illuminate\Database\QueryException">it INV115 rejects both or neither audience on every teaching carrier in PostgreSQL with data set "('subject') / dataset "both""Illuminate\Database\QueryException: SQLSTATE[23503]: Foreign key violation: 7 ERROR:  insert or update on table "idt_class_subjects" violates foreign key constraint "idt_class_subjects_discipline_id_foreign"
+DETAIL:  Key (discipline_id)=(d4f02fe5-3d5b-3845-a496-a1ad1f620bb2) is not present in table "edu_disciplines". (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_p5_all_a_test, SQL: insert into "idt_class_subjects" ("school_id", "class_id", "group_id", "discipline_id", "teacher_id", "hours_per_week", "scale_id", "ai_enabled", "id", "updated_at", "created_at") values (01a0e355-73b6-73fd-b2da-ec1152b0fd69, 01a0e355-73bc-724a-b498-d5101ac85225, ?, d4f02fe5-3d5b-3845-a496-a1ad1f620bb2, ?, ?, ?, 1, 01a0e355-73c1-73d8-b48b-8bf31108c0cf, 2026-09-27 14:47:03, 2026-09-27 14:47:03))
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:846
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:813
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:590
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:554
+at vendor/laravel/framework/src/Illuminate/Database/Query/Builder.php:4220
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Builder.php:2336
+at Modules/Platform/src/Domain/Models/SchoolQueryBuilder.php:92
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1614
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1407
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:379
+at vendor/laravel/framework/src/Illuminate/Collections/Traits/EnumeratesValues.php:275
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:374
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:330
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:324
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:121
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:64
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:43
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:117
+Caused by
+PDOException: SQLSTATE[23503]: Foreign key violation: 7 ERROR:  insert or update on table "idt_class_subjects" violates foreign key constraint "idt_class_subjects_discipline_id_foreign"
+DETAIL:  Key (discipline_id)=(d4f02fe5-3d5b-3845-a496-a1ad1f620bb2) is not present in table "edu_disciplines".
+
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:846
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:813
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:590
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:554
+at vendor/laravel/framework/src/Illuminate/Database/Query/Builder.php:4220
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Builder.php:2336
+at Modules/Platform/src/Domain/Models/SchoolQueryBuilder.php:92
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1614
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1407
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:379
+at vendor/laravel/framework/src/Illuminate/Collections/Traits/EnumeratesValues.php:275
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:374
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:330
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:324
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:121
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:64
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:43
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:117</error>
+        </testcase>
+        <testcase name="it INV115 rejects both or neither audience on every teaching carrier in PostgreSQL with data set &quot;('session') / dataset &quot;both&quot;&quot;" file="tests/Feature/Journal/Schema/JournalSchemaTest.php::it INV115 rejects both or neither audience on every teaching carrier in PostgreSQL with data set &quot;('session') / dataset &quot;both&quot;&quot;" class="Tests\Feature\Journal\Schema\JournalSchemaTest" classname="Tests.Feature.Journal.Schema.JournalSchemaTest" assertions="0" time="0.029720">
+          <error type="Illuminate\Database\QueryException">it INV115 rejects both or neither audience on every teaching carrier in PostgreSQL with data set "('session') / dataset "both""Illuminate\Database\QueryException: SQLSTATE[23503]: Foreign key violation: 7 ERROR:  insert or update on table "idt_class_subjects" violates foreign key constraint "idt_class_subjects_discipline_id_foreign"
+DETAIL:  Key (discipline_id)=(7b5a0d88-088e-356a-b93d-a25a1e4a0235) is not present in table "edu_disciplines". (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_p5_all_a_test, SQL: insert into "idt_class_subjects" ("school_id", "class_id", "group_id", "discipline_id", "teacher_id", "hours_per_week", "scale_id", "ai_enabled", "id", "updated_at", "created_at") values (01a0e355-73d5-72fc-a1f1-e98e602d2382, 01a0e355-73dc-725d-9de3-c3c0d07ac266, ?, 7b5a0d88-088e-356a-b93d-a25a1e4a0235, ?, ?, ?, 1, 01a0e355-73e0-724a-83a1-544967423f88, 2026-09-27 14:47:03, 2026-09-27 14:47:03))
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:846
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:813
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:590
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:554
+at vendor/laravel/framework/src/Illuminate/Database/Query/Builder.php:4220
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Builder.php:2336
+at Modules/Platform/src/Domain/Models/SchoolQueryBuilder.php:92
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1614
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1407
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:379
+at vendor/laravel/framework/src/Illuminate/Collections/Traits/EnumeratesValues.php:275
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:374
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:330
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:324
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:121
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:64
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:43
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:117
+Caused by
+PDOException: SQLSTATE[23503]: Foreign key violation: 7 ERROR:  insert or update on table "idt_class_subjects" violates foreign key constraint "idt_class_subjects_discipline_id_foreign"
+DETAIL:  Key (discipline_id)=(7b5a0d88-088e-356a-b93d-a25a1e4a0235) is not present in table "edu_disciplines".
+
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:846
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:813
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:590
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:554
+at vendor/laravel/framework/src/Illuminate/Database/Query/Builder.php:4220
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Builder.php:2336
+at Modules/Platform/src/Domain/Models/SchoolQueryBuilder.php:92
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1614
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1407
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:379
+at vendor/laravel/framework/src/Illuminate/Collections/Traits/EnumeratesValues.php:275
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:374
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:330
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:324
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:121
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:64
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:43
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:117</error>
+        </testcase>
+      </testsuite>
+      <testsuite name="it INV115 rejects a denormalized audience that differs from its teaching carrier" tests="2" assertions="0" errors="2" failures="0" skipped="0" time="0.049231">
+        <testcase name="it INV115 rejects a denormalized audience that differs from its teaching carrier with data set &quot;('session')&quot;" file="tests/Feature/Journal/Schema/JournalSchemaTest.php::it INV115 rejects a denormalized audience that differs from its teaching carrier with data set &quot;('session')&quot;" class="Tests\Feature\Journal\Schema\JournalSchemaTest" classname="Tests.Feature.Journal.Schema.JournalSchemaTest" assertions="0" time="0.024521">
+          <error type="Illuminate\Database\QueryException">it INV115 rejects a denormalized audience that differs from its teaching carrier with data set "('session')"Illuminate\Database\QueryException: SQLSTATE[23503]: Foreign key violation: 7 ERROR:  insert or update on table "idt_class_subjects" violates foreign key constraint "idt_class_subjects_discipline_id_foreign"
+DETAIL:  Key (discipline_id)=(8555678c-74d7-3f72-9323-6a310c87dd80) is not present in table "edu_disciplines". (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_p5_all_a_test, SQL: insert into "idt_class_subjects" ("school_id", "class_id", "group_id", "discipline_id", "teacher_id", "hours_per_week", "scale_id", "ai_enabled", "id", "updated_at", "created_at") values (01a0e355-73f2-70e0-814d-21f5d156355f, 01a0e355-73f6-70a5-b59a-5d437f3b6e3d, ?, 8555678c-74d7-3f72-9323-6a310c87dd80, ?, ?, ?, 1, 01a0e355-73f8-723f-b2f4-b806da91dd69, 2026-09-27 14:47:03, 2026-09-27 14:47:03))
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:846
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:813
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:590
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:554
+at vendor/laravel/framework/src/Illuminate/Database/Query/Builder.php:4220
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Builder.php:2336
+at Modules/Platform/src/Domain/Models/SchoolQueryBuilder.php:92
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1614
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1407
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:379
+at vendor/laravel/framework/src/Illuminate/Collections/Traits/EnumeratesValues.php:275
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:374
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:330
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:324
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:144
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:64
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:43
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:140
+Caused by
+PDOException: SQLSTATE[23503]: Foreign key violation: 7 ERROR:  insert or update on table "idt_class_subjects" violates foreign key constraint "idt_class_subjects_discipline_id_foreign"
+DETAIL:  Key (discipline_id)=(8555678c-74d7-3f72-9323-6a310c87dd80) is not present in table "edu_disciplines".
+
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:846
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:813
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:590
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:554
+at vendor/laravel/framework/src/Illuminate/Database/Query/Builder.php:4220
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Builder.php:2336
+at Modules/Platform/src/Domain/Models/SchoolQueryBuilder.php:92
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1614
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1407
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:379
+at vendor/laravel/framework/src/Illuminate/Collections/Traits/EnumeratesValues.php:275
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:374
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:330
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:324
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:144
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:64
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:43
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:140</error>
+        </testcase>
+        <testcase name="it INV115 rejects a denormalized audience that differs from its teaching carrier with data set &quot;('timetable')&quot;" file="tests/Feature/Journal/Schema/JournalSchemaTest.php::it INV115 rejects a denormalized audience that differs from its teaching carrier with data set &quot;('timetable')&quot;" class="Tests\Feature\Journal\Schema\JournalSchemaTest" classname="Tests.Feature.Journal.Schema.JournalSchemaTest" assertions="0" time="0.024710">
+          <error type="Illuminate\Database\QueryException">it INV115 rejects a denormalized audience that differs from its teaching carrier with data set "('timetable')"Illuminate\Database\QueryException: SQLSTATE[23503]: Foreign key violation: 7 ERROR:  insert or update on table "idt_class_subjects" violates foreign key constraint "idt_class_subjects_discipline_id_foreign"
+DETAIL:  Key (discipline_id)=(150f2573-1110-3d27-9b93-38f44dcf5d15) is not present in table "edu_disciplines". (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_p5_all_a_test, SQL: insert into "idt_class_subjects" ("school_id", "class_id", "group_id", "discipline_id", "teacher_id", "hours_per_week", "scale_id", "ai_enabled", "id", "updated_at", "created_at") values (01a0e355-740b-7006-9ce6-2fb13e4f06ed, 01a0e355-740f-702a-b149-df37ecc3bda1, ?, 150f2573-1110-3d27-9b93-38f44dcf5d15, ?, ?, ?, 1, 01a0e355-7411-70a1-872f-4d2d087e9ebb, 2026-09-27 14:47:03, 2026-09-27 14:47:03))
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:846
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:813
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:590
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:554
+at vendor/laravel/framework/src/Illuminate/Database/Query/Builder.php:4220
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Builder.php:2336
+at Modules/Platform/src/Domain/Models/SchoolQueryBuilder.php:92
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1614
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1407
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:379
+at vendor/laravel/framework/src/Illuminate/Collections/Traits/EnumeratesValues.php:275
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:374
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:330
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:324
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:144
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:64
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:43
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:140
+Caused by
+PDOException: SQLSTATE[23503]: Foreign key violation: 7 ERROR:  insert or update on table "idt_class_subjects" violates foreign key constraint "idt_class_subjects_discipline_id_foreign"
+DETAIL:  Key (discipline_id)=(150f2573-1110-3d27-9b93-38f44dcf5d15) is not present in table "edu_disciplines".
+
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:846
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:813
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:590
+at vendor/laravel/framework/src/Illuminate/Database/Connection.php:554
+at vendor/laravel/framework/src/Illuminate/Database/Query/Builder.php:4220
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Builder.php:2336
+at Modules/Platform/src/Domain/Models/SchoolQueryBuilder.php:92
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1614
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php:1407
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:379
+at vendor/laravel/framework/src/Illuminate/Collections/Traits/EnumeratesValues.php:275
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:374
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:330
+at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Factories/Factory.php:324
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:144
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:64
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:43
+at tests/Feature/Journal/Schema/JournalSchemaTest.php:140</error>
+        </testcase>
+      </testsuite>
+    </testsuite>
+    <testsuite name="Tests\Feature\Marketplace\PurchaseGuardTest" file="tests/Feature/Marketplace/PurchaseGuardTest.php" tests="4" assertions="8" errors="0" failures="2" skipped="0" time="1.079628">
+      <testsuite name="it INV98 rechecks buyer adulthood at payment after a birth date correction" tests="2" assertions="4" errors="0" failures="2" skipped="0" time="0.573031">
+        <testcase name="it INV98 rechecks buyer adulthood at payment after a birth date correction with data set &quot;dataset &quot;one day before eighteenth birthday&quot;&quot;" file="tests/Feature/Marketplace/PurchaseGuardTest.php::it INV98 rechecks buyer adulthood at payment after a birth date correction with data set &quot;dataset &quot;one day before eighteenth birthday&quot;&quot;" class="Tests\Feature\Marketplace\PurchaseGuardTest" classname="Tests.Feature.Marketplace.PurchaseGuardTest" assertions="2" time="0.283347">
+          <failure type="PHPUnit\Framework\ExpectationFailedException">it INV98 rechecks buyer adulthood at payment after a birth date correction with data set "dataset "one day before eighteenth birthday""Exception "LogicException" not thrown.
+at tests/Feature/Marketplace/PurchaseGuardTest.php:126
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:64
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:48
+at tests/Feature/Marketplace/PurchaseGuardTest.php:125</failure>
+        </testcase>
+        <testcase name="it INV98 rechecks buyer adulthood at payment after a birth date correction with data set &quot;dataset &quot;unknown date at payment&quot;&quot;" file="tests/Feature/Marketplace/PurchaseGuardTest.php::it INV98 rechecks buyer adulthood at payment after a birth date correction with data set &quot;dataset &quot;unknown date at payment&quot;&quot;" class="Tests\Feature\Marketplace\PurchaseGuardTest" classname="Tests.Feature.Marketplace.PurchaseGuardTest" assertions="2" time="0.289684">
+          <failure type="PHPUnit\Framework\ExpectationFailedException">it INV98 rechecks buyer adulthood at payment after a birth date correction with data set "dataset "unknown date at payment""Exception "LogicException" not thrown.
+at tests/Feature/Marketplace/PurchaseGuardTest.php:126
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:64
+at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:48
+at tests/Feature/Marketplace/PurchaseGuardTest.php:125</failure>
+        </testcase>
+      </testsuite>
+      <testcase name="it INV98 records payment on the buyers eighteenth birthday using payment time" file="tests/Feature/Marketplace/PurchaseGuardTest.php::it INV98 records payment on the buyers eighteenth birthday using payment time" class="Tests\Feature\Marketplace\PurchaseGuardTest" classname="Tests.Feature.Marketplace.PurchaseGuardTest" assertions="2" time="0.257531"/>
+      <testcase name="it INV98 rejects purchase when the buyer birth date is unknown" file="tests/Feature/Marketplace/PurchaseGuardTest.php::it INV98 rejects purchase when the buyer birth date is unknown" class="Tests\Feature\Marketplace\PurchaseGuardTest" classname="Tests.Feature.Marketplace.PurchaseGuardTest" assertions="2" time="0.249066"/>
+    </testsuite>
+    <testsuite name="Tests\Feature\Marketplace\AuthorLedgerTest" file="tests/Feature/Marketplace/AuthorLedgerTest.php" tests="3" assertions="11" errors="0" failures="1" skipped="0" time="0.797948">
+      <testcase name="it INV104 rolls purchase status and reversal back together when the ledger insert fails" file="tests/Feature/Marketplace/AuthorLedgerTest.php::it INV104 rolls purchase status and reversal back together when the ledger insert fails" class="Tests\Feature\Marketplace\AuthorLedgerTest" classname="Tests.Feature.Marketplace.AuthorLedgerTest" assertions="5" time="0.257237"/>
+      <testcase name="it INV99 snapshots commission at payment and preserves it after listing and schedule changes" file="tests/Feature/Marketplace/AuthorLedgerTest.php::it INV99 snapshots commission at payment and preserves it after listing and schedule changes" class="Tests\Feature\Marketplace\AuthorLedgerTest" classname="Tests.Feature.Marketplace.AuthorLedgerTest" assertions="2" time="0.295223">
+        <failure type="PHPUnit\Framework\ExpectationFailedException">it INV99 snapshots commission at payment and preserves it after listing and schedule changesFailed asserting that two strings are identical.
+at tests/Feature/Marketplace/AuthorLedgerTest.php:97</failure>
+      </testcase>
+      <testcase name="it INV104 records the exact negative author amount in the purchase currency" file="tests/Feature/Marketplace/AuthorLedgerTest.php::it INV104 records the exact negative author amount in the purchase currency" class="Tests\Feature\Marketplace\AuthorLedgerTest" classname="Tests.Feature.Marketplace.AuthorLedgerTest" assertions="4" time="0.245488"/>
+    </testsuite>
+  </testsuite>
+</testsuites>

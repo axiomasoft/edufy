@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use AiCore\Database\Seeders\AiAgentsSeeder;
+use AiCore\Domain\Models\AiTask;
 use Billing\Application\Gate\ReserveCredits;
 use Billing\Contracts\CreditGateSubject;
 use Billing\Domain\Models\CreditAccount;
@@ -80,4 +81,14 @@ function gateSetOverdraftBuffer(string $amount, School $school): void
             value: $amount,
         ),
     );
+}
+
+/** A successful admission fixture must persist its task, as the real create operation does in the same transaction. */
+function gatePersistTask(string $accountId, string $schoolId, string $estimate): string
+{
+    return app(TenantContext::class)->runForSchool(schoolId: $schoolId, operation: fn (): string => AiTask::factory()->create([
+        'school_id' => $schoolId, 'credit_account_id' => $accountId,
+        'agent_id' => DB::table('ai_agents')->value('id'), 'agent_code' => 'recommendations',
+        'estimate' => $estimate, 'credits_cost' => $estimate, 'status' => 'queued',
+    ])->id);
 }

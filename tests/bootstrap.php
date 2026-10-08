@@ -1,13 +1,10 @@
 <?php
 
-foreach ([
-    'APP_ENV' => 'testing',
-    'DB_DATABASE' => 'edufy_test',
-    'FILESYSTEM_DISK' => 'testing',
-] as $key => $value) {
-    $_SERVER[$key] = $value;
-    $_ENV[$key] = $value;
-    putenv("{$key}={$value}");
-}
+declare(strict_types=1);
+use Tests\Support\TestResourceGuard;
+
+require_once __DIR__.'/Support/TestResourceGuard.php';
+
+TestResourceGuard::configure();
 
 require __DIR__.'/../vendor/autoload.php';

@@ -27,9 +27,12 @@ use Platform\Domain\Models\AuditLog;
 use Platform\Domain\Models\DomainEventOutbox;
 use SchoolOrg\Domain\Models\ClassSubject;
 use SchoolOrg\Domain\Models\Discipline;
+use Tests\Support\EnrollmentOrderFixture;
 use Tests\Support\Scenarios\TransferWorld;
+use Tests\TestCase;
 
 beforeEach(function (): void {
+    /** @var TestCase $this */
     $this->seed(DatabaseSeeder::class);
 
     User::created(function (User $user): void {
@@ -53,7 +56,9 @@ function pilotRow(Model $model): array
 /** @return array<string, mixed> */
 function pilotStoredRow(Model $model): array
 {
-    return pilotRow($model->newQuery()->findOrFail($model->getKey()));
+    $row = $model->newQuery()->whereKey($model->getKey())->firstOrFail();
+
+    return pilotRow($row);
 }
 
 function pilotPendingTransfer(TransferWorld $world, ?string $exitOrderId = null): string
@@ -77,10 +82,10 @@ function pilotPendingTransfer(TransferWorld $world, ?string $exitOrderId = null)
         $process->fire(
             edge: 'transfer.donor_release',
             transferId: $transferId,
-            payload: array_filter([
+            payload: EnrollmentOrderFixture::payload(array_filter([
                 'agreed_exit_date' => '2026-09-15',
                 'exit_order_id' => $exitOrderId,
-            ]),
+            ]), edge: 'transfer.donor_release', subjectId: $transferId),
             actorId: $world->actorIds['A'],
         );
 
@@ -98,6 +103,7 @@ it('SC-ENROLL-001 activates a real B enrollment while preserving parallel A and 
         enrolledAt: '2026-09-15',
         actorId: $world->actorIds['B'],
         classId: $world->school('B')->class->id,
+        entryOrderId: EnrollmentOrder::factory()->create(['school_id' => $world->schoolIds['B']])->id,
     ));
 
     expect($result->schoolId)->toBe($world->schoolIds['B'])
@@ -233,7 +239,7 @@ it('SC-TRANSFER-001 002 003 and 013 preserve C, A history, person data and B2C d
 
     $world->school('B')->run(function () use ($transferId, $world): void {
         $process = app(TransferProcess::class);
-        $process->fire('transfer.accept', $transferId, [], $world->actorIds['B']);
+        $process->fire('transfer.accept', $transferId, EnrollmentOrderFixture::payload([], edge: 'transfer.accept', subjectId: $transferId), $world->actorIds['B']);
         $transfer = StudentTransfer::query()->findOrFail($transferId);
 
         expect(SchoolEnrollment::query()->findOrFail($transfer->to_enrollment_id)->entry_basis->value)->toBe('transfer_in')
@@ -251,7 +257,7 @@ it('SC-TRANSFER-001 002 003 and 013 preserve C, A history, person data and B2C d
 
     $world->school('A')->run(function () use ($history, $world): void {
         expect(SchoolEnrollment::query()->findOrFail($world->schoolEnrollmentIds['A'])->status->value)->toBe('left')
-            ->and(StudentEnrollment::query()->findOrFail($world->classEnrollmentIds['A'])->left_reason->value)->toBe('school_transfer')
+            ->and(StudentEnrollment::query()->findOrFail($world->classEnrollmentIds['A'])->left_reason?->value)->toBe('school_transfer')
             ->and(pilotRow(EnrollmentOrder::query()->findOrFail($history['ids']['order'])))->toBe($history['rows']['order'])
             ->and(pilotRow(Consent::query()->findOrFail($history['ids']['consent'])))->toBe($history['rows']['consent'])
             ->and(pilotRow(AcademicDebt::query()->findOrFail($history['ids']['debt'])))->toBe($history['rows']['debt'])
@@ -286,7 +292,7 @@ it('SC-TRANSFER-004 cancels only B after accept and a terminal retry preserves A
 
     $world->school('B')->run(function () use ($transferId, $world): void {
         $process = app(TransferProcess::class);
-        $process->fire('transfer.accept', $transferId, [], $world->actorIds['B']);
+        $process->fire('transfer.accept', $transferId, EnrollmentOrderFixture::payload([], edge: 'transfer.accept', subjectId: $transferId), $world->actorIds['B']);
         $transfer = StudentTransfer::query()->findOrFail($transferId);
         $classB = StudentEnrollment::factory()->create([
             'student_id' => $world->student->id,
@@ -294,7 +300,7 @@ it('SC-TRANSFER-004 cancels only B after accept and a terminal retry preserves A
             'class_id' => $world->school('B')->class->id,
             'enrolled_at' => '2026-09-15',
         ]);
-        $process->fire('transfer.cancel', $transferId, ['left_at' => '2026-09-16'], $world->actorIds['A']);
+        $process->fire('transfer.cancel', $transferId, EnrollmentOrderFixture::payload(['left_at' => '2026-09-16'], edge: 'transfer.cancel', subjectId: $transferId), $world->actorIds['A']);
 
         $beforeRetry = [
             'transfer' => pilotRow(StudentTransfer::query()->findOrFail($transferId)),
@@ -304,7 +310,7 @@ it('SC-TRANSFER-004 cancels only B after accept and a terminal retry preserves A
             'outbox' => DomainEventOutbox::query()->count(),
         ];
 
-        expect(fn () => $process->fire('transfer.cancel', $transferId, ['left_at' => '2026-09-17'], $world->actorIds['A']))->toThrow(LogicException::class);
+        expect(fn () => $process->fire('transfer.cancel', $transferId, EnrollmentOrderFixture::payload(['left_at' => '2026-09-17'], edge: 'transfer.cancel', subjectId: $transferId), $world->actorIds['A']))->toThrow(LogicException::class);
         expect(pilotRow(StudentTransfer::query()->findOrFail($transferId)))->toBe($beforeRetry['transfer'])
             ->and(pilotRow(SchoolEnrollment::query()->findOrFail($transfer->to_enrollment_id)))->toBe($beforeRetry['school'])
             ->and(pilotRow(StudentEnrollment::query()->findOrFail($classB->id)))->toBe($beforeRetry['class'])
@@ -359,7 +365,7 @@ it('SC-TRANSFER-011 denies school C acceptance without changing A B or C', funct
         expect(fn () => app(TransferProcess::class)->fire(
             edge: 'transfer.accept',
             transferId: $transferId,
-            payload: [],
+            payload: EnrollmentOrderFixture::payload([], edge: 'transfer.accept', subjectId: $transferId),
             actorId: $world->actorIds['C'],
         ))->toThrow(LogicException::class);
 

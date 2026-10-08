@@ -1,0 +1,248 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P4.2",
+  "title": "Реальный контракт transfer provider/consumer",
+  "status": "done",
+  "summary": "Проверить через production binding, что изменения Contingent\nне ломают Notifications и что события перевода доходят до настоящего\nconsumer с согласованным scope и эффектом.",
+  "why": "`Contingent\\Contracts\\TransferNotifier` реализует Notifications,\nа `NotificationsServiceProvider` привязывает порт к adapter. Сам факт\nналичия интерфейса или настроенный mock не доказывает совместимость.\nP3.2 проверяет доставку; P4 закрепляет смысл и выбор проверок при смене\nпубличной границы.",
+  "scope": {
+    "include": [
+      "Зафиксировать входы, school/actor scope, допустимые\nошибки и наблюдаемые эффекты `TransferNotifier::notifyRecipients` и\n`contingent.transfer.completed` → `notify.route_event`. Проверить\ncontainer resolution, реальный provider, consumer ожидания, отсутствие\nэффекта при rollback и неизменность третьей школы. Сузить только\nдоказанную из P4.1 лишнюю зависимость совместимым переносом."
+    ],
+    "exclude": [
+      "Полный каталог уведомлений, новые каналы доставки,\nкраш-сценарии relay (P6), массовый рефакторинг Identity/Notifications,\nпереопределение бизнес-правил FSM-02 без решения P1."
+    ]
+  },
+  "depends_on": [
+    "P4.1",
+    "P3.2",
+    "P3.3",
+    "P1.2",
+    "P2.1"
+  ],
+  "decisions": [],
+  "skills": [],
+  "reads": [
+    {
+      "path": "Modules/Contingent/src/Contracts/TransferNotifier.php",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "Modules/Contingent/src/Application/Transfer/TransferProcessHandler.php",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "Modules/Notifications/src/NotificationsServiceProvider.php",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "Modules/Notifications/src/Infrastructure/TransferNotifier.php",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "Modules/Notifications/src/Application/Notify.php",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "Modules/Notifications/resources/event-routing.php",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    }
+  ],
+  "task_files": [
+    {
+      "path": "@plan/knowledge/findings-P4-transfer-contract.json",
+      "change": "any"
+    }
+  ],
+  "rules": [
+    "Сначала сохранить таблицу contract examples:\nvalid recipient + school B; чужой school scope; пустой/недоступный\nrecipient; повтор события. Для каждого указать результат или ошибку,\nсозданные Notification/intent rows и отсутствие чужих эффектов. Примеры\nпроверять через `app(TransferNotifier::class)` с настоящим\n`NotificationsServiceProvider`, `Notify`, Identity reader и выделенной\nPostgreSQL БД; подменять можно только внешний channel transport, если\nон вне проверяемой границы. `notify.route_event` тестировать с настоящим\nevent envelope и subscriber; P3.2 уже доказывает commit/relay, поэтому\nP4 не имитирует delivery очереди. Если контракт требует изменения,\nсначала consumer expectations, затем совместимое расширение provider,\nперевод вызовов и удаление старого пути. Не публиковать Eloquent-модель\nкак аргумент и не читать чужую таблицу напрямую."
+  ],
+  "guidance": "`Notify::notifyRecipients` вызывает\n`TenantContext::assertSchool($schoolId)`, фильтрует адресатов через\n`AccountReader::notificationRecipientIds` и сохраняет уведомления с\n`deferDelivery: true`. Проверить, что adapter разрешает именно этот\nbinding. Для A→B с активной C событие `transfer.complete` относится\nтолько к A/B, исторические данные A и C не копируются. Если фактический\n`notify.route_event` не маршрутизирует `contingent.transfer.completed`,\nзафиксировать адресный gap и определить route по действующему contract,\nне заявлять delivery GREEN по наличию outbox row.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "make test-env-create TEST_RUN_ID=p4_contract_a",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "TEST_RUN_ID=p4_contract_a make test ARGS=\"tests/Feature/Notifications/Routing/TransferConsumerContractTest.php\"",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "TEST_RUN_ID=p4_contract_a make test-module MODULE=Contingent INCLUDE_CONSUMERS=1",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "TEST_RUN_ID=p4_contract_a make test-module MODULE=Notifications",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V5",
+      "cmd": "make test-env-destroy TEST_RUN_ID=p4_contract_a",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V6",
+      "procedure": "P2.1 isolated resource lifecycle",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V7",
+      "procedure": "TransferConsumerContractTest production binding and route",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V8",
+      "procedure": "Notifications direct and Contingent consumer module selections",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V9",
+      "procedure": "P3.2 real commit rollback delivery and duplicate replay",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V10",
+      "procedure": "P4.2 code quality and review",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "Provider/consumer test с реальным binding,\n`@plan/knowledge/findings-P4-transfer-contract.json` с входами/выходами, event route,\ntest IDs, командами, версией контракта, совместимостью и открытыми\nP6 failure modes; обновлённая consumer map для P4.3."
+  ],
+  "route": {
+    "class": "frontier",
+    "effort": "high"
+  },
+  "review": {
+    "mode": "requested"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "none",
+    "status": "not_needed"
+  },
+  "result": {
+    "started_at": "2026-09-24T12:44:32Z",
+    "finished_at": "2026-09-24T13:09:37Z",
+    "executor": {
+      "provider": "legacy",
+      "model": "gpt-5.6-sol/high",
+      "effort": "high"
+    },
+    "notes": "P4.2 GREEN: production TransferNotifier binding, tenant/recipient/rollback contract and schema-v1 notify.route_event replay proved; Notifications 47/241 and Contingent consumers 836/3258 GREEN. Run-scoped digest worker repair included; commit 16d9ca8.\nwrite-site: pre_mutation: allow · pre_final: allow",
+    "deviations": [],
+    "pending": [],
+    "checks": [
+      {
+        "id": "V6",
+        "exit": 0,
+        "at": "2026-09-24T13:01:18Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      },
+      {
+        "id": "V7",
+        "exit": 0,
+        "at": "2026-09-24T13:01:18Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      },
+      {
+        "id": "V8",
+        "exit": 0,
+        "at": "2026-09-24T13:01:18Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      },
+      {
+        "id": "V9",
+        "exit": 0,
+        "at": "2026-09-24T13:01:18Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      },
+      {
+        "id": "V10",
+        "exit": 0,
+        "at": "2026-09-24T13:01:18Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      }
+    ]
+  },
+  "updated_at": "2026-09-24T13:09:37Z",
+  "sections": [
+    {
+      "id": "Intent",
+      "title": "Intent",
+      "text": "Проверить через production binding, что изменения Contingent\nне ломают Notifications и что события перевода доходят до настоящего\nconsumer с согласованным scope и эффектом."
+    },
+    {
+      "id": "Why",
+      "title": "Why",
+      "text": "`Contingent\\Contracts\\TransferNotifier` реализует Notifications,\nа `NotificationsServiceProvider` привязывает порт к adapter. Сам факт\nналичия интерфейса или настроенный mock не доказывает совместимость.\nP3.2 проверяет доставку; P4 закрепляет смысл и выбор проверок при смене\nпубличной границы."
+    },
+    {
+      "id": "Scope-Included",
+      "title": "Scope Included",
+      "text": "Зафиксировать входы, school/actor scope, допустимые\nошибки и наблюдаемые эффекты `TransferNotifier::notifyRecipients` и\n`contingent.transfer.completed` → `notify.route_event`. Проверить\ncontainer resolution, реальный provider, consumer ожидания, отсутствие\nэффекта при rollback и неизменность третьей школы. Сузить только\nдоказанную из P4.1 лишнюю зависимость совместимым переносом."
+    },
+    {
+      "id": "Scope-Excluded",
+      "title": "Scope Excluded",
+      "text": "Полный каталог уведомлений, новые каналы доставки,\nкраш-сценарии relay (P6), массовый рефакторинг Identity/Notifications,\nпереопределение бизнес-правил FSM-02 без решения P1."
+    },
+    {
+      "id": "Inputs",
+      "title": "Inputs",
+      "text": "@plan/knowledge/findings-P4-boundaries.json\n(producer P4.1); @plan/knowledge/findings-P3-boundary-evidence.json\n(producer P3.2); @plan/knowledge/findings-P3-module-runner.json\n(producer P3.3); @plan/knowledge/findings-P1-transfer-contract.json\n(producer P1.2); @plan/phases/P2/P2.1.json."
+    },
+    {
+      "id": "Files",
+      "title": "Files",
+      "text": "Modules/Contingent/src/Contracts/TransferNotifier.php;\nModules/Contingent/src/Application/Transfer/TransferProcessHandler.php;\nModules/Notifications/src/NotificationsServiceProvider.php;\nModules/Notifications/src/Infrastructure/TransferNotifier.php;\nModules/Notifications/src/Application/Notify.php;\nModules/Notifications/resources/event-routing.php;\n`tests/Feature/Notifications/Routing/TransferConsumerContractTest.php` (new);\n`@plan/knowledge/findings-P4-transfer-contract.json` (new)."
+    },
+    {
+      "id": "Required-Reads",
+      "title": "Required Reads",
+      "text": "1) @plan/knowledge/findings-P4-boundaries.json;\n2) @plan/knowledge/findings-P3-boundary-evidence.json; 3) @plan/knowledge/findings-P1-transfer-contract.json;\n4) `Modules/Contingent/src/Contracts/TransferNotifier.php` +\n`Modules/Contingent/src/Application/Transfer/TransferProcessHandler.php`;\n5) `Modules/Notifications/src/NotificationsServiceProvider.php` +\n`Modules/Notifications/src/Infrastructure/TransferNotifier.php`;\n6) `Modules/Notifications/src/Application/Notify.php` +\n`Modules/Notifications/resources/event-routing.php`;\n7) tests/Feature/Notifications/Routing/EventRoutingRegistryTest.php;\n8) tests/Integration/Contingent/TransferBoundaryTest.php (P3.2 output)."
+    },
+    {
+      "id": "Implementation-Rules",
+      "title": "Implementation Rules",
+      "text": "Сначала сохранить таблицу contract examples:\nvalid recipient + school B; чужой school scope; пустой/недоступный\nrecipient; повтор события. Для каждого указать результат или ошибку,\nсозданные Notification/intent rows и отсутствие чужих эффектов. Примеры\nпроверять через `app(TransferNotifier::class)` с настоящим\n`NotificationsServiceProvider`, `Notify`, Identity reader и выделенной\nPostgreSQL БД; подменять можно только внешний channel transport, если\nон вне проверяемой границы. `notify.route_event` тестировать с настоящим\nevent envelope и subscriber; P3.2 уже доказывает commit/relay, поэтому\nP4 не имитирует delivery очереди. Если контракт требует изменения,\nсначала consumer expectations, затем совместимое расширение provider,\nперевод вызовов и удаление старого пути. Не публиковать Eloquent-модель\nкак аргумент и не читать чужую таблицу напрямую."
+    },
+    {
+      "id": "Code-Guidance",
+      "title": "Code Guidance",
+      "text": "`Notify::notifyRecipients` вызывает\n`TenantContext::assertSchool($schoolId)`, фильтрует адресатов через\n`AccountReader::notificationRecipientIds` и сохраняет уведомления с\n`deferDelivery: true`. Проверить, что adapter разрешает именно этот\nbinding. Для A→B с активной C событие `transfer.complete` относится\nтолько к A/B, исторические данные A и C не копируются. Если фактический\n`notify.route_event` не маршрутизирует `contingent.transfer.completed`,\nзафиксировать адресный gap и определить route по действующему contract,\nне заявлять delivery GREEN по наличию outbox row."
+    },
+    {
+      "id": "Validation",
+      "title": "Validation",
+      "text": "После P2.1 preflight:\n`make test-env-create TEST_RUN_ID=p4_contract_a` — exit 0;\n`TEST_RUN_ID=p4_contract_a make test ARGS=\"tests/Feature/Notifications/Routing/TransferConsumerContractTest.php\"`\n— exit 0, примеры проверяют production binding, scope, rows и повтор;\n`TEST_RUN_ID=p4_contract_a make test-module MODULE=Contingent INCLUDE_CONSUMERS=1`\n— exit 0 и включает test IDs нового consumer и P3.2 boundary;\n`TEST_RUN_ID=p4_contract_a make test-module MODULE=Notifications`\n— exit 0 без дублей; `make test-env-destroy TEST_RUN_ID=p4_contract_a`\n— exit 0. Изменённый event payload дополнительно проверить реальным\nP3.2 commit/delivery тестом на отдельном run ID. `git diff --check --\nModules/Contingent Modules/Notifications tests/Feature/Notifications/Routing`\n— exit 0."
+    },
+    {
+      "id": "Deliverables",
+      "title": "Deliverables",
+      "text": "Provider/consumer test с реальным binding,\n`@plan/knowledge/findings-P4-transfer-contract.json` с входами/выходами, event route,\ntest IDs, командами, версией контракта, совместимостью и открытыми\nP6 failure modes; обновлённая consumer map для P4.3."
+    }
+  ]
+}

@@ -1,0 +1,258 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P2.1",
+  "title": "Изоляция тестовых ресурсов",
+  "status": "done",
+  "summary": "Дать один проверяемый вход для тестовых DDL/PHP прогонов и\nотдельной clean-install среды, защищающий все фактические ресурсы запуска.",
+  "why": "`make test-preflight` соединяется с `<DB_DATABASE>_test`, а\n`tests/bootstrap.php`, `scripts/test-artisan.php`, `scripts/run-test-artisan.php`\nфиксируют `edufy_test`; `TestCase` проверяет имя из config и диск, но не\n`current_database()`. Это расхождение нельзя решить снятием суффиксного guard.",
+  "scope": {
+    "include": [
+      "Согласовать test DB name и DSN в Make/PHP wrappers,\nзапретить production/dev target до миграции/теста; проверить storage, cache,\nsession, queue, mail и внешние адаптеры по фактической конфигурации; определить\nrun-scoped namespace и cleanup для DB/storage/cache/queue. Доказать отказ на\nневерном target и два одновременных изолированных запуска."
+    ],
+    "exclude": [
+      "Ускорение `--parallel` без доказанной изоляции каждого\nprocess token, изменение dev/prod БД, тестовый `migrate:fresh` без preflight."
+    ]
+  },
+  "depends_on": [
+    "P0.2",
+    "P0.3"
+  ],
+  "decisions": [],
+  "skills": [],
+  "reads": [
+    {
+      "path": "@plan/knowledge/findings-P0-runtime-baseline.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/findings-P0-triage.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/foundation.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/knowledge/implementation-map.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "scripts/run-test-artisan.php",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "scripts/test-artisan.php",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "config/filesystems.php",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    }
+  ],
+  "task_files": [
+    {
+      "path": "scripts/test-resource-run.sh",
+      "change": "any"
+    },
+    {
+      "path": "scripts/test-resource-cleanup.php",
+      "change": "any"
+    },
+    {
+      "path": "scripts/test-resource-guard.php",
+      "change": "any"
+    },
+    {
+      "path": "scripts/test-resource-negative-fixture.py",
+      "change": "any"
+    },
+    {
+      "path": "scripts/test-resource-probe.php",
+      "change": "any"
+    },
+    {
+      "path": "scripts/test-artisan.php",
+      "change": "any"
+    },
+    {
+      "path": "scripts/run-test-artisan.php",
+      "change": "any"
+    },
+    {
+      "path": "config/filesystems.php",
+      "change": "any"
+    },
+    {
+      "path": "docs/03_Dev/Test_Strategy.md",
+      "change": "any"
+    }
+  ],
+  "rules": [
+    "Ввести `make test-env-create TEST_RUN_ID=<id>` и\n`make test-env-destroy TEST_RUN_ID=<id>` поверх одного resource lifecycle,\nиспользуемого штатными wrappers и локальной clean install: уникальный run ID,\nDB name с `_test`,\nотдельный storage root и prefixes для stateful cache/queue. Для P3.2/P6\nвыделить database queue в той же run-scoped PostgreSQL БД с отдельными\nqueue/failed-job keys; быстрые тесты сохраняют свой declared transport.\nОба режима проходят один guard и не разделяют job/ack с другим run ID.\nПроверять не только\nenv vars, но `SELECT current_database()`, host/port/DSN, resolved filesystem\nroot и фактические drivers после boot; config cache и `DB_URL` не должны\nобходить guard. Обычный `make artisan`, `db-fresh`, `db-seed` не получают\nстатус безопасного test entrypoint. При несовпадении fail closed до DDL.\nБез `TEST_RUN_ID` destructive test entrypoint должен назначать собственный\nбезопасный ID или отказать с точной инструкцией; не падать обратно на\ndev DB. Если пока поддерживается только serial run, явно блокировать `--parallel`;\nесли включается, guard принимает Laravel process-token names и проверяет\nизоляцию каждого процесса. Cleanup удаляет только ресурсы собственного run ID\nпосле проверки их владельца, не использует `down -v` для общего стека."
+  ],
+  "guidance": "Негативный пример: env `DB_DATABASE=edufy_test`, но\n`DB_URL`/config cache ведёт в `edufy`; guard должен завершиться с nonzero\nдо `migrate`. Второй пример: два run ID одновременно пишут одноимённый файл\nи database queue job — пути/ключи должны различаться; после cleanup A ресурсы B\nостаются. P0 baseline задаёт реально рабочую команду и допустимый target,\nне подтверждённый им путь сначала получает preflight, затем запись.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "make test-env-create TEST_RUN_ID=p2_isolation_a",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "TEST_RUN_ID=p2_isolation_a make test-preflight",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "TEST_RUN_ID=p2_isolation_a make test-artisan ARGS=\"migrate:status\"",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "TEST_RUN_ID=p2_isolation_a make test ARGS=\"tests/Feature/Infrastructure/TestResourceIsolationTest.php\"",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V5",
+      "cmd": "make test-env-destroy TEST_RUN_ID=p2_isolation_a",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V6",
+      "procedure": "make test-env-create TEST_RUN_ID=p2_isolation_a; preflight; guarded migrate --force and migrate:status; scoped TestResourceIsolationTest.php; selective destroy",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V7",
+      "procedure": "negative DB_URL, wrong DB_HOST, config cache and --parallel fail before DDL; simultaneous A/B file/cache/queue probe and selective cleanup",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V8",
+      "procedure": "task_contract pre_mutation and pre_final with recorded validation receipt",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "Один безопасный test/DDL entrypoint, отрицательные\nпроверки и runbook с проверенными ресурсами/cleanup; P2.2/P3 получают\nточную команду и ограничения serial/parallel."
+  ],
+  "route": {
+    "class": "implementation",
+    "effort": "high"
+  },
+  "review": {
+    "mode": "requested"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "none",
+    "status": "not_needed"
+  },
+  "result": {
+    "started_at": "2026-09-24T07:24:30Z",
+    "finished_at": "2026-09-24T07:27:25Z",
+    "executor": {
+      "provider": "legacy",
+      "model": "gpt-6-sol/high",
+      "effort": "high"
+    },
+    "notes": "P2.1 GREEN: guarded run DB/storage/cache/queue, wrong-target/config-cache rejects, dual-run selective cleanup; scoped test 1/5 exit 0. See findings/P2-test-resource-isolation.md.\nwrite-site: pre_mutation: allow · pre_final: allow",
+    "deviations": [],
+    "pending": [],
+    "checks": [
+      {
+        "id": "V6",
+        "exit": 0,
+        "at": "2026-09-24T07:27:25Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      },
+      {
+        "id": "V7",
+        "exit": 0,
+        "at": "2026-09-24T07:27:25Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      },
+      {
+        "id": "V8",
+        "exit": 0,
+        "at": "2026-09-24T07:27:25Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      }
+    ]
+  },
+  "updated_at": "2026-09-24T07:27:25Z",
+  "sections": [
+    {
+      "id": "Intent",
+      "title": "Intent",
+      "text": "Дать один проверяемый вход для тестовых DDL/PHP прогонов и\nотдельной clean-install среды, защищающий все фактические ресурсы запуска."
+    },
+    {
+      "id": "Why",
+      "title": "Why",
+      "text": "`make test-preflight` соединяется с `<DB_DATABASE>_test`, а\n`tests/bootstrap.php`, `scripts/test-artisan.php`, `scripts/run-test-artisan.php`\nфиксируют `edufy_test`; `TestCase` проверяет имя из config и диск, но не\n`current_database()`. Это расхождение нельзя решить снятием суффиксного guard."
+    },
+    {
+      "id": "Scope-Included",
+      "title": "Scope Included",
+      "text": "Согласовать test DB name и DSN в Make/PHP wrappers,\nзапретить production/dev target до миграции/теста; проверить storage, cache,\nsession, queue, mail и внешние адаптеры по фактической конфигурации; определить\nrun-scoped namespace и cleanup для DB/storage/cache/queue. Доказать отказ на\nневерном target и два одновременных изолированных запуска."
+    },
+    {
+      "id": "Scope-Excluded",
+      "title": "Scope Excluded",
+      "text": "Ускорение `--parallel` без доказанной изоляции каждого\nprocess token, изменение dev/prod БД, тестовый `migrate:fresh` без preflight."
+    },
+    {
+      "id": "Inputs",
+      "title": "Inputs",
+      "text": "`@plan/knowledge/findings-P0-runtime-baseline.json`\n(producer P0.2); `@plan/knowledge/findings-P0-triage.json`\n(producer P0.3); `@plan/knowledge/foundation.json` §7;\n`@plan/knowledge/implementation-map.json` §2."
+    },
+    {
+      "id": "Files",
+      "title": "Files",
+      "text": "`docker/Makefile`; `scripts/test-resource-run.sh` (resource lifecycle);\n`scripts/test-resource-cleanup.php`; `scripts/test-resource-guard.php`;\n`scripts/test-resource-negative-fixture.py`; `scripts/test-resource-probe.php`;\n`scripts/test-artisan.php`; `scripts/run-test-artisan.php`; `tests/bootstrap.php`;\n`tests/TestCase.php`; `tests/Support/TestResourceGuard.php`; `phpunit.xml`;\n`config/filesystems.php`; `tests/Feature/Infrastructure/TestResourceIsolationTest.php`;\n`docs/03_Dev/Test_Strategy.md` (test-resource runbook)."
+    },
+    {
+      "id": "Required-Reads",
+      "title": "Required Reads",
+      "text": "1) `@plan/knowledge/findings-P0-runtime-baseline.json`;\n2) `@plan/knowledge/findings-P0-triage.json`;\n3) `@plan/knowledge/implementation-map.json` §2;\n4) `docker/Makefile`; 5) `scripts/run-test-artisan.php`;\n6) `scripts/test-artisan.php`; 7) `tests/bootstrap.php` + `tests/TestCase.php`;\n8) `phpunit.xml` + `config/filesystems.php` (парные конфиги одного входа)."
+    },
+    {
+      "id": "Implementation-Rules",
+      "title": "Implementation Rules",
+      "text": "Ввести `make test-env-create TEST_RUN_ID=<id>` и\n`make test-env-destroy TEST_RUN_ID=<id>` поверх одного resource lifecycle,\nиспользуемого штатными wrappers и локальной clean install: уникальный run ID,\nDB name с `_test`,\nотдельный storage root и prefixes для stateful cache/queue. Для P3.2/P6\nвыделить database queue в той же run-scoped PostgreSQL БД с отдельными\nqueue/failed-job keys; быстрые тесты сохраняют свой declared transport.\nОба режима проходят один guard и не разделяют job/ack с другим run ID.\nПроверять не только\nenv vars, но `SELECT current_database()`, host/port/DSN, resolved filesystem\nroot и фактические drivers после boot; config cache и `DB_URL` не должны\nобходить guard. Обычный `make artisan`, `db-fresh`, `db-seed` не получают\nстатус безопасного test entrypoint. При несовпадении fail closed до DDL.\nБез `TEST_RUN_ID` destructive test entrypoint должен назначать собственный\nбезопасный ID или отказать с точной инструкцией; не падать обратно на\ndev DB. Если пока поддерживается только serial run, явно блокировать `--parallel`;\nесли включается, guard принимает Laravel process-token names и проверяет\nизоляцию каждого процесса. Cleanup удаляет только ресурсы собственного run ID\nпосле проверки их владельца, не использует `down -v` для общего стека."
+    },
+    {
+      "id": "Code-Guidance",
+      "title": "Code Guidance",
+      "text": "Негативный пример: env `DB_DATABASE=edufy_test`, но\n`DB_URL`/config cache ведёт в `edufy`; guard должен завершиться с nonzero\nдо `migrate`. Второй пример: два run ID одновременно пишут одноимённый файл\nи database queue job — пути/ключи должны различаться; после cleanup A ресурсы B\nостаются. P0 baseline задаёт реально рабочую команду и допустимый target,\nне подтверждённый им путь сначала получает preflight, затем запись."
+    },
+    {
+      "id": "Validation",
+      "title": "Validation",
+      "text": "`make test-env-create TEST_RUN_ID=p2_isolation_a` — exit 0;\n`TEST_RUN_ID=p2_isolation_a make test-preflight` — exit 0 и фактический\n`*_test` target; `TEST_RUN_ID=p2_isolation_a make test-artisan ARGS=\"migrate:status\"`\n— exit 0 на том же target; `TEST_RUN_ID=p2_isolation_a make test ARGS=\"tests/Feature/Infrastructure/TestResourceIsolationTest.php\"`\n— exit 0. В отдельном fixture-проекте с намеренно неверным DSN/config cache\nтот же entrypoint должен вернуть nonzero до DDL; два параллельных run ID\nдолжны сохранить независимые DB/storage/cache/queue и selective cleanup.\n`make test-env-destroy TEST_RUN_ID=p2_isolation_a` — exit 0, удалены только\nресурсы данного ID. Точные команды и exit codes negative/dual-run проб сохранить в runbook;\nна реальном dev/prod target destructive probe запрещена."
+    },
+    {
+      "id": "Deliverables",
+      "title": "Deliverables",
+      "text": "Один безопасный test/DDL entrypoint, отрицательные\nпроверки и runbook с проверенными ресурсами/cleanup; P2.2/P3 получают\nточную команду и ограничения serial/parallel."
+    }
+  ]
+}

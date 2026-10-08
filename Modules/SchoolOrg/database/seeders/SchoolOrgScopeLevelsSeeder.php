@@ -11,6 +11,6 @@ final class SchoolOrgScopeLevelsSeeder extends Seeder
 {
     public function run(): void
     {
-        SetScopeLevelsSeeder::activateSchoolOrgCarriers();
+        (new SetScopeLevelsSeeder)->run();
     }
 }

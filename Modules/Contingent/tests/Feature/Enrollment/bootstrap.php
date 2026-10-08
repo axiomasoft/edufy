@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Contingent\Contracts\EnrollmentData;
 use Contingent\Contracts\EnrollmentService;
+use Contingent\Domain\Models\EnrollmentOrder;
 use Contingent\Domain\Models\SchoolStaff;
 use Identity\Contracts\SchoolContextResolver;
 use Identity\Database\Factories\UserRecords;
@@ -41,6 +42,7 @@ function activateEnrollmentFixture(array $fixture, string $form = 'full_time', ?
         operation: fn () => app(EnrollmentService::class)->activate(
             studentId: $fixture['student']->id,
             schoolId: $fixture['school']->id,
+            entryOrderId: EnrollmentOrder::factory()->create(['school_id' => $fixture['school']->id, 'signed_by' => $fixture['actor']->id])->id,
             educationForm: $form,
             enrolledAt: $enrolledAt ?? now()->toDateString(),
             actorId: $fixture['actor']->id,

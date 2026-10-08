@@ -20,7 +20,7 @@ final class EnrollmentWriteGuard
         'openSchoolEpisode' => ['transfer.accept'],
         'markSchoolStatus' => ['leave.grant', 'leave.return'],
         'closeClassEnrollment' => ['transfer.cancel', 'promotion.promote_conditionally', 'promotion.retain_after_debt', 'transfer.complete', 'expulsion.finalize', 'class_transfer.execute', 'leave.grant', 'promotion.promote', 'promotion.retain', 'promotion.graduate', 'form.switch_to_alternative', 'form.attestation_close'],
-        'openClassEnrollment' => ['promotion.promote_conditionally', 'promotion.retain_after_debt', 'class_transfer.execute', 'leave.return', 'promotion.promote', 'promotion.retain', 'form.return_to_regular', 'form.attestation_open'],
+        'openClassEnrollment' => ['promotion.promote_conditionally', 'promotion.retain_after_debt', 'class_transfer.assign', 'class_transfer.execute', 'leave.return', 'promotion.promote', 'promotion.retain', 'form.return_to_regular', 'form.attestation_open'],
         'openLeaveEpisode' => ['leave.open_episode'],
         'extendLeaveEpisode' => ['leave.extend'],
         'closeLeaveEpisode' => ['transfer.cancel', 'leave.close_episode', 'transfer.complete', 'expulsion.finalize'],

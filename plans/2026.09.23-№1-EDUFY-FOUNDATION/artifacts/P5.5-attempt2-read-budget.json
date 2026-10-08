@@ -1,0 +1,866 @@
+{
+  "before": {
+    "plan_id": "2026.09.23-№1-EDUFY-FOUNDATION",
+    "plan_dir": "plans/2026.09.23-№1-EDUFY-FOUNDATION",
+    "repo_root": "/home/vostrikov/projects/edufy",
+    "items": [
+      {
+        "item_id": "P5.5",
+        "status": "🟡 In progress",
+        "files": [
+          {
+            "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/plan.md",
+            "role": "plan-core",
+            "bytes": 15619,
+            "chars": 10819,
+            "est_tokens": 3032,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P5/P5.md",
+            "role": "phase-context",
+            "bytes": 6575,
+            "chars": 4432,
+            "est_tokens": 1943,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P5/P5.5.md",
+            "role": "item-spec",
+            "bytes": 7343,
+            "chars": 5577,
+            "est_tokens": 2437,
+            "dense_ascii_share": 0.06257844719383181,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/bundles/P5.5.json",
+            "role": "item-input-bundle",
+            "bytes": 14261,
+            "chars": 14233,
+            "est_tokens": 6008,
+            "dense_ascii_share": 0.32487880278226655,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "docs/03_Dev/design/processes/SCENARIO_CATALOG.md",
+            "role": "bundle-input",
+            "bytes": 69846,
+            "chars": 56633,
+            "est_tokens": 23170,
+            "dense_ascii_share": 0.032931329790051735,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P5-org-contingent.md",
+            "role": "bundle-input",
+            "bytes": 8430,
+            "chars": 8422,
+            "est_tokens": 2367,
+            "dense_ascii_share": 0.016266919971503205,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P5-learning.md",
+            "role": "bundle-input",
+            "bytes": 5318,
+            "chars": 5065,
+            "est_tokens": 1995,
+            "dense_ascii_share": 0.020533070088845015,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P5-communications.md",
+            "role": "bundle-input",
+            "bytes": 8905,
+            "chars": 7678,
+            "est_tokens": 2237,
+            "dense_ascii_share": 0.013545194060953373,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P5-economy-ai-content.md",
+            "role": "bundle-input",
+            "bytes": 8996,
+            "chars": 7647,
+            "est_tokens": 2212,
+            "dense_ascii_share": 0.018830914083954493,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P4-module-discovery.md",
+            "role": "bundle-input",
+            "bytes": 7640,
+            "chars": 7630,
+            "est_tokens": 2817,
+            "dense_ascii_share": 0.1944954128440367,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P1-language-authority.md",
+            "role": "bundle-input",
+            "bytes": 11372,
+            "chars": 7931,
+            "est_tokens": 2287,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/foundation.md#section:4",
+            "role": "bundle-input",
+            "bytes": 5330,
+            "chars": 3092,
+            "est_tokens": 1027,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/foundation.md#section:11",
+            "role": "bundle-input",
+            "bytes": 3234,
+            "chars": 1817,
+            "est_tokens": 598,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/decisions/D3-school-creation-actor.md",
+            "role": "bundle-input",
+            "bytes": 2176,
+            "chars": 1369,
+            "est_tokens": 738,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/decisions/D4-own-packages.md",
+            "role": "bundle-input",
+            "bytes": 2679,
+            "chars": 1709,
+            "est_tokens": 706,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "docs/03_Dev/design/processes/99_PROCESS_COVERAGE.md",
+            "role": "bundle-input",
+            "bytes": 31206,
+            "chars": 21630,
+            "est_tokens": 9407,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "docs/03_Dev/design/domains/DP-08_cross-cutting.md",
+            "role": "bundle-input",
+            "bytes": 49548,
+            "chars": 32909,
+            "est_tokens": 14643,
+            "dense_ascii_share": 0.0010939256738278283,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "docs/03_Dev/design/domains/DP-09_multi-school-identity.md",
+            "role": "bundle-input",
+            "bytes": 32531,
+            "chars": 21093,
+            "est_tokens": 10501,
+            "dense_ascii_share": 0.003934954724316124,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "docs/03_Dev/design/domains/DP-10_ministry-contour.md",
+            "role": "bundle-input",
+            "bytes": 47441,
+            "chars": 30460,
+            "est_tokens": 14942,
+            "dense_ascii_share": 0.0011818778726198293,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "docs/03_Dev/design/04_ACCESS_MODEL.md",
+            "role": "bundle-input",
+            "bytes": 44749,
+            "chars": 29271,
+            "est_tokens": 10977,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "tests/Feature/Analytics/SourceContractsTest.php",
+            "role": "bundle-input",
+            "bytes": 2805,
+            "chars": 2805,
+            "est_tokens": 872,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "tests/Feature/Analytics/ParentDigestTest.php",
+            "role": "bundle-input",
+            "bytes": 9133,
+            "chars": 9129,
+            "est_tokens": 1854,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "tests/Feature/Government/AggregateSuppressionTest.php",
+            "role": "bundle-input",
+            "bytes": 3715,
+            "chars": 3715,
+            "est_tokens": 939,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "tests/Feature/Government/Invariants/Inv82NoPiiTest.php",
+            "role": "bundle-input",
+            "bytes": 4263,
+            "chars": 4263,
+            "est_tokens": 1084,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "tests/Feature/Platform/Retention/RetentionTest.php",
+            "role": "bundle-input",
+            "bytes": 18498,
+            "chars": 18498,
+            "est_tokens": 3703,
+            "dense_ascii_share": 0.004270731971023895,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "tests/Feature/Files/AcademicArchiveLifecycleTest.php",
+            "role": "bundle-input",
+            "bytes": 6854,
+            "chars": 6826,
+            "est_tokens": 1593,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P5/P5.5.state.md",
+            "role": "item-state",
+            "bytes": 604,
+            "chars": 553,
+            "est_tokens": 546,
+            "dense_ascii_share": 0.11573236889692586,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          }
+        ],
+        "gaps": [],
+        "weight_tokens": 124635,
+        "weight_bytes": 429071,
+        "floor_tokens": 13966,
+        "required_reads_tokens": 110669,
+        "resolved_files": 27,
+        "gap_counts": {
+          "unreadable_root": 0,
+          "unresolved_entry": 0,
+          "missing_file": 0,
+          "oversized_file": 0
+        },
+        "phase_id": "P5",
+        "title": "Агрегаты, lifecycle и сверка",
+        "admission_state": "ready",
+        "producer_item": null,
+        "producer_edges": [],
+        "admission_gaps": [],
+        "admission_pass": false,
+        "d2a_pass": false,
+        "d2b_pass": true
+      }
+    ],
+    "totals": {
+      "items": 1,
+      "gaps": 0,
+      "gap_counts": {
+        "unreadable_root": 0,
+        "unresolved_entry": 0,
+        "missing_file": 0,
+        "oversized_file": 0
+      },
+      "max_item_weight_tokens": 124635,
+      "min_item_weight_tokens": 124635,
+      "max_floor_tokens": 13966,
+      "admission": {
+        "contract": {
+          "path": "/home/vostrikov/projects/packages/swissknifeman/packages/task/docs/reference/read-budget-contract.md",
+          "version": "1.1.0",
+          "item_tokens": 100000
+        },
+        "counts": {
+          "historical-pre-v2": 0,
+          "pending-producer": 0,
+          "ready": 1
+        },
+        "gap_counts": {},
+        "ready_failed": 1
+      }
+    }
+  },
+  "after": {
+    "plan_id": "2026.09.23-№1-EDUFY-FOUNDATION",
+    "plan_dir": "plans/2026.09.23-№1-EDUFY-FOUNDATION",
+    "repo_root": "/home/vostrikov/projects/edufy",
+    "items": [
+      {
+        "item_id": "P5.5",
+        "status": "🟡 In progress",
+        "files": [
+          {
+            "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/plan.md",
+            "role": "plan-core",
+            "bytes": 15619,
+            "chars": 10819,
+            "est_tokens": 3032,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P5/P5.md",
+            "role": "phase-context",
+            "bytes": 6575,
+            "chars": 4432,
+            "est_tokens": 1943,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P5/P5.5.md",
+            "role": "item-spec",
+            "bytes": 7952,
+            "chars": 5946,
+            "est_tokens": 2584,
+            "dense_ascii_share": 0.058694920955264046,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/bundles/P5.5.json",
+            "role": "item-input-bundle",
+            "bytes": 16982,
+            "chars": 16527,
+            "est_tokens": 6924,
+            "dense_ascii_share": 0.3030193017486537,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "docs/03_Dev/design/processes/SCENARIO_CATALOG.md",
+            "role": "bundle-input",
+            "bytes": 69846,
+            "chars": 56633,
+            "est_tokens": 23170,
+            "dense_ascii_share": 0.032931329790051735,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P5-org-contingent.md",
+            "role": "bundle-input",
+            "bytes": 8430,
+            "chars": 8422,
+            "est_tokens": 2367,
+            "dense_ascii_share": 0.016266919971503205,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P5-learning.md",
+            "role": "bundle-input",
+            "bytes": 5318,
+            "chars": 5065,
+            "est_tokens": 1995,
+            "dense_ascii_share": 0.020533070088845015,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P5-communications.md",
+            "role": "bundle-input",
+            "bytes": 8905,
+            "chars": 7678,
+            "est_tokens": 2237,
+            "dense_ascii_share": 0.013545194060953373,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P5-economy-ai-content.md",
+            "role": "bundle-input",
+            "bytes": 8996,
+            "chars": 7647,
+            "est_tokens": 2212,
+            "dense_ascii_share": 0.018830914083954493,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P4-module-discovery.md",
+            "role": "bundle-input",
+            "bytes": 7640,
+            "chars": 7630,
+            "est_tokens": 2817,
+            "dense_ascii_share": 0.1944954128440367,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P1-language-authority.md",
+            "role": "bundle-input",
+            "bytes": 11372,
+            "chars": 7931,
+            "est_tokens": 2287,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/foundation.md#section:4",
+            "role": "bundle-input",
+            "bytes": 5330,
+            "chars": 3092,
+            "est_tokens": 1027,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/foundation.md#section:11",
+            "role": "bundle-input",
+            "bytes": 3234,
+            "chars": 1817,
+            "est_tokens": 598,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/decisions/D3-school-creation-actor.md",
+            "role": "bundle-input",
+            "bytes": 2176,
+            "chars": 1369,
+            "est_tokens": 738,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/decisions/D4-own-packages.md",
+            "role": "bundle-input",
+            "bytes": 2679,
+            "chars": 1709,
+            "est_tokens": 706,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "docs/03_Dev/design/processes/99_PROCESS_COVERAGE.md#section:1",
+            "role": "bundle-input",
+            "bytes": 9686,
+            "chars": 6674,
+            "est_tokens": 2927,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "docs/03_Dev/design/domains/DP-08_cross-cutting.md#section:2",
+            "role": "bundle-input",
+            "bytes": 13307,
+            "chars": 8938,
+            "est_tokens": 3793,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "docs/03_Dev/design/domains/DP-08_cross-cutting.md#section:4",
+            "role": "bundle-input",
+            "bytes": 8787,
+            "chars": 5788,
+            "est_tokens": 2827,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "docs/03_Dev/design/domains/DP-09_multi-school-identity.md#section:2",
+            "role": "bundle-input",
+            "bytes": 2886,
+            "chars": 1911,
+            "est_tokens": 1310,
+            "dense_ascii_share": 0.024594453165881738,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "docs/03_Dev/design/domains/DP-09_multi-school-identity.md#section:4",
+            "role": "bundle-input",
+            "bytes": 5694,
+            "chars": 3644,
+            "est_tokens": 1778,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "docs/03_Dev/design/domains/DP-10_ministry-contour.md#section:2",
+            "role": "bundle-input",
+            "bytes": 5643,
+            "chars": 3688,
+            "est_tokens": 1798,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "docs/03_Dev/design/domains/DP-10_ministry-contour.md#section:4",
+            "role": "bundle-input",
+            "bytes": 6021,
+            "chars": 3761,
+            "est_tokens": 1660,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "docs/03_Dev/design/04_ACCESS_MODEL.md",
+            "role": "bundle-input",
+            "bytes": 44749,
+            "chars": 29271,
+            "est_tokens": 10977,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "tests/Feature/Analytics/SourceContractsTest.php",
+            "role": "bundle-input",
+            "bytes": 2805,
+            "chars": 2805,
+            "est_tokens": 872,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "tests/Feature/Analytics/ParentDigestTest.php",
+            "role": "bundle-input",
+            "bytes": 9133,
+            "chars": 9129,
+            "est_tokens": 1854,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "tests/Feature/Government/AggregateSuppressionTest.php",
+            "role": "bundle-input",
+            "bytes": 3715,
+            "chars": 3715,
+            "est_tokens": 939,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "tests/Feature/Government/Invariants/Inv82NoPiiTest.php",
+            "role": "bundle-input",
+            "bytes": 4263,
+            "chars": 4263,
+            "est_tokens": 1084,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "tests/Feature/Platform/Retention/RetentionTest.php",
+            "role": "bundle-input",
+            "bytes": 18498,
+            "chars": 18498,
+            "est_tokens": 3703,
+            "dense_ascii_share": 0.004270731971023895,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "tests/Feature/Files/AcademicArchiveLifecycleTest.php",
+            "role": "bundle-input",
+            "bytes": 6854,
+            "chars": 6826,
+            "est_tokens": 1593,
+            "dense_ascii_share": 0.0,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          },
+          {
+            "path": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P5/P5.5.state.md",
+            "role": "item-state",
+            "bytes": 604,
+            "chars": 553,
+            "est_tokens": 546,
+            "dense_ascii_share": 0.11573236889692586,
+            "gates": {
+              "size_bytes": true,
+              "tokens": true
+            },
+            "passes": true
+          }
+        ],
+        "gaps": [],
+        "weight_tokens": 92298,
+        "weight_bytes": 323699,
+        "floor_tokens": 15029,
+        "required_reads_tokens": 77269,
+        "resolved_files": 30,
+        "gap_counts": {
+          "unreadable_root": 0,
+          "unresolved_entry": 0,
+          "missing_file": 0,
+          "oversized_file": 0
+        },
+        "phase_id": "P5",
+        "title": "Агрегаты, lifecycle и сверка",
+        "admission_state": "ready",
+        "producer_item": null,
+        "producer_edges": [],
+        "admission_gaps": [],
+        "admission_pass": true,
+        "d2a_pass": true,
+        "d2b_pass": true
+      }
+    ],
+    "totals": {
+      "items": 1,
+      "gaps": 0,
+      "gap_counts": {
+        "unreadable_root": 0,
+        "unresolved_entry": 0,
+        "missing_file": 0,
+        "oversized_file": 0
+      },
+      "max_item_weight_tokens": 92298,
+      "min_item_weight_tokens": 92298,
+      "max_floor_tokens": 15029,
+      "admission": {
+        "contract": {
+          "path": "/home/vostrikov/projects/packages/swissknifeman/packages/task/docs/reference/read-budget-contract.md",
+          "version": "1.1.0",
+          "item_tokens": 100000
+        },
+        "counts": {
+          "historical-pre-v2": 0,
+          "pending-producer": 0,
+          "ready": 1
+        },
+        "gap_counts": {},
+        "ready_failed": 0
+      }
+    }
+  },
+  "note": "Estimated mandatory upfront packet; not provider usage or measured token savings. All source requirements remain in Scope; scenario/delta originals read per SC-ID during work."
+}

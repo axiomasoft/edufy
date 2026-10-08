@@ -6,16 +6,30 @@ namespace AiCore\Infrastructure\Persistence;
 
 use AiCore\Contracts\KnowledgeRunDelta;
 use AiCore\Domain\Models\KnowledgeMapEntry;
-use Illuminate\Support\Facades\DB;
+use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
+use Identity\Contracts\ConsentHistory;
+use Platform\Contracts\TenantContext;
 use Platform\Domain\Models\ModelSnapshot;
 
 final class KnowledgeMapStoreRepository
 {
+    public function __construct(private ConsentHistory $history,
+        private TenantContext $tenant,
+        private ConsentRevocationHandler $consent) {}
+
     public function upsert(string $studentId, string $disciplineId, KnowledgeRunDelta $delta, ?string $kbTopicId = null): KnowledgeMapEntry
     {
-        return DB::transaction(function () use ($studentId, $disciplineId, $delta, $kbTopicId): KnowledgeMapEntry {
+        return $this->history->synchronized(studentId: $studentId, operation: function () use ($studentId, $disciplineId, $delta, $kbTopicId): KnowledgeMapEntry {
+            // Person-level legacy callers have no school origin; scoped callers retain theirs.
+            try {
+                $schoolId = $this->tenant->schoolId();
+            } catch (\LogicException) {
+                $schoolId = null;
+            }
+            $this->consent->assertProfileUpdatesAllowed(studentId: $studentId, schoolId: $schoolId);
             $query = KnowledgeMapEntry::query()
                 ->where('student_id', $studentId)
+                ->where('source_school_id', $schoolId)
                 ->where('discipline_id', $disciplineId)
                 ->where('topic', $delta->topic);
 
@@ -54,6 +68,7 @@ final class KnowledgeMapStoreRepository
 
             return KnowledgeMapEntry::query()->create(attributes: [
                 'student_id' => $studentId,
+                'source_school_id' => $schoolId,
                 'discipline_id' => $disciplineId,
                 'topic' => $delta->topic,
                 'subtopic' => $delta->subtopic,

@@ -1,0 +1,293 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P5.6",
+  "title": "SC-GOV-009: проверяемый и срочный допуск чиновника",
+  "status": "done",
+  "summary": "Реализовать SC-GOV-009/FSM-23 от заявки и\nдокументарной проверки до срочного Government grant, отзыва\nи автоматического истечения.",
+  "why": "Сейчас `MinistryStaffService::grant()` может создать\nактивный ministry grant без approved verification, без срока и\nс неограниченным read-only доступом к школам юрисдикции.",
+  "scope": {
+    "include": [
+      "Government-owned verification aggregate, FSM, policy,\nschema, commands/events, audit/outbox and expiry job; Identity user linkage\nthrough existing public contracts; documentary basis through the Files contract;\nprescreen through the existing Moderation/Contingent port; bounded appointment\nfrom `gov.appointment_max_months`; expiry-aware contextual authorization;\nmigration of production callers and test setup away from the direct grant bypass."
+    ],
+    "exclude": [
+      "Новые ministry permissions, расширение PII/B2C\nвидимости, новая таксономия юридических документов,\nобщие crash/recovery windows P6, production backfill в этом greenfield\nплане. Миграция и новые write paths всё равно fail closed."
+    ]
+  },
+  "depends_on": [],
+  "decisions": [
+    "D3",
+    "D5"
+  ],
+  "skills": [],
+  "reads": [
+    {
+      "path": "docs/03_Dev/design/processes/FSM-23_gov-staff-appointment.md",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "docs/03_Dev/design/domains/DP-10_ministry-contour.md",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/decisions/D3.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/decisions/D5.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/phases/P5/P5.5.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "docs/03_Dev/_index.md",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "docs/03_Dev/design/04_ACCESS_MODEL.md",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "Modules/Government/database/migrations/2026_09_19_130140_create_idt_ministry_staff_table.php",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "Modules/Government/src/Domain/Models/MinistryStaff.php",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "Modules/Government/src/Domain/Ministry/{Services/MinistryStaffService.php,Actions/GrantMinistryMembership.php,Actions/RevokeMinistryMembership.php}",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "Modules/Government/src/{Authorization/MinistryContextualRoleGrantSource.php,Domain/Ministry/Jobs/ExpireMinistryMembershipsJob.php,GovernmentServiceProvider.php}",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "Modules/Clubs/src/{Application/Vetting/ClubVettingProcessHandler.php,Domain/Fsm/ClubVettingMachine.php,Domain/Fsm/Guards/ClubVettingGuard.php,Domain/Fsm/Policies/ClubVettingPolicy.php}",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "Modules/Clubs/database/migrations/{2026_09_15_020000_create_org_club_staff_verifications_table.php,2026_09_15_020010_add_verification_id_to_org_club_staff_table.php}",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "Modules/Platform/src/Contracts/{StateMachinePort.php,AuditPort.php,DomainEvent.php,EventBus.php}",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "Modules/Government/{CONTEXT.md,resources/events-registry.json}",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "Modules/Files/src/Contracts/ReplaceAttachments.php",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "Modules/Contingent/src/Contracts/PrescreenPort.php",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "config/settings.php",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    }
+  ],
+  "task_files": [
+    {
+      "path": "Modules/Government/database/{migrations,factories}/",
+      "change": "any"
+    },
+    {
+      "path": "Modules/Government/src/{Application,Authorization,Contracts,Domain,Infrastructure}/",
+      "change": "any"
+    },
+    {
+      "path": "Modules/Government/src/GovernmentServiceProvider.php",
+      "change": "any"
+    },
+    {
+      "path": "Modules/Government/resources/events-registry.json",
+      "change": "any"
+    },
+    {
+      "path": "Modules/Identity/src/",
+      "change": "any"
+    },
+    {
+      "path": "Modules/Notifications/resources/event-routing.php",
+      "change": "any"
+    },
+    {
+      "path": "Modules/Files/src/Contracts/ReplaceAttachments.php",
+      "change": "any"
+    },
+    {
+      "path": "Modules/Moderation/src/Application/Ports/PrescreenPortAdapter.php",
+      "change": "any"
+    },
+    {
+      "path": "docs/03_Dev/design/processes/SCENARIO_CATALOG.md",
+      "change": "any"
+    },
+    {
+      "path": "@plan/knowledge/findings-P5-gov-staff-vetting.json",
+      "change": "any"
+    }
+  ],
+  "rules": [
+    "Add `idt_ministry_staff_verifications` with the exact\nFSM-23 states `submitted`, `prescreen`, `prescreen_hold`, `in_review`,\n`changes_requested`, `approved`, `rejected`, `withdrawn`, documentary basis,\nrequested end date, reviewer and transition timestamps. Enforce at most one\nnonterminal verification per user/ministry. Replace the unconditional\nmembership `(user_id,ministry_id)` uniqueness with history-safe storage and a\ndatabase constraint for at most one active row per pair. An active row must have\n`verification_id`, bounded `expires_at`, no `revoked_at`, and a verification for\nthe same user/ministry; close+open creates renewal history instead of mutating it.\n\nOnly named FSM actions `submit`, `start_prescreen`, `prescreen_allow`,\n`prescreen_hold`, `prescreen_reject`, `prescreen_resolved_allow`,\n`prescreen_resolved_reject`,\n`request_changes`, `resubmit`, `approve`, `reject`, `revoke`, `withdraw` and\nmembership `expire` may change state. A platform reviewer alone may approve;\nself-approval by a ministry actor is denied. Approval locks the verification and\nmembership pair, rechecks approved documentary evidence and requested range,\ncaps `expires_at` by the existing setting, creates the membership in the same\ntransaction, and writes correlated audit/outbox records. Any failure rolls back\nstate, membership and durable intent. Prescreen error/incomplete evidence cannot\napprove and remains in an explicit review/hold path.\n\nRemove or make internal the unconditional production grant path. Existing callers\nmust enter through the verified process; factories may create a complete approved\naggregate only for isolated setup. The authorization resolver checks active,\n`revoked_at IS NULL`, `expires_at >= today` and an approved matching verification\non every request. The nightly expiry job locks due rows where `expires_at < today`,\nuses the domain transition, records `revoked_at=expires_at`, audit and outbox, and\nis retry-safe. Files stay private behind owner-scoped Files APIs; notifications\nconsume registered events and never receive raw documentary contents."
+  ],
+  "guidance": "Follow Clubs FSM-22 shapes and Platform interfaces without\ncopying club policy. Example: a submitted valid basis requested for 18 months\nunder a 12-month setting can be approved only by a platform reviewer and creates\none membership expiring after at most 12 months. A second concurrent approval\nreturns the same terminal outcome and cannot create a second active row. A direct\ninsert without verification/expiry fails structurally. On the first request after\nexpiry the resolver denies access even before the job runs; the job later closes\nthe row once and emits one expiry effect. Renewal preserves the old closed row.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "make test-env-create TEST_RUN_ID=p5_gov_vetting_a",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "TEST_RUN_ID=p5_gov_vetting_a make test ARGS=\"<path>\"",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "TEST_RUN_ID=p5_gov_vetting_a make test-module MODULE=Government INCLUDE_CONSUMERS=1",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "make test-env-destroy TEST_RUN_ID=p5_gov_vetting_a",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V5",
+      "cmd": "git diff --check -- Modules/Government Modules/Identity tests/Feature/Government tests/Feature/Installation docs/03_Dev/design/processes",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V6",
+      "procedure": "AC1-AC6, concurrency, SQL, expiry, rollback, required selectors, isolation cleanup, static and diff checks",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "FSM-23 implementation and migrations, registered audit/outbox\nevents and affected consumer routes, executable SC-GOV-009/AC1–AC6 evidence,\nupdated catalog row, and `@plan/knowledge/findings-P5-gov-staff-vetting.json` with transition,\nconstraint, concurrency, expiry and module-selector evidence. After P5.6 GREEN,\nthe mandatory successor is `$ task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P5.5`\nas attempt 2; P6 remains closed until that reconciliation is GREEN."
+  ],
+  "route": {
+    "class": "frontier",
+    "effort": "high"
+  },
+  "review": {
+    "mode": "requested"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "none",
+    "status": "not_needed"
+  },
+  "result": {
+    "started_at": "2026-09-26T17:09:51Z",
+    "finished_at": "2026-09-26T19:52:16Z",
+    "executor": {
+      "provider": "legacy",
+      "model": "gpt-6-astra/high",
+      "effort": "high"
+    },
+    "notes": "FSM-23/SC-GOV-009 GREEN: scoped 46/197; Government 79/295; Identity 1419/5829; Notifications 49/249; Arch 21/728. Static/diff GREEN; resource destroyed. Full self-review; provider/worktree limits in findings/P5-gov-staff-vetting.md. Next P5.5 attempt 2.\nwrite-site: pre_mutation: allow · pre_final: allow",
+    "deviations": [],
+    "pending": [],
+    "checks": [
+      {
+        "id": "V6",
+        "exit": 0,
+        "at": "2026-09-26T17:47:54Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      }
+    ]
+  },
+  "updated_at": "2026-09-26T19:52:16Z",
+  "sections": [
+    {
+      "id": "Intent",
+      "title": "Intent",
+      "text": "Реализовать SC-GOV-009/FSM-23 от заявки и\nдокументарной проверки до срочного Government grant, отзыва\nи автоматического истечения."
+    },
+    {
+      "id": "Why",
+      "title": "Why",
+      "text": "Сейчас `MinistryStaffService::grant()` может создать\nактивный ministry grant без approved verification, без срока и\nс неограниченным read-only доступом к школам юрисдикции."
+    },
+    {
+      "id": "Scope-Included",
+      "title": "Scope Included",
+      "text": "Government-owned verification aggregate, FSM, policy,\nschema, commands/events, audit/outbox and expiry job; Identity user linkage\nthrough existing public contracts; documentary basis through the Files contract;\nprescreen through the existing Moderation/Contingent port; bounded appointment\nfrom `gov.appointment_max_months`; expiry-aware contextual authorization;\nmigration of production callers and test setup away from the direct grant bypass."
+    },
+    {
+      "id": "Scope-Excluded",
+      "title": "Scope Excluded",
+      "text": "Новые ministry permissions, расширение PII/B2C\nвидимости, новая таксономия юридических документов,\nобщие crash/recovery windows P6, production backfill в этом greenfield\nплане. Миграция и новые write paths всё равно fail closed."
+    },
+    {
+      "id": "Inputs",
+      "title": "Inputs",
+      "text": "`docs/03_Dev/design/processes/FSM-23_gov-staff-appointment.md` ·\n`docs/03_Dev/design/domains/DP-10_ministry-contour.md` ·\n`@plan/decisions/D3.json` · `@plan/decisions/D5.json`."
+    },
+    {
+      "id": "Files",
+      "title": "Files",
+      "text": "`Modules/Government/database/{migrations,factories}/`;\n`Modules/Government/src/{Application,Authorization,Contracts,Domain,Infrastructure}/`;\n`Modules/Government/src/GovernmentServiceProvider.php`;\n`Modules/Government/resources/events-registry.json`;\n`Modules/Identity/src/` (only an existing public identity contract or the smallest\ncompatible adapter if evidence requires it);\n`Modules/Notifications/resources/event-routing.php` and\n`tests/Feature/Notifications/GovernmentVettingRoutingTest.php` (when Government\nvetting/expiry events are routed); `Modules/Files/src/Contracts/ReplaceAttachments.php`\nand `Modules/Moderation/src/Application/Ports/PrescreenPortAdapter.php` only if\ntheir public adapter contracts require a compatible change;\n`tests/Feature/Government/{MinistryVettingTest,MinistryVettingConcurrencyTest,GovernmentSchemaTest,MinistryAccessTest}.php`;\n`tests/Feature/Installation/CleanInstallTest.php`;\n`docs/03_Dev/design/processes/SCENARIO_CATALOG.md` (SC-GOV-009 evidence only);\n`@plan/knowledge/findings-P5-gov-staff-vetting.json` (new)."
+    },
+    {
+      "id": "Required-Reads",
+      "title": "Required Reads",
+      "text": "1) `@plan/decisions/D5.json` + `@plan/phases/P5/P5.5.json` (blocking context and owner-approved repair edge);\n2) `docs/03_Dev/design/processes/FSM-23_gov-staff-appointment.md` + `docs/03_Dev/design/domains/DP-10_ministry-contour.md` (section 5);\n3) `docs/03_Dev/_index.md` (from it: canonical database schema, section 3.14 / INV-137) + `docs/03_Dev/design/04_ACCESS_MODEL.md` ministry scope;\n4) `Modules/Government/database/migrations/2026_09_19_130140_create_idt_ministry_staff_table.php` + `Modules/Government/src/Domain/Models/MinistryStaff.php` + `Modules/Government/src/Domain/Ministry/{Services/MinistryStaffService.php,Actions/GrantMinistryMembership.php,Actions/RevokeMinistryMembership.php}`;\n5) `Modules/Government/src/{Authorization/MinistryContextualRoleGrantSource.php,Domain/Ministry/Jobs/ExpireMinistryMembershipsJob.php,GovernmentServiceProvider.php}`;\n6) `Modules/Clubs/src/{Application/Vetting/ClubVettingProcessHandler.php,Domain/Fsm/ClubVettingMachine.php,Domain/Fsm/Guards/ClubVettingGuard.php,Domain/Fsm/Policies/ClubVettingPolicy.php}` + `Modules/Clubs/database/migrations/{2026_09_15_020000_create_org_club_staff_verifications_table.php,2026_09_15_020010_add_verification_id_to_org_club_staff_table.php}`;\n7) `Modules/Platform/src/Contracts/{StateMachinePort.php,AuditPort.php,DomainEvent.php,EventBus.php}` + `tests/Feature/Government/{GovernmentSchemaTest.php,MinistryAccessTest.php}`;\n8) `Modules/Government/{CONTEXT.md,resources/events-registry.json}` + `Modules/Files/src/Contracts/ReplaceAttachments.php` + `Modules/Contingent/src/Contracts/PrescreenPort.php` + `config/settings.php`."
+    },
+    {
+      "id": "Implementation-Rules",
+      "title": "Implementation Rules",
+      "text": "Add `idt_ministry_staff_verifications` with the exact\nFSM-23 states `submitted`, `prescreen`, `prescreen_hold`, `in_review`,\n`changes_requested`, `approved`, `rejected`, `withdrawn`, documentary basis,\nrequested end date, reviewer and transition timestamps. Enforce at most one\nnonterminal verification per user/ministry. Replace the unconditional\nmembership `(user_id,ministry_id)` uniqueness with history-safe storage and a\ndatabase constraint for at most one active row per pair. An active row must have\n`verification_id`, bounded `expires_at`, no `revoked_at`, and a verification for\nthe same user/ministry; close+open creates renewal history instead of mutating it.\n\nOnly named FSM actions `submit`, `start_prescreen`, `prescreen_allow`,\n`prescreen_hold`, `prescreen_reject`, `prescreen_resolved_allow`,\n`prescreen_resolved_reject`,\n`request_changes`, `resubmit`, `approve`, `reject`, `revoke`, `withdraw` and\nmembership `expire` may change state. A platform reviewer alone may approve;\nself-approval by a ministry actor is denied. Approval locks the verification and\nmembership pair, rechecks approved documentary evidence and requested range,\ncaps `expires_at` by the existing setting, creates the membership in the same\ntransaction, and writes correlated audit/outbox records. Any failure rolls back\nstate, membership and durable intent. Prescreen error/incomplete evidence cannot\napprove and remains in an explicit review/hold path.\n\nRemove or make internal the unconditional production grant path. Existing callers\nmust enter through the verified process; factories may create a complete approved\naggregate only for isolated setup. The authorization resolver checks active,\n`revoked_at IS NULL`, `expires_at >= today` and an approved matching verification\non every request. The nightly expiry job locks due rows where `expires_at < today`,\nuses the domain transition, records `revoked_at=expires_at`, audit and outbox, and\nis retry-safe. Files stay private behind owner-scoped Files APIs; notifications\nconsume registered events and never receive raw documentary contents."
+    },
+    {
+      "id": "Code-Guidance",
+      "title": "Code Guidance",
+      "text": "Follow Clubs FSM-22 shapes and Platform interfaces without\ncopying club policy. Example: a submitted valid basis requested for 18 months\nunder a 12-month setting can be approved only by a platform reviewer and creates\none membership expiring after at most 12 months. A second concurrent approval\nreturns the same terminal outcome and cannot create a second active row. A direct\ninsert without verification/expiry fails structurally. On the first request after\nexpiry the resolver denies access even before the job runs; the job later closes\nthe row once and emits one expiry effect. Renewal preserves the old closed row."
+    },
+    {
+      "id": "Validation",
+      "title": "Validation",
+      "text": "After P2.1 preflight:\n`make test-env-create TEST_RUN_ID=p5_gov_vetting_a` — exit 0;\nrun the new MinistryVetting happy-path/guard/range/self-approval/schema/expiry\ntests separately with `TEST_RUN_ID=p5_gov_vetting_a make test ARGS=\"<path>\"`,\nthen together in reverse/random order — exit 0 and no hidden skips;\n`TEST_RUN_ID=p5_gov_vetting_a make test-module MODULE=Government INCLUDE_CONSUMERS=1`\n— exit 0 and selector contains every new test ID; run Identity, Files,\nModeration or Notifications module+consumer selectors only when their code,\ncontract or registry changed; verify two-connection concurrent approval/renewal,\nretry-safe expiry, direct SQL constraint rejection and denial before the job;\n`make test-env-destroy TEST_RUN_ID=p5_gov_vetting_a` — exit 0;\n`git diff --check -- Modules/Government Modules/Identity tests/Feature/Government tests/Feature/Installation docs/03_Dev/design/processes`\n— exit 0. Any active unverified/unbounded row, ministry self-approval, duplicate\nactive row or post-expiry grant is RED."
+    },
+    {
+      "id": "Deliverables",
+      "title": "Deliverables",
+      "text": "FSM-23 implementation and migrations, registered audit/outbox\nevents and affected consumer routes, executable SC-GOV-009/AC1–AC6 evidence,\nupdated catalog row, and `@plan/knowledge/findings-P5-gov-staff-vetting.json` with transition,\nconstraint, concurrency, expiry and module-selector evidence. After P5.6 GREEN,\nthe mandatory successor is `$ task:plan-run 2026.09.23-№1-EDUFY-FOUNDATION P5.5`\nas attempt 2; P6 remains closed until that reconciliation is GREEN."
+    }
+  ]
+}

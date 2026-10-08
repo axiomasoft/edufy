@@ -133,8 +133,8 @@ it('allows the effective substitute to conduct and grade a lesson without moving
         $schedule = BellSchedule::factory()->create(['school_id' => $f['school']->id]);
         $period = Period::factory()->create(['school_id' => $f['school']->id, 'bell_schedule_id' => $schedule->id]);
         $room = Room::factory()->create(['school_id' => $f['school']->id]);
-        $entry = TimetableEntry::factory()->create(['school_id' => $f['school']->id, 'class_id' => $f['class']->id, 'group_id' => null, 'class_subject_id' => $f['subject']->id, 'period_id' => $period->id, 'room_id' => $room->id, 'weekday' => 1, 'valid_from' => '2026-09-01']);
-        LessonChange::factory()->create(['school_id' => $f['school']->id, 'timetable_entry_id' => $entry->id, 'date' => '2026-09-14', 'change_type' => 'substituted', 'substitute_teacher_id' => $substitute->id, 'created_by' => $f['teacher']->id]);
+        $entry = TimetableEntry::factory()->createQuietly(['school_id' => $f['school']->id, 'class_id' => $f['class']->id, 'group_id' => null, 'class_subject_id' => $f['subject']->id, 'period_id' => $period->id, 'room_id' => $room->id, 'weekday' => 1, 'valid_from' => '2026-09-01']);
+        LessonChange::factory()->createQuietly(['school_id' => $f['school']->id, 'timetable_entry_id' => $entry->id, 'date' => '2026-09-14', 'change_type' => 'substituted', 'substitute_teacher_id' => $substitute->id, 'created_by' => $f['teacher']->id]);
         $f['session']->delete();
         app(MaterializeSchedule::class)->execute(schoolId: $f['school']->id, from: '2026-09-14', to: '2026-09-14');
         $session = ClassSession::query()->sole();

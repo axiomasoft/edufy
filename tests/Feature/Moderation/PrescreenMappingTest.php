@@ -27,14 +27,15 @@ final class PrescreenMappingTest extends TestCase
         ];
     }
 
+    /** @param array<string, mixed> $response */
     #[DataProvider('syncMappings')]
     public function test_sync_verdict_mapping(array $response, string $expectedState): void
     {
         $mapped = app(VerdictMapper::class)->mapSync(response: $response, originalBody: 'original text');
         self::assertSame($expectedState, $mapped['state']);
         if ($expectedState === 'published' && isset($response['content_out'])) {
-            self::assertSame('clean', $mapped['published_body']);
-            self::assertSame('original text', $mapped['original_body']);
+            self::assertSame('clean', $mapped['published_body'] ?? null);
+            self::assertArrayNotHasKey('original_body', $mapped);
         }
     }
 
@@ -47,6 +48,7 @@ final class PrescreenMappingTest extends TestCase
         ];
     }
 
+    /** @param array<string, mixed> $resolution */
     #[DataProvider('resolutionMappings')]
     public function test_async_resolution_mapping(array $resolution, string $expectedState): void
     {

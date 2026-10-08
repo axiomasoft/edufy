@@ -1,0 +1,11 @@
+{"name":"create","command":"make test-env-create TEST_RUN_ID=p5_payout_a","exit":0,"skips":null,"log":"create.log"}
+{"name":"preflight","command":"TEST_RUN_ID=p5_payout_a make test-preflight","exit":0,"skips":null,"log":"preflight.log"}
+{"name":"behavior","command":"TEST_RUN_ID=p5_payout_a make test ARGS=\"tests/Feature/Marketplace/AuthorPayoutTest.php --colors=never --fail-on-skipped\"","exit":0,"tests":5,"assertions":29,"skips":0,"log":"behavior.log"}
+{"name":"concurrency","command":"TEST_RUN_ID=p5_payout_a make test ARGS=\"tests/Feature/Marketplace/AuthorPayoutConcurrencyTest.php --colors=never --fail-on-skipped\"","exit":0,"tests":3,"assertions":36,"skips":0,"log":"concurrency.log"}
+{"name":"reverse","command":"TEST_RUN_ID=p5_payout_a make test ARGS=\"tests/Feature/Marketplace/AuthorPayoutTest.php tests/Feature/Marketplace/AuthorPayoutConcurrencyTest.php --order-by=reverse --colors=never --fail-on-skipped\"","exit":0,"tests":8,"assertions":65,"skips":0,"log":"reverse.log"}
+{"name":"random","command":"TEST_RUN_ID=p5_payout_a make test ARGS=\"tests/Feature/Marketplace/AuthorPayoutTest.php tests/Feature/Marketplace/AuthorPayoutConcurrencyTest.php --order-by=random --colors=never --fail-on-skipped\"","exit":0,"tests":8,"assertions":65,"skips":0,"seed":1790494908,"log":"random.log"}
+{"name":"module-Marketplace","command":"TEST_RUN_ID=p5_payout_a make test-module MODULE=Marketplace INCLUDE_CONSUMERS=1","exit":0,"tests":70,"assertions":217,"skips":0,"log":"module-Marketplace.log"}
+{"name":"pint","command":"xargs -r -d '\\n' docker compose --env-file .env --env-file .env.docker exec -T app vendor/bin/pint --test < plans/2026.09.23-№1-EDUFY-FOUNDATION/artifacts/P5.10-validation/php-files.txt","exit":0,"files":7,"log":"pint.log"}
+{"name":"phpstan","command":"xargs -r -d '\\n' docker compose --env-file .env --env-file .env.docker exec -T app vendor/bin/phpstan analyse --no-progress --memory-limit=1G < plans/2026.09.23-№1-EDUFY-FOUNDATION/artifacts/P5.10-validation/php-files.txt","exit":0,"errors":0,"log":"phpstan.log"}
+{"name":"cleanup","command":"make test-env-destroy TEST_RUN_ID=p5_payout_a","exit":0,"skips":null,"log":"cleanup.log"}
+{"name":"diff-check","command":"git diff --check","exit":0,"skips":null,"log":"diff-check.log"}

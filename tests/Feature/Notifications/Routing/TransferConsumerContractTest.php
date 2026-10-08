@@ -15,6 +15,7 @@ use Notifications\Application\Notify;
 use Notifications\Contracts\NotificationBus;
 use Notifications\Contracts\NotificationCategory;
 use Notifications\Contracts\NotificationChannel;
+use Notifications\Contracts\NotificationProducer;
 use Notifications\Domain\Models\Notification;
 use Notifications\Domain\Models\NotificationDeliveryIntent;
 use Notifications\Domain\Models\NotificationPreference;
@@ -32,6 +33,20 @@ use Tests\TestCase;
 final class TransferConsumerContractTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Direct adapter calls below represent the Contingent producer, explicitly.
+        $this->app->instance(NotificationProducer::class, new class implements NotificationProducer
+        {
+            public function module(): string
+            {
+                return 'contingent';
+            }
+        });
+    }
 
     protected function tearDown(): void
     {

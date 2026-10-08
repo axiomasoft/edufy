@@ -1,0 +1,26 @@
+{
+  "schema_version": "journal-migration/v1",
+  "migration_id": "p55-qualified-duplicate-start",
+  "plan_id": "2026.09.23-№1-EDUFY-FOUNDATION",
+  "owner_decision": "D10",
+  "actor": "codex-root",
+  "reason": "Correct the mistaken second qualified start of the same P5.5 attempt/run; preserve real first start and all historical bytes in sealed preimage.",
+  "source_sha256": "e7e82a1274b363f459701149d9ba43c7745f4289a53059802be2536adc2cf127",
+  "target_sha256": "9a3b73e6ba4b7ba8c967d1773c38d0a4d752625cc100ed45feafaafaaa1a6d3c",
+  "preimage_path": "journal-migrations/p55-qualified-duplicate-start/journal.preimage.jsonl",
+  "changes": [
+    {
+      "line": 170,
+      "before_sha256": "a06c8b7da967a96559f82c8829e4cab4a4adfa1e7cd31839d962a9d1c477d474",
+      "after_sha256": "955a93d1e33a96ff04d96f04555331acc995444eba45e733ece5fcbdf761a4bc",
+      "operations": [
+        {
+          "op": "replace",
+          "path": "/result",
+          "before": "in-progress",
+          "value": "no-op"
+        }
+      ]
+    }
+  ]
+}

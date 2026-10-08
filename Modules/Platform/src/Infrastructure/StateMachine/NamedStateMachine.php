@@ -75,45 +75,58 @@ final readonly class NamedStateMachine implements StateMachinePort
         $modelClass = $definition['model'];
         $carrier = $definition['carrier'];
 
-        return $this->transactional(function () use ($modelClass, $carrier, $transition, $subjectId, $subjectType, $actorId, $payload): string {
-            $subject = $modelClass::query()->whereKey($subjectId)->lockForUpdate()->firstOrFail();
-            $snapshot = ModelSnapshot::encode($subject);
+        try {
+            return $this->transactional(function () use ($modelClass, $carrier, $transition, $subjectId, $subjectType, $actorId, $payload): string {
+                $subject = $modelClass::query()->whereKey($subjectId)->lockForUpdate()->firstOrFail();
+                $snapshot = ModelSnapshot::encode($subject);
 
-            $currentStatus = $carrier === null
-                ? ($subject->getAttribute('status') instanceof BackedEnum ? $subject->getAttribute('status')->value : $subject->getAttribute('status'))
-                : ($carrier->read)($snapshot);
+                $currentStatus = $carrier === null
+                    ? ($subject->getAttribute('status') instanceof BackedEnum ? $subject->getAttribute('status')->value : $subject->getAttribute('status'))
+                    : ($carrier->read)($snapshot);
 
-            if (! is_string($currentStatus) || ! in_array($currentStatus, $transition->from, true)) {
-                throw new LogicException('Ребро недоступно из текущего состояния.');
-            }
+                if (! is_string($currentStatus) || ! in_array($currentStatus, $transition->from, true)) {
+                    throw new LogicException('Ребро недоступно из текущего состояния.');
+                }
 
-            if (($transition->guard)($snapshot, $payload) !== true) {
-                throw new LogicException('Guard отклонил переход.');
-            }
+                if (($transition->guard)($snapshot, $payload) !== true) {
+                    throw new LogicException('Guard отклонил переход.');
+                }
 
-            if (($transition->policy)($actorId, $snapshot, $payload) !== true) {
-                throw new LogicException('Policy отклонила переход.');
-            }
+                if (($transition->policy)($actorId, $snapshot, $payload) !== true) {
+                    throw new StateMachinePolicyDenied('Policy отклонила переход.');
+                }
 
-            $target = $transition->target($snapshot, $payload);
+                $target = $transition->target($snapshot, $payload);
 
-            $actionResult = $this->runAction(action: $transition->action, arguments: [$snapshot, $payload]);
-            $stateSubjectId = $carrier?->successorId === null
-                ? $subjectId
-                : ($carrier->successorId)($actionResult, $subjectId);
-            if (! Str::isUuid($stateSubjectId)) {
-                throw new LogicException('State carrier successor must resolve to a UUID.');
-            }
-            if ($carrier === null) {
-                $this->writeStatus(modelClass: $modelClass, subjectId: $subjectId, from: $currentStatus, to: $target);
-            } else {
-                $this->writeState(modelClass: $modelClass, subjectId: $stateSubjectId, snapshot: ModelSnapshot::encodeRaw($subject), carrier: $carrier, target: $target, payload: $payload, actionResult: $actionResult);
-            }
+                $actionResult = $this->runAction(action: $transition->action, arguments: [$snapshot, $payload]);
+                $stateSubjectId = $carrier?->successorId === null
+                    ? $subjectId
+                    : ($carrier->successorId)($actionResult, $subjectId);
+                if (! Str::isUuid($stateSubjectId)) {
+                    throw new LogicException('State carrier successor must resolve to a UUID.');
+                }
+                if ($carrier === null) {
+                    $this->writeStatus(modelClass: $modelClass, subjectId: $subjectId, from: $currentStatus, to: $target);
+                } else {
+                    $this->writeState(modelClass: $modelClass, subjectId: $stateSubjectId, snapshot: ModelSnapshot::encodeRaw($subject), carrier: $carrier, target: $target, payload: $payload, actionResult: $actionResult);
+                }
 
-            $this->audit->write(new AuditRecord(action: $transition->name, actorId: $actorId, schoolId: $this->tenant->schoolId(), objectType: $subjectType, objectId: $subjectId, payload: ['from' => $currentStatus, 'to' => $target]));
+                $this->audit->write(new AuditRecord(action: $transition->name, actorId: $actorId, schoolId: $this->tenant->schoolId(), objectType: $subjectType, objectId: $subjectId, payload: ['from' => $currentStatus, 'to' => $target]));
 
-            return $target;
-        });
+                return $target;
+            });
+        } catch (StateMachinePolicyDenied $exception) {
+            $this->audit->write(new AuditRecord(
+                action: $transition->name.'.denied',
+                actorId: $actorId,
+                schoolId: $this->tenant->schoolId(),
+                objectType: $subjectType,
+                objectId: $subjectId,
+                payload: ['result' => 'denied', 'reason' => 'policy'],
+            ));
+
+            throw new LogicException($exception->getMessage(), previous: $exception);
+        }
     }
 
     private function compositionAllowedFromCaller(): bool

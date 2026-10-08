@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\Government\ContingentSnapshotCountsTest" file="Contingent Snapshot Counts (Tests\Feature\Government\ContingentSnapshotCounts)" tests="1" assertions="17" errors="0" failures="0" skipped="0" time="4.924271">
+    <testcase name="Report counters come from current school year carriers and keep unknown staff separate" file="Contingent Snapshot Counts (Tests\Feature\Government\ContingentSnapshotCounts)::Report counters come from current school year carriers and keep unknown staff separate" class="Tests\Feature\Government\ContingentSnapshotCountsTest" classname="Tests.Feature.Government.ContingentSnapshotCountsTest" assertions="17" time="4.924271"/>
+  </testsuite>
+</testsuites>

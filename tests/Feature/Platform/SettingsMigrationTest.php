@@ -14,6 +14,7 @@ use Platform\Contracts\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\SetDefinition;
 use SchoolOrg\Domain\Models\School;
+use Tests\Support\TestResourceGuard;
 use Tests\TestCase;
 
 final class SettingsMigrationTest extends TestCase
@@ -22,7 +23,7 @@ final class SettingsMigrationTest extends TestCase
 
     public function test_apply_rollback_apply_preserves_legacy_ids_values_and_schools(): void
     {
-        $this->assertSame('edufy_test', DB::connection()->getDatabaseName());
+        $this->assertSame(TestResourceGuard::databaseName(), DB::connection()->getDatabaseName());
         $settingsMigrations = [
             'Modules/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php',
             'Modules/Government/database/migrations/2026_09_14_051010_create_settings_territories.php',

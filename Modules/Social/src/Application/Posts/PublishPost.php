@@ -75,6 +75,11 @@ final readonly class PublishPost
             $pollOptions,
             $pollMultiple,
         ): PostMeta {
+            $this->meta->assertPublicationMetadata(
+                schoolId: $schoolId, aboutStudentId: $aboutStudentId,
+                depictedStudentIds: $depictedStudentIds,
+                isPublic: $privacy->scope === SocialScope::Public,
+            );
             $postRef = $this->social->publish(
                 authorUserId: $authorUserId,
                 surface: $surface,

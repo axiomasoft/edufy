@@ -1,0 +1,202 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P4.1",
+  "title": "Карта границ и проверка новых связей",
+  "status": "done",
+  "summary": "Зафиксировать фактические зависимости 21 модуля и сделать\nновые запрещённые связи обнаруживаемыми без потери допустимых исключений.",
+  "why": "`deptrac.yaml` разрешает некоторым потребителям целый чужой\nмодуль, а `ModuleRegistryConsistencyTest` сверяет имена слоёв и\n`depends_on`, но не гарантирует, что каждый разрешённый internal import\nдействительно нужен. `TableOwnershipRule` проверяет доказуемые SQL\ntargets; динамическую цель нельзя молча считать безопасной.",
+  "scope": {
+    "include": [
+      "Сделать базовый реестр реальных module edges:\nContracts, internal class, service binding, event subscriber, SQL/table,\nmigration/FK, пакет. Классифицировать необходимость и владельца каждой\nспорной границы, сузить небольшие доказанные нарушения совместимыми\nсрезами, добавить проверки новых import/SQL нарушений и явные исключения."
+    ],
+    "exclude": [
+      "Массовый rewrite зависимостей, удаление FK по умолчанию,\nизменение продуктового поведения, превращение внутренней Eloquent-модели\nв публичный API. Изменение контрактов пакетов — в owning source отдельно."
+    ]
+  },
+  "depends_on": [
+    "P3.3",
+    "P3.2"
+  ],
+  "decisions": [],
+  "skills": [],
+  "reads": [
+    {
+      "path": "@plan/knowledge/findings-P3-module-runner.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/findings-P3-boundary-evidence.json",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "docs/03_Dev/ADR/ADR-004_mega_portal_architecture.md",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "docs/03_Dev/design/19_MODULE_MAP.md",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "deptrac.yaml",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": "Modules/Platform/src/Application/Registry/ModuleRegistryReader.php",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    },
+    {
+      "path": ".github/workflows/tests.yml",
+      "why": "Source input; exact context is preserved in item sections.",
+      "required": true
+    }
+  ],
+  "task_files": [
+    {
+      "path": "@plan/knowledge/findings-P4-boundaries.json",
+      "change": "any"
+    }
+  ],
+  "rules": [
+    "Источник module names/edges — JSON реестр,\nне префикс таблицы. Сначала получить фактический Deptrac report и\nсопоставить каждый межмодульный edge с registry; записать `consumer →\nprovider → symbol/table/event → причина → решение` в findings. Отделить\nдопустимый public Contracts доступ от internal import. Нынешние\nисключения разрешать только с конкретным потребителем, причиной,\nтестом и условием удаления; не добавлять широкую allowlist ради GREEN.\nДля SQL учитывать query builder/Eloquent/raw SQL и миграции; dynamic\ntarget не становится разрешённым из-за невозможности статической\nатрибуции. FK оценивать по целостности, каскаду удаления и owner\nмиграции; сам FK не даёт коду права записи. Совместимый срез:\nсначала поведенческий тест, затем owner Contracts/adapter, перенос\nпотребителя и только потом запрет старого edge."
+  ],
+  "guidance": "`Notifications → Contingent\\Contracts\\TransferNotifier`\nимеет отдельный `TransferNotificationPort` слой; проверить его как\nосознанный обратный контракт, а не цикл на весь Contingent. Для\n`Government`/`SchoolOrg` не выводить владельца `org_` по префиксу:\n`org_regions` принадлежит Government. `Billing → SchoolOrg` как whole\nmodule edge требует указать реальные символы и причину перед сужением.\nFixture новой связи `Journal → Contingent\\Domain\\Models\\StudentTransfer`\nдолжна падать; `Journal → Contingent\\Contracts` допускается только при\nзаявленном registry edge. Fixture чужого SQL write должна падать;\nмежмодульный FK с owner migration не должен автоматически падать.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "TEST_RUN_ID=p4_boundaries_a make test ARGS=\"tests/Unit/Arch/ModuleBoundaryGuardTest.php\"",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "TEST_RUN_ID=p4_boundaries_a make test ARGS=\"tests/Unit/Arch/TableOwnershipRuleTest.php\"",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "TEST_RUN_ID=p4_boundaries_a make test ARGS=\"tests/Arch/ModuleRegistryConsistencyTest.php\"",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "php vendor/bin/deptrac analyse --report-uncovered --fail-on-uncovered --no-cache --no-progress",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V5",
+      "cmd": "TEST_RUN_ID=p4_boundaries_a make test-module MODULE=<owner> INCLUDE_CONSUMERS=1",
+      "expect": "Source acceptance condition preserved in Validation section.",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V6",
+      "procedure": "P4.1 Validation: isolated resource preflight; module boundary, table ownership and registry guards; exact Deptrac; style/syntax/diff; cleanup; scoped commit",
+      "expect": "Source evidence status: green",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "`@plan/knowledge/findings-P4-boundaries.json` с inventory, владельцами,\nисключениями, результатами guards, точными изменёнными символами и\nоткрытыми gaps; обновлённые правила/тесты и вход P4.2/P4.3."
+  ],
+  "route": {
+    "class": "frontier",
+    "effort": "high"
+  },
+  "review": {
+    "mode": "requested"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "none",
+    "status": "not_needed"
+  },
+  "result": {
+    "started_at": "2026-09-24T12:10:48Z",
+    "finished_at": "2026-09-24T13:09:37Z",
+    "executor": {
+      "provider": "legacy",
+      "model": "gpt-5.6-sol/high",
+      "effort": "high"
+    },
+    "notes": "P4.1 GREEN: exact-symbol import baseline, exact Billing→School seam, SQL/FK ownership fixtures, 20 tests/360 assertions, Deptrac 0 violations/0 uncovered, resources destroyed; commit 2418ace. write-site: pre_mutation: allow · pre_final: allow\nwrite-site: pre_mutation: allow · pre_final: allow",
+    "deviations": [],
+    "pending": [],
+    "checks": [
+      {
+        "id": "V6",
+        "exit": 0,
+        "at": "2026-09-24T12:27:11Z",
+        "summary": "Authentic terminal evidence recorded green in the source journal."
+      }
+    ]
+  },
+  "updated_at": "2026-09-24T13:09:37Z",
+  "sections": [
+    {
+      "id": "Intent",
+      "title": "Intent",
+      "text": "Зафиксировать фактические зависимости 21 модуля и сделать\nновые запрещённые связи обнаруживаемыми без потери допустимых исключений."
+    },
+    {
+      "id": "Why",
+      "title": "Why",
+      "text": "`deptrac.yaml` разрешает некоторым потребителям целый чужой\nмодуль, а `ModuleRegistryConsistencyTest` сверяет имена слоёв и\n`depends_on`, но не гарантирует, что каждый разрешённый internal import\nдействительно нужен. `TableOwnershipRule` проверяет доказуемые SQL\ntargets; динамическую цель нельзя молча считать безопасной."
+    },
+    {
+      "id": "Scope-Included",
+      "title": "Scope Included",
+      "text": "Сделать базовый реестр реальных module edges:\nContracts, internal class, service binding, event subscriber, SQL/table,\nmigration/FK, пакет. Классифицировать необходимость и владельца каждой\nспорной границы, сузить небольшие доказанные нарушения совместимыми\nсрезами, добавить проверки новых import/SQL нарушений и явные исключения."
+    },
+    {
+      "id": "Scope-Excluded",
+      "title": "Scope Excluded",
+      "text": "Массовый rewrite зависимостей, удаление FK по умолчанию,\nизменение продуктового поведения, превращение внутренней Eloquent-модели\nв публичный API. Изменение контрактов пакетов — в owning source отдельно."
+    },
+    {
+      "id": "Inputs",
+      "title": "Inputs",
+      "text": "@plan/knowledge/findings-P3-module-runner.json\n(producer P3.3); @plan/knowledge/findings-P3-boundary-evidence.json\n(producer P3.2); @plan/knowledge/implementation-map.json §5;\n@plan/knowledge/foundation.json §3;\ndocs/03_Dev/ADR/ADR-004_mega_portal_architecture.md."
+    },
+    {
+      "id": "Files",
+      "title": "Files",
+      "text": "deptrac.yaml; docs/03_Dev/design/19_MODULE_MAP.md;\ntests/Arch/ModuleRegistryConsistencyTest.php;\ntests/Arch/Rules/TableOwnershipRule.php;\ntests/Unit/Arch/TableOwnershipRuleTest.php;\n`tests/Unit/Arch/ModuleBoundaryGuardTest.php` (new);\n`tests/Fixtures/Arch/` (new isolated positive/negative samples);\n`@plan/knowledge/findings-P4-boundaries.json` (new).\nЕсли классификация требует исправления, добавить в findings точные owning\nфайлы и потребителей до их правки; не расширять произвольно весь код."
+    },
+    {
+      "id": "Required-Reads",
+      "title": "Required Reads",
+      "text": "1) `@plan/knowledge/findings-P3-module-runner.json`;\n2) `@plan/knowledge/findings-P3-boundary-evidence.json`;\n3) `docs/03_Dev/ADR/ADR-004_mega_portal_architecture.md` §Decision;\n4) `docs/03_Dev/design/19_MODULE_MAP.md` §1.1/§2; 5) `deptrac.yaml`;\n6) `tests/Arch/ModuleRegistryConsistencyTest.php` +\n`Modules/Platform/src/Application/Registry/ModuleRegistryReader.php`;\n7) `tests/Arch/Rules/TableOwnershipRule.php` +\n`tests/Arch/Rules/TableOwnershipResolver.php`;\n8) CI Deptrac command in `.github/workflows/tests.yml`."
+    },
+    {
+      "id": "Implementation-Rules",
+      "title": "Implementation Rules",
+      "text": "Источник module names/edges — JSON реестр,\nне префикс таблицы. Сначала получить фактический Deptrac report и\nсопоставить каждый межмодульный edge с registry; записать `consumer →\nprovider → symbol/table/event → причина → решение` в findings. Отделить\nдопустимый public Contracts доступ от internal import. Нынешние\nисключения разрешать только с конкретным потребителем, причиной,\nтестом и условием удаления; не добавлять широкую allowlist ради GREEN.\nДля SQL учитывать query builder/Eloquent/raw SQL и миграции; dynamic\ntarget не становится разрешённым из-за невозможности статической\nатрибуции. FK оценивать по целостности, каскаду удаления и owner\nмиграции; сам FK не даёт коду права записи. Совместимый срез:\nсначала поведенческий тест, затем owner Contracts/adapter, перенос\nпотребителя и только потом запрет старого edge."
+    },
+    {
+      "id": "Code-Guidance",
+      "title": "Code Guidance",
+      "text": "`Notifications → Contingent\\Contracts\\TransferNotifier`\nимеет отдельный `TransferNotificationPort` слой; проверить его как\nосознанный обратный контракт, а не цикл на весь Contingent. Для\n`Government`/`SchoolOrg` не выводить владельца `org_` по префиксу:\n`org_regions` принадлежит Government. `Billing → SchoolOrg` как whole\nmodule edge требует указать реальные символы и причину перед сужением.\nFixture новой связи `Journal → Contingent\\Domain\\Models\\StudentTransfer`\nдолжна падать; `Journal → Contingent\\Contracts` допускается только при\nзаявленном registry edge. Fixture чужого SQL write должна падать;\nмежмодульный FK с owner migration не должен автоматически падать."
+    },
+    {
+      "id": "Validation",
+      "title": "Validation",
+      "text": "После P2.1 preflight на выделенном run ID:\n`TEST_RUN_ID=p4_boundaries_a make test ARGS=\"tests/Unit/Arch/ModuleBoundaryGuardTest.php\"`\nи `TEST_RUN_ID=p4_boundaries_a make test ARGS=\"tests/Unit/Arch/TableOwnershipRuleTest.php\"`\nи `TEST_RUN_ID=p4_boundaries_a make test ARGS=\"tests/Arch/ModuleRegistryConsistencyTest.php\"`\n— exit 0; негативные fixture cases требуют отказа анализатора для нового\ninternal import/foreign write, разрешённые cases — успеха. В контейнере\nтого же pinned revision выполнить\n`php vendor/bin/deptrac analyse --report-uncovered --fail-on-uncovered --no-cache --no-progress`\n— exit 0; если baseline красный, зафиксировать точные edges, исправить\nили явно оставить P4.1 RED. Для изменённого production контракта\n`TEST_RUN_ID=p4_boundaries_a make test-module MODULE=<owner> INCLUDE_CONSUMERS=1`\n— exit 0 с записанными consumer IDs. `git diff --check -- deptrac.yaml\ndocs/03_Dev/design/19_MODULE_MAP.md tests/Arch` — exit 0."
+    },
+    {
+      "id": "Deliverables",
+      "title": "Deliverables",
+      "text": "`@plan/knowledge/findings-P4-boundaries.json` с inventory, владельцами,\nисключениями, результатами guards, точными изменёнными символами и\nоткрытыми gaps; обновлённые правила/тесты и вход P4.2/P4.3."
+    }
+  ]
+}

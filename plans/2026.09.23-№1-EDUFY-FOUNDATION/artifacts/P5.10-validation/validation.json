@@ -1,0 +1,30 @@
+{
+  "schema": "edufy-p5.10-validation/v1",
+  "item": "P5.10",
+  "run_id": "857b61e5c86f3aa7ba5d9d65c92d476a",
+  "status": "green",
+  "resource": {
+    "id": "p5_payout_a",
+    "preflight": "green",
+    "destroyed": true
+  },
+  "acceptance": {
+    "behavior": {"tests": 5, "assertions": 29, "skips": 0, "exit": 0},
+    "concurrency": {"tests": 3, "assertions": 36, "skips": 0, "exit": 0},
+    "reverse": {"tests": 8, "assertions": 65, "skips": 0, "exit": 0},
+    "random": {"tests": 8, "assertions": 65, "skips": 0, "seed": 1790494908, "exit": 0},
+    "marketplace_consumers": {"paths": 20, "tests": 70, "assertions": 217, "skips": 0, "exit": 0},
+    "pint": {"files": 7, "exit": 0},
+    "phpstan": {"files": 7, "errors": 0, "exit": 0},
+    "diff_check": {"exit": 0}
+  },
+  "migration_required": false,
+  "provider_called": false,
+  "design_gate_used": false,
+  "subagents_used": false,
+  "p5_5_resumed": false,
+  "p6_started": false,
+  "revision": "revision.json",
+  "commands": "commands.jsonl",
+  "test_ids": "test-ids.txt"
+}

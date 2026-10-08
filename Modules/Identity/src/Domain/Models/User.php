@@ -16,6 +16,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Platform\Contracts\PersonalData;
 
 /**
+ * @property string|null $merged_into_id
+ * @property CarbonImmutable|null $merged_at
  * @property string $id
  * @property string $name
  * @property string $email
@@ -38,13 +40,13 @@ final class User extends Authenticatable implements Chatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasPermissions, HasUuids, SoftDeletes;
 
-    protected $guarded = ['deleted_at'];
+    protected $guarded = ['deleted_at', 'merged_into_id', 'merged_at'];
 
     protected $hidden = ['password', 'remember_token'];
 
     protected function casts(): array
     {
-        return ['deleted_at' => 'immutable_datetime', 'birth_date' => 'date', 'email_verified_at' => 'immutable_datetime', 'is_platform_admin' => 'boolean'];
+        return ['merged_at' => 'immutable_datetime', 'deleted_at' => 'immutable_datetime', 'birth_date' => 'date', 'email_verified_at' => 'immutable_datetime', 'is_platform_admin' => 'boolean'];
     }
 
     protected static function newFactory(): UserFactory

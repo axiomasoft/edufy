@@ -9,8 +9,10 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Notifications\Contracts\CategoryKey;
 use Notifications\Contracts\NotificationCategory;
 use Notifications\Database\Factories\NotificationFactory;
+use Notifications\Infrastructure\Casts\CategoryCast;
 use Platform\Contracts\PersonalData;
 use Platform\Domain\Models\BelongsToSchool;
 
@@ -22,7 +24,7 @@ use Platform\Domain\Models\BelongsToSchool;
  * @property array<string, mixed> $data
  * @property CarbonImmutable|null $read_at
  * @property bool $delivered_in_digest
- * @property NotificationCategory $category
+ * @property NotificationCategory|CategoryKey $category
  * @property string|null $school_id
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
@@ -39,7 +41,7 @@ final class Notification extends Model
     protected function casts(): array
     {
         return [
-            'category' => NotificationCategory::class,
+            'category' => CategoryCast::class,
             'data' => 'array',
             'read_at' => 'immutable_datetime',
             'delivered_in_digest' => 'boolean',

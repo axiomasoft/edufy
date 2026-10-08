@@ -7,6 +7,7 @@ use AiCore\Domain\Enums\AgentCode;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiTask;
 use Billing\Contracts\CreditLedger;
+use Billing\Contracts\CreditLedgerQuery;
 use Billing\Domain\Models\CreditEntry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -53,7 +54,7 @@ describe('BillingLedger consume atomicity', function (): void {
         });
     });
 
-    it('writes credit_entry_id when a priced task completes', function (): void {
+    it('links a completed priced task from the canonical ledger only', function (): void {
         $school = aiLifecycleSchool();
         $account = ledgerAccount(balance: '0.0000');
         ledgerGrant(account: $account, amount: '20.0000');
@@ -74,11 +75,12 @@ describe('BillingLedger consume atomicity', function (): void {
 
         aiInSchool(schoolId: $school->id, operation: function () use ($task, $account): void {
             $fresh = AiTask::query()->findOrFail($task->id);
-            expect($fresh->status)->toBe(AiTaskStatus::Completed)
-                ->and($fresh->credit_entry_id)->not->toBeNull();
+            expect($fresh->status)->toBe(AiTaskStatus::Completed);
+            $entryId = app(CreditLedgerQuery::class)->consumeEntryId(referenceType: $fresh->getMorphClass(), referenceId: $fresh->id);
+            expect($entryId)->not->toBeNull();
 
             app(TenantContext::class)->runPlatform(
-                fn () => expect(CreditEntry::query()->whereKey($fresh->credit_entry_id)->value('account_id'))->toBe($account->id),
+                fn () => expect(CreditEntry::query()->whereKey($entryId)->value('account_id'))->toBe($account->id),
             );
         });
     });

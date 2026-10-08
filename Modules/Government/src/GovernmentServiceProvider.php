@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Government;
 
 use AzGuard\AzGuardManager;
+use Files\Contracts\AttachableRegistry;
 use Government\Application\Ministry\MinistryJurisdictionEvaluator;
 use Government\Application\Ministry\SchoolJurisdictionWriteGuard;
 use Government\Authorization\MinistryContextualRoleGrantSource;
@@ -24,6 +25,8 @@ use Government\Domain\Showcase\Listeners\RecalculateOnJurisdictionChange;
 use Government\Domain\Showcase\Services\AggregateSuppressor;
 use Government\Domain\Showcase\Services\JurisdictionFilter;
 use Government\Domain\Showcase\Services\MinistryDashboardBuilder;
+use Government\Infrastructure\EloquentTerritoryReader;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Events\ConnectionEstablished;
@@ -33,7 +36,9 @@ use Illuminate\Support\ServiceProvider;
 use Opis\JsonSchema\Validator;
 use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\SettingsScopeRegistrar;
+use Platform\Contracts\StateMachinePort;
 use SchoolOrg\Contracts\SchoolReader;
+use SchoolOrg\Contracts\TerritoryReader;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -41,9 +46,11 @@ final class GovernmentServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(Contracts\MinistryVettingProcess::class, Application\Vetting\MinistryVettingProcessHandler::class);
         $this->app->singleton(MinistryContextualRoleGrantSource::class);
         $this->app->tag([MinistryContextualRoleGrantSource::class], AzGuardManager::GRANT_SOURCES_TAG);
         $this->app->bind(abstract: MinistryJurisdiction::class, concrete: MinistryJurisdictionEvaluator::class);
+        $this->app->bind(abstract: TerritoryReader::class, concrete: EloquentTerritoryReader::class);
         $this->app->scoped(SchoolJurisdictionWriteGuard::class);
         $this->app->singleton(GovSourceRegistry::class);
         $this->app->scoped(JurisdictionFilter::class);
@@ -59,6 +66,13 @@ final class GovernmentServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $machines = $this->app->make(StateMachinePort::class);
+        $machine = $this->app->make(Domain\Fsm\MinistryVettingMachine::class);
+        $machines->register(subjectType: 'gov_vetting', modelClass: Domain\Models\MinistryStaffVerification::class, edges: $machine->transitions());
+        $machines->registerCreation(subjectType: 'gov_vetting', edge: 'gov_vetting.submit', transitionFactory: fn () => $this->app->make(Domain\Fsm\MinistryVettingMachine::class)->creation());
+        $machines->register(subjectType: 'gov_membership', modelClass: Domain\Models\MinistryStaff::class, edges: $machine->membershipTransitions(), carrier: $machine->membershipCarrier());
+        $this->app->make(AttachableRegistry::class)->register(attachableType: Domain\Models\MinistryStaffVerification::class, visibility: fn () => $this->app->make(Infrastructure\Files\MinistryVerificationAttachable::class));
+        $this->app->make(Schedule::class)->job(Domain\Ministry\Jobs\ExpireMinistryMembershipsJob::class)->daily()->withoutOverlapping();
         Relation::morphMap([
             'org_countries' => Country::class,
             'org_ministries' => Ministry::class,
@@ -107,6 +121,7 @@ final class GovernmentServiceProvider extends ServiceProvider
 
         $registry = $this->app->make(DataLifecycleRegistry::class);
         MinistryStaffRetentionHandler::register(registry: $registry);
+        $registry->registerErasure(contour: 'gov_staff_verifications', handler: Infrastructure\Vetting\MinistryVerificationRetainHandler::class, models: [Domain\Models\MinistryStaffVerification::class], retentionBasis: 'FSM-23 / INV-137: preserve the historical documentary basis of government access.');
         GovShowcaseLifecycleVerdict::register(registry: $registry);
     }
 

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\Notifications\CategoryRegistryTest" file="tests/Feature/Notifications/CategoryRegistryTest.php" tests="3" assertions="3" errors="0" failures="0" skipped="0" time="11.223753">
+    <testsuite name="it prevents deactivation or removal of inapp from an established crisis floor" tests="3" assertions="3" errors="0" failures="0" skipped="0" time="11.223753">
+      <testcase name="it prevents deactivation or removal of inapp from an established crisis floor with data set &quot;dataset &quot;deactivate&quot;&quot;" file="tests/Feature/Notifications/CategoryRegistryTest.php::it prevents deactivation or removal of inapp from an established crisis floor with data set &quot;dataset &quot;deactivate&quot;&quot;" class="Tests\Feature\Notifications\CategoryRegistryTest" classname="Tests.Feature.Notifications.CategoryRegistryTest" assertions="1" time="11.187006"/>
+      <testcase name="it prevents deactivation or removal of inapp from an established crisis floor with data set &quot;dataset &quot;remove inapp&quot;&quot;" file="tests/Feature/Notifications/CategoryRegistryTest.php::it prevents deactivation or removal of inapp from an established crisis floor with data set &quot;dataset &quot;remove inapp&quot;&quot;" class="Tests\Feature\Notifications\CategoryRegistryTest" classname="Tests.Feature.Notifications.CategoryRegistryTest" assertions="1" time="0.019226"/>
+      <testcase name="it prevents deactivation or removal of inapp from an established crisis floor with data set &quot;dataset &quot;remove floor&quot;&quot;" file="tests/Feature/Notifications/CategoryRegistryTest.php::it prevents deactivation or removal of inapp from an established crisis floor with data set &quot;dataset &quot;remove floor&quot;&quot;" class="Tests\Feature\Notifications\CategoryRegistryTest" classname="Tests.Feature.Notifications.CategoryRegistryTest" assertions="1" time="0.017521"/>
+    </testsuite>
+  </testsuite>
+</testsuites>

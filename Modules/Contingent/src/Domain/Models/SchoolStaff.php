@@ -21,6 +21,11 @@ use Platform\Domain\Models\BelongsToSchool;
  * @property string|null $position
  * @property Carbon|null $hired_at
  * @property Carbon|null $fired_at
+ * @property string|null $education_level
+ * @property string|null $qualification_category
+ * @property Carbon|null $category_assigned_on
+ * @property Carbon|null $teaching_started_on
+ * @property string|null $weekly_load_hours
  * @property bool $is_active
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
@@ -36,7 +41,7 @@ final class SchoolStaff extends Model
 
     protected function casts(): array
     {
-        return ['hired_at' => 'date', 'fired_at' => 'date', 'is_active' => 'boolean'];
+        return ['category_assigned_on' => 'date', 'teaching_started_on' => 'date', 'weekly_load_hours' => 'decimal:2', 'hired_at' => 'date', 'fired_at' => 'date', 'is_active' => 'boolean'];
     }
 
     protected static function newFactory(): SchoolStaffFactory

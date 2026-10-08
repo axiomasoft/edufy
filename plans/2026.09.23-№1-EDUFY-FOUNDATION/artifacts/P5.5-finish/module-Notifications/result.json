@@ -1,0 +1,13 @@
+{
+    "module": "Notifications",
+    "include_consumers": true,
+    "paths": 10,
+    "test_ids": 52,
+    "timings_seconds": {
+        "preflight": 0.222,
+        "discovery": 0.423,
+        "run": 71.668
+    },
+    "artifacts": "storage/framework/testing/runs/p5_finish_a/module-runner/notifications-consumers",
+    "exit_code": 0
+}

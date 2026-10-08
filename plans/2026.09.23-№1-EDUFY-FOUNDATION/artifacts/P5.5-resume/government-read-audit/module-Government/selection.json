@@ -1,0 +1,109 @@
+{
+    "module": "Government",
+    "include_consumers": true,
+    "paths": [
+        {
+            "path": "tests/Feature/Government/AggregateSuppressionTest.php",
+            "reasons": [
+                "module owner: Government"
+            ]
+        },
+        {
+            "path": "tests/Feature/Government/ContingentSnapshotCountsTest.php",
+            "reasons": [
+                "module owner: Government"
+            ]
+        },
+        {
+            "path": "tests/Feature/Government/ContingentSnapshotTest.php",
+            "reasons": [
+                "module owner: Government"
+            ]
+        },
+        {
+            "path": "tests/Feature/Government/GovernmentAcceptanceTest.php",
+            "reasons": [
+                "module owner: Government"
+            ]
+        },
+        {
+            "path": "tests/Feature/Government/GovernmentSchemaTest.php",
+            "reasons": [
+                "module owner: Government"
+            ]
+        },
+        {
+            "path": "tests/Feature/Government/Invariants/Inv80PerimeterTest.php",
+            "reasons": [
+                "module owner: Government"
+            ]
+        },
+        {
+            "path": "tests/Feature/Government/Invariants/Inv81RoleCatalogTest.php",
+            "reasons": [
+                "module owner: Government"
+            ]
+        },
+        {
+            "path": "tests/Feature/Government/Invariants/Inv82NoPiiTest.php",
+            "reasons": [
+                "module owner: Government"
+            ]
+        },
+        {
+            "path": "tests/Feature/Government/Invariants/Inv83JurisdictionHistoryTest.php",
+            "reasons": [
+                "module owner: Government"
+            ]
+        },
+        {
+            "path": "tests/Feature/Government/Invariants/Inv84JurisdictionFilterTest.php",
+            "reasons": [
+                "module owner: Government"
+            ]
+        },
+        {
+            "path": "tests/Feature/Government/MinistryDashboardTest.php",
+            "reasons": [
+                "module owner: Government"
+            ]
+        },
+        {
+            "path": "tests/Feature/Government/MinistryVettingTest.php",
+            "reasons": [
+                "module owner: Government"
+            ]
+        },
+        {
+            "path": "tests/Feature/Government/RegionResolutionLevelTest.php",
+            "reasons": [
+                "module owner: Government"
+            ]
+        },
+        {
+            "path": "tests/Feature/Government/SchoolJurisdictionTest.php",
+            "reasons": [
+                "module owner: Government"
+            ]
+        },
+        {
+            "path": "tests/Feature/Government/MinistryAccessTest.php",
+            "reasons": [
+                "module owner: Government"
+            ]
+        },
+        {
+            "path": "tests/Feature/Government/MinistryVettingConcurrencyTest.php",
+            "reasons": [
+                "module owner: Government"
+            ]
+        }
+    ],
+    "consumers": [],
+    "limitations": [
+        "Selection covers registry reverse depends_on plus explicit event/contract consumers; unknown dynamic relationships require `make test`."
+    ],
+    "status": "ready",
+    "empty_reason": null,
+    "p5_gap": null
+}

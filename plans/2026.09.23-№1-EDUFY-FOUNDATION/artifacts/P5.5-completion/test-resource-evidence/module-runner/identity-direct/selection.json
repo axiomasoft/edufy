@@ -1,0 +1,79 @@
+{
+    "module": "Identity",
+    "include_consumers": false,
+    "paths": [
+        {
+            "path": "tests/Arch/ConsentAppendOnlyTest.php",
+            "reasons": [
+                "cross-cutting architecture ownership: append-only consent"
+            ]
+        },
+        {
+            "path": "tests/Arch/IdentityParentConsentOwnershipTest.php",
+            "reasons": [
+                "cross-cutting architecture ownership: parent consent"
+            ]
+        },
+        {
+            "path": "tests/Feature/Identity/CanonicalAccountTest.php",
+            "reasons": [
+                "module owner: Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Identity/ParentConsentOwnershipTest.php",
+            "reasons": [
+                "module owner: Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Identity/SchoolContextTest.php",
+            "reasons": [
+                "module owner: Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Identity/StudentAgeBoundaryTest.php",
+            "reasons": [
+                "module owner: Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Identity/UserSchemaTest.php",
+            "reasons": [
+                "module owner: Identity"
+            ]
+        },
+        {
+            "path": "Modules/Identity/tests/Feature/Consents/AppendOnlyConsentServiceTest.php",
+            "reasons": [
+                "module owner: Identity"
+            ]
+        },
+        {
+            "path": "Modules/Identity/tests/Feature/Onboarding/SettingsSchoolOnboardingServiceTest.php",
+            "reasons": [
+                "module owner: Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Identity/AuditedContingentReadTest.php",
+            "reasons": [
+                "module owner: Identity"
+            ]
+        },
+        {
+            "path": "tests/Feature/Identity/CanonicalAccountConcurrencyTest.php",
+            "reasons": [
+                "module owner: Identity"
+            ]
+        }
+    ],
+    "consumers": [],
+    "limitations": [
+        "Direct selection does not claim consumer completeness; use INCLUDE_CONSUMERS=1 or `make test` for wider impact."
+    ],
+    "status": "ready",
+    "empty_reason": null,
+    "p5_gap": null
+}

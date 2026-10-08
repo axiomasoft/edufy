@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Contingent\Application\Promotion;
 
+use Contingent\Application\Support\TypedArray;
 use Contingent\Contracts\EnrollmentService;
 use Contingent\Contracts\PromotionProcess;
+use Contingent\Contracts\StudentAcademicRecordReader;
 use Contingent\Domain\Events\PromotionApplied;
 use Contingent\Domain\Fsm\PromotionState;
 use Contingent\Domain\Models\PromotionFact;
@@ -27,6 +29,7 @@ final readonly class PromotionProcessHandler implements PromotionProcess
         private EventBus $events,
         private EventRegistry $registry,
         private TenantContext $tenant,
+        private StudentAcademicRecordReader $records,
     ) {}
 
     /** @param array<string, mixed> $payload */
@@ -60,9 +63,9 @@ final readonly class PromotionProcessHandler implements PromotionProcess
     public function graduate(array $subject, array $payload): string
     {
         $date = $this->date($payload);
-        $this->enrollments->closeClassEnrollment(classEnrollmentId: $this->id($subject, 'id'), leftAt: $date, leftReason: 'year_end');
+        $this->enrollments->closeClassEnrollment(classEnrollmentId: $this->id($subject, 'id'), leftAt: $date, leftReason: 'year_end', exitOrderId: TypedArray::optionalString($payload, 'exit_order_id') ?? TypedArray::optionalString($payload, 'order_id'));
         $school = SchoolEnrollment::query()->where(column: 'student_id', operator: '=', value: $this->id($subject, 'student_id'))->where(column: 'school_id', operator: '=', value: $this->id($subject, 'school_id'))->whereIn(column: 'status', values: ['active', 'academic_leave'])->firstOrFail();
-        $this->enrollments->closeSchoolEpisode(enrollmentId: $school->id, leftAt: $date, exitBasis: 'graduation');
+        $this->enrollments->closeSchoolEpisode(enrollmentId: $school->id, leftAt: $date, exitBasis: 'graduation', exitOrderId: TypedArray::optionalString($payload, 'exit_order_id') ?? TypedArray::optionalString($payload, 'order_id'));
         $this->record(subject: $subject, edge: 'promotion.graduate');
         $this->publish(subject: $subject, actorId: $this->actor($payload), outcome: 'graduated');
 
@@ -110,8 +113,8 @@ final readonly class PromotionProcessHandler implements PromotionProcess
     {
         $date = $this->date($payload);
         $target = $this->target(subject: $subject, classId: $this->class($payload, 'retained_class_id'), retain: true, afterDebt: true);
-        $this->enrollments->closeClassEnrollment(classEnrollmentId: $this->id($subject, 'id'), leftAt: $date, leftReason: 'debt_not_liquidated');
-        $classEnrollmentId = $this->enrollments->openClassEnrollment(studentId: $this->id($subject, 'student_id'), schoolId: $this->id($subject, 'school_id'), classId: $target, enrolledAt: $date);
+        $this->enrollments->closeClassEnrollment(classEnrollmentId: $this->id($subject, 'id'), leftAt: $date, leftReason: 'debt_not_liquidated', exitOrderId: TypedArray::optionalString($payload, 'exit_order_id') ?? TypedArray::optionalString($payload, 'order_id'));
+        $classEnrollmentId = $this->enrollments->openClassEnrollment(studentId: $this->id($subject, 'student_id'), schoolId: $this->id($subject, 'school_id'), classId: $target, enrolledAt: $date, entryOrderId: TypedArray::optionalString($payload, 'entry_order_id') ?? TypedArray::optionalString($payload, 'order_id'));
         $this->record(subject: $subject, edge: 'promotion.retain_after_debt', toClassEnrollmentId: $classEnrollmentId);
         $this->publish(subject: $subject, actorId: $this->actor($payload), outcome: 'retained', toClassEnrollmentId: $classEnrollmentId);
 
@@ -124,10 +127,16 @@ final readonly class PromotionProcessHandler implements PromotionProcess
      */
     private function rollover(array $subject, array $payload, string $outcome, bool $conditionalPromotion = false): string
     {
+        $deadline = $conditionalPromotion
+            ? $this->records->earliestOpenAcademicDebtDeadline(
+                studentId: $this->id($subject, 'student_id'),
+                academicYearId: $this->source($subject)['academic_year_id'],
+            ) ?? throw new LogicException('Conditional promotion requires an open debt deadline.')
+            : null;
         $date = $this->date($payload);
         $target = $this->target(subject: $subject, classId: $this->class($payload, 'next_class_id'), retain: $outcome === 'retained');
-        $this->enrollments->closeClassEnrollment(classEnrollmentId: $this->id($subject, 'id'), leftAt: $date, leftReason: 'year_end');
-        $classEnrollmentId = $this->enrollments->openClassEnrollment(studentId: $this->id($subject, 'student_id'), schoolId: $this->id($subject, 'school_id'), classId: $target, enrolledAt: $date, conditionalPromotion: $conditionalPromotion);
+        $this->enrollments->closeClassEnrollment(classEnrollmentId: $this->id($subject, 'id'), leftAt: $date, leftReason: 'year_end', exitOrderId: TypedArray::optionalString($payload, 'exit_order_id') ?? TypedArray::optionalString($payload, 'order_id'));
+        $classEnrollmentId = $this->enrollments->openClassEnrollment(studentId: $this->id($subject, 'student_id'), schoolId: $this->id($subject, 'school_id'), classId: $target, enrolledAt: $date, conditionalPromotion: $conditionalPromotion, entryOrderId: TypedArray::optionalString($payload, 'entry_order_id') ?? TypedArray::optionalString($payload, 'order_id'));
         $edge = match ($outcome) {
             'promoted' => 'promotion.promote',
             'retained' => 'promotion.retain',
@@ -135,7 +144,7 @@ final readonly class PromotionProcessHandler implements PromotionProcess
             default => throw new LogicException('Unknown promotion outcome.'),
         };
         $this->record(subject: $subject, edge: $edge, toClassEnrollmentId: $classEnrollmentId);
-        $this->publish(subject: $subject, actorId: $this->actor($payload), outcome: $outcome, toClassEnrollmentId: $classEnrollmentId);
+        $this->publish(subject: $subject, actorId: $this->actor($payload), outcome: $outcome, toClassEnrollmentId: $classEnrollmentId, deadlineOn: $deadline);
 
         return $outcome;
     }
@@ -199,11 +208,14 @@ final readonly class PromotionProcessHandler implements PromotionProcess
     }
 
     /** @param array<string, mixed> $subject */
-    private function publish(array $subject, string $actorId, string $outcome, ?string $toClassEnrollmentId = null): void
+    private function publish(array $subject, string $actorId, string $outcome, ?string $toClassEnrollmentId = null, ?string $deadlineOn = null): void
     {
         $payload = ['student_id' => $this->id($subject, 'student_id'), 'from_class_enrollment_id' => $this->id($subject, 'id'), 'outcome' => $outcome];
         if ($toClassEnrollmentId !== null) {
             $payload['to_class_enrollment_id'] = $toClassEnrollmentId;
+        }
+        if ($deadlineOn !== null) {
+            $payload['deadline_on'] = $deadlineOn;
         }
         $this->events->publish(new PromotionApplied(tenant: $this->tenant, registry: $this->registry, payload: $payload, actor: ['type' => 'user', 'id' => $actorId]));
     }

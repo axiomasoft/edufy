@@ -1,0 +1,372 @@
+[
+  {
+    "path": "Modules/Platform/src/Infrastructure/Lifecycle/TombstoneRetentionRunner.php",
+    "errors": 1,
+    "diagnostics": [
+      {
+        "message": "Table ownership: Platform uses a dynamic table target; use a literal table owned by the module or an owner facade.",
+        "line": 112,
+        "ignorable": true,
+        "identifier": "edufy.tableOwnership.dynamic",
+        "on_changed_line_against_HEAD": false
+      }
+    ]
+  },
+  {
+    "path": "tests/Feature/Billing/Gate/CreditGateTest.php",
+    "errors": 8,
+    "diagnostics": [
+      {
+        "message": "Cannot call method isReserved() on mixed.",
+        "line": 60,
+        "ignorable": true,
+        "identifier": "method.nonObject",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Cannot call method isReserved() on mixed.",
+        "line": 95,
+        "ignorable": true,
+        "identifier": "method.nonObject",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Parameter $payload of class Notifications\\Contracts\\NotificationData constructor expects array<string, mixed>, array given.",
+        "line": 235,
+        "ignorable": true,
+        "identifier": "argument.type",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Cannot call method isDenied() on mixed.",
+        "line": 308,
+        "ignorable": true,
+        "identifier": "method.nonObject",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Cannot access property $reason on mixed.",
+        "line": 309,
+        "ignorable": true,
+        "identifier": "property.nonObject",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Cannot call method isDenied() on mixed.",
+        "line": 345,
+        "ignorable": true,
+        "identifier": "method.nonObject",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Cannot access property $reason on mixed.",
+        "line": 346,
+        "ignorable": true,
+        "identifier": "property.nonObject",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Call to an undefined method Pest\\PendingCalls\\TestCall|Pest\\Support\\HigherOrderTapProxy::seed().",
+        "line": 350,
+        "ignorable": true,
+        "identifier": "method.notFound",
+        "on_changed_line_against_HEAD": false
+      }
+    ]
+  },
+  {
+    "path": "tests/Feature/Billing/Gate/support.php",
+    "errors": 2,
+    "diagnostics": [
+      {
+        "message": "Call to an undefined method Pest\\PendingCalls\\TestCall|Pest\\Support\\HigherOrderTapProxy::seed().",
+        "line": 21,
+        "ignorable": true,
+        "identifier": "method.notFound",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Parameter $estimate of method Billing\\Application\\Gate\\ReserveCredits::execute() expects numeric-string, string given.",
+        "line": 56,
+        "ignorable": true,
+        "identifier": "argument.type",
+        "on_changed_line_against_HEAD": false
+      }
+    ]
+  },
+  {
+    "path": "tests/Feature/Billing/Invariants/Inv48_BalanceGateTest.php",
+    "errors": 2,
+    "diagnostics": [
+      {
+        "message": "Function billingRunDetector not found.",
+        "line": 30,
+        "ignorable": true,
+        "tip": "Learn more at https://phpstan.org/user-guide/discovering-symbols",
+        "identifier": "function.notFound",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Cannot call method isReserved() on mixed.",
+        "line": 54,
+        "ignorable": true,
+        "identifier": "method.nonObject",
+        "on_changed_line_against_HEAD": false
+      }
+    ]
+  },
+  {
+    "path": "tests/Feature/Platform/Retention/RetentionTest.php",
+    "errors": 35,
+    "diagnostics": [
+      {
+        "message": "Method Tests\\Feature\\Platform\\Retention\\RetentionTest::runFiles() return type has no value type specified in iterable type array.",
+        "line": 67,
+        "ignorable": true,
+        "tip": "See: https://phpstan.org/blog/solving-phpstan-no-value-type-specified-in-iterable-type",
+        "identifier": "missingType.iterableValue",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Cannot access offset 'last_success_at' on mixed.",
+        "line": 87,
+        "ignorable": true,
+        "identifier": "offsetAccess.nonOffsetAccessible",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Parameter #2 ...$replacements of function array_replace expects array, mixed given.",
+        "line": 104,
+        "ignorable": true,
+        "identifier": "argument.type",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Cannot access property $relation on mixed.",
+        "line": 189,
+        "ignorable": true,
+        "identifier": "property.nonObject",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Cannot access property $relation on mixed.",
+        "line": 190,
+        "ignorable": true,
+        "identifier": "property.nonObject",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Cannot access property $relation on mixed.",
+        "line": 191,
+        "ignorable": true,
+        "identifier": "property.nonObject",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Method Tests\\Feature\\Platform\\Retention\\RetentionTest::worker() return type has no value type specified in iterable type array.",
+        "line": 208,
+        "ignorable": true,
+        "tip": "See: https://phpstan.org/blog/solving-phpstan-no-value-type-specified-in-iterable-type",
+        "identifier": "missingType.iterableValue",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Method Tests\\Feature\\Platform\\Retention\\RetentionTest::workerResult() has parameter $worker with no value type specified in iterable type array.",
+        "line": 219,
+        "ignorable": true,
+        "tip": "See: https://phpstan.org/blog/solving-phpstan-no-value-type-specified-in-iterable-type",
+        "identifier": "missingType.iterableValue",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Cannot access offset 1 on mixed.",
+        "line": 222,
+        "ignorable": true,
+        "identifier": "offsetAccess.nonOffsetAccessible",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Parameter #1 $stream of function stream_get_contents expects resource, mixed given.",
+        "line": 222,
+        "ignorable": true,
+        "identifier": "argument.type",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Cannot access offset 2 on mixed.",
+        "line": 223,
+        "ignorable": true,
+        "identifier": "offsetAccess.nonOffsetAccessible",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Parameter #1 $stream of function stream_get_contents expects resource, mixed given.",
+        "line": 223,
+        "ignorable": true,
+        "identifier": "argument.type",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Cannot access offset 1 on mixed.",
+        "line": 224,
+        "ignorable": true,
+        "identifier": "offsetAccess.nonOffsetAccessible",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Parameter #1 $stream of function fclose expects resource, mixed given.",
+        "line": 224,
+        "ignorable": true,
+        "identifier": "argument.type",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Cannot access offset 2 on mixed.",
+        "line": 225,
+        "ignorable": true,
+        "identifier": "offsetAccess.nonOffsetAccessible",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Parameter #1 $stream of function fclose expects resource, mixed given.",
+        "line": 225,
+        "ignorable": true,
+        "identifier": "argument.type",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Parameter #1 $process of function proc_close expects resource, mixed given.",
+        "line": 226,
+        "ignorable": true,
+        "identifier": "argument.type",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Cannot access offset 'att_files' on mixed.",
+        "line": 238,
+        "ignorable": true,
+        "identifier": "offsetAccess.nonOffsetAccessible",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Cannot access offset 'purged' on mixed.",
+        "line": 239,
+        "ignorable": true,
+        "identifier": "offsetAccess.nonOffsetAccessible",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Cannot access offset 'busy' on mixed.",
+        "line": 240,
+        "ignorable": true,
+        "identifier": "offsetAccess.nonOffsetAccessible",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Cannot access offset 'skipped' on mixed.",
+        "line": 240,
+        "ignorable": true,
+        "identifier": "offsetAccess.nonOffsetAccessible",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Binary operation \".\" between 'retention-worker-' and mixed results in an error.",
+        "line": 262,
+        "ignorable": true,
+        "identifier": "binaryOp.invalid",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Cannot access property $wait_event_type on mixed.",
+        "line": 262,
+        "ignorable": true,
+        "identifier": "property.nonObject",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Cannot access property $oid on mixed.",
+        "line": 280,
+        "ignorable": true,
+        "identifier": "property.nonObject",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Cannot access property $attached on mixed.",
+        "line": 286,
+        "ignorable": true,
+        "identifier": "property.nonObject",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Cannot access property $inhdetachpending on mixed.",
+        "line": 298,
+        "ignorable": true,
+        "identifier": "property.nonObject",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Cannot access offset 'notifications' on mixed.",
+        "line": 306,
+        "ignorable": true,
+        "identifier": "offsetAccess.nonOffsetAccessible",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Cannot access offset 'purged' on mixed.",
+        "line": 307,
+        "ignorable": true,
+        "identifier": "offsetAccess.nonOffsetAccessible",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Cannot access offset 'busy' on mixed.",
+        "line": 308,
+        "ignorable": true,
+        "identifier": "offsetAccess.nonOffsetAccessible",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Cannot access offset 'skipped' on mixed.",
+        "line": 308,
+        "ignorable": true,
+        "identifier": "offsetAccess.nonOffsetAccessible",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Cannot access property $relation on mixed.",
+        "line": 317,
+        "ignorable": true,
+        "identifier": "property.nonObject",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Cannot call method down() on mixed.",
+        "line": 353,
+        "ignorable": true,
+        "identifier": "method.nonObject",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Cannot call method down() on mixed.",
+        "line": 354,
+        "ignorable": true,
+        "identifier": "method.nonObject",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Cannot call method up() on mixed.",
+        "line": 355,
+        "ignorable": true,
+        "identifier": "method.nonObject",
+        "on_changed_line_against_HEAD": false
+      },
+      {
+        "message": "Cannot call method up() on mixed.",
+        "line": 356,
+        "ignorable": true,
+        "identifier": "method.nonObject",
+        "on_changed_line_against_HEAD": false
+      }
+    ]
+  }
+]

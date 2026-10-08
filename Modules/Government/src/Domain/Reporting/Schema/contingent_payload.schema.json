@@ -2,30 +2,36 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "type": "object",
     "additionalProperties": false,
-    "properties": {
-        "section2_buildings_count": {
-            "type": "integer",
-            "minimum": 0
-        },
-        "section2_rooms_count": {
-            "type": "integer",
-            "minimum": 0
-        },
-        "section2_textbooks_provided_percent": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 100
-        }
-    },
+    "properties": {},
     "allOf": [
         {
             "not": {
                 "anyOf": [
-                    { "required": ["student_full_name"] },
-                    { "required": ["student_name"] },
-                    { "required": ["student_id"] },
-                    { "required": ["birth_date"] },
-                    { "required": ["snils"] }
+                    {
+                        "required": [
+                            "student_full_name"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "student_name"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "student_id"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "birth_date"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "snils"
+                        ]
+                    }
                 ]
             }
         }

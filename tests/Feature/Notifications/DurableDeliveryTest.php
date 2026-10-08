@@ -20,6 +20,7 @@ use Journal\Domain\Models\MarkDispute;
 use Notifications\Application\Digest\DigestJob;
 use Notifications\Application\Notify;
 use Notifications\Application\RecipientSettings;
+use Notifications\Contracts\CategoryKey;
 use Notifications\Contracts\ChannelDriver;
 use Notifications\Contracts\NotificationBus;
 use Notifications\Contracts\NotificationCategory;
@@ -107,7 +108,7 @@ final class DurableDeliveryTest extends TestCase
             {
                 public function __construct(private NotificationBus $inner) {}
 
-                public function notify(string $recipientId, NotificationCategory $category, array $payload, ?string $schoolId = null): NotificationData
+                public function notify(string $recipientId, NotificationCategory|CategoryKey $category, array $payload, ?string $schoolId = null): NotificationData
                 {
                     return $this->inner->notify($recipientId, $category, $payload, $schoolId);
                 }
@@ -123,7 +124,7 @@ final class DurableDeliveryTest extends TestCase
                     return 0;
                 }
 
-                public function deferParentNotification(string $parentId, string $schoolId, NotificationCategory $category, array $payload, \DateTimeImmutable $dueAt, string $visibility, string $entityId): void {}
+                public function deferParentNotification(string $parentId, string $schoolId, NotificationCategory|CategoryKey $category, array $payload, \DateTimeImmutable $dueAt, string $visibility, string $entityId): void {}
             });
             self::assertSame(0, app(DigestJob::class)->run(now()->toDateTimeImmutable()));
             self::assertSame(0, NotificationDeliveryIntent::query()->count());

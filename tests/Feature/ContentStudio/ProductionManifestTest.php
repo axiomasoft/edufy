@@ -19,6 +19,7 @@ use ContentStudio\Domain\Content\Models\VidGenerationJob;
 use ContentStudio\Domain\Content\Models\VidStoryboard;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Platform\Contracts\AuditKey;
 use Platform\Contracts\AuditPort;
 use Platform\Contracts\AuditRecord;
@@ -149,8 +150,13 @@ it('keeps manifest evidence after ai_tasks rows are removed', function (): void 
 
     app(TenantContext::class)->runPlatform(function () use ($module, $task): void {
         VidGenerationJob::query()->where('module_id', $module->id)->delete();
-        AiTaskPayload::query()->where('ai_task_id', $task->id)->delete();
-        AiTask::query()->whereKey($task->id)->delete();
+        // Simulate physical retention after the manifest snapshot. Production
+        // task writes remain closed behind AiTaskWriteGuard named edges.
+        $pdo = DB::connection()->getPdo();
+        $payloadDelete = $pdo->prepare('DELETE FROM ai_task_payloads WHERE ai_task_id = ?');
+        $payloadDelete->execute([$task->id]);
+        $taskDelete = $pdo->prepare('DELETE FROM ai_tasks WHERE id = ?');
+        $taskDelete->execute([$task->id]);
     });
 
     expect($manifest->models)->not->toBeEmpty()

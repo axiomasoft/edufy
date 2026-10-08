@@ -9,11 +9,11 @@ use Platform\Contracts\ErasureReport;
 use Platform\Contracts\LifecycleSchoolDirectory;
 use Platform\Contracts\TenantContext;
 use Platform\Domain\Models\ModelSnapshot;
-use Platform\Infrastructure\Lifecycle\ErasureSchoolQuery;
 use Social\Contracts\SocialPort;
 use Social\Domain\Models\Poll;
 use Social\Domain\Models\PollVote;
 use Social\Domain\Models\PostMeta;
+use Social\Domain\Models\PostPromotion;
 
 final readonly class SocialErasureHandler implements ErasureHandler
 {
@@ -34,12 +34,21 @@ final readonly class SocialErasureHandler implements ErasureHandler
         });
 
         foreach ($this->schools->schoolIds() as $schoolId) {
-            $this->tenant->runForSchool(schoolId: $schoolId, operation: function () use ($subjectUserId, &$counts): void {
-                $postRefs = ErasureSchoolQuery::scoped(PostMeta::class)
+            $this->tenant->runForSchool(schoolId: $schoolId, operation: function () use ($schoolId, $subjectUserId, &$counts): void {
+                $promotionIds = array_values(array_unique(ModelSnapshot::stringList([
+                    ...PostPromotion::query()->where('school_id', $schoolId)->where('about_student_id', $subjectUserId)->pluck('id')->all(),
+                    ...PostPromotion::query()->where('school_id', $schoolId)->where('author_user_id', $subjectUserId)->pluck('id')->all(),
+                    ...PostPromotion::query()->where('school_id', $schoolId)->whereJsonContains('depicted_student_ids', $subjectUserId)->pluck('id')->all(),
+                ])));
+                $counts['host_rows_anonymized'] += PostPromotion::query()->where('school_id', $schoolId)
+                    ->whereIn('id', $promotionIds)
+                    ->update(['body' => null, 'about_student_id' => null, 'depicted_student_ids' => null, 'author_user_id' => null]);
+
+                $postRefs = PostMeta::query()->where('school_id', $schoolId)
                     ->where('about_student_id', $subjectUserId)
                     ->pluck('sockit_post_ref');
 
-                $counts['host_rows_anonymized'] += ErasureSchoolQuery::scoped(PostMeta::class)
+                $counts['host_rows_anonymized'] += PostMeta::query()->where('school_id', $schoolId)
                     ->where('about_student_id', $subjectUserId)
                     ->update(['about_student_id' => null, 'depicted_student_ids' => null, 'ai_task_id' => null]);
 

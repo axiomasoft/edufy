@@ -11,25 +11,16 @@ use Journal\Domain\Models\Mark;
 use Platform\Contracts\TenantContext;
 use Platform\Domain\Models\DomainEventOutbox;
 use Tests\Feature\Journal\Marks\JournalFixture;
+use Tests\Support\TestResourceGuard;
 
 // Standalone proof: two committed-fixture connections wait at one real PostgreSQL barrier.
 $root = dirname(__DIR__, 4);
-foreach (['APP_ENV' => 'testing', 'DB_DATABASE' => 'edufy_test', 'DB_URL' => '', 'FILESYSTEM_DISK' => 'testing', 'CACHE_STORE' => 'array', 'QUEUE_CONNECTION' => 'sync'] as $key => $value) {
-    $_SERVER[$key] = $_ENV[$key] = $value;
-    putenv("{$key}={$value}");
-}
-require $root.'/vendor/autoload.php';
-if (is_file($root.'/bootstrap/cache/config.php')) {
-    throw new RuntimeException('Concurrent test requires uncached testing configuration.');
-}
+require $root.'/tests/bootstrap.php';
 $app = require $root.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
+TestResourceGuard::assertSafe($app);
 $db = $app['db']->connection();
 $database = $db->selectOne('SELECT current_database() AS name')->name;
-if ($app->environment() !== 'testing' || ! preg_match('/^[a-z0-9_]+_test$/D', $database)
-    || config('filesystems.default') !== 'testing' || config('filesystems.disks.testing.root') !== $app->storagePath('framework/testing')) {
-    throw new RuntimeException('Concurrent test requires actual *_test database and isolated testing storage.');
-}
 CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-09-14 10:00:00', 'UTC'));
 Queue::fake();
 $tenant = app(TenantContext::class);

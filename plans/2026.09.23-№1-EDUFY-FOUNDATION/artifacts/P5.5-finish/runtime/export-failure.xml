@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\Government\MinistryAccessTest" file="Ministry Access (Tests\Feature\Government\MinistryAccess)" tests="1" assertions="3" errors="0" failures="0" skipped="0" time="5.598523">
+    <testcase name="Export does not query snapshots when audit fails" file="Ministry Access (Tests\Feature\Government\MinistryAccess)::Export does not query snapshots when audit fails" class="Tests\Feature\Government\MinistryAccessTest" classname="Tests.Feature.Government.MinistryAccessTest" assertions="3" time="5.598523"/>
+  </testsuite>
+</testsuites>

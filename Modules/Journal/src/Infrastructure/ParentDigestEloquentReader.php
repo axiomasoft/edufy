@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Journal\Infrastructure;
 
 use DateTimeImmutable;
+use Identity\Contracts\CanonicalAccountResolver;
 use Journal\Contracts\ParentDigestReader;
 use Journal\Domain\Enums\MarkDisputeStatus;
 use Journal\Domain\Enums\SubmissionStatus;
@@ -17,7 +18,7 @@ final readonly class ParentDigestEloquentReader implements ParentDigestReader
 {
     public function openDisputeCount(string $studentId, ?string $schoolId): int
     {
-        $marks = Mark::query()->where(column: 'student_id', operator: '=', value: $studentId);
+        $marks = Mark::query()->whereIn('student_id', app(CanonicalAccountResolver::class)->historyIds($studentId));
         if ($schoolId !== null) {
             $marks->where(column: 'school_id', operator: '=', value: $schoolId);
         }
@@ -36,7 +37,7 @@ final readonly class ParentDigestEloquentReader implements ParentDigestReader
     public function pendingHomeworkCount(string $studentId, ?string $schoolId): int
     {
         $query = Submission::query()
-            ->where(column: 'student_id', operator: '=', value: $studentId)
+            ->whereIn('student_id', app(CanonicalAccountResolver::class)->historyIds($studentId))
             ->whereIn(column: 'status', values: [
                 SubmissionStatus::Assigned->value,
                 SubmissionStatus::Submitted->value,
@@ -76,7 +77,7 @@ final readonly class ParentDigestEloquentReader implements ParentDigestReader
 
     public function markIdsForStudent(string $studentId, ?string $schoolId): array
     {
-        $query = Mark::query()->where(column: 'student_id', operator: '=', value: $studentId);
+        $query = Mark::query()->whereIn('student_id', app(CanonicalAccountResolver::class)->historyIds($studentId));
         if ($schoolId !== null) {
             $query->where(column: 'school_id', operator: '=', value: $schoolId);
         }
