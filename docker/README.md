@@ -59,10 +59,29 @@ pgvector. Расширение включается автоматически:
 
 ## Прод
 
-`compose.prod.yaml`: преднастроенный образ `edufy/app:latest` (`make image`), код — bind-mount,
-артефакты (`vendor`, `public/build`) — в named volumes, фронт собирается один раз сервисом
-`frontend-build`. Команды: `make prod-up`, `make prod-db-migrate`, `make prod-deploy-code`,
-`make prod-doctor`.
+Hybrid A2 собирает отдельный закрытый source tree на runtime из immutable
+Git revision и явного package receipt внутри Edufy. Сначала принимаются
+composition/source/admission manifests, затем выполняются:
+
+```bash
+python3 scripts/hybrid/artifacts.py snapshot-packages --revision <commit> --output storage/hybrid/package-inputs
+python3 scripts/hybrid/build-owner-artifact.py --revision <commit> --runtime school --package-inputs <receipt.json> --output storage/hybrid/A2/school
+make image-contract EDUFY_ARTIFACT=storage/hybrid/A2/school
+make image EDUFY_ARTIFACT=storage/hybrid/A2/school EDUFY_IMAGE=edufy/school:<revision>
+```
+
+Package archives остаются локальными build inputs; новый checkout должен
+получить соответствующие проверенные bytes и receipt. Builder не обращается
+к соседним checkout или historical `dist.url` path packages. Final Docker
+stage наследует source-free PHP basis и копирует только owner artifact.
+Текущий `compose.prod.yaml` сохраняет прежний single-image deployment layout;
+hybrid rollout, окончательные образы/слои и release proof выполняются в D3.
+Статические A2 image-contract checks не запускают БД или миграции.
+
+`docker/compose.hybrid-tooling.yaml` использует уже установленный image ID
+PHP 8.5.8 без сети. `EDUFY_A2_UID/GID` задают владельца; `EDUFY_A2_OUTPUT` —
+отдельный output внутри Edufy. Исходники подключены readonly в `/app`, output
+в `/app/storage/hybrid/a2-tooling`; unique Compose project завершается `down`.
 
 ## Офлайн-оговорка
 

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Platform\Infrastructure\Tenancy;
 
+use Closure;
 use Illuminate\Database\Connection;
+use LogicException;
 use Platform\Contracts\TenantSqlOwnerExemption;
 use Platform\Contracts\TenantSqlOwnerExemptions;
 
@@ -14,9 +16,24 @@ final class TenantSqlOwnerExemptionRegistry implements TenantSqlOwnerExemptions
     /** @var list<TenantSqlOwnerExemption> */
     private array $exemptions = [];
 
+    public function __construct(private readonly ?Closure $allowsClass = null) {}
+
     public function register(TenantSqlOwnerExemption $exemption): void
     {
-        $this->exemptions[] = $exemption;
+        $class = $exemption::class;
+        if ($this->allowsClass === null || ($this->allowsClass)($class) !== true || isset($this->exemptions[$class])) {
+            throw new LogicException('SQL exemption must be a unique selected-owner class.');
+        }
+        $this->exemptions[$class] = $exemption;
+    }
+
+    /** Never calls exemptions, some of whose execution methods query owner data. */
+    public function snapshot(): array
+    {
+        $classes = array_keys($this->exemptions);
+        sort($classes);
+
+        return $classes;
     }
 
     public function bypassesStatement(string $sql): bool

@@ -1,4 +1,4 @@
-# All application inputs are exported from commits by docker/build-application.py.
+# Shared source-free basis. Owner source is admitted only by the artifact builder.
 FROM serversideup/php:8.5-fpm-nginx@sha256:185968e90401e65990a6f822225c46f1c79658e43bdf602f9cd13188f7af6295 AS runtime
 USER root
 RUN echo 'Acquire::ForceIPv4 "true";' > /etc/apt/apt.conf.d/99force-ipv4 \
@@ -13,43 +13,16 @@ RUN mkdir -p storage/framework/sessions storage/framework/views storage/framewor
 USER www-data
 
 FROM node:24.20.0-bookworm-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e AS node
-FROM node AS frontend
-WORKDIR /build
-COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
-COPY resources resources
-COPY vite.config.js ./
-RUN npm run build
-
-FROM runtime AS dependencies
-USER root
-ENV COMPOSER_ALLOW_SUPERUSER=1
-COPY --from=private_sources / /opt/
-COPY composer.json composer.lock ./
-RUN composer install --no-dev --prefer-dist --no-interaction --no-progress --no-scripts --no-autoloader
-COPY app app
-COPY Modules Modules
-COPY bootstrap/app.php bootstrap/providers.php bootstrap/
-COPY config config
-COPY database database
-COPY routes routes
-COPY artisan ./
-# ModuleRegistryReader consumes this registry during boot.
-COPY docs/03_Dev/design/19_MODULE_MAP.md docs/03_Dev/design/19_MODULE_MAP.md
-RUN composer dump-autoload --no-dev --optimize --no-interaction \
-    && composer check-platform-reqs --no-dev
-
 FROM runtime AS application
 ARG APP_REVISION
+ARG APP_RUNTIME
 ARG DEPENDENCY_PROVENANCE
 LABEL org.opencontainers.image.revision=$APP_REVISION \
+    net.edufy.runtime=$APP_RUNTIME \
     net.edufy.dependency-provenance=$DEPENDENCY_PROVENANCE
 ENV APP_ENV=production APP_DEBUG=false PHP_OPCACHE_ENABLE=1 AUTORUN_ENABLED=false
-COPY --chown=www-data:www-data --from=dependencies /var/www/html/ /var/www/html/
-COPY --chown=www-data:www-data resources resources
-COPY --chown=www-data:www-data public public
-COPY --chown=www-data:www-data --from=frontend /build/public/build public/build
-COPY docker/application-sources.json /usr/share/edufy/application-sources.json
+# Named context is an already-verified positive tree; no full source ancestor.
+COPY --chown=www-data:www-data --from=owner_artifact / /var/www/html/
 USER www-data
 
 # Default target keeps the existing development Compose contract.

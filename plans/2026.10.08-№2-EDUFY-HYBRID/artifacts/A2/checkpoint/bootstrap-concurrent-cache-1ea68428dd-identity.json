@@ -1,0 +1,19 @@
+{
+    "schema_version": 1,
+    "runtime": "admin",
+    "process": "console",
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "composition_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "artifact_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "generation": "a9e057b7355bc4d7e41fb04f",
+    "files": {
+        "services.php": "62b0f52fce6402a849a55180abdd06a1e97c49fb1383343fd39374670cd28f15",
+        "packages.php": "71bce18aefc9f7721689bf369ca3fe5dee1f2f59225c87c25c75ff7fa3fe90e9"
+    },
+    "absent": [
+        "config.php",
+        "routes-v7.php",
+        "events.php"
+    ],
+    "sealed": false
+}

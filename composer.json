@@ -8,24 +8,6 @@
         "edufy"
     ],
     "license": "MIT",
-    "repositories": [
-        {
-            "comment": "AzGuard RBAC (\u043b\u043e\u043a\u0430\u043b\u044c\u043d\u044b\u0439 \u043c\u043e\u043d\u043e\u0440\u0435\u043f\u043e\u0437\u0438\u0442\u043e\u0440\u0438\u0439). \u0412 Docker \u043f\u0440\u0438\u043c\u043e\u043d\u0442\u0438\u0440\u043e\u0432\u0430\u043d \u0432 /opt/azguard (\u0441\u043c. compose.yaml); symlink:false \u043a\u043e\u043f\u0438\u0440\u0443\u0435\u0442 \u043f\u0430\u043a\u0435\u0442 \u0432 vendor, \u0447\u0442\u043e\u0431\u044b \u0440\u0430\u043d\u0442\u0430\u0439\u043c \u0431\u044b\u043b \u0441\u0430\u043c\u043e\u0434\u043e\u0441\u0442\u0430\u0442\u043e\u0447\u043d\u044b\u043c. composer \u0437\u0430\u043f\u0443\u0441\u043a\u0430\u0442\u044c \u0432 \u043a\u043e\u043d\u0442\u0435\u0439\u043d\u0435\u0440\u0435: make composer ARGS=\"...\".",
-            "type": "path",
-            "url": "/opt/azguard/packages/{core,context}",
-            "options": {
-                "symlink": false
-            }
-        },
-        {
-            "comment": "Chatom embeddable chat (\u043b\u043e\u043a\u0430\u043b\u044c\u043d\u044b\u0439 \u043c\u043e\u043d\u043e\u0440\u0435\u043f\u043e\u0437\u0438\u0442\u043e\u0440\u0438\u0439). \u0412 Docker \u043f\u0440\u0438\u043c\u043e\u043d\u0442\u0438\u0440\u043e\u0432\u0430\u043d \u0432 /opt/chatom (\u0441\u043c. compose.yaml); symlink:false \u043a\u043e\u043f\u0438\u0440\u0443\u0435\u0442 \u043f\u0430\u043a\u0435\u0442 \u0432 vendor. composer \u0437\u0430\u043f\u0443\u0441\u043a\u0430\u0442\u044c \u0432 \u043a\u043e\u043d\u0442\u0435\u0439\u043d\u0435\u0440\u0435: make composer ARGS=\"...\".",
-            "type": "path",
-            "url": "/opt/chatom/packages/core",
-            "options": {
-                "symlink": false
-            }
-        }
-    ],
     "require": {
         "php": "^8.4",
         "axioma-studio/azguard-context": "@dev",
@@ -78,7 +60,53 @@
             "SchoolOrg\\Database\\Seeders\\": "Modules/SchoolOrg/database/seeders/",
             "AiCore\\Database\\Seeders\\": "Modules/AiCore/database/seeders/",
             "Government\\Database\\Seeders\\": "Modules/Government/database/seeders/"
-        }
+        },
+        "classmap": [
+            "packages/contracts/platform/src/RetentionDays.php",
+            "packages/contracts/platform/src/SettingsPort.php",
+            "packages/kernel/src/Attachments/AttachmentRegistrar.php",
+            "packages/kernel/src/Attachments/LocalAttachmentRegistry.php",
+            "packages/kernel/src/KernelServiceProvider.php",
+            "packages/kernel/src/Lifecycle/LifecycleRegistrar.php",
+            "packages/kernel/src/Lifecycle/LocalLifecycleRegistry.php",
+            "packages/kernel/src/Lifecycle/LocalRetentionReaderRegistry.php",
+            "packages/kernel/src/Lifecycle/RetentionReaderRegistrar.php",
+            "packages/kernel/src/Platform/Contracts/AuditKey.php",
+            "packages/kernel/src/Platform/Contracts/AuditPort.php",
+            "packages/kernel/src/Platform/Contracts/AuditRecord.php",
+            "packages/kernel/src/Platform/Contracts/DomainEvent.php",
+            "packages/kernel/src/Platform/Contracts/ErasureHandler.php",
+            "packages/kernel/src/Platform/Contracts/ErasureReport.php",
+            "packages/kernel/src/Platform/Contracts/EventBus.php",
+            "packages/kernel/src/Platform/Contracts/EventEnvelopeData.php",
+            "packages/kernel/src/Platform/Contracts/EventRegistry.php",
+            "packages/kernel/src/Platform/Contracts/NamedCreationTransition.php",
+            "packages/kernel/src/Platform/Contracts/NamedStateCarrier.php",
+            "packages/kernel/src/Platform/Contracts/NamedTransition.php",
+            "packages/kernel/src/Platform/Contracts/PersonalData.php",
+            "packages/kernel/src/Platform/Contracts/PersonalDataSubjectResolver.php",
+            "packages/kernel/src/Platform/Contracts/PersonalDataSubjectResolvers.php",
+            "packages/kernel/src/Platform/Contracts/RetentionHoldLookupFailed.php",
+            "packages/kernel/src/Platform/Contracts/RetentionHoldReader.php",
+            "packages/kernel/src/Platform/Contracts/RetentionPolicy.php",
+            "packages/kernel/src/Platform/Contracts/RetentionResult.php",
+            "packages/kernel/src/Platform/Contracts/SettingsScopeRegistrar.php",
+            "packages/kernel/src/Platform/Contracts/StateMachinePort.php",
+            "packages/kernel/src/Platform/Contracts/TenantContext.php",
+            "packages/kernel/src/Platform/Contracts/TenantSqlOwnerExemption.php",
+            "packages/kernel/src/Platform/Contracts/TenantSqlOwnerExemptions.php",
+            "packages/kernel/src/Platform/Domain/Models/ModelSnapshot.php",
+            "packages/kernel/src/Platform/Infrastructure/Lifecycle/PersonalDataSubjectResolverRegistry.php",
+            "packages/kernel/src/Platform/Infrastructure/StateMachine/HasStateMachine.php",
+            "packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachinePolicyDenied.php",
+            "packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachineRegistry.php",
+            "packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachineSqlGuard.php",
+            "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantContextResolver.php",
+            "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlOwnerExemptionRegistry.php",
+            "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlWriteOwnerRegistry.php",
+            "packages/kernel/src/Settings/LocalSettingsScopeRegistry.php",
+            "packages/kernel/src/StateMachine/StateMachineRegistrar.php"
+        ]
     },
     "autoload-dev": {
         "psr-4": {
@@ -124,13 +152,6 @@
             "@php artisan config:clear --ansi @no_additional_args",
             "@php artisan test"
         ],
-        "post-autoload-dump": [
-            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
-            "@php artisan package:discover --ansi"
-        ],
-        "post-update-cmd": [
-            "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
-        ],
         "post-root-package-install": [
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
         ],
@@ -138,14 +159,13 @@
             "@php artisan key:generate --ansi",
             "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
             "@php artisan migrate --graceful --ansi"
-        ],
-        "pre-package-uninstall": [
-            "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
         ]
     },
     "extra": {
         "laravel": {
-            "dont-discover": []
+            "dont-discover": [
+                "*"
+            ]
         }
     },
     "config": {

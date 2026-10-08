@@ -1,0 +1,86 @@
+# Cheap-model execution handoff pack
+
+This is ready to dispatch in bounded batches now. Open the coordinator, first-batch queue, and only the selected task prompt plus its required readings. These prompts do not replace the accepted plan or claim a gate has passed.
+
+## Current state
+
+The whole A→B→C→D program is active; A1 is accepted. A2 is partial. Bootstrap review findings B1–B5 were fixed and accepted by bounded independent source review; the author’s actual target mechanism fixtures passed but do not prove owner artifacts. The kernel review records 42 exact files (33 moves, 9 new) plus two Platform contract exports and target PHP 8.5.8 / 134 assertions. The artifact builder/compiler exists, but the current artifact report says `source_edges_status=pending`, the conservative AST scanner/verifier floor now exists (11 host/target fixture checks), but source-edge completeness is not integrated into artifact verification and actual inert-entrypoint harness remains pending. Proof verification in the current artifact builder checks only listed edges/immutable proof bytes. Current composition evidence is 241 records, 40 A1 mapped and 2046 pending per integrator report. No accepted 15 profile trees or actual 112 separate cold/cached owner boots exist. Check `status.json`, `A2-execution.md`, `A2-bootstrap-report.md`, `A2-artifact-report.md`, `A2-kernel-review.md`, current manifests, and source before launching; newer evidence supersedes these numbers.
+
+The A2 source gate requires every shipped PHP file/hash including zero-reference files, every syntax site with stable ID/byte span/token role/resolved symbol/enclosing symbol, exact staged-source equality, closed declaration/boot/active-resolution dependencies, and real inert operation invocation proof. Proof binds seam/operation/admission record IDs, real entrypoint cases, runner/toolchain hash, noncyclic source/classmap/package/process fingerprint, expected outcomes, and zero foreign autoload/effects. `status=accepted`, a non-empty edge list, or a proof hash does not prove completeness/correctness. Keep all profiles pending until collector and semantic verifier pass. A2 further requires 15 owner trees, 56 process compositions, actual traces, ≥112 cold/cached process receipts, negatives, and independent review.
+
+Keep production SocKit as an open community blocker; FakeSocialDriver is test-only. Library/Tutoring are skeletons. Boot is not behavior/release readiness. Preserve unrelated worktree changes; no dev DB/destructive DDL, Insiders, other projects, Swiss Knife Man, or broad `composer test`.
+
+## Start here
+
+1. [Coordinator prompt](prompts/coordinator-whole-program.md) — automatic detail/review/implementation/review/fix cycles for the whole remaining plan, strict path ownership and independent reviewer separation.
+2. [First-batch queue](prompts/first-batch-queue.md) — dispatchable A2 source-coverage gate, profile lanes, and matrix lane with their dependency conditions.
+3. [A2 source-coverage gate](prompts/00-source-coverage-gate.md) — the current missing implementation gate.
+4. [A2 matrix integration](prompts/a2-matrix-integration.md) — independent 112-boot owner artifact acceptance; cannot be accepted before source closure and 15 trees.
+
+## Dependency graph from the wave contracts
+
+```text
+A1 → A2 → A3 → A4 → A5
+                │       ├─ B1 (A3–A5)
+                │       ├─ B2 (A2–A5; B1 for events)
+                │       ├─ B3 (A2–A5 + B2; B1 for events)
+                │       ├─ B4 (A5 + B1 + B2)
+                │       └─ B5 (B1 + B2 + B4 + owner contracts)
+                │
+                └─ C after A5, with exact integration dependencies:
+                   C1: B1–B4; B5 for sends
+                   C2: B1–B4 + actual C1 report
+                   C3: B1–B4 + C1 interval/participant; C5 optional
+                   C4: B1–B4; C5 real for publication
+                   C5: B1–B5; C4 AI optional for crisis
+                   C6: B1/B2/B4 + only the real APIs it exposes from C1–C5
+
+D1: A5 + relevant B/C
+D2: corresponding real B/C chains
+D3: A3 + B protocols + D1 + readiness profiles
+D4: D1–D3 + required product behavior gates
+```
+
+A-slice dependencies: A3 follows accepted A2 manifest; A4 requires A2/A3; A5 requires A1/A4. A2.0–A2.4 precede A2.5. Profile source prompts depend on actual A2 registrar APIs and remain separate for all 15 profiles / 21 modules. `app/Runtime/**`, `bootstrap/**`, root config/routes, `artisan`, `public/index.php`, `packages/kernel/**`, common manifests, Composer and Docker are common/integrator-owned; Admin and profile lanes must not wildcard-own them.
+
+C4 is not one author task: use [Commerce](prompts/c4-commerce.md), [AI](prompts/c4-ai.md), and [Content/Library](prompts/c4-content.md) as separate non-overlapping owner tasks, then [C4 integration gate](prompts/c4-integration.md). No task edits another owner’s module tree.
+
+## A2 owner source closure: 15 profile lanes / all 21 modules
+
+Launch only after checking the common registrar APIs are available. Each owns listed `Modules/<Owner>/**` plus its one fragment and must leave common A2 paths to the integrator.
+
+- [school — SchoolOrg, Contingent, Timetable, Journal, Analytics](prompts/a2-source-school.md)
+- [government — Government](prompts/a2-source-government.md)
+- [academy — Clubs](prompts/a2-source-academy.md)
+- [learning — Tutoring skeleton](prompts/a2-source-learning.md)
+- [content — ContentStudio, Library skeleton](prompts/a2-source-content.md)
+- [community — Social, Messenger](prompts/a2-source-community.md)
+- [moderation — Moderation](prompts/a2-source-moderation.md)
+- [commerce — Billing, Marketplace](prompts/a2-source-commerce.md)
+- [ai — AiCore](prompts/a2-source-ai.md)
+- [identity — Identity](prompts/a2-source-identity.md)
+- [files — Files](prompts/a2-source-files.md)
+- [notifications — Notifications](prompts/a2-source-notifications.md)
+- [public — Showcase](prompts/a2-source-public.md)
+- [platform — Platform domain registrations only](prompts/a2-source-platform.md)
+- [admin — BFF, no module/provider](prompts/a2-source-admin.md)
+
+## Remaining phase prompts
+
+A: [A3 DB roles/resources](prompts/a3-db-roles.md) · [A4 isolated runner](prompts/a4-runner.md) · [A5 contracts/CI](prompts/a5-contracts-ci.md)
+
+B: [B1 delivery](prompts/b1-delivery.md) · [B2 Identity/K1](prompts/b2-identity.md) · [B3 Files/K2](prompts/b3-files.md) · [B4 Platform lifecycle](prompts/b4-platform-lifecycle.md) · [B5 Notifications](prompts/b5-notifications.md)
+
+C: [C1 School](prompts/c1-school.md) · [C2 Government](prompts/c2-government.md) · [C3 Clubs/Tutoring](prompts/c3-academy-learning.md) · [C4a Commerce](prompts/c4-commerce.md) · [C4b AI](prompts/c4-ai.md) · [C4c Content/Library](prompts/c4-content.md) · [C4d integration](prompts/c4-integration.md) · [C5 Community/Moderation](prompts/c5-community-moderation.md) · [C6 Public/Admin](prompts/c6-public-admin.md)
+
+D: [D1 rehearsal/CI](prompts/d1-ci-rehearsal.md) · [D2 faults/DB budget](prompts/d2-faults-budget.md) · [D3 releases](prompts/d3-release-artifacts.md) · [D4 install/recovery](prompts/d4-install-recovery.md)
+
+## Model routing
+
+Use `gpt-6.1-sol` high for code/boundary-sensitive work. `gpt-6-luna` high fits mechanical bounded work after interfaces are fixed. Cheap authors do not review themselves. Strong independent review is required for source coverage, SQL/roles, auth/K1, Files/K2, delivery protocols, moderation/publication, and release compatibility.
+
+## Existing commands and truthful evidence
+
+At this pack revision, these interfaces/files exist: `python3 scripts/hybrid/catalog.py check`; `python3 scripts/hybrid/composition.py` (strict manifest comparison; currently cannot accept while source-edge closure is pending); `python3 scripts/hybrid/artifacts.py check --revision <accepted-commit>` (source-status check; currently expected to reject pending source closure); and `artifacts.py` subcommands `refresh-manifest`, `snapshot-packages`, `prepare`, `verify`, `matrix` (matrix materializes trees, not process boots). Bootstrap mechanism fixtures run through the pinned Compose command in `execution/A2-bootstrap-report.md`; they already passed but do not prove owner artifacts.
+
+The proposed `python3 scripts/hybrid/verify-composition.py --all --cold --cached --artifacts <isolated-root>` and `--negatives` command in A2 §7 is not implemented at this checkpoint. Do not claim it ran. For later phases, discover commands from the current runner/CI, report literal invocations and output, and mark a missing checker as blocked instead of inventing a command.

@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "runtime": "content",
+  "modules": [
+    "ContentStudio",
+    "Library"
+  ],
+  "records": [
+    {
+      "id": "content.provider.ContentStudio",
+      "a1_ids": [
+        "registration-6863b7b8dbe305d2f856"
+      ],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\ContentStudioServiceProvider",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "9cb75cd976ed387751d8e7e56bbbfa92ffd65b02729a6d6065c2b37f3a449f5c"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "registration_mode": "configured"
+    },
+    {
+      "id": "content.migrations.ContentStudio",
+      "a1_ids": [
+        "registration-5c41c71736099625987f"
+      ],
+      "kind": "migration",
+      "processes": [
+        "console"
+      ],
+      "target": "Modules/ContentStudio/database/migrations",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "9cb75cd976ed387751d8e7e56bbbfa92ffd65b02729a6d6065c2b37f3a449f5c"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "Modules/ContentStudio/database/migrations"
+    },
+    {
+      "id": "content.provider.Library",
+      "a1_ids": [
+        "registration-e95cc2b76201a30ef572"
+      ],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Library\\LibraryServiceProvider",
+      "source": {
+        "path": "Modules/Library/src/LibraryServiceProvider.php",
+        "sha256": "1af5ed82bd87f0026a8e325250745b091f959be3ece554543ea5adc38b7ac1ef"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Library\\LibraryServiceProvider",
+      "registration_mode": "configured"
+    }
+  ],
+  "capabilities": {
+    "content.business": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner business protocols and integration acceptance pending."
+    }
+  }
+}

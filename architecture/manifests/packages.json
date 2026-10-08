@@ -3,7 +3,7 @@
   "catalog_version": 1,
   "authority": "canonical_package_provenance_and_ownership",
   "activation_status": "inventory_not_bootstrap_allowlist",
-  "lock_sha256": "ff68bfbd54e4c4890b0fc08488154fc86a40cf7a03a4cb3dbf0e1f5d1d134871",
+  "lock_sha256": "8e2ebb293e205c25b35e18534aff1db25a2dddde590b969a995baf2d0f658ce4",
   "installed_metadata_sha256": "013845587fed97c636cab47868ebaa53399a82a9292a5f7b6051b996bdf83e75",
   "packages": [
     {
@@ -6594,5 +6594,12 @@
     "SocKit": [
       "ecosystem:SocKit"
     ]
+  },
+  "previous_lock_sha256": "ff68bfbd54e4c4890b0fc08488154fc86a40cf7a03a4cb3dbf0e1f5d1d134871",
+  "lock_reconciliation": {
+    "source_commit": "daf3a58",
+    "change": "root content-hash only for closed Composer configuration; all package/platform records unchanged",
+    "package_records_unchanged": true,
+    "implementation_slice": "A2.4"
   }
 }

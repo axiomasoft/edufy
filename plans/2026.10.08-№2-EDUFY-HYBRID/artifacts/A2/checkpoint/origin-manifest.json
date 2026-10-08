@@ -1,0 +1,46 @@
+{
+  "entries": [
+    {
+      "file": "projection-target-2-checks.json",
+      "origin": "storage/hybrid/a2-tooling/projection-target-2/checks.json",
+      "sha256": "69f5208c4c82f8249cb4bc38215f98c26f38f853ab0374099033676b01fcc128",
+      "bytes": 1962
+    },
+    {
+      "file": "checker-proof.json",
+      "origin": "storage/hybrid/a2-tooling/checker-proof.json",
+      "sha256": "b27db567c717a778821dfc924802736dd7eea95b66971aa2d294822b67921354",
+      "bytes": 2719
+    },
+    {
+      "file": "kernel-probe-final-receipt.json",
+      "origin": "storage/hybrid/a2-tooling/kernel-probe-final/receipt.json",
+      "sha256": "b922a14c65e31bc9b2aa3f1250e99d3cad37c2e77b690c1f2289e3070cc57f16",
+      "bytes": 651
+    },
+    {
+      "file": "kernel-probe-final-failed-first-probe.json",
+      "origin": "storage/hybrid/a2-tooling/kernel-probe-final/failed-first-probe.json",
+      "sha256": "3a900b7234f4691bdfcd6e4cdfe075e33df176a0355ab52aaae0e83efa6b4768",
+      "bytes": 736
+    },
+    {
+      "file": "bootstrap-concurrent-cache-1ea68428dd-identity.json",
+      "origin": "storage/hybrid/a2-bootstrap-tooling/concurrent-cache-1ea68428dd/bootstrap/identity.json",
+      "sha256": "6906259b8edae1269cf3c5ffe5f5cf28c345e765752c411938ee3d4ceb387957",
+      "bytes": 686
+    },
+    {
+      "file": "bootstrap-concurrent-cache-44409b6a9d-identity.json",
+      "origin": "storage/hybrid/a2-bootstrap-tooling/concurrent-cache-44409b6a9d/bootstrap/identity.json",
+      "sha256": "e73c3b1d4367c7f9d14623ea7cf0c104a784b05fcf30fcc3514ebc014d7f8fe8",
+      "bytes": 686
+    },
+    {
+      "file": "source-coverage-target-scan.json",
+      "origin": "storage/hybrid/a2-tooling/invocation-5c2fad25b9f4/output.log",
+      "sha256": "71f7a5705543caa9dc40230d6198235e686bae7e2bc1e2b45c92a1c0344703c4",
+      "bytes": 233732
+    }
+  ]
+}

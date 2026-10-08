@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "runtime": "learning",
+  "modules": [
+    "Tutoring"
+  ],
+  "records": [
+    {
+      "id": "learning.provider.Tutoring",
+      "a1_ids": [
+        "registration-f9f0e6c9ad2f382ae2af"
+      ],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "console"
+      ],
+      "target": "Tutoring\\TutoringServiceProvider",
+      "source": {
+        "path": "Modules/Tutoring/src/TutoringServiceProvider.php",
+        "sha256": "11b6c7a8cda8fdef49f50ced0e49e102b431571255474385fac038cdb8de71b9"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Tutoring\\TutoringServiceProvider",
+      "registration_mode": "configured"
+    }
+  ],
+  "capabilities": {
+    "learning.business": {
+      "available": false,
+      "owner": "learning",
+      "reason": "Owner business protocols and integration acceptance pending."
+    }
+  }
+}

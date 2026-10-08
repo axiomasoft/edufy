@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "runtime": "government",
+  "modules": [
+    "Government"
+  ],
+  "records": [
+    {
+      "id": "government.provider.Government",
+      "a1_ids": [
+        "registration-17660134b2f299f215da"
+      ],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Government\\GovernmentServiceProvider",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "56eb9eb2ad9310bb386b8fca3e5cd2d5c8d5088895574182ffbc3e4817f77d08"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Government\\GovernmentServiceProvider",
+      "registration_mode": "configured"
+    },
+    {
+      "id": "government.migrations.Government",
+      "a1_ids": [
+        "registration-25d2573d2f375bb69d00"
+      ],
+      "kind": "migration",
+      "processes": [
+        "console"
+      ],
+      "target": "Modules/Government/database/migrations",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "56eb9eb2ad9310bb386b8fca3e5cd2d5c8d5088895574182ffbc3e4817f77d08"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "Modules/Government/database/migrations"
+    },
+    {
+      "id": "government.package.axioma-studio.azguard-core",
+      "a1_ids": [],
+      "kind": "package",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "axioma-studio/azguard-core",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/composer.json",
+        "sha256": "41de5e89d0a85a4254a4acb616201fda862df63c3f5418ad8e375e1992aab50b"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "name": "axioma-studio/azguard-core"
+    },
+    {
+      "id": "government.provider.AzGuard.AzGuardServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\AzGuardServiceProvider",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured"
+    },
+    {
+      "id": "government.package.axioma-studio.azguard-context",
+      "a1_ids": [],
+      "kind": "package",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "axioma-studio/azguard-context",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-context/composer.json",
+        "sha256": "697f230ea8d585e7cd68071e02f048bb818f015adc0176564e2e55e605647133"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "name": "axioma-studio/azguard-context"
+    },
+    {
+      "id": "government.provider.AzGuard.Context.AzGuardContextServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Context\\AzGuardContextServiceProvider",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+        "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured"
+    }
+  ],
+  "capabilities": {
+    "government.business": {
+      "available": false,
+      "owner": "government",
+      "reason": "Owner business protocols and integration acceptance pending."
+    }
+  }
+}

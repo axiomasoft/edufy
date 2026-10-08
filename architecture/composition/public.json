@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "runtime": "public",
+  "modules": [
+    "Showcase"
+  ],
+  "records": [
+    {
+      "id": "public.provider.Showcase",
+      "a1_ids": [
+        "registration-50cd73e01920a4779979"
+      ],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "console"
+      ],
+      "target": "Showcase\\ShowcaseServiceProvider",
+      "source": {
+        "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
+        "sha256": "256e2b8b328244ee4b1af4489bdbda04163f57a94e853d21aa2e6b862a0bcfe8"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Showcase\\ShowcaseServiceProvider",
+      "registration_mode": "configured"
+    },
+    {
+      "id": "public.migrations.Showcase",
+      "a1_ids": [
+        "registration-3cfb0d810534278bcd47"
+      ],
+      "kind": "migration",
+      "processes": [
+        "console"
+      ],
+      "target": "Modules/Showcase/database/migrations",
+      "source": {
+        "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
+        "sha256": "256e2b8b328244ee4b1af4489bdbda04163f57a94e853d21aa2e6b862a0bcfe8"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "Modules/Showcase/database/migrations"
+    }
+  ],
+  "capabilities": {
+    "public.business": {
+      "available": false,
+      "owner": "public",
+      "reason": "Owner business protocols and integration acceptance pending."
+    }
+  }
+}

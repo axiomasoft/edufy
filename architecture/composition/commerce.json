@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "runtime": "commerce",
+  "modules": [
+    "Billing",
+    "Marketplace"
+  ],
+  "records": [
+    {
+      "id": "commerce.provider.Billing",
+      "a1_ids": [
+        "registration-bb8f0692dd1358d9c1b1"
+      ],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\BillingServiceProvider",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "63bbcc95d3e1953a76e66bcc9105b1d549fcea8cf3c74e6ad2f0abce435e3434"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Billing\\BillingServiceProvider",
+      "registration_mode": "configured"
+    },
+    {
+      "id": "commerce.config.Billing.billing",
+      "a1_ids": [],
+      "kind": "config",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "billing",
+      "source": {
+        "path": "Modules/Billing/config/billing.php",
+        "sha256": "0b0ce19d7bc5edf89f76f937461d06042801ee733cc2328a740dbb399bd2a9e8"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "Modules/Billing/config/billing.php"
+    },
+    {
+      "id": "commerce.migrations.Billing",
+      "a1_ids": [
+        "registration-6a59e986452d805844ce"
+      ],
+      "kind": "migration",
+      "processes": [
+        "console"
+      ],
+      "target": "Modules/Billing/database/migrations",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "63bbcc95d3e1953a76e66bcc9105b1d549fcea8cf3c74e6ad2f0abce435e3434"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "Modules/Billing/database/migrations"
+    },
+    {
+      "id": "commerce.provider.Marketplace",
+      "a1_ids": [
+        "registration-00d331f4934161577479"
+      ],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Marketplace\\MarketplaceServiceProvider",
+      "source": {
+        "path": "Modules/Marketplace/src/MarketplaceServiceProvider.php",
+        "sha256": "48a9b874e9b3112d4b2cde1e5980e61a072599c3553181fc6f3eb6194fffe27a"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Marketplace\\MarketplaceServiceProvider",
+      "registration_mode": "configured"
+    },
+    {
+      "id": "commerce.migrations.Marketplace",
+      "a1_ids": [
+        "registration-0c394a022d2d408719a9"
+      ],
+      "kind": "migration",
+      "processes": [
+        "console"
+      ],
+      "target": "Modules/Marketplace/database/migrations",
+      "source": {
+        "path": "Modules/Marketplace/src/MarketplaceServiceProvider.php",
+        "sha256": "48a9b874e9b3112d4b2cde1e5980e61a072599c3553181fc6f3eb6194fffe27a"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "Modules/Marketplace/database/migrations"
+    }
+  ],
+  "capabilities": {
+    "commerce.package.tariffler": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Package source absent; owning business slice remains unavailable."
+    },
+    "commerce.business": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Owner business protocols and integration acceptance pending."
+    }
+  }
+}

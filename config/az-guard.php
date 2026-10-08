@@ -5,10 +5,6 @@ declare(strict_types=1);
 use AzGuard\Models\DirectGrant;
 use AzGuard\Models\ModelHasScope;
 use AzGuard\Models\Role;
-use Government\Authorization\GovPanelProvider;
-use Identity\Infrastructure\Authorization\AdminPanelProvider;
-use Identity\Infrastructure\Authorization\ApiPanelProvider;
-use Identity\Infrastructure\Authorization\AppPanelProvider;
 
 return [
 
@@ -19,8 +15,8 @@ return [
         'direct_grant' => DirectGrant::class,
     ],
 
-    // Модели аккаунтов принадлежат Identity.
-    'models_namespace' => 'Identity\\Domain\\Models\\',
+    // Each owner supplies its local adapter namespace through an ordered config fragment.
+    'models_namespace' => 'App\\Runtime\\Auth\\',
 
     'table_names' => [
         'roles' => 'roles',
@@ -37,7 +33,7 @@ return [
     ],
 
     // Школьная, платформенная и интеграционная панели; выбор панели явный.
-    'panels' => [AppPanelProvider::class, AdminPanelProvider::class, ApiPanelProvider::class, GovPanelProvider::class],
+    'panels' => [],
 
     'default_panel' => null,
 

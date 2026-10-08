@@ -1,0 +1,4552 @@
+{
+  "schema_version": 1,
+  "runtime": "framework",
+  "modules": [],
+  "records": [
+    {
+      "id": "framework.provider.Events.EventServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Events\\EventServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Events/EventServiceProvider.php",
+        "sha256": "ea3581fc74feb8adbc23461131b69ecd323ce5007ce92dbc8e131b83049d58f6"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "base",
+      "deferred": [],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Log.LogServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Log\\LogServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Log/LogServiceProvider.php",
+        "sha256": "babc436db498c1f3c78618938af6970f188e4c35e8064583d7e8fdf2f12c217d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "base",
+      "deferred": [],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Log.Context.ContextServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Log\\Context\\ContextServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Log/Context/ContextServiceProvider.php",
+        "sha256": "bc0426689d9cdf403ac088afc73ad415e804914862072efe31726cc9609ea011"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "base",
+      "deferred": [],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Routing.RoutingServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Routing\\RoutingServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php",
+        "sha256": "4727903abba49c9840ba9d7eec3936afc935f353fa9f33a46f7cc1620e00ff47"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "base",
+      "deferred": [],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Auth.AuthServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Auth\\AuthServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Auth/AuthServiceProvider.php",
+        "sha256": "9eef160064a9e461fc00fee0ee19a4f925617921b0fb4fbaf57465664c89e8ac"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured",
+      "deferred": [],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Broadcasting.BroadcastServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Broadcasting\\BroadcastServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Broadcasting/BroadcastServiceProvider.php",
+        "sha256": "a8f5f1bb06b8ecd5d9513e7df5851e5fb90144efdb930e76fe0904e7b00c0973"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured",
+      "deferred": [
+        "Illuminate\\Broadcasting\\BroadcastManager",
+        "Illuminate\\Contracts\\Broadcasting\\Factory",
+        "Illuminate\\Contracts\\Broadcasting\\Broadcaster"
+      ],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Bus.BusServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Bus\\BusServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Bus/BusServiceProvider.php",
+        "sha256": "ae40fb541cd3c6895ddcb8cb2b5905f3149d89e10b90010fdffca06e148961d9"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured",
+      "deferred": [
+        "Illuminate\\Bus\\Dispatcher",
+        "Illuminate\\Contracts\\Bus\\Dispatcher",
+        "Illuminate\\Contracts\\Bus\\QueueingDispatcher",
+        "Illuminate\\Bus\\BatchRepository",
+        "Illuminate\\Bus\\DatabaseBatchRepository"
+      ],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Cache.CacheServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Cache\\CacheServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Cache/CacheServiceProvider.php",
+        "sha256": "8dca04071c1e46f7010d80823d973e10f2d01959ea8387c66b1e4cecf551ffe2"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured",
+      "deferred": [
+        "cache",
+        "cache.store",
+        "cache.psr6",
+        "memcached.connector",
+        "Illuminate\\Cache\\RateLimiter"
+      ],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Foundation.Providers.ConsoleSupportServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Providers\\ConsoleSupportServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ConsoleSupportServiceProvider.php",
+        "sha256": "49e60766d37b9bff1ce5ddcd1a883bae551509ba13b8b4e2208ba4b7c864864f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured",
+      "deferred": [
+        "Illuminate\\Foundation\\Console\\AboutCommand",
+        "Illuminate\\Cache\\Console\\ClearCommand",
+        "Illuminate\\Cache\\Console\\ForgetCommand",
+        "Illuminate\\Foundation\\Console\\ClearCompiledCommand",
+        "Illuminate\\Auth\\Console\\ClearResetsCommand",
+        "Illuminate\\Foundation\\Console\\ConfigCacheCommand",
+        "Illuminate\\Foundation\\Console\\ConfigClearCommand",
+        "Illuminate\\Foundation\\Console\\ConfigShowCommand",
+        "Illuminate\\Database\\Console\\DbCommand",
+        "Illuminate\\Database\\Console\\MonitorCommand",
+        "Illuminate\\Database\\Console\\PruneCommand",
+        "Illuminate\\Database\\Console\\ShowCommand",
+        "Illuminate\\Database\\Console\\TableCommand",
+        "Illuminate\\Database\\Console\\WipeCommand",
+        "Illuminate\\Foundation\\Console\\DownCommand",
+        "Illuminate\\Foundation\\Console\\EnvironmentCommand",
+        "Illuminate\\Foundation\\Console\\EnvironmentDecryptCommand",
+        "Illuminate\\Foundation\\Console\\EnvironmentEncryptCommand",
+        "Illuminate\\Foundation\\Console\\EventCacheCommand",
+        "Illuminate\\Foundation\\Console\\EventClearCommand",
+        "Illuminate\\Foundation\\Console\\EventListCommand",
+        "Illuminate\\Concurrency\\Console\\InvokeSerializedClosureCommand",
+        "Illuminate\\Foundation\\Console\\KeyGenerateCommand",
+        "Illuminate\\Foundation\\Console\\OptimizeCommand",
+        "Illuminate\\Foundation\\Console\\OptimizeClearCommand",
+        "Illuminate\\Foundation\\Console\\PackageDiscoverCommand",
+        "Illuminate\\Cache\\Console\\PruneStaleTagsCommand",
+        "Illuminate\\Queue\\Console\\ClearCommand",
+        "Illuminate\\Queue\\Console\\ListFailedCommand",
+        "Illuminate\\Queue\\Console\\FlushFailedCommand",
+        "Illuminate\\Queue\\Console\\ForgetFailedCommand",
+        "Illuminate\\Queue\\Console\\ListenCommand",
+        "Illuminate\\Queue\\Console\\MonitorCommand",
+        "Illuminate\\Queue\\Console\\PauseCommand",
+        "Illuminate\\Queue\\Console\\PruneBatchesCommand",
+        "Illuminate\\Queue\\Console\\PruneFailedJobsCommand",
+        "Illuminate\\Queue\\Console\\RestartCommand",
+        "Illuminate\\Queue\\Console\\ResumeCommand",
+        "Illuminate\\Queue\\Console\\RetryCommand",
+        "Illuminate\\Queue\\Console\\RetryBatchCommand",
+        "Illuminate\\Queue\\Console\\WorkCommand",
+        "Illuminate\\Foundation\\Console\\ReloadCommand",
+        "Illuminate\\Foundation\\Console\\RouteCacheCommand",
+        "Illuminate\\Foundation\\Console\\RouteClearCommand",
+        "Illuminate\\Foundation\\Console\\RouteListCommand",
+        "Illuminate\\Database\\Console\\DumpCommand",
+        "Illuminate\\Database\\Console\\Seeds\\SeedCommand",
+        "Illuminate\\Console\\Scheduling\\ScheduleFinishCommand",
+        "Illuminate\\Console\\Scheduling\\ScheduleListCommand",
+        "Illuminate\\Console\\Scheduling\\ScheduleRunCommand",
+        "Illuminate\\Console\\Scheduling\\ScheduleClearCacheCommand",
+        "Illuminate\\Console\\Scheduling\\ScheduleTestCommand",
+        "Illuminate\\Console\\Scheduling\\ScheduleWorkCommand",
+        "Illuminate\\Console\\Scheduling\\ScheduleInterruptCommand",
+        "Illuminate\\Console\\Scheduling\\SchedulePauseCommand",
+        "Illuminate\\Console\\Scheduling\\ScheduleResumeCommand",
+        "Illuminate\\Database\\Console\\ShowModelCommand",
+        "Illuminate\\Foundation\\Console\\StorageLinkCommand",
+        "Illuminate\\Foundation\\Console\\StorageUnlinkCommand",
+        "Illuminate\\Foundation\\Console\\UpCommand",
+        "Illuminate\\Foundation\\Console\\ViewCacheCommand",
+        "Illuminate\\Foundation\\Console\\ViewClearCommand",
+        "Illuminate\\Foundation\\Console\\ApiInstallCommand",
+        "Illuminate\\Foundation\\Console\\BroadcastingInstallCommand",
+        "Illuminate\\Cache\\Console\\CacheTableCommand",
+        "Illuminate\\Foundation\\Console\\CastMakeCommand",
+        "Illuminate\\Foundation\\Console\\ChannelListCommand",
+        "Illuminate\\Foundation\\Console\\ChannelMakeCommand",
+        "Illuminate\\Foundation\\Console\\ClassMakeCommand",
+        "Illuminate\\Foundation\\Console\\ComponentMakeCommand",
+        "Illuminate\\Foundation\\Console\\ConfigMakeCommand",
+        "Illuminate\\Foundation\\Console\\ConfigPublishCommand",
+        "Illuminate\\Foundation\\Console\\ConsoleMakeCommand",
+        "Illuminate\\Routing\\Console\\ControllerMakeCommand",
+        "Illuminate\\Foundation\\Console\\DevCommand",
+        "Illuminate\\Foundation\\Console\\DevListCommand",
+        "Illuminate\\Foundation\\Console\\DocsCommand",
+        "Illuminate\\Foundation\\Console\\EnumMakeCommand",
+        "Illuminate\\Foundation\\Console\\EventGenerateCommand",
+        "Illuminate\\Foundation\\Console\\EventMakeCommand",
+        "Illuminate\\Foundation\\Console\\ExceptionMakeCommand",
+        "Illuminate\\Database\\Console\\Factories\\FactoryMakeCommand",
+        "Illuminate\\Foundation\\Console\\InterfaceMakeCommand",
+        "Illuminate\\Foundation\\Console\\JobMakeCommand",
+        "Illuminate\\Foundation\\Console\\JobMiddlewareMakeCommand",
+        "Illuminate\\Foundation\\Console\\LangPublishCommand",
+        "Illuminate\\Foundation\\Console\\ListenerMakeCommand",
+        "Illuminate\\Foundation\\Console\\MailMakeCommand",
+        "Illuminate\\Routing\\Console\\MiddlewareMakeCommand",
+        "Illuminate\\Foundation\\Console\\ModelMakeCommand",
+        "Illuminate\\Foundation\\Console\\NotificationMakeCommand",
+        "Illuminate\\Notifications\\Console\\NotificationTableCommand",
+        "Illuminate\\Foundation\\Console\\ObserverMakeCommand",
+        "Illuminate\\Foundation\\Console\\PolicyMakeCommand",
+        "Illuminate\\Foundation\\Console\\ProviderMakeCommand",
+        "Illuminate\\Queue\\Console\\FailedTableCommand",
+        "Illuminate\\Queue\\Console\\TableCommand",
+        "Illuminate\\Queue\\Console\\BatchesTableCommand",
+        "Illuminate\\Foundation\\Console\\RequestMakeCommand",
+        "Illuminate\\Foundation\\Console\\ResourceMakeCommand",
+        "Illuminate\\Foundation\\Console\\RuleMakeCommand",
+        "Illuminate\\Foundation\\Console\\ScopeMakeCommand",
+        "Illuminate\\Database\\Console\\Seeds\\SeederMakeCommand",
+        "Illuminate\\Session\\Console\\SessionTableCommand",
+        "Illuminate\\Foundation\\Console\\ServeCommand",
+        "Illuminate\\Foundation\\Console\\StubPublishCommand",
+        "Illuminate\\Foundation\\Console\\TestMakeCommand",
+        "Illuminate\\Foundation\\Console\\TraitMakeCommand",
+        "Illuminate\\Foundation\\Console\\VendorPublishCommand",
+        "Illuminate\\Foundation\\Console\\ViewMakeCommand",
+        "migrator",
+        "migration.repository",
+        "migration.creator",
+        "Illuminate\\Database\\Migrations\\Migrator",
+        "Illuminate\\Database\\Console\\Migrations\\MigrateCommand",
+        "Illuminate\\Database\\Console\\Migrations\\FreshCommand",
+        "Illuminate\\Database\\Console\\Migrations\\InstallCommand",
+        "Illuminate\\Database\\Console\\Migrations\\RefreshCommand",
+        "Illuminate\\Database\\Console\\Migrations\\ResetCommand",
+        "Illuminate\\Database\\Console\\Migrations\\RollbackCommand",
+        "Illuminate\\Database\\Console\\Migrations\\StatusCommand",
+        "Illuminate\\Database\\Console\\Migrations\\MigrateMakeCommand",
+        "composer"
+      ],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Concurrency.ConcurrencyServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Concurrency\\ConcurrencyServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Concurrency/ConcurrencyServiceProvider.php",
+        "sha256": "64ac20d11ad6d63d5f1ad77b256ba8e3cc7c75014f66af4d831d497b9163962f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured",
+      "deferred": [
+        "Illuminate\\Concurrency\\ConcurrencyManager"
+      ],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Cookie.CookieServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Cookie\\CookieServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Cookie/CookieServiceProvider.php",
+        "sha256": "4aef7d874dae3713b52d632990d790fd8f0a67a1dc1c60a48c4edb54ff426994"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured",
+      "deferred": [],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Database.DatabaseServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Database\\DatabaseServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/DatabaseServiceProvider.php",
+        "sha256": "834a7ad0dd5f3ce41735fd02afaa69d85589e64cc7c5ca095f9816e1fc55b87d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured",
+      "deferred": [],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Encryption.EncryptionServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Encryption\\EncryptionServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Encryption/EncryptionServiceProvider.php",
+        "sha256": "208096ec3803ca90981bcf717e1c3413229369fe9fd1b78eebd0bf15d8fb74ea"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured",
+      "deferred": [],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Filesystem.FilesystemServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Filesystem\\FilesystemServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Filesystem/FilesystemServiceProvider.php",
+        "sha256": "5de16d1417c42b0350929ab2c02fccb80b66b5e478c72df45c142528f83b4c3c"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured",
+      "deferred": [],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Image.ImageServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Image\\ImageServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Image/ImageServiceProvider.php",
+        "sha256": "4a2b79ac6a783cd532dd4c88ce07a7ca4c9e61a3ed8c92df042532e490629945"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured",
+      "deferred": [
+        "image"
+      ],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Foundation.Providers.FoundationServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Providers\\FoundationServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/FoundationServiceProvider.php",
+        "sha256": "3998bda507e5d54d9970a949eb316a521243517993216dc2436d7800bad424be"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured",
+      "deferred": [],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Hashing.HashServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Hashing\\HashServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Hashing/HashServiceProvider.php",
+        "sha256": "a6a6d967f09348f891402727f936c3e6451022a496f68812ab1c50eafdd7cfb6"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured",
+      "deferred": [
+        "hash",
+        "hash.driver"
+      ],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Mail.MailServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Mail\\MailServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Mail/MailServiceProvider.php",
+        "sha256": "25bbf8b6c2ca1ff7db7ff57c3fe9e3688672b9aff36aceabdd7ebd6105f2e306"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured",
+      "deferred": [
+        "mail.manager",
+        "mailer",
+        "Illuminate\\Mail\\Markdown"
+      ],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Notifications.NotificationServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Notifications\\NotificationServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Notifications/NotificationServiceProvider.php",
+        "sha256": "229ec35412b9491011cbe014e4b2fac76558e5daffde078844a2199b863e740a"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured",
+      "deferred": [],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Pagination.PaginationServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Pagination\\PaginationServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Pagination/PaginationServiceProvider.php",
+        "sha256": "61255e64d82102446526da718a0519042f4a785de278e52b3db3d3693efd0614"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured",
+      "deferred": [],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Auth.Passwords.PasswordResetServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Auth\\Passwords\\PasswordResetServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Auth/Passwords/PasswordResetServiceProvider.php",
+        "sha256": "ea7596c58dbd26defb13f4daf201cc3a4f4de41702cf41cb26363f83c33977da"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured",
+      "deferred": [
+        "auth.password",
+        "auth.password.broker"
+      ],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Pipeline.PipelineServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Pipeline\\PipelineServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Pipeline/PipelineServiceProvider.php",
+        "sha256": "2fb537aca1e59b3685910eefb5940828b7712709b29170c2e2a2e5252bf74649"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured",
+      "deferred": [
+        "Illuminate\\Contracts\\Pipeline\\Hub",
+        "pipeline"
+      ],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Queue.QueueServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Queue\\QueueServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Queue/QueueServiceProvider.php",
+        "sha256": "814a8d616c84060a5643958b6c2f8cb1c4fd23e013e65e5dc1b3a4100eaa007c"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured",
+      "deferred": [
+        "queue",
+        "queue.connection",
+        "queue.failer",
+        "queue.listener",
+        "queue.routes",
+        "queue.worker"
+      ],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Redis.RedisServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Redis\\RedisServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Redis/RedisServiceProvider.php",
+        "sha256": "e5b8a3e0f905db35f43f66c1dd37aa31741892b356e79fc8ae89afed6be12263"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured",
+      "deferred": [
+        "redis",
+        "redis.connection"
+      ],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Session.SessionServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Session\\SessionServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Session/SessionServiceProvider.php",
+        "sha256": "aaebe0aabf4faf6c7049cb706f321f27808e454d4b9ca404cbdb9e562f9d6b39"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured",
+      "deferred": [],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Translation.TranslationServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Translation\\TranslationServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Translation/TranslationServiceProvider.php",
+        "sha256": "bf578710aece02d98c0d5443ac5dbb634b94bc5cffdc5fbbc2cbf1deab169215"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured",
+      "deferred": [
+        "translator",
+        "translation.loader"
+      ],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Validation.ValidationServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Validation\\ValidationServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Validation/ValidationServiceProvider.php",
+        "sha256": "6858962d00fd9e2b367aa16e1a9eb65cdda5648264c12438c3e6ff7e2e4df70d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured",
+      "deferred": [
+        "validator",
+        "validation.presence",
+        "Illuminate\\Contracts\\Validation\\UncompromisedVerifier"
+      ],
+      "when": []
+    },
+    {
+      "id": "framework.provider.View.ViewServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\View\\ViewServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/View/ViewServiceProvider.php",
+        "sha256": "132caa09c988853303c3cd7660fb93fe257d250b0a0df32b6f733f0610e23c89"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured",
+      "deferred": [],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Foundation.Providers.FormRequestServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Providers\\FormRequestServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/FormRequestServiceProvider.php",
+        "sha256": "94404a02b3001fd0f30f1317bb61d0f99b246d8a189fb2f58a2950f63627416e"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "nested",
+      "deferred": [],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Testing.ParallelTestingServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Testing\\ParallelTestingServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Testing/ParallelTestingServiceProvider.php",
+        "sha256": "62b4773decbc5c4169e3a066218a62fac785a684c3bb727f03dedb0cd6a108b4"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "nested",
+      "deferred": [],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Foundation.Providers.ArtisanServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "nested",
+      "deferred": [
+        "Illuminate\\Foundation\\Console\\AboutCommand",
+        "Illuminate\\Cache\\Console\\ClearCommand",
+        "Illuminate\\Cache\\Console\\ForgetCommand",
+        "Illuminate\\Foundation\\Console\\ClearCompiledCommand",
+        "Illuminate\\Auth\\Console\\ClearResetsCommand",
+        "Illuminate\\Foundation\\Console\\ConfigCacheCommand",
+        "Illuminate\\Foundation\\Console\\ConfigClearCommand",
+        "Illuminate\\Foundation\\Console\\ConfigShowCommand",
+        "Illuminate\\Database\\Console\\DbCommand",
+        "Illuminate\\Database\\Console\\MonitorCommand",
+        "Illuminate\\Database\\Console\\PruneCommand",
+        "Illuminate\\Database\\Console\\ShowCommand",
+        "Illuminate\\Database\\Console\\TableCommand",
+        "Illuminate\\Database\\Console\\WipeCommand",
+        "Illuminate\\Foundation\\Console\\DownCommand",
+        "Illuminate\\Foundation\\Console\\EnvironmentCommand",
+        "Illuminate\\Foundation\\Console\\EnvironmentDecryptCommand",
+        "Illuminate\\Foundation\\Console\\EnvironmentEncryptCommand",
+        "Illuminate\\Foundation\\Console\\EventCacheCommand",
+        "Illuminate\\Foundation\\Console\\EventClearCommand",
+        "Illuminate\\Foundation\\Console\\EventListCommand",
+        "Illuminate\\Concurrency\\Console\\InvokeSerializedClosureCommand",
+        "Illuminate\\Foundation\\Console\\KeyGenerateCommand",
+        "Illuminate\\Foundation\\Console\\OptimizeCommand",
+        "Illuminate\\Foundation\\Console\\OptimizeClearCommand",
+        "Illuminate\\Foundation\\Console\\PackageDiscoverCommand",
+        "Illuminate\\Cache\\Console\\PruneStaleTagsCommand",
+        "Illuminate\\Queue\\Console\\ClearCommand",
+        "Illuminate\\Queue\\Console\\ListFailedCommand",
+        "Illuminate\\Queue\\Console\\FlushFailedCommand",
+        "Illuminate\\Queue\\Console\\ForgetFailedCommand",
+        "Illuminate\\Queue\\Console\\ListenCommand",
+        "Illuminate\\Queue\\Console\\MonitorCommand",
+        "Illuminate\\Queue\\Console\\PauseCommand",
+        "Illuminate\\Queue\\Console\\PruneBatchesCommand",
+        "Illuminate\\Queue\\Console\\PruneFailedJobsCommand",
+        "Illuminate\\Queue\\Console\\RestartCommand",
+        "Illuminate\\Queue\\Console\\ResumeCommand",
+        "Illuminate\\Queue\\Console\\RetryCommand",
+        "Illuminate\\Queue\\Console\\RetryBatchCommand",
+        "Illuminate\\Queue\\Console\\WorkCommand",
+        "Illuminate\\Foundation\\Console\\ReloadCommand",
+        "Illuminate\\Foundation\\Console\\RouteCacheCommand",
+        "Illuminate\\Foundation\\Console\\RouteClearCommand",
+        "Illuminate\\Foundation\\Console\\RouteListCommand",
+        "Illuminate\\Database\\Console\\DumpCommand",
+        "Illuminate\\Database\\Console\\Seeds\\SeedCommand",
+        "Illuminate\\Console\\Scheduling\\ScheduleFinishCommand",
+        "Illuminate\\Console\\Scheduling\\ScheduleListCommand",
+        "Illuminate\\Console\\Scheduling\\ScheduleRunCommand",
+        "Illuminate\\Console\\Scheduling\\ScheduleClearCacheCommand",
+        "Illuminate\\Console\\Scheduling\\ScheduleTestCommand",
+        "Illuminate\\Console\\Scheduling\\ScheduleWorkCommand",
+        "Illuminate\\Console\\Scheduling\\ScheduleInterruptCommand",
+        "Illuminate\\Console\\Scheduling\\SchedulePauseCommand",
+        "Illuminate\\Console\\Scheduling\\ScheduleResumeCommand",
+        "Illuminate\\Database\\Console\\ShowModelCommand",
+        "Illuminate\\Foundation\\Console\\StorageLinkCommand",
+        "Illuminate\\Foundation\\Console\\StorageUnlinkCommand",
+        "Illuminate\\Foundation\\Console\\UpCommand",
+        "Illuminate\\Foundation\\Console\\ViewCacheCommand",
+        "Illuminate\\Foundation\\Console\\ViewClearCommand",
+        "Illuminate\\Foundation\\Console\\ApiInstallCommand",
+        "Illuminate\\Foundation\\Console\\BroadcastingInstallCommand",
+        "Illuminate\\Cache\\Console\\CacheTableCommand",
+        "Illuminate\\Foundation\\Console\\CastMakeCommand",
+        "Illuminate\\Foundation\\Console\\ChannelListCommand",
+        "Illuminate\\Foundation\\Console\\ChannelMakeCommand",
+        "Illuminate\\Foundation\\Console\\ClassMakeCommand",
+        "Illuminate\\Foundation\\Console\\ComponentMakeCommand",
+        "Illuminate\\Foundation\\Console\\ConfigMakeCommand",
+        "Illuminate\\Foundation\\Console\\ConfigPublishCommand",
+        "Illuminate\\Foundation\\Console\\ConsoleMakeCommand",
+        "Illuminate\\Routing\\Console\\ControllerMakeCommand",
+        "Illuminate\\Foundation\\Console\\DevCommand",
+        "Illuminate\\Foundation\\Console\\DevListCommand",
+        "Illuminate\\Foundation\\Console\\DocsCommand",
+        "Illuminate\\Foundation\\Console\\EnumMakeCommand",
+        "Illuminate\\Foundation\\Console\\EventGenerateCommand",
+        "Illuminate\\Foundation\\Console\\EventMakeCommand",
+        "Illuminate\\Foundation\\Console\\ExceptionMakeCommand",
+        "Illuminate\\Database\\Console\\Factories\\FactoryMakeCommand",
+        "Illuminate\\Foundation\\Console\\InterfaceMakeCommand",
+        "Illuminate\\Foundation\\Console\\JobMakeCommand",
+        "Illuminate\\Foundation\\Console\\JobMiddlewareMakeCommand",
+        "Illuminate\\Foundation\\Console\\LangPublishCommand",
+        "Illuminate\\Foundation\\Console\\ListenerMakeCommand",
+        "Illuminate\\Foundation\\Console\\MailMakeCommand",
+        "Illuminate\\Routing\\Console\\MiddlewareMakeCommand",
+        "Illuminate\\Foundation\\Console\\ModelMakeCommand",
+        "Illuminate\\Foundation\\Console\\NotificationMakeCommand",
+        "Illuminate\\Notifications\\Console\\NotificationTableCommand",
+        "Illuminate\\Foundation\\Console\\ObserverMakeCommand",
+        "Illuminate\\Foundation\\Console\\PolicyMakeCommand",
+        "Illuminate\\Foundation\\Console\\ProviderMakeCommand",
+        "Illuminate\\Queue\\Console\\FailedTableCommand",
+        "Illuminate\\Queue\\Console\\TableCommand",
+        "Illuminate\\Queue\\Console\\BatchesTableCommand",
+        "Illuminate\\Foundation\\Console\\RequestMakeCommand",
+        "Illuminate\\Foundation\\Console\\ResourceMakeCommand",
+        "Illuminate\\Foundation\\Console\\RuleMakeCommand",
+        "Illuminate\\Foundation\\Console\\ScopeMakeCommand",
+        "Illuminate\\Database\\Console\\Seeds\\SeederMakeCommand",
+        "Illuminate\\Session\\Console\\SessionTableCommand",
+        "Illuminate\\Foundation\\Console\\ServeCommand",
+        "Illuminate\\Foundation\\Console\\StubPublishCommand",
+        "Illuminate\\Foundation\\Console\\TestMakeCommand",
+        "Illuminate\\Foundation\\Console\\TraitMakeCommand",
+        "Illuminate\\Foundation\\Console\\VendorPublishCommand",
+        "Illuminate\\Foundation\\Console\\ViewMakeCommand"
+      ],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Database.MigrationServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Database\\MigrationServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/MigrationServiceProvider.php",
+        "sha256": "01ca039d7a4192ea660f5cd959ad63ea5d569dba907579a57255ac80e17e912a"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "nested",
+      "deferred": [
+        "migrator",
+        "migration.repository",
+        "migration.creator",
+        "Illuminate\\Database\\Migrations\\Migrator",
+        "Illuminate\\Database\\Console\\Migrations\\MigrateCommand",
+        "Illuminate\\Database\\Console\\Migrations\\FreshCommand",
+        "Illuminate\\Database\\Console\\Migrations\\InstallCommand",
+        "Illuminate\\Database\\Console\\Migrations\\RefreshCommand",
+        "Illuminate\\Database\\Console\\Migrations\\ResetCommand",
+        "Illuminate\\Database\\Console\\Migrations\\RollbackCommand",
+        "Illuminate\\Database\\Console\\Migrations\\StatusCommand",
+        "Illuminate\\Database\\Console\\Migrations\\MigrateMakeCommand"
+      ],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Foundation.Providers.ComposerServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Providers\\ComposerServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ComposerServiceProvider.php",
+        "sha256": "23a7da9fb929e2a2a6fd26591bfaf1fca0d37c4ffb0575cb13c136440fa81a12"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "nested",
+      "deferred": [
+        "composer"
+      ],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Foundation.Support.Providers.EventServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Support/Providers/EventServiceProvider.php",
+        "sha256": "a124b2358512c7093abc9ab1d17d1b19063ae19c46edb6bc41eb4a19f728ef7b"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "boot",
+      "deferred": [],
+      "when": []
+    },
+    {
+      "id": "framework.provider.Foundation.Support.Providers.RouteServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Support\\Providers\\RouteServiceProvider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Support/Providers/RouteServiceProvider.php",
+        "sha256": "7c3ad74596579080dc017635c700a956671d21a74fdd8e11220e14c275fdf401"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "boot",
+      "deferred": [],
+      "when": []
+    },
+    {
+      "id": "framework.package.laravel.framework",
+      "a1_ids": [],
+      "kind": "package",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "laravel/framework",
+      "source": {
+        "path": "vendor/laravel/framework/composer.json",
+        "sha256": "cb54d7f279de2faf436e9a5becc5831f022788ad04e2d4d9d3bb1bf422282221"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "name": "laravel/framework"
+    },
+    {
+      "id": "framework.package.nesbot.carbon",
+      "a1_ids": [],
+      "kind": "package",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "nesbot/carbon",
+      "source": {
+        "path": "vendor/nesbot/carbon/composer.json",
+        "sha256": "d5c799b71e792b1880757bdf59c5e3089c1cf825a469d2ccf46e34a25d1e7b5b"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "name": "nesbot/carbon"
+    },
+    {
+      "id": "framework.provider.Carbon.Laravel.ServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Carbon\\Laravel\\ServiceProvider",
+      "source": {
+        "path": "vendor/nesbot/carbon/src/Carbon/Laravel/ServiceProvider.php",
+        "sha256": "2ddc7d9c2d34326efb869e41cbc8975a4ff654960651a65e0e4837a17a0d8d3b"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured",
+      "deferred": [],
+      "when": []
+    },
+    {
+      "id": "framework.package.nunomaduro.termwind",
+      "a1_ids": [],
+      "kind": "package",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "nunomaduro/termwind",
+      "source": {
+        "path": "vendor/nunomaduro/termwind/composer.json",
+        "sha256": "92f8384843757a18e5406032b1f3c2405a3da88db3c74551b8ae3ab0f5d4b49f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "name": "nunomaduro/termwind"
+    },
+    {
+      "id": "framework.provider.Termwind.Laravel.TermwindServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Termwind\\Laravel\\TermwindServiceProvider",
+      "source": {
+        "path": "vendor/nunomaduro/termwind/src/Laravel/TermwindServiceProvider.php",
+        "sha256": "4b657dbf3c95aa72e7bf9e81a92e40f6759837a466c8b447de710ccb0fbd3361"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured",
+      "deferred": [],
+      "when": []
+    },
+    {
+      "id": "framework.config.app",
+      "a1_ids": [],
+      "kind": "config",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "app",
+      "source": {
+        "path": "config/app.php",
+        "sha256": "78dcd36b226fd7b24057cb95f567cb6e96561c2406653892d8aef6dcea8461e4"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "config/app.php"
+    },
+    {
+      "id": "framework.config.auth",
+      "a1_ids": [],
+      "kind": "config",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "auth",
+      "source": {
+        "path": "config/auth.php",
+        "sha256": "5d1ce5aa3a0fcae107d1c7647dc4d1d2569aa3f16e587cec8eef41b33fc822cb"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "config/auth.php"
+    },
+    {
+      "id": "framework.config.cache",
+      "a1_ids": [],
+      "kind": "config",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "cache",
+      "source": {
+        "path": "config/cache.php",
+        "sha256": "ee4ad2bba1edfcff52e9599f37371f2370d0b167cc226ce72d46cdf6edf2dc55"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "config/cache.php"
+    },
+    {
+      "id": "framework.config.database",
+      "a1_ids": [],
+      "kind": "config",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "database",
+      "source": {
+        "path": "config/database.php",
+        "sha256": "02cd62f589b43d33f9ceac740705dac1dec9740eb2bb9e6e202d4b66a15244cf"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "config/database.php"
+    },
+    {
+      "id": "framework.config.filesystems",
+      "a1_ids": [],
+      "kind": "config",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "filesystems",
+      "source": {
+        "path": "config/filesystems.php",
+        "sha256": "d92e7f5759d9a13c4c2567cf412fab75afa7f44980c1a3df227093709b96c7e7"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "config/filesystems.php"
+    },
+    {
+      "id": "framework.config.logging",
+      "a1_ids": [],
+      "kind": "config",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "logging",
+      "source": {
+        "path": "config/logging.php",
+        "sha256": "299ec1ba5b5a803c8e20f666ae7628e442e856cc2ff7ac9e2adb17b97e8ad63b"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "config/logging.php"
+    },
+    {
+      "id": "framework.config.mail",
+      "a1_ids": [],
+      "kind": "config",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "mail",
+      "source": {
+        "path": "config/mail.php",
+        "sha256": "c43ff49a31c5f32ce21eb7159f2a4b3cd2f4074eaed5838d265646dbfedd3474"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "config/mail.php"
+    },
+    {
+      "id": "framework.config.queue",
+      "a1_ids": [],
+      "kind": "config",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "queue",
+      "source": {
+        "path": "config/queue.php",
+        "sha256": "6101774da7c8b79af46d0028f2b8b31a484c3f7eda10b76e5b27b6093ad364a4"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "config/queue.php"
+    },
+    {
+      "id": "framework.config.services",
+      "a1_ids": [],
+      "kind": "config",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "services",
+      "source": {
+        "path": "config/services.php",
+        "sha256": "8258c4487eb1d73a97e569eb0e411e3f25368044812df4cba807860432be1d92"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "config/services.php"
+    },
+    {
+      "id": "framework.config.session",
+      "a1_ids": [],
+      "kind": "config",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "session",
+      "source": {
+        "path": "config/session.php",
+        "sha256": "64272cfbef6f47c65bf857f1c5b1e853700c0d0278de46b86663fd83ef4aeed8"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "config/session.php"
+    },
+    {
+      "id": "framework.route.health",
+      "a1_ids": [],
+      "kind": "route",
+      "processes": [
+        "http"
+      ],
+      "target": "runtime.health",
+      "source": {
+        "path": "routes/health.php",
+        "sha256": "5f8dba348fcb656a012c4bd3a478e94757e70046488979ecc66fc31d2256763c"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "action": "App\\Runtime\\HealthController@__invoke",
+      "uri": "up",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "path": "routes/health.php",
+      "provider": "Illuminate\\Foundation\\Support\\Providers\\RouteServiceProvider"
+    },
+    {
+      "id": "framework.middleware.auth",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "auth",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Configuration/Middleware.php",
+        "sha256": "c168fce389f0fe88ff85f89c10f6d50fed3d85da6f34efe03a68772ca8290b48"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Auth\\Middleware\\Authenticate"
+    },
+    {
+      "id": "framework.middleware.auth.basic",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "auth.basic",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Configuration/Middleware.php",
+        "sha256": "c168fce389f0fe88ff85f89c10f6d50fed3d85da6f34efe03a68772ca8290b48"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Auth\\Middleware\\AuthenticateWithBasicAuth"
+    },
+    {
+      "id": "framework.middleware.auth.session",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "auth.session",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Configuration/Middleware.php",
+        "sha256": "c168fce389f0fe88ff85f89c10f6d50fed3d85da6f34efe03a68772ca8290b48"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Session\\Middleware\\AuthenticateSession"
+    },
+    {
+      "id": "framework.middleware.cache.headers",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "cache.headers",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Configuration/Middleware.php",
+        "sha256": "c168fce389f0fe88ff85f89c10f6d50fed3d85da6f34efe03a68772ca8290b48"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Http\\Middleware\\SetCacheHeaders"
+    },
+    {
+      "id": "framework.middleware.can",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "can",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Configuration/Middleware.php",
+        "sha256": "c168fce389f0fe88ff85f89c10f6d50fed3d85da6f34efe03a68772ca8290b48"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Auth\\Middleware\\Authorize"
+    },
+    {
+      "id": "framework.middleware.guest",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "guest",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Configuration/Middleware.php",
+        "sha256": "c168fce389f0fe88ff85f89c10f6d50fed3d85da6f34efe03a68772ca8290b48"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Auth\\Middleware\\RedirectIfAuthenticated"
+    },
+    {
+      "id": "framework.middleware.password.confirm",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "password.confirm",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Configuration/Middleware.php",
+        "sha256": "c168fce389f0fe88ff85f89c10f6d50fed3d85da6f34efe03a68772ca8290b48"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Auth\\Middleware\\RequirePassword"
+    },
+    {
+      "id": "framework.middleware.precognitive",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "precognitive",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Configuration/Middleware.php",
+        "sha256": "c168fce389f0fe88ff85f89c10f6d50fed3d85da6f34efe03a68772ca8290b48"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Http\\Middleware\\HandlePrecognitiveRequests"
+    },
+    {
+      "id": "framework.middleware.signed",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "signed",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Configuration/Middleware.php",
+        "sha256": "c168fce389f0fe88ff85f89c10f6d50fed3d85da6f34efe03a68772ca8290b48"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Routing\\Middleware\\ValidateSignature"
+    },
+    {
+      "id": "framework.middleware.verified",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "verified",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Configuration/Middleware.php",
+        "sha256": "c168fce389f0fe88ff85f89c10f6d50fed3d85da6f34efe03a68772ca8290b48"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Auth\\Middleware\\EnsureEmailIsVerified"
+    },
+    {
+      "id": "framework.middleware.throttle",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "throttle",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Configuration/Middleware.php",
+        "sha256": "c168fce389f0fe88ff85f89c10f6d50fed3d85da6f34efe03a68772ca8290b48"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Routing\\Middleware\\ThrottleRequests"
+    },
+    {
+      "id": "framework.command.about",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "about",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/AboutCommand.php",
+        "sha256": "31f27d0bb6debdbe6e0d6c98bfff48223746a6855b8bd54c4306f650635dbd8b"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\AboutCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.cache:clear",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "cache:clear",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Cache/Console/ClearCommand.php",
+        "sha256": "46e859caa9320989608c4e4ae28e46ca9efe6eeede5579f0c64a5e68c7000ca0"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Cache\\Console\\ClearCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.cache:forget",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "cache:forget",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Cache/Console/ForgetCommand.php",
+        "sha256": "ded1d24ec02f70f40e4a550c8f735ab959c318c9ebb632213ffa40afeef41c74"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Cache\\Console\\ForgetCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.clear-compiled",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "clear-compiled",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/ClearCompiledCommand.php",
+        "sha256": "aee93d353c7e99ec1dd07963e902ad909cdd32c6def23cfeafbe8ed44f0ad005"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\ClearCompiledCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.auth:clear-resets",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "auth:clear-resets",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Auth/Console/ClearResetsCommand.php",
+        "sha256": "bbfac1da8d0c819c7aa512b3401d8e587c4431b4872ff25549cd6aeed81d8524"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Auth\\Console\\ClearResetsCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.config:cache",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "config:cache",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/ConfigCacheCommand.php",
+        "sha256": "953fa51029fa9d23adb0811201ffc2888a5ec14f90aee7f4de9194b2e5dac75b"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\ConfigCacheCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.config:clear",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "config:clear",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/ConfigClearCommand.php",
+        "sha256": "f0a6b07ebd2e48791ebbdb6a487095a735940ec63bc533046aac44afcecc8c81"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\ConfigClearCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.config:show",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "config:show",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/ConfigShowCommand.php",
+        "sha256": "212c128df4b1f2f0d885bbbf7a65789786287dc46064cb05c26823c23a37cdb4"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\ConfigShowCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.db",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "db",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/Console/DbCommand.php",
+        "sha256": "7f478cd3f96db044931c77cff0b01d3c23491c5882089bda35f1b9d2d7911aa7"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Database\\Console\\DbCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.db:monitor",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "db:monitor",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/Console/MonitorCommand.php",
+        "sha256": "659bff59e41abc475243c512e5d4c8098446a777718e5b248438dffa381b74ea"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Database\\Console\\MonitorCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.model:prune",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "model:prune",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/Console/PruneCommand.php",
+        "sha256": "4eda5837dc37e78b959fec605e283b3dfb3f54cb3c05c52899d56a958af8924c"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Database\\Console\\PruneCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.db:show",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "db:show",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/Console/ShowCommand.php",
+        "sha256": "800b1d9460fa783b8263d1ce46fb00428c97d8d9a08027a65b1b7a2a3c0a27d0"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Database\\Console\\ShowCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.db:table",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "db:table",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/Console/TableCommand.php",
+        "sha256": "8acefb72923139db0e0fac34e9fe9a169d4799f419df36de38c1e53727fee87b"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Database\\Console\\TableCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.db:wipe",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "db:wipe",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/Console/WipeCommand.php",
+        "sha256": "9fb510cbbb5dad4a1f965c9dd6e781faa2a7862edc3bee537b7ff47aee046d6e"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Database\\Console\\WipeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.down",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "down",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/DownCommand.php",
+        "sha256": "5108b25ac024c472c41b23e5686e786376a59f2ea3c9658c73fd15b965297c8a"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\DownCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.env",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "env",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/EnvironmentCommand.php",
+        "sha256": "bcedda18b4ba0ff3474684eb7245449233187f6fb62fcc6e722887ff0e35e02f"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\EnvironmentCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.env:decrypt",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "env:decrypt",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/EnvironmentDecryptCommand.php",
+        "sha256": "43e0d0602b1f4fb99b5ae58c7225d769e3177f4d293461abd8e287056eda380a"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\EnvironmentDecryptCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.env:encrypt",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "env:encrypt",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/EnvironmentEncryptCommand.php",
+        "sha256": "58b16233e28ad4a0c7ff941a348e3d17ba1ba558c61fff060d1f74e0c44f68c7"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\EnvironmentEncryptCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.event:cache",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "event:cache",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/EventCacheCommand.php",
+        "sha256": "05e745c6d5ce7badf5fe6a7a1118d3bdd5a5b6c6f918ee22fe15e3f1ac7df7e6"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\EventCacheCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.event:clear",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "event:clear",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/EventClearCommand.php",
+        "sha256": "f8d40b9de5fe879dfcf7b9bde7d61001f33152e498245406e475aa8a7b861a31"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\EventClearCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.event:list",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "event:list",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/EventListCommand.php",
+        "sha256": "0227dbb9ee526056f3ff3a0463c89d0445bcfb5bc25b71510bfd718d3b833328"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\EventListCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.invoke-serialized-closure",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "invoke-serialized-closure",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Concurrency/Console/InvokeSerializedClosureCommand.php",
+        "sha256": "6553ba4d4a62e4b9acf79850ac7893e82c17097a939286b27fc914b830164a12"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Concurrency\\Console\\InvokeSerializedClosureCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.key:generate",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "key:generate",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/KeyGenerateCommand.php",
+        "sha256": "b3d80277c6f5b08ddc2d1e272008ea875f7fe202b4d882cfc72e7b610acf853f"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\KeyGenerateCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.optimize",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "optimize",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/OptimizeCommand.php",
+        "sha256": "b55daf99dbf3fd698937186d51dabea36196257a3dd6f8ba2d855a55c287e11f"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\OptimizeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.optimize:clear",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "optimize:clear",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/OptimizeClearCommand.php",
+        "sha256": "0b3dd0c003c8a45581aa324fb3d987dd9b7fa08efec20e9cc543f4ab351051a7"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\OptimizeClearCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.package:discover",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "package:discover",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/PackageDiscoverCommand.php",
+        "sha256": "03ff42ce7ad664de9de1c6f3bf353f51b9e09f228f28156bfc06b49588c22390"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\PackageDiscoverCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.cache:prune-stale-tags",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "cache:prune-stale-tags",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Cache/Console/PruneStaleTagsCommand.php",
+        "sha256": "30c2e0b5b9351d9a59362a2cf87f796d0535fd35528c35134f4b97b5da72e307"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Cache\\Console\\PruneStaleTagsCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.queue:clear",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "queue:clear",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Queue/Console/ClearCommand.php",
+        "sha256": "57c45c5a0018b33628dec0ac4190fadf059b9cc970d1a07c20e9a03710780783"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Queue\\Console\\ClearCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.queue:failed",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "queue:failed",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Queue/Console/ListFailedCommand.php",
+        "sha256": "e4447191b904171db822994dc8fcf8e5703adee3f703d93cc6a683e7b5789ced"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Queue\\Console\\ListFailedCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.queue:flush",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "queue:flush",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Queue/Console/FlushFailedCommand.php",
+        "sha256": "7fc0a4ed2354f42916e5722bc43e23ae84288dac72213c5977c3415ceb988856"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Queue\\Console\\FlushFailedCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.queue:forget",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "queue:forget",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Queue/Console/ForgetFailedCommand.php",
+        "sha256": "e78bbd16fa1a7217a5f9a8bccd6888ab455a9edda762197a2d79a24e1c4f1198"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Queue\\Console\\ForgetFailedCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.queue:listen",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "queue:listen",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Queue/Console/ListenCommand.php",
+        "sha256": "2ba8f2bdb1032832e538e03d0ab462684f132648398479d9a2dc194d247ae9b7"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Queue\\Console\\ListenCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.queue:monitor",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "queue:monitor",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Queue/Console/MonitorCommand.php",
+        "sha256": "f36cf3898f233aa7d02fd4a1385a031736721b003399fe25192f06200285a62c"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Queue\\Console\\MonitorCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.queue:pause",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "queue:pause",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Queue/Console/PauseCommand.php",
+        "sha256": "789de9eed1b56a508839672094c821ca14b7f6203067c871bec261ffcb0076f6"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Queue\\Console\\PauseCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.queue:prune-batches",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "queue:prune-batches",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Queue/Console/PruneBatchesCommand.php",
+        "sha256": "81dd1796b8db30fffa1a5a67bea738a030c3cb5479c3542c95588889e6732f97"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Queue\\Console\\PruneBatchesCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.queue:prune-failed",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "queue:prune-failed",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Queue/Console/PruneFailedJobsCommand.php",
+        "sha256": "d971be8ce0b95ba8ca79b7918f75aaf39093b444f3f2a1058e4cfec7d3d90b09"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Queue\\Console\\PruneFailedJobsCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.queue:restart",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "queue:restart",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Queue/Console/RestartCommand.php",
+        "sha256": "2ddabf2c056e546b1440a7225df8f184fa2b7244d352a2e65f04be6bff2135b6"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Queue\\Console\\RestartCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.queue:resume",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "queue:resume",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Queue/Console/ResumeCommand.php",
+        "sha256": "5455e298e44f352a4f3834dadc659c26b372b27dbb8aee0976aa4a2d6974eedd"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Queue\\Console\\ResumeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.queue:retry",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "queue:retry",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Queue/Console/RetryCommand.php",
+        "sha256": "af9b5b934fcfdebf4d30fc10d70374daf817f8db3af2403eedf466a1f90610dc"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Queue\\Console\\RetryCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.queue:retry-batch",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "queue:retry-batch",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Queue/Console/RetryBatchCommand.php",
+        "sha256": "9be3f8a2aad43ad2042486a631cd31e727affaefe39f3e97dc0878a78bd628f3"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Queue\\Console\\RetryBatchCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.queue:work",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "queue:work",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Queue/Console/WorkCommand.php",
+        "sha256": "3f823d382500c6d2a00926f9f120c2f31c7f9b87bc427f8b239eee85e586537c"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Queue\\Console\\WorkCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.reload",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "reload",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/ReloadCommand.php",
+        "sha256": "474dd4e85187d49a7526f3e3b765c2c9a20ca26d9ba5a1e8bc7ef6ad9f9761d5"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\ReloadCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.route:cache",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "route:cache",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/RouteCacheCommand.php",
+        "sha256": "f903c6f8d3be9490125386f9095081ad30dafc10bceef5eabe777638f70df7c7"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\RouteCacheCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.route:clear",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "route:clear",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/RouteClearCommand.php",
+        "sha256": "87125bb0fe08bfe024f6f68da00a84563f0dd42f05c2bd4b57530e218be5182b"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\RouteClearCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.route:list",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "route:list",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/RouteListCommand.php",
+        "sha256": "c15c96d806f6406643e35e5442780692934f1d4ffd6e3aeb7ff45f7df5b4156c"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\RouteListCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.schema:dump",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "schema:dump",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/Console/DumpCommand.php",
+        "sha256": "72c7a8b386e910487cb062f01d3e0e5b8c12fd8fb32dc4643b4d0d8e141ece03"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Database\\Console\\DumpCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.db:seed",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "db:seed",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/Console/Seeds/SeedCommand.php",
+        "sha256": "4110db6c313191ec903c7689ffa943da4f171c551fc36b28cbb7c9395683e19d"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Database\\Console\\Seeds\\SeedCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.schedule:finish",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "schedule:finish",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Console/Scheduling/ScheduleFinishCommand.php",
+        "sha256": "416bf22af93e1c6b7ac36c273c0b4ec170715837348033e0626d0b6e08f7ec0e"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Console\\Scheduling\\ScheduleFinishCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.schedule:list",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "schedule:list",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Console/Scheduling/ScheduleListCommand.php",
+        "sha256": "7af1c43bc6581b4f39202da3347d5af86bfc04bfd9604b869c1afd4a56964dec"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Console\\Scheduling\\ScheduleListCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.schedule:run",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "schedule:run",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Console/Scheduling/ScheduleRunCommand.php",
+        "sha256": "ccd6852227a343751a846b8ea81b0d2e3874c63a7b9dd6567c547cf393689128"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Console\\Scheduling\\ScheduleRunCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.schedule:clear-cache",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "schedule:clear-cache",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Console/Scheduling/ScheduleClearCacheCommand.php",
+        "sha256": "b94fde8ffa43314dea8c90829fab3e22aa377d279adacb52fcf98a158dac526b"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Console\\Scheduling\\ScheduleClearCacheCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.schedule:test",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "schedule:test",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Console/Scheduling/ScheduleTestCommand.php",
+        "sha256": "617ad039530759802f2c37ea3d4c0690857c9d0d173cbf76ede3aa15e7fe8c70"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Console\\Scheduling\\ScheduleTestCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.schedule:work",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "schedule:work",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Console/Scheduling/ScheduleWorkCommand.php",
+        "sha256": "df84a73e2d4dbcdc2ac152575402f7738eb6652b6d65845799b17399da138fad"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Console\\Scheduling\\ScheduleWorkCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.schedule:interrupt",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "schedule:interrupt",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Console/Scheduling/ScheduleInterruptCommand.php",
+        "sha256": "5c70670b155fc52360cdc9c9cac1d926e5a21a8b10c8ab251c20f8135140c417"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Console\\Scheduling\\ScheduleInterruptCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.schedule:pause",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "schedule:pause",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Console/Scheduling/SchedulePauseCommand.php",
+        "sha256": "93730dce7b12db3c3ef69f258120bac04091247fbf133eb210d2c7b878ba0e98"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Console\\Scheduling\\SchedulePauseCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.schedule:resume",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "schedule:resume",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Console/Scheduling/ScheduleResumeCommand.php",
+        "sha256": "d281c61a731f2ac7e992d86349dee339018c18bb44901c92a58f283dcafa88da"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Console\\Scheduling\\ScheduleResumeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.model:show",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "model:show",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/Console/ShowModelCommand.php",
+        "sha256": "47bb60c38f96921ec332c84fff84eb5f53602f873a7f7e864330f511ea6faa50"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Database\\Console\\ShowModelCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.storage:link",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "storage:link",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/StorageLinkCommand.php",
+        "sha256": "e396615d7c6491c0abf057240d5f0c9258d69a3a6b8b8878da259c147dcc7b1f"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\StorageLinkCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.storage:unlink",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "storage:unlink",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/StorageUnlinkCommand.php",
+        "sha256": "db76f211092f0ede12849edd8263a3dc98a0fbf9fa53f0949dfc2717e547bc79"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\StorageUnlinkCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.up",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "up",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/UpCommand.php",
+        "sha256": "21696410fd928646040d0b3360a72dd9fb8575e49d106d19b7657e28f96ca500"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\UpCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.view:cache",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "view:cache",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/ViewCacheCommand.php",
+        "sha256": "3be2e1dddfda97bc81a54ad589573acb8a85504a301119706e3e91d1ea7d853c"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\ViewCacheCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.view:clear",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "view:clear",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/ViewClearCommand.php",
+        "sha256": "5aed996550353ef6d40136a1f3f680a0359871a95e49bc02c06d722ec7366b7f"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\ViewClearCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.install:api",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "install:api",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/ApiInstallCommand.php",
+        "sha256": "f1efb34b2be6c9e75226d0fda24d874becd607cb3dc8f86e3fc5b43349a9727f"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\ApiInstallCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.install:broadcasting",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "install:broadcasting",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/BroadcastingInstallCommand.php",
+        "sha256": "093c77339f97e27427f312b9c059f562ba123abf4fb706c62e3eea5cc8667956"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\BroadcastingInstallCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:cache-table",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:cache-table",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Cache/Console/CacheTableCommand.php",
+        "sha256": "4af44bff8aaa5d09a204eaef1840dedac593b576e876fecd74bd2f3c343dddbc"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Cache\\Console\\CacheTableCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:cast",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:cast",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/CastMakeCommand.php",
+        "sha256": "a2905b1f7bb68585b9c9dc50a362ebcb676d32201b2dd18c347f661f27965bb2"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\CastMakeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.channel:list",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "channel:list",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/ChannelListCommand.php",
+        "sha256": "827d2aeda3bed9bb3a9573d5a735f5e816a641fd67c9cf984b4158cf6718fabb"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\ChannelListCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:channel",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:channel",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/ChannelMakeCommand.php",
+        "sha256": "21995b689f4515e933f2359ae5787db25e3464f2752dbd451a1cf865a67699dc"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\ChannelMakeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:class",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:class",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/ClassMakeCommand.php",
+        "sha256": "a14576c1fc2a68e4602a9623f7b8639113a2b061c841c8cff3c6d98c57f36e60"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\ClassMakeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:component",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:component",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/ComponentMakeCommand.php",
+        "sha256": "23e41453d9ba70e19e5cdf631c2595eb5eb8ba7ef111fc6dce8f11ce9bee56d7"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\ComponentMakeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:config",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:config",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/ConfigMakeCommand.php",
+        "sha256": "3b156a89c2880d5b8c1d07f509987829e0d6bd4e2811c425678911b9f08c99ca"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\ConfigMakeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.config:publish",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "config:publish",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/ConfigPublishCommand.php",
+        "sha256": "5683f021d9694129a11d8731ff984e96a47424c3357ce025e90564b6e3e94c2c"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\ConfigPublishCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:command",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:command",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/ConsoleMakeCommand.php",
+        "sha256": "27c7ba9e097ef694e0e04687d2c8aac173d613b5e5f25b4022b25071abccabfe"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\ConsoleMakeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:controller",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:controller",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Routing/Console/ControllerMakeCommand.php",
+        "sha256": "b641016c647a274fd8113bb4a6f33eee3d9169ab7f4c06b523f375fd68657683"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Routing\\Console\\ControllerMakeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.dev",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "dev",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/DevCommand.php",
+        "sha256": "2d16aea0aba914933c3df595e56bc4b38b4164e1b184dd62c5ac31e176c966c9"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\DevCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.dev:list",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "dev:list",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/DevListCommand.php",
+        "sha256": "491a68b4879ff1148095ba03b13865008e03b535fb9e85021203d5ef3167b3c7"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\DevListCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.docs",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "docs",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/DocsCommand.php",
+        "sha256": "d9f78f9bfefa8ce48793cd16c3e48699c3eb0c1b2366ece007bbee19a6a9a19a"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\DocsCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:enum",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:enum",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/EnumMakeCommand.php",
+        "sha256": "3e5d3cb5b81655b9ff30a23c5e6f82d5432c7c38538899e5a1a204eb26fa7696"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\EnumMakeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.event:generate",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "event:generate",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/EventGenerateCommand.php",
+        "sha256": "aa12f13ac071aa308b7b6c44fd66c02884dbbe4c2a23f4f5e86f3e1e194b22e0"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\EventGenerateCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:event",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:event",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/EventMakeCommand.php",
+        "sha256": "1a964ad88e7ecfb020ed83a9308cb40ab8879f03994e2cc792775ac7cf1d0b09"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\EventMakeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:exception",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:exception",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/ExceptionMakeCommand.php",
+        "sha256": "eb9c731b8ac0f90d20e4f1687e559ce2c70fb77df00c5fef46464a1457d7d7f8"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\ExceptionMakeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:factory",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:factory",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/Console/Factories/FactoryMakeCommand.php",
+        "sha256": "2f0c68ea6933ac6bc0edcd7d76725e69252314f535eb2062ff7de4859211cbd9"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Database\\Console\\Factories\\FactoryMakeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:interface",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:interface",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/InterfaceMakeCommand.php",
+        "sha256": "bd987ea753a033602e80d5cc63e961c4887ad853fa6a53d2c0ab7f972d78131c"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\InterfaceMakeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:job",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:job",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/JobMakeCommand.php",
+        "sha256": "cd71b48e3efb62acf35fb8300a5fd31d461eaee7b8662ba05361a484377e6c14"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\JobMakeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:job-middleware",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:job-middleware",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/JobMiddlewareMakeCommand.php",
+        "sha256": "24efa642ebc63dcec4a6dfa63638572c8b6a593696b2394c16603b8d33152f6a"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\JobMiddlewareMakeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.lang:publish",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "lang:publish",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/LangPublishCommand.php",
+        "sha256": "0d009e8c5530716a294fc1b919d6d5be81ecfec07af2c361dbf91bce71800806"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\LangPublishCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:listener",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:listener",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/ListenerMakeCommand.php",
+        "sha256": "58bb9409bba340b09cbe15032714105569690600db14d844efc84dfe92e487ef"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\ListenerMakeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:mail",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:mail",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/MailMakeCommand.php",
+        "sha256": "ebfa6aa8227269dedeff749c1f17b196bb91bcb077e37dc728cb7038ec1253f8"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\MailMakeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:middleware",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:middleware",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Routing/Console/MiddlewareMakeCommand.php",
+        "sha256": "6dd78be80cefe9770906796f7e58d3fce2fcd5e597d4b87a79b357e24a7dfb8b"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Routing\\Console\\MiddlewareMakeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:model",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:model",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/ModelMakeCommand.php",
+        "sha256": "4a1e76710265fcec3a239f98ad55467f45a98bd604a91b7132d3245b9b8539a0"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\ModelMakeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:notification",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:notification",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/NotificationMakeCommand.php",
+        "sha256": "7bc670c93c06c675bf30852157b54f516ce0104cee24ecbfbf23d8f697390aee"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\NotificationMakeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:notifications-table",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:notifications-table",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Notifications/Console/NotificationTableCommand.php",
+        "sha256": "9aad1dccae6b730bf0c0f4f321a49c7fcc88feb94fdc47e7588f8c230eb7fb13"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Notifications\\Console\\NotificationTableCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:observer",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:observer",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/ObserverMakeCommand.php",
+        "sha256": "6dedbf189226447af6755ffa0185c180bd2282a328b4c621d646c4edb80c535f"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\ObserverMakeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:policy",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:policy",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/PolicyMakeCommand.php",
+        "sha256": "4d7e190b7b1ab7a2fe77d4786fb5ff85b8a8f95975d5c2ccd3b3c21700d0dacb"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\PolicyMakeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:provider",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:provider",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/ProviderMakeCommand.php",
+        "sha256": "e18b988a03edd35d0334c1d17f15bf8bdcfa5a63248623bf9e53c5547cc20b86"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\ProviderMakeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:queue-failed-table",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:queue-failed-table",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Queue/Console/FailedTableCommand.php",
+        "sha256": "e8abebeb698ca5939addae867a15ae0bb5bc09834d0aa047292500f89b1e8df0"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Queue\\Console\\FailedTableCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:queue-table",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:queue-table",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Queue/Console/TableCommand.php",
+        "sha256": "10bb64b41a69c0f2dac1055eece424a3d022d4ddf0f0639c5e44bfa795688fe5"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Queue\\Console\\TableCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:queue-batches-table",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:queue-batches-table",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Queue/Console/BatchesTableCommand.php",
+        "sha256": "95c0d1b845aa73e6e68ac8cea424bb8ae588eb45b378b35e683e29a85042b2a3"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Queue\\Console\\BatchesTableCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:request",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:request",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/RequestMakeCommand.php",
+        "sha256": "4ae12221d2bd121b31512ffe18a4cc706ebf63755754dfe0d1fe7245ea332565"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\RequestMakeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:resource",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:resource",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/ResourceMakeCommand.php",
+        "sha256": "1094c8c199982f7f4684f8bab3242561d5beb0dd34ff810fed5c70b70b2d3464"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\ResourceMakeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:rule",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:rule",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/RuleMakeCommand.php",
+        "sha256": "c93387657c340c4aeace09d3bcf49f5d44dac939f54a8ef939686696fe759d03"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\RuleMakeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:scope",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:scope",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/ScopeMakeCommand.php",
+        "sha256": "0ad3144949d3463c6110dfd236bf3e80be0c17eef57dde9a28f94a516d4cfdfd"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\ScopeMakeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:seeder",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:seeder",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/Console/Seeds/SeederMakeCommand.php",
+        "sha256": "742ace635a1540a9a8a9a0592065d5afc04bc3a4713fc2a1fe6965d0ea860860"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Database\\Console\\Seeds\\SeederMakeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:session-table",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:session-table",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Session/Console/SessionTableCommand.php",
+        "sha256": "0b7b24f5abecd0663d92bdf72c02d86e0ba08cd20ac53d80278b0ea197922afb"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Session\\Console\\SessionTableCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.serve",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "serve",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/ServeCommand.php",
+        "sha256": "681db5e7b815cd092e63c5a3599e19a839e9087ae2bde0ab0ad1824709ecb316"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\ServeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.stub:publish",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "stub:publish",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/StubPublishCommand.php",
+        "sha256": "39f8ed39deba0ece9924e15c0f9d803e8ec1d9fe61805ceedbab34a9172a807d"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\StubPublishCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:test",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:test",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/TestMakeCommand.php",
+        "sha256": "1d6c107535140e57bd777343fb37be86043743e54eab4e6ecbbe134706d78b8e"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\TestMakeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:trait",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:trait",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/TraitMakeCommand.php",
+        "sha256": "c1b5a587e300382f13dfe3780599df833db4ffe77345a91ff3bab3dd893c0ec2"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\TraitMakeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.vendor:publish",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "vendor:publish",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/VendorPublishCommand.php",
+        "sha256": "a57436e06bc82cabfbd850d2e92ced7ee14c6289dbce1387b1290397cd46c610"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\VendorPublishCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:view",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:view",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Console/ViewMakeCommand.php",
+        "sha256": "1dada510b1b7684abb4c951ec1baabe72a7d77715d3a987c6ae018b2c226dd4d"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Foundation\\Console\\ViewMakeCommand",
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.migrate",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "migrate",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/Console/Migrations/MigrateCommand.php",
+        "sha256": "f87a66db316108964145380ee00b5943632f3c6631c099326d131c62487f0e04"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Database\\Console\\Migrations\\MigrateCommand",
+      "provider": "Illuminate\\Database\\MigrationServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.migrate:fresh",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "migrate:fresh",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/Console/Migrations/FreshCommand.php",
+        "sha256": "447d02046585a8a8482697d733b3bee1dc8602fb1d7fa4b376bb7d4d9803945d"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Database\\Console\\Migrations\\FreshCommand",
+      "provider": "Illuminate\\Database\\MigrationServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.migrate:install",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "migrate:install",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/Console/Migrations/InstallCommand.php",
+        "sha256": "d2e6035f43024a12fa26817f9d6112507263efc00615cf5c1bbe5f7c07768f26"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Database\\Console\\Migrations\\InstallCommand",
+      "provider": "Illuminate\\Database\\MigrationServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.migrate:refresh",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "migrate:refresh",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/Console/Migrations/RefreshCommand.php",
+        "sha256": "7fff45e5e8c8c94bde674d38a19bed37204ddf26a8bac0c1dbbe2a5db8b308d1"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Database\\Console\\Migrations\\RefreshCommand",
+      "provider": "Illuminate\\Database\\MigrationServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.migrate:reset",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "migrate:reset",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/Console/Migrations/ResetCommand.php",
+        "sha256": "eb77b775e7840ad8efd21eb9522af805aeed2dabdfd1c22c9efc5be717640d8a"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Database\\Console\\Migrations\\ResetCommand",
+      "provider": "Illuminate\\Database\\MigrationServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.migrate:rollback",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "migrate:rollback",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/Console/Migrations/RollbackCommand.php",
+        "sha256": "a6d87a0d69da08b900dfee1c9f4581160ad3eb20e60913d521744e89afefd2bf"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Database\\Console\\Migrations\\RollbackCommand",
+      "provider": "Illuminate\\Database\\MigrationServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.migrate:status",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "migrate:status",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/Console/Migrations/StatusCommand.php",
+        "sha256": "ab9ad033abb17734551636b3ad2c910667027e5a323c3fb6969d561bb39b4a4f"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Database\\Console\\Migrations\\StatusCommand",
+      "provider": "Illuminate\\Database\\MigrationServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.make:migration",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "make:migration",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/Console/Migrations/MigrateMakeCommand.php",
+        "sha256": "a36f971ce4ef15950bfcdcf595c21f101cee29cdc0eafcf6212be7ce0ed52fa6"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "class": "Illuminate\\Database\\Console\\Migrations\\MigrateMakeCommand",
+      "provider": "Illuminate\\Database\\MigrationServiceProvider",
+      "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    }
+  ],
+  "capabilities": {
+    "school.queue.delivery": {
+      "available": false,
+      "owner": "school",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "school.view.render": {
+      "available": false,
+      "owner": "school",
+      "reason": "compiled_view_seal_pending"
+    },
+    "government.queue.delivery": {
+      "available": false,
+      "owner": "government",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "government.view.render": {
+      "available": false,
+      "owner": "government",
+      "reason": "compiled_view_seal_pending"
+    },
+    "academy.queue.delivery": {
+      "available": false,
+      "owner": "academy",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "academy.view.render": {
+      "available": false,
+      "owner": "academy",
+      "reason": "compiled_view_seal_pending"
+    },
+    "learning.queue.delivery": {
+      "available": false,
+      "owner": "learning",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "learning.view.render": {
+      "available": false,
+      "owner": "learning",
+      "reason": "compiled_view_seal_pending"
+    },
+    "content.queue.delivery": {
+      "available": false,
+      "owner": "content",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "content.view.render": {
+      "available": false,
+      "owner": "content",
+      "reason": "compiled_view_seal_pending"
+    },
+    "community.queue.delivery": {
+      "available": false,
+      "owner": "community",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "community.view.render": {
+      "available": false,
+      "owner": "community",
+      "reason": "compiled_view_seal_pending"
+    },
+    "moderation.queue.delivery": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "moderation.view.render": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "compiled_view_seal_pending"
+    },
+    "commerce.queue.delivery": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "commerce.view.render": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "compiled_view_seal_pending"
+    },
+    "ai.queue.delivery": {
+      "available": false,
+      "owner": "ai",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "ai.view.render": {
+      "available": false,
+      "owner": "ai",
+      "reason": "compiled_view_seal_pending"
+    },
+    "identity.queue.delivery": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "identity.view.render": {
+      "available": false,
+      "owner": "identity",
+      "reason": "compiled_view_seal_pending"
+    },
+    "files.queue.delivery": {
+      "available": false,
+      "owner": "files",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "files.view.render": {
+      "available": false,
+      "owner": "files",
+      "reason": "compiled_view_seal_pending"
+    },
+    "notifications.queue.delivery": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "notifications.view.render": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "compiled_view_seal_pending"
+    },
+    "public.queue.delivery": {
+      "available": false,
+      "owner": "public",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "public.view.render": {
+      "available": false,
+      "owner": "public",
+      "reason": "compiled_view_seal_pending"
+    },
+    "platform.queue.delivery": {
+      "available": false,
+      "owner": "platform",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "platform.view.render": {
+      "available": false,
+      "owner": "platform",
+      "reason": "compiled_view_seal_pending"
+    },
+    "admin.queue.delivery": {
+      "available": false,
+      "owner": "admin",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "admin.view.render": {
+      "available": false,
+      "owner": "admin",
+      "reason": "compiled_view_seal_pending"
+    }
+  }
+}

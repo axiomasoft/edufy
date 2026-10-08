@@ -2,6 +2,7 @@ export TEST_RUN_ID
 export TEST_QUEUE_MODE
 export TEST_CACHE_MODE
 export EDUFY_IMAGE
+export EDUFY_ARTIFACT
 export APP_REVISION
 export MODULE
 export INCLUDE_CONSUMERS
@@ -37,7 +38,7 @@ help:
 	@echo "  make clear-cache                              — artisan optimize:clear"
 	@echo "  make perms                                    — ACL на storage/ и bootstrap/cache/ для uid 33"
 	@echo "  make workers-up | workers-down                — queue+scheduler (профиль workers, после миграций)"
-	@echo "  make image                                    — собрать application из APP_REVISION=<commit>"
+	@echo "  make image EDUFY_ARTIFACT=<tree> EDUFY_IMAGE=<tag> — собрать проверенный owner artifact"
 	@echo "PROD (compose.prod.yaml):"
 	@echo "  make prod-up | prod-down | prod-restart"
 	@echo "  make prod-artisan ARGS=\"...\" | prod-db-migrate | prod-deploy-code | prod-doctor"
@@ -150,10 +151,10 @@ scheduler-restart:
 	$(DOCKER_COMPOSE_DEV) --profile workers restart scheduler
 
 image:
-	python3 docker/build-application.py --revision "$(APP_REVISION)" $(if $(EDUFY_IMAGE),--tag "$(EDUFY_IMAGE)")
+	python3 docker/build-application.py --artifact "$(EDUFY_ARTIFACT)" --tag "$(EDUFY_IMAGE)"
 
 image-contract:
-	bash docker/tests/application-image-contract.sh
+	bash docker/tests/application-image-contract.sh $(if $(EDUFY_ARTIFACT),--artifact "$(EDUFY_ARTIFACT)")
 
 # --- PROD (compose.prod.yaml) ---
 prod-up:

@@ -5,10 +5,13 @@ use Illuminate\Http\Request;
 
 define('LARAVEL_START', microtime(true));
 
-// Determine if the application is in maintenance mode...
-if (file_exists($maintenance = __DIR__.'/../storage/framework/maintenance.php')) {
-    require $maintenance;
+require_once __DIR__.'/../bootstrap/runtime.php';
+$runtime = edufy_runtime_preflight(dirname(__DIR__));
+if ($runtime['process'] !== 'http') {
+    throw new RuntimeException('The HTTP entrypoint requires APP_PROCESS=http.');
 }
+// Maintenance is handled by Laravel's owner-local JSON/file middleware.
+// An executable pre-rendered maintenance.php cannot precede runtime validation.
 
 // Register the Composer autoloader...
 require __DIR__.'/../vendor/autoload.php';

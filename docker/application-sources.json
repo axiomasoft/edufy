@@ -1,28 +1,11 @@
 {
-  "packages": [
-    {
-      "name": "axioma-studio/azguard-context",
-      "repository": "azguard",
-      "revision": "253cbf4cce0226545cd96ca8c6bcbefe329b1403",
-      "path": "packages/context",
-      "archive_sha256": "2f3eb3a20f4d2e64c183b3c1b813507ddf81a959e1b8ed9a2797dee38d8a05ec",
-      "lock_reference": "541444cc9d130f0851247d76a55c8eb08c00f25e"
-    },
-    {
-      "name": "axioma-studio/azguard-core",
-      "repository": "azguard",
-      "revision": "253cbf4cce0226545cd96ca8c6bcbefe329b1403",
-      "path": "packages/core",
-      "archive_sha256": "20e602774c5f2ed58649a6a720056f74ec4709bf621e337cbf7cf68e867320b2",
-      "lock_reference": "bc51b4ddf136847b9f585e6bbc368e6abcc273ce"
-    },
-    {
-      "name": "axioma-studio/chatom",
-      "repository": "chatom",
-      "revision": "dc3fc722512e91771f2f7c81699e4089eb16f29a",
-      "path": "packages/core",
-      "archive_sha256": "df313fc588496451f048014fee93e0a54ec1d86c4a755c8f832725e3f006bc8c",
-      "lock_reference": "73fac310af7721f39cf51b65bde91671375075b8"
-    }
-  ]
+  "schema_version": 2,
+  "artifact_manifest": "architecture/manifests/artifacts.json",
+  "runtime_receipt": "artifact.json",
+  "source_policy": "immutable_git_commit_positive_file_inventory",
+  "package_policy": "explicit_in_project_content_addressed_receipt",
+  "package_input_argument": "--package-inputs",
+  "external_package_paths": false,
+  "final_stage": "source_free_runtime_plus_closed_owner_artifact",
+  "final_image_layer_verification": "D3_pending"
 }

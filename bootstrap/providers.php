@@ -1,49 +1,18 @@
 <?php
 
-use AiCore\AiCoreServiceProvider;
-use Analytics\AnalyticsServiceProvider;
-use App\Providers\AppServiceProvider;
-use Billing\BillingServiceProvider;
-use Clubs\ClubsServiceProvider;
-use ContentStudio\ContentStudioServiceProvider;
-use Contingent\ContingentServiceProvider;
-use Files\FilesServiceProvider;
-use Government\GovernmentServiceProvider;
-use Identity\IdentityServiceProvider;
-use Journal\JournalServiceProvider;
-use Library\LibraryServiceProvider;
-use Marketplace\MarketplaceServiceProvider;
-use Messenger\MessengerServiceProvider;
-use Moderation\ModerationServiceProvider;
-use Notifications\NotificationsServiceProvider;
-use Platform\PlatformServiceProvider;
-use SchoolOrg\SchoolOrgServiceProvider;
-use Showcase\ShowcaseServiceProvider;
-use Social\SocialServiceProvider;
-use Timetable\TimetableServiceProvider;
-use Tutoring\TutoringServiceProvider;
+// Kept as a closed compatibility entrypoint; ApplicationBuilder does not scan it.
+require_once __DIR__.'/runtime.php';
+$receipt = edufy_runtime_preflight(dirname(__DIR__));
 
-return [
-    AppServiceProvider::class,
-    PlatformServiceProvider::class,
-    IdentityServiceProvider::class,
-    FilesServiceProvider::class,
-    BillingServiceProvider::class,
-    SchoolOrgServiceProvider::class,
-    AiCoreServiceProvider::class,
-    LibraryServiceProvider::class,
-    ContingentServiceProvider::class,
-    TimetableServiceProvider::class,
-    ModerationServiceProvider::class,
-    TutoringServiceProvider::class,
-    JournalServiceProvider::class,
-    SocialServiceProvider::class,
-    ClubsServiceProvider::class,
-    MessengerServiceProvider::class,
-    MarketplaceServiceProvider::class,
-    ShowcaseServiceProvider::class,
-    ContentStudioServiceProvider::class,
-    AnalyticsServiceProvider::class,
-    GovernmentServiceProvider::class,
-    NotificationsServiceProvider::class,
-];
+$providers = $receipt['composition']['profiles'][$receipt['runtime']]['processes'][$receipt['process']]['providers'];
+$records = $receipt['composition']['records'];
+
+return array_values(array_filter($providers, static function (string $provider) use ($records): bool {
+    foreach ($records as $record) {
+        if ($record['kind'] === 'provider' && $record['target'] === $provider) {
+            return ($record['registration_mode'] ?? null) === 'configured';
+        }
+    }
+
+    throw new RuntimeException('Provider record is required: '.$provider);
+}));

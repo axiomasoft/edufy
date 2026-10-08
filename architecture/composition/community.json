@@ -1,0 +1,196 @@
+{
+  "schema_version": 1,
+  "runtime": "community",
+  "modules": [
+    "Social",
+    "Messenger"
+  ],
+  "records": [
+    {
+      "id": "community.provider.Social",
+      "a1_ids": [
+        "registration-f16ffd2b2bc051ad7af1"
+      ],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "realtime",
+        "scheduler",
+        "console"
+      ],
+      "target": "Social\\SocialServiceProvider",
+      "source": {
+        "path": "Modules/Social/src/SocialServiceProvider.php",
+        "sha256": "70df36de04398ba9577026f5328766464faf3cb5f5f28a6209d1fd5e3bbe2935"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Social\\SocialServiceProvider",
+      "registration_mode": "configured"
+    },
+    {
+      "id": "community.config.Social.social",
+      "a1_ids": [],
+      "kind": "config",
+      "processes": [
+        "http",
+        "worker",
+        "realtime",
+        "scheduler",
+        "console"
+      ],
+      "target": "social",
+      "source": {
+        "path": "Modules/Social/config/social.php",
+        "sha256": "e3cc6d1f2516a584d0db8d08cd94a6ad1f4f872b9f83ad6614161ac0fc99b23a"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "Modules/Social/config/social.php"
+    },
+    {
+      "id": "community.migrations.Social",
+      "a1_ids": [
+        "registration-bb7e3cbd89584585a55f"
+      ],
+      "kind": "migration",
+      "processes": [
+        "console"
+      ],
+      "target": "Modules/Social/database/migrations",
+      "source": {
+        "path": "Modules/Social/src/SocialServiceProvider.php",
+        "sha256": "70df36de04398ba9577026f5328766464faf3cb5f5f28a6209d1fd5e3bbe2935"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "Modules/Social/database/migrations"
+    },
+    {
+      "id": "community.provider.Messenger",
+      "a1_ids": [
+        "registration-ad5d157bd4aaf6fb2f59"
+      ],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "realtime",
+        "scheduler",
+        "console"
+      ],
+      "target": "Messenger\\MessengerServiceProvider",
+      "source": {
+        "path": "Modules/Messenger/src/MessengerServiceProvider.php",
+        "sha256": "e057ef63aedf5aac7c5051caf95912aedb0dd6a78a0d0a59f2dd9d91316f33dd"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Messenger\\MessengerServiceProvider",
+      "registration_mode": "configured"
+    },
+    {
+      "id": "community.config.Messenger.messenger",
+      "a1_ids": [],
+      "kind": "config",
+      "processes": [
+        "http",
+        "worker",
+        "realtime",
+        "scheduler",
+        "console"
+      ],
+      "target": "messenger",
+      "source": {
+        "path": "Modules/Messenger/config/messenger.php",
+        "sha256": "a63806ac2b8c065fafabe0e7b6adcf286585e1c6e87054d824b9ae7b2318279e"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "Modules/Messenger/config/messenger.php"
+    },
+    {
+      "id": "community.migrations.Messenger",
+      "a1_ids": [
+        "registration-5eb1cc53895a11e7abb9"
+      ],
+      "kind": "migration",
+      "processes": [
+        "console"
+      ],
+      "target": "Modules/Messenger/database/migrations",
+      "source": {
+        "path": "Modules/Messenger/src/MessengerServiceProvider.php",
+        "sha256": "e057ef63aedf5aac7c5051caf95912aedb0dd6a78a0d0a59f2dd9d91316f33dd"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "Modules/Messenger/database/migrations"
+    },
+    {
+      "id": "community.package.axioma-studio.chatom",
+      "a1_ids": [],
+      "kind": "package",
+      "processes": [
+        "http",
+        "worker",
+        "realtime",
+        "scheduler",
+        "console"
+      ],
+      "target": "axioma-studio/chatom",
+      "source": {
+        "path": "vendor/axioma-studio/chatom/composer.json",
+        "sha256": "9dd7badbab4f81496becb43050cfc99f877a0ee68496b2145bac2a978b04ce18"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "name": "axioma-studio/chatom"
+    },
+    {
+      "id": "community.provider.Chatom.ChatomServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "realtime",
+        "scheduler",
+        "console"
+      ],
+      "target": "Chatom\\ChatomServiceProvider",
+      "source": {
+        "path": "vendor/axioma-studio/chatom/src/ChatomServiceProvider.php",
+        "sha256": "e5a5065665026f49b6d401da389ae757f4996b82c839b363246f0ff51c49906b"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured"
+    }
+  ],
+  "capabilities": {
+    "community.package.sockit": {
+      "available": false,
+      "owner": "community",
+      "reason": "Package source absent; owning business slice remains unavailable."
+    },
+    "community.business": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner business protocols and integration acceptance pending."
+    }
+  }
+}

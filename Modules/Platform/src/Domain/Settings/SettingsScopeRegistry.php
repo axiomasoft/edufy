@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Platform\Domain\Settings;
 
 use Closure;
+use Edufy\Kernel\Settings\LocalSettingsScopeRegistry;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Platform\Contracts\SettingsScopeRegistrar;
@@ -13,11 +14,7 @@ use Platform\Contracts\TenantContext;
 /** Владелец носителя регистрирует проверку доступа до активации ступени. */
 final class SettingsScopeRegistry implements SettingsScopeRegistrar
 {
-    /** @var array<string, Closure(?string, ?string, bool): bool> */
-    private array $checks = [];
-
-    /** @var array<string, Closure(string): array<string, string>> */
-    private array $parents = [];
+    public function __construct(private readonly LocalSettingsScopeRegistry $declarations = new LocalSettingsScopeRegistry) {}
 
     public function registerScope(string $level, callable $authorize): void
     {
@@ -26,12 +23,10 @@ final class SettingsScopeRegistry implements SettingsScopeRegistrar
 
     public function registerParents(string $level, callable $parents): void
     {
-        if (isset($this->parents[$level]) || $level === 'platform') {
+        if ($this->declarations->parentsFor($level) !== null || $level === 'platform') {
             throw new LogicException('Parents already registered or unavailable.');
         }
-        /** @var Closure(string): array<string, string> $callback */
-        $callback = Closure::fromCallable($parents);
-        $this->parents[$level] = $callback;
+        $this->declarations->registerParents(level: $level, parents: $parents);
     }
 
     /** @param array<string, string> $ids
@@ -63,8 +58,9 @@ final class SettingsScopeRegistry implements SettingsScopeRegistrar
             if (in_array($level, ['school', 'region'], true) && DB::transactionLevel() > 0) {
                 DB::select(query: 'SELECT pg_advisory_xact_lock_shared(hashtextextended(?, 0))', bindings: ['settings-ancestry:'.$level.':'.$id]);
             }
-            $parents = isset($this->parents[$level]) ? ($this->parents[$level])($id) : [];
-            if ($level === 'school' && isset($this->parents[$level])) {
+            $parentResolver = $this->declarations->parentsFor($level);
+            $parents = $parentResolver === null ? [] : $parentResolver($id);
+            if ($level === 'school' && $parentResolver !== null) {
                 foreach (['country', 'region'] as $territory) {
                     if (isset($ids[$territory]) && ! isset($parents[$territory])) {
                         throw new LogicException('School has no verified territorial parent.');
@@ -91,13 +87,11 @@ final class SettingsScopeRegistry implements SettingsScopeRegistrar
 
     public function register(string $level, callable $authorize): void
     {
-        if (in_array($level, ['school', 'platform'], true) || isset($this->checks[$level])) {
+        if (in_array($level, ['school', 'platform'], true) || $this->declarations->checkFor($level) !== null) {
             throw new LogicException('Проверка доступа ступени уже зарегистрирована или принадлежит Platform.');
         }
 
-        /** @var Closure(?string, ?string, bool): bool $callback */
-        $callback = Closure::fromCallable($authorize);
-        $this->checks[$level] = $callback;
+        $this->declarations->registerScope(level: $level, authorize: $authorize);
     }
 
     public function authorize(string $level, ?string $scopeId, TenantContext $tenant): void
@@ -114,7 +108,8 @@ final class SettingsScopeRegistry implements SettingsScopeRegistrar
             return;
         }
 
-        if (! isset($this->checks[$level]) || ($this->checks[$level])($scopeId, $tenant->schoolId(), $tenant->isPlatform()) !== true) {
+        $check = $this->declarations->checkFor($level);
+        if ($check === null || $check($scopeId, $tenant->schoolId(), $tenant->isPlatform()) !== true) {
             throw new LogicException('Носитель ступени не зарегистрировал доступ к этому контуру.');
         }
     }

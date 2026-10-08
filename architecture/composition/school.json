@@ -1,0 +1,320 @@
+{
+  "schema_version": 1,
+  "runtime": "school",
+  "modules": [
+    "SchoolOrg",
+    "Contingent",
+    "Timetable",
+    "Journal",
+    "Analytics"
+  ],
+  "records": [
+    {
+      "id": "school.provider.SchoolOrg",
+      "a1_ids": [
+        "registration-fc6f57a55ebf9127c6da"
+      ],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "SchoolOrg\\SchoolOrgServiceProvider",
+      "source": {
+        "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
+        "sha256": "4814438bf0e08bc45ca84d16f86a7e035cef944f0e470af92732d3570bf965d5"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "SchoolOrg\\SchoolOrgServiceProvider",
+      "registration_mode": "configured"
+    },
+    {
+      "id": "school.migrations.SchoolOrg",
+      "a1_ids": [
+        "registration-3e2d5ca1a8c571df09e7"
+      ],
+      "kind": "migration",
+      "processes": [
+        "console"
+      ],
+      "target": "Modules/SchoolOrg/database/migrations",
+      "source": {
+        "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
+        "sha256": "4814438bf0e08bc45ca84d16f86a7e035cef944f0e470af92732d3570bf965d5"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "Modules/SchoolOrg/database/migrations"
+    },
+    {
+      "id": "school.provider.Contingent",
+      "a1_ids": [
+        "registration-4526e35f07ac5275fe7e"
+      ],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Contingent\\ContingentServiceProvider",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "0545551ed0fb43527561a25ea82aa0213c447868237edc09f06fca0208e77936"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Contingent\\ContingentServiceProvider",
+      "registration_mode": "configured"
+    },
+    {
+      "id": "school.migrations.Contingent",
+      "a1_ids": [
+        "registration-e196cf2d9367203445f7"
+      ],
+      "kind": "migration",
+      "processes": [
+        "console"
+      ],
+      "target": "Modules/Contingent/database/migrations",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "0545551ed0fb43527561a25ea82aa0213c447868237edc09f06fca0208e77936"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "Modules/Contingent/database/migrations"
+    },
+    {
+      "id": "school.provider.Timetable",
+      "a1_ids": [
+        "registration-9209863ec2a43c25069f"
+      ],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Timetable\\TimetableServiceProvider",
+      "source": {
+        "path": "Modules/Timetable/src/TimetableServiceProvider.php",
+        "sha256": "5eb363ced33e9cf58b2d8ccb2699037ee6ba1cb68080cab9cd77d71f22150555"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Timetable\\TimetableServiceProvider",
+      "registration_mode": "configured"
+    },
+    {
+      "id": "school.migrations.Timetable",
+      "a1_ids": [
+        "registration-dc1c4287ef646fc39ace"
+      ],
+      "kind": "migration",
+      "processes": [
+        "console"
+      ],
+      "target": "Modules/Timetable/database/migrations",
+      "source": {
+        "path": "Modules/Timetable/src/TimetableServiceProvider.php",
+        "sha256": "5eb363ced33e9cf58b2d8ccb2699037ee6ba1cb68080cab9cd77d71f22150555"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "Modules/Timetable/database/migrations"
+    },
+    {
+      "id": "school.provider.Journal",
+      "a1_ids": [
+        "registration-5456457a450ded8bdde6"
+      ],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Journal\\JournalServiceProvider",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "beedc443a24e2b280855157b46b23f8b7db409c66c9737e7f88b20e9690eca38"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Journal\\JournalServiceProvider",
+      "registration_mode": "configured"
+    },
+    {
+      "id": "school.migrations.Journal",
+      "a1_ids": [
+        "registration-ceb46016cc80119c53c7"
+      ],
+      "kind": "migration",
+      "processes": [
+        "console"
+      ],
+      "target": "Modules/Journal/database/migrations",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "beedc443a24e2b280855157b46b23f8b7db409c66c9737e7f88b20e9690eca38"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "Modules/Journal/database/migrations"
+    },
+    {
+      "id": "school.provider.Analytics",
+      "a1_ids": [
+        "registration-840839b7e07f706fa7ac"
+      ],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Analytics\\AnalyticsServiceProvider",
+      "source": {
+        "path": "Modules/Analytics/src/AnalyticsServiceProvider.php",
+        "sha256": "a2b5067dd804fd7e22adfa0c0e1dddfdc52062e23b63e41c20b9845d4f7efe2b"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Analytics\\AnalyticsServiceProvider",
+      "registration_mode": "configured"
+    },
+    {
+      "id": "school.migrations.Analytics",
+      "a1_ids": [
+        "registration-6db5a2875cb4a274e806"
+      ],
+      "kind": "migration",
+      "processes": [
+        "console"
+      ],
+      "target": "Modules/Analytics/database/migrations",
+      "source": {
+        "path": "Modules/Analytics/src/AnalyticsServiceProvider.php",
+        "sha256": "a2b5067dd804fd7e22adfa0c0e1dddfdc52062e23b63e41c20b9845d4f7efe2b"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "Modules/Analytics/database/migrations"
+    },
+    {
+      "id": "school.package.axioma-studio.azguard-core",
+      "a1_ids": [],
+      "kind": "package",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "axioma-studio/azguard-core",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/composer.json",
+        "sha256": "41de5e89d0a85a4254a4acb616201fda862df63c3f5418ad8e375e1992aab50b"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "name": "axioma-studio/azguard-core"
+    },
+    {
+      "id": "school.provider.AzGuard.AzGuardServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\AzGuardServiceProvider",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured"
+    },
+    {
+      "id": "school.package.axioma-studio.azguard-context",
+      "a1_ids": [],
+      "kind": "package",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "axioma-studio/azguard-context",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-context/composer.json",
+        "sha256": "697f230ea8d585e7cd68071e02f048bb818f015adc0176564e2e55e605647133"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "name": "axioma-studio/azguard-context"
+    },
+    {
+      "id": "school.provider.AzGuard.Context.AzGuardContextServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Context\\AzGuardContextServiceProvider",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+        "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured"
+    }
+  ],
+  "capabilities": {
+    "school.business": {
+      "available": false,
+      "owner": "school",
+      "reason": "Owner business protocols and integration acceptance pending."
+    }
+  }
+}

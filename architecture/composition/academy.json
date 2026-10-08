@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "runtime": "academy",
+  "modules": [
+    "Clubs"
+  ],
+  "records": [
+    {
+      "id": "academy.provider.Clubs",
+      "a1_ids": [
+        "registration-e0714c69e90e11022af2"
+      ],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Clubs\\ClubsServiceProvider",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Clubs\\ClubsServiceProvider",
+      "registration_mode": "configured"
+    },
+    {
+      "id": "academy.migrations.Clubs",
+      "a1_ids": [
+        "registration-765a4c6fa9fdeb2ac0f1"
+      ],
+      "kind": "migration",
+      "processes": [
+        "console"
+      ],
+      "target": "Modules/Clubs/database/migrations",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "Modules/Clubs/database/migrations"
+    }
+  ],
+  "capabilities": {
+    "academy.business": {
+      "available": false,
+      "owner": "academy",
+      "reason": "Owner business protocols and integration acceptance pending."
+    }
+  }
+}

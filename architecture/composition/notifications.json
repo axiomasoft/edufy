@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "runtime": "notifications",
+  "modules": [
+    "Notifications"
+  ],
+  "records": [
+    {
+      "id": "notifications.provider.Notifications",
+      "a1_ids": [
+        "registration-466ea9c01e06ff4d713c"
+      ],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Notifications\\NotificationsServiceProvider",
+      "source": {
+        "path": "Modules/Notifications/src/NotificationsServiceProvider.php",
+        "sha256": "04cca8ad5244164ff98419ec9f866da6bc3968ce2460c87f4c729d83582beba4"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Notifications\\NotificationsServiceProvider",
+      "registration_mode": "configured"
+    },
+    {
+      "id": "notifications.migrations.Notifications",
+      "a1_ids": [
+        "registration-f736c238f4517fec7756"
+      ],
+      "kind": "migration",
+      "processes": [
+        "console"
+      ],
+      "target": "Modules/Notifications/database/migrations",
+      "source": {
+        "path": "Modules/Notifications/src/NotificationsServiceProvider.php",
+        "sha256": "04cca8ad5244164ff98419ec9f866da6bc3968ce2460c87f4c729d83582beba4"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "Modules/Notifications/database/migrations"
+    }
+  ],
+  "capabilities": {
+    "notifications.business": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "Owner business protocols and integration acceptance pending."
+    }
+  }
+}

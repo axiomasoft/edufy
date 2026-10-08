@@ -1,0 +1,265 @@
+{
+  "schema_version": 1,
+  "capabilities": {
+    "school.queue.delivery": {
+      "available": false,
+      "owner": "school",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "school.view.render": {
+      "available": false,
+      "owner": "school",
+      "reason": "compiled_view_seal_pending"
+    },
+    "government.queue.delivery": {
+      "available": false,
+      "owner": "government",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "government.view.render": {
+      "available": false,
+      "owner": "government",
+      "reason": "compiled_view_seal_pending"
+    },
+    "academy.queue.delivery": {
+      "available": false,
+      "owner": "academy",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "academy.view.render": {
+      "available": false,
+      "owner": "academy",
+      "reason": "compiled_view_seal_pending"
+    },
+    "learning.queue.delivery": {
+      "available": false,
+      "owner": "learning",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "learning.view.render": {
+      "available": false,
+      "owner": "learning",
+      "reason": "compiled_view_seal_pending"
+    },
+    "content.queue.delivery": {
+      "available": false,
+      "owner": "content",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "content.view.render": {
+      "available": false,
+      "owner": "content",
+      "reason": "compiled_view_seal_pending"
+    },
+    "community.queue.delivery": {
+      "available": false,
+      "owner": "community",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "community.view.render": {
+      "available": false,
+      "owner": "community",
+      "reason": "compiled_view_seal_pending"
+    },
+    "moderation.queue.delivery": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "moderation.view.render": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "compiled_view_seal_pending"
+    },
+    "commerce.queue.delivery": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "commerce.view.render": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "compiled_view_seal_pending"
+    },
+    "ai.queue.delivery": {
+      "available": false,
+      "owner": "ai",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "ai.view.render": {
+      "available": false,
+      "owner": "ai",
+      "reason": "compiled_view_seal_pending"
+    },
+    "identity.queue.delivery": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "identity.view.render": {
+      "available": false,
+      "owner": "identity",
+      "reason": "compiled_view_seal_pending"
+    },
+    "files.queue.delivery": {
+      "available": false,
+      "owner": "files",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "files.view.render": {
+      "available": false,
+      "owner": "files",
+      "reason": "compiled_view_seal_pending"
+    },
+    "notifications.queue.delivery": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "notifications.view.render": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "compiled_view_seal_pending"
+    },
+    "public.queue.delivery": {
+      "available": false,
+      "owner": "public",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "public.view.render": {
+      "available": false,
+      "owner": "public",
+      "reason": "compiled_view_seal_pending"
+    },
+    "platform.queue.delivery": {
+      "available": false,
+      "owner": "platform",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "platform.view.render": {
+      "available": false,
+      "owner": "platform",
+      "reason": "compiled_view_seal_pending"
+    },
+    "admin.queue.delivery": {
+      "available": false,
+      "owner": "admin",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "admin.view.render": {
+      "available": false,
+      "owner": "admin",
+      "reason": "compiled_view_seal_pending"
+    },
+    "school.business": {
+      "available": false,
+      "owner": "school",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "government.business": {
+      "available": false,
+      "owner": "government",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "academy.business": {
+      "available": false,
+      "owner": "academy",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "learning.business": {
+      "available": false,
+      "owner": "learning",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "content.business": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "community.package.sockit": {
+      "available": false,
+      "owner": "community",
+      "reason": "Package source absent; owning business slice remains unavailable."
+    },
+    "community.business": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "moderation.package.modkit": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "Package source absent; owning business slice remains unavailable."
+    },
+    "moderation.business": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "commerce.package.tariffler": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Package source absent; owning business slice remains unavailable."
+    },
+    "commerce.business": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "ai.package.agentools": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Package source absent; owning business slice remains unavailable."
+    },
+    "ai.package.controllm": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Package source absent; owning business slice remains unavailable."
+    },
+    "ai.package.loqum": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Package source absent; owning business slice remains unavailable."
+    },
+    "ai.business": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "identity.business": {
+      "available": false,
+      "owner": "identity",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "files.business": {
+      "available": false,
+      "owner": "files",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "notifications.business": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "public.business": {
+      "available": false,
+      "owner": "public",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "platform.package.statecraft": {
+      "available": false,
+      "owner": "platform",
+      "reason": "Package source absent; owning business slice remains unavailable."
+    },
+    "platform.business": {
+      "available": false,
+      "owner": "platform",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "admin.business": {
+      "available": false,
+      "owner": "admin",
+      "reason": "Owner business protocols and integration acceptance pending."
+    }
+  }
+}

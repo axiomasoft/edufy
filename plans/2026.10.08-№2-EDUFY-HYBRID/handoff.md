@@ -16,9 +16,16 @@ implementation review и исправлений**: [completion](execution/A1-com
 [review](execution/A1-review.md). Текущий исполняемый срез — A2:
 [детализация/Freeze 1](execution/A2-batches-draft.md) и artifact design
 приняты после независимого [review R1–R4](execution/A2-detail-review.md).
-[Карта исполнения](execution/A2-execution.md): bootstrap/cache и artifacts
-реализуются параллельно; root владеет compiler/common manifests и kernel.
-Owner batches и actual 112 boot matrix ещё не выполнены.
+[Карта исполнения](execution/A2-execution.md): сложное техническое ядро
+сохранено как **ограниченный checkpoint**, а не завершённый A2.
+[Состояние и точный следующий шаг](execution/A2-foundation-checkpoint.md).
+По последнему уточнению владельца дорогой основной контекст используется
+для сложной архитектуры; дальнейшие узкие задания передаются более дешёвым
+моделям по [пакету из 40 промптов](execution/cheap-models/README.md).
+Bootstrap/kernel и compiler/artifact прошли независимые bounded reviews;
+source scanner/verifier реализован как консервативный floor. Полная интеграция
+source coverage и настоящий inert-entrypoint harness остаются открыты.
+Owner batches, 15 закрытых деревьев и actual 112 boot matrix ещё не выполнены.
 Завершённые A1 lanes (их reports сохраняют детали):
 
 - `a1_catalog`: modules/profiles/packages канон, generator/validator,
@@ -47,13 +54,13 @@ BF01 transfer audit→C1;BF02 extra Deptrac registration layer→A2/A5.
 commands/output: `artifacts/A1/program/integration-checks.json`.
 Baseline containers/networks удалены; dev data/containers не запускались.
 
-Точный следующий шаг: A2 по принятому Freeze 1 — compiler и exact kernel API;
-selector/cache identity до cached PHP, owner/process registrations и package
-closure реализуются параллельно. Затем owner batches и final code artifacts;
-разделить ownership paths, независимо проверить реализацию и 56cold/cached
-pairs. A3 использует принятый A2 manifest; broad grants не допускаются.
-Для каждой последующей фазы автоматически повторять detail review →
-implementation → независимое review/fixes → phase acceptance.
+Точный следующий шаг: открыть coordinator/first-batch prompts, назначить
+source gate и непересекающиеся owner lanes, сохраняя independent review.
+Не переписывать проверенное ядро и не превращать pending flags в принятие.
+После accepted source gate и owner registrations собрать 15 деревьев,
+проверить 56 cold + 56 cached pairs; затем A3 → A4 → A5 и зависимости B/C/D.
+[Checkpoint](execution/A2-foundation-checkpoint.md) содержит ограничения и
+проверки. Вся программа остаётся незавершённой.
 
 ## Архитектурный исходный контекст
 
@@ -67,6 +74,6 @@ Identity/Files самостоятельны. Government — authority юрисд
 
 Исследование: HEAD `857e98cd87aeae9934c95fb06c704a38102b34db` + dirty tree, inventory 1557 module PHP sources/207 migrations/1796 input hashes; 99 declared dependency edges и 126 import edge groups. Это static scan, не полный ручной call graph. Ручные evidence paths перечислены в [evidence](evidence.md). Пять дополнительных Perplexity запросов и первичные источники сохранены.
 
-В этой работе менялись только плановые документы/артефакты и ACTIVE. Дополнительно выполнены 10 лабораторных проверок механизмов Laravel и 21 проверка синтетических SQL-протоколов на отдельной PostgreSQL; часть проверок воспроизводит недостатки исходных предположений. Код и существующая БД приложения не менялись; application boot/tests, production migrations/roles, нагрузка и deployment не запускались. [Validation](research/validation.json) относится только к документам и согласованности входов. Перед реализацией проверить изменения source inventory и адресный baseline; читать текущую фазу, contracts и изменившиеся inputs, а не повторять весь аудит.
+Историческое состояние до исполнения A: менялись только плановые документы/артефакты и ACTIVE. Дополнительно выполнены 10 лабораторных проверок механизмов Laravel и 21 проверка синтетических SQL-протоколов на отдельной PostgreSQL; часть проверок воспроизводит недостатки исходных предположений. Код и существующая БД приложения не менялись; application boot/tests, production migrations/roles, нагрузка и deployment не запускались. [Validation](research/validation.json) относится только к документам и согласованности входов. Перед реализацией проверить изменения source inventory и адресный baseline; читать текущую фазу, contracts и изменившиеся inputs, а не повторять весь аудит.
 
 При детализации обязательно устранить V1/V2 (доступность чужого кода, кеши и package discovery) и V3 (реальные FK внутри сервиса против module-only DB fixtures). Уточнение владельца: бизнес-правило имеет одного владельца; общий технический код допустим, копирование бизнес-логики между сервисами — нет. Подробные ограничения K1/K2, Identity, доставки и нагрузки сохранены в отчёте; лабораторный PASS не закрывает соответствующие пункты плана.

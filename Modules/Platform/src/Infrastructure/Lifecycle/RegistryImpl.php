@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Platform\Infrastructure\Lifecycle;
 
+use Edufy\Kernel\Lifecycle\LocalLifecycleRegistry;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Model;
 use LogicException;
@@ -15,28 +16,21 @@ use Platform\Contracts\TenantContext;
 
 final class RegistryImpl implements DataLifecycleRegistry
 {
-    /** @var array<class-string<Model>, class-string<RetentionPolicy>> */
-    private array $policies = [];
-
-    /** @var array<string, class-string<ErasureHandler>> */
-    private array $erasure = [];
-
-    /** @var array<class-string<Model>, string> */
-    private array $erasureModels = [];
-
     /** @var array<class-string<Model>, RetentionPolicy> */
     private array $retained = [];
 
-    public function __construct(private readonly Container $container) {}
+    private readonly LocalLifecycleRegistry $declarations;
+
+    public function __construct(private readonly Container $container, ?LocalLifecycleRegistry $declarations = null)
+    {
+        $this->declarations = $declarations ?? $container->make(LocalLifecycleRegistry::class);
+    }
 
     /** @param class-string<Model> $model
      * @param class-string<RetentionPolicy> $policy */
     public function register(string $model, string $policy): void
     {
-        if (isset($this->policies[$model])) {
-            throw new LogicException("Retention policy already registered: {$model}");
-        }
-        $this->policies[$model] = $policy;
+        $this->declarations->register(model: $model, policy: $policy);
     }
 
     /** @param class-string<Model> $model */
@@ -45,42 +39,54 @@ final class RegistryImpl implements DataLifecycleRegistry
         if (isset($this->retained[$model])) {
             return $this->retained[$model];
         }
+        $policyClass = $this->declarations->policyClass($model);
+        if (($contour = $this->declarations->erasureContour($model)) !== null) {
+            $declaration = $this->declarations->snapshot()['erasures'][$contour];
+            $basis = $declaration['retention_basis'];
+            if ($basis !== null && ! $declaration['policies_present_at_registration'][$model]) {
+                return $this->retained[$model] = new RetainPersonalDataPolicy(modelClass: $model, basis: $basis);
+            }
+        }
         /** @var RetentionPolicy $policy */
-        $policy = $this->container->make($this->policies[$model] ?? throw new LogicException("Missing retention policy: {$model}"));
+        $policy = $this->container->make($policyClass ?? throw new LogicException("Missing retention policy: {$model}"));
 
         return $policy;
     }
 
     public function policies(): array
     {
-        return array_map(fn (string $model): RetentionPolicy => $this->policyFor(model: $model), array_combine(array_keys($this->policies + $this->retained), array_keys($this->policies + $this->retained)));
+        $snapshot = $this->declarations->snapshot();
+        $retainedModels = [];
+        foreach ($snapshot['erasures'] as $declaration) {
+            if ($declaration['retention_basis'] !== null) {
+                foreach ($declaration['models'] as $model) {
+                    $retainedModels[$model] = true;
+                }
+            }
+        }
+        $models = array_keys($snapshot['policies'] + $this->retained + $retainedModels);
+
+        return array_map(fn (string $model): RetentionPolicy => $this->policyFor(model: $model), array_combine($models, $models));
     }
 
     /** @param class-string<ErasureHandler> $handler
      * @param list<class-string<Model>> $models */
     public function registerErasure(string $contour, string $handler, array $models, ?string $retentionBasis = null): void
     {
-        if (isset($this->erasure[$contour])) {
-            throw new LogicException("Erasure contour already registered: {$contour}");
-        }
+        $this->declarations->registerErasure(contour: $contour, handler: $handler, models: $models, retentionBasis: $retentionBasis);
         foreach ($models as $model) {
-            if (isset($this->erasureModels[$model])) {
-                throw new LogicException("Erasure model already registered: {$model}");
-            }
-            $this->erasureModels[$model] = $contour;
-            if ($retentionBasis !== null && ! isset($this->policies[$model])) {
+            if ($retentionBasis !== null && $this->declarations->policyClass($model) === null) {
                 $this->retained[$model] = new RetainPersonalDataPolicy(modelClass: $model, basis: $retentionBasis);
             }
         }
-        $this->erasure[$contour] = $handler;
     }
 
     public function erasureHandlers(): array
     {
         $handlers = [];
-        foreach ($this->erasure as $contour => $class) {
+        foreach ($this->declarations->snapshot()['erasures'] as $contour => $declaration) {
             /** @var ErasureHandler $handler */
-            $handler = $this->container->make($class);
+            $handler = $this->container->make($declaration['handler']);
             $handlers[$contour] = $handler;
         }
         // Учётные данные отключаются после успешного обхода сервисных контуров.
@@ -96,10 +102,10 @@ final class RegistryImpl implements DataLifecycleRegistry
     /** @param class-string<Model> $model */
     public function erasureFor(string $model): ErasureHandler
     {
-        $contour = $this->erasureModels[$model] ?? throw new LogicException("Missing erasure handler: {$model}");
+        $contour = $this->declarations->erasureContour($model) ?? throw new LogicException("Missing erasure handler: {$model}");
 
         /** @var ErasureHandler $handler */
-        $handler = $this->container->make($this->erasure[$contour]);
+        $handler = $this->container->make($this->declarations->snapshot()['erasures'][$contour]['handler']);
 
         return $handler;
     }

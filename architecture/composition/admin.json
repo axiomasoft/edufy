@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "runtime": "admin",
+  "modules": [],
+  "records": [],
+  "capabilities": {
+    "admin.business": {
+      "available": false,
+      "owner": "admin",
+      "reason": "Owner business protocols and integration acceptance pending."
+    }
+  }
+}

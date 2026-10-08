@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "runtime": "moderation",
+  "modules": [
+    "Moderation"
+  ],
+  "records": [
+    {
+      "id": "moderation.provider.Moderation",
+      "a1_ids": [
+        "registration-1941783e65c01a568a13"
+      ],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Moderation\\ModerationServiceProvider",
+      "source": {
+        "path": "Modules/Moderation/src/ModerationServiceProvider.php",
+        "sha256": "3f676b2fb3929eb421a992b8d9f6ee4f88e176afd147e29d83dbc33609356f8b"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Moderation\\ModerationServiceProvider",
+      "registration_mode": "configured"
+    },
+    {
+      "id": "moderation.migrations.Moderation",
+      "a1_ids": [
+        "registration-f2a78746632d6a806cb4"
+      ],
+      "kind": "migration",
+      "processes": [
+        "console"
+      ],
+      "target": "Modules/Moderation/database/migrations",
+      "source": {
+        "path": "Modules/Moderation/src/ModerationServiceProvider.php",
+        "sha256": "3f676b2fb3929eb421a992b8d9f6ee4f88e176afd147e29d83dbc33609356f8b"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "Modules/Moderation/database/migrations"
+    }
+  ],
+  "capabilities": {
+    "moderation.package.modkit": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "Package source absent; owning business slice remains unavailable."
+    },
+    "moderation.business": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "Owner business protocols and integration acceptance pending."
+    }
+  }
+}

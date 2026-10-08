@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "catalog_version": 1,
+  "authority": "exact_reviewed_contract_exports",
+  "contracts": [
+    {
+      "class": "Platform\\Contracts\\SettingsPort",
+      "source": {
+        "path": "packages/contracts/platform/src/SettingsPort.php",
+        "sha256": "9688020a252ce0db3ef6bb9773ad2beba238690754e6583b58c45ad2d38e54f9"
+      },
+      "original_source": {
+        "path": "Modules/Platform/src/Contracts/SettingsPort.php",
+        "sha256": "9688020a252ce0db3ef6bb9773ad2beba238690754e6583b58c45ad2d38e54f9"
+      },
+      "owner": "platform",
+      "version": 1,
+      "consumers": [
+        "academy",
+        "ai",
+        "commerce",
+        "community",
+        "content",
+        "government",
+        "identity",
+        "moderation",
+        "notifications",
+        "school"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B4_network_adapter_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-detail-review.md"
+    },
+    {
+      "class": "Platform\\Contracts\\RetentionDays",
+      "source": {
+        "path": "packages/contracts/platform/src/RetentionDays.php",
+        "sha256": "f5526272a8dcdc3435e801f965668c909ad0502e67d36b8cfe1017a0da02875b"
+      },
+      "original_source": {
+        "path": "Modules/Platform/src/Contracts/RetentionDays.php",
+        "sha256": "f5526272a8dcdc3435e801f965668c909ad0502e67d36b8cfe1017a0da02875b"
+      },
+      "owner": "platform",
+      "version": 1,
+      "consumers": [
+        "ai",
+        "commerce",
+        "content",
+        "files",
+        "government",
+        "notifications"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B4_network_adapter_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-detail-review.md"
+    }
+  ]
+}

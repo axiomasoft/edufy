@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "runtime": "identity",
+  "modules": [
+    "Identity"
+  ],
+  "records": [
+    {
+      "id": "identity.provider.Identity",
+      "a1_ids": [
+        "registration-b04fd28af2212b50c50d"
+      ],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Identity\\IdentityServiceProvider",
+      "source": {
+        "path": "Modules/Identity/src/IdentityServiceProvider.php",
+        "sha256": "8198d7ecf77a2f20b0240abf835e4a4a5c89c541aa3ada6933495740e36f6de9"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Identity\\IdentityServiceProvider",
+      "registration_mode": "configured"
+    },
+    {
+      "id": "identity.config.Identity.auth",
+      "a1_ids": [],
+      "kind": "config",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "auth",
+      "source": {
+        "path": "Modules/Identity/config/auth.php",
+        "sha256": "94f86c94cf74c11fbadd997573597897aca7100359892e4af9041e0d53dd3ab2"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "Modules/Identity/config/auth.php"
+    },
+    {
+      "id": "identity.migrations.Identity",
+      "a1_ids": [
+        "registration-dc1da8d57dc46bc59246"
+      ],
+      "kind": "migration",
+      "processes": [
+        "console"
+      ],
+      "target": "Modules/Identity/database/migrations",
+      "source": {
+        "path": "Modules/Identity/src/IdentityServiceProvider.php",
+        "sha256": "8198d7ecf77a2f20b0240abf835e4a4a5c89c541aa3ada6933495740e36f6de9"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "Modules/Identity/database/migrations"
+    },
+    {
+      "id": "identity.package.axioma-studio.azguard-core",
+      "a1_ids": [],
+      "kind": "package",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "axioma-studio/azguard-core",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/composer.json",
+        "sha256": "41de5e89d0a85a4254a4acb616201fda862df63c3f5418ad8e375e1992aab50b"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "name": "axioma-studio/azguard-core"
+    },
+    {
+      "id": "identity.provider.AzGuard.AzGuardServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\AzGuardServiceProvider",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured"
+    },
+    {
+      "id": "identity.package.axioma-studio.azguard-context",
+      "a1_ids": [],
+      "kind": "package",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "axioma-studio/azguard-context",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-context/composer.json",
+        "sha256": "697f230ea8d585e7cd68071e02f048bb818f015adc0176564e2e55e605647133"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "name": "axioma-studio/azguard-context"
+    },
+    {
+      "id": "identity.provider.AzGuard.Context.AzGuardContextServiceProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Context\\AzGuardContextServiceProvider",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+        "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "configured"
+    }
+  ],
+  "capabilities": {
+    "identity.business": {
+      "available": false,
+      "owner": "identity",
+      "reason": "Owner business protocols and integration acceptance pending."
+    }
+  }
+}

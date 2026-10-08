@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "runtime": "ai",
+  "modules": [
+    "AiCore"
+  ],
+  "records": [
+    {
+      "id": "ai.provider.AiCore",
+      "a1_ids": [
+        "registration-4e2938f5646f2d9c6d05"
+      ],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AiCore\\AiCoreServiceProvider",
+      "source": {
+        "path": "Modules/AiCore/src/AiCoreServiceProvider.php",
+        "sha256": "787fbb9e767fd75de0d1087606fc1f82d89850fa59ca2d81a4a1f5cbe7d2930e"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "AiCore\\AiCoreServiceProvider",
+      "registration_mode": "configured"
+    },
+    {
+      "id": "ai.config.AiCore.aicore",
+      "a1_ids": [],
+      "kind": "config",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "aicore",
+      "source": {
+        "path": "Modules/AiCore/config/aicore.php",
+        "sha256": "2493467c935de4fe21af93f5be18d3dbb5198764e56f58405f90425bbdad6016"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "Modules/AiCore/config/aicore.php"
+    },
+    {
+      "id": "ai.migrations.AiCore",
+      "a1_ids": [
+        "registration-fad7e1dfa59b4ceb8e07"
+      ],
+      "kind": "migration",
+      "processes": [
+        "console"
+      ],
+      "target": "Modules/AiCore/database/migrations",
+      "source": {
+        "path": "Modules/AiCore/src/AiCoreServiceProvider.php",
+        "sha256": "787fbb9e767fd75de0d1087606fc1f82d89850fa59ca2d81a4a1f5cbe7d2930e"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "Modules/AiCore/database/migrations"
+    }
+  ],
+  "capabilities": {
+    "ai.package.agentools": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Package source absent; owning business slice remains unavailable."
+    },
+    "ai.package.controllm": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Package source absent; owning business slice remains unavailable."
+    },
+    "ai.package.loqum": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Package source absent; owning business slice remains unavailable."
+    },
+    "ai.business": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Owner business protocols and integration acceptance pending."
+    }
+  }
+}

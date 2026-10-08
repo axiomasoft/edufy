@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "runtime": "files",
+  "modules": [
+    "Files"
+  ],
+  "records": [
+    {
+      "id": "files.provider.Files",
+      "a1_ids": [
+        "registration-082082b9c14077b14c05"
+      ],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Files\\FilesServiceProvider",
+      "source": {
+        "path": "Modules/Files/src/FilesServiceProvider.php",
+        "sha256": "66c52430e46ecb7dda5f85a96115d632212f557dd1ae9859259d2f6c12e145c4"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Files\\FilesServiceProvider",
+      "registration_mode": "configured"
+    },
+    {
+      "id": "files.migrations.Files",
+      "a1_ids": [
+        "registration-4fc8b196469753afb1eb"
+      ],
+      "kind": "migration",
+      "processes": [
+        "console"
+      ],
+      "target": "Modules/Files/database/migrations",
+      "source": {
+        "path": "Modules/Files/src/FilesServiceProvider.php",
+        "sha256": "66c52430e46ecb7dda5f85a96115d632212f557dd1ae9859259d2f6c12e145c4"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "Modules/Files/database/migrations"
+    }
+  ],
+  "capabilities": {
+    "files.business": {
+      "available": false,
+      "owner": "files",
+      "reason": "Owner business protocols and integration acceptance pending."
+    }
+  }
+}
