@@ -3,7 +3,7 @@
   "updated_at": "2026-10-09",
   "status": "active",
   "phase": "A",
-  "step": "A2_fourth_batch_independent_reviews_pass_source_commit_and_pins",
+  "step": "A2_fourth_checked_checkpoint_cheaper_continuation",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -83,7 +83,8 @@
     "artifacts/A2/fourth-batch/root-integration-checks.json",
     "execution/A2-government-implementation-review.md",
     "artifacts/A2/fourth-batch/root-registry-review-readback.json",
-    "artifacts/A2/fourth-batch/root-government-review-readback.json"
+    "artifacts/A2/fourth-batch/root-government-review-readback.json",
+    "artifacts/A2/fourth-batch/source-pin-refresh.json"
   ],
   "open_findings": [
     "V1",
@@ -97,7 +98,7 @@
   "a2_detail": "execution/A2-batches-draft.md",
   "a2_detail_review": "execution/A2-detail-review.md",
   "a2_execution": "execution/A2-execution.md",
-  "next_step": "Both fourth bounded implementation reviews PASS; root evidence/source readbacks PASS. Commit stable source/evidence, refresh positive source inventory against that immutable source commit, verify each Gitblob SHA, commit pins and push/remote equality. Then hand off remaining whole-source/owner lanes via CONTINUE; fresh independent SL-D1 revised detail review first, no production grant. A2 incomplete/all15sourcepending/A3–D4 planned.",
+  "next_step": "Cheaper coordinator checks Git/remote and current fourth checkpoint, then fresh independent revised SL-D1 detail re-review (no production grant) plus disjoint remaining source/owner lanes. Preserve accepted bounded Registry/Government implementation and1960immutable source pins@31a6a6b; all15sourcepending/A2inprogress. After complete source gate and15trees/112realboots follow A3–D4 dependencies; do not restart completed work.",
   "execution_mode": "architectural_checkpoint_and_cheaper_continuation",
   "checkpoint": "execution/A2-cheap-fourth-batch-checkpoint.md",
   "prompt_pack": "execution/cheap-models/README.md",
@@ -108,5 +109,6 @@
   "a2_current_batch": "execution/A2-fourth-batch-map.md",
   "a2_third_batch": "execution/A2-cheap-third-batch-checkpoint.md",
   "third_batch_source_commit": "6864725e6cf34b25ab2dbcbe306394a5db575653",
-  "a2_fourth_batch": "execution/A2-cheap-fourth-batch-checkpoint.md"
+  "a2_fourth_batch": "execution/A2-cheap-fourth-batch-checkpoint.md",
+  "fourth_batch_source_commit": "31a6a6b697b69d084b15a1edc1d8a8f365f96985"
 }

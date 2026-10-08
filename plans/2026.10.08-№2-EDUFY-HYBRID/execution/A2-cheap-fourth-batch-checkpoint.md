@@ -3,7 +3,9 @@
 2026-10-09. This is a bounded continuation point for the owner's instruction:
 expensive root closes the hard current architecture work, then hands remaining
 work to cheaper models. A1 accepted; A2 and the whole program remain incomplete.
-Source commit and immutable pin receipts are recorded after final acceptance.
+Source commit `31a6a6b697b69d084b15a1edc1d8a8f365f96985` accepted and committed.
+Immutable pin receipt verifies1960 unique positive source blobs for all15
+profiles against that source commit; all source statuses remain pending.
 
 ## Implemented scope
 
@@ -71,8 +73,9 @@ a fresh cheap independent reviewer: re-review that revision; do not restart the
 old unsafe include witness or claim artisan/FPM/fullSource availability.
 
 Both implementation reviews are accepted within their stated bounded scopes.
-Root commits stable source/evidence, then refreshes
-positive inventory against that immutable source commit, verifies every source
-SHA using committed Git blobs, commits pins and pushes with remote hash equality.
+Root committed stable source/evidence and refreshed positive inventory against
+that immutable source commit. Every source SHA matched committed Git blobs;
+receipt: `artifacts/A2/fourth-batch/source-pin-refresh.json`. The final pin/checkpoint
+commit is sent with the source commit, with remote hash equality verification.
 Then use [CONTINUE](cheap-models/CONTINUE.md) and [separate task pack](cheap-models/README.md).
 Do not open another expensive-root implementation batch or redo completed work.

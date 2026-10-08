@@ -14,7 +14,8 @@ checkpoint before assigning new work. Author actual target probes across four
 roles:306/306/309/310, all47 FSM callbacks25local22pending plus creation factory.
 Scoped authorization context freshness, finite beforeResolving admission, actual
 scheduler/job/console paths and exact shared moves have evidence. These counts
-are bounded author checks until independent review accepts them, not C2 behavior.
+are independently replayed and accepted within the bounded review scope, not
+C2 behavior. Independent adversarial assertions394/394/397/398 also PASS.
 
 Territory declarations and five Files declarations have exactly one physical
 contract source; generic purge trait is Kernel49. Sixteen exports keep

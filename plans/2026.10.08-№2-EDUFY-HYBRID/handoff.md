@@ -23,6 +23,8 @@ production paths прошли отдельные implementation reviews и св�
 Government fourroles306/306/309/310; independent394/394/397/398,47FSMcallbacks.
 Registry Files130×4 иSchool8×4 host/target; Kernel148/privateparser/tenancy PASS.
 Kernel49,contracts16 (wire_ready=false),draft572records197A1mapped1889pending.
+Четвёртый sourcecommit `31a6a6b697b69d084b15a1edc1d8a8f365f96985`; immutable1960unique Gitblob pins
+подтверждены receipt в fourth-batch/source-pin-refresh.json.
 Семь новых declarations и purge trait перенесены byte-for-byte с одним source;
 composer.lock неизменён. All15sourcepending;15finaltrees/112boots не приняты.
 

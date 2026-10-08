@@ -3,7 +3,7 @@
 Работай только `/home/vostrikov/projects/edufy`, проверь cwd/Git/status/diff.
 Не читать SKILL.md/Swiss Knife Man/Insiders/другие проекты; не менять чужие paths.
 Прочитай status/checkpoint, `A2-registry-provenance-implementation-report.md`
-и независимый `A2-registry-provenance-implementation-review.md`, когда он готов.
+и принятый независимый `A2-registry-provenance-implementation-review.md`.
 Последний review определяет принятую область, не старый detail prompt.
 
 Четыре существующих production paths уже реализованы:

@@ -3207,20 +3207,6 @@
           "reason": "owning module SchoolOrg"
         },
         {
-          "path": "Modules/SchoolOrg/src/Contracts/TerritoryReader.php",
-          "sha256": "e3de89f85ec2fca5e503bb3dc7fe5af8e3c66a18e39da58864a5079611f6387a",
-          "kind": "owner",
-          "owner": "school",
-          "reason": "owning module SchoolOrg"
-        },
-        {
-          "path": "Modules/SchoolOrg/src/Contracts/TerritorySelection.php",
-          "sha256": "da6ed12f3a6ea157bcb0340f9b05826d9b1a4d261d52bb001d801a648321fe8c",
-          "kind": "owner",
-          "owner": "school",
-          "reason": "owning module SchoolOrg"
-        },
-        {
           "path": "Modules/SchoolOrg/src/Domain/.gitkeep",
           "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
           "kind": "owner",
@@ -3950,7 +3936,7 @@
         },
         {
           "path": "app/Runtime/CompositionTrace.php",
-          "sha256": "057bcbbab4519b88142316f9f883912224535773338fffc865f591f11960c243",
+          "sha256": "84741f8b591c1733ecd925ca56d1645fa8112f6e56e797dc8a24fc24338256e3",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -4152,6 +4138,55 @@
           "reason": "exact contract export AiCore\\Contracts\\HomeworkIntegrityScan"
         },
         {
+          "path": "packages/contracts/files/src/AttachableVisibility.php",
+          "sha256": "b4c2e5bd000caacb2843579d228d33f1b6094b18bc80b05879cb58397a381c70",
+          "kind": "contract",
+          "owner": "files",
+          "reason": "exact contract export Files\\Contracts\\AttachableVisibility"
+        },
+        {
+          "path": "packages/contracts/files/src/AttachmentKind.php",
+          "sha256": "9491bf9d40fbf235982a339a0f0baa62948548f42f89e4b3db5b8ce2391df5e9",
+          "kind": "contract",
+          "owner": "files",
+          "reason": "exact contract export Files\\Contracts\\AttachmentKind"
+        },
+        {
+          "path": "packages/contracts/files/src/FileData.php",
+          "sha256": "8d2d11a4893fe2946ae5d12021a75e885e5e9f1a462d436107e144350261acec",
+          "kind": "contract",
+          "owner": "files",
+          "reason": "exact contract export Files\\Contracts\\FileData"
+        },
+        {
+          "path": "packages/contracts/files/src/FileVisibility.php",
+          "sha256": "b843f8470dbd7590935abafa8d11d33efe8e417c488caa0b19ab37a03f534b90",
+          "kind": "contract",
+          "owner": "files",
+          "reason": "exact contract export Files\\Contracts\\FileVisibility"
+        },
+        {
+          "path": "packages/contracts/files/src/ScanStatus.php",
+          "sha256": "3c89e63261588c5d7f471c5747a1042ab7d7b1e51f2e17e1c3279eb5211f1582",
+          "kind": "contract",
+          "owner": "files",
+          "reason": "exact contract export Files\\Contracts\\ScanStatus"
+        },
+        {
+          "path": "packages/contracts/government/src/TerritoryReader.php",
+          "sha256": "e3de89f85ec2fca5e503bb3dc7fe5af8e3c66a18e39da58864a5079611f6387a",
+          "kind": "contract",
+          "owner": "government",
+          "reason": "exact contract export SchoolOrg\\Contracts\\TerritoryReader"
+        },
+        {
+          "path": "packages/contracts/government/src/TerritorySelection.php",
+          "sha256": "da6ed12f3a6ea157bcb0340f9b05826d9b1a4d261d52bb001d801a648321fe8c",
+          "kind": "contract",
+          "owner": "government",
+          "reason": "exact contract export SchoolOrg\\Contracts\\TerritorySelection"
+        },
+        {
           "path": "packages/contracts/identity/src/CrisisStakeholderReader.php",
           "sha256": "99ebf74671f993a51459c9743b17bc0c4ab1aa3af48b52e621c7d5dbf2b6f744",
           "kind": "contract",
@@ -4209,7 +4244,7 @@
         },
         {
           "path": "packages/kernel/src/KernelServiceProvider.php",
-          "sha256": "830f5e196e2395ddeb3faaaa68ce251212c6419cbc0668ca23ca28d92ae88fc3",
+          "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -4230,7 +4265,7 @@
         },
         {
           "path": "packages/kernel/src/Lifecycle/LocalRetentionReaderRegistry.php",
-          "sha256": "8b8d00916525122408453c2e3509f011e1d0e2aafcc4324598a6f3f23df6445f",
+          "sha256": "d19e6bd1d25928b6c4e0829a1c808b6ddd50fb6fc1f596576c966c50b8a8e658",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -4453,6 +4488,13 @@
           "reason": "accepted exact kernel entry"
         },
         {
+          "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+          "sha256": "eebcd5867a8fb36d8731256eb2b7f9c8da3be69ae7b0e03b6adeea5ca12da021",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
           "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/PersonalDataSubjectResolverRegistry.php",
           "sha256": "fc58fa3f844c53fb433fb90a7c9467fcc6029945f314d7bcd0b002f576e6e3b0",
           "kind": "technical",
@@ -4503,7 +4545,7 @@
         },
         {
           "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlOwnerExemptionRegistry.php",
-          "sha256": "db44d13c8dddb4ae187a022a62e64fff1d0355de4506e3c8e507815855b2f80f",
+          "sha256": "c3afe97f87791fbbb19e5995bbf8fb1a10a70cf5db82cb1b504869353ef23904",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -4555,10 +4597,18 @@
       "package_roots": [
         "axioma-studio/azguard-context",
         "axioma-studio/azguard-core",
-        "laravel/framework"
+        "laravel/framework",
+        "opis/json-schema"
       ],
       "satisfiers": {},
       "source_files": [
+        {
+          "path": "Modules/Government/config/az-guard.php",
+          "sha256": "9193d43547cfeb352ea107bd5b84d596cee0763777adb2045cfb0737c7071acd",
+          "kind": "config",
+          "owner": "government",
+          "reason": "explicit process config"
+        },
         {
           "path": "Modules/Government/database/migrations/2026_09_14_051010_create_settings_territories.php",
           "sha256": "e7430ec59affecca8c92fec7887ab83af50cb576bc17b9e8121bb752357ee4ee",
@@ -4673,14 +4723,14 @@
         },
         {
           "path": "Modules/Government/src/Application/Ministry/GovernmentEvents.php",
-          "sha256": "8e03dd61431c582b1e21e5cd5bc2eab690f9420110567274726a078985966e04",
+          "sha256": "e62a334c80f7f16d4a9b52acad30c5d305ea0cbc5300187f0bc63ceb0172c657",
           "kind": "owner",
           "owner": "government",
           "reason": "owning module Government"
         },
         {
           "path": "Modules/Government/src/Application/Ministry/MinistryContextRunner.php",
-          "sha256": "39a5076b3bcdfb13c824d586403cff63c17d05fff022007ab5ed08a0ce325d0b",
+          "sha256": "dd616265434e8dd2241ce1b167cf470178aa5a577eae171988e86145ace6f4cf",
           "kind": "owner",
           "owner": "government",
           "reason": "owning module Government"
@@ -4694,7 +4744,7 @@
         },
         {
           "path": "Modules/Government/src/Application/Ministry/MinistrySchoolDashboardReader.php",
-          "sha256": "8935358dff97e31612029360196f4f1ba44fd880e9e147ec2f709847d55db7b3",
+          "sha256": "a54628cd017e942cbc1110410cc4467c0b1335c647e61355997d52c7ecfba9c5",
           "kind": "owner",
           "owner": "government",
           "reason": "owning module Government"
@@ -4708,7 +4758,7 @@
         },
         {
           "path": "Modules/Government/src/Application/Vetting/MinistryVettingProcessHandler.php",
-          "sha256": "1040ace64b3f634594e204f1c114198fc0ac68df382940903dc3f1ff3d00125f",
+          "sha256": "703b654d6a26f4e1ea410dc9ab29b530ed73e539bdaf2e63e010c3109c8d2e77",
           "kind": "owner",
           "owner": "government",
           "reason": "owning module Government"
@@ -4736,7 +4786,7 @@
         },
         {
           "path": "Modules/Government/src/Authorization/MinistryContextualRoleGrantSource.php",
-          "sha256": "d7c04dca208ebd3e5d95a8a0e0ffec8015a32fa50c9fddef1512f68933ed674c",
+          "sha256": "1302ca4fdb2254749e18f16673a4d474d0be5c755d1901512ee56486beba2dd9",
           "kind": "owner",
           "owner": "government",
           "reason": "owning module Government"
@@ -4813,49 +4863,49 @@
         },
         {
           "path": "Modules/Government/src/Domain/Fsm/Guards/MinistryVettingGuard.php",
-          "sha256": "0b2bd550c9bad3120d0d314eeca736ccce27eaf007ec0dfc11bcce73d49fb26b",
+          "sha256": "15d267c5f8355f34b86d7bb273fef9cf39cbaae110442577ac19147f80d48028",
           "kind": "owner",
           "owner": "government",
           "reason": "owning module Government"
         },
         {
           "path": "Modules/Government/src/Domain/Fsm/MinistryVettingMachine.php",
-          "sha256": "feec781fd6bd279327fda8bb4e763a3e7988621df8fe54f85381a87324b3e2d7",
+          "sha256": "34a194f2afb2a83fb585897ff95e974b31ffd3327208d71731e4620669a2e3f2",
           "kind": "owner",
           "owner": "government",
           "reason": "owning module Government"
         },
         {
           "path": "Modules/Government/src/Domain/Fsm/Policies/MinistryVettingPolicy.php",
-          "sha256": "ac40e93edb68c81fed1bb86c4892ca228bde15f14480d30d1b9aa417b803e707",
+          "sha256": "afffe3fbb0f11820f3cf446fa5555d90fbfa16d657676f853ab156cb099eb7e6",
           "kind": "owner",
           "owner": "government",
           "reason": "owning module Government"
         },
         {
           "path": "Modules/Government/src/Domain/Lifecycle/GovShowcaseLifecycleVerdict.php",
-          "sha256": "fda10ec926abb799133340ad173bcb97fffc1b2698b4871e5efd7b73686aa6e1",
+          "sha256": "8cac274a821e4220b609e652b6002e8314d4f6c20ce0b41cfbe1af8f8f6182f6",
           "kind": "owner",
           "owner": "government",
           "reason": "owning module Government"
         },
         {
           "path": "Modules/Government/src/Domain/Lifecycle/MinistryStaffRetentionHandler.php",
-          "sha256": "7a040c31cdbcd975f564b69307d28b6190b01cd298989119659bf15a1c0c87b8",
+          "sha256": "1147307d28fd969e19f3f3b7ebfc8e8c29cb8a8439fced04a9cf2481c7011199",
           "kind": "owner",
           "owner": "government",
           "reason": "owning module Government"
         },
         {
           "path": "Modules/Government/src/Domain/Ministry/Actions/ChangeSchoolJurisdiction.php",
-          "sha256": "a6fa8d815196c5adee4513dcb7ef28b5009f4136870321e8de4122b434e47b60",
+          "sha256": "d17cd9722975da9396dfda9b84277726b3d7bcfc209e107059d5a8bae955d3f2",
           "kind": "owner",
           "owner": "government",
           "reason": "owning module Government"
         },
         {
           "path": "Modules/Government/src/Domain/Ministry/Actions/RevokeMinistryMembership.php",
-          "sha256": "9b3fec8a1f2b2dfd7cac70ae4f33d96f7e8cdd48493782d2d96229ac063f814e",
+          "sha256": "abee70a984718899cda065254998839fe9faec92f4c6682042ddb2fdcf431b02",
           "kind": "owner",
           "owner": "government",
           "reason": "owning module Government"
@@ -4869,14 +4919,14 @@
         },
         {
           "path": "Modules/Government/src/Domain/Ministry/Jobs/ExpireMinistryMembershipsJob.php",
-          "sha256": "30fb471904d2dcd39f8a9949fc358b337a5c61f9e07a29c80aac235cc4d4e0aa",
+          "sha256": "58c7cf5b64571bc62a216270276120096fbcf114d49f86f5df6f3e774193e755",
           "kind": "owner",
           "owner": "government",
           "reason": "owning module Government"
         },
         {
           "path": "Modules/Government/src/Domain/Ministry/Services/SchoolJurisdictionService.php",
-          "sha256": "11a1adb5cb8ea0dbb88d420ce532d6311a172f2196020043b7004d8d8339702c",
+          "sha256": "19b99554ec8f6edd8aaa279242c88f5646636c97b12507b7d9817ec2b49d19c3",
           "kind": "owner",
           "owner": "government",
           "reason": "owning module Government"
@@ -4946,7 +4996,7 @@
         },
         {
           "path": "Modules/Government/src/Domain/Reporting/Jobs/BuildAnnualContingentSnapshotJob.php",
-          "sha256": "067ff863c5bde5e0f77a262f1a029d65c7d2a709e7f4c3b75e3ad849062a691b",
+          "sha256": "28b3d7521d3f74707a7ae5c33bdf088c552ded1f80249472c037fc99aec27ac3",
           "kind": "owner",
           "owner": "government",
           "reason": "owning module Government"
@@ -4967,14 +5017,14 @@
         },
         {
           "path": "Modules/Government/src/Domain/Reporting/Services/ContingentSnapshotBuilder.php",
-          "sha256": "ba98a6712fd8f0ae2f6f01559d95d0b61671843eb0189168c856d1b7b39785cb",
+          "sha256": "e58ec8be6317e4a130ff92c0d74347683c7e8d8e02b0c50f298c5ce8b5791d94",
           "kind": "owner",
           "owner": "government",
           "reason": "owning module Government"
         },
         {
           "path": "Modules/Government/src/Domain/Reporting/Services/ContingentSnapshotExporter.php",
-          "sha256": "2295ab661e8b1fe61de82050a05315c513ef62b61968e9e18a149f52efdfecf6",
+          "sha256": "c8141005ce054dbcbe49938d0a7324ddfec2db93c2feea5cfb289244e0ee412c",
           "kind": "owner",
           "owner": "government",
           "reason": "owning module Government"
@@ -5002,21 +5052,21 @@
         },
         {
           "path": "Modules/Government/src/Domain/Showcase/Jobs/RebuildMinistryStatsDailyJob.php",
-          "sha256": "3124396bcf5ba7731f1824da64e41e0abe4fc4f438add2cbd531f2ff67ae1d27",
+          "sha256": "2525d2c662dfd653fc901189f8091d6e71c77de5473db8369ee9390f94d59aa4",
           "kind": "owner",
           "owner": "government",
           "reason": "owning module Government"
         },
         {
           "path": "Modules/Government/src/Domain/Showcase/Listeners/RecalculateOnJurisdictionChange.php",
-          "sha256": "e29d12970e5d478cac3b319e4b13d6a380ea9cea3969d655862d608210c37709",
+          "sha256": "d1f5c325c9093de2c153373a6c6b1963bc7033d3f33728560bf404c2a21b1237",
           "kind": "owner",
           "owner": "government",
           "reason": "owning module Government"
         },
         {
           "path": "Modules/Government/src/Domain/Showcase/Services/AggregateSuppressor.php",
-          "sha256": "63944e1279c8c090e2d2b60d41a046247cb5c9ce8865852da29c6d036b59fab2",
+          "sha256": "2e89c78e164b19941c48c65345e0b4e3245f55d8e581aed79e5cba225c185a6e",
           "kind": "owner",
           "owner": "government",
           "reason": "owning module Government"
@@ -5030,14 +5080,14 @@
         },
         {
           "path": "Modules/Government/src/Domain/Showcase/Services/MinistryDashboardBuilder.php",
-          "sha256": "5519c37e4204537362669aa2fbcaaccab223a10a91a246e47bd38dadb6d2d877",
+          "sha256": "dbf6adc8f760841f495d6505d99d07fe7777ae7b3cabc1d0c12d52334cb9e02e",
           "kind": "owner",
           "owner": "government",
           "reason": "owning module Government"
         },
         {
           "path": "Modules/Government/src/GovernmentServiceProvider.php",
-          "sha256": "56eb9eb2ad9310bb386b8fca3e5cd2d5c8d5088895574182ffbc3e4817f77d08",
+          "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf",
           "kind": "owner",
           "owner": "government",
           "reason": "owning module Government"
@@ -5045,6 +5095,20 @@
         {
           "path": "Modules/Government/src/Infrastructure/.gitkeep",
           "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "kind": "owner",
+          "owner": "government",
+          "reason": "owning module Government"
+        },
+        {
+          "path": "Modules/Government/src/Infrastructure/Composition/GovernmentAdmission.php",
+          "sha256": "17672d2b0db01af3e1c68bfabc2d56611f1efd5d83b45a7359f7e0ce845b982d",
+          "kind": "owner",
+          "owner": "government",
+          "reason": "owning module Government"
+        },
+        {
+          "path": "Modules/Government/src/Infrastructure/Composition/GovernmentOperations.php",
+          "sha256": "3c3adb36f1a328d3ee152add5160134a1f45338a8b49c926c42b763b5825a8c6",
           "kind": "owner",
           "owner": "government",
           "reason": "owning module Government"
@@ -5058,14 +5122,14 @@
         },
         {
           "path": "Modules/Government/src/Infrastructure/Files/MinistryVerificationAttachable.php",
-          "sha256": "64617ba7d9d6d4948efd5979a0871d7eb8228f0a22afb1abc7ed8173117b9900",
+          "sha256": "d84da24d426823a6f29397c552b58b99d402ece63d47d00b1664f1c0346cf3c1",
           "kind": "owner",
           "owner": "government",
           "reason": "owning module Government"
         },
         {
           "path": "Modules/Government/src/Infrastructure/Isolation/GovernmentPerimeterModelList.php",
-          "sha256": "6110d6571185f60fce9b6d1e7f65e51b9f100c969c221d337eb147ea5d68a27d",
+          "sha256": "514463422498cfe32dfc757fd45a29e074d3b3417cf92547363b67d936ac2ae9",
           "kind": "owner",
           "owner": "government",
           "reason": "owning module Government"
@@ -5177,7 +5241,7 @@
         },
         {
           "path": "app/Runtime/CompositionTrace.php",
-          "sha256": "057bcbbab4519b88142316f9f883912224535773338fffc865f591f11960c243",
+          "sha256": "84741f8b591c1733ecd925ca56d1645fa8112f6e56e797dc8a24fc24338256e3",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -5365,6 +5429,55 @@
           "reason": "explicit process config"
         },
         {
+          "path": "packages/contracts/files/src/AttachableVisibility.php",
+          "sha256": "b4c2e5bd000caacb2843579d228d33f1b6094b18bc80b05879cb58397a381c70",
+          "kind": "contract",
+          "owner": "files",
+          "reason": "exact contract export Files\\Contracts\\AttachableVisibility"
+        },
+        {
+          "path": "packages/contracts/files/src/AttachmentKind.php",
+          "sha256": "9491bf9d40fbf235982a339a0f0baa62948548f42f89e4b3db5b8ce2391df5e9",
+          "kind": "contract",
+          "owner": "files",
+          "reason": "exact contract export Files\\Contracts\\AttachmentKind"
+        },
+        {
+          "path": "packages/contracts/files/src/FileData.php",
+          "sha256": "8d2d11a4893fe2946ae5d12021a75e885e5e9f1a462d436107e144350261acec",
+          "kind": "contract",
+          "owner": "files",
+          "reason": "exact contract export Files\\Contracts\\FileData"
+        },
+        {
+          "path": "packages/contracts/files/src/FileVisibility.php",
+          "sha256": "b843f8470dbd7590935abafa8d11d33efe8e417c488caa0b19ab37a03f534b90",
+          "kind": "contract",
+          "owner": "files",
+          "reason": "exact contract export Files\\Contracts\\FileVisibility"
+        },
+        {
+          "path": "packages/contracts/files/src/ScanStatus.php",
+          "sha256": "3c89e63261588c5d7f471c5747a1042ab7d7b1e51f2e17e1c3279eb5211f1582",
+          "kind": "contract",
+          "owner": "files",
+          "reason": "exact contract export Files\\Contracts\\ScanStatus"
+        },
+        {
+          "path": "packages/contracts/government/src/TerritoryReader.php",
+          "sha256": "e3de89f85ec2fca5e503bb3dc7fe5af8e3c66a18e39da58864a5079611f6387a",
+          "kind": "contract",
+          "owner": "government",
+          "reason": "exact contract export SchoolOrg\\Contracts\\TerritoryReader"
+        },
+        {
+          "path": "packages/contracts/government/src/TerritorySelection.php",
+          "sha256": "da6ed12f3a6ea157bcb0340f9b05826d9b1a4d261d52bb001d801a648321fe8c",
+          "kind": "contract",
+          "owner": "government",
+          "reason": "exact contract export SchoolOrg\\Contracts\\TerritorySelection"
+        },
+        {
           "path": "packages/contracts/platform/src/LifecycleSchoolDirectory.php",
           "sha256": "d3673b20c2d3908d47fd52071ff6451ea6504d8eee6f815fb2845d649b541916",
           "kind": "contract",
@@ -5401,7 +5514,7 @@
         },
         {
           "path": "packages/kernel/src/KernelServiceProvider.php",
-          "sha256": "830f5e196e2395ddeb3faaaa68ce251212c6419cbc0668ca23ca28d92ae88fc3",
+          "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -5422,7 +5535,7 @@
         },
         {
           "path": "packages/kernel/src/Lifecycle/LocalRetentionReaderRegistry.php",
-          "sha256": "8b8d00916525122408453c2e3509f011e1d0e2aafcc4324598a6f3f23df6445f",
+          "sha256": "d19e6bd1d25928b6c4e0829a1c808b6ddd50fb6fc1f596576c966c50b8a8e658",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -5645,6 +5758,13 @@
           "reason": "accepted exact kernel entry"
         },
         {
+          "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+          "sha256": "eebcd5867a8fb36d8731256eb2b7f9c8da3be69ae7b0e03b6adeea5ca12da021",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
           "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/PersonalDataSubjectResolverRegistry.php",
           "sha256": "fc58fa3f844c53fb433fb90a7c9467fcc6029945f314d7bcd0b002f576e6e3b0",
           "kind": "technical",
@@ -5695,7 +5815,7 @@
         },
         {
           "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlOwnerExemptionRegistry.php",
-          "sha256": "db44d13c8dddb4ae187a022a62e64fff1d0355de4506e3c8e507815855b2f80f",
+          "sha256": "c3afe97f87791fbbb19e5995bbf8fb1a10a70cf5db82cb1b504869353ef23904",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -6444,7 +6564,7 @@
         },
         {
           "path": "app/Runtime/CompositionTrace.php",
-          "sha256": "057bcbbab4519b88142316f9f883912224535773338fffc865f591f11960c243",
+          "sha256": "84741f8b591c1733ecd925ca56d1645fa8112f6e56e797dc8a24fc24338256e3",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -6632,6 +6752,41 @@
           "reason": "explicit process config"
         },
         {
+          "path": "packages/contracts/files/src/AttachableVisibility.php",
+          "sha256": "b4c2e5bd000caacb2843579d228d33f1b6094b18bc80b05879cb58397a381c70",
+          "kind": "contract",
+          "owner": "files",
+          "reason": "exact contract export Files\\Contracts\\AttachableVisibility"
+        },
+        {
+          "path": "packages/contracts/files/src/AttachmentKind.php",
+          "sha256": "9491bf9d40fbf235982a339a0f0baa62948548f42f89e4b3db5b8ce2391df5e9",
+          "kind": "contract",
+          "owner": "files",
+          "reason": "exact contract export Files\\Contracts\\AttachmentKind"
+        },
+        {
+          "path": "packages/contracts/files/src/FileData.php",
+          "sha256": "8d2d11a4893fe2946ae5d12021a75e885e5e9f1a462d436107e144350261acec",
+          "kind": "contract",
+          "owner": "files",
+          "reason": "exact contract export Files\\Contracts\\FileData"
+        },
+        {
+          "path": "packages/contracts/files/src/FileVisibility.php",
+          "sha256": "b843f8470dbd7590935abafa8d11d33efe8e417c488caa0b19ab37a03f534b90",
+          "kind": "contract",
+          "owner": "files",
+          "reason": "exact contract export Files\\Contracts\\FileVisibility"
+        },
+        {
+          "path": "packages/contracts/files/src/ScanStatus.php",
+          "sha256": "3c89e63261588c5d7f471c5747a1042ab7d7b1e51f2e17e1c3279eb5211f1582",
+          "kind": "contract",
+          "owner": "files",
+          "reason": "exact contract export Files\\Contracts\\ScanStatus"
+        },
+        {
           "path": "packages/contracts/identity/src/SchoolMembershipData.php",
           "sha256": "ca8e436029ea14ee51a42af159b9007057d890f3e5a39c4977dd94e19de0523f",
           "kind": "contract",
@@ -6682,7 +6837,7 @@
         },
         {
           "path": "packages/kernel/src/KernelServiceProvider.php",
-          "sha256": "830f5e196e2395ddeb3faaaa68ce251212c6419cbc0668ca23ca28d92ae88fc3",
+          "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -6703,7 +6858,7 @@
         },
         {
           "path": "packages/kernel/src/Lifecycle/LocalRetentionReaderRegistry.php",
-          "sha256": "8b8d00916525122408453c2e3509f011e1d0e2aafcc4324598a6f3f23df6445f",
+          "sha256": "d19e6bd1d25928b6c4e0829a1c808b6ddd50fb6fc1f596576c966c50b8a8e658",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -6926,6 +7081,13 @@
           "reason": "accepted exact kernel entry"
         },
         {
+          "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+          "sha256": "eebcd5867a8fb36d8731256eb2b7f9c8da3be69ae7b0e03b6adeea5ca12da021",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
           "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/PersonalDataSubjectResolverRegistry.php",
           "sha256": "fc58fa3f844c53fb433fb90a7c9467fcc6029945f314d7bcd0b002f576e6e3b0",
           "kind": "technical",
@@ -6976,7 +7138,7 @@
         },
         {
           "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlOwnerExemptionRegistry.php",
-          "sha256": "db44d13c8dddb4ae187a022a62e64fff1d0355de4506e3c8e507815855b2f80f",
+          "sha256": "c3afe97f87791fbbb19e5995bbf8fb1a10a70cf5db82cb1b504869353ef23904",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -7158,7 +7320,7 @@
         },
         {
           "path": "app/Runtime/CompositionTrace.php",
-          "sha256": "057bcbbab4519b88142316f9f883912224535773338fffc865f591f11960c243",
+          "sha256": "84741f8b591c1733ecd925ca56d1645fa8112f6e56e797dc8a24fc24338256e3",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -7361,7 +7523,7 @@
         },
         {
           "path": "packages/kernel/src/KernelServiceProvider.php",
-          "sha256": "830f5e196e2395ddeb3faaaa68ce251212c6419cbc0668ca23ca28d92ae88fc3",
+          "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -7382,7 +7544,7 @@
         },
         {
           "path": "packages/kernel/src/Lifecycle/LocalRetentionReaderRegistry.php",
-          "sha256": "8b8d00916525122408453c2e3509f011e1d0e2aafcc4324598a6f3f23df6445f",
+          "sha256": "d19e6bd1d25928b6c4e0829a1c808b6ddd50fb6fc1f596576c966c50b8a8e658",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -7605,6 +7767,13 @@
           "reason": "accepted exact kernel entry"
         },
         {
+          "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+          "sha256": "eebcd5867a8fb36d8731256eb2b7f9c8da3be69ae7b0e03b6adeea5ca12da021",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
           "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/PersonalDataSubjectResolverRegistry.php",
           "sha256": "fc58fa3f844c53fb433fb90a7c9467fcc6029945f314d7bcd0b002f576e6e3b0",
           "kind": "technical",
@@ -7655,7 +7824,7 @@
         },
         {
           "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlOwnerExemptionRegistry.php",
-          "sha256": "db44d13c8dddb4ae187a022a62e64fff1d0355de4506e3c8e507815855b2f80f",
+          "sha256": "c3afe97f87791fbbb19e5995bbf8fb1a10a70cf5db82cb1b504869353ef23904",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -9098,7 +9267,7 @@
         },
         {
           "path": "app/Runtime/CompositionTrace.php",
-          "sha256": "057bcbbab4519b88142316f9f883912224535773338fffc865f591f11960c243",
+          "sha256": "84741f8b591c1733ecd925ca56d1645fa8112f6e56e797dc8a24fc24338256e3",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -9315,7 +9484,7 @@
         },
         {
           "path": "packages/kernel/src/KernelServiceProvider.php",
-          "sha256": "830f5e196e2395ddeb3faaaa68ce251212c6419cbc0668ca23ca28d92ae88fc3",
+          "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -9336,7 +9505,7 @@
         },
         {
           "path": "packages/kernel/src/Lifecycle/LocalRetentionReaderRegistry.php",
-          "sha256": "8b8d00916525122408453c2e3509f011e1d0e2aafcc4324598a6f3f23df6445f",
+          "sha256": "d19e6bd1d25928b6c4e0829a1c808b6ddd50fb6fc1f596576c966c50b8a8e658",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -9559,6 +9728,13 @@
           "reason": "accepted exact kernel entry"
         },
         {
+          "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+          "sha256": "eebcd5867a8fb36d8731256eb2b7f9c8da3be69ae7b0e03b6adeea5ca12da021",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
           "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/PersonalDataSubjectResolverRegistry.php",
           "sha256": "fc58fa3f844c53fb433fb90a7c9467fcc6029945f314d7bcd0b002f576e6e3b0",
           "kind": "technical",
@@ -9609,7 +9785,7 @@
         },
         {
           "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlOwnerExemptionRegistry.php",
-          "sha256": "db44d13c8dddb4ae187a022a62e64fff1d0355de4506e3c8e507815855b2f80f",
+          "sha256": "c3afe97f87791fbbb19e5995bbf8fb1a10a70cf5db82cb1b504869353ef23904",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -10703,7 +10879,7 @@
         },
         {
           "path": "app/Runtime/CompositionTrace.php",
-          "sha256": "057bcbbab4519b88142316f9f883912224535773338fffc865f591f11960c243",
+          "sha256": "84741f8b591c1733ecd925ca56d1645fa8112f6e56e797dc8a24fc24338256e3",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -10934,7 +11110,7 @@
         },
         {
           "path": "packages/kernel/src/KernelServiceProvider.php",
-          "sha256": "830f5e196e2395ddeb3faaaa68ce251212c6419cbc0668ca23ca28d92ae88fc3",
+          "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -10955,7 +11131,7 @@
         },
         {
           "path": "packages/kernel/src/Lifecycle/LocalRetentionReaderRegistry.php",
-          "sha256": "8b8d00916525122408453c2e3509f011e1d0e2aafcc4324598a6f3f23df6445f",
+          "sha256": "d19e6bd1d25928b6c4e0829a1c808b6ddd50fb6fc1f596576c966c50b8a8e658",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -11178,6 +11354,13 @@
           "reason": "accepted exact kernel entry"
         },
         {
+          "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+          "sha256": "eebcd5867a8fb36d8731256eb2b7f9c8da3be69ae7b0e03b6adeea5ca12da021",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
           "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/PersonalDataSubjectResolverRegistry.php",
           "sha256": "fc58fa3f844c53fb433fb90a7c9467fcc6029945f314d7bcd0b002f576e6e3b0",
           "kind": "technical",
@@ -11228,7 +11411,7 @@
         },
         {
           "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlOwnerExemptionRegistry.php",
-          "sha256": "db44d13c8dddb4ae187a022a62e64fff1d0355de4506e3c8e507815855b2f80f",
+          "sha256": "c3afe97f87791fbbb19e5995bbf8fb1a10a70cf5db82cb1b504869353ef23904",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -11837,7 +12020,7 @@
         },
         {
           "path": "app/Runtime/CompositionTrace.php",
-          "sha256": "057bcbbab4519b88142316f9f883912224535773338fffc865f591f11960c243",
+          "sha256": "84741f8b591c1733ecd925ca56d1645fa8112f6e56e797dc8a24fc24338256e3",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -12025,6 +12208,41 @@
           "reason": "explicit process config"
         },
         {
+          "path": "packages/contracts/files/src/AttachableVisibility.php",
+          "sha256": "b4c2e5bd000caacb2843579d228d33f1b6094b18bc80b05879cb58397a381c70",
+          "kind": "contract",
+          "owner": "files",
+          "reason": "exact contract export Files\\Contracts\\AttachableVisibility"
+        },
+        {
+          "path": "packages/contracts/files/src/AttachmentKind.php",
+          "sha256": "9491bf9d40fbf235982a339a0f0baa62948548f42f89e4b3db5b8ce2391df5e9",
+          "kind": "contract",
+          "owner": "files",
+          "reason": "exact contract export Files\\Contracts\\AttachmentKind"
+        },
+        {
+          "path": "packages/contracts/files/src/FileData.php",
+          "sha256": "8d2d11a4893fe2946ae5d12021a75e885e5e9f1a462d436107e144350261acec",
+          "kind": "contract",
+          "owner": "files",
+          "reason": "exact contract export Files\\Contracts\\FileData"
+        },
+        {
+          "path": "packages/contracts/files/src/FileVisibility.php",
+          "sha256": "b843f8470dbd7590935abafa8d11d33efe8e417c488caa0b19ab37a03f534b90",
+          "kind": "contract",
+          "owner": "files",
+          "reason": "exact contract export Files\\Contracts\\FileVisibility"
+        },
+        {
+          "path": "packages/contracts/files/src/ScanStatus.php",
+          "sha256": "3c89e63261588c5d7f471c5747a1042ab7d7b1e51f2e17e1c3279eb5211f1582",
+          "kind": "contract",
+          "owner": "files",
+          "reason": "exact contract export Files\\Contracts\\ScanStatus"
+        },
+        {
           "path": "packages/contracts/identity/src/SchoolPermissionReader.php",
           "sha256": "44fe71ce368680763af6e94d75f241f54c55a1dc43b839354eeaa4000e928202",
           "kind": "contract",
@@ -12054,7 +12272,7 @@
         },
         {
           "path": "packages/kernel/src/KernelServiceProvider.php",
-          "sha256": "830f5e196e2395ddeb3faaaa68ce251212c6419cbc0668ca23ca28d92ae88fc3",
+          "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -12075,7 +12293,7 @@
         },
         {
           "path": "packages/kernel/src/Lifecycle/LocalRetentionReaderRegistry.php",
-          "sha256": "8b8d00916525122408453c2e3509f011e1d0e2aafcc4324598a6f3f23df6445f",
+          "sha256": "d19e6bd1d25928b6c4e0829a1c808b6ddd50fb6fc1f596576c966c50b8a8e658",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -12298,6 +12516,13 @@
           "reason": "accepted exact kernel entry"
         },
         {
+          "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+          "sha256": "eebcd5867a8fb36d8731256eb2b7f9c8da3be69ae7b0e03b6adeea5ca12da021",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
           "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/PersonalDataSubjectResolverRegistry.php",
           "sha256": "fc58fa3f844c53fb433fb90a7c9467fcc6029945f314d7bcd0b002f576e6e3b0",
           "kind": "technical",
@@ -12348,7 +12573,7 @@
         },
         {
           "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlOwnerExemptionRegistry.php",
-          "sha256": "db44d13c8dddb4ae187a022a62e64fff1d0355de4506e3c8e507815855b2f80f",
+          "sha256": "c3afe97f87791fbbb19e5995bbf8fb1a10a70cf5db82cb1b504869353ef23904",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -14204,7 +14429,7 @@
         },
         {
           "path": "app/Runtime/CompositionTrace.php",
-          "sha256": "057bcbbab4519b88142316f9f883912224535773338fffc865f591f11960c243",
+          "sha256": "84741f8b591c1733ecd925ca56d1645fa8112f6e56e797dc8a24fc24338256e3",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -14392,6 +14617,41 @@
           "reason": "explicit process config"
         },
         {
+          "path": "packages/contracts/files/src/AttachableVisibility.php",
+          "sha256": "b4c2e5bd000caacb2843579d228d33f1b6094b18bc80b05879cb58397a381c70",
+          "kind": "contract",
+          "owner": "files",
+          "reason": "exact contract export Files\\Contracts\\AttachableVisibility"
+        },
+        {
+          "path": "packages/contracts/files/src/AttachmentKind.php",
+          "sha256": "9491bf9d40fbf235982a339a0f0baa62948548f42f89e4b3db5b8ce2391df5e9",
+          "kind": "contract",
+          "owner": "files",
+          "reason": "exact contract export Files\\Contracts\\AttachmentKind"
+        },
+        {
+          "path": "packages/contracts/files/src/FileData.php",
+          "sha256": "8d2d11a4893fe2946ae5d12021a75e885e5e9f1a462d436107e144350261acec",
+          "kind": "contract",
+          "owner": "files",
+          "reason": "exact contract export Files\\Contracts\\FileData"
+        },
+        {
+          "path": "packages/contracts/files/src/FileVisibility.php",
+          "sha256": "b843f8470dbd7590935abafa8d11d33efe8e417c488caa0b19ab37a03f534b90",
+          "kind": "contract",
+          "owner": "files",
+          "reason": "exact contract export Files\\Contracts\\FileVisibility"
+        },
+        {
+          "path": "packages/contracts/files/src/ScanStatus.php",
+          "sha256": "3c89e63261588c5d7f471c5747a1042ab7d7b1e51f2e17e1c3279eb5211f1582",
+          "kind": "contract",
+          "owner": "files",
+          "reason": "exact contract export Files\\Contracts\\ScanStatus"
+        },
+        {
           "path": "packages/contracts/platform/src/RetentionDays.php",
           "sha256": "f5526272a8dcdc3435e801f965668c909ad0502e67d36b8cfe1017a0da02875b",
           "kind": "contract",
@@ -14421,7 +14681,7 @@
         },
         {
           "path": "packages/kernel/src/KernelServiceProvider.php",
-          "sha256": "830f5e196e2395ddeb3faaaa68ce251212c6419cbc0668ca23ca28d92ae88fc3",
+          "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -14442,7 +14702,7 @@
         },
         {
           "path": "packages/kernel/src/Lifecycle/LocalRetentionReaderRegistry.php",
-          "sha256": "8b8d00916525122408453c2e3509f011e1d0e2aafcc4324598a6f3f23df6445f",
+          "sha256": "d19e6bd1d25928b6c4e0829a1c808b6ddd50fb6fc1f596576c966c50b8a8e658",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -14665,6 +14925,13 @@
           "reason": "accepted exact kernel entry"
         },
         {
+          "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+          "sha256": "eebcd5867a8fb36d8731256eb2b7f9c8da3be69ae7b0e03b6adeea5ca12da021",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
           "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/PersonalDataSubjectResolverRegistry.php",
           "sha256": "fc58fa3f844c53fb433fb90a7c9467fcc6029945f314d7bcd0b002f576e6e3b0",
           "kind": "technical",
@@ -14715,7 +14982,7 @@
         },
         {
           "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlOwnerExemptionRegistry.php",
-          "sha256": "db44d13c8dddb4ae187a022a62e64fff1d0355de4506e3c8e507815855b2f80f",
+          "sha256": "c3afe97f87791fbbb19e5995bbf8fb1a10a70cf5db82cb1b504869353ef23904",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -16535,7 +16802,7 @@
         },
         {
           "path": "app/Runtime/CompositionTrace.php",
-          "sha256": "057bcbbab4519b88142316f9f883912224535773338fffc865f591f11960c243",
+          "sha256": "84741f8b591c1733ecd925ca56d1645fa8112f6e56e797dc8a24fc24338256e3",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -16794,7 +17061,7 @@
         },
         {
           "path": "packages/kernel/src/KernelServiceProvider.php",
-          "sha256": "830f5e196e2395ddeb3faaaa68ce251212c6419cbc0668ca23ca28d92ae88fc3",
+          "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -16815,7 +17082,7 @@
         },
         {
           "path": "packages/kernel/src/Lifecycle/LocalRetentionReaderRegistry.php",
-          "sha256": "8b8d00916525122408453c2e3509f011e1d0e2aafcc4324598a6f3f23df6445f",
+          "sha256": "d19e6bd1d25928b6c4e0829a1c808b6ddd50fb6fc1f596576c966c50b8a8e658",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -17038,6 +17305,13 @@
           "reason": "accepted exact kernel entry"
         },
         {
+          "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+          "sha256": "eebcd5867a8fb36d8731256eb2b7f9c8da3be69ae7b0e03b6adeea5ca12da021",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
           "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/PersonalDataSubjectResolverRegistry.php",
           "sha256": "fc58fa3f844c53fb433fb90a7c9467fcc6029945f314d7bcd0b002f576e6e3b0",
           "kind": "technical",
@@ -17088,7 +17362,7 @@
         },
         {
           "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlOwnerExemptionRegistry.php",
-          "sha256": "db44d13c8dddb4ae187a022a62e64fff1d0355de4506e3c8e507815855b2f80f",
+          "sha256": "c3afe97f87791fbbb19e5995bbf8fb1a10a70cf5db82cb1b504869353ef23904",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -17699,7 +17973,7 @@
         },
         {
           "path": "app/Runtime/CompositionTrace.php",
-          "sha256": "057bcbbab4519b88142316f9f883912224535773338fffc865f591f11960c243",
+          "sha256": "84741f8b591c1733ecd925ca56d1645fa8112f6e56e797dc8a24fc24338256e3",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -17937,7 +18211,7 @@
         },
         {
           "path": "packages/kernel/src/KernelServiceProvider.php",
-          "sha256": "830f5e196e2395ddeb3faaaa68ce251212c6419cbc0668ca23ca28d92ae88fc3",
+          "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -17958,7 +18232,7 @@
         },
         {
           "path": "packages/kernel/src/Lifecycle/LocalRetentionReaderRegistry.php",
-          "sha256": "8b8d00916525122408453c2e3509f011e1d0e2aafcc4324598a6f3f23df6445f",
+          "sha256": "d19e6bd1d25928b6c4e0829a1c808b6ddd50fb6fc1f596576c966c50b8a8e658",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -18181,6 +18455,13 @@
           "reason": "accepted exact kernel entry"
         },
         {
+          "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+          "sha256": "eebcd5867a8fb36d8731256eb2b7f9c8da3be69ae7b0e03b6adeea5ca12da021",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
           "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/PersonalDataSubjectResolverRegistry.php",
           "sha256": "fc58fa3f844c53fb433fb90a7c9467fcc6029945f314d7bcd0b002f576e6e3b0",
           "kind": "technical",
@@ -18231,7 +18512,7 @@
         },
         {
           "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlOwnerExemptionRegistry.php",
-          "sha256": "db44d13c8dddb4ae187a022a62e64fff1d0355de4506e3c8e507815855b2f80f",
+          "sha256": "c3afe97f87791fbbb19e5995bbf8fb1a10a70cf5db82cb1b504869353ef23904",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -18398,13 +18679,6 @@
           "reason": "owning module Files"
         },
         {
-          "path": "Modules/Files/src/Contracts/AttachableVisibility.php",
-          "sha256": "b4c2e5bd000caacb2843579d228d33f1b6094b18bc80b05879cb58397a381c70",
-          "kind": "owner",
-          "owner": "files",
-          "reason": "owning module Files"
-        },
-        {
           "path": "Modules/Files/src/Contracts/AttachmentArchivePolicy.php",
           "sha256": "10633c5cf939ec9c056a18f776759bf05d5fd92484cc378b013d6f9e6f9c04c2",
           "kind": "owner",
@@ -18412,29 +18686,8 @@
           "reason": "owning module Files"
         },
         {
-          "path": "Modules/Files/src/Contracts/AttachmentKind.php",
-          "sha256": "9491bf9d40fbf235982a339a0f0baa62948548f42f89e4b3db5b8ce2391df5e9",
-          "kind": "owner",
-          "owner": "files",
-          "reason": "owning module Files"
-        },
-        {
           "path": "Modules/Files/src/Contracts/AttachmentRetentionFacts.php",
           "sha256": "ce7344f882e85733be953af43bbb218239ae257c3d3433caea5a7b359d713dca",
-          "kind": "owner",
-          "owner": "files",
-          "reason": "owning module Files"
-        },
-        {
-          "path": "Modules/Files/src/Contracts/FileData.php",
-          "sha256": "8d2d11a4893fe2946ae5d12021a75e885e5e9f1a462d436107e144350261acec",
-          "kind": "owner",
-          "owner": "files",
-          "reason": "owning module Files"
-        },
-        {
-          "path": "Modules/Files/src/Contracts/FileVisibility.php",
-          "sha256": "b843f8470dbd7590935abafa8d11d33efe8e417c488caa0b19ab37a03f534b90",
           "kind": "owner",
           "owner": "files",
           "reason": "owning module Files"
@@ -18484,13 +18737,6 @@
         {
           "path": "Modules/Files/src/Contracts/ResolveDownload.php",
           "sha256": "a7a8696f8108b30bc5415e262575257180b36f6f8d0e81a1e2e6d8f3a8e5f08e",
-          "kind": "owner",
-          "owner": "files",
-          "reason": "owning module Files"
-        },
-        {
-          "path": "Modules/Files/src/Contracts/ScanStatus.php",
-          "sha256": "3c89e63261588c5d7f471c5747a1042ab7d7b1e51f2e17e1c3279eb5211f1582",
           "kind": "owner",
           "owner": "files",
           "reason": "owning module Files"
@@ -18714,7 +18960,7 @@
         },
         {
           "path": "app/Runtime/CompositionTrace.php",
-          "sha256": "057bcbbab4519b88142316f9f883912224535773338fffc865f591f11960c243",
+          "sha256": "84741f8b591c1733ecd925ca56d1645fa8112f6e56e797dc8a24fc24338256e3",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -18902,6 +19148,41 @@
           "reason": "explicit process config"
         },
         {
+          "path": "packages/contracts/files/src/AttachableVisibility.php",
+          "sha256": "b4c2e5bd000caacb2843579d228d33f1b6094b18bc80b05879cb58397a381c70",
+          "kind": "contract",
+          "owner": "files",
+          "reason": "exact contract export Files\\Contracts\\AttachableVisibility"
+        },
+        {
+          "path": "packages/contracts/files/src/AttachmentKind.php",
+          "sha256": "9491bf9d40fbf235982a339a0f0baa62948548f42f89e4b3db5b8ce2391df5e9",
+          "kind": "contract",
+          "owner": "files",
+          "reason": "exact contract export Files\\Contracts\\AttachmentKind"
+        },
+        {
+          "path": "packages/contracts/files/src/FileData.php",
+          "sha256": "8d2d11a4893fe2946ae5d12021a75e885e5e9f1a462d436107e144350261acec",
+          "kind": "contract",
+          "owner": "files",
+          "reason": "exact contract export Files\\Contracts\\FileData"
+        },
+        {
+          "path": "packages/contracts/files/src/FileVisibility.php",
+          "sha256": "b843f8470dbd7590935abafa8d11d33efe8e417c488caa0b19ab37a03f534b90",
+          "kind": "contract",
+          "owner": "files",
+          "reason": "exact contract export Files\\Contracts\\FileVisibility"
+        },
+        {
+          "path": "packages/contracts/files/src/ScanStatus.php",
+          "sha256": "3c89e63261588c5d7f471c5747a1042ab7d7b1e51f2e17e1c3279eb5211f1582",
+          "kind": "contract",
+          "owner": "files",
+          "reason": "exact contract export Files\\Contracts\\ScanStatus"
+        },
+        {
           "path": "packages/contracts/platform/src/RetentionDays.php",
           "sha256": "f5526272a8dcdc3435e801f965668c909ad0502e67d36b8cfe1017a0da02875b",
           "kind": "contract",
@@ -18924,7 +19205,7 @@
         },
         {
           "path": "packages/kernel/src/KernelServiceProvider.php",
-          "sha256": "830f5e196e2395ddeb3faaaa68ce251212c6419cbc0668ca23ca28d92ae88fc3",
+          "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -18945,7 +19226,7 @@
         },
         {
           "path": "packages/kernel/src/Lifecycle/LocalRetentionReaderRegistry.php",
-          "sha256": "8b8d00916525122408453c2e3509f011e1d0e2aafcc4324598a6f3f23df6445f",
+          "sha256": "d19e6bd1d25928b6c4e0829a1c808b6ddd50fb6fc1f596576c966c50b8a8e658",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -19168,6 +19449,13 @@
           "reason": "accepted exact kernel entry"
         },
         {
+          "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+          "sha256": "eebcd5867a8fb36d8731256eb2b7f9c8da3be69ae7b0e03b6adeea5ca12da021",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
           "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/PersonalDataSubjectResolverRegistry.php",
           "sha256": "fc58fa3f844c53fb433fb90a7c9467fcc6029945f314d7bcd0b002f576e6e3b0",
           "kind": "technical",
@@ -19218,7 +19506,7 @@
         },
         {
           "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlOwnerExemptionRegistry.php",
-          "sha256": "db44d13c8dddb4ae187a022a62e64fff1d0355de4506e3c8e507815855b2f80f",
+          "sha256": "c3afe97f87791fbbb19e5995bbf8fb1a10a70cf5db82cb1b504869353ef23904",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -19743,7 +20031,7 @@
         },
         {
           "path": "app/Runtime/CompositionTrace.php",
-          "sha256": "057bcbbab4519b88142316f9f883912224535773338fffc865f591f11960c243",
+          "sha256": "84741f8b591c1733ecd925ca56d1645fa8112f6e56e797dc8a24fc24338256e3",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -19988,7 +20276,7 @@
         },
         {
           "path": "packages/kernel/src/KernelServiceProvider.php",
-          "sha256": "830f5e196e2395ddeb3faaaa68ce251212c6419cbc0668ca23ca28d92ae88fc3",
+          "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -20009,7 +20297,7 @@
         },
         {
           "path": "packages/kernel/src/Lifecycle/LocalRetentionReaderRegistry.php",
-          "sha256": "8b8d00916525122408453c2e3509f011e1d0e2aafcc4324598a6f3f23df6445f",
+          "sha256": "d19e6bd1d25928b6c4e0829a1c808b6ddd50fb6fc1f596576c966c50b8a8e658",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -20232,6 +20520,13 @@
           "reason": "accepted exact kernel entry"
         },
         {
+          "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+          "sha256": "eebcd5867a8fb36d8731256eb2b7f9c8da3be69ae7b0e03b6adeea5ca12da021",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
           "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/PersonalDataSubjectResolverRegistry.php",
           "sha256": "fc58fa3f844c53fb433fb90a7c9467fcc6029945f314d7bcd0b002f576e6e3b0",
           "kind": "technical",
@@ -20282,7 +20577,7 @@
         },
         {
           "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlOwnerExemptionRegistry.php",
-          "sha256": "db44d13c8dddb4ae187a022a62e64fff1d0355de4506e3c8e507815855b2f80f",
+          "sha256": "c3afe97f87791fbbb19e5995bbf8fb1a10a70cf5db82cb1b504869353ef23904",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -20751,7 +21046,7 @@
         },
         {
           "path": "app/Runtime/CompositionTrace.php",
-          "sha256": "057bcbbab4519b88142316f9f883912224535773338fffc865f591f11960c243",
+          "sha256": "84741f8b591c1733ecd925ca56d1645fa8112f6e56e797dc8a24fc24338256e3",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -20968,7 +21263,7 @@
         },
         {
           "path": "packages/kernel/src/KernelServiceProvider.php",
-          "sha256": "830f5e196e2395ddeb3faaaa68ce251212c6419cbc0668ca23ca28d92ae88fc3",
+          "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -20989,7 +21284,7 @@
         },
         {
           "path": "packages/kernel/src/Lifecycle/LocalRetentionReaderRegistry.php",
-          "sha256": "8b8d00916525122408453c2e3509f011e1d0e2aafcc4324598a6f3f23df6445f",
+          "sha256": "d19e6bd1d25928b6c4e0829a1c808b6ddd50fb6fc1f596576c966c50b8a8e658",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -21212,6 +21507,13 @@
           "reason": "accepted exact kernel entry"
         },
         {
+          "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+          "sha256": "eebcd5867a8fb36d8731256eb2b7f9c8da3be69ae7b0e03b6adeea5ca12da021",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
           "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/PersonalDataSubjectResolverRegistry.php",
           "sha256": "fc58fa3f844c53fb433fb90a7c9467fcc6029945f314d7bcd0b002f576e6e3b0",
           "kind": "technical",
@@ -21262,7 +21564,7 @@
         },
         {
           "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlOwnerExemptionRegistry.php",
-          "sha256": "db44d13c8dddb4ae187a022a62e64fff1d0355de4506e3c8e507815855b2f80f",
+          "sha256": "c3afe97f87791fbbb19e5995bbf8fb1a10a70cf5db82cb1b504869353ef23904",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -21787,13 +22089,6 @@
           "reason": "owning module Platform"
         },
         {
-          "path": "Modules/Platform/src/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
-          "sha256": "eebcd5867a8fb36d8731256eb2b7f9c8da3be69ae7b0e03b6adeea5ca12da021",
-          "kind": "owner",
-          "owner": "platform",
-          "reason": "owning module Platform"
-        },
-        {
           "path": "Modules/Platform/src/Infrastructure/Lifecycle/ErasureSchoolQuery.php",
           "sha256": "58311344da337fc39ed91477363bb34a4b1c610618cc8d942196f2c40f1adf22",
           "kind": "owner",
@@ -22075,7 +22370,7 @@
         },
         {
           "path": "app/Runtime/CompositionTrace.php",
-          "sha256": "057bcbbab4519b88142316f9f883912224535773338fffc865f591f11960c243",
+          "sha256": "84741f8b591c1733ecd925ca56d1645fa8112f6e56e797dc8a24fc24338256e3",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -22285,7 +22580,7 @@
         },
         {
           "path": "packages/kernel/src/KernelServiceProvider.php",
-          "sha256": "830f5e196e2395ddeb3faaaa68ce251212c6419cbc0668ca23ca28d92ae88fc3",
+          "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -22306,7 +22601,7 @@
         },
         {
           "path": "packages/kernel/src/Lifecycle/LocalRetentionReaderRegistry.php",
-          "sha256": "8b8d00916525122408453c2e3509f011e1d0e2aafcc4324598a6f3f23df6445f",
+          "sha256": "d19e6bd1d25928b6c4e0829a1c808b6ddd50fb6fc1f596576c966c50b8a8e658",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -22529,6 +22824,13 @@
           "reason": "accepted exact kernel entry"
         },
         {
+          "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+          "sha256": "eebcd5867a8fb36d8731256eb2b7f9c8da3be69ae7b0e03b6adeea5ca12da021",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
           "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/PersonalDataSubjectResolverRegistry.php",
           "sha256": "fc58fa3f844c53fb433fb90a7c9467fcc6029945f314d7bcd0b002f576e6e3b0",
           "kind": "technical",
@@ -22579,7 +22881,7 @@
         },
         {
           "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlOwnerExemptionRegistry.php",
-          "sha256": "db44d13c8dddb4ae187a022a62e64fff1d0355de4506e3c8e507815855b2f80f",
+          "sha256": "c3afe97f87791fbbb19e5995bbf8fb1a10a70cf5db82cb1b504869353ef23904",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -22717,7 +23019,7 @@
         },
         {
           "path": "app/Runtime/CompositionTrace.php",
-          "sha256": "057bcbbab4519b88142316f9f883912224535773338fffc865f591f11960c243",
+          "sha256": "84741f8b591c1733ecd925ca56d1645fa8112f6e56e797dc8a24fc24338256e3",
           "kind": "technical",
           "owner": "kernel",
           "reason": "reviewed composition bootstrap"
@@ -22920,7 +23222,7 @@
         },
         {
           "path": "packages/kernel/src/KernelServiceProvider.php",
-          "sha256": "830f5e196e2395ddeb3faaaa68ce251212c6419cbc0668ca23ca28d92ae88fc3",
+          "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -22941,7 +23243,7 @@
         },
         {
           "path": "packages/kernel/src/Lifecycle/LocalRetentionReaderRegistry.php",
-          "sha256": "8b8d00916525122408453c2e3509f011e1d0e2aafcc4324598a6f3f23df6445f",
+          "sha256": "d19e6bd1d25928b6c4e0829a1c808b6ddd50fb6fc1f596576c966c50b8a8e658",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
@@ -23164,6 +23466,13 @@
           "reason": "accepted exact kernel entry"
         },
         {
+          "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+          "sha256": "eebcd5867a8fb36d8731256eb2b7f9c8da3be69ae7b0e03b6adeea5ca12da021",
+          "kind": "technical",
+          "owner": "kernel",
+          "reason": "accepted exact kernel entry"
+        },
+        {
           "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/PersonalDataSubjectResolverRegistry.php",
           "sha256": "fc58fa3f844c53fb433fb90a7c9467fcc6029945f314d7bcd0b002f576e6e3b0",
           "kind": "technical",
@@ -23214,7 +23523,7 @@
         },
         {
           "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlOwnerExemptionRegistry.php",
-          "sha256": "db44d13c8dddb4ae187a022a62e64fff1d0355de4506e3c8e507815855b2f80f",
+          "sha256": "c3afe97f87791fbbb19e5995bbf8fb1a10a70cf5db82cb1b504869353ef23904",
           "kind": "technical",
           "owner": "kernel",
           "reason": "accepted exact kernel entry"
