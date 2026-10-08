@@ -2,14 +2,14 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
 [08-Oct-2026 14:48:08 UTC] PHP Warning:  file_put_contents(/var/www/html/vendor/pestphp/pest/.temp/test-results): Failed to open stream: Permission denied in /var/www/html/vendor/pestphp/pest/overrides/Runner/ResultCache/DefaultResultCache.php on line 192
 
   [30;43;1m WARN [39;49;22m[39m Tests\Feature\Journal\FinalizedStatementTest[39m
-  [33;1m![39;22m[90m [39m[90marchive linkage failure rolls back marks events header and entries[39m[90m… [39m [90m4.46s[39m  
-  [33;1m![39;22m[90m [39m[90mcorrection and source retention preserve the original composition s[39m[90m…[39m [90m4.06s[39m  
-  [33;1m![39;22m[90m [39m[90mforeign tenant and non human or unauthorized finalization are denie[39m[90m…[39m [90m3.90s[39m  
-  [33;1m![39;22m[90m [39m[90mconcurrent identical requests return one statement and one set of m[39m[90m…[39m [90m4.16s[39m  
-  [33;1m![39;22m[90m [39m[90mcaptures two students and replays only the identical human request[39m[90m… [39m [90m4.02s[39m  
-  [33;1m![39;22m[90m [39m[90msql updates deletes and late composition inserts are rejected[39m[90m [39m[33m→ fil[39m[90m…[39m [90m4.04s[39m  
-  [31m────────────────────────────────────────────────────────────────────────────[39m  
-  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Journal\FinalizedStatementTest[22m [90m>[39m archive linkage…    
+  [33;1m![39;22m[90m [39m[90marchive linkage failure rolls back marks events header and entries[39m[90m… [39m [90m4.46s[39m
+  [33;1m![39;22m[90m [39m[90mcorrection and source retention preserve the original composition s[39m[90m…[39m [90m4.06s[39m
+  [33;1m![39;22m[90m [39m[90mforeign tenant and non human or unauthorized finalization are denie[39m[90m…[39m [90m3.90s[39m
+  [33;1m![39;22m[90m [39m[90mconcurrent identical requests return one statement and one set of m[39m[90m…[39m [90m4.16s[39m
+  [33;1m![39;22m[90m [39m[90mcaptures two students and replays only the identical human request[39m[90m… [39m [90m4.02s[39m
+  [33;1m![39;22m[90m [39m[90msql updates deletes and late composition inserts are rejected[39m[90m [39m[33m→ fil[39m[90m…[39m [90m4.04s[39m
+  [31m────────────────────────────────────────────────────────────────────────────[39m
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Journal\FinalizedStatementTest[22m [90m>[39m archive linkage…
 [39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
 
   at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
@@ -18,7 +18,7 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
      71▕     {
      72▕         /** @var Option<string> */
   ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
-     74▕ 
+     74▕
      75▕         return $content->flatMap(static function (string $content) use ($encoding) {
      76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
      77▕                 throw new InvalidEncodingException($error);
@@ -27,8 +27,8 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
   [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
   [33m9   [39m[39;1mtests/Feature/Journal/FinalizedStatementTest.php[39;22m:[39;1m36[39;22m
 
-  [31m────────────────────────────────────────────────────────────────────────────[39m  
-  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Journal\FinalizedStatementTest[22m [90m>[39m correction and s…   
+  [31m────────────────────────────────────────────────────────────────────────────[39m
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Journal\FinalizedStatementTest[22m [90m>[39m correction and s…
 [39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
 
   at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
@@ -37,7 +37,7 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
      71▕     {
      72▕         /** @var Option<string> */
   ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
-     74▕ 
+     74▕
      75▕         return $content->flatMap(static function (string $content) use ($encoding) {
      76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
      77▕                 throw new InvalidEncodingException($error);
@@ -46,8 +46,8 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
   [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
   [33m9   [39m[39;1mtests/Feature/Journal/FinalizedStatementTest.php[39;22m:[39;1m36[39;22m
 
-  [31m────────────────────────────────────────────────────────────────────────────[39m  
-  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Journal\FinalizedStatementTest[22m [90m>[39m foreign tenant a…   
+  [31m────────────────────────────────────────────────────────────────────────────[39m
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Journal\FinalizedStatementTest[22m [90m>[39m foreign tenant a…
 [39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
 
   at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
@@ -56,7 +56,7 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
      71▕     {
      72▕         /** @var Option<string> */
   ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
-     74▕ 
+     74▕
      75▕         return $content->flatMap(static function (string $content) use ($encoding) {
      76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
      77▕                 throw new InvalidEncodingException($error);
@@ -65,8 +65,8 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
   [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
   [33m9   [39m[39;1mtests/Feature/Journal/FinalizedStatementTest.php[39;22m:[39;1m36[39;22m
 
-  [31m────────────────────────────────────────────────────────────────────────────[39m  
-  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Journal\FinalizedStatementTest[22m [90m>[39m concurrent ident…   
+  [31m────────────────────────────────────────────────────────────────────────────[39m
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Journal\FinalizedStatementTest[22m [90m>[39m concurrent ident…
 [39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
 
   at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
@@ -75,7 +75,7 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
      71▕     {
      72▕         /** @var Option<string> */
   ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
-     74▕ 
+     74▕
      75▕         return $content->flatMap(static function (string $content) use ($encoding) {
      76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
      77▕                 throw new InvalidEncodingException($error);
@@ -84,8 +84,8 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
   [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
   [33m9   [39m[39;1mtests/Feature/Journal/FinalizedStatementTest.php[39;22m:[39;1m36[39;22m
 
-  [31m────────────────────────────────────────────────────────────────────────────[39m  
-  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Journal\FinalizedStatementTest[22m [90m>[39m captures two stu…   
+  [31m────────────────────────────────────────────────────────────────────────────[39m
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Journal\FinalizedStatementTest[22m [90m>[39m captures two stu…
 [39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
 
   at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
@@ -94,7 +94,7 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
      71▕     {
      72▕         /** @var Option<string> */
   ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
-     74▕ 
+     74▕
      75▕         return $content->flatMap(static function (string $content) use ($encoding) {
      76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
      77▕                 throw new InvalidEncodingException($error);
@@ -103,8 +103,8 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
   [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
   [33m9   [39m[39;1mtests/Feature/Journal/FinalizedStatementTest.php[39;22m:[39;1m36[39;22m
 
-  [31m────────────────────────────────────────────────────────────────────────────[39m  
-  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Journal\FinalizedStatementTest[22m [90m>[39m sql updates dele…   
+  [31m────────────────────────────────────────────────────────────────────────────[39m
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Journal\FinalizedStatementTest[22m [90m>[39m sql updates dele…
 [39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
 
   at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
@@ -113,7 +113,7 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
      71▕     {
      72▕         /** @var Option<string> */
   ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
-     74▕ 
+     74▕
      75▕         return $content->flatMap(static function (string $content) use ($encoding) {
      76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
      77▕                 throw new InvalidEncodingException($error);
@@ -126,4 +126,3 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
   [90mTests:[39m    [33;1m6 warnings[39;22m[90m (45 assertions)[39m
   [90mDuration:[39m [39m24.66s[39m
   [90mRandom Order Seed:[39m [39m1791470863[39m
-

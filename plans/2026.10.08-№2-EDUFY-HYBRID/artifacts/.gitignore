@@ -1,2 +1,3 @@
 # Review evidence must survive a clean checkout, including execution/event logs.
 !**/*.log
+!**/*.log.gz

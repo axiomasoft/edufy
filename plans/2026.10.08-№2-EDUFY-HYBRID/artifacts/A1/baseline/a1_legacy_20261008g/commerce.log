@@ -1,30 +1,29 @@
 TEST_RESOURCE_OK edufy_a1_legacy_20261008g_test
 
   [30;42;1m PASS [39;49;22m[39m Tests\Feature\Marketplace\AuthorPayoutTest[39m
-  [32;1m✓[39;22m[90m [39m[90mit requires platform authority and a canonical author account[39m[90m       [39m [90m3.12s[39m  
-  [32;1m✓[39;22m[90m [39m[90mit keeps the RUB-only rule as a direct SQL constraint[39m[90m               [39m [90m0.03s[39m  
-  [32;1m✓[39;22m[90m [39m[90mit records one confirmed payout and returns the same outcome on ret[39m[90m…[39m [90m0.04s[39m  
-  [32;1m✓[39;22m[90m [39m[90mit rejects a conflicting reference payload and every non-RUB attemp[39m[90m…[39m [90m0.06s[39m  
-  [32;1m✓[39;22m[90m [39m[90mit rolls back the payout when its audit cannot be recorded[39m[90m          [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit requires platform authority and a canonical author account[39m[90m       [39m [90m3.12s[39m
+  [32;1m✓[39;22m[90m [39m[90mit keeps the RUB-only rule as a direct SQL constraint[39m[90m               [39m [90m0.03s[39m
+  [32;1m✓[39;22m[90m [39m[90mit records one confirmed payout and returns the same outcome on ret[39m[90m…[39m [90m0.04s[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a conflicting reference payload and every non-RUB attemp[39m[90m…[39m [90m0.06s[39m
+  [32;1m✓[39;22m[90m [39m[90mit rolls back the payout when its audit cannot be recorded[39m[90m          [39m [90m0.04s[39m
 
   [30;42;1m PASS [39;49;22m[39m Tests\Feature\Billing\Gate\CreditGateTest[39m
-  [32;1m✓[39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it serializes concurrent reserves so balan[39m[90m…[39m [90m0.24s[39m  
-  [32;1m✓[39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it escalates expired reservations only onc[39m[90m…[39m [90m0.22s[39m  
-  [32;1m✓[39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it rejects paid ai_tasks rows without cred[39m[90m…[39m [90m0.26s[39m  
-  [32;1m✓[39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it binds a priced CreditGate implementatio[39m[90m…[39m [90m0.21s[39m  
-  [32;1m✓[39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it reproduces canon A.7: 75 balance and pr[39m[90m…[39m [90m1.17s[39m  
-  [32;1m✓[39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it reserves old queued and running tasks b[39m[90m…[39m [90m0.23s[39m  
-  [32;1m✓[39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it aggregate explain plan uses the canonic[39m[90m…[39m [90m0.21s[39m  
-  [32;1m✓[39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it denies reserve when no paying account e[39m[90m…[39m [90m0.20s[39m  
-  [32;1m✓[39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it blocks new runs when overdue policy is[39m[90m… [39m [90m0.24s[39m  
-  [32;1m✓[39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it excludes awaiting_confirmation tasks ol[39m[90m…[39m [90m0.22s[39m  
+  [32;1m✓[39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it serializes concurrent reserves so balan[39m[90m…[39m [90m0.24s[39m
+  [32;1m✓[39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it escalates expired reservations only onc[39m[90m…[39m [90m0.22s[39m
+  [32;1m✓[39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it rejects paid ai_tasks rows without cred[39m[90m…[39m [90m0.26s[39m
+  [32;1m✓[39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it binds a priced CreditGate implementatio[39m[90m…[39m [90m0.21s[39m
+  [32;1m✓[39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it reproduces canon A.7: 75 balance and pr[39m[90m…[39m [90m1.17s[39m
+  [32;1m✓[39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it reserves old queued and running tasks b[39m[90m…[39m [90m0.23s[39m
+  [32;1m✓[39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it aggregate explain plan uses the canonic[39m[90m…[39m [90m0.21s[39m
+  [32;1m✓[39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it denies reserve when no paying account e[39m[90m…[39m [90m0.20s[39m
+  [32;1m✓[39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it blocks new runs when overdue policy is[39m[90m… [39m [90m0.24s[39m
+  [32;1m✓[39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it excludes awaiting_confirmation tasks ol[39m[90m…[39m [90m0.22s[39m
 
   [30;42;1m PASS [39;49;22m[39m Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest[39m
-  [32;1m✓[39;22m[90m [39m[90mpayout sale and refund share one author currency chain[39m[90m              [39m [90m3.87s[39m  
-  [32;1m✓[39;22m[90m [39m[90mconcurrent duplicate returns one payout outcome[39m[90m                     [39m [90m3.73s[39m  
-  [32;1m✓[39;22m[90m [39m[90mdifferent authors do not share the serialization lock[39m[90m               [39m [90m3.90s[39m  
+  [32;1m✓[39;22m[90m [39m[90mpayout sale and refund share one author currency chain[39m[90m              [39m [90m3.87s[39m
+  [32;1m✓[39;22m[90m [39m[90mconcurrent duplicate returns one payout outcome[39m[90m                     [39m [90m3.73s[39m
+  [32;1m✓[39;22m[90m [39m[90mdifferent authors do not share the serialization lock[39m[90m               [39m [90m3.90s[39m
 
   [90mTests:[39m    [32;1m18 passed[39;22m[90m (88 assertions)[39m
   [90mDuration:[39m [39m18.01s[39m
   [90mRandom Order Seed:[39m [39m20261008[39m
-

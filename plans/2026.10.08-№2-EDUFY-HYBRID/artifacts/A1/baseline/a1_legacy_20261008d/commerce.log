@@ -1,31 +1,31 @@
 TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
 
   [30;43;1m WARN [39;49;22m[39m Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest[39m
-  [33;1m![39;22m[90m [39m[90mdifferent authors do not share the serialization lock[39m[90m [39m[33m→ file_get_co[39m[90m…[39m [90m4.10s[39m  
-  [33;1m![39;22m[90m [39m[90mconcurrent duplicate returns one payout outcome[39m[90m [39m[33m→ file_get_contents[39m[90m…[39m [90m3.69s[39m  
-  [33;1m![39;22m[90m [39m[90mpayout sale and refund share one author currency chain[39m[90m [39m[33m→ file_get_c[39m[90m…[39m [90m3.81s[39m  
+  [33;1m![39;22m[90m [39m[90mdifferent authors do not share the serialization lock[39m[90m [39m[33m→ file_get_co[39m[90m…[39m [90m4.10s[39m
+  [33;1m![39;22m[90m [39m[90mconcurrent duplicate returns one payout outcome[39m[90m [39m[33m→ file_get_contents[39m[90m…[39m [90m3.69s[39m
+  [33;1m![39;22m[90m [39m[90mpayout sale and refund share one author currency chain[39m[90m [39m[33m→ file_get_c[39m[90m…[39m [90m3.81s[39m
 
   [30;43;1m WARN [39;49;22m[39m Tests\Feature\Marketplace\AuthorPayoutTest[39m
-  [33;1m![39;22m[90m [39m[90mit records one confirmed payout and returns the same outcome on ret[39m[90m…[39m [90m3.71s[39m  
-  [33;1m![39;22m[90m [39m[90mit requires platform authority and a canonical author account[39m[90m [39m[33m→ fil[39m[90m…[39m [90m0.06s[39m  
-  [33;1m![39;22m[90m [39m[90mit rolls back the payout when its audit cannot be recorded[39m[90m [39m[33m→ file_g[39m[90m…[39m [90m0.04s[39m  
-  [33;1m![39;22m[90m [39m[90mit keeps the RUB-only rule as a direct SQL constraint[39m[90m [39m[33m→ file_get_co[39m[90m…[39m [90m0.03s[39m  
-  [33;1m![39;22m[90m [39m[90mit rejects a conflicting reference payload and every non-RUB attemp[39m[90m…[39m [90m0.06s[39m  
+  [33;1m![39;22m[90m [39m[90mit records one confirmed payout and returns the same outcome on ret[39m[90m…[39m [90m3.71s[39m
+  [33;1m![39;22m[90m [39m[90mit requires platform authority and a canonical author account[39m[90m [39m[33m→ fil[39m[90m…[39m [90m0.06s[39m
+  [33;1m![39;22m[90m [39m[90mit rolls back the payout when its audit cannot be recorded[39m[90m [39m[33m→ file_g[39m[90m…[39m [90m0.04s[39m
+  [33;1m![39;22m[90m [39m[90mit keeps the RUB-only rule as a direct SQL constraint[39m[90m [39m[33m→ file_get_co[39m[90m…[39m [90m0.03s[39m
+  [33;1m![39;22m[90m [39m[90mit rejects a conflicting reference payload and every non-RUB attemp[39m[90m…[39m [90m0.06s[39m
 [08-Oct-2026 14:48:28 UTC] PHP Warning:  file_put_contents(/var/www/html/vendor/pestphp/pest/.temp/test-results): Failed to open stream: Permission denied in /var/www/html/vendor/pestphp/pest/overrides/Runner/ResultCache/DefaultResultCache.php on line 192
 
   [30;43;1m WARN [39;49;22m[39m Tests\Feature\Billing\Gate\CreditGateTest[39m
-  [33;1m![39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it denies reserve when no paying account e[39m[90m…[39m [90m0.24s[39m  
-  [33;1m![39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it binds a priced CreditGate implementatio[39m[90m…[39m [90m0.23s[39m  
-  [33;1m![39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it escalates expired reservations only onc[39m[90m…[39m [90m0.25s[39m  
-  [33;1m![39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it blocks new runs when overdue policy is[39m[90m… [39m [90m0.22s[39m  
-  [33;1m![39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it rejects paid ai_tasks rows without cred[39m[90m…[39m [90m0.23s[39m  
-  [33;1m![39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it reserves old queued and running tasks b[39m[90m…[39m [90m0.24s[39m  
-  [33;1m![39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it serializes concurrent reserves so balan[39m[90m…[39m [90m0.27s[39m  
-  [33;1m![39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it aggregate explain plan uses the canonic[39m[90m…[39m [90m0.21s[39m  
-  [33;1m![39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it excludes awaiting_confirmation tasks ol[39m[90m…[39m [90m0.24s[39m  
-  [33;1m![39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it reproduces canon A.7: 75 balance and pr[39m[90m…[39m [90m1.25s[39m  
-  [31m────────────────────────────────────────────────────────────────────────────[39m  
-  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Marketplace\AuthorPayoutConcurrencyTest[22m [90m>[39m differe…   
+  [33;1m![39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it denies reserve when no paying account e[39m[90m…[39m [90m0.24s[39m
+  [33;1m![39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it binds a priced CreditGate implementatio[39m[90m…[39m [90m0.23s[39m
+  [33;1m![39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it escalates expired reservations only onc[39m[90m…[39m [90m0.25s[39m
+  [33;1m![39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it blocks new runs when overdue policy is[39m[90m… [39m [90m0.22s[39m
+  [33;1m![39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it rejects paid ai_tasks rows without cred[39m[90m…[39m [90m0.23s[39m
+  [33;1m![39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it reserves old queued and running tasks b[39m[90m…[39m [90m0.24s[39m
+  [33;1m![39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it serializes concurrent reserves so balan[39m[90m…[39m [90m0.27s[39m
+  [33;1m![39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it aggregate explain plan uses the canonic[39m[90m…[39m [90m0.21s[39m
+  [33;1m![39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it excludes awaiting_confirmation tasks ol[39m[90m…[39m [90m0.24s[39m
+  [33;1m![39;22m[90m [39m[37mBillingGate CreditGate[39m[90m → it reproduces canon A.7: 75 balance and pr[39m[90m…[39m [90m1.25s[39m
+  [31m────────────────────────────────────────────────────────────────────────────[39m
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Marketplace\AuthorPayoutConcurrencyTest[22m [90m>[39m differe…
 [39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
 
   at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
@@ -34,7 +34,7 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
      71▕     {
      72▕         /** @var Option<string> */
   ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
-     74▕ 
+     74▕
      75▕         return $content->flatMap(static function (string $content) use ($encoding) {
      76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
      77▕                 throw new InvalidEncodingException($error);
@@ -42,8 +42,8 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
       [2m+7 vendor frames [22m
   [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
 
-  [31m────────────────────────────────────────────────────────────────────────────[39m  
-  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Marketplace\AuthorPayoutConcurrencyTest[22m [90m>[39m concurr…   
+  [31m────────────────────────────────────────────────────────────────────────────[39m
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Marketplace\AuthorPayoutConcurrencyTest[22m [90m>[39m concurr…
 [39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
 
   at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
@@ -52,7 +52,7 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
      71▕     {
      72▕         /** @var Option<string> */
   ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
-     74▕ 
+     74▕
      75▕         return $content->flatMap(static function (string $content) use ($encoding) {
      76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
      77▕                 throw new InvalidEncodingException($error);
@@ -60,8 +60,8 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
       [2m+7 vendor frames [22m
   [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
 
-  [31m────────────────────────────────────────────────────────────────────────────[39m  
-  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Marketplace\AuthorPayoutConcurrencyTest[22m [90m>[39m payout…    
+  [31m────────────────────────────────────────────────────────────────────────────[39m
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Marketplace\AuthorPayoutConcurrencyTest[22m [90m>[39m payout…
 [39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
 
   at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
@@ -70,7 +70,7 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
      71▕     {
      72▕         /** @var Option<string> */
   ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
-     74▕ 
+     74▕
      75▕         return $content->flatMap(static function (string $content) use ($encoding) {
      76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
      77▕                 throw new InvalidEncodingException($error);
@@ -78,8 +78,8 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
       [2m+7 vendor frames [22m
   [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
 
-  [31m────────────────────────────────────────────────────────────────────────────[39m  
-  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Marketplace\AuthorPayoutTest[22m [90m>[39m it records one con…   
+  [31m────────────────────────────────────────────────────────────────────────────[39m
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Marketplace\AuthorPayoutTest[22m [90m>[39m it records one con…
 [39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
 
   at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
@@ -88,7 +88,7 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
      71▕     {
      72▕         /** @var Option<string> */
   ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
-     74▕ 
+     74▕
      75▕         return $content->flatMap(static function (string $content) use ($encoding) {
      76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
      77▕                 throw new InvalidEncodingException($error);
@@ -96,8 +96,8 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
       [2m+7 vendor frames [22m
   [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
 
-  [31m────────────────────────────────────────────────────────────────────────────[39m  
-  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Marketplace\AuthorPayoutTest[22m [90m>[39m it requires platfo…   
+  [31m────────────────────────────────────────────────────────────────────────────[39m
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Marketplace\AuthorPayoutTest[22m [90m>[39m it requires platfo…
 [39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
 
   at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
@@ -106,7 +106,7 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
      71▕     {
      72▕         /** @var Option<string> */
   ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
-     74▕ 
+     74▕
      75▕         return $content->flatMap(static function (string $content) use ($encoding) {
      76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
      77▕                 throw new InvalidEncodingException($error);
@@ -114,8 +114,8 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
       [2m+7 vendor frames [22m
   [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
 
-  [31m────────────────────────────────────────────────────────────────────────────[39m  
-  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Marketplace\AuthorPayoutTest[22m [90m>[39m it rolls back the…    
+  [31m────────────────────────────────────────────────────────────────────────────[39m
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Marketplace\AuthorPayoutTest[22m [90m>[39m it rolls back the…
 [39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
 
   at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
@@ -124,7 +124,7 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
      71▕     {
      72▕         /** @var Option<string> */
   ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
-     74▕ 
+     74▕
      75▕         return $content->flatMap(static function (string $content) use ($encoding) {
      76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
      77▕                 throw new InvalidEncodingException($error);
@@ -132,8 +132,8 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
       [2m+7 vendor frames [22m
   [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
 
-  [31m────────────────────────────────────────────────────────────────────────────[39m  
-  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Marketplace\AuthorPayoutTest[22m [90m>[39m it keeps the RUB-o…   
+  [31m────────────────────────────────────────────────────────────────────────────[39m
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Marketplace\AuthorPayoutTest[22m [90m>[39m it keeps the RUB-o…
 [39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
 
   at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
@@ -142,7 +142,7 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
      71▕     {
      72▕         /** @var Option<string> */
   ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
-     74▕ 
+     74▕
      75▕         return $content->flatMap(static function (string $content) use ($encoding) {
      76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
      77▕                 throw new InvalidEncodingException($error);
@@ -150,8 +150,8 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
       [2m+7 vendor frames [22m
   [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
 
-  [31m────────────────────────────────────────────────────────────────────────────[39m  
-  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Marketplace\AuthorPayoutTest[22m [90m>[39m it rejects a confl…   
+  [31m────────────────────────────────────────────────────────────────────────────[39m
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Marketplace\AuthorPayoutTest[22m [90m>[39m it rejects a confl…
 [39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
 
   at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
@@ -160,7 +160,7 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
      71▕     {
      72▕         /** @var Option<string> */
   ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
-     74▕ 
+     74▕
      75▕         return $content->flatMap(static function (string $content) use ($encoding) {
      76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
      77▕                 throw new InvalidEncodingException($error);
@@ -168,8 +168,8 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
       [2m+7 vendor frames [22m
   [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
 
-  [31m────────────────────────────────────────────────────────────────────────────[39m  
-  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Billing\Gate\CreditGateTest[22m [90m>[39m `BillingGate Credit…   
+  [31m────────────────────────────────────────────────────────────────────────────[39m
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Billing\Gate\CreditGateTest[22m [90m>[39m `BillingGate Credit…
 [39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
 
   at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
@@ -178,7 +178,7 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
      71▕     {
      72▕         /** @var Option<string> */
   ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
-     74▕ 
+     74▕
      75▕         return $content->flatMap(static function (string $content) use ($encoding) {
      76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
      77▕                 throw new InvalidEncodingException($error);
@@ -186,8 +186,8 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
       [2m+7 vendor frames [22m
   [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
 
-  [31m────────────────────────────────────────────────────────────────────────────[39m  
-  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Billing\Gate\CreditGateTest[22m [90m>[39m `BillingGate Credit…   
+  [31m────────────────────────────────────────────────────────────────────────────[39m
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Billing\Gate\CreditGateTest[22m [90m>[39m `BillingGate Credit…
 [39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
 
   at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
@@ -196,7 +196,7 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
      71▕     {
      72▕         /** @var Option<string> */
   ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
-     74▕ 
+     74▕
      75▕         return $content->flatMap(static function (string $content) use ($encoding) {
      76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
      77▕                 throw new InvalidEncodingException($error);
@@ -204,8 +204,8 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
       [2m+7 vendor frames [22m
   [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
 
-  [31m────────────────────────────────────────────────────────────────────────────[39m  
-  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Billing\Gate\CreditGateTest[22m [90m>[39m `BillingGate Credit…   
+  [31m────────────────────────────────────────────────────────────────────────────[39m
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Billing\Gate\CreditGateTest[22m [90m>[39m `BillingGate Credit…
 [39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
 
   at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
@@ -214,7 +214,7 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
      71▕     {
      72▕         /** @var Option<string> */
   ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
-     74▕ 
+     74▕
      75▕         return $content->flatMap(static function (string $content) use ($encoding) {
      76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
      77▕                 throw new InvalidEncodingException($error);
@@ -222,8 +222,8 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
       [2m+7 vendor frames [22m
   [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
 
-  [31m────────────────────────────────────────────────────────────────────────────[39m  
-  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Billing\Gate\CreditGateTest[22m [90m>[39m `BillingGate Credit…   
+  [31m────────────────────────────────────────────────────────────────────────────[39m
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Billing\Gate\CreditGateTest[22m [90m>[39m `BillingGate Credit…
 [39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
 
   at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
@@ -232,7 +232,7 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
      71▕     {
      72▕         /** @var Option<string> */
   ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
-     74▕ 
+     74▕
      75▕         return $content->flatMap(static function (string $content) use ($encoding) {
      76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
      77▕                 throw new InvalidEncodingException($error);
@@ -240,8 +240,8 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
       [2m+7 vendor frames [22m
   [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
 
-  [31m────────────────────────────────────────────────────────────────────────────[39m  
-  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Billing\Gate\CreditGateTest[22m [90m>[39m `BillingGate Credit…   
+  [31m────────────────────────────────────────────────────────────────────────────[39m
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Billing\Gate\CreditGateTest[22m [90m>[39m `BillingGate Credit…
 [39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
 
   at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
@@ -250,7 +250,7 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
      71▕     {
      72▕         /** @var Option<string> */
   ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
-     74▕ 
+     74▕
      75▕         return $content->flatMap(static function (string $content) use ($encoding) {
      76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
      77▕                 throw new InvalidEncodingException($error);
@@ -258,8 +258,8 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
       [2m+7 vendor frames [22m
   [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
 
-  [31m────────────────────────────────────────────────────────────────────────────[39m  
-  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Billing\Gate\CreditGateTest[22m [90m>[39m `BillingGate Credit…   
+  [31m────────────────────────────────────────────────────────────────────────────[39m
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Billing\Gate\CreditGateTest[22m [90m>[39m `BillingGate Credit…
 [39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
 
   at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
@@ -268,7 +268,7 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
      71▕     {
      72▕         /** @var Option<string> */
   ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
-     74▕ 
+     74▕
      75▕         return $content->flatMap(static function (string $content) use ($encoding) {
      76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
      77▕                 throw new InvalidEncodingException($error);
@@ -276,8 +276,8 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
       [2m+7 vendor frames [22m
   [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
 
-  [31m────────────────────────────────────────────────────────────────────────────[39m  
-  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Billing\Gate\CreditGateTest[22m [90m>[39m `BillingGate Credit…   
+  [31m────────────────────────────────────────────────────────────────────────────[39m
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Billing\Gate\CreditGateTest[22m [90m>[39m `BillingGate Credit…
 [39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
 
   at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
@@ -286,7 +286,7 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
      71▕     {
      72▕         /** @var Option<string> */
   ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
-     74▕ 
+     74▕
      75▕         return $content->flatMap(static function (string $content) use ($encoding) {
      76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
      77▕                 throw new InvalidEncodingException($error);
@@ -294,8 +294,8 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
       [2m+7 vendor frames [22m
   [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
 
-  [31m────────────────────────────────────────────────────────────────────────────[39m  
-  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Billing\Gate\CreditGateTest[22m [90m>[39m `BillingGate Credit…   
+  [31m────────────────────────────────────────────────────────────────────────────[39m
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Billing\Gate\CreditGateTest[22m [90m>[39m `BillingGate Credit…
 [39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
 
   at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
@@ -304,7 +304,7 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
      71▕     {
      72▕         /** @var Option<string> */
   ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
-     74▕ 
+     74▕
      75▕         return $content->flatMap(static function (string $content) use ($encoding) {
      76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
      77▕                 throw new InvalidEncodingException($error);
@@ -312,8 +312,8 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
       [2m+7 vendor frames [22m
   [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
 
-  [31m────────────────────────────────────────────────────────────────────────────[39m  
-  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Billing\Gate\CreditGateTest[22m [90m>[39m `BillingGate Credit…   
+  [31m────────────────────────────────────────────────────────────────────────────[39m
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Billing\Gate\CreditGateTest[22m [90m>[39m `BillingGate Credit…
 [39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
 
   at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
@@ -322,7 +322,7 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
      71▕     {
      72▕         /** @var Option<string> */
   ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
-     74▕ 
+     74▕
      75▕         return $content->flatMap(static function (string $content) use ($encoding) {
      76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
      77▕                 throw new InvalidEncodingException($error);
@@ -330,8 +330,8 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
       [2m+7 vendor frames [22m
   [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
 
-  [31m────────────────────────────────────────────────────────────────────────────[39m  
-  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Billing\Gate\CreditGateTest[22m [90m>[39m `BillingGate Credit…   
+  [31m────────────────────────────────────────────────────────────────────────────[39m
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Billing\Gate\CreditGateTest[22m [90m>[39m `BillingGate Credit…
 [39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
 
   at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
@@ -340,7 +340,7 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
      71▕     {
      72▕         /** @var Option<string> */
   ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
-     74▕ 
+     74▕
      75▕         return $content->flatMap(static function (string $content) use ($encoding) {
      76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
      77▕                 throw new InvalidEncodingException($error);
@@ -352,4 +352,3 @@ TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
   [90mTests:[39m    [33;1m18 warnings[39;22m[90m (88 assertions)[39m
   [90mDuration:[39m [39m18.90s[39m
   [90mRandom Order Seed:[39m [39m1791470889[39m
-

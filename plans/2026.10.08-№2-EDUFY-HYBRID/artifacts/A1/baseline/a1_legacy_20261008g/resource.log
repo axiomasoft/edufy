@@ -1,9 +1,8 @@
 TEST_RESOURCE_OK edufy_a1_legacy_20261008g_test
 
   [30;42;1m PASS [39;49;22m[39m Tests\Feature\Infrastructure\TestResourceIsolationTest[39m
-  [32;1m✓[39;22m[90m [39m[90mit writes only to the actual resources of its test run[39m[90m              [39m [90m2.33s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit writes only to the actual resources of its test run[39m[90m              [39m [90m2.33s[39m
 
   [90mTests:[39m    [32;1m1 passed[39;22m[90m (5 assertions)[39m
   [90mDuration:[39m [39m2.37s[39m
   [90mRandom Order Seed:[39m [39m20261008[39m
-

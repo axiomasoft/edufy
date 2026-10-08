@@ -8,6 +8,11 @@
 Канонический запуск: `a1_legacy_20261008g`.
 [Машинный отчёт с командами, exit codes, длительностями и digest](../artifacts/A1/baseline/a1_legacy_20261008g/report.json).
 
+Для Git whitespace checks текстовые logs нормализованы только по trailing
+horizontal whitespace/лишним final blank lines. Исходные байты сохранены
+losslessly в соседних `.log.gz`; [карта hashes и преобразования](../artifacts/A1/baseline/log-preservation.json).
+Результаты, XML/event IDs и source evidence не изменены; baseline не перезапускался.
+
 ```sh
 cd /home/vostrikov/projects/edufy
 python3 scripts/hybrid/run-baseline.py run --run-id a1_legacy_20261008g
