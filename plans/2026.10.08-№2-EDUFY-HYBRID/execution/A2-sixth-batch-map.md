@@ -6,7 +6,9 @@
 | Задача | Исполнитель | Пути и результат | Проверка / следующий шаг |
 | --- | --- | --- | --- |
 | Academy | author и независимый reviewer завершили | 33 lease paths Modules/Clubs, один 22-record fragment, собственные evidence | PASS: четыре роли, 63 callback +3 factories, 325 source +360 adversarial; root source/pins/push |
-| Native launch | author завершил, fresh cheap_primary_launch_impl_review | новые controller/schema/collector/tests/catalog/audit; review только в собственных artifacts/report | Независимые code/value/native-premise и proposed hook checks; shared artifacts.py HOLD |
+| Native launch | author и independent reviewer завершили | candidate controller/schema/collector/tests/catalog/audit +own evidence | Bounded candidate PASS; LA1/LA2 pending; proposed hook MAJOR PL-H1 |
+| Build subject correction | fresh cheap_build_subject_provenance_fix | новый correction detail/held patch/own probes по00f; common source HOLD | Exact committed role equality и fresh Composer metadata replay до candidate inspection; fresh independent recheck |
+| Native startup authority | queued fresh cheap detail | по00g, новые own detail/evidence | Known runtime build/module/pre-main provenance, separate detail reviewer |
 | Notifications ND-D1 | fresh cheap_notifications_detail_correction | один owner detail +собственные evidence; product source HOLD | Точные ctor/command signatures и finite 30/22/24 maps; далее fresh detail recheck |
 | Интеграция | root | common compiled drafts, source pins, status/handoff/prompts | Scope/hash checks, commits без обхода hooks, push и remote equality |
 

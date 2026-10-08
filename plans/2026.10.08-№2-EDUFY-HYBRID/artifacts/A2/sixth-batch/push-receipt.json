@@ -1,0 +1,9 @@
+{
+  "status": "PASS_push_and_remote_hash_equality",
+  "branch": "feat/edufy-hybrid-2026-10-08",
+  "published_head": "cc439f5699b9854c0f1616456e9a12060714c192",
+  "remote_head": "cc439f5699b9854c0f1616456e9a12060714c192",
+  "source_commit": "2ac606d2d19beb3126caeb2800249053b381ee17",
+  "source_pins": 1962,
+  "force_push": false
+}

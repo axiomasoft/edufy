@@ -19,11 +19,13 @@ Held Academy event/schema and framework migrate integrations remain explicit.
 
 Next tasks, with distinct leases and authors/reviewers:
 
-1. Finish the live [native launch independent review/integration](prompts/00e-native-launch-integration.md).
-   Source v3 detail already passed; do not repeat old 00d work. New controller,
-   catalog/audit and real quarantined artisan are implemented. Candidate schema0
-   refusal is expected; launch authority and contextual source availability
-   still require review. The proposed shared artifacts.py patch is unapplied.
+1. Native candidate controller/observed facts passed independent review.
+   Proposed common hook failed PL-H1 (extra process and forged generated classmap).
+   Finish the live [finite build-subject correction](prompts/00f-build-subject-provenance-correction.md),
+   then separate recheck before common source lease. Follow [native integration](prompts/00e-native-launch-integration.md).
+   Separate queued [LA2 known build/startup authority detail](prompts/00g-native-startup-build-authority.md)
+   resolves exact runtime/module/pre-main provenance. Empty production authority
+   and schema0 quarantine remain; no source/boot acceptance is implied.
 2. Finish the live [Notifications ND-D1 detail correction](prompts/a2-notifications-detail-correction.md),
    then allocate a fresh independent detail reviewer and exact owner source lease.
    Seven pure common exports are accepted; owner45 PHP until implementation.

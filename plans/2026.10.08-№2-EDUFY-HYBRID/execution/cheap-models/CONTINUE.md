@@ -26,7 +26,9 @@ literal callbacks/UTF-8 capture и bounded Learning/Public/Admin.
 
 Проверь live tasks, не запускай их дубликаты. Ближайшие задачи:
 1. Принятые source bytes →immutable pins сверить с Git blobs →commit/push.
-2. Native launch implementation/value/hook independent review по00e prompt.
+2. Native candidate прошёл отдельное review; common hook MAJOR PL-H1.
+   Live correction по00f →fresh independent recheck →точный common lease.
+   Отдельный LA2 trusted build/startup detail по00g; integration по00e.
    Sourcev3 detail уже принят. Реальный artisan exit255 только schema0:
    runtime learning/process console совпадают. Это не успешный boot.
    Proposed artifacts.py hook не применять без review и exact integratorlease.

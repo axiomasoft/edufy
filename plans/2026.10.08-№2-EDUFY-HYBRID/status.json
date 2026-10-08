@@ -3,7 +3,7 @@
   "updated_at": "2026-10-09",
   "status": "active",
   "phase": "A",
-  "step": "A2_academy_accepted_native_launch_review_and_notifications_detail",
+  "step": "A2_academy_published_native_candidate_reviewed_hook_correction_and_notifications_detail",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -106,7 +106,13 @@
     "execution/A2-academy-implementation-review.md",
     "artifacts/A2/academy-implementation-review/terminal-result.json",
     "artifacts/A2/sixth-batch/root-academy-review-readback.json",
-    "artifacts/A2/sixth-batch/source-pin-refresh.json"
+    "artifacts/A2/sixth-batch/source-pin-refresh.json",
+    "artifacts/A2/sixth-batch/push-receipt.json",
+    "execution/A2-primary-launch-implementation-report.md",
+    "execution/A2-primary-launch-implementation-review.md",
+    "artifacts/A2/primary-launch-implementation/terminal-result.json",
+    "artifacts/A2/primary-launch-implementation-review/terminal-result.json",
+    "artifacts/A2/sixth-batch/root-primary-launch-review-readback.json"
   ],
   "open_findings": [
     "V1",
@@ -120,7 +126,7 @@
   "a2_detail": "execution/A2-batches-draft.md",
   "a2_detail_review": "execution/A2-detail-review.md",
   "a2_execution": "execution/A2-execution.md",
-  "next_step": "Academy source commit сохранён; 1962 immutable positive pins сверены с Git blobs, all15 source pending. Сохранить pin/checkpoint commit и push с remote equality. Native launch independent implementation/value/hook review и Notifications ND-D1 correction выполняют две свежие дешёвые модели. Затем отдельная приёмка и узкие leases; полный A2 и A3–D4 остаются незавершёнными.",
+  "next_step": "Принятый Academy source/pins опубликован (2ac606d/cc439f5, remote equality). Native diagnostic controller и observed startup отдельно проверены; root сверил 72 evidence и 12 tool hashes. PL-H1: proposed common hook принимает лишний process и forged generated classmap; patch не применён. Fresh cheap_build_subject_provenance_fix готовит точный held correction patch/реальные probes по00f, затем independent recheck. Cheap Notifications ND-D1 detail correction завершает 30/22/24 maps, затем fresh separate detail recheck. LA2 trusted build/startup detail queued по00g. Сохранить bounded native code/evidence/checkpoint, push. Все15 source pending, полный A2/A3–D4 незавершены.",
   "execution_mode": "architectural_checkpoint_and_cheaper_continuation",
   "checkpoint": "execution/A2-cheap-sixth-batch-checkpoint.md",
   "prompt_pack": "execution/cheap-models/README.md",
@@ -139,5 +145,11 @@
   "fifth_checkpoint_push_verified": true,
   "a2_sixth_batch": "execution/A2-cheap-sixth-batch-checkpoint.md",
   "sixth_batch_source_commit": "2ac606d2d19beb3126caeb2800249053b381ee17",
-  "sixth_checkpoint_push_verified": false
+  "sixth_checkpoint_push_verified": true,
+  "sixth_checkpoint_head": "cc439f5699b9854c0f1616456e9a12060714c192",
+  "native_candidate_review": "execution/A2-primary-launch-implementation-review.md",
+  "native_candidate_accepted_scope": "diagnostic_controller_and_observed_startup_only",
+  "native_authority": "pending",
+  "native_hook_finding": "PL-H1",
+  "native_hook_applied": false
 }

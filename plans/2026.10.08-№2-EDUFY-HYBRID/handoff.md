@@ -22,8 +22,10 @@ Academy 33 пути и 22 записи независимо приняты; root
 независимые 325 source и 360 adversarial checks прошли. Compiler draft:
 592 записи /216 A1 mapped /1870 pending. Kernel49/contracts23 сохранены.
 Полная source closure, 15 деревьев и 112 boots ещё не приняты.
-Native launch implementation требует отдельного review; shared artifacts.py
-не менялся, proposed hook без разрешения интегратора не применять.
+Native candidate/observed startup отдельно проверены. Proposed common hook
+MAJOR PL-H1: extra process и forged classmap; artifacts.py не менялся.
+Live cheap correction по00f, затем independent recheck. LA2 build/startup
+authority отдельной cheap detail задачей по00g; production authority pending.
 Notifications ND-D1 исправляет дешёвая модель, затем отдельный detail recheck.
 Точные commit/pin/push сведения находятся в status.json и текущем checkpoint.
 Fourth/fifth numbers ниже относятся к историческим срезам.

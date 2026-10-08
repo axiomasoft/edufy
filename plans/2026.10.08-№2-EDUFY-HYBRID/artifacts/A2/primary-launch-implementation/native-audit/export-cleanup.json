@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "docker",
+    "rm",
+    "48c9f80cbc8f2c887f9420bd2d783b5960f40a4d49878e061dc1c4b23b624d05"
+  ],
+  "exit": 0,
+  "stderr": "",
+  "stdout": "48c9f80cbc8f2c887f9420bd2d783b5960f40a4d49878e061dc1c4b23b624d05\n"
+}

@@ -1,0 +1,1 @@
+{"argv":["docker","start","--attach","7cec82c2aaf5ee0644dac89295704262e37aedc381395f1c11b0385b6c5268f2"],"exit":255,"stderr_sha256":"fbd02f397baaeab038d5e4e40a1d79e6fbcaeedb526ba395243b3b5127fc5463","stdout_sha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
