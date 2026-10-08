@@ -76,5 +76,6 @@ disjoint next batches: [audited dynamic mechanism](cheap-models/prompts/00b-audi
 and [school continuation](cheap-models/prompts/a2-source-school-continuation.md),
 then the other owner prompts in [README](cheap-models/README.md). Preserve this
 foundation; exact exports/common changes require one integrator and separate
-review. Refresh immutable source pins after the source commit before creating
-any new candidate. Never label this checkpoint or the whole A2 complete.
+review. Immutable source pins refreshed and independently matched to1955Gitblobs
+of source commit `d76222e99ce5cd8c1e165b69b5acc72621acbb26`; all15statuses pending.
+Repeat pin refresh after future source changes before any new candidate. Never label this checkpoint or the whole A2 complete.

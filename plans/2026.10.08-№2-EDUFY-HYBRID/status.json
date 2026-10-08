@@ -53,7 +53,9 @@
     "execution/A2-source-symbol-implementation-review.md",
     "execution/A2-school-detail-review.md",
     "execution/A2-school-implementation-review.md",
-    "artifacts/A2/second-batch/root-target-checks.json"
+    "artifacts/A2/second-batch/root-target-checks.json",
+    "artifacts/A2/second-batch/root-integration-checks.json",
+    "artifacts/A2/second-batch/source-pin-refresh.json"
   ],
   "open_findings": [
     "V1",
@@ -67,11 +69,12 @@
   "a2_detail": "execution/A2-batches-draft.md",
   "a2_detail_review": "execution/A2-detail-review.md",
   "a2_execution": "execution/A2-execution.md",
-  "next_step": "Refresh immutable source pins after verified source commit. Continue with cheap-models/CONTINUE.md: audited literal callback mechanism + school exact six declarations/remaining operations in disjoint lanes; all15 source states pending, then remaining owners/15trees/112actual boots. WholeA2/program unfinished.",
+  "next_step": "Use execution/cheap-models/CONTINUE.md. Source pins verified at d76222e99ce5cd8c1e165b69b5acc72621acbb26: audited literal callback mechanism + school exact six declarations/remaining operations in disjoint cheap lanes; all15 source states pending, remaining owners/15trees/112actual boots then A3-D4. WholeA2/program unfinished.",
   "execution_mode": "architectural_checkpoint_and_cheaper_continuation",
   "checkpoint": "execution/A2-foundation-checkpoint.md",
   "prompt_pack": "execution/cheap-models/README.md",
   "a2_first_batch": "execution/A2-cheap-first-batch-checkpoint.md",
   "first_batch_source_commit": "51a4b2def5853774bb248e66023be611435874c9",
-  "a2_second_batch": "execution/A2-cheap-second-batch-checkpoint.md"
+  "a2_second_batch": "execution/A2-cheap-second-batch-checkpoint.md",
+  "second_batch_source_commit": "d76222e99ce5cd8c1e165b69b5acc72621acbb26"
 }
