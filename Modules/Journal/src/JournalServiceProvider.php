@@ -6,10 +6,10 @@ use AiCore\Contracts\DictatedBehaviorNotePort;
 use AiCore\Contracts\HomeworkIntegrityScan;
 use Contingent\Contracts\GiaAdmission as GiaAdmissionPort;
 use Contingent\Contracts\StudentAcademicRecordReader;
-use Files\Contracts\AttachableRegistry;
+use Edufy\Kernel\Attachments\AttachmentRegistrar;
+use App\Runtime\CompositionManifest;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Events\ConnectionEstablished;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Journal\Application\Attendance\JournalAttachmentVisibility;
@@ -70,8 +70,9 @@ use Journal\Infrastructure\Lifecycle\JournalRowRetention;
 use Journal\Infrastructure\Lifecycle\StatementRetentionPolicy;
 use Journal\Infrastructure\Lifecycle\StatementWriteGuard;
 use Journal\Policies\AuthorOrHomeroomDisputeResolver;
-use Platform\Contracts\DataLifecycleRegistry;
-use Platform\Contracts\StateMachinePort;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use App\Runtime\RuntimeSelection;
+use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -114,19 +115,32 @@ final class JournalServiceProvider extends ServiceProvider
             $connection->beforeExecuting(fn (string $sql) => $this->app->make(StatementWriteGuard::class)->check($sql));
         };
         Event::listen(ConnectionEstablished::class, fn (ConnectionEstablished $event) => $bind($event->connection));
-        $bind(DB::connection());
-        $this->app->make(DataLifecycleRegistry::class)->register(model: FinalizedStatement::class, policy: StatementRetentionPolicy::class);
-        $this->app->make(DataLifecycleRegistry::class)->register(model: Mark::class, policy: JournalRowRetention::class);
-        $this->app->make(DataLifecycleRegistry::class)->registerErasure(contour: 'jrn_archive', handler: JournalRetainHandler::class, models: [FinalizedStatement::class, FinalizedStatementEntry::class, Mark::class, Attendance::class, AbsenceEpisode::class, AttendanceEpisodeEffect::class, BehaviorNote::class, MarkDispute::class, Submission::class, Assignment::class, ClassSession::class, AcademicDebt::class, AcademicDebtAttempt::class, GiaAdmission::class, GiaResult::class], retentionBasis: 'DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён.');
+        $this->app->make(LifecycleRegistrar::class)->register(model: FinalizedStatement::class, policy: StatementRetentionPolicy::class);
+        $this->app->make(LifecycleRegistrar::class)->register(model: Mark::class, policy: JournalRowRetention::class);
+        $this->app->make(LifecycleRegistrar::class)->registerErasure(contour: 'jrn_archive', handler: JournalRetainHandler::class, models: [FinalizedStatement::class, FinalizedStatementEntry::class, Mark::class, Attendance::class, AbsenceEpisode::class, AttendanceEpisodeEffect::class, BehaviorNote::class, MarkDispute::class, Submission::class, Assignment::class, ClassSession::class, AcademicDebt::class, AcademicDebtAttempt::class, GiaAdmission::class, GiaResult::class], retentionBasis: 'DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён.');
 
-        $attachments = $this->app->make(AttachableRegistry::class);
-        $statementPolicy = $this->app->make(StatementAttachmentPolicy::class);
+        $attachments = $this->app->make(AttachmentRegistrar::class);
+        $statementPolicy = function () {
+            $this->app->make(CompositionManifest::class)->requireCapability('school.files.attachments');
+
+            return $this->app->make(StatementAttachmentPolicy::class);
+        };
         $attachments->register(attachableType: FinalizedStatement::class, visibility: $statementPolicy, archivePolicy: $statementPolicy);
-        $attachments->register(attachableType: Submission::class, visibility: $this->app->make(JournalAttachmentVisibility::class), archivePolicy: $this->app->make(SubmissionAttachmentArchivePolicy::class));
-        $attachments->register(attachableType: AbsenceEpisode::class, visibility: $this->app->make(JournalAttachmentVisibility::class));
+        $visibility = function () {
+            $this->app->make(CompositionManifest::class)->requireCapability('school.files.attachments');
+
+            return $this->app->make(JournalAttachmentVisibility::class);
+        };
+        $archive = function () {
+            $this->app->make(CompositionManifest::class)->requireCapability('school.files.attachments');
+
+            return $this->app->make(SubmissionAttachmentArchivePolicy::class);
+        };
+        $attachments->register(attachableType: Submission::class, visibility: $visibility, archivePolicy: $archive);
+        $attachments->register(attachableType: AbsenceEpisode::class, visibility: $visibility);
 
         $machine = $this->app->make(SubmissionMachine::class);
-        $this->app->make(StateMachinePort::class)->register(
+        $this->app->make(StateMachineRegistrar::class)->register(
             subjectType: 'submission',
             modelClass: $machine->model(),
             edges: $machine->transitions(resolve: fn (): SubmissionMachine => $this->app->make(SubmissionMachine::class)),
@@ -137,7 +151,7 @@ final class JournalServiceProvider extends ServiceProvider
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
 
-        if (is_dir($modulePath.'/database/migrations')) {
+        if ($this->app->make(RuntimeSelection::class)->isProcess('console') && is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
     }

@@ -156,6 +156,206 @@
       "owner": "school",
       "reason": "Owner business protocols and integration acceptance pending."
     },
+    "school.identity_account_validation": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.contingent.expire_prescreen_holds": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.analytics.backfill": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.authorization.guard.install": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "school.authorization.guard.role_permissions": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "school.authorization.guard.role": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "school.authorization.make.guard_panel": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "school.authorization.make.guard_permission": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "school.authorization.make.guard_policy": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "school.authorization.make.guard_abilities": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "school.authorization.make.guard_role": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "school.authorization.guard.list_scoped_roles": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "school.authorization.guard.grants": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "school.authorization.guard.sync_roles": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "school.authorization.guard.cache_reset": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "school.authorization.guard.grant": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "school.authorization.guard.revoke_grant": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "school.authorization.guard.prune_grants": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "school.authorization.guard.super_admin": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "school.authorization.guard.explain": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "school.authorization.guard.abilities": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "school.authorization.guard.context.grant": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "school.authorization.guard.context.revoke": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "school.files.attachments": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.files.named_references": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.contingent.transfer": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.contingent.class_group_membership": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.contingent.class_transfer": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.contingent.leave": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.contingent.promotion": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.contingent.leave_episode": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.contingent.enrollment": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.contingent.attestation": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.contingent.vetting": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.contingent.education_form": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.contingent.expulsion": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.journal.submission.policy": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.journal.submission.events": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.onboarding.create": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.contingent.vetting.fast_track": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
     "government.business": {
       "available": false,
       "owner": "government",

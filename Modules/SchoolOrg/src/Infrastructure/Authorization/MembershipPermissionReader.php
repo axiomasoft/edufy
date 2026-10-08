@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace SchoolOrg\Infrastructure\Authorization;
 
+use Closure;
+
 use App\Runtime\CompositionManifest;
 use AzGuard\Contracts\PermissionResolverInterface;
 use Identity\Contracts\SchoolPermissionReader;
@@ -14,9 +16,9 @@ use Platform\Contracts\TenantContext;
 final readonly class MembershipPermissionReader implements SchoolPermissionReader
 {
     public function __construct(
-        private TenantContext $tenant,
-        private MembershipRoleSource $roles,
-        private PermissionResolverInterface $permissions,
+        private TenantContext|Closure|null $tenant = null,
+        private MembershipRoleSource|Closure|null $roles = null,
+        private PermissionResolverInterface|Closure|null $permissions = null,
     ) {}
 
     public function roleFor(string $actorId, string $permission): ?string
@@ -27,8 +29,8 @@ final readonly class MembershipPermissionReader implements SchoolPermissionReade
             return null;
         }
         $user = User::query()->find($actorId);
-        $roles = $this->roles->roles($actorId);
-        if ($user === null || $roles === [] || ! $this->permissions->forUser(user: $user, panelId: 'app')->grants($permission)) {
+        $roles = $this->resolveRoles()->roles($actorId);
+        if ($user === null || $roles === [] || ! $this->resolvePermissions()->forUser(user: $user, panelId: 'app')->grants($permission)) {
             return null;
         }
         foreach ($roles as $roleClass) {
@@ -50,14 +52,14 @@ final readonly class MembershipPermissionReader implements SchoolPermissionReade
         }
 
         return array_values(array_filter(
-            $this->roles->activeStaffUserIds(),
+            $this->resolveRoles()->activeStaffUserIds(),
             fn (string $actorId): bool => $this->roleForMembership($actorId, $permission) !== null,
         ));
     }
 
     private function roleForMembership(string $actorId, string $permission): ?string
     {
-        foreach ($this->roles->roles($actorId) as $roleClass) {
+        foreach ($this->resolveRoles()->roles($actorId) as $roleClass) {
             $role = new $roleClass;
             if (in_array($permission, $role->permissions(), true)) {
                 return $role->getName();
@@ -70,9 +72,27 @@ final readonly class MembershipPermissionReader implements SchoolPermissionReade
     private function hasSchoolContext(): bool
     {
         try {
-            return $this->tenant->schoolId() !== null;
+            return $this->resolveTenant()->schoolId() !== null;
         } catch (LogicException) {
             return false;
         }
+    }
+    private function resolveTenant(): TenantContext
+    {
+        $dependency = $this->tenant;
+
+        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(TenantContext::class));
+    }
+    private function resolveRoles(): MembershipRoleSource
+    {
+        $dependency = $this->roles;
+
+        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(MembershipRoleSource::class));
+    }
+    private function resolvePermissions(): PermissionResolverInterface
+    {
+        $dependency = $this->permissions;
+
+        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(PermissionResolverInterface::class));
     }
 }

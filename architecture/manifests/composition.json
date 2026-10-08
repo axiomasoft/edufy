@@ -110,7 +110,8 @@
             "Journal\\JournalServiceProvider",
             "Analytics\\AnalyticsServiceProvider",
             "AzGuard\\AzGuardServiceProvider",
-            "AzGuard\\Context\\AzGuardContextServiceProvider"
+            "AzGuard\\Context\\AzGuardContextServiceProvider",
+            "SchoolOrg\\Infrastructure\\Authorization\\AppPanelProvider"
           ],
           "packages": [
             "laravel/framework",
@@ -130,7 +131,8 @@
             "config/mail.php",
             "config/queue.php",
             "config/services.php",
-            "config/session.php"
+            "config/session.php",
+            "Modules/SchoolOrg/config/az-guard.php"
           ],
           "records": [
             "framework.provider.Events.EventServiceProvider",
@@ -322,9 +324,129 @@
             "school.package.axioma-studio.azguard-core",
             "school.provider.AzGuard.AzGuardServiceProvider",
             "school.package.axioma-studio.azguard-context",
-            "school.provider.AzGuard.Context.AzGuardContextServiceProvider"
+            "school.provider.AzGuard.Context.AzGuardContextServiceProvider",
+            "school.binding.SchoolOrg.Contracts.JournalSubjectReader",
+            "school.binding.SchoolOrg.Contracts.ScheduleSource",
+            "school.binding.SchoolOrg.Contracts.ClassSubjectStudentReader",
+            "school.binding.SchoolOrg.Contracts.ClassGroupMembershipWriter",
+            "school.binding.SchoolOrg.Contracts.HomeroomClassReader",
+            "school.binding.SchoolOrg.Contracts.ClassTeachingReader",
+            "school.binding.SchoolOrg.Contracts.SchoolReader",
+            "school.binding.SchoolOrg.Contracts.SchoolOnboarder",
+            "school.binding.SchoolOrg.Contracts.SchoolMinistryDenormWriter",
+            "school.binding.SchoolOrg.Contracts.SchoolClassReader",
+            "school.binding.Contingent.Contracts.StudentEducationLifecycle",
+            "school.binding.Contingent.Contracts.ApprovedStaffVerificationReader",
+            "school.binding.Contingent.Contracts.PlatformBanStaffMembership",
+            "school.binding.Contingent.Contracts.JournalStudentReader",
+            "school.binding.SchoolOrg.Contracts.ActiveStudentRoster",
+            "school.binding.Contingent.Contracts.EnrollmentService",
+            "school.binding.Contingent.Contracts.LeaveProcess",
+            "school.binding.Contingent.Contracts.PromotionProcess",
+            "school.binding.Contingent.Contracts.EducationFormProcess",
+            "school.binding.Contingent.Contracts.ClassGroupMembershipProcess",
+            "school.binding.Contingent.Contracts.ClassTransferProcess",
+            "school.binding.Contingent.Contracts.ExpulsionProcess",
+            "school.binding.Contingent.Contracts.TransferProcess",
+            "school.binding.Contingent.Contracts.RelocationRouter",
+            "school.binding.Contingent.Contracts.StudentFileExport",
+            "school.binding.Contingent.Contracts.VettingProcess",
+            "school.binding.Contingent.Contracts.SchoolStudentReader",
+            "school.binding.Contingent.Domain.Fsm.MachineRegistry",
+            "school.binding.SchoolOrg.Contracts.ScheduleRecalculator",
+            "school.binding.Timetable.Contracts.ScheduleSlots",
+            "school.binding.Timetable.Contracts.TimetableWriter",
+            "school.binding.Timetable.Contracts.LessonWindowReader",
+            "school.binding.Journal.Contracts.SchoolAttestationCountsReader",
+            "school.binding.Journal.Contracts.AssignmentWriter",
+            "school.binding.Journal.Contracts.AiCheckPort",
+            "school.binding.Journal.Contracts.SubmissionWriter",
+            "school.binding.Journal.Application.Homework.RequestAiCheck",
+            "school.binding.Journal.Application.Homework.ConfirmAiCheck",
+            "school.binding.Journal.Application.Homework.RejectAiCheck",
+            "school.binding.Journal.Application.Homework.ResolveSubmissionTerm",
+            "school.binding.Journal.Application.Homework.HomeworkAiCheckObserver",
+            "school.binding.Journal.Application.Homework.CancelAiCheckForSubmission",
+            "school.binding.Journal.Contracts.AttendanceWriter",
+            "school.binding.Journal.Contracts.ClassSessionWriter",
+            "school.binding.Journal.Contracts.MarkWriter",
+            "school.binding.Journal.Contracts.BehaviorWriter",
+            "school.binding.Journal.Contracts.DisputeWriter",
+            "school.binding.Journal.Contracts.DisputeResolver",
+            "school.binding.Journal.Contracts.ParentVisibility",
+            "school.binding.Journal.Contracts.SchoolJournalAnalyticsReader",
+            "school.binding.Journal.Contracts.ParentDigestReader",
+            "school.binding.Journal.Contracts.NotificationAudienceReader",
+            "school.binding.Journal.Contracts.TermMarkFinalizer",
+            "school.binding.Contingent.Contracts.GiaAdmission",
+            "school.binding.Contingent.Contracts.StudentAcademicRecordReader",
+            "school.binding.Timetable.Contracts.ClassSessionWriter",
+            "school.binding.Journal.Contracts.StudentLessonReader",
+            "school.binding.Analytics.Application.Digest.ParentDigestProjector",
+            "school.binding.Analytics.Application.Digest.DigestSubscriber",
+            "school.binding.Analytics.Application.Daily.SchoolAnalyticsJob",
+            "school.binding.Analytics.Application.Sources.JournalSource",
+            "school.binding.Analytics.Application.Sources.ModerationSource",
+            "school.binding.Analytics.Application.Sources.BillingSource",
+            "school.binding.Analytics.Application.Sources.ShowcaseSource",
+            "school.binding.Analytics.Application.Sources.AiCoreSource",
+            "school.binding.Analytics.Domain.Policies.ParentDigestPolicy",
+            "school.binding.Analytics.Domain.Policies.SchoolAnalyticsPolicy",
+            "school.binding.authorization.AzGuard.Contracts.PermissionLayer",
+            "school.binding.authorization.SchoolOrg.Infrastructure.Authorization.MembershipRoleSource",
+            "school.config.azguard",
+            "school.provider.AppPanelProvider",
+            "school.settings.parents.school",
+            "school.settings.scope.network",
+            "school.settings.scope.school_type",
+            "school.settings.scope.class",
+            "school.settings.scope.class_subject",
+            "school.attachment.EnrollmentOrder",
+            "school.attachment.EducationDocument",
+            "school.attachment.StaffVerification",
+            "school.attachment.FinalizedStatement",
+            "school.attachment.Submission",
+            "school.attachment.AbsenceEpisode",
+            "school.lifecycle.org_archive",
+            "school.lifecycle.idt_archive",
+            "school.lifecycle.sch_archive",
+            "school.lifecycle.jrn_archive",
+            "school.lifecycle.jrn_parent_digest",
+            "school.lifecycle.policy.FinalizedStatement",
+            "school.lifecycle.policy.Mark",
+            "school.lifecycle.policy.ParentDigest",
+            "school.fsm.expulsion",
+            "school.fsm.class_transfer",
+            "school.fsm.class_group_membership",
+            "school.fsm.transfer",
+            "school.fsm.leave",
+            "school.fsm.leave_episode",
+            "school.fsm.promotion",
+            "school.fsm.education_form",
+            "school.fsm.attestation",
+            "school.fsm.vetting",
+            "school.fsm.submission",
+            "school.middleware.azguard.roles",
+            "school.middleware.azguard.panel",
+            "school.middleware.azguard.check",
+            "school.middleware.azguard.grant",
+            "school.middleware.azguard.panel_check",
+            "school.middleware.check.access",
+            "school.migration.azguard",
+            "school.middleware.azguard.context",
+            "school.ability.direct-grant",
+            "school.handler.Laravel.Octane.Events.RequestReceived",
+            "school.handler.Illuminate.Queue.Events.JobProcessing",
+            "school.handler.AzGuard.Events.GrantGiven",
+            "school.handler.AzGuard.Events.GrantRevoked",
+            "school.handler.AzGuard.Events.RoleAttached",
+            "school.handler.AzGuard.Events.RoleDetached",
+            "school.handler.AzGuard.Context.Events.ContextGrantGiven",
+            "school.handler.AzGuard.Context.Events.ContextGrantRevoked"
           ],
-          "migration_paths": []
+          "migration_paths": [
+            "vendor/axioma-studio/azguard-core/database/migrations"
+          ]
         },
         "worker": {
           "providers": [
@@ -372,7 +494,8 @@
             "Journal\\JournalServiceProvider",
             "Analytics\\AnalyticsServiceProvider",
             "AzGuard\\AzGuardServiceProvider",
-            "AzGuard\\Context\\AzGuardContextServiceProvider"
+            "AzGuard\\Context\\AzGuardContextServiceProvider",
+            "SchoolOrg\\Infrastructure\\Authorization\\AppPanelProvider"
           ],
           "packages": [
             "laravel/framework",
@@ -392,7 +515,8 @@
             "config/mail.php",
             "config/queue.php",
             "config/services.php",
-            "config/session.php"
+            "config/session.php",
+            "Modules/SchoolOrg/config/az-guard.php"
           ],
           "records": [
             "framework.provider.Events.EventServiceProvider",
@@ -583,9 +707,129 @@
             "school.package.axioma-studio.azguard-core",
             "school.provider.AzGuard.AzGuardServiceProvider",
             "school.package.axioma-studio.azguard-context",
-            "school.provider.AzGuard.Context.AzGuardContextServiceProvider"
+            "school.provider.AzGuard.Context.AzGuardContextServiceProvider",
+            "school.binding.SchoolOrg.Contracts.JournalSubjectReader",
+            "school.binding.SchoolOrg.Contracts.ScheduleSource",
+            "school.binding.SchoolOrg.Contracts.ClassSubjectStudentReader",
+            "school.binding.SchoolOrg.Contracts.ClassGroupMembershipWriter",
+            "school.binding.SchoolOrg.Contracts.HomeroomClassReader",
+            "school.binding.SchoolOrg.Contracts.ClassTeachingReader",
+            "school.binding.SchoolOrg.Contracts.SchoolReader",
+            "school.binding.SchoolOrg.Contracts.SchoolOnboarder",
+            "school.binding.SchoolOrg.Contracts.SchoolMinistryDenormWriter",
+            "school.binding.SchoolOrg.Contracts.SchoolClassReader",
+            "school.binding.Contingent.Contracts.StudentEducationLifecycle",
+            "school.binding.Contingent.Contracts.ApprovedStaffVerificationReader",
+            "school.binding.Contingent.Contracts.PlatformBanStaffMembership",
+            "school.binding.Contingent.Contracts.JournalStudentReader",
+            "school.binding.SchoolOrg.Contracts.ActiveStudentRoster",
+            "school.binding.Contingent.Contracts.EnrollmentService",
+            "school.binding.Contingent.Contracts.LeaveProcess",
+            "school.binding.Contingent.Contracts.PromotionProcess",
+            "school.binding.Contingent.Contracts.EducationFormProcess",
+            "school.binding.Contingent.Contracts.ClassGroupMembershipProcess",
+            "school.binding.Contingent.Contracts.ClassTransferProcess",
+            "school.binding.Contingent.Contracts.ExpulsionProcess",
+            "school.binding.Contingent.Contracts.TransferProcess",
+            "school.binding.Contingent.Contracts.RelocationRouter",
+            "school.binding.Contingent.Contracts.StudentFileExport",
+            "school.binding.Contingent.Contracts.VettingProcess",
+            "school.binding.Contingent.Contracts.SchoolStudentReader",
+            "school.binding.Contingent.Domain.Fsm.MachineRegistry",
+            "school.binding.SchoolOrg.Contracts.ScheduleRecalculator",
+            "school.binding.Timetable.Contracts.ScheduleSlots",
+            "school.binding.Timetable.Contracts.TimetableWriter",
+            "school.binding.Timetable.Contracts.LessonWindowReader",
+            "school.binding.Journal.Contracts.SchoolAttestationCountsReader",
+            "school.binding.Journal.Contracts.AssignmentWriter",
+            "school.binding.Journal.Contracts.AiCheckPort",
+            "school.binding.Journal.Contracts.SubmissionWriter",
+            "school.binding.Journal.Application.Homework.RequestAiCheck",
+            "school.binding.Journal.Application.Homework.ConfirmAiCheck",
+            "school.binding.Journal.Application.Homework.RejectAiCheck",
+            "school.binding.Journal.Application.Homework.ResolveSubmissionTerm",
+            "school.binding.Journal.Application.Homework.HomeworkAiCheckObserver",
+            "school.binding.Journal.Application.Homework.CancelAiCheckForSubmission",
+            "school.binding.Journal.Contracts.AttendanceWriter",
+            "school.binding.Journal.Contracts.ClassSessionWriter",
+            "school.binding.Journal.Contracts.MarkWriter",
+            "school.binding.Journal.Contracts.BehaviorWriter",
+            "school.binding.Journal.Contracts.DisputeWriter",
+            "school.binding.Journal.Contracts.DisputeResolver",
+            "school.binding.Journal.Contracts.ParentVisibility",
+            "school.binding.Journal.Contracts.SchoolJournalAnalyticsReader",
+            "school.binding.Journal.Contracts.ParentDigestReader",
+            "school.binding.Journal.Contracts.NotificationAudienceReader",
+            "school.binding.Journal.Contracts.TermMarkFinalizer",
+            "school.binding.Contingent.Contracts.GiaAdmission",
+            "school.binding.Contingent.Contracts.StudentAcademicRecordReader",
+            "school.binding.Timetable.Contracts.ClassSessionWriter",
+            "school.binding.Journal.Contracts.StudentLessonReader",
+            "school.binding.Analytics.Application.Digest.ParentDigestProjector",
+            "school.binding.Analytics.Application.Digest.DigestSubscriber",
+            "school.binding.Analytics.Application.Daily.SchoolAnalyticsJob",
+            "school.binding.Analytics.Application.Sources.JournalSource",
+            "school.binding.Analytics.Application.Sources.ModerationSource",
+            "school.binding.Analytics.Application.Sources.BillingSource",
+            "school.binding.Analytics.Application.Sources.ShowcaseSource",
+            "school.binding.Analytics.Application.Sources.AiCoreSource",
+            "school.binding.Analytics.Domain.Policies.ParentDigestPolicy",
+            "school.binding.Analytics.Domain.Policies.SchoolAnalyticsPolicy",
+            "school.binding.authorization.AzGuard.Contracts.PermissionLayer",
+            "school.binding.authorization.SchoolOrg.Infrastructure.Authorization.MembershipRoleSource",
+            "school.config.azguard",
+            "school.provider.AppPanelProvider",
+            "school.settings.parents.school",
+            "school.settings.scope.network",
+            "school.settings.scope.school_type",
+            "school.settings.scope.class",
+            "school.settings.scope.class_subject",
+            "school.attachment.EnrollmentOrder",
+            "school.attachment.EducationDocument",
+            "school.attachment.StaffVerification",
+            "school.attachment.FinalizedStatement",
+            "school.attachment.Submission",
+            "school.attachment.AbsenceEpisode",
+            "school.lifecycle.org_archive",
+            "school.lifecycle.idt_archive",
+            "school.lifecycle.sch_archive",
+            "school.lifecycle.jrn_archive",
+            "school.lifecycle.jrn_parent_digest",
+            "school.lifecycle.policy.FinalizedStatement",
+            "school.lifecycle.policy.Mark",
+            "school.lifecycle.policy.ParentDigest",
+            "school.fsm.expulsion",
+            "school.fsm.class_transfer",
+            "school.fsm.class_group_membership",
+            "school.fsm.transfer",
+            "school.fsm.leave",
+            "school.fsm.leave_episode",
+            "school.fsm.promotion",
+            "school.fsm.education_form",
+            "school.fsm.attestation",
+            "school.fsm.vetting",
+            "school.fsm.submission",
+            "school.middleware.azguard.roles",
+            "school.middleware.azguard.panel",
+            "school.middleware.azguard.check",
+            "school.middleware.azguard.grant",
+            "school.middleware.azguard.panel_check",
+            "school.middleware.check.access",
+            "school.migration.azguard",
+            "school.middleware.azguard.context",
+            "school.ability.direct-grant",
+            "school.handler.Laravel.Octane.Events.RequestReceived",
+            "school.handler.Illuminate.Queue.Events.JobProcessing",
+            "school.handler.AzGuard.Events.GrantGiven",
+            "school.handler.AzGuard.Events.GrantRevoked",
+            "school.handler.AzGuard.Events.RoleAttached",
+            "school.handler.AzGuard.Events.RoleDetached",
+            "school.handler.AzGuard.Context.Events.ContextGrantGiven",
+            "school.handler.AzGuard.Context.Events.ContextGrantRevoked"
           ],
-          "migration_paths": []
+          "migration_paths": [
+            "vendor/axioma-studio/azguard-core/database/migrations"
+          ]
         },
         "scheduler": {
           "providers": [
@@ -633,7 +877,8 @@
             "Journal\\JournalServiceProvider",
             "Analytics\\AnalyticsServiceProvider",
             "AzGuard\\AzGuardServiceProvider",
-            "AzGuard\\Context\\AzGuardContextServiceProvider"
+            "AzGuard\\Context\\AzGuardContextServiceProvider",
+            "SchoolOrg\\Infrastructure\\Authorization\\AppPanelProvider"
           ],
           "packages": [
             "laravel/framework",
@@ -653,7 +898,8 @@
             "config/mail.php",
             "config/queue.php",
             "config/services.php",
-            "config/session.php"
+            "config/session.php",
+            "Modules/SchoolOrg/config/az-guard.php"
           ],
           "records": [
             "framework.provider.Events.EventServiceProvider",
@@ -844,9 +1090,129 @@
             "school.package.axioma-studio.azguard-core",
             "school.provider.AzGuard.AzGuardServiceProvider",
             "school.package.axioma-studio.azguard-context",
-            "school.provider.AzGuard.Context.AzGuardContextServiceProvider"
+            "school.provider.AzGuard.Context.AzGuardContextServiceProvider",
+            "school.binding.SchoolOrg.Contracts.JournalSubjectReader",
+            "school.binding.SchoolOrg.Contracts.ScheduleSource",
+            "school.binding.SchoolOrg.Contracts.ClassSubjectStudentReader",
+            "school.binding.SchoolOrg.Contracts.ClassGroupMembershipWriter",
+            "school.binding.SchoolOrg.Contracts.HomeroomClassReader",
+            "school.binding.SchoolOrg.Contracts.ClassTeachingReader",
+            "school.binding.SchoolOrg.Contracts.SchoolReader",
+            "school.binding.SchoolOrg.Contracts.SchoolOnboarder",
+            "school.binding.SchoolOrg.Contracts.SchoolMinistryDenormWriter",
+            "school.binding.SchoolOrg.Contracts.SchoolClassReader",
+            "school.binding.Contingent.Contracts.StudentEducationLifecycle",
+            "school.binding.Contingent.Contracts.ApprovedStaffVerificationReader",
+            "school.binding.Contingent.Contracts.PlatformBanStaffMembership",
+            "school.binding.Contingent.Contracts.JournalStudentReader",
+            "school.binding.SchoolOrg.Contracts.ActiveStudentRoster",
+            "school.binding.Contingent.Contracts.EnrollmentService",
+            "school.binding.Contingent.Contracts.LeaveProcess",
+            "school.binding.Contingent.Contracts.PromotionProcess",
+            "school.binding.Contingent.Contracts.EducationFormProcess",
+            "school.binding.Contingent.Contracts.ClassGroupMembershipProcess",
+            "school.binding.Contingent.Contracts.ClassTransferProcess",
+            "school.binding.Contingent.Contracts.ExpulsionProcess",
+            "school.binding.Contingent.Contracts.TransferProcess",
+            "school.binding.Contingent.Contracts.RelocationRouter",
+            "school.binding.Contingent.Contracts.StudentFileExport",
+            "school.binding.Contingent.Contracts.VettingProcess",
+            "school.binding.Contingent.Contracts.SchoolStudentReader",
+            "school.binding.Contingent.Domain.Fsm.MachineRegistry",
+            "school.binding.SchoolOrg.Contracts.ScheduleRecalculator",
+            "school.binding.Timetable.Contracts.ScheduleSlots",
+            "school.binding.Timetable.Contracts.TimetableWriter",
+            "school.binding.Timetable.Contracts.LessonWindowReader",
+            "school.binding.Journal.Contracts.SchoolAttestationCountsReader",
+            "school.binding.Journal.Contracts.AssignmentWriter",
+            "school.binding.Journal.Contracts.AiCheckPort",
+            "school.binding.Journal.Contracts.SubmissionWriter",
+            "school.binding.Journal.Application.Homework.RequestAiCheck",
+            "school.binding.Journal.Application.Homework.ConfirmAiCheck",
+            "school.binding.Journal.Application.Homework.RejectAiCheck",
+            "school.binding.Journal.Application.Homework.ResolveSubmissionTerm",
+            "school.binding.Journal.Application.Homework.HomeworkAiCheckObserver",
+            "school.binding.Journal.Application.Homework.CancelAiCheckForSubmission",
+            "school.binding.Journal.Contracts.AttendanceWriter",
+            "school.binding.Journal.Contracts.ClassSessionWriter",
+            "school.binding.Journal.Contracts.MarkWriter",
+            "school.binding.Journal.Contracts.BehaviorWriter",
+            "school.binding.Journal.Contracts.DisputeWriter",
+            "school.binding.Journal.Contracts.DisputeResolver",
+            "school.binding.Journal.Contracts.ParentVisibility",
+            "school.binding.Journal.Contracts.SchoolJournalAnalyticsReader",
+            "school.binding.Journal.Contracts.ParentDigestReader",
+            "school.binding.Journal.Contracts.NotificationAudienceReader",
+            "school.binding.Journal.Contracts.TermMarkFinalizer",
+            "school.binding.Contingent.Contracts.GiaAdmission",
+            "school.binding.Contingent.Contracts.StudentAcademicRecordReader",
+            "school.binding.Timetable.Contracts.ClassSessionWriter",
+            "school.binding.Journal.Contracts.StudentLessonReader",
+            "school.binding.Analytics.Application.Digest.ParentDigestProjector",
+            "school.binding.Analytics.Application.Digest.DigestSubscriber",
+            "school.binding.Analytics.Application.Daily.SchoolAnalyticsJob",
+            "school.binding.Analytics.Application.Sources.JournalSource",
+            "school.binding.Analytics.Application.Sources.ModerationSource",
+            "school.binding.Analytics.Application.Sources.BillingSource",
+            "school.binding.Analytics.Application.Sources.ShowcaseSource",
+            "school.binding.Analytics.Application.Sources.AiCoreSource",
+            "school.binding.Analytics.Domain.Policies.ParentDigestPolicy",
+            "school.binding.Analytics.Domain.Policies.SchoolAnalyticsPolicy",
+            "school.binding.authorization.AzGuard.Contracts.PermissionLayer",
+            "school.binding.authorization.SchoolOrg.Infrastructure.Authorization.MembershipRoleSource",
+            "school.config.azguard",
+            "school.provider.AppPanelProvider",
+            "school.settings.parents.school",
+            "school.settings.scope.network",
+            "school.settings.scope.school_type",
+            "school.settings.scope.class",
+            "school.settings.scope.class_subject",
+            "school.attachment.EnrollmentOrder",
+            "school.attachment.EducationDocument",
+            "school.attachment.StaffVerification",
+            "school.attachment.FinalizedStatement",
+            "school.attachment.Submission",
+            "school.attachment.AbsenceEpisode",
+            "school.lifecycle.org_archive",
+            "school.lifecycle.idt_archive",
+            "school.lifecycle.sch_archive",
+            "school.lifecycle.jrn_archive",
+            "school.lifecycle.jrn_parent_digest",
+            "school.lifecycle.policy.FinalizedStatement",
+            "school.lifecycle.policy.Mark",
+            "school.lifecycle.policy.ParentDigest",
+            "school.fsm.expulsion",
+            "school.fsm.class_transfer",
+            "school.fsm.class_group_membership",
+            "school.fsm.transfer",
+            "school.fsm.leave",
+            "school.fsm.leave_episode",
+            "school.fsm.promotion",
+            "school.fsm.education_form",
+            "school.fsm.attestation",
+            "school.fsm.vetting",
+            "school.fsm.submission",
+            "school.middleware.azguard.roles",
+            "school.middleware.azguard.panel",
+            "school.middleware.azguard.check",
+            "school.middleware.azguard.grant",
+            "school.middleware.azguard.panel_check",
+            "school.middleware.check.access",
+            "school.migration.azguard",
+            "school.middleware.azguard.context",
+            "school.ability.direct-grant",
+            "school.handler.Laravel.Octane.Events.RequestReceived",
+            "school.handler.Illuminate.Queue.Events.JobProcessing",
+            "school.handler.AzGuard.Events.GrantGiven",
+            "school.handler.AzGuard.Events.GrantRevoked",
+            "school.handler.AzGuard.Events.RoleAttached",
+            "school.handler.AzGuard.Events.RoleDetached",
+            "school.handler.AzGuard.Context.Events.ContextGrantGiven",
+            "school.handler.AzGuard.Context.Events.ContextGrantRevoked"
           ],
-          "migration_paths": []
+          "migration_paths": [
+            "vendor/axioma-studio/azguard-core/database/migrations"
+          ]
         },
         "console": {
           "providers": [
@@ -894,7 +1260,8 @@
             "Journal\\JournalServiceProvider",
             "Analytics\\AnalyticsServiceProvider",
             "AzGuard\\AzGuardServiceProvider",
-            "AzGuard\\Context\\AzGuardContextServiceProvider"
+            "AzGuard\\Context\\AzGuardContextServiceProvider",
+            "SchoolOrg\\Infrastructure\\Authorization\\AppPanelProvider"
           ],
           "packages": [
             "laravel/framework",
@@ -914,7 +1281,8 @@
             "config/mail.php",
             "config/queue.php",
             "config/services.php",
-            "config/session.php"
+            "config/session.php",
+            "Modules/SchoolOrg/config/az-guard.php"
           ],
           "records": [
             "framework.provider.Events.EventServiceProvider",
@@ -1110,14 +1478,160 @@
             "school.package.axioma-studio.azguard-core",
             "school.provider.AzGuard.AzGuardServiceProvider",
             "school.package.axioma-studio.azguard-context",
-            "school.provider.AzGuard.Context.AzGuardContextServiceProvider"
+            "school.provider.AzGuard.Context.AzGuardContextServiceProvider",
+            "school.binding.SchoolOrg.Contracts.JournalSubjectReader",
+            "school.binding.SchoolOrg.Contracts.ScheduleSource",
+            "school.binding.SchoolOrg.Contracts.ClassSubjectStudentReader",
+            "school.binding.SchoolOrg.Contracts.ClassGroupMembershipWriter",
+            "school.binding.SchoolOrg.Contracts.HomeroomClassReader",
+            "school.binding.SchoolOrg.Contracts.ClassTeachingReader",
+            "school.binding.SchoolOrg.Contracts.SchoolReader",
+            "school.binding.SchoolOrg.Contracts.SchoolOnboarder",
+            "school.binding.SchoolOrg.Contracts.SchoolMinistryDenormWriter",
+            "school.binding.SchoolOrg.Contracts.SchoolClassReader",
+            "school.binding.Contingent.Contracts.StudentEducationLifecycle",
+            "school.binding.Contingent.Contracts.ApprovedStaffVerificationReader",
+            "school.binding.Contingent.Contracts.PlatformBanStaffMembership",
+            "school.binding.Contingent.Contracts.JournalStudentReader",
+            "school.binding.SchoolOrg.Contracts.ActiveStudentRoster",
+            "school.binding.Contingent.Contracts.EnrollmentService",
+            "school.binding.Contingent.Contracts.LeaveProcess",
+            "school.binding.Contingent.Contracts.PromotionProcess",
+            "school.binding.Contingent.Contracts.EducationFormProcess",
+            "school.binding.Contingent.Contracts.ClassGroupMembershipProcess",
+            "school.binding.Contingent.Contracts.ClassTransferProcess",
+            "school.binding.Contingent.Contracts.ExpulsionProcess",
+            "school.binding.Contingent.Contracts.TransferProcess",
+            "school.binding.Contingent.Contracts.RelocationRouter",
+            "school.binding.Contingent.Contracts.StudentFileExport",
+            "school.binding.Contingent.Contracts.VettingProcess",
+            "school.binding.Contingent.Contracts.SchoolStudentReader",
+            "school.binding.Contingent.Domain.Fsm.MachineRegistry",
+            "school.binding.SchoolOrg.Contracts.ScheduleRecalculator",
+            "school.binding.Timetable.Contracts.ScheduleSlots",
+            "school.binding.Timetable.Contracts.TimetableWriter",
+            "school.binding.Timetable.Contracts.LessonWindowReader",
+            "school.binding.Journal.Contracts.SchoolAttestationCountsReader",
+            "school.binding.Journal.Contracts.AssignmentWriter",
+            "school.binding.Journal.Contracts.AiCheckPort",
+            "school.binding.Journal.Contracts.SubmissionWriter",
+            "school.binding.Journal.Application.Homework.RequestAiCheck",
+            "school.binding.Journal.Application.Homework.ConfirmAiCheck",
+            "school.binding.Journal.Application.Homework.RejectAiCheck",
+            "school.binding.Journal.Application.Homework.ResolveSubmissionTerm",
+            "school.binding.Journal.Application.Homework.HomeworkAiCheckObserver",
+            "school.binding.Journal.Application.Homework.CancelAiCheckForSubmission",
+            "school.binding.Journal.Contracts.AttendanceWriter",
+            "school.binding.Journal.Contracts.ClassSessionWriter",
+            "school.binding.Journal.Contracts.MarkWriter",
+            "school.binding.Journal.Contracts.BehaviorWriter",
+            "school.binding.Journal.Contracts.DisputeWriter",
+            "school.binding.Journal.Contracts.DisputeResolver",
+            "school.binding.Journal.Contracts.ParentVisibility",
+            "school.binding.Journal.Contracts.SchoolJournalAnalyticsReader",
+            "school.binding.Journal.Contracts.ParentDigestReader",
+            "school.binding.Journal.Contracts.NotificationAudienceReader",
+            "school.binding.Journal.Contracts.TermMarkFinalizer",
+            "school.binding.Contingent.Contracts.GiaAdmission",
+            "school.binding.Contingent.Contracts.StudentAcademicRecordReader",
+            "school.binding.Timetable.Contracts.ClassSessionWriter",
+            "school.binding.Journal.Contracts.StudentLessonReader",
+            "school.binding.Analytics.Application.Digest.ParentDigestProjector",
+            "school.binding.Analytics.Application.Digest.DigestSubscriber",
+            "school.binding.Analytics.Application.Daily.SchoolAnalyticsJob",
+            "school.binding.Analytics.Application.Sources.JournalSource",
+            "school.binding.Analytics.Application.Sources.ModerationSource",
+            "school.binding.Analytics.Application.Sources.BillingSource",
+            "school.binding.Analytics.Application.Sources.ShowcaseSource",
+            "school.binding.Analytics.Application.Sources.AiCoreSource",
+            "school.binding.Analytics.Domain.Policies.ParentDigestPolicy",
+            "school.binding.Analytics.Domain.Policies.SchoolAnalyticsPolicy",
+            "school.binding.authorization.AzGuard.Contracts.PermissionLayer",
+            "school.binding.authorization.SchoolOrg.Infrastructure.Authorization.MembershipRoleSource",
+            "school.config.azguard",
+            "school.provider.AppPanelProvider",
+            "school.settings.parents.school",
+            "school.settings.scope.network",
+            "school.settings.scope.school_type",
+            "school.settings.scope.class",
+            "school.settings.scope.class_subject",
+            "school.attachment.EnrollmentOrder",
+            "school.attachment.EducationDocument",
+            "school.attachment.StaffVerification",
+            "school.attachment.FinalizedStatement",
+            "school.attachment.Submission",
+            "school.attachment.AbsenceEpisode",
+            "school.lifecycle.org_archive",
+            "school.lifecycle.idt_archive",
+            "school.lifecycle.sch_archive",
+            "school.lifecycle.jrn_archive",
+            "school.lifecycle.jrn_parent_digest",
+            "school.lifecycle.policy.FinalizedStatement",
+            "school.lifecycle.policy.Mark",
+            "school.lifecycle.policy.ParentDigest",
+            "school.fsm.expulsion",
+            "school.fsm.class_transfer",
+            "school.fsm.class_group_membership",
+            "school.fsm.transfer",
+            "school.fsm.leave",
+            "school.fsm.leave_episode",
+            "school.fsm.promotion",
+            "school.fsm.education_form",
+            "school.fsm.attestation",
+            "school.fsm.vetting",
+            "school.fsm.submission",
+            "school.command.ExpirePrescreenHoldCommand",
+            "school.command.RunTransitionDetectorsCommand",
+            "school.command.BackfillCommand",
+            "school.command.InstallCommand",
+            "school.command.DoctorCommand",
+            "school.command.CatalogListCommand",
+            "school.command.CatalogValidateCommand",
+            "school.command.RolePermissionsCommand",
+            "school.command.RoleAssignmentCommand",
+            "school.command.MakeGuardPanelCommand",
+            "school.command.MakeGuardPermissionCommand",
+            "school.command.MakeGuardPolicyCommand",
+            "school.command.MakeGuardAbilitiesCommand",
+            "school.command.MakeGuardRoleCommand",
+            "school.command.ListPermissionsCommand",
+            "school.command.ListScopedRolesCommand",
+            "school.command.GrantsListCommand",
+            "school.command.SyncRolesCommand",
+            "school.command.CacheResetCommand",
+            "school.command.GrantCommand",
+            "school.command.RevokeGrantCommand",
+            "school.command.PruneGrantsCommand",
+            "school.command.SuperAdminCommand",
+            "school.command.ExplainCommand",
+            "school.command.AbilitiesCommand",
+            "school.middleware.azguard.roles",
+            "school.middleware.azguard.panel",
+            "school.middleware.azguard.check",
+            "school.middleware.azguard.grant",
+            "school.middleware.azguard.panel_check",
+            "school.middleware.check.access",
+            "school.migration.azguard",
+            "school.command.ContextGrantCommand",
+            "school.command.ContextRevokeCommand",
+            "school.middleware.azguard.context",
+            "school.ability.direct-grant",
+            "school.handler.Laravel.Octane.Events.RequestReceived",
+            "school.handler.Illuminate.Queue.Events.JobProcessing",
+            "school.handler.AzGuard.Events.GrantGiven",
+            "school.handler.AzGuard.Events.GrantRevoked",
+            "school.handler.AzGuard.Events.RoleAttached",
+            "school.handler.AzGuard.Events.RoleDetached",
+            "school.handler.AzGuard.Context.Events.ContextGrantGiven",
+            "school.handler.AzGuard.Context.Events.ContextGrantRevoked"
           ],
           "migration_paths": [
             "Modules/SchoolOrg/database/migrations",
             "Modules/Contingent/database/migrations",
             "Modules/Timetable/database/migrations",
             "Modules/Journal/database/migrations",
-            "Modules/Analytics/database/migrations"
+            "Modules/Analytics/database/migrations",
+            "vendor/axioma-studio/azguard-core/database/migrations"
           ]
         }
       }
@@ -19042,7 +19556,7 @@
       "target": "SchoolOrg\\SchoolOrgServiceProvider",
       "source": {
         "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
-        "sha256": "4814438bf0e08bc45ca84d16f86a7e035cef944f0e470af92732d3570bf965d5"
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
       },
       "disposition": "active",
       "capability": null,
@@ -19064,7 +19578,7 @@
       "target": "Modules/SchoolOrg/database/migrations",
       "source": {
         "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
-        "sha256": "4814438bf0e08bc45ca84d16f86a7e035cef944f0e470af92732d3570bf965d5"
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
       },
       "disposition": "active",
       "capability": null,
@@ -19086,7 +19600,7 @@
       "target": "Contingent\\ContingentServiceProvider",
       "source": {
         "path": "Modules/Contingent/src/ContingentServiceProvider.php",
-        "sha256": "0545551ed0fb43527561a25ea82aa0213c447868237edc09f06fca0208e77936"
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
       },
       "disposition": "active",
       "capability": null,
@@ -19108,7 +19622,7 @@
       "target": "Modules/Contingent/database/migrations",
       "source": {
         "path": "Modules/Contingent/src/ContingentServiceProvider.php",
-        "sha256": "0545551ed0fb43527561a25ea82aa0213c447868237edc09f06fca0208e77936"
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
       },
       "disposition": "active",
       "capability": null,
@@ -19130,7 +19644,7 @@
       "target": "Timetable\\TimetableServiceProvider",
       "source": {
         "path": "Modules/Timetable/src/TimetableServiceProvider.php",
-        "sha256": "5eb363ced33e9cf58b2d8ccb2699037ee6ba1cb68080cab9cd77d71f22150555"
+        "sha256": "201d995a9c65b5a4154df699f001d351e9ecaaa04b50fd8fa2713cba6e436655"
       },
       "disposition": "active",
       "capability": null,
@@ -19152,7 +19666,7 @@
       "target": "Modules/Timetable/database/migrations",
       "source": {
         "path": "Modules/Timetable/src/TimetableServiceProvider.php",
-        "sha256": "5eb363ced33e9cf58b2d8ccb2699037ee6ba1cb68080cab9cd77d71f22150555"
+        "sha256": "201d995a9c65b5a4154df699f001d351e9ecaaa04b50fd8fa2713cba6e436655"
       },
       "disposition": "active",
       "capability": null,
@@ -19174,7 +19688,7 @@
       "target": "Journal\\JournalServiceProvider",
       "source": {
         "path": "Modules/Journal/src/JournalServiceProvider.php",
-        "sha256": "beedc443a24e2b280855157b46b23f8b7db409c66c9737e7f88b20e9690eca38"
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
       },
       "disposition": "active",
       "capability": null,
@@ -19196,7 +19710,7 @@
       "target": "Modules/Journal/database/migrations",
       "source": {
         "path": "Modules/Journal/src/JournalServiceProvider.php",
-        "sha256": "beedc443a24e2b280855157b46b23f8b7db409c66c9737e7f88b20e9690eca38"
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
       },
       "disposition": "active",
       "capability": null,
@@ -19218,7 +19732,7 @@
       "target": "Analytics\\AnalyticsServiceProvider",
       "source": {
         "path": "Modules/Analytics/src/AnalyticsServiceProvider.php",
-        "sha256": "a2b5067dd804fd7e22adfa0c0e1dddfdc52062e23b63e41c20b9845d4f7efe2b"
+        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e"
       },
       "disposition": "active",
       "capability": null,
@@ -19240,7 +19754,7 @@
       "target": "Modules/Analytics/database/migrations",
       "source": {
         "path": "Modules/Analytics/src/AnalyticsServiceProvider.php",
-        "sha256": "a2b5067dd804fd7e22adfa0c0e1dddfdc52062e23b63e41c20b9845d4f7efe2b"
+        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e"
       },
       "disposition": "active",
       "capability": null,
@@ -19326,6 +19840,3419 @@
       "capability": null,
       "depends_on": [],
       "registration_mode": "configured"
+    },
+    "school.binding.SchoolOrg.Contracts.JournalSubjectReader": {
+      "id": "school.binding.SchoolOrg.Contracts.JournalSubjectReader",
+      "a1_ids": [
+        "registration-f0b00e4c6030ae9a5baa"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "SchoolOrg\\Contracts\\JournalSubjectReader",
+      "source": {
+        "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "SchoolOrg\\Contracts\\JournalSubjectReader",
+      "concrete": "SchoolOrg\\Infrastructure\\JournalSubjectReader",
+      "lifetime": "bind",
+      "provider": "SchoolOrg\\SchoolOrgServiceProvider"
+    },
+    "school.binding.SchoolOrg.Contracts.ScheduleSource": {
+      "id": "school.binding.SchoolOrg.Contracts.ScheduleSource",
+      "a1_ids": [
+        "registration-e5d89c6a9ec8ee5bb69f"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "SchoolOrg\\Contracts\\ScheduleSource",
+      "source": {
+        "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "SchoolOrg\\Contracts\\ScheduleSource",
+      "concrete": "SchoolOrg\\Infrastructure\\ScheduleSourceReader",
+      "lifetime": "bind",
+      "provider": "SchoolOrg\\SchoolOrgServiceProvider"
+    },
+    "school.binding.SchoolOrg.Contracts.ClassSubjectStudentReader": {
+      "id": "school.binding.SchoolOrg.Contracts.ClassSubjectStudentReader",
+      "a1_ids": [
+        "registration-8fb0d9675d37fa71e5ed"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "SchoolOrg\\Contracts\\ClassSubjectStudentReader",
+      "source": {
+        "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "SchoolOrg\\Contracts\\ClassSubjectStudentReader",
+      "concrete": "SchoolOrg\\Infrastructure\\ClassSubjectStudentEloquentReader",
+      "lifetime": "bind",
+      "provider": "SchoolOrg\\SchoolOrgServiceProvider"
+    },
+    "school.binding.SchoolOrg.Contracts.ClassGroupMembershipWriter": {
+      "id": "school.binding.SchoolOrg.Contracts.ClassGroupMembershipWriter",
+      "a1_ids": [
+        "registration-ea59dc80ffd7c27fa555"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "SchoolOrg\\Contracts\\ClassGroupMembershipWriter",
+      "source": {
+        "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "SchoolOrg\\Contracts\\ClassGroupMembershipWriter",
+      "concrete": "SchoolOrg\\Infrastructure\\ClassGroupMembershipEloquentWriter",
+      "lifetime": "bind",
+      "provider": "SchoolOrg\\SchoolOrgServiceProvider"
+    },
+    "school.binding.SchoolOrg.Contracts.HomeroomClassReader": {
+      "id": "school.binding.SchoolOrg.Contracts.HomeroomClassReader",
+      "a1_ids": [
+        "registration-7e1b8bf7df59b8d50c37"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "SchoolOrg\\Contracts\\HomeroomClassReader",
+      "source": {
+        "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "SchoolOrg\\Contracts\\HomeroomClassReader",
+      "concrete": "SchoolOrg\\Infrastructure\\HomeroomClassEloquentReader",
+      "lifetime": "bind",
+      "provider": "SchoolOrg\\SchoolOrgServiceProvider"
+    },
+    "school.binding.SchoolOrg.Contracts.ClassTeachingReader": {
+      "id": "school.binding.SchoolOrg.Contracts.ClassTeachingReader",
+      "a1_ids": [
+        "registration-f432b1b9de2896eaafee"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "SchoolOrg\\Contracts\\ClassTeachingReader",
+      "source": {
+        "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "SchoolOrg\\Contracts\\ClassTeachingReader",
+      "concrete": "SchoolOrg\\Infrastructure\\ClassTeachingEloquentReader",
+      "lifetime": "bind",
+      "provider": "SchoolOrg\\SchoolOrgServiceProvider"
+    },
+    "school.binding.SchoolOrg.Contracts.SchoolReader": {
+      "id": "school.binding.SchoolOrg.Contracts.SchoolReader",
+      "a1_ids": [
+        "registration-769a3fbe2129007aee06"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "SchoolOrg\\Contracts\\SchoolReader",
+      "source": {
+        "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "SchoolOrg\\Contracts\\SchoolReader",
+      "concrete": "SchoolOrg\\Infrastructure\\SchoolEloquentReader",
+      "lifetime": "bind",
+      "provider": "SchoolOrg\\SchoolOrgServiceProvider"
+    },
+    "school.binding.SchoolOrg.Contracts.SchoolOnboarder": {
+      "id": "school.binding.SchoolOrg.Contracts.SchoolOnboarder",
+      "a1_ids": [
+        "registration-c462c8d311ca19f4c525"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "SchoolOrg\\Contracts\\SchoolOnboarder",
+      "source": {
+        "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "SchoolOrg\\Contracts\\SchoolOnboarder",
+      "concrete": "SchoolOrg\\Application\\Onboarding\\EnsureSchool",
+      "lifetime": "bind",
+      "provider": "SchoolOrg\\SchoolOrgServiceProvider"
+    },
+    "school.binding.SchoolOrg.Contracts.SchoolMinistryDenormWriter": {
+      "id": "school.binding.SchoolOrg.Contracts.SchoolMinistryDenormWriter",
+      "a1_ids": [
+        "registration-7b5b69e7296b2bf0a4d9"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "SchoolOrg\\Contracts\\SchoolMinistryDenormWriter",
+      "source": {
+        "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "SchoolOrg\\Contracts\\SchoolMinistryDenormWriter",
+      "concrete": "SchoolOrg\\Infrastructure\\SchoolMinistryDenormEloquentWriter",
+      "lifetime": "bind",
+      "provider": "SchoolOrg\\SchoolOrgServiceProvider"
+    },
+    "school.binding.SchoolOrg.Contracts.SchoolClassReader": {
+      "id": "school.binding.SchoolOrg.Contracts.SchoolClassReader",
+      "a1_ids": [
+        "registration-41e71fc0a355d275cf15"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "SchoolOrg\\Contracts\\SchoolClassReader",
+      "source": {
+        "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "SchoolOrg\\Contracts\\SchoolClassReader",
+      "concrete": "SchoolOrg\\Infrastructure\\SchoolClassEloquentReader",
+      "lifetime": "bind",
+      "provider": "SchoolOrg\\SchoolOrgServiceProvider"
+    },
+    "school.binding.Contingent.Contracts.StudentEducationLifecycle": {
+      "id": "school.binding.Contingent.Contracts.StudentEducationLifecycle",
+      "a1_ids": [
+        "registration-bda1d591fe8f430f3a17"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Contingent\\Contracts\\StudentEducationLifecycle",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Contingent\\Contracts\\StudentEducationLifecycle",
+      "concrete": "Contingent\\Infrastructure\\StudentEducationLifecycleReader",
+      "lifetime": "bind",
+      "provider": "Contingent\\ContingentServiceProvider"
+    },
+    "school.binding.Contingent.Contracts.ApprovedStaffVerificationReader": {
+      "id": "school.binding.Contingent.Contracts.ApprovedStaffVerificationReader",
+      "a1_ids": [
+        "registration-d191d29572f0fc7ff98f"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Contingent\\Contracts\\ApprovedStaffVerificationReader",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Contingent\\Contracts\\ApprovedStaffVerificationReader",
+      "concrete": "Contingent\\Infrastructure\\Vetting\\ApprovedStaffVerificationReaderImpl",
+      "lifetime": "scoped",
+      "provider": "Contingent\\ContingentServiceProvider"
+    },
+    "school.binding.Contingent.Contracts.PlatformBanStaffMembership": {
+      "id": "school.binding.Contingent.Contracts.PlatformBanStaffMembership",
+      "a1_ids": [
+        "registration-453e8c69a581bc9470f8"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Contingent\\Contracts\\PlatformBanStaffMembership",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Contingent\\Contracts\\PlatformBanStaffMembership",
+      "concrete": "Contingent\\Infrastructure\\Moderation\\PlatformBanStaffMembershipWriter",
+      "lifetime": "bind",
+      "provider": "Contingent\\ContingentServiceProvider"
+    },
+    "school.binding.Contingent.Contracts.JournalStudentReader": {
+      "id": "school.binding.Contingent.Contracts.JournalStudentReader",
+      "a1_ids": [
+        "registration-8071d71347b8c0fd90c4"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Contingent\\Contracts\\JournalStudentReader",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Contingent\\Contracts\\JournalStudentReader",
+      "concrete": "Contingent\\Infrastructure\\JournalStudentReader",
+      "lifetime": "bind",
+      "provider": "Contingent\\ContingentServiceProvider"
+    },
+    "school.binding.SchoolOrg.Contracts.ActiveStudentRoster": {
+      "id": "school.binding.SchoolOrg.Contracts.ActiveStudentRoster",
+      "a1_ids": [
+        "registration-33cafa358f4017502864"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "SchoolOrg\\Contracts\\ActiveStudentRoster",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "SchoolOrg\\Contracts\\ActiveStudentRoster",
+      "concrete": "Contingent\\Infrastructure\\ActiveStudentRosterEloquentReader",
+      "lifetime": "bind",
+      "provider": "Contingent\\ContingentServiceProvider"
+    },
+    "school.binding.Contingent.Contracts.EnrollmentService": {
+      "id": "school.binding.Contingent.Contracts.EnrollmentService",
+      "a1_ids": [
+        "registration-0f2c844b4f842d8fdc4c"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Contingent\\Contracts\\EnrollmentService",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Contingent\\Contracts\\EnrollmentService",
+      "concrete": "Contingent\\Application\\Enrollment\\EnrollmentWriter",
+      "lifetime": "bind",
+      "provider": "Contingent\\ContingentServiceProvider"
+    },
+    "school.binding.Contingent.Contracts.LeaveProcess": {
+      "id": "school.binding.Contingent.Contracts.LeaveProcess",
+      "a1_ids": [
+        "registration-f4cb775d784c2a522554"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Contingent\\Contracts\\LeaveProcess",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Contingent\\Contracts\\LeaveProcess",
+      "concrete": "Contingent\\Application\\Leave\\LeaveProcessHandler",
+      "lifetime": "bind",
+      "provider": "Contingent\\ContingentServiceProvider"
+    },
+    "school.binding.Contingent.Contracts.PromotionProcess": {
+      "id": "school.binding.Contingent.Contracts.PromotionProcess",
+      "a1_ids": [
+        "registration-be6b29d360d544dddaff"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Contingent\\Contracts\\PromotionProcess",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Contingent\\Contracts\\PromotionProcess",
+      "concrete": "Contingent\\Application\\Promotion\\PromotionProcessHandler",
+      "lifetime": "bind",
+      "provider": "Contingent\\ContingentServiceProvider"
+    },
+    "school.binding.Contingent.Contracts.EducationFormProcess": {
+      "id": "school.binding.Contingent.Contracts.EducationFormProcess",
+      "a1_ids": [
+        "registration-ea6c1dfe9fea87f0696d"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Contingent\\Contracts\\EducationFormProcess",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Contingent\\Contracts\\EducationFormProcess",
+      "concrete": "Contingent\\Application\\EducationForm\\EducationFormProcessHandler",
+      "lifetime": "bind",
+      "provider": "Contingent\\ContingentServiceProvider"
+    },
+    "school.binding.Contingent.Contracts.ClassGroupMembershipProcess": {
+      "id": "school.binding.Contingent.Contracts.ClassGroupMembershipProcess",
+      "a1_ids": [
+        "registration-a340fe0fdcc1cb25b601"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Contingent\\Contracts\\ClassGroupMembershipProcess",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Contingent\\Contracts\\ClassGroupMembershipProcess",
+      "concrete": "Contingent\\Application\\ClassTransfer\\ClassGroupMembershipProcessHandler",
+      "lifetime": "bind",
+      "provider": "Contingent\\ContingentServiceProvider"
+    },
+    "school.binding.Contingent.Contracts.ClassTransferProcess": {
+      "id": "school.binding.Contingent.Contracts.ClassTransferProcess",
+      "a1_ids": [
+        "registration-a0d32daec0b6587925ea"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Contingent\\Contracts\\ClassTransferProcess",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Contingent\\Contracts\\ClassTransferProcess",
+      "concrete": "Contingent\\Application\\ClassTransfer\\ClassTransferProcessHandler",
+      "lifetime": "bind",
+      "provider": "Contingent\\ContingentServiceProvider"
+    },
+    "school.binding.Contingent.Contracts.ExpulsionProcess": {
+      "id": "school.binding.Contingent.Contracts.ExpulsionProcess",
+      "a1_ids": [
+        "registration-9c28b082aaa4f8cb1373"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Contingent\\Contracts\\ExpulsionProcess",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Contingent\\Contracts\\ExpulsionProcess",
+      "concrete": "Contingent\\Application\\Expulsion\\ExpulsionProcessHandler",
+      "lifetime": "bind",
+      "provider": "Contingent\\ContingentServiceProvider"
+    },
+    "school.binding.Contingent.Contracts.TransferProcess": {
+      "id": "school.binding.Contingent.Contracts.TransferProcess",
+      "a1_ids": [
+        "registration-b0ec3e018ae096619372"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Contingent\\Contracts\\TransferProcess",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Contingent\\Contracts\\TransferProcess",
+      "concrete": "Contingent\\Application\\Transfer\\TransferProcessHandler",
+      "lifetime": "bind",
+      "provider": "Contingent\\ContingentServiceProvider"
+    },
+    "school.binding.Contingent.Contracts.RelocationRouter": {
+      "id": "school.binding.Contingent.Contracts.RelocationRouter",
+      "a1_ids": [
+        "registration-f33d01a1cc45dd898e78"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Contingent\\Contracts\\RelocationRouter",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Contingent\\Contracts\\RelocationRouter",
+      "concrete": "Contingent\\Application\\Relocation\\ClassifyRelocation",
+      "lifetime": "bind",
+      "provider": "Contingent\\ContingentServiceProvider"
+    },
+    "school.binding.Contingent.Contracts.StudentFileExport": {
+      "id": "school.binding.Contingent.Contracts.StudentFileExport",
+      "a1_ids": [
+        "registration-227fdba2a1e44dcd2fdc"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Contingent\\Contracts\\StudentFileExport",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Contingent\\Contracts\\StudentFileExport",
+      "concrete": "Contingent\\Application\\Documents\\ExportStudentFile",
+      "lifetime": "bind",
+      "provider": "Contingent\\ContingentServiceProvider"
+    },
+    "school.binding.Contingent.Contracts.VettingProcess": {
+      "id": "school.binding.Contingent.Contracts.VettingProcess",
+      "a1_ids": [
+        "registration-03989612274b1cf8bc1c"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Contingent\\Contracts\\VettingProcess",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Contingent\\Contracts\\VettingProcess",
+      "concrete": "Contingent\\Application\\Vetting\\VettingProcessHandler",
+      "lifetime": "bind",
+      "provider": "Contingent\\ContingentServiceProvider"
+    },
+    "school.binding.Contingent.Contracts.SchoolStudentReader": {
+      "id": "school.binding.Contingent.Contracts.SchoolStudentReader",
+      "a1_ids": [
+        "registration-5b4245db7e753ebd92ae"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Contingent\\Contracts\\SchoolStudentReader",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Contingent\\Contracts\\SchoolStudentReader",
+      "concrete": "Contingent\\Infrastructure\\SchoolStudentEloquentReader",
+      "lifetime": "bind",
+      "provider": "Contingent\\ContingentServiceProvider"
+    },
+    "school.binding.Contingent.Domain.Fsm.MachineRegistry": {
+      "id": "school.binding.Contingent.Domain.Fsm.MachineRegistry",
+      "a1_ids": [
+        "registration-9dd3474ceea2c666e8be"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Contingent\\Domain\\Fsm\\MachineRegistry",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Contingent\\Domain\\Fsm\\MachineRegistry",
+      "concrete": "Contingent\\Domain\\Fsm\\MachineRegistry",
+      "lifetime": "singleton",
+      "provider": "Contingent\\ContingentServiceProvider"
+    },
+    "school.binding.SchoolOrg.Contracts.ScheduleRecalculator": {
+      "id": "school.binding.SchoolOrg.Contracts.ScheduleRecalculator",
+      "a1_ids": [
+        "registration-15e0f3e7235749dfae3d"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "SchoolOrg\\Contracts\\ScheduleRecalculator",
+      "source": {
+        "path": "Modules/Timetable/src/TimetableServiceProvider.php",
+        "sha256": "201d995a9c65b5a4154df699f001d351e9ecaaa04b50fd8fa2713cba6e436655"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "SchoolOrg\\Contracts\\ScheduleRecalculator",
+      "concrete": "Timetable\\Application\\Materialization\\RecalculateSchedule",
+      "lifetime": "bind",
+      "provider": "Timetable\\TimetableServiceProvider"
+    },
+    "school.binding.Timetable.Contracts.ScheduleSlots": {
+      "id": "school.binding.Timetable.Contracts.ScheduleSlots",
+      "a1_ids": [
+        "registration-9d8dd0c3c26090e4a0d8"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Timetable\\Contracts\\ScheduleSlots",
+      "source": {
+        "path": "Modules/Timetable/src/TimetableServiceProvider.php",
+        "sha256": "201d995a9c65b5a4154df699f001d351e9ecaaa04b50fd8fa2713cba6e436655"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Timetable\\Contracts\\ScheduleSlots",
+      "concrete": "Timetable\\Application\\Materialization\\ScheduleSlotReader",
+      "lifetime": "bind",
+      "provider": "Timetable\\TimetableServiceProvider"
+    },
+    "school.binding.Timetable.Contracts.TimetableWriter": {
+      "id": "school.binding.Timetable.Contracts.TimetableWriter",
+      "a1_ids": [
+        "registration-a402882b26c7d49d4fc5"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Timetable\\Contracts\\TimetableWriter",
+      "source": {
+        "path": "Modules/Timetable/src/TimetableServiceProvider.php",
+        "sha256": "201d995a9c65b5a4154df699f001d351e9ecaaa04b50fd8fa2713cba6e436655"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Timetable\\Contracts\\TimetableWriter",
+      "concrete": "Timetable\\Application\\TimetableWriter",
+      "lifetime": "scoped",
+      "provider": "Timetable\\TimetableServiceProvider"
+    },
+    "school.binding.Timetable.Contracts.LessonWindowReader": {
+      "id": "school.binding.Timetable.Contracts.LessonWindowReader",
+      "a1_ids": [
+        "registration-e5e2544a4a95466f8aca"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Timetable\\Contracts\\LessonWindowReader",
+      "source": {
+        "path": "Modules/Timetable/src/TimetableServiceProvider.php",
+        "sha256": "201d995a9c65b5a4154df699f001d351e9ecaaa04b50fd8fa2713cba6e436655"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Timetable\\Contracts\\LessonWindowReader",
+      "concrete": "Timetable\\Infrastructure\\LessonWindowReader",
+      "lifetime": "scoped",
+      "provider": "Timetable\\TimetableServiceProvider"
+    },
+    "school.binding.Journal.Contracts.SchoolAttestationCountsReader": {
+      "id": "school.binding.Journal.Contracts.SchoolAttestationCountsReader",
+      "a1_ids": [
+        "registration-95a6633637781bf7ff21"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Journal\\Contracts\\SchoolAttestationCountsReader",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Journal\\Contracts\\SchoolAttestationCountsReader",
+      "concrete": "Journal\\Infrastructure\\Government\\SchoolAttestationCountsReader",
+      "lifetime": "bind",
+      "provider": "Journal\\JournalServiceProvider"
+    },
+    "school.binding.Journal.Contracts.AssignmentWriter": {
+      "id": "school.binding.Journal.Contracts.AssignmentWriter",
+      "a1_ids": [
+        "registration-5dd4681ab10472c3a452"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Journal\\Contracts\\AssignmentWriter",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Journal\\Contracts\\AssignmentWriter",
+      "concrete": "Journal\\Application\\Homework\\IssueAssignment",
+      "lifetime": "bind",
+      "provider": "Journal\\JournalServiceProvider"
+    },
+    "school.binding.Journal.Contracts.AiCheckPort": {
+      "id": "school.binding.Journal.Contracts.AiCheckPort",
+      "a1_ids": [
+        "registration-c28189152dd05f67cd50"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Journal\\Contracts\\AiCheckPort",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Journal\\Contracts\\AiCheckPort",
+      "concrete": "Journal\\Infrastructure\\Ai\\AiCheckPortAdapter",
+      "lifetime": "bind",
+      "provider": "Journal\\JournalServiceProvider"
+    },
+    "school.binding.Journal.Contracts.SubmissionWriter": {
+      "id": "school.binding.Journal.Contracts.SubmissionWriter",
+      "a1_ids": [
+        "registration-9e6201564559af2804e8"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Journal\\Contracts\\SubmissionWriter",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Journal\\Contracts\\SubmissionWriter",
+      "concrete": "Journal\\Application\\Homework\\Submit",
+      "lifetime": "bind",
+      "provider": "Journal\\JournalServiceProvider"
+    },
+    "school.binding.Journal.Application.Homework.RequestAiCheck": {
+      "id": "school.binding.Journal.Application.Homework.RequestAiCheck",
+      "a1_ids": [
+        "registration-5e90ab178d090e32437c"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Journal\\Application\\Homework\\RequestAiCheck",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Journal\\Application\\Homework\\RequestAiCheck",
+      "concrete": "Journal\\Application\\Homework\\RequestAiCheck",
+      "lifetime": "bind",
+      "provider": "Journal\\JournalServiceProvider"
+    },
+    "school.binding.Journal.Application.Homework.ConfirmAiCheck": {
+      "id": "school.binding.Journal.Application.Homework.ConfirmAiCheck",
+      "a1_ids": [
+        "registration-f5240ed3286aef12e724"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Journal\\Application\\Homework\\ConfirmAiCheck",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Journal\\Application\\Homework\\ConfirmAiCheck",
+      "concrete": "Journal\\Application\\Homework\\ConfirmAiCheck",
+      "lifetime": "bind",
+      "provider": "Journal\\JournalServiceProvider"
+    },
+    "school.binding.Journal.Application.Homework.RejectAiCheck": {
+      "id": "school.binding.Journal.Application.Homework.RejectAiCheck",
+      "a1_ids": [
+        "registration-e9cd3f92bde32d42c0ac"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Journal\\Application\\Homework\\RejectAiCheck",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Journal\\Application\\Homework\\RejectAiCheck",
+      "concrete": "Journal\\Application\\Homework\\RejectAiCheck",
+      "lifetime": "bind",
+      "provider": "Journal\\JournalServiceProvider"
+    },
+    "school.binding.Journal.Application.Homework.ResolveSubmissionTerm": {
+      "id": "school.binding.Journal.Application.Homework.ResolveSubmissionTerm",
+      "a1_ids": [
+        "registration-c30d9173cad2b147db4a"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Journal\\Application\\Homework\\ResolveSubmissionTerm",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Journal\\Application\\Homework\\ResolveSubmissionTerm",
+      "concrete": "Journal\\Application\\Homework\\ResolveSubmissionTerm",
+      "lifetime": "scoped",
+      "provider": "Journal\\JournalServiceProvider"
+    },
+    "school.binding.Journal.Application.Homework.HomeworkAiCheckObserver": {
+      "id": "school.binding.Journal.Application.Homework.HomeworkAiCheckObserver",
+      "a1_ids": [
+        "registration-bfaceb81d74fc84a031b"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Journal\\Application\\Homework\\HomeworkAiCheckObserver",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Journal\\Application\\Homework\\HomeworkAiCheckObserver",
+      "concrete": "Journal\\Application\\Homework\\HomeworkAiCheckObserver",
+      "lifetime": "scoped",
+      "provider": "Journal\\JournalServiceProvider"
+    },
+    "school.binding.Journal.Application.Homework.CancelAiCheckForSubmission": {
+      "id": "school.binding.Journal.Application.Homework.CancelAiCheckForSubmission",
+      "a1_ids": [
+        "registration-15b6e431a430d8f7de92"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Journal\\Application\\Homework\\CancelAiCheckForSubmission",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Journal\\Application\\Homework\\CancelAiCheckForSubmission",
+      "concrete": "Journal\\Application\\Homework\\CancelAiCheckForSubmission",
+      "lifetime": "bind",
+      "provider": "Journal\\JournalServiceProvider"
+    },
+    "school.binding.Journal.Contracts.AttendanceWriter": {
+      "id": "school.binding.Journal.Contracts.AttendanceWriter",
+      "a1_ids": [
+        "registration-08a3704da23005da4f61"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Journal\\Contracts\\AttendanceWriter",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Journal\\Contracts\\AttendanceWriter",
+      "concrete": "Journal\\Application\\Attendance\\MarkAttendance",
+      "lifetime": "bind",
+      "provider": "Journal\\JournalServiceProvider"
+    },
+    "school.binding.Journal.Contracts.ClassSessionWriter": {
+      "id": "school.binding.Journal.Contracts.ClassSessionWriter",
+      "a1_ids": [
+        "registration-da41aec659073f16cb2a"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Journal\\Contracts\\ClassSessionWriter",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Journal\\Contracts\\ClassSessionWriter",
+      "concrete": "Journal\\Application\\Lesson\\ConductLesson",
+      "lifetime": "bind",
+      "provider": "Journal\\JournalServiceProvider"
+    },
+    "school.binding.Journal.Contracts.MarkWriter": {
+      "id": "school.binding.Journal.Contracts.MarkWriter",
+      "a1_ids": [
+        "registration-efd9dee988c8670605cf"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Journal\\Contracts\\MarkWriter",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Journal\\Contracts\\MarkWriter",
+      "concrete": "Journal\\Application\\Marks\\CurrentMarkWriter",
+      "lifetime": "bind",
+      "provider": "Journal\\JournalServiceProvider"
+    },
+    "school.binding.Journal.Contracts.BehaviorWriter": {
+      "id": "school.binding.Journal.Contracts.BehaviorWriter",
+      "a1_ids": [
+        "registration-867112e59a0965b54567"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Journal\\Contracts\\BehaviorWriter",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Journal\\Contracts\\BehaviorWriter",
+      "concrete": "Journal\\Application\\Marks\\BehaviorNoteWriter",
+      "lifetime": "bind",
+      "provider": "Journal\\JournalServiceProvider"
+    },
+    "school.binding.Journal.Contracts.DisputeWriter": {
+      "id": "school.binding.Journal.Contracts.DisputeWriter",
+      "a1_ids": [
+        "registration-8f5534d1284b1f256b57"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Journal\\Contracts\\DisputeWriter",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Journal\\Contracts\\DisputeWriter",
+      "concrete": "Journal\\Application\\Disputes\\MarkDisputeWriter",
+      "lifetime": "bind",
+      "provider": "Journal\\JournalServiceProvider"
+    },
+    "school.binding.Journal.Contracts.DisputeResolver": {
+      "id": "school.binding.Journal.Contracts.DisputeResolver",
+      "a1_ids": [
+        "registration-227f407a35f43e8314ff"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Journal\\Contracts\\DisputeResolver",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Journal\\Contracts\\DisputeResolver",
+      "concrete": "Journal\\Policies\\AuthorOrHomeroomDisputeResolver",
+      "lifetime": "bind",
+      "provider": "Journal\\JournalServiceProvider"
+    },
+    "school.binding.Journal.Contracts.ParentVisibility": {
+      "id": "school.binding.Journal.Contracts.ParentVisibility",
+      "a1_ids": [
+        "registration-b5ab70937bc7d04930e2"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Journal\\Contracts\\ParentVisibility",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Journal\\Contracts\\ParentVisibility",
+      "concrete": "Journal\\Application\\Marks\\ParentVisibilityPolicy",
+      "lifetime": "bind",
+      "provider": "Journal\\JournalServiceProvider"
+    },
+    "school.binding.Journal.Contracts.SchoolJournalAnalyticsReader": {
+      "id": "school.binding.Journal.Contracts.SchoolJournalAnalyticsReader",
+      "a1_ids": [
+        "registration-2377e0676124fa6db47e"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Journal\\Contracts\\SchoolJournalAnalyticsReader",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Journal\\Contracts\\SchoolJournalAnalyticsReader",
+      "concrete": "Journal\\Infrastructure\\SchoolJournalAnalyticsEloquentReader",
+      "lifetime": "bind",
+      "provider": "Journal\\JournalServiceProvider"
+    },
+    "school.binding.Journal.Contracts.ParentDigestReader": {
+      "id": "school.binding.Journal.Contracts.ParentDigestReader",
+      "a1_ids": [
+        "registration-9b5495c212075d4bf654"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Journal\\Contracts\\ParentDigestReader",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Journal\\Contracts\\ParentDigestReader",
+      "concrete": "Journal\\Infrastructure\\ParentDigestEloquentReader",
+      "lifetime": "bind",
+      "provider": "Journal\\JournalServiceProvider"
+    },
+    "school.binding.Journal.Contracts.NotificationAudienceReader": {
+      "id": "school.binding.Journal.Contracts.NotificationAudienceReader",
+      "a1_ids": [
+        "registration-eb07954a375094b68202"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Journal\\Contracts\\NotificationAudienceReader",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Journal\\Contracts\\NotificationAudienceReader",
+      "concrete": "Journal\\Infrastructure\\NotificationAudienceReader",
+      "lifetime": "bind",
+      "provider": "Journal\\JournalServiceProvider"
+    },
+    "school.binding.Journal.Contracts.TermMarkFinalizer": {
+      "id": "school.binding.Journal.Contracts.TermMarkFinalizer",
+      "a1_ids": [
+        "registration-f15858a095db192a9e78"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Journal\\Contracts\\TermMarkFinalizer",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Journal\\Contracts\\TermMarkFinalizer",
+      "concrete": "Journal\\Application\\Finalization\\FinalizeTerm",
+      "lifetime": "bind",
+      "provider": "Journal\\JournalServiceProvider"
+    },
+    "school.binding.Contingent.Contracts.GiaAdmission": {
+      "id": "school.binding.Contingent.Contracts.GiaAdmission",
+      "a1_ids": [
+        "registration-60631d18121a4ef79925"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Contingent\\Contracts\\GiaAdmission",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Contingent\\Contracts\\GiaAdmission",
+      "concrete": "Journal\\Infrastructure\\Contingent\\JournalGiaAdmission",
+      "lifetime": "bind",
+      "provider": "Journal\\JournalServiceProvider"
+    },
+    "school.binding.Contingent.Contracts.StudentAcademicRecordReader": {
+      "id": "school.binding.Contingent.Contracts.StudentAcademicRecordReader",
+      "a1_ids": [
+        "registration-6aef2fb01fe6a09c7d4d"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Contingent\\Contracts\\StudentAcademicRecordReader",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Contingent\\Contracts\\StudentAcademicRecordReader",
+      "concrete": "Journal\\Infrastructure\\Contingent\\JournalStudentAcademicRecordReader",
+      "lifetime": "bind",
+      "provider": "Journal\\JournalServiceProvider"
+    },
+    "school.binding.Timetable.Contracts.ClassSessionWriter": {
+      "id": "school.binding.Timetable.Contracts.ClassSessionWriter",
+      "a1_ids": [
+        "registration-09488b04d8bc8b81b763"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Timetable\\Contracts\\ClassSessionWriter",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Timetable\\Contracts\\ClassSessionWriter",
+      "concrete": "Journal\\Infrastructure\\Timetable\\ClassSessionWriter",
+      "lifetime": "bind",
+      "provider": "Journal\\JournalServiceProvider"
+    },
+    "school.binding.Journal.Contracts.StudentLessonReader": {
+      "id": "school.binding.Journal.Contracts.StudentLessonReader",
+      "a1_ids": [
+        "registration-d0ac54ae15198a9a736a"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Journal\\Contracts\\StudentLessonReader",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Journal\\Contracts\\StudentLessonReader",
+      "concrete": "Journal\\Infrastructure\\StudentLessonReader",
+      "lifetime": "scoped",
+      "provider": "Journal\\JournalServiceProvider"
+    },
+    "school.binding.Analytics.Application.Digest.ParentDigestProjector": {
+      "id": "school.binding.Analytics.Application.Digest.ParentDigestProjector",
+      "a1_ids": [
+        "registration-b55b0d28ec8e5171fa85"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Analytics\\Application\\Digest\\ParentDigestProjector",
+      "source": {
+        "path": "Modules/Analytics/src/AnalyticsServiceProvider.php",
+        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Analytics\\Application\\Digest\\ParentDigestProjector",
+      "concrete": "Analytics\\Application\\Digest\\ParentDigestProjector",
+      "lifetime": "scoped",
+      "provider": "Analytics\\AnalyticsServiceProvider"
+    },
+    "school.binding.Analytics.Application.Digest.DigestSubscriber": {
+      "id": "school.binding.Analytics.Application.Digest.DigestSubscriber",
+      "a1_ids": [
+        "registration-5dcaf0634df080c6f0a7"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Analytics\\Application\\Digest\\DigestSubscriber",
+      "source": {
+        "path": "Modules/Analytics/src/AnalyticsServiceProvider.php",
+        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Analytics\\Application\\Digest\\DigestSubscriber",
+      "concrete": "Analytics\\Application\\Digest\\DigestSubscriber",
+      "lifetime": "scoped",
+      "provider": "Analytics\\AnalyticsServiceProvider"
+    },
+    "school.binding.Analytics.Application.Daily.SchoolAnalyticsJob": {
+      "id": "school.binding.Analytics.Application.Daily.SchoolAnalyticsJob",
+      "a1_ids": [
+        "registration-3c33fdf82e8bcd813066"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Analytics\\Application\\Daily\\SchoolAnalyticsJob",
+      "source": {
+        "path": "Modules/Analytics/src/AnalyticsServiceProvider.php",
+        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Analytics\\Application\\Daily\\SchoolAnalyticsJob",
+      "concrete": "Analytics\\Application\\Daily\\SchoolAnalyticsJob",
+      "lifetime": "scoped",
+      "provider": "Analytics\\AnalyticsServiceProvider"
+    },
+    "school.binding.Analytics.Application.Sources.JournalSource": {
+      "id": "school.binding.Analytics.Application.Sources.JournalSource",
+      "a1_ids": [
+        "registration-cdaac3231c49b549174a"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Analytics\\Application\\Sources\\JournalSource",
+      "source": {
+        "path": "Modules/Analytics/src/AnalyticsServiceProvider.php",
+        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Analytics\\Application\\Sources\\JournalSource",
+      "concrete": "Analytics\\Application\\Sources\\JournalSource",
+      "lifetime": "scoped",
+      "provider": "Analytics\\AnalyticsServiceProvider"
+    },
+    "school.binding.Analytics.Application.Sources.ModerationSource": {
+      "id": "school.binding.Analytics.Application.Sources.ModerationSource",
+      "a1_ids": [
+        "registration-06be8616f463c6885e6e"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Analytics\\Application\\Sources\\ModerationSource",
+      "source": {
+        "path": "Modules/Analytics/src/AnalyticsServiceProvider.php",
+        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Analytics\\Application\\Sources\\ModerationSource",
+      "concrete": "Analytics\\Application\\Sources\\ModerationSource",
+      "lifetime": "scoped",
+      "provider": "Analytics\\AnalyticsServiceProvider"
+    },
+    "school.binding.Analytics.Application.Sources.BillingSource": {
+      "id": "school.binding.Analytics.Application.Sources.BillingSource",
+      "a1_ids": [
+        "registration-631f1d798f27ac66b9d9"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Analytics\\Application\\Sources\\BillingSource",
+      "source": {
+        "path": "Modules/Analytics/src/AnalyticsServiceProvider.php",
+        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Analytics\\Application\\Sources\\BillingSource",
+      "concrete": "Analytics\\Application\\Sources\\BillingSource",
+      "lifetime": "scoped",
+      "provider": "Analytics\\AnalyticsServiceProvider"
+    },
+    "school.binding.Analytics.Application.Sources.ShowcaseSource": {
+      "id": "school.binding.Analytics.Application.Sources.ShowcaseSource",
+      "a1_ids": [
+        "registration-ca5f87805532003e9c13"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Analytics\\Application\\Sources\\ShowcaseSource",
+      "source": {
+        "path": "Modules/Analytics/src/AnalyticsServiceProvider.php",
+        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Analytics\\Application\\Sources\\ShowcaseSource",
+      "concrete": "Analytics\\Application\\Sources\\ShowcaseSource",
+      "lifetime": "scoped",
+      "provider": "Analytics\\AnalyticsServiceProvider"
+    },
+    "school.binding.Analytics.Application.Sources.AiCoreSource": {
+      "id": "school.binding.Analytics.Application.Sources.AiCoreSource",
+      "a1_ids": [
+        "registration-a491ac9c3d67ba1038f2"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Analytics\\Application\\Sources\\AiCoreSource",
+      "source": {
+        "path": "Modules/Analytics/src/AnalyticsServiceProvider.php",
+        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Analytics\\Application\\Sources\\AiCoreSource",
+      "concrete": "Analytics\\Application\\Sources\\AiCoreSource",
+      "lifetime": "scoped",
+      "provider": "Analytics\\AnalyticsServiceProvider"
+    },
+    "school.binding.Analytics.Domain.Policies.ParentDigestPolicy": {
+      "id": "school.binding.Analytics.Domain.Policies.ParentDigestPolicy",
+      "a1_ids": [
+        "registration-8685f692076b75e15062"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Analytics\\Domain\\Policies\\ParentDigestPolicy",
+      "source": {
+        "path": "Modules/Analytics/src/AnalyticsServiceProvider.php",
+        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Analytics\\Domain\\Policies\\ParentDigestPolicy",
+      "concrete": "Analytics\\Domain\\Policies\\ParentDigestPolicy",
+      "lifetime": "scoped",
+      "provider": "Analytics\\AnalyticsServiceProvider"
+    },
+    "school.binding.Analytics.Domain.Policies.SchoolAnalyticsPolicy": {
+      "id": "school.binding.Analytics.Domain.Policies.SchoolAnalyticsPolicy",
+      "a1_ids": [
+        "registration-d29da914404ebe9e25c5"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Analytics\\Domain\\Policies\\SchoolAnalyticsPolicy",
+      "source": {
+        "path": "Modules/Analytics/src/AnalyticsServiceProvider.php",
+        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Analytics\\Domain\\Policies\\SchoolAnalyticsPolicy",
+      "concrete": "Analytics\\Domain\\Policies\\SchoolAnalyticsPolicy",
+      "lifetime": "scoped",
+      "provider": "Analytics\\AnalyticsServiceProvider"
+    },
+    "school.binding.authorization.AzGuard.Contracts.PermissionLayer": {
+      "id": "school.binding.authorization.AzGuard.Contracts.PermissionLayer",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Contracts\\PermissionLayer",
+      "source": {
+        "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
+      },
+      "disposition": "pending_capability",
+      "capability": "school.identity_account_validation",
+      "depends_on": [],
+      "abstract": "AzGuard\\Contracts\\PermissionLayer",
+      "concrete": "SchoolOrg\\Infrastructure\\Authorization\\MembershipPermissionLayer",
+      "lifetime": "scoped",
+      "provider": "SchoolOrg\\SchoolOrgServiceProvider"
+    },
+    "school.binding.authorization.SchoolOrg.Infrastructure.Authorization.MembershipRoleSource": {
+      "id": "school.binding.authorization.SchoolOrg.Infrastructure.Authorization.MembershipRoleSource",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "SchoolOrg\\Infrastructure\\Authorization\\MembershipRoleSource",
+      "source": {
+        "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
+      },
+      "disposition": "pending_capability",
+      "capability": "school.identity_account_validation",
+      "depends_on": [],
+      "abstract": "SchoolOrg\\Infrastructure\\Authorization\\MembershipRoleSource",
+      "concrete": "SchoolOrg\\Infrastructure\\Authorization\\MembershipRoleSource",
+      "lifetime": "scoped",
+      "provider": "SchoolOrg\\SchoolOrgServiceProvider"
+    },
+    "school.config.azguard": {
+      "id": "school.config.azguard",
+      "a1_ids": [],
+      "kind": "config",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "az-guard",
+      "source": {
+        "path": "Modules/SchoolOrg/config/az-guard.php",
+        "sha256": "470c223cba05fc740a8f7a489c101cb683b5a9765c9e9bd5ccfd493646101e5c"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "Modules/SchoolOrg/config/az-guard.php",
+      "provider": "SchoolOrg\\SchoolOrgServiceProvider"
+    },
+    "school.provider.AppPanelProvider": {
+      "id": "school.provider.AppPanelProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "SchoolOrg\\Infrastructure\\Authorization\\AppPanelProvider",
+      "source": {
+        "path": "Modules/SchoolOrg/src/Infrastructure/Authorization/AppPanelProvider.php",
+        "sha256": "81865d1ccc8794748b3f3fd3eadf3096de88f7e09e419e2a14670e106218e584"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "registration_mode": "nested",
+      "provider": "SchoolOrg\\Infrastructure\\Authorization\\AppPanelProvider"
+    },
+    "school.settings.parents.school": {
+      "id": "school.settings.parents.school",
+      "a1_ids": [],
+      "kind": "settings",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "parents:school",
+      "source": {
+        "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "SchoolOrg\\SchoolOrgServiceProvider",
+      "callbacks": {
+        "parents": {
+          "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
+          "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7",
+          "line": 90
+        }
+      }
+    },
+    "school.settings.scope.network": {
+      "id": "school.settings.scope.network",
+      "a1_ids": [],
+      "kind": "settings",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "scope:network",
+      "source": {
+        "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "SchoolOrg\\SchoolOrgServiceProvider",
+      "callbacks": {
+        "authorize": {
+          "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
+          "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7",
+          "line": 102
+        }
+      }
+    },
+    "school.settings.scope.school_type": {
+      "id": "school.settings.scope.school_type",
+      "a1_ids": [],
+      "kind": "settings",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "scope:school_type",
+      "source": {
+        "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "SchoolOrg\\SchoolOrgServiceProvider",
+      "callbacks": {
+        "authorize": {
+          "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
+          "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7",
+          "line": 102
+        }
+      }
+    },
+    "school.settings.scope.class": {
+      "id": "school.settings.scope.class",
+      "a1_ids": [],
+      "kind": "settings",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "scope:class",
+      "source": {
+        "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "SchoolOrg\\SchoolOrgServiceProvider",
+      "callbacks": {
+        "authorize": {
+          "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
+          "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7",
+          "line": 111
+        }
+      }
+    },
+    "school.settings.scope.class_subject": {
+      "id": "school.settings.scope.class_subject",
+      "a1_ids": [],
+      "kind": "settings",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "scope:class_subject",
+      "source": {
+        "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "SchoolOrg\\SchoolOrgServiceProvider",
+      "callbacks": {
+        "authorize": {
+          "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
+          "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7",
+          "line": 115
+        }
+      }
+    },
+    "school.attachment.EnrollmentOrder": {
+      "id": "school.attachment.EnrollmentOrder",
+      "a1_ids": [],
+      "kind": "attachment",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Contingent\\Domain\\Models\\EnrollmentOrder",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Contingent\\ContingentServiceProvider",
+      "callbacks": {
+        "visibility": {
+          "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+          "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f",
+          "line": 135
+        },
+        "archive_policy": null,
+        "named_file_references": {
+          "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+          "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f",
+          "line": 143
+        }
+      }
+    },
+    "school.attachment.EducationDocument": {
+      "id": "school.attachment.EducationDocument",
+      "a1_ids": [],
+      "kind": "attachment",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Contingent\\Domain\\Models\\EducationDocument",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Contingent\\ContingentServiceProvider",
+      "callbacks": {
+        "visibility": {
+          "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+          "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f",
+          "line": 135
+        },
+        "archive_policy": null,
+        "named_file_references": null
+      }
+    },
+    "school.attachment.StaffVerification": {
+      "id": "school.attachment.StaffVerification",
+      "a1_ids": [],
+      "kind": "attachment",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Contingent\\Domain\\Models\\StaffVerification",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Contingent\\ContingentServiceProvider",
+      "callbacks": {
+        "visibility": {
+          "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+          "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f",
+          "line": 169
+        },
+        "archive_policy": null,
+        "named_file_references": null
+      }
+    },
+    "school.attachment.FinalizedStatement": {
+      "id": "school.attachment.FinalizedStatement",
+      "a1_ids": [],
+      "kind": "attachment",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Journal\\Domain\\Models\\FinalizedStatement",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Journal\\JournalServiceProvider",
+      "callbacks": {
+        "visibility": {
+          "path": "Modules/Journal/src/JournalServiceProvider.php",
+          "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+          "line": 123
+        },
+        "archive_policy": {
+          "path": "Modules/Journal/src/JournalServiceProvider.php",
+          "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+          "line": 123
+        },
+        "named_file_references": null
+      }
+    },
+    "school.attachment.Submission": {
+      "id": "school.attachment.Submission",
+      "a1_ids": [],
+      "kind": "attachment",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Journal\\Domain\\Models\\Submission",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Journal\\JournalServiceProvider",
+      "callbacks": {
+        "visibility": {
+          "path": "Modules/Journal/src/JournalServiceProvider.php",
+          "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+          "line": 129
+        },
+        "archive_policy": {
+          "path": "Modules/Journal/src/JournalServiceProvider.php",
+          "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+          "line": 134
+        },
+        "named_file_references": null
+      }
+    },
+    "school.attachment.AbsenceEpisode": {
+      "id": "school.attachment.AbsenceEpisode",
+      "a1_ids": [],
+      "kind": "attachment",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Journal\\Domain\\Models\\AbsenceEpisode",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Journal\\JournalServiceProvider",
+      "callbacks": {
+        "visibility": {
+          "path": "Modules/Journal/src/JournalServiceProvider.php",
+          "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+          "line": 129
+        },
+        "archive_policy": null,
+        "named_file_references": null
+      }
+    },
+    "school.lifecycle.org_archive": {
+      "id": "school.lifecycle.org_archive",
+      "a1_ids": [],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "org_archive",
+      "source": {
+        "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "SchoolOrg\\SchoolOrgServiceProvider"
+    },
+    "school.lifecycle.idt_archive": {
+      "id": "school.lifecycle.idt_archive",
+      "a1_ids": [],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "idt_archive",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Contingent\\ContingentServiceProvider"
+    },
+    "school.lifecycle.sch_archive": {
+      "id": "school.lifecycle.sch_archive",
+      "a1_ids": [],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "sch_archive",
+      "source": {
+        "path": "Modules/Timetable/src/TimetableServiceProvider.php",
+        "sha256": "201d995a9c65b5a4154df699f001d351e9ecaaa04b50fd8fa2713cba6e436655"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Timetable\\TimetableServiceProvider"
+    },
+    "school.lifecycle.jrn_archive": {
+      "id": "school.lifecycle.jrn_archive",
+      "a1_ids": [],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "jrn_archive",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Journal\\JournalServiceProvider"
+    },
+    "school.lifecycle.jrn_parent_digest": {
+      "id": "school.lifecycle.jrn_parent_digest",
+      "a1_ids": [],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "jrn_parent_digest",
+      "source": {
+        "path": "Modules/Analytics/src/AnalyticsServiceProvider.php",
+        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Analytics\\AnalyticsServiceProvider"
+    },
+    "school.lifecycle.policy.FinalizedStatement": {
+      "id": "school.lifecycle.policy.FinalizedStatement",
+      "a1_ids": [],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Journal\\Domain\\Models\\FinalizedStatement",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "model": "Journal\\Domain\\Models\\FinalizedStatement",
+      "provider": "Journal\\JournalServiceProvider"
+    },
+    "school.lifecycle.policy.Mark": {
+      "id": "school.lifecycle.policy.Mark",
+      "a1_ids": [],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Journal\\Domain\\Models\\Mark",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "model": "Journal\\Domain\\Models\\Mark",
+      "provider": "Journal\\JournalServiceProvider"
+    },
+    "school.lifecycle.policy.ParentDigest": {
+      "id": "school.lifecycle.policy.ParentDigest",
+      "a1_ids": [],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Analytics\\Domain\\Models\\ParentDigest",
+      "source": {
+        "path": "Modules/Analytics/src/AnalyticsServiceProvider.php",
+        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "model": "Analytics\\Domain\\Models\\ParentDigest",
+      "provider": "Analytics\\AnalyticsServiceProvider"
+    },
+    "school.fsm.expulsion": {
+      "id": "school.fsm.expulsion",
+      "a1_ids": [],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "expulsion",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "model": "Contingent\\Domain\\Models\\StudentExpulsion",
+      "provider": "Contingent\\ContingentServiceProvider"
+    },
+    "school.fsm.class_transfer": {
+      "id": "school.fsm.class_transfer",
+      "a1_ids": [],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "class_transfer",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "model": "Contingent\\Domain\\Models\\ClassTransfer",
+      "provider": "Contingent\\ContingentServiceProvider"
+    },
+    "school.fsm.class_group_membership": {
+      "id": "school.fsm.class_group_membership",
+      "a1_ids": [],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "class_group_membership",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "model": "SchoolOrg\\Domain\\Models\\ClassGroupMember",
+      "provider": "Contingent\\ContingentServiceProvider"
+    },
+    "school.fsm.transfer": {
+      "id": "school.fsm.transfer",
+      "a1_ids": [],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "transfer",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "model": "Contingent\\Domain\\Models\\StudentTransfer",
+      "provider": "Contingent\\ContingentServiceProvider"
+    },
+    "school.fsm.leave": {
+      "id": "school.fsm.leave",
+      "a1_ids": [],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "leave",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "model": "Contingent\\Domain\\Models\\SchoolEnrollment",
+      "provider": "Contingent\\ContingentServiceProvider"
+    },
+    "school.fsm.leave_episode": {
+      "id": "school.fsm.leave_episode",
+      "a1_ids": [],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "leave_episode",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "model": "Contingent\\Domain\\Models\\EnrollmentLeave",
+      "provider": "Contingent\\ContingentServiceProvider"
+    },
+    "school.fsm.promotion": {
+      "id": "school.fsm.promotion",
+      "a1_ids": [],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "promotion",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "model": "Contingent\\Domain\\Models\\StudentEnrollment",
+      "provider": "Contingent\\ContingentServiceProvider"
+    },
+    "school.fsm.education_form": {
+      "id": "school.fsm.education_form",
+      "a1_ids": [],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "education_form",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "model": "Contingent\\Domain\\Models\\SchoolEnrollment",
+      "provider": "Contingent\\ContingentServiceProvider"
+    },
+    "school.fsm.attestation": {
+      "id": "school.fsm.attestation",
+      "a1_ids": [],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "attestation",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "model": "Contingent\\Domain\\Models\\StudentEnrollment",
+      "provider": "Contingent\\ContingentServiceProvider"
+    },
+    "school.fsm.vetting": {
+      "id": "school.fsm.vetting",
+      "a1_ids": [],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "vetting",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "model": "Contingent\\Domain\\Models\\StaffVerification",
+      "provider": "Contingent\\ContingentServiceProvider"
+    },
+    "school.fsm.submission": {
+      "id": "school.fsm.submission",
+      "a1_ids": [],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "submission",
+      "source": {
+        "path": "Modules/Journal/src/JournalServiceProvider.php",
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "model": "Journal\\Domain\\Models\\Submission",
+      "provider": "Journal\\JournalServiceProvider"
+    },
+    "school.command.ExpirePrescreenHoldCommand": {
+      "id": "school.command.ExpirePrescreenHoldCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "contingent:expire-prescreen-holds",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "pending_capability",
+      "capability": "school.contingent.expire_prescreen_holds",
+      "depends_on": [],
+      "provider": "Contingent\\ContingentServiceProvider",
+      "class": "Contingent\\Presentation\\Console\\ExpirePrescreenHoldCommand",
+      "signature": "contingent:expire-prescreen-holds {schoolId : UUID школы}"
+    },
+    "school.command.RunTransitionDetectorsCommand": {
+      "id": "school.command.RunTransitionDetectorsCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "contingent:detectors",
+      "source": {
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Contingent\\ContingentServiceProvider",
+      "class": "Contingent\\Presentation\\Console\\RunTransitionDetectorsCommand",
+      "signature": "contingent:detectors {--dry-run : Execute every detector and emit its findings without changing data}"
+    },
+    "school.command.BackfillCommand": {
+      "id": "school.command.BackfillCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "analytics:school-daily-backfill",
+      "source": {
+        "path": "Modules/Analytics/src/AnalyticsServiceProvider.php",
+        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e"
+      },
+      "disposition": "pending_capability",
+      "capability": "school.analytics.backfill",
+      "depends_on": [],
+      "provider": "Analytics\\AnalyticsServiceProvider",
+      "class": "Analytics\\Presentation\\Console\\BackfillCommand",
+      "signature": "analytics:school-daily-backfill {--from=} {--to=} {--confirm}"
+    },
+    "school.command.InstallCommand": {
+      "id": "school.command.InstallCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:install",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "school.authorization.guard.install",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\InstallCommand",
+      "signature": "guard:install"
+    },
+    "school.command.DoctorCommand": {
+      "id": "school.command.DoctorCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:doctor",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\DoctorCommand",
+      "signature": "guard:doctor {--panel=} {--json : Output a machine-readable JSON payload instead of text}"
+    },
+    "school.command.CatalogListCommand": {
+      "id": "school.command.CatalogListCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:catalog",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\CatalogListCommand",
+      "signature": "guard:catalog\n        {--panel= : Filter by panel ID}\n        {--group= : Filter by group}\n        {--format=table : Output format: table, json, csv}"
+    },
+    "school.command.CatalogValidateCommand": {
+      "id": "school.command.CatalogValidateCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:catalog:validate",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\CatalogValidateCommand",
+      "signature": "guard:catalog:validate\n        {--panel= : Validate only the given panel}\n        {--strict : Treat warnings as errors}\n        {--json : Output a machine-readable JSON payload instead of text}"
+    },
+    "school.command.RolePermissionsCommand": {
+      "id": "school.command.RolePermissionsCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:role-permissions",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "school.authorization.guard.role_permissions",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\RolePermissionsCommand",
+      "signature": "guard:role-permissions\n        {action          : list | add | remove | sync}\n        {role            : Role name or its ID}\n        {permission_key? : Permission key (for add / remove)}\n        {--panel=app     : Panel ID}\n        {--keys=         : Comma-separated list of keys (for sync)}\n        {--force         : Skip confirmation prompt for sync}"
+    },
+    "school.command.RoleAssignmentCommand": {
+      "id": "school.command.RoleAssignmentCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:role",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "school.authorization.guard.role",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\RoleAssignmentCommand",
+      "signature": "guard:role\n        {action  : assign | detach}\n        {user    : User ID or email}\n        {role    : Role name or class-string}\n        {--model= : User model FQCN (defaults to auth.providers.users.model)}"
+    },
+    "school.command.MakeGuardPanelCommand": {
+      "id": "school.command.MakeGuardPanelCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "make:guard-panel",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "school.authorization.make.guard_panel",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\MakeGuardPanelCommand",
+      "signature": "make:guard-panel\n        {panel : Panel name (e.g. App)}\n        {domain=Documents : Domain inside the panel}\n        {--path=app/Guards : Base path}\n        {--role=Admin : Initial role name}\n        {--with-abilities : Also generate an Abilities DTO}\n        {--force : Overwrite existing files}"
+    },
+    "school.command.MakeGuardPermissionCommand": {
+      "id": "school.command.MakeGuardPermissionCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "make:guard-permission",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "school.authorization.make.guard_permission",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\MakeGuardPermissionCommand",
+      "signature": "make:guard-permission\n        {panel : Panel name (e.g. App)}\n        {domain : Domain name (e.g. Documents)}\n        {name? : Enum case name (e.g. View)}\n        {--path=app/Guards}\n        {--force : Overwrite existing files}"
+    },
+    "school.command.MakeGuardPolicyCommand": {
+      "id": "school.command.MakeGuardPolicyCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "make:guard-policy",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "school.authorization.make.guard_policy",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\MakeGuardPolicyCommand",
+      "signature": "make:guard-policy\n        {panel : Panel name (e.g. App)}\n        {domain : Domain name (e.g. Documents)}\n        {--path=app/Guards}\n        {--force : Overwrite existing files}"
+    },
+    "school.command.MakeGuardAbilitiesCommand": {
+      "id": "school.command.MakeGuardAbilitiesCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "make:guard-abilities",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "school.authorization.make.guard_abilities",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\MakeGuardAbilitiesCommand",
+      "signature": "make:guard-abilities\n        {panel : Panel name (e.g. App)}\n        {domain : Domain name (e.g. Documents)}\n        {--path=app/Guards}\n        {--force : Overwrite existing files}"
+    },
+    "school.command.MakeGuardRoleCommand": {
+      "id": "school.command.MakeGuardRoleCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "make:guard-role",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "school.authorization.make.guard_role",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\MakeGuardRoleCommand",
+      "signature": "make:guard-role\n        {panel? : Panel name (e.g. app)}\n        {name? : Role name (e.g. Editor)}\n        {--force : Overwrite existing files}"
+    },
+    "school.command.ListPermissionsCommand": {
+      "id": "school.command.ListPermissionsCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:list-permissions",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\ListPermissionsCommand",
+      "signature": "guard:list-permissions {panel? : Panel ID (leave empty for all panels)}"
+    },
+    "school.command.ListScopedRolesCommand": {
+      "id": "school.command.ListScopedRolesCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:list-scoped-roles",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "school.authorization.guard.list_scoped_roles",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\ListScopedRolesCommand",
+      "signature": "guard:list-scoped-roles\n                            {user : User ID or email}\n                            {--entity= : Filter by entity type (FQCN, e.g. App\\\\Models\\\\Project)}\n                            {--model=  : User model FQCN (defaults to auth.providers.users.model)}"
+    },
+    "school.command.GrantsListCommand": {
+      "id": "school.command.GrantsListCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:grants",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "school.authorization.guard.grants",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\GrantsListCommand",
+      "signature": "guard:grants\n        {--user=        : User ID (filter)}\n        {--panel=       : Panel ID (filter)}\n        {--model=       : User model FQCN (defaults to auth.providers.users.model)}\n        {--all          : Include expired grants}\n        {--format=table : Output format: table, json, csv}"
+    },
+    "school.command.SyncRolesCommand": {
+      "id": "school.command.SyncRolesCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:sync-roles",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "school.authorization.guard.sync_roles",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\SyncRolesCommand",
+      "signature": "guard:sync-roles\n                            {--panel= : Sync only the given panel ID (optional)}\n                            {--dry-run : Preview changes without writing to the database}"
+    },
+    "school.command.CacheResetCommand": {
+      "id": "school.command.CacheResetCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:cache-reset",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "school.authorization.guard.cache_reset",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\CacheResetCommand",
+      "signature": "guard:cache-reset {--force : Skip the confirmation prompt}"
+    },
+    "school.command.GrantCommand": {
+      "id": "school.command.GrantCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:grant",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "school.authorization.guard.grant",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\GrantCommand",
+      "signature": "guard:grant\n        {user-id        : User ID}\n        {permission     : Permission key (e.g. app.documents.export)}\n        {panel          : Panel ID}\n        {--ttl=         : TTL in seconds (omit for no expiry)}\n        {--model=       : User model FQCN (defaults to auth.providers.users.model)}"
+    },
+    "school.command.RevokeGrantCommand": {
+      "id": "school.command.RevokeGrantCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:revoke-grant",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "school.authorization.guard.revoke_grant",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\RevokeGrantCommand",
+      "signature": "guard:revoke-grant\n        {user-id        : User ID}\n        {permission     : Permission key (ignored with --all)}\n        {panel          : Panel ID}\n        {--all          : Revoke all grants for this panel}\n        {--model=       : User model FQCN (defaults to auth.providers.users.model)}\n        {--force        : Skip confirmation prompt for --all}"
+    },
+    "school.command.PruneGrantsCommand": {
+      "id": "school.command.PruneGrantsCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:prune-grants",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "school.authorization.guard.prune_grants",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\PruneGrantsCommand",
+      "signature": "guard:prune-grants\n        {--panel= : Restrict to a specific panel}"
+    },
+    "school.command.SuperAdminCommand": {
+      "id": "school.command.SuperAdminCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:super-admin",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "school.authorization.guard.super_admin",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\SuperAdminCommand",
+      "signature": "guard:super-admin {--user= : ID of the user to promote}"
+    },
+    "school.command.ExplainCommand": {
+      "id": "school.command.ExplainCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:explain",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "school.authorization.guard.explain",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\ExplainCommand",
+      "signature": "guard:explain\n        {user    : User ID}\n        {ability : Permission key / gate ability to explain}\n        {--panel=       : Panel ID (defaults to the resolver default / sole panel)}\n        {--model=       : User model FQCN (defaults to auth.providers.users.model)}\n        {--json         : Output a machine-readable JSON payload instead of text}"
+    },
+    "school.command.AbilitiesCommand": {
+      "id": "school.command.AbilitiesCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:abilities",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "school.authorization.guard.abilities",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\AbilitiesCommand",
+      "signature": "guard:abilities\n        {user      : User ID}\n        {--panel=  : Panel ID (defaults to az-guard.default_panel / sole panel)}\n        {--model=  : User model FQCN (defaults to auth.providers.users.model)}\n        {--json    : Output a machine-readable JSON payload instead of text}"
+    },
+    "school.middleware.azguard.roles": {
+      "id": "school.middleware.azguard.roles",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "azguard.roles",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Http\\Middleware\\LoadAzGuardRoles"
+    },
+    "school.middleware.azguard.panel": {
+      "id": "school.middleware.azguard.panel",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "azguard.panel",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Http\\Middleware\\SetCurrentPanel"
+    },
+    "school.middleware.azguard.check": {
+      "id": "school.middleware.azguard.check",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "azguard.check",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Http\\Middleware\\CheckAccess"
+    },
+    "school.middleware.azguard.grant": {
+      "id": "school.middleware.azguard.grant",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "azguard.grant",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Http\\Middleware\\CheckDirectGrant"
+    },
+    "school.middleware.azguard.panel_check": {
+      "id": "school.middleware.azguard.panel_check",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "azguard.panel_check",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Http\\Middleware\\PanelCheckAccess"
+    },
+    "school.middleware.check.access": {
+      "id": "school.middleware.check.access",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "check.access",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Http\\Middleware\\CheckAccess"
+    },
+    "school.migration.azguard": {
+      "id": "school.migration.azguard",
+      "a1_ids": [],
+      "kind": "migration",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "vendor/axioma-studio/azguard-core/database/migrations",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "path": "vendor/axioma-studio/azguard-core/database/migrations"
+    },
+    "school.command.ContextGrantCommand": {
+      "id": "school.command.ContextGrantCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:context:grant",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+        "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac"
+      },
+      "disposition": "pending_capability",
+      "capability": "school.authorization.guard.context.grant",
+      "depends_on": [],
+      "provider": "AzGuard\\Context\\AzGuardContextServiceProvider",
+      "class": "AzGuard\\Context\\Commands\\ContextGrantCommand",
+      "signature": "guard:context:grant\n        {user-id        : User ID}\n        {permission     : Permission key (e.g. app.documents.export)}\n        {panel          : Panel ID}\n        {context-type   : Context type (e.g. workspace)}\n        {context-id     : Context ID}\n        {--model=       : User model FQCN (defaults to auth.providers.users.model)}"
+    },
+    "school.command.ContextRevokeCommand": {
+      "id": "school.command.ContextRevokeCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:context:revoke",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+        "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac"
+      },
+      "disposition": "pending_capability",
+      "capability": "school.authorization.guard.context.revoke",
+      "depends_on": [],
+      "provider": "AzGuard\\Context\\AzGuardContextServiceProvider",
+      "class": "AzGuard\\Context\\Commands\\ContextRevokeCommand",
+      "signature": "guard:context:revoke\n        {user-id        : User ID}\n        {permission     : Permission key (ignored with --all)}\n        {panel          : Panel ID}\n        {context-type   : Context type (e.g. workspace)}\n        {context-id     : Context ID}\n        {--all          : Revoke all context grants for this panel+context}\n        {--model=       : User model FQCN (defaults to auth.providers.users.model)}\n        {--force        : Skip confirmation prompt for --all}"
+    },
+    "school.middleware.azguard.context": {
+      "id": "school.middleware.azguard.context",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "azguard.context",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+        "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\Context\\AzGuardContextServiceProvider",
+      "class": "AzGuard\\Context\\Middleware\\SetAuthorizationContext"
+    },
+    "school.ability.direct-grant": {
+      "id": "school.ability.direct-grant",
+      "a1_ids": [],
+      "kind": "ability",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "direct-grant",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Auth\\DirectGrantPolicy",
+      "method": "check"
+    },
+    "school.handler.Laravel.Octane.Events.RequestReceived": {
+      "id": "school.handler.Laravel.Octane.Events.RequestReceived",
+      "a1_ids": [],
+      "kind": "handler",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Laravel\\Octane\\Events\\RequestReceived",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "event": "Laravel\\Octane\\Events\\RequestReceived",
+      "event_semantics": "symbolic",
+      "callbacks": {
+        "listener": {
+          "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+          "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+          "line": 208
+        }
+      }
+    },
+    "school.handler.Illuminate.Queue.Events.JobProcessing": {
+      "id": "school.handler.Illuminate.Queue.Events.JobProcessing",
+      "a1_ids": [],
+      "kind": "handler",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Illuminate\\Queue\\Events\\JobProcessing",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "event": "Illuminate\\Queue\\Events\\JobProcessing",
+      "event_semantics": "class",
+      "callbacks": {
+        "listener": {
+          "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+          "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+          "line": 222
+        }
+      }
+    },
+    "school.handler.AzGuard.Events.GrantGiven": {
+      "id": "school.handler.AzGuard.Events.GrantGiven",
+      "a1_ids": [],
+      "kind": "handler",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Events\\GrantGiven",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "event": "AzGuard\\Events\\GrantGiven",
+      "event_semantics": "class",
+      "callbacks": {
+        "listener": {
+          "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+          "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+          "line": 316
+        }
+      }
+    },
+    "school.handler.AzGuard.Events.GrantRevoked": {
+      "id": "school.handler.AzGuard.Events.GrantRevoked",
+      "a1_ids": [],
+      "kind": "handler",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Events\\GrantRevoked",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "event": "AzGuard\\Events\\GrantRevoked",
+      "event_semantics": "class",
+      "callbacks": {
+        "listener": {
+          "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+          "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+          "line": 316
+        }
+      }
+    },
+    "school.handler.AzGuard.Events.RoleAttached": {
+      "id": "school.handler.AzGuard.Events.RoleAttached",
+      "a1_ids": [],
+      "kind": "handler",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Events\\RoleAttached",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "event": "AzGuard\\Events\\RoleAttached",
+      "event_semantics": "class",
+      "callbacks": {
+        "listener": {
+          "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+          "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+          "line": 323
+        }
+      }
+    },
+    "school.handler.AzGuard.Events.RoleDetached": {
+      "id": "school.handler.AzGuard.Events.RoleDetached",
+      "a1_ids": [],
+      "kind": "handler",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Events\\RoleDetached",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "event": "AzGuard\\Events\\RoleDetached",
+      "event_semantics": "class",
+      "callbacks": {
+        "listener": {
+          "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+          "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+          "line": 323
+        }
+      }
+    },
+    "school.handler.AzGuard.Context.Events.ContextGrantGiven": {
+      "id": "school.handler.AzGuard.Context.Events.ContextGrantGiven",
+      "a1_ids": [],
+      "kind": "handler",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Context\\Events\\ContextGrantGiven",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+        "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\Context\\AzGuardContextServiceProvider",
+      "event": "AzGuard\\Context\\Events\\ContextGrantGiven",
+      "event_semantics": "class",
+      "callbacks": {
+        "listener": {
+          "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+          "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac",
+          "line": 121
+        }
+      }
+    },
+    "school.handler.AzGuard.Context.Events.ContextGrantRevoked": {
+      "id": "school.handler.AzGuard.Context.Events.ContextGrantRevoked",
+      "a1_ids": [],
+      "kind": "handler",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Context\\Events\\ContextGrantRevoked",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+        "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\Context\\AzGuardContextServiceProvider",
+      "event": "AzGuard\\Context\\Events\\ContextGrantRevoked",
+      "event_semantics": "class",
+      "callbacks": {
+        "listener": {
+          "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+          "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac",
+          "line": 121
+        }
+      }
     },
     "government.provider.Government": {
       "id": "government.provider.Government",
@@ -22639,6 +26566,206 @@
       "available": false,
       "owner": "school",
       "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "school.identity_account_validation": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.contingent.expire_prescreen_holds": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.analytics.backfill": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.authorization.guard.install": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "school.authorization.guard.role_permissions": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "school.authorization.guard.role": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "school.authorization.make.guard_panel": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "school.authorization.make.guard_permission": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "school.authorization.make.guard_policy": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "school.authorization.make.guard_abilities": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "school.authorization.make.guard_role": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "school.authorization.guard.list_scoped_roles": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "school.authorization.guard.grants": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "school.authorization.guard.sync_roles": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "school.authorization.guard.cache_reset": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "school.authorization.guard.grant": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "school.authorization.guard.revoke_grant": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "school.authorization.guard.prune_grants": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "school.authorization.guard.super_admin": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "school.authorization.guard.explain": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "school.authorization.guard.abilities": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "school.authorization.guard.context.grant": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "school.authorization.guard.context.revoke": {
+      "available": false,
+      "owner": "school",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "school.files.attachments": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.files.named_references": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.contingent.transfer": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.contingent.class_group_membership": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.contingent.class_transfer": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.contingent.leave": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.contingent.promotion": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.contingent.leave_episode": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.contingent.enrollment": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.contingent.attestation": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.contingent.vetting": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.contingent.education_form": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.contingent.expulsion": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.journal.submission.policy": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.journal.submission.events": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.onboarding.create": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
+    },
+    "school.contingent.vetting.fast_track": {
+      "available": false,
+      "owner": "school",
+      "reason": "B_C_owner_protocol_pending"
     },
     "government.business": {
       "available": false,

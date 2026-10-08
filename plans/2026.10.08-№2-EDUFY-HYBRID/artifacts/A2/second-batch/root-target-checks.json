@@ -1,0 +1,21 @@
+{
+  "scope": "in_memory_only_no_database_not_owner_boot_matrix",
+  "checks": [
+    {
+      "literal_php_argv": [
+        "/home/vostrikov/projects/edufy/scripts/hybrid/test-kernel.php"
+      ],
+      "exit": 0,
+      "stdout": "{\"status\":\"PASS\",\"assertions\":146,\"resources\":\"in_memory_only\",\"php\":\"8.5.8\",\"runtime_matrix\":\"not_run\"}\n",
+      "stderr": ""
+    },
+    {
+      "literal_php_argv": [
+        "/home/vostrikov/projects/edufy/scripts/hybrid/test-tenancy-kernel.php"
+      ],
+      "exit": 0,
+      "stdout": "{\"status\":\"PASS\",\"php\":\"8.5.8\",\"assertions\":23,\"resources\":\"in_memory_query_compilation_and_pretend_only_no_database\",\"database_resolution_effects\":0,\"kernel_trio\":[\"Platform\\\\Domain\\\\Models\\\\BelongsToSchool\",\"Platform\\\\Domain\\\\Models\\\\SchoolQueryBuilder\",\"Platform\\\\Infrastructure\\\\Tenancy\\\\BelongsToSchoolScope\"],\"audit_builder\":\"Platform\\\\Domain\\\\Models\\\\AuditQueryBuilder\"}\n",
+      "stderr": ""
+    }
+  ]
+}

@@ -19,8 +19,8 @@ class Subject extends ParentAlias implements Contract
     public function run(Alias|\Fixture\Local $input): ?Alias
     {
         Alias::class;
-        \app(Alias::class);
-        \app('named.alias');
+        app(Alias::class);
+        app('named.alias');
         new Alias();
         Alias::work();
         return null;
@@ -30,3 +30,6 @@ class Subject extends ParentAlias implements Contract
 require __DIR__.'/included.php';
 // This file must never be required by offline scanning.
 \file_put_contents(__DIR__.'/EXECUTED', 'product PHP executed');
+
+// Offline fixture symbol, never a claimed internal PHP function.
+function app(...$arguments) { return null; }

@@ -13,6 +13,7 @@ spl_autoload_register(static function (string $class) use ($parserRoot): void {
         }
     }
 });
+require __DIR__.'/source-symbols.php';
 
 function canonical(mixed $value): string
 {
@@ -34,10 +35,11 @@ final class Sites extends PhpParser\NodeVisitorAbstract
     private array $stack = [];
     private array $symbols = [];
     private array $lexicalClasses = [];
+    public array $lookups = [];
 
-    public function __construct(private string $path) {}
+    public function __construct(private string $path, private ?SourceSymbols $inventory = null, private array $native = []) {}
 
-    private function add(PhpParser\Node $node, string $kind, ?string $target): void
+    private function add(PhpParser\Node $node, string $kind, ?string $target, ?array $candidates = null): void
     {
         // Dependency fixtures may contain binary strings. Keep the site and bytes;
         // unsupported binary targets stay unresolved instead of dropping a PHP file.
@@ -51,11 +53,20 @@ final class Sites extends PhpParser\NodeVisitorAbstract
         $site = ['path' => $this->path, 'byte_span' => [$node->getStartFilePos(), $node->getEndFilePos() + 1],
             'token_kind' => $kind, 'resolved_target' => $target,
             'enclosing_symbol' => $enclosing];
+        $lookup = null;
+        if ($candidates !== null && $this->inventory !== null) {
+            $symbolKind = str_ends_with($kind, 'constant') ? 'constants' : 'functions';
+            $lookup = $this->inventory->lookup($candidates, $symbolKind, $this->path, $site['byte_span'], $enclosing, $this->native);
+            // Exact names remain syntactic names when availability is pending. Ordered
+            // fallback names require a proven winner; potential namespace shadows block it.
+            $site['resolved_target'] = $lookup['selected'] ?? (count($candidates) === 1 ? $target : null);
+        }
         $id = hash('sha256', canonical($site));
         if (isset($this->sites[$id])) {
             throw new RuntimeException('Duplicate AST site');
         }
         $this->sites[$id] = $site;
+        if ($lookup !== null) { $this->lookups[$id] = $lookup; }
     }
 
     private function pathValue(PhpParser\Node $node): ?string
@@ -131,7 +142,8 @@ final class Sites extends PhpParser\NodeVisitorAbstract
                 $kind = 'function_call';
             } elseif ($parent instanceof PhpParser\Node\Expr\ConstFetch) {
                 $kind = 'constant';
-                if (in_array(strtolower((string) $node), ['null', 'true', 'false'], true)) {
+                if (($node->isUnqualified() || $node->isFullyQualified())
+                    && in_array(strtolower((string) $node), ['null', 'true', 'false'], true)) {
                     $target = strtolower((string) $node);
                 }
             } else {
@@ -151,7 +163,21 @@ final class Sites extends PhpParser\NodeVisitorAbstract
                     }
                 }
             }
-            $this->add($node, $kind, $target);
+            $candidates = null;
+            if (in_array(str_replace('declaration_', '', $kind), ['function_call', 'constant'], true)) {
+                if ($kind === 'constant' || $kind === 'declaration_constant') {
+                    $literal = strtolower((string) $node);
+                    if (in_array($literal, ['null', 'true', 'false'], true)
+                        && ($node->isUnqualified() || $node->isFullyQualified())) {
+                        $candidates = [$literal];
+                    }
+                }
+                if ($candidates === null) {
+                    $candidates = $resolved !== null ? [(string) $resolved]
+                        : [(string) $node->getAttribute('namespacedName'), (string) $node];
+                }
+            }
+            $this->add($node, $kind, $target, $candidates);
         }
         if ($node instanceof PhpParser\Node\Expr\Include_) {
             $include = $this->pathValue($node->expr);
@@ -167,7 +193,9 @@ final class Sites extends PhpParser\NodeVisitorAbstract
             $this->add($node->class, 'dynamic_class', $node->class instanceof PhpParser\Node\Scalar\String_ ? ltrim($node->class->value, '\\') : null);
         }
         if ($node instanceof PhpParser\Node\Expr\FuncCall && !$node->name instanceof PhpParser\Node\Name) {
-            $this->add($node->name, 'dynamic_function', $node->name instanceof PhpParser\Node\Scalar\String_ ? ltrim($node->name->value, '\\') : null);
+            $literal = $node->name instanceof PhpParser\Node\Scalar\String_ && preg_match('//u', $node->name->value) === 1
+                ? ltrim($node->name->value, '\\') : null;
+            $this->add($node->name, 'dynamic_function', $literal, $literal === null ? null : [$literal]);
         }
         if (($node instanceof PhpParser\Node\Expr\MethodCall || $node instanceof PhpParser\Node\Expr\NullsafeMethodCall
             || $node instanceof PhpParser\Node\Expr\StaticCall) && $node->name instanceof PhpParser\Node\Expr) {
@@ -235,13 +263,51 @@ try {
     $parser = (new PhpParser\ParserFactory())->createForVersion(PhpParser\PhpVersion::fromString('8.5'));
     $result = ['php_files' => [], 'sites' => []];
     $declarations = ['classes' => [], 'symbolic_events' => []];
+    $mode = $input['mode'] ?? 'scan';
+    $inventory = new SourceSymbols('', '');
+    $native = ['functions' => [], 'constants' => []];
+    $nativeInput = $input['native'] ?? ['functions' => get_defined_functions()['internal'],
+        'constants' => array_merge(...array_values(array_map('array_keys', array_filter(get_defined_constants(true),
+            static fn ($key): bool => $key !== 'user', ARRAY_FILTER_USE_KEY))))];
+    foreach (['functions', 'constants'] as $kind) {
+        foreach ($nativeInput[$kind] as $name) { $native[$kind][SourceSymbols::key($name, $kind)] = $name; }
+    }
+    foreach (['null', 'true', 'false'] as $name) { $native['constants'][$name] = $name; }
+    $symbolFiles = [];
+    if ($mode !== 'declarations') {
+        foreach ($input['paths'] as $path) {
+            if (!is_string($path) || str_contains($path, '\\') || str_starts_with($path, '/')
+                || preg_match('~(^|/)\.\.?(/|$)~', $path) || realpath($root.'/'.$path) !== $root.'/'.$path) {
+                throw new RuntimeException('Unsafe PHP scan path');
+            }
+            $bytes = file_get_contents($root.'/'.$path);
+            $sha256 = hash('sha256', $bytes);
+            $symbolFiles[$path] = $sha256;
+            try {
+                $ast = $parser->parse($bytes) ?? [];
+                $traverser = new PhpParser\NodeTraverser();
+                $traverser->addVisitor(new PhpParser\NodeVisitor\NameResolver(null, ['replaceNodes' => false]));
+                $traverser->addVisitor($collector = new SourceSymbols($path, $sha256));
+                $traverser->traverse($ast);
+                foreach (['functions', 'constants'] as $kind) {
+                    foreach ($collector->{$kind} as $name => $entries) {
+                        $inventory->{$kind}[$name] = array_merge($inventory->{$kind}[$name] ?? [], $entries);
+                    }
+                }
+                $inventory->runtimeProducers = array_merge($inventory->runtimeProducers, $collector->runtimeProducers);
+                $inventory->hasGoto += $collector->hasGoto;
+            } catch (PhpParser\Error $error) {
+                if ($mode === 'symbols') { throw $error; }
+            }
+        }
+    }
     foreach ($input['paths'] as $path) {
         if (!is_string($path) || str_contains($path, '\\') || str_starts_with($path, '/')
             || preg_match('~(^|/)\.\.?(/|$)~', $path) || realpath($root.'/'.$path) !== $root.'/'.$path) {
             throw new RuntimeException('Unsafe PHP scan path');
         }
         $bytes = file_get_contents($root.'/'.$path);
-        $visitor = new Sites($path);
+        $visitor = new Sites($path, $mode === 'declarations' ? null : $inventory, $native);
         $status = 'parsed';
         try {
             $ast = $parser->parse($bytes);
@@ -293,6 +359,7 @@ try {
         $result['php_files'][$path] = ['sha256' => hash('sha256', $bytes), 'parse_status' => $status,
             'sites_digest' => hash('sha256', canonical((object) $visitor->sites)), 'site_ids' => array_keys($visitor->sites)];
         $result['sites'] += $visitor->sites;
+        $inventory->lookups += $visitor->lookups;
     }
     ksort($result['php_files']);
     ksort($result['sites']);
@@ -302,6 +369,15 @@ try {
         $declarations['classes'] = (object) $declarations['classes'];
         $declarations['symbolic_events'] = (object) $declarations['symbolic_events'];
         echo canonical($declarations)."\n";
+    } elseif (in_array($mode, ['symbols', 'analysis'], true)) {
+        ksort($inventory->functions);
+        ksort($inventory->constants);
+        ksort($inventory->lookups);
+        ksort($symbolFiles);
+        $symbols = ['schema_version' => 1, 'php_files' => (object) $symbolFiles,
+            'functions' => (object) $inventory->functions, 'constants' => (object) $inventory->constants,
+            'runtime_producers' => $inventory->runtimeProducers, 'lookups' => (object) $inventory->lookups];
+        echo canonical($mode === 'symbols' ? $symbols : $result + ['symbols' => $symbols])."\n";
     } else {
         echo canonical($result)."\n";
     }

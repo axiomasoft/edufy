@@ -1,0 +1,20 @@
+E
+======================================================================
+ERROR: setUpClass (__main__.CompositionTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/test-composition.py", line 16, in setUpClass
+    _, cls.current_baseline = c.compile_documents(strict=False)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/composition.py", line 421, in compile_documents
+    validate_fragment(root, fragment, profile, packages, owners, capabilities, exported_classes, resolve_class)
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/composition.py", line 366, in validate_fragment
+    require(class_name in exported_classes.get(runtime, set())
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/composition.py", line 87, in require
+    raise CompositionError(message)
+composition.CompositionError: Foreign executable class: Platform\Contracts\LifecycleSchoolDirectory
+
+----------------------------------------------------------------------
+Ran 0 tests in 0.248s
+
+FAILED (errors=1)

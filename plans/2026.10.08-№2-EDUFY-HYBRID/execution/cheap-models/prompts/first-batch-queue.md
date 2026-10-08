@@ -1,6 +1,11 @@
 # Cheap execution queue — first batch
 
-Use this queue to dispatch the first bounded implementation work. “Ready now” means the prompt can be assigned; its acceptance remains gated by listed dependencies. Verify today’s worktree/status before launch. Assign all code authors disjoint paths.
+This is the original dispatch queue. For current assignments start with
+`../CONTINUE.md` and the latest checkpoint: bounded source functions/constants,
+Identity/Files and school providers are already implemented/reviewed. Dispatch
+`00b-audited-dynamic-mechanisms.md` and `a2-source-school-continuation.md` next;
+do not rewrite those completed mechanisms. “Ready now” means assignable, not
+accepted. Verify current worktree/status and give authors disjoint paths.
 
 ## Goal
 
@@ -24,7 +29,11 @@ Use the per-step gates below. In particular, do not accept owner source status o
 
 ## First batch: unblock A2 source closure
 
-1. **Start `00-source-coverage-gate.md` first.** Own collector/schema/verifier integration. It closes the current explicit implementation gap: complete shipped-file/site coverage and semantic inert invocation proof. Keep statuses pending until tests and independent review pass.
+1. **Continue the reviewed source gate with `00b-audited-dynamic-mechanisms.md`.**
+   `00-source-coverage-gate.md` retains the original acceptance requirements;
+   collector/verifier and bounded functions/constants now exist. Complete
+   audited runtime mechanisms and semantic inert invocation proof, preserving
+   existing gates. Keep all source statuses pending until full independent closure.
 2. **In parallel, dispatch the 15 `a2-source-<profile>.md` prompts only after checking current registrar APIs are present.** They own only each profile’s module directories and fragment; common runtime/bootstrap/kernel paths remain with integrator. If an API is absent or a required edit crosses paths, return a dependency report to coordinator rather than taking shared files. Group total ownership remains the accepted 15 profiles / 21 modules.
 3. **Prepare `a2-matrix-integration.md` implementation in a separate lane after source schema/interface is agreed.** Its verifier paths do not overlap collector/artifact/bootstrap implementation. It may build parser/trace and negative fixture support before owner artifacts exist, but must not claim actual matrix acceptance or fake missing trees.
 4. **Run integration matrix only after** source gate review, owner fragments/source closure, root lock/provenance refresh, and all 15 artifact trees are accepted. Current artifacts `matrix` materializes trees; it is not the 112-boot runner. The documented proposed `verify-composition.py` interface still needs implementation at this point.

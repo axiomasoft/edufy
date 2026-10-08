@@ -15,6 +15,8 @@ import artifacts as a
 c_spec = importlib.util.spec_from_file_location('source_coverage', a.ROOT / 'scripts/hybrid/source-coverage.py')
 c = importlib.util.module_from_spec(c_spec)
 c_spec.loader.exec_module(c)
+SCRATCH_ROOT = a.ROOT / 'storage/hybrid/source-coverage'
+EVIDENCE_ROOT = a.ROOT / 'plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/source-gate'
 
 
 class ProjectionTests(unittest.TestCase):
@@ -37,14 +39,14 @@ class ProjectionTests(unittest.TestCase):
             self.assertNotEqual(a.build_projection('composition', base), a.build_projection('composition', bad))
 
     def test_production_rejects_candidate_before_any_boot(self):
-        with tempfile.TemporaryDirectory(dir=a.ROOT / 'storage/hybrid/source-coverage') as directory:
+        with tempfile.TemporaryDirectory(dir=SCRATCH_ROOT) as directory:
             root = Path(directory)
             a.write_json(root / 'artifact.json', {'schema_version': 0, 'source_gate_state': 'quarantined'})
             with self.assertRaisesRegex(ValueError, 'Quarantined candidate'):
                 a.verify(root)
 
     def test_accepted_bundle_cannot_be_empty_or_forged(self):
-        with tempfile.TemporaryDirectory(dir=a.ROOT / 'storage/hybrid/source-coverage') as directory:
+        with tempfile.TemporaryDirectory(dir=SCRATCH_ROOT) as directory:
             root = Path(directory)
             bundle = root / 'bundle.json'
             a.write_json(bundle, {'schema_version': 1, 'profiles': {}})
@@ -60,7 +62,7 @@ class TypedPipelineTests(unittest.TestCase):
     php = 'php'
 
     def test_actual_artifact_pipeline_closes_internal_vendor_and_generated_sites(self):
-        with tempfile.TemporaryDirectory(prefix='typed-pipeline-', dir=a.ROOT / 'storage/hybrid/source-coverage') as directory:
+        with tempfile.TemporaryDirectory(prefix='typed-pipeline-', dir=SCRATCH_ROOT) as directory:
             root = Path(directory)
             sources = {'valid.php': '<?php true; ("strlen")("value");\n',
                        'vendor/typed/probe/Owned.php': '<?php class TypedProbe {} false;\n',
@@ -132,7 +134,7 @@ class FrameworkTests(unittest.TestCase):
     def setUpClass(cls):
         if not cls.enabled:
             raise unittest.SkipTest('Real framework scenarios require --framework and pinned target')
-        parent = a.ROOT / 'storage/hybrid/source-coverage'
+        parent = SCRATCH_ROOT
         parent.mkdir(parents=True, exist_ok=True)
         cls.temporary = tempfile.TemporaryDirectory(prefix='framework-', dir=parent)
         cls.root = Path(cls.temporary.name)
@@ -208,7 +210,7 @@ class FrameworkTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         if hasattr(cls, 'temporary'):
-            destination = a.ROOT / 'plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/source-gate'
+            destination = EVIDENCE_ROOT
             destination.mkdir(parents=True, exist_ok=True)
             a.write_json(destination / 'framework-mechanisms.json', cls.evidence)
             cls.temporary.cleanup()
@@ -271,7 +273,7 @@ class FrameworkTests(unittest.TestCase):
         a.write_json(root / 'runtime/composition.json', self.composition)
         a.write_json(root / 'runtime/packages.json', {'schema_version': 1, 'packages': self.packages})
         a.write_json(root / 'runtime/contracts.json', {'schema_version': 1, 'contracts': []})
-        empty = {'scanner': c.scanner_identity(), 'php_files': {}, 'sites': {}, 'classifications': {}}
+        empty = {'scanner': self.coverage['scanner'], 'php_files': {}, 'sites': {}, 'classifications': {}}
         a.write_json(root / 'runtime/source-coverage.json', empty)
         spec['source_edges_coverage'] = {'path': 'runtime/source-coverage.json', 'sha256': a.digest((root / 'runtime/source-coverage.json').read_bytes())}
         a.write_json(root / 'runtime/source.json', spec)
@@ -308,8 +310,16 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--framework', action='store_true')
     parser.add_argument('--php', default='php')
+    parser.add_argument('--scratch-root')
+    parser.add_argument('--evidence-root')
     args, rest = parser.parse_known_args()
-    (a.ROOT / 'storage/hybrid/source-coverage').mkdir(parents=True, exist_ok=True)
+    if args.scratch_root:
+        SCRATCH_ROOT = a.local(args.scratch_root, exists=False)
+        c.SCRATCH_ROOT = SCRATCH_ROOT
+        a.source_coverage_api().SCRATCH_ROOT = SCRATCH_ROOT
+    if args.evidence_root:
+        EVIDENCE_ROOT = a.local(args.evidence_root, exists=False)
+    SCRATCH_ROOT.mkdir(parents=True, exist_ok=True)
     FrameworkTests.enabled = args.framework
     TypedPipelineTests.php = args.php
     unittest.main(argv=[__file__, *rest])

@@ -7,7 +7,8 @@ namespace Timetable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
-use Platform\Contracts\DataLifecycleRegistry;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use App\Runtime\RuntimeSelection;
 use SchoolOrg\Contracts\ScheduleRecalculator;
 use Timetable\Application\Materialization\RecalculateSchedule;
 use Timetable\Application\Materialization\ScheduleSlotReader;
@@ -33,7 +34,7 @@ final class TimetableServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        $this->app->make(DataLifecycleRegistry::class)->registerErasure(contour: 'sch_archive', handler: TimetableRetainHandler::class, models: [TimetableEntry::class, LessonChange::class], retentionBasis: 'DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён.');
+        $this->app->make(LifecycleRegistrar::class)->registerErasure(contour: 'sch_archive', handler: TimetableRetainHandler::class, models: [TimetableEntry::class, LessonChange::class], retentionBasis: 'DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён.');
 
         foreach (['saved', 'deleted'] as $verb) {
             foreach ([TimetableEntry::class, LessonChange::class] as $model) {
@@ -66,7 +67,7 @@ final class TimetableServiceProvider extends ServiceProvider
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
 
-        if (is_dir($modulePath.'/database/migrations')) {
+        if ($this->app->make(RuntimeSelection::class)->isProcess('console') && is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
     }

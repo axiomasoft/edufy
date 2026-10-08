@@ -19,7 +19,8 @@ use Analytics\Infrastructure\Erasure\ParentDigestErasureHandler;
 use Analytics\Infrastructure\Lifecycle\ParentDigestRetentionPolicy;
 use Analytics\Presentation\Console\BackfillCommand;
 use Illuminate\Support\ServiceProvider;
-use Platform\Contracts\DataLifecycleRegistry;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use App\Runtime\RuntimeSelection;
 
 final class AnalyticsServiceProvider extends ServiceProvider
 {
@@ -47,11 +48,11 @@ final class AnalyticsServiceProvider extends ServiceProvider
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
 
-        if (is_dir($modulePath.'/database/migrations')) {
+        if ($this->app->make(RuntimeSelection::class)->isProcess('console') && is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
 
-        $registry = $this->app->make(DataLifecycleRegistry::class);
+        $registry = $this->app->make(LifecycleRegistrar::class);
         $registry->register(model: ParentDigest::class, policy: ParentDigestRetentionPolicy::class);
         $registry->registerErasure(
             contour: 'jrn_parent_digest',

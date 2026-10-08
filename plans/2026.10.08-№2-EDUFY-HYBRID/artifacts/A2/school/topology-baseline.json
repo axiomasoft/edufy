@@ -1,0 +1,431 @@
+{
+  "TransferMachine": {
+    "source": "Modules/Contingent/src/Domain/Fsm/TransferMachine.php",
+    "sha256": "934e08912b6df7ab33109254a3069401e2cd188cf263dda742ce2c2bfc714dad",
+    "edges": {
+      "transfer.initiate": {
+        "from": "[*]",
+        "to": "draft"
+      },
+      "transfer.submit": {
+        "from": [
+          "draft"
+        ],
+        "to": "pending_donor"
+      },
+      "transfer.submit_external_donor": {
+        "from": [
+          "draft"
+        ],
+        "to": "pending_recipient"
+      },
+      "transfer.donor_release": {
+        "from": [
+          "pending_donor"
+        ],
+        "to": "pending_recipient"
+      },
+      "transfer.donor_release_outbound": {
+        "from": [
+          "pending_donor"
+        ],
+        "to": "approved"
+      },
+      "transfer.accept": {
+        "from": [
+          "pending_recipient"
+        ],
+        "to": "approved"
+      },
+      "transfer.reject": {
+        "from": [
+          "pending_recipient"
+        ],
+        "to": "cancelled"
+      },
+      "transfer.complete": {
+        "from": [
+          "approved"
+        ],
+        "to": "completed"
+      },
+      "transfer.cancel": {
+        "from": [
+          "draft",
+          "pending_donor",
+          "pending_recipient",
+          "approved"
+        ],
+        "to": "cancelled"
+      }
+    }
+  },
+  "ClassGroupMembershipMachine": {
+    "source": "Modules/Contingent/src/Domain/Fsm/ClassGroupMembershipMachine.php",
+    "sha256": "f79464b3deae2406efb43b5475ee867e8fae1d404116b621241044f3c40ef8ea",
+    "edges": {
+      "class_transfer.assign_group": {
+        "from": "unassigned",
+        "to": "assigned"
+      },
+      "class_transfer.reassign_group": {
+        "from": [
+          "assigned"
+        ],
+        "to": "assigned"
+      },
+      "class_transfer.unassign_group": {
+        "from": [
+          "assigned"
+        ],
+        "to": "unassigned"
+      }
+    }
+  },
+  "ClassTransferMachine": {
+    "source": "Modules/Contingent/src/Domain/Fsm/ClassTransferMachine.php",
+    "sha256": "66da1276961eff9239f05eb9c95a5fa61cf3f32acbb1ebad5bdf8c2613f0620e",
+    "edges": {
+      "class_transfer.request": {
+        "from": "enrolled",
+        "to": "requested"
+      },
+      "class_transfer.assign": {
+        "from": "unassigned",
+        "to": "reassigned"
+      },
+      "class_transfer.approve": {
+        "from": [
+          "requested"
+        ],
+        "to": "approved"
+      },
+      "class_transfer.execute": {
+        "from": [
+          "approved"
+        ],
+        "to": "reassigned"
+      },
+      "class_transfer.cancel": {
+        "from": [
+          "requested",
+          "approved"
+        ],
+        "to": "cancelled"
+      }
+    }
+  },
+  "LeaveMachine": {
+    "source": "Modules/Contingent/src/Domain/Fsm/LeaveMachine.php",
+    "sha256": "5807bae61663251b48fb3eef604d7b496b6b00d0a122d4696164f55d0f004a9f",
+    "edges": {
+      "leave.grant": {
+        "from": [
+          "active"
+        ],
+        "to": "academic_leave"
+      },
+      "leave.return": {
+        "from": [
+          "academic_leave"
+        ],
+        "to": "active"
+      }
+    }
+  },
+  "PromotionMachine": {
+    "source": "Modules/Contingent/src/Domain/Fsm/PromotionMachine.php",
+    "sha256": "8eb345d9c0b899ed35f5928dfdbcfb2023839fbe7825a886abad47dfb0458610",
+    "edges": {
+      "promotion.promote": {
+        "from": [
+          "enrolled_current_year",
+          "promoted"
+        ],
+        "to": "promoted"
+      },
+      "promotion.retain": {
+        "from": [
+          "enrolled_current_year",
+          "promoted"
+        ],
+        "to": "retained"
+      },
+      "promotion.graduate": {
+        "from": [
+          "enrolled_current_year",
+          "promoted"
+        ],
+        "to": "graduated"
+      },
+      "promotion.promote_conditionally": {
+        "from": [
+          "enrolled_current_year",
+          "promoted"
+        ],
+        "to": "promoted_conditionally"
+      },
+      "promotion.clear_debt": {
+        "from": [
+          "debt_liquidated"
+        ],
+        "to": "promoted"
+      },
+      "promotion.reroute_after_debt": {
+        "from": [
+          "promoted_conditionally",
+          "debt_resolution_required"
+        ],
+        "to": "promoted"
+      },
+      "promotion.retain_after_debt": {
+        "from": [
+          "promoted_conditionally",
+          "debt_resolution_required"
+        ],
+        "to": "retained"
+      }
+    }
+  },
+  "LeaveEpisodeMachine": {
+    "source": "Modules/Contingent/src/Domain/Fsm/LeaveEpisodeMachine.php",
+    "sha256": "44e1890b575bb7df0cac1caf52d12ff38bfcff3b5b5e97c034e3e2b6090c61db",
+    "edges": {
+      "leave.open_episode": {
+        "from": "[*]",
+        "to": "open"
+      },
+      "leave.extend": {
+        "from": [
+          "open"
+        ],
+        "to": "open"
+      },
+      "leave.close_episode": {
+        "from": [
+          "open"
+        ],
+        "to": "closed"
+      }
+    }
+  },
+  "EnrollmentMachine": {
+    "source": "Modules/Contingent/src/Domain/Fsm/EnrollmentMachine.php",
+    "sha256": "83dd6375831e70e9a61e4fc9604b2885ed0447f0a71aa43576c91158dc6294ce",
+    "edges": {
+      "enrollment.activate": {
+        "from": "approved",
+        "to": "enrolled"
+      }
+    }
+  },
+  "AttestationMachine": {
+    "source": "Modules/Contingent/src/Domain/Fsm/AttestationMachine.php",
+    "sha256": "995dcbe58c9998df7c781af2f1f0a5f4e0ce1273a62593e838b583cd270904e0",
+    "edges": {
+      "form.attestation_open": {
+        "from": "[*]",
+        "to": "attestation_active"
+      },
+      "form.attestation_close": {
+        "from": [
+          "attestation_active"
+        ],
+        "to": "attestation_closed"
+      }
+    }
+  },
+  "VettingMachine": {
+    "source": "Modules/Contingent/src/Domain/Fsm/VettingMachine.php",
+    "sha256": "674e4518780167f449ae53a0c4574fd200d53a6aed63bc6ec490125821783f99",
+    "edges": {
+      "vetting.submit": {
+        "from": "[*]",
+        "to": "submitted"
+      },
+      "vetting.fast_track_from_existing": {
+        "from": "[*]",
+        "to": "in_review"
+      },
+      "vetting.start_prescreen": {
+        "from": [
+          "submitted"
+        ],
+        "to": "prescreen"
+      },
+      "vetting.prescreen_allow": {
+        "from": [
+          "prescreen"
+        ],
+        "to": "in_review"
+      },
+      "vetting.prescreen_hold": {
+        "from": [
+          "prescreen"
+        ],
+        "to": "prescreen_hold"
+      },
+      "vetting.prescreen_reject": {
+        "from": [
+          "prescreen"
+        ],
+        "to": "changes_requested"
+      },
+      "vetting.prescreen_resolved_allow": {
+        "from": [
+          "prescreen_hold"
+        ],
+        "to": "in_review"
+      },
+      "vetting.prescreen_resolved_reject": {
+        "from": [
+          "prescreen_hold"
+        ],
+        "to": "changes_requested"
+      },
+      "vetting.request_changes": {
+        "from": [
+          "in_review"
+        ],
+        "to": "changes_requested"
+      },
+      "vetting.resubmit": {
+        "from": [
+          "changes_requested"
+        ],
+        "to": "submitted"
+      },
+      "vetting.approve": {
+        "from": [
+          "in_review"
+        ],
+        "to": "approved"
+      },
+      "vetting.reject": {
+        "from": [
+          "in_review"
+        ],
+        "to": "rejected"
+      },
+      "vetting.withdraw": {
+        "from": [
+          "submitted",
+          "prescreen",
+          "prescreen_hold",
+          "in_review",
+          "changes_requested"
+        ],
+        "to": "withdrawn"
+      }
+    }
+  },
+  "EducationFormMachine": {
+    "source": "Modules/Contingent/src/Domain/Fsm/EducationFormMachine.php",
+    "sha256": "2599316aaf017b0593ed4af5e843b1e444a534f535dbe2c784662c490f9c03f1",
+    "edges": {
+      "form.change": {
+        "from": [
+          "full_time",
+          "part_time",
+          "distance"
+        ],
+        "to": "dynamic"
+      },
+      "form.switch_to_alternative": {
+        "from": [
+          "full_time",
+          "part_time",
+          "distance"
+        ],
+        "to": "dynamic"
+      },
+      "form.return_to_regular": {
+        "from": [
+          "family",
+          "self_education"
+        ],
+        "to": "full_time"
+      }
+    }
+  },
+  "ExpulsionMachine": {
+    "source": "Modules/Contingent/src/Domain/Fsm/ExpulsionMachine.php",
+    "sha256": "00c8eac9eab643682ec81116925d62dd79438a930a19cc78ec112f1825f3b700",
+    "edges": {
+      "expulsion.request": {
+        "from": "active",
+        "to": "requested"
+      },
+      "expulsion.take_in_review": {
+        "from": [
+          "requested"
+        ],
+        "to": "in_review"
+      },
+      "expulsion.approve": {
+        "from": [
+          "in_review"
+        ],
+        "to": "approved"
+      },
+      "expulsion.finalize": {
+        "from": [
+          "approved"
+        ],
+        "to": "expelled"
+      },
+      "expulsion.cancel": {
+        "from": [
+          "requested",
+          "in_review",
+          "approved"
+        ],
+        "to": "cancelled"
+      }
+    }
+  },
+  "SubmissionMachine": {
+    "source": "Modules/Journal/src/Domain/Fsm/SubmissionMachine.php",
+    "sha256": "9df6bb8d72012af121c429389befb05907f8b1f3ba7972bba34004e9434f6c68",
+    "edges": {
+      "submission.submit": {
+        "from": [
+          "assigned",
+          "late"
+        ],
+        "to": "submitted"
+      },
+      "submission.mark_late": {
+        "from": [
+          "assigned"
+        ],
+        "to": "late"
+      },
+      "submission.ai_checked": {
+        "from": [
+          "submitted"
+        ],
+        "to": "ai_checked"
+      },
+      "submission.review_without_ai": {
+        "from": [
+          "submitted"
+        ],
+        "to": "teacher_reviewed"
+      },
+      "submission.review_ai": {
+        "from": [
+          "ai_checked"
+        ],
+        "to": "teacher_reviewed"
+      },
+      "submission.return": {
+        "from": [
+          "late",
+          "teacher_reviewed"
+        ],
+        "to": "returned"
+      }
+    }
+  }
+}

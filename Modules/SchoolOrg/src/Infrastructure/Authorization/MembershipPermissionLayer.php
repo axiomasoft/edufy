@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace SchoolOrg\Infrastructure\Authorization;
 
+use Closure;
+
 use App\Runtime\CompositionManifest;
 use AzGuard\Context\AuthorizationContextManager;
 use AzGuard\Contracts\PermissionLayer;
@@ -16,7 +18,12 @@ use Platform\Contracts\TenantContext;
 
 final readonly class MembershipPermissionLayer implements PermissionLayer
 {
-    public function __construct(private MembershipRoleSource $roles, private SchoolMembershipReader $memberships, private TenantContext $tenant, private AuthorizationContextManager $contexts) {}
+    public function __construct(
+        private MembershipRoleSource|Closure|null $roles = null,
+        private SchoolMembershipReader|Closure|null $memberships = null,
+        private TenantContext|Closure|null $tenant = null,
+        private AuthorizationContextManager|Closure|null $contexts = null,
+    ) {}
 
     public function apply(PermissionSet $global, Authenticatable $user, string $panelId): PermissionSet
     {
@@ -27,11 +34,11 @@ final readonly class MembershipPermissionLayer implements PermissionLayer
         if (User::query()->whereKey($userId)->whereNotNull('merged_into_id')->exists()) {
             return PermissionSet::empty();
         }
-        $context = $this->contexts->current($panelId);
-        if ($panelId !== 'app' || $context === null || $this->tenant->isPlatform()) {
+        $context = $this->resolveContexts()->current($panelId);
+        if ($panelId !== 'app' || $context === null || $this->resolveTenant()->isPlatform()) {
             return PermissionSet::empty();
         }
-        $school = $this->tenant->schoolId();
+        $school = $this->resolveTenant()->schoolId();
         if ($context->contextType === 'school' && $context->contextId !== $school) {
             return PermissionSet::empty();
         }
@@ -39,7 +46,7 @@ final readonly class MembershipPermissionLayer implements PermissionLayer
             return PermissionSet::empty();
         }
         $set = PermissionSet::empty();
-        foreach ($this->roles->roles(userId: $userId, classId: $context->contextType === 'class' ? (string) $context->contextId : null) as $role) {
+        foreach ($this->resolveRoles()->roles(userId: $userId, classId: $context->contextType === 'class' ? (string) $context->contextId : null) as $role) {
             $set = $set->merge(PermissionSet::fromKeys($this->permissionKeys(new $role)));
         }
 
@@ -50,12 +57,12 @@ final readonly class MembershipPermissionLayer implements PermissionLayer
     {
         app(CompositionManifest::class)->requireCapability('school.identity_account_validation');
 
-        $context = $this->contexts->current($panelId);
+        $context = $this->resolveContexts()->current($panelId);
         if ($context === null) {
             return 'no-context';
         }
 
-        return ($this->tenant->schoolId() ?? 'platform').':'.$context->contextType.':'.$context->contextId;
+        return ($this->resolveTenant()->schoolId() ?? 'platform').':'.$context->contextType.':'.$context->contextId;
     }
 
     /** @return list<string> */
@@ -82,5 +89,29 @@ final readonly class MembershipPermissionLayer implements PermissionLayer
         }
 
         return $keys;
+    }
+    private function resolveRoles(): MembershipRoleSource
+    {
+        $dependency = $this->roles;
+
+        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(MembershipRoleSource::class));
+    }
+    private function resolveMemberships(): SchoolMembershipReader
+    {
+        $dependency = $this->memberships;
+
+        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(SchoolMembershipReader::class));
+    }
+    private function resolveTenant(): TenantContext
+    {
+        $dependency = $this->tenant;
+
+        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(TenantContext::class));
+    }
+    private function resolveContexts(): AuthorizationContextManager
+    {
+        $dependency = $this->contexts;
+
+        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(AuthorizationContextManager::class));
     }
 }

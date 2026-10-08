@@ -54,19 +54,20 @@ use Contingent\Infrastructure\Erasure\ContingentRetainHandler;
 use Contingent\Infrastructure\SchoolMembershipEloquentReader;
 use Contingent\Infrastructure\StudentEducationLifecycleReader;
 use Contingent\Infrastructure\Tenancy\ContingentTenantSqlExemption;
-use Files\Contracts\AttachableRegistry;
+use Edufy\Kernel\Attachments\AttachmentRegistrar;
+use App\Runtime\CompositionManifest;
 use Files\Contracts\NamedFileReference;
 use Identity\Contracts\CrisisStakeholderReader;
 use Identity\Contracts\SchoolMembershipReader;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Events\ConnectionEstablished;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use LogicException;
-use Platform\Contracts\DataLifecycleRegistry;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use App\Runtime\RuntimeSelection;
 use Platform\Contracts\NamedStateCarrier;
-use Platform\Contracts\StateMachinePort;
+use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 use Platform\Contracts\TenantSqlOwnerExemptions;
 use SchoolOrg\Contracts\ActiveStudentRoster;
 use SchoolOrg\Domain\Models\ClassGroupMember;
@@ -105,7 +106,7 @@ final class ContingentServiceProvider extends ServiceProvider
             Presentation\Console\ExpirePrescreenHoldCommand::class,
             Presentation\Console\RunTransitionDetectorsCommand::class,
         ]);
-        $machines = $this->app->make(StateMachinePort::class);
+        $machines = $this->app->make(StateMachineRegistrar::class);
         $machines->register(subjectType: 'expulsion', modelClass: StudentExpulsion::class, edges: $this->app->make(ExpulsionMachine::class)->transitions());
         $machines->register(subjectType: 'class_transfer', modelClass: ClassTransfer::class, edges: $this->app->make(ClassTransferMachine::class)->transitions());
         $machines->register(
@@ -128,14 +129,21 @@ final class ContingentServiceProvider extends ServiceProvider
         $this->app->singleton(MachineRegistry::class);
         $machines->registerCreation(subjectType: 'transfer', edge: 'transfer.initiate', transitionFactory: fn () => $this->app->make(Domain\Fsm\TransferMachine::class)->creation());
 
-        $this->app->make(DataLifecycleRegistry::class)->registerErasure(contour: 'idt_archive', handler: ContingentRetainHandler::class, models: [SchoolEnrollment::class, StudentEnrollment::class, SchoolStaff::class, EnrollmentLeave::class, StudentTransfer::class, StudentExpulsion::class, ClassTransfer::class, StaffVerification::class, EnrollmentOrder::class, EducationDocument::class, PromotionFact::class], retentionBasis: 'DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён. ParentLink/Consent — contour identity (Identity module).');
+        $this->app->make(LifecycleRegistrar::class)->registerErasure(contour: 'idt_archive', handler: ContingentRetainHandler::class, models: [SchoolEnrollment::class, StudentEnrollment::class, SchoolStaff::class, EnrollmentLeave::class, StudentTransfer::class, StudentExpulsion::class, ClassTransfer::class, StaffVerification::class, EnrollmentOrder::class, EducationDocument::class, PromotionFact::class], retentionBasis: 'DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён. ParentLink/Consent — contour identity (Identity module).');
 
-        $attachments = $this->app->make(AttachableRegistry::class);
-        $visibility = fn (): ContingentAttachmentVisibility => $this->app->make(ContingentAttachmentVisibility::class);
+        $attachments = $this->app->make(AttachmentRegistrar::class);
+        $visibility = function () {
+            $this->app->make(CompositionManifest::class)->requireCapability('school.files.attachments');
+
+            return $this->app->make(ContingentAttachmentVisibility::class);
+        };
         $attachments->register(
             attachableType: EnrollmentOrder::class,
             visibility: $visibility,
-            namedFileReferences: fn (): array => EnrollmentOrder::query()
+            namedFileReferences: function (): array {
+                $this->app->make(CompositionManifest::class)->requireCapability('school.files.named_references');
+
+                return EnrollmentOrder::query()
                 ->whereNotNull('file_id')
                 ->get(columns: ['id', 'file_id'])
                 ->map(function (EnrollmentOrder $order): NamedFileReference {
@@ -152,15 +160,20 @@ final class ContingentServiceProvider extends ServiceProvider
                         fileId: $fileId,
                     );
                 })
-                ->all(),
+                ->all();
+            },
         );
         $attachments->register(attachableType: EducationDocument::class, visibility: $visibility);
         $attachments->register(
             attachableType: StaffVerification::class,
-            visibility: fn () => $this->app->make(Infrastructure\Files\StaffVerificationAttachable::class),
+            visibility: function () {
+                $this->app->make(CompositionManifest::class)->requireCapability('school.files.attachments');
+
+                return $this->app->make(Infrastructure\Files\StaffVerificationAttachable::class);
+            },
         );
 
-        $this->app->make(StateMachinePort::class)->registerCreation(subjectType: 'enrollment', edge: 'enrollment.activate', transitionFactory: fn () => $this->app->make(EnrollmentMachine::class)->transition());
+        $this->app->make(StateMachineRegistrar::class)->registerCreation(subjectType: 'enrollment', edge: 'enrollment.activate', transitionFactory: fn () => $this->app->make(EnrollmentMachine::class)->transition());
         $machines->registerCreation(subjectType: 'leave_episode', edge: 'leave.open_episode', transitionFactory: fn () => $this->app->make(LeaveEpisodeMachine::class)->creation());
         $machines->registerCreation(subjectType: 'attestation', edge: 'form.attestation_open', transitionFactory: fn () => $this->app->make(AttestationMachine::class)->creation());
         $machines->registerCreation(subjectType: 'expulsion', edge: 'expulsion.request', transitionFactory: fn () => $this->app->make(ExpulsionMachine::class)->creation());
@@ -172,14 +185,13 @@ final class ContingentServiceProvider extends ServiceProvider
         Event::listen(ConnectionEstablished::class, function (ConnectionEstablished $event): void {
             $this->bindEnrollmentWriteGuard(connection: $event->connection);
         });
-        $this->bindEnrollmentWriteGuard(connection: DB::connection());
         $modulePath = dirname(__DIR__);
 
         if (is_file($modulePath.'/routes.php')) {
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
 
-        if (is_dir($modulePath.'/database/migrations')) {
+        if ($this->app->make(RuntimeSelection::class)->isProcess('console') && is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
     }

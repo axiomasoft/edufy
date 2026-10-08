@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace SchoolOrg\Application\Onboarding;
 
+use Closure;
+use App\Runtime\CompositionManifest;
+
 use Identity\Contracts\SchoolCreationAuthorizer;
 use Illuminate\Support\Facades\DB;
 use Platform\Contracts\AuditPort;
@@ -17,24 +20,25 @@ use SchoolOrg\Domain\Models\School;
 final readonly class EnsureSchool implements SchoolOnboarder
 {
     public function __construct(
-        private TerritoryReader $territories,
-        private SchoolCreationAuthorizer $authorizer,
-        private AuditPort $audit,
-        private TenantContext $tenant,
+        private TerritoryReader|Closure|null $territories = null,
+        private SchoolCreationAuthorizer|Closure|null $authorizer = null,
+        private AuditPort|Closure|null $audit = null,
+        private TenantContext|Closure|null $tenant = null,
     ) {}
 
     public function ensure(string $actorId, string $countryCode, string $regionCode, string $schoolKey, ?string $name = null): string
     {
+        app(CompositionManifest::class)->requireCapability('school.onboarding.create');
         if (preg_match('/^[a-z0-9][a-z0-9-]{2,63}$/D', $schoolKey) !== 1) {
             throw new RuntimeException('School key must use 3–64 lowercase letters, digits or hyphens.');
         }
 
-        $territory = $this->territories->activePair(countryCode: $countryCode, regionCode: $regionCode);
+        $territory = $this->resolveTerritories()->activePair(countryCode: $countryCode, regionCode: $regionCode);
         if ($territory === null) {
             throw new RuntimeException('Country and region must be an active reference pair.');
         }
 
-        $this->authorizer->assertAllowed(actorId: $actorId, countryId: $territory->countryId);
+        $this->resolveAuthorizer()->assertAllowed(actorId: $actorId, countryId: $territory->countryId);
 
         return DB::transaction(function () use ($actorId, $territory, $countryCode, $regionCode, $schoolKey, $name): string {
             $school = School::query()->firstOrCreate(
@@ -52,8 +56,8 @@ final readonly class EnsureSchool implements SchoolOnboarder
             }
 
             if ($school->wasRecentlyCreated) {
-                $this->tenant->runForSchool($school->id, function () use ($actorId, $school, $territory, $countryCode, $regionCode, $schoolKey): void {
-                    $this->audit->write(new AuditRecord(
+                $this->resolveTenant()->runForSchool($school->id, function () use ($actorId, $school, $territory, $countryCode, $regionCode, $schoolKey): void {
+                    $this->resolveAudit()->write(new AuditRecord(
                         action: 'admin.school.create',
                         actorId: $actorId,
                         actorRole: 'platform_admin',
@@ -74,5 +78,29 @@ final readonly class EnsureSchool implements SchoolOnboarder
 
             return $school->id;
         });
+    }
+    private function resolveTerritories(): TerritoryReader
+    {
+        $dependency = $this->territories;
+
+        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(TerritoryReader::class));
+    }
+    private function resolveAuthorizer(): SchoolCreationAuthorizer
+    {
+        $dependency = $this->authorizer;
+
+        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(SchoolCreationAuthorizer::class));
+    }
+    private function resolveAudit(): AuditPort
+    {
+        $dependency = $this->audit;
+
+        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(AuditPort::class));
+    }
+    private function resolveTenant(): TenantContext
+    {
+        $dependency = $this->tenant;
+
+        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(TenantContext::class));
     }
 }

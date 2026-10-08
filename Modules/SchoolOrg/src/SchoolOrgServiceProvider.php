@@ -6,7 +6,14 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
-use Platform\Contracts\DataLifecycleRegistry;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use App\Runtime\CompositionManifest;
+use AzGuard\Contracts\PermissionLayer;
+use Identity\Contracts\SchoolPermissionReader;
+use SchoolOrg\Infrastructure\Authorization\MembershipPermissionLayer;
+use SchoolOrg\Infrastructure\Authorization\MembershipPermissionReader;
+use SchoolOrg\Infrastructure\Authorization\MembershipRoleSource;
+use App\Runtime\RuntimeSelection;
 use Platform\Contracts\LifecycleSchoolDirectory;
 use Platform\Contracts\SettingsScopeRegistrar;
 use SchoolOrg\Application\Onboarding\EnsureSchool;
@@ -46,6 +53,14 @@ final class SchoolOrgServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/az-guard.php', 'az-guard');
+        foreach ([PermissionLayer::class => MembershipPermissionLayer::class, SchoolPermissionReader::class => MembershipPermissionReader::class, MembershipRoleSource::class => MembershipRoleSource::class] as $abstract => $concrete) {
+            $this->app->scoped($abstract, function () use ($concrete) {
+                $this->app->make(CompositionManifest::class)->requireCapability('school.identity_account_validation');
+
+                return $this->app->build($concrete);
+            });
+        }
         $this->app->bind(LifecycleSchoolDirectory::class, SchoolLifecycleDirectory::class);
         $this->app->bind(abstract: JournalSubjectReader::class, concrete: Infrastructure\JournalSubjectReader::class);
         $this->app->bind(abstract: ScheduleSource::class, concrete: ScheduleSourceReader::class);
@@ -61,7 +76,14 @@ final class SchoolOrgServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        $this->app->make(DataLifecycleRegistry::class)->registerErasure(contour: 'org_archive', handler: SchoolOrgRetainHandler::class, models: [ClassSubject::class, ClassGroupMember::class, SchoolEventParticipant::class], retentionBasis: 'DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён.');
+        // AzGuard Context installs its default layer after owner register().
+        $this->app->forgetInstance(PermissionLayer::class);
+        $this->app->scoped(PermissionLayer::class, function () {
+            $this->app->make(CompositionManifest::class)->requireCapability('school.identity_account_validation');
+
+            return $this->app->build(MembershipPermissionLayer::class);
+        });
+        $this->app->make(LifecycleRegistrar::class)->registerErasure(contour: 'org_archive', handler: SchoolOrgRetainHandler::class, models: [ClassSubject::class, ClassGroupMember::class, SchoolEventParticipant::class], retentionBasis: 'DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён.');
 
         $this->app->make(SettingsScopeRegistrar::class)->registerParents(
             level: 'school',
@@ -109,7 +131,7 @@ final class SchoolOrgServiceProvider extends ServiceProvider
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
 
-        if (is_dir($modulePath.'/database/migrations')) {
+        if ($this->app->make(RuntimeSelection::class)->isProcess('console') && is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
     }

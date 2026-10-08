@@ -848,6 +848,66 @@
         "sha256": "b4e9b750c8d9e7d717d23115f77d27e8c54de9922db8a83158a285335061c4b3",
         "line": 1
       }
+    },
+    {
+      "class": "Platform\\Domain\\Models\\BelongsToRelatedSchool",
+      "source": {
+        "path": "packages/kernel/src/Platform/Domain/Models/BelongsToRelatedSchool.php",
+        "sha256": "92f3436fde1a511df7865971c2bdeb6a8f20ff73d77044cd2af0cbb785ec1041",
+        "line": 1
+      },
+      "destination": "packages/kernel/src/Platform/Domain/Models/BelongsToRelatedSchool.php",
+      "owner": "kernel",
+      "business_logic_owner": null,
+      "reason": "Generic related-school trait/interface/builder; exact school-local parent endpoints remain owner model declarations. Root-authorized bounded school provider boot closure.",
+      "wire_export": false,
+      "status": "implementation_runtime_review_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-school-detail-review.md",
+      "original_source": {
+        "path": "Modules/Platform/src/Domain/Models/BelongsToRelatedSchool.php",
+        "sha256": "92f3436fde1a511df7865971c2bdeb6a8f20ff73d77044cd2af0cbb785ec1041",
+        "line": 1
+      }
+    },
+    {
+      "class": "Platform\\Domain\\Models\\RelatedSchoolRecord",
+      "source": {
+        "path": "packages/kernel/src/Platform/Domain/Models/RelatedSchoolRecord.php",
+        "sha256": "6292f2cd93d4e2fea5e45a3c1bd821b661453aaeaac7ebcafa2df9a5439e693c",
+        "line": 1
+      },
+      "destination": "packages/kernel/src/Platform/Domain/Models/RelatedSchoolRecord.php",
+      "owner": "kernel",
+      "business_logic_owner": null,
+      "reason": "Generic related-school trait/interface/builder; exact school-local parent endpoints remain owner model declarations. Root-authorized bounded school provider boot closure.",
+      "wire_export": false,
+      "status": "implementation_runtime_review_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-school-detail-review.md",
+      "original_source": {
+        "path": "Modules/Platform/src/Domain/Models/RelatedSchoolRecord.php",
+        "sha256": "6292f2cd93d4e2fea5e45a3c1bd821b661453aaeaac7ebcafa2df9a5439e693c",
+        "line": 1
+      }
+    },
+    {
+      "class": "Platform\\Domain\\Models\\RelatedSchoolQueryBuilder",
+      "source": {
+        "path": "packages/kernel/src/Platform/Domain/Models/RelatedSchoolQueryBuilder.php",
+        "sha256": "7cdda791f4504fc7f9da30a4e9e2c42bb71a57ec4cbc85f035b1d778eabebdaf",
+        "line": 1
+      },
+      "destination": "packages/kernel/src/Platform/Domain/Models/RelatedSchoolQueryBuilder.php",
+      "owner": "kernel",
+      "business_logic_owner": null,
+      "reason": "Generic related-school trait/interface/builder; exact school-local parent endpoints remain owner model declarations. Root-authorized bounded school provider boot closure.",
+      "wire_export": false,
+      "status": "implementation_runtime_review_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-school-detail-review.md",
+      "original_source": {
+        "path": "Modules/Platform/src/Domain/Models/RelatedSchoolQueryBuilder.php",
+        "sha256": "7cdda791f4504fc7f9da30a4e9e2c42bb71a57ec4cbc85f035b1d778eabebdaf",
+        "line": 1
+      }
     }
   ],
   "excluded_examples": [

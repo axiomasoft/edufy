@@ -22,18 +22,18 @@ class CoverageTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        parent = ROOT / 'storage/hybrid/source-coverage'
+        parent = coverage_api.SCRATCH_ROOT
         parent.mkdir(parents=True, exist_ok=True)
         cls.temporary = tempfile.TemporaryDirectory(prefix='test-', dir=parent)
         cls.root = Path(cls.temporary.name)
         cls.fixture = ROOT / 'tests/Architecture/Runtime/SourceCoverage'
         for name in ('syntax.php', 'included.php'):
             shutil.copyfile(cls.fixture / name, cls.root / name)
-        cls.scanned = coverage_api.scan(cls.root, php=cls.php)
+        cls.scanned, source_symbols = coverage_api._analysis(cls.root, php=cls.php)
         cls.good = copy.deepcopy(cls.scanned)
         cls.edges = {}
         cls.classmap = {}
-        cls.internal = {'classes': [], 'functions': ['app', 'file_put_contents'], 'constants': ['null']}
+        cls.internal = coverage_api.internal_symbols(php=cls.php)
         for site_id, site in cls.good['sites'].items():
             kind, target = site['token_kind'], site['resolved_target']
             if kind in coverage_api.NONLOADING:
@@ -42,7 +42,7 @@ class CoverageTests(unittest.TestCase):
                 continue
             if target is None:
                 raise AssertionError('Unexpected unresolved positive fixture site: ' + repr(site))
-            resolution = 'include' if kind == 'include' else 'alias' if target == 'named.alias' else 'internal' if kind in {'function_call', 'constant'} else 'classmap'
+            resolution = 'source' if source_symbols['lookups'].get(site_id, {}).get('status') in {'same_file_function', 'same_file_prior_const'} else 'include' if kind == 'include' else 'alias' if target == 'named.alias' else 'internal' if kind in {'function_call', 'constant'} else 'classmap'
             edge_target = 'Fixture\\Aliased' if resolution == 'alias' else target
             if resolution in {'classmap', 'alias'}:
                 cls.classmap[edge_target] = 'included.php'
@@ -247,6 +247,9 @@ class CoverageTests(unittest.TestCase):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--php', default='php')
+    parser.add_argument('--scratch-root')
     args, remaining = parser.parse_known_args()
     CoverageTests.php = args.php
+    if args.scratch_root:
+        coverage_api.SCRATCH_ROOT = ROOT / args.scratch_root
     unittest.main(argv=[__file__, *remaining])

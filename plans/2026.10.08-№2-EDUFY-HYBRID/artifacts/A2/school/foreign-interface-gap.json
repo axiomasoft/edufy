@@ -1,0 +1,11 @@
+{
+  "literal_php_argv": [
+    "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/school/probe.php",
+    "http",
+    "foreign-interface-gap"
+  ],
+  "exit": 1,
+  "stdout": "{\"status\":\"known_pending_declaration_admission_gap\",\"message\":\"Foreign autoload attempted: Identity\\\\Contracts\\\\SchoolPermissionReader\",\"foreign_autoload_attempts\":[\"Identity\\\\Contracts\\\\SchoolPermissionReader\"]}\n",
+  "stderr": "",
+  "disposition": "known pending foreign-interface autoload gap, not positive admission"
+}

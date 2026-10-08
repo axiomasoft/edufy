@@ -1,0 +1,17 @@
+test_conditional_nested_and_other_file_declarations_block_fallback (__main__.SymbolTests.test_conditional_nested_and_other_file_declarations_block_fallback) ... ok
+test_constant_namespace_case_terminal_case_and_class_const_distinct (__main__.SymbolTests.test_constant_namespace_case_terminal_case_and_class_const_distinct) ... ok
+test_direct_verifier_rejects_forged_native_functions_constants_classes_and_aliases (__main__.SymbolTests.test_direct_verifier_rejects_forged_native_functions_constants_classes_and_aliases) ... ok
+test_forward_namespace_shadow_is_source_not_global_native (__main__.SymbolTests.test_forward_namespace_shadow_is_source_not_global_native) ... ok
+test_function_case_and_literal_dynamic_callable_ignore_imports (__main__.SymbolTests.test_function_case_and_literal_dynamic_callable_ignore_imports) ... ok
+test_goto_skipped_const_keeps_pending_and_forgery_rejects (__main__.SymbolTests.test_goto_skipped_const_keeps_pending_and_forgery_rejects) ... ok
+test_literal_define_is_pending_and_dynamic_producers_are_explicit (__main__.SymbolTests.test_literal_define_is_pending_and_dynamic_producers_are_explicit) ... ok
+test_native_fallback_exact_import_group_qualified_and_relative (__main__.SymbolTests.test_native_fallback_exact_import_group_qualified_and_relative) ... ok
+test_same_file_prior_const_and_body_before_const (__main__.SymbolTests.test_same_file_prior_const_and_body_before_const) ... ok
+test_schema_source_enum_is_narrow (__main__.SymbolTests.test_schema_source_enum_is_narrow) ... ok
+test_source_metadata_hash_spans_and_zero_symbol_file (__main__.SymbolTests.test_source_metadata_hash_spans_and_zero_symbol_file) ... ok
+test_source_native_collector_and_unclassified_drift_reject (__main__.SymbolTests.test_source_native_collector_and_unclassified_drift_reject) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 2.053s
+
+OK

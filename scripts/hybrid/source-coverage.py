@@ -17,6 +17,8 @@ NONLOADING = {'import_only': 'syntactic_import', 'namespace_marker': 'syntactic_
               'event_name_literal': 'symbolic_event_identifier'}
 RUNNER = ROOT / 'tests/Architecture/Runtime/SourceCoverage/entrypoint-runner.php'
 INTERNAL_COLLECTOR = ROOT / 'tests/Architecture/Runtime/SourceCoverage/internal-symbols.php'
+SYMBOL_HELPER = ROOT / 'scripts/hybrid/source-symbols.php'
+SCRATCH_ROOT = ROOT / 'storage/hybrid/source-coverage'
 IMAGE_DIGEST = 'sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad'
 _SCANNED_SUBJECT = object()
 
@@ -25,19 +27,23 @@ def exact(value, fields, name):
     require(isinstance(value, dict) and set(value) == set(fields), 'Invalid ' + name + ' fields')
 
 
-def scanner_identity():
+def scanner_identity(native=None):
     # Parser dependency changes must also invalidate coverage, not just wrapper changes.
     parser = file_inventory(ROOT / 'vendor/nikic/php-parser/lib')
     return {'path': SCANNER.relative_to(ROOT).as_posix(), 'sha256': digest(SCANNER.read_bytes()),
-            'version': 'ast-coverage-v1/php-parser-' + digest(canonical(parser))}
+            'version': 'ast-coverage-v2/php-parser-' + digest(canonical(parser))
+                + '/symbols-' + digest(SYMBOL_HELPER.read_bytes())
+                + '/collector-' + digest(INTERNAL_COLLECTOR.read_bytes())
+                + ('/native-' + digest(canonical(native)) if native is not None else '')}
 
 
-def scan(root, *, php='target'):
+def _analysis(root, *, php='target', scratch=None, _include_native=False):
     root = local(root)
     paths = sorted(path for path in file_inventory(root) if path.endswith('.php'))
-    request = {'root': str(root), 'paths': paths}
+    native = internal_symbols(php=php, scratch=scratch)
+    request = {'root': str(root), 'paths': paths, 'mode': 'analysis', 'native': native}
     if php == 'target':
-        temporary = ROOT / 'storage/hybrid/source-coverage'
+        temporary = local(scratch, exists=False) if scratch is not None else SCRATCH_ROOT
         temporary.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix='scan-', dir=temporary) as output:
             request_path = Path(output) / 'request.json'
@@ -48,8 +54,24 @@ def scan(root, *, php='target'):
                                 capture_output=True, text=True, cwd=ROOT)
     require(result.returncode == 0, 'AST scanner failed: ' + result.stderr[-2000:])
     data = json.loads(result.stdout)
-    exact(data, {'php_files', 'sites'}, 'scanner result')
-    return {'scanner': scanner_identity(), **data, 'classifications': {}}
+    exact(data, {'php_files', 'sites', 'symbols'}, 'scanner result')
+    symbols = data.pop('symbols')
+    exact(symbols, {'schema_version', 'php_files', 'functions', 'constants', 'runtime_producers', 'lookups'}, 'source symbols')
+    require(type(symbols['schema_version']) is int and symbols['schema_version'] == 1, 'Source symbol schema')
+    require(symbols['php_files'] == {p: meta['sha256'] for p, meta in data['php_files'].items()}, 'Source symbol inventory differs')
+    coverage = {'scanner': scanner_identity(native), **data, 'classifications': {}}
+    return (coverage, symbols, native) if _include_native else (coverage, symbols)
+
+
+def scan(root, *, php='target', scratch=None):
+    return _analysis(root, php=php, scratch=scratch)[0]
+
+
+def source_symbols(root, *, php='target', scratch=None):
+    """Authoritative offline declarations/lookups; callers cannot supply availability."""
+    coverage, symbols = _analysis(root, php=php, scratch=scratch)
+    require(all(f['parse_status'] == 'parsed' for f in coverage['php_files'].values()), 'PHP parse uncertainty')
+    return symbols
 
 
 def subject_fingerprint(coverage, classmap, packages, process_composition):
@@ -59,10 +81,11 @@ def subject_fingerprint(coverage, classmap, packages, process_composition):
                              'process_composition': process_composition}))
 
 
-def internal_symbols(*, php='target'):
+def internal_symbols(*, php='target', scratch=None):
     """Collect only internal symbols in a fresh process, without Composer/product autoload."""
-    (ROOT / 'storage/hybrid/source-coverage').mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix='internals-', dir=ROOT / 'storage/hybrid/source-coverage') as directory:
+    temporary = local(scratch, exists=False) if scratch is not None else SCRATCH_ROOT
+    temporary.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='internals-', dir=temporary) as directory:
         if php == 'target':
             result = target_php([str(INTERNAL_COLLECTOR)], Path(directory))
         else:
@@ -150,7 +173,8 @@ def derive_requirements(root, edge, sites, classmap, composition, runtime, role)
 
 def trusted_execute(root, composition, runtime, role, requirements, *, php='target'):
     require(php == 'target', 'Actual inert invocation requires pinned target toolchain')
-    with tempfile.TemporaryDirectory(prefix='invoke-', dir=ROOT / 'storage/hybrid/source-coverage') as directory:
+    SCRATCH_ROOT.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='invoke-', dir=SCRATCH_ROOT) as directory:
         output = Path(directory)
         request = {'root': '/app/' + root.relative_to(ROOT).as_posix(), 'runtime': runtime,
                    'role': role, 'composition': composition, 'requirements': requirements,
@@ -164,7 +188,7 @@ def trusted_execute(root, composition, runtime, role, requirements, *, php='targ
         return value
 
 
-def verify_staged_gate(root, coverage, edges, composition, runtime, inspection, packages, *, php='target'):
+def verify_staged_gate(root, coverage, edges, composition, runtime, inspection, packages, *, php='target', scratch=None):
     """Builder inspection is authority; proof JSON never supplies a classmap or executable."""
     root = local(root)
     require(set(composition['profiles']) == {runtime}, 'Exact staged owner composition required')
@@ -183,8 +207,7 @@ def verify_staged_gate(root, coverage, edges, composition, runtime, inspection, 
                 require(callback['path'] == source['path'] and type(callback['line']) is int
                         and 0 < callback['line'] <= len((root / callback['path']).read_bytes().splitlines()),
                         'Staged callback source/line provenance differs')
-    symbols = internal_symbols(php=php)
-    rescanned = scan(root, php=php)
+    rescanned, source_inventory, symbols = _analysis(root, php=php, scratch=scratch, _include_native=True)
     for record in records.values():
         if record['kind'] == 'handler' and record.get('event_semantics') == 'symbolic':
             require(any(site['path'] == record['source']['path'] and site['token_kind'] == 'event_name_literal'
@@ -197,7 +220,9 @@ def verify_staged_gate(root, coverage, edges, composition, runtime, inspection, 
         results[role] = verify_coverage(root, coverage, edges, classmap, symbols, php=php, packages=packages,
                                       process_composition=selected, records=records,
                                       proof_executor=trusted_execute, staged_composition=composition,
-                                      runtime=runtime, role=role, _verified_scan=rescanned, _scan_authority=_SCANNED_SUBJECT)
+                                      runtime=runtime, role=role, _verified_scan=rescanned,
+                                      _verified_symbols=source_inventory, _verified_native=symbols,
+                                      _scan_authority=_SCANNED_SUBJECT, scratch=scratch)
     return {'status': 'staged_source_verified', 'processes': results}
 
 
@@ -317,7 +342,8 @@ def proof_schema(proof, edge, fingerprint, requirements, records):
 
 def verify_coverage(root, coverage, edges, classmap, internal_symbols, *, php='target', packages=None,
                     process_composition=None, records=None, admission_requirements=None, proof_executor=None,
-                    staged_composition=None, runtime=None, role=None, _verified_scan=None, _scan_authority=None):
+                    staged_composition=None, runtime=None, role=None, _verified_scan=None, _verified_symbols=None,
+                    _verified_native=None, _scan_authority=None, scratch=None):
     """Recompute every shipped PHP/site; accept no inventory or classification omissions.
 
     `classmap` comes from the builder's authoritative offline Composer inspection.
@@ -327,11 +353,19 @@ def verify_coverage(root, coverage, edges, classmap, internal_symbols, *, php='t
     """
     root = local(root)
     exact(coverage, {'scanner', 'php_files', 'sites', 'classifications'}, 'coverage')
-    require(_verified_scan is None or _scan_authority is _SCANNED_SUBJECT, 'Untrusted supplied staged scan')
-    current = scan(root, php=php) if _verified_scan is None else _verified_scan
+    require((_verified_scan is None and _verified_symbols is None and _verified_native is None)
+            or (_verified_scan is not None and _verified_symbols is not None and _verified_native is not None
+                and _scan_authority is _SCANNED_SUBJECT),
+            'Untrusted supplied staged scan/symbols')
+    if _verified_scan is None:
+        current, source_inventory, native = _analysis(root, php=php, scratch=scratch, _include_native=True)
+    else:
+        current, source_inventory, native = _verified_scan, _verified_symbols, _verified_native
     for field in ('scanner', 'php_files', 'sites'):
         require(coverage[field] == current[field], 'Coverage ' + field + ' differs from staged bytes')
     require(all(f['parse_status'] == 'parsed' for f in current['php_files'].values()), 'PHP parse uncertainty')
+    require(not any(p['mechanism'] in {'eval', 'dynamic_define', 'runtime_callback'}
+                    for p in source_inventory['runtime_producers']), 'Unaudited runtime symbol/callback producer')
     require(set(coverage['classifications']) == set(current['sites']), 'Exact site classifications required')
     require(isinstance(edges, dict), 'Named source edges required')
     require(isinstance(classmap, dict), 'Authoritative classmap required')
@@ -340,6 +374,9 @@ def verify_coverage(root, coverage, edges, classmap, internal_symbols, *, php='t
     exact(internal_symbols, {'classes', 'functions', 'constants'}, 'internal symbols')
     for symbols in internal_symbols.values():
         require(isinstance(symbols, (list, set, tuple)) and all(isinstance(s, str) for s in symbols), 'Invalid internal symbols')
+    require({kind: sorted(set(names)) for kind, names in internal_symbols.items()} == native,
+            'Supplied internal inventory differs from fresh native symbols')
+    internal_symbols = native
     aliases = (process_composition or {}).get('process', {}).get('aliases', {})
     used_edges = set()
     invoked_edges = set()
@@ -393,6 +430,8 @@ def verify_coverage(root, coverage, edges, classmap, internal_symbols, *, php='t
             require(relative in current['php_files'] and classification['resolution'] == 'include', 'Unclosed include target')
             resolved = relative
         elif classification['resolution'] == 'alias':
+            require(kind.removeprefix('declaration_') not in {'function_call', 'dynamic_function', 'constant'},
+                    'Class alias cannot resolve a function or constant')
             require(target in aliases, 'Unknown process alias')
             resolved = aliases[target]
             require(resolved in classmap or resolved in internal_symbols['classes'], 'Unclosed alias target')
@@ -400,11 +439,20 @@ def verify_coverage(root, coverage, edges, classmap, internal_symbols, *, php='t
             resolved = target
             base_kind = kind.removeprefix('declaration_')
             internal_kind = 'functions' if base_kind in {'function_call', 'dynamic_function'} else 'constants' if base_kind == 'constant' else 'classes'
-            if classification['resolution'] == 'classmap':
+            if classification['resolution'] == 'source':
+                lookup = source_inventory['lookups'].get(site_id, {})
+                require(internal_kind in {'functions', 'constants'}
+                        and lookup.get('status') in {'same_file_function', 'same_file_prior_const'}
+                        and lookup.get('selected') == target, 'Unproven source symbol availability: ' + target)
+            elif classification['resolution'] == 'classmap':
                 require(internal_kind == 'classes' and target in classmap, 'Unclosed classmap reference: ' + target)
             else:
                 require(classification['resolution'] == 'internal' and target in internal_symbols[internal_kind],
                         'Unclosed internal reference: ' + target)
+                if internal_kind in {'functions', 'constants'}:
+                    lookup = source_inventory['lookups'].get(site_id, {})
+                    require(lookup.get('status') == 'native' and lookup.get('selected') == target,
+                            'Internal classification differs from authoritative symbol lookup')
         require(edge['target'] == resolved, 'Site/edge resolved target differs')
     require(used_edges == set(edges), 'Exact classified edge inventory required')
     return {'status': 'source_coverage_verified', 'php_files': len(current['php_files']),

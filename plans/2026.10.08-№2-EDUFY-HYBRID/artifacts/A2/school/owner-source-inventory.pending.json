@@ -1,0 +1,14 @@
+{
+  "status": "owner_files_sites_unclassified_source_pending",
+  "root": "bounded owner stage/Modules; vendor/kernel/common full-stage rescan pending",
+  "php_files": 523,
+  "sites": 9138,
+  "parse_errors": [],
+  "scanner": {
+    "path": "scripts/hybrid/source-scan.php",
+    "sha256": "f3d70cc896430e7630ab2df4e3a366a7900dd742c697515c1b7a5fcbfe3fec53",
+    "version": "ast-coverage-v2/php-parser-36de048d0fff60ed53cf20d0e827e31d9fe43ed35d4a15e09b5d5271f17472e9/symbols-52c842830d83ff1b7b8adfec46d122276154cd372c12d814096db7d45cb9db79/collector-8d3ef3bda791ed5acfed1c74f5f1d9b2836cbe1b1e5da742bd3474ec9f7fc46e/native-3c8928cc958bbfa2f13da7ad0d04fb09d695985a065c9f701beeefe37fd2f77a"
+  },
+  "decoded_sha256": "f55a82faf35012d6998f0415a6d0a5ee7225ef60c823e92f4b8ab14218d7e91c",
+  "archive_sha256": "2ae3b3c21e97eeec7ad3807c866464763384b372d25c05e6e19e45b6cf1ab765"
+}

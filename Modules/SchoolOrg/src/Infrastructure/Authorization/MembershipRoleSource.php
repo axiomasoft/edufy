@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace SchoolOrg\Infrastructure\Authorization;
 
+use Closure;
+
 use App\Runtime\CompositionManifest;
 use AzGuard\Roles\BaseRole;
 use Identity\Contracts\SchoolMembershipReader;
@@ -12,7 +14,10 @@ use Platform\Contracts\TenantContext;
 
 final readonly class MembershipRoleSource
 {
-    public function __construct(private SchoolMembershipReader $memberships, private TenantContext $tenant) {}
+    public function __construct(
+        private SchoolMembershipReader|Closure|null $memberships = null,
+        private TenantContext|Closure|null $tenant = null,
+    ) {}
 
     /** @return list<class-string<BaseRole>> */
     public function roles(string $userId, ?string $classId = null): array
@@ -22,11 +27,11 @@ final readonly class MembershipRoleSource
         if (User::query()->whereKey($userId)->whereNotNull('merged_into_id')->exists()) {
             return [];
         }
-        $school = $this->tenant->schoolId();
+        $school = $this->resolveTenant()->schoolId();
         if ($school === null) {
             return [];
         }
-        $facts = $this->memberships->inSchool(userId: $userId, schoolId: $school);
+        $facts = $this->resolveMemberships()->inSchool(userId: $userId, schoolId: $school);
         $roles = [];
         if ($classId !== null) {
             return in_array($classId, $facts->homeroomClassIds, true) ? [HomeroomTeacherRole::class] : [];
@@ -54,6 +59,18 @@ final readonly class MembershipRoleSource
     {
         app(CompositionManifest::class)->requireCapability('school.identity_account_validation');
 
-        return $this->memberships->activeStaffUserIds();
+        return $this->resolveMemberships()->activeStaffUserIds();
+    }
+    private function resolveMemberships(): SchoolMembershipReader
+    {
+        $dependency = $this->memberships;
+
+        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(SchoolMembershipReader::class));
+    }
+    private function resolveTenant(): TenantContext
+    {
+        $dependency = $this->tenant;
+
+        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(TenantContext::class));
     }
 }

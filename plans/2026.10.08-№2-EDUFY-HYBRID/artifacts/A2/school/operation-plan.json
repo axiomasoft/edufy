@@ -1,0 +1,2726 @@
+{
+  "state": "proposed_exact_before_edits",
+  "operations": [
+    {
+      "class": "SchoolOrg\\Infrastructure\\Authorization\\MembershipRoleSource",
+      "path": "Modules/SchoolOrg/src/Infrastructure/Authorization/MembershipRoleSource.php",
+      "method": "roles",
+      "operation": "school.schoolorg.membership_role_source.roles",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Identity\\Domain\\Models\\User"
+      ],
+      "direct_dependencies": [
+        "Identity\\Domain\\Models\\User"
+      ],
+      "calls": [
+        "Contingent\\Infrastructure\\SchoolMembershipEloquentReader::inSchool"
+      ]
+    },
+    {
+      "class": "SchoolOrg\\Infrastructure\\Authorization\\MembershipPermissionLayer",
+      "path": "Modules/SchoolOrg/src/Infrastructure/Authorization/MembershipPermissionLayer.php",
+      "method": "apply",
+      "operation": "school.schoolorg.membership_permission_layer.apply",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Identity\\Domain\\Models\\User"
+      ],
+      "direct_dependencies": [
+        "Identity\\Domain\\Models\\User"
+      ],
+      "calls": [
+        "SchoolOrg\\Infrastructure\\Authorization\\MembershipPermissionLayer::permissionKeys",
+        "SchoolOrg\\Infrastructure\\Authorization\\MembershipRoleSource::roles"
+      ]
+    },
+    {
+      "class": "SchoolOrg\\Infrastructure\\Authorization\\MembershipPermissionReader",
+      "path": "Modules/SchoolOrg/src/Infrastructure/Authorization/MembershipPermissionReader.php",
+      "method": "roleFor",
+      "operation": "school.schoolorg.membership_permission_reader.role_for",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Identity\\Domain\\Models\\User"
+      ],
+      "direct_dependencies": [
+        "Identity\\Domain\\Models\\User"
+      ],
+      "calls": [
+        "SchoolOrg\\Infrastructure\\Authorization\\MembershipPermissionReader::hasSchoolContext",
+        "SchoolOrg\\Infrastructure\\Authorization\\MembershipRoleSource::roles"
+      ]
+    },
+    {
+      "class": "SchoolOrg\\Infrastructure\\Authorization\\MembershipPermissionReader",
+      "path": "Modules/SchoolOrg/src/Infrastructure/Authorization/MembershipPermissionReader.php",
+      "method": "actorIdsFor",
+      "operation": "school.schoolorg.membership_permission_reader.actor_ids_for",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Identity\\Domain\\Models\\User"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "SchoolOrg\\Infrastructure\\Authorization\\MembershipPermissionReader::hasSchoolContext",
+        "SchoolOrg\\Infrastructure\\Authorization\\MembershipPermissionReader::roleForMembership",
+        "SchoolOrg\\Infrastructure\\Authorization\\MembershipRoleSource::activeStaffUserIds"
+      ]
+    },
+    {
+      "class": "SchoolOrg\\Application\\Onboarding\\EnsureSchool",
+      "path": "Modules/SchoolOrg/src/Application/Onboarding/EnsureSchool.php",
+      "method": "ensure",
+      "operation": "school.schoolorg.ensure_school.ensure",
+      "dependencies": [
+        "Identity\\Contracts\\SchoolCreationAuthorizer",
+        "Platform\\Contracts\\AuditPort"
+      ],
+      "direct_dependencies": [
+        "Identity\\Contracts\\SchoolCreationAuthorizer",
+        "Platform\\Contracts\\AuditPort"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Contingent\\Infrastructure\\CrisisStakeholderEloquentReader",
+      "path": "Modules/Contingent/src/Infrastructure/CrisisStakeholderEloquentReader.php",
+      "method": "recipientUserIds",
+      "operation": "school.contingent.crisis_stakeholder_eloquent_reader.recipient_user_ids",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "calls": [
+        "Contingent\\Infrastructure\\CrisisStakeholderEloquentReader::directorUserIds",
+        "Contingent\\Infrastructure\\CrisisStakeholderEloquentReader::homeroomTeacherUserIds"
+      ]
+    },
+    {
+      "class": "Contingent\\Infrastructure\\SchoolMembershipEloquentReader",
+      "path": "Modules/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php",
+      "method": "schoolIds",
+      "operation": "school.contingent.school_membership_eloquent_reader.school_ids",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Contingent\\Infrastructure\\SchoolMembershipEloquentReader",
+      "path": "Modules/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php",
+      "method": "inSchool",
+      "operation": "school.contingent.school_membership_eloquent_reader.in_school",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "calls": [
+        "SchoolOrg\\Infrastructure\\HomeroomClassEloquentReader::forStaff"
+      ]
+    },
+    {
+      "class": "Contingent\\Infrastructure\\StudentEducationLifecycleReader",
+      "path": "Modules/Contingent/src/Infrastructure/StudentEducationLifecycleReader.php",
+      "method": "leaves",
+      "operation": "school.contingent.student_education_lifecycle_reader.leaves",
+      "dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver"
+      ],
+      "direct_dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Contingent\\Infrastructure\\StudentEducationLifecycleReader",
+      "path": "Modules/Contingent/src/Infrastructure/StudentEducationLifecycleReader.php",
+      "method": "completedOn",
+      "operation": "school.contingent.student_education_lifecycle_reader.completed_on",
+      "dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver"
+      ],
+      "direct_dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Contingent\\Infrastructure\\Notifications\\RegisterCategories",
+      "path": "Modules/Contingent/src/Infrastructure/Notifications/RegisterCategories.php",
+      "method": "register",
+      "operation": "school.contingent.register_categories.register",
+      "dependencies": [
+        "Notifications\\Contracts\\CategoryDefinition",
+        "Notifications\\Contracts\\CategoryKey",
+        "Notifications\\Contracts\\CategoryRegistry",
+        "Notifications\\Contracts\\NotificationChannel"
+      ],
+      "direct_dependencies": [
+        "Notifications\\Contracts\\CategoryDefinition",
+        "Notifications\\Contracts\\CategoryKey",
+        "Notifications\\Contracts\\CategoryRegistry",
+        "Notifications\\Contracts\\NotificationChannel"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Contingent\\Application\\Expulsion\\ExpulsionProcessHandler",
+      "path": "Modules/Contingent/src/Application/Expulsion/ExpulsionProcessHandler.php",
+      "method": "request",
+      "operation": "school.contingent.expulsion_process_handler.request",
+      "dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Contingent\\Application\\Expulsion\\ExpulsionProcessHandler",
+      "path": "Modules/Contingent/src/Application/Expulsion/ExpulsionProcessHandler.php",
+      "method": "fire",
+      "operation": "school.contingent.expulsion_process_handler.fire",
+      "dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Contingent\\Application\\Expulsion\\ExpulsionProcessHandler",
+      "path": "Modules/Contingent/src/Application/Expulsion/ExpulsionProcessHandler.php",
+      "method": "finalize",
+      "operation": "school.contingent.expulsion_process_handler.finalize",
+      "dependencies": [
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\EventBus"
+      ],
+      "calls": [
+        "Contingent\\Application\\Enrollment\\EnrollmentWriter::closeClassEnrollment",
+        "Contingent\\Application\\Enrollment\\EnrollmentWriter::closeLeaveEpisode",
+        "Contingent\\Application\\Enrollment\\EnrollmentWriter::closeSchoolEpisode"
+      ]
+    },
+    {
+      "class": "Contingent\\Application\\Promotion\\PromotionProcessHandler",
+      "path": "Modules/Contingent/src/Application/Promotion/PromotionProcessHandler.php",
+      "method": "fire",
+      "operation": "school.contingent.promotion_process_handler.fire",
+      "dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Contingent\\Application\\Promotion\\PromotionProcessHandler",
+      "path": "Modules/Contingent/src/Application/Promotion/PromotionProcessHandler.php",
+      "method": "promote",
+      "operation": "school.contingent.promotion_process_handler.promote",
+      "dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver",
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Application\\Promotion\\PromotionProcessHandler::rollover"
+      ]
+    },
+    {
+      "class": "Contingent\\Application\\Promotion\\PromotionProcessHandler",
+      "path": "Modules/Contingent/src/Application/Promotion/PromotionProcessHandler.php",
+      "method": "retain",
+      "operation": "school.contingent.promotion_process_handler.retain",
+      "dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver",
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Application\\Promotion\\PromotionProcessHandler::rollover"
+      ]
+    },
+    {
+      "class": "Contingent\\Application\\Promotion\\PromotionProcessHandler",
+      "path": "Modules/Contingent/src/Application/Promotion/PromotionProcessHandler.php",
+      "method": "graduate",
+      "operation": "school.contingent.promotion_process_handler.graduate",
+      "dependencies": [
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Application\\Enrollment\\EnrollmentWriter::closeClassEnrollment",
+        "Contingent\\Application\\Enrollment\\EnrollmentWriter::closeSchoolEpisode",
+        "Contingent\\Application\\Promotion\\PromotionProcessHandler::actor",
+        "Contingent\\Application\\Promotion\\PromotionProcessHandler::date",
+        "Contingent\\Application\\Promotion\\PromotionProcessHandler::id",
+        "Contingent\\Application\\Promotion\\PromotionProcessHandler::publish",
+        "Contingent\\Application\\Promotion\\PromotionProcessHandler::record"
+      ]
+    },
+    {
+      "class": "Contingent\\Application\\Promotion\\PromotionProcessHandler",
+      "path": "Modules/Contingent/src/Application/Promotion/PromotionProcessHandler.php",
+      "method": "promoteConditionally",
+      "operation": "school.contingent.promotion_process_handler.promote_conditionally",
+      "dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver",
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Application\\Promotion\\PromotionProcessHandler::rollover"
+      ]
+    },
+    {
+      "class": "Contingent\\Application\\Promotion\\PromotionProcessHandler",
+      "path": "Modules/Contingent/src/Application/Promotion/PromotionProcessHandler.php",
+      "method": "clearDebt",
+      "operation": "school.contingent.promotion_process_handler.clear_debt",
+      "dependencies": [
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Application\\Promotion\\PromotionProcessHandler::actor",
+        "Contingent\\Application\\Promotion\\PromotionProcessHandler::id",
+        "Contingent\\Application\\Promotion\\PromotionProcessHandler::publish",
+        "Contingent\\Application\\Promotion\\PromotionProcessHandler::record"
+      ]
+    },
+    {
+      "class": "Contingent\\Application\\Promotion\\PromotionProcessHandler",
+      "path": "Modules/Contingent/src/Application/Promotion/PromotionProcessHandler.php",
+      "method": "rerouteAfterDebt",
+      "operation": "school.contingent.promotion_process_handler.reroute_after_debt",
+      "dependencies": [
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Application\\Promotion\\PromotionProcessHandler::actor",
+        "Contingent\\Application\\Promotion\\PromotionProcessHandler::id",
+        "Contingent\\Application\\Promotion\\PromotionProcessHandler::publish",
+        "Contingent\\Application\\Promotion\\PromotionProcessHandler::record"
+      ]
+    },
+    {
+      "class": "Contingent\\Application\\Promotion\\PromotionProcessHandler",
+      "path": "Modules/Contingent/src/Application/Promotion/PromotionProcessHandler.php",
+      "method": "retainAfterDebt",
+      "operation": "school.contingent.promotion_process_handler.retain_after_debt",
+      "dependencies": [
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Application\\Enrollment\\EnrollmentWriter::closeClassEnrollment",
+        "Contingent\\Application\\Enrollment\\EnrollmentWriter::openClassEnrollment",
+        "Contingent\\Application\\Promotion\\PromotionProcessHandler::actor",
+        "Contingent\\Application\\Promotion\\PromotionProcessHandler::class",
+        "Contingent\\Application\\Promotion\\PromotionProcessHandler::date",
+        "Contingent\\Application\\Promotion\\PromotionProcessHandler::id",
+        "Contingent\\Application\\Promotion\\PromotionProcessHandler::publish",
+        "Contingent\\Application\\Promotion\\PromotionProcessHandler::record",
+        "Contingent\\Application\\Promotion\\PromotionProcessHandler::target"
+      ]
+    },
+    {
+      "class": "Contingent\\Application\\Vetting\\VettingProcessHandler",
+      "path": "Modules/Contingent/src/Application/Vetting/VettingProcessHandler.php",
+      "method": "submit",
+      "operation": "school.contingent.vetting_process_handler.submit",
+      "dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Contingent\\Application\\Vetting\\VettingProcessHandler",
+      "path": "Modules/Contingent/src/Application/Vetting/VettingProcessHandler.php",
+      "method": "fastTrack",
+      "operation": "school.contingent.vetting_process_handler.fast_track",
+      "dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Contingent\\Application\\Vetting\\VettingProcessHandler",
+      "path": "Modules/Contingent/src/Application/Vetting/VettingProcessHandler.php",
+      "method": "startPrescreen",
+      "operation": "school.contingent.vetting_process_handler.start_prescreen",
+      "dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Application\\Vetting\\VettingProcessHandler::fire"
+      ]
+    },
+    {
+      "class": "Contingent\\Application\\Vetting\\VettingProcessHandler",
+      "path": "Modules/Contingent/src/Application/Vetting/VettingProcessHandler.php",
+      "method": "applyModerationResolution",
+      "operation": "school.contingent.vetting_process_handler.apply_moderation_resolution",
+      "dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Application\\Vetting\\VettingProcessHandler::fire"
+      ]
+    },
+    {
+      "class": "Contingent\\Application\\Vetting\\VettingProcessHandler",
+      "path": "Modules/Contingent/src/Application/Vetting/VettingProcessHandler.php",
+      "method": "fire",
+      "operation": "school.contingent.vetting_process_handler.fire",
+      "dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Contingent\\Application\\Vetting\\VettingProcessHandler",
+      "path": "Modules/Contingent/src/Application/Vetting/VettingProcessHandler.php",
+      "method": "submitAction",
+      "operation": "school.contingent.vetting_process_handler.submit_action",
+      "dependencies": [
+        "Files\\Contracts\\AttachFile"
+      ],
+      "direct_dependencies": [
+        "Files\\Contracts\\AttachFile"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Contingent\\Application\\Vetting\\VettingProcessHandler",
+      "path": "Modules/Contingent/src/Application/Vetting/VettingProcessHandler.php",
+      "method": "resubmit",
+      "operation": "school.contingent.vetting_process_handler.resubmit",
+      "dependencies": [
+        "Files\\Contracts\\ReplaceAttachments"
+      ],
+      "direct_dependencies": [
+        "Files\\Contracts\\ReplaceAttachments"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Contingent\\Application\\Vetting\\VettingProcessHandler",
+      "path": "Modules/Contingent/src/Application/Vetting/VettingProcessHandler.php",
+      "method": "approve",
+      "operation": "school.contingent.vetting_process_handler.approve",
+      "dependencies": [
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Application\\Vetting\\VettingProcessHandler::resolve"
+      ]
+    },
+    {
+      "class": "Contingent\\Application\\Vetting\\VettingProcessHandler",
+      "path": "Modules/Contingent/src/Application/Vetting/VettingProcessHandler.php",
+      "method": "reject",
+      "operation": "school.contingent.vetting_process_handler.reject",
+      "dependencies": [
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Application\\Vetting\\VettingProcessHandler::resolve"
+      ]
+    },
+    {
+      "class": "Contingent\\Application\\Relocation\\ClassifyRelocation",
+      "path": "Modules/Contingent/src/Application/Relocation/ClassifyRelocation.php",
+      "method": "classify",
+      "operation": "school.contingent.classify_relocation.classify",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\AuditPort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\AuditPort"
+      ],
+      "calls": [
+        "Contingent\\Application\\Relocation\\ClassifyRelocation::denied",
+        "Contingent\\Domain\\Fsm\\Guards\\TransferGuard::activeId",
+        "Contingent\\Domain\\Fsm\\Policies\\TransferPolicy::staff"
+      ]
+    },
+    {
+      "class": "Contingent\\Application\\EducationForm\\EducationFormProcessHandler",
+      "path": "Modules/Contingent/src/Application/EducationForm/EducationFormProcessHandler.php",
+      "method": "fire",
+      "operation": "school.contingent.education_form_process_handler.fire",
+      "dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Contingent\\Application\\EducationForm\\EducationFormProcessHandler",
+      "path": "Modules/Contingent/src/Application/EducationForm/EducationFormProcessHandler.php",
+      "method": "change",
+      "operation": "school.contingent.education_form_process_handler.change",
+      "dependencies": [
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Application\\EducationForm\\EducationFormProcessHandler::set"
+      ]
+    },
+    {
+      "class": "Contingent\\Application\\EducationForm\\EducationFormProcessHandler",
+      "path": "Modules/Contingent/src/Application/EducationForm/EducationFormProcessHandler.php",
+      "method": "alternative",
+      "operation": "school.contingent.education_form_process_handler.alternative",
+      "dependencies": [
+        "Platform\\Contracts\\EventBus",
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "calls": [
+        "Contingent\\Application\\EducationForm\\EducationFormProcessHandler::actor",
+        "Contingent\\Application\\EducationForm\\EducationFormProcessHandler::class",
+        "Contingent\\Application\\EducationForm\\EducationFormProcessHandler::date",
+        "Contingent\\Application\\EducationForm\\EducationFormProcessHandler::set",
+        "Contingent\\Application\\Enrollment\\EnrollmentWriter::closeClassEnrollment"
+      ]
+    },
+    {
+      "class": "Contingent\\Application\\EducationForm\\EducationFormProcessHandler",
+      "path": "Modules/Contingent/src/Application/EducationForm/EducationFormProcessHandler.php",
+      "method": "regular",
+      "operation": "school.contingent.education_form_process_handler.regular",
+      "dependencies": [
+        "Platform\\Contracts\\EventBus",
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "calls": [
+        "Contingent\\Application\\EducationForm\\EducationFormProcessHandler::actor",
+        "Contingent\\Application\\EducationForm\\EducationFormProcessHandler::class",
+        "Contingent\\Application\\EducationForm\\EducationFormProcessHandler::date",
+        "Contingent\\Application\\EducationForm\\EducationFormProcessHandler::set",
+        "Contingent\\Application\\Enrollment\\EnrollmentWriter::openClassEnrollment"
+      ]
+    },
+    {
+      "class": "Contingent\\Application\\Enrollment\\ActivateEnrollment",
+      "path": "Modules/Contingent/src/Application/Enrollment/ActivateEnrollment.php",
+      "method": "activate",
+      "operation": "school.contingent.activate_enrollment.activate",
+      "dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Contingent\\Application\\Enrollment\\ActivateEnrollment",
+      "path": "Modules/Contingent/src/Application/Enrollment/ActivateEnrollment.php",
+      "method": "persist",
+      "operation": "school.contingent.activate_enrollment.persist",
+      "dependencies": [
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\EventBus"
+      ],
+      "calls": [
+        "Contingent\\Application\\Documents\\RequireEnrollmentOrder::id",
+        "Contingent\\Infrastructure\\Enrollment\\EnrollmentWriteGuard::assertAllowed"
+      ]
+    },
+    {
+      "class": "Contingent\\Application\\Enrollment\\EnrollmentWriter",
+      "path": "Modules/Contingent/src/Application/Enrollment/EnrollmentWriter.php",
+      "method": "activate",
+      "operation": "school.contingent.enrollment_writer.activate",
+      "dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Application\\Enrollment\\ActivateEnrollment::activate"
+      ]
+    },
+    {
+      "class": "Contingent\\Application\\Transfer\\TransferProcessHandler",
+      "path": "Modules/Contingent/src/Application/Transfer/TransferProcessHandler.php",
+      "method": "initiate",
+      "operation": "school.contingent.transfer_process_handler.initiate",
+      "dependencies": [
+        "Platform\\Contracts\\AuditPort",
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "calls": [
+        "Contingent\\Application\\Transfer\\TransferProcessHandler::attempt",
+        "Contingent\\Application\\Transfer\\TransferProcessHandler::requiredId"
+      ]
+    },
+    {
+      "class": "Contingent\\Application\\Transfer\\TransferProcessHandler",
+      "path": "Modules/Contingent/src/Application/Transfer/TransferProcessHandler.php",
+      "method": "fire",
+      "operation": "school.contingent.transfer_process_handler.fire",
+      "dependencies": [
+        "Platform\\Contracts\\AuditPort",
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "calls": [
+        "Contingent\\Application\\Transfer\\TransferProcessHandler::attempt"
+      ]
+    },
+    {
+      "class": "Contingent\\Application\\Transfer\\TransferProcessHandler",
+      "path": "Modules/Contingent/src/Application/Transfer/TransferProcessHandler.php",
+      "method": "accept",
+      "operation": "school.contingent.transfer_process_handler.accept",
+      "dependencies": [
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\EventBus"
+      ],
+      "calls": [
+        "Contingent\\Application\\Enrollment\\EnrollmentWriter::openSchoolEpisode",
+        "Contingent\\Application\\Transfer\\TransferProcessHandler::date",
+        "Contingent\\Application\\Transfer\\TransferProcessHandler::notify",
+        "Contingent\\Application\\Transfer\\TransferProcessHandler::requiredId"
+      ]
+    },
+    {
+      "class": "Contingent\\Application\\Transfer\\TransferProcessHandler",
+      "path": "Modules/Contingent/src/Application/Transfer/TransferProcessHandler.php",
+      "method": "complete",
+      "operation": "school.contingent.transfer_process_handler.complete",
+      "dependencies": [
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\EventBus"
+      ],
+      "calls": [
+        "Contingent\\Application\\Enrollment\\EnrollmentWriter::closeClassEnrollment",
+        "Contingent\\Application\\Enrollment\\EnrollmentWriter::closeLeaveEpisode",
+        "Contingent\\Application\\Enrollment\\EnrollmentWriter::closeSchoolEpisode",
+        "Contingent\\Application\\Transfer\\TransferProcessHandler::date",
+        "Contingent\\Application\\Transfer\\TransferProcessHandler::notify",
+        "Contingent\\Application\\Transfer\\TransferProcessHandler::requiredId"
+      ]
+    },
+    {
+      "class": "Contingent\\Application\\ClassTransfer\\ClassTransferProcessHandler",
+      "path": "Modules/Contingent/src/Application/ClassTransfer/ClassTransferProcessHandler.php",
+      "method": "assignClass",
+      "operation": "school.contingent.class_transfer_process_handler.assign_class",
+      "dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Contingent\\Application\\ClassTransfer\\ClassTransferProcessHandler",
+      "path": "Modules/Contingent/src/Application/ClassTransfer/ClassTransferProcessHandler.php",
+      "method": "request",
+      "operation": "school.contingent.class_transfer_process_handler.request",
+      "dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Contingent\\Application\\ClassTransfer\\ClassTransferProcessHandler",
+      "path": "Modules/Contingent/src/Application/ClassTransfer/ClassTransferProcessHandler.php",
+      "method": "fire",
+      "operation": "school.contingent.class_transfer_process_handler.fire",
+      "dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Contingent\\Application\\ClassTransfer\\ClassTransferProcessHandler",
+      "path": "Modules/Contingent/src/Application/ClassTransfer/ClassTransferProcessHandler.php",
+      "method": "execute",
+      "operation": "school.contingent.class_transfer_process_handler.execute",
+      "dependencies": [
+        "Platform\\Contracts\\EventBus",
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\EventBus"
+      ],
+      "calls": [
+        "Contingent\\Application\\ClassTransfer\\ClassGroupMembershipProcessHandler::unassignForClassTransfer",
+        "Contingent\\Application\\Enrollment\\EnrollmentWriter::closeClassEnrollment",
+        "Contingent\\Application\\Enrollment\\EnrollmentWriter::openClassEnrollment"
+      ]
+    },
+    {
+      "class": "Contingent\\Application\\ClassTransfer\\ClassGroupMembershipProcessHandler",
+      "path": "Modules/Contingent/src/Application/ClassTransfer/ClassGroupMembershipProcessHandler.php",
+      "method": "assign",
+      "operation": "school.contingent.class_group_membership_process_handler.assign",
+      "dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Contingent\\Application\\ClassTransfer\\ClassGroupMembershipProcessHandler",
+      "path": "Modules/Contingent/src/Application/ClassTransfer/ClassGroupMembershipProcessHandler.php",
+      "method": "reassign",
+      "operation": "school.contingent.class_group_membership_process_handler.reassign",
+      "dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Contingent\\Application\\ClassTransfer\\ClassGroupMembershipProcessHandler",
+      "path": "Modules/Contingent/src/Application/ClassTransfer/ClassGroupMembershipProcessHandler.php",
+      "method": "unassign",
+      "operation": "school.contingent.class_group_membership_process_handler.unassign",
+      "dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Contingent\\Application\\ClassTransfer\\ClassGroupMembershipProcessHandler",
+      "path": "Modules/Contingent/src/Application/ClassTransfer/ClassGroupMembershipProcessHandler.php",
+      "method": "unassignForClassTransfer",
+      "operation": "school.contingent.class_group_membership_process_handler.unassign_for_class_transfer",
+      "dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "calls": [
+        "SchoolOrg\\Infrastructure\\ClassGroupMembershipEloquentWriter::activeMembershipIds"
+      ]
+    },
+    {
+      "class": "Contingent\\Application\\ClassTransfer\\ClassGroupMembershipProcessHandler",
+      "path": "Modules/Contingent/src/Application/ClassTransfer/ClassGroupMembershipProcessHandler.php",
+      "method": "reassignMembership",
+      "operation": "school.contingent.class_group_membership_process_handler.reassign_membership",
+      "dependencies": [
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Application\\ClassTransfer\\ClassGroupMembershipProcessHandler::publish",
+        "SchoolOrg\\Infrastructure\\ClassGroupMembershipEloquentWriter::reassign"
+      ]
+    },
+    {
+      "class": "Contingent\\Application\\ClassTransfer\\ClassGroupMembershipProcessHandler",
+      "path": "Modules/Contingent/src/Application/ClassTransfer/ClassGroupMembershipProcessHandler.php",
+      "method": "unassignMembership",
+      "operation": "school.contingent.class_group_membership_process_handler.unassign_membership",
+      "dependencies": [
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Application\\ClassTransfer\\ClassGroupMembershipProcessHandler::publish",
+        "SchoolOrg\\Infrastructure\\ClassGroupMembershipEloquentWriter::unassign"
+      ]
+    },
+    {
+      "class": "Contingent\\Application\\Documents\\ContingentAttachmentVisibility",
+      "path": "Modules/Contingent/src/Application/Documents/ContingentAttachmentVisibility.php",
+      "method": "canView",
+      "operation": "school.contingent.contingent_attachment_visibility.can_view",
+      "dependencies": [
+        "Identity\\Contracts\\AccountReader",
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Identity\\Domain\\Models\\User"
+      ],
+      "direct_dependencies": [
+        "Identity\\Contracts\\AccountReader",
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "calls": [
+        "SchoolOrg\\Infrastructure\\Authorization\\MembershipPermissionReader::roleFor"
+      ]
+    },
+    {
+      "class": "Contingent\\Application\\Documents\\RegisterOrder",
+      "path": "Modules/Contingent/src/Application/Documents/RegisterOrder.php",
+      "method": "register",
+      "operation": "school.contingent.register_order.register",
+      "dependencies": [
+        "Files\\Contracts\\AttachFile"
+      ],
+      "direct_dependencies": [
+        "Files\\Contracts\\AttachFile"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Contingent\\Application\\Documents\\ExportStudentFile",
+      "path": "Modules/Contingent/src/Application/Documents/ExportStudentFile.php",
+      "method": "export",
+      "operation": "school.contingent.export_student_file.export",
+      "dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver",
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Identity\\Domain\\Models\\User",
+        "Platform\\Contracts\\AuditPort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\AuditPort"
+      ],
+      "calls": [
+        "Journal\\Infrastructure\\Contingent\\JournalStudentAcademicRecordReader::forStudent",
+        "SchoolOrg\\Infrastructure\\Authorization\\MembershipPermissionReader::roleFor"
+      ]
+    },
+    {
+      "class": "Contingent\\Application\\Leave\\LeaveProcessHandler",
+      "path": "Modules/Contingent/src/Application/Leave/LeaveProcessHandler.php",
+      "method": "grant",
+      "operation": "school.contingent.leave_process_handler.grant",
+      "dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Application\\Leave\\LeaveProcessHandler::fire"
+      ]
+    },
+    {
+      "class": "Contingent\\Application\\Leave\\LeaveProcessHandler",
+      "path": "Modules/Contingent/src/Application/Leave/LeaveProcessHandler.php",
+      "method": "fire",
+      "operation": "school.contingent.leave_process_handler.fire",
+      "dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Contingent\\Application\\Leave\\LeaveProcessHandler",
+      "path": "Modules/Contingent/src/Application/Leave/LeaveProcessHandler.php",
+      "method": "grantAction",
+      "operation": "school.contingent.leave_process_handler.grant_action",
+      "dependencies": [
+        "Platform\\Contracts\\EventBus",
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\EventBus",
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "calls": [
+        "Contingent\\Application\\Enrollment\\EnrollmentWriter::closeClassEnrollment",
+        "Contingent\\Application\\Enrollment\\EnrollmentWriter::markSchoolStatus",
+        "Contingent\\Application\\Leave\\LeaveProcessHandler::actor",
+        "Contingent\\Application\\Leave\\LeaveProcessHandler::date",
+        "Contingent\\Application\\Leave\\LeaveProcessHandler::nullableDate"
+      ]
+    },
+    {
+      "class": "Contingent\\Application\\Leave\\LeaveProcessHandler",
+      "path": "Modules/Contingent/src/Application/Leave/LeaveProcessHandler.php",
+      "method": "returnAction",
+      "operation": "school.contingent.leave_process_handler.return_action",
+      "dependencies": [
+        "Platform\\Contracts\\EventBus",
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\EventBus",
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "calls": [
+        "Contingent\\Application\\Enrollment\\EnrollmentWriter::markSchoolStatus",
+        "Contingent\\Application\\Enrollment\\EnrollmentWriter::openClassEnrollment",
+        "Contingent\\Application\\Leave\\LeaveProcessHandler::actor",
+        "Contingent\\Application\\Leave\\LeaveProcessHandler::classId",
+        "Contingent\\Application\\Leave\\LeaveProcessHandler::date"
+      ]
+    },
+    {
+      "class": "Contingent\\Presentation\\Console\\ExpirePrescreenHoldCommand",
+      "path": "Modules/Contingent/src/Presentation/Console/ExpirePrescreenHoldCommand.php",
+      "method": "handle",
+      "operation": "school.contingent.expire_prescreen_hold_command.handle",
+      "dependencies": [
+        "Platform\\Contracts\\SettingsPort",
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\SettingsPort",
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Contingent\\Domain\\Fsm\\PromotionState",
+      "path": "Modules/Contingent/src/Domain/Fsm/PromotionState.php",
+      "method": "read",
+      "operation": "school.contingent.promotion_state.read",
+      "dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Domain\\Fsm\\PromotionState::basis",
+        "Journal\\Infrastructure\\Contingent\\JournalStudentAcademicRecordReader::allAcademicDebtsLiquidated",
+        "Journal\\Infrastructure\\Contingent\\JournalStudentAcademicRecordReader::hasExpiredAcademicDebt",
+        "Journal\\Infrastructure\\Contingent\\JournalStudentAcademicRecordReader::hasOpenAcademicDebt"
+      ]
+    },
+    {
+      "class": "Contingent\\Domain\\Fsm\\PromotionState",
+      "path": "Modules/Contingent/src/Domain/Fsm/PromotionState.php",
+      "method": "verify",
+      "operation": "school.contingent.promotion_state.verify",
+      "dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Domain\\Fsm\\PromotionState::read"
+      ]
+    },
+    {
+      "class": "Contingent\\Domain\\Fsm\\Guards\\CanActivateEnrollment",
+      "path": "Modules/Contingent/src/Domain/Fsm/Guards/CanActivateEnrollment.php",
+      "method": "check",
+      "operation": "school.contingent.can_activate_enrollment.check",
+      "dependencies": [
+        "Identity\\Contracts\\AccountReader"
+      ],
+      "direct_dependencies": [
+        "Identity\\Contracts\\AccountReader"
+      ],
+      "calls": [
+        "SchoolOrg\\Infrastructure\\SchoolClassEloquentReader::get"
+      ]
+    },
+    {
+      "class": "Contingent\\Domain\\Fsm\\Guards\\PromotionGuard",
+      "path": "Modules/Contingent/src/Domain/Fsm/Guards/PromotionGuard.php",
+      "method": "canPromote",
+      "operation": "school.contingent.promotion_guard.can_promote",
+      "dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Domain\\Fsm\\Guards\\PromotionGuard::class",
+        "Contingent\\Domain\\Fsm\\Guards\\PromotionGuard::isBelowMaximum",
+        "Journal\\Infrastructure\\Contingent\\JournalStudentAcademicRecordReader::hasOpenAcademicDebt"
+      ]
+    },
+    {
+      "class": "Contingent\\Domain\\Fsm\\Guards\\PromotionGuard",
+      "path": "Modules/Contingent/src/Domain/Fsm/Guards/PromotionGuard.php",
+      "method": "canGraduate",
+      "operation": "school.contingent.promotion_guard.can_graduate",
+      "dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Domain\\Fsm\\Guards\\PromotionGuard::class",
+        "Contingent\\Domain\\Fsm\\Guards\\PromotionGuard::isMaximum",
+        "Journal\\Infrastructure\\Contingent\\JournalGiaAdmission::isAdmitted",
+        "Journal\\Infrastructure\\Contingent\\JournalStudentAcademicRecordReader::hasOpenAcademicDebt"
+      ]
+    },
+    {
+      "class": "Contingent\\Domain\\Fsm\\Guards\\PromotionGuard",
+      "path": "Modules/Contingent/src/Domain/Fsm/Guards/PromotionGuard.php",
+      "method": "canPromoteConditionally",
+      "operation": "school.contingent.promotion_guard.can_promote_conditionally",
+      "dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Domain\\Fsm\\Guards\\PromotionGuard::class",
+        "Contingent\\Domain\\Fsm\\Guards\\PromotionGuard::isBelowMaximum",
+        "Journal\\Infrastructure\\Contingent\\JournalStudentAcademicRecordReader::hasOpenAcademicDebt"
+      ]
+    },
+    {
+      "class": "Contingent\\Domain\\Fsm\\Guards\\PromotionGuard",
+      "path": "Modules/Contingent/src/Domain/Fsm/Guards/PromotionGuard.php",
+      "method": "canClearDebt",
+      "operation": "school.contingent.promotion_guard.can_clear_debt",
+      "dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Domain\\Fsm\\Guards\\PromotionGuard::isConditional",
+        "Contingent\\Domain\\Fsm\\PromotionState::basis",
+        "Journal\\Infrastructure\\Contingent\\JournalStudentAcademicRecordReader::allAcademicDebtsLiquidated"
+      ]
+    },
+    {
+      "class": "Contingent\\Domain\\Fsm\\Guards\\PromotionGuard",
+      "path": "Modules/Contingent/src/Domain/Fsm/Guards/PromotionGuard.php",
+      "method": "canRerouteAfterDebt",
+      "operation": "school.contingent.promotion_guard.can_reroute_after_debt",
+      "dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Domain\\Fsm\\Guards\\PromotionGuard::isConditional",
+        "Contingent\\Domain\\Fsm\\PromotionState::basis",
+        "Journal\\Infrastructure\\Contingent\\JournalStudentAcademicRecordReader::hasExpiredAcademicDebt"
+      ]
+    },
+    {
+      "class": "Contingent\\Domain\\Fsm\\Guards\\PromotionGuard",
+      "path": "Modules/Contingent/src/Domain/Fsm/Guards/PromotionGuard.php",
+      "method": "canRetainAfterDebt",
+      "operation": "school.contingent.promotion_guard.can_retain_after_debt",
+      "dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Domain\\Fsm\\Guards\\PromotionGuard::isConditional",
+        "Contingent\\Domain\\Fsm\\PromotionState::basis",
+        "Journal\\Infrastructure\\Contingent\\JournalStudentAcademicRecordReader::hasExpiredAcademicDebt"
+      ]
+    },
+    {
+      "class": "Contingent\\Domain\\Fsm\\Policies\\PromotionPolicy",
+      "path": "Modules/Contingent/src/Domain/Fsm/Policies/PromotionPolicy.php",
+      "method": "manage",
+      "operation": "school.contingent.promotion_policy.manage",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Domain\\Fsm\\Policies\\CanManageSchoolTransition::staff"
+      ]
+    },
+    {
+      "class": "Contingent\\Domain\\Fsm\\Policies\\CanManageClassGroupMembership",
+      "path": "Modules/Contingent/src/Domain/Fsm/Policies/CanManageClassGroupMembership.php",
+      "method": "assign",
+      "operation": "school.contingent.can_manage_class_group_membership.assign",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Domain\\Fsm\\Policies\\CanManageClassGroupMembership::canManageGroup"
+      ]
+    },
+    {
+      "class": "Contingent\\Domain\\Fsm\\Policies\\CanManageClassGroupMembership",
+      "path": "Modules/Contingent/src/Domain/Fsm/Policies/CanManageClassGroupMembership.php",
+      "method": "reassign",
+      "operation": "school.contingent.can_manage_class_group_membership.reassign",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Domain\\Fsm\\Policies\\CanManageClassGroupMembership::canManageGroup"
+      ]
+    },
+    {
+      "class": "Contingent\\Domain\\Fsm\\Policies\\CanManageClassGroupMembership",
+      "path": "Modules/Contingent/src/Domain/Fsm/Policies/CanManageClassGroupMembership.php",
+      "method": "unassign",
+      "operation": "school.contingent.can_manage_class_group_membership.unassign",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Domain\\Fsm\\Policies\\CanManageClassGroupMembership::canManageGroup"
+      ]
+    },
+    {
+      "class": "Contingent\\Domain\\Fsm\\Policies\\CanManageSchoolTransition",
+      "path": "Modules/Contingent/src/Domain/Fsm/Policies/CanManageSchoolTransition.php",
+      "method": "request",
+      "operation": "school.contingent.can_manage_school_transition.request",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "calls": [
+        "Contingent\\Domain\\Fsm\\Policies\\CanManageSchoolTransition::isStaff",
+        "Contingent\\Infrastructure\\SchoolMembershipEloquentReader::inSchool"
+      ]
+    },
+    {
+      "class": "Contingent\\Domain\\Fsm\\Policies\\CanManageSchoolTransition",
+      "path": "Modules/Contingent/src/Domain/Fsm/Policies/CanManageSchoolTransition.php",
+      "method": "staff",
+      "operation": "school.contingent.can_manage_school_transition.staff",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Domain\\Fsm\\Policies\\CanManageSchoolTransition::isStaff"
+      ]
+    },
+    {
+      "class": "Contingent\\Domain\\Fsm\\Policies\\CanManageSchoolTransition",
+      "path": "Modules/Contingent/src/Domain/Fsm/Policies/CanManageSchoolTransition.php",
+      "method": "cancel",
+      "operation": "school.contingent.can_manage_school_transition.cancel",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Domain\\Fsm\\Policies\\CanManageSchoolTransition::isStaff"
+      ]
+    },
+    {
+      "class": "Contingent\\Domain\\Fsm\\Policies\\CanEnrollStudent",
+      "path": "Modules/Contingent/src/Domain/Fsm/Policies/CanEnrollStudent.php",
+      "method": "check",
+      "operation": "school.contingent.can_enroll_student.check",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Infrastructure\\SchoolMembershipEloquentReader::inSchool"
+      ]
+    },
+    {
+      "class": "Contingent\\Domain\\Fsm\\Policies\\TransferPolicy",
+      "path": "Modules/Contingent/src/Domain/Fsm/Policies/TransferPolicy.php",
+      "method": "initiate",
+      "operation": "school.contingent.transfer_policy.initiate",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "calls": [
+        "Contingent\\Domain\\Fsm\\Policies\\TransferPolicy::involved"
+      ]
+    },
+    {
+      "class": "Contingent\\Domain\\Fsm\\Policies\\TransferPolicy",
+      "path": "Modules/Contingent/src/Domain/Fsm/Policies/TransferPolicy.php",
+      "method": "involved",
+      "operation": "school.contingent.transfer_policy.involved",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Domain\\Fsm\\Policies\\TransferPolicy::staff"
+      ]
+    },
+    {
+      "class": "Contingent\\Domain\\Fsm\\Policies\\TransferPolicy",
+      "path": "Modules/Contingent/src/Domain/Fsm/Policies/TransferPolicy.php",
+      "method": "submit",
+      "operation": "school.contingent.transfer_policy.submit",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Domain\\Fsm\\Policies\\TransferPolicy::involved"
+      ]
+    },
+    {
+      "class": "Contingent\\Domain\\Fsm\\Policies\\TransferPolicy",
+      "path": "Modules/Contingent/src/Domain/Fsm/Policies/TransferPolicy.php",
+      "method": "recipient",
+      "operation": "school.contingent.transfer_policy.recipient",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Domain\\Fsm\\Policies\\TransferPolicy::staff"
+      ]
+    },
+    {
+      "class": "Contingent\\Domain\\Fsm\\Policies\\TransferPolicy",
+      "path": "Modules/Contingent/src/Domain/Fsm/Policies/TransferPolicy.php",
+      "method": "donor",
+      "operation": "school.contingent.transfer_policy.donor",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Domain\\Fsm\\Policies\\TransferPolicy::staff"
+      ]
+    },
+    {
+      "class": "Contingent\\Domain\\Fsm\\Policies\\TransferPolicy",
+      "path": "Modules/Contingent/src/Domain/Fsm/Policies/TransferPolicy.php",
+      "method": "release",
+      "operation": "school.contingent.transfer_policy.release",
+      "dependencies": [
+        "Identity\\Contracts\\AccountReader",
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [
+        "Identity\\Contracts\\AccountReader"
+      ],
+      "calls": [
+        "Contingent\\Domain\\Fsm\\Policies\\TransferPolicy::donor",
+        "Contingent\\Infrastructure\\SchoolMembershipEloquentReader::schoolIds"
+      ]
+    },
+    {
+      "class": "Contingent\\Domain\\Fsm\\Policies\\TransferPolicy",
+      "path": "Modules/Contingent/src/Domain/Fsm/Policies/TransferPolicy.php",
+      "method": "complete",
+      "operation": "school.contingent.transfer_policy.complete",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Infrastructure\\SchoolMembershipEloquentReader::inSchool"
+      ]
+    },
+    {
+      "class": "Contingent\\Domain\\Fsm\\Policies\\TransferPolicy",
+      "path": "Modules/Contingent/src/Domain/Fsm/Policies/TransferPolicy.php",
+      "method": "staff",
+      "operation": "school.contingent.transfer_policy.staff",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Infrastructure\\SchoolMembershipEloquentReader::inSchool"
+      ]
+    },
+    {
+      "class": "Contingent\\Domain\\Fsm\\Policies\\LeavePolicy",
+      "path": "Modules/Contingent/src/Domain/Fsm/Policies/LeavePolicy.php",
+      "method": "manage",
+      "operation": "school.contingent.leave_policy.manage",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Domain\\Fsm\\Policies\\CanManageSchoolTransition::staff"
+      ]
+    },
+    {
+      "class": "Contingent\\Domain\\Fsm\\Policies\\FormPolicy",
+      "path": "Modules/Contingent/src/Domain/Fsm/Policies/FormPolicy.php",
+      "method": "manage",
+      "operation": "school.contingent.form_policy.manage",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Domain\\Fsm\\Policies\\CanManageSchoolTransition::staff"
+      ]
+    },
+    {
+      "class": "Timetable\\Infrastructure\\LessonWindowReader",
+      "path": "Modules/Timetable/src/Infrastructure/LessonWindowReader.php",
+      "method": "effectiveForInterval",
+      "operation": "school.timetable.lesson_window_reader.effective_for_interval",
+      "dependencies": [
+        "Platform\\Contracts\\SettingsPort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\SettingsPort"
+      ],
+      "calls": [
+        "SchoolOrg\\Infrastructure\\SchoolEloquentReader::get",
+        "Timetable\\Application\\Materialization\\BuildSessionCandidates::forDate",
+        "Timetable\\Infrastructure\\LessonWindowReader::assertContext"
+      ]
+    },
+    {
+      "class": "Timetable\\Application\\Materialization\\MaterializationWindow",
+      "path": "Modules/Timetable/src/Application/Materialization/MaterializationWindow.php",
+      "method": "resolve",
+      "operation": "school.timetable.materialization_window.resolve",
+      "dependencies": [
+        "Platform\\Contracts\\SettingsPort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\SettingsPort"
+      ],
+      "calls": [
+        "SchoolOrg\\Infrastructure\\SchoolEloquentReader::get"
+      ]
+    },
+    {
+      "class": "Timetable\\Application\\Materialization\\MaterializationRecorder",
+      "path": "Modules/Timetable/src/Application/Materialization/MaterializationRecorder.php",
+      "method": "recordDay",
+      "operation": "school.timetable.materialization_recorder.record_day",
+      "dependencies": [
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\EventBus"
+      ],
+      "calls": [
+        "Timetable\\Contracts\\SessionWriteResult::changed",
+        "Timetable\\Contracts\\SessionWriteResult::counts"
+      ]
+    },
+    {
+      "class": "Timetable\\Application\\Materialization\\MaterializationRecorder",
+      "path": "Modules/Timetable/src/Application/Materialization/MaterializationRecorder.php",
+      "method": "recordRun",
+      "operation": "school.timetable.materialization_recorder.record_run",
+      "dependencies": [
+        "Platform\\Contracts\\AuditPort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\AuditPort"
+      ],
+      "calls": [
+        "Timetable\\Contracts\\SessionWriteResult::counts"
+      ]
+    },
+    {
+      "class": "Timetable\\Application\\Materialization\\MaterializeSchedule",
+      "path": "Modules/Timetable/src/Application/Materialization/MaterializeSchedule.php",
+      "method": "execute",
+      "operation": "school.timetable.materialize_schedule.execute",
+      "dependencies": [
+        "Platform\\Contracts\\AuditPort",
+        "Platform\\Contracts\\EventBus",
+        "Platform\\Contracts\\SettingsPort"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Timetable\\Application\\Materialization\\BuildSessionCandidates::forDate",
+        "Timetable\\Application\\Materialization\\MaterializationRecorder::recordDay",
+        "Timetable\\Application\\Materialization\\MaterializationRecorder::recordRun",
+        "Timetable\\Application\\Materialization\\MaterializationWindow::resolve"
+      ]
+    },
+    {
+      "class": "Timetable\\Application\\Jobs\\MaterializeScheduleJob",
+      "path": "Modules/Timetable/src/Application/Jobs/MaterializeScheduleJob.php",
+      "method": "handle",
+      "operation": "school.timetable.materialize_schedule_job.handle",
+      "dependencies": [
+        "Platform\\Contracts\\AuditPort",
+        "Platform\\Contracts\\EventBus",
+        "Platform\\Contracts\\SettingsPort"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Timetable\\Application\\Materialization\\MaterializeSchedule::execute"
+      ]
+    },
+    {
+      "class": "Timetable\\Application\\TimetableWriter",
+      "path": "Modules/Timetable/src/Application/TimetableWriter.php",
+      "method": "createEntry",
+      "operation": "school.timetable.timetable_writer.create_entry",
+      "dependencies": [
+        "Platform\\Contracts\\SettingsPort"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Timetable\\Application\\TimetableWriter::lockSchool",
+        "Timetable\\Application\\TimetableWriter::rejectOverlaps",
+        "Timetable\\Application\\TimetableWriter::rejectRetroactiveEntry"
+      ]
+    },
+    {
+      "class": "Timetable\\Application\\TimetableWriter",
+      "path": "Modules/Timetable/src/Application/TimetableWriter.php",
+      "method": "updateEntry",
+      "operation": "school.timetable.timetable_writer.update_entry",
+      "dependencies": [
+        "Platform\\Contracts\\SettingsPort"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Timetable\\Application\\TimetableWriter::lockSchool",
+        "Timetable\\Application\\TimetableWriter::rejectOverlaps",
+        "Timetable\\Application\\TimetableWriter::rejectRetroactiveEntry"
+      ]
+    },
+    {
+      "class": "Timetable\\Application\\TimetableWriter",
+      "path": "Modules/Timetable/src/Application/TimetableWriter.php",
+      "method": "createLessonChange",
+      "operation": "school.timetable.timetable_writer.create_lesson_change",
+      "dependencies": [
+        "Platform\\Contracts\\SettingsPort"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Timetable\\Application\\TimetableWriter::lockSchool",
+        "Timetable\\Application\\TimetableWriter::rejectLessonChangeOverlap"
+      ]
+    },
+    {
+      "class": "Timetable\\Application\\TimetableWriter",
+      "path": "Modules/Timetable/src/Application/TimetableWriter.php",
+      "method": "cloneForSubstitution",
+      "operation": "school.timetable.timetable_writer.clone_for_substitution",
+      "dependencies": [
+        "Platform\\Contracts\\SettingsPort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\SettingsPort"
+      ],
+      "calls": [
+        "Timetable\\Application\\TimetableWriter::lockSchool",
+        "Timetable\\Application\\TimetableWriter::rejectOverlaps",
+        "Timetable\\Application\\TimetableWriter::rejectRetroactiveEntry",
+        "Timetable\\Application\\TimetableWriter::stringAttribute"
+      ]
+    },
+    {
+      "class": "Journal\\Infrastructure\\Contingent\\JournalStudentAcademicRecordReader",
+      "path": "Modules/Journal/src/Infrastructure/Contingent/JournalStudentAcademicRecordReader.php",
+      "method": "forStudent",
+      "operation": "school.journal.journal_student_academic_record_reader.for_student",
+      "dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver"
+      ],
+      "direct_dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Journal\\Infrastructure\\Contingent\\JournalStudentAcademicRecordReader",
+      "path": "Modules/Journal/src/Infrastructure/Contingent/JournalStudentAcademicRecordReader.php",
+      "method": "hasOpenAcademicDebt",
+      "operation": "school.journal.journal_student_academic_record_reader.has_open_academic_debt",
+      "dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver"
+      ],
+      "direct_dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Journal\\Infrastructure\\Contingent\\JournalStudentAcademicRecordReader",
+      "path": "Modules/Journal/src/Infrastructure/Contingent/JournalStudentAcademicRecordReader.php",
+      "method": "allAcademicDebtsLiquidated",
+      "operation": "school.journal.journal_student_academic_record_reader.all_academic_debts_liquidated",
+      "dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver"
+      ],
+      "direct_dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Journal\\Infrastructure\\Contingent\\JournalStudentAcademicRecordReader",
+      "path": "Modules/Journal/src/Infrastructure/Contingent/JournalStudentAcademicRecordReader.php",
+      "method": "earliestOpenAcademicDebtDeadline",
+      "operation": "school.journal.journal_student_academic_record_reader.earliest_open_academic_debt_deadline",
+      "dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver"
+      ],
+      "direct_dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Journal\\Infrastructure\\Contingent\\JournalStudentAcademicRecordReader",
+      "path": "Modules/Journal/src/Infrastructure/Contingent/JournalStudentAcademicRecordReader.php",
+      "method": "hasExpiredAcademicDebt",
+      "operation": "school.journal.journal_student_academic_record_reader.has_expired_academic_debt",
+      "dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver"
+      ],
+      "direct_dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Journal\\Infrastructure\\NotificationAudienceReader",
+      "path": "Modules/Journal/src/Infrastructure/NotificationAudienceReader.php",
+      "method": "parentVisibilityDueAt",
+      "operation": "school.journal.notification_audience_reader.parent_visibility_due_at",
+      "dependencies": [
+        "Platform\\Contracts\\SettingsPort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\SettingsPort"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Journal\\Infrastructure\\Ai\\AiCheckPortAdapter",
+      "path": "Modules/Journal/src/Infrastructure/Ai/AiCheckPortAdapter.php",
+      "method": "request",
+      "operation": "school.journal.ai_check_port_adapter.request",
+      "dependencies": [
+        "AiCore\\Contracts\\AgentRunRequest",
+        "AiCore\\Contracts\\AgentRunner",
+        "AiCore\\Contracts\\AgentTaskReader",
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [
+        "AiCore\\Contracts\\AgentRunRequest",
+        "AiCore\\Contracts\\AgentRunner"
+      ],
+      "calls": [
+        "Journal\\Infrastructure\\Ai\\AiCheckPortAdapter::mirrorPreview"
+      ]
+    },
+    {
+      "class": "Journal\\Infrastructure\\Lifecycle\\JournalRowRetention",
+      "path": "Modules/Journal/src/Infrastructure/Lifecycle/JournalRowRetention.php",
+      "method": "purge",
+      "operation": "school.journal.journal_row_retention.purge",
+      "dependencies": [
+        "Platform\\Contracts\\DataLifecycleRegistry"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\DataLifecycleRegistry"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Journal\\Infrastructure\\Lifecycle\\StatementRetentionPolicy",
+      "path": "Modules/Journal/src/Infrastructure/Lifecycle/StatementRetentionPolicy.php",
+      "method": "retainUntil",
+      "operation": "school.journal.statement_retention_policy.retain_until",
+      "dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Infrastructure\\StudentEducationLifecycleReader::completedOn"
+      ]
+    },
+    {
+      "class": "Journal\\Infrastructure\\Lifecycle\\StatementRetentionPolicy",
+      "path": "Modules/Journal/src/Infrastructure/Lifecycle/StatementRetentionPolicy.php",
+      "method": "purge",
+      "operation": "school.journal.statement_retention_policy.purge",
+      "dependencies": [
+        "Files\\Contracts\\ArchiveAttachments",
+        "Identity\\Contracts\\CanonicalAccountResolver",
+        "Platform\\Contracts\\DataLifecycleRegistry"
+      ],
+      "direct_dependencies": [
+        "Files\\Contracts\\ArchiveAttachments",
+        "Platform\\Contracts\\DataLifecycleRegistry"
+      ],
+      "calls": [
+        "Journal\\Infrastructure\\Lifecycle\\StatementRetentionPolicy::retainUntil"
+      ]
+    },
+    {
+      "class": "Journal\\Infrastructure\\StudentLessonReader",
+      "path": "Modules/Journal/src/Infrastructure/StudentLessonReader.php",
+      "method": "forInterval",
+      "operation": "school.journal.student_lesson_reader.for_interval",
+      "dependencies": [
+        "Identity\\Contracts\\AccountReader",
+        "Platform\\Contracts\\SettingsPort"
+      ],
+      "direct_dependencies": [
+        "Identity\\Contracts\\AccountReader"
+      ],
+      "calls": [
+        "Contingent\\Infrastructure\\JournalStudentReader::enrolledAmong",
+        "Journal\\Infrastructure\\StudentLessonReader::assertContext",
+        "Journal\\Infrastructure\\StudentLessonReader::incompletelyEnrolled",
+        "Journal\\Infrastructure\\StudentLessonReader::lessonKey",
+        "Journal\\Infrastructure\\StudentLessonReader::neverEnrolled",
+        "Journal\\Infrastructure\\StudentLessonReader::protectedLessons",
+        "Journal\\Infrastructure\\StudentLessonReader::result",
+        "Journal\\Infrastructure\\StudentLessonReader::schoolEnrollment",
+        "Journal\\Infrastructure\\StudentLessonReader::unavailable",
+        "SchoolOrg\\Infrastructure\\JournalSubjectReader::groupMembersAmong",
+        "SchoolOrg\\Infrastructure\\SchoolEloquentReader::get",
+        "Timetable\\Infrastructure\\LessonWindowReader::effectiveForInterval"
+      ]
+    },
+    {
+      "class": "Journal\\Infrastructure\\ParentDigestEloquentReader",
+      "path": "Modules/Journal/src/Infrastructure/ParentDigestEloquentReader.php",
+      "method": "openDisputeCount",
+      "operation": "school.journal.parent_digest_eloquent_reader.open_dispute_count",
+      "dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver"
+      ],
+      "direct_dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Journal\\Infrastructure\\ParentDigestEloquentReader",
+      "path": "Modules/Journal/src/Infrastructure/ParentDigestEloquentReader.php",
+      "method": "pendingHomeworkCount",
+      "operation": "school.journal.parent_digest_eloquent_reader.pending_homework_count",
+      "dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver"
+      ],
+      "direct_dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Journal\\Infrastructure\\ParentDigestEloquentReader",
+      "path": "Modules/Journal/src/Infrastructure/ParentDigestEloquentReader.php",
+      "method": "markIdsForStudent",
+      "operation": "school.journal.parent_digest_eloquent_reader.mark_ids_for_student",
+      "dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver"
+      ],
+      "direct_dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Journal\\Infrastructure\\Notifications\\RegisterCategories",
+      "path": "Modules/Journal/src/Infrastructure/Notifications/RegisterCategories.php",
+      "method": "register",
+      "operation": "school.journal.register_categories.register",
+      "dependencies": [
+        "Notifications\\Contracts\\CategoryDefinition",
+        "Notifications\\Contracts\\CategoryKey",
+        "Notifications\\Contracts\\CategoryRegistry",
+        "Notifications\\Contracts\\NotificationChannel"
+      ],
+      "direct_dependencies": [
+        "Notifications\\Contracts\\CategoryDefinition",
+        "Notifications\\Contracts\\CategoryKey",
+        "Notifications\\Contracts\\CategoryRegistry",
+        "Notifications\\Contracts\\NotificationChannel"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Journal\\Application\\Finalization\\FinalizeTerm",
+      "path": "Modules/Journal/src/Application/Finalization/FinalizeTerm.php",
+      "method": "preview",
+      "operation": "school.journal.finalize_term.preview",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\SettingsPort"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Journal\\Application\\Finalization\\FinalizeTerm::authorizedSubjectIds",
+        "Journal\\Application\\Finalization\\FinalizeTerm::calculation",
+        "Journal\\Policies\\JournalPolicy::write"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Finalization\\FinalizeTerm",
+      "path": "Modules/Journal/src/Application/Finalization/FinalizeTerm.php",
+      "method": "finalize",
+      "operation": "school.journal.finalize_term.finalize",
+      "dependencies": [
+        "Files\\Contracts\\ArchiveAttachments",
+        "Files\\Contracts\\AttachFile",
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\EventBus",
+        "Platform\\Contracts\\SettingsPort"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Journal\\Application\\Finalization\\FinalizeTerm::finalizeStatement"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Finalization\\FinalizeTerm",
+      "path": "Modules/Journal/src/Application/Finalization/FinalizeTerm.php",
+      "method": "finalizeStatement",
+      "operation": "school.journal.finalize_term.finalize_statement",
+      "dependencies": [
+        "Files\\Contracts\\ArchiveAttachments",
+        "Files\\Contracts\\AttachFile",
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\EventBus",
+        "Platform\\Contracts\\SettingsPort"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Journal\\Application\\Finalization\\FinalizeTerm::finalizeTermRows",
+        "Journal\\Application\\Finalization\\StatementArchive::finalize"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Finalization\\FinalizeTerm",
+      "path": "Modules/Journal/src/Application/Finalization/FinalizeTerm.php",
+      "method": "finalizeFinal",
+      "operation": "school.journal.finalize_term.finalize_final",
+      "dependencies": [
+        "Files\\Contracts\\ArchiveAttachments",
+        "Files\\Contracts\\AttachFile",
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\EventBus",
+        "Platform\\Contracts\\SettingsPort"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Journal\\Application\\Finalization\\FinalizeTerm::finalizeFinalRow",
+        "Journal\\Application\\Finalization\\StatementArchive::finalize"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Finalization\\FinalizeTerm",
+      "path": "Modules/Journal/src/Application/Finalization/FinalizeTerm.php",
+      "method": "correct",
+      "operation": "school.journal.finalize_term.correct",
+      "dependencies": [
+        "Files\\Contracts\\ArchiveAttachments",
+        "Files\\Contracts\\AttachFile",
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Journal\\Application\\Finalization\\StatementArchive::correct",
+        "Journal\\Application\\Marks\\JournalEvents::publish",
+        "Journal\\Application\\Marks\\MarkValueValidator::numericValue",
+        "Journal\\Domain\\Queries\\EffectiveMarkQuery::roots",
+        "Journal\\Policies\\JournalPolicy::write"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Finalization\\StatementAttachmentPolicy",
+      "path": "Modules/Journal/src/Application/Finalization/StatementAttachmentPolicy.php",
+      "method": "isArchived",
+      "operation": "school.journal.statement_attachment_policy.is_archived",
+      "dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Journal\\Infrastructure\\Lifecycle\\StatementRetentionPolicy::retainUntil"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Finalization\\StatementArchive",
+      "path": "Modules/Journal/src/Application/Finalization/StatementArchive.php",
+      "method": "finalize",
+      "operation": "school.journal.statement_archive.finalize",
+      "dependencies": [
+        "Files\\Contracts\\ArchiveAttachments",
+        "Files\\Contracts\\AttachFile",
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Journal\\Application\\Finalization\\StatementArchive::store",
+        "Journal\\Policies\\JournalPolicy::write"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Finalization\\StatementArchive",
+      "path": "Modules/Journal/src/Application/Finalization/StatementArchive.php",
+      "method": "correct",
+      "operation": "school.journal.statement_archive.correct",
+      "dependencies": [
+        "Files\\Contracts\\ArchiveAttachments",
+        "Files\\Contracts\\AttachFile"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Journal\\Application\\Finalization\\StatementArchive::store"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Lesson\\ConductLesson",
+      "path": "Modules/Journal/src/Application/Lesson/ConductLesson.php",
+      "method": "conduct",
+      "operation": "school.journal.conduct_lesson.conduct",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Journal\\Application\\Lesson\\ConductLesson::change"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Lesson\\ConductLesson",
+      "path": "Modules/Journal/src/Application/Lesson/ConductLesson.php",
+      "method": "amend",
+      "operation": "school.journal.conduct_lesson.amend",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Journal\\Application\\Lesson\\ConductLesson::change"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Lesson\\ConductLesson",
+      "path": "Modules/Journal/src/Application/Lesson/ConductLesson.php",
+      "method": "cancel",
+      "operation": "school.journal.conduct_lesson.cancel",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Journal\\Application\\Lesson\\ConductLesson::change"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Disputes\\MarkDisputeWriter",
+      "path": "Modules/Journal/src/Application/Disputes/MarkDisputeWriter.php",
+      "method": "open",
+      "operation": "school.journal.mark_dispute_writer.open",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Journal\\Application\\Disputes\\MarkDisputeWriter::result",
+        "Journal\\Application\\Marks\\JournalEvents::publish",
+        "Journal\\Policies\\JournalPolicy::dispute"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Disputes\\MarkDisputeWriter",
+      "path": "Modules/Journal/src/Application/Disputes/MarkDisputeWriter.php",
+      "method": "review",
+      "operation": "school.journal.mark_dispute_writer.review",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Journal\\Application\\Disputes\\MarkDisputeWriter::transition"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Disputes\\MarkDisputeWriter",
+      "path": "Modules/Journal/src/Application/Disputes/MarkDisputeWriter.php",
+      "method": "resolve",
+      "operation": "school.journal.mark_dispute_writer.resolve",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Journal\\Application\\Disputes\\MarkDisputeWriter::transition"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Attendance\\AbsenceProofGate",
+      "path": "Modules/Journal/src/Application/Attendance/AbsenceProofGate.php",
+      "method": "link",
+      "operation": "school.journal.absence_proof_gate.link",
+      "dependencies": [
+        "Files\\Contracts\\AttachFile",
+        "Files\\Contracts\\HasAttachment",
+        "Platform\\Contracts\\SettingsPort"
+      ],
+      "direct_dependencies": [
+        "Files\\Contracts\\AttachFile",
+        "Files\\Contracts\\HasAttachment",
+        "Platform\\Contracts\\SettingsPort"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Journal\\Application\\Attendance\\MarkAttendance",
+      "path": "Modules/Journal/src/Application/Attendance/MarkAttendance.php",
+      "method": "mark",
+      "operation": "school.journal.mark_attendance.mark",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Journal\\Application\\Attendance\\AttendanceService::attributes",
+        "Journal\\Application\\Attendance\\AttendanceService::lock",
+        "Journal\\Application\\Attendance\\AttendanceService::roster",
+        "Journal\\Application\\Marks\\JournalEvents::publish",
+        "Journal\\Policies\\JournalPolicy::write"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Attendance\\MarkAttendance",
+      "path": "Modules/Journal/src/Application/Attendance/MarkAttendance.php",
+      "method": "declare",
+      "operation": "school.journal.mark_attendance.declare",
+      "dependencies": [
+        "Files\\Contracts\\AttachFile",
+        "Files\\Contracts\\HasAttachment",
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\EventBus",
+        "Platform\\Contracts\\SettingsPort"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Journal\\Application\\Attendance\\AbsenceProofGate::link",
+        "Journal\\Application\\Attendance\\ApplyAbsenceEpisode::execute",
+        "Journal\\Application\\Attendance\\AttendanceService::authorize",
+        "Journal\\Application\\Attendance\\AttendanceService::enrolled",
+        "Journal\\Application\\Attendance\\AttendanceService::lock",
+        "Journal\\Application\\Attendance\\AttendanceService::school"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Attendance\\MarkAttendance",
+      "path": "Modules/Journal/src/Application/Attendance/MarkAttendance.php",
+      "method": "apply",
+      "operation": "school.journal.mark_attendance.apply",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Journal\\Application\\Attendance\\ApplyAbsenceEpisode::execute"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Attendance\\MarkAttendance",
+      "path": "Modules/Journal/src/Application/Attendance/MarkAttendance.php",
+      "method": "revert",
+      "operation": "school.journal.mark_attendance.revert",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Journal\\Application\\Attendance\\RevertAbsenceEpisode::execute"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Attendance\\AttendanceService",
+      "path": "Modules/Journal/src/Application/Attendance/AttendanceService.php",
+      "method": "authorize",
+      "operation": "school.journal.attendance_service.authorize",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Infrastructure\\SchoolMembershipEloquentReader::inSchool",
+        "Journal\\Application\\Attendance\\AttendanceService::school"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Attendance\\RevertAbsenceEpisode",
+      "path": "Modules/Journal/src/Application/Attendance/RevertAbsenceEpisode.php",
+      "method": "execute",
+      "operation": "school.journal.revert_absence_episode.execute",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Journal\\Application\\Attendance\\ApplyAbsenceEpisode::execute",
+        "Journal\\Application\\Attendance\\AttendanceService::authorize",
+        "Journal\\Application\\Attendance\\AttendanceService::lock",
+        "Journal\\Application\\Attendance\\AttendanceService::restore",
+        "Journal\\Application\\Marks\\JournalEvents::publish"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Attendance\\ApplyAbsenceEpisode",
+      "path": "Modules/Journal/src/Application/Attendance/ApplyAbsenceEpisode.php",
+      "method": "execute",
+      "operation": "school.journal.apply_absence_episode.execute",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Journal\\Application\\Attendance\\AttendanceService::authorize",
+        "Journal\\Application\\Attendance\\AttendanceService::lock",
+        "Journal\\Application\\Attendance\\AttendanceService::restore",
+        "Journal\\Application\\Attendance\\AttendanceService::subjectData",
+        "Journal\\Application\\Attendance\\AttendanceService::subjectsOn",
+        "Journal\\Application\\Attendance\\AttendanceService::today",
+        "Journal\\Application\\Marks\\JournalEvents::publish"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Homework\\RejectAiCheck",
+      "path": "Modules/Journal/src/Application/Homework/RejectAiCheck.php",
+      "method": "reject",
+      "operation": "school.journal.reject_ai_check.reject",
+      "dependencies": [
+        "AiCore\\Contracts\\AgentTaskReader",
+        "AiCore\\Contracts\\TaskConfirmation",
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "calls": [
+        "Journal\\Application\\Homework\\HomeworkAiCheckObserver::afterStep",
+        "Journal\\Application\\Homework\\RejectAiCheck::rejectLinkedTask",
+        "Journal\\Policies\\JournalPolicy::write"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Homework\\CancelAiCheckForSubmission",
+      "path": "Modules/Journal/src/Application/Homework/CancelAiCheckForSubmission.php",
+      "method": "execute",
+      "operation": "school.journal.cancel_ai_check_for_submission.execute",
+      "dependencies": [
+        "AiCore\\Contracts\\AgentRunCancellation",
+        "AiCore\\Contracts\\AgentTaskReader"
+      ],
+      "direct_dependencies": [
+        "AiCore\\Contracts\\AgentRunCancellation",
+        "AiCore\\Contracts\\AgentTaskReader"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Journal\\Application\\Homework\\Submit",
+      "path": "Modules/Journal/src/Application/Homework/Submit.php",
+      "method": "submit",
+      "operation": "school.journal.submit.submit",
+      "dependencies": [
+        "AiCore\\Contracts\\AgentRunRequest",
+        "AiCore\\Contracts\\AgentRunner",
+        "AiCore\\Contracts\\AgentTaskReader",
+        "Platform\\Contracts\\AuditPort",
+        "Platform\\Contracts\\EventBus",
+        "Platform\\Contracts\\SettingsPort",
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\SettingsPort",
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "calls": [
+        "Journal\\Application\\Homework\\Submit::auditUnavailable",
+        "Journal\\Application\\Marks\\JournalEvents::publish",
+        "Journal\\Infrastructure\\Ai\\AiCheckPortAdapter::request"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Homework\\Submit",
+      "path": "Modules/Journal/src/Application/Homework/Submit.php",
+      "method": "createRetake",
+      "operation": "school.journal.submit.create_retake",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Journal\\Policies\\JournalPolicy::write"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Homework\\ConfirmAiCheck",
+      "path": "Modules/Journal/src/Application/Homework/ConfirmAiCheck.php",
+      "method": "confirm",
+      "operation": "school.journal.confirm_ai_check.confirm",
+      "dependencies": [
+        "AiCore\\Contracts\\AgentTaskReader",
+        "AiCore\\Contracts\\TaskConfirmation",
+        "Files\\Contracts\\ArchiveAttachments",
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\EventBus",
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [
+        "AiCore\\Contracts\\AgentTaskReader",
+        "AiCore\\Contracts\\TaskConfirmation",
+        "Files\\Contracts\\ArchiveAttachments",
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "calls": [
+        "Journal\\Application\\Homework\\ResolveSubmissionTerm::resolve",
+        "Journal\\Application\\Marks\\CurrentMarkWriter::recordAiConfirmed",
+        "Journal\\Policies\\JournalPolicy::write"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Homework\\IssueAssignment",
+      "path": "Modules/Journal/src/Application/Homework/IssueAssignment.php",
+      "method": "issue",
+      "operation": "school.journal.issue_assignment.issue",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Journal\\Application\\Homework\\IssueAssignment::matchesSubjectAudience",
+        "Journal\\Application\\Homework\\IssueAssignment::recipients",
+        "Journal\\Application\\Marks\\JournalEvents::publish",
+        "Journal\\Policies\\JournalPolicy::write",
+        "SchoolOrg\\Infrastructure\\JournalSubjectReader::resolveTerms"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Homework\\RequestAiCheck",
+      "path": "Modules/Journal/src/Application/Homework/RequestAiCheck.php",
+      "method": "request",
+      "operation": "school.journal.request_ai_check.request",
+      "dependencies": [
+        "AiCore\\Contracts\\AgentRunRequest",
+        "AiCore\\Contracts\\AgentRunner",
+        "AiCore\\Contracts\\AgentTaskReader",
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\AuditPort",
+        "Platform\\Contracts\\SettingsPort",
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\AuditPort",
+        "Platform\\Contracts\\SettingsPort"
+      ],
+      "calls": [
+        "Journal\\Infrastructure\\Ai\\AiCheckPortAdapter::request",
+        "Journal\\Policies\\JournalPolicy::write"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Homework\\ReviewAndReturn",
+      "path": "Modules/Journal/src/Application/Homework/ReviewAndReturn.php",
+      "method": "return",
+      "operation": "school.journal.review_and_return.return",
+      "dependencies": [
+        "Files\\Contracts\\ArchiveAttachments",
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\EventBus",
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [
+        "Files\\Contracts\\ArchiveAttachments",
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "calls": [
+        "Journal\\Application\\Homework\\ResolveSubmissionTerm::resolve",
+        "Journal\\Application\\Marks\\CurrentMarkWriter::record",
+        "Journal\\Policies\\JournalPolicy::write"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Marks\\CurrentMarkWriter",
+      "path": "Modules/Journal/src/Application/Marks/CurrentMarkWriter.php",
+      "method": "record",
+      "operation": "school.journal.current_mark_writer.record",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Journal\\Application\\Marks\\CurrentMarkWriter::authorizedSubject",
+        "Journal\\Application\\Marks\\JournalEvents::publish",
+        "Journal\\Application\\Marks\\MarkRules::attributes",
+        "Journal\\Domain\\Queries\\EffectiveMarkQuery::data"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Marks\\CurrentMarkWriter",
+      "path": "Modules/Journal/src/Application/Marks/CurrentMarkWriter.php",
+      "method": "correct",
+      "operation": "school.journal.current_mark_writer.correct",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Journal\\Application\\Marks\\CurrentMarkWriter::authorizedSubject",
+        "Journal\\Application\\Marks\\JournalEvents::publish",
+        "Journal\\Application\\Marks\\MarkRules::correctionValue",
+        "Journal\\Application\\Marks\\MarkRules::validateReferences",
+        "Journal\\Domain\\Queries\\EffectiveMarkQuery::data",
+        "Journal\\Domain\\Queries\\EffectiveMarkQuery::roots"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Marks\\CurrentMarkWriter",
+      "path": "Modules/Journal/src/Application/Marks/CurrentMarkWriter.php",
+      "method": "recordAiConfirmed",
+      "operation": "school.journal.current_mark_writer.record_ai_confirmed",
+      "dependencies": [
+        "AiCore\\Contracts\\AgentTaskReader",
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [
+        "AiCore\\Contracts\\AgentTaskReader"
+      ],
+      "calls": [
+        "Journal\\Application\\Marks\\CurrentMarkWriter::authorizedSubject",
+        "Journal\\Application\\Marks\\JournalEvents::publish",
+        "Journal\\Application\\Marks\\MarkRules::attributes",
+        "Journal\\Domain\\Queries\\EffectiveMarkQuery::data"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Marks\\JournalEvents",
+      "path": "Modules/Journal/src/Application/Marks/JournalEvents.php",
+      "method": "publish",
+      "operation": "school.journal.journal_events.publish",
+      "dependencies": [
+        "Platform\\Contracts\\EventBus"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\EventBus"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Journal\\Application\\Marks\\BehaviorNoteWriter",
+      "path": "Modules/Journal/src/Application/Marks/BehaviorNoteWriter.php",
+      "method": "record",
+      "operation": "school.journal.behavior_note_writer.record",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\EventBus",
+        "Platform\\Contracts\\SettingsPort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\SettingsPort"
+      ],
+      "calls": [
+        "Contingent\\Infrastructure\\JournalStudentReader::enrolled",
+        "Journal\\Application\\Marks\\JournalEvents::publish",
+        "Journal\\Policies\\JournalPolicy::write",
+        "SchoolOrg\\Infrastructure\\JournalSubjectReader::groupContains"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Marks\\ParentVisibilityPolicy",
+      "path": "Modules/Journal/src/Application/Marks/ParentVisibilityPolicy.php",
+      "method": "marks",
+      "operation": "school.journal.parent_visibility_policy.marks",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\SettingsPort"
+      ],
+      "direct_dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\SettingsPort"
+      ],
+      "calls": [
+        "Journal\\Application\\Marks\\ParentVisibilityPolicy::delay",
+        "Journal\\Domain\\Queries\\EffectiveMarkQuery::chains",
+        "Journal\\Domain\\Queries\\EffectiveMarkQuery::effective",
+        "Journal\\Domain\\Queries\\EffectiveMarkQuery::roots"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Marks\\ParentVisibilityPolicy",
+      "path": "Modules/Journal/src/Application/Marks/ParentVisibilityPolicy.php",
+      "method": "behavior",
+      "operation": "school.journal.parent_visibility_policy.behavior",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\SettingsPort"
+      ],
+      "direct_dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "calls": [
+        "Journal\\Application\\Marks\\ParentVisibilityPolicy::delay"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Jobs\\MarkOverdueSubmissionsJob",
+      "path": "Modules/Journal/src/Application/Jobs/MarkOverdueSubmissionsJob.php",
+      "method": "handle",
+      "operation": "school.journal.mark_overdue_submissions_job.handle",
+      "dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Journal\\Application\\Attestation\\RecordDebtAttempt",
+      "path": "Modules/Journal/src/Application/Attestation/RecordDebtAttempt.php",
+      "method": "schedule",
+      "operation": "school.journal.record_debt_attempt.schedule",
+      "dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver",
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Journal\\Application\\Attestation\\RecordDebtAttempt::assertDeadline",
+        "Journal\\Policies\\JournalPolicy::write"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Attestation\\RecordDebtAttempt",
+      "path": "Modules/Journal/src/Application/Attestation/RecordDebtAttempt.php",
+      "method": "record",
+      "operation": "school.journal.record_debt_attempt.record",
+      "dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver",
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Journal\\Application\\Attestation\\RecordDebtAttempt::assertDeadline",
+        "Journal\\Policies\\JournalPolicy::write"
+      ]
+    },
+    {
+      "class": "Journal\\Application\\Attestation\\RecordDebtAttempt",
+      "path": "Modules/Journal/src/Application/Attestation/RecordDebtAttempt.php",
+      "method": "assertDeadline",
+      "operation": "school.journal.record_debt_attempt.assert_deadline",
+      "dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Infrastructure\\StudentEducationLifecycleReader::leaves"
+      ]
+    },
+    {
+      "class": "Journal\\Policies\\JournalPolicy",
+      "path": "Modules/Journal/src/Policies/JournalPolicy.php",
+      "method": "write",
+      "operation": "school.journal.journal_policy.write",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Infrastructure\\SchoolMembershipEloquentReader::inSchool",
+        "Journal\\Policies\\JournalPolicy::subject"
+      ]
+    },
+    {
+      "class": "Journal\\Policies\\JournalPolicy",
+      "path": "Modules/Journal/src/Policies/JournalPolicy.php",
+      "method": "writeSession",
+      "operation": "school.journal.journal_policy.write_session",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Journal\\Policies\\JournalPolicy::write"
+      ]
+    },
+    {
+      "class": "Journal\\Policies\\JournalPolicy",
+      "path": "Modules/Journal/src/Policies/JournalPolicy.php",
+      "method": "dispute",
+      "operation": "school.journal.journal_policy.dispute",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Journal\\Policies\\AuthorOrHomeroomDisputeResolver",
+      "path": "Modules/Journal/src/Policies/AuthorOrHomeroomDisputeResolver.php",
+      "method": "authorize",
+      "operation": "school.journal.author_or_homeroom_dispute_resolver.authorize",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Infrastructure\\SchoolMembershipEloquentReader::inSchool"
+      ]
+    },
+    {
+      "class": "Analytics\\Infrastructure\\Lifecycle\\ParentDigestRetentionPolicy",
+      "path": "Modules/Analytics/src/Infrastructure/Lifecycle/ParentDigestRetentionPolicy.php",
+      "method": "purge",
+      "operation": "school.analytics.parent_digest_retention_policy.purge",
+      "dependencies": [
+        "Platform\\Infrastructure\\Lifecycle\\TombstoneRetentionRunner"
+      ],
+      "direct_dependencies": [
+        "Platform\\Infrastructure\\Lifecycle\\TombstoneRetentionRunner"
+      ],
+      "calls": [
+        "Analytics\\Infrastructure\\Lifecycle\\ParentDigestRetentionPolicy::settingKey"
+      ]
+    },
+    {
+      "class": "Analytics\\Infrastructure\\Erasure\\ParentDigestErasureHandler",
+      "path": "Modules/Analytics/src/Infrastructure/Erasure/ParentDigestErasureHandler.php",
+      "method": "erase",
+      "operation": "school.analytics.parent_digest_erasure_handler.erase",
+      "dependencies": [
+        "Platform\\Contracts\\DataLifecycleRegistry"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\DataLifecycleRegistry"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Analytics\\Application\\Digest\\ParentDigestProjector",
+      "path": "Modules/Analytics/src/Application/Digest/ParentDigestProjector.php",
+      "method": "projectStudentEvent",
+      "operation": "school.analytics.parent_digest_projector.project_student_event",
+      "dependencies": [
+        "Identity\\Contracts\\CanonicalAccountResolver",
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\SettingsPort"
+      ],
+      "direct_dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "calls": [
+        "Analytics\\Application\\Digest\\ParentDigestProjector::upsertRow"
+      ]
+    },
+    {
+      "class": "Analytics\\Application\\Digest\\ParentDigestProjector",
+      "path": "Modules/Analytics/src/Application/Digest/ParentDigestProjector.php",
+      "method": "projectAiTask",
+      "operation": "school.analytics.parent_digest_projector.project_ai_task",
+      "dependencies": [
+        "AiCore\\Contracts\\ParentDigestArtifactReader",
+        "Identity\\Contracts\\CanonicalAccountResolver",
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\SettingsPort"
+      ],
+      "direct_dependencies": [
+        "AiCore\\Contracts\\ParentDigestArtifactReader",
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "calls": [
+        "Analytics\\Application\\Digest\\ParentDigestProjector::upsertRow"
+      ]
+    },
+    {
+      "class": "Analytics\\Application\\Digest\\DigestSubscriber",
+      "path": "Modules/Analytics/src/Application/Digest/DigestSubscriber.php",
+      "method": "handle",
+      "operation": "school.analytics.digest_subscriber.handle",
+      "dependencies": [
+        "AiCore\\Contracts\\ParentDigestArtifactReader",
+        "Identity\\Contracts\\CanonicalAccountResolver",
+        "Identity\\Contracts\\ParentRelationshipReader",
+        "Platform\\Contracts\\SettingsPort"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Analytics\\Application\\Digest\\DigestSubscriber::handleAiCompleted",
+        "Analytics\\Application\\Digest\\DigestSubscriber::handleDispute",
+        "Analytics\\Application\\Digest\\DigestSubscriber::handleMark"
+      ]
+    },
+    {
+      "class": "Analytics\\Application\\Sources\\BillingSource",
+      "path": "Modules/Analytics/src/Application/Sources/BillingSource.php",
+      "method": "burnRatePercent",
+      "operation": "school.analytics.billing_source.burn_rate_percent",
+      "dependencies": [
+        "Billing\\Contracts\\CreditAccountResolver",
+        "Billing\\Contracts\\CreditEntryType",
+        "Billing\\Contracts\\CreditGateSubject",
+        "Billing\\Contracts\\CreditLedgerQuery"
+      ],
+      "direct_dependencies": [
+        "Billing\\Contracts\\CreditAccountResolver",
+        "Billing\\Contracts\\CreditEntryType",
+        "Billing\\Contracts\\CreditGateSubject",
+        "Billing\\Contracts\\CreditLedgerQuery"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Analytics\\Application\\Sources\\ShowcaseSource",
+      "path": "Modules/Analytics/src/Application/Sources/ShowcaseSource.php",
+      "method": "pendingEnrollmentCount",
+      "operation": "school.analytics.showcase_source.pending_enrollment_count",
+      "dependencies": [
+        "Showcase\\Contracts\\EnrollmentFunnelReader"
+      ],
+      "direct_dependencies": [
+        "Showcase\\Contracts\\EnrollmentFunnelReader"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Analytics\\Application\\Sources\\ModerationSource",
+      "path": "Modules/Analytics/src/Application/Sources/ModerationSource.php",
+      "method": "openReportCount",
+      "operation": "school.analytics.moderation_source.open_report_count",
+      "dependencies": [
+        "Moderation\\Contracts\\SchoolModerationAnalyticsReader"
+      ],
+      "direct_dependencies": [
+        "Moderation\\Contracts\\SchoolModerationAnalyticsReader"
+      ],
+      "calls": []
+    },
+    {
+      "class": "Analytics\\Application\\Sources\\AiCoreSource",
+      "path": "Modules/Analytics/src/Application/Sources/AiCoreSource.php",
+      "method": "atRiskStudentCount",
+      "operation": "school.analytics.ai_core_source.at_risk_student_count",
+      "dependencies": [
+        "AiCore\\Contracts\\AtRiskStudentsReader"
+      ],
+      "direct_dependencies": [
+        "AiCore\\Contracts\\AtRiskStudentsReader"
+      ],
+      "calls": [
+        "Contingent\\Infrastructure\\SchoolStudentEloquentReader::activeStudentIds"
+      ]
+    },
+    {
+      "class": "Analytics\\Application\\Daily\\SchoolAnalyticsJob",
+      "path": "Modules/Analytics/src/Application/Daily/SchoolAnalyticsJob.php",
+      "method": "run",
+      "operation": "school.analytics.school_analytics_job.run",
+      "dependencies": [
+        "AiCore\\Contracts\\AtRiskStudentsReader",
+        "Billing\\Contracts\\CreditAccountResolver",
+        "Billing\\Contracts\\CreditEntryType",
+        "Billing\\Contracts\\CreditGateSubject",
+        "Billing\\Contracts\\CreditLedgerQuery",
+        "Moderation\\Contracts\\SchoolModerationAnalyticsReader",
+        "Platform\\Contracts\\SettingsPort",
+        "Showcase\\Contracts\\EnrollmentFunnelReader"
+      ],
+      "direct_dependencies": [
+        "Platform\\Contracts\\SettingsPort"
+      ],
+      "calls": [
+        "Analytics\\Application\\Daily\\SchoolAnalyticsJob::writeSchoolDate",
+        "SchoolOrg\\Infrastructure\\Erasure\\SchoolLifecycleDirectory::schoolIds"
+      ]
+    },
+    {
+      "class": "Analytics\\Presentation\\Console\\BackfillCommand",
+      "path": "Modules/Analytics/src/Presentation/Console/BackfillCommand.php",
+      "method": "handle",
+      "operation": "school.analytics.backfill_command.handle",
+      "dependencies": [
+        "AiCore\\Contracts\\AtRiskStudentsReader",
+        "Billing\\Contracts\\CreditAccountResolver",
+        "Billing\\Contracts\\CreditEntryType",
+        "Billing\\Contracts\\CreditGateSubject",
+        "Billing\\Contracts\\CreditLedgerQuery",
+        "Moderation\\Contracts\\SchoolModerationAnalyticsReader",
+        "Platform\\Contracts\\SettingsPort",
+        "Showcase\\Contracts\\EnrollmentFunnelReader"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Analytics\\Application\\Daily\\SchoolAnalyticsJob::run"
+      ]
+    },
+    {
+      "class": "Analytics\\Domain\\Policies\\ParentDigestPolicy",
+      "path": "Modules/Analytics/src/Domain/Policies/ParentDigestPolicy.php",
+      "method": "view",
+      "operation": "school.analytics.parent_digest_policy.view",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Infrastructure\\SchoolMembershipEloquentReader::inSchool"
+      ]
+    },
+    {
+      "class": "Analytics\\Domain\\Policies\\SchoolAnalyticsPolicy",
+      "path": "Modules/Analytics/src/Domain/Policies/SchoolAnalyticsPolicy.php",
+      "method": "view",
+      "operation": "school.analytics.school_analytics_policy.view",
+      "dependencies": [
+        "Identity\\Contracts\\ParentRelationshipReader"
+      ],
+      "direct_dependencies": [],
+      "calls": [
+        "Contingent\\Infrastructure\\SchoolMembershipEloquentReader::inSchool"
+      ]
+    }
+  ],
+  "local_bindings": {
+    "Identity\\Contracts\\SchoolMembershipReader": "Contingent\\Infrastructure\\SchoolMembershipEloquentReader",
+    "Identity\\Contracts\\SchoolPermissionReader": "SchoolOrg\\Infrastructure\\Authorization\\MembershipPermissionReader",
+    "Platform\\Contracts\\LifecycleSchoolDirectory": "SchoolOrg\\Infrastructure\\Erasure\\SchoolLifecycleDirectory",
+    "AiCore\\Contracts\\HomeworkIntegrityScan": "Journal\\Infrastructure\\Ai\\HomeworkIntegrityScanAdapter",
+    "AiCore\\Contracts\\DictatedBehaviorNotePort": "Journal\\Infrastructure\\Dictation\\DictatedBehaviorNoteWriter",
+    "Contingent\\Contracts\\StudentEducationLifecycle": "Contingent\\Infrastructure\\StudentEducationLifecycleReader",
+    "SchoolOrg\\Contracts\\ScheduleRecalculator": "Timetable\\Application\\Materialization\\RecalculateSchedule",
+    "Journal\\Contracts\\ParentVisibility": "Journal\\Application\\Marks\\ParentVisibilityPolicy",
+    "Journal\\Contracts\\SchoolAttestationCountsReader": "Journal\\Infrastructure\\Government\\SchoolAttestationCountsReader",
+    "Journal\\Contracts\\AssignmentWriter": "Journal\\Application\\Homework\\IssueAssignment",
+    "Journal\\Contracts\\AiCheckPort": "Journal\\Infrastructure\\Ai\\AiCheckPortAdapter",
+    "Journal\\Contracts\\SubmissionWriter": "Journal\\Application\\Homework\\Submit",
+    "Journal\\Application\\Homework\\RequestAiCheck": "Journal\\Application\\Homework\\RequestAiCheck",
+    "Journal\\Application\\Homework\\ConfirmAiCheck": "Journal\\Application\\Homework\\ConfirmAiCheck",
+    "Journal\\Application\\Homework\\RejectAiCheck": "Journal\\Application\\Homework\\RejectAiCheck",
+    "Journal\\Application\\Homework\\ResolveSubmissionTerm": "Journal\\Application\\Homework\\ResolveSubmissionTerm",
+    "Journal\\Application\\Homework\\HomeworkAiCheckObserver": "Journal\\Application\\Homework\\HomeworkAiCheckObserver",
+    "Journal\\Application\\Homework\\CancelAiCheckForSubmission": "Journal\\Application\\Homework\\CancelAiCheckForSubmission",
+    "Journal\\Contracts\\AttendanceWriter": "Journal\\Application\\Attendance\\MarkAttendance",
+    "Journal\\Contracts\\ClassSessionWriter": "Journal\\Application\\Lesson\\ConductLesson",
+    "Journal\\Contracts\\MarkWriter": "Journal\\Application\\Marks\\CurrentMarkWriter",
+    "Journal\\Contracts\\BehaviorWriter": "Journal\\Application\\Marks\\BehaviorNoteWriter",
+    "Journal\\Contracts\\DisputeWriter": "Journal\\Application\\Disputes\\MarkDisputeWriter",
+    "Journal\\Contracts\\DisputeResolver": "Journal\\Policies\\AuthorOrHomeroomDisputeResolver",
+    "Journal\\Contracts\\SchoolJournalAnalyticsReader": "Journal\\Infrastructure\\SchoolJournalAnalyticsEloquentReader",
+    "Journal\\Contracts\\ParentDigestReader": "Journal\\Infrastructure\\ParentDigestEloquentReader",
+    "Journal\\Contracts\\NotificationAudienceReader": "Journal\\Infrastructure\\NotificationAudienceReader",
+    "Journal\\Contracts\\TermMarkFinalizer": "Journal\\Application\\Finalization\\FinalizeTerm",
+    "Contingent\\Contracts\\GiaAdmission": "Journal\\Infrastructure\\Contingent\\JournalGiaAdmission",
+    "Contingent\\Contracts\\StudentAcademicRecordReader": "Journal\\Infrastructure\\Contingent\\JournalStudentAcademicRecordReader",
+    "Journal\\\\Timetable\\Contracts\\ClassSessionWriter": "Journal\\Infrastructure\\Timetable\\ClassSessionWriter",
+    "Journal\\Contracts\\StudentLessonReader": "Journal\\Infrastructure\\StudentLessonReader",
+    "Timetable\\Contracts\\ScheduleSlots": "Timetable\\Application\\Materialization\\ScheduleSlotReader",
+    "Timetable\\Contracts\\TimetableWriter": "Timetable\\Application\\TimetableWriter",
+    "Timetable\\Contracts\\LessonWindowReader": "Timetable\\Infrastructure\\LessonWindowReader",
+    "Contingent\\Contracts\\ApprovedStaffVerificationReader": "Contingent\\Infrastructure\\Vetting\\ApprovedStaffVerificationReaderImpl",
+    "Contingent\\Contracts\\PlatformBanStaffMembership": "Contingent\\Infrastructure\\Moderation\\PlatformBanStaffMembershipWriter",
+    "Contingent\\Contracts\\JournalStudentReader": "Contingent\\Infrastructure\\JournalStudentReader",
+    "SchoolOrg\\Contracts\\ActiveStudentRoster": "Contingent\\Infrastructure\\ActiveStudentRosterEloquentReader",
+    "Contingent\\Contracts\\EnrollmentService": "Contingent\\Application\\Enrollment\\EnrollmentWriter",
+    "Contingent\\Contracts\\LeaveProcess": "Contingent\\Application\\Leave\\LeaveProcessHandler",
+    "Contingent\\Contracts\\PromotionProcess": "Contingent\\Application\\Promotion\\PromotionProcessHandler",
+    "Contingent\\Contracts\\EducationFormProcess": "Contingent\\Application\\EducationForm\\EducationFormProcessHandler",
+    "Contingent\\Contracts\\ClassGroupMembershipProcess": "Contingent\\Application\\ClassTransfer\\ClassGroupMembershipProcessHandler",
+    "Contingent\\Contracts\\ClassTransferProcess": "Contingent\\Application\\ClassTransfer\\ClassTransferProcessHandler",
+    "Contingent\\Contracts\\ExpulsionProcess": "Contingent\\Application\\Expulsion\\ExpulsionProcessHandler",
+    "Contingent\\Contracts\\TransferProcess": "Contingent\\Application\\Transfer\\TransferProcessHandler",
+    "Contingent\\Contracts\\RelocationRouter": "Contingent\\Application\\Relocation\\ClassifyRelocation",
+    "Contingent\\Contracts\\StudentFileExport": "Contingent\\Application\\Documents\\ExportStudentFile",
+    "Contingent\\Contracts\\VettingProcess": "Contingent\\Application\\Vetting\\VettingProcessHandler",
+    "Identity\\Contracts\\CrisisStakeholderReader": "Contingent\\Infrastructure\\CrisisStakeholderEloquentReader",
+    "Contingent\\Contracts\\SchoolStudentReader": "Contingent\\Infrastructure\\SchoolStudentEloquentReader",
+    "SchoolOrg\\Contracts\\JournalSubjectReader": "SchoolOrg\\Infrastructure\\JournalSubjectReader",
+    "SchoolOrg\\Contracts\\ScheduleSource": "SchoolOrg\\Infrastructure\\ScheduleSourceReader",
+    "SchoolOrg\\Contracts\\ClassSubjectStudentReader": "SchoolOrg\\Infrastructure\\ClassSubjectStudentEloquentReader",
+    "SchoolOrg\\Contracts\\ClassGroupMembershipWriter": "SchoolOrg\\Infrastructure\\ClassGroupMembershipEloquentWriter",
+    "SchoolOrg\\Contracts\\HomeroomClassReader": "SchoolOrg\\Infrastructure\\HomeroomClassEloquentReader",
+    "SchoolOrg\\Contracts\\ClassTeachingReader": "SchoolOrg\\Infrastructure\\ClassTeachingEloquentReader",
+    "SchoolOrg\\Contracts\\SchoolReader": "SchoolOrg\\Infrastructure\\SchoolEloquentReader",
+    "SchoolOrg\\Contracts\\SchoolOnboarder": "SchoolOrg\\Application\\Onboarding\\EnsureSchool",
+    "SchoolOrg\\Contracts\\SchoolMinistryDenormWriter": "SchoolOrg\\Infrastructure\\SchoolMinistryDenormEloquentWriter",
+    "SchoolOrg\\Contracts\\SchoolClassReader": "SchoolOrg\\Infrastructure\\SchoolClassEloquentReader",
+    "Analytics\\Application\\Digest\\ParentDigestProjector": "Analytics\\Application\\Digest\\ParentDigestProjector",
+    "Analytics\\Application\\Digest\\DigestSubscriber": "Analytics\\Application\\Digest\\DigestSubscriber",
+    "Analytics\\Application\\Daily\\SchoolAnalyticsJob": "Analytics\\Application\\Daily\\SchoolAnalyticsJob",
+    "Analytics\\Application\\Sources\\JournalSource": "Analytics\\Application\\Sources\\JournalSource",
+    "Analytics\\Application\\Sources\\ModerationSource": "Analytics\\Application\\Sources\\ModerationSource",
+    "Analytics\\Application\\Sources\\BillingSource": "Analytics\\Application\\Sources\\BillingSource",
+    "Analytics\\Application\\Sources\\ShowcaseSource": "Analytics\\Application\\Sources\\ShowcaseSource",
+    "Analytics\\Application\\Sources\\AiCoreSource": "Analytics\\Application\\Sources\\AiCoreSource",
+    "Analytics\\Domain\\Policies\\ParentDigestPolicy": "Analytics\\Domain\\Policies\\ParentDigestPolicy",
+    "Analytics\\Domain\\Policies\\SchoolAnalyticsPolicy": "Analytics\\Domain\\Policies\\SchoolAnalyticsPolicy"
+  }
+}
