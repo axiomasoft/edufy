@@ -3,7 +3,7 @@
   "updated_at": "2026-10-08",
   "status": "active",
   "phase": "A",
-  "step": "A2_composition_implementation",
+  "step": "A2_0_to_A2_4_parallel_implementation",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -16,5 +16,8 @@
   },
   "evidence": ["execution/A-detail-review.md", "research/execution-A-research.md", "execution/A1-review.md", "execution/A1-completion.md", "execution/A1-catalog-report.md", "execution/A1-data-report.md", "execution/A1-links-report.md", "execution/A1-baseline-report.md", "artifacts/A1/program/integration-checks.json"],
   "open_findings": ["V1", "V2", "V3", "V4", "V5", "V6", "V7"],
-  "next_step": "Implement A2 selector/pre-require cache identity, explicit kernel and closed owner/package/process registration, final artifact code closure; independently review and verify all 56 cold/cached process pairs. A3 follows accepted A2 manifest."
+  "a2_detail": "execution/A2-batches-draft.md",
+  "a2_detail_review": "execution/A2-detail-review.md",
+  "a2_execution": "execution/A2-execution.md",
+  "next_step": "Implement agreed A2.0 compiler and exact kernel API; bootstrap/cache and closed artifact lanes run in parallel. Then assign owner batches, independently review implementation and verify all 56 cold/cached process pairs. A3 follows accepted A2 manifest."
 }

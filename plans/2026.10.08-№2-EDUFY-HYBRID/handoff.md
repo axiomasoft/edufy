@@ -13,7 +13,12 @@ Remote hash проверен `git ls-remote`. Рабочая ветка
 [Детализация A](execution/A-detail.md) принята после независимого первичного
 и повторного [ревью](execution/A-detail-review.md). **A1 завершён после
 implementation review и исправлений**: [completion](execution/A1-completion.md),
-[review](execution/A1-review.md). Следующий исполняемый срез — A2.
+[review](execution/A1-review.md). Текущий исполняемый срез — A2:
+[детализация/Freeze 1](execution/A2-batches-draft.md) и artifact design
+приняты после независимого [review R1–R4](execution/A2-detail-review.md).
+[Карта исполнения](execution/A2-execution.md): bootstrap/cache и artifacts
+реализуются параллельно; root владеет compiler/common manifests и kernel.
+Owner batches и actual 112 boot matrix ещё не выполнены.
 Завершённые A1 lanes (их reports сохраняют детали):
 
 - `a1_catalog`: modules/profiles/packages канон, generator/validator,
@@ -42,9 +47,9 @@ BF01 transfer audit→C1;BF02 extra Deptrac registration layer→A2/A5.
 commands/output: `artifacts/A1/program/integration-checks.json`.
 Baseline containers/networks удалены; dev data/containers не запускались.
 
-Точный следующий шаг: A2 по принятой детализации — уточнить compact batches
-после A1 ledger; selector/cache identity до cached PHP, explicit kernel,
-owner/process registrations и package closure, final code artifacts;
+Точный следующий шаг: A2 по принятому Freeze 1 — compiler и exact kernel API;
+selector/cache identity до cached PHP, owner/process registrations и package
+closure реализуются параллельно. Затем owner batches и final code artifacts;
 разделить ownership paths, независимо проверить реализацию и 56cold/cached
 pairs. A3 использует принятый A2 manifest; broad grants не допускаются.
 Для каждой последующей фазы автоматически повторять detail review →
