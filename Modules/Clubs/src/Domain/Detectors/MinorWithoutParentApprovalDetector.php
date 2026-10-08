@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Clubs\Domain\Detectors;
 
+use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Platform\Contracts\SettingsPort;
@@ -13,13 +14,14 @@ use Platform\Domain\Models\ModelSnapshot;
 final readonly class MinorWithoutParentApprovalDetector
 {
     public function __construct(
-        private SettingsPort $settings,
-        private TenantContext $tenant,
+        private SettingsPort|\Closure|null $settings = null,
+        private TenantContext|\Closure|null $tenant = null,
     ) {}
 
     /** @return list<string> */
     public function memberIds(): array
     {
+        AcademyAdmission::require('academy.detectors.parent_age');
         $cutoff = now()->subYears(18)->toDateString();
         $ids = array_values(array_unique([
             ...$this->unapprovedMinorIds(birthDate: null),
@@ -71,13 +73,13 @@ final readonly class MinorWithoutParentApprovalDetector
 
     private function parentApprovalEnabled(?string $schoolId): bool
     {
-        $resolve = fn (): mixed => $this->settings->resolve(
+        $resolve = fn (): mixed => AcademyAdmission::resolve($this->settings, SettingsPort::class)->resolve(
             key: 'clubs.enrollment_parent_approval',
             scopeIds: $schoolId === null ? [] : ['school' => $schoolId],
         );
 
         return $schoolId === null
-            ? $this->tenant->runPlatform(operation: $resolve) === true
-            : $this->tenant->runForSchool(schoolId: $schoolId, operation: $resolve) === true;
+            ? AcademyAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(operation: $resolve) === true
+            : AcademyAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(schoolId: $schoolId, operation: $resolve) === true;
     }
 }

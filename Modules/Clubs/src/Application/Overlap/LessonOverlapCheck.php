@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Clubs\Application\Overlap;
 
+use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Clubs\Contracts\ClubOverlapResult;
 use DateTimeImmutable;
 use Journal\Contracts\StudentLessonReader;
@@ -14,12 +15,13 @@ use Platform\Contracts\SettingsPort;
 
 final readonly class LessonOverlapCheck
 {
-    public function __construct(private SettingsPort $settings, private StudentLessonReader $lessons, private AuditPort $audit) {}
+    public function __construct(private SettingsPort|\Closure|null $settings = null, private StudentLessonReader|\Closure|null $lessons = null, private AuditPort|\Closure|null $audit = null) {}
 
     /** @param list<string> $studentIds */
     public function check(?string $schoolId, array $studentIds, DateTimeImmutable $startsAt, DateTimeImmutable $endsAt): ClubOverlapResult
     {
-        $configuredMode = $schoolId === null ? null : $this->settings->resolve(
+        AcademyAdmission::require('academy.sessions.lesson_overlap');
+        $configuredMode = $schoolId === null ? null : AcademyAdmission::resolve($this->settings, SettingsPort::class)->resolve(
             key: 'clubs.lesson_overlap_check_mode', scopeIds: ['school' => $schoolId],
         );
         $mode = is_string($configuredMode) ? OverlapMode::tryFrom($configuredMode) ?? OverlapMode::Warn : OverlapMode::Warn;
@@ -30,7 +32,7 @@ final readonly class LessonOverlapCheck
             return $this->record(null, $startsAt, $endsAt, new ClubOverlapResult(mode: $mode->value, outcome: 'not_applicable', reason: 'external_club'));
         }
 
-        $results = $this->lessons->forInterval(schoolId: $schoolId, studentIds: $studentIds, startsAt: $startsAt, endsAt: $endsAt);
+        $results = AcademyAdmission::resolve($this->lessons, StudentLessonReader::class)->forInterval(schoolId: $schoolId, studentIds: $studentIds, startsAt: $startsAt, endsAt: $endsAt);
         $conflicts = [];
         foreach (array_values(array_unique($studentIds)) as $studentId) {
             $result = $results[$studentId] ?? null;
@@ -52,7 +54,7 @@ final readonly class LessonOverlapCheck
 
     private function record(?string $schoolId, DateTimeImmutable $startsAt, DateTimeImmutable $endsAt, ClubOverlapResult $result): ClubOverlapResult
     {
-        $this->audit->write(new AuditRecord(
+        AcademyAdmission::resolve($this->audit, AuditPort::class)->write(new AuditRecord(
             action: 'club.lesson_overlap.checked',
             schoolId: $schoolId,
             objectType: 'club',

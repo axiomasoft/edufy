@@ -4,37 +4,38 @@ This is ready to dispatch in bounded batches now. Open the coordinator, first-ba
 
 ## Current state
 
-Read current `status.json` and its checkpoint first. A1 is accepted; A2 and the
-whole program remain incomplete. The [fourth checked batch](../A2-cheap-fourth-batch-checkpoint.md)
-adds independently reviewed bounded Government and registry provenance. Preserve the checked common foundation,
-Identity/Files, school declarations/providers, literal callbacks and bounded
-Learning/Public/Admin work. Kernel49 and sixteen exact legacy-FQN contract
-exports preserve original bytes; all wire readiness remains pending.
+Read current status.json and its [Academy checkpoint](../A2-cheap-sixth-batch-checkpoint.md)
+first. A1 accepted; A2 and A3–D4 remain incomplete. Kernel49/contracts23,
+wire readiness pending. Previously accepted Identity/Files/School/Government,
+Registry provenance, declarations/literal callbacks and bounded small profiles
+must be preserved. Do not restart them.
 
-Current [fifth checkpoint](../A2-cheap-fifth-batch-checkpoint.md) adds seven
-independently checked exact exports:contracts23/Kernel49; old fourth counts are
-historical. Academy corrected detail33paths is ready for scoped implementation;
-NotificationsND-D1 needs fresh correction/recheck. Sourcev3 launch/context detail
-awaits separate review,0coveredproductpositives/no productiongrant.
+Academy 33 exact source paths and the 22-record fragment passed independent
+implementation review: four roles 641/641/652/649, 63 callback +3 factories,
+325 source +360 independently authored adversarial checks. Root checked 104
+hashes and 20 cleanup receipts. Current structural draft 592 records /216 A1
+mapped /1870 pending; all15 source states,15 final trees and112 boots pending.
+Held Academy event/schema and framework migrate integrations remain explicit.
 
-Current draft:572 records/197 A1 mapped/1889 pending. All fifteen source statuses
-remain pending; fifteen final trees and112 actual cold/cached boots are unaccepted.
-Government has author target checks306/306/309/310 across four roles and all47
-stored FSM callbacks (25 local/22 pending). Separate fresh Government adversarial checks394/394/397/398 also pass.
-These are bounded admission checks, not C2 business or whole-source acceptance. Registry implementation covers four
-existing production paths; use [its continuation](00c-registry-provenance.md),
-not its superseded detail task. Independent implementation reviews and their
-actual scope are the acceptance authority.
+Next tasks, with distinct leases and authors/reviewers:
 
-Next cheap dispatches: [remaining dynamic mechanisms](prompts/00b-audited-dynamic-mechanisms.md),
-[remaining school operations](prompts/a2-source-school-continuation.md),
-[Government continuation](prompts/a2-source-government.md), and disjoint remaining
-owner lanes below. Source load proposal has the retained SL-D1 wrapper
-counterexample and revised fresh CLI startup/private index-prefix scope; no
-source-load production grant exists until independent detail acceptance. Fresh
-v2 review found SL-D2 process leakage; dispatch [the concrete correction detail](prompts/00d-process-bound-load-availability.md)
-before any new availability implementation.
-Do not restart completed declaration/literal-callback/registry implementation.
+1. Finish the live [native launch independent review/integration](prompts/00e-native-launch-integration.md).
+   Source v3 detail already passed; do not repeat old 00d work. New controller,
+   catalog/audit and real quarantined artisan are implemented. Candidate schema0
+   refusal is expected; launch authority and contextual source availability
+   still require review. The proposed shared artifacts.py patch is unapplied.
+2. Finish the live [Notifications ND-D1 detail correction](prompts/a2-notifications-detail-correction.md),
+   then allocate a fresh independent detail reviewer and exact owner source lease.
+   Seven pure common exports are accepted; owner45 PHP until implementation.
+3. Dispatch disjoint remaining owner operations and source continuation lanes.
+   Contextual verifier work follows native launch acceptance. Actual source
+   acceptance precedes15 final trees/56 compositions/112 cold+cached boots.
+4. Continue A3–D4 using the phase graph and prompts below.
+
+Current source commits/pins and remote verification are in status/checkpoint.
+Original SL-D1/SL-D2 findings and all genuine failed receipts stay preserved.
+Do not turn raw AST, flags, tooling snapshots or a diagnostic launch into a
+whole-source/boot/product completion claim. Do not duplicate a live task.
 
 The A2 source gate requires every shipped PHP file/hash including zero-reference files, every syntax site with stable ID/byte span/token role/resolved symbol/enclosing symbol, exact staged-source equality, closed declaration/boot/active-resolution dependencies, and real inert operation invocation proof. Proof binds seam/operation/admission record IDs, real entrypoint cases, runner/toolchain hash, noncyclic source/classmap/package/process fingerprint, expected outcomes, and zero foreign autoload/effects. `status=accepted`, a non-empty edge list, or a proof hash does not prove completeness/correctness. Keep all profiles pending until collector and semantic verifier pass. A2 further requires 15 owner trees, 56 process compositions, actual traces, ≥112 cold/cached process receipts, negatives, and independent review.
 

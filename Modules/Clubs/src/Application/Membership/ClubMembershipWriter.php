@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Clubs\Application\Membership;
 
+use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Clubs\Contracts\ClubMembershipService;
 use Clubs\Domain\Events\ClubMembershipChanged;
 use Clubs\Domain\Models\Club;
@@ -21,16 +22,18 @@ use Platform\Domain\Models\ModelSnapshot;
 
 final readonly class ClubMembershipWriter implements ClubMembershipService
 {
-    public function __construct(private StateMachinePort $machines, private ParentRelationshipReader $parents, private EventBus $events, private EventRegistry $registry, private TenantContext $tenant, private AuditPort $audit) {}
+    public function __construct(private StateMachinePort|\Closure|null $machines = null, private ParentRelationshipReader|\Closure|null $parents = null, private EventBus|\Closure|null $events = null, private EventRegistry|\Closure|null $registry = null, private TenantContext|\Closure|null $tenant = null, private AuditPort|\Closure|null $audit = null) {}
 
     public function request(string $clubId, string $studentId, string $createdBy): string
     {
-        return $this->machines->create(edge: 'club.request', subjectType: 'club', payload: ['club_id' => $clubId, 'student_id' => $studentId, 'created_by' => $createdBy], actorId: $createdBy);
+        AcademyAdmission::require('academy.membership.execute');
+        return AcademyAdmission::resolve($this->machines, StateMachinePort::class)->create(edge: 'club.request', subjectType: 'club', payload: ['club_id' => $clubId, 'student_id' => $studentId, 'created_by' => $createdBy], actorId: $createdBy);
     }
 
     /** @param array<string, mixed> $payload */
     public function requestAction(array $payload, ?string $actorId): string
     {
+        AcademyAdmission::require('academy.membership.execute');
         $clubId = $this->stringField(data: $payload, key: 'club_id');
         $studentId = $this->stringField(data: $payload, key: 'student_id');
         $club = Club::query()->findOrFail($clubId);
@@ -60,31 +63,37 @@ final readonly class ClubMembershipWriter implements ClubMembershipService
 
     public function activate(string $membershipId, string $actorId): void
     {
+        AcademyAdmission::require('academy.membership.execute');
         $this->fire(edge: 'club.activate', membershipId: $membershipId, actorId: $actorId);
     }
 
     public function reject(string $membershipId, string $actorId, ?string $reason = null): void
     {
+        AcademyAdmission::require('academy.membership.execute');
         $this->fire(edge: 'club.reject', membershipId: $membershipId, actorId: $actorId, payload: ['reason' => $reason]);
     }
 
     public function withdraw(string $membershipId, string $actorId): void
     {
+        AcademyAdmission::require('academy.membership.execute');
         $this->fire(edge: 'club.withdraw', membershipId: $membershipId, actorId: $actorId);
     }
 
     public function leave(string $membershipId, string $actorId): void
     {
+        AcademyAdmission::require('academy.membership.execute');
         $this->fire(edge: 'club.leave', membershipId: $membershipId, actorId: $actorId);
     }
 
     public function remove(string $membershipId, string $actorId, ?string $reason = null): void
     {
+        AcademyAdmission::require('academy.membership.execute');
         $this->fire(edge: 'club.remove', membershipId: $membershipId, actorId: $actorId, payload: ['reason' => $reason]);
     }
 
     public function closeByProcess(string $studentId, string $schoolId, string $eventName): int
     {
+        AcademyAdmission::require('academy.membership.execute');
         $ids = ModelSnapshot::stringList(ClubMember::query()->where('student_id', $studentId)->where('school_id', $schoolId)->whereIn('status', ['pending', 'active'])->lockForUpdate()->pluck('id')->all());
         foreach ($ids as $id) {
             $this->fire(edge: 'club.close_by_process', membershipId: $id, actorId: null, payload: ['reason' => "закрыто процессом {$eventName}"]);
@@ -95,13 +104,15 @@ final readonly class ClubMembershipWriter implements ClubMembershipService
 
     public function recordParentApproval(string $membershipId, string $parentId): void
     {
+        AcademyAdmission::require('academy.membership.execute');
+        AcademyAdmission::require('academy.membership.parent_relationship');
         DB::transaction(function () use ($membershipId, $parentId): void {
             $member = ClubMember::query()->lockForUpdate()->findOrFail($membershipId);
-            if ($member->status->value !== 'pending' || ! in_array($member->student_id, $this->parents->childrenAmong($parentId, [$member->student_id]), true)) {
+            if ($member->status->value !== 'pending' || ! in_array($member->student_id, AcademyAdmission::resolve($this->parents, ParentRelationshipReader::class)->childrenAmong($parentId, [$member->student_id]), true)) {
                 throw new LogicException('Pending membership and parent relationship are required.');
             }
             $member->forceFill(['parent_approved_by' => $parentId, 'parent_approved_at' => now()])->save();
-            $this->audit->write(new AuditRecord(action: 'club.parent_approved', actorId: $parentId, schoolId: $member->school_id, objectType: 'club', objectId: $member->id));
+            AcademyAdmission::resolve($this->audit, AuditPort::class)->write(new AuditRecord(action: 'club.parent_approved', actorId: $parentId, schoolId: $member->school_id, objectType: 'club', objectId: $member->id));
         });
     }
 
@@ -111,6 +122,7 @@ final readonly class ClubMembershipWriter implements ClubMembershipService
      */
     public function transitionAction(string $kind, array $subject, array $payload): void
     {
+        AcademyAdmission::require('academy.membership.execute');
         $updates = match ($kind) {
             'activate' => ['joined_at' => now()],
             'reject', 'remove', 'close' => ['left_at' => now(), 'reason' => $payload['reason'] ?? null],
@@ -131,13 +143,13 @@ final readonly class ClubMembershipWriter implements ClubMembershipService
     /** @param array<string, mixed> $payload */
     private function fire(string $edge, string $membershipId, ?string $actorId, array $payload = []): void
     {
-        $this->machines->fire(edge: $edge, subjectType: 'club', subjectId: $membershipId, actorId: $actorId, payload: $payload);
+        AcademyAdmission::resolve($this->machines, StateMachinePort::class)->fire(edge: $edge, subjectType: 'club', subjectId: $membershipId, actorId: $actorId, payload: $payload);
     }
 
     private function emit(string $membershipId, string $clubId, string $studentId, string $status, ?string $actorId): void
     {
-        $this->events->publish(new ClubMembershipChanged(
-            tenant: $this->tenant, registry: $this->registry,
+        AcademyAdmission::resolve($this->events, EventBus::class)->publish(new ClubMembershipChanged(
+            tenant: AcademyAdmission::resolve($this->tenant, TenantContext::class), registry: AcademyAdmission::resolve($this->registry, EventRegistry::class),
             payload: ['membership_id' => $membershipId, 'club_id' => $clubId, 'student_id' => $studentId, 'status' => $status],
             actor: $actorId === null ? ['type' => 'system', 'id' => null] : ['type' => 'user', 'id' => $actorId],
         ));

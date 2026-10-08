@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Clubs\Domain\Enums\ClubKind;
 use Clubs\Domain\Models\Club;
+use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -14,6 +15,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        AcademyAdmission::require('academy.migrations.cross_owner_fk');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('school_id')->nullable()->index()->constrained(table: (new School)->getTable())->nullOnDelete();
@@ -31,6 +33,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        AcademyAdmission::require('academy.migrations.cross_owner_fk');
         Schema::dropIfExists($this->table());
     }
 

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -11,6 +12,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        AcademyAdmission::require('academy.migrations.cross_owner_fk');
         Schema::create('org_club_staff_verifications', function (Blueprint $table): void {
             $table->uuid('id');
             // The self-reference must be emitted after its referenced primary key.
@@ -39,6 +41,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        AcademyAdmission::require('academy.migrations.cross_owner_fk');
         Schema::dropIfExists('org_club_staff_verifications');
     }
 };

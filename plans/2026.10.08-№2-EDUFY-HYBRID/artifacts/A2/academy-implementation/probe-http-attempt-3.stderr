@@ -1,0 +1,9 @@
+[08-Oct-2026 23:05:23 UTC] PHP Fatal error:  Uncaught LogicException: owner-ddl-trap in /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-implementation/probe.php:114
+Stack trace:
+#0 /app/storage/hybrid/academy-implementation/probe-tree/vendor/laravel/framework/src/Illuminate/Support/Facades/Facade.php(364): class@anonymous->__call()
+#1 /app/storage/hybrid/academy-implementation/probe-tree/Modules/Clubs/database/migrations/2026_09_15_030000_add_temporal_key_to_org_club_schedules.php(13): Illuminate\Support\Facades\Facade::__callStatic()
+#2 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-implementation/probe.php(115): Illuminate\Database\Migrations\Migration@anonymous->up()
+#3 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-implementation/probe.php(28): {closure:/app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-implementation/probe.php:115}()
+#4 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-implementation/probe.php(115): {closure:/app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-implementation/probe.php:27}()
+#5 {main}
+  thrown in /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-implementation/probe.php on line 114

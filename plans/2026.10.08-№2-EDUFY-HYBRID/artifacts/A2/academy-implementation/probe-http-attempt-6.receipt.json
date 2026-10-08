@@ -1,0 +1,16 @@
+{
+  "command": [
+    "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/academy-implementation/probe.php",
+    "http"
+  ],
+  "exit": 0,
+  "runner_sha256": "5888bb34677bee1e24b4e4504237ed5a7bc8a246a7f54658716585acfcb7f245",
+  "helper_sha256": "d109365cbe449ff4fe25152e728af1398211a5c725a2d3e0fd28d64bea4b84f1",
+  "readonly_checkout": true,
+  "network": "none",
+  "ports": [],
+  "database": false,
+  "writable": "storage/hybrid/academy-implementation",
+  "stdout_sha256": "a1a7343dd53bb1921486cbbb724598d6a8fd54b650d69be4e2e2236a2a3f70d6",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

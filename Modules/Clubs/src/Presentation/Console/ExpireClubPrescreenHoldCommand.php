@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Clubs\Presentation\Console;
 
+use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Clubs\Contracts\ClubVettingProcess;
 use Clubs\Domain\Models\ClubStaffVerification;
 use Illuminate\Console\Command;
@@ -19,8 +20,13 @@ final class ExpireClubPrescreenHoldCommand extends Command
 
     protected $description = 'Переводит просроченный пре-скрин секции в ручную проверку без выдачи допуска.';
 
-    public function handle(TenantContext $tenant, SettingsPort $settings, LifecycleSchoolDirectory $schools, ClubVettingProcess $process): int
+    public function handle(TenantContext|\Closure|null $tenant = null, SettingsPort|\Closure|null $settings = null, LifecycleSchoolDirectory|\Closure|null $schools = null, ClubVettingProcess|\Closure|null $process = null): int
     {
+        AcademyAdmission::require('academy.vetting.expire_holds');
+        $tenant = AcademyAdmission::resolve($tenant, TenantContext::class);
+        $settings = AcademyAdmission::resolve($settings, SettingsPort::class);
+        $schools = AcademyAdmission::resolve($schools, LifecycleSchoolDirectory::class);
+        $process = AcademyAdmission::resolve($process, ClubVettingProcess::class);
         $schoolId = $this->argument('schoolId');
         if ($schoolId !== null && $this->option('platform')) {
             return self::INVALID;

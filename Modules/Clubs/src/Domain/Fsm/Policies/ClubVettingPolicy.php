@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Clubs\Domain\Fsm\Policies;
 
+use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubStaff;
 use Identity\Contracts\PlatformModerationReader;
@@ -13,7 +14,7 @@ use Platform\Contracts\TenantContext;
 
 final readonly class ClubVettingPolicy
 {
-    public function __construct(private TenantContext $tenant, private Container $container) {}
+    public function __construct(private TenantContext|\Closure|null $tenant = null, private Container|\Closure|null $container = null) {}
 
     /**
      * @param  array<array-key, mixed>  $payload
@@ -46,16 +47,17 @@ final readonly class ClubVettingPolicy
      */
     public function reviewer(?string $actorId, array $subject): bool
     {
+        AcademyAdmission::require('academy.vetting.review_authority');
         $staff = ClubStaff::query()->whereKey($subject['club_staff_id'] ?? null)->first();
         if ($staff === null || $actorId === null || $staff->user_id === $actorId || $subject['school_id'] !== $staff->school_id) {
             return false;
         }
         if ($staff->school_id === null) {
-            return $this->container->make(PlatformModerationReader::class)->canReviewClubVetting(userId: $actorId);
+            return AcademyAdmission::resolve($this->container, Container::class)->make(PlatformModerationReader::class)->canReviewClubVetting(userId: $actorId);
         }
 
-        return $this->tenant->schoolId() === $staff->school_id
-            && $this->container->make(SchoolPermissionReader::class)->roleFor(actorId: $actorId, permission: 'app.contingent.vetting.review') !== null;
+        return AcademyAdmission::resolve($this->tenant, TenantContext::class)->schoolId() === $staff->school_id
+            && AcademyAdmission::resolve($this->container, Container::class)->make(SchoolPermissionReader::class)->roleFor(actorId: $actorId, permission: 'app.contingent.vetting.review') !== null;
     }
 
     /**
@@ -63,11 +65,12 @@ final readonly class ClubVettingPolicy
      */
     public function moderator(?string $actorId, array $subject): bool
     {
+        AcademyAdmission::require('academy.vetting.review_authority');
         $staff = ClubStaff::query()->whereKey($subject['club_staff_id'] ?? null)->first();
 
         return $staff !== null && $actorId !== null && $actorId !== 'system' && $staff->user_id !== $actorId
-            && $subject['school_id'] === $staff->school_id && $this->tenant->schoolId() === $staff->school_id
-            && $this->container->make(PlatformModerationReader::class)->canReviewClubVetting(userId: $actorId);
+            && $subject['school_id'] === $staff->school_id && AcademyAdmission::resolve($this->tenant, TenantContext::class)->schoolId() === $staff->school_id
+            && AcademyAdmission::resolve($this->container, Container::class)->make(PlatformModerationReader::class)->canReviewClubVetting(userId: $actorId);
     }
 
     /**
@@ -81,12 +84,13 @@ final readonly class ClubVettingPolicy
     /** @return list<string> */
     public function reviewerIds(?string $schoolId): array
     {
+        AcademyAdmission::require('academy.vetting.review_authority');
         if ($schoolId === null) {
-            $moderators = $this->container->make(PlatformModerationReader::class);
+            $moderators = AcademyAdmission::resolve($this->container, Container::class)->make(PlatformModerationReader::class);
 
             return array_values(array_filter($moderators->actorIdsForClubVetting(), fn (string $id): bool => $moderators->canReviewClubVetting(userId: $id)));
         }
 
-        return $this->tenant->schoolId() === $schoolId ? $this->container->make(SchoolPermissionReader::class)->actorIdsFor(permission: 'app.contingent.vetting.review') : [];
+        return AcademyAdmission::resolve($this->tenant, TenantContext::class)->schoolId() === $schoolId ? AcademyAdmission::resolve($this->container, Container::class)->make(SchoolPermissionReader::class)->actorIdsFor(permission: 'app.contingent.vetting.review') : [];
     }
 }

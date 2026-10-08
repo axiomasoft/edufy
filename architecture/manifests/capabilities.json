@@ -546,10 +546,125 @@
       "owner": "government",
       "reason": "B2_owner_grant_scope_pending"
     },
+    "academy.membership.execute": {
+      "available": false,
+      "owner": "platform",
+      "reason": "B4 FSM/event/audit protocol pending"
+    },
+    "academy.membership.parent_relationship": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2 parent relationship and age boundary pending"
+    },
+    "academy.membership.settings": {
+      "available": false,
+      "owner": "platform",
+      "reason": "B4 settings protocol pending"
+    },
+    "academy.vetting.execute": {
+      "available": false,
+      "owner": "platform",
+      "reason": "B4 FSM/event protocol pending"
+    },
+    "academy.vetting.school_sanctions": {
+      "available": false,
+      "owner": "school",
+      "reason": "C1 sanctions and teacher verification boundary pending"
+    },
+    "academy.vetting.review_authority": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2 scoped review authority boundary pending"
+    },
+    "academy.vetting.prescreen": {
+      "available": false,
+      "owner": "school",
+      "reason": "C1 prescreen boundary pending"
+    },
+    "academy.files.verification_visibility": {
+      "available": false,
+      "owner": "files",
+      "reason": "B3 Files visibility execution pending"
+    },
+    "academy.files.replacement": {
+      "available": false,
+      "owner": "files",
+      "reason": "B3 Files replacement execution pending"
+    },
+    "academy.sessions.materialize": {
+      "available": false,
+      "owner": "school",
+      "reason": "C1 materialization boundary pending"
+    },
+    "academy.sessions.ad_hoc": {
+      "available": false,
+      "owner": "school",
+      "reason": "C1 ad hoc session boundary pending"
+    },
+    "academy.sessions.attendance": {
+      "available": false,
+      "owner": "school",
+      "reason": "C1 school attendance facts and timezone pending"
+    },
+    "academy.sessions.lesson_overlap": {
+      "available": false,
+      "owner": "school",
+      "reason": "C1 Journal interval and audit boundary pending"
+    },
+    "academy.sessions.calendar": {
+      "available": false,
+      "owner": "school",
+      "reason": "C1 calendar boundary pending"
+    },
+    "academy.vetting.expire_holds": {
+      "available": false,
+      "owner": "platform",
+      "reason": "B4 settings and school directory pending"
+    },
+    "academy.detectors.run": {
+      "available": false,
+      "owner": "academy",
+      "reason": "B2/C1 aggregate detector boundary pending"
+    },
+    "academy.detectors.parent_age": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2 age facts pending"
+    },
+    "academy.detectors.school_calendar": {
+      "available": false,
+      "owner": "school",
+      "reason": "C1 school calendar facts pending"
+    },
+    "academy.detectors.school_enrollment": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2 school enrollment facts pending"
+    },
+    "academy.events.school_enrollment_closed": {
+      "available": false,
+      "owner": "school",
+      "reason": "B1 school enrollment event delivery pending; local registration API HELD"
+    },
+    "academy.events.notifications_category": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B5 category execution pending"
+    },
+    "academy.migrations.cross_owner_fk": {
+      "available": false,
+      "owner": "academy",
+      "reason": "A3 cross owner schema reconstruction pending"
+    },
+    "academy.commerce.entitlement": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "C4 readiness only; no current executable entrypoint"
+    },
     "academy.business": {
       "available": false,
       "owner": "academy",
-      "reason": "Owner business protocols and integration acceptance pending."
+      "reason": "Owner business protocols and integration acceptance pending"
     },
     "learning.business": {
       "available": false,

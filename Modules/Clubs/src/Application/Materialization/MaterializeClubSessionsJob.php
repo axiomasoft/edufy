@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Clubs\Application\Materialization;
 
+use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Clubs\Application\Overlap\LessonOverlapCheck;
 use Clubs\Domain\Events\ClubSessionsMaterialized;
 use Clubs\Domain\Models\Club;
@@ -25,36 +26,37 @@ use SchoolOrg\Contracts\SchoolReader;
 final readonly class MaterializeClubSessionsJob
 {
     public function __construct(
-        private TenantContext $tenant,
-        private SettingsPort $settings,
-        private SchoolReader $schools,
-        private CalendarFilter $calendar,
-        private SessionUpsert $upsert,
-        private PlannedSessionReconciliation $reconciliation,
-        private LessonOverlapCheck $overlaps,
-        private AuditPort $audit,
-        private EventBus $events,
-        private EventRegistry $registry,
+        private TenantContext|\Closure|null $tenant = null,
+        private SettingsPort|\Closure|null $settings = null,
+        private SchoolReader|\Closure|null $schools = null,
+        private CalendarFilter|\Closure|null $calendar = null,
+        private SessionUpsert|\Closure|null $upsert = null,
+        private PlannedSessionReconciliation|\Closure|null $reconciliation = null,
+        private LessonOverlapCheck|\Closure|null $overlaps = null,
+        private AuditPort|\Closure|null $audit = null,
+        private EventBus|\Closure|null $events = null,
+        private EventRegistry|\Closure|null $registry = null,
     ) {}
 
     /** @return array{created:int,updated:int,unchanged:int,protected:int,cancelled:int,warnings:list<string>} */
     public function materialize(string $clubId, ?string $from = null, ?string $to = null): array
     {
+        AcademyAdmission::require('academy.sessions.materialize');
         return DB::transaction(function () use ($clubId, $from, $to): array {
             $club = Club::query()->lockForUpdate()->findOrFail($clubId);
             $schoolId = $club->school_id;
             if ($schoolId !== null) {
-                $this->tenant->assertSchool($schoolId);
+                AcademyAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($schoolId);
             }
             [$start, $end] = $this->window(schoolId: $schoolId, from: $from, to: $to);
-            $follow = $schoolId !== null && $this->settings->resolve(key: 'clubs.follow_school_calendar', scopeIds: ['school' => $schoolId]) === true;
+            $follow = $schoolId !== null && AcademyAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'clubs.follow_school_calendar', scopeIds: ['school' => $schoolId]) === true;
             /** @var array{created:int,updated:int,unchanged:int,protected:int,cancelled:int,warnings:list<string>} $counts */
             $counts = ['created' => 0, 'updated' => 0, 'unchanged' => 0, 'protected' => 0, 'cancelled' => 0, 'warnings' => []];
             /** @var array<string, true> $expectedKeys */
             $expectedKeys = [];
             for ($date = $start; $date <= $end; $date = $date->add(new DateInterval('P1D'))) {
                 $day = $date->format('Y-m-d');
-                if ($this->calendar->skips(date: $day, followSchoolCalendar: $follow)) {
+                if (AcademyAdmission::resolve($this->calendar, CalendarFilter::class)->skips(date: $day, followSchoolCalendar: $follow)) {
                     continue;
                 }
                 $scheduleRows = fn () => ClubSchedule::query()->where('club_id', $clubId)->where('weekday', (int) $date->format('N'))->where('valid_from', '<=', $day);
@@ -70,7 +72,7 @@ final readonly class MaterializeClubSessionsJob
                         ...$activeMembers()->whereNull('left_at')->pluck('student_id')->all(),
                         ...$activeMembers()->where('left_at', '>', $startsAt)->pluck('student_id')->all(),
                     ], 'is_string')));
-                    $result = $this->overlaps->check(schoolId: $schoolId, studentIds: $students, startsAt: $startsAt, endsAt: $endsAt);
+                    $result = AcademyAdmission::resolve($this->overlaps, LessonOverlapCheck::class)->check(schoolId: $schoolId, studentIds: $students, startsAt: $startsAt, endsAt: $endsAt);
                     if ($result->blocksWrite()) {
                         throw new LogicException('Материализация остановлена проверкой пересечения: '.($result->reason ?? $result->outcome));
                     }
@@ -78,7 +80,7 @@ final readonly class MaterializeClubSessionsJob
                         $counts['warnings'][] = $result->outcome.':'.($result->reason ?? 'lesson_overlap');
                     }
                     $expectedKeys[$day.'|'.$row->starts_at] = true;
-                    $outcome = $this->upsert->write([
+                    $outcome = AcademyAdmission::resolve($this->upsert, SessionUpsert::class)->write([
                         'club_id' => $clubId, 'schedule_id' => $row->getKey(), 'school_id' => $schoolId, 'date' => $day,
                         'starts_at' => $row->starts_at, 'ends_at' => $row->ends_at, 'room_id' => $row->room_id, 'status' => 'planned',
                     ]);
@@ -93,14 +95,14 @@ final readonly class MaterializeClubSessionsJob
                     }
                 }
             }
-            $counts['cancelled'] = $this->reconciliation->cancelStale(
+            $counts['cancelled'] = AcademyAdmission::resolve($this->reconciliation, PlannedSessionReconciliation::class)->cancelStale(
                 clubId: $clubId,
                 start: $start,
                 end: $end,
                 expectedKeys: $expectedKeys,
             );
-            $this->audit->write(new AuditRecord(action: 'club.sessions.materialized', schoolId: $schoolId, objectType: 'club', objectId: $clubId, payload: ['from' => $start->format('Y-m-d'), 'to' => $end->format('Y-m-d'), ...$counts]));
-            $this->events->publish(new ClubSessionsMaterialized(tenant: $this->tenant, registry: $this->registry, payload: ['club_id' => $clubId, 'created' => $counts['created'], 'updated' => $counts['updated']]));
+            AcademyAdmission::resolve($this->audit, AuditPort::class)->write(new AuditRecord(action: 'club.sessions.materialized', schoolId: $schoolId, objectType: 'club', objectId: $clubId, payload: ['from' => $start->format('Y-m-d'), 'to' => $end->format('Y-m-d'), ...$counts]));
+            AcademyAdmission::resolve($this->events, EventBus::class)->publish(new ClubSessionsMaterialized(tenant: AcademyAdmission::resolve($this->tenant, TenantContext::class), registry: AcademyAdmission::resolve($this->registry, EventRegistry::class), payload: ['club_id' => $clubId, 'created' => $counts['created'], 'updated' => $counts['updated']]));
 
             return $counts;
         });
@@ -116,7 +118,7 @@ final readonly class MaterializeClubSessionsJob
         $timezone = new DateTimeZone($platformTimezone);
         $scope = [];
         if ($schoolId !== null) {
-            $school = $this->schools->get($schoolId);
+            $school = AcademyAdmission::resolve($this->schools, SchoolReader::class)->get($schoolId);
             $schoolTimezone = $school?->timezone;
             if (! is_string($schoolTimezone)) {
                 throw new LogicException('Часовой пояс школы недоступен.');
@@ -124,7 +126,7 @@ final readonly class MaterializeClubSessionsJob
             $timezone = new DateTimeZone($schoolTimezone);
             $scope = ['school' => $schoolId];
         }
-        $horizon = $this->settings->resolve(key: 'sch.materialization_horizon_days', scopeIds: $scope);
+        $horizon = AcademyAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'sch.materialization_horizon_days', scopeIds: $scope);
         if (! is_int($horizon) || $horizon < 1 || $horizon > 90) {
             throw new LogicException('Горизонт материализации невалиден.');
         }

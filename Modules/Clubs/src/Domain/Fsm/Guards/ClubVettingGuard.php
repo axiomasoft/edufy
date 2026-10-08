@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Clubs\Domain\Fsm\Guards;
 
+use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Clubs\Domain\Models\ClubStaff;
 use Contingent\Contracts\SanctionGate;
 use Contingent\Contracts\TeachingSanctionReader;
@@ -11,7 +12,7 @@ use Illuminate\Support\Str;
 
 final readonly class ClubVettingGuard
 {
-    public function __construct(private TeachingSanctionReader $teaching, private SanctionGate $fastTrack) {}
+    public function __construct(private TeachingSanctionReader|\Closure|null $teaching = null, private SanctionGate|\Closure|null $fastTrack = null) {}
 
     /**
      * @param  array<array-key, mixed>  $payload
@@ -29,9 +30,13 @@ final readonly class ClubVettingGuard
     {
         $userId = $payload['user_id'] ?? null;
 
-        return is_string($userId) && $this->creation($payload)
-            && $this->teaching->hasNoActiveTeachingSanction(userId: $userId)
-            && $this->fastTrack->permitsFastTrack(userId: $userId);
+        if (! is_string($userId) || ! $this->creation($payload)) {
+            return false;
+        }
+        AcademyAdmission::require('academy.vetting.school_sanctions');
+
+        return AcademyAdmission::resolve($this->teaching, TeachingSanctionReader::class)->hasNoActiveTeachingSanction(userId: $userId)
+            && AcademyAdmission::resolve($this->fastTrack, SanctionGate::class)->permitsFastTrack(userId: $userId);
     }
 
     /**
@@ -39,13 +44,14 @@ final readonly class ClubVettingGuard
      */
     public function approval(array $subject): bool
     {
+        AcademyAdmission::require('academy.vetting.school_sanctions');
         $staff = ClubStaff::query()->whereKey($subject['club_staff_id'])->first();
         $notes = $subject['review_notes'] ?? null;
         if (is_string($notes) && str_contains($notes, 'Пре-скрин не завершён')) {
             return false;
         }
 
-        return $staff !== null && $this->teaching->hasNoActiveTeachingSanction(userId: $staff->user_id);
+        return $staff !== null && AcademyAdmission::resolve($this->teaching, TeachingSanctionReader::class)->hasNoActiveTeachingSanction(userId: $staff->user_id);
     }
 
     /**

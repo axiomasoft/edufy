@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubSchedule;
+use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -15,6 +16,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        AcademyAdmission::require('academy.migrations.cross_owner_fk');
         DB::statement('CREATE EXTENSION IF NOT EXISTS btree_gist');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
@@ -38,6 +40,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        AcademyAdmission::require('academy.migrations.cross_owner_fk');
         Schema::dropIfExists($this->table());
     }
 

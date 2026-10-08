@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Clubs\Infrastructure\Files;
 
+use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Clubs\Domain\Fsm\Policies\ClubVettingPolicy;
 use Clubs\Domain\Models\ClubStaffVerification;
 use Files\Contracts\AttachableVisibility;
@@ -11,18 +12,19 @@ use Files\Contracts\FileData;
 
 final readonly class ClubVerificationAttachable implements AttachableVisibility
 {
-    public function __construct(private ClubVettingPolicy $policy) {}
+    public function __construct(private ClubVettingPolicy|\Closure|null $policy = null) {}
 
     public function canView(FileData $file, string $actorId): bool
     {
+        AcademyAdmission::require('academy.files.verification_visibility');
         $verification = $this->verificationFor($file);
         if ($verification === null) {
             return false;
         }
         $subject = $verification->attributesToArray();
 
-        return $this->policy->applicant(actorId: $actorId, subject: $subject)
-            || $this->policy->reviewer(actorId: $actorId, subject: $subject);
+        return AcademyAdmission::resolve($this->policy, ClubVettingPolicy::class)->applicant(actorId: $actorId, subject: $subject)
+            || AcademyAdmission::resolve($this->policy, ClubVettingPolicy::class)->reviewer(actorId: $actorId, subject: $subject);
     }
 
     public function canPublish(FileData $file, string $actorId): bool
@@ -33,10 +35,11 @@ final readonly class ClubVerificationAttachable implements AttachableVisibility
     /** Replacement requires the candidate's own upload; reviewer visibility grants no upload reuse. */
     public function canAttach(FileData $file, string $actorId): bool
     {
+        AcademyAdmission::require('academy.files.verification_visibility');
         $verification = $this->verificationFor($file);
 
         return $verification !== null
-            && $this->policy->applicant(actorId: $actorId, subject: $verification->attributesToArray());
+            && AcademyAdmission::resolve($this->policy, ClubVettingPolicy::class)->applicant(actorId: $actorId, subject: $verification->attributesToArray());
     }
 
     private function verificationFor(FileData $file): ?ClubStaffVerification

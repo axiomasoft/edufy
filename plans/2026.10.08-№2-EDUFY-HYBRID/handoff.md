@@ -16,13 +16,17 @@ implementation review и исправлений**: [completion](execution/A1-com
 [review](execution/A1-review.md). Текущий исполняемый срез — A2:
 [детализация/Freeze 1](execution/A2-batches-draft.md) и artifact design
 приняты после независимого [review R1–R4](execution/A2-detail-review.md).
-Последний проверенный срез: [fifth exact-declaration checkpoint](execution/A2-cheap-fifth-batch-checkpoint.md).
-Семь additional Notifications/Transfer declarations перенесены exactbytes/FQN
-и independentlyComposer checked; contracts23,Kernel49. Sourcecommit8f5a6e22fe289976da6ed5d589db5a8cce4fa0f8
-с1960immutable positive pins; all15sourcepending. Academy corrected33pathdetail
-принят,implementation next; NotificationsND-D1 held; Sourcev3launch/contextdetail
-readyunaccepted0coveredproductpositives. Fourth numbers ниже — historical checked
-base, не wholeA2 acceptance.
+Последний проверенный срез: [Academy checkpoint](execution/A2-cheap-sixth-batch-checkpoint.md).
+Academy 33 пути и 22 записи независимо приняты; root сверил 104 хеша.
+Четыре роли 641/641/652/649 assertions, все 63 callback и три фабрики;
+независимые 325 source и 360 adversarial checks прошли. Compiler draft:
+592 записи /216 A1 mapped /1870 pending. Kernel49/contracts23 сохранены.
+Полная source closure, 15 деревьев и 112 boots ещё не приняты.
+Native launch implementation требует отдельного review; shared artifacts.py
+не менялся, proposed hook без разрешения интегратора не применять.
+Notifications ND-D1 исправляет дешёвая модель, затем отдельный detail recheck.
+Точные commit/pin/push сведения находятся в status.json и текущем checkpoint.
+Fourth/fifth numbers ниже относятся к историческим срезам.
 Сохранены прежние Identity/Files, школьные declarations/bindings, literal callbacks,
 UTF-8 capture и bounded Learning/Public/Admin. Government и четыре Registry
 production paths прошли отдельные implementation reviews и свежие target probes.
@@ -38,8 +42,9 @@ composer.lock неизменён. All15sourcepending;15finaltrees/112boots не 
 дальнейшие задания дешёвым моделям. Промпт: [CONTINUE](execution/cheap-models/CONTINUE.md),
 отдельные задачи/зависимости: [README](execution/cheap-models/README.md).
 Не повторять completed Registry/declaration/literal work. Первый common source
-шаг — новый независимый review revisedSL-D1 freshCLIstartup/privateindex-prefix
-proposal; original wrapper RED retained, деталь UNACCEPTED/no production grant.
+шаг — независимое implementation/value/hook review нового native launch
+controller после принятого source v3 detail. SL-D1/SL-D2 RED сохранены.
+Без принятой фактической launch authority contextual availability не разрешать.
 Далее remaining owner operations/source closure,15trees/112boots→A3–D4.
 
 [Карта исполнения](execution/A2-execution.md): сложное техническое ядро

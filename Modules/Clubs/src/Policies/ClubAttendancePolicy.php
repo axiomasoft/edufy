@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Clubs\Policies;
 
+use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Clubs\Contracts\ClubLeadership;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubMember;
@@ -18,10 +19,10 @@ use SchoolOrg\Contracts\SchoolReader;
 final readonly class ClubAttendancePolicy
 {
     public function __construct(
-        private TenantContext $tenant,
-        private ClubLeadership $leadership,
-        private SchoolMembershipReader $memberships,
-        private SchoolReader $schools,
+        private TenantContext|\Closure|null $tenant = null,
+        private ClubLeadership|\Closure|null $leadership = null,
+        private SchoolMembershipReader|\Closure|null $memberships = null,
+        private SchoolReader|\Closure|null $schools = null,
     ) {}
 
     public function authorize(string $actorId, ClubSession $session, string $studentId): void
@@ -31,30 +32,33 @@ final readonly class ClubAttendancePolicy
         if (! is_string($clubId) || ($schoolId !== null && ! is_string($schoolId))) {
             throw new LogicException('Занятие секции содержит недопустимые идентификаторы.');
         }
+        if ($schoolId !== null) {
+            AcademyAdmission::require('academy.sessions.attendance');
+        }
         $club = Club::query()->find($clubId);
         if ($club === null || $club->getAttribute('school_id') !== $schoolId) {
             throw new LogicException('Занятие и секция должны принадлежать одному tenant-контексту.');
         }
         if ($schoolId === null) {
-            if (! $this->tenant->isPlatform()) {
+            if (! AcademyAdmission::resolve($this->tenant, TenantContext::class)->isPlatform()) {
                 throw new LogicException('Внешкольная секция требует платформенный контекст.');
             }
-        } elseif ($this->tenant->isPlatform() || $this->tenant->schoolId() !== $schoolId) {
+        } elseif (AcademyAdmission::resolve($this->tenant, TenantContext::class)->isPlatform() || AcademyAdmission::resolve($this->tenant, TenantContext::class)->schoolId() !== $schoolId) {
             throw new LogicException('Посещаемость секции требует совпадающий школьный контекст.');
         } else {
-            $this->tenant->assertSchool($schoolId);
+            AcademyAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($schoolId);
         }
         [$startsAt, $endsAt] = $this->sessionInterval($session, $schoolId);
         if (! $this->wasParticipantDuringSession($clubId, $studentId, $startsAt, $endsAt)) {
             throw new LogicException('Посещаемость доступна только участнику секции на интервал занятия.');
         }
-        if ($this->leadership->canLead(userId: $actorId, clubId: $clubId)) {
+        if (AcademyAdmission::resolve($this->leadership, ClubLeadership::class)->canLead(userId: $actorId, clubId: $clubId)) {
             return;
         }
         if ($schoolId === null) {
             throw new LogicException('Только допущенный руководитель может отмечать внешкольную секцию.');
         }
-        $facts = $this->memberships->inSchool(userId: $actorId, schoolId: $schoolId);
+        $facts = AcademyAdmission::resolve($this->memberships, SchoolMembershipReader::class)->inSchool(userId: $actorId, schoolId: $schoolId);
         if (array_intersect($facts->positions, ['admin', 'director']) === []) {
             throw new LogicException('Посещаемость секции доступна руководителю или администратору своей школы.');
         }
@@ -76,7 +80,7 @@ final readonly class ClubAttendancePolicy
         }
         $timezone = new DateTimeZone($platformTimezone);
         if ($schoolId !== null) {
-            $school = $this->schools->get($schoolId);
+            $school = AcademyAdmission::resolve($this->schools, SchoolReader::class)->get($schoolId);
             $schoolTimezone = $school?->timezone;
             if (! is_string($schoolTimezone)) {
                 throw new LogicException('Часовой пояс школы недоступен.');

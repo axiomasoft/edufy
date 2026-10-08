@@ -1,5 +1,9 @@
 # 00d — correct SL-D2 process/primary load authority
 
+**Исторический prompt: v3 detail уже исполнен и независимо принят.**
+Не запускать повторно без нового finding. Текущий native implementation review
+и дальнейшая интеграция: [00e-native-launch-integration.md](00e-native-launch-integration.md).
+
 Suggested executor: fresh gpt-6.1-sol high, detail author separate from final
 reviewer. Only `/home/vostrikov/projects/edufy`; verify cwd/Gitroot/status/diff.
 No SKILL.md/Swiss/Insiders/other projects/.env/DB/global Docker/commit/push.

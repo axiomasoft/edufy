@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Clubs\Infrastructure\Listeners;
 
+use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Clubs\Contracts\ClubMembershipService;
 use LogicException;
 use Platform\Contracts\EventEnvelopeData;
 
 final readonly class SchoolEnrollmentClosedListener
 {
-    public function __construct(private ClubMembershipService $memberships) {}
+    public function __construct(private ClubMembershipService|\Closure|null $memberships = null) {}
 
     public function handle(EventEnvelopeData $event): void
     {
@@ -19,6 +20,7 @@ final readonly class SchoolEnrollmentClosedListener
             throw new LogicException('Invalid school enrollment closure event.');
         }
 
-        $this->memberships->closeByProcess(studentId: $studentId, schoolId: $event->schoolId, eventName: $event->name);
+        AcademyAdmission::require('academy.events.school_enrollment_closed');
+        AcademyAdmission::resolve($this->memberships, ClubMembershipService::class)->closeByProcess(studentId: $studentId, schoolId: $event->schoolId, eventName: $event->name);
     }
 }

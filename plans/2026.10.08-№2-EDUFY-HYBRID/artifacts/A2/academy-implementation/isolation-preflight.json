@@ -1,0 +1,10 @@
+{
+  "readonly_checkout": true,
+  "network": "none",
+  "ports": [],
+  "database": false,
+  "fixture": "storage/hybrid/academy-implementation/probe-tree",
+  "writable_output": "storage/hybrid/academy-implementation",
+  "package_receipt_validated": true,
+  "foreign_modules": []
+}

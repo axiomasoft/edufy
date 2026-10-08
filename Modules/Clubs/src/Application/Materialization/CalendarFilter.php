@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Clubs\Application\Materialization;
 
+use Clubs\Infrastructure\Composition\AcademyAdmission;
 use SchoolOrg\Contracts\ScheduleSource;
 
 final readonly class CalendarFilter
 {
-    public function __construct(private ScheduleSource $calendar) {}
+    public function __construct(private ScheduleSource|\Closure|null $calendar = null) {}
 
     public function skips(string $date, bool $followSchoolCalendar): bool
     {
@@ -16,7 +17,9 @@ final readonly class CalendarFilter
             return false;
         }
 
-        foreach ($this->calendar->calendar(date: $date) as $day) {
+        AcademyAdmission::require('academy.sessions.calendar');
+
+        foreach (AcademyAdmission::resolve($this->calendar, ScheduleSource::class)->calendar(date: $date) as $day) {
             if ($day->classId === null && $day->grade === null && in_array($day->type, ['holiday', 'vacation'], true)) {
                 return true;
             }

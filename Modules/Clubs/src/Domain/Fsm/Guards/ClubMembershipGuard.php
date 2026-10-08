@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Clubs\Domain\Fsm\Guards;
 
+use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Clubs\Application\Membership\ClubMembershipWriter;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubMember;
@@ -14,7 +15,7 @@ use Throwable;
 
 final readonly class ClubMembershipGuard
 {
-    public function __construct(private SettingsPort $settings, private ParentRelationshipReader $parents, private IsMinorStudent $minor) {}
+    public function __construct(private SettingsPort|\Closure|null $settings = null, private ParentRelationshipReader|\Closure|null $parents = null, private IsMinorStudent|\Closure|null $minor = null) {}
 
     /** @param array<string,mixed> $payload */
     public function request(array $payload): bool
@@ -46,6 +47,8 @@ final readonly class ClubMembershipGuard
         if (! is_string($clubId)) {
             return false;
         }
+        AcademyAdmission::require('academy.membership.settings');
+        AcademyAdmission::require('academy.membership.parent_relationship');
         $club = Club::query()->whereKey($clubId)->lockForUpdate()->first();
         if ($club === null || ! $club->is_active) {
             return false;
@@ -55,7 +58,9 @@ final readonly class ClubMembershipGuard
             return false;
         }
         try {
-            $requiresApproval = $this->settings->resolve('clubs.enrollment_parent_approval', $schoolId === null ? [] : ['school' => $schoolId]) === true;
+            $requiresApproval = AcademyAdmission::resolve($this->settings, SettingsPort::class)->resolve('clubs.enrollment_parent_approval', $schoolId === null ? [] : ['school' => $schoolId]) === true;
+        } catch (\App\Runtime\CapabilityUnavailable $exception) {
+            throw $exception;
         } catch (Throwable) {
             return false;
         }
@@ -63,10 +68,10 @@ final readonly class ClubMembershipGuard
         if (! is_string($studentId)) {
             return false;
         }
-        if (! $requiresApproval || ! ($this->minor)($studentId)) {
+        if (! $requiresApproval || ! (AcademyAdmission::resolve($this->minor, IsMinorStudent::class))($studentId)) {
             return true;
         }
-        $parentIds = $this->parents->parentsForStudents([$studentId])[$studentId] ?? [];
+        $parentIds = AcademyAdmission::resolve($this->parents, ParentRelationshipReader::class)->parentsForStudents([$studentId])[$studentId] ?? [];
 
         return in_array($subject['created_by'] ?? null, $parentIds, true)
             || ($subject['parent_approved_at'] ?? null) !== null && in_array($subject['parent_approved_by'] ?? null, $parentIds, true);

@@ -4732,11 +4732,20 @@
       },
       "category": "container_binding",
       "owner": "academy",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "academy.binding.ClubVettingProcess"
+      ],
+      "dispositions": [
+        "pending_capability"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-221638485f430f4dad85": {
       "source": {
@@ -4746,11 +4755,20 @@
       },
       "category": "container_binding",
       "owner": "academy",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "academy.binding.ClubLeadership"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-b806d73c92ccf7ae5e55": {
       "source": {
@@ -4760,11 +4778,20 @@
       },
       "category": "container_binding",
       "owner": "academy",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "academy.binding.ClubMembershipReader"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-a44c6da33023034fc3ea": {
       "source": {
@@ -4774,11 +4801,20 @@
       },
       "category": "container_binding",
       "owner": "academy",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "academy.binding.ClubVettingAudienceReader"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-c0064c4890188ab8ca4c": {
       "source": {
@@ -4788,11 +4824,20 @@
       },
       "category": "container_binding",
       "owner": "academy",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "academy.binding.ClubMembershipService"
+      ],
+      "dispositions": [
+        "pending_capability"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-763594c3a61a5a0e0c3d": {
       "source": {
@@ -4802,11 +4847,20 @@
       },
       "category": "container_binding",
       "owner": "academy",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "academy.binding.ClubScheduleWriter"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-2903cb491e9ba5b7c602": {
       "source": {
@@ -4816,11 +4870,20 @@
       },
       "category": "container_binding",
       "owner": "academy",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "academy.binding.ClubAttendanceWriter"
+      ],
+      "dispositions": [
+        "pending_capability"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-43c3ad30b92d3b3797a2": {
       "source": {
@@ -4830,11 +4893,20 @@
       },
       "category": "composition_commands",
       "owner": "academy",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "academy.command.MaterializeClubSessionsCommand",
+        "academy.command.ExpireClubPrescreenHoldCommand",
+        "academy.command.RunClubDetectorsCommand"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "scheduler"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-53c963beefd56ecd7ffe": {
       "source": {
@@ -4858,11 +4930,17 @@
       },
       "category": "schedule",
       "owner": "academy",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "academy.schedule.prescreen_expiry"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "scheduler"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-16166df8f259b5bbc185": {
       "source": {
@@ -4900,11 +4978,20 @@
       },
       "category": "fsm_registration",
       "owner": "academy",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "academy.fsm.club_vetting"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-0e73e6c9cac0d4980031": {
       "source": {
@@ -4928,11 +5015,20 @@
       },
       "category": "fsm_registration",
       "owner": "academy",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "academy.fsm.club_vetting.submit"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-252e813101a69bdb9bb9": {
       "source": {
@@ -4942,11 +5038,20 @@
       },
       "category": "fsm_registration",
       "owner": "academy",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "academy.fsm.club_vetting.fast_track_from_existing"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-ef8d66cce14ef9ade4f5": {
       "source": {
@@ -4970,11 +5075,20 @@
       },
       "category": "fsm_registration",
       "owner": "academy",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "academy.fsm.club"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-de9701f424ae65c91b5f": {
       "source": {
@@ -4998,11 +5112,20 @@
       },
       "category": "fsm_registration",
       "owner": "academy",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "academy.fsm.club.request"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-e9888b9740c49b8ba234": {
       "source": {
@@ -5040,11 +5163,20 @@
       },
       "category": "registry_registration",
       "owner": "academy",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "academy.attachment.ClubStaffVerification"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-d50fe587991f88324747": {
       "source": {
@@ -5068,11 +5200,20 @@
       },
       "category": "lifecycle_registration",
       "owner": "academy",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "academy.lifecycle.erasure.org_club_staff_verifications"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-57d6a3d38c1304c5bd4b": {
       "source": {
@@ -5110,11 +5251,20 @@
       },
       "category": "lifecycle_registration",
       "owner": "academy",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "academy.lifecycle.erasure.org_clubs"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-0753ee58ccdc6690b4cc": {
       "source": {
@@ -5124,11 +5274,20 @@
       },
       "category": "event_listener",
       "owner": "academy",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "academy.handler.connection_sql_guard"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-0339bf73c1c337bbc2fc": {
       "source": {
@@ -5152,11 +5311,20 @@
       },
       "category": "provider_callback",
       "owner": "academy",
-      "target_ids": [],
-      "dispositions": [],
-      "roles": [],
-      "status": "pending_attribution",
-      "reason": "Owner attribution and runtime witness required."
+      "target_ids": [
+        "academy.handler.connection_sql_guard"
+      ],
+      "dispositions": [
+        "active"
+      ],
+      "roles": [
+        "console",
+        "http",
+        "scheduler",
+        "worker"
+      ],
+      "status": "attributed",
+      "reason": "Historical A1 source; executable targets have independent current hashes."
     },
     "registration-b2670d1fa78744f7189a": {
       "source": {

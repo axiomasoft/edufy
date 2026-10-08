@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Clubs\Application\Sessions;
 
+use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Clubs\Application\Overlap\LessonOverlapCheck;
 use Clubs\Contracts\ClubLeadership;
 use Clubs\Domain\Models\Club;
@@ -19,15 +20,16 @@ use SchoolOrg\Contracts\SchoolReader;
 final readonly class CreateAdHocSession
 {
     public function __construct(
-        private TenantContext $tenant,
-        private ClubLeadership $leadership,
-        private LessonOverlapCheck $overlaps,
-        private SchoolReader $schools,
+        private TenantContext|\Closure|null $tenant = null,
+        private ClubLeadership|\Closure|null $leadership = null,
+        private LessonOverlapCheck|\Closure|null $overlaps = null,
+        private SchoolReader|\Closure|null $schools = null,
     ) {}
 
     /** @return array{session_id:string,warnings:list<string>} */
     public function create(string $clubId, string $actorId, string $date, string $startsAt, string $endsAt, ?string $roomId = null): array
     {
+        AcademyAdmission::require('academy.sessions.ad_hoc');
         return DB::transaction(function () use ($clubId, $actorId, $date, $startsAt, $endsAt, $roomId): array {
             $club = Club::query()->lockForUpdate()->findOrFail($clubId);
             $schoolId = $club->getAttribute('school_id');
@@ -35,12 +37,12 @@ final readonly class CreateAdHocSession
                 throw new LogicException('Секция содержит невалидную школу.');
             }
             $this->assertContext(schoolId: $schoolId);
-            if (! $this->leadership->canLead(userId: $actorId, clubId: $clubId)) {
+            if (! AcademyAdmission::resolve($this->leadership, ClubLeadership::class)->canLead(userId: $actorId, clubId: $clubId)) {
                 throw new LogicException('Только допущенный руководитель может добавить точечное занятие.');
             }
             [$starts, $ends] = $this->interval(schoolId: $schoolId, date: $date, startsAt: $startsAt, endsAt: $endsAt);
             $students = $this->activeStudentIds(clubId: $clubId, startsAt: $starts, endsAt: $ends);
-            $overlap = $this->overlaps->check(schoolId: $schoolId, studentIds: $students, startsAt: $starts, endsAt: $ends);
+            $overlap = AcademyAdmission::resolve($this->overlaps, LessonOverlapCheck::class)->check(schoolId: $schoolId, studentIds: $students, startsAt: $starts, endsAt: $ends);
             if ($overlap->blocksWrite()) {
                 throw new LogicException('Точечное занятие отклонено проверкой пересечения: '.($overlap->reason ?? $overlap->outcome));
             }
@@ -65,16 +67,16 @@ final readonly class CreateAdHocSession
     private function assertContext(?string $schoolId): void
     {
         if ($schoolId === null) {
-            if (! $this->tenant->isPlatform()) {
+            if (! AcademyAdmission::resolve($this->tenant, TenantContext::class)->isPlatform()) {
                 throw new LogicException('Внешкольная секция требует платформенный контекст.');
             }
 
             return;
         }
-        if ($this->tenant->isPlatform() || $this->tenant->schoolId() !== $schoolId) {
+        if (AcademyAdmission::resolve($this->tenant, TenantContext::class)->isPlatform() || AcademyAdmission::resolve($this->tenant, TenantContext::class)->schoolId() !== $schoolId) {
             throw new LogicException('Точечное занятие требует совпадающий школьный контекст.');
         }
-        $this->tenant->assertSchool($schoolId);
+        AcademyAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($schoolId);
     }
 
     /** @return array{DateTimeImmutable, DateTimeImmutable} */
@@ -86,7 +88,7 @@ final readonly class CreateAdHocSession
         }
         $timezone = new DateTimeZone($platformTimezone);
         if ($schoolId !== null) {
-            $school = $this->schools->get($schoolId);
+            $school = AcademyAdmission::resolve($this->schools, SchoolReader::class)->get($schoolId);
             $schoolTimezone = $school?->timezone;
             if (! is_string($schoolTimezone)) {
                 throw new LogicException('Часовой пояс школы недоступен.');

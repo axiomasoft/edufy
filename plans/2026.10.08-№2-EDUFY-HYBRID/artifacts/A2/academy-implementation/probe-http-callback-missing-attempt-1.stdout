@@ -1,0 +1,1 @@
+{"mutation":"callback-missing","rejection":"Unknown local registration or callback set: attachment Clubs\\Domain\\Models\\ClubStaffVerification","assertions":2,"effects":{"dependency":0,"closure":0,"db":0,"ddl":0,"network":0,"dispatch":0},"foreign":[]}

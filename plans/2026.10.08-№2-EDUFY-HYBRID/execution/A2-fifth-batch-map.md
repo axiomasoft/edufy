@@ -111,3 +111,43 @@ rootmaygrant33paths butsourcegrantnotyetissued. Sourcev3author terminal21
 calls0coveredproductpositives; freshpeerreviewneeded beforeLA extensions.
 NotificationsdetailND-D1 held; exact7export unaffected. No active production
 writer; root saves acceptedcommon source/pins then launches33owner task.
+
+Current live next-stage: root common source8f5a6e22 +pincheckpointb8ad741
+published, remoteHEAD equality/clean verified. Explicit Academy33pathsource
+lease issued to fresh cheap_academy_impl, academyfragment solewriter delegated
+byroot (supersedes priorroot_only label). SourceV3 independent freshreview
+cheap_source_load_v3_review live, noavailability productiongrant. Notifications
+ND-D1 correction queued slot. Newowner source is UNREVIEWED until separate
+finalimplementationreview; no rootpinrefresh from live mixed tree.
+
+Academy source stable provider4085653.../map96783e..., all63/3callbacks and
+fourroles619/619/627/630assertions,203/203/206/207pendingcases,21localSQL
++4localDDL traps separate,0foreignpendingeffects. Actual6178stagefiles
+5565PHP144934sites315zero-site rawpendinginventory; notsourceacceptance.
+Rootcompiler firstREDclass-or-closurehandlerexclusive. Authoracademyfragment
+only regranted for schema repair; no source/consumer API invent.
+Primarylaunch freshcheapauthor implementsLA-1/LA-2 newfiles/catalog/nativeaudit;
+artifacts.py sharedhook HELD until ownerproofhelper fingerprintstable and exact
+hookseparatereview. Sourcev3 contract accepted but noavailability implementation.
+
+Academyauthor TERMINAL current22fragment all4roles641/641/652/649assertions,
+203/203/207/206pendingcases,63callbacks3factories,foreign/pendingeffects0,
+21localSQL+4DDLtraps separate,5565PHPnativeparsePASS. Rootcompiled592records/
+216mapped1870pending. Independentfreshcheap_academy_impl_review live ownreplays
++adversarial; source/fragmentwrites frozen. Positivepinsremainaccepted8f5a6e22
+untilreviewacceptance+sourcecommit.
+NativeLAauthor actualsourcefree imageexport17501paths/32native-configpins and
+realownerquarantine6081files73packages; newcontroller/catalog/schema/collector/
+auditvaluesindependent_review_pending, allowlistempty. Realnativeartisancase
+underway. artifacts.pynewhook stillHELDthrough independentownerhelperreplays.
+
+## Текущее состояние после независимой приёмки Academy
+
+Academy 33 пути и 22 записи приняты отдельным implementation reviewer.
+Root readback: 104 хеша, четыре роли и 20 cleanup receipts; PASS.
+Compiler 592/216/1870; 36 composition tests PASS. Текущий checkpoint
+A2-cheap-sixth-batch-checkpoint.md, дальнейшие фактические pins/commits — status.json.
+Native launch author заканчивает реальный controller/audit/candidate artisan;
+implementation/value/hook review впереди, artifacts.py неизменён. Notifications
+ND-D1 исправляет fresh cheap_notifications_detail_correction, затем peer recheck.
+Принятые owner bytes не переделывать. Все 15 source states и полный A2 pending.

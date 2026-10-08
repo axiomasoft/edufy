@@ -1,0 +1,7 @@
+[08-Oct-2026 23:04:58 UTC] PHP Fatal error:  Uncaught TypeError: Clubs\Domain\Fsm\ClubVettingMachine::{closure:Clubs\Domain\Fsm\ClubVettingMachine::transitions():49}(): Argument #2 ($p) must be of type array, string given, called in /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-implementation/probe.php on line 77 and defined in /app/storage/hybrid/academy-implementation/probe-tree/Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php:49
+Stack trace:
+#0 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-implementation/probe.php(77): Clubs\Domain\Fsm\ClubVettingMachine->{closure:Clubs\Domain\Fsm\ClubVettingMachine::transitions():49}()
+#1 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-implementation/probe.php(28): {closure:/app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-implementation/probe.php:77}()
+#2 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-implementation/probe.php(77): {closure:/app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-implementation/probe.php:27}()
+#3 {main}
+  thrown in /app/storage/hybrid/academy-implementation/probe-tree/Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php on line 49

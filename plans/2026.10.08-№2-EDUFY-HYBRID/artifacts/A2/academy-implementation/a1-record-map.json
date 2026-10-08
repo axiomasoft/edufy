@@ -1,0 +1,69 @@
+{
+  "academy.provider.Clubs": [
+    "registration-e0714c69e90e11022af2"
+  ],
+  "academy.migrations.Clubs": [
+    "registration-765a4c6fa9fdeb2ac0f1"
+  ],
+  "academy.binding.ClubVettingProcess": [
+    "registration-59e582f44ad990a215dc"
+  ],
+  "academy.binding.ClubLeadership": [
+    "registration-221638485f430f4dad85"
+  ],
+  "academy.binding.ClubMembershipReader": [
+    "registration-b806d73c92ccf7ae5e55"
+  ],
+  "academy.binding.ClubVettingAudienceReader": [
+    "registration-a44c6da33023034fc3ea"
+  ],
+  "academy.binding.ClubMembershipService": [
+    "registration-c0064c4890188ab8ca4c"
+  ],
+  "academy.binding.ClubScheduleWriter": [
+    "registration-763594c3a61a5a0e0c3d"
+  ],
+  "academy.binding.ClubAttendanceWriter": [
+    "registration-2903cb491e9ba5b7c602"
+  ],
+  "academy.command.MaterializeClubSessionsCommand": [
+    "registration-43c3ad30b92d3b3797a2"
+  ],
+  "academy.command.ExpireClubPrescreenHoldCommand": [
+    "registration-43c3ad30b92d3b3797a2"
+  ],
+  "academy.command.RunClubDetectorsCommand": [
+    "registration-43c3ad30b92d3b3797a2"
+  ],
+  "academy.schedule.prescreen_expiry": [
+    "registration-b5cf27f15d64d2840f71"
+  ],
+  "academy.fsm.club_vetting": [
+    "registration-f04217f1b1c009bde8a6"
+  ],
+  "academy.fsm.club_vetting.submit": [
+    "registration-f3f34a64b32cf5d8b4bc"
+  ],
+  "academy.fsm.club_vetting.fast_track_from_existing": [
+    "registration-252e813101a69bdb9bb9"
+  ],
+  "academy.fsm.club": [
+    "registration-dc87e49b85b0ce29fb25"
+  ],
+  "academy.fsm.club.request": [
+    "registration-93f47d192f54c3f6c813"
+  ],
+  "academy.attachment.ClubStaffVerification": [
+    "registration-7be2dc6a37f5cf6b6b95"
+  ],
+  "academy.lifecycle.erasure.org_club_staff_verifications": [
+    "registration-36ef70a5e142e93eb43f"
+  ],
+  "academy.lifecycle.erasure.org_clubs": [
+    "registration-3ffe2b6c9c96cab83cb7"
+  ],
+  "academy.handler.connection_sql_guard": [
+    "registration-0753ee58ccdc6690b4cc",
+    "registration-45ed804232877fcc87b7"
+  ]
+}

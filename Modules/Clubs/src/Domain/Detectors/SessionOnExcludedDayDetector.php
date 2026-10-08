@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Clubs\Domain\Detectors;
 
+use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;
 use Platform\Contracts\SettingsPort;
@@ -13,13 +14,14 @@ use Platform\Domain\Models\ModelSnapshot;
 final readonly class SessionOnExcludedDayDetector
 {
     public function __construct(
-        private SettingsPort $settings,
-        private TenantContext $tenant,
+        private SettingsPort|\Closure|null $settings = null,
+        private TenantContext|\Closure|null $tenant = null,
     ) {}
 
     /** @return list<string> */
     public function sessionIds(): array
     {
+        AcademyAdmission::require('academy.detectors.school_calendar');
         $ids = [];
         $enabledBySchool = [];
         foreach (DB::table('org_club_sessions as session')
@@ -38,9 +40,9 @@ final readonly class SessionOnExcludedDayDetector
                 continue;
             }
             if (! array_key_exists($row->school_id, $enabledBySchool)) {
-                $enabledBySchool[$row->school_id] = $this->tenant->runForSchool(
+                $enabledBySchool[$row->school_id] = AcademyAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(
                     schoolId: $row->school_id,
-                    operation: fn (): mixed => $this->settings->resolve(key: 'clubs.follow_school_calendar', scopeIds: ['school' => $row->school_id]),
+                    operation: fn (): mixed => AcademyAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'clubs.follow_school_calendar', scopeIds: ['school' => $row->school_id]),
                 ) === true;
             }
             if ($enabledBySchool[$row->school_id]) {

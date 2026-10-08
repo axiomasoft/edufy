@@ -1,0 +1,2 @@
+{"role":"http","assertions":641,"pending_cases":203,"callbacks":63,"effects":{"dependency":0,"closure":0,"db":21,"ddl":4,"network":0,"dispatch":0},"foreign_autoload":[]}
+{"independent_checks":360,"effects_unchanged":true,"foreign":[]}
