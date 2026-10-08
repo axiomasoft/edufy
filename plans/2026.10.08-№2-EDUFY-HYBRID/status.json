@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-10-08",
+  "status": "active",
+  "phase": "A",
+  "step": "A1_implementation",
+  "branch": "feat/edufy-hybrid-2026-10-08",
+  "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
+  "baseline_push_verified": true,
+  "detail": "execution/A-detail.md",
+  "slices": {
+    "A1": "in_progress", "A2": "planned", "A3": "planned", "A4": "planned", "A5": "planned",
+    "B1": "planned", "B2": "planned", "B3": "planned", "B4": "planned", "B5": "planned",
+    "C1": "planned", "C2": "planned", "C3": "planned", "C4": "planned", "C5": "planned", "C6": "planned",
+    "D1": "planned", "D2": "planned", "D3": "planned", "D4": "planned"
+  },
+  "evidence": ["execution/A-detail-review.md", "research/execution-A-research.md"],
+  "open_findings": ["V1", "V2", "V3", "V4", "V5", "V6", "V7"],
+  "next_step": "Implement A1 canonical manifests, object/link ledgers, normative transitions and guarded legacy baseline in parallel; independently review implementation and acceptance before A2."
+}

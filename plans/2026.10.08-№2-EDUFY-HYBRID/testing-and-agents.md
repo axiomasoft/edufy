@@ -7,7 +7,7 @@
 | Уровень | Что реально запускается | Что доказывает |
 |---|---|---|
 | Module unit | Код одного модуля и маленький kernel; без Laravel/DB, где они не нужны | Правила и ветвления владельца |
-| Module component | Выбранный module provider, настоящий PostgreSQL, только owned migrations + перечисленные технические contract fixtures | Поведение модуля без загрузки соседних доменов, включая соседей внутри school |
+| Module application | Выбранный module provider/код, закрытый kernel и объявленные contract doubles; DB только там, где не подменяются необходимые local FK | Правила и ветвления модуля без чужих providers; не заменяет service PostgreSQL proof |
 | Service component | Все модули одного профиля, его роль/схема, HTTP/worker boundary; внешние владельцы — doubles | Реальную композицию сервиса и локальные транзакции между его модулями |
 | Consumer/provider contract | Настоящий outbound adapter потребителя; schema/examples; provider verification против настоящего handler владельца | Совместимость запросов, ответов, событий и ошибок для конкретных версий |
 | PostgreSQL boundary | Несколько настоящих схем и ролей, раздельные connections | Grants, K1/K2, блокировки, гонки, rollback/outbox и запрет доступа |
@@ -31,7 +31,7 @@ A4 документирует окончательные команды в ре�
 
 В отчёте каждого запуска: code revision/dirty-input digest, модуль/сервис, actual providers, migrations/schema list, роль и DB endpoint, fake/real adapters, версии contracts, discovery count, выполненные/пропущенные проверки. Нулевое число найденных тестов не даёт PASS. Health-only skeleton помечается как skeleton.
 
-Разрешённые technical fixtures: локальные outbox/inbox/audit carriers и минимальный SQL contract double K1/K2, если они нужны тесту владельца. Запрещено создавать урезанную копию чужой бизнес-схемы и объявлять это интеграцией. SQL doubles проверяются отдельно на provider; отдельная PostgreSQL suite исполняет настоящие K1/K2. FK внутри service, мешающий module isolation, получает явный reference fixture/port; факт его использования виден в отчёте, foreign migrations не подтягиваются скрыто.
+Разрешённые technical fixtures: локальные outbox/inbox/audit carriers и минимальный SQL contract double K1/K2, если они нужны тесту владельца. Запрещено создавать урезанную копию чужой бизнес-схемы и объявлять это интеграцией. SQL doubles проверяются отдельно на provider; отдельная PostgreSQL suite исполняет настоящие K1/K2. Поправка V3: PostgreSQL-проверки связанных данных используют всю необходимую настоящую схему owning service с включёнными local FK. Module unit/application проверки остаются изолированными; урезанные reference fixtures не заменяют доказательство настоящих инвариантов соседей внутри сервиса. Scope задания агенту по-прежнему ограничен его модулем; состав проверки указывается явно.
 
 Каждый run получает отдельную DB/роль или доказанно изолированную schema, Redis prefix, queue namespace, cache/config paths, filesystem root, mail sink и worker identity. Preflight проверяет фактический DSN/role/path перед DDL/cleanup. Уничтожаются только ресурсы своего TEST_RUN_ID. Не использовать общую dev DB, не подменять HOME, не вызывать реальные платёжные/почтовые/AI системы.
 
