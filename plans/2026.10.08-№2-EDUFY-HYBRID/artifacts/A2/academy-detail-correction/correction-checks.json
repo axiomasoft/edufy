@@ -1,0 +1,58 @@
+{
+  "status": "PASS_detail_consistency_only_independent_re_review_required",
+  "detail_sha256": "d57cc8abad5e1b21202e60a5f2d5ae764fc15df09e5af9f1502168b565282339",
+  "checks": {
+    "preserved_input_files": 17,
+    "prospective_paths": 33,
+    "lazy_constructor_targets": 18,
+    "migration_bodies": 18,
+    "pending_bodies": 14,
+    "local_bodies": 4,
+    "valid_audience_pairs": 9,
+    "pending_audience_pairs": 4,
+    "callback_ids": 63,
+    "factories": 3,
+    "target_parameter_shape_cases": 12,
+    "Clubs_source_diff_empty": true,
+    "concurrent_root_production_paths": [
+      "Modules/Contingent/src/Contracts/TransferNotifier.php",
+      "Modules/Notifications/src/Contracts/CategoryDefinition.php",
+      "Modules/Notifications/src/Contracts/CategoryKey.php",
+      "Modules/Notifications/src/Contracts/CategoryRegistrar.php",
+      "Modules/Notifications/src/Contracts/CategoryRegistry.php",
+      "Modules/Notifications/src/Contracts/NotificationCategory.php",
+      "Modules/Notifications/src/Contracts/NotificationChannel.php",
+      "architecture/manifests/contracts.json",
+      "composer.json"
+    ],
+    "all_15_source_statuses_pending": true,
+    "A2": "in_progress"
+  },
+  "artifact_hashes": {
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail-correction/amend-detail.py": "8d92844a812cd9a18fc28038a3d2940419272db0e353a2c5a95f3d4bc01aca16",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail-correction/amendment.md": "7e1d096917f2d2ae23cff92b340ca7c804ad5c48ab46e86ebf627a70ff07cafd",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail-correction/audience-branch-policy.json": "656daa53d54e64195b4ddddc91d81dec67938514537b1f43e9d3586d8e9d72cc",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail-correction/callback-case-ledger.json": "f624a16b15f4c1a79cd93e7cd25299f2d19934cce1ce92dfa21ec652ce92bf93",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail-correction/check-correction.py": "cf1961058fa8c99f4775fb9c0b7d66921e12a1466052b51c1dfe60170d453bd1",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail-correction/concurrent-source-drift.json": "4a682e53ce37be6b9dfc189b1d92bc977a1b9ac3e8d3a4579f3f45af1afc38aa",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail-correction/migration-body-policy.json": "6fe34c9b6a8bbf482aedebeda749100853aa157d3d1ad5e1066743028a02bdb9",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail-correction/optional-probe.php": "48213eb85fed0f2d2b7afc71aca0f9768f16e6e74778e45f5ef0bd4c28ea2f9c",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail-correction/optional-target-receipt.json": "a7c77d01b95277068113a15f25e59b51d048cc2cd48ce59b83f981f4c408178c",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail-correction/optional-target.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail-correction/optional-target.stdout": "1c75d30bbe6832aa6f3d45571b329c2a4ca747eb72342325f0cdf0344688fd40",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail-correction/preserved-input-hashes.json": "6a81326bf600150227c2055bdf24d4fd561410a28ff9a38be9787fbdf88fb8fd",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail-correction/prospective-source-audit.json": "020c76a8dc1f5a3d7726b926138e3d197efcc40b6131cfc76ce84a3aa25e67af",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail-correction/rendered-amendment.md": "84eee854cd74399759cff2aae7b696347c475c31dc6c7ba9a8eae7c082e80d09",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail-correction/run-target.py": "5548db42f31de875406f220b31f68983908fd12c2c9a7a18468ec3ead169994e",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail-correction/source-audit-checks.json": "6838a61eb2bf3d0d0d944c28aacbac1622bfd01f1d60480406298edd720a6a8d",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail-correction/source-audit.py": "a403ae7db1c4a89faa22c036d3f1442384e3f9f72353ea20d2c70ad8e5451e5a"
+  },
+  "source_grant": false,
+  "independent_review_pass": false,
+  "limitations": [
+    "No production implementation or actual class rewrite",
+    "Parameter prototypes only; no provider boot",
+    "No final Composer projection/AST closure/business DB test",
+    "Root schema/event/export/source dependencies held"
+  ]
+}

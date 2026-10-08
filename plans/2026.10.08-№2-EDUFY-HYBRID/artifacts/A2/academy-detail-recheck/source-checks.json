@@ -1,0 +1,1296 @@
+{
+  "status": "PASS_independent_detail_source_checks_only",
+  "detail_sha256": "d57cc8abad5e1b21202e60a5f2d5ae764fc15df09e5af9f1502168b565282339",
+  "head": "c4cc1287fe02024ce3e95f56ed3bd56dc42e7a39",
+  "checks": [
+    {
+      "name": "cwd/Git root",
+      "status": "PASS"
+    },
+    {
+      "name": "reviewed exact detail",
+      "status": "PASS"
+    },
+    {
+      "name": "all historical captures and RED review preserved",
+      "status": "PASS"
+    },
+    {
+      "name": "actual current Clubs98 input bytes",
+      "status": "PASS"
+    },
+    {
+      "name": "scope exactly original33 candidate paths/hashes",
+      "status": "PASS"
+    },
+    {
+      "name": "source byte Modules/Clubs/src/ClubsServiceProvider.php",
+      "status": "PASS"
+    },
+    {
+      "name": "proposed absent Modules/Clubs/src/Infrastructure/Composition/AcademyAdmission.php",
+      "status": "PASS"
+    },
+    {
+      "name": "proposed absent Modules/Clubs/src/Infrastructure/Composition/AcademyOperations.php",
+      "status": "PASS"
+    },
+    {
+      "name": "source byte Modules/Clubs/src/Application/Membership/ClubMembershipWriter.php",
+      "status": "PASS"
+    },
+    {
+      "name": "all actual constructor names Modules/Clubs/src/Application/Membership/ClubMembershipWriter.php",
+      "status": "PASS"
+    },
+    {
+      "name": "source byte Modules/Clubs/src/Application/Vetting/ClubVettingProcessHandler.php",
+      "status": "PASS"
+    },
+    {
+      "name": "all actual constructor names Modules/Clubs/src/Application/Vetting/ClubVettingProcessHandler.php",
+      "status": "PASS"
+    },
+    {
+      "name": "source byte Modules/Clubs/src/Application/Materialization/MaterializeClubSessionsJob.php",
+      "status": "PASS"
+    },
+    {
+      "name": "all actual constructor names Modules/Clubs/src/Application/Materialization/MaterializeClubSessionsJob.php",
+      "status": "PASS"
+    },
+    {
+      "name": "source byte Modules/Clubs/src/Application/Sessions/CreateAdHocSession.php",
+      "status": "PASS"
+    },
+    {
+      "name": "all actual constructor names Modules/Clubs/src/Application/Sessions/CreateAdHocSession.php",
+      "status": "PASS"
+    },
+    {
+      "name": "source byte Modules/Clubs/src/Application/Sessions/MarkAttendance.php",
+      "status": "PASS"
+    },
+    {
+      "name": "all actual constructor names Modules/Clubs/src/Application/Sessions/MarkAttendance.php",
+      "status": "PASS"
+    },
+    {
+      "name": "source byte Modules/Clubs/src/Application/Overlap/LessonOverlapCheck.php",
+      "status": "PASS"
+    },
+    {
+      "name": "all actual constructor names Modules/Clubs/src/Application/Overlap/LessonOverlapCheck.php",
+      "status": "PASS"
+    },
+    {
+      "name": "source byte Modules/Clubs/src/Application/Materialization/CalendarFilter.php",
+      "status": "PASS"
+    },
+    {
+      "name": "all actual constructor names Modules/Clubs/src/Application/Materialization/CalendarFilter.php",
+      "status": "PASS"
+    },
+    {
+      "name": "source byte Modules/Clubs/src/Policies/ClubAttendancePolicy.php",
+      "status": "PASS"
+    },
+    {
+      "name": "all actual constructor names Modules/Clubs/src/Policies/ClubAttendancePolicy.php",
+      "status": "PASS"
+    },
+    {
+      "name": "source byte Modules/Clubs/src/Domain/Fsm/Guards/ClubMembershipGuard.php",
+      "status": "PASS"
+    },
+    {
+      "name": "all actual constructor names Modules/Clubs/src/Domain/Fsm/Guards/ClubMembershipGuard.php",
+      "status": "PASS"
+    },
+    {
+      "name": "source byte Modules/Clubs/src/Domain/Fsm/Guards/ClubVettingGuard.php",
+      "status": "PASS"
+    },
+    {
+      "name": "all actual constructor names Modules/Clubs/src/Domain/Fsm/Guards/ClubVettingGuard.php",
+      "status": "PASS"
+    },
+    {
+      "name": "source byte Modules/Clubs/src/Domain/Fsm/Policies/ClubMembershipPolicy.php",
+      "status": "PASS"
+    },
+    {
+      "name": "all actual constructor names Modules/Clubs/src/Domain/Fsm/Policies/ClubMembershipPolicy.php",
+      "status": "PASS"
+    },
+    {
+      "name": "source byte Modules/Clubs/src/Domain/Fsm/Policies/ClubVettingPolicy.php",
+      "status": "PASS"
+    },
+    {
+      "name": "all actual constructor names Modules/Clubs/src/Domain/Fsm/Policies/ClubVettingPolicy.php",
+      "status": "PASS"
+    },
+    {
+      "name": "source byte Modules/Clubs/src/Domain/Predicates/IsMinorStudent.php",
+      "status": "PASS"
+    },
+    {
+      "name": "all actual constructor names Modules/Clubs/src/Domain/Predicates/IsMinorStudent.php",
+      "status": "PASS"
+    },
+    {
+      "name": "source byte Modules/Clubs/src/Infrastructure/Files/ClubVerificationAttachable.php",
+      "status": "PASS"
+    },
+    {
+      "name": "all actual constructor names Modules/Clubs/src/Infrastructure/Files/ClubVerificationAttachable.php",
+      "status": "PASS"
+    },
+    {
+      "name": "source byte Modules/Clubs/src/Infrastructure/Listeners/SchoolEnrollmentClosedListener.php",
+      "status": "PASS"
+    },
+    {
+      "name": "all actual constructor names Modules/Clubs/src/Infrastructure/Listeners/SchoolEnrollmentClosedListener.php",
+      "status": "PASS"
+    },
+    {
+      "name": "source byte Modules/Clubs/src/Infrastructure/Notifications/RegisterCategories.php",
+      "status": "PASS"
+    },
+    {
+      "name": "source byte Modules/Clubs/src/Infrastructure/Vetting/ClubVettingAudienceReaderImpl.php",
+      "status": "PASS"
+    },
+    {
+      "name": "all actual constructor names Modules/Clubs/src/Infrastructure/Vetting/ClubVettingAudienceReaderImpl.php",
+      "status": "PASS"
+    },
+    {
+      "name": "source byte Modules/Clubs/src/Domain/Detectors/MinorWithoutParentApprovalDetector.php",
+      "status": "PASS"
+    },
+    {
+      "name": "all actual constructor names Modules/Clubs/src/Domain/Detectors/MinorWithoutParentApprovalDetector.php",
+      "status": "PASS"
+    },
+    {
+      "name": "source byte Modules/Clubs/src/Domain/Detectors/SessionOnExcludedDayDetector.php",
+      "status": "PASS"
+    },
+    {
+      "name": "all actual constructor names Modules/Clubs/src/Domain/Detectors/SessionOnExcludedDayDetector.php",
+      "status": "PASS"
+    },
+    {
+      "name": "source byte Modules/Clubs/src/Domain/Detectors/OrphanSchoolMembershipDetector.php",
+      "status": "PASS"
+    },
+    {
+      "name": "source byte Modules/Clubs/src/Presentation/Console/ExpireClubPrescreenHoldCommand.php",
+      "status": "PASS"
+    },
+    {
+      "name": "source byte Modules/Clubs/src/Presentation/Console/MaterializeClubSessionsCommand.php",
+      "status": "PASS"
+    },
+    {
+      "name": "source byte Modules/Clubs/src/Presentation/Console/RunClubDetectorsCommand.php",
+      "status": "PASS"
+    },
+    {
+      "name": "source byte Modules/Clubs/database/migrations/2026_09_15_010000_create_org_clubs_table.php",
+      "status": "PASS"
+    },
+    {
+      "name": "source byte Modules/Clubs/database/migrations/2026_09_15_010010_create_org_club_staff_table.php",
+      "status": "PASS"
+    },
+    {
+      "name": "source byte Modules/Clubs/database/migrations/2026_09_15_010020_create_org_club_members_table.php",
+      "status": "PASS"
+    },
+    {
+      "name": "source byte Modules/Clubs/database/migrations/2026_09_15_010030_create_org_club_schedules_table.php",
+      "status": "PASS"
+    },
+    {
+      "name": "source byte Modules/Clubs/database/migrations/2026_09_15_010040_create_org_club_sessions_table.php",
+      "status": "PASS"
+    },
+    {
+      "name": "source byte Modules/Clubs/database/migrations/2026_09_15_010050_create_org_club_attendance_table.php",
+      "status": "PASS"
+    },
+    {
+      "name": "source byte Modules/Clubs/database/migrations/2026_09_15_020000_create_org_club_staff_verifications_table.php",
+      "status": "PASS"
+    },
+    {
+      "name": "all18 existing constructors",
+      "status": "PASS"
+    },
+    {
+      "name": "actual command named handles ExpireClubPrescreenHoldCommand",
+      "status": "PASS"
+    },
+    {
+      "name": "detail handle names ExpireClubPrescreenHoldCommand",
+      "status": "PASS"
+    },
+    {
+      "name": "actual command named handles MaterializeClubSessionsCommand",
+      "status": "PASS"
+    },
+    {
+      "name": "detail handle names MaterializeClubSessionsCommand",
+      "status": "PASS"
+    },
+    {
+      "name": "actual command named handles RunClubDetectorsCommand",
+      "status": "PASS"
+    },
+    {
+      "name": "detail handle names RunClubDetectorsCommand",
+      "status": "PASS"
+    },
+    {
+      "name": "nine migration18 bodies14pending4local",
+      "status": "PASS"
+    },
+    {
+      "name": "migration source Modules/Clubs/database/migrations/2026_09_15_010000_create_org_clubs_table.php",
+      "status": "PASS"
+    },
+    {
+      "name": "earliest direct migration effect Modules/Clubs/database/migrations/2026_09_15_010000_create_org_clubs_table.php::up",
+      "status": "PASS"
+    },
+    {
+      "name": "earliest direct migration effect Modules/Clubs/database/migrations/2026_09_15_010000_create_org_clubs_table.php::down",
+      "status": "PASS"
+    },
+    {
+      "name": "migration scope disposition Modules/Clubs/database/migrations/2026_09_15_010000_create_org_clubs_table.php",
+      "status": "PASS"
+    },
+    {
+      "name": "migration source Modules/Clubs/database/migrations/2026_09_15_010010_create_org_club_staff_table.php",
+      "status": "PASS"
+    },
+    {
+      "name": "earliest direct migration effect Modules/Clubs/database/migrations/2026_09_15_010010_create_org_club_staff_table.php::up",
+      "status": "PASS"
+    },
+    {
+      "name": "earliest direct migration effect Modules/Clubs/database/migrations/2026_09_15_010010_create_org_club_staff_table.php::down",
+      "status": "PASS"
+    },
+    {
+      "name": "migration scope disposition Modules/Clubs/database/migrations/2026_09_15_010010_create_org_club_staff_table.php",
+      "status": "PASS"
+    },
+    {
+      "name": "migration source Modules/Clubs/database/migrations/2026_09_15_010020_create_org_club_members_table.php",
+      "status": "PASS"
+    },
+    {
+      "name": "earliest direct migration effect Modules/Clubs/database/migrations/2026_09_15_010020_create_org_club_members_table.php::up",
+      "status": "PASS"
+    },
+    {
+      "name": "earliest direct migration effect Modules/Clubs/database/migrations/2026_09_15_010020_create_org_club_members_table.php::down",
+      "status": "PASS"
+    },
+    {
+      "name": "migration scope disposition Modules/Clubs/database/migrations/2026_09_15_010020_create_org_club_members_table.php",
+      "status": "PASS"
+    },
+    {
+      "name": "migration source Modules/Clubs/database/migrations/2026_09_15_010030_create_org_club_schedules_table.php",
+      "status": "PASS"
+    },
+    {
+      "name": "earliest direct migration effect Modules/Clubs/database/migrations/2026_09_15_010030_create_org_club_schedules_table.php::up",
+      "status": "PASS"
+    },
+    {
+      "name": "earliest direct migration effect Modules/Clubs/database/migrations/2026_09_15_010030_create_org_club_schedules_table.php::down",
+      "status": "PASS"
+    },
+    {
+      "name": "migration scope disposition Modules/Clubs/database/migrations/2026_09_15_010030_create_org_club_schedules_table.php",
+      "status": "PASS"
+    },
+    {
+      "name": "migration source Modules/Clubs/database/migrations/2026_09_15_010040_create_org_club_sessions_table.php",
+      "status": "PASS"
+    },
+    {
+      "name": "earliest direct migration effect Modules/Clubs/database/migrations/2026_09_15_010040_create_org_club_sessions_table.php::up",
+      "status": "PASS"
+    },
+    {
+      "name": "earliest direct migration effect Modules/Clubs/database/migrations/2026_09_15_010040_create_org_club_sessions_table.php::down",
+      "status": "PASS"
+    },
+    {
+      "name": "migration scope disposition Modules/Clubs/database/migrations/2026_09_15_010040_create_org_club_sessions_table.php",
+      "status": "PASS"
+    },
+    {
+      "name": "migration source Modules/Clubs/database/migrations/2026_09_15_010050_create_org_club_attendance_table.php",
+      "status": "PASS"
+    },
+    {
+      "name": "earliest direct migration effect Modules/Clubs/database/migrations/2026_09_15_010050_create_org_club_attendance_table.php::up",
+      "status": "PASS"
+    },
+    {
+      "name": "earliest direct migration effect Modules/Clubs/database/migrations/2026_09_15_010050_create_org_club_attendance_table.php::down",
+      "status": "PASS"
+    },
+    {
+      "name": "migration scope disposition Modules/Clubs/database/migrations/2026_09_15_010050_create_org_club_attendance_table.php",
+      "status": "PASS"
+    },
+    {
+      "name": "migration source Modules/Clubs/database/migrations/2026_09_15_020000_create_org_club_staff_verifications_table.php",
+      "status": "PASS"
+    },
+    {
+      "name": "earliest direct migration effect Modules/Clubs/database/migrations/2026_09_15_020000_create_org_club_staff_verifications_table.php::up",
+      "status": "PASS"
+    },
+    {
+      "name": "earliest direct migration effect Modules/Clubs/database/migrations/2026_09_15_020000_create_org_club_staff_verifications_table.php::down",
+      "status": "PASS"
+    },
+    {
+      "name": "migration scope disposition Modules/Clubs/database/migrations/2026_09_15_020000_create_org_club_staff_verifications_table.php",
+      "status": "PASS"
+    },
+    {
+      "name": "migration source Modules/Clubs/database/migrations/2026_09_15_020010_add_verification_id_to_org_club_staff_table.php",
+      "status": "PASS"
+    },
+    {
+      "name": "earliest direct migration effect Modules/Clubs/database/migrations/2026_09_15_020010_add_verification_id_to_org_club_staff_table.php::up",
+      "status": "PASS"
+    },
+    {
+      "name": "earliest direct migration effect Modules/Clubs/database/migrations/2026_09_15_020010_add_verification_id_to_org_club_staff_table.php::down",
+      "status": "PASS"
+    },
+    {
+      "name": "migration scope disposition Modules/Clubs/database/migrations/2026_09_15_020010_add_verification_id_to_org_club_staff_table.php",
+      "status": "PASS"
+    },
+    {
+      "name": "migration source Modules/Clubs/database/migrations/2026_09_15_030000_add_temporal_key_to_org_club_schedules.php",
+      "status": "PASS"
+    },
+    {
+      "name": "earliest direct migration effect Modules/Clubs/database/migrations/2026_09_15_030000_add_temporal_key_to_org_club_schedules.php::up",
+      "status": "PASS"
+    },
+    {
+      "name": "earliest direct migration effect Modules/Clubs/database/migrations/2026_09_15_030000_add_temporal_key_to_org_club_schedules.php::down",
+      "status": "PASS"
+    },
+    {
+      "name": "migration scope disposition Modules/Clubs/database/migrations/2026_09_15_030000_add_temporal_key_to_org_club_schedules.php",
+      "status": "PASS"
+    },
+    {
+      "name": "actual finite audience policy",
+      "status": "PASS"
+    },
+    {
+      "name": "actual audience validation before lookup before reviewer",
+      "status": "PASS"
+    },
+    {
+      "name": "approved no caller school fact",
+      "status": "PASS"
+    },
+    {
+      "name": "all63 exact callback IDs/from/to and3factories",
+      "status": "PASS"
+    },
+    {
+      "name": "callback ledger no pretend execution",
+      "status": "PASS"
+    },
+    {
+      "name": "actual FSM21 source edges match captured topology",
+      "status": "PASS"
+    },
+    {
+      "name": "fixed original16 appended to23",
+      "status": "PASS"
+    },
+    {
+      "name": "separate independent common implementation PASS",
+      "status": "PASS"
+    },
+    {
+      "name": "current sole destination Notifications\\Contracts\\CategoryRegistrar",
+      "status": "PASS"
+    },
+    {
+      "name": "current sole destination Notifications\\Contracts\\CategoryRegistry",
+      "status": "PASS"
+    },
+    {
+      "name": "current sole destination Notifications\\Contracts\\CategoryDefinition",
+      "status": "PASS"
+    },
+    {
+      "name": "current sole destination Notifications\\Contracts\\CategoryKey",
+      "status": "PASS"
+    },
+    {
+      "name": "current sole destination Notifications\\Contracts\\NotificationCategory",
+      "status": "PASS"
+    },
+    {
+      "name": "current sole destination Notifications\\Contracts\\NotificationChannel",
+      "status": "PASS"
+    },
+    {
+      "name": "current sole destination Contingent\\Contracts\\TransferNotifier",
+      "status": "PASS"
+    },
+    {
+      "name": "lock historical bytes unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "Kernel49 no worktree changes",
+      "status": "PASS"
+    },
+    {
+      "name": "no pretend LocalEventConsumerRegistrar API",
+      "status": "PASS"
+    },
+    {
+      "name": "actual registrar packages/kernel/src/StateMachine/StateMachineRegistrar.php::registerCreation",
+      "status": "PASS"
+    },
+    {
+      "name": "actual registrar packages/kernel/src/Attachments/AttachmentRegistrar.php::register",
+      "status": "PASS"
+    },
+    {
+      "name": "actual registrar packages/kernel/src/Lifecycle/LifecycleRegistrar.php::registerErasure",
+      "status": "PASS"
+    }
+  ],
+  "constructor_signatures": [
+    {
+      "path": "Modules/Clubs/src/Application/Membership/ClubMembershipWriter.php",
+      "constructor_names": [
+        "machines",
+        "parents",
+        "events",
+        "registry",
+        "tenant",
+        "audit"
+      ],
+      "current_signature": "private StateMachinePort $machines, private ParentRelationshipReader $parents, private EventBus $events, private EventRegistry $registry, private TenantContext $tenant, private AuditPort $audit"
+    },
+    {
+      "path": "Modules/Clubs/src/Application/Vetting/ClubVettingProcessHandler.php",
+      "constructor_names": [
+        "machines",
+        "prescreen",
+        "files",
+        "clubs",
+        "teachers",
+        "events",
+        "registry",
+        "tenant"
+      ],
+      "current_signature": "private StateMachinePort $machines, private PrescreenPort $prescreen, private ReplaceAttachments $files, private ApprovedClubVerificationReader $clubs, private ApprovedStaffVerificationReader $teachers, private EventBus $events, private EventRegistry $registry, private TenantContext $tenant,"
+    },
+    {
+      "path": "Modules/Clubs/src/Application/Materialization/MaterializeClubSessionsJob.php",
+      "constructor_names": [
+        "tenant",
+        "settings",
+        "schools",
+        "calendar",
+        "upsert",
+        "reconciliation",
+        "overlaps",
+        "audit",
+        "events",
+        "registry"
+      ],
+      "current_signature": "private TenantContext $tenant, private SettingsPort $settings, private SchoolReader $schools, private CalendarFilter $calendar, private SessionUpsert $upsert, private PlannedSessionReconciliation $reconciliation, private LessonOverlapCheck $overlaps, private AuditPort $audit, private EventBus $events, private EventRegistry $registry,"
+    },
+    {
+      "path": "Modules/Clubs/src/Application/Sessions/CreateAdHocSession.php",
+      "constructor_names": [
+        "tenant",
+        "leadership",
+        "overlaps",
+        "schools"
+      ],
+      "current_signature": "private TenantContext $tenant, private ClubLeadership $leadership, private LessonOverlapCheck $overlaps, private SchoolReader $schools,"
+    },
+    {
+      "path": "Modules/Clubs/src/Application/Sessions/MarkAttendance.php",
+      "constructor_names": [
+        "policy",
+        "events",
+        "registry",
+        "tenant"
+      ],
+      "current_signature": "private ClubAttendancePolicy $policy, private EventBus $events, private EventRegistry $registry, private TenantContext $tenant"
+    },
+    {
+      "path": "Modules/Clubs/src/Application/Overlap/LessonOverlapCheck.php",
+      "constructor_names": [
+        "settings",
+        "lessons",
+        "audit"
+      ],
+      "current_signature": "private SettingsPort $settings, private StudentLessonReader $lessons, private AuditPort $audit"
+    },
+    {
+      "path": "Modules/Clubs/src/Application/Materialization/CalendarFilter.php",
+      "constructor_names": [
+        "calendar"
+      ],
+      "current_signature": "private ScheduleSource $calendar"
+    },
+    {
+      "path": "Modules/Clubs/src/Policies/ClubAttendancePolicy.php",
+      "constructor_names": [
+        "tenant",
+        "leadership",
+        "memberships",
+        "schools"
+      ],
+      "current_signature": "private TenantContext $tenant, private ClubLeadership $leadership, private SchoolMembershipReader $memberships, private SchoolReader $schools,"
+    },
+    {
+      "path": "Modules/Clubs/src/Domain/Fsm/Guards/ClubMembershipGuard.php",
+      "constructor_names": [
+        "settings",
+        "parents",
+        "minor"
+      ],
+      "current_signature": "private SettingsPort $settings, private ParentRelationshipReader $parents, private IsMinorStudent $minor"
+    },
+    {
+      "path": "Modules/Clubs/src/Domain/Fsm/Guards/ClubVettingGuard.php",
+      "constructor_names": [
+        "teaching",
+        "fastTrack"
+      ],
+      "current_signature": "private TeachingSanctionReader $teaching, private SanctionGate $fastTrack"
+    },
+    {
+      "path": "Modules/Clubs/src/Domain/Fsm/Policies/ClubMembershipPolicy.php",
+      "constructor_names": [
+        "leadership",
+        "parents",
+        "settings"
+      ],
+      "current_signature": "private ClubLeadership $leadership, private ParentRelationshipReader $parents, private SettingsPort $settings"
+    },
+    {
+      "path": "Modules/Clubs/src/Domain/Fsm/Policies/ClubVettingPolicy.php",
+      "constructor_names": [
+        "tenant",
+        "container"
+      ],
+      "current_signature": "private TenantContext $tenant, private Container $container"
+    },
+    {
+      "path": "Modules/Clubs/src/Domain/Predicates/IsMinorStudent.php",
+      "constructor_names": [
+        "ages"
+      ],
+      "current_signature": "private StudentAgeReader $ages"
+    },
+    {
+      "path": "Modules/Clubs/src/Infrastructure/Files/ClubVerificationAttachable.php",
+      "constructor_names": [
+        "policy"
+      ],
+      "current_signature": "private ClubVettingPolicy $policy"
+    },
+    {
+      "path": "Modules/Clubs/src/Infrastructure/Listeners/SchoolEnrollmentClosedListener.php",
+      "constructor_names": [
+        "memberships"
+      ],
+      "current_signature": "private ClubMembershipService $memberships"
+    },
+    {
+      "path": "Modules/Clubs/src/Infrastructure/Vetting/ClubVettingAudienceReaderImpl.php",
+      "constructor_names": [
+        "policy"
+      ],
+      "current_signature": "private ClubVettingPolicy $policy"
+    },
+    {
+      "path": "Modules/Clubs/src/Domain/Detectors/MinorWithoutParentApprovalDetector.php",
+      "constructor_names": [
+        "settings",
+        "tenant"
+      ],
+      "current_signature": "private SettingsPort $settings, private TenantContext $tenant,"
+    },
+    {
+      "path": "Modules/Clubs/src/Domain/Detectors/SessionOnExcludedDayDetector.php",
+      "constructor_names": [
+        "settings",
+        "tenant"
+      ],
+      "current_signature": "private SettingsPort $settings, private TenantContext $tenant,"
+    }
+  ],
+  "command_handle_names": {
+    "ExpireClubPrescreenHoldCommand": [
+      "tenant",
+      "settings",
+      "schools",
+      "process"
+    ],
+    "MaterializeClubSessionsCommand": [
+      "materializer",
+      "tenant"
+    ],
+    "RunClubDetectorsCommand": [
+      "doubleActiveMembership",
+      "statusFlagMismatch",
+      "minorWithoutParentApproval",
+      "wrongVerificationPointer",
+      "duplicateSessions",
+      "sessionsOnExcludedDays",
+      "overlappingSchedules",
+      "orphanSchoolMembership",
+      "tenant"
+    ]
+  },
+  "scope": [
+    {
+      "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+      "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10",
+      "constructor": null,
+      "public_methods": [
+        {
+          "name": "register",
+          "line": 30
+        },
+        {
+          "name": "boot",
+          "line": 41
+        }
+      ]
+    },
+    {
+      "path": "Modules/Clubs/src/Infrastructure/Composition/AcademyAdmission.php",
+      "sha256": null,
+      "constructor": "proposed; no foreign eager dependencies permitted",
+      "public_methods": []
+    },
+    {
+      "path": "Modules/Clubs/src/Infrastructure/Composition/AcademyOperations.php",
+      "sha256": null,
+      "constructor": "proposed; no foreign eager dependencies permitted",
+      "public_methods": []
+    },
+    {
+      "path": "Modules/Clubs/src/Application/Membership/ClubMembershipWriter.php",
+      "sha256": "f2d5c0b71df55c7e8b5fb57dce4098e5f421f4037b0bb0a1d1d5c3430853968c",
+      "constructor": "private StateMachinePort $machines, private ParentRelationshipReader $parents, private EventBus $events, private EventRegistry $registry, private TenantContext $tenant, private AuditPort $audit",
+      "public_methods": [
+        {
+          "name": "__construct",
+          "line": 24
+        },
+        {
+          "name": "request",
+          "line": 26
+        },
+        {
+          "name": "requestAction",
+          "line": 32
+        },
+        {
+          "name": "activate",
+          "line": 61
+        },
+        {
+          "name": "reject",
+          "line": 66
+        },
+        {
+          "name": "withdraw",
+          "line": 71
+        },
+        {
+          "name": "leave",
+          "line": 76
+        },
+        {
+          "name": "remove",
+          "line": 81
+        },
+        {
+          "name": "closeByProcess",
+          "line": 86
+        },
+        {
+          "name": "recordParentApproval",
+          "line": 96
+        },
+        {
+          "name": "transitionAction",
+          "line": 112
+        }
+      ]
+    },
+    {
+      "path": "Modules/Clubs/src/Application/Vetting/ClubVettingProcessHandler.php",
+      "sha256": "a70f43aa617cd242dd762167e3c0fe346aad6ae969cb843d08a29face77d183a",
+      "constructor": "private StateMachinePort $machines, private PrescreenPort $prescreen, private ReplaceAttachments $files, private ApprovedClubVerificationReader $clubs, private ApprovedStaffVerificationReader $teachers, private EventBus $events, private EventRegistry $registry, private TenantContext $tenant,",
+      "public_methods": [
+        {
+          "name": "__construct",
+          "line": 27
+        },
+        {
+          "name": "submit",
+          "line": 41
+        },
+        {
+          "name": "fastTrack",
+          "line": 49
+        },
+        {
+          "name": "startPrescreen",
+          "line": 54
+        },
+        {
+          "name": "applyModerationResolution",
+          "line": 84
+        },
+        {
+          "name": "fire",
+          "line": 96
+        },
+        {
+          "name": "submitAction",
+          "line": 104
+        },
+        {
+          "name": "fastTrackAction",
+          "line": 117
+        },
+        {
+          "name": "startPrescreenAction",
+          "line": 139
+        },
+        {
+          "name": "hold",
+          "line": 149
+        },
+        {
+          "name": "notes",
+          "line": 159
+        },
+        {
+          "name": "resubmit",
+          "line": 180
+        },
+        {
+          "name": "resolve",
+          "line": 195
+        }
+      ]
+    },
+    {
+      "path": "Modules/Clubs/src/Application/Materialization/MaterializeClubSessionsJob.php",
+      "sha256": "0d28ab078945f9f8b2a2dbab7448fb47084e91bfd48a02ca2c9efddcfe7ba9df",
+      "constructor": "private TenantContext $tenant, private SettingsPort $settings, private SchoolReader $schools, private CalendarFilter $calendar, private SessionUpsert $upsert, private PlannedSessionReconciliation $reconciliation, private LessonOverlapCheck $overlaps, private AuditPort $audit, private EventBus $events, private EventRegistry $registry,",
+      "public_methods": [
+        {
+          "name": "__construct",
+          "line": 27
+        },
+        {
+          "name": "materialize",
+          "line": 41
+        }
+      ]
+    },
+    {
+      "path": "Modules/Clubs/src/Application/Sessions/CreateAdHocSession.php",
+      "sha256": "39b59c8889d82ef7913723c4cf22c79d6e3897641dff2f7a1dbc02d7595670dd",
+      "constructor": "private TenantContext $tenant, private ClubLeadership $leadership, private LessonOverlapCheck $overlaps, private SchoolReader $schools,",
+      "public_methods": [
+        {
+          "name": "__construct",
+          "line": 21
+        },
+        {
+          "name": "create",
+          "line": 29
+        }
+      ]
+    },
+    {
+      "path": "Modules/Clubs/src/Application/Sessions/MarkAttendance.php",
+      "sha256": "0a62ab3d2baf340a8b9f784febdefe075a9f40ddb9cc97fc1c4eba1597d029d5",
+      "constructor": "private ClubAttendancePolicy $policy, private EventBus $events, private EventRegistry $registry, private TenantContext $tenant",
+      "public_methods": [
+        {
+          "name": "__construct",
+          "line": 21
+        },
+        {
+          "name": "mark",
+          "line": 23
+        }
+      ]
+    },
+    {
+      "path": "Modules/Clubs/src/Application/Overlap/LessonOverlapCheck.php",
+      "sha256": "60db03a89e381036ddbcb2ebe26e0acefaf2edbaa9b74fc1bbfcead714d9ffc2",
+      "constructor": "private SettingsPort $settings, private StudentLessonReader $lessons, private AuditPort $audit",
+      "public_methods": [
+        {
+          "name": "__construct",
+          "line": 17
+        },
+        {
+          "name": "check",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "path": "Modules/Clubs/src/Application/Materialization/CalendarFilter.php",
+      "sha256": "b88178b5320d130f8b6f736e92278f612efc4c1c026d6ffe8748767f616b9464",
+      "constructor": "private ScheduleSource $calendar",
+      "public_methods": [
+        {
+          "name": "__construct",
+          "line": 11
+        },
+        {
+          "name": "skips",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "path": "Modules/Clubs/src/Policies/ClubAttendancePolicy.php",
+      "sha256": "d5f025e54cae0924a0c01026b7cabac8da1500b640402d39dbbde9958a495a83",
+      "constructor": "private TenantContext $tenant, private ClubLeadership $leadership, private SchoolMembershipReader $memberships, private SchoolReader $schools,",
+      "public_methods": [
+        {
+          "name": "__construct",
+          "line": 20
+        },
+        {
+          "name": "authorize",
+          "line": 27
+        }
+      ]
+    },
+    {
+      "path": "Modules/Clubs/src/Domain/Fsm/Guards/ClubMembershipGuard.php",
+      "sha256": "95460e6834b271e2563e837b1c5a26668f1cf7ec72adf4d33015988c840e9193",
+      "constructor": "private SettingsPort $settings, private ParentRelationshipReader $parents, private IsMinorStudent $minor",
+      "public_methods": [
+        {
+          "name": "__construct",
+          "line": 17
+        },
+        {
+          "name": "request",
+          "line": 20
+        },
+        {
+          "name": "invokedByMembershipService",
+          "line": 31
+        },
+        {
+          "name": "activate",
+          "line": 43
+        }
+      ]
+    },
+    {
+      "path": "Modules/Clubs/src/Domain/Fsm/Guards/ClubVettingGuard.php",
+      "sha256": "65a53ba355932bc4017f2c2e97f6a32c697c79e142e671fbc955b7d5bbb087f4",
+      "constructor": "private TeachingSanctionReader $teaching, private SanctionGate $fastTrack",
+      "public_methods": [
+        {
+          "name": "__construct",
+          "line": 14
+        },
+        {
+          "name": "creation",
+          "line": 19
+        },
+        {
+          "name": "fastTrack",
+          "line": 28
+        },
+        {
+          "name": "approval",
+          "line": 40
+        },
+        {
+          "name": "verdict",
+          "line": 54
+        },
+        {
+          "name": "prescreenGeneration",
+          "line": 63
+        },
+        {
+          "name": "heldCase",
+          "line": 73
+        },
+        {
+          "name": "reason",
+          "line": 83
+        }
+      ]
+    },
+    {
+      "path": "Modules/Clubs/src/Domain/Fsm/Policies/ClubMembershipPolicy.php",
+      "sha256": "0fc197df90545a8d9ecca8463cf582fcfad0b15bf827d6b9cb4fa50370bb97a8",
+      "constructor": "private ClubLeadership $leadership, private ParentRelationshipReader $parents, private SettingsPort $settings",
+      "public_methods": [
+        {
+          "name": "__construct",
+          "line": 14
+        },
+        {
+          "name": "request",
+          "line": 17
+        },
+        {
+          "name": "leader",
+          "line": 38
+        },
+        {
+          "name": "applicant",
+          "line": 44
+        }
+      ]
+    },
+    {
+      "path": "Modules/Clubs/src/Domain/Fsm/Policies/ClubVettingPolicy.php",
+      "sha256": "aaca6b3e855d34e520fe98c28020d2d5385ab8b7e760f3e7a92b60bec0591f05",
+      "constructor": "private TenantContext $tenant, private Container $container",
+      "public_methods": [
+        {
+          "name": "__construct",
+          "line": 16
+        },
+        {
+          "name": "creation",
+          "line": 21
+        },
+        {
+          "name": "applicant",
+          "line": 30
+        },
+        {
+          "name": "reviewer",
+          "line": 47
+        },
+        {
+          "name": "moderator",
+          "line": 64
+        },
+        {
+          "name": "system",
+          "line": 76
+        },
+        {
+          "name": "reviewerIds",
+          "line": 82
+        }
+      ]
+    },
+    {
+      "path": "Modules/Clubs/src/Domain/Predicates/IsMinorStudent.php",
+      "sha256": "0e86837bce4ae9896fccb4b0131fcb86468d49bdfb645093447c7d128f6d45f7",
+      "constructor": "private StudentAgeReader $ages",
+      "public_methods": [
+        {
+          "name": "__construct",
+          "line": 12
+        },
+        {
+          "name": "__invoke",
+          "line": 14
+        }
+      ]
+    },
+    {
+      "path": "Modules/Clubs/src/Infrastructure/Files/ClubVerificationAttachable.php",
+      "sha256": "d941bd9c806dd652ce4a00f0a913e69a51e6cdfaa36201e634a531d9e639043a",
+      "constructor": "private ClubVettingPolicy $policy",
+      "public_methods": [
+        {
+          "name": "__construct",
+          "line": 14
+        },
+        {
+          "name": "canView",
+          "line": 16
+        },
+        {
+          "name": "canPublish",
+          "line": 28
+        },
+        {
+          "name": "canAttach",
+          "line": 34
+        }
+      ]
+    },
+    {
+      "path": "Modules/Clubs/src/Infrastructure/Listeners/SchoolEnrollmentClosedListener.php",
+      "sha256": "c9bb99eb9daaffc33e61ede5c93acc8124e5078971ca8936031481bc1ae4afb8",
+      "constructor": "private ClubMembershipService $memberships",
+      "public_methods": [
+        {
+          "name": "__construct",
+          "line": 13
+        },
+        {
+          "name": "handle",
+          "line": 15
+        }
+      ]
+    },
+    {
+      "path": "Modules/Clubs/src/Infrastructure/Notifications/RegisterCategories.php",
+      "sha256": "1613b3a9c0e1f03182648a12b6e7e17ce9b0579e5ea701e182910667b9fe4afc",
+      "constructor": null,
+      "public_methods": [
+        {
+          "name": "register",
+          "line": 15
+        }
+      ]
+    },
+    {
+      "path": "Modules/Clubs/src/Infrastructure/Vetting/ClubVettingAudienceReaderImpl.php",
+      "sha256": "eecc5de1b14833fd05de73df5ae63340f6893beae2a6b66632491d465901be58",
+      "constructor": "private ClubVettingPolicy $policy",
+      "public_methods": [
+        {
+          "name": "__construct",
+          "line": 14
+        },
+        {
+          "name": "recipientIds",
+          "line": 16
+        }
+      ]
+    },
+    {
+      "path": "Modules/Clubs/src/Domain/Detectors/MinorWithoutParentApprovalDetector.php",
+      "sha256": "4709cba1a9013c7b4a1d12d57282937e7cc416bfb4fa9ad29237d6902cdde4c5",
+      "constructor": "private SettingsPort $settings, private TenantContext $tenant,",
+      "public_methods": [
+        {
+          "name": "__construct",
+          "line": 15
+        },
+        {
+          "name": "memberIds",
+          "line": 21
+        }
+      ]
+    },
+    {
+      "path": "Modules/Clubs/src/Domain/Detectors/SessionOnExcludedDayDetector.php",
+      "sha256": "a4ee4dbaf5f712e9ccaa9a7e0052a24a9390d56756d439276e7bb7cfda68c79b",
+      "constructor": "private SettingsPort $settings, private TenantContext $tenant,",
+      "public_methods": [
+        {
+          "name": "__construct",
+          "line": 15
+        },
+        {
+          "name": "sessionIds",
+          "line": 21
+        }
+      ]
+    },
+    {
+      "path": "Modules/Clubs/src/Domain/Detectors/OrphanSchoolMembershipDetector.php",
+      "sha256": "5f5b972d2e87d58900704f5b64a55980e416e7c765cfd606b57491d689233137",
+      "constructor": null,
+      "public_methods": [
+        {
+          "name": "memberIds",
+          "line": 14
+        }
+      ]
+    },
+    {
+      "path": "Modules/Clubs/src/Presentation/Console/ExpireClubPrescreenHoldCommand.php",
+      "sha256": "39cdec99f1eeaed38b9f7d0af9d74ff76417dd5e8440d35e3d1fc1f813f2ff19",
+      "constructor": null,
+      "public_methods": [
+        {
+          "name": "handle",
+          "line": 22
+        }
+      ]
+    },
+    {
+      "path": "Modules/Clubs/src/Presentation/Console/MaterializeClubSessionsCommand.php",
+      "sha256": "20e4321952c98601c794774f1a644aa497a9b7c06655fedd39ec5514e974a81e",
+      "constructor": null,
+      "public_methods": [
+        {
+          "name": "handle",
+          "line": 18
+        }
+      ]
+    },
+    {
+      "path": "Modules/Clubs/src/Presentation/Console/RunClubDetectorsCommand.php",
+      "sha256": "8a94119af0837ff997560d16488cc3d152ba5b7a945584dc5c34e9ae770e4248",
+      "constructor": null,
+      "public_methods": [
+        {
+          "name": "handle",
+          "line": 24
+        }
+      ]
+    },
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_010000_create_org_clubs_table.php",
+      "sha256": "7828f4a46837d8ec11e3a82e0e5120dd77d374ce91f26462cfb15cde06d13b0b",
+      "constructor": null,
+      "public_methods": [
+        {
+          "name": "up",
+          "line": 15
+        },
+        {
+          "name": "down",
+          "line": 32
+        }
+      ]
+    },
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_010010_create_org_club_staff_table.php",
+      "sha256": "29334d8e4dc97f88421b20c3aab41b922847c0d7f9a0c4f5e162a141776ad654",
+      "constructor": null,
+      "public_methods": [
+        {
+          "name": "up",
+          "line": 17
+        },
+        {
+          "name": "down",
+          "line": 35
+        }
+      ]
+    },
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_010020_create_org_club_members_table.php",
+      "sha256": "45d5e8c416b0abfd566a392f75a0eea5cc07af615d1f0b14e3861d1725ccdcf3",
+      "constructor": null,
+      "public_methods": [
+        {
+          "name": "up",
+          "line": 17
+        },
+        {
+          "name": "down",
+          "line": 40
+        }
+      ]
+    },
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_010030_create_org_club_schedules_table.php",
+      "sha256": "9d71c2c9d017c6febfa09933897d80614e8ea4f1b8b66d26ede9f115d9c70e08",
+      "constructor": null,
+      "public_methods": [
+        {
+          "name": "up",
+          "line": 16
+        },
+        {
+          "name": "down",
+          "line": 39
+        }
+      ]
+    },
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_010040_create_org_club_sessions_table.php",
+      "sha256": "0dfc3680cef2a4d6bec8be0fc5e91a3c5cee59a90d8b031c74c649c133b6544a",
+      "constructor": null,
+      "public_methods": [
+        {
+          "name": "up",
+          "line": 19
+        },
+        {
+          "name": "down",
+          "line": 42
+        }
+      ]
+    },
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_010050_create_org_club_attendance_table.php",
+      "sha256": "5382161115c85a90cd213e571d305296e9367cdab228e0b49f5e65964ac50aa5",
+      "constructor": null,
+      "public_methods": [
+        {
+          "name": "up",
+          "line": 17
+        },
+        {
+          "name": "down",
+          "line": 33
+        }
+      ]
+    },
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_020000_create_org_club_staff_verifications_table.php",
+      "sha256": "72901f5945aa626071961cc4b264be45c5e3122e5afcc0011de9916aff727cc7",
+      "constructor": null,
+      "public_methods": [
+        {
+          "name": "up",
+          "line": 12
+        },
+        {
+          "name": "down",
+          "line": 40
+        }
+      ]
+    }
+  ],
+  "held": [
+    "local event consumer/schema registration API",
+    "actual migrate record/preconnection harness",
+    "SL-D1/SL-D2 final acceptance",
+    "whole A2/source acceptance"
+  ],
+  "production_changes": false
+}

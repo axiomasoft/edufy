@@ -20,8 +20,12 @@ proved file stream wrapper replacement can execute different bytes while disk
 SHA stays unchanged. Anchored include alone is not load authority. Retain that
 RED evidence. The revision proposes a tiny trusted fresh CLI startup collector
 and private authenticated primary public/index first-prefix witness, not a generic
-PHP/artisan/FPM witness. Independent detail re-review is required before a root
-production lease. No such implementation grant exists at this pack revision.
+PHP/artisan/FPM witness. Independent v2 detail re-review found MAJOR SL-D2: one toolingCLI witness can leak
+through reused symbols into every staged process. Use
+[00d-process-bound-load-availability](00d-process-bound-load-availability.md) for
+the concrete correction detail; no production lease exists. Generic/http/FPM
+source classification cannot accept this new status without actual contextual
+invocation authority.
 Do not reopen a broad mechanism survey or silently weaken startup identity.
 
 After this narrow accepted detail, implement only its exact collector/parser

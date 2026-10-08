@@ -1,0 +1,92 @@
+{
+  "status": "CHANGES_REQUIRED_OWNER_DETAIL_ND_D1",
+  "common_export_decision": "PASS_EXACT_PURE_COMPATIBILITY_EXTRACTION_ONLY",
+  "root_common_implementation_review": "PASS_exact_seven_root_extraction_only",
+  "owner_source_lease": false,
+  "finding": {
+    "id": "ND-D1",
+    "severity": "MAJOR",
+    "path": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-notifications-detail.md",
+    "line": 79,
+    "repro": "container-probe.php, target-receipts.json, 14 real target cases",
+    "fix": "finite argument/default/reflection/signature map plus capability/default/method/remaining surfaces case ledger; nullable NamedType defaults are not lazy when bound/contextual",
+    "recheck_required": true
+  },
+  "inventory_before_common_moves": 51,
+  "inventory_after_common_moves": 45,
+  "A1": "accepted",
+  "A2": "in_progress",
+  "source_statuses": "all_15_pending",
+  "B5": "unaccepted",
+  "owner_boot": false,
+  "owner_projection": false,
+  "database": false,
+  "network": false,
+  "report": {
+    "path": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-notifications-detail-review.md",
+    "sha256": "22325308efa2005f1f631fb7fd2a33ee6458cd4cd46a6c60d9b7edaea2579b39"
+  },
+  "owned_artifacts": [
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-review/audit.py",
+      "sha256": "30d9673c375722823aa2fbe03281bfdef21f0af183b169c78771e89af06ad0a0"
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-review/common-export-decision.json",
+      "sha256": "4d8c258d824d8121459c118ac1a6b5c84e0bd27b0a103374e4f380a6cd1909c3"
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-review/common-extraction-review-receipt.json",
+      "sha256": "714716490b199da6422624684ec404eb18eae58623459b1d1f8b4ecf622a3a69"
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-review/container-probe.php",
+      "sha256": "358b0150012608ed0ebae6483df7b33f7718f51b5cf2f0dcee594e20f1ecd38a"
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-review/container-target.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-review/container-target.stdout",
+      "sha256": "eabb348d19f54a5d915d0709fa627dbf160d2fc2b992b10ec03cba61d67557f9"
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-review/declarations-target.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-review/declarations-target.stdout",
+      "sha256": "a776dfbfb9a3f9d7456b5fe6308eb5f4e896fe6e0aaa380f1d9aac0142da8e32"
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-review/extraction-probe.php",
+      "sha256": "d2790ca94aef8bd78731a0c2a22dc232666ad226e1489afe124b6477c96ac9ec"
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-review/extraction-target.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-review/extraction-target.stdout",
+      "sha256": "1f50462e241558e40299feb187029da6821b43ef865bb3b59d7f626a12b9341e"
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-review/review-extraction.py",
+      "sha256": "cb3b51e8783603143b125aee3ba8776c0196a805e4bfcd68d289d1debb4cbb63"
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-review/run-probes.py",
+      "sha256": "5154bd6caaed5fa846ba07efd47eb424a05897343adc827a2f44d9b8f7aca7a9"
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-review/source-checks.json",
+      "sha256": "62b575983ed66323efb2a4e21416544f1431a524e62e7bec5ccb6984f503233f"
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-review/target-receipts.json",
+      "sha256": "b5ebea881e21e5b16340782d4a483b7bedd75e97a75b18e976a334532d31a3f1"
+    }
+  ],
+  "git_head": "c4cc1287fe02024ce3e95f56ed3bd56dc42e7a39"
+}

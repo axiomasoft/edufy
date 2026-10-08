@@ -126,7 +126,14 @@
             "packages/contracts/files/src/AttachmentKind.php",
             "packages/contracts/files/src/ScanStatus.php",
             "packages/contracts/files/src/FileVisibility.php",
-            "packages/kernel/src/Platform/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php"
+            "packages/kernel/src/Platform/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+            "packages/contracts/notifications/src/CategoryRegistrar.php",
+            "packages/contracts/notifications/src/CategoryRegistry.php",
+            "packages/contracts/notifications/src/CategoryDefinition.php",
+            "packages/contracts/notifications/src/CategoryKey.php",
+            "packages/contracts/notifications/src/NotificationCategory.php",
+            "packages/contracts/notifications/src/NotificationChannel.php",
+            "packages/contracts/school/src/TransferNotifier.php"
         ]
     },
     "autoload-dev": {

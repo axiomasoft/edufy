@@ -1,0 +1,85 @@
+{
+  "source_sha256": "eecc5de1b14833fd05de73df5ae63340f6893beae2a6b66632491d465901be58",
+  "validation_before_admission": true,
+  "immutable_status_preserved": true,
+  "approved_school_knowledge": "unknown before query; every valid approved pair is pending before query",
+  "branches": [
+    {
+      "status": "submitted",
+      "resolution_kind": null,
+      "review_authority_before_first_query": true,
+      "expected_no_DB_probe": "CapabilityUnavailable before query"
+    },
+    {
+      "status": "in_review",
+      "resolution_kind": null,
+      "review_authority_before_first_query": true,
+      "expected_no_DB_probe": "CapabilityUnavailable before query"
+    },
+    {
+      "status": "approved",
+      "resolution_kind": "approved",
+      "review_authority_before_first_query": true,
+      "expected_no_DB_probe": "CapabilityUnavailable before query"
+    },
+    {
+      "status": "rejected",
+      "resolution_kind": "revoked",
+      "review_authority_before_first_query": true,
+      "expected_no_DB_probe": "CapabilityUnavailable before query"
+    },
+    {
+      "status": "prescreen",
+      "resolution_kind": null,
+      "review_authority_before_first_query": false,
+      "expected_no_DB_probe": "explicit own DB trap after pure validation"
+    },
+    {
+      "status": "prescreen_hold",
+      "resolution_kind": null,
+      "review_authority_before_first_query": false,
+      "expected_no_DB_probe": "explicit own DB trap after pure validation"
+    },
+    {
+      "status": "changes_requested",
+      "resolution_kind": null,
+      "review_authority_before_first_query": false,
+      "expected_no_DB_probe": "explicit own DB trap after pure validation"
+    },
+    {
+      "status": "rejected",
+      "resolution_kind": "rejected",
+      "review_authority_before_first_query": false,
+      "expected_no_DB_probe": "explicit own DB trap after pure validation"
+    },
+    {
+      "status": "withdrawn",
+      "resolution_kind": "withdrawn",
+      "review_authority_before_first_query": false,
+      "expected_no_DB_probe": "explicit own DB trap after pure validation"
+    }
+  ],
+  "invalid_examples": [
+    [
+      "approved",
+      null
+    ],
+    [
+      "rejected",
+      null
+    ],
+    [
+      "withdrawn",
+      "revoked"
+    ],
+    [
+      "submitted",
+      "approved"
+    ],
+    [
+      "unknown",
+      null
+    ]
+  ],
+  "invalid_outcome": "existing LogicException; zero admission, query, collaborator effects"
+}

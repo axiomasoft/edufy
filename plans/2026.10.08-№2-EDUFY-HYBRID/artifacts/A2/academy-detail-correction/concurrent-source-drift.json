@@ -1,0 +1,53 @@
+{
+  "meaning": "review input snapshot remains preserved; outside-owner changes do not grant Academy authority",
+  "drift": [
+    {
+      "path": "Modules/Notifications/src/Contracts/CategoryDefinition.php",
+      "review_sha256": "4b6ac472e2f22facf95d57b1de2d654dc521aa0f50e199a82c0cb0012a3c123f",
+      "current_sha256": null,
+      "root_relocated_path": "packages/contracts/notifications/src/CategoryDefinition.php",
+      "relocated_sha256": "4b6ac472e2f22facf95d57b1de2d654dc521aa0f50e199a82c0cb0012a3c123f",
+      "scope": "outside Clubs prospective scope; concurrent root-owned work, requires root review"
+    },
+    {
+      "path": "Modules/Notifications/src/Contracts/CategoryKey.php",
+      "review_sha256": "b7e68588bad3dd9d400645bc15bed1ce9762abd4a5885101af9bd680a8c16213",
+      "current_sha256": null,
+      "root_relocated_path": "packages/contracts/notifications/src/CategoryKey.php",
+      "relocated_sha256": "b7e68588bad3dd9d400645bc15bed1ce9762abd4a5885101af9bd680a8c16213",
+      "scope": "outside Clubs prospective scope; concurrent root-owned work, requires root review"
+    },
+    {
+      "path": "Modules/Notifications/src/Contracts/CategoryRegistrar.php",
+      "review_sha256": "0f0d1216241cad5ea5d24d41ac11ed8a00d97024b4db67c29e2e41a696f8bfdd",
+      "current_sha256": null,
+      "root_relocated_path": "packages/contracts/notifications/src/CategoryRegistrar.php",
+      "relocated_sha256": "0f0d1216241cad5ea5d24d41ac11ed8a00d97024b4db67c29e2e41a696f8bfdd",
+      "scope": "outside Clubs prospective scope; concurrent root-owned work, requires root review"
+    },
+    {
+      "path": "Modules/Notifications/src/Contracts/CategoryRegistry.php",
+      "review_sha256": "3f44e1af7cdfc9e09aa2422477b73b2345241eff5deb2323887d48102d9652bc",
+      "current_sha256": null,
+      "root_relocated_path": "packages/contracts/notifications/src/CategoryRegistry.php",
+      "relocated_sha256": "3f44e1af7cdfc9e09aa2422477b73b2345241eff5deb2323887d48102d9652bc",
+      "scope": "outside Clubs prospective scope; concurrent root-owned work, requires root review"
+    },
+    {
+      "path": "Modules/Notifications/src/Contracts/NotificationCategory.php",
+      "review_sha256": "a1d89626db123ac2d1df350eb0853b5d88d98fcc8d5813c0f6d309f3ac870719",
+      "current_sha256": null,
+      "root_relocated_path": "packages/contracts/notifications/src/NotificationCategory.php",
+      "relocated_sha256": "a1d89626db123ac2d1df350eb0853b5d88d98fcc8d5813c0f6d309f3ac870719",
+      "scope": "outside Clubs prospective scope; concurrent root-owned work, requires root review"
+    },
+    {
+      "path": "Modules/Notifications/src/Contracts/NotificationChannel.php",
+      "review_sha256": "f3a7166d7e78923d0dda68ce3e63dd1cad37293792a7f888fbdfe6ba72adaa9e",
+      "current_sha256": null,
+      "root_relocated_path": "packages/contracts/notifications/src/NotificationChannel.php",
+      "relocated_sha256": "f3a7166d7e78923d0dda68ce3e63dd1cad37293792a7f888fbdfe6ba72adaa9e",
+      "scope": "outside Clubs prospective scope; concurrent root-owned work, requires root review"
+    }
+  ]
+}

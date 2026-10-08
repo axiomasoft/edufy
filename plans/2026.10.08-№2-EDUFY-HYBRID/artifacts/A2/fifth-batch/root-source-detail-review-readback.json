@@ -1,0 +1,9 @@
+{
+  "status": "PASS_independent_MAJOR_evidence_readback_not_implementation_acceptance",
+  "finding": "SL-D2",
+  "production_grant": false,
+  "target_process_count": 19,
+  "report_sha256": "c3b71433f00cf8292c43eff41860be94bac073151ce369e163e294eaaca5a7de",
+  "fixed_tools_unchanged": true,
+  "all15_source_states": "pending"
+}

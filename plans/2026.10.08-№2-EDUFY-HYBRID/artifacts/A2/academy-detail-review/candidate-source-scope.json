@@ -1,0 +1,258 @@
+{
+  "source_grant": false,
+  "reason": "AC-D1–D3 require corrected detail and independent recheck; root alone issues source lease",
+  "candidate_exact_owner_paths": [
+    {
+      "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+      "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+    },
+    {
+      "path": "Modules/Clubs/src/Infrastructure/Composition/AcademyAdmission.php",
+      "sha256": null
+    },
+    {
+      "path": "Modules/Clubs/src/Infrastructure/Composition/AcademyOperations.php",
+      "sha256": null
+    },
+    {
+      "path": "Modules/Clubs/src/Application/Membership/ClubMembershipWriter.php",
+      "sha256": "f2d5c0b71df55c7e8b5fb57dce4098e5f421f4037b0bb0a1d1d5c3430853968c"
+    },
+    {
+      "path": "Modules/Clubs/src/Application/Vetting/ClubVettingProcessHandler.php",
+      "sha256": "a70f43aa617cd242dd762167e3c0fe346aad6ae969cb843d08a29face77d183a"
+    },
+    {
+      "path": "Modules/Clubs/src/Application/Materialization/MaterializeClubSessionsJob.php",
+      "sha256": "0d28ab078945f9f8b2a2dbab7448fb47084e91bfd48a02ca2c9efddcfe7ba9df"
+    },
+    {
+      "path": "Modules/Clubs/src/Application/Sessions/CreateAdHocSession.php",
+      "sha256": "39b59c8889d82ef7913723c4cf22c79d6e3897641dff2f7a1dbc02d7595670dd"
+    },
+    {
+      "path": "Modules/Clubs/src/Application/Sessions/MarkAttendance.php",
+      "sha256": "0a62ab3d2baf340a8b9f784febdefe075a9f40ddb9cc97fc1c4eba1597d029d5"
+    },
+    {
+      "path": "Modules/Clubs/src/Application/Overlap/LessonOverlapCheck.php",
+      "sha256": "60db03a89e381036ddbcb2ebe26e0acefaf2edbaa9b74fc1bbfcead714d9ffc2"
+    },
+    {
+      "path": "Modules/Clubs/src/Application/Materialization/CalendarFilter.php",
+      "sha256": "b88178b5320d130f8b6f736e92278f612efc4c1c026d6ffe8748767f616b9464"
+    },
+    {
+      "path": "Modules/Clubs/src/Policies/ClubAttendancePolicy.php",
+      "sha256": "d5f025e54cae0924a0c01026b7cabac8da1500b640402d39dbbde9958a495a83"
+    },
+    {
+      "path": "Modules/Clubs/src/Domain/Fsm/Guards/ClubMembershipGuard.php",
+      "sha256": "95460e6834b271e2563e837b1c5a26668f1cf7ec72adf4d33015988c840e9193"
+    },
+    {
+      "path": "Modules/Clubs/src/Domain/Fsm/Guards/ClubVettingGuard.php",
+      "sha256": "65a53ba355932bc4017f2c2e97f6a32c697c79e142e671fbc955b7d5bbb087f4"
+    },
+    {
+      "path": "Modules/Clubs/src/Domain/Fsm/Policies/ClubMembershipPolicy.php",
+      "sha256": "0fc197df90545a8d9ecca8463cf582fcfad0b15bf827d6b9cb4fa50370bb97a8"
+    },
+    {
+      "path": "Modules/Clubs/src/Domain/Fsm/Policies/ClubVettingPolicy.php",
+      "sha256": "aaca6b3e855d34e520fe98c28020d2d5385ab8b7e760f3e7a92b60bec0591f05"
+    },
+    {
+      "path": "Modules/Clubs/src/Domain/Predicates/IsMinorStudent.php",
+      "sha256": "0e86837bce4ae9896fccb4b0131fcb86468d49bdfb645093447c7d128f6d45f7"
+    },
+    {
+      "path": "Modules/Clubs/src/Infrastructure/Files/ClubVerificationAttachable.php",
+      "sha256": "d941bd9c806dd652ce4a00f0a913e69a51e6cdfaa36201e634a531d9e639043a"
+    },
+    {
+      "path": "Modules/Clubs/src/Infrastructure/Listeners/SchoolEnrollmentClosedListener.php",
+      "sha256": "c9bb99eb9daaffc33e61ede5c93acc8124e5078971ca8936031481bc1ae4afb8"
+    },
+    {
+      "path": "Modules/Clubs/src/Infrastructure/Notifications/RegisterCategories.php",
+      "sha256": "1613b3a9c0e1f03182648a12b6e7e17ce9b0579e5ea701e182910667b9fe4afc"
+    },
+    {
+      "path": "Modules/Clubs/src/Infrastructure/Vetting/ClubVettingAudienceReaderImpl.php",
+      "sha256": "eecc5de1b14833fd05de73df5ae63340f6893beae2a6b66632491d465901be58"
+    },
+    {
+      "path": "Modules/Clubs/src/Domain/Detectors/MinorWithoutParentApprovalDetector.php",
+      "sha256": "4709cba1a9013c7b4a1d12d57282937e7cc416bfb4fa9ad29237d6902cdde4c5"
+    },
+    {
+      "path": "Modules/Clubs/src/Domain/Detectors/SessionOnExcludedDayDetector.php",
+      "sha256": "a4ee4dbaf5f712e9ccaa9a7e0052a24a9390d56756d439276e7bb7cfda68c79b"
+    },
+    {
+      "path": "Modules/Clubs/src/Domain/Detectors/OrphanSchoolMembershipDetector.php",
+      "sha256": "5f5b972d2e87d58900704f5b64a55980e416e7c765cfd606b57491d689233137"
+    },
+    {
+      "path": "Modules/Clubs/src/Presentation/Console/ExpireClubPrescreenHoldCommand.php",
+      "sha256": "39cdec99f1eeaed38b9f7d0af9d74ff76417dd5e8440d35e3d1fc1f813f2ff19"
+    },
+    {
+      "path": "Modules/Clubs/src/Presentation/Console/MaterializeClubSessionsCommand.php",
+      "sha256": "20e4321952c98601c794774f1a644aa497a9b7c06655fedd39ec5514e974a81e"
+    },
+    {
+      "path": "Modules/Clubs/src/Presentation/Console/RunClubDetectorsCommand.php",
+      "sha256": "8a94119af0837ff997560d16488cc3d152ba5b7a945584dc5c34e9ae770e4248"
+    },
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_010000_create_org_clubs_table.php",
+      "sha256": "7828f4a46837d8ec11e3a82e0e5120dd77d374ce91f26462cfb15cde06d13b0b"
+    },
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_010010_create_org_club_staff_table.php",
+      "sha256": "29334d8e4dc97f88421b20c3aab41b922847c0d7f9a0c4f5e162a141776ad654"
+    },
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_010020_create_org_club_members_table.php",
+      "sha256": "45d5e8c416b0abfd566a392f75a0eea5cc07af615d1f0b14e3861d1725ccdcf3"
+    },
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_010030_create_org_club_schedules_table.php",
+      "sha256": "9d71c2c9d017c6febfa09933897d80614e8ea4f1b8b66d26ede9f115d9c70e08"
+    },
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_010040_create_org_club_sessions_table.php",
+      "sha256": "0dfc3680cef2a4d6bec8be0fc5e91a3c5cee59a90d8b031c74c649c133b6544a"
+    },
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_010050_create_org_club_attendance_table.php",
+      "sha256": "5382161115c85a90cd213e571d305296e9367cdab228e0b49f5e65964ac50aa5"
+    },
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_020000_create_org_club_staff_verifications_table.php",
+      "sha256": "72901f5945aa626071961cc4b264be45c5e3122e5afcc0011de9916aff727cc7"
+    }
+  ],
+  "root_only_fragment": "architecture/composition/academy.json",
+  "migration_inventory": [
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_010000_create_org_clubs_table.php",
+      "sha256": "7828f4a46837d8ec11e3a82e0e5120dd77d374ce91f26462cfb15cde06d13b0b",
+      "cross_owner": true,
+      "kind": "foreign_model_FKs",
+      "bodies": [
+        "up",
+        "down"
+      ],
+      "detail_correction_required": "Explicit pending or local disposition for both bodies; framework preconnection admission independent"
+    },
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_010010_create_org_club_staff_table.php",
+      "sha256": "29334d8e4dc97f88421b20c3aab41b922847c0d7f9a0c4f5e162a141776ad654",
+      "cross_owner": true,
+      "kind": "foreign_model_FKs",
+      "bodies": [
+        "up",
+        "down"
+      ],
+      "detail_correction_required": "Explicit pending or local disposition for both bodies; framework preconnection admission independent"
+    },
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_010020_create_org_club_members_table.php",
+      "sha256": "45d5e8c416b0abfd566a392f75a0eea5cc07af615d1f0b14e3861d1725ccdcf3",
+      "cross_owner": true,
+      "kind": "foreign_model_FKs",
+      "bodies": [
+        "up",
+        "down"
+      ],
+      "detail_correction_required": "Explicit pending or local disposition for both bodies; framework preconnection admission independent"
+    },
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_010030_create_org_club_schedules_table.php",
+      "sha256": "9d71c2c9d017c6febfa09933897d80614e8ea4f1b8b66d26ede9f115d9c70e08",
+      "cross_owner": true,
+      "kind": "foreign_model_FKs",
+      "bodies": [
+        "up",
+        "down"
+      ],
+      "detail_correction_required": "Explicit pending or local disposition for both bodies; framework preconnection admission independent"
+    },
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_010040_create_org_club_sessions_table.php",
+      "sha256": "0dfc3680cef2a4d6bec8be0fc5e91a3c5cee59a90d8b031c74c649c133b6544a",
+      "cross_owner": true,
+      "kind": "foreign_model_FKs",
+      "bodies": [
+        "up",
+        "down"
+      ],
+      "detail_correction_required": "Explicit pending or local disposition for both bodies; framework preconnection admission independent"
+    },
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_010050_create_org_club_attendance_table.php",
+      "sha256": "5382161115c85a90cd213e571d305296e9367cdab228e0b49f5e65964ac50aa5",
+      "cross_owner": true,
+      "kind": "foreign_model_FKs",
+      "bodies": [
+        "up",
+        "down"
+      ],
+      "detail_correction_required": "Explicit pending or local disposition for both bodies; framework preconnection admission independent"
+    },
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_020000_create_org_club_staff_verifications_table.php",
+      "sha256": "72901f5945aa626071961cc4b264be45c5e3122e5afcc0011de9916aff727cc7",
+      "cross_owner": true,
+      "kind": "literal_foreign_FKs",
+      "bodies": [
+        "up",
+        "down"
+      ],
+      "detail_correction_required": "Explicit pending or local disposition for both bodies; framework preconnection admission independent"
+    },
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_020010_add_verification_id_to_org_club_staff_table.php",
+      "sha256": "335217ce19c63cbaf91f27fb9a95b38f7b906268f03448d0f5551b96f6205bad",
+      "cross_owner": false,
+      "kind": "local_DDL",
+      "bodies": [
+        "up",
+        "down"
+      ],
+      "detail_correction_required": "Explicit pending or local disposition for both bodies; framework preconnection admission independent"
+    },
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_030000_add_temporal_key_to_org_club_schedules.php",
+      "sha256": "9fb8aa26206e4df477c0f97dd6e3931af404da97bc3abd20e5e160ad22d2b428",
+      "cross_owner": false,
+      "kind": "local_DDL",
+      "bodies": [
+        "up",
+        "down"
+      ],
+      "detail_correction_required": "Explicit pending or local disposition for both bodies; framework preconnection admission independent"
+    }
+  ],
+  "common_dependencies": [
+    {
+      "dependency": "Six Notifications declarations",
+      "state": "No export authorized; independent Notifications owner review and root exact compatibility move prerequisite"
+    },
+    {
+      "dependency": "Local event consumer/schema registrar",
+      "state": "No LocalEventConsumerRegistrar in current Kernel/runtime; hold corresponding owner integration until actual admitted API accepted and root leased"
+    },
+    {
+      "dependency": "Framework migrate preconnection admission",
+      "state": "Existing handleCommand/Kernel::call requireOperation APIs present, but no accepted migrate operation/record/harness integration; root owns common paths"
+    },
+    {
+      "dependency": "Complete revised source load order proof",
+      "state": "SL-D1/SL-D2 not accepted; owner implementation is not source acceptance"
+    }
+  ]
+}

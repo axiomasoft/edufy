@@ -1,0 +1,250 @@
+{
+  "status": "lexical_candidates_require_per_site_classification",
+  "inputs": [
+    {
+      "path": "Modules/Notifications/src/Application/Categories/ModuleIdentity.php",
+      "sha256": "9d14d62e7d3b499b25add9aea0ce1b78a25c9babd7a5554e1cd27067964341ba",
+      "import": "Platform\\Contracts\\ModuleCatalog"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/Categories/RegisterModuleCategories.php",
+      "sha256": "f827cb587262acaea3b1fc2a9aa04319756fc774c1fc79a48002ffa075785fb3",
+      "import": "Platform\\Contracts\\ModuleCatalog"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/Categories/TrustedNotificationProducer.php",
+      "sha256": "a6d3df477ac0b97f799534279a428bae494970b9f288f4f312945fc5468f4ce0",
+      "import": "Platform\\Contracts\\EventEnvelopeData"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/Categories/TrustedNotificationProducer.php",
+      "sha256": "a6d3df477ac0b97f799534279a428bae494970b9f288f4f312945fc5468f4ce0",
+      "import": "Platform\\Contracts\\EventRegistry"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/Digest/DigestJob.php",
+      "sha256": "c1625a422e65a5af305cf7a81b630ed867b74294b4e8192ea9abc5b4ed95ed5e",
+      "import": "Identity\\Contracts\\AccountReader"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/Digest/DigestJob.php",
+      "sha256": "c1625a422e65a5af305cf7a81b630ed867b74294b4e8192ea9abc5b4ed95ed5e",
+      "import": "Platform\\Contracts\\LifecycleSchoolDirectory"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/Digest/DigestJob.php",
+      "sha256": "c1625a422e65a5af305cf7a81b630ed867b74294b4e8192ea9abc5b4ed95ed5e",
+      "import": "Platform\\Contracts\\TenantContext"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/Notify.php",
+      "sha256": "9f6e4fd06141dadc5513293aa72978e899b3cb59ddece607828d1435585be859",
+      "import": "Contingent\\Contracts\\TransferNotifier"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/Notify.php",
+      "sha256": "9f6e4fd06141dadc5513293aa72978e899b3cb59ddece607828d1435585be859",
+      "import": "Identity\\Contracts\\AccountReader"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/Notify.php",
+      "sha256": "9f6e4fd06141dadc5513293aa72978e899b3cb59ddece607828d1435585be859",
+      "import": "Journal\\Contracts\\ParentVisibility"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/Notify.php",
+      "sha256": "9f6e4fd06141dadc5513293aa72978e899b3cb59ddece607828d1435585be859",
+      "import": "Platform\\Contracts\\AuditPort"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/Notify.php",
+      "sha256": "9f6e4fd06141dadc5513293aa72978e899b3cb59ddece607828d1435585be859",
+      "import": "Platform\\Contracts\\AuditRecord"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/Notify.php",
+      "sha256": "9f6e4fd06141dadc5513293aa72978e899b3cb59ddece607828d1435585be859",
+      "import": "Platform\\Contracts\\DataLifecycleRegistry"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/Notify.php",
+      "sha256": "9f6e4fd06141dadc5513293aa72978e899b3cb59ddece607828d1435585be859",
+      "import": "Platform\\Contracts\\TenantContext"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/RecipientSettings.php",
+      "sha256": "1e09e046e470ac56ff02d829d93cbbb6d635a23ec6acd3df14de8e0dabccfeea",
+      "import": "Identity\\Contracts\\SchoolMembershipReader"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/RecipientSettings.php",
+      "sha256": "1e09e046e470ac56ff02d829d93cbbb6d635a23ec6acd3df14de8e0dabccfeea",
+      "import": "Platform\\Contracts\\SettingsPort"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/RecipientSettings.php",
+      "sha256": "1e09e046e470ac56ff02d829d93cbbb6d635a23ec6acd3df14de8e0dabccfeea",
+      "import": "Platform\\Contracts\\TenantContext"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/ResolveCrisisRecipients.php",
+      "sha256": "d25fcd360a205783508d706f9e33fcb84c6e65703f21f3559f4f81801ccbcb7d",
+      "import": "Platform\\Contracts\\SettingsPort"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/Routing/ResolveRecipients.php",
+      "sha256": "5627d0393a35b07181919639405c7f7ba6586e35ce3dc119d21741caff1b3705",
+      "import": "Clubs\\Contracts\\ClubVettingAudienceReader"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/Routing/ResolveRecipients.php",
+      "sha256": "5627d0393a35b07181919639405c7f7ba6586e35ce3dc119d21741caff1b3705",
+      "import": "Identity\\Contracts\\AccountReader"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/Routing/ResolveRecipients.php",
+      "sha256": "5627d0393a35b07181919639405c7f7ba6586e35ce3dc119d21741caff1b3705",
+      "import": "Identity\\Contracts\\CrisisStakeholderReader"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/Routing/ResolveRecipients.php",
+      "sha256": "5627d0393a35b07181919639405c7f7ba6586e35ce3dc119d21741caff1b3705",
+      "import": "Identity\\Contracts\\ParentRelationshipReader"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/Routing/ResolveRecipients.php",
+      "sha256": "5627d0393a35b07181919639405c7f7ba6586e35ce3dc119d21741caff1b3705",
+      "import": "Identity\\Contracts\\SchoolMembershipReader"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/Routing/ResolveRecipients.php",
+      "sha256": "5627d0393a35b07181919639405c7f7ba6586e35ce3dc119d21741caff1b3705",
+      "import": "Journal\\Contracts\\NotificationAudienceReader"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/Routing/ResolveRecipients.php",
+      "sha256": "5627d0393a35b07181919639405c7f7ba6586e35ce3dc119d21741caff1b3705",
+      "import": "Journal\\Contracts\\ParentVisibility"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/Routing/ResolveRecipients.php",
+      "sha256": "5627d0393a35b07181919639405c7f7ba6586e35ce3dc119d21741caff1b3705",
+      "import": "Platform\\Contracts\\EventEnvelopeData"
+    },
+    {
+      "path": "Modules/Notifications/src/Domain/Models/Notification.php",
+      "sha256": "4f96107927847ea28739526c027f5a109d4a04a61470645ca6a54b9ffd2675a5",
+      "import": "Platform\\Contracts\\PersonalData"
+    },
+    {
+      "path": "Modules/Notifications/src/Domain/Models/Notification.php",
+      "sha256": "4f96107927847ea28739526c027f5a109d4a04a61470645ca6a54b9ffd2675a5",
+      "import": "Platform\\Domain\\Models\\BelongsToSchool"
+    },
+    {
+      "path": "Modules/Notifications/src/Domain/Models/NotificationDeliveryIntent.php",
+      "sha256": "0b251f54f32035a50028ae998e420eebdc79c305e411f25c3d07dfdd4020fbe2",
+      "import": "Platform\\Contracts\\PersonalData"
+    },
+    {
+      "path": "Modules/Notifications/src/Domain/Models/NotificationDeliveryIntent.php",
+      "sha256": "0b251f54f32035a50028ae998e420eebdc79c305e411f25c3d07dfdd4020fbe2",
+      "import": "Platform\\Domain\\Models\\BelongsToSchool"
+    },
+    {
+      "path": "Modules/Notifications/src/Domain/Models/NotificationPreference.php",
+      "sha256": "108c444dadf7294f28e200dc385b1db8a84d040235a436143a30293499bd4464",
+      "import": "Platform\\Contracts\\PersonalData"
+    },
+    {
+      "path": "Modules/Notifications/src/Infrastructure/Erasure/NotificationErasureHandler.php",
+      "sha256": "0e05c780983e10d35310583d56b7184a44c6cc6174233ec8a6e0fa25d4c02a3a",
+      "import": "Platform\\Contracts\\DataLifecycleRegistry"
+    },
+    {
+      "path": "Modules/Notifications/src/Infrastructure/Erasure/NotificationErasureHandler.php",
+      "sha256": "0e05c780983e10d35310583d56b7184a44c6cc6174233ec8a6e0fa25d4c02a3a",
+      "import": "Platform\\Contracts\\ErasureHandler"
+    },
+    {
+      "path": "Modules/Notifications/src/Infrastructure/Erasure/NotificationErasureHandler.php",
+      "sha256": "0e05c780983e10d35310583d56b7184a44c6cc6174233ec8a6e0fa25d4c02a3a",
+      "import": "Platform\\Contracts\\ErasureReport"
+    },
+    {
+      "path": "Modules/Notifications/src/Infrastructure/Lifecycle/NotificationRetentionPolicy.php",
+      "sha256": "468f975057845198c092e9143b6e1b66bd973d795e545c85fc198a2cf9162919",
+      "import": "Platform\\Contracts\\PartitionRetentionPort"
+    },
+    {
+      "path": "Modules/Notifications/src/Infrastructure/Lifecycle/NotificationRetentionPolicy.php",
+      "sha256": "468f975057845198c092e9143b6e1b66bd973d795e545c85fc198a2cf9162919",
+      "import": "Platform\\Contracts\\RetentionDays"
+    },
+    {
+      "path": "Modules/Notifications/src/Infrastructure/Lifecycle/NotificationRetentionPolicy.php",
+      "sha256": "468f975057845198c092e9143b6e1b66bd973d795e545c85fc198a2cf9162919",
+      "import": "Platform\\Contracts\\RetentionPolicy"
+    },
+    {
+      "path": "Modules/Notifications/src/Infrastructure/Lifecycle/NotificationRetentionPolicy.php",
+      "sha256": "468f975057845198c092e9143b6e1b66bd973d795e545c85fc198a2cf9162919",
+      "import": "Platform\\Contracts\\RetentionResult"
+    },
+    {
+      "path": "Modules/Notifications/src/Infrastructure/Lifecycle/NotificationRetentionPolicy.php",
+      "sha256": "468f975057845198c092e9143b6e1b66bd973d795e545c85fc198a2cf9162919",
+      "import": "Platform\\Contracts\\TenantContext"
+    },
+    {
+      "path": "Modules/Notifications/src/Infrastructure/Listeners/RouteDomainEventListener.php",
+      "sha256": "5a2657ab0acfbf14d15ad2ed3f80df8592dc3dc101d08c99e33d2a88ef974b87",
+      "import": "Journal\\Contracts\\NotificationAudienceReader"
+    },
+    {
+      "path": "Modules/Notifications/src/Infrastructure/Listeners/RouteDomainEventListener.php",
+      "sha256": "5a2657ab0acfbf14d15ad2ed3f80df8592dc3dc101d08c99e33d2a88ef974b87",
+      "import": "Platform\\Contracts\\EventEnvelopeData"
+    },
+    {
+      "path": "Modules/Notifications/src/Infrastructure/Policy/ChannelAllowlist.php",
+      "sha256": "0372bf3f57009c096095b1a78f77c1cae0124e2d1213b8fa44033a37c423c3ed",
+      "import": "Platform\\Contracts\\SettingsPort"
+    },
+    {
+      "path": "Modules/Notifications/src/Infrastructure/TransferNotifier.php",
+      "sha256": "b472733e8f5b20f248e253dd2d578f77cc58790e053557f1e0e895564467b083",
+      "import": "Contingent\\Contracts\\TransferNotifier as TransferNotifierPort"
+    },
+    {
+      "path": "Modules/Notifications/src/NotificationsServiceProvider.php",
+      "sha256": "04cca8ad5244164ff98419ec9f866da6bc3968ce2460c87f4c729d83582beba4",
+      "import": "Contingent\\Contracts\\TransferNotifier"
+    },
+    {
+      "path": "Modules/Notifications/src/NotificationsServiceProvider.php",
+      "sha256": "04cca8ad5244164ff98419ec9f866da6bc3968ce2460c87f4c729d83582beba4",
+      "import": "Identity\\Contracts\\AccountReader"
+    },
+    {
+      "path": "Modules/Notifications/src/NotificationsServiceProvider.php",
+      "sha256": "04cca8ad5244164ff98419ec9f866da6bc3968ce2460c87f4c729d83582beba4",
+      "import": "Journal\\Contracts\\ParentVisibility"
+    },
+    {
+      "path": "Modules/Notifications/src/NotificationsServiceProvider.php",
+      "sha256": "04cca8ad5244164ff98419ec9f866da6bc3968ce2460c87f4c729d83582beba4",
+      "import": "Platform\\Contracts\\AuditPort"
+    },
+    {
+      "path": "Modules/Notifications/src/NotificationsServiceProvider.php",
+      "sha256": "04cca8ad5244164ff98419ec9f866da6bc3968ce2460c87f4c729d83582beba4",
+      "import": "Platform\\Contracts\\DataLifecycleRegistry"
+    },
+    {
+      "path": "Modules/Notifications/src/NotificationsServiceProvider.php",
+      "sha256": "04cca8ad5244164ff98419ec9f866da6bc3968ce2460c87f4c729d83582beba4",
+      "import": "Platform\\Contracts\\TenantContext"
+    }
+  ]
+}

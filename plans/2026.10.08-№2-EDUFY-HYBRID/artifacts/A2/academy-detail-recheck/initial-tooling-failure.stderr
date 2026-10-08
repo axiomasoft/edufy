@@ -1,0 +1,4 @@
+[08-Oct-2026 22:47:07 UTC] PHP Fatal error:  Uncaught LogicException: actual named injection changed in /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail-recheck/parameter-probe.php:79
+Stack trace:
+#0 {main}
+  thrown in /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail-recheck/parameter-probe.php on line 79

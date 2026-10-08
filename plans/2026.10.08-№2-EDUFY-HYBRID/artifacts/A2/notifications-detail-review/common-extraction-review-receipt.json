@@ -1,0 +1,167 @@
+{
+  "status": "PASS_exact_seven_root_extraction_only",
+  "root_receipt_sha256": "017f4b3822c1c7e95ea4dc7cf7a064f7487b8cb81ecd6d9aa3a95d58e1301b9a",
+  "decision_sha256": "4d8c258d824d8121459c118ac1a6b5c84e0bd27b0a103374e4f380a6cd1909c3",
+  "moves": [
+    {
+      "class": "Notifications\\Contracts\\CategoryRegistrar",
+      "source": {
+        "path": "Modules/Notifications/src/Contracts/CategoryRegistrar.php",
+        "sha256": "0f0d1216241cad5ea5d24d41ac11ed8a00d97024b4db67c29e2e41a696f8bfdd"
+      },
+      "destination": "packages/contracts/notifications/src/CategoryRegistrar.php",
+      "owner": "notifications"
+    },
+    {
+      "class": "Notifications\\Contracts\\CategoryRegistry",
+      "source": {
+        "path": "Modules/Notifications/src/Contracts/CategoryRegistry.php",
+        "sha256": "3f44e1af7cdfc9e09aa2422477b73b2345241eff5deb2323887d48102d9652bc"
+      },
+      "destination": "packages/contracts/notifications/src/CategoryRegistry.php",
+      "owner": "notifications"
+    },
+    {
+      "class": "Notifications\\Contracts\\CategoryDefinition",
+      "source": {
+        "path": "Modules/Notifications/src/Contracts/CategoryDefinition.php",
+        "sha256": "4b6ac472e2f22facf95d57b1de2d654dc521aa0f50e199a82c0cb0012a3c123f"
+      },
+      "destination": "packages/contracts/notifications/src/CategoryDefinition.php",
+      "owner": "notifications"
+    },
+    {
+      "class": "Notifications\\Contracts\\CategoryKey",
+      "source": {
+        "path": "Modules/Notifications/src/Contracts/CategoryKey.php",
+        "sha256": "b7e68588bad3dd9d400645bc15bed1ce9762abd4a5885101af9bd680a8c16213"
+      },
+      "destination": "packages/contracts/notifications/src/CategoryKey.php",
+      "owner": "notifications"
+    },
+    {
+      "class": "Notifications\\Contracts\\NotificationCategory",
+      "source": {
+        "path": "Modules/Notifications/src/Contracts/NotificationCategory.php",
+        "sha256": "a1d89626db123ac2d1df350eb0853b5d88d98fcc8d5813c0f6d309f3ac870719"
+      },
+      "destination": "packages/contracts/notifications/src/NotificationCategory.php",
+      "owner": "notifications"
+    },
+    {
+      "class": "Notifications\\Contracts\\NotificationChannel",
+      "source": {
+        "path": "Modules/Notifications/src/Contracts/NotificationChannel.php",
+        "sha256": "f3a7166d7e78923d0dda68ce3e63dd1cad37293792a7f888fbdfe6ba72adaa9e"
+      },
+      "destination": "packages/contracts/notifications/src/NotificationChannel.php",
+      "owner": "notifications"
+    },
+    {
+      "class": "Contingent\\Contracts\\TransferNotifier",
+      "source": {
+        "path": "Modules/Contingent/src/Contracts/TransferNotifier.php",
+        "sha256": "b9e14116acc111332079965976316c382b1748908ca460286446e1fac8f4e59a"
+      },
+      "destination": "packages/contracts/school/src/TransferNotifier.php",
+      "owner": "school"
+    }
+  ],
+  "old16contracts_unchanged": true,
+  "kernel49_unchanged": true,
+  "lock_unchanged": true,
+  "composer_only_seven_appended_paths": true,
+  "single_physical_sources": true,
+  "current_notifications_php_count": 45,
+  "original_notifications_php_count": 51,
+  "fixture_packages": 0,
+  "fresh_target_composer": {
+    "schema_version": 1,
+    "packages": 0,
+    "classes": 19,
+    "composer_version": "2.10.2",
+    "composer_sha256": "5ee7125f8a30a34d246cefdc0bc85b8a783b28f2aec968994118512350d28027",
+    "php_version": "8.5.8",
+    "validation": {
+      "validate": {
+        "exit_code": 0,
+        "output": "./composer.json is valid\n"
+      },
+      "install": {
+        "exit_code": 0,
+        "output": "Installing dependencies from lock file\nVerifying lock file contents can be installed on current platform.\nNothing to install, update or remove\n"
+      },
+      "check-platform-reqs": {
+        "exit_code": 0,
+        "output": "php 8.5.8   success \nNo vendor dir present, checking non-dev platform requirements from the lock file\n"
+      }
+    },
+    "target_image": "sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad"
+  },
+  "target_result": {
+    "status": "PASS_fresh_Composer_exact_declarations_only",
+    "php": "8.5.8",
+    "classmap": {
+      "Notifications\\Contracts\\CategoryRegistrar": "packages/contracts/notifications/src/CategoryRegistrar.php",
+      "Notifications\\Contracts\\CategoryRegistry": "packages/contracts/notifications/src/CategoryRegistry.php",
+      "Notifications\\Contracts\\CategoryDefinition": "packages/contracts/notifications/src/CategoryDefinition.php",
+      "Notifications\\Contracts\\CategoryKey": "packages/contracts/notifications/src/CategoryKey.php",
+      "Notifications\\Contracts\\NotificationCategory": "packages/contracts/notifications/src/NotificationCategory.php",
+      "Notifications\\Contracts\\NotificationChannel": "packages/contracts/notifications/src/NotificationChannel.php",
+      "Contingent\\Contracts\\TransferNotifier": "packages/contracts/school/src/TransferNotifier.php"
+    },
+    "helpers_declared": 11,
+    "helpers_executed": 0,
+    "invalid_cases": {
+      "empty_key": "Invalid notification category key.",
+      "uppercase_key": "Invalid notification category key.",
+      "too_long_key": "Invalid notification category key.",
+      "empty_channels": "Invalid category channels or mandatory crisis floor.",
+      "floor_without_inapp": "Invalid category channels or mandatory crisis floor.",
+      "floor_disabled": "Invalid category channels or mandatory crisis floor.",
+      "floor_inactive": "Invalid category channels or mandatory crisis floor."
+    },
+    "category_count": 12,
+    "channel_count": 4,
+    "included_files": [
+      "/app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-review/extraction-probe.php",
+      "vendor/autoload.php",
+      "vendor/composer/autoload_real.php",
+      "vendor/composer/platform_check.php",
+      "vendor/composer/ClassLoader.php",
+      "vendor/composer/autoload_static.php",
+      "packages/contracts/notifications/src/CategoryRegistrar.php",
+      "packages/contracts/notifications/src/CategoryRegistry.php",
+      "packages/contracts/notifications/src/CategoryDefinition.php",
+      "packages/contracts/notifications/src/CategoryKey.php",
+      "packages/contracts/notifications/src/NotificationCategory.php",
+      "packages/contracts/notifications/src/NotificationChannel.php",
+      "packages/contracts/school/src/TransferNotifier.php",
+      "Modules/AiCore/src/Infrastructure/Notifications/RegisterCategories.php",
+      "Modules/Billing/src/Infrastructure/Notifications/RegisterCategories.php",
+      "Modules/Clubs/src/Infrastructure/Notifications/RegisterCategories.php",
+      "Modules/Contingent/src/Infrastructure/Notifications/RegisterCategories.php",
+      "Modules/Government/src/Infrastructure/Notifications/RegisterCategories.php",
+      "Modules/Journal/src/Infrastructure/Notifications/RegisterCategories.php",
+      "Modules/Marketplace/src/Infrastructure/Notifications/RegisterCategories.php",
+      "Modules/Messenger/src/Infrastructure/Notifications/RegisterCategories.php",
+      "Modules/Moderation/src/Infrastructure/Notifications/RegisterCategories.php",
+      "Modules/Showcase/src/Infrastructure/Notifications/RegisterCategories.php",
+      "Modules/Social/src/Infrastructure/Notifications/RegisterCategories.php"
+    ],
+    "provider_boot": false,
+    "business": false
+  },
+  "runner_sha256": "d2790ca94aef8bd78731a0c2a22dc232666ad226e1489afe124b6477c96ac9ec",
+  "helper_sha256": "d109365cbe449ff4fe25152e728af1398211a5c725a2d3e0fd28d64bea4b84f1",
+  "composer_json_sha256": "964889d8529f75180b7aeb9a3f0f3530728b54af2df4ab2cb90288af21e41d25",
+  "contracts_sha256": "22b767f7103f779591e8a940a7423511e200dda93ed8a6b08d69d19690bf4907",
+  "wire_ready": false,
+  "owner_detail_accepted": false,
+  "owner_boot_accepted": false,
+  "source_acceptance": false,
+  "image": "sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad",
+  "readonly_checkout": true,
+  "network": "none",
+  "database": false
+}

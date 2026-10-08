@@ -1,0 +1,19 @@
+{
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail-review/build-probe.php": "4db283af3ac2197a34f5fde9ce602413dc233263b4ba2b8696596be6d81bcd0d",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail-review/build-target-receipt.json": "d80647aa95ad47f042bff8eced48db19461e316636ff0577337311a9d59c2467",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail-review/build-target.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail-review/build-target.stdout": "f039c7c76a8d7221d04690b969fd46b78c3e75b2b7393702f46d03b17d3322e4",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail-review/candidate-source-scope.json": "6384758ffd54e8a5d7b2a21c98128276e28575c14402f5620c6db533e5523b2e",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail-review/source-check.py": "fc50afde5bb5edb1a6049d14490b3bd415cd294a33e22cb29ce2a233bba8a812",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail-review/source-checks.json": "70eaf5920e41bc0ab27151267eaa51678356eb9b915690b8fd256bcb141498f1",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail/a1-code.json": "5b9f78953244fe5881bcde58f8523894efea934eb2234cb8cf6b9b8155df2ca1",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail/a1-data.json": "8b00f0d774c0578a002f7eb792a11a052d74867fcd226a2a35193225a5403551",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail/a1-registrations.json": "7dec3770307aad67f8dc0092bd273ef3984c39e8d7a97f5eea97d4f7651446ee",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail/capture.py": "f564a7ad38b38c75719437c34910a81442d9284474e05a2c54def2f9f3c31d21",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail/declaration-gap.json": "ec7265eb1a2957e78659b8390505a55cd3c557870e08ca617d30f6112e9be051",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail/source-inventory.json": "cc10675cfb580946e8213f746fc8eed9038e41810ddd823625742b0a9f49416f",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail/topology-probe.php": "ae1208739ba7e76fc3b8d1dfb6ec48024ba05ad10691fe432b1ddcb5436c3097",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail/topology-target-receipt.json": "be1eb680a9bc4f170a32ebf18982cf5ccc32b4848590e64dc67569f6dd0c5484",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail/topology-target.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/academy-detail/topology-target.stdout": "17f539450ed3f91694610c2874b4683e55113940b2a79daae4e3ffd7e7d0f2a5"
+}

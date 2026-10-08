@@ -1,0 +1,4839 @@
+{
+  "status": "own_A1_candidates_not_runtime_allowlist",
+  "input": "architecture/manifests/registrations.json",
+  "input_sha256": "f57ab1ade1b44906c40c2a5a146c2916fd62526f3549b0b0e743fffab945082d",
+  "count": 114,
+  "records": [
+    {
+      "id": "registration-a1c3a5ee06458d04dca9",
+      "source": {
+        "path": "Modules/Clubs/resources/events-registry.json",
+        "line": 4,
+        "sha256": "d199e9c89e9b6472990911683479c62e86c6beb5856767213ed5c7df494cb817"
+      },
+      "category": "event_handler_metadata",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "event_handler_metadata",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "clubs.close_school_memberships",
+      "class_references": [
+        "Clubs\\Infrastructure\\Listeners\\SchoolEnrollmentClosedListener"
+      ],
+      "consumer_key": "clubs.close_school_memberships",
+      "handler_class": "Clubs\\Infrastructure\\Listeners\\SchoolEnrollmentClosedListener"
+    },
+    {
+      "id": "registration-3087f451734f01c45f08",
+      "source": {
+        "path": "Modules/Clubs/resources/events-registry.json",
+        "line": 8,
+        "sha256": "d199e9c89e9b6472990911683479c62e86c6beb5856767213ed5c7df494cb817"
+      },
+      "category": "event_schema_metadata",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "event_schema_metadata",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "clubs.membership.changed",
+      "class_references": [
+        "Clubs\\Domain\\Events\\ClubMembershipChanged"
+      ],
+      "metadata": {
+        "name": "clubs.membership.changed",
+        "schema_version": 1,
+        "owner_module": "Clubs",
+        "payload_fields": [
+          {
+            "name": "membership_id",
+            "type": "uuid",
+            "required": true
+          },
+          {
+            "name": "club_id",
+            "type": "uuid",
+            "required": true
+          },
+          {
+            "name": "student_id",
+            "type": "uuid",
+            "required": true
+          },
+          {
+            "name": "status",
+            "type": "enum",
+            "required": true,
+            "values": [
+              "pending",
+              "active",
+              "rejected",
+              "left",
+              "removed"
+            ]
+          }
+        ],
+        "cancellable": false,
+        "status": "active",
+        "deprecated_since": null,
+        "replaced_by": null
+      },
+      "emitter_modules": [
+        "Clubs"
+      ],
+      "consumer_keys": [
+        "notify.route_event"
+      ]
+    },
+    {
+      "id": "registration-ec7d6ca69c5c97b180bb",
+      "source": {
+        "path": "Modules/Clubs/resources/events-registry.json",
+        "line": 26,
+        "sha256": "d199e9c89e9b6472990911683479c62e86c6beb5856767213ed5c7df494cb817"
+      },
+      "category": "event_schema_metadata",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "event_schema_metadata",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "clubs.staff_verification.updated",
+      "class_references": [
+        "Clubs\\Domain\\Events\\ClubStaffVerificationUpdated"
+      ],
+      "metadata": {
+        "name": "clubs.staff_verification.updated",
+        "schema_version": 1,
+        "owner_module": "Clubs",
+        "payload_fields": [
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true
+          },
+          {
+            "name": "club_id",
+            "type": "uuid",
+            "required": true
+          },
+          {
+            "name": "club_staff_id",
+            "type": "uuid",
+            "required": true
+          },
+          {
+            "name": "verification_id",
+            "type": "uuid",
+            "required": true
+          },
+          {
+            "name": "status",
+            "type": "enum",
+            "required": true,
+            "values": [
+              "submitted",
+              "prescreen",
+              "prescreen_hold",
+              "in_review",
+              "changes_requested"
+            ]
+          }
+        ],
+        "cancellable": false,
+        "status": "active",
+        "deprecated_since": null,
+        "replaced_by": null
+      },
+      "emitter_modules": [
+        "Clubs"
+      ],
+      "consumer_keys": [
+        "notify.route_event"
+      ]
+    },
+    {
+      "id": "registration-0e85f126005805619104",
+      "source": {
+        "path": "Modules/Clubs/resources/events-registry.json",
+        "line": 76,
+        "sha256": "d199e9c89e9b6472990911683479c62e86c6beb5856767213ed5c7df494cb817"
+      },
+      "category": "event_schema_metadata",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "event_schema_metadata",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "clubs.staff_verification.resolved",
+      "class_references": [
+        "Clubs\\Domain\\Events\\ClubStaffVerificationResolved"
+      ],
+      "metadata": {
+        "name": "clubs.staff_verification.resolved",
+        "schema_version": 1,
+        "owner_module": "Clubs",
+        "payload_fields": [
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true
+          },
+          {
+            "name": "club_id",
+            "type": "uuid",
+            "required": true
+          },
+          {
+            "name": "club_staff_id",
+            "type": "uuid",
+            "required": true
+          },
+          {
+            "name": "verification_id",
+            "type": "uuid",
+            "required": true
+          },
+          {
+            "name": "status",
+            "type": "enum",
+            "required": true,
+            "values": [
+              "approved",
+              "rejected",
+              "withdrawn"
+            ]
+          },
+          {
+            "name": "resolution_kind",
+            "type": "enum",
+            "required": true,
+            "values": [
+              "approved",
+              "rejected",
+              "revoked",
+              "withdrawn"
+            ]
+          }
+        ],
+        "cancellable": false,
+        "status": "active",
+        "deprecated_since": null,
+        "replaced_by": null
+      },
+      "emitter_modules": [
+        "Clubs"
+      ],
+      "consumer_keys": [
+        "notify.route_event"
+      ]
+    },
+    {
+      "id": "registration-8fdea3ce99cb0edcb5c6",
+      "source": {
+        "path": "Modules/Clubs/resources/events-registry.json",
+        "line": 135,
+        "sha256": "d199e9c89e9b6472990911683479c62e86c6beb5856767213ed5c7df494cb817"
+      },
+      "category": "event_schema_metadata",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "event_schema_metadata",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "clubs.sessions.materialized",
+      "class_references": [
+        "Clubs\\Domain\\Events\\ClubSessionsMaterialized"
+      ],
+      "metadata": {
+        "name": "clubs.sessions.materialized",
+        "schema_version": 1,
+        "owner_module": "Clubs",
+        "payload_fields": [
+          {
+            "name": "club_id",
+            "type": "uuid",
+            "required": true
+          },
+          {
+            "name": "created",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "updated",
+            "type": "integer",
+            "required": true
+          }
+        ],
+        "cancellable": false,
+        "status": "active",
+        "deprecated_since": null,
+        "replaced_by": null
+      },
+      "emitter_modules": [
+        "Clubs"
+      ],
+      "consumer_keys": [
+        "notify.route_event"
+      ]
+    },
+    {
+      "id": "registration-22c7578aca97f9da52e2",
+      "source": {
+        "path": "Modules/Clubs/resources/events-registry.json",
+        "line": 152,
+        "sha256": "d199e9c89e9b6472990911683479c62e86c6beb5856767213ed5c7df494cb817"
+      },
+      "category": "event_schema_metadata",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "event_schema_metadata",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "clubs.attendance.recorded",
+      "class_references": [
+        "Clubs\\Domain\\Events\\ClubAttendanceRecorded"
+      ],
+      "metadata": {
+        "name": "clubs.attendance.recorded",
+        "schema_version": 1,
+        "owner_module": "Clubs",
+        "payload_fields": [
+          {
+            "name": "attendance_id",
+            "type": "uuid",
+            "required": true
+          },
+          {
+            "name": "session_id",
+            "type": "uuid",
+            "required": true
+          },
+          {
+            "name": "student_id",
+            "type": "uuid",
+            "required": true
+          }
+        ],
+        "cancellable": false,
+        "status": "active",
+        "deprecated_since": null,
+        "replaced_by": null
+      },
+      "emitter_modules": [
+        "Clubs"
+      ],
+      "consumer_keys": [
+        "notify.route_event"
+      ]
+    },
+    {
+      "id": "registration-3fc99b43d0483e7bf7bd",
+      "source": {
+        "path": "Modules/Clubs/src/Application/Materialization/MaterializeClubSessionsJob.php",
+        "line": 25,
+        "sha256": "0d28ab078945f9f8b2a2dbab7448fb47084e91bfd48a02ca2c9efddcfe7ba9df"
+      },
+      "category": "job_class",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "job_class",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "Clubs\\Application\\Materialization\\MaterializeClubSessionsJob",
+      "class_references": [
+        "Clubs\\Application\\Materialization\\MaterializeClubSessionsJob"
+      ],
+      "queue_interface_declared": false
+    },
+    {
+      "id": "registration-e0714c69e90e11022af2",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 28,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "provider_class",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "provider_class",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "Clubs\\ClubsServiceProvider",
+      "class_references": [
+        "Clubs\\ClubsServiceProvider"
+      ]
+    },
+    {
+      "id": "registration-59e582f44ad990a215dc",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 32,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "container_binding",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_binding",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$this -> app -> scoped ( abstract : Contracts\\ClubVettingProcess :: class , concrete : Application\\Vetting\\ClubVettingProcessHandler :: class )",
+      "class_references": [
+        "Clubs\\Application\\Vetting\\ClubVettingProcessHandler",
+        "Clubs\\Contracts\\ClubVettingProcess"
+      ],
+      "end_line": 32
+    },
+    {
+      "id": "registration-221638485f430f4dad85",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 33,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "container_binding",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_binding",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$this -> app -> scoped ( abstract : Contracts\\ClubLeadership :: class , concrete : Infrastructure\\Vetting\\ClubLeadershipReader :: class )",
+      "class_references": [
+        "Clubs\\Contracts\\ClubLeadership",
+        "Clubs\\Infrastructure\\Vetting\\ClubLeadershipReader"
+      ],
+      "end_line": 33
+    },
+    {
+      "id": "registration-b806d73c92ccf7ae5e55",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 34,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "container_binding",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_binding",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$this -> app -> scoped ( abstract : ClubMembershipReader :: class , concrete : Infrastructure\\ClubMembershipEloquentReader :: class )",
+      "class_references": [
+        "Clubs\\Contracts\\ClubMembershipReader",
+        "Clubs\\Infrastructure\\ClubMembershipEloquentReader"
+      ],
+      "end_line": 34
+    },
+    {
+      "id": "registration-a44c6da33023034fc3ea",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 35,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "container_binding",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_binding",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$this -> app -> scoped ( abstract : Contracts\\ClubVettingAudienceReader :: class , concrete : Infrastructure\\Vetting\\ClubVettingAudienceReaderImpl :: class )",
+      "class_references": [
+        "Clubs\\Contracts\\ClubVettingAudienceReader",
+        "Clubs\\Infrastructure\\Vetting\\ClubVettingAudienceReaderImpl"
+      ],
+      "end_line": 35
+    },
+    {
+      "id": "registration-c0064c4890188ab8ca4c",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 36,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "container_binding",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_binding",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$this -> app -> bind ( abstract : ClubMembershipService :: class , concrete : ClubMembershipWriter :: class )",
+      "class_references": [
+        "Clubs\\Application\\Membership\\ClubMembershipWriter",
+        "Clubs\\Contracts\\ClubMembershipService"
+      ],
+      "end_line": 36
+    },
+    {
+      "id": "registration-763594c3a61a5a0e0c3d",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 37,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "container_binding",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_binding",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$this -> app -> scoped ( abstract : ClubScheduleWriter :: class , concrete : Application\\Schedule\\OpenScheduleRow :: class )",
+      "class_references": [
+        "Clubs\\Application\\Schedule\\OpenScheduleRow",
+        "Clubs\\Contracts\\ClubScheduleWriter"
+      ],
+      "end_line": 37
+    },
+    {
+      "id": "registration-2903cb491e9ba5b7c602",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 38,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "container_binding",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_binding",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$this -> app -> scoped ( abstract : ClubAttendanceWriter :: class , concrete : Application\\Sessions\\MarkAttendance :: class )",
+      "class_references": [
+        "Clubs\\Application\\Sessions\\MarkAttendance",
+        "Clubs\\Contracts\\ClubAttendanceWriter"
+      ],
+      "end_line": 38
+    },
+    {
+      "id": "registration-43c3ad30b92d3b3797a2",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 43,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "composition_commands",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "composition_commands",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$this -> commands ( [ Presentation\\Console\\MaterializeClubSessionsCommand :: class , Presentation\\Console\\ExpireClubPrescreenHoldCommand :: class , Presentation\\Console\\RunClubDetectorsCommand :: class , ] )",
+      "class_references": [
+        "Clubs\\Presentation\\Console\\ExpireClubPrescreenHoldCommand",
+        "Clubs\\Presentation\\Console\\MaterializeClubSessionsCommand",
+        "Clubs\\Presentation\\Console\\RunClubDetectorsCommand"
+      ],
+      "end_line": 47
+    },
+    {
+      "id": "registration-53c963beefd56ecd7ffe",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 48,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$this -> app -> make ( Schedule :: class )",
+      "class_references": [
+        "Illuminate\\Console\\Scheduling\\Schedule"
+      ],
+      "end_line": 48
+    },
+    {
+      "id": "registration-b5cf27f15d64d2840f71",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 48,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "schedule",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "schedule",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$this -> app -> make ( Schedule :: class ) -> command ( 'clubs:expire-prescreen-holds' )",
+      "class_references": [
+        "Illuminate\\Console\\Scheduling\\Schedule"
+      ],
+      "end_line": 48
+    },
+    {
+      "id": "registration-16166df8f259b5bbc185",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 49,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$this -> app -> make ( StateMachinePort :: class )",
+      "class_references": [
+        "Platform\\Contracts\\StateMachinePort"
+      ],
+      "end_line": 49
+    },
+    {
+      "id": "registration-bdabf76b32dd1f078037",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 50,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "edges : $this -> app -> make ( Domain\\Fsm\\ClubVettingMachine :: class )",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\ClubVettingMachine",
+        "Clubs\\Domain\\Models\\ClubStaffVerification"
+      ],
+      "end_line": 50
+    },
+    {
+      "id": "registration-f04217f1b1c009bde8a6",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 50,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "fsm_registration",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "fsm_registration",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$machines -> register ( subjectType : 'club_vetting' , modelClass : Domain\\Models\\ClubStaffVerification :: class , edges : $this -> app -> make ( Domain\\Fsm\\ClubVettingMachine :: class ) -> transitions ( ) )",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\ClubVettingMachine",
+        "Clubs\\Domain\\Models\\ClubStaffVerification"
+      ],
+      "end_line": 50
+    },
+    {
+      "id": "registration-0e73e6c9cac0d4980031",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 51,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$this -> app -> make ( Domain\\Fsm\\ClubVettingMachine :: class )",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\ClubVettingMachine"
+      ],
+      "end_line": 51
+    },
+    {
+      "id": "registration-f3f34a64b32cf5d8b4bc",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 51,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "fsm_registration",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "fsm_registration",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$machines -> registerCreation ( subjectType : 'club_vetting' , edge : 'club_vetting.submit' , transitionFactory : fn ( ) => $this -> app -> make ( Domain\\Fsm\\ClubVettingMachine :: class ) -> creation ( ) )",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\ClubVettingMachine"
+      ],
+      "end_line": 51
+    },
+    {
+      "id": "registration-252e813101a69bdb9bb9",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 52,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "fsm_registration",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "fsm_registration",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$machines -> registerCreation ( subjectType : 'club_vetting' , edge : 'club_vetting.fast_track_from_existing' , transitionFactory : fn ( ) => $this -> app -> make ( Domain\\Fsm\\ClubVettingMachine :: class ) -> fastTrackCreation ( ) )",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\ClubVettingMachine"
+      ],
+      "end_line": 52
+    },
+    {
+      "id": "registration-ef8d66cce14ef9ade4f5",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 52,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$this -> app -> make ( Domain\\Fsm\\ClubVettingMachine :: class )",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\ClubVettingMachine"
+      ],
+      "end_line": 52
+    },
+    {
+      "id": "registration-dc87e49b85b0ce29fb25",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 53,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "fsm_registration",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "fsm_registration",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$machines -> register ( subjectType : 'club' , modelClass : ClubMember :: class , edges : $this -> app -> make ( Domain\\Fsm\\ClubMembershipMachine :: class ) -> transitions ( ) )",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\ClubMembershipMachine",
+        "Clubs\\Domain\\Models\\ClubMember"
+      ],
+      "end_line": 53
+    },
+    {
+      "id": "registration-de9701f424ae65c91b5f",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 53,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "edges : $this -> app -> make ( Domain\\Fsm\\ClubMembershipMachine :: class )",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\ClubMembershipMachine",
+        "Clubs\\Domain\\Models\\ClubMember"
+      ],
+      "end_line": 53
+    },
+    {
+      "id": "registration-93f47d192f54c3f6c813",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 54,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "fsm_registration",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "fsm_registration",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$machines -> registerCreation ( subjectType : 'club' , edge : 'club.request' , transitionFactory : fn ( ) => $this -> app -> make ( Domain\\Fsm\\ClubMembershipMachine :: class ) -> creation ( ) )",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\ClubMembershipMachine"
+      ],
+      "end_line": 54
+    },
+    {
+      "id": "registration-e9888b9740c49b8ba234",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 54,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$this -> app -> make ( Domain\\Fsm\\ClubMembershipMachine :: class )",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\ClubMembershipMachine"
+      ],
+      "end_line": 54
+    },
+    {
+      "id": "registration-6616a30c6662b5e45764",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 55,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$this -> app -> make ( Infrastructure\\Files\\ClubVerificationAttachable :: class )",
+      "class_references": [
+        "Clubs\\Domain\\Models\\ClubStaffVerification",
+        "Clubs\\Infrastructure\\Files\\ClubVerificationAttachable",
+        "Files\\Contracts\\AttachableRegistry"
+      ],
+      "end_line": 55
+    },
+    {
+      "id": "registration-7be2dc6a37f5cf6b6b95",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 55,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "registry_registration",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "registry_registration",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$this -> app -> make ( AttachableRegistry :: class ) -> register ( attachableType : Domain\\Models\\ClubStaffVerification :: class , visibility : fn ( ) => $this -> app -> make ( Infrastructure\\Files\\ClubVerificationAttachable :: class ) )",
+      "class_references": [
+        "Clubs\\Domain\\Models\\ClubStaffVerification",
+        "Clubs\\Infrastructure\\Files\\ClubVerificationAttachable",
+        "Files\\Contracts\\AttachableRegistry"
+      ],
+      "end_line": 55
+    },
+    {
+      "id": "registration-d50fe587991f88324747",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 55,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$this -> app -> make ( AttachableRegistry :: class )",
+      "class_references": [
+        "Clubs\\Domain\\Models\\ClubStaffVerification",
+        "Clubs\\Infrastructure\\Files\\ClubVerificationAttachable",
+        "Files\\Contracts\\AttachableRegistry"
+      ],
+      "end_line": 55
+    },
+    {
+      "id": "registration-36ef70a5e142e93eb43f",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 56,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "lifecycle_registration",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "lifecycle_registration",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$this -> app -> make ( DataLifecycleRegistry :: class ) -> registerErasure ( contour : 'org_club_staff_verifications' , handler : Infrastructure\\Vetting\\ClubVerificationRetainHandler :: class , models : [ Domain\\Models\\ClubStaffVerification :: class ] , retentionBasis : 'D246 / DP-08 §2.3: история допуска руководителя сохраняется; автоматическое каскадное удаление запрещено.' )",
+      "class_references": [
+        "Clubs\\Domain\\Models\\ClubStaffVerification",
+        "Clubs\\Infrastructure\\Vetting\\ClubVerificationRetainHandler",
+        "Platform\\Contracts\\DataLifecycleRegistry"
+      ],
+      "end_line": 56
+    },
+    {
+      "id": "registration-57d6a3d38c1304c5bd4b",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 56,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$this -> app -> make ( DataLifecycleRegistry :: class )",
+      "class_references": [
+        "Clubs\\Domain\\Models\\ClubStaffVerification",
+        "Clubs\\Infrastructure\\Vetting\\ClubVerificationRetainHandler",
+        "Platform\\Contracts\\DataLifecycleRegistry"
+      ],
+      "end_line": 56
+    },
+    {
+      "id": "registration-21bb7ece36620deb9e7e",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 57,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$this -> app -> make ( DataLifecycleRegistry :: class )",
+      "class_references": [
+        "Platform\\Contracts\\DataLifecycleRegistry"
+      ],
+      "end_line": 57
+    },
+    {
+      "id": "registration-3ffe2b6c9c96cab83cb7",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 57,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "lifecycle_registration",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "lifecycle_registration",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$this -> app -> make ( DataLifecycleRegistry :: class ) -> registerErasure ( contour : 'org_clubs' , handler : ClubRetainHandler :: class , models : [ Club :: class , ClubStaff :: class , ClubMember :: class , ClubSchedule :: class , ClubSession :: class , ClubAttendance :: class ] , retentionBasis : 'DP-08 §2.3: история участия и посещаемости секций сохраняется как учебный факт.' , )",
+      "class_references": [
+        "Clubs\\Domain\\Models\\Club",
+        "Clubs\\Domain\\Models\\ClubAttendance",
+        "Clubs\\Domain\\Models\\ClubMember",
+        "Clubs\\Domain\\Models\\ClubSchedule",
+        "Clubs\\Domain\\Models\\ClubSession",
+        "Clubs\\Domain\\Models\\ClubStaff",
+        "Clubs\\Infrastructure\\Erasure\\ClubRetainHandler",
+        "Platform\\Contracts\\DataLifecycleRegistry"
+      ],
+      "end_line": 62
+    },
+    {
+      "id": "registration-0753ee58ccdc6690b4cc",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 64,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "event_listener",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "event_listener",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "Event :: listen ( ConnectionEstablished :: class , function ( ConnectionEstablished $event ) : void { $event -> connection -> beforeExecuting ( fn ( string $sql ) => $this -> app -> make ( ClubMembershipWriteGuard :: class ) -> check ( sql : $sql , connection : $event -> connection ) ) ; } )",
+      "class_references": [
+        "Clubs\\Application\\Membership\\ClubMembershipWriteGuard",
+        "Illuminate\\Database\\Events\\ConnectionEstablished",
+        "Illuminate\\Support\\Facades\\Event"
+      ],
+      "end_line": 66
+    },
+    {
+      "id": "registration-0339bf73c1c337bbc2fc",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 65,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$this -> app -> make ( ClubMembershipWriteGuard :: class )",
+      "class_references": [
+        "Clubs\\Application\\Membership\\ClubMembershipWriteGuard"
+      ],
+      "end_line": 65
+    },
+    {
+      "id": "registration-45ed804232877fcc87b7",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 65,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "provider_callback",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "provider_callback",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$event -> connection -> beforeExecuting ( fn ( string $sql ) => $this -> app -> make ( ClubMembershipWriteGuard :: class ) -> check ( sql : $sql , connection : $event -> connection ) )",
+      "class_references": [
+        "Clubs\\Application\\Membership\\ClubMembershipWriteGuard"
+      ],
+      "end_line": 65
+    },
+    {
+      "id": "registration-b2670d1fa78744f7189a",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 71,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "composition_loadRoutesFrom",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "composition_loadRoutesFrom",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$this -> loadRoutesFrom ( $modulePath . '/routes.php' )",
+      "class_references": [],
+      "end_line": 71
+    },
+    {
+      "id": "registration-765a4c6fa9fdeb2ac0f1",
+      "source": {
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php",
+        "line": 75,
+        "sha256": "3fbd4779718feeb441b747ae80d78a984d4c31b0a3990fa2488816dbb88b2c10"
+      },
+      "category": "composition_loadMigrationsFrom",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "composition_loadMigrationsFrom",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$this -> loadMigrationsFrom ( $modulePath . '/database/migrations' )",
+      "class_references": [],
+      "end_line": 75
+    },
+    {
+      "id": "registration-4c061ee44b27199afc45",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Events/ClubAttendanceRecorded.php",
+        "line": 9,
+        "sha256": "03d60d1676afa2958260f5ca3ae0a91eb9a9978f26b5ae79daee972ed554ce0e"
+      },
+      "category": "event_class",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "event_class",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "Clubs\\Domain\\Events\\ClubAttendanceRecorded",
+      "class_references": [
+        "Clubs\\Domain\\Events\\ClubAttendanceRecorded"
+      ]
+    },
+    {
+      "id": "registration-9fa1b21a9b8ec808d063",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Events/ClubMembershipChanged.php",
+        "line": 9,
+        "sha256": "c389b1565f6eb169d00372cba1ed9cf7e0ab37de67a5721dda8d4a508c0593e1"
+      },
+      "category": "event_class",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "event_class",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "Clubs\\Domain\\Events\\ClubMembershipChanged",
+      "class_references": [
+        "Clubs\\Domain\\Events\\ClubMembershipChanged"
+      ]
+    },
+    {
+      "id": "registration-1ff8a2956090fe237556",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Events/ClubSessionsMaterialized.php",
+        "line": 9,
+        "sha256": "522a65d75c5bfe8d798c2402c0936309dd45e8247c49d6312964ff1475202040"
+      },
+      "category": "event_class",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "event_class",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "Clubs\\Domain\\Events\\ClubSessionsMaterialized",
+      "class_references": [
+        "Clubs\\Domain\\Events\\ClubSessionsMaterialized"
+      ]
+    },
+    {
+      "id": "registration-036a190275ea1a640a4c",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Events/ClubStaffVerificationResolved.php",
+        "line": 9,
+        "sha256": "4822ced35f047299bab4a7e51ad71a94292d95bad192180af34f2368393e4b57"
+      },
+      "category": "event_class",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "event_class",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "Clubs\\Domain\\Events\\ClubStaffVerificationResolved",
+      "class_references": [
+        "Clubs\\Domain\\Events\\ClubStaffVerificationResolved"
+      ]
+    },
+    {
+      "id": "registration-bb601c2e1a4fc4f4d2a1",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Events/ClubStaffVerificationUpdated.php",
+        "line": 9,
+        "sha256": "ab7efadd3bea596b0f495e32124a196682d7a176a07cfd8dd28c9b23a1939aed"
+      },
+      "category": "event_class",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "event_class",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "Clubs\\Domain\\Events\\ClubStaffVerificationUpdated",
+      "class_references": [
+        "Clubs\\Domain\\Events\\ClubStaffVerificationUpdated"
+      ]
+    },
+    {
+      "id": "registration-300c9b37cfb4615b0211",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubMembershipMachine.php",
+        "line": 13,
+        "sha256": "4c91fb32cdc797327f7fa822f573ff2f5dfc1ef1630ad4f6d10db97820263fef"
+      },
+      "category": "fsm_definition",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "fsm_definition",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "Clubs\\Domain\\Fsm\\ClubMembershipMachine",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\ClubMembershipMachine"
+      ]
+    },
+    {
+      "id": "registration-11efd3b945b814ac6173",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubMembershipMachine.php",
+        "line": 28,
+        "sha256": "4c91fb32cdc797327f7fa822f573ff2f5dfc1ef1630ad4f6d10db97820263fef"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubMembershipGuard :: class )",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\Guards\\ClubMembershipGuard",
+        "Platform\\Contracts\\NamedTransition"
+      ],
+      "end_line": 28
+    },
+    {
+      "id": "registration-0a3edd206d6bfa8884ea",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubMembershipMachine.php",
+        "line": 29,
+        "sha256": "4c91fb32cdc797327f7fa822f573ff2f5dfc1ef1630ad4f6d10db97820263fef"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubMembershipGuard :: class )",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\Guards\\ClubMembershipGuard",
+        "Platform\\Contracts\\NamedTransition"
+      ],
+      "end_line": 29
+    },
+    {
+      "id": "registration-e1b7c85321ae4a817792",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubMembershipMachine.php",
+        "line": 30,
+        "sha256": "4c91fb32cdc797327f7fa822f573ff2f5dfc1ef1630ad4f6d10db97820263fef"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubMembershipGuard :: class )",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\Guards\\ClubMembershipGuard",
+        "Platform\\Contracts\\NamedTransition"
+      ],
+      "end_line": 30
+    },
+    {
+      "id": "registration-793e2571e21f8eb24cb8",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubMembershipMachine.php",
+        "line": 31,
+        "sha256": "4c91fb32cdc797327f7fa822f573ff2f5dfc1ef1630ad4f6d10db97820263fef"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubMembershipGuard :: class )",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\Guards\\ClubMembershipGuard",
+        "Platform\\Contracts\\NamedTransition"
+      ],
+      "end_line": 31
+    },
+    {
+      "id": "registration-e0e16892985e53b18817",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubMembershipMachine.php",
+        "line": 32,
+        "sha256": "4c91fb32cdc797327f7fa822f573ff2f5dfc1ef1630ad4f6d10db97820263fef"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubMembershipGuard :: class )",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\Guards\\ClubMembershipGuard",
+        "Platform\\Contracts\\NamedTransition"
+      ],
+      "end_line": 32
+    },
+    {
+      "id": "registration-5d335fc32f6d193bf6a8",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubMembershipMachine.php",
+        "line": 39,
+        "sha256": "4c91fb32cdc797327f7fa822f573ff2f5dfc1ef1630ad4f6d10db97820263fef"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubMembershipGuard :: class )",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\Guards\\ClubMembershipGuard"
+      ],
+      "end_line": 39
+    },
+    {
+      "id": "registration-a75ae4b27888b107524a",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubMembershipMachine.php",
+        "line": 45,
+        "sha256": "4c91fb32cdc797327f7fa822f573ff2f5dfc1ef1630ad4f6d10db97820263fef"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubMembershipPolicy :: class )",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\Policies\\ClubMembershipPolicy"
+      ],
+      "end_line": 45
+    },
+    {
+      "id": "registration-2f2108845a3937b64064",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubMembershipMachine.php",
+        "line": 51,
+        "sha256": "4c91fb32cdc797327f7fa822f573ff2f5dfc1ef1630ad4f6d10db97820263fef"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubMembershipWriter :: class )",
+      "class_references": [
+        "Clubs\\Application\\Membership\\ClubMembershipWriter"
+      ],
+      "end_line": 51
+    },
+    {
+      "id": "registration-7cd346b636ced4959a4c",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubMembershipMachine.php",
+        "line": 57,
+        "sha256": "4c91fb32cdc797327f7fa822f573ff2f5dfc1ef1630ad4f6d10db97820263fef"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubMembershipGuard :: class )",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\Guards\\ClubMembershipGuard"
+      ],
+      "end_line": 57
+    },
+    {
+      "id": "registration-8f212eec013777deb2d7",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubMembershipMachine.php",
+        "line": 63,
+        "sha256": "4c91fb32cdc797327f7fa822f573ff2f5dfc1ef1630ad4f6d10db97820263fef"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubMembershipPolicy :: class )",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\Policies\\ClubMembershipPolicy"
+      ],
+      "end_line": 63
+    },
+    {
+      "id": "registration-8cba6c231872df94f988",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubMembershipMachine.php",
+        "line": 69,
+        "sha256": "4c91fb32cdc797327f7fa822f573ff2f5dfc1ef1630ad4f6d10db97820263fef"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubMembershipPolicy :: class )",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\Policies\\ClubMembershipPolicy"
+      ],
+      "end_line": 69
+    },
+    {
+      "id": "registration-a61fa683b15abba03c5c",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubMembershipMachine.php",
+        "line": 78,
+        "sha256": "4c91fb32cdc797327f7fa822f573ff2f5dfc1ef1630ad4f6d10db97820263fef"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubMembershipWriter :: class )",
+      "class_references": [
+        "Clubs\\Application\\Membership\\ClubMembershipWriter"
+      ],
+      "end_line": 78
+    },
+    {
+      "id": "registration-9a329fd1e0e5da48d7d0",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubMembershipMachine.php",
+        "line": 89,
+        "sha256": "4c91fb32cdc797327f7fa822f573ff2f5dfc1ef1630ad4f6d10db97820263fef"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubMembershipWriter :: class )",
+      "class_references": [
+        "Clubs\\Application\\Membership\\ClubMembershipWriter"
+      ],
+      "end_line": 89
+    },
+    {
+      "id": "registration-0cd5072ef806682ce36d",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubMembershipMachine.php",
+        "line": 100,
+        "sha256": "4c91fb32cdc797327f7fa822f573ff2f5dfc1ef1630ad4f6d10db97820263fef"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubMembershipWriter :: class )",
+      "class_references": [
+        "Clubs\\Application\\Membership\\ClubMembershipWriter"
+      ],
+      "end_line": 100
+    },
+    {
+      "id": "registration-820992547e6100181103",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubMembershipMachine.php",
+        "line": 111,
+        "sha256": "4c91fb32cdc797327f7fa822f573ff2f5dfc1ef1630ad4f6d10db97820263fef"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubMembershipWriter :: class )",
+      "class_references": [
+        "Clubs\\Application\\Membership\\ClubMembershipWriter"
+      ],
+      "end_line": 111
+    },
+    {
+      "id": "registration-5bfbf916a6dd37674b86",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubMembershipMachine.php",
+        "line": 122,
+        "sha256": "4c91fb32cdc797327f7fa822f573ff2f5dfc1ef1630ad4f6d10db97820263fef"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubMembershipWriter :: class )",
+      "class_references": [
+        "Clubs\\Application\\Membership\\ClubMembershipWriter"
+      ],
+      "end_line": 122
+    },
+    {
+      "id": "registration-fdb03ef3c274f7114d9d",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubMembershipMachine.php",
+        "line": 133,
+        "sha256": "4c91fb32cdc797327f7fa822f573ff2f5dfc1ef1630ad4f6d10db97820263fef"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubMembershipWriter :: class )",
+      "class_references": [
+        "Clubs\\Application\\Membership\\ClubMembershipWriter"
+      ],
+      "end_line": 133
+    },
+    {
+      "id": "registration-8774a741593049586dd7",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 14,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "fsm_definition",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "fsm_definition",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "Clubs\\Domain\\Fsm\\ClubVettingMachine",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\ClubVettingMachine"
+      ]
+    },
+    {
+      "id": "registration-3845af3ec3ddaf7379f6",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 19,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubVettingGuard :: class )",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\Guards\\ClubVettingGuard"
+      ],
+      "end_line": 19
+    },
+    {
+      "id": "registration-255e1c3ef14a66b70b2c",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 20,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubVettingPolicy :: class )",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\Policies\\ClubVettingPolicy"
+      ],
+      "end_line": 20
+    },
+    {
+      "id": "registration-8011e00d450052e3c0f3",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 21,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubVettingProcessHandler :: class )",
+      "class_references": [
+        "Clubs\\Application\\Vetting\\ClubVettingProcessHandler"
+      ],
+      "end_line": 21
+    },
+    {
+      "id": "registration-2878656b900dee2ae39f",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 27,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubVettingGuard :: class )",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\Guards\\ClubVettingGuard"
+      ],
+      "end_line": 27
+    },
+    {
+      "id": "registration-81c90136161eae998fbf",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 28,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubVettingPolicy :: class )",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\Policies\\ClubVettingPolicy"
+      ],
+      "end_line": 28
+    },
+    {
+      "id": "registration-649783e50b51acd642ca",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 29,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubVettingProcessHandler :: class )",
+      "class_references": [
+        "Clubs\\Application\\Vetting\\ClubVettingProcessHandler"
+      ],
+      "end_line": 29
+    },
+    {
+      "id": "registration-2c0dc36a8634e24c8152",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 35,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubVettingPolicy :: class )",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\Policies\\ClubVettingPolicy"
+      ],
+      "end_line": 35
+    },
+    {
+      "id": "registration-75082604875a69d3b044",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 36,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubVettingPolicy :: class )",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\Policies\\ClubVettingPolicy"
+      ],
+      "end_line": 36
+    },
+    {
+      "id": "registration-45bef0c9ca07c5c42c42",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 37,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubVettingPolicy :: class )",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\Policies\\ClubVettingPolicy"
+      ],
+      "end_line": 37
+    },
+    {
+      "id": "registration-911cffca15e8ceb03f6d",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 38,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubVettingGuard :: class )",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\Guards\\ClubVettingGuard"
+      ],
+      "end_line": 38
+    },
+    {
+      "id": "registration-425240f95cc3a2769c86",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 39,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubVettingGuard :: class )",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\Guards\\ClubVettingGuard"
+      ],
+      "end_line": 39
+    },
+    {
+      "id": "registration-174a7de51a772c632942",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 42,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubVettingProcessHandler :: class )",
+      "class_references": [
+        "Clubs\\Application\\Vetting\\ClubVettingProcessHandler",
+        "Platform\\Contracts\\NamedTransition"
+      ],
+      "end_line": 42
+    },
+    {
+      "id": "registration-87e09e17d1028a2b0400",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 43,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubVettingGuard :: class )",
+      "class_references": [
+        "Clubs\\Application\\Vetting\\ClubVettingProcessHandler",
+        "Clubs\\Domain\\Fsm\\Guards\\ClubVettingGuard",
+        "Platform\\Contracts\\NamedTransition"
+      ],
+      "end_line": 43
+    },
+    {
+      "id": "registration-b7f0cdbfa5a13ac1ab0f",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 43,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubVettingProcessHandler :: class )",
+      "class_references": [
+        "Clubs\\Application\\Vetting\\ClubVettingProcessHandler",
+        "Clubs\\Domain\\Fsm\\Guards\\ClubVettingGuard",
+        "Platform\\Contracts\\NamedTransition"
+      ],
+      "end_line": 43
+    },
+    {
+      "id": "registration-022fe0764847a04c8521",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 44,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubVettingProcessHandler :: class )",
+      "class_references": [
+        "Clubs\\Application\\Vetting\\ClubVettingProcessHandler",
+        "Clubs\\Domain\\Fsm\\Guards\\ClubVettingGuard",
+        "Platform\\Contracts\\NamedTransition"
+      ],
+      "end_line": 44
+    },
+    {
+      "id": "registration-c56115d28e193f84cff2",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 44,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubVettingGuard :: class )",
+      "class_references": [
+        "Clubs\\Application\\Vetting\\ClubVettingProcessHandler",
+        "Clubs\\Domain\\Fsm\\Guards\\ClubVettingGuard",
+        "Platform\\Contracts\\NamedTransition"
+      ],
+      "end_line": 44
+    },
+    {
+      "id": "registration-2ac1f9f712ec906960c2",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 45,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubVettingGuard :: class )",
+      "class_references": [
+        "Clubs\\Application\\Vetting\\ClubVettingProcessHandler",
+        "Clubs\\Domain\\Fsm\\Guards\\ClubVettingGuard",
+        "Platform\\Contracts\\NamedTransition"
+      ],
+      "end_line": 45
+    },
+    {
+      "id": "registration-7a9e145e2b248efebaa1",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 45,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubVettingProcessHandler :: class )",
+      "class_references": [
+        "Clubs\\Application\\Vetting\\ClubVettingProcessHandler",
+        "Clubs\\Domain\\Fsm\\Guards\\ClubVettingGuard",
+        "Platform\\Contracts\\NamedTransition"
+      ],
+      "end_line": 45
+    },
+    {
+      "id": "registration-43e962ede7f3e2b5c03d",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 46,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubVettingProcessHandler :: class )",
+      "class_references": [
+        "Clubs\\Application\\Vetting\\ClubVettingProcessHandler",
+        "Clubs\\Domain\\Fsm\\Guards\\ClubVettingGuard",
+        "Platform\\Contracts\\NamedTransition"
+      ],
+      "end_line": 46
+    },
+    {
+      "id": "registration-adb88f59f1c9282c833a",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 46,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubVettingGuard :: class )",
+      "class_references": [
+        "Clubs\\Application\\Vetting\\ClubVettingProcessHandler",
+        "Clubs\\Domain\\Fsm\\Guards\\ClubVettingGuard",
+        "Platform\\Contracts\\NamedTransition"
+      ],
+      "end_line": 46
+    },
+    {
+      "id": "registration-bcff77698b68e2dd1926",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 47,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubVettingProcessHandler :: class )",
+      "class_references": [
+        "Clubs\\Application\\Vetting\\ClubVettingProcessHandler",
+        "Clubs\\Domain\\Fsm\\Guards\\ClubVettingGuard",
+        "Platform\\Contracts\\NamedTransition"
+      ],
+      "end_line": 47
+    },
+    {
+      "id": "registration-e285defdab35de705e7e",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 47,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubVettingGuard :: class )",
+      "class_references": [
+        "Clubs\\Application\\Vetting\\ClubVettingProcessHandler",
+        "Clubs\\Domain\\Fsm\\Guards\\ClubVettingGuard",
+        "Platform\\Contracts\\NamedTransition"
+      ],
+      "end_line": 47
+    },
+    {
+      "id": "registration-192959499e10189cfe4a",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 48,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubVettingProcessHandler :: class )",
+      "class_references": [
+        "Clubs\\Application\\Vetting\\ClubVettingProcessHandler",
+        "Platform\\Contracts\\NamedTransition"
+      ],
+      "end_line": 48
+    },
+    {
+      "id": "registration-71c4fb0c75136874990a",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 49,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubVettingProcessHandler :: class )",
+      "class_references": [
+        "Clubs\\Application\\Vetting\\ClubVettingProcessHandler",
+        "Platform\\Contracts\\NamedTransition"
+      ],
+      "end_line": 49
+    },
+    {
+      "id": "registration-e7153b15a261a6b633cf",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 50,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubVettingGuard :: class )",
+      "class_references": [
+        "Clubs\\Application\\Vetting\\ClubVettingProcessHandler",
+        "Clubs\\Domain\\Fsm\\Guards\\ClubVettingGuard",
+        "Platform\\Contracts\\NamedTransition"
+      ],
+      "end_line": 50
+    },
+    {
+      "id": "registration-f4b4877aaf9dbe6bc797",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 50,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubVettingProcessHandler :: class )",
+      "class_references": [
+        "Clubs\\Application\\Vetting\\ClubVettingProcessHandler",
+        "Clubs\\Domain\\Fsm\\Guards\\ClubVettingGuard",
+        "Platform\\Contracts\\NamedTransition"
+      ],
+      "end_line": 50
+    },
+    {
+      "id": "registration-5ef6c71d77a8f7572065",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 51,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubVettingProcessHandler :: class )",
+      "class_references": [
+        "Clubs\\Application\\Vetting\\ClubVettingProcessHandler",
+        "Platform\\Contracts\\NamedTransition"
+      ],
+      "end_line": 51
+    },
+    {
+      "id": "registration-2dcec8de80ef6bd9b084",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 52,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubVettingProcessHandler :: class )",
+      "class_references": [
+        "Clubs\\Application\\Vetting\\ClubVettingProcessHandler",
+        "Platform\\Contracts\\NamedTransition"
+      ],
+      "end_line": 52
+    },
+    {
+      "id": "registration-78fa66e1bdf2207624fd",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 53,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubVettingGuard :: class )",
+      "class_references": [
+        "Clubs\\Application\\Vetting\\ClubVettingProcessHandler",
+        "Clubs\\Domain\\Fsm\\Guards\\ClubVettingGuard",
+        "Clubs\\Domain\\Fsm\\Policies\\ClubVettingPolicy",
+        "Platform\\Contracts\\NamedTransition"
+      ],
+      "end_line": 53
+    },
+    {
+      "id": "registration-7f7fd69a83c349f1c594",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 53,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubVettingPolicy :: class )",
+      "class_references": [
+        "Clubs\\Application\\Vetting\\ClubVettingProcessHandler",
+        "Clubs\\Domain\\Fsm\\Guards\\ClubVettingGuard",
+        "Clubs\\Domain\\Fsm\\Policies\\ClubVettingPolicy",
+        "Platform\\Contracts\\NamedTransition"
+      ],
+      "end_line": 53
+    },
+    {
+      "id": "registration-dc16b1ba00c0af8320d0",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/ClubVettingMachine.php",
+        "line": 53,
+        "sha256": "c803a982c749038c77ad26b95a7d95cfea2750c43b035391a06e8e65b6f52560"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubVettingProcessHandler :: class )",
+      "class_references": [
+        "Clubs\\Application\\Vetting\\ClubVettingProcessHandler",
+        "Clubs\\Domain\\Fsm\\Guards\\ClubVettingGuard",
+        "Clubs\\Domain\\Fsm\\Policies\\ClubVettingPolicy",
+        "Platform\\Contracts\\NamedTransition"
+      ],
+      "end_line": 53
+    },
+    {
+      "id": "registration-d562f11e9ffc23d562ea",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/Policies/ClubMembershipPolicy.php",
+        "line": 12,
+        "sha256": "0fc197df90545a8d9ecca8463cf582fcfad0b15bf827d6b9cb4fa50370bb97a8"
+      },
+      "category": "policy_class",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "policy_class",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "Clubs\\Domain\\Fsm\\Policies\\ClubMembershipPolicy",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\Policies\\ClubMembershipPolicy"
+      ]
+    },
+    {
+      "id": "registration-1e79766da16b0ec9586e",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/Policies/ClubVettingPolicy.php",
+        "line": 14,
+        "sha256": "aaca6b3e855d34e520fe98c28020d2d5385ab8b7e760f3e7a92b60bec0591f05"
+      },
+      "category": "policy_class",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "policy_class",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "Clubs\\Domain\\Fsm\\Policies\\ClubVettingPolicy",
+      "class_references": [
+        "Clubs\\Domain\\Fsm\\Policies\\ClubVettingPolicy"
+      ]
+    },
+    {
+      "id": "registration-7768c96e0015874901ac",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/Policies/ClubVettingPolicy.php",
+        "line": 54,
+        "sha256": "aaca6b3e855d34e520fe98c28020d2d5385ab8b7e760f3e7a92b60bec0591f05"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$this -> container -> make ( PlatformModerationReader :: class )",
+      "class_references": [
+        "Identity\\Contracts\\PlatformModerationReader"
+      ],
+      "end_line": 54
+    },
+    {
+      "id": "registration-c77bc81352a705319640",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/Policies/ClubVettingPolicy.php",
+        "line": 58,
+        "sha256": "aaca6b3e855d34e520fe98c28020d2d5385ab8b7e760f3e7a92b60bec0591f05"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$this -> tenant -> schoolId ( ) === $staff -> school_id && $this -> container -> make ( SchoolPermissionReader :: class )",
+      "class_references": [
+        "Identity\\Contracts\\SchoolPermissionReader"
+      ],
+      "end_line": 58
+    },
+    {
+      "id": "registration-908d8ca07f3b06babcba",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/Policies/ClubVettingPolicy.php",
+        "line": 70,
+        "sha256": "aaca6b3e855d34e520fe98c28020d2d5385ab8b7e760f3e7a92b60bec0591f05"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$staff !== null && $actorId !== null && $actorId !== 'system' && $staff -> user_id !== $actorId && $subject [ 'school_id' ] === $staff -> school_id && $this -> tenant -> schoolId ( ) === $staff -> school_id && $this -> container -> make ( PlatformModerationReader :: class )",
+      "class_references": [
+        "Identity\\Contracts\\PlatformModerationReader"
+      ],
+      "end_line": 70
+    },
+    {
+      "id": "registration-0e2b8e9bf384dc99c635",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/Policies/ClubVettingPolicy.php",
+        "line": 85,
+        "sha256": "aaca6b3e855d34e520fe98c28020d2d5385ab8b7e760f3e7a92b60bec0591f05"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$this -> container -> make ( PlatformModerationReader :: class )",
+      "class_references": [
+        "Identity\\Contracts\\PlatformModerationReader"
+      ],
+      "end_line": 85
+    },
+    {
+      "id": "registration-55d37108461ef08fcc75",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Fsm/Policies/ClubVettingPolicy.php",
+        "line": 90,
+        "sha256": "aaca6b3e855d34e520fe98c28020d2d5385ab8b7e760f3e7a92b60bec0591f05"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$this -> tenant -> schoolId ( ) === $schoolId ? $this -> container -> make ( SchoolPermissionReader :: class )",
+      "class_references": [
+        "Identity\\Contracts\\SchoolPermissionReader"
+      ],
+      "end_line": 90
+    },
+    {
+      "id": "registration-fa7d09b2f6667cca3c9e",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Models/ClubStaff.php",
+        "line": 56,
+        "sha256": "1895be002141c6b4400bb9d368d12e98d578785c41f55994efcb72fbf37c5a69"
+      },
+      "category": "model_relation",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "model_relation",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$this -> belongsTo ( related : ClubStaffVerification :: class , foreignKey : 'verification_id' )",
+      "class_references": [
+        "Clubs\\Domain\\Models\\ClubStaffVerification"
+      ],
+      "end_line": 56
+    },
+    {
+      "id": "registration-9e5145073618b0ecb792",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Models/ClubStaffVerification.php",
+        "line": 64,
+        "sha256": "730fe99dafb0a137bef16d066afdb6027c132fcd58baca34038e2088f28f3468"
+      },
+      "category": "model_relation",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "model_relation",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$this -> belongsTo ( related : ClubStaff :: class , foreignKey : 'club_staff_id' )",
+      "class_references": [
+        "Clubs\\Domain\\Models\\ClubStaff"
+      ],
+      "end_line": 64
+    },
+    {
+      "id": "registration-3b5879816e213976bf4a",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Models/Concerns/HasClubMembershipWritePath.php",
+        "line": 14,
+        "sha256": "a0738f3596606b9e71d4f8edf95e66f162012097b1e425a73b7a1b26845c29cb"
+      },
+      "category": "model_callback",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "model_callback",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "static :: saving ( function ( Model $model ) : void { app ( ClubMembershipWriteGuard :: class ) -> assertAllowed ( insert : ! $model -> exists ) ; } )",
+      "class_references": [
+        "Clubs\\Application\\Membership\\ClubMembershipWriteGuard",
+        "Illuminate\\Database\\Eloquent\\Model"
+      ],
+      "end_line": 16
+    },
+    {
+      "id": "registration-32c35874e1c003be8ed5",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Models/Concerns/HasClubMembershipWritePath.php",
+        "line": 15,
+        "sha256": "a0738f3596606b9e71d4f8edf95e66f162012097b1e425a73b7a1b26845c29cb"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubMembershipWriteGuard :: class )",
+      "class_references": [
+        "Clubs\\Application\\Membership\\ClubMembershipWriteGuard"
+      ],
+      "end_line": 15
+    },
+    {
+      "id": "registration-73db0799ff3bdc4438a9",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Models/Concerns/HasClubMembershipWritePath.php",
+        "line": 18,
+        "sha256": "a0738f3596606b9e71d4f8edf95e66f162012097b1e425a73b7a1b26845c29cb"
+      },
+      "category": "model_callback",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "model_callback",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "static :: deleting ( function ( ) : void { app ( ClubMembershipWriteGuard :: class ) -> assertAllowed ( insert : false ) ; } )",
+      "class_references": [
+        "Clubs\\Application\\Membership\\ClubMembershipWriteGuard"
+      ],
+      "end_line": 20
+    },
+    {
+      "id": "registration-8a29e331b758b253c79b",
+      "source": {
+        "path": "Modules/Clubs/src/Domain/Models/Concerns/HasClubMembershipWritePath.php",
+        "line": 19,
+        "sha256": "a0738f3596606b9e71d4f8edf95e66f162012097b1e425a73b7a1b26845c29cb"
+      },
+      "category": "container_resolution",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "container_resolution",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "app ( ClubMembershipWriteGuard :: class )",
+      "class_references": [
+        "Clubs\\Application\\Membership\\ClubMembershipWriteGuard"
+      ],
+      "end_line": 19
+    },
+    {
+      "id": "registration-06f748571dcc1b16edfc",
+      "source": {
+        "path": "Modules/Clubs/src/Infrastructure/Notifications/RegisterCategories.php",
+        "line": 17,
+        "sha256": "1613b3a9c0e1f03182648a12b6e7e17ce9b0579e5ea701e182910667b9fe4afc"
+      },
+      "category": "registry_registration",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "registry_registration",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "$registry -> register ( definition : new CategoryDefinition ( key : new CategoryKey ( 'clubs' ) , allowedChannels : [ NotificationChannel :: InApp ] , description : 'Clubs: clubs' , isCrisisFloor : false ) )",
+      "class_references": [
+        "Notifications\\Contracts\\CategoryDefinition",
+        "Notifications\\Contracts\\CategoryKey",
+        "Notifications\\Contracts\\NotificationChannel"
+      ],
+      "end_line": 17
+    },
+    {
+      "id": "registration-6a28e3d6eea966aec9b1",
+      "source": {
+        "path": "Modules/Clubs/src/Policies/ClubAttendancePolicy.php",
+        "line": 18,
+        "sha256": "d5f025e54cae0924a0c01026b7cabac8da1500b640402d39dbbde9958a495a83"
+      },
+      "category": "policy_class",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "policy_class",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "Clubs\\Policies\\ClubAttendancePolicy",
+      "class_references": [
+        "Clubs\\Policies\\ClubAttendancePolicy"
+      ]
+    },
+    {
+      "id": "registration-6b334b41fc28972ca609",
+      "source": {
+        "path": "Modules/Clubs/src/Presentation/Console/ExpireClubPrescreenHoldCommand.php",
+        "line": 16,
+        "sha256": "39cdec99f1eeaed38b9f7d0af9d74ff76417dd5e8440d35e3d1fc1f813f2ff19"
+      },
+      "category": "command_class",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "command_class",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "Clubs\\Presentation\\Console\\ExpireClubPrescreenHoldCommand",
+      "class_references": [
+        "Clubs\\Presentation\\Console\\ExpireClubPrescreenHoldCommand"
+      ]
+    },
+    {
+      "id": "registration-3325c5aae2be738b7332",
+      "source": {
+        "path": "Modules/Clubs/src/Presentation/Console/MaterializeClubSessionsCommand.php",
+        "line": 12,
+        "sha256": "20e4321952c98601c794774f1a644aa497a9b7c06655fedd39ec5514e974a81e"
+      },
+      "category": "command_class",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "command_class",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "Clubs\\Presentation\\Console\\MaterializeClubSessionsCommand",
+      "class_references": [
+        "Clubs\\Presentation\\Console\\MaterializeClubSessionsCommand"
+      ]
+    },
+    {
+      "id": "registration-e4d82af9195a19a70a78",
+      "source": {
+        "path": "Modules/Clubs/src/Presentation/Console/RunClubDetectorsCommand.php",
+        "line": 18,
+        "sha256": "8a94119af0837ff997560d16488cc3d152ba5b7a945584dc5c34e9ae770e4248"
+      },
+      "category": "command_class",
+      "consumer_module": "Clubs",
+      "owner_module": "Clubs",
+      "consumer_service": "academy",
+      "owner_service": "academy",
+      "current_mechanism": "command_class",
+      "current_atomicity": {
+        "state": "declaration_or_registration",
+        "runtime_effect": "not_executed"
+      },
+      "target": {
+        "kind": "local",
+        "contract": "R1",
+        "version": 1,
+        "implementation_state": "A2_manifest_and_actual_trace_pending"
+      },
+      "owning_slice": {
+        "composition": "A2",
+        "owner": "C3"
+      },
+      "verification": {
+        "static": "observed",
+        "runtime": "not_run",
+        "witness": null
+      },
+      "status": "inventory_not_activation_allowlist",
+      "confidence": "lexical_exact_not_runtime",
+      "expression": "Clubs\\Presentation\\Console\\RunClubDetectorsCommand",
+      "class_references": [
+        "Clubs\\Presentation\\Console\\RunClubDetectorsCommand"
+      ]
+    }
+  ]
+}

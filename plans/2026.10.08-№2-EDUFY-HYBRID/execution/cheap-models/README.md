@@ -11,6 +11,12 @@ Identity/Files, school declarations/providers, literal callbacks and bounded
 Learning/Public/Admin work. Kernel49 and sixteen exact legacy-FQN contract
 exports preserve original bytes; all wire readiness remains pending.
 
+Current [fifth checkpoint](../A2-cheap-fifth-batch-checkpoint.md) adds seven
+independently checked exact exports:contracts23/Kernel49; old fourth counts are
+historical. Academy corrected detail33paths is ready for scoped implementation;
+NotificationsND-D1 needs fresh correction/recheck. Sourcev3 launch/context detail
+awaits separate review,0coveredproductpositives/no productiongrant.
+
 Current draft:572 records/197 A1 mapped/1889 pending. All fifteen source statuses
 remain pending; fifteen final trees and112 actual cold/cached boots are unaccepted.
 Government has author target checks306/306/309/310 across four roles and all47
@@ -25,7 +31,9 @@ Next cheap dispatches: [remaining dynamic mechanisms](prompts/00b-audited-dynami
 [Government continuation](prompts/a2-source-government.md), and disjoint remaining
 owner lanes below. Source load proposal has the retained SL-D1 wrapper
 counterexample and revised fresh CLI startup/private index-prefix scope; no
-source-load production grant exists until independent detail acceptance.
+source-load production grant exists until independent detail acceptance. Fresh
+v2 review found SL-D2 process leakage; dispatch [the concrete correction detail](prompts/00d-process-bound-load-availability.md)
+before any new availability implementation.
 Do not restart completed declaration/literal-callback/registry implementation.
 
 The A2 source gate requires every shipped PHP file/hash including zero-reference files, every syntax site with stable ID/byte span/token role/resolved symbol/enclosing symbol, exact staged-source equality, closed declaration/boot/active-resolution dependencies, and real inert operation invocation proof. Proof binds seam/operation/admission record IDs, real entrypoint cases, runner/toolchain hash, noncyclic source/classmap/package/process fingerprint, expected outcomes, and zero foreign autoload/effects. `status=accepted`, a non-empty edge list, or a proof hash does not prove completeness/correctness. Keep all profiles pending until collector and semantic verifier pass. A2 further requires 15 owner trees, 56 process compositions, actual traces, ≥112 cold/cached process receipts, negatives, and independent review.

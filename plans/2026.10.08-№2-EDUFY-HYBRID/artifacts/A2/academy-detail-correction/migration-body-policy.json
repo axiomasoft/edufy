@@ -1,0 +1,215 @@
+{
+  "direct_bodies": 18,
+  "pending_direct_bodies": 14,
+  "local_direct_bodies": 4,
+  "framework_policy": "root-owned accepted migrate operation must refuse before first connection for ALL nine files",
+  "migrations": [
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_010000_create_org_clubs_table.php",
+      "sha256": "7828f4a46837d8ec11e3a82e0e5120dd77d374ce91f26462cfb15cde06d13b0b",
+      "cross_owner": true,
+      "kind": "foreign_model_FKs",
+      "bodies": [
+        {
+          "body": "up",
+          "line": 15,
+          "first_effect": "Schema::create",
+          "first_effect_line": 17,
+          "policy": "academy.migrations.cross_owner_fk before any body effect"
+        },
+        {
+          "body": "down",
+          "line": 32,
+          "first_effect": "Schema::dropIfExists",
+          "first_effect_line": 34,
+          "policy": "academy.migrations.cross_owner_fk before any body effect"
+        }
+      ],
+      "detail_correction_required": "Explicit pending or local disposition for both bodies; framework preconnection admission independent"
+    },
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_010010_create_org_club_staff_table.php",
+      "sha256": "29334d8e4dc97f88421b20c3aab41b922847c0d7f9a0c4f5e162a141776ad654",
+      "cross_owner": true,
+      "kind": "foreign_model_FKs",
+      "bodies": [
+        {
+          "body": "up",
+          "line": 17,
+          "first_effect": "Schema::create",
+          "first_effect_line": 19,
+          "policy": "academy.migrations.cross_owner_fk before any body effect"
+        },
+        {
+          "body": "down",
+          "line": 35,
+          "first_effect": "Schema::dropIfExists",
+          "first_effect_line": 37,
+          "policy": "academy.migrations.cross_owner_fk before any body effect"
+        }
+      ],
+      "detail_correction_required": "Explicit pending or local disposition for both bodies; framework preconnection admission independent"
+    },
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_010020_create_org_club_members_table.php",
+      "sha256": "45d5e8c416b0abfd566a392f75a0eea5cc07af615d1f0b14e3861d1725ccdcf3",
+      "cross_owner": true,
+      "kind": "foreign_model_FKs",
+      "bodies": [
+        {
+          "body": "up",
+          "line": 17,
+          "first_effect": "Schema::create",
+          "first_effect_line": 19,
+          "policy": "academy.migrations.cross_owner_fk before any body effect"
+        },
+        {
+          "body": "down",
+          "line": 40,
+          "first_effect": "Schema::dropIfExists",
+          "first_effect_line": 42,
+          "policy": "academy.migrations.cross_owner_fk before any body effect"
+        }
+      ],
+      "detail_correction_required": "Explicit pending or local disposition for both bodies; framework preconnection admission independent"
+    },
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_010030_create_org_club_schedules_table.php",
+      "sha256": "9d71c2c9d017c6febfa09933897d80614e8ea4f1b8b66d26ede9f115d9c70e08",
+      "cross_owner": true,
+      "kind": "foreign_model_FKs",
+      "bodies": [
+        {
+          "body": "up",
+          "line": 16,
+          "first_effect": "DB::statement",
+          "first_effect_line": 18,
+          "policy": "academy.migrations.cross_owner_fk before any body effect"
+        },
+        {
+          "body": "down",
+          "line": 39,
+          "first_effect": "Schema::dropIfExists",
+          "first_effect_line": 41,
+          "policy": "academy.migrations.cross_owner_fk before any body effect"
+        }
+      ],
+      "detail_correction_required": "Explicit pending or local disposition for both bodies; framework preconnection admission independent"
+    },
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_010040_create_org_club_sessions_table.php",
+      "sha256": "0dfc3680cef2a4d6bec8be0fc5e91a3c5cee59a90d8b031c74c649c133b6544a",
+      "cross_owner": true,
+      "kind": "foreign_model_FKs",
+      "bodies": [
+        {
+          "body": "up",
+          "line": 19,
+          "first_effect": "Schema::create",
+          "first_effect_line": 21,
+          "policy": "academy.migrations.cross_owner_fk before any body effect"
+        },
+        {
+          "body": "down",
+          "line": 42,
+          "first_effect": "Schema::dropIfExists",
+          "first_effect_line": 44,
+          "policy": "academy.migrations.cross_owner_fk before any body effect"
+        }
+      ],
+      "detail_correction_required": "Explicit pending or local disposition for both bodies; framework preconnection admission independent"
+    },
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_010050_create_org_club_attendance_table.php",
+      "sha256": "5382161115c85a90cd213e571d305296e9367cdab228e0b49f5e65964ac50aa5",
+      "cross_owner": true,
+      "kind": "foreign_model_FKs",
+      "bodies": [
+        {
+          "body": "up",
+          "line": 17,
+          "first_effect": "Schema::create",
+          "first_effect_line": 19,
+          "policy": "academy.migrations.cross_owner_fk before any body effect"
+        },
+        {
+          "body": "down",
+          "line": 33,
+          "first_effect": "Schema::dropIfExists",
+          "first_effect_line": 35,
+          "policy": "academy.migrations.cross_owner_fk before any body effect"
+        }
+      ],
+      "detail_correction_required": "Explicit pending or local disposition for both bodies; framework preconnection admission independent"
+    },
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_020000_create_org_club_staff_verifications_table.php",
+      "sha256": "72901f5945aa626071961cc4b264be45c5e3122e5afcc0011de9916aff727cc7",
+      "cross_owner": true,
+      "kind": "literal_foreign_FKs",
+      "bodies": [
+        {
+          "body": "up",
+          "line": 12,
+          "first_effect": "Schema::create",
+          "first_effect_line": 14,
+          "policy": "academy.migrations.cross_owner_fk before any body effect"
+        },
+        {
+          "body": "down",
+          "line": 40,
+          "first_effect": "Schema::dropIfExists",
+          "first_effect_line": 42,
+          "policy": "academy.migrations.cross_owner_fk before any body effect"
+        }
+      ],
+      "detail_correction_required": "Explicit pending or local disposition for both bodies; framework preconnection admission independent"
+    },
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_020010_add_verification_id_to_org_club_staff_table.php",
+      "sha256": "335217ce19c63cbaf91f27fb9a95b38f7b906268f03448d0f5551b96f6205bad",
+      "cross_owner": false,
+      "kind": "local_DDL",
+      "bodies": [
+        {
+          "body": "up",
+          "line": 11,
+          "first_effect": "Schema::table",
+          "first_effect_line": 13,
+          "policy": "local direct body reaches Schema/DB trap; common migrate still pending"
+        },
+        {
+          "body": "down",
+          "line": 20,
+          "first_effect": "Schema::table",
+          "first_effect_line": 22,
+          "policy": "local direct body reaches Schema/DB trap; common migrate still pending"
+        }
+      ],
+      "detail_correction_required": "Explicit pending or local disposition for both bodies; framework preconnection admission independent"
+    },
+    {
+      "path": "Modules/Clubs/database/migrations/2026_09_15_030000_add_temporal_key_to_org_club_schedules.php",
+      "sha256": "9fb8aa26206e4df477c0f97dd6e3931af404da97bc3abd20e5e160ad22d2b428",
+      "cross_owner": false,
+      "kind": "local_DDL",
+      "bodies": [
+        {
+          "body": "up",
+          "line": 11,
+          "first_effect": "DB::statement",
+          "first_effect_line": 13,
+          "policy": "local direct body reaches Schema/DB trap; common migrate still pending"
+        },
+        {
+          "body": "down",
+          "line": 33,
+          "first_effect": "DB::statement",
+          "first_effect_line": 35,
+          "policy": "local direct body reaches Schema/DB trap; common migrate still pending"
+        }
+      ],
+      "detail_correction_required": "Explicit pending or local disposition for both bodies; framework preconnection admission independent"
+    }
+  ]
+}

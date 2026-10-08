@@ -1,0 +1,438 @@
+{
+  "status": "planning_not_implemented_or_runtime_accepted",
+  "capabilities": {
+    "notifications.delivery.send": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B5 durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.delivery.transfer": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B5 durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.delivery.parent": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B5 durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.digest.prepare": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B5 durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.digest.enqueue": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B5 durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.digest.relay": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B5 durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.recipients.resolve": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B5 durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.events.route": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B5 durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.categories.synchronize": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B5 durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.recipients.identity": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2 canonical contacts, recipients and parent/crisis facts pending."
+    },
+    "notifications.recipients.school_audience": {
+      "available": false,
+      "owner": "school",
+      "reason": "C1/B5 school audience and current sensitive visibility contract pending."
+    },
+    "notifications.recipients.visibility": {
+      "available": false,
+      "owner": "school",
+      "reason": "C1/B5 school audience and current sensitive visibility contract pending."
+    },
+    "notifications.recipients.school_membership": {
+      "available": false,
+      "owner": "school",
+      "reason": "C1/B5 school audience and current sensitive visibility contract pending."
+    },
+    "notifications.recipients.academy_audience": {
+      "available": false,
+      "owner": "academy",
+      "reason": "C3/B5 club vetting producer audience contract pending."
+    },
+    "notifications.settings.resolve": {
+      "available": false,
+      "owner": "platform",
+      "reason": "B4 settings/catalog/lifecycle or B1 event-registry execution protocol pending."
+    },
+    "notifications.settings.recipient": {
+      "available": false,
+      "owner": "platform",
+      "reason": "B4 settings/catalog/lifecycle or B1 event-registry execution protocol pending."
+    },
+    "notifications.settings.crisis": {
+      "available": false,
+      "owner": "platform",
+      "reason": "B4 settings/catalog/lifecycle or B1 event-registry execution protocol pending."
+    },
+    "notifications.settings.channel": {
+      "available": false,
+      "owner": "platform",
+      "reason": "B4 settings/catalog/lifecycle or B1 event-registry execution protocol pending."
+    },
+    "notifications.categories.producer_identity": {
+      "available": false,
+      "owner": "platform",
+      "reason": "B4 settings/catalog/lifecycle or B1 event-registry execution protocol pending."
+    },
+    "notifications.events.attest": {
+      "available": false,
+      "owner": "platform",
+      "reason": "B4 settings/catalog/lifecycle or B1 event-registry execution protocol pending."
+    },
+    "notifications.lifecycle.contexts": {
+      "available": false,
+      "owner": "platform",
+      "reason": "B4 settings/catalog/lifecycle or B1 event-registry execution protocol pending."
+    },
+    "notifications.lifecycle.purge": {
+      "available": false,
+      "owner": "platform",
+      "reason": "B4 settings/catalog/lifecycle or B1 event-registry execution protocol pending."
+    },
+    "notifications.lifecycle.erase": {
+      "available": false,
+      "owner": "platform",
+      "reason": "B4 settings/catalog/lifecycle or B1 event-registry execution protocol pending."
+    },
+    "notifications.lifecycle.retention": {
+      "available": false,
+      "owner": "platform",
+      "reason": "B4 settings/catalog/lifecycle or B1 event-registry execution protocol pending."
+    },
+    "notifications.channels.push": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B5 real external push channel provider is unconfigured."
+    },
+    "notifications.channels.email": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B5 real external email channel provider is unconfigured."
+    },
+    "notifications.channels.sms": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B5 real external sms channel provider is unconfigured."
+    },
+    "notifications.detectors.source_audit": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "Closed source audit requires admitted artifact inventory; global shell scanning pending."
+    },
+    "notifications.migrations.execute": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "A3 schemas/roles, foreign-FK/catalog/lifecycle migration reconstruction pending."
+    },
+    "notifications.files": {
+      "available": false,
+      "owner": "files",
+      "reason": "B3 owner file protocol pending; readiness metadata only, no current executable Files seam."
+    }
+  },
+  "container_default_admissions": {
+    "Notifications\\Contracts\\NotificationBus": "notifications.delivery.send",
+    "Notifications\\Application\\Notify": "notifications.delivery.send",
+    "Contingent\\Contracts\\TransferNotifier": "notifications.delivery.transfer",
+    "Notifications\\Infrastructure\\TransferNotifier": "notifications.delivery.transfer",
+    "Notifications\\Application\\Digest\\DigestJob": "notifications.digest.prepare",
+    "Notifications\\Application\\Routing\\ResolveRecipients": "notifications.recipients.resolve",
+    "Notifications\\Infrastructure\\Listeners\\RouteDomainEventListener": "notifications.events.route",
+    "Notifications\\Application\\Categories\\RegisterModuleCategories": "notifications.categories.synchronize",
+    "Identity\\Contracts\\AccountReader": "notifications.recipients.identity",
+    "Identity\\Contracts\\ParentRelationshipReader": "notifications.recipients.identity",
+    "Identity\\Contracts\\CrisisStakeholderReader": "notifications.recipients.identity",
+    "Identity\\Contracts\\SchoolMembershipReader": "notifications.recipients.school_membership",
+    "Journal\\Contracts\\NotificationAudienceReader": "notifications.recipients.school_audience",
+    "Journal\\Contracts\\ParentVisibility": "notifications.recipients.visibility",
+    "Clubs\\Contracts\\ClubVettingAudienceReader": "notifications.recipients.academy_audience",
+    "Platform\\Contracts\\ModuleCatalog": "notifications.categories.producer_identity",
+    "Platform\\Contracts\\SettingsPort": "notifications.settings.resolve",
+    "Platform\\Contracts\\LifecycleSchoolDirectory": "notifications.lifecycle.contexts",
+    "Platform\\Contracts\\DataLifecycleRegistry": "notifications.lifecycle.contexts",
+    "Platform\\Contracts\\PartitionRetentionPort": "notifications.lifecycle.purge",
+    "Platform\\Contracts\\RetentionDays": "notifications.lifecycle.retention",
+    "Platform\\Contracts\\EventRegistry": "notifications.events.attest"
+  },
+  "method_admissions": [
+    {
+      "source": {
+        "path": "Modules/Notifications/src/Application/Notify.php",
+        "sha256": "9f6e4fd06141dadc5513293aa72978e899b3cb59ddece607828d1435585be859"
+      },
+      "method": "notify",
+      "capability": "notifications.delivery.send",
+      "branch": "pending before first effect"
+    },
+    {
+      "source": {
+        "path": "Modules/Notifications/src/Application/Notify.php",
+        "sha256": "9f6e4fd06141dadc5513293aa72978e899b3cb59ddece607828d1435585be859"
+      },
+      "method": "notifyRecipients",
+      "capability": "notifications.delivery.transfer",
+      "branch": "pending before first effect"
+    },
+    {
+      "source": {
+        "path": "Modules/Notifications/src/Application/Notify.php",
+        "sha256": "9f6e4fd06141dadc5513293aa72978e899b3cb59ddece607828d1435585be859"
+      },
+      "method": "deferParentNotification",
+      "capability": "notifications.delivery.parent",
+      "branch": "pending before first effect"
+    },
+    {
+      "source": {
+        "path": "Modules/Notifications/src/Application/Notify.php",
+        "sha256": "9f6e4fd06141dadc5513293aa72978e899b3cb59ddece607828d1435585be859"
+      },
+      "method": "enqueueDigest",
+      "capability": "notifications.digest.enqueue",
+      "branch": "pending before first effect"
+    },
+    {
+      "source": {
+        "path": "Modules/Notifications/src/Application/Notify.php",
+        "sha256": "9f6e4fd06141dadc5513293aa72978e899b3cb59ddece607828d1435585be859"
+      },
+      "method": "sweepDigestIntents",
+      "capability": "notifications.digest.relay",
+      "branch": "pending before first effect"
+    },
+    {
+      "source": {
+        "path": "Modules/Notifications/src/Infrastructure/TransferNotifier.php",
+        "sha256": "b472733e8f5b20f248e253dd2d578f77cc58790e053557f1e0e895564467b083"
+      },
+      "method": "notifyRecipients",
+      "capability": "notifications.delivery.transfer",
+      "branch": "pending before first effect"
+    },
+    {
+      "source": {
+        "path": "Modules/Notifications/src/Application/Digest/DigestJob.php",
+        "sha256": "c1625a422e65a5af305cf7a81b630ed867b74294b4e8192ea9abc5b4ed95ed5e"
+      },
+      "method": "run",
+      "capability": "notifications.digest.prepare",
+      "branch": "pending before first effect"
+    },
+    {
+      "source": {
+        "path": "Modules/Notifications/src/Presentation/Console/SendDigestCommand.php",
+        "sha256": "93ee46890e3aba7e9fc0eed859a920ad9e11de5ee31fa19584b86e5d4f670280"
+      },
+      "method": "handle",
+      "capability": "notifications.digest.prepare",
+      "branch": "pending before first effect"
+    },
+    {
+      "source": {
+        "path": "Modules/Notifications/src/Presentation/Console/RelayNotificationDeliveryIntentsCommand.php",
+        "sha256": "beb06e370640dd7370f99d4147b8431b0a15aa5d6553bae2e32da1c469adbc16"
+      },
+      "method": "handle",
+      "capability": "notifications.digest.relay",
+      "branch": "pending before first effect"
+    },
+    {
+      "source": {
+        "path": "Modules/Notifications/src/Application/Routing/ResolveRecipients.php",
+        "sha256": "5627d0393a35b07181919639405c7f7ba6586e35ce3dc119d21741caff1b3705"
+      },
+      "method": "resolve",
+      "capability": "notifications.recipients.resolve",
+      "branch": "pending before first effect"
+    },
+    {
+      "source": {
+        "path": "Modules/Notifications/src/Application/Routing/ResolveRecipients.php",
+        "sha256": "5627d0393a35b07181919639405c7f7ba6586e35ce3dc119d21741caff1b3705"
+      },
+      "method": "potentialParentIds",
+      "capability": "notifications.recipients.school_audience",
+      "branch": "local early branch retained"
+    },
+    {
+      "source": {
+        "path": "Modules/Notifications/src/Infrastructure/Listeners/RouteDomainEventListener.php",
+        "sha256": "5a2657ab0acfbf14d15ad2ed3f80df8592dc3dc101d08c99e33d2a88ef974b87"
+      },
+      "method": "handle",
+      "capability": "notifications.events.route",
+      "branch": "pending before first effect"
+    },
+    {
+      "source": {
+        "path": "Modules/Notifications/src/Application/Categories/RegisterModuleCategories.php",
+        "sha256": "f827cb587262acaea3b1fc2a9aa04319756fc774c1fc79a48002ffa075785fb3"
+      },
+      "method": "register",
+      "capability": "notifications.categories.synchronize",
+      "branch": "pending before first effect"
+    },
+    {
+      "source": {
+        "path": "Modules/Notifications/src/Application/Categories/ModuleIdentity.php",
+        "sha256": "9d14d62e7d3b499b25add9aea0ce1b78a25c9babd7a5554e1cd27067964341ba"
+      },
+      "method": "caller",
+      "capability": "notifications.categories.producer_identity",
+      "branch": "pending before first effect"
+    },
+    {
+      "source": {
+        "path": "Modules/Notifications/src/Application/Categories/ModuleIdentity.php",
+        "sha256": "9d14d62e7d3b499b25add9aea0ce1b78a25c9babd7a5554e1cd27067964341ba"
+      },
+      "method": "shortFor",
+      "capability": "notifications.categories.producer_identity",
+      "branch": "pending before first effect"
+    },
+    {
+      "source": {
+        "path": "Modules/Notifications/src/Application/Categories/DatabaseCategoryRegistry.php",
+        "sha256": "49e0133d2cc8cba124a14fe5cc095bb29206febd81c783b84bf8c023ddc3f256"
+      },
+      "method": "register",
+      "capability": "notifications.categories.synchronize",
+      "branch": "pending before first effect"
+    },
+    {
+      "source": {
+        "path": "Modules/Notifications/src/Application/Categories/TrustedNotificationProducer.php",
+        "sha256": "a6d3df477ac0b97f799534279a428bae494970b9f288f4f312945fc5468f4ce0"
+      },
+      "method": "forEvent",
+      "capability": "notifications.events.attest",
+      "branch": "local early branch retained"
+    },
+    {
+      "source": {
+        "path": "Modules/Notifications/src/Application/RecipientSettings.php",
+        "sha256": "1e09e046e470ac56ff02d829d93cbbb6d635a23ec6acd3df14de8e0dabccfeea"
+      },
+      "method": "resolve",
+      "capability": "notifications.settings.recipient",
+      "branch": "pending before first effect"
+    },
+    {
+      "source": {
+        "path": "Modules/Notifications/src/Application/RecipientSettings.php",
+        "sha256": "1e09e046e470ac56ff02d829d93cbbb6d635a23ec6acd3df14de8e0dabccfeea"
+      },
+      "method": "integer",
+      "capability": "notifications.settings.recipient",
+      "branch": "pending before first effect"
+    },
+    {
+      "source": {
+        "path": "Modules/Notifications/src/Application/ResolveCrisisRecipients.php",
+        "sha256": "d25fcd360a205783508d706f9e33fcb84c6e65703f21f3559f4f81801ccbcb7d"
+      },
+      "method": "resolve",
+      "capability": "notifications.settings.crisis",
+      "branch": "pending before first effect"
+    },
+    {
+      "source": {
+        "path": "Modules/Notifications/src/Infrastructure/Policy/ChannelAllowlist.php",
+        "sha256": "0372bf3f57009c096095b1a78f77c1cae0124e2d1213b8fa44033a37c423c3ed"
+      },
+      "method": "allows",
+      "capability": "notifications.settings.channel",
+      "branch": "local early branch retained"
+    },
+    {
+      "source": {
+        "path": "Modules/Notifications/src/Infrastructure/Lifecycle/NotificationRetentionPolicy.php",
+        "sha256": "468f975057845198c092e9143b6e1b66bd973d795e545c85fc198a2cf9162919"
+      },
+      "method": "purge",
+      "capability": "notifications.lifecycle.purge",
+      "branch": "pending before first effect"
+    },
+    {
+      "source": {
+        "path": "Modules/Notifications/src/Infrastructure/Erasure/NotificationErasureHandler.php",
+        "sha256": "0e05c780983e10d35310583d56b7184a44c6cc6174233ec8a6e0fa25d4c02a3a"
+      },
+      "method": "erase",
+      "capability": "notifications.lifecycle.erase",
+      "branch": "pending before first effect"
+    },
+    {
+      "source": {
+        "path": "Modules/Notifications/src/Infrastructure/Detectors/DigestFlagWriterDetector.php",
+        "sha256": "ae9460836eb01ffd96e90f2e8ef3438946696d7d0c3a15d3dceff75ed589ede3"
+      },
+      "method": "violatingFiles",
+      "capability": "notifications.detectors.source_audit",
+      "branch": "pending before first effect"
+    }
+  ],
+  "processes": {
+    "http": {
+      "commands": [],
+      "schedules": [],
+      "migrations": []
+    },
+    "worker": {
+      "commands": [],
+      "schedules": [],
+      "migrations": []
+    },
+    "scheduler": {
+      "commands": [
+        "notifications:send-digest",
+        "notifications:relay-delivery-intents"
+      ],
+      "schedules": [
+        {
+          "command": "notifications:send-digest",
+          "expression": "* * * * *",
+          "withoutOverlapping": true
+        },
+        {
+          "command": "notifications:relay-delivery-intents",
+          "expression": "* * * * *",
+          "withoutOverlapping": true
+        }
+      ],
+      "migrations": []
+    },
+    "console": {
+      "commands": [
+        "notifications:send-digest",
+        "notifications:relay-delivery-intents"
+      ],
+      "schedules": [],
+      "migrations": [
+        "Modules/Notifications/database/migrations"
+      ]
+    }
+  }
+}
