@@ -1,0 +1,17 @@
+{
+  "status": "pass",
+  "exact7_byte_identical": true,
+  "originals_absent": true,
+  "existing2_equal": true,
+  "kernel48_equal": true,
+  "lock_equal": true,
+  "composer_only_added_classmap": [
+    "packages/contracts/ai/src/DictatedBehaviorNotePort.php",
+    "packages/contracts/ai/src/HomeworkIntegrityScan.php",
+    "packages/contracts/identity/src/CrisisStakeholderReader.php",
+    "packages/contracts/identity/src/SchoolMembershipData.php",
+    "packages/contracts/identity/src/SchoolMembershipReader.php",
+    "packages/contracts/identity/src/SchoolPermissionReader.php",
+    "packages/contracts/platform/src/LifecycleSchoolDirectory.php"
+  ]
+}

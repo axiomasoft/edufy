@@ -9,6 +9,7 @@ final class SourceSymbols extends PhpParser\NodeVisitorAbstract
     public array $runtimeProducers = [];
     public array $hasGoto = [];
     public array $lookups = [];
+    public array $callbacks = [];
     private array $stack = [];
 
     public function __construct(private string $path, private string $sha256) {}
@@ -19,6 +20,32 @@ final class SourceSymbols extends PhpParser\NodeVisitorAbstract
         if ($kind === 'functions') { return strtolower($name); }
         $split = strrpos($name, '\\');
         return $split === false ? $name : strtolower(substr($name, 0, $split)).substr($name, $split);
+    }
+
+    public static function functionLiteral(string $spelling): ?string
+    {
+        if (preg_match('//u', $spelling) !== 1) { return null; }
+        $name = str_starts_with($spelling, '\\') ? substr($spelling, 1) : $spelling;
+        foreach (explode('\\', $name) as $part) {
+            if (preg_match('/\A[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*\z/', $part) !== 1) {
+                return null;
+            }
+        }
+        return $name;
+    }
+
+    public static function callbackDispatcher(PhpParser\Node\Expr\FuncCall $node): ?string
+    {
+        if ($node->name instanceof PhpParser\Node\Name) {
+            $name = (string) ($node->name->getAttribute('resolvedName') ?? $node->name);
+        } elseif ($node->name instanceof PhpParser\Node\Scalar\String_) {
+            $name = self::functionLiteral($node->name->value) ?? '';
+        } else {
+            return null;
+        }
+        $name = strtolower($name);
+        return in_array($name, ['call_user_func', 'call_user_func_array', 'forward_static_call', 'forward_static_call_array'], true)
+            ? $name : null;
     }
 
     private function direct(): bool
@@ -61,9 +88,7 @@ final class SourceSymbols extends PhpParser\NodeVisitorAbstract
         } elseif ($node instanceof PhpParser\Node\Expr\Include_) {
             $this->producer($node, 'include_load');
         }
-        if ($node instanceof PhpParser\Node\Expr\FuncCall && $node->name instanceof PhpParser\Node\Name
-            && in_array(strtolower((string) ($node->name->getAttribute('resolvedName') ?? $node->name)),
-                ['call_user_func', 'call_user_func_array', 'forward_static_call', 'forward_static_call_array'], true)) {
+        if ($node instanceof PhpParser\Node\Expr\FuncCall && self::callbackDispatcher($node) !== null) {
             $this->producer($node, 'runtime_callback');
         }
         if ($node instanceof PhpParser\Node\Stmt\Goto_) { $this->hasGoto[$this->path] = true; }

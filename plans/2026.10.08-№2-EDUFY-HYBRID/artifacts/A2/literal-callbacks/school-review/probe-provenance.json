@@ -1,0 +1,5 @@
+{
+  "source_probe_sha256": "1f3bf76292b0167d473edc03100d807fe678534c2208c176c4a191378c96ea93",
+  "review_probe_sha256": "37a4701229e0405bcb94b849f168d953e7f71b342941038ec5fc259fbf65fa9e",
+  "adaptation": "Only artifact paths/depth and three named-injection/mixed-role plus16DTO checks added. Product stage source untouched; reviewer-owned outputs; no source gate proof/admission authority."
+}

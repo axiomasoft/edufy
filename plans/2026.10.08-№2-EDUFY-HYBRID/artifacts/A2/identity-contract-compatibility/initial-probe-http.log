@@ -1,0 +1,4 @@
+[08-Oct-2026 19:53:17 UTC] PHP Fatal error:  Uncaught LogicException: Wrong export loader path: Identity\Contracts\SchoolMembershipReader in /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/identity-contract-compatibility/probe.php:16
+Stack trace:
+#0 {main}
+  thrown in /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/identity-contract-compatibility/probe.php on line 16

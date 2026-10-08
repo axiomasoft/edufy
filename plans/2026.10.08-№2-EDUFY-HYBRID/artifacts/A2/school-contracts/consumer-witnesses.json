@@ -1,0 +1,711 @@
+{
+  "status": "exact_production_use_statements_and_baseline_bytes",
+  "contracts": [
+    {
+      "class": "Identity\\Contracts\\SchoolMembershipReader",
+      "import_witnesses": [
+        {
+          "profile": "school",
+          "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+          "line": 61,
+          "exact_import": "use Identity\\Contracts\\SchoolMembershipReader;",
+          "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f",
+          "cf9f998_sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "school",
+          "path": "Modules/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php",
+          "line": 13,
+          "exact_import": "use Identity\\Contracts\\SchoolMembershipReader;",
+          "sha256": "ec93c9cb013574d271acefd95b62214e3db109c294a2b0b74b8835a25144750c",
+          "cf9f998_sha256": "ec93c9cb013574d271acefd95b62214e3db109c294a2b0b74b8835a25144750c",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "school",
+          "path": "Modules/Contingent/src/Domain/Fsm/Policies/CanManageClassGroupMembership.php",
+          "line": 7,
+          "exact_import": "use Identity\\Contracts\\SchoolMembershipReader;",
+          "sha256": "8b02bd954ca28e0627230864aeeae9b20e537b74151733911867f9d9200b56ae",
+          "cf9f998_sha256": "8b02bd954ca28e0627230864aeeae9b20e537b74151733911867f9d9200b56ae",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "school",
+          "path": "Modules/Contingent/src/Domain/Fsm/Policies/CanManageSchoolTransition.php",
+          "line": 8,
+          "exact_import": "use Identity\\Contracts\\SchoolMembershipReader;",
+          "sha256": "e301606181d0d20e125c8b7d46043989f19781306da9052edf9d84c9635e901d",
+          "cf9f998_sha256": "e301606181d0d20e125c8b7d46043989f19781306da9052edf9d84c9635e901d",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "school",
+          "path": "Modules/Contingent/src/Domain/Fsm/Policies/CanEnrollStudent.php",
+          "line": 9,
+          "exact_import": "use Identity\\Contracts\\SchoolMembershipReader;",
+          "sha256": "93fcea44bd97905b87b5d5caab1d6b9fcbf383b7e3850cb257aa6d1c4a639545",
+          "cf9f998_sha256": "93fcea44bd97905b87b5d5caab1d6b9fcbf383b7e3850cb257aa6d1c4a639545",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "school",
+          "path": "Modules/Contingent/src/Domain/Fsm/Policies/TransferPolicy.php",
+          "line": 9,
+          "exact_import": "use Identity\\Contracts\\SchoolMembershipReader;",
+          "sha256": "b1983a2e73187657615a292ee0721e7922288ec70f1b6d432da6f90ccb5c466c",
+          "cf9f998_sha256": "b1983a2e73187657615a292ee0721e7922288ec70f1b6d432da6f90ccb5c466c",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "academy",
+          "path": "Modules/Clubs/src/Policies/ClubAttendancePolicy.php",
+          "line": 13,
+          "exact_import": "use Identity\\Contracts\\SchoolMembershipReader;",
+          "sha256": "d5f025e54cae0924a0c01026b7cabac8da1500b640402d39dbbde9958a495a83",
+          "cf9f998_sha256": "d5f025e54cae0924a0c01026b7cabac8da1500b640402d39dbbde9958a495a83",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "community",
+          "path": "Modules/Social/src/Application/Resolvers/ActorResolver.php",
+          "line": 7,
+          "exact_import": "use Identity\\Contracts\\SchoolMembershipReader;",
+          "sha256": "f14d4c393eff47c487a0384f27acafe0e937a133cafb81b310444b5c6fef31d8",
+          "cf9f998_sha256": "f14d4c393eff47c487a0384f27acafe0e937a133cafb81b310444b5c6fef31d8",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "community",
+          "path": "Modules/Messenger/src/Application/Gate/MessengerGate.php",
+          "line": 11,
+          "exact_import": "use Identity\\Contracts\\SchoolMembershipReader;",
+          "sha256": "9e84d198bec06919aebe155b520871bf89fc958c960ebc39e6998dae2002eff3",
+          "cf9f998_sha256": "9e84d198bec06919aebe155b520871bf89fc958c960ebc39e6998dae2002eff3",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "ai",
+          "path": "Modules/AiCore/src/Policies/CrisisEventPolicy.php",
+          "line": 10,
+          "exact_import": "use Identity\\Contracts\\SchoolMembershipReader;",
+          "sha256": "16884dce5ba452368987712ab4e58d7afdddbf729f6df222c3a2230dc4f9da47",
+          "cf9f998_sha256": "16884dce5ba452368987712ab4e58d7afdddbf729f6df222c3a2230dc4f9da47",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "ai",
+          "path": "Modules/AiCore/src/Application/Interactive/StartSession.php",
+          "line": 15,
+          "exact_import": "use Identity\\Contracts\\SchoolMembershipReader;",
+          "sha256": "ad7d1538488f57144881b2c1a45c2de2755a214d306ef1e7a98f237355b75132",
+          "cf9f998_sha256": "ad7d1538488f57144881b2c1a45c2de2755a214d306ef1e7a98f237355b75132",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "ai",
+          "path": "Modules/AiCore/src/Application/Interactive/Consent/InteractiveConsentGate.php",
+          "line": 13,
+          "exact_import": "use Identity\\Contracts\\SchoolMembershipReader;",
+          "sha256": "cc5d614ae29c8ee0f80910ab1b4bde27d4c5c34f9ae505b556c240845e2ca55f",
+          "cf9f998_sha256": "cc5d614ae29c8ee0f80910ab1b4bde27d4c5c34f9ae505b556c240845e2ca55f",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "identity",
+          "path": "Modules/Identity/src/IdentityServiceProvider.php",
+          "line": 30,
+          "exact_import": "use Identity\\Contracts\\SchoolMembershipReader;",
+          "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a",
+          "cf9f998_sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "identity",
+          "path": "Modules/Identity/src/Infrastructure/Authorization/IdentityPermissionLayer.php",
+          "line": 9,
+          "exact_import": "use Identity\\Contracts\\SchoolMembershipReader;",
+          "sha256": "59fc024804aae0d73215806e8e22f3477336ff7600c162ef0b6ba16ad83a0585",
+          "cf9f998_sha256": "59fc024804aae0d73215806e8e22f3477336ff7600c162ef0b6ba16ad83a0585",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "identity",
+          "path": "Modules/Identity/src/Infrastructure/Composition/UnavailableSchoolMembershipReader.php",
+          "line": 8,
+          "exact_import": "use Identity\\Contracts\\SchoolMembershipReader;",
+          "sha256": "bb869d783c69bb369b4476f58e052e2619bd57d93e29418bc245cf05d9142396",
+          "cf9f998_sha256": "bb869d783c69bb369b4476f58e052e2619bd57d93e29418bc245cf05d9142396",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "identity",
+          "path": "Modules/Identity/src/Application/Authorization/ExplicitSchoolContextResolver.php",
+          "line": 13,
+          "exact_import": "use Identity\\Contracts\\SchoolMembershipReader;",
+          "sha256": "a8cf44679729ae7a23c7f09e6b5ad19decccdaf91071cea91755168b3d8b8c3c",
+          "cf9f998_sha256": "a8cf44679729ae7a23c7f09e6b5ad19decccdaf91071cea91755168b3d8b8c3c",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "school",
+          "path": "Modules/Journal/src/Policies/JournalPolicy.php",
+          "line": 8,
+          "exact_import": "use Identity\\Contracts\\SchoolMembershipReader;",
+          "sha256": "8ca7a5d29032df7e5873995949b6ad61edace5918a46697bf43d2cf41e66aaf9",
+          "cf9f998_sha256": "8ca7a5d29032df7e5873995949b6ad61edace5918a46697bf43d2cf41e66aaf9",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "school",
+          "path": "Modules/Journal/src/Policies/AuthorOrHomeroomDisputeResolver.php",
+          "line": 7,
+          "exact_import": "use Identity\\Contracts\\SchoolMembershipReader;",
+          "sha256": "a65122aa74e2fab84a0f6615160f5e92875c210b558da037b1aca5a8df822763",
+          "cf9f998_sha256": "a65122aa74e2fab84a0f6615160f5e92875c210b558da037b1aca5a8df822763",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "school",
+          "path": "Modules/Journal/src/Application/Attendance/AttendanceService.php",
+          "line": 9,
+          "exact_import": "use Identity\\Contracts\\SchoolMembershipReader;",
+          "sha256": "cd55a9c8eda619d412845093c3f8a3d10f2ba286302c5fbaa6b8fe86557e72ef",
+          "cf9f998_sha256": "cd55a9c8eda619d412845093c3f8a3d10f2ba286302c5fbaa6b8fe86557e72ef",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "public",
+          "path": "Modules/Showcase/src/Domain/Fsm/Policies/EnrollmentRequestPolicy.php",
+          "line": 8,
+          "exact_import": "use Identity\\Contracts\\SchoolMembershipReader;",
+          "sha256": "477d8be66034fbdf6f08e311ec4a5820539c6fb583ae96f58695850d027f4b99",
+          "cf9f998_sha256": "477d8be66034fbdf6f08e311ec4a5820539c6fb583ae96f58695850d027f4b99",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "school",
+          "path": "Modules/Analytics/src/Domain/Policies/ParentDigestPolicy.php",
+          "line": 8,
+          "exact_import": "use Identity\\Contracts\\SchoolMembershipReader;",
+          "sha256": "032465a06ec2d5b32cb95013999b0b938e87898c875975e5726c53fd76a6303c",
+          "cf9f998_sha256": "032465a06ec2d5b32cb95013999b0b938e87898c875975e5726c53fd76a6303c",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "school",
+          "path": "Modules/Analytics/src/Domain/Policies/SchoolAnalyticsPolicy.php",
+          "line": 8,
+          "exact_import": "use Identity\\Contracts\\SchoolMembershipReader;",
+          "sha256": "4b3da517c042d0e3be7c245781c1f0533a127d40dddff26c341a9b1c2fbc2023",
+          "cf9f998_sha256": "4b3da517c042d0e3be7c245781c1f0533a127d40dddff26c341a9b1c2fbc2023",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "school",
+          "path": "Modules/SchoolOrg/src/Infrastructure/Authorization/MembershipRoleSource.php",
+          "line": 11,
+          "exact_import": "use Identity\\Contracts\\SchoolMembershipReader;",
+          "sha256": "9ebccd48637b3c1da421f834048184c413672c9a7a246b233a360c2f48d06c29",
+          "cf9f998_sha256": "9ebccd48637b3c1da421f834048184c413672c9a7a246b233a360c2f48d06c29",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "school",
+          "path": "Modules/SchoolOrg/src/Infrastructure/Authorization/MembershipPermissionLayer.php",
+          "line": 14,
+          "exact_import": "use Identity\\Contracts\\SchoolMembershipReader;",
+          "sha256": "4b1572ca0efff1b27f00cf3a8632e578fdcd9296bf07b60eb7457a6824e4c5d7",
+          "cf9f998_sha256": "4b1572ca0efff1b27f00cf3a8632e578fdcd9296bf07b60eb7457a6824e4c5d7",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "notifications",
+          "path": "Modules/Notifications/src/Application/RecipientSettings.php",
+          "line": 7,
+          "exact_import": "use Identity\\Contracts\\SchoolMembershipReader;",
+          "sha256": "1e09e046e470ac56ff02d829d93cbbb6d635a23ec6acd3df14de8e0dabccfeea",
+          "cf9f998_sha256": "1e09e046e470ac56ff02d829d93cbbb6d635a23ec6acd3df14de8e0dabccfeea",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "notifications",
+          "path": "Modules/Notifications/src/Application/Routing/ResolveRecipients.php",
+          "line": 11,
+          "exact_import": "use Identity\\Contracts\\SchoolMembershipReader;",
+          "sha256": "5627d0393a35b07181919639405c7f7ba6586e35ce3dc119d21741caff1b3705",
+          "cf9f998_sha256": "5627d0393a35b07181919639405c7f7ba6586e35ce3dc119d21741caff1b3705",
+          "bytes_match_baseline": true
+        }
+      ],
+      "proposed_consumers": [
+        "academy",
+        "ai",
+        "community",
+        "identity",
+        "notifications",
+        "public",
+        "school"
+      ],
+      "direct_import_profiles": [
+        "academy",
+        "ai",
+        "community",
+        "identity",
+        "notifications",
+        "public",
+        "school"
+      ],
+      "extra_projection_reason": "Original namespace owning profile availability included even when original only declaration exists; no module-DAG/substrings used"
+    },
+    {
+      "class": "Identity\\Contracts\\SchoolMembershipData",
+      "import_witnesses": [
+        {
+          "profile": "school",
+          "path": "Modules/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php",
+          "line": 12,
+          "exact_import": "use Identity\\Contracts\\SchoolMembershipData;",
+          "sha256": "ec93c9cb013574d271acefd95b62214e3db109c294a2b0b74b8835a25144750c",
+          "cf9f998_sha256": "ec93c9cb013574d271acefd95b62214e3db109c294a2b0b74b8835a25144750c",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "identity",
+          "path": "Modules/Identity/src/Infrastructure/Composition/UnavailableSchoolMembershipReader.php",
+          "line": 9,
+          "exact_import": "use Identity\\Contracts\\SchoolMembershipData;",
+          "sha256": "bb869d783c69bb369b4476f58e052e2619bd57d93e29418bc245cf05d9142396",
+          "cf9f998_sha256": "bb869d783c69bb369b4476f58e052e2619bd57d93e29418bc245cf05d9142396",
+          "bytes_match_baseline": true
+        }
+      ],
+      "proposed_consumers": [
+        "academy",
+        "ai",
+        "community",
+        "identity",
+        "notifications",
+        "public",
+        "school"
+      ],
+      "direct_import_profiles": [
+        "identity",
+        "school"
+      ],
+      "extra_projection_reason": "DTO follows exact Reader return type to every Reader consumer"
+    },
+    {
+      "class": "Identity\\Contracts\\CrisisStakeholderReader",
+      "import_witnesses": [
+        {
+          "profile": "school",
+          "path": "Modules/Contingent/src/ContingentServiceProvider.php",
+          "line": 60,
+          "exact_import": "use Identity\\Contracts\\CrisisStakeholderReader;",
+          "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f",
+          "cf9f998_sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "school",
+          "path": "Modules/Contingent/src/Infrastructure/CrisisStakeholderEloquentReader.php",
+          "line": 10,
+          "exact_import": "use Identity\\Contracts\\CrisisStakeholderReader;",
+          "sha256": "5bbc13145686707750c23e3b4edd1625c5ea0343a630139c6e24503310e337b9",
+          "cf9f998_sha256": "5bbc13145686707750c23e3b4edd1625c5ea0343a630139c6e24503310e337b9",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "ai",
+          "path": "Modules/AiCore/src/Policies/CrisisEventPolicy.php",
+          "line": 9,
+          "exact_import": "use Identity\\Contracts\\CrisisStakeholderReader;",
+          "sha256": "16884dce5ba452368987712ab4e58d7afdddbf729f6df222c3a2230dc4f9da47",
+          "cf9f998_sha256": "16884dce5ba452368987712ab4e58d7afdddbf729f6df222c3a2230dc4f9da47",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "notifications",
+          "path": "Modules/Notifications/src/Application/Routing/ResolveRecipients.php",
+          "line": 9,
+          "exact_import": "use Identity\\Contracts\\CrisisStakeholderReader;",
+          "sha256": "5627d0393a35b07181919639405c7f7ba6586e35ce3dc119d21741caff1b3705",
+          "cf9f998_sha256": "5627d0393a35b07181919639405c7f7ba6586e35ce3dc119d21741caff1b3705",
+          "bytes_match_baseline": true
+        }
+      ],
+      "proposed_consumers": [
+        "ai",
+        "identity",
+        "notifications",
+        "school"
+      ],
+      "direct_import_profiles": [
+        "ai",
+        "notifications",
+        "school"
+      ],
+      "extra_projection_reason": "Original namespace owning profile availability included even when original only declaration exists; no module-DAG/substrings used"
+    },
+    {
+      "class": "Identity\\Contracts\\SchoolPermissionReader",
+      "import_witnesses": [
+        {
+          "profile": "school",
+          "path": "Modules/Contingent/src/Application/Transfer/TransferProcessHandler.php",
+          "line": 21,
+          "exact_import": "use Identity\\Contracts\\SchoolPermissionReader;",
+          "sha256": "12cfe8e664f0ef9487522253244574f7ebf19c62293367b032f2d31b7c3b7834",
+          "cf9f998_sha256": "12cfe8e664f0ef9487522253244574f7ebf19c62293367b032f2d31b7c3b7834",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "school",
+          "path": "Modules/Contingent/src/Application/Documents/ContingentAttachmentVisibility.php",
+          "line": 14,
+          "exact_import": "use Identity\\Contracts\\SchoolPermissionReader;",
+          "sha256": "22e26a59063ffa710979c20bc69217663b84810276f072c4064358f20043064e",
+          "cf9f998_sha256": "22e26a59063ffa710979c20bc69217663b84810276f072c4064358f20043064e",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "school",
+          "path": "Modules/Contingent/src/Application/Documents/ExportStudentFile.php",
+          "line": 12,
+          "exact_import": "use Identity\\Contracts\\SchoolPermissionReader;",
+          "sha256": "f8ee9f6cf4b1ce82aa94c13265990a2c96663bf62042476b18bcc59cdd994c80",
+          "cf9f998_sha256": "f8ee9f6cf4b1ce82aa94c13265990a2c96663bf62042476b18bcc59cdd994c80",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "school",
+          "path": "Modules/Contingent/src/Domain/Fsm/Policies/VettingPolicy.php",
+          "line": 9,
+          "exact_import": "use Identity\\Contracts\\SchoolPermissionReader;",
+          "sha256": "067f941126927d05898bc085bf6e29930b443c5ddf84104645b0574fd2ee7f7e",
+          "cf9f998_sha256": "067f941126927d05898bc085bf6e29930b443c5ddf84104645b0574fd2ee7f7e",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "academy",
+          "path": "Modules/Clubs/src/Domain/Fsm/Policies/ClubVettingPolicy.php",
+          "line": 10,
+          "exact_import": "use Identity\\Contracts\\SchoolPermissionReader;",
+          "sha256": "aaca6b3e855d34e520fe98c28020d2d5385ab8b7e760f3e7a92b60bec0591f05",
+          "cf9f998_sha256": "aaca6b3e855d34e520fe98c28020d2d5385ab8b7e760f3e7a92b60bec0591f05",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "identity",
+          "path": "Modules/Identity/src/IdentityServiceProvider.php",
+          "line": 32,
+          "exact_import": "use Identity\\Contracts\\SchoolPermissionReader;",
+          "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a",
+          "cf9f998_sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "identity",
+          "path": "Modules/Identity/src/Infrastructure/Composition/UnavailableSchoolPermissionReader.php",
+          "line": 8,
+          "exact_import": "use Identity\\Contracts\\SchoolPermissionReader;",
+          "sha256": "07f2d525e8cc906f0844e945d95c85129264ba9d4e924d7619bbe4c0b2e4a9f8",
+          "cf9f998_sha256": "07f2d525e8cc906f0844e945d95c85129264ba9d4e924d7619bbe4c0b2e4a9f8",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "identity",
+          "path": "Modules/Identity/src/Application/Authorization/AuditedContingentRead.php",
+          "line": 9,
+          "exact_import": "use Identity\\Contracts\\SchoolPermissionReader;",
+          "sha256": "067b9e3f1a6881648742c961d395bf8835578f9b286b64eab7b0a0a81ef141ca",
+          "cf9f998_sha256": "067b9e3f1a6881648742c961d395bf8835578f9b286b64eab7b0a0a81ef141ca",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "identity",
+          "path": "Modules/Identity/src/Application/Consents/PrivacyReviewAuthorizer.php",
+          "line": 11,
+          "exact_import": "use Identity\\Contracts\\SchoolPermissionReader;",
+          "sha256": "9f2f53700e402fd313e693852e9e46e11c645f4e25755c5d99ee91e4aa0773e3",
+          "cf9f998_sha256": "9f2f53700e402fd313e693852e9e46e11c645f4e25755c5d99ee91e4aa0773e3",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "moderation",
+          "path": "Modules/Moderation/src/Domain/Fsm/Policies/SanctionsPolicy.php",
+          "line": 8,
+          "exact_import": "use Identity\\Contracts\\SchoolPermissionReader;",
+          "sha256": "d2aeb46277c5a6e24d3272a16e745e3e1b84c9463f8f7d425518954a5f1afdfb",
+          "cf9f998_sha256": "d2aeb46277c5a6e24d3272a16e745e3e1b84c9463f8f7d425518954a5f1afdfb",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "school",
+          "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
+          "line": 12,
+          "exact_import": "use Identity\\Contracts\\SchoolPermissionReader;",
+          "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7",
+          "cf9f998_sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "school",
+          "path": "Modules/SchoolOrg/src/Infrastructure/Authorization/MembershipPermissionReader.php",
+          "line": 11,
+          "exact_import": "use Identity\\Contracts\\SchoolPermissionReader;",
+          "sha256": "d51b2d667bb76eeabc27da72c249d03d01e798af9624ca04fdad44b2ed36a9dc",
+          "cf9f998_sha256": "d51b2d667bb76eeabc27da72c249d03d01e798af9624ca04fdad44b2ed36a9dc",
+          "bytes_match_baseline": true
+        }
+      ],
+      "proposed_consumers": [
+        "academy",
+        "identity",
+        "moderation",
+        "school"
+      ],
+      "direct_import_profiles": [
+        "academy",
+        "identity",
+        "moderation",
+        "school"
+      ],
+      "extra_projection_reason": "Original namespace owning profile availability included even when original only declaration exists; no module-DAG/substrings used"
+    },
+    {
+      "class": "Platform\\Contracts\\LifecycleSchoolDirectory",
+      "import_witnesses": [
+        {
+          "profile": "government",
+          "path": "Modules/Government/src/Domain/Showcase/Jobs/RebuildMinistryStatsDailyJob.php",
+          "line": 13,
+          "exact_import": "use Platform\\Contracts\\LifecycleSchoolDirectory;",
+          "sha256": "3124396bcf5ba7731f1824da64e41e0abe4fc4f438add2cbd531f2ff67ae1d27",
+          "cf9f998_sha256": "3124396bcf5ba7731f1824da64e41e0abe4fc4f438add2cbd531f2ff67ae1d27",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "academy",
+          "path": "Modules/Clubs/src/Presentation/Console/ExpireClubPrescreenHoldCommand.php",
+          "line": 12,
+          "exact_import": "use Platform\\Contracts\\LifecycleSchoolDirectory;",
+          "sha256": "39cdec99f1eeaed38b9f7d0af9d74ff76417dd5e8440d35e3d1fc1f813f2ff19",
+          "cf9f998_sha256": "39cdec99f1eeaed38b9f7d0af9d74ff76417dd5e8440d35e3d1fc1f813f2ff19",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "community",
+          "path": "Modules/Social/src/Infrastructure/Erasure/SocialErasureHandler.php",
+          "line": 9,
+          "exact_import": "use Platform\\Contracts\\LifecycleSchoolDirectory;",
+          "sha256": "230962c239c6483a3f1907be0562aaef397ba4728e348959710fc08ef0e8693c",
+          "cf9f998_sha256": "230962c239c6483a3f1907be0562aaef397ba4728e348959710fc08ef0e8693c",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "community",
+          "path": "Modules/Messenger/src/Infrastructure/Erasure/MessengerErasureHandler.php",
+          "line": 14,
+          "exact_import": "use Platform\\Contracts\\LifecycleSchoolDirectory;",
+          "sha256": "96a79b38ad728e859ee1264f668d1fb1a7773668b94bffb9c260597021c2ee1e",
+          "cf9f998_sha256": "96a79b38ad728e859ee1264f668d1fb1a7773668b94bffb9c260597021c2ee1e",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "ai",
+          "path": "Modules/AiCore/src/Application/Reconciliation/ReconcileCreditBijection.php",
+          "line": 21,
+          "exact_import": "use Platform\\Contracts\\LifecycleSchoolDirectory;",
+          "sha256": "81933427bd705fa1081afcf42a328f47faa984c221a37c93c51c65a72808d809",
+          "cf9f998_sha256": "81933427bd705fa1081afcf42a328f47faa984c221a37c93c51c65a72808d809",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "ai",
+          "path": "Modules/AiCore/src/Presentation/Console/SweepAiTasksCommand.php",
+          "line": 9,
+          "exact_import": "use Platform\\Contracts\\LifecycleSchoolDirectory;",
+          "sha256": "2e664492a0e6d025172fd11967494094398956ddf7296d0933b123fddbc99d45",
+          "cf9f998_sha256": "2e664492a0e6d025172fd11967494094398956ddf7296d0933b123fddbc99d45",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "ai",
+          "path": "Modules/AiCore/src/Presentation/Console/SweepAiSessionsCommand.php",
+          "line": 9,
+          "exact_import": "use Platform\\Contracts\\LifecycleSchoolDirectory;",
+          "sha256": "a592acec7609e15ea8dab10fdc45a6785c625f244352328eb061ff671836ccb8",
+          "cf9f998_sha256": "a592acec7609e15ea8dab10fdc45a6785c625f244352328eb061ff671836ccb8",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "school",
+          "path": "Modules/Analytics/src/Application/Daily/SchoolAnalyticsJob.php",
+          "line": 15,
+          "exact_import": "use Platform\\Contracts\\LifecycleSchoolDirectory;",
+          "sha256": "90786bfdf9b824e8af5506dc95684ae757e9d8bf14ffb031fcab0b80e3a94748",
+          "cf9f998_sha256": "90786bfdf9b824e8af5506dc95684ae757e9d8bf14ffb031fcab0b80e3a94748",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "platform",
+          "path": "Modules/Platform/src/Infrastructure/Lifecycle/RegistryImpl.php",
+          "line": 13,
+          "exact_import": "use Platform\\Contracts\\LifecycleSchoolDirectory;",
+          "sha256": "27e60d3faa3d400cf77e77bc1e7435e2c2ba80572c10dd2cc53e1abc5b9a3a14",
+          "cf9f998_sha256": "27e60d3faa3d400cf77e77bc1e7435e2c2ba80572c10dd2cc53e1abc5b9a3a14",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "platform",
+          "path": "Modules/Platform/src/Infrastructure/Lifecycle/TombstoneRetentionRunner.php",
+          "line": 10,
+          "exact_import": "use Platform\\Contracts\\LifecycleSchoolDirectory;",
+          "sha256": "85960a31bee44ab2edc120ca040a0dd0d2d989534c4491ae43bde7e9b3847c72",
+          "cf9f998_sha256": "85960a31bee44ab2edc120ca040a0dd0d2d989534c4491ae43bde7e9b3847c72",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "school",
+          "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
+          "line": 17,
+          "exact_import": "use Platform\\Contracts\\LifecycleSchoolDirectory;",
+          "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7",
+          "cf9f998_sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "school",
+          "path": "Modules/SchoolOrg/src/Infrastructure/Erasure/SchoolLifecycleDirectory.php",
+          "line": 7,
+          "exact_import": "use Platform\\Contracts\\LifecycleSchoolDirectory;",
+          "sha256": "e679837891fa0371d9209d16cff5523b513b3d90a2e91428e235bd29a484f49d",
+          "cf9f998_sha256": "e679837891fa0371d9209d16cff5523b513b3d90a2e91428e235bd29a484f49d",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "notifications",
+          "path": "Modules/Notifications/src/Application/Digest/DigestJob.php",
+          "line": 18,
+          "exact_import": "use Platform\\Contracts\\LifecycleSchoolDirectory;",
+          "sha256": "c1625a422e65a5af305cf7a81b630ed867b74294b4e8192ea9abc5b4ed95ed5e",
+          "cf9f998_sha256": "c1625a422e65a5af305cf7a81b630ed867b74294b4e8192ea9abc5b4ed95ed5e",
+          "bytes_match_baseline": true
+        }
+      ],
+      "proposed_consumers": [
+        "academy",
+        "ai",
+        "community",
+        "government",
+        "notifications",
+        "platform",
+        "school"
+      ],
+      "direct_import_profiles": [
+        "academy",
+        "ai",
+        "community",
+        "government",
+        "notifications",
+        "platform",
+        "school"
+      ],
+      "extra_projection_reason": "Original namespace owning profile availability included even when original only declaration exists; no module-DAG/substrings used"
+    },
+    {
+      "class": "AiCore\\Contracts\\HomeworkIntegrityScan",
+      "import_witnesses": [
+        {
+          "profile": "ai",
+          "path": "Modules/AiCore/src/Infrastructure/Detectors/AtomicHomeworkMarkDetector.php",
+          "line": 7,
+          "exact_import": "use AiCore\\Contracts\\HomeworkIntegrityScan;",
+          "sha256": "4344598e30ec1c5f872b0ff1ba12274f43e9d4e0c4e0ce7956ba3ac25a8775fd",
+          "cf9f998_sha256": "4344598e30ec1c5f872b0ff1ba12274f43e9d4e0c4e0ce7956ba3ac25a8775fd",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "ai",
+          "path": "Modules/AiCore/src/Infrastructure/Detectors/UnconfirmedDomainAttestationDetector.php",
+          "line": 7,
+          "exact_import": "use AiCore\\Contracts\\HomeworkIntegrityScan;",
+          "sha256": "4615c025798e1a12bdfb4e2cce2136ed11bbd336b366a625651b24c68fc05cb7",
+          "cf9f998_sha256": "4615c025798e1a12bdfb4e2cce2136ed11bbd336b366a625651b24c68fc05cb7",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "school",
+          "path": "Modules/Journal/src/JournalServiceProvider.php",
+          "line": 6,
+          "exact_import": "use AiCore\\Contracts\\HomeworkIntegrityScan;",
+          "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+          "cf9f998_sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "school",
+          "path": "Modules/Journal/src/Infrastructure/Ai/HomeworkIntegrityScanAdapter.php",
+          "line": 7,
+          "exact_import": "use AiCore\\Contracts\\HomeworkIntegrityScan;",
+          "sha256": "3b283b607925f53fa7b6dedf1274a8a6c5125060b059511a6fdf6755817d4847",
+          "cf9f998_sha256": "3b283b607925f53fa7b6dedf1274a8a6c5125060b059511a6fdf6755817d4847",
+          "bytes_match_baseline": true
+        }
+      ],
+      "proposed_consumers": [
+        "ai",
+        "school"
+      ],
+      "direct_import_profiles": [
+        "ai",
+        "school"
+      ],
+      "extra_projection_reason": "Original namespace owning profile availability included even when original only declaration exists; no module-DAG/substrings used"
+    },
+    {
+      "class": "AiCore\\Contracts\\DictatedBehaviorNotePort",
+      "import_witnesses": [
+        {
+          "profile": "ai",
+          "path": "Modules/AiCore/src/Application/Dictation/ConfirmDictation.php",
+          "line": 8,
+          "exact_import": "use AiCore\\Contracts\\DictatedBehaviorNotePort;",
+          "sha256": "7c26da727c7e69b64619d3a42b5be5024b4025274a8abe9def85ca4fbd2ccc92",
+          "cf9f998_sha256": "7c26da727c7e69b64619d3a42b5be5024b4025274a8abe9def85ca4fbd2ccc92",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "school",
+          "path": "Modules/Journal/src/JournalServiceProvider.php",
+          "line": 5,
+          "exact_import": "use AiCore\\Contracts\\DictatedBehaviorNotePort;",
+          "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+          "cf9f998_sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+          "bytes_match_baseline": true
+        },
+        {
+          "profile": "school",
+          "path": "Modules/Journal/src/Infrastructure/Dictation/DictatedBehaviorNoteWriter.php",
+          "line": 7,
+          "exact_import": "use AiCore\\Contracts\\DictatedBehaviorNotePort;",
+          "sha256": "b8fe259945b74061a5ca8560a08a40802db87137a333f55f68b8d61059b94d1f",
+          "cf9f998_sha256": "b8fe259945b74061a5ca8560a08a40802db87137a333f55f68b8d61059b94d1f",
+          "bytes_match_baseline": true
+        }
+      ],
+      "proposed_consumers": [
+        "ai",
+        "school"
+      ],
+      "direct_import_profiles": [
+        "ai",
+        "school"
+      ],
+      "extra_projection_reason": "Original namespace owning profile availability included even when original only declaration exists; no module-DAG/substrings used"
+    }
+  ]
+}

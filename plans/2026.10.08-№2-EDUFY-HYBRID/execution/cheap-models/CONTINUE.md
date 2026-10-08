@@ -15,7 +15,9 @@
 Сначала прочитай status.json, handoff.md и последний checkpoint, затем
 execution/cheap-models/README.md и только промпты текущего batch. A1 уже
 принят. Сохрани реализованную архитектурную основу и не переписывай её.
-Identity/Files и ограниченные механизмы проверены; это не завершённый A2.
+Identity/Files, школьные declarations/providers и literal callbacks проверены;
+   точные bytes/FQN и Kernel48 сохраняй. Learning/Public/Admin имеют bounded
+   seven-role проверки. Всё это не завершённый A2.
 
 Используй дешёвых исполнителей с коротким свежим контекстом. Для сложного
 кода допустим gpt-6.1-sol high; для механических задач после фиксации API —
@@ -24,14 +26,15 @@ gpt-6-luna high. Каждый author получает точные принад�
 Автор не является единственным итоговым reviewer своей реализации.
 
 Ближайшая очередь:
-1. Проверь результаты function/constant resolver и school checkpoint по
+1. Проверь результаты function/constant/literal-callback resolver и school checkpoint по
    текущему статусу; не запускай выполненные задачи повторно. Оставшиеся
    динамические container/callback/FSM/job операции требуют настоящих
    invocation mechanisms и независимого review. Не меняй pending на
    accepted по одному флагу, статической ссылке или fixture.
 2. School: используй актуальный continuation prompt и operation ledger.
-   Сначала exact declaration closure публичных портов с их DTO/enum,
-   затем небольшие группы фактических foreign operations. Никаких копий
+   Семь exact declaration exports и шесть restored bindings уже выполнены;
+   продолжай небольшими группами фактических foreign operations и оставшейся
+   source closure. Никаких копий
    бизнес-логики, blanket contract exports или отключения локальных правил.
 3. Параллельно запускай непересекающиеся оставшиеся owner lanes из README.
    Library/Tutoring сохраняют skeleton. Production SocKit остаётся явным
@@ -39,6 +42,8 @@ gpt-6-luna high. Каждый author получает точные принад�
 4. Проверь общий retention-reader factory provenance и включение
    specialized tenant SQL exemptions в composition trace. Это отдельные
    узкие common задачи с negative tests, не повод переписывать Kernel.
+   Используй 00c-registry-provenance.md: amended detail требует отдельного
+   review; lifecycle schema НЕ разрешает добавлять class/reader.
 5. После полного source gate и всех owner fragments собери 15 физических
    деревьев. Проверь 56 compositions и 112 настоящих cold/cached boots.
    Materialization matrix сама по себе не является boot matrix.

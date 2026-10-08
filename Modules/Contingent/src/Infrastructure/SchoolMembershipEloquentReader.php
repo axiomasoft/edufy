@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Contingent\Infrastructure;
 
+use App\Runtime\CompositionManifest;
+use Closure;
+
 use Contingent\Application\Support\TypedArray;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
@@ -17,17 +20,23 @@ use SchoolOrg\Contracts\HomeroomClassReader;
 
 final readonly class SchoolMembershipEloquentReader implements SchoolMembershipReader
 {
-    public function __construct(private TenantContext $tenant, private HomeroomClassReader $classes, private ParentRelationshipReader $parentLinks) {}
+    public function __construct(
+        private TenantContext|Closure|null $tenant = null,
+        private HomeroomClassReader|Closure|null $classes = null,
+        private ParentRelationshipReader|Closure|null $parentLinks = null,
+    ) {}
 
     /** @return list<string> */
     public function schoolIds(string $userId): array
     {
+        app(CompositionManifest::class)->requireCapability('school.identity.parent_relationships');
+
         // Поимённое исключение TenantSqlGuard: только каталог школ данного аккаунта,
         // фиксированные SELECT без строк ПДн. Этот список никогда не резолвит контекст.
         $schoolIds = TypedArray::stringList(DB::table('idt_school_enrollments')->where(column: 'student_id', operator: '=', value: $userId)->whereIn(column: 'status', values: ['active', 'academic_leave'])->distinct()->pluck('school_id'));
         $schoolIds = [...$schoolIds, ...TypedArray::stringList(DB::table('idt_student_enrollments')->where(column: 'student_id', operator: '=', value: $userId)->where(column: 'is_active', operator: '=', value: true)->distinct()->pluck('school_id'))];
         $schoolIds = [...$schoolIds, ...TypedArray::stringList(DB::table('idt_school_staff')->where(column: 'user_id', operator: '=', value: $userId)->where(column: 'is_active', operator: '=', value: true)->distinct()->pluck('school_id'))];
-        $children = $this->parentLinks->studentIdsForParent(parentId: $userId);
+        $children = $this->resolveParentLinks()->studentIdsForParent(parentId: $userId);
         if ($children !== []) {
             $schoolIds = [...$schoolIds, ...TypedArray::stringList(DB::table('idt_school_enrollments')->whereIn(column: 'student_id', values: $children)->whereIn(column: 'status', values: ['active', 'academic_leave'])->distinct()->pluck('school_id'))];
             $schoolIds = [...$schoolIds, ...TypedArray::stringList(DB::table('idt_student_enrollments')->whereIn(column: 'student_id', values: $children)->where(column: 'is_active', operator: '=', value: true)->distinct()->pluck('school_id'))];
@@ -38,10 +47,12 @@ final readonly class SchoolMembershipEloquentReader implements SchoolMembershipR
 
     public function inSchool(string $userId, string $schoolId): SchoolMembershipData
     {
-        $this->tenant->assertSchool($schoolId);
+        app(CompositionManifest::class)->requireCapability('school.identity.parent_relationships');
+
+        $this->resolveTenant()->assertSchool($schoolId);
         $student = SchoolEnrollment::query()->where(column: 'student_id', operator: '=', value: $userId)->whereIn(column: 'status', values: ['active', 'academic_leave'])->exists()
             || StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: $userId)->where(column: 'is_active', operator: '=', value: true)->exists();
-        $children = $this->parentLinks->studentIdsForParent(parentId: $userId);
+        $children = $this->resolveParentLinks()->studentIdsForParent(parentId: $userId);
         $parent = $children !== [] && (SchoolEnrollment::query()->whereIn(column: 'student_id', values: $children)->whereIn(column: 'status', values: ['active', 'academic_leave'])->exists()
             || StudentEnrollment::query()->whereIn(column: 'student_id', values: $children)->where(column: 'is_active', operator: '=', value: true)->exists());
         $staff = SchoolStaff::query()->where(column: 'user_id', operator: '=', value: $userId)->where(column: 'is_active', operator: '=', value: true)->get(['id', 'position']);
@@ -49,7 +60,7 @@ final readonly class SchoolMembershipEloquentReader implements SchoolMembershipR
         $positions = array_values($staff->map(fn ($row): string => strtolower((string) $row->position))->all());
         $teacherIds = TypedArray::stringList($staff->filter(fn ($row): bool => strtolower((string) $row->position) === 'teacher')->pluck('id'));
 
-        return new SchoolMembershipData(student: $student, parent: $parent, positions: $positions, homeroomClassIds: $teacherIds === [] ? [] : $this->classes->forStaff(staffIds: $teacherIds));
+        return new SchoolMembershipData(student: $student, parent: $parent, positions: $positions, homeroomClassIds: $teacherIds === [] ? [] : $this->resolveClasses()->forStaff(staffIds: $teacherIds));
     }
 
     /** @return list<string> */
@@ -57,7 +68,7 @@ final readonly class SchoolMembershipEloquentReader implements SchoolMembershipR
     {
         return TypedArray::stringList(
             SchoolStaff::query()
-                ->where(column: 'school_id', operator: '=', value: $this->tenant->schoolId())
+                ->where(column: 'school_id', operator: '=', value: $this->resolveTenant()->schoolId())
                 ->where(column: 'is_active', operator: '=', value: true)
                 ->orderBy('user_id')
                 ->pluck('user_id')
@@ -68,12 +79,33 @@ final readonly class SchoolMembershipEloquentReader implements SchoolMembershipR
     public function adminDirectorStaffUserIds(): array
     {
         $base = SchoolStaff::query()
-            ->where(column: 'school_id', operator: '=', value: $this->tenant->schoolId())
+            ->where(column: 'school_id', operator: '=', value: $this->resolveTenant()->schoolId())
             ->where(column: 'is_active', operator: '=', value: true);
 
         return TypedArray::uniqueSortedStrings([
             ...TypedArray::stringList((clone $base)->where(DB::raw('lower(position)'), '=', 'admin')->pluck('user_id')),
             ...TypedArray::stringList((clone $base)->where(DB::raw('lower(position)'), '=', 'director')->pluck('user_id')),
         ]);
+    }
+
+    private function resolveTenant(): TenantContext
+    {
+        $dependency = $this->tenant;
+
+        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(TenantContext::class));
+    }
+
+    private function resolveClasses(): HomeroomClassReader
+    {
+        $dependency = $this->classes;
+
+        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(HomeroomClassReader::class));
+    }
+
+    private function resolveParentLinks(): ParentRelationshipReader
+    {
+        $dependency = $this->parentLinks;
+
+        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(ParentRelationshipReader::class));
     }
 }

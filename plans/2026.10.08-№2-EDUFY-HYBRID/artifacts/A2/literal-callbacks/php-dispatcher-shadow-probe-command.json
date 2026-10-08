@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "docker",
+    "compose",
+    "-p",
+    "edufy_hybrid_a2_invocation_73ea88997054",
+    "-f",
+    "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+    "-f",
+    "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-73ea88997054/compose.json"
+  ],
+  "php_argv": [
+    "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/literal-callbacks/php-dispatcher-shadow-probe.php"
+  ],
+  "exit": 0,
+  "stdout": "{\"php_version\":\"8.5.8\",\"shadow\":\"namespace-shadow\",\"forward\":\"same-file-forward\",\"callback_effects\":2}\n",
+  "stderr": "",
+  "source_sha256": "304ebfc30e0666ceb8114fe5de4a2970e770751d4da289da08f224defd9a1e51"
+}

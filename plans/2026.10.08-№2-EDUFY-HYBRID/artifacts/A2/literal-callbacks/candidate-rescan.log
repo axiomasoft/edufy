@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/home/vostrikov/projects/edufy/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/literal-callbacks/rescan-candidate.py", line 43, in <module>
+    a.require(all(old[key] == new[key] for key in old), 'Original physical site/target changed')
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/artifacts.py", line 55, in require
+    raise ValueError(message)
+ValueError: Original physical site/target changed

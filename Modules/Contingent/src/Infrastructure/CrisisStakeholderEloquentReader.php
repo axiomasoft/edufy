@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Contingent\Infrastructure;
 
+use App\Runtime\CompositionManifest;
+use Closure;
+
 use Contingent\Application\Support\TypedArray;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
@@ -16,19 +19,23 @@ use SchoolOrg\Domain\Models\SchoolClass;
 final readonly class CrisisStakeholderEloquentReader implements CrisisStakeholderReader
 {
     public function __construct(
-        private TenantContext $tenant,
-        private ParentRelationshipReader $parents,
+        private TenantContext|Closure|null $tenant = null,
+        private ParentRelationshipReader|Closure|null $parents = null,
     ) {}
 
     /** @param list<string> $roles */
     public function recipientUserIds(string $studentId, array $roles): array
     {
-        $schoolId = $this->tenant->schoolId() ?? throw new \LogicException('Кризисные получатели требуют школьного контекста.');
+        if (in_array('legal_representative', $roles, true)) {
+            app(CompositionManifest::class)->requireCapability('school.identity.parent_relationships');
+        }
+
+        $schoolId = $this->resolveTenant()->schoolId() ?? throw new \LogicException('Кризисные получатели требуют школьного контекста.');
         $recipientIds = [];
 
         foreach ($roles as $role) {
             $recipientIds = match ($role) {
-                'legal_representative' => [...$recipientIds, ...($this->parents->parentsForStudents(studentIds: [$studentId])[$studentId] ?? [])],
+                'legal_representative' => [...$recipientIds, ...($this->resolveParents()->parentsForStudents(studentIds: [$studentId])[$studentId] ?? [])],
                 'homeroom_teacher' => [...$recipientIds, ...$this->homeroomTeacherUserIds(studentId: $studentId, schoolId: $schoolId)],
                 'director' => [...$recipientIds, ...$this->directorUserIds(schoolId: $schoolId)],
                 default => $recipientIds,
@@ -79,5 +86,19 @@ final readonly class CrisisStakeholderEloquentReader implements CrisisStakeholde
                 ->where(DB::raw('lower(position)'), '=', 'director')
                 ->pluck('user_id')
         );
+    }
+
+    private function resolveTenant(): TenantContext
+    {
+        $dependency = $this->tenant;
+
+        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(TenantContext::class));
+    }
+
+    private function resolveParents(): ParentRelationshipReader
+    {
+        $dependency = $this->parents;
+
+        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(ParentRelationshipReader::class));
     }
 }

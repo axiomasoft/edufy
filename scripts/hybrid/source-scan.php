@@ -36,10 +36,12 @@ final class Sites extends PhpParser\NodeVisitorAbstract
     private array $symbols = [];
     private array $lexicalClasses = [];
     public array $lookups = [];
+    public array $callbacks = [];
 
-    public function __construct(private string $path, private ?SourceSymbols $inventory = null, private array $native = []) {}
+    public function __construct(private string $path, private ?SourceSymbols $inventory = null,
+        private array $native = [], private string $sha256 = '') {}
 
-    private function add(PhpParser\Node $node, string $kind, ?string $target, ?array $candidates = null): void
+    private function add(PhpParser\Node $node, string $kind, ?string $target, ?array $candidates = null): string
     {
         // Dependency fixtures may contain binary strings. Keep the site and bytes;
         // unsupported binary targets stay unresolved instead of dropping a PHP file.
@@ -67,6 +69,61 @@ final class Sites extends PhpParser\NodeVisitorAbstract
         }
         $this->sites[$id] = $site;
         if ($lookup !== null) { $this->lookups[$id] = $lookup; }
+        return $id;
+    }
+
+    private function callback(PhpParser\Node\Expr\FuncCall $node): void
+    {
+        $hint = SourceSymbols::callbackDispatcher($node);
+        if ($hint === null || !$node->name instanceof PhpParser\Node\Name
+            || !in_array($hint, ['call_user_func', 'call_user_func_array'], true) || $this->inventory === null) {
+            return;
+        }
+        $argument = $node->args[0] ?? null;
+        if (!$argument instanceof PhpParser\Node\Arg || $argument->name !== null || $argument->unpack
+            || !$argument->value instanceof PhpParser\Node\Scalar\String_
+            || preg_match('//u', $argument->value->value) !== 1) {
+            return;
+        }
+        $literal = $argument->value;
+        $target = SourceSymbols::functionLiteral($literal->value);
+        $callbackId = $this->add($literal, 'literal_function_callback', $target, $target === null ? null : [$target]);
+        $dispatcherId = null;
+        $stringId = null;
+        foreach ($this->sites as $id => $site) {
+            if ($site['byte_span'] === [$node->name->getStartFilePos(), $node->name->getEndFilePos() + 1]
+                && str_replace('declaration_', '', $site['token_kind']) === 'function_call') {
+                $dispatcherId = $id;
+            }
+            if ($site['byte_span'] === [$literal->getStartFilePos(), $literal->getEndFilePos() + 1]
+                && $site['token_kind'] === 'string_target') {
+                $stringId = $id;
+            }
+        }
+        $dispatcherLookup = $this->lookups[$dispatcherId ?? ''] ?? [];
+        $dispatcher = ($dispatcherLookup['status'] ?? '') === 'native' ? $dispatcherLookup['selected'] : null;
+        $lookup = $this->lookups[$callbackId] ?? [];
+        $eligible = $dispatcher === $hint && $target !== null
+            && in_array($lookup['status'] ?? '', ['native', 'same_file_function'], true)
+            && !in_array(strtolower($target), ['define', 'call_user_func', 'call_user_func_array',
+                'forward_static_call', 'forward_static_call_array'], true);
+        foreach ($node->args as $arg) {
+            if (!$arg instanceof PhpParser\Node\Arg || $arg->name !== null || $arg->unpack) {
+                $eligible = false;
+            }
+        }
+        if ($stringId !== null && isset($this->lookups[$callbackId])) {
+            // Preserve the prior physical string site and its target bytes. Only this
+            // exact companion relation gives it authoritative function lookup semantics.
+            $this->lookups[$stringId] = $this->lookups[$callbackId];
+        }
+        $this->callbacks[$callbackId] = ['path' => $this->path,
+            'sha256' => $this->sha256,
+            'call_span' => [$node->getStartFilePos(), $node->getEndFilePos() + 1],
+            'dispatcher_site_id' => $dispatcherId, 'callback_site_id' => $callbackId,
+            'dispatcher' => $dispatcher, 'spelling' => $literal->value,
+            'string_site_id' => $stringId,
+            'disposition' => $eligible ? 'literal_function_lookup' : 'pending_runtime_callback'];
     }
 
     private function pathValue(PhpParser\Node $node): ?string
@@ -240,6 +297,7 @@ final class Sites extends PhpParser\NodeVisitorAbstract
 
     public function leaveNode(PhpParser\Node $node)
     {
+        if ($node instanceof PhpParser\Node\Expr\FuncCall) { $this->callback($node); }
         array_pop($this->stack);
         if ($node instanceof PhpParser\Node\Stmt\ClassLike) {
             array_pop($this->lexicalClasses);
@@ -307,7 +365,7 @@ try {
             throw new RuntimeException('Unsafe PHP scan path');
         }
         $bytes = file_get_contents($root.'/'.$path);
-        $visitor = new Sites($path, $mode === 'declarations' ? null : $inventory, $native);
+        $visitor = new Sites($path, $mode === 'declarations' ? null : $inventory, $native, hash('sha256', $bytes));
         $status = 'parsed';
         try {
             $ast = $parser->parse($bytes);
@@ -360,6 +418,7 @@ try {
             'sites_digest' => hash('sha256', canonical((object) $visitor->sites)), 'site_ids' => array_keys($visitor->sites)];
         $result['sites'] += $visitor->sites;
         $inventory->lookups += $visitor->lookups;
+        $inventory->callbacks += $visitor->callbacks;
     }
     ksort($result['php_files']);
     ksort($result['sites']);
@@ -373,10 +432,12 @@ try {
         ksort($inventory->functions);
         ksort($inventory->constants);
         ksort($inventory->lookups);
+        ksort($inventory->callbacks);
         ksort($symbolFiles);
         $symbols = ['schema_version' => 1, 'php_files' => (object) $symbolFiles,
             'functions' => (object) $inventory->functions, 'constants' => (object) $inventory->constants,
-            'runtime_producers' => $inventory->runtimeProducers, 'lookups' => (object) $inventory->lookups];
+            'runtime_producers' => $inventory->runtimeProducers, 'lookups' => (object) $inventory->lookups,
+            'callbacks' => (object) $inventory->callbacks];
         echo canonical($mode === 'symbols' ? $symbols : $result + ['symbols' => $symbols])."\n";
     } else {
         echo canonical($result)."\n";

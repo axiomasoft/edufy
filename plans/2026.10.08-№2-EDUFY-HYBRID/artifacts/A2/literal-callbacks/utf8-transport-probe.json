@@ -1,0 +1,27 @@
+{
+  "php_argv": [
+    "-r",
+    "$bytes=json_encode([\"s\"=>str_repeat(\"뷰\",100000)],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);file_put_contents($argv[1],$bytes);echo $bytes;",
+    "--",
+    "/home/vostrikov/projects/edufy/storage/hybrid/source-coverage/literal-callbacks/research/utf8-output.json"
+  ],
+  "compose_argv": [
+    "docker",
+    "compose",
+    "-p",
+    "edufy_hybrid_a2_invocation_efc8a0b1534c",
+    "-f",
+    "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+    "-f",
+    "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-efc8a0b1534c/compose.json"
+  ],
+  "exit": 0,
+  "file_sha256": "22ed1eb3ca2a468456ade761677f548bcc6c758a7e1776902c8ff0028ee6367b",
+  "stdout_sha256": "3209aa51080c0fc2915ae1f4d1ddeaa7c84be3b40f6fed7ef42e20d298cd047a",
+  "identical": false,
+  "file_bytes": 300008,
+  "stdout_bytes": 300080,
+  "stdout_replacement_character_count": 36,
+  "stderr": "",
+  "limits": "Owned standalone UTF8 fixture; no product PHP; target file bytes compared directly with helper Docker stdout bytes."
+}

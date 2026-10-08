@@ -7,9 +7,8 @@ namespace Showcase;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
-use Platform\Contracts\DataLifecycleRegistry;
-use Platform\Contracts\StateMachinePort;
-use Platform\Infrastructure\StateMachine\StateMachineRegistry;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 use Showcase\Application\ShowcaseWriteGuard;
 use Showcase\Application\ShowcaseWriter;
 use Showcase\Contracts\EnrollmentFunnelReader;
@@ -28,7 +27,7 @@ final class ShowcaseServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        $machines = $this->app->make(StateMachinePort::class);
+        $machines = $this->app->make(StateMachineRegistrar::class);
         $machine = $this->app->make(Domain\Fsm\EnrollmentRequestMachine::class);
         $machines->register(
             subjectType: 'enrollment_request',
@@ -45,7 +44,7 @@ final class ShowcaseServiceProvider extends ServiceProvider
             edge: 'enrollment.register',
             transitionFactory: fn () => $machine->registerCreation(),
         );
-        $this->app->make(StateMachineRegistry::class)->registerStatusWriteBypass(
+        $machines->registerStatusWriteBypass(
             class: ShowcaseWriter::class,
             method: 'finalizeActivation',
         );
@@ -62,13 +61,14 @@ final class ShowcaseServiceProvider extends ServiceProvider
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
 
-        if (is_dir($modulePath.'/database/migrations')) {
+        if ($this->app->make(\App\Runtime\RuntimeSelection::class)->isProcess('console')
+            && is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
 
         $this->loadViewsFrom($modulePath.'/resources/views', 'showcase');
 
-        $registry = $this->app->make(DataLifecycleRegistry::class);
+        $registry = $this->app->make(LifecycleRegistrar::class);
         $registry->register(model: EnrollmentRequest::class, policy: EnrollmentRequestRetentionPolicy::class);
         $registry->registerErasure(
             contour: 'pub_host',

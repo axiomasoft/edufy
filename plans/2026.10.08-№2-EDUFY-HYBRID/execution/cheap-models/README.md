@@ -4,24 +4,29 @@ This is ready to dispatch in bounded batches now. Open the coordinator, first-ba
 
 ## Current state
 
-See [latest checked batch](../A2-cheap-second-batch-checkpoint.md) first.
-A1 is accepted; A2 remains partial. Identity/Files and the bounded school
-provider/FSM checkpoint have independent reviews. Kernel has48 exact files.
-Functions/constants and fresh native authority are implemented and independently
-reviewed:12+12 symbols,13+13 coverage,9 target staged tests and5 independent
-target challenges. Real cb4b280 learning projection5466PHP/141767sites still has
-8779 null targets and remains RED; the historical framework fixture is separate
-(5408PHP/140646sites/8722 null targets after the resolver). Composition draft
-has478records/148A1mapped/1938pending, all15source statuses pending. No accepted
-15finaltrees or112cold/cachedownerboots exist. Six school binding declarations
-are explicitly pending outside the incomplete compiled draft. Use latest reports.
+See [third checked batch](../A2-cheap-third-batch-checkpoint.md) and current
+status first. A1 accepted; A2 and the whole program remain incomplete.
+The reviewed common foundation, Identity/Files and school provider/FSM work
+are preserved. Kernel48, nine exact declaration exports (seven school-owned
+legacy-FQN declarations added without changing bytes); all wire readiness pending.
+School's six exact binding registrations are restored, and default permission
+reader make now returns its named unavailable result before foreign resolution.
 
-Next source dependency: [audited dynamic mechanisms](prompts/00b-audited-dynamic-mechanisms.md),
-parallel to [school declarations/operations](prompts/a2-source-school-continuation.md).
-The earlier function/constant task is completed only in its bounded scope.
-Preserve the existing scanner/harness. Container/callback/jobs proof and specialized
-registry traces remain dependencies. Source completeness cannot be accepted
-through old edge-only flags/proof hashes; the staged verifier enforces the gate.
+Function/constant/native lookup and bounded literal-function callbacks are
+implemented and independently reviewed. The target scanner now preserves exact
+UTF-8 result bytes through hash/length-checked file capture. At the historical
+cf9f998 learning candidate,5469PHP/141847sites/8791null remain RED; this is not
+measurement of the final current owner artifact. Current composition draft:
+495records/166A1mapped/1920pending. All15source statuses pending. No accepted
+15finaltrees or112cold/cachedownerboots exist. Learning/Public/Admin have a
+bounded seven-role fixture; final review and evidence are in the third checkpoint.
+
+Next dispatches: [remaining dynamic mechanisms](prompts/00b-audited-dynamic-mechanisms.md),
+[remaining school operations](prompts/a2-source-school-continuation.md), and
+[registry provenance detail/re-review](00c-registry-provenance.md), with disjoint
+path ownership. The registry proposal is not accepted implementation authority;
+its original MAJOR findings and revised detail must be reviewed before coding.
+Preserve completed mechanisms; do not restart the literal-callback/export tasks.
 
 The A2 source gate requires every shipped PHP file/hash including zero-reference files, every syntax site with stable ID/byte span/token role/resolved symbol/enclosing symbol, exact staged-source equality, closed declaration/boot/active-resolution dependencies, and real inert operation invocation proof. Proof binds seam/operation/admission record IDs, real entrypoint cases, runner/toolchain hash, noncyclic source/classmap/package/process fingerprint, expected outcomes, and zero foreign autoload/effects. `status=accepted`, a non-empty edge list, or a proof hash does not prove completeness/correctness. Keep all profiles pending until collector and semantic verifier pass. A2 further requires 15 owner trees, 56 process compositions, actual traces, ≥112 cold/cached process receipts, negatives, and independent review.
 

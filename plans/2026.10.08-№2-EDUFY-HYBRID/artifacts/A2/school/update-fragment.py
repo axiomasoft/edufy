@@ -47,14 +47,10 @@ a1=json.loads((ROOT/'architecture/manifests/registrations.json').read_text())['r
 for record in records:
  if record['kind']=='binding':
   record['a1_ids']=[old['id'] for old in a1 if old['category']=='container_binding'and old['source']['path']==record['source']['path']and record['abstract']in old.get('class_references',[])]
-foreign={'Platform\\Contracts\\LifecycleSchoolDirectory','Identity\\Contracts\\SchoolMembershipReader','Identity\\Contracts\\CrisisStakeholderReader','Identity\\Contracts\\SchoolPermissionReader','AiCore\\Contracts\\HomeworkIntegrityScan','AiCore\\Contracts\\DictatedBehaviorNotePort'}
-pending=[]
-for record in records:
- if record['kind']=='binding'and record['abstract']in foreign:
-  file=ROOT/record['source']['path'];lines=file.read_text().splitlines();base=record['abstract'].split('\\')[-1]
-  line=next((i for i,l in enumerate(lines,1)if base+'::class' in l and ('bind('in l or 'scoped('in l or 'foreach ('in l)),None)
-  record['source']['line']=line
-  pending.append({'status':'pending_exact_export_declaration_unattributed','registration':record,'provider_scope':'all four school roles','active_compiled_fragment':False,'reason':'Actual provider string registration retained; absent foreign declaration is not closed/attributed. Exact reviewed export closure pending.'})
-(OUT/'pending-binding-declarations.json').write_text(json.dumps({'status':'incomplete_owner_fragment_no_full_trace_equality','bindings':pending,'make_gap_receipt':'foreign-interface-gap.json'},indent=2)+'\n')
-records=[r for r in records if not(r['kind']=='binding'and r['abstract']in foreign)]
+historical=json.loads((OUT/'pending-binding-declarations.json').read_text())['bindings']
+for old in historical:
+ record=next(r for r in records if r['id']==old['registration']['id'])
+ assert record['source']['path']==old['registration']['source']['path']and record['source']['sha256']==old['registration']['source']['sha256']
+ record['source']['line']=old['registration']['source']['line']
+caps['school.identity.parent_relationships']={'available':False,'owner':'identity','reason':'B2_parent_relationship_protocol_pending'}
 j['records']=records;path.write_text(json.dumps(j,ensure_ascii=False,indent=2)+'\n');print(json.dumps({'records':len(records),'capabilities':len(caps),'source_status':'pending','root_school_schedules':'pending_actual_registration'}))

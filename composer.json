@@ -62,6 +62,13 @@
             "Government\\Database\\Seeders\\": "Modules/Government/database/seeders/"
         },
         "classmap": [
+            "packages/contracts/ai/src/DictatedBehaviorNotePort.php",
+            "packages/contracts/ai/src/HomeworkIntegrityScan.php",
+            "packages/contracts/identity/src/CrisisStakeholderReader.php",
+            "packages/contracts/identity/src/SchoolMembershipData.php",
+            "packages/contracts/identity/src/SchoolMembershipReader.php",
+            "packages/contracts/identity/src/SchoolPermissionReader.php",
+            "packages/contracts/platform/src/LifecycleSchoolDirectory.php",
             "packages/contracts/platform/src/RetentionDays.php",
             "packages/contracts/platform/src/SettingsPort.php",
             "packages/kernel/src/Attachments/AttachmentRegistrar.php",

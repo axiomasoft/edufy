@@ -1,0 +1,9 @@
+[08-Oct-2026 19:57:44 UTC] PHP Fatal error:  Uncaught LogicException: Школьный или платформенный контекст должен быть задан явно. in /app/storage/hybrid/school-contracts/probe-tree/packages/kernel/src/Platform/Infrastructure/Tenancy/TenantContextResolver.php:19
+Stack trace:
+#0 /app/storage/hybrid/school-contracts/probe-tree/packages/kernel/src/Platform/Infrastructure/Tenancy/TenantContextResolver.php(32): Platform\Infrastructure\Tenancy\TenantContextResolver->schoolId()
+#1 /app/storage/hybrid/school-contracts/probe-tree/Modules/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php(51): Platform\Infrastructure\Tenancy\TenantContextResolver->assertSchool()
+#2 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/school-contracts/probe.php(143): Contingent\Infrastructure\SchoolMembershipEloquentReader->inSchool()
+#3 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/school-contracts/probe.php(68): {closure:/app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/school-contracts/probe.php:143}()
+#4 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/school-contracts/probe.php(143): {closure:/app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/school-contracts/probe.php:66}()
+#5 {main}
+  thrown in /app/storage/hybrid/school-contracts/probe-tree/packages/kernel/src/Platform/Infrastructure/Tenancy/TenantContextResolver.php on line 19

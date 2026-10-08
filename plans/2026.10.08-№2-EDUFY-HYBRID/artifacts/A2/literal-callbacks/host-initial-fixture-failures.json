@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "python3",
+    "scripts/hybrid/test-literal-callbacks.py",
+    "-v"
+  ],
+  "exit": 1,
+  "observed_failures": [
+    "author fixture represented one runtime leading separator instead of two",
+    "wrong test constant INTERNAL instead of INTERNAL_COLLECTOR",
+    "temporary PHP test mutants accidentally added source inventory files"
+  ],
+  "disposition": "test fixture corrected; later target11PASS; no full raw log hash asserted for this initial streamed run"
+}

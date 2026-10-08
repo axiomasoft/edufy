@@ -1,0 +1,236 @@
+[
+  {
+    "cwd": "/home/vostrikov/projects/edufy",
+    "argv": [
+      "python3",
+      "scripts/hybrid/test-literal-callbacks.py",
+      "--php",
+      "target",
+      "--scratch-root",
+      "storage/hybrid/source-coverage/literal-callbacks/tests",
+      "-v"
+    ],
+    "exit": 0,
+    "log": "callback-target.log",
+    "log_sha256": "3f83be8afc8beed687ee064714d8f7cde2fd93093a3ab0c5bc64894fcc30bc22"
+  },
+  {
+    "cwd": "/home/vostrikov/projects/edufy",
+    "argv": [
+      "python3",
+      "scripts/hybrid/test-source-symbols.py",
+      "--php",
+      "target",
+      "--scratch-root",
+      "storage/hybrid/source-coverage/literal-callbacks/symbols",
+      "-v"
+    ],
+    "exit": 0,
+    "log": "symbols-target-final.log",
+    "log_sha256": "6d228102b23cc3f0ec7698d1c8aa1f980ae0fd6405999f480822c6e3ffb225da"
+  },
+  {
+    "argv": [
+      "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/literal-callbacks/php-callable-probe.php"
+    ],
+    "exit": 0,
+    "stdout": "{\"php_version\":\"8.5.8\",\"cases\":{\"native\":{\"value\":3,\"exception\":null,\"callback_effects\":0},\"native_array\":{\"value\":3,\"exception\":null,\"callback_effects\":0},\"native_case\":{\"value\":3,\"exception\":null,\"callback_effects\":0},\"leading_separator\":{\"value\":3,\"exception\":null,\"callback_effects\":0},\"double_separator\":{\"value\":null,\"exception\":\"TypeError\",\"message\":\"call_user_func(): Argument #1 ($callback) must be a valid callback, function \\\"\\\\\\\\strlen\\\" not found or invalid function name\",\"callback_effects\":0},\"literal_ignores_alias\":{\"value\":null,\"exception\":\"TypeError\",\"message\":\"call_user_func(): Argument #1 ($callback) must be a valid callback, function \\\"imported_length\\\" not found or invalid function name\",\"callback_effects\":0},\"literal_ignores_namespace\":{\"value\":null,\"exception\":\"TypeError\",\"message\":\"call_user_func(): Argument #1 ($callback) must be a valid callback, function \\\"local_target\\\" not found or invalid function name\",\"callback_effects\":0},\"explicit_source\":{\"value\":13,\"exception\":null,\"callback_effects\":1},\"imported_dispatcher\":{\"value\":3,\"exception\":null,\"callback_effects\":0},\"named_callback\":{\"value\":3,\"exception\":null,\"callback_effects\":0},\"named_array_dispatcher\":{\"value\":3,\"exception\":null,\"callback_effects\":0},\"named_array_keys\":{\"value\":3,\"exception\":null,\"callback_effects\":0},\"conditional_absent\":{\"value\":null,\"exception\":\"TypeError\",\"message\":\"call_user_func(): Argument #1 ($callback) must be a valid callback, function \\\"CallbackWitness\\\\absent_conditional\\\" not found or invalid function name\",\"callback_effects\":0},\"nested_absent\":{\"value\":null,\"exception\":\"TypeError\",\"message\":\"call_user_func(): Argument #1 ($callback) must be a valid callback, function \\\"CallbackWitness\\\\absent_nested\\\" not found or invalid function name\",\"callback_effects\":0},\"language_construct\":{\"value\":null,\"exception\":\"TypeError\",\"message\":\"call_user_func(): Argument #1 ($callback) must be a valid callback, function \\\"eval\\\" not found or invalid function name\",\"callback_effects\":0},\"empty\":{\"value\":null,\"exception\":\"TypeError\",\"message\":\"call_user_func(): Argument #1 ($callback) must be a valid callback, function \\\"\\\" not found or invalid function name\",\"callback_effects\":0},\"whitespace\":{\"value\":null,\"exception\":\"TypeError\",\"message\":\"call_user_func(): Argument #1 ($callback) must be a valid callback, function \\\" strlen\\\" not found or invalid function name\",\"callback_effects\":0},\"nul\":{\"value\":null,\"exception\":\"TypeError\",\"message\":\"call_user_func(): Argument #1 ($callback) must be a valid callback, function \\\"strlen\\\" not found or invalid function name\",\"callback_effects\":0},\"method_string\":{\"value\":null,\"exception\":\"TypeError\",\"message\":\"call_user_func(): Argument #1 ($callback) must be a valid callback, class \\\"MissingClass\\\" not found\",\"callback_effects\":0},\"dynamic_dispatcher\":{\"value\":3,\"exception\":null,\"callback_effects\":0},\"forward_define\":{\"value\":true,\"exception\":null,\"callback_effects\":0,\"constant_created\":true},\"forward_dispatcher\":{\"value\":3,\"exception\":null,\"callback_effects\":0}},\"limits\":\"Standalone callback fixture; no product\\/autoload\\/DB; sentinel counts only this fixture callback body.\"}\n",
+    "stderr": "",
+    "source_sha256": "11f37272c84ae3585d7d6db0c39ce0a50993c5b0ee192a48aa91886841407f32",
+    "compose_command": [
+      "docker",
+      "compose",
+      "-p",
+      "edufy_hybrid_a2_invocation_04dff7972327",
+      "-f",
+      "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+      "-f",
+      "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-04dff7972327/compose.json"
+    ],
+    "helper_receipts": {
+      "storage/hybrid/a2-tooling/invocation-04dff7972327/compose.json": "5d775de8f2d6d58faeed9d724cf01b467846db46c99535a7778bf3dd89de3271",
+      "storage/hybrid/a2-tooling/invocation-04dff7972327/output.log": "3d048cd2094dc7d31bef6ffc6768932938b2efc5afec5c302483f00bcf708705",
+      "storage/hybrid/a2-tooling/invocation-04dff7972327/cleanup.log": "fdda04baf71107cdbfa40c3d766bcf0b089a48d6f3127472460e6d56a28e9220"
+    }
+  },
+  {
+    "cwd": "/home/vostrikov/projects/edufy",
+    "argv": [
+      "python3",
+      "scripts/hybrid/test-source-coverage.py",
+      "--php",
+      "target",
+      "--scratch-root",
+      "storage/hybrid/source-coverage/literal-callbacks/coverage",
+      "-v"
+    ],
+    "exit": 0,
+    "log": "coverage-target.log",
+    "log_sha256": "e369bf27bc7b5e02b6ae5e5df948add25da861193b38bde255fd00612d45afd2"
+  },
+  {
+    "argv": [
+      "docker",
+      "compose",
+      "-p",
+      "edufy_hybrid_a2_invocation_73ea88997054",
+      "-f",
+      "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+      "-f",
+      "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-73ea88997054/compose.json"
+    ],
+    "php_argv": [
+      "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/literal-callbacks/php-dispatcher-shadow-probe.php"
+    ],
+    "exit": 0,
+    "stdout": "{\"php_version\":\"8.5.8\",\"shadow\":\"namespace-shadow\",\"forward\":\"same-file-forward\",\"callback_effects\":2}\n",
+    "stderr": "",
+    "source_sha256": "304ebfc30e0666ceb8114fe5de4a2970e770751d4da289da08f224defd9a1e51"
+  },
+  {
+    "cwd": "/home/vostrikov/projects/edufy",
+    "argv": [
+      "python3",
+      "scripts/hybrid/test-literal-callbacks.py",
+      "--php",
+      "target",
+      "--scratch-root",
+      "storage/hybrid/source-coverage/literal-callbacks/tests",
+      "-v"
+    ],
+    "exit": 0,
+    "log": "callback-target-final.log",
+    "log_sha256": "7e64fb2022d6d8efdfb507f841046892e698b2dd16a7fc1ad50280c961999653"
+  },
+  {
+    "cwd": "/home/vostrikov/projects/edufy",
+    "argv": [
+      "python3",
+      "scripts/hybrid/test-staged-source-gate.py",
+      "--framework",
+      "--php",
+      "target",
+      "--scratch-root",
+      "storage/hybrid/source-coverage/literal-callbacks/staged",
+      "--evidence-root",
+      "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/literal-callbacks",
+      "-v"
+    ],
+    "exit": 0,
+    "log": "staged-target.log",
+    "log_sha256": "6c335f556fd63a515238c610093272b49f8fef4311c263e42e12b6a254613b63"
+  },
+  {
+    "cwd": "/home/vostrikov/projects/edufy",
+    "argv": [
+      "python3",
+      "scripts/hybrid/artifacts.py",
+      "candidate",
+      "--revision",
+      "cf9f99867c2b81fe2bac60c9e0cea69dffff14b0",
+      "--runtime",
+      "learning",
+      "--package-inputs",
+      "storage/hybrid/source-coverage/packages/inputs-8e2ebb293e205c25b35e18534aff1db25a2dddde590b969a995baf2d0f658ce4.json",
+      "--output",
+      "storage/hybrid/source-coverage/literal-callbacks/baseline-tools/candidate-learning",
+      "--php",
+      "target"
+    ],
+    "exit": 0,
+    "log": "candidate.log",
+    "log_sha256": "f3b3c207747095bd13049353e2811fdcf674534d923dd80159b0b6662290aa1a"
+  },
+  {
+    "cwd": "/home/vostrikov/projects/edufy",
+    "argv": [
+      "python3",
+      "scripts/hybrid/test-source-symbols.py",
+      "--php",
+      "target",
+      "--scratch-root",
+      "storage/hybrid/source-coverage/literal-callbacks/symbols",
+      "-v"
+    ],
+    "exit": 0,
+    "log": "symbols-target.log",
+    "log_sha256": "0aac481a586c96aa6f600e8ac9a384c196c3da715aeaec3631c3fc3c26827aa5"
+  },
+  {
+    "cwd": "/home/vostrikov/projects/edufy",
+    "argv": [
+      "python3",
+      "scripts/hybrid/test-staged-source-gate.py",
+      "--framework",
+      "--php",
+      "target",
+      "--scratch-root",
+      "storage/hybrid/source-coverage/literal-callbacks/staged",
+      "--evidence-root",
+      "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/literal-callbacks/final-regressions",
+      "-v"
+    ],
+    "exit": 0,
+    "log": "staged-target-final.log",
+    "log_sha256": "d04d3903cedfa8f72e5c31ef83dd7426e819338934806acfa6d4808bdeee0328"
+  },
+  {
+    "cwd": "/home/vostrikov/projects/edufy",
+    "argv": [
+      "python3",
+      "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/literal-callbacks/rescan-candidate.py"
+    ],
+    "exit": 0,
+    "log": "candidate-rescan-final.log",
+    "log_sha256": "9cfb18e73437ffc99a248975f9b4ffa409b093313b9cc1e1a31133afb7dd4475"
+  },
+  {
+    "argv": [
+      "docker",
+      "compose",
+      "-p",
+      "edufy_hybrid_a2_invocation_e79c25a024df",
+      "-f",
+      "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+      "-f",
+      "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-e79c25a024df/compose.json"
+    ],
+    "exit": 0,
+    "helper_sha256": "52c842830d83ff1b7b8adfec46d122276154cd372c12d814096db7d45cb9db79",
+    "output_file_sha256": "1c98dd44898e703621390b704cf1e3da6fa056a83a91265576313c15c293f5c7",
+    "php_argv": [
+      "/home/vostrikov/projects/edufy/storage/hybrid/source-coverage/literal-callbacks/baseline-tools/scripts/hybrid/source-scan.php",
+      "--input",
+      "/home/vostrikov/projects/edufy/storage/hybrid/source-coverage/literal-callbacks/baseline-scan-request.json"
+    ],
+    "relocation": "Exact cf9f998 tool bytes in own baseline-tools; parser-only vendor symlink to existing project vendor. Same candidate root; no source rewrite.",
+    "scanner_sha256": "f3d70cc896430e7630ab2df4e3a366a7900dd742c697515c1b7a5fcbfe3fec53",
+    "stderr": "",
+    "stdout_sha256": "cc4f64d6c32cc346108ad0129f1cdfe3980dd06cd6cc1916aa01c510c6f2c9d0"
+  },
+  {
+    "cwd": "/home/vostrikov/projects/edufy",
+    "argv": [
+      "python3",
+      "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/literal-callbacks/rescan-candidate.py"
+    ],
+    "exit": 1,
+    "log": "candidate-rescan.log",
+    "log_sha256": "5aa46f724caea82f15a7e59122bf3eada82145ae6e323417f60403c760610595"
+  },
+  {
+    "cwd": "/home/vostrikov/projects/edufy",
+    "argv": [
+      "python3",
+      "scripts/hybrid/test-source-coverage.py",
+      "--php",
+      "target",
+      "--scratch-root",
+      "storage/hybrid/source-coverage/literal-callbacks/coverage",
+      "-v"
+    ],
+    "exit": 0,
+    "log": "coverage-target-final.log",
+    "log_sha256": "6c627f81051017add2665bb02369303b0579b12738f31ec1cdb77189923737f1"
+  }
+]

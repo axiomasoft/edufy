@@ -1,0 +1,105 @@
+{
+  "status": "independent_archives_projection_pass",
+  "php_files": 5469,
+  "sites_before": 141845,
+  "sites_after": 141847,
+  "added": {
+    "371212f585b42621cad7a7e60e83c82987768160978a4769859f7d83715f9642": {
+      "byte_span": [
+        2529,
+        2542
+      ],
+      "enclosing_symbol": "Composer\\InstalledVersions::getInstalledPackages",
+      "path": "vendor/composer/InstalledVersions.php",
+      "resolved_target": "array_merge",
+      "token_kind": "literal_function_callback"
+    },
+    "a6575999fbd1e4b7c5ebfb61936cf78fca585df6ee6b1cfbb7f87d003c52b5ca": {
+      "byte_span": [
+        2996,
+        3009
+      ],
+      "enclosing_symbol": "Composer\\Autoload\\ClassLoader::getPrefixes",
+      "path": "vendor/composer/ClassLoader.php",
+      "resolved_target": "array_merge",
+      "token_kind": "literal_function_callback"
+    }
+  },
+  "null_before_after": 8791,
+  "producer_records_byte_equal": true,
+  "runtime_callback": {
+    "auditable": 2,
+    "pending": 174
+  },
+  "php_hashes_match_actual_candidate": true,
+  "baseline_tool_bytes_git_exact": true,
+  "fixed_helpers_git_unchanged": true,
+  "candidate_quarantined": true,
+  "full_gate_red": true,
+  "packages": 73,
+  "final_command_logs_verified": {
+    "callback": {
+      "cwd": "/home/vostrikov/projects/edufy",
+      "argv": [
+        "python3",
+        "scripts/hybrid/test-literal-callbacks.py",
+        "--php",
+        "target",
+        "--scratch-root",
+        "storage/hybrid/source-coverage/literal-callbacks/tests",
+        "-v"
+      ],
+      "exit": 0,
+      "log": "callback-target-final.log",
+      "log_sha256": "7e64fb2022d6d8efdfb507f841046892e698b2dd16a7fc1ad50280c961999653"
+    },
+    "symbols": {
+      "cwd": "/home/vostrikov/projects/edufy",
+      "argv": [
+        "python3",
+        "scripts/hybrid/test-source-symbols.py",
+        "--php",
+        "target",
+        "--scratch-root",
+        "storage/hybrid/source-coverage/literal-callbacks/symbols",
+        "-v"
+      ],
+      "exit": 0,
+      "log": "symbols-target-final.log",
+      "log_sha256": "6d228102b23cc3f0ec7698d1c8aa1f980ae0fd6405999f480822c6e3ffb225da"
+    },
+    "coverage": {
+      "cwd": "/home/vostrikov/projects/edufy",
+      "argv": [
+        "python3",
+        "scripts/hybrid/test-source-coverage.py",
+        "--php",
+        "target",
+        "--scratch-root",
+        "storage/hybrid/source-coverage/literal-callbacks/coverage",
+        "-v"
+      ],
+      "exit": 0,
+      "log": "coverage-target-final.log",
+      "log_sha256": "6c627f81051017add2665bb02369303b0579b12738f31ec1cdb77189923737f1"
+    },
+    "staged": {
+      "cwd": "/home/vostrikov/projects/edufy",
+      "argv": [
+        "python3",
+        "scripts/hybrid/test-staged-source-gate.py",
+        "--framework",
+        "--php",
+        "target",
+        "--scratch-root",
+        "storage/hybrid/source-coverage/literal-callbacks/staged",
+        "--evidence-root",
+        "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/literal-callbacks/final-regressions",
+        "-v"
+      ],
+      "exit": 0,
+      "log": "staged-target-final.log",
+      "log_sha256": "d04d3903cedfa8f72e5c31ef83dd7426e819338934806acfa6d4808bdeee0328"
+    }
+  }
+}

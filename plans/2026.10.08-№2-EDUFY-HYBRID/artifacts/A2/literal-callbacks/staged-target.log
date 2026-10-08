@@ -1,0 +1,14 @@
+test_accepted_incomplete_artifact_and_failed_promotion_stay_closed (__main__.FrameworkTests.test_accepted_incomplete_artifact_and_failed_promotion_stay_closed) ... ok
+test_actual_registered_route_and_console_unavailable (__main__.FrameworkTests.test_actual_registered_route_and_console_unavailable) ... ok
+test_full_vendor_generated_inventory_rejects_omissions (__main__.FrameworkTests.test_full_vendor_generated_inventory_rejects_omissions) ... ok
+test_missing_alternate_registration_and_http_case_are_rejected (__main__.FrameworkTests.test_missing_alternate_registration_and_http_case_are_rejected) ... ok
+test_unsupported_container_alternate_paths_stay_rejected (__main__.FrameworkTests.test_unsupported_container_alternate_paths_stay_rejected) ... ok
+test_acceptance_metadata_cannot_change_build_identity (__main__.ProjectionTests.test_acceptance_metadata_cannot_change_build_identity) ... ok
+test_accepted_bundle_cannot_be_empty_or_forged (__main__.ProjectionTests.test_accepted_bundle_cannot_be_empty_or_forged) ... ok
+test_production_rejects_candidate_before_any_boot (__main__.ProjectionTests.test_production_rejects_candidate_before_any_boot) ... ok
+test_actual_artifact_pipeline_closes_internal_vendor_and_generated_sites (__main__.TypedPipelineTests.test_actual_artifact_pipeline_closes_internal_vendor_and_generated_sites) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 78.367s
+
+OK

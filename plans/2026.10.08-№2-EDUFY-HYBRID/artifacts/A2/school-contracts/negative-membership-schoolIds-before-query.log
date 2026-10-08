@@ -1,0 +1,12 @@
+[08-Oct-2026 19:57:43 UTC] PHP Fatal error:  Uncaught InvalidArgumentException: Database connection [forbidden] not configured. in /app/storage/hybrid/school-contracts/probe-tree/vendor/laravel/framework/src/Illuminate/Database/DatabaseManager.php:226
+Stack trace:
+#0 /app/storage/hybrid/school-contracts/probe-tree/vendor/laravel/framework/src/Illuminate/Database/DatabaseManager.php(192): Illuminate\Database\DatabaseManager->configuration()
+#1 /app/storage/hybrid/school-contracts/probe-tree/vendor/laravel/framework/src/Illuminate/Database/DatabaseManager.php(103): Illuminate\Database\DatabaseManager->makeConnection()
+#2 /app/storage/hybrid/school-contracts/probe-tree/vendor/laravel/framework/src/Illuminate/Database/DatabaseManager.php(502): Illuminate\Database\DatabaseManager->connection()
+#3 /app/storage/hybrid/school-contracts/probe-tree/vendor/laravel/framework/src/Illuminate/Support/Facades/Facade.php(364): Illuminate\Database\DatabaseManager->__call()
+#4 /app/storage/hybrid/school-contracts/probe-tree/Modules/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php(35): Illuminate\Support\Facades\Facade::__callStatic()
+#5 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/school-contracts/probe.php(142): Contingent\Infrastructure\SchoolMembershipEloquentReader->schoolIds()
+#6 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/school-contracts/probe.php(68): {closure:/app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/school-contracts/probe.php:142}()
+#7 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/school-contracts/probe.php(142): {closure:/app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/school-contracts/probe.php:66}()
+#8 {main}
+  thrown in /app/storage/hybrid/school-contracts/probe-tree/vendor/laravel/framework/src/Illuminate/Database/DatabaseManager.php on line 226

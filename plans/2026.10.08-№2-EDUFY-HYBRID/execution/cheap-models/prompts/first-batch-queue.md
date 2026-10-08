@@ -2,7 +2,8 @@
 
 This is the original dispatch queue. For current assignments start with
 `../CONTINUE.md` and the latest checkpoint: bounded source functions/constants,
-Identity/Files and school providers are already implemented/reviewed. Dispatch
+Identity/Files, school providers/exact declarations and literal callbacks are already
+implemented/reviewed. Learning/Public/Admin bounded work is in the third checkpoint. Dispatch
 `00b-audited-dynamic-mechanisms.md` and `a2-source-school-continuation.md` next;
 do not rewrite those completed mechanisms. “Ready now” means assignable, not
 accepted. Verify current worktree/status and give authors disjoint paths.

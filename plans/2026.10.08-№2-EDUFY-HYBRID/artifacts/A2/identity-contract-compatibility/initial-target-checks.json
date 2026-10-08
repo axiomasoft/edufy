@@ -1,0 +1,65 @@
+[
+  {
+    "name": "projection-plan",
+    "literal_php_argv": [
+      "/home/vostrikov/projects/edufy/scripts/hybrid/composer-projection.php",
+      "--mode",
+      "plan",
+      "--project",
+      "/home/vostrikov/projects/edufy",
+      "--input",
+      "/home/vostrikov/projects/edufy/storage/hybrid/identity-contract-compatibility/probe-tree/.build-inputs/input.json",
+      "--output",
+      "/home/vostrikov/projects/edufy/storage/hybrid/identity-contract-compatibility/probe-tree/.build-inputs",
+      "--composer",
+      "/usr/bin/composer"
+    ],
+    "exit": 0,
+    "log_sha256": "e2a74b23a7503a23f4968cc04ff449b4bd58e4a1fab4b981e687e8ccb72038d7"
+  },
+  {
+    "name": "projection-finalize",
+    "literal_php_argv": [
+      "/home/vostrikov/projects/edufy/scripts/hybrid/composer-projection.php",
+      "--mode",
+      "finalize",
+      "--project",
+      "/home/vostrikov/projects/edufy",
+      "--input",
+      "/home/vostrikov/projects/edufy/storage/hybrid/identity-contract-compatibility/probe-tree/.build-inputs/projection.json",
+      "--output",
+      "/home/vostrikov/projects/edufy/storage/hybrid/identity-contract-compatibility/probe-tree",
+      "--composer",
+      "/usr/bin/composer"
+    ],
+    "exit": 0,
+    "log_sha256": "ef2c899f35fda0a0d19381c8f3d81e75e4319d91b49b1e7970359de7b3120516"
+  },
+  {
+    "name": "projection-inspect",
+    "literal_php_argv": [
+      "/home/vostrikov/projects/edufy/scripts/hybrid/composer-projection.php",
+      "--mode",
+      "inspect",
+      "--project",
+      "/home/vostrikov/projects/edufy",
+      "--input",
+      "/home/vostrikov/projects/edufy/storage/hybrid/identity-contract-compatibility/probe-tree/.build-inputs/projection.json",
+      "--output",
+      "/home/vostrikov/projects/edufy/storage/hybrid/identity-contract-compatibility/probe-tree",
+      "--composer",
+      "/usr/bin/composer"
+    ],
+    "exit": 0,
+    "log_sha256": "ae1301e968f4a5c3998f214974f93cec22ab42b2c3d88679a1dddaeb021a2d67"
+  },
+  {
+    "name": "probe-http",
+    "literal_php_argv": [
+      "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/identity-contract-compatibility/probe.php",
+      "http"
+    ],
+    "exit": 255,
+    "log_sha256": "168af682b53f2bb0f873905a78fb96681195fda0d18c30f3dc19daea4f84826d"
+  }
+]

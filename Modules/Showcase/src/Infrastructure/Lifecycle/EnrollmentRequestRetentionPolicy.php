@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Showcase\Infrastructure\Lifecycle;
 
+use App\Runtime\CompositionManifest;
 use Carbon\CarbonImmutable;
+use Closure;
 use Platform\Contracts\RetentionPolicy;
 use Platform\Contracts\RetentionResult;
 use Platform\Infrastructure\Lifecycle\TombstoneRetentionRunner;
@@ -12,7 +14,12 @@ use Showcase\Domain\Models\EnrollmentRequest;
 
 final readonly class EnrollmentRequestRetentionPolicy implements RetentionPolicy
 {
-    public function __construct(private TombstoneRetentionRunner $runner) {}
+    private Closure $runnerResolver;
+
+    public function __construct(?Closure $runnerResolver = null)
+    {
+        $this->runnerResolver = $runnerResolver ?? static fn () => app()->make(TombstoneRetentionRunner::class);
+    }
 
     public function model(): string
     {
@@ -36,7 +43,9 @@ final readonly class EnrollmentRequestRetentionPolicy implements RetentionPolicy
 
     public function purge(CarbonImmutable $at): RetentionResult
     {
-        return $this->runner->purge(
+        app(CompositionManifest::class)->requireCapability('public.showcase.retention_execution');
+
+        return ($this->runnerResolver)()->purge(
             modelClass: EnrollmentRequest::class,
             settingKey: $this->settingKey(),
             clearColumns: ['parent_name', 'phone', 'email', 'comment', 'student_user_id'],

@@ -19,7 +19,8 @@
       "target": "Showcase\\ShowcaseServiceProvider",
       "source": {
         "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
-        "sha256": "256e2b8b328244ee4b1af4489bdbda04163f57a94e853d21aa2e6b862a0bcfe8"
+        "sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc",
+        "line": 20
       },
       "disposition": "active",
       "capability": null,
@@ -28,6 +29,293 @@
       ],
       "provider": "Showcase\\ShowcaseServiceProvider",
       "registration_mode": "configured"
+    },
+    {
+      "id": "public.binding.ShowcaseWriter",
+      "a1_ids": [
+        "registration-372a1b3bc60911da8db5"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "console"
+      ],
+      "target": "Showcase\\Contracts\\ShowcaseWriter",
+      "source": {
+        "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
+        "sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc",
+        "line": 24
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Showcase\\ShowcaseServiceProvider",
+      "abstract": "Showcase\\Contracts\\ShowcaseWriter",
+      "concrete": "Showcase\\Application\\ShowcaseWriter",
+      "lifetime": "bind"
+    },
+    {
+      "id": "public.binding.EnrollmentFunnelReader",
+      "a1_ids": [
+        "registration-343cc5e5e4b28cb94289"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "console"
+      ],
+      "target": "Showcase\\Contracts\\EnrollmentFunnelReader",
+      "source": {
+        "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
+        "sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc",
+        "line": 25
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Showcase\\ShowcaseServiceProvider",
+      "abstract": "Showcase\\Contracts\\EnrollmentFunnelReader",
+      "concrete": "Showcase\\Infrastructure\\EnrollmentFunnelEloquentReader",
+      "lifetime": "bind"
+    },
+    {
+      "id": "public.middleware.private_site_lookup",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http"
+      ],
+      "target": "Showcase\\Http\\Middleware\\RequirePrivateSiteLookup",
+      "source": {
+        "path": "Modules/Showcase/src/Http/Middleware/RequirePrivateSiteLookup.php",
+        "sha256": "d9a598e1ed8bdcef35b74bef10372f977bd18313cb8fc2ff440448eca1a7005f",
+        "line": 12
+      },
+      "disposition": "active",
+      "capability": "public.showcase.private_site_lookup",
+      "depends_on": [],
+      "provider": "Showcase\\ShowcaseServiceProvider",
+      "class": "Showcase\\Http\\Middleware\\RequirePrivateSiteLookup"
+    },
+    {
+      "id": "public.route.showcase.public_site",
+      "a1_ids": [
+        "registration-43153a5367b96878fd9b"
+      ],
+      "kind": "route",
+      "processes": [
+        "http"
+      ],
+      "target": "public.showcase.private_site_lookup",
+      "source": {
+        "path": "Modules/Showcase/routes.php",
+        "sha256": "a6461b4ab5f79ae5305e8c1279b7a47fe42499750f369f8990de1109707e9c9b",
+        "line": 9
+      },
+      "disposition": "active",
+      "capability": "public.showcase.private_site_lookup",
+      "depends_on": [],
+      "provider": "Showcase\\ShowcaseServiceProvider",
+      "action": "Showcase\\Http\\Controllers\\PublicSiteController@show",
+      "uri": "showcase/{slug}",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "path": "Modules/Showcase/routes.php",
+      "middleware": [
+        "Showcase\\Http\\Middleware\\RequirePrivateSiteLookup"
+      ]
+    },
+    {
+      "id": "public.fsm.enrollment_request",
+      "a1_ids": [
+        "registration-3a05d8b90a778cfee139"
+      ],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "console"
+      ],
+      "target": "enrollment_request",
+      "source": {
+        "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
+        "sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc",
+        "line": 32
+      },
+      "disposition": "pending_capability",
+      "capability": "public.showcase.state_machine_execution",
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Showcase\\ShowcaseServiceProvider",
+      "model": "Showcase\\Domain\\Models\\EnrollmentRequest",
+      "definition": "Showcase\\Domain\\Fsm\\EnrollmentRequestMachine::transitions"
+    },
+    {
+      "id": "public.fsm.enrollment_request_creation",
+      "a1_ids": [
+        "registration-817602f38dd1acf68b3c"
+      ],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "console"
+      ],
+      "target": "enrollment.request",
+      "source": {
+        "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
+        "sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc",
+        "line": 37
+      },
+      "disposition": "pending_capability",
+      "capability": "public.showcase.state_machine_execution",
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Showcase\\ShowcaseServiceProvider",
+      "model": "Showcase\\Domain\\Models\\EnrollmentRequest",
+      "definition": "Showcase\\Domain\\Fsm\\EnrollmentRequestMachine::requestCreation"
+    },
+    {
+      "id": "public.fsm.enrollment_register_creation",
+      "a1_ids": [
+        "registration-5172586447f2ff301376",
+        "registration-f21eff71161680254a17"
+      ],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "console"
+      ],
+      "target": "enrollment.register",
+      "source": {
+        "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
+        "sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc",
+        "line": 42
+      },
+      "disposition": "pending_capability",
+      "capability": "public.showcase.state_machine_execution",
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Showcase\\ShowcaseServiceProvider",
+      "model": "Showcase\\Domain\\Models\\EnrollmentRequest",
+      "definition": "Showcase\\Domain\\Fsm\\EnrollmentRequestMachine::registerCreation"
+    },
+    {
+      "id": "public.fsm.finalize_activation_bypass",
+      "a1_ids": [
+        "registration-5d8a99fa8cd43bda4cdf",
+        "registration-6aa8ad19c36a39bad3a2"
+      ],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "console"
+      ],
+      "target": "Showcase\\Application\\ShowcaseWriter::finalizeActivation",
+      "source": {
+        "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
+        "sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc",
+        "line": 47
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Showcase\\ShowcaseServiceProvider",
+      "model": "Showcase\\Domain\\Models\\EnrollmentRequest",
+      "definition": "status_write_bypass"
+    },
+    {
+      "id": "public.handler.connection_established_showcase_sql_guard",
+      "a1_ids": [
+        "registration-b8ea38a9275f6ffa7f1e",
+        "registration-885c0d9e4f9fe1655205"
+      ],
+      "kind": "handler",
+      "processes": [
+        "http",
+        "worker",
+        "console"
+      ],
+      "target": "showcase.connection_established_sql_guard",
+      "source": {
+        "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
+        "sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc",
+        "line": 52
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Showcase\\ShowcaseServiceProvider",
+      "event": "Illuminate\\Database\\Events\\ConnectionEstablished",
+      "callbacks": {
+        "listener": {
+          "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
+          "line": 52,
+          "sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc"
+        }
+      },
+      "event_semantics": "class"
+    },
+    {
+      "id": "public.lifecycle.policy.EnrollmentRequest",
+      "a1_ids": [
+        "registration-afe1ad6a0ac225eb309e"
+      ],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "console"
+      ],
+      "target": "Showcase\\Infrastructure\\Lifecycle\\EnrollmentRequestRetentionPolicy",
+      "source": {
+        "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
+        "sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc",
+        "line": 72
+      },
+      "disposition": "active",
+      "capability": "public.showcase.retention_execution",
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Showcase\\ShowcaseServiceProvider",
+      "model": "Showcase\\Domain\\Models\\EnrollmentRequest"
+    },
+    {
+      "id": "public.lifecycle.erasure.pub_host",
+      "a1_ids": [
+        "registration-f0965d46a1d743ff3e4f"
+      ],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "console"
+      ],
+      "target": "pub_host",
+      "source": {
+        "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
+        "sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc",
+        "line": 73
+      },
+      "disposition": "active",
+      "capability": "public.showcase.erasure_execution",
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Showcase\\ShowcaseServiceProvider",
+      "model": "Showcase\\Domain\\Models\\EnrollmentRequest"
     },
     {
       "id": "public.migrations.Showcase",
@@ -41,7 +329,8 @@
       "target": "Modules/Showcase/database/migrations",
       "source": {
         "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
-        "sha256": "256e2b8b328244ee4b1af4489bdbda04163f57a94e853d21aa2e6b862a0bcfe8"
+        "sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc",
+        "line": 64
       },
       "disposition": "active",
       "capability": null,
@@ -54,6 +343,31 @@
       "available": false,
       "owner": "public",
       "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "public.showcase.private_site_lookup": {
+      "available": false,
+      "owner": "public",
+      "reason": "Private platform site-owner lookup contract and admission are pending."
+    },
+    "public.showcase.enrollment_authorization": {
+      "available": false,
+      "owner": "public",
+      "reason": "SchoolOrg membership and Identity parent relationship contracts are pending."
+    },
+    "public.showcase.state_machine_execution": {
+      "available": false,
+      "owner": "public",
+      "reason": "State-machine execution protocol is pending."
+    },
+    "public.showcase.retention_execution": {
+      "available": false,
+      "owner": "public",
+      "reason": "Retention execution port and protocol are pending."
+    },
+    "public.showcase.erasure_execution": {
+      "available": false,
+      "owner": "public",
+      "reason": "Lifecycle erasure execution port and protocol are pending."
     }
   }
 }

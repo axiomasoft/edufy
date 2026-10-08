@@ -1,0 +1,15 @@
+{
+  "cwd": "/home/vostrikov/projects/edufy",
+  "argv": [
+    "python3",
+    "scripts/hybrid/test-source-coverage.py",
+    "--php",
+    "target",
+    "--scratch-root",
+    "storage/hybrid/source-coverage/literal-callbacks/coverage",
+    "-v"
+  ],
+  "exit": 0,
+  "log": "coverage-target.log",
+  "log_sha256": "e369bf27bc7b5e02b6ae5e5df948add25da861193b38bde255fd00612d45afd2"
+}

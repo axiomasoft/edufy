@@ -1,0 +1,77 @@
+{
+  "status": "fragment_source_and_a1_links_match",
+  "records_checked": [
+    {
+      "fragment": "architecture/composition/learning.json",
+      "record": "learning.provider.Tutoring",
+      "source_sha256": "11b6c7a8cda8fdef49f50ced0e49e102b431571255474385fac038cdb8de71b9"
+    },
+    {
+      "fragment": "architecture/composition/public.json",
+      "record": "public.provider.Showcase",
+      "source_sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc"
+    },
+    {
+      "fragment": "architecture/composition/public.json",
+      "record": "public.binding.ShowcaseWriter",
+      "source_sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc"
+    },
+    {
+      "fragment": "architecture/composition/public.json",
+      "record": "public.binding.EnrollmentFunnelReader",
+      "source_sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc"
+    },
+    {
+      "fragment": "architecture/composition/public.json",
+      "record": "public.middleware.private_site_lookup",
+      "source_sha256": "d9a598e1ed8bdcef35b74bef10372f977bd18313cb8fc2ff440448eca1a7005f"
+    },
+    {
+      "fragment": "architecture/composition/public.json",
+      "record": "public.route.showcase.public_site",
+      "source_sha256": "a6461b4ab5f79ae5305e8c1279b7a47fe42499750f369f8990de1109707e9c9b"
+    },
+    {
+      "fragment": "architecture/composition/public.json",
+      "record": "public.fsm.enrollment_request",
+      "source_sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc"
+    },
+    {
+      "fragment": "architecture/composition/public.json",
+      "record": "public.fsm.enrollment_request_creation",
+      "source_sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc"
+    },
+    {
+      "fragment": "architecture/composition/public.json",
+      "record": "public.fsm.enrollment_register_creation",
+      "source_sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc"
+    },
+    {
+      "fragment": "architecture/composition/public.json",
+      "record": "public.fsm.finalize_activation_bypass",
+      "source_sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc"
+    },
+    {
+      "fragment": "architecture/composition/public.json",
+      "record": "public.handler.connection_established_showcase_sql_guard",
+      "source_sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc"
+    },
+    {
+      "fragment": "architecture/composition/public.json",
+      "record": "public.lifecycle.policy.EnrollmentRequest",
+      "source_sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc"
+    },
+    {
+      "fragment": "architecture/composition/public.json",
+      "record": "public.lifecycle.erasure.pub_host",
+      "source_sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc"
+    },
+    {
+      "fragment": "architecture/composition/public.json",
+      "record": "public.migrations.Showcase",
+      "source_sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc"
+    }
+  ],
+  "all_owner_php_sources_match_staged_tree": true,
+  "source_statuses_changed": false
+}

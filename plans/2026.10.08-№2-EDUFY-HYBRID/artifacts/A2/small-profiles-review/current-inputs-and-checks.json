@@ -1,0 +1,338 @@
+{
+  "status": "current_source_hashes_a1_mapping_bounded_match_source_gate_pending",
+  "inputs": {
+    "architecture/composition/learning.json": "d9f75d2c216586ad48317c63486ad30c6e6b6e479bd982a745145e5c2762b13b",
+    "architecture/composition/public.json": "879bd487099837eeb88661ac4775e9721037d7feef841710b66f6fa2570ced54",
+    "architecture/composition/admin.json": "e225692ea95c5e73c7fa8e9a8fddc5b819de5fede3360a902c7e05eed6326df8",
+    "architecture/manifests/contracts.json": "69aa93c44f0efb76484031f4f01e08f8e1c088103eb1cc3a98efeb8904f68105",
+    "architecture/manifests/kernel.json": "4aab8d0ace61887a01b0e421a6eb9547aabab5322c9f986c8c706727e1ffafb4",
+    "architecture/manifests/composition.json": "4924944379fa77f4629fcf7e2949efca7b80b8c9558123b488b542bb444ef8b7",
+    "architecture/manifests/capabilities.json": "34f4aaaeb3ffbb7bd4eb0984486e1629d77988ca25584d519f10f90a50a90ac0",
+    "scripts/hybrid/artifacts.py": "dd2bd1ea78cf27535a6f82683c4d4d2eaead50e7dedc5ad7d61b8d54b054b59c",
+    "docker/compose.hybrid-tooling.yaml": "9d6158f06ecec25b34597135257bed2e1f3e0ba90f4b4725796e8d443ec25866",
+    "composer.lock": "8e2ebb293e205c25b35e18534aff1db25a2dddde590b969a995baf2d0f658ce4"
+  },
+  "owner_php": {
+    "Modules/Tutoring/src/TutoringServiceProvider.php": "11b6c7a8cda8fdef49f50ced0e49e102b431571255474385fac038cdb8de71b9",
+    "Modules/Showcase/routes.php": "a6461b4ab5f79ae5305e8c1279b7a47fe42499750f369f8990de1109707e9c9b",
+    "Modules/Showcase/src/ShowcaseServiceProvider.php": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc",
+    "Modules/Showcase/src/Infrastructure/EnrollmentFunnelEloquentReader.php": "98a256f4cf8cd66bab0afd97188b04f8f76e73a22974acc2cc97744734be338c",
+    "Modules/Showcase/src/Application/ShowcaseWriter.php": "b53a089cfc097d2b58c9ad31b2cd75b16fec33bd5cc9aa5461ac395f8134c9ce",
+    "Modules/Showcase/src/Application/ShowcaseWriteGuard.php": "e0bed5ba9bd8d24ecb44f545d88e214af9183aa2a935dcad5d03efe51ab2d4e7",
+    "Modules/Showcase/src/Contracts/EnrollmentFunnelReader.php": "024239fe24e9f59d67156860d74a9766c55c6456b63380ac3af5441322608fe1",
+    "Modules/Showcase/src/Contracts/ShowcaseWriter.php": "e3203b1fc86966d7a75318f72a939512d4e66e41e91e2e2af2560d5e8820f03f",
+    "Modules/Showcase/src/Infrastructure/Lifecycle/EnrollmentRequestRetentionPolicy.php": "a6ee7a151ff016ede2200efddb97b5a6cf63538ef2499ecf4c44b1ea191ae928",
+    "Modules/Showcase/src/Infrastructure/Erasure/ShowcaseErasureHandler.php": "6fb0eef9fe9a83e768e1e4bf63cfaabc46a19fa5132315530939c4d3cff7afea",
+    "Modules/Showcase/src/Infrastructure/Notifications/RegisterCategories.php": "efd13334cc160f75b1d061482c1ad5f3fe594c53ff41198101d5a7be6c064ceb",
+    "Modules/Showcase/src/Application/Sites/PublishSite.php": "dd87aa0f9546f6ff1fc76ea96dee747ab0ec4eea598578961c2c6ccac079297d",
+    "Modules/Showcase/src/Application/Sites/PublicSiteReader.php": "75f85bbe31798c60ea6b5de4b281cedb234a751b7dea9d5ec505450ed34d4353",
+    "Modules/Showcase/src/Application/Sites/CreateSite.php": "13d4bc91734eca76033e037c6838741c7823c957180538e5613402431d6f6fbe",
+    "Modules/Showcase/src/Application/News/PublicNewsReader.php": "87691151fb29b5ca51637390c9d2155841da117b9c986ae9b40c7b78a8c028bc",
+    "Modules/Showcase/src/Application/Enrollment/CancelRequest.php": "9a026512a8c501b1f45cd5d0fb4a2fe86fa016a43efd58c20ae4cc0df43cd1aa",
+    "Modules/Showcase/src/Application/Enrollment/RegisterRequest.php": "a80681c5f6015a227d063947eaf6ec97107f8594c2cf9c06712242cdfe4ea375",
+    "Modules/Showcase/src/Application/Enrollment/ApproveRequest.php": "7d62791557d7ae11a3e8abfa601c8494b428d575a2be304ee1f3a4dfdced17a3",
+    "Modules/Showcase/src/Application/Enrollment/ActivateRequest.php": "5cd11af5107135f022dc5b85e6fd6df59ed35a5cbc56002f6824edf0199df5f1",
+    "Modules/Showcase/src/Application/Enrollment/RejectRequest.php": "152ae053c8b9b2381c16dc300e310cca01fb2cc4ad7240cbd6917f06ee3a51b9",
+    "Modules/Showcase/src/Application/Enrollment/TakeInReview.php": "530043845f213533d7b5e0171acd93994a733925b6b96d82be072e3f2d1aace5",
+    "Modules/Showcase/src/Application/Enrollment/SubmitRequest.php": "ec824807c1ad64973ac8e12239ec9e77f397e210fff39de4e8c82f8544ca31cf",
+    "Modules/Showcase/src/Application/Pages/PublishPage.php": "1bc83901df75fe38c1ba9c4aaea784b9c6771b292f0c3c59b1021850f4700639",
+    "Modules/Showcase/src/Application/Pages/UpsertPage.php": "7fcb93bc16cbbe12f53728a06dbcb5e0d34de5c9fb2cf422500673c4b8561764",
+    "Modules/Showcase/src/Http/Middleware/RequirePrivateSiteLookup.php": "d9a598e1ed8bdcef35b74bef10372f977bd18313cb8fc2ff440448eca1a7005f",
+    "Modules/Showcase/src/Http/Controllers/PublicSiteController.php": "236f163cc8d26aa749cd3c5d855d9a6117b897878d167c0737737b40bc6713e5",
+    "Modules/Showcase/src/Domain/Events/EnrollmentRequestCreated.php": "1fa41fa6a56364f79d79b5a8796cbcf309dc6e9209a365a44c8661778a571118",
+    "Modules/Showcase/src/Domain/Events/EnrollmentRequestDecided.php": "ce69f692890b0ba60c7c4ee0582593206a9055006af3d7f975bf82e5464b6b4f",
+    "Modules/Showcase/src/Domain/Events/SocialDriverUnavailable.php": "b8e9a14c37e0b2936565b4104a5910b21e4b98c12feb6c7af4fa9adca2c27696",
+    "Modules/Showcase/src/Domain/Models/EnrollmentRequest.php": "a150fb07e6316f630f18b0abcac496246f1181d485e03158d9507abe3c54c47f",
+    "Modules/Showcase/src/Domain/Models/Site.php": "33a630332303d8471b2142a6fa54dfd85fede5ae1a00fc27c92c639afdd1cb53",
+    "Modules/Showcase/src/Domain/Models/Page.php": "601c261763fa74259bdada7cfc332128474ee1fc835b132895a98a14cf2d599d",
+    "Modules/Showcase/src/Domain/Enums/PageStatus.php": "955d46630b4703bfbf60950747c4afd54165655d0371180a213eebf62c6ee870",
+    "Modules/Showcase/src/Domain/Enums/EnrollmentRequestStatus.php": "320c19afecdcaa2f61005fbe8c3d6fd11867ffdc2507195a94e187c523fea329",
+    "Modules/Showcase/src/Domain/Fsm/EnrollmentRequestMachine.php": "3fa98ec5fea182c441e605eab5c36b9a77f84d08f67f5e4e0df08934673d2062",
+    "Modules/Showcase/src/Domain/Models/Concerns/HasEnrollmentRequestWritePath.php": "17b6af1cbe5906806c9c547144e4625eca037bf5d84d2ea3ce135e6dd929385c",
+    "Modules/Showcase/src/Domain/Fsm/Guards/EnrollmentRequestGuard.php": "67faaf754ed3693baba1ec5198b5c3753e4bb382e78b4d2984b3b56ddede0d0b",
+    "Modules/Showcase/src/Domain/Fsm/Policies/EnrollmentRequestPolicy.php": "9c32e9231d22a35599d27ed5da87be4ef7b1628099bb979b81e33e1e8f6b7544",
+    "Modules/Showcase/database/factories/SiteFactory.php": "202fadc44e2a8242151019a0daecc5a83c5b428eb0530f124fc61b3eb088c5f6",
+    "Modules/Showcase/database/factories/EnrollmentRequestFactory.php": "b031869998b6e87054bd21eac3baa553ec247abf06dd1b6ab38a4ac55e02c76f",
+    "Modules/Showcase/database/factories/PageFactory.php": "dfc82b310d89783e214dfeb7f3e4bac7eb1d0fbe2fb73815934edcdce72d8a08",
+    "Modules/Showcase/database/factories/SiteRecords.php": "7055246cdaddfc4ad27de53c5e69af88256ef999e900814fa76f72b06f0c77c4",
+    "Modules/Showcase/database/migrations/2026_09_18_100320_create_pub_enrollment_requests_table.php": "fff49650e32b15aa24783fd96f99893c35ce353f6ec0239ed555941ab6ab1adb",
+    "Modules/Showcase/database/migrations/2026_09_18_100310_create_pub_pages_table.php": "ce771fdb75149d141f4899c5e749c2d917881de592a2ea3577a719cc01f3d06d",
+    "Modules/Showcase/database/migrations/2026_09_18_100300_create_pub_sites_table.php": "897774b18198f06c56cf1171ae78d81e223b9ec2299493d6bbad152dcf146c4b",
+    "Modules/Showcase/resources/views/public/site.blade.php": "71bddeec1a8e461545d54f0717110bff7f632fe01786792ab79bc23741194af4"
+  },
+  "fragment_records": [
+    {
+      "record": "learning.provider.Tutoring",
+      "source": {
+        "path": "Modules/Tutoring/src/TutoringServiceProvider.php",
+        "sha256": "11b6c7a8cda8fdef49f50ced0e49e102b431571255474385fac038cdb8de71b9"
+      },
+      "a1_ids": [
+        "registration-f9f0e6c9ad2f382ae2af"
+      ]
+    },
+    {
+      "record": "public.provider.Showcase",
+      "source": {
+        "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
+        "sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc",
+        "line": 20
+      },
+      "a1_ids": [
+        "registration-50cd73e01920a4779979"
+      ]
+    },
+    {
+      "record": "public.binding.ShowcaseWriter",
+      "source": {
+        "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
+        "sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc",
+        "line": 24
+      },
+      "a1_ids": [
+        "registration-372a1b3bc60911da8db5"
+      ]
+    },
+    {
+      "record": "public.binding.EnrollmentFunnelReader",
+      "source": {
+        "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
+        "sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc",
+        "line": 25
+      },
+      "a1_ids": [
+        "registration-343cc5e5e4b28cb94289"
+      ]
+    },
+    {
+      "record": "public.middleware.private_site_lookup",
+      "source": {
+        "path": "Modules/Showcase/src/Http/Middleware/RequirePrivateSiteLookup.php",
+        "sha256": "d9a598e1ed8bdcef35b74bef10372f977bd18313cb8fc2ff440448eca1a7005f",
+        "line": 12
+      },
+      "a1_ids": []
+    },
+    {
+      "record": "public.route.showcase.public_site",
+      "source": {
+        "path": "Modules/Showcase/routes.php",
+        "sha256": "a6461b4ab5f79ae5305e8c1279b7a47fe42499750f369f8990de1109707e9c9b",
+        "line": 9
+      },
+      "a1_ids": [
+        "registration-43153a5367b96878fd9b"
+      ]
+    },
+    {
+      "record": "public.fsm.enrollment_request",
+      "source": {
+        "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
+        "sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc",
+        "line": 32
+      },
+      "a1_ids": [
+        "registration-3a05d8b90a778cfee139"
+      ]
+    },
+    {
+      "record": "public.fsm.enrollment_request_creation",
+      "source": {
+        "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
+        "sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc",
+        "line": 37
+      },
+      "a1_ids": [
+        "registration-817602f38dd1acf68b3c"
+      ]
+    },
+    {
+      "record": "public.fsm.enrollment_register_creation",
+      "source": {
+        "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
+        "sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc",
+        "line": 42
+      },
+      "a1_ids": [
+        "registration-5172586447f2ff301376",
+        "registration-f21eff71161680254a17"
+      ]
+    },
+    {
+      "record": "public.fsm.finalize_activation_bypass",
+      "source": {
+        "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
+        "sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc",
+        "line": 47
+      },
+      "a1_ids": [
+        "registration-5d8a99fa8cd43bda4cdf",
+        "registration-6aa8ad19c36a39bad3a2"
+      ]
+    },
+    {
+      "record": "public.handler.connection_established_showcase_sql_guard",
+      "source": {
+        "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
+        "sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc",
+        "line": 52
+      },
+      "a1_ids": [
+        "registration-b8ea38a9275f6ffa7f1e",
+        "registration-885c0d9e4f9fe1655205"
+      ]
+    },
+    {
+      "record": "public.lifecycle.policy.EnrollmentRequest",
+      "source": {
+        "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
+        "sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc",
+        "line": 72
+      },
+      "a1_ids": [
+        "registration-afe1ad6a0ac225eb309e"
+      ]
+    },
+    {
+      "record": "public.lifecycle.erasure.pub_host",
+      "source": {
+        "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
+        "sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc",
+        "line": 73
+      },
+      "a1_ids": [
+        "registration-f0965d46a1d743ff3e4f"
+      ]
+    },
+    {
+      "record": "public.migrations.Showcase",
+      "source": {
+        "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
+        "sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc",
+        "line": 64
+      },
+      "a1_ids": [
+        "registration-3cfb0d810534278bcd47"
+      ]
+    }
+  ],
+  "current_exact_contracts": [
+    {
+      "class": "Identity\\Contracts\\SchoolMembershipReader",
+      "source": {
+        "path": "packages/contracts/identity/src/SchoolMembershipReader.php",
+        "sha256": "5613ea7b1e84e9ea5d0c6547aa3820d884074103dad95f68127a1e30ae91e911"
+      },
+      "original_source": {
+        "path": "Modules/Identity/src/Contracts/SchoolMembershipReader.php",
+        "sha256": "5613ea7b1e84e9ea5d0c6547aa3820d884074103dad95f68127a1e30ae91e911"
+      },
+      "owner": "school",
+      "version": 1,
+      "consumers": [
+        "academy",
+        "ai",
+        "community",
+        "identity",
+        "notifications",
+        "public",
+        "school"
+      ],
+      "dependencies": [
+        "Identity\\Contracts\\SchoolMembershipData"
+      ],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B2_C1_school_protocol_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-school-contracts-detail-review.md"
+    },
+    {
+      "class": "Identity\\Contracts\\SchoolMembershipData",
+      "source": {
+        "path": "packages/contracts/identity/src/SchoolMembershipData.php",
+        "sha256": "ca8e436029ea14ee51a42af159b9007057d890f3e5a39c4977dd94e19de0523f"
+      },
+      "original_source": {
+        "path": "Modules/Identity/src/Contracts/SchoolMembershipData.php",
+        "sha256": "ca8e436029ea14ee51a42af159b9007057d890f3e5a39c4977dd94e19de0523f"
+      },
+      "owner": "school",
+      "version": 1,
+      "consumers": [
+        "academy",
+        "ai",
+        "community",
+        "identity",
+        "notifications",
+        "public",
+        "school"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_dto",
+      "wire_ready": false,
+      "execution_state": "B2_C1_school_protocol_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-school-contracts-detail-review.md"
+    }
+  ],
+  "all15_source_statuses": {
+    "school": "pending",
+    "government": "pending",
+    "academy": "pending",
+    "learning": "pending",
+    "content": "pending",
+    "community": "pending",
+    "moderation": "pending",
+    "commerce": "pending",
+    "ai": "pending",
+    "identity": "pending",
+    "files": "pending",
+    "notifications": "pending",
+    "public": "pending",
+    "platform": "pending",
+    "admin": "pending"
+  },
+  "checks": [
+    {
+      "argv": [
+        "python3",
+        "scripts/hybrid/catalog.py",
+        "check"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"absent_ecosystem_packages\": 7,\n  \"blocked_behavior_slices\": [\n    \"C5\"\n  ],\n  \"bootstrap_or_behavior_readiness_proven\": false,\n  \"exact_owned_tables\": 168,\n  \"locked_packages\": 137,\n  \"modules\": 21,\n  \"profiles\": 15,\n  \"result\": \"PASS\",\n  \"runtime_process_pairs\": 56,\n  \"schema_version\": 1,\n  \"scope\": \"A1_catalog_consistency_only\",\n  \"skeleton_modules\": [\n    \"Library\",\n    \"Tutoring\"\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "scripts/hybrid/composition.py",
+        "--allow-pending"
+      ],
+      "exit": 0,
+      "stdout": "{\"a1_attributed\": 166, \"a1_pending\": 1920, \"a1_total\": 2086, \"modules\": 21, \"process_pairs\": 56, \"profiles\": 15, \"records\": 495, \"runtime_trace\": \"not_run\", \"source_closure\": \"pending\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--check",
+        "--",
+        "Modules/Tutoring",
+        "Modules/Showcase",
+        "architecture/composition/learning.json",
+        "architecture/composition/public.json",
+        "architecture/composition/admin.json"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "fixture_sha256": {
+    "probe.php": "756dd213b4237f80c48bd4e1455417ece09072ad2d2b9002466684fb7aea2d64",
+    "callbacks.php": "2541e0c1e0e7119d37403434c5af1a45697861a882eadfef7bacddc7c91cd1e2",
+    "run-independent.py": "29a22f4de36eee19594da96c611da7aa340e7aea79c4636b0af14ebdbb311b11"
+  },
+  "stage_files": 6041
+}

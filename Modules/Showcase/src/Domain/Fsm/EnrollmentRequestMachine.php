@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Showcase\Domain\Fsm;
 
+use App\Runtime\CompositionManifest;
 use Platform\Contracts\NamedCreationTransition;
 use Platform\Contracts\NamedTransition;
 use Showcase\Application\ShowcaseWriter;
@@ -69,7 +70,7 @@ final readonly class EnrollmentRequestMachine
                 name: 'enrollment.reject',
                 from: [EnrollmentRequestStatus::New->value, EnrollmentRequestStatus::Contacted->value],
                 to: EnrollmentRequestStatus::Rejected->value,
-                guard: fn (): bool => app(EnrollmentRequestGuard::class)->invokedByShowcaseWriter(),
+                guard: $this->guardInvokedByShowcaseWriter(...),
                 policy: $this->policyStaff(...),
                 action: $this->actionReject(...),
             ),
@@ -81,16 +82,25 @@ final readonly class EnrollmentRequestMachine
                     EnrollmentRequestStatus::Approved->value,
                 ],
                 to: EnrollmentRequestStatus::Cancelled->value,
-                guard: fn (): bool => app(EnrollmentRequestGuard::class)->invokedByShowcaseWriter(),
+                guard: $this->guardInvokedByShowcaseWriter(...),
                 policy: $this->policyCancel(...),
                 action: $this->actionCancel(...),
             ),
         ];
     }
 
+    private function guardInvokedByShowcaseWriter(): bool
+    {
+        $this->requireExecutionAdmission();
+
+        return app(EnrollmentRequestGuard::class)->invokedByShowcaseWriter();
+    }
+
     /** @param array<string, mixed> $payload */
     private function guardRequestCreation(array $payload): bool
     {
+        $this->requireExecutionAdmission();
+
         return app(EnrollmentRequestGuard::class)->invokedByShowcaseWriter()
             && app(EnrollmentRequestGuard::class)->request($payload);
     }
@@ -98,18 +108,24 @@ final readonly class EnrollmentRequestMachine
     /** @param array<string, mixed> $payload */
     private function policyRequestCreation(?string $actorId, array $payload): bool
     {
+        $this->requireExecutionAdmission();
+
         return app(EnrollmentRequestPolicy::class)->submit($actorId, $payload);
     }
 
     /** @param array<string, mixed> $payload */
     private function actionRequestCreation(array $payload, ?string $actorId): string
     {
+        $this->requireExecutionAdmission();
+
         return app(ShowcaseWriter::class)->requestAction(payload: $payload, actorId: $actorId);
     }
 
     /** @param array<string, mixed> $payload */
     private function guardRegisterCreation(array $payload): bool
     {
+        $this->requireExecutionAdmission();
+
         return app(EnrollmentRequestGuard::class)->invokedByShowcaseWriter()
             && app(EnrollmentRequestGuard::class)->register($payload);
     }
@@ -117,12 +133,16 @@ final readonly class EnrollmentRequestMachine
     /** @param array<string, mixed> $payload */
     private function policyRegisterCreation(?string $actorId, array $payload): bool
     {
+        $this->requireExecutionAdmission();
+
         return app(EnrollmentRequestPolicy::class)->register($actorId, $payload);
     }
 
     /** @param array<string, mixed> $payload */
     private function actionRegisterCreation(array $payload, ?string $actorId): string
     {
+        $this->requireExecutionAdmission();
+
         return app(ShowcaseWriter::class)->registerAction(payload: $payload, actorId: $actorId);
     }
 
@@ -132,6 +152,8 @@ final readonly class EnrollmentRequestMachine
      */
     private function guardTakeInReview(array $subject, array $payload): bool
     {
+        $this->requireExecutionAdmission();
+
         unset($subject);
 
         return app(EnrollmentRequestGuard::class)->invokedByShowcaseWriter()
@@ -144,6 +166,8 @@ final readonly class EnrollmentRequestMachine
      */
     private function guardSupplementChildGrade(array $subject, array $payload): bool
     {
+        $this->requireExecutionAdmission();
+
         return app(EnrollmentRequestGuard::class)->invokedByShowcaseWriter()
             && app(EnrollmentRequestGuard::class)->supplementChildGrade($subject, $payload);
     }
@@ -151,6 +175,8 @@ final readonly class EnrollmentRequestMachine
     /** @param array<string, mixed> $subject */
     private function guardApprove(array $subject): bool
     {
+        $this->requireExecutionAdmission();
+
         return app(EnrollmentRequestGuard::class)->invokedByShowcaseWriter()
             && app(EnrollmentRequestGuard::class)->approve($subject);
     }
@@ -158,12 +184,16 @@ final readonly class EnrollmentRequestMachine
     /** @param array<string, mixed> $subject */
     private function policyStaff(?string $actorId, array $subject): bool
     {
+        $this->requireExecutionAdmission();
+
         return app(EnrollmentRequestPolicy::class)->staff($actorId, $subject);
     }
 
     /** @param array<string, mixed> $subject */
     private function policyCancel(?string $actorId, array $subject): bool
     {
+        $this->requireExecutionAdmission();
+
         return app(EnrollmentRequestPolicy::class)->cancel($actorId, $subject);
     }
 
@@ -173,6 +203,8 @@ final readonly class EnrollmentRequestMachine
      */
     private function actionTakeInReview(array $subject, array $payload): null
     {
+        $this->requireExecutionAdmission();
+
         app(ShowcaseWriter::class)->transitionAction(kind: 'take_in_review', subject: $subject, payload: $payload);
 
         return null;
@@ -184,6 +216,8 @@ final readonly class EnrollmentRequestMachine
      */
     private function actionSupplementChildGrade(array $subject, array $payload): null
     {
+        $this->requireExecutionAdmission();
+
         app(ShowcaseWriter::class)->transitionAction(kind: 'supplement_child_grade', subject: $subject, payload: $payload);
 
         return null;
@@ -195,6 +229,8 @@ final readonly class EnrollmentRequestMachine
      */
     private function actionApprove(array $subject, array $payload): null
     {
+        $this->requireExecutionAdmission();
+
         app(ShowcaseWriter::class)->transitionAction(kind: 'approve', subject: $subject, payload: $payload);
 
         return null;
@@ -206,6 +242,8 @@ final readonly class EnrollmentRequestMachine
      */
     private function actionReject(array $subject, array $payload): null
     {
+        $this->requireExecutionAdmission();
+
         app(ShowcaseWriter::class)->transitionAction(kind: 'reject', subject: $subject, payload: $payload);
 
         return null;
@@ -217,8 +255,15 @@ final readonly class EnrollmentRequestMachine
      */
     private function actionCancel(array $subject, array $payload): null
     {
+        $this->requireExecutionAdmission();
+
         app(ShowcaseWriter::class)->transitionAction(kind: 'cancel', subject: $subject, payload: $payload);
 
         return null;
+    }
+
+    private function requireExecutionAdmission(): void
+    {
+        app(CompositionManifest::class)->requireCapability('public.showcase.state_machine_execution');
     }
 }

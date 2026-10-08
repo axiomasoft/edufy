@@ -37,6 +37,29 @@ def scanner_identity(native=None):
                 + ('/native-' + digest(canonical(native)) if native is not None else '')}
 
 
+def _target_scan(request_path, directory):
+    # Docker's large log chunks can replace split UTF-8 sequences. Keep exact
+    # scanner bytes in this verifier-owned writable temp directory instead.
+    output_path = directory / 'result.json'
+    capture = ('$request=$argv[1];$output=$argv[2];$scanner=$argv[3];'
+        '$argv=[$scanner,"--input",$request];ob_start();require $scanner;'
+        '$bytes=ob_get_clean();'
+        'if(file_put_contents($output,$bytes)!==strlen($bytes)){throw new RuntimeException("Scanner capture write failed");}'
+        'echo json_encode(["sha256"=>hash("sha256",$bytes),"bytes"=>strlen($bytes)],JSON_THROW_ON_ERROR)."\\n";')
+    result = target_php(['-r', capture, '--', str(request_path), str(output_path), str(SCANNER)], directory)
+    require(result.returncode == 0, 'AST scanner failed: ' + result.stderr[-2000:])
+    receipt = json.loads(result.stdout)
+    exact(receipt, {'sha256', 'bytes'}, 'scanner capture receipt')
+    require(type(receipt['bytes']) is int and receipt['bytes'] >= 0
+            and isinstance(receipt['sha256'], str) and len(receipt['sha256']) == 64,
+            'Invalid scanner capture receipt types')
+    require(output_path.is_file() and not output_path.is_symlink()
+            and output_path.resolve() == output_path, 'Missing/unsafe scanner capture result')
+    data = output_path.read_bytes()
+    require(len(data) == receipt['bytes'] and digest(data) == receipt['sha256'], 'Scanner capture bytes/hash differ')
+    return data
+
+
 def _analysis(root, *, php='target', scratch=None, _include_native=False):
     root = local(root)
     paths = sorted(path for path in file_inventory(root) if path.endswith('.php'))
@@ -48,15 +71,16 @@ def _analysis(root, *, php='target', scratch=None, _include_native=False):
         with tempfile.TemporaryDirectory(prefix='scan-', dir=temporary) as output:
             request_path = Path(output) / 'request.json'
             write_json(request_path, dict(request, root='/app/' + root.relative_to(ROOT).as_posix()))
-            result = target_php([str(SCANNER), '--input', str(request_path)], Path(output))
+            data = _target_scan(request_path, Path(output))
     else:
         result = subprocess.run([php, str(SCANNER)], input=canonical(request).decode(),
                                 capture_output=True, text=True, cwd=ROOT)
-    require(result.returncode == 0, 'AST scanner failed: ' + result.stderr[-2000:])
-    data = json.loads(result.stdout)
+        require(result.returncode == 0, 'AST scanner failed: ' + result.stderr[-2000:])
+        data = result.stdout
+    data = json.loads(data)
     exact(data, {'php_files', 'sites', 'symbols'}, 'scanner result')
     symbols = data.pop('symbols')
-    exact(symbols, {'schema_version', 'php_files', 'functions', 'constants', 'runtime_producers', 'lookups'}, 'source symbols')
+    exact(symbols, {'schema_version', 'php_files', 'functions', 'constants', 'runtime_producers', 'lookups', 'callbacks'}, 'source symbols')
     require(type(symbols['schema_version']) is int and symbols['schema_version'] == 1, 'Source symbol schema')
     require(symbols['php_files'] == {p: meta['sha256'] for p, meta in data['php_files'].items()}, 'Source symbol inventory differs')
     coverage = {'scanner': scanner_identity(native), **data, 'classifications': {}}
@@ -364,9 +388,26 @@ def verify_coverage(root, coverage, edges, classmap, internal_symbols, *, php='t
     for field in ('scanner', 'php_files', 'sites'):
         require(coverage[field] == current[field], 'Coverage ' + field + ' differs from staged bytes')
     require(all(f['parse_status'] == 'parsed' for f in current['php_files'].values()), 'PHP parse uncertainty')
-    require(not any(p['mechanism'] in {'eval', 'dynamic_define', 'runtime_callback'}
-                    for p in source_inventory['runtime_producers']), 'Unaudited runtime symbol/callback producer')
     require(set(coverage['classifications']) == set(current['sites']), 'Exact site classifications required')
+    callback_companions = {}
+    audited_calls = set()
+    for callback_id, callback in source_inventory['callbacks'].items():
+        if callback['disposition'] != 'literal_function_lookup':
+            continue
+        related = [callback_id, callback['dispatcher_site_id']]
+        if callback['string_site_id'] is not None:
+            related.append(callback['string_site_id'])
+            callback_companions[callback['string_site_id']] = callback_id
+        for site_id in related:
+            classification = coverage['classifications'][site_id]
+            require(classification.get('load_stage') in {'boot', 'active_resolution'}
+                    and classification.get('resolution') in {'internal', 'source'},
+                    'Literal callback requires active authoritative function classification')
+        audited_calls.add((callback['path'], callback['sha256'], tuple(callback['call_span'])))
+    require(not any(p['mechanism'] in {'eval', 'dynamic_define'}
+                    or p['mechanism'] == 'runtime_callback'
+                    and (p['path'], p['sha256'], tuple(p['byte_span'])) not in audited_calls
+                    for p in source_inventory['runtime_producers']), 'Unaudited runtime symbol/callback producer')
     require(isinstance(edges, dict), 'Named source edges required')
     require(isinstance(classmap, dict), 'Authoritative classmap required')
     for name, path in classmap.items():
@@ -386,6 +427,8 @@ def verify_coverage(root, coverage, edges, classmap, internal_symbols, *, php='t
         require(classification.get('load_stage') in STAGES, 'Unknown load stage')
         kind = site['token_kind']
         target = site['resolved_target']
+        if site_id in callback_companions:
+            target = source_inventory['lookups'][site_id]['selected']
         if kind in {'inheritance', 'trait', 'attribute', 'type'} or kind.startswith('declaration_'):
             require(classification['load_stage'] == 'declaration', 'Declaration dependency cannot hide behind body admission')
         if 'nonloading_reason' in classification:
@@ -430,7 +473,8 @@ def verify_coverage(root, coverage, edges, classmap, internal_symbols, *, php='t
             require(relative in current['php_files'] and classification['resolution'] == 'include', 'Unclosed include target')
             resolved = relative
         elif classification['resolution'] == 'alias':
-            require(kind.removeprefix('declaration_') not in {'function_call', 'dynamic_function', 'constant'},
+            require(kind.removeprefix('declaration_') not in {'function_call', 'dynamic_function', 'literal_function_callback', 'constant'}
+                    and site_id not in callback_companions,
                     'Class alias cannot resolve a function or constant')
             require(target in aliases, 'Unknown process alias')
             resolved = aliases[target]
@@ -438,7 +482,7 @@ def verify_coverage(root, coverage, edges, classmap, internal_symbols, *, php='t
         else:
             resolved = target
             base_kind = kind.removeprefix('declaration_')
-            internal_kind = 'functions' if base_kind in {'function_call', 'dynamic_function'} else 'constants' if base_kind == 'constant' else 'classes'
+            internal_kind = 'functions' if base_kind in {'function_call', 'dynamic_function', 'literal_function_callback'} or site_id in callback_companions else 'constants' if base_kind == 'constant' else 'classes'
             if classification['resolution'] == 'source':
                 lookup = source_inventory['lookups'].get(site_id, {})
                 require(internal_kind in {'functions', 'constants'}

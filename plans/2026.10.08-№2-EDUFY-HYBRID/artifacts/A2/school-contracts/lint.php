@@ -1,0 +1,4 @@
+<?php
+$repository=dirname(__DIR__,5);$exports=json_decode(file_get_contents(__DIR__.'/proposed-closure.json'),true,flags:JSON_THROW_ON_ERROR)['exports'];$paths=array_column($exports,'destination');$paths[]='Modules/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php';$paths[]='Modules/Contingent/src/Infrastructure/CrisisStakeholderEloquentReader.php';$results=[];
+foreach($paths as$path){$process=proc_open([PHP_BINARY,'-l',$repository.'/'.$path],[1=>['pipe','w'],2=>['pipe','w']],$pipes);$stdout=stream_get_contents($pipes[1]);$stderr=stream_get_contents($pipes[2]);fclose($pipes[1]);fclose($pipes[2]);$exit=proc_close($process);$results[]=['path'=>$path,'exit'=>$exit,'stdout'=>$stdout,'stderr'=>$stderr];if($exit!==0){throw new RuntimeException('Lint failed '.$path);}}
+echo json_encode(['php'=>PHP_VERSION,'results'=>$results],JSON_THROW_ON_ERROR),"\n";

@@ -3,7 +3,7 @@
   "updated_at": "2026-10-08",
   "status": "active",
   "phase": "A",
-  "step": "A2_cheap_second_batch_checkpoint",
+  "step": "A2_third_batch_checked_checkpoint",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -55,7 +55,18 @@
     "execution/A2-school-implementation-review.md",
     "artifacts/A2/second-batch/root-target-checks.json",
     "artifacts/A2/second-batch/root-integration-checks.json",
-    "artifacts/A2/second-batch/source-pin-refresh.json"
+    "artifacts/A2/second-batch/source-pin-refresh.json",
+    "execution/A2-school-contracts-detail-review.md",
+    "execution/A2-literal-callback-detail-review.md",
+    "execution/A2-small-profiles-detail-review.md",
+    "execution/A2-school-contracts-implementation-review.md",
+    "execution/A2-identity-contract-compatibility-review.md",
+    "execution/A2-literal-callback-implementation-review.md",
+    "execution/A2-small-profiles-implementation-review.md",
+    "artifacts/A2/third-batch/exact-source-checks.json",
+    "artifacts/A2/third-batch/root-integration-checks.json",
+    "execution/A2-registry-provenance-detail-review.md",
+    "artifacts/A2/third-batch/post-review-checks.json"
   ],
   "open_findings": [
     "V1",
@@ -69,12 +80,14 @@
   "a2_detail": "execution/A2-batches-draft.md",
   "a2_detail_review": "execution/A2-detail-review.md",
   "a2_execution": "execution/A2-execution.md",
-  "next_step": "Use execution/cheap-models/CONTINUE.md. Source pins verified at d76222e99ce5cd8c1e165b69b5acc72621acbb26: audited literal callback mechanism + school exact six declarations/remaining operations in disjoint cheap lanes; all15 source states pending, remaining owners/15trees/112actual boots then A3-D4. WholeA2/program unfinished.",
+  "next_step": "Continue on cheaper models via execution/cheap-models/CONTINUE.md: preserve independently reviewed third batch; registry amended detail re-review before implementation, remaining source load/invocation mechanisms and owner foreign operations in disjoint paths. All15source pending; wholeA2/A3–D4 unfinished.",
   "execution_mode": "architectural_checkpoint_and_cheaper_continuation",
-  "checkpoint": "execution/A2-foundation-checkpoint.md",
+  "checkpoint": "execution/A2-cheap-third-batch-checkpoint.md",
   "prompt_pack": "execution/cheap-models/README.md",
   "a2_first_batch": "execution/A2-cheap-first-batch-checkpoint.md",
   "first_batch_source_commit": "51a4b2def5853774bb248e66023be611435874c9",
   "a2_second_batch": "execution/A2-cheap-second-batch-checkpoint.md",
-  "second_batch_source_commit": "d76222e99ce5cd8c1e165b69b5acc72621acbb26"
+  "second_batch_source_commit": "d76222e99ce5cd8c1e165b69b5acc72621acbb26",
+  "a2_current_batch": "execution/A2-third-batch-map.md",
+  "a2_third_batch": "execution/A2-cheap-third-batch-checkpoint.md"
 }

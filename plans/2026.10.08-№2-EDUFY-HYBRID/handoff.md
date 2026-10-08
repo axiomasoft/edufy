@@ -16,18 +16,19 @@ implementation review и исправлений**: [completion](execution/A1-com
 [review](execution/A1-review.md). Текущий исполняемый срез — A2:
 [детализация/Freeze 1](execution/A2-batches-draft.md) и artifact design
 приняты после независимого [review R1–R4](execution/A2-detail-review.md).
-Последний проверенный срез: [cheap second batch checkpoint](execution/A2-cheap-second-batch-checkpoint.md).
-Identity/Files сохранены; function/constant/native resolver и ограниченные
-school providers/FSM прошли независимые implementation reviews. Kernel48;
-compiled draft478records/148A1attributed/1938pending. Реальный quarantined
-learning candidate при cb4b280:5466PHP/141767sites/8779null; полный gateRED.
-Исторический framework fixture5408/140646/8722 — отдельное измерение.
-Шесть school interface bindings имеют exact pending ledger и не входят в
-неполный compiled draft; defaultmake gap сохранён как failing evidence.
-Source pins проверены по1955Gitblobs commit `d76222e`; все15статусов pending.
-Точный следующий шаг — [копируемый промпт продолжения](execution/cheap-models/CONTINUE.md): cheap
-аудированный callback механизм параллельно school exact declarations/operations.
-Все15source statuses pending, real15finaltrees/112boots отсутствуют.
+Последний проверенный срез: [third cheaper-model checkpoint](execution/A2-cheap-third-batch-checkpoint.md).
+Identity/Files и прежняя основа сохранены; семь school-owned деклараций вынесены
+byte-for-byte/FQN в exact contract packages, шесть binding records восстановлены.
+Отдельно проверена Identity совместимость. Literal callbacks и exact UTF-8
+capture прошли independent review. Learning/Public/Admin seven-role срез
+проверен; два пропущенных FSM guards исправлены и перепроверены по63callbacks.
+Kernel48, contracts9 (wire_ready=false); draft495records/166A1mapped/1920pending.
+cf9f998 historical learning candidate5469PHP/141847sites/8791null остаётся RED,
+не является новой final artifact. All15source pending;15finaltrees/112boots нет.
+Точный следующий шаг: [копируемый промпт](execution/cheap-models/CONTINUE.md).
+Registry amended detail требует независимого re-review до реализации; schema
+не позволяет добавлятьclass/reader. Дальше remaining dynamic mechanisms,
+actual school foreign operations и непересекающиеся owner lanes дешёвыми моделями.
 
 [Карта исполнения](execution/A2-execution.md): сложное техническое ядро
 сохранено как **ограниченный checkpoint**, а не завершённый A2.

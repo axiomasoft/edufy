@@ -7,16 +7,20 @@ status, A2-source-symbol-resolver-detail/report and independent implementation
 review, source-gate detail/review, source symbol sidecar/candidate-counts and
 the fixed runner source. All owner source statuses and whole A2 stay pending.
 
-First author exact API/schema/cases detail and get independent review. Do not
-start a broad Container/FSM/job rewrite. The next small operation is a
-source-backed literal callback mechanism: exact native/function literal for
-`call_user_func`/`call_user_func_array`, with PHP callable semantics, original
-callsite/path/hash/span, target native inventory and conditional source
-availability. Explicitly leave variable callbacks, method callbacks, late
-binding, foreign callback admission and dispatch/lifecycle effects pending.
-No FQN/namespace allowlist, user proof-selected runner, guessed finite target
-set, package exclusion or fake accepted flag. A closure or imported name does
-not prove when its declaring file was loaded.
+The literal-function callback slice is DONE within its bounded scope. Read
+A2-literal-callback-{detail,report,implementation-review}.md and the third
+checkpoint; preserve its native/same-file authority and exact UTF-8 capture.
+Do not implement that slice again. Its fresh cf9f998 historical candidate has
+5469PHP/141847sites/8791null and stays RED; only two native array_merge callback
+sites were added, with original producer evidence preserved.
+
+Next detail one real missing invocation/load mechanism at a time: exact Composer
+autoload_files/include availability, then selected-provider container invocation
+or FSM/job callbacks as required by an actual owner operation. Pick from current
+source evidence, not old aggregate counts. Save concrete APIs/files/cases and get
+independent detail review before implementation. Variable/method callbacks,
+conditional availability and foreign effects remain pending. No broad Container/
+FSM rewrite, guessed target sets, untrusted runner or namespace-only authority.
 
 Own only common `scripts/hybrid/source-scan.php`, `source-symbols.php`,
 `source-coverage.py`, exact narrow helper/schema/test/fixtures for this mechanism,
@@ -26,7 +30,7 @@ Composer/Docker, status or root manifest edits. Existing core lookup rules and
 fresh native authority must remain enforced for classes/functions/constants and
 aliases; source inventory cannot become a caller-supplied acceptance input.
 
-Current measured inputs are separate projections: actual immutable learning
+Historical pre-callback inputs below are separate projections, not current measurements: actual immutable learning
 candidate at cb4b280 has 5466 PHP / 141767 sites / 8779 null-target sites;
 historical full framework fixture has 5408 / 140646 / 8722 after this resolver.
 Both remain RED. Real candidate remaining groups include function_call1047,

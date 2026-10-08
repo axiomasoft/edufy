@@ -1,0 +1,15 @@
+{
+  "cwd": "/home/vostrikov/projects/edufy",
+  "argv": [
+    "python3",
+    "scripts/hybrid/test-literal-callbacks.py",
+    "--php",
+    "target",
+    "--scratch-root",
+    "storage/hybrid/source-coverage/literal-callbacks/tests",
+    "-v"
+  ],
+  "exit": 0,
+  "log": "callback-target.log",
+  "log_sha256": "3f83be8afc8beed687ee064714d8f7cde2fd93093a3ab0c5bc64894fcc30bc22"
+}

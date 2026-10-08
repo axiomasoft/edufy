@@ -1,0 +1,25 @@
+{
+  "literal_php_argv": [
+    "/home/vostrikov/projects/edufy/scripts/hybrid/composer-projection.php",
+    "--mode",
+    "plan",
+    "--project",
+    "/home/vostrikov/projects/edufy",
+    "--input",
+    "/home/vostrikov/projects/edufy/storage/hybrid/identity-contract-compatibility/probe-tree/.build-inputs/verified-input.json",
+    "--output",
+    "/home/vostrikov/projects/edufy/storage/hybrid/identity-contract-compatibility/probe-tree/.build-inputs/verified-plan",
+    "--composer",
+    "/usr/bin/composer"
+  ],
+  "exit": 0,
+  "root_lock_sha256": "8e2ebb293e205c25b35e18534aff1db25a2dddde590b969a995baf2d0f658ce4",
+  "packages": 75,
+  "generated_metadata_subject_equal_to_run_fixture": true,
+  "composer": {
+    "version": "2.10.2",
+    "sha256": "5ee7125f8a30a34d246cefdc0bc85b8a783b28f2aec968994118512350d28027"
+  },
+  "php": "8.5.8",
+  "limitation": "First helper plan reused input/output Composer filenames so its root_lock field observed the derived file; verified repeat isolates original filenames and produces byte-identical fixture Composer subjects."
+}

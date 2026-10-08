@@ -1,0 +1,78 @@
+[
+  {
+    "php_argv": [
+      "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/literal-callbacks/school-review/probe.php",
+      "http"
+    ],
+    "compose_argv": [
+      "docker",
+      "compose",
+      "-p",
+      "edufy_hybrid_a2_invocation_69b4f75d96d0",
+      "-f",
+      "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+      "-f",
+      "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-69b4f75d96d0/compose.json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\":\"bounded_school_checkpoint_passed_full_source_pending\",\"process\":\"http\",\"checks\":593,\"cases\":146}\n",
+    "stderr": ""
+  },
+  {
+    "php_argv": [
+      "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/literal-callbacks/school-review/probe.php",
+      "worker"
+    ],
+    "compose_argv": [
+      "docker",
+      "compose",
+      "-p",
+      "edufy_hybrid_a2_invocation_245519c2af2d",
+      "-f",
+      "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+      "-f",
+      "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-245519c2af2d/compose.json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\":\"bounded_school_checkpoint_passed_full_source_pending\",\"process\":\"worker\",\"checks\":593,\"cases\":146}\n",
+    "stderr": ""
+  },
+  {
+    "php_argv": [
+      "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/literal-callbacks/school-review/probe.php",
+      "scheduler"
+    ],
+    "compose_argv": [
+      "docker",
+      "compose",
+      "-p",
+      "edufy_hybrid_a2_invocation_6b8cccd32b9f",
+      "-f",
+      "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+      "-f",
+      "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-6b8cccd32b9f/compose.json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\":\"bounded_school_checkpoint_passed_full_source_pending\",\"process\":\"scheduler\",\"checks\":593,\"cases\":146}\n",
+    "stderr": ""
+  },
+  {
+    "php_argv": [
+      "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/literal-callbacks/school-review/probe.php",
+      "console"
+    ],
+    "compose_argv": [
+      "docker",
+      "compose",
+      "-p",
+      "edufy_hybrid_a2_invocation_d38e453a324a",
+      "-f",
+      "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+      "-f",
+      "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-d38e453a324a/compose.json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\":\"bounded_school_checkpoint_passed_full_source_pending\",\"process\":\"console\",\"checks\":637,\"cases\":168}\n",
+    "stderr": ""
+  }
+]

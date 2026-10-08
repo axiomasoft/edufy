@@ -1,0 +1,96 @@
+{
+  "target_image": "sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad",
+  "roles": [
+    {
+      "runtime": "learning",
+      "process": "http",
+      "argv": [
+        "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/small-profiles-review/probe.php",
+        "learning",
+        "http"
+      ],
+      "exit": 0,
+      "log_sha256": "842dba0fffbcc8b2f9455c35bf679fb999f1b4fa701ba64ca3dcb338c20d9346",
+      "stdout": "{\"status\":\"small_profile_role_probe_passed_source_gate_pending\",\"runtime\":\"learning\",\"process\":\"http\",\"assertions\":10}\n",
+      "stderr": ""
+    },
+    {
+      "runtime": "learning",
+      "process": "console",
+      "argv": [
+        "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/small-profiles-review/probe.php",
+        "learning",
+        "console"
+      ],
+      "exit": 0,
+      "log_sha256": "84da0b2a6a167967427d6f2678da43dce7c9df7a7ca767113ec434453e2a036c",
+      "stdout": "{\"status\":\"small_profile_role_probe_passed_source_gate_pending\",\"runtime\":\"learning\",\"process\":\"console\",\"assertions\":10}\n",
+      "stderr": ""
+    },
+    {
+      "runtime": "public",
+      "process": "http",
+      "argv": [
+        "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/small-profiles-review/callbacks.php",
+        "public",
+        "http"
+      ],
+      "exit": 0,
+      "log_sha256": "17e0d3278b4536d6df39ec488ee79ebe8cf826b41ef413d6a09629160bf4d7b4",
+      "stdout": "{\"status\":\"small_profile_role_probe_passed_source_gate_pending\",\"runtime\":\"public\",\"process\":\"http\",\"assertions\":46}\n",
+      "stderr": ""
+    },
+    {
+      "runtime": "public",
+      "process": "worker",
+      "argv": [
+        "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/small-profiles-review/callbacks.php",
+        "public",
+        "worker"
+      ],
+      "exit": 0,
+      "log_sha256": "64876ff343537192a40070aa837ffd284d7c0d62ca4ff960c2563e8e04527467",
+      "stdout": "{\"status\":\"small_profile_role_probe_passed_source_gate_pending\",\"runtime\":\"public\",\"process\":\"worker\",\"assertions\":42}\n",
+      "stderr": ""
+    },
+    {
+      "runtime": "public",
+      "process": "console",
+      "argv": [
+        "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/small-profiles-review/callbacks.php",
+        "public",
+        "console"
+      ],
+      "exit": 0,
+      "log_sha256": "a709534c697680de64207c0bc0146863272bf86efef812f2b86c2fe4392eaca2",
+      "stdout": "{\"status\":\"small_profile_role_probe_passed_source_gate_pending\",\"runtime\":\"public\",\"process\":\"console\",\"assertions\":42}\n",
+      "stderr": ""
+    },
+    {
+      "runtime": "admin",
+      "process": "http",
+      "argv": [
+        "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/small-profiles-review/probe.php",
+        "admin",
+        "http"
+      ],
+      "exit": 0,
+      "log_sha256": "1352b911ae1de56dc7cd223ed60a009f0d8e98e3de14d106ceba2b981a01f02e",
+      "stdout": "{\"status\":\"small_profile_role_probe_passed_source_gate_pending\",\"runtime\":\"admin\",\"process\":\"http\",\"assertions\":10}\n",
+      "stderr": ""
+    },
+    {
+      "runtime": "admin",
+      "process": "console",
+      "argv": [
+        "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/small-profiles-review/probe.php",
+        "admin",
+        "console"
+      ],
+      "exit": 0,
+      "log_sha256": "ff68ae601eebf4d52db04e92b5228ba5bdec3c569b2ff8fd315f8d6e5da36d75",
+      "stdout": "{\"status\":\"small_profile_role_probe_passed_source_gate_pending\",\"runtime\":\"admin\",\"process\":\"console\",\"assertions\":10}\n",
+      "stderr": ""
+    }
+  ]
+}

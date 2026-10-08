@@ -1,0 +1,8 @@
+[08-Oct-2026 19:57:44 UTC] PHP Fatal error:  Uncaught LogicException: Школьный или платформенный контекст должен быть задан явно. in /app/storage/hybrid/school-contracts/probe-tree/packages/kernel/src/Platform/Infrastructure/Tenancy/TenantContextResolver.php:19
+Stack trace:
+#0 /app/storage/hybrid/school-contracts/probe-tree/Modules/Contingent/src/Infrastructure/CrisisStakeholderEloquentReader.php(33): Platform\Infrastructure\Tenancy\TenantContextResolver->schoolId()
+#1 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/school-contracts/probe.php(145): Contingent\Infrastructure\CrisisStakeholderEloquentReader->recipientUserIds()
+#2 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/school-contracts/probe.php(68): {closure:/app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/school-contracts/probe.php:145}()
+#3 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/school-contracts/probe.php(145): {closure:/app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/school-contracts/probe.php:66}()
+#4 {main}
+  thrown in /app/storage/hybrid/school-contracts/probe-tree/packages/kernel/src/Platform/Infrastructure/Tenancy/TenantContextResolver.php on line 19

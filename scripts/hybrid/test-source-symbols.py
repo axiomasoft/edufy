@@ -234,6 +234,10 @@ class SymbolTests(unittest.TestCase):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--php', default='php')
+    parser.add_argument('--scratch-root')
     args, rest = parser.parse_known_args()
     SymbolTests.php = args.php
+    if args.scratch_root:
+        SCRATCH = ROOT / args.scratch_root
+        c.SCRATCH_ROOT = SCRATCH
     unittest.main(argv=[__file__, *rest])

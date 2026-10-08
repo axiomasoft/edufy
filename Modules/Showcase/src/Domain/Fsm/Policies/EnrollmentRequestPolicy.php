@@ -4,16 +4,21 @@ declare(strict_types=1);
 
 namespace Showcase\Domain\Fsm\Policies;
 
-use Identity\Contracts\ParentRelationshipReader;
-use Identity\Contracts\SchoolMembershipReader;
+use App\Runtime\CompositionManifest;
+use Closure;
 use Showcase\Domain\Models\Site;
 
 final readonly class EnrollmentRequestPolicy
 {
-    public function __construct(
-        private SchoolMembershipReader $memberships,
-        private ParentRelationshipReader $parents,
-    ) {}
+    private Closure $membershipsResolver;
+
+    private Closure $parentsResolver;
+
+    public function __construct(?Closure $membershipsResolver = null, ?Closure $parentsResolver = null)
+    {
+        $this->membershipsResolver = $membershipsResolver ?? static fn () => app()->make(\Identity\Contracts\SchoolMembershipReader::class);
+        $this->parentsResolver = $parentsResolver ?? static fn () => app()->make(\Identity\Contracts\ParentRelationshipReader::class);
+    }
 
     /** @param array<string, mixed> $payload */
     public function submit(?string $actorId, array $payload): bool
@@ -27,19 +32,28 @@ final readonly class EnrollmentRequestPolicy
             return true;
         }
 
-        return $actorId === $studentUserId
-            || in_array($studentUserId, $this->parents->childrenAmong(parentId: $actorId, studentIds: [$studentUserId]), true);
+        if ($actorId === $studentUserId) {
+            return true;
+        }
+
+        $this->requirePrivateEnrollmentAuthorization();
+
+        return in_array($studentUserId, ($this->parentsResolver)()->childrenAmong(parentId: $actorId, studentIds: [$studentUserId]), true);
     }
 
     /** @param array<string, mixed> $payload */
     public function register(?string $actorId, array $payload): bool
     {
+        $this->requirePrivateEnrollmentAuthorization();
+
         return $this->isStaff(actorId: $actorId, schoolId: $this->schoolIdFromPayload($payload), positions: ['admin', 'secretary']);
     }
 
     /** @param array<string, mixed> $subject */
     public function staff(?string $actorId, array $subject): bool
     {
+        $this->requirePrivateEnrollmentAuthorization();
+
         $schoolId = $subject['school_id'] ?? null;
 
         return $this->isStaff(
@@ -66,7 +80,7 @@ final readonly class EnrollmentRequestPolicy
         }
 
         return $actorId === $studentUserId
-            || in_array($studentUserId, $this->parents->childrenAmong(parentId: $actorId, studentIds: [$studentUserId]), true);
+            || $this->isParentOf(actorId: $actorId, studentUserId: $studentUserId);
     }
 
     /** @param array<string, mixed> $payload */
@@ -89,6 +103,20 @@ final readonly class EnrollmentRequestPolicy
             return false;
         }
 
-        return array_intersect($this->memberships->inSchool(userId: $actorId, schoolId: $schoolId)->positions, $positions) !== [];
+        $this->requirePrivateEnrollmentAuthorization();
+
+        return array_intersect(($this->membershipsResolver)()->inSchool(userId: $actorId, schoolId: $schoolId)->positions, $positions) !== [];
+    }
+
+    private function isParentOf(string $actorId, string $studentUserId): bool
+    {
+        $this->requirePrivateEnrollmentAuthorization();
+
+        return in_array($studentUserId, ($this->parentsResolver)()->childrenAmong(parentId: $actorId, studentIds: [$studentUserId]), true);
+    }
+
+    private function requirePrivateEnrollmentAuthorization(): void
+    {
+        app(CompositionManifest::class)->requireCapability('public.showcase.enrollment_authorization');
     }
 }

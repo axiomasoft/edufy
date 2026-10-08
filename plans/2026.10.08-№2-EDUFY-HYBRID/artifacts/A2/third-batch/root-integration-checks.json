@@ -1,0 +1,93 @@
+{
+  "status": "PASS_bounded_root_integration",
+  "no_db_tests": true,
+  "host_php_scope": "syntax/scanner/composition only; independent target PHP roles evidenced separately",
+  "commands": [
+    {
+      "argv": [
+        "python3",
+        "scripts/hybrid/catalog.py",
+        "check"
+      ],
+      "exit": 0,
+      "expected_exit": 0,
+      "stdout": "{\n  \"absent_ecosystem_packages\": 7,\n  \"blocked_behavior_slices\": [\n    \"C5\"\n  ],\n  \"bootstrap_or_behavior_readiness_proven\": false,\n  \"exact_owned_tables\": 168,\n  \"locked_packages\": 137,\n  \"modules\": 21,\n  \"profiles\": 15,\n  \"result\": \"PASS\",\n  \"runtime_process_pairs\": 56,\n  \"schema_version\": 1,\n  \"scope\": \"A1_catalog_consistency_only\",\n  \"skeleton_modules\": [\n    \"Library\",\n    \"Tutoring\"\n  ]\n}\n",
+      "stderr": "",
+      "log": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/third-batch/root-check-0.log",
+      "log_sha256": "0e26eff989495fea748866d540b2a96331ba4e8186c720fd0d992de842f181e2"
+    },
+    {
+      "argv": [
+        "python3",
+        "scripts/hybrid/test-composition.py"
+      ],
+      "exit": 0,
+      "expected_exit": 0,
+      "stdout": "",
+      "stderr": "....................................\n----------------------------------------------------------------------\nRan 36 tests in 6.885s\n\nOK\n",
+      "log": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/third-batch/root-check-1.log",
+      "log_sha256": "508b226616029d2705ebfb3c49ae15f3e1be401362701a0bc8bb36defda967ee"
+    },
+    {
+      "argv": [
+        "python3",
+        "scripts/hybrid/test-literal-callbacks.py"
+      ],
+      "exit": 0,
+      "expected_exit": 0,
+      "stdout": "",
+      "stderr": ".........ss..\n----------------------------------------------------------------------\nRan 13 tests in 5.044s\n\nOK (skipped=2)\n",
+      "log": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/third-batch/root-check-2.log",
+      "log_sha256": "00dbba697bfcc5bf8081b8b9f734ccc204bafaa2dd9c78aa832eff33d90e4a42"
+    },
+    {
+      "argv": [
+        "python3",
+        "scripts/hybrid/test-source-symbols.py"
+      ],
+      "exit": 0,
+      "expected_exit": 0,
+      "stdout": "",
+      "stderr": "............\n----------------------------------------------------------------------\nRan 12 tests in 1.892s\n\nOK\n",
+      "log": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/third-batch/root-check-3.log",
+      "log_sha256": "9dc3a26a4d509239259f73c0e491a7177aecd72bca38fe14a33512d71e57b2a5"
+    },
+    {
+      "argv": [
+        "python3",
+        "scripts/hybrid/test-source-coverage.py"
+      ],
+      "exit": 0,
+      "expected_exit": 0,
+      "stdout": "",
+      "stderr": ".............\n----------------------------------------------------------------------\nRan 13 tests in 1.177s\n\nOK\n",
+      "log": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/third-batch/root-check-4.log",
+      "log_sha256": "b6f3e7a5d1d22bf980067d2a70d2f2bb06c5020ee4dec41b1e293e35fa8bfa50"
+    },
+    {
+      "argv": [
+        "python3",
+        "scripts/hybrid/composition.py",
+        "--allow-pending"
+      ],
+      "exit": 0,
+      "expected_exit": 0,
+      "stdout": "{\"a1_attributed\": 166, \"a1_pending\": 1920, \"a1_total\": 2086, \"modules\": 21, \"process_pairs\": 56, \"profiles\": 15, \"records\": 495, \"runtime_trace\": \"not_run\", \"source_closure\": \"pending\"}\n",
+      "stderr": "",
+      "log": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/third-batch/root-check-5.log",
+      "log_sha256": "1c6d4dc74f42a31095fb273863cc21590dd4160364e01e516395dbd292a046ec"
+    },
+    {
+      "argv": [
+        "python3",
+        "scripts/hybrid/composition.py"
+      ],
+      "exit": 1,
+      "expected_exit": 1,
+      "stdout": "",
+      "stderr": "A1 registration coverage incomplete: 1920/2086\n",
+      "log": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/third-batch/root-check-6.log",
+      "log_sha256": "8829596857b79dc4c3c80276f3874ae974afcafa5a8906d7141153db7f9c735c"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "original_probe": "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/identity/probe.php",
+  "original_sha256": "348bcc3d077f8eda983a79059b61f000bde8bce8748cafd0f0397748d56ae2fa",
+  "adapted_sha256": "fae532bc918a8fb4a0d89cf5b897a477900e0c48cea30164ad05818440b233ed",
+  "changes": [
+    "fresh authoritative stage vendor/autoload.php replaces manual root metadata loader",
+    "stage path relocates to ignored bounded output",
+    "four exports must be cold-unloaded initially; mapped source paths normalized without autoload",
+    "Reflection confirms four export sources only after actual existing probe body finishes; body unchanged"
+  ]
+}

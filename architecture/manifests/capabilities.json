@@ -356,6 +356,11 @@
       "owner": "school",
       "reason": "B_C_owner_protocol_pending"
     },
+    "school.identity.parent_relationships": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_parent_relationship_protocol_pending"
+    },
     "government.business": {
       "available": false,
       "owner": "government",
@@ -605,6 +610,31 @@
       "available": false,
       "owner": "public",
       "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "public.showcase.private_site_lookup": {
+      "available": false,
+      "owner": "public",
+      "reason": "Private platform site-owner lookup contract and admission are pending."
+    },
+    "public.showcase.enrollment_authorization": {
+      "available": false,
+      "owner": "public",
+      "reason": "SchoolOrg membership and Identity parent relationship contracts are pending."
+    },
+    "public.showcase.state_machine_execution": {
+      "available": false,
+      "owner": "public",
+      "reason": "State-machine execution protocol is pending."
+    },
+    "public.showcase.retention_execution": {
+      "available": false,
+      "owner": "public",
+      "reason": "Retention execution port and protocol are pending."
+    },
+    "public.showcase.erasure_execution": {
+      "available": false,
+      "owner": "public",
+      "reason": "Lifecycle erasure execution port and protocol are pending."
     },
     "platform.package.statecraft": {
       "available": false,

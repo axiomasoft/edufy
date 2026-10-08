@@ -1,0 +1,15 @@
+{
+  "cwd": "/home/vostrikov/projects/edufy",
+  "argv": [
+    "python3",
+    "scripts/hybrid/test-source-symbols.py",
+    "--php",
+    "target",
+    "--scratch-root",
+    "storage/hybrid/source-coverage/literal-callbacks/symbols",
+    "-v"
+  ],
+  "exit": 0,
+  "log": "symbols-target-final.log",
+  "log_sha256": "6d228102b23cc3f0ec7698d1c8aa1f980ae0fd6405999f480822c6e3ffb225da"
+}
