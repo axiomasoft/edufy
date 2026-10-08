@@ -1,414 +1,318 @@
-# A2 — exact common registry provenance detail
+# A2 — final bounded registry provenance detail
 
-Date: 2026-10-08. Author: cheap_registry_provenance; corrected detail by
-cheap_registry_detail_fix. **Detail only; implementation not started. Prior
-independent review found two MAJORs. This revision requires independent detail
-re-review and root exact shared-path grant before implementation. Witness/parser
-and controlled-loading proposals below are dependencies, not existing APIs.**
+2026-10-09. Author: cheap_registry_final_detail. **Detail and nonproduction
+parser proof only. Independent final detail review is the next gate; production
+implementation has not started.** This revision settles the two MAJORs in
+[A2-registry-provenance-detail-re-review.md](A2-registry-provenance-detail-re-review.md).
+Both independent reviews remain historical evidence, unchanged.
 
-## Observed checkpoint and scope
+Edufy cwd/Git root verified; entry HEAD `38fc28204f35deb57f3149916111edb298e954f3`.
+ACTIVE/status/handoff/contracts/current fourth-batch map and actual source APIs
+read. Root-owned/Government worktree changes preserved. A1 accepted, A2 in
+progress; all15 source statuses remain pending. No other project, Swiss/Insiders,
+DB, .env, global Docker inventory, source gate, compiler, schema or pin changes.
 
-Working root and Git root both /home/vostrikov/projects/edufy; HEAD at inspection
-cf9f99867c2b81fe2bac60c9e0cea69dffff14b0. ACTIVE/status/handoff/latest second
-checkpoint and third-batch map read. A1 accepted, A2 in progress, all15 source
-statuses pending. School declaration/source-callback/SmallProfiles worktree edits
-belong to other authors and remain untouched. No Swiss Knife Man instructions,
-Insiders, other projects, global Docker inventory, database or network used.
+## Exact implementation scope after accepted independent review
 
-LocalRetentionReaderRegistry currently validates reader class/subtype, stores a
-Closure unchecked, invokes it in resolve(), and snapshots only factory path/line.
-The actual common trace class is App\Runtime\CompositionTrace in
-app/Runtime/CompositionTrace.php; no RuntimeCompositionTrace.php exists.
-TenantSqlOwnerExemptionRegistry already has a sorted class-list snapshot() that
-does not invoke any exemption method. CompositionTrace omits this registry.
+1. `packages/kernel/src/Lifecycle/LocalRetentionReaderRegistry.php` — retention
+   admission/cache/revalidation and source metadata.
+2. `packages/kernel/src/KernelServiceProvider.php` — retention-specific closure
+   and wiring, plus SQL-specific admission/publication closure and binding only.
+   Shared `$allowsClass` and all other registrar wiring stay unchanged.
+3. `app/Runtime/CompositionTrace.php` — specialized SQL committed-descriptor store,
+   publication and snapshot join; narrow private witness/source helpers can live
+   here and serve the two Kernel closures. No new production class/file.
+4. `packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlOwnerExemptionRegistry.php`
+   — optional trusted constructor callbacks and private registration flow only.
+   Root explicitly allowed this extension for final detail, conditional on review.
 
-## Exact production ownership requested
+Public `RetentionReaderRegistrar::register(id, readerClass, Closure factory)` and
+`TenantSqlOwnerExemptions::register(exemption)`/sorted `snapshot()` stay unchanged.
+No provider/module/manifest/receipt field, bootstrap or Composer change. Later
+implementation verification may own `scripts/hybrid/test-registry-provenance.php`,
+its task fixtures, and only retention constructor calls in existing `test-kernel.php`.
+This detail task owns only this document, final report, `artifacts/A2/registry-final-detail/`
+and `storage/hybrid/registry-final-detail/`. Root refreshes pins after acceptance.
 
-1. packages/kernel/src/Lifecycle/LocalRetentionReaderRegistry.php
-2. packages/kernel/src/KernelServiceProvider.php — only retention admission
-   closure and its constructor wiring; existing shared allowsClass and other
-   registrars stay unchanged.
-3. app/Runtime/CompositionTrace.php — specialized exemption snapshot and its
-   narrowly scoped nonexecuting evidence only.
+## R1 — actual committed SQL provider, never inferred from class snapshot
 
-No TenantSqlOwnerExemptionRegistry API change. No module/provider source,
-bootstrap, Composer, composition/compiler/schema/root manifest change in this
-lane. This document grants no production paths; the next handoff finishes the
-checkpoint and submits the revised detail to independent review. Kernel source pins necessarily become stale after accepted implementation:
-root owns their later immutable refresh. No new Kernel class/file requiring an
-unreviewed manifest entry.
+The class-only snapshot loses provider identity. Finding a source call cannot
+prove it ran. SQL evidence therefore comes only from the trusted registration
+lifecycle below; a static witness validates its descriptor but cannot create one.
 
-Narrow verification ownership: scripts/hybrid/test-registry-provenance.php
-(new), its fixtures in storage/hybrid/registry-provenance/ only, and the existing
-retention-reader constructor calls in scripts/hybrid/test-kernel.php.
-Execution/report/review receipts belong under execution/A2-registry-provenance-*
-and artifacts/A2/registry-provenance/. Other test sections remain untouched.
+Concrete constructor becomes `( ?Closure $allowsClass = null,
+?Closure $admitRegistration = null, ?Closure $onRegistered = null )`. Require both
+new callbacks or neither; a half-configured instance throws before registration.
+Both null retain direct legacy operation, but populated legacy instances have no
+committed evidence and specialized trace fails closed. Kernel always supplies both.
+Admission signature is `(string $class): array`; publication signature is
+`(TenantSqlOwnerExemptionRegistry $registry, array $descriptor): void`.
+Only trusted Kernel closures create/receive descriptors; callers supply only the
+existing exemption object. Descriptor values contain scalars/arrays, no callbacks,
+application/selection/provider/exemption objects or by-reference mutable state.
 
-## Existing registration and source authority
+Registration order is exact:
 
-The exact actual owner registration is FilesServiceProvider::boot():
-id files.retention.attachment-holds; readerClass
-Files\Infrastructure\Lifecycle\AttachmentRetentionHoldReader; factory is the
-provider-bound fn () => $this->app->make(AttachmentRetentionHoldReader::class).
+1. Obtain `$exemption::class`; reject an existing class **before any callback**.
+   Reject private registration reentry before callbacks (including guard/admission).
+2. Set the private in-progress flag under `try/finally`. Run existing `$allowsClass`
+   policy. Null/false/throw stops with unchanged registry and trace.
+3. Admission reads current trusted `RegistrationScope`, which must be non-null,
+   and selection/manifest from the exact Kernel application. Verify selected
+   process/provider/owner, canonical provider/classmap/exemption declaration paths
+   and full hashes, and exactly one SQL source statement for this class in that
+   provider's directly declared boot method. A descriptor does not come from a
+   manifest provider guess. Admission itself publishes nothing.
+4. Check matching class-target lifecycle records: absent gives `record=null`;
+   an existing unrelated-provider/inactive/wrong-source/ambiguous matching record
+   throws. A valid record must match provider/owner/process/source/full hash.
+5. Store the exemption at its class key. Invoke trusted `$onRegistered` synchronously
+   with the registry identity and validated immutable descriptor. On throw, unset
+   the just-added exemption and rethrow. Reset in-progress in `finally`.
+   After successful publication, only nonthrowing flag reset/return remain.
 
-Its fragment record is files.retention.reader.attachment-holds, kind lifecycle,
-target files.retention.attachment-holds, provider Files\FilesServiceProvider,
-source Modules/Files/src/FilesServiceProvider.php, processes
-http/worker/scheduler/console (architecture/composition/files.json:533–556).
-It has neither reader nor class nor callbacks. **It cannot authenticate the
-readerClass by itself.** CompositionManifest::recordFor() matches only
-kind/target/provider (:26–34); enabled() adds membership/process/disposition
-(:37–41), never reader identity.
+CompositionTrace maintains a private `WeakMap` keyed by the concrete registry
+object; each value pins the exact application and RuntimeSelection object identities
+and a class-keyed descriptor map. Kernel's publisher pins those identities when
+wired, and never accepts app/selection identities from register callers. The
+narrow publication method verifies descriptor shape/class, pinned identities,
+trusted current provider and authority, and absence of an existing class entry
+before mutation. It builds the entire new value locally; **one WeakMap assignment
+is the commit write, with no throwable work afterward**. Invalid publication
+throws before that assignment, so registry rollback cannot leave orphan evidence.
+Nested registry registration is rejected; publication cannot run owner callbacks,
+exemption methods, constructors, container resolution of owner readers, or DB.
+A duplicate from the same/other/null scope cannot replace the first descriptor.
+Process failure/OOM is outside recoverable exception atomicity; no durable trace
+claim is made. In a successful synchronous registration the evidence is visible
+only after all checks and object storage; no user code observes an intermediate state.
 
-Actual schema prohibits a narrow class addition: lifecycle has
-additionalProperties=false and only model/callbacks beyond common fields
-(scripts/hybrid/composition.schema.json:1594–1742;
-scripts/hybrid/composition.py:16–24). Do not add reader/class, reinterpret model,
-or fabricate fixture-only fields. No schema or Files fragment edit is proposed.
+Specialized snapshot accesses only an already-resolved concrete SQL registry.
+Call its sorted class `snapshot()` exactly once. Join each class to the committed
+entry for that exact registry/app/selection; missing descriptor or class-set
+mismatch throws. Revalidate cached provider/process/record/map/source/witness/full
+hashes; scope may now be null. Do not refresh a descriptor from changed source.
+A static source call must never fill missing evidence. Separate applications and
+separate registry instances cannot borrow entries from each other.
 
-Proposed equivalent authority, pending independent re-review: exact source-backed
-registration witness extracted nonexecutingly from the already authenticated
-provider file. Its complete call must be the actual
-$this->app->make(RetentionReaderRegistrar::class)->register(
-    id: 'files.retention.attachment-holds',
-    readerClass: AttachmentRetentionHoldReader::class,
-    factory: fn () => $this->app->make(AttachmentRetentionHoldReader::class),
-);
-in FilesServiceProvider::boot() (Modules/Files/src/FilesServiceProvider.php:69–75).
-Namespace and ordinary class-use declarations resolve both class names to exact
-FQNs; imported aliases cannot be treated as plain strings or inferred from id.
-The witness's literal id must equal record.target and registration id; its exact
-resolved readerClass must equal registration readerClass; receiver registrar must
-be Edufy\Kernel\Lifecycle\RetentionReaderRegistrar; enclosing provider class
-must equal record.provider and trusted registration scope. Require precisely one
-matching call, three unique named arguments, no unpacking/dynamic id/class,
-and a complete supported factory expression. A different selected valid subtype
-under this id, or a different enabled lifecycle target, is rejected.
+Emit `registries.tenant_sql_owner_exemptions`: unresolved `null`, resolved exact
+sorted class list (including `[]`). Emit `registry_evidence.tenant_sql_owner_exemptions`
+with `resolved` and `entries`: unresolved `false/[]`, resolved `true/entries`.
+Each committed entry contains `class`, actual module `owner`, actual `provider`,
+current `process`, declaration `path/sha256`, `source_scope`, provider
+`registration_source {path,sha256}`, `record`, `disposition`, `capability`.
+Missing record retains null for the latter three. Files has
+`files.tenant.sql-exemption`; actual Contingent has null. Neither is promoted to
+complete runtime/fragment equality. Trace does not construct exemptions or call
+SQL/bypass methods. Caller-side `new` already happened before register; the
+admission/trace promises concern its own effects.
 
-The witness must also bind the supplied factory to this same call: canonical
-ReflectionFunction filename equals verified provider source; getStartLine() and
-getEndLine() equal the factory expression's token/AST span, which lies inside
-that exact register call. Line identity alone cannot disambiguate two expressions
-on one line: reject any competing factory span sharing the reflection line range.
-Persist call/factory byte spans and start/end lines internally with provider full
-hash and exact id/class. Do not match via regex, nearby class-name text, a comment,
-string, another method/call or arbitrary enabled lifecycle record. A foreign
-factory substituted under a genuine id/class must fail before any loading.
-Reflection cannot distinguish a deliberately identical closure rebound at the
-same span; source/binding/capture checks below remain required and immutable
-loaded-opcode limits remain explicit.
+## R2 — complete bounded inline witness grammar
 
-Concrete candidate mechanism inside the retention-only Kernel closure:
-token_get_all(verifiedProviderBytes, TOKEN_PARSE), a nonexecuting PHP builtin;
-retain token byte offsets and line ranges; resolve namespace plus ordinary class
-imports; parse balanced full receiver/call/argument/factory expression nodes
-against the exact supported grammar above, enclosed in the selected provider
-class/method. Fully consume the candidate call's tokens. Unsupported imports,
-dynamic syntax, duplicate arguments, malformed expressions, ambiguous spans or
-unsupported factory provenance fail closed. **No such runtime witness API exists
-now.** Existing scripts/hybrid/source-scan.php:5–16,321,345–347 uses offline
-nikic/php-parser and NameResolver; it is neither a production API nor a generated
-runtime witness. Do not import its dev parser/autoloader into production or invent
-a new artifact field. Independent re-review must settle and test the complete
-bounded token grammar/source authority before granting implementation. If that
-cannot be proven inside the three owned production files, record the dependency
-and return a revised detail; do not broaden scope or claim implementation-ready.
+The standalone reference algorithm is
+[artifacts/A2/registry-final-detail/witness-parser.php](../artifacts/A2/registry-final-detail/witness-parser.php).
+It is a proof artifact, not an application runtime API or a parser dependency.
+After acceptance, copy/adapt only its private mechanism into the owned existing
+production paths. The supported language and failure behavior are settled here.
 
-Technical Kernel factory sources remain eligible only with equally exact
-source-backed linkage from the registering call to that factory expression.
-The observed Files witness is inline owner source. A variable/technical helper
-factory needs a separately accepted complete witness grammar, never a generic
-Kernel-prefix exemption. Until that dependency is reviewed, such unsupported
-forms fail closed and technical positive acceptance remains pending.
+Lex with `token_get_all($verifiedBytes, TOKEN_PARSE)`; syntax errors reject.
+Every token retains original byte start/end and line start/end. Byte intervals
+are half-open `[from,to)`, including expression/statement tokens but excluding
+surrounding trivia. Discard whitespace/comments/doc comments for parsing. Constant
+strings are opaque; collapse an entire interpolated quoted/backtick/heredoc region,
+including interpolation braces, into one opaque token. Never inspect string text
+for registrations or anonymous functions. Pair only structural code `()[]{}`;
+unmatched/unsupported tokens reject rather than infer a span. Before collecting any
+provider, class, or registration witness, reject the presence of any code token with
+ID `T_ENDIF`, `T_ENDFOR`, `T_ENDFOREACH`, `T_ENDWHILE`, `T_ENDSWITCH`, or
+`T_ENDDECLARE`, using the exact failure reason `unsupported-alternative-syntax`.
+This conservative whole-file gate keeps alternative-syntax control bodies outside
+the bounded grammar. It checks token IDs only; strings and comments remain opaque.
 
-The actual Files SQL exemption record is files.tenant.sql-exemption, existing
-kind lifecycle, target Files\Infrastructure\Tenancy\FilesTenantSqlExemption,
-same provider/source/processes (files.json:559–581). ContingentServiceProvider
-registers Contingent\Infrastructure\Tenancy\ContingentTenantSqlExemption
-(:104); current school fragment has no exact class-target lifecycle record.
-Its actual class and source-backed registration remain visible with record=null;
-trace does not certify complete fragment equality.
+The file has exactly one nonempty ordinary semicolon namespace. Support namespace
+ordinary class imports **before class declarations**:
+`use Name [as Alias] [, Name [as Alias] ...] ;`. Name tokens are `T_STRING`,
+`T_NAME_QUALIFIED`, `T_NAME_FULLY_QUALIFIED`, `T_NAME_RELATIVE`; import targets are
+ordinary non-relative class names. Alias is one `T_STRING`; aliases must be unique
+case-insensitively. Reject group/function/const/late imports and braced/multiple
+namespaces. Resolve leading `\\` directly; `namespace\\X` relative to the namespace;
+otherwise replace an imported first name segment, or prefix the current namespace.
+Preserve canonical FQN spelling and require exact equality to classmap and supplied
+class. Trait-use inside a class and closure-use inside a function are not imports.
+No runtime class_alias, inheritance lookup or namespace-only identity inference.
 
-## Factory admission API and ordering
+Select exactly one top-level named class with exact provider FQN, then exactly
+one **directly declared** named `boot` method. Other class/method/nested function/
+closure/anonymous-class/control-block bodies are skipped by paired delimiters.
+A candidate is a complete statement beginning at the direct boot statement depth;
+conditions, assignments/expressions, strings and comments are not witnesses.
+The receiver consumes exactly `$this -> app -> make ( ClassRef :: class ) -> register (`;
+resolved registrar must be `Edufy\\Kernel\\Lifecycle\\RetentionReaderRegistrar`
+or `Platform\\Contracts\\TenantSqlOwnerExemptions`. Unsupported receivers never
+supply authority. Matching candidate bodies must fully consume `) ;` and reject
+suffix calls/operators. Unsupported registrar calls can be skipped, but cannot
+satisfy the requested witness.
 
-Keep public RetentionReaderRegistrar::register(id, readerClass, Closure factory)
-unchanged. Extend LocalRetentionReaderRegistry constructor to
-(Closure allowsClass, ?Closure admitFactory = null). Null admission fails closed
-on registration; retaining a default makes the failure an explicit LogicException
-instead of an accidental constructor ArgumentCountError for old direct callers.
+Retention has exactly three unique named arguments, in any order, optional final
+comma: `id`, `readerClass`, `factory`. Reject positional/unknown/duplicate/unpacked
+arguments. Id is exactly one single/double quoted `T_CONSTANT_ENCAPSED_STRING`
+whose nonempty interior comprises ASCII `A-Z a-z 0-9 . _ -`; escapes/interpolation
+are rejected. `readerClass` is exactly `ClassRef :: class`. Literal id equals both
+existing record target and supplied id; exact resolved reader equals supplied
+reader; precisely one matching id call is required. A different enabled target
+or valid selected subtype cannot supply this relation.
 
-Injected admission signature:
-(string id, string readerClass, Closure factory, ?array admitted = null): array.
-The trusted Kernel closure derives RuntimeSelection, CompositionManifest and
-RegistrationScope from the existing application; callers cannot supply receipt,
-root, provider or hash. register() passes null; resolve() passes the cached
-descriptor. This second mode never requires a boot scope still to be active:
-it revalidates the cached registration provider/record and the immutable source
-authority instead. Requiring current scope at resolution would break the actual
-Files factory after boot.
+Factory is exactly one of these two productions, fully consumed up to its
+argument comma or closing `)`:
 
-Order in register(): reject blank/duplicate id; require admission; verify exact
-record/provider/process, provider source/classmap authority, exact source witness
-id/class/factory span and closure source/binding/captures **without autoload**;
-then load the authenticated reader only through the controlled route below;
-then perform the existing allowsClass and subtype policy while that route remains
-exclusive. Store declaration/metadata atomically only after all checks succeed.
-Do not call allowsClass, is_subclass_of, class_exists with autoload=true,
-ReflectionClass(string), container make(readerClass) or any executable class lookup
-before provenance admission. A selected namespace is not loading authority.
+- `fn () => $this -> app -> make ( ClassRef :: class )`, with the same reader FQN.
+  No static arrow, params, return annotation, extra make argument, nested producer,
+  variable/helper, wrapping expression, suffix operator or ternary is supported.
+- `[static] function () [use ([&] $variable [, [&] $variable ...] [,])] [: Name] { Body }`.
+  Use-list is nonempty when present, variables unique, return type one simple name
+  token, no nullable/union/intersection/parenthesized type. Body is one fully
+  balanced PHP block; TOKEN_PARSE validates its syntax. Hashed owner body is
+  trusted source, not evaluated/interpreted by admission. No outer suffix tokens.
 
-resolve(): reject unknown id; revalidate cached registration/provider/process,
-provider/witness/classmap/reader/factory/binding/capture sources and full hashes
-before any executable lookup; compare immutable admitted metadata; perform the
-existing class/subtype guard under the same proven route; then invoke factory
-once and retain returned-reader identity check. Current boot scope may be null;
-cached provider evidence replaces current scope only for revalidation.
-RegistrationScope::run():18–19 unwinds in finally, and RuntimeApplication:67–72
-wraps actual boot. Never require a live scope after boot. Rejection leaves
-factory/constructor/container-resolution/foreign-autoload counters zero.
-snapshot() reads retained metadata; it never recomputes changed bytes into a new
-descriptor, invokes admission or runs a factory.
+SQL has exactly `register(exemption: new ClassRef [()] [,]) ;`. No constructor
+arguments, anonymous/dynamic class, variable exemption/receiver, duplicate/unpacked
+arguments or expression suffix. This matches actual Files and Contingent statements.
+Require exactly one matching class statement for the current trusted provider;
+a witness in a different provider never substitutes for the actual scope.
 
-## SourceRoot, full hash and nonautoload class authority
+Enumerate **every** anonymous function/arrow token in code throughout the verified
+file, including nested expressions/bodies. Closure header grammar for enumeration
+is `[static] function [&] (balanced parameters) [use (balanced captures)]
+[: [?] Name] { balanced body }`; arrow enumeration is `[static] fn [&]
+(balanced parameters) [: [?] Name] => Expression`. Expression ends at first
+structural outer comma, semicolon or unmatched closing `) ] }`, skipping complete
+paired delimiters; nested arrow tokens are still enumerated separately. Unsupported
+anonymous headers/types or unprovable endpoint reject the file conservatively.
+This enumeration can accept surrounding general expression bodies without accepting
+them as the retention factory production. It does not become a general expression
+parser. If any other anonymous expression shares the candidate factory's exact
+start/end line pair, reject `factory-line-ambiguity`, including nested/same-line
+expressions. Anonymous text in strings/comments never competes.
 
-Existing APIs, not assumptions: RuntimeSelection has public receipt and
-ownsModule/composition/process (:9–28), no class lookup/map/loader accessor.
-fromReceipt() reruns preflight (:11–20). bootstrap/runtime.php:139–144 verifies
-full hashes for artifact.files before providers and :55–69 rejects path aliases
-and symlink components. No global Composer loader object is a trusted receipt.
+Bind supplied Closure's canonical ReflectionFunction filename and start/end line
+pair to **this call's** factory byte span under the verified provider full hash.
+Retain exact call/factory spans, resolved id/reader/provider and full source hash
+in private immutable admission cache. Foreign/eval/internal/nonfile factory fails.
+Line equality alone is insufficient; competing span rejection is mandatory.
+Reflection cannot distinguish deliberately identical closures recreated/rebound at
+one source span; source/binding/capture checks below and immutable artifact premise
+still apply. Technical variable/helper factories remain unsupported and fail closed;
+there is no pending implementation choice or Kernel-directory fallback in this slice.
 
-SourceRoot is the canonical real selection receipt base_path, with exact path
-containment and no symlink/parent aliases. Every admitted source must be an exact
-artifact.files key whose lowercase 64-character SHA-256 equals current hash_file.
-Record source.sha256 must equal both artifact.files[source.path] and fresh bytes.
-Provider and reader class declaration paths come from the verified classmap below;
-record source.path must equal the selected provider's actual declaration path,
-not merely any Files file. Require selected process provider and owning module,
-current enabled lifecycle record, exact source witness linkage and provider scope
-on registration. Keep existing Chatom/community policy only when the exact
-source-owned authority supports it; a namespace exception alone is insufficient.
+Real proof extraction: Files call `[3882,4154)`, factory `[4079,4142)`, line74;
+Files SQL `[4282,4382)`, line77; Contingent SQL `[6030,6135)`, line104. Actual Files
+provider hash `23d1819cbb60f9a5d9d26704116a1ba750e1aa5d13770c1c169347278d843f1b`.
+The source record lacks reader/class, and lifecycle schema disallows them. Exact
+source-call linkage supplies reader authority without changing schema or fragment.
 
-Concrete authority protocol (proposed within existing paths, no receipt API):
-1. Verify artifact.files['vendor/composer/autoload_classmap.php'] and its canonical
-   on-disk full hash before requiring that exact generated metadata file in a
-   static unbound closure. It returns Composer's map, not user objects; validate
-   array<string,string>, canonical every path beneath SourceRoot, require every
-   target to have exact inventory/full current hash. Do not require vendor/autoload.php,
-   call findFile(), inspect spl callback objects or consult a foreign loader.
-   artifacts.py:429–433 builds exact owner/technical/contract classmap;
-   :529–550 verifies generated metadata and every target against inventory.
-   composer-projection.php:156–175 reads/maps it; :211–215 creates authoritative
-   unambiguous classmap. getClassMap() exists in Composer ClassLoader.php:151–154,
-   but a mutable caller loader map is not authoritative; findFile():442–458 may
-   fallback. Require verified metadata bytes, not either mutable API.
-2. Exact map[providerClass] and map[readerClass] must exist. Provider path must
-   equal record.source.path under Modules/<selected owner>/; reader must be in
-   the same selected owner module, have a full pinned hash, and match witness FQN.
-   Reject forged selected-namespace foreign mappings, absent/stale entries and
-   class aliases. If already loaded, class_exists(class,false) followed by
-   ReflectionClass is permitted only after map/source authority; declaration file
-   and getName() must exactly match the canonical map path and class name.
-3. For an initially unloaded reader, use a bounded exclusive loader window:
-   save ordered spl_autoload_functions(), unregister without invoking them,
-   install a task closure whose only source is the immutable verified classmap,
-   and require_once the authenticated reader file directly in an unbound static
-   include closure. Transitive interfaces/parents/traits use that loader: exact
-   map target and full hash first, approved selected owner or selected contract/
-   Kernel/AppRuntime/locked vendor source only; no PSR/include_path fallback.
-   Throw on any unknown/foreign request rather than falling through. Already-loaded
-   transitive declarations must also pass map/declaration/hash checks; internal
-   classes are allowed without a file. New loads never instantiate classes.
-4. Keep this exclusive route through allowsClass/subtype checks; first demand
-   exact class_exists(readerClass,false) and verified reflection after inclusion.
-   Preserve shared allowsClass behavior for all unrelated registrars. Restore
-   exact original autoload callback identities/order in finally, on success and
-   every exception; remove the task loader and reject unexpected window loader
-   additions. No executable source may run until all factory/source witness
-   checks pass. Prove restoration in isolated subprocess tests; this is a local
-   synchronous declaration-loading window, not a bootstrap redesign or general
-   runtime sandbox. Implementation needs independent review of recursive loaded
-   dependency checks and reentrancy/restoration before this protocol is accepted.
+## Retention admission, authority and loading
 
-ReflectionFunction factory filename must be canonical and pinned. Allowed source
-is selected registering owner or exact listed Kernel source, with exact witness
-linkage above, never directory prefix alone. Internal/eval/missing-file fail closed.
-Do not use metadata execution as a shortcut past id/class/witness rejection:
-classmap PHP is trusted generated metadata, authenticated before require and
-executed only after nonautoload record/factory preliminary checks. Immutable
-source premises limit historical loaded-opcode claims as stated below.
+Concrete registry constructor becomes `(Closure $allowsClass, ?Closure $admitFactory=null)`.
+Null admission rejects registration explicitly. Trusted admission signature is
+`(string $id, string $readerClass, Closure $factory, ?array $admitted=null): array`;
+register supplies null, resolve supplies its private cache. Inputs cannot supply
+root/receipt/provider/hash. Unknown/blank/duplicate id checks precede admission.
+Registration requires actual non-null provider scope; resolution revalidates cached
+provider/record/process/source after boot scope unwind and never requires live scope.
 
-Binding checks run BEFORE invocation: getClosureScopeClass() and
-getClosureThis(). A scope class or bound object class must be selected owner
-source or exact listed technical Kernel source and have matching artifact hash.
-No namespace-only allowance; reject foreign rebinding even if closure filename
-is an owner file. A null scope/binding is valid for static owner/technical closures.
-The real FilesServiceProvider-bound closure is valid. A bound framework container
-is valid only when object identity is exactly the application supplied by Kernel,
-never for arbitrary foreign/container objects. This identity exception also covers
-scope only when the scope is the actual application's already-loaded class or a
-verified already-loaded ancestor; require exact classmap/source/full hash for
-AppRuntime or locked vendor ancestry. A scope rebound to an unrelated foreign
-class remains invalid even with the exact application as this. The actual Files
-provider is an admitted owner object and scope, not this identity exception.
+Before executable lookup: authenticate selection/process/provider/current lifecycle
+record/source full hash, exact call id/reader/factory span and reflection source;
+then authenticated generated classmap and binding/capture sources. Do not call
+shared guard, autoloading class_exists/is_subclass_of, ReflectionClass(string),
+container make(reader), findFile or a foreign loader before this provenance boundary.
 
-Inspect getStaticVariables() without invoking values: scalar/null captures are
-permitted; arrays are recursively checked; captured objects must satisfy the
-same owner/technical declaration policy (exact application identity exception).
-Captured Closures recursively receive the source/binding checks. Reject resources
-and cyclic/depth-exceeded capture structures conservatively. Do not traverse
-object properties, serialize, call methods, invoke __debugInfo or query owner data.
-A mutable by-reference capture is rechecked at resolve, so replacing it with a
-foreign object after registration fails before the factory body. This is a
-source/binding boundary, not an arbitrary object-graph sandbox.
+SourceRoot is canonical receipt base_path; reject aliases/parent traversal/symlink
+components and escapes. Every source is an exact artifact.files key with lowercase
+64-character SHA-256 equaling fresh full bytes. Record source hash also equals that
+inventory entry; provider path is its actual declaration, not any selected owner file.
+Authenticate `vendor/composer/autoload_classmap.php` canonical path and full hash
+**before** its sole metadata require in a static unbound include closure. This PHP
+metadata remains executable trusted generated bytes; never require it to shortcut
+nonexecuting preliminary record/factory/witness rejection. Validate returned
+array<string,string>, canonical inventoried target paths and full current hashes.
+No vendor/autoload.php, mutable Composer getClassMap/findFile or PSR/include_path
+fallback. Existing artifact generation/classmap verification is the authority.
 
-Cached factory descriptor has exact fields:
-path (relative to SourceRoot), line (positive reflection start line), sha256
-(full admitted hash), source_scope (owner or kernel), scope_class (string/null),
-bound_class (string/null), provider, record (existing record id).
-Internal cached authority also retains exact reader path/hash, provider source
-path/hash, classmap metadata hash, process, record id and complete witness
-call/factory spans; caller input cannot replace it. These are runtime cache data,
-not new composition/receipt schema fields. Revalidation compares this authority
-and factory descriptor; by-reference capture contents are rechecked separately.
-Snapshot retains current top-level class and execution_resolved=false, with
-factory equal to this cached descriptor. Scope/capture contents and application
-objects are never exposed. Cached descriptor remains stable after file mutation;
-resolve rejects stale source instead of refreshing accepted metadata.
+Require exact map entries for provider/reader; provider map path equals record
+source, reader source belongs to selected owning module and exact witnessed FQN.
+Already-loaded classes are reflected only after map/source authority, with exact
+ReflectionClass getName and declaration file; aliases/foreign files fail. Validate
+loaded parent/interface/trait graph recursively with visited set; internal classes
+need no file. Same graph authority applies to binding/capture object declarations.
 
-Hash checks prove admitted/current bytes in the immutable artifact, not recovery
-of PHP opcodes from a historical overwritten-and-restored file. RuntimeSelection
-preflight already hashes all artifact files before providers; readonly target
-execution preserves that premise. PHP reflection cannot reconstruct loaded
-opcodes. This lane must neither claim that stronger loaded-file proof nor redesign
-bootstrap. An independent reviewer should flag any requirement for a stronger
-loading protocol as a separate root decision.
+For initially unloaded reader, save ordered SPL callback values, check every
+unregister result, install exactly one verified-map loader, direct require_once
+reader via static unbound include. Each transitive request first authenticates
+map/path/hash and approved selected owner/contract/Kernel/AppRuntime/locked vendor
+source, then includes; unknown/foreign requests throw without fallback. Keep this
+exclusive route through loaded dependency graph and unchanged guard/subtype checks.
+No object construction during declaration loading. Check the window stack is
+exactly the controlled callback after its body; unexpected additions are an error.
+In finally unregister **all** current callbacks, restore saved callbacks in exact
+identity/order, check every result and strict stack equality. Nested windows restore
+the enclosing controlled callback, then outer restores the original stack. Store/
+return metadata only after successful restoration. A restoration error rejects,
+including during a body exception; retain both error causes for diagnostics.
+This synchronous loader window is not a general runtime sandbox/bootstrap redesign.
 
-## Actual specialized SQL trace contract
+Factory binding/scope must be exact hashed selected owner or listed Kernel class.
+Null static binding/scope is valid. Real FilesServiceProvider binding is valid.
+Exact application object identity is the sole container exception; its scope must
+be its actual already-loaded class/verified ancestor, with exact inventoried
+AppRuntime/locked vendor map/path/full hash. Foreign scope with application this
+still rejects. Inspect getStaticVariables nonexecutingly: scalar/null, recursively
+checked arrays, source-admitted objects, recursively checked Closures. Reject
+resource/cycle or depth over32. Do not traverse object properties, serialize,
+invoke methods/__debugInfo or query owner data. Recheck by-reference captures before
+resolve so replacement with foreign object fails before body.
 
-Use existing TenantSqlOwnerExemptionRegistry::snapshot() exactly once if already
-resolved. Add registries.tenant_sql_owner_exemptions = that exact sorted class
-list. If unresolved, add the same key with null; never omit it or silently treat
-absence as an empty successfully traced registry. No resolving an uninstantiated
-registry, constructing exemptions, executing SQL/exemption methods or PDO.
+Cache factory descriptor fields `path,line,sha256,source_scope,scope_class,bound_class,
+provider,record`; internal authority additionally pins reader/provider/map full
+hashes/process and witness spans. snapshot returns cached descriptor unchanged,
+`class` and `execution_resolved=false`, without admission or invocation. Resolve
+revalidates immutable authority before any executable lookup, guards within proven
+route, invokes factory once, checks actual returned reader identity. Byte/receipt
+mutation never refreshes admitted metadata. Hashes establish current immutable
+bytes, not historical overwritten/restored opcodes; readonly target preserves that
+premise. No stronger opcode reconstruction claim.
 
-Add narrow trace evidence registry_evidence.tenant_sql_owner_exemptions:
-resolved boolean, entries list. Each resolved entry has class, owner (actual
-module name), provider (actual registering FQN), process (selection.process()),
-path/sha256 (exact declaration source/full verified hash), source_scope
-(owner/kernel), registration_source {path,sha256} (actual verified provider
-source), record (exact existing matching lifecycle id or null), and
-disposition/capability from that valid record (null when record absent).
-These are trace evidence keys only, never new composition/schema fields.
+## Evidence and implementation verification
 
-Class names come only from actual sorted snapshot, called exactly once.
-Use verified classmap/source authority before class_exists(class,false) and
-reflection; require already loaded exact declaration, never autoload. Establish
-actual owner from canonical selected Modules/<module>/ declaration, not namespace
-alone. Establish actual provider/source by a unique nonexecuting source witness
-in selected providers: complete
-$this->app->make(TenantSqlOwnerExemptions::class)->register(exemption: new ExactClass)
-call, resolved import/FQN, enclosing exact provider class and full source hash.
-Snapshot does not store providers; do not label an arbitrary manifest provider as
-observed. This exact-witness extension uses the same pending bounded token-parser
-review dependency; if missing/ambiguous, fail closed instead of inventing evidence.
-Files source witness is FilesServiceProvider:77; Contingent source witness is
-ContingentServiceProvider:104. Neither constructs exemptions during trace.
+[Final report](A2-registry-final-detail-report.md) links host8.4.1 and digest-pinned
+readonly/network-none PHP8.5.8 receipts: **77/77 checks each, exit0, stderr empty,
+zero product-autoload/owner-boot/owner-method/DB effects**, owned Compose cleanup
+passed. Tests verify real statements/FQNs/spans, aliases/FQNs/relative names/import
+shadows/trivia/strings/interpolation, full expression consumption, duplicate/unpack/
+dynamic/wrong reader/factory/context, nested/same-line anonymous ambiguity and
+reflection exact/foreign/eval/internal/wrong-span/stale-fullhash. Each negative has
+an explicit retained expected rejection reason. Only an inert generated provider/
+registrar fixture is executed to prove PHP reflection linkage; actual providers
+are tokenized, never booted. No parser package or DB is used.
 
-For non-null record require unique lifecycle class-target match, same observed
-selected provider/module, enabled current process, provider source equality and
-full hash match. Absent matching record yields null with all actual entry fields
-preserved. Existing matching but inactive/foreign-provider/wrong-source/ambiguous
-record is a fail-closed error, never valid provenance or quietly null/omitted.
-Files entry therefore names owner Files/provider Files\FilesServiceProvider /
-process actual role / Files provider source / record files.tenant.sql-exemption.
-Actual school entry names owner Contingent/provider Contingent\ContingentServiceProvider /
-process actual role / Contingent provider source / record=null. Keep this gap and
-all15 source statuses pending; no complete runtime/fragment equality claim.
-Reject foreign/stale forged entries without foreign autoload/reflection. Never
-call exemption bypass methods, constructors, owner readers, container resolution
-of an unresolved registry or PDO.
+After independent detail acceptance and root exact path grant, implementation
+must verify both registry and trace state for SQL duplicate same/other/null scope,
+false/throw guard, throw admission, rejected publication/rollback, successful unwind,
+reentry, distinct applications/registries, descriptor mutation, missing committed
+evidence and Files-valid/Contingent-null/invalid-record cases. Snapshot exactly once;
+throwing exemption methods stay uncalled. These are runtime checks, not claimed
+by the parser proof.
 
-This is an explicit bounded extension to the current untyped runtime trace object,
-not a new composition kind/schema or source-gate proof. Review must approve these
-exact keys. Existing SQL snapshot API and return type stay unchanged. Unresolved
-evidence has resolved=false, entries=[] and registry value null; these differ
-from resolved=true with a genuinely empty snapshot.
+Retention implementation checks must include initially unloaded real Files reader
+under all four roles, exact real fragment (no invented class field), boot scope null
+then resolve, source/binding/nested capture/by-reference mutation, foreign source/
+eval/internal/same-line substitution, valid different subtype/id, wrong/inactive/
+missing/wrong-source record, map alias/stale/missing hash and foreign/nested loader
+sentinels. Assert expected early reason, zero constructors/factory/container/foreign
+loader effects on admission rejection, immutable snapshots and exact loader stack
+restoration on success/failure/nesting. Keep actual owner capability failure explicit;
+never call skipReason to hide it. Run scoped legacy/kernel/Files regressions on target.
 
-## Meaningful verification and artifacts
-
-Use host PHP for fast narrow checks, then scripts/hybrid/artifacts.py::target_php
-with a task-owned storage/hybrid/registry-provenance/ output directory. Existing
-helper pins image sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad
-(PHP8.5.8), validates read-only source/root, network none, no ports and bounded
-writable output, and runs task-specific compose down. No global Docker inventory.
-No database, PDO, .env, development Compose, network or composer mutation.
-
-Fixtures build a limited selected-file map and actual record evidence; forged
-selection cases deliberately bypass preflight only to challenge this boundary.
-Negative tests must assert the expected rejection reason, unchanged snapshot and
-zero factory/reader-constructor/dependency-resolution/foreign-autoload effects.
-They cannot pass merely because a later missing class or return-type error occurs.
-
-Required challenges:
-1. Legitimate selected owner static factory registers lazily, metadata hash equals
-   artifact.files[path], snapshot causes zero effects, explicit resolution invokes
-   exactly once and returns the expected reader.
-2. Legitimate owner static/null-binding and Files owner-bound factory retain
-   exact source/hash. Technical positive remains pending until exact complete
-   helper witness grammar is accepted; unsupported helpers fail closed.
-3. Foreign source closure with selected reader; owner-path prefix sibling; missing
-   artifact source key; full stale hash; eval/internal source; missing/wrong/inactive
-   record or provider; wrong provider scope; foreign bound/scope class.
-4. Captured foreign object/Closure (including nested array), and initially scalar
-   by-reference capture changed to foreign object before resolve.
-5. After registration, mutate a copied task-owned factory source or replace its
-   receipt hash: stable cached snapshot; resolve refuses before body. No mutation
-   of real source or broad runtime receipt.
-6. Another valid selected retention subtype under genuine Files id; genuine
-   reader under a different enabled lifecycle target; forged same-line factory;
-   comments/string lookalikes; missing/inactive/wrong-provider/wrong-source record;
-   all reject at provenance admission before executable lookup. Add unloaded
-   selected-namespace foreign autoloader sentinel and nested dependency sentinel;
-   assert zero calls and exact autoload stack restoration on success and failure.
-   Alias/stale map/missing reader inventory fail before loading. Duplicate/wrong
-   reader subtype/wrong factory result existing behavior remains after admission.
-7. Actual FilesServiceProvider registration/boot in isolated fixture using real
-   LocalRetentionReaderRegistry and actual Files factory, exact existing fragment,
-   verified Files + Kernel + Contracts + AppRuntime/projected vendor classmap only,
-   exact real record without fixture class/reader fields and exact real source
-   witness. Prove initially unloaded reader is loaded by verified route, no reader
-   constructor on register/snapshot, current scope null after boot and later
-   factory resolve succeeds (or records the real explicit capability failure). Test all four real process
-   roles with no foreign source autoload. Keep pending owner-capability failure
-   explicit when factory resolution encounters it; never call skipReason().
-8. Actual FilesTenantSqlExemption and ContingentTenantSqlExemption snapshots are
-   traced with exact owner/provider/registration_source/process/class/path/full
-   hash, Files exact valid record and actual Contingent null record, without bypass method
-   call. Also test a sentinel exemption whose every method throws, plus stale and
-   forged foreign entries with zero foreign autoload/reflection.
-9. Trace unresolved SQL registry yields explicit null/false; resolved empty yields
-   []/true; missing lifecycle record is null record evidence, not hidden GREEN.
-10. Scoped legacy test-kernel and real Files probe regression on target. This lane
-    can invoke existing probes but does not own their module files.
-
-Retain exact commands/argv, exits, stdout/stderr, PHP version/image digest,
-fixture/source/tool hashes, effect counters and compose cleanup receipts in
-artifacts/A2/registry-provenance/. Save separate implementation report after review.
-This bounded common fix does not close whole-source status, 15 final artifacts,
-112 real boots, complete runtime/fragment equality or A2/program acceptance.
-
-
-## Revised-detail dependencies and handoff
-
-Independent re-review must accept the complete token witness grammar, exact
-factory span linkage, verified metadata protocol, transitive class authority and
-exclusive loader restoration before implementation. Current files expose none
-of the proposed witness/controlled-loading APIs. If either mechanism needs a new
-parser package, new manifest/receipt field, compiler/schema change or extra
-production path, stop that dependency and return detail only to root. No generic
-record or namespace fallback is allowed. The old detail-review remains MAJOR
-historical evidence; do not overwrite or claim its corrections accepted.
-
-Copyable next task: execution/cheap-models/00c-registry-provenance.md. This task
-ends at revised checkpoint/handoff, without production edits, tests, pin refresh,
-commit, whole-A2 acceptance or another implementation batch.
+The next action is **separate independent final detail review of this document and
+its parser proof**, then concrete implementation within these four existing paths.
+Do not repeat a broad architecture audit. Neither parser proof nor review closes
+all15 source statuses,15 final trees,56 compositions/112 actual boots, A2 or program.

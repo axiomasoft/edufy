@@ -6,6 +6,7 @@ namespace Government\Domain\Ministry\Jobs;
 
 use Government\Contracts\MinistryVettingProcess;
 use Government\Domain\Models\MinistryStaff;
+use Government\Infrastructure\Composition\GovernmentAdmission;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -15,10 +16,32 @@ use Platform\Contracts\TenantContext;
 
 final class ExpireMinistryMembershipsJob implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable, InteractsWithQueue, Queueable;
+    use SerializesModels {
+        __serialize as private serializeModels;
+        __unserialize as private unserializeModels;
+    }
+
+    public function __construct()
+    {
+        GovernmentAdmission::require('government.membership.expire');
+    }
+
+    public function __serialize(): array
+    {
+        GovernmentAdmission::require('government.membership.expire');
+        return $this->serializeModels();
+    }
+
+    public function __unserialize(array $values): void
+    {
+        GovernmentAdmission::require('government.membership.expire');
+        $this->unserializeModels($values);
+    }
 
     public function handle(): void
     {
+        GovernmentAdmission::require('government.membership.expire');
         app(TenantContext::class)->runPlatform(function (): void {
             MinistryStaff::query()->where('is_active', true)->where('expires_at', '<', today()->toDateString())
                 ->orderBy('id')->chunkById(100, function ($memberships): void {

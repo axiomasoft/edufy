@@ -1,0 +1,272 @@
+{
+  "status": "exact_proposals_require_independent_recheck_and_root_grant",
+  "contract_entries": [
+    {
+      "class": "SchoolOrg\\Contracts\\TerritoryReader",
+      "source": {
+        "path": "packages/contracts/government/src/TerritoryReader.php",
+        "sha256": "e3de89f85ec2fca5e503bb3dc7fe5af8e3c66a18e39da58864a5079611f6387a"
+      },
+      "original_source": {
+        "path": "Modules/SchoolOrg/src/Contracts/TerritoryReader.php",
+        "sha256": "e3de89f85ec2fca5e503bb3dc7fe5af8e3c66a18e39da58864a5079611f6387a"
+      },
+      "owner": "government",
+      "version": 1,
+      "consumers": [
+        "government",
+        "school"
+      ],
+      "dependencies": [
+        "SchoolOrg\\Contracts\\TerritorySelection"
+      ],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "C2_geography_reference_protocol_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-government-detail-review.md",
+      "proposed_only": true
+    },
+    {
+      "class": "SchoolOrg\\Contracts\\TerritorySelection",
+      "source": {
+        "path": "packages/contracts/government/src/TerritorySelection.php",
+        "sha256": "da6ed12f3a6ea157bcb0340f9b05826d9b1a4d261d52bb001d801a648321fe8c"
+      },
+      "original_source": {
+        "path": "Modules/SchoolOrg/src/Contracts/TerritorySelection.php",
+        "sha256": "da6ed12f3a6ea157bcb0340f9b05826d9b1a4d261d52bb001d801a648321fe8c"
+      },
+      "owner": "government",
+      "version": 1,
+      "consumers": [
+        "government",
+        "school"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_dto",
+      "wire_ready": false,
+      "execution_state": "C2_geography_reference_protocol_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-government-detail-review.md",
+      "proposed_only": true
+    },
+    {
+      "class": "Files\\Contracts\\AttachableVisibility",
+      "source": {
+        "path": "packages/contracts/files/src/AttachableVisibility.php",
+        "sha256": "b4c2e5bd000caacb2843579d228d33f1b6094b18bc80b05879cb58397a381c70"
+      },
+      "original_source": {
+        "path": "Modules/Files/src/Contracts/AttachableVisibility.php",
+        "sha256": "b4c2e5bd000caacb2843579d228d33f1b6094b18bc80b05879cb58397a381c70"
+      },
+      "owner": "files",
+      "version": 1,
+      "consumers": [
+        "academy",
+        "commerce",
+        "files",
+        "government",
+        "moderation",
+        "school"
+      ],
+      "dependencies": [
+        "Files\\Contracts\\FileData"
+      ],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B3_files_capability_protocol_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-government-detail-review.md",
+      "proposed_only": true
+    },
+    {
+      "class": "Files\\Contracts\\FileData",
+      "source": {
+        "path": "packages/contracts/files/src/FileData.php",
+        "sha256": "8d2d11a4893fe2946ae5d12021a75e885e5e9f1a462d436107e144350261acec"
+      },
+      "original_source": {
+        "path": "Modules/Files/src/Contracts/FileData.php",
+        "sha256": "8d2d11a4893fe2946ae5d12021a75e885e5e9f1a462d436107e144350261acec"
+      },
+      "owner": "files",
+      "version": 1,
+      "consumers": [
+        "academy",
+        "commerce",
+        "files",
+        "government",
+        "moderation",
+        "school"
+      ],
+      "dependencies": [
+        "Files\\Contracts\\AttachmentKind",
+        "Files\\Contracts\\ScanStatus",
+        "Files\\Contracts\\FileVisibility"
+      ],
+      "kind": "owner_local_compatibility_dto",
+      "wire_ready": false,
+      "execution_state": "B3_files_capability_protocol_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-government-detail-review.md",
+      "proposed_only": true
+    },
+    {
+      "class": "Files\\Contracts\\AttachmentKind",
+      "source": {
+        "path": "packages/contracts/files/src/AttachmentKind.php",
+        "sha256": "9491bf9d40fbf235982a339a0f0baa62948548f42f89e4b3db5b8ce2391df5e9"
+      },
+      "original_source": {
+        "path": "Modules/Files/src/Contracts/AttachmentKind.php",
+        "sha256": "9491bf9d40fbf235982a339a0f0baa62948548f42f89e4b3db5b8ce2391df5e9"
+      },
+      "owner": "files",
+      "version": 1,
+      "consumers": [
+        "academy",
+        "commerce",
+        "files",
+        "government",
+        "moderation",
+        "school"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_enum",
+      "wire_ready": false,
+      "execution_state": "B3_files_capability_protocol_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-government-detail-review.md",
+      "proposed_only": true
+    },
+    {
+      "class": "Files\\Contracts\\ScanStatus",
+      "source": {
+        "path": "packages/contracts/files/src/ScanStatus.php",
+        "sha256": "3c89e63261588c5d7f471c5747a1042ab7d7b1e51f2e17e1c3279eb5211f1582"
+      },
+      "original_source": {
+        "path": "Modules/Files/src/Contracts/ScanStatus.php",
+        "sha256": "3c89e63261588c5d7f471c5747a1042ab7d7b1e51f2e17e1c3279eb5211f1582"
+      },
+      "owner": "files",
+      "version": 1,
+      "consumers": [
+        "academy",
+        "commerce",
+        "files",
+        "government",
+        "moderation",
+        "school"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_enum",
+      "wire_ready": false,
+      "execution_state": "B3_files_capability_protocol_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-government-detail-review.md",
+      "proposed_only": true
+    },
+    {
+      "class": "Files\\Contracts\\FileVisibility",
+      "source": {
+        "path": "packages/contracts/files/src/FileVisibility.php",
+        "sha256": "b843f8470dbd7590935abafa8d11d33efe8e417c488caa0b19ab37a03f534b90"
+      },
+      "original_source": {
+        "path": "Modules/Files/src/Contracts/FileVisibility.php",
+        "sha256": "b843f8470dbd7590935abafa8d11d33efe8e417c488caa0b19ab37a03f534b90"
+      },
+      "owner": "files",
+      "version": 1,
+      "consumers": [
+        "academy",
+        "commerce",
+        "files",
+        "government",
+        "moderation",
+        "school"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_enum",
+      "wire_ready": false,
+      "execution_state": "B3_files_capability_protocol_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-government-detail-review.md",
+      "proposed_only": true
+    }
+  ],
+  "kernel_entry": {
+    "class": "Platform\\Infrastructure\\Lifecycle\\Concerns\\PurgesRowsByRetentionDays",
+    "source": {
+      "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+      "line": 1,
+      "sha256": "eebcd5867a8fb36d8731256eb2b7f9c8da3be69ae7b0e03b6adeea5ca12da021"
+    },
+    "original_source": {
+      "path": "Modules/Platform/src/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+      "line": 1,
+      "sha256": "eebcd5867a8fb36d8731256eb2b7f9c8da3be69ae7b0e03b6adeea5ca12da021"
+    },
+    "destination": "packages/kernel/src/Platform/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+    "owner": "kernel",
+    "business_logic_owner": null,
+    "wire_export": false,
+    "reason": "Generic model/time cutoff/count/delete helper; owner supplies setting/filter.",
+    "proposed_entry": 49,
+    "actual_consumers": [
+      "ai",
+      "commerce",
+      "content",
+      "government"
+    ],
+    "preserve_original_platform_availability": true,
+    "dependencies": [
+      "Carbon\\CarbonImmutable",
+      "Illuminate\\Database\\Eloquent\\Builder",
+      "Illuminate\\Database\\Eloquent\\Model",
+      "Platform\\Contracts\\RetentionResult"
+    ],
+    "proposed_only": true
+  },
+  "composer_classmap_additions": [
+    "packages/contracts/government/src/TerritoryReader.php",
+    "packages/contracts/government/src/TerritorySelection.php",
+    "packages/contracts/files/src/AttachableVisibility.php",
+    "packages/contracts/files/src/FileData.php",
+    "packages/contracts/files/src/AttachmentKind.php",
+    "packages/contracts/files/src/ScanStatus.php",
+    "packages/contracts/files/src/FileVisibility.php",
+    "packages/kernel/src/Platform/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php"
+  ],
+  "single_physical_source_rule": "Move bytes unchanged; delete original tracked source; retain FQN and normal-root compatibility via exact classmap; no broad namespace exports.",
+  "root_bootstrap_compatibility": "Existing App\\Console\\Commands\\BootstrapCommand consumes TerritoryReader; no new runtime profile/command record.",
+  "government_package_record": {
+    "id": "government.package.opis.json-schema",
+    "a1_ids": [],
+    "kind": "package",
+    "processes": [
+      "http",
+      "worker",
+      "scheduler",
+      "console"
+    ],
+    "target": "opis/json-schema",
+    "source": {
+      "path": "vendor/opis/json-schema/composer.json",
+      "sha256": "c0c77dac2c0645ed842e998cc47bf00944623bfd140665a8b2cd562d3a191ce4"
+    },
+    "disposition": "active",
+    "capability": null,
+    "depends_on": [],
+    "name": "opis/json-schema"
+  },
+  "exact_shared_helper_request": {
+    "path": "scripts/hybrid/artifacts.py",
+    "function": "refresh",
+    "before": "runtime == 'platform'",
+    "after": "runtime in {'platform', 'government'}",
+    "only_effect": "append opis/json-schema root for government as well"
+  },
+  "schema_source": {
+    "path": "Modules/Government/src/Domain/Reporting/Schema/contingent_payload.schema.json",
+    "sha256": "0aff38fd6ae31997ec042ddd679568665ce76149188e15b6349904fcfb749184"
+  },
+  "lock_sha256": "8e2ebb293e205c25b35e18534aff1db25a2dddde590b969a995baf2d0f658ce4",
+  "ran_projection": false
+}

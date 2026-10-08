@@ -1,63 +1,52 @@
-# Продолжение на дешёвых моделях
+# Продолжение дешёвыми моделями
 
-Рабочий проект: `/home/vostrikov/projects/edufy`; ветка
-`feat/edufy-hybrid-2026-10-08`. Начинай с `plans/ACTIVE.md`, актуальных
-`status.json` и `handoff.md`. Последний checkpoint определяет фактическое
-состояние; старые отчёты и счётчики не заменяют свежую проверку.
-
-Скопируй в новую сессию этот промпт:
+Скопируй этот промпт в новую сессию. Истина о приёмке и коммитах находится в
+`status.json` и указанном там checkpoint; завершение пакета не завершает A2.
 
 ```text
-Работай только /home/vostrikov/projects/edufy. Проверь pwd, Git root, status
-и diff; сохрани несвязанные изменения. Insiders и Swiss Knife Man не читать
-и не использовать. Продолжай активный гибридный план из plans/ACTIVE.md.
+Работай только /home/vostrikov/projects/edufy. Проверь pwd/Git root/status/diff.
+Insiders, любые Swiss Knife Man skills/workflows/commands не читать/использовать.
+Сохраняй существующие изменения. Начни с AGENTS.md, plans/ACTIVE.md, активного
+status.json, handoff.md, последнего checkpoint и execution/cheap-models/README.md.
 
-Сначала прочитай status.json, handoff.md и последний checkpoint, затем
-execution/cheap-models/README.md и только промпты текущего batch. A1 уже
-принят. Сохрани реализованную архитектурную основу и не переписывай её.
-Identity/Files, школьные declarations/providers и literal callbacks проверены;
-   точные bytes/FQN и Kernel48 сохраняй. Learning/Public/Admin имеют bounded
-   seven-role проверки. Всё это не завершённый A2.
+Владелец поручил дорогой модели сложную основу, оставшееся — дешёвым моделям.
+Используй отдельные свежие короткие задания: gpt-6.1-sol high для кода и границ,
+gpt-6-luna high для механики после фиксации API. Common runtime/manifests/Composer
+меняет один integrator; owner lanes имеют непересекающиеся пути. Автор не может
+быть единственным финальным reviewer. Каждый batch: detail → независимый review
+→ implementation → независимый review → fixes → integration → commit/push.
 
-Используй дешёвых исполнителей с коротким свежим контекстом. Для сложного
-кода допустим gpt-6.1-sol high; для механических задач после фиксации API —
-gpt-6-luna high. Каждый author получает точные принадлежащие ему пути.
-Общие bootstrap/runtime/kernel/manifests/Composer меняет один integrator.
-Автор не является единственным итоговым reviewer своей реализации.
+A1 принят. A2 остаётся in_progress, A3–D4 planned, V1–V7 open. Сохрани уже
+реализованные Identity/Files, школьные bindings/декларации, literal callbacks,
+UTF-8 capture и bounded Learning/Public/Admin. Четвёртый пакет Government и
+registry provenance смотри по его фактическим review/checkpoint; не повторяй
+принятую реализацию. Kernel49, contracts16, исходные bytes/FQN сохранены,
+wire_ready=false. Draft572records/197A1mapped/1889pending, all15sourcepending.
 
 Ближайшая очередь:
-1. Проверь результаты function/constant/literal-callback resolver и school checkpoint по
-   текущему статусу; не запускай выполненные задачи повторно. Оставшиеся
-   динамические container/callback/FSM/job операции требуют настоящих
-   invocation mechanisms и независимого review. Не меняй pending на
-   accepted по одному флагу, статической ссылке или fixture.
-2. School: используй актуальный continuation prompt и operation ledger.
-   Семь exact declaration exports и шесть restored bindings уже выполнены;
-   продолжай небольшими группами фактических foreign operations и оставшейся
-   source closure. Никаких копий
-   бизнес-логики, blanket contract exports или отключения локальных правил.
-3. Параллельно запускай непересекающиеся оставшиеся owner lanes из README.
-   Library/Tutoring сохраняют skeleton. Production SocKit остаётся явным
-   blocker; FakeSocialDriver не закрывает production критерий.
-4. Проверь общий retention-reader factory provenance и включение
-   specialized tenant SQL exemptions в composition trace. Это отдельные
-   узкие common задачи с negative tests, не повод переписывать Kernel.
-   Используй 00c-registry-provenance.md: amended detail требует отдельного
-   review; lifecycle schema НЕ разрешает добавлять class/reader.
-5. После полного source gate и всех owner fragments собери 15 физических
-   деревьев. Проверь 56 compositions и 112 настоящих cold/cached boots.
-   Materialization matrix сама по себе не является boot matrix.
-6. После принятого A2 следуй зависимостям A3/A4/A5, B/C/D из README/плана.
-   Перед меняющими данные тестами докажи изоляцию ресурсов. Проверяй реальные
-   PostgreSQL роли/права, контракты, отказы и восстановление по риску фазы.
+1. Если checkpoint ещё показывает review/fix pending, сначала закончи именно
+   текущую приёмку и immutable source pins, без нового широкого batch.
+2. Далее 00b-audited-dynamic-mechanisms: source load SL-D1 revised detail требует
+   независимого review. Никакой production grant по старому anchored-require
+   предположению. Возможный новый collector — только доказанный fresh CLI
+   startup/private public/index first prefix, без artisan/FPM/fullSource claim.
+3. Параллельно непересекающиеся remaining owner lanes и небольшие реальные
+   School/Government operations. Существующие probes и raw AST не являются
+   полной source closure. Не превращай pending вaccepted по флагу/fixture.
+4. После полного source gate и всех owner fragments —15 физических деревьев,
+   56 compositions и112 настоящих cold/cached boots. Matrix materialization
+   не является boot evidence. Затем A3/A4/A5→B→C→D по зависимостям README/плана.
 
-Каждый batch проходит detail → отдельный review → implementation →
-независимый review → fixes → integration. Сохраняй точные команды, exit codes,
-evidence hashes, ограничения и следующий шаг в папке плана. Проверенные
-этапы коммить в рабочую ветку, push без force и проверяй remote hash.
-Продолжай автоматически до критериев плана. Checkpoint не означает complete.
+Не копируй бизнес-правила, не подключай чужие ORM/providers, не используй
+production fake или общий all-provider fallback. Government history — authority,
+School projection — неauth. Соблюдай K1/K2/E1 и V1–V7. Library/Tutoring skeleton;
+production SocKit остаётся blocker, FakeSocialDriver его не закрывает.
+Перед DB/data-changing тестами докажи изоляцию. Scoped проверки прежде broader.
+Сохраняй literal commands/exits/hash evidence, решения, ограничения и точный
+next step в папке плана. Проверенные этапы коммить в текущую ветку и push без
+force с remotehash check. Продолжай автоматически до критериев всего плана;
+не объявляй checkpoint полной реализацией. Не повторяй старую исходную snapshot
+процедуру: baseline уже сохранён и опубликован, проверяй текущий Git.
 ```
 
-Полный набор отдельных заданий и зависимости: [README](README.md).
-Промпт оркестратора всей оставшейся программы:
-[coordinator-whole-program](prompts/coordinator-whole-program.md).
+Отдельные задания и зависимости: [README](README.md).

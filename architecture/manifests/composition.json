@@ -1717,14 +1717,16 @@
             "Edufy\\Kernel\\KernelServiceProvider",
             "Government\\GovernmentServiceProvider",
             "AzGuard\\AzGuardServiceProvider",
-            "AzGuard\\Context\\AzGuardContextServiceProvider"
+            "AzGuard\\Context\\AzGuardContextServiceProvider",
+            "Government\\Authorization\\GovPanelProvider"
           ],
           "packages": [
             "laravel/framework",
             "nesbot/carbon",
             "nunomaduro/termwind",
             "axioma-studio/azguard-core",
-            "axioma-studio/azguard-context"
+            "axioma-studio/azguard-context",
+            "opis/json-schema"
           ],
           "aliases": {},
           "config": [
@@ -1737,7 +1739,8 @@
             "config/mail.php",
             "config/queue.php",
             "config/services.php",
-            "config/session.php"
+            "config/session.php",
+            "Modules/Government/config/az-guard.php"
           ],
           "records": [
             "framework.provider.Events.EventServiceProvider",
@@ -1925,9 +1928,63 @@
             "government.package.axioma-studio.azguard-core",
             "government.provider.AzGuard.AzGuardServiceProvider",
             "government.package.axioma-studio.azguard-context",
-            "government.provider.AzGuard.Context.AzGuardContextServiceProvider"
+            "government.provider.AzGuard.Context.AzGuardContextServiceProvider",
+            "government.binding.Government.Contracts.MinistryVettingProcess",
+            "government.binding.Government.Authorization.MinistryContextualRoleGrantSource",
+            "government.binding.Government.Contracts.MinistryJurisdiction",
+            "government.binding.SchoolOrg.Contracts.TerritoryReader",
+            "government.binding.Government.Application.Ministry.SchoolJurisdictionWriteGuard",
+            "government.binding.Government.Domain.Showcase.GovSourceRegistry",
+            "government.binding.Government.Domain.Showcase.Services.JurisdictionFilter",
+            "government.binding.Government.Domain.Showcase.Services.AggregateSuppressor",
+            "government.binding.Government.Domain.Showcase.Services.MinistryDashboardBuilder",
+            "government.binding.Government.Domain.Showcase.Jobs.RebuildMinistryStatsDailyJob",
+            "government.binding.Government.Domain.Showcase.Listeners.RecalculateOnJurisdictionChange",
+            "government.binding.Government.Domain.Reporting.Services.ContingentSnapshotBuilder",
+            "government.binding.Government.Domain.Reporting.Services.ContingentSnapshotExporter",
+            "government.binding.Government.Domain.Reporting.Jobs.BuildAnnualContingentSnapshotJob",
+            "government.binding.PayloadSchemaValidator",
+            "government.binding.grant_source_tag",
+            "government.config.azguard",
+            "government.provider.GovPanelProvider",
+            "government.package.opis.json-schema",
+            "government.fsm.gov_vetting",
+            "government.fsm.gov_membership",
+            "government.fsm.gov_vetting.submit",
+            "government.attachment.MinistryStaffVerification",
+            "government.settings.scope.country",
+            "government.settings.scope.region",
+            "government.settings.parents.region",
+            "government.morph.org_countries",
+            "government.morph.org_ministries",
+            "government.morph.org_regions",
+            "government.handler.connection_sql_guard",
+            "government.job.membership_expiry",
+            "government.lifecycle.policy.MinistryStaff",
+            "government.lifecycle.erasure.gov_ministry_staff",
+            "government.lifecycle.erasure.gov_staff_verifications",
+            "government.lifecycle.erasure.gov_showcase_vitrine",
+            "government.middleware.azguard.roles",
+            "government.middleware.azguard.panel",
+            "government.middleware.azguard.check",
+            "government.middleware.azguard.grant",
+            "government.middleware.azguard.panel_check",
+            "government.middleware.check.access",
+            "government.migration.azguard",
+            "government.middleware.azguard.context",
+            "government.ability.direct-grant",
+            "government.handler.Laravel.Octane.Events.RequestReceived",
+            "government.handler.Illuminate.Queue.Events.JobProcessing",
+            "government.handler.AzGuard.Events.GrantGiven",
+            "government.handler.AzGuard.Events.GrantRevoked",
+            "government.handler.AzGuard.Events.RoleAttached",
+            "government.handler.AzGuard.Events.RoleDetached",
+            "government.handler.AzGuard.Context.Events.ContextGrantGiven",
+            "government.handler.AzGuard.Context.Events.ContextGrantRevoked"
           ],
-          "migration_paths": []
+          "migration_paths": [
+            "vendor/axioma-studio/azguard-core/database/migrations"
+          ]
         },
         "worker": {
           "providers": [
@@ -1971,14 +2028,16 @@
             "Edufy\\Kernel\\KernelServiceProvider",
             "Government\\GovernmentServiceProvider",
             "AzGuard\\AzGuardServiceProvider",
-            "AzGuard\\Context\\AzGuardContextServiceProvider"
+            "AzGuard\\Context\\AzGuardContextServiceProvider",
+            "Government\\Authorization\\GovPanelProvider"
           ],
           "packages": [
             "laravel/framework",
             "nesbot/carbon",
             "nunomaduro/termwind",
             "axioma-studio/azguard-core",
-            "axioma-studio/azguard-context"
+            "axioma-studio/azguard-context",
+            "opis/json-schema"
           ],
           "aliases": {},
           "config": [
@@ -1991,7 +2050,8 @@
             "config/mail.php",
             "config/queue.php",
             "config/services.php",
-            "config/session.php"
+            "config/session.php",
+            "Modules/Government/config/az-guard.php"
           ],
           "records": [
             "framework.provider.Events.EventServiceProvider",
@@ -2178,9 +2238,63 @@
             "government.package.axioma-studio.azguard-core",
             "government.provider.AzGuard.AzGuardServiceProvider",
             "government.package.axioma-studio.azguard-context",
-            "government.provider.AzGuard.Context.AzGuardContextServiceProvider"
+            "government.provider.AzGuard.Context.AzGuardContextServiceProvider",
+            "government.binding.Government.Contracts.MinistryVettingProcess",
+            "government.binding.Government.Authorization.MinistryContextualRoleGrantSource",
+            "government.binding.Government.Contracts.MinistryJurisdiction",
+            "government.binding.SchoolOrg.Contracts.TerritoryReader",
+            "government.binding.Government.Application.Ministry.SchoolJurisdictionWriteGuard",
+            "government.binding.Government.Domain.Showcase.GovSourceRegistry",
+            "government.binding.Government.Domain.Showcase.Services.JurisdictionFilter",
+            "government.binding.Government.Domain.Showcase.Services.AggregateSuppressor",
+            "government.binding.Government.Domain.Showcase.Services.MinistryDashboardBuilder",
+            "government.binding.Government.Domain.Showcase.Jobs.RebuildMinistryStatsDailyJob",
+            "government.binding.Government.Domain.Showcase.Listeners.RecalculateOnJurisdictionChange",
+            "government.binding.Government.Domain.Reporting.Services.ContingentSnapshotBuilder",
+            "government.binding.Government.Domain.Reporting.Services.ContingentSnapshotExporter",
+            "government.binding.Government.Domain.Reporting.Jobs.BuildAnnualContingentSnapshotJob",
+            "government.binding.PayloadSchemaValidator",
+            "government.binding.grant_source_tag",
+            "government.config.azguard",
+            "government.provider.GovPanelProvider",
+            "government.package.opis.json-schema",
+            "government.fsm.gov_vetting",
+            "government.fsm.gov_membership",
+            "government.fsm.gov_vetting.submit",
+            "government.attachment.MinistryStaffVerification",
+            "government.settings.scope.country",
+            "government.settings.scope.region",
+            "government.settings.parents.region",
+            "government.morph.org_countries",
+            "government.morph.org_ministries",
+            "government.morph.org_regions",
+            "government.handler.connection_sql_guard",
+            "government.job.membership_expiry",
+            "government.lifecycle.policy.MinistryStaff",
+            "government.lifecycle.erasure.gov_ministry_staff",
+            "government.lifecycle.erasure.gov_staff_verifications",
+            "government.lifecycle.erasure.gov_showcase_vitrine",
+            "government.middleware.azguard.roles",
+            "government.middleware.azguard.panel",
+            "government.middleware.azguard.check",
+            "government.middleware.azguard.grant",
+            "government.middleware.azguard.panel_check",
+            "government.middleware.check.access",
+            "government.migration.azguard",
+            "government.middleware.azguard.context",
+            "government.ability.direct-grant",
+            "government.handler.Laravel.Octane.Events.RequestReceived",
+            "government.handler.Illuminate.Queue.Events.JobProcessing",
+            "government.handler.AzGuard.Events.GrantGiven",
+            "government.handler.AzGuard.Events.GrantRevoked",
+            "government.handler.AzGuard.Events.RoleAttached",
+            "government.handler.AzGuard.Events.RoleDetached",
+            "government.handler.AzGuard.Context.Events.ContextGrantGiven",
+            "government.handler.AzGuard.Context.Events.ContextGrantRevoked"
           ],
-          "migration_paths": []
+          "migration_paths": [
+            "vendor/axioma-studio/azguard-core/database/migrations"
+          ]
         },
         "scheduler": {
           "providers": [
@@ -2224,14 +2338,16 @@
             "Edufy\\Kernel\\KernelServiceProvider",
             "Government\\GovernmentServiceProvider",
             "AzGuard\\AzGuardServiceProvider",
-            "AzGuard\\Context\\AzGuardContextServiceProvider"
+            "AzGuard\\Context\\AzGuardContextServiceProvider",
+            "Government\\Authorization\\GovPanelProvider"
           ],
           "packages": [
             "laravel/framework",
             "nesbot/carbon",
             "nunomaduro/termwind",
             "axioma-studio/azguard-core",
-            "axioma-studio/azguard-context"
+            "axioma-studio/azguard-context",
+            "opis/json-schema"
           ],
           "aliases": {},
           "config": [
@@ -2244,7 +2360,8 @@
             "config/mail.php",
             "config/queue.php",
             "config/services.php",
-            "config/session.php"
+            "config/session.php",
+            "Modules/Government/config/az-guard.php"
           ],
           "records": [
             "framework.provider.Events.EventServiceProvider",
@@ -2431,9 +2548,64 @@
             "government.package.axioma-studio.azguard-core",
             "government.provider.AzGuard.AzGuardServiceProvider",
             "government.package.axioma-studio.azguard-context",
-            "government.provider.AzGuard.Context.AzGuardContextServiceProvider"
+            "government.provider.AzGuard.Context.AzGuardContextServiceProvider",
+            "government.binding.Government.Contracts.MinistryVettingProcess",
+            "government.binding.Government.Authorization.MinistryContextualRoleGrantSource",
+            "government.binding.Government.Contracts.MinistryJurisdiction",
+            "government.binding.SchoolOrg.Contracts.TerritoryReader",
+            "government.binding.Government.Application.Ministry.SchoolJurisdictionWriteGuard",
+            "government.binding.Government.Domain.Showcase.GovSourceRegistry",
+            "government.binding.Government.Domain.Showcase.Services.JurisdictionFilter",
+            "government.binding.Government.Domain.Showcase.Services.AggregateSuppressor",
+            "government.binding.Government.Domain.Showcase.Services.MinistryDashboardBuilder",
+            "government.binding.Government.Domain.Showcase.Jobs.RebuildMinistryStatsDailyJob",
+            "government.binding.Government.Domain.Showcase.Listeners.RecalculateOnJurisdictionChange",
+            "government.binding.Government.Domain.Reporting.Services.ContingentSnapshotBuilder",
+            "government.binding.Government.Domain.Reporting.Services.ContingentSnapshotExporter",
+            "government.binding.Government.Domain.Reporting.Jobs.BuildAnnualContingentSnapshotJob",
+            "government.binding.PayloadSchemaValidator",
+            "government.binding.grant_source_tag",
+            "government.config.azguard",
+            "government.provider.GovPanelProvider",
+            "government.package.opis.json-schema",
+            "government.fsm.gov_vetting",
+            "government.fsm.gov_membership",
+            "government.fsm.gov_vetting.submit",
+            "government.attachment.MinistryStaffVerification",
+            "government.settings.scope.country",
+            "government.settings.scope.region",
+            "government.settings.parents.region",
+            "government.morph.org_countries",
+            "government.morph.org_ministries",
+            "government.morph.org_regions",
+            "government.handler.connection_sql_guard",
+            "government.schedule.membership_expiry",
+            "government.job.membership_expiry",
+            "government.lifecycle.policy.MinistryStaff",
+            "government.lifecycle.erasure.gov_ministry_staff",
+            "government.lifecycle.erasure.gov_staff_verifications",
+            "government.lifecycle.erasure.gov_showcase_vitrine",
+            "government.middleware.azguard.roles",
+            "government.middleware.azguard.panel",
+            "government.middleware.azguard.check",
+            "government.middleware.azguard.grant",
+            "government.middleware.azguard.panel_check",
+            "government.middleware.check.access",
+            "government.migration.azguard",
+            "government.middleware.azguard.context",
+            "government.ability.direct-grant",
+            "government.handler.Laravel.Octane.Events.RequestReceived",
+            "government.handler.Illuminate.Queue.Events.JobProcessing",
+            "government.handler.AzGuard.Events.GrantGiven",
+            "government.handler.AzGuard.Events.GrantRevoked",
+            "government.handler.AzGuard.Events.RoleAttached",
+            "government.handler.AzGuard.Events.RoleDetached",
+            "government.handler.AzGuard.Context.Events.ContextGrantGiven",
+            "government.handler.AzGuard.Context.Events.ContextGrantRevoked"
           ],
-          "migration_paths": []
+          "migration_paths": [
+            "vendor/axioma-studio/azguard-core/database/migrations"
+          ]
         },
         "console": {
           "providers": [
@@ -2477,14 +2649,16 @@
             "Edufy\\Kernel\\KernelServiceProvider",
             "Government\\GovernmentServiceProvider",
             "AzGuard\\AzGuardServiceProvider",
-            "AzGuard\\Context\\AzGuardContextServiceProvider"
+            "AzGuard\\Context\\AzGuardContextServiceProvider",
+            "Government\\Authorization\\GovPanelProvider"
           ],
           "packages": [
             "laravel/framework",
             "nesbot/carbon",
             "nunomaduro/termwind",
             "axioma-studio/azguard-core",
-            "axioma-studio/azguard-context"
+            "axioma-studio/azguard-context",
+            "opis/json-schema"
           ],
           "aliases": {},
           "config": [
@@ -2497,7 +2671,8 @@
             "config/mail.php",
             "config/queue.php",
             "config/services.php",
-            "config/session.php"
+            "config/session.php",
+            "Modules/Government/config/az-guard.php"
           ],
           "records": [
             "framework.provider.Events.EventServiceProvider",
@@ -2685,10 +2860,87 @@
             "government.package.axioma-studio.azguard-core",
             "government.provider.AzGuard.AzGuardServiceProvider",
             "government.package.axioma-studio.azguard-context",
-            "government.provider.AzGuard.Context.AzGuardContextServiceProvider"
+            "government.provider.AzGuard.Context.AzGuardContextServiceProvider",
+            "government.binding.Government.Contracts.MinistryVettingProcess",
+            "government.binding.Government.Authorization.MinistryContextualRoleGrantSource",
+            "government.binding.Government.Contracts.MinistryJurisdiction",
+            "government.binding.SchoolOrg.Contracts.TerritoryReader",
+            "government.binding.Government.Application.Ministry.SchoolJurisdictionWriteGuard",
+            "government.binding.Government.Domain.Showcase.GovSourceRegistry",
+            "government.binding.Government.Domain.Showcase.Services.JurisdictionFilter",
+            "government.binding.Government.Domain.Showcase.Services.AggregateSuppressor",
+            "government.binding.Government.Domain.Showcase.Services.MinistryDashboardBuilder",
+            "government.binding.Government.Domain.Showcase.Jobs.RebuildMinistryStatsDailyJob",
+            "government.binding.Government.Domain.Showcase.Listeners.RecalculateOnJurisdictionChange",
+            "government.binding.Government.Domain.Reporting.Services.ContingentSnapshotBuilder",
+            "government.binding.Government.Domain.Reporting.Services.ContingentSnapshotExporter",
+            "government.binding.Government.Domain.Reporting.Jobs.BuildAnnualContingentSnapshotJob",
+            "government.binding.PayloadSchemaValidator",
+            "government.binding.grant_source_tag",
+            "government.config.azguard",
+            "government.provider.GovPanelProvider",
+            "government.package.opis.json-schema",
+            "government.fsm.gov_vetting",
+            "government.fsm.gov_membership",
+            "government.fsm.gov_vetting.submit",
+            "government.attachment.MinistryStaffVerification",
+            "government.settings.scope.country",
+            "government.settings.scope.region",
+            "government.settings.parents.region",
+            "government.morph.org_countries",
+            "government.morph.org_ministries",
+            "government.morph.org_regions",
+            "government.handler.connection_sql_guard",
+            "government.job.membership_expiry",
+            "government.lifecycle.policy.MinistryStaff",
+            "government.lifecycle.erasure.gov_ministry_staff",
+            "government.lifecycle.erasure.gov_staff_verifications",
+            "government.lifecycle.erasure.gov_showcase_vitrine",
+            "government.command.InstallCommand",
+            "government.command.DoctorCommand",
+            "government.command.CatalogListCommand",
+            "government.command.CatalogValidateCommand",
+            "government.command.RolePermissionsCommand",
+            "government.command.RoleAssignmentCommand",
+            "government.command.MakeGuardPanelCommand",
+            "government.command.MakeGuardPermissionCommand",
+            "government.command.MakeGuardPolicyCommand",
+            "government.command.MakeGuardAbilitiesCommand",
+            "government.command.MakeGuardRoleCommand",
+            "government.command.ListPermissionsCommand",
+            "government.command.ListScopedRolesCommand",
+            "government.command.GrantsListCommand",
+            "government.command.SyncRolesCommand",
+            "government.command.CacheResetCommand",
+            "government.command.GrantCommand",
+            "government.command.RevokeGrantCommand",
+            "government.command.PruneGrantsCommand",
+            "government.command.SuperAdminCommand",
+            "government.command.ExplainCommand",
+            "government.command.AbilitiesCommand",
+            "government.middleware.azguard.roles",
+            "government.middleware.azguard.panel",
+            "government.middleware.azguard.check",
+            "government.middleware.azguard.grant",
+            "government.middleware.azguard.panel_check",
+            "government.middleware.check.access",
+            "government.migration.azguard",
+            "government.command.ContextGrantCommand",
+            "government.command.ContextRevokeCommand",
+            "government.middleware.azguard.context",
+            "government.ability.direct-grant",
+            "government.handler.Laravel.Octane.Events.RequestReceived",
+            "government.handler.Illuminate.Queue.Events.JobProcessing",
+            "government.handler.AzGuard.Events.GrantGiven",
+            "government.handler.AzGuard.Events.GrantRevoked",
+            "government.handler.AzGuard.Events.RoleAttached",
+            "government.handler.AzGuard.Events.RoleDetached",
+            "government.handler.AzGuard.Context.Events.ContextGrantGiven",
+            "government.handler.AzGuard.Context.Events.ContextGrantRevoked"
           ],
           "migration_paths": [
-            "Modules/Government/database/migrations"
+            "Modules/Government/database/migrations",
+            "vendor/axioma-studio/azguard-core/database/migrations"
           ]
         }
       }
@@ -19587,7 +19839,7 @@
       "target": "Edufy\\Kernel\\KernelServiceProvider",
       "source": {
         "path": "packages/kernel/src/KernelServiceProvider.php",
-        "sha256": "830f5e196e2395ddeb3faaaa68ce251212c6419cbc0668ca23ca28d92ae88fc3"
+        "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d"
       },
       "disposition": "active",
       "capability": null,
@@ -23476,7 +23728,7 @@
       "target": "Government\\GovernmentServiceProvider",
       "source": {
         "path": "Modules/Government/src/GovernmentServiceProvider.php",
-        "sha256": "56eb9eb2ad9310bb386b8fca3e5cd2d5c8d5088895574182ffbc3e4817f77d08"
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
       },
       "disposition": "active",
       "capability": null,
@@ -23498,7 +23750,7 @@
       "target": "Modules/Government/database/migrations",
       "source": {
         "path": "Modules/Government/src/GovernmentServiceProvider.php",
-        "sha256": "56eb9eb2ad9310bb386b8fca3e5cd2d5c8d5088895574182ffbc3e4817f77d08"
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
       },
       "disposition": "active",
       "capability": null,
@@ -23542,7 +23794,9 @@
       },
       "disposition": "active",
       "capability": null,
-      "depends_on": [],
+      "depends_on": [
+        "government.provider.Government"
+      ],
       "registration_mode": "configured"
     },
     "government.package.axioma-studio.azguard-context": {
@@ -23584,6 +23838,1766 @@
       "capability": null,
       "depends_on": [],
       "registration_mode": "configured"
+    },
+    "government.binding.Government.Contracts.MinistryVettingProcess": {
+      "id": "government.binding.Government.Contracts.MinistryVettingProcess",
+      "a1_ids": [
+        "registration-29a687f14aba16662ad4"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Government\\Contracts\\MinistryVettingProcess",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "pending_capability",
+      "capability": "government.vetting.execute",
+      "depends_on": [],
+      "abstract": "Government\\Contracts\\MinistryVettingProcess",
+      "concrete": "Government\\Application\\Vetting\\MinistryVettingProcessHandler",
+      "lifetime": "bind",
+      "provider": "Government\\GovernmentServiceProvider"
+    },
+    "government.binding.Government.Authorization.MinistryContextualRoleGrantSource": {
+      "id": "government.binding.Government.Authorization.MinistryContextualRoleGrantSource",
+      "a1_ids": [
+        "registration-11e94c359c4b322d50ad"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Government\\Authorization\\MinistryContextualRoleGrantSource",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Government\\Authorization\\MinistryContextualRoleGrantSource",
+      "concrete": "Government\\Authorization\\MinistryContextualRoleGrantSource",
+      "lifetime": "singleton",
+      "provider": "Government\\GovernmentServiceProvider"
+    },
+    "government.binding.Government.Contracts.MinistryJurisdiction": {
+      "id": "government.binding.Government.Contracts.MinistryJurisdiction",
+      "a1_ids": [
+        "registration-b7f0fb7783b942c83dc0"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Government\\Contracts\\MinistryJurisdiction",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Government\\Contracts\\MinistryJurisdiction",
+      "concrete": "Government\\Application\\Ministry\\MinistryJurisdictionEvaluator",
+      "lifetime": "bind",
+      "provider": "Government\\GovernmentServiceProvider"
+    },
+    "government.binding.SchoolOrg.Contracts.TerritoryReader": {
+      "id": "government.binding.SchoolOrg.Contracts.TerritoryReader",
+      "a1_ids": [
+        "registration-b8ee455e9651455e62b5"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "SchoolOrg\\Contracts\\TerritoryReader",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "SchoolOrg\\Contracts\\TerritoryReader",
+      "concrete": "Government\\Infrastructure\\EloquentTerritoryReader",
+      "lifetime": "bind",
+      "provider": "Government\\GovernmentServiceProvider"
+    },
+    "government.binding.Government.Application.Ministry.SchoolJurisdictionWriteGuard": {
+      "id": "government.binding.Government.Application.Ministry.SchoolJurisdictionWriteGuard",
+      "a1_ids": [
+        "registration-fc1ce185a670013bef9c"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Government\\Application\\Ministry\\SchoolJurisdictionWriteGuard",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Government\\Application\\Ministry\\SchoolJurisdictionWriteGuard",
+      "concrete": "Government\\Application\\Ministry\\SchoolJurisdictionWriteGuard",
+      "lifetime": "scoped",
+      "provider": "Government\\GovernmentServiceProvider"
+    },
+    "government.binding.Government.Domain.Showcase.GovSourceRegistry": {
+      "id": "government.binding.Government.Domain.Showcase.GovSourceRegistry",
+      "a1_ids": [
+        "registration-7be357d14e8c2b00b89c"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Government\\Domain\\Showcase\\GovSourceRegistry",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Government\\Domain\\Showcase\\GovSourceRegistry",
+      "concrete": "Government\\Domain\\Showcase\\GovSourceRegistry",
+      "lifetime": "singleton",
+      "provider": "Government\\GovernmentServiceProvider"
+    },
+    "government.binding.Government.Domain.Showcase.Services.JurisdictionFilter": {
+      "id": "government.binding.Government.Domain.Showcase.Services.JurisdictionFilter",
+      "a1_ids": [
+        "registration-6eedf6c7cd84384f49be"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Government\\Domain\\Showcase\\Services\\JurisdictionFilter",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Government\\Domain\\Showcase\\Services\\JurisdictionFilter",
+      "concrete": "Government\\Domain\\Showcase\\Services\\JurisdictionFilter",
+      "lifetime": "scoped",
+      "provider": "Government\\GovernmentServiceProvider"
+    },
+    "government.binding.Government.Domain.Showcase.Services.AggregateSuppressor": {
+      "id": "government.binding.Government.Domain.Showcase.Services.AggregateSuppressor",
+      "a1_ids": [
+        "registration-9b65f5cca8208e81db86"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Government\\Domain\\Showcase\\Services\\AggregateSuppressor",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Government\\Domain\\Showcase\\Services\\AggregateSuppressor",
+      "concrete": "Government\\Domain\\Showcase\\Services\\AggregateSuppressor",
+      "lifetime": "scoped",
+      "provider": "Government\\GovernmentServiceProvider"
+    },
+    "government.binding.Government.Domain.Showcase.Services.MinistryDashboardBuilder": {
+      "id": "government.binding.Government.Domain.Showcase.Services.MinistryDashboardBuilder",
+      "a1_ids": [
+        "registration-aaa51fa533982224bae6"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Government\\Domain\\Showcase\\Services\\MinistryDashboardBuilder",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "pending_capability",
+      "capability": "government.school.daily_projection",
+      "depends_on": [],
+      "abstract": "Government\\Domain\\Showcase\\Services\\MinistryDashboardBuilder",
+      "concrete": "Government\\Domain\\Showcase\\Services\\MinistryDashboardBuilder",
+      "lifetime": "scoped",
+      "provider": "Government\\GovernmentServiceProvider"
+    },
+    "government.binding.Government.Domain.Showcase.Jobs.RebuildMinistryStatsDailyJob": {
+      "id": "government.binding.Government.Domain.Showcase.Jobs.RebuildMinistryStatsDailyJob",
+      "a1_ids": [
+        "registration-05b474779a506c58719a"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Government\\Domain\\Showcase\\Jobs\\RebuildMinistryStatsDailyJob",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "pending_capability",
+      "capability": "government.school.daily_projection",
+      "depends_on": [],
+      "abstract": "Government\\Domain\\Showcase\\Jobs\\RebuildMinistryStatsDailyJob",
+      "concrete": "Government\\Domain\\Showcase\\Jobs\\RebuildMinistryStatsDailyJob",
+      "lifetime": "scoped",
+      "provider": "Government\\GovernmentServiceProvider"
+    },
+    "government.binding.Government.Domain.Showcase.Listeners.RecalculateOnJurisdictionChange": {
+      "id": "government.binding.Government.Domain.Showcase.Listeners.RecalculateOnJurisdictionChange",
+      "a1_ids": [
+        "registration-6036d29a22b27562bb42"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Government\\Domain\\Showcase\\Listeners\\RecalculateOnJurisdictionChange",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "pending_capability",
+      "capability": "government.school.daily_projection",
+      "depends_on": [],
+      "abstract": "Government\\Domain\\Showcase\\Listeners\\RecalculateOnJurisdictionChange",
+      "concrete": "Government\\Domain\\Showcase\\Listeners\\RecalculateOnJurisdictionChange",
+      "lifetime": "scoped",
+      "provider": "Government\\GovernmentServiceProvider"
+    },
+    "government.binding.Government.Domain.Reporting.Services.ContingentSnapshotBuilder": {
+      "id": "government.binding.Government.Domain.Reporting.Services.ContingentSnapshotBuilder",
+      "a1_ids": [
+        "registration-db6b4bd3077ff465e24b"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Government\\Domain\\Reporting\\Services\\ContingentSnapshotBuilder",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "pending_capability",
+      "capability": "government.school.contingent_projection",
+      "depends_on": [],
+      "abstract": "Government\\Domain\\Reporting\\Services\\ContingentSnapshotBuilder",
+      "concrete": "Government\\Domain\\Reporting\\Services\\ContingentSnapshotBuilder",
+      "lifetime": "scoped",
+      "provider": "Government\\GovernmentServiceProvider"
+    },
+    "government.binding.Government.Domain.Reporting.Services.ContingentSnapshotExporter": {
+      "id": "government.binding.Government.Domain.Reporting.Services.ContingentSnapshotExporter",
+      "a1_ids": [
+        "registration-d65323e44845ea5ccc1c"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Government\\Domain\\Reporting\\Services\\ContingentSnapshotExporter",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "pending_capability",
+      "capability": "government.contingent.export",
+      "depends_on": [],
+      "abstract": "Government\\Domain\\Reporting\\Services\\ContingentSnapshotExporter",
+      "concrete": "Government\\Domain\\Reporting\\Services\\ContingentSnapshotExporter",
+      "lifetime": "scoped",
+      "provider": "Government\\GovernmentServiceProvider"
+    },
+    "government.binding.Government.Domain.Reporting.Jobs.BuildAnnualContingentSnapshotJob": {
+      "id": "government.binding.Government.Domain.Reporting.Jobs.BuildAnnualContingentSnapshotJob",
+      "a1_ids": [
+        "registration-a2fe053de24aaa9fc4f3"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Government\\Domain\\Reporting\\Jobs\\BuildAnnualContingentSnapshotJob",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "pending_capability",
+      "capability": "government.school.contingent_projection",
+      "depends_on": [],
+      "abstract": "Government\\Domain\\Reporting\\Jobs\\BuildAnnualContingentSnapshotJob",
+      "concrete": "Government\\Domain\\Reporting\\Jobs\\BuildAnnualContingentSnapshotJob",
+      "lifetime": "scoped",
+      "provider": "Government\\GovernmentServiceProvider"
+    },
+    "government.binding.PayloadSchemaValidator": {
+      "id": "government.binding.PayloadSchemaValidator",
+      "a1_ids": [
+        "registration-9498621f122591a867ef"
+      ],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Government\\Domain\\Reporting\\Schema\\PayloadSchemaValidator",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "Government\\Domain\\Reporting\\Schema\\PayloadSchemaValidator",
+      "concrete": "Government\\Domain\\Reporting\\Schema\\PayloadSchemaValidator",
+      "lifetime": "singleton",
+      "provider": "Government\\GovernmentServiceProvider"
+    },
+    "government.binding.grant_source_tag": {
+      "id": "government.binding.grant_source_tag",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "azguard.grant_sources",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "declaration_only",
+      "capability": null,
+      "depends_on": [],
+      "abstract": "azguard.grant_sources",
+      "concrete": "Government\\Authorization\\MinistryContextualRoleGrantSource",
+      "provider": "Government\\GovernmentServiceProvider",
+      "reason": "The actual tag shares the selected owner singleton; not a second service binding."
+    },
+    "government.config.azguard": {
+      "id": "government.config.azguard",
+      "a1_ids": [],
+      "kind": "config",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "az-guard",
+      "source": {
+        "path": "Modules/Government/config/az-guard.php",
+        "sha256": "9193d43547cfeb352ea107bd5b84d596cee0763777adb2045cfb0737c7071acd"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "path": "Modules/Government/config/az-guard.php",
+      "provider": "Government\\GovernmentServiceProvider"
+    },
+    "government.provider.GovPanelProvider": {
+      "id": "government.provider.GovPanelProvider",
+      "a1_ids": [],
+      "kind": "provider",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Government\\Authorization\\GovPanelProvider",
+      "source": {
+        "path": "Modules/Government/src/Authorization/GovPanelProvider.php",
+        "sha256": "433e9d6904e81e5cd9075c865efaa84d3147a5767330b76d24f065feec13cbd6"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Government\\Authorization\\GovPanelProvider",
+      "registration_mode": "nested"
+    },
+    "government.package.opis.json-schema": {
+      "id": "government.package.opis.json-schema",
+      "a1_ids": [],
+      "kind": "package",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "opis/json-schema",
+      "source": {
+        "path": "vendor/opis/json-schema/composer.json",
+        "sha256": "c0c77dac2c0645ed842e998cc47bf00944623bfd140665a8b2cd562d3a191ce4"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "name": "opis/json-schema"
+    },
+    "government.fsm.gov_vetting": {
+      "id": "government.fsm.gov_vetting",
+      "a1_ids": [
+        "registration-32d990b98059ae7f3603",
+        "registration-d5292484dfa2fd3c7786"
+      ],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "gov_vetting",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "model": "Government\\Domain\\Models\\MinistryStaffVerification",
+      "definition": "Government\\Domain\\Fsm\\MinistryVettingMachine::transitions",
+      "provider": "Government\\GovernmentServiceProvider"
+    },
+    "government.fsm.gov_membership": {
+      "id": "government.fsm.gov_membership",
+      "a1_ids": [
+        "registration-d52953d9d6dee37c8d30"
+      ],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "gov_membership",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "model": "Government\\Domain\\Models\\MinistryStaff",
+      "definition": "Government\\Domain\\Fsm\\MinistryVettingMachine::membershipTransitions",
+      "provider": "Government\\GovernmentServiceProvider"
+    },
+    "government.fsm.gov_vetting.submit": {
+      "id": "government.fsm.gov_vetting.submit",
+      "a1_ids": [
+        "registration-5e063824b9ebadd40f17"
+      ],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "gov_vetting.submit",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "model": "Government\\Domain\\Models\\MinistryStaffVerification",
+      "definition": "Government\\Domain\\Fsm\\MinistryVettingMachine::creation",
+      "provider": "Government\\GovernmentServiceProvider"
+    },
+    "government.attachment.MinistryStaffVerification": {
+      "id": "government.attachment.MinistryStaffVerification",
+      "a1_ids": [
+        "registration-0506787fde445aa10707"
+      ],
+      "kind": "attachment",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Government\\Domain\\Models\\MinistryStaffVerification",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "active",
+      "capability": "government.files.verification_visibility",
+      "depends_on": [],
+      "provider": "Government\\GovernmentServiceProvider",
+      "callbacks": {
+        "visibility": {
+          "path": "Modules/Government/src/GovernmentServiceProvider.php",
+          "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf",
+          "line": 89
+        },
+        "archive_policy": null,
+        "named_file_references": null
+      }
+    },
+    "government.settings.scope.country": {
+      "id": "government.settings.scope.country",
+      "a1_ids": [
+        "registration-f68b6efd9ea0afb3017b"
+      ],
+      "kind": "settings",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "scope:country",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Government\\GovernmentServiceProvider",
+      "callbacks": {
+        "authorize": {
+          "path": "Modules/Government/src/GovernmentServiceProvider.php",
+          "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf",
+          "line": 103
+        }
+      }
+    },
+    "government.settings.scope.region": {
+      "id": "government.settings.scope.region",
+      "a1_ids": [],
+      "kind": "settings",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "scope:region",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Government\\GovernmentServiceProvider",
+      "callbacks": {
+        "authorize": {
+          "path": "Modules/Government/src/GovernmentServiceProvider.php",
+          "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf",
+          "line": 103
+        }
+      }
+    },
+    "government.settings.parents.region": {
+      "id": "government.settings.parents.region",
+      "a1_ids": [
+        "registration-16bf2e60bcecbb918e1d"
+      ],
+      "kind": "settings",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "parents:region",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Government\\GovernmentServiceProvider",
+      "callbacks": {
+        "parents": {
+          "path": "Modules/Government/src/GovernmentServiceProvider.php",
+          "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf",
+          "line": 121
+        }
+      }
+    },
+    "government.morph.org_countries": {
+      "id": "government.morph.org_countries",
+      "a1_ids": [
+        "registration-cc44c6d446b348df988b"
+      ],
+      "kind": "morph",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "org_countries",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Government\\GovernmentServiceProvider",
+      "class": "Government\\Domain\\Models\\Country"
+    },
+    "government.morph.org_ministries": {
+      "id": "government.morph.org_ministries",
+      "a1_ids": [],
+      "kind": "morph",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "org_ministries",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Government\\GovernmentServiceProvider",
+      "class": "Government\\Domain\\Models\\Ministry"
+    },
+    "government.morph.org_regions": {
+      "id": "government.morph.org_regions",
+      "a1_ids": [],
+      "kind": "morph",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "org_regions",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Government\\GovernmentServiceProvider",
+      "class": "Government\\Domain\\Models\\Region"
+    },
+    "government.handler.connection_sql_guard": {
+      "id": "government.handler.connection_sql_guard",
+      "a1_ids": [
+        "registration-51c570013bbc6fabe484",
+        "registration-8891e3090985a696fce3"
+      ],
+      "kind": "handler",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "government.connection_established_sql_guard",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Government\\GovernmentServiceProvider",
+      "event": "Illuminate\\Database\\Events\\ConnectionEstablished",
+      "event_semantics": "class",
+      "callbacks": {
+        "listener": {
+          "path": "Modules/Government/src/GovernmentServiceProvider.php",
+          "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf",
+          "line": 130
+        }
+      }
+    },
+    "government.schedule.membership_expiry": {
+      "id": "government.schedule.membership_expiry",
+      "a1_ids": [
+        "registration-48b855c14fa86abfe7ac"
+      ],
+      "kind": "schedule",
+      "processes": [
+        "scheduler"
+      ],
+      "target": "Government\\Domain\\Ministry\\Jobs\\ExpireMinistryMembershipsJob",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "pending_capability",
+      "capability": "government.membership.expire",
+      "depends_on": [],
+      "provider": "Government\\GovernmentServiceProvider",
+      "command": "Government\\Domain\\Ministry\\Jobs\\ExpireMinistryMembershipsJob",
+      "expression": "0 0 * * *"
+    },
+    "government.job.membership_expiry": {
+      "id": "government.job.membership_expiry",
+      "a1_ids": [
+        "registration-a3e5ddf4eaeeaa06fe0d"
+      ],
+      "kind": "job",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Government\\Domain\\Ministry\\Jobs\\ExpireMinistryMembershipsJob",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "pending_capability",
+      "capability": "government.membership.expire",
+      "depends_on": [],
+      "provider": "Government\\GovernmentServiceProvider",
+      "class": "Government\\Domain\\Ministry\\Jobs\\ExpireMinistryMembershipsJob"
+    },
+    "government.lifecycle.policy.MinistryStaff": {
+      "id": "government.lifecycle.policy.MinistryStaff",
+      "a1_ids": [
+        "registration-1f793f171f56cb1c0dcd"
+      ],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Government\\Domain\\Lifecycle\\MinistryStaffRetentionPolicy",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "active",
+      "capability": "government.lifecycle.staff_retention",
+      "depends_on": [],
+      "provider": "Government\\GovernmentServiceProvider",
+      "model": "Government\\Domain\\Models\\MinistryStaff"
+    },
+    "government.lifecycle.erasure.gov_ministry_staff": {
+      "id": "government.lifecycle.erasure.gov_ministry_staff",
+      "a1_ids": [
+        "registration-f78d8e627efadf275abc"
+      ],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "gov_ministry_staff",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "active",
+      "capability": "government.lifecycle.staff_erasure",
+      "depends_on": [],
+      "provider": "Government\\GovernmentServiceProvider",
+      "model": "Government\\Domain\\Models\\MinistryStaff"
+    },
+    "government.lifecycle.erasure.gov_staff_verifications": {
+      "id": "government.lifecycle.erasure.gov_staff_verifications",
+      "a1_ids": [
+        "registration-7f8bc2f86d0c1f18ad33"
+      ],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "gov_staff_verifications",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Government\\GovernmentServiceProvider",
+      "model": "Government\\Domain\\Models\\MinistryStaffVerification"
+    },
+    "government.lifecycle.erasure.gov_showcase_vitrine": {
+      "id": "government.lifecycle.erasure.gov_showcase_vitrine",
+      "a1_ids": [
+        "registration-9a846371b6fec526d6fc"
+      ],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "gov_showcase_vitrine",
+      "source": {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Government\\GovernmentServiceProvider",
+      "model": "Government\\Domain\\Models\\GovMinistrySchoolStatsDaily"
+    },
+    "government.command.InstallCommand": {
+      "id": "government.command.InstallCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:install",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "government.authorization.guard.install",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\InstallCommand",
+      "signature": "guard:install"
+    },
+    "government.command.DoctorCommand": {
+      "id": "government.command.DoctorCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:doctor",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\DoctorCommand",
+      "signature": "guard:doctor {--panel=} {--json : Output a machine-readable JSON payload instead of text}"
+    },
+    "government.command.CatalogListCommand": {
+      "id": "government.command.CatalogListCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:catalog",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\CatalogListCommand",
+      "signature": "guard:catalog\n        {--panel= : Filter by panel ID}\n        {--group= : Filter by group}\n        {--format=table : Output format: table, json, csv}"
+    },
+    "government.command.CatalogValidateCommand": {
+      "id": "government.command.CatalogValidateCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:catalog:validate",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\CatalogValidateCommand",
+      "signature": "guard:catalog:validate\n        {--panel= : Validate only the given panel}\n        {--strict : Treat warnings as errors}\n        {--json : Output a machine-readable JSON payload instead of text}"
+    },
+    "government.command.RolePermissionsCommand": {
+      "id": "government.command.RolePermissionsCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:role-permissions",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "government.authorization.guard.role_permissions",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\RolePermissionsCommand",
+      "signature": "guard:role-permissions\n        {action          : list | add | remove | sync}\n        {role            : Role name or its ID}\n        {permission_key? : Permission key (for add / remove)}\n        {--panel=app     : Panel ID}\n        {--keys=         : Comma-separated list of keys (for sync)}\n        {--force         : Skip confirmation prompt for sync}"
+    },
+    "government.command.RoleAssignmentCommand": {
+      "id": "government.command.RoleAssignmentCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:role",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "government.authorization.guard.role",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\RoleAssignmentCommand",
+      "signature": "guard:role\n        {action  : assign | detach}\n        {user    : User ID or email}\n        {role    : Role name or class-string}\n        {--model= : User model FQCN (defaults to auth.providers.users.model)}"
+    },
+    "government.command.MakeGuardPanelCommand": {
+      "id": "government.command.MakeGuardPanelCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "make:guard-panel",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "government.authorization.make.guard_panel",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\MakeGuardPanelCommand",
+      "signature": "make:guard-panel\n        {panel : Panel name (e.g. App)}\n        {domain=Documents : Domain inside the panel}\n        {--path=app/Guards : Base path}\n        {--role=Admin : Initial role name}\n        {--with-abilities : Also generate an Abilities DTO}\n        {--force : Overwrite existing files}"
+    },
+    "government.command.MakeGuardPermissionCommand": {
+      "id": "government.command.MakeGuardPermissionCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "make:guard-permission",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "government.authorization.make.guard_permission",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\MakeGuardPermissionCommand",
+      "signature": "make:guard-permission\n        {panel : Panel name (e.g. App)}\n        {domain : Domain name (e.g. Documents)}\n        {name? : Enum case name (e.g. View)}\n        {--path=app/Guards}\n        {--force : Overwrite existing files}"
+    },
+    "government.command.MakeGuardPolicyCommand": {
+      "id": "government.command.MakeGuardPolicyCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "make:guard-policy",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "government.authorization.make.guard_policy",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\MakeGuardPolicyCommand",
+      "signature": "make:guard-policy\n        {panel : Panel name (e.g. App)}\n        {domain : Domain name (e.g. Documents)}\n        {--path=app/Guards}\n        {--force : Overwrite existing files}"
+    },
+    "government.command.MakeGuardAbilitiesCommand": {
+      "id": "government.command.MakeGuardAbilitiesCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "make:guard-abilities",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "government.authorization.make.guard_abilities",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\MakeGuardAbilitiesCommand",
+      "signature": "make:guard-abilities\n        {panel : Panel name (e.g. App)}\n        {domain : Domain name (e.g. Documents)}\n        {--path=app/Guards}\n        {--force : Overwrite existing files}"
+    },
+    "government.command.MakeGuardRoleCommand": {
+      "id": "government.command.MakeGuardRoleCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "make:guard-role",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "government.authorization.make.guard_role",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\MakeGuardRoleCommand",
+      "signature": "make:guard-role\n        {panel? : Panel name (e.g. app)}\n        {name? : Role name (e.g. Editor)}\n        {--force : Overwrite existing files}"
+    },
+    "government.command.ListPermissionsCommand": {
+      "id": "government.command.ListPermissionsCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:list-permissions",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\ListPermissionsCommand",
+      "signature": "guard:list-permissions {panel? : Panel ID (leave empty for all panels)}"
+    },
+    "government.command.ListScopedRolesCommand": {
+      "id": "government.command.ListScopedRolesCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:list-scoped-roles",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "government.authorization.guard.list_scoped_roles",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\ListScopedRolesCommand",
+      "signature": "guard:list-scoped-roles\n                            {user : User ID or email}\n                            {--entity= : Filter by entity type (FQCN, e.g. App\\\\Models\\\\Project)}\n                            {--model=  : User model FQCN (defaults to auth.providers.users.model)}"
+    },
+    "government.command.GrantsListCommand": {
+      "id": "government.command.GrantsListCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:grants",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "government.authorization.guard.grants",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\GrantsListCommand",
+      "signature": "guard:grants\n        {--user=        : User ID (filter)}\n        {--panel=       : Panel ID (filter)}\n        {--model=       : User model FQCN (defaults to auth.providers.users.model)}\n        {--all          : Include expired grants}\n        {--format=table : Output format: table, json, csv}"
+    },
+    "government.command.SyncRolesCommand": {
+      "id": "government.command.SyncRolesCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:sync-roles",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "government.authorization.guard.sync_roles",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\SyncRolesCommand",
+      "signature": "guard:sync-roles\n                            {--panel= : Sync only the given panel ID (optional)}\n                            {--dry-run : Preview changes without writing to the database}"
+    },
+    "government.command.CacheResetCommand": {
+      "id": "government.command.CacheResetCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:cache-reset",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "government.authorization.guard.cache_reset",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\CacheResetCommand",
+      "signature": "guard:cache-reset {--force : Skip the confirmation prompt}"
+    },
+    "government.command.GrantCommand": {
+      "id": "government.command.GrantCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:grant",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "government.authorization.guard.grant",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\GrantCommand",
+      "signature": "guard:grant\n        {user-id        : User ID}\n        {permission     : Permission key (e.g. app.documents.export)}\n        {panel          : Panel ID}\n        {--ttl=         : TTL in seconds (omit for no expiry)}\n        {--model=       : User model FQCN (defaults to auth.providers.users.model)}"
+    },
+    "government.command.RevokeGrantCommand": {
+      "id": "government.command.RevokeGrantCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:revoke-grant",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "government.authorization.guard.revoke_grant",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\RevokeGrantCommand",
+      "signature": "guard:revoke-grant\n        {user-id        : User ID}\n        {permission     : Permission key (ignored with --all)}\n        {panel          : Panel ID}\n        {--all          : Revoke all grants for this panel}\n        {--model=       : User model FQCN (defaults to auth.providers.users.model)}\n        {--force        : Skip confirmation prompt for --all}"
+    },
+    "government.command.PruneGrantsCommand": {
+      "id": "government.command.PruneGrantsCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:prune-grants",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "government.authorization.guard.prune_grants",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\PruneGrantsCommand",
+      "signature": "guard:prune-grants\n        {--panel= : Restrict to a specific panel}"
+    },
+    "government.command.SuperAdminCommand": {
+      "id": "government.command.SuperAdminCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:super-admin",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "government.authorization.guard.super_admin",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\SuperAdminCommand",
+      "signature": "guard:super-admin {--user= : ID of the user to promote}"
+    },
+    "government.command.ExplainCommand": {
+      "id": "government.command.ExplainCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:explain",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "government.authorization.guard.explain",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\ExplainCommand",
+      "signature": "guard:explain\n        {user    : User ID}\n        {ability : Permission key / gate ability to explain}\n        {--panel=       : Panel ID (defaults to the resolver default / sole panel)}\n        {--model=       : User model FQCN (defaults to auth.providers.users.model)}\n        {--json         : Output a machine-readable JSON payload instead of text}"
+    },
+    "government.command.AbilitiesCommand": {
+      "id": "government.command.AbilitiesCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:abilities",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "pending_capability",
+      "capability": "government.authorization.guard.abilities",
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Commands\\AbilitiesCommand",
+      "signature": "guard:abilities\n        {user      : User ID}\n        {--panel=  : Panel ID (defaults to az-guard.default_panel / sole panel)}\n        {--model=  : User model FQCN (defaults to auth.providers.users.model)}\n        {--json    : Output a machine-readable JSON payload instead of text}"
+    },
+    "government.middleware.azguard.roles": {
+      "id": "government.middleware.azguard.roles",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "azguard.roles",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Http\\Middleware\\LoadAzGuardRoles"
+    },
+    "government.middleware.azguard.panel": {
+      "id": "government.middleware.azguard.panel",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "azguard.panel",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Http\\Middleware\\SetCurrentPanel"
+    },
+    "government.middleware.azguard.check": {
+      "id": "government.middleware.azguard.check",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "azguard.check",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Http\\Middleware\\CheckAccess"
+    },
+    "government.middleware.azguard.grant": {
+      "id": "government.middleware.azguard.grant",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "azguard.grant",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Http\\Middleware\\CheckDirectGrant"
+    },
+    "government.middleware.azguard.panel_check": {
+      "id": "government.middleware.azguard.panel_check",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "azguard.panel_check",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Http\\Middleware\\PanelCheckAccess"
+    },
+    "government.middleware.check.access": {
+      "id": "government.middleware.check.access",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "check.access",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Http\\Middleware\\CheckAccess"
+    },
+    "government.migration.azguard": {
+      "id": "government.migration.azguard",
+      "a1_ids": [],
+      "kind": "migration",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "vendor/axioma-studio/azguard-core/database/migrations",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "path": "vendor/axioma-studio/azguard-core/database/migrations"
+    },
+    "government.command.ContextGrantCommand": {
+      "id": "government.command.ContextGrantCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:context:grant",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+        "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac"
+      },
+      "disposition": "pending_capability",
+      "capability": "government.authorization.guard.context.grant",
+      "depends_on": [],
+      "provider": "AzGuard\\Context\\AzGuardContextServiceProvider",
+      "class": "AzGuard\\Context\\Commands\\ContextGrantCommand",
+      "signature": "guard:context:grant\n        {user-id        : User ID}\n        {permission     : Permission key (e.g. app.documents.export)}\n        {panel          : Panel ID}\n        {context-type   : Context type (e.g. workspace)}\n        {context-id     : Context ID}\n        {--model=       : User model FQCN (defaults to auth.providers.users.model)}"
+    },
+    "government.command.ContextRevokeCommand": {
+      "id": "government.command.ContextRevokeCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "console"
+      ],
+      "target": "guard:context:revoke",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+        "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac"
+      },
+      "disposition": "pending_capability",
+      "capability": "government.authorization.guard.context.revoke",
+      "depends_on": [],
+      "provider": "AzGuard\\Context\\AzGuardContextServiceProvider",
+      "class": "AzGuard\\Context\\Commands\\ContextRevokeCommand",
+      "signature": "guard:context:revoke\n        {user-id        : User ID}\n        {permission     : Permission key (ignored with --all)}\n        {panel          : Panel ID}\n        {context-type   : Context type (e.g. workspace)}\n        {context-id     : Context ID}\n        {--all          : Revoke all context grants for this panel+context}\n        {--model=       : User model FQCN (defaults to auth.providers.users.model)}\n        {--force        : Skip confirmation prompt for --all}"
+    },
+    "government.middleware.azguard.context": {
+      "id": "government.middleware.azguard.context",
+      "a1_ids": [],
+      "kind": "middleware",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "azguard.context",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+        "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\Context\\AzGuardContextServiceProvider",
+      "class": "AzGuard\\Context\\Middleware\\SetAuthorizationContext"
+    },
+    "government.ability.direct-grant": {
+      "id": "government.ability.direct-grant",
+      "a1_ids": [],
+      "kind": "ability",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "direct-grant",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Auth\\DirectGrantPolicy",
+      "method": "check"
+    },
+    "government.handler.Laravel.Octane.Events.RequestReceived": {
+      "id": "government.handler.Laravel.Octane.Events.RequestReceived",
+      "a1_ids": [],
+      "kind": "handler",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Laravel\\Octane\\Events\\RequestReceived",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "event": "Laravel\\Octane\\Events\\RequestReceived",
+      "event_semantics": "symbolic",
+      "callbacks": {
+        "listener": {
+          "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+          "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+          "line": 208
+        }
+      }
+    },
+    "government.handler.Illuminate.Queue.Events.JobProcessing": {
+      "id": "government.handler.Illuminate.Queue.Events.JobProcessing",
+      "a1_ids": [],
+      "kind": "handler",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Illuminate\\Queue\\Events\\JobProcessing",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "event": "Illuminate\\Queue\\Events\\JobProcessing",
+      "event_semantics": "class",
+      "callbacks": {
+        "listener": {
+          "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+          "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+          "line": 222
+        }
+      }
+    },
+    "government.handler.AzGuard.Events.GrantGiven": {
+      "id": "government.handler.AzGuard.Events.GrantGiven",
+      "a1_ids": [],
+      "kind": "handler",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Events\\GrantGiven",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "event": "AzGuard\\Events\\GrantGiven",
+      "event_semantics": "class",
+      "callbacks": {
+        "listener": {
+          "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+          "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+          "line": 316
+        }
+      }
+    },
+    "government.handler.AzGuard.Events.GrantRevoked": {
+      "id": "government.handler.AzGuard.Events.GrantRevoked",
+      "a1_ids": [],
+      "kind": "handler",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Events\\GrantRevoked",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "event": "AzGuard\\Events\\GrantRevoked",
+      "event_semantics": "class",
+      "callbacks": {
+        "listener": {
+          "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+          "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+          "line": 316
+        }
+      }
+    },
+    "government.handler.AzGuard.Events.RoleAttached": {
+      "id": "government.handler.AzGuard.Events.RoleAttached",
+      "a1_ids": [],
+      "kind": "handler",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Events\\RoleAttached",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "event": "AzGuard\\Events\\RoleAttached",
+      "event_semantics": "class",
+      "callbacks": {
+        "listener": {
+          "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+          "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+          "line": 323
+        }
+      }
+    },
+    "government.handler.AzGuard.Events.RoleDetached": {
+      "id": "government.handler.AzGuard.Events.RoleDetached",
+      "a1_ids": [],
+      "kind": "handler",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Events\\RoleDetached",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "event": "AzGuard\\Events\\RoleDetached",
+      "event_semantics": "class",
+      "callbacks": {
+        "listener": {
+          "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+          "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+          "line": 323
+        }
+      }
+    },
+    "government.handler.AzGuard.Context.Events.ContextGrantGiven": {
+      "id": "government.handler.AzGuard.Context.Events.ContextGrantGiven",
+      "a1_ids": [],
+      "kind": "handler",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Context\\Events\\ContextGrantGiven",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+        "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\Context\\AzGuardContextServiceProvider",
+      "event": "AzGuard\\Context\\Events\\ContextGrantGiven",
+      "event_semantics": "class",
+      "callbacks": {
+        "listener": {
+          "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+          "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac",
+          "line": 121
+        }
+      }
+    },
+    "government.handler.AzGuard.Context.Events.ContextGrantRevoked": {
+      "id": "government.handler.AzGuard.Context.Events.ContextGrantRevoked",
+      "a1_ids": [],
+      "kind": "handler",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Context\\Events\\ContextGrantRevoked",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+        "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "AzGuard\\Context\\AzGuardContextServiceProvider",
+      "event": "AzGuard\\Context\\Events\\ContextGrantRevoked",
+      "event_semantics": "class",
+      "callbacks": {
+        "listener": {
+          "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+          "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac",
+          "line": 121
+        }
+      }
     },
     "academy.provider.Clubs": {
       "id": "academy.provider.Clubs",
@@ -27268,10 +29282,190 @@
       "owner": "identity",
       "reason": "B2_parent_relationship_protocol_pending"
     },
+    "government.vetting.execute": {
+      "available": false,
+      "owner": "government",
+      "reason": "B_C_vetting_dependencies_pending"
+    },
+    "government.vetting.guard_expiry": {
+      "available": false,
+      "owner": "platform",
+      "reason": "B4_settings_protocol_pending"
+    },
+    "government.aggregate.settings": {
+      "available": false,
+      "owner": "platform",
+      "reason": "B4_settings_protocol_pending"
+    },
+    "government.settings.school_reference": {
+      "available": false,
+      "owner": "school",
+      "reason": "C2_school_reference_projection_pending"
+    },
+    "government.files.verification_visibility": {
+      "available": false,
+      "owner": "files",
+      "reason": "B3_files_capability_protocol_pending"
+    },
+    "government.lifecycle.staff_retention": {
+      "available": false,
+      "owner": "platform",
+      "reason": "B4_retention_protocol_pending"
+    },
+    "government.lifecycle.staff_erasure": {
+      "available": false,
+      "owner": "government",
+      "reason": "B4_owner_erasure_protocol_pending"
+    },
+    "government.school.daily_projection": {
+      "available": false,
+      "owner": "school",
+      "reason": "C2_school_aggregate_projection_pending"
+    },
+    "government.school.contingent_projection": {
+      "available": false,
+      "owner": "school",
+      "reason": "C2_contingent_projection_pending"
+    },
+    "government.identity.ministry_context": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_principal_protocol_pending"
+    },
+    "government.dashboard.read": {
+      "available": false,
+      "owner": "government",
+      "reason": "C2_authorized_dashboard_protocol_pending"
+    },
+    "government.contingent.export": {
+      "available": false,
+      "owner": "government",
+      "reason": "C2_authorized_export_protocol_pending"
+    },
+    "government.jurisdiction.change": {
+      "available": false,
+      "owner": "government",
+      "reason": "C2_jurisdiction_outbox_protocol_pending"
+    },
+    "government.membership.expire": {
+      "available": false,
+      "owner": "government",
+      "reason": "B_C_membership_expiry_protocol_pending"
+    },
+    "government.notifications.category": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B_C_category_registration_protocol_pending"
+    },
+    "government.perimeter.discovery": {
+      "available": false,
+      "owner": "government",
+      "reason": "C2_perimeter_reference_manifest_pending"
+    },
     "government.business": {
       "available": false,
       "owner": "government",
       "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "government.authorization.guard.install": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "government.authorization.guard.role_permissions": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "government.authorization.guard.role": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "government.authorization.make.guard_panel": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "government.authorization.make.guard_permission": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "government.authorization.make.guard_policy": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "government.authorization.make.guard_abilities": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "government.authorization.make.guard_role": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "government.authorization.guard.list_scoped_roles": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "government.authorization.guard.grants": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "government.authorization.guard.sync_roles": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "government.authorization.guard.cache_reset": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "government.authorization.guard.grant": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "government.authorization.guard.revoke_grant": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "government.authorization.guard.prune_grants": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "government.authorization.guard.super_admin": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "government.authorization.guard.explain": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "government.authorization.guard.abilities": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "government.authorization.guard.context.grant": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "government.authorization.guard.context.revoke": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_grant_scope_pending"
     },
     "academy.business": {
       "available": false,

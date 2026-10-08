@@ -118,7 +118,15 @@
             "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlOwnerExemptionRegistry.php",
             "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlWriteOwnerRegistry.php",
             "packages/kernel/src/Settings/LocalSettingsScopeRegistry.php",
-            "packages/kernel/src/StateMachine/StateMachineRegistrar.php"
+            "packages/kernel/src/StateMachine/StateMachineRegistrar.php",
+            "packages/contracts/government/src/TerritoryReader.php",
+            "packages/contracts/government/src/TerritorySelection.php",
+            "packages/contracts/files/src/AttachableVisibility.php",
+            "packages/contracts/files/src/FileData.php",
+            "packages/contracts/files/src/AttachmentKind.php",
+            "packages/contracts/files/src/ScanStatus.php",
+            "packages/contracts/files/src/FileVisibility.php",
+            "packages/kernel/src/Platform/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php"
         ]
     },
     "autoload-dev": {

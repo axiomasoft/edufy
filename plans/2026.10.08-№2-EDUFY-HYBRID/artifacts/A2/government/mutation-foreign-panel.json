@@ -1,0 +1,17 @@
+[
+  {
+    "role": "http",
+    "mutation": "foreign-panel",
+    "literal_php_argv": [
+      "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/government/probe.php",
+      "http",
+      "foreign-panel"
+    ],
+    "exit": 0,
+    "stdout": "{\n    \"role\": \"http\",\n    \"mutation\": \"foreign-panel\",\n    \"rejection\": \"Foreign Government authorization panel.\",\n    \"php\": \"8.5.8\",\n    \"foreign\": [],\n    \"assertions\": 3\n}\n",
+    "stderr": "",
+    "image": "sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad",
+    "isolation": "target_php validates resolved project-only mounts/read_only/network none/no ports before owned start",
+    "runner_sha256": "3a8ea3ee550bd7d12161a129b58abc66a360f7c21122da5647de4a3485b67cbd"
+  }
+]

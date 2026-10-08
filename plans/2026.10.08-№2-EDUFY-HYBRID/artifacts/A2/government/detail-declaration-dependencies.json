@@ -1,0 +1,84 @@
+{
+  "status": "candidate_exact_bytes_not_export_authorization",
+  "wire_ready": false,
+  "groups": {
+    "territory_exact_two_declarations_required_for_local_reader": [
+      {
+        "path": "Modules/SchoolOrg/src/Contracts/TerritoryReader.php",
+        "sha256": "e3de89f85ec2fca5e503bb3dc7fe5af8e3c66a18e39da58864a5079611f6387a",
+        "source": "<?php\n\ndeclare(strict_types=1);\n\nnamespace SchoolOrg\\Contracts;\n\ninterface TerritoryReader\n{\n    public function activePair(string $countryCode, string $regionCode): ?TerritorySelection;\n}\n"
+      },
+      {
+        "path": "Modules/SchoolOrg/src/Contracts/TerritorySelection.php",
+        "sha256": "da6ed12f3a6ea157bcb0340f9b05826d9b1a4d261d52bb001d801a648321fe8c",
+        "source": "<?php\n\ndeclare(strict_types=1);\n\nnamespace SchoolOrg\\Contracts;\n\nfinal readonly class TerritorySelection\n{\n    public function __construct(\n        public string $countryId,\n        public string $regionId,\n        public string $countryCode,\n        public string $regionCode,\n    ) {}\n}\n"
+      }
+    ],
+    "files_visibility_exact_five_declarations_move_proposed": [
+      {
+        "path": "Modules/Files/src/Contracts/AttachableVisibility.php",
+        "sha256": "b4c2e5bd000caacb2843579d228d33f1b6094b18bc80b05879cb58397a381c70",
+        "source": "<?php\n\ndeclare(strict_types=1);\n\nnamespace Files\\Contracts;\n\ninterface AttachableVisibility\n{\n    public function canView(FileData $file, string $actorId): bool;\n\n    public function canPublish(FileData $file, string $actorId): bool;\n}\n"
+      },
+      {
+        "path": "Modules/Files/src/Contracts/FileData.php",
+        "sha256": "8d2d11a4893fe2946ae5d12021a75e885e5e9f1a462d436107e144350261acec",
+        "source": "<?php\n\ndeclare(strict_types=1);\n\nnamespace Files\\Contracts;\n\nuse DateTimeImmutable;\n\nfinal readonly class FileData\n{\n    public function __construct(\n        public string $id,\n        public ?string $schoolId,\n        public string $uploadedBy,\n        public string $disk,\n        public string $storageKey,\n        public string $originalName,\n        public string $mime,\n        public int $sizeBytes,\n        public AttachmentKind $kind,\n        public ScanStatus $scanStatus,\n        public FileVisibility $visibility,\n        public ?string $attachableType,\n        public ?string $attachableId,\n        public ?DateTimeImmutable $expiresAt,\n        public ?DateTimeImmutable $retentionHoldUntil,\n        public ?string $retentionHoldReason,\n    ) {}\n\n    public function boundTo(string $attachableType, string $attachableId): self\n    {\n        return new self(\n            id: $this->id,\n            schoolId: $this->schoolId,\n            uploadedBy: $this->uploadedBy,\n            disk: $this->disk,\n            storageKey: $this->storageKey,\n            originalName: $this->originalName,\n            mime: $this->mime,\n            sizeBytes: $this->sizeBytes,\n            kind: $this->kind,\n            scanStatus: $this->scanStatus,\n            visibility: $this->visibility,\n            attachableType: $attachableType,\n            attachableId: $attachableId,\n            expiresAt: $this->expiresAt,\n            retentionHoldUntil: $this->retentionHoldUntil,\n            retentionHoldReason: $this->retentionHoldReason,\n        );\n    }\n}\n"
+      },
+      {
+        "path": "Modules/Files/src/Contracts/AttachmentKind.php",
+        "sha256": "9491bf9d40fbf235982a339a0f0baa62948548f42f89e4b3db5b8ce2391df5e9",
+        "source": "<?php\n\ndeclare(strict_types=1);\n\nnamespace Files\\Contracts;\n\nenum AttachmentKind: string\n{\n    case Image = 'image';\n    case Video = 'video';\n    case Audio = 'audio';\n    case Document = 'document';\n    case Other = 'other';\n}\n"
+      },
+      {
+        "path": "Modules/Files/src/Contracts/ScanStatus.php",
+        "sha256": "3c89e63261588c5d7f471c5747a1042ab7d7b1e51f2e17e1c3279eb5211f1582",
+        "source": "<?php\n\ndeclare(strict_types=1);\n\nnamespace Files\\Contracts;\n\nenum ScanStatus: string\n{\n    case Pending = 'pending';\n    case Clean = 'clean';\n    case Infected = 'infected';\n    case Skipped = 'skipped';\n}\n"
+      },
+      {
+        "path": "Modules/Files/src/Contracts/FileVisibility.php",
+        "sha256": "b843f8470dbd7590935abafa8d11d33efe8e417c488caa0b19ab37a03f534b90",
+        "source": "<?php\n\ndeclare(strict_types=1);\n\nnamespace Files\\Contracts;\n\nenum FileVisibility: string\n{\n    case Private = 'private';\n    case Participants = 'participants';\n    case School = 'school';\n    case Public = 'public';\n}\n"
+      }
+    ],
+    "notification_declaration_conditional_closure_no_export_requested_now": [
+      {
+        "path": "Modules/Notifications/src/Contracts/CategoryRegistrar.php",
+        "sha256": "0f0d1216241cad5ea5d24d41ac11ed8a00d97024b4db67c29e2e41a696f8bfdd",
+        "source": "<?php\n\ndeclare(strict_types=1);\n\nnamespace Notifications\\Contracts;\n\ninterface CategoryRegistrar\n{\n    public function register(CategoryRegistry $registry): void;\n}\n"
+      },
+      {
+        "path": "Modules/Notifications/src/Contracts/CategoryRegistry.php",
+        "sha256": "3f44e1af7cdfc9e09aa2422477b73b2345241eff5deb2323887d48102d9652bc",
+        "source": "<?php\n\ndeclare(strict_types=1);\n\nnamespace Notifications\\Contracts;\n\ninterface CategoryRegistry\n{\n    /** Owner is derived from the registered module's calling class, never request data. */\n    public function register(CategoryDefinition $definition): void;\n\n    public function definition(NotificationCategory|CategoryKey $category): CategoryDefinition;\n\n    public function assertEmitter(NotificationCategory|CategoryKey $category, string $moduleShort): void;\n}\n"
+      },
+      {
+        "path": "Modules/Notifications/src/Contracts/CategoryDefinition.php",
+        "sha256": "4b6ac472e2f22facf95d57b1de2d654dc521aa0f50e199a82c0cb0012a3c123f",
+        "source": "<?php\n\ndeclare(strict_types=1);\n\nnamespace Notifications\\Contracts;\n\nfinal readonly class CategoryDefinition\n{\n    /** @param list<NotificationChannel> $allowedChannels */\n    public function __construct(\n        public CategoryKey $key,\n        public array $allowedChannels,\n        public string $description,\n        public bool $isCrisisFloor = false,\n        public bool $defaultEnabled = true,\n        public bool $isActive = true,\n    ) {\n        if ($allowedChannels === [] || ($isCrisisFloor && (! in_array(NotificationChannel::InApp, $allowedChannels, true) || ! $defaultEnabled || ! $isActive))) {\n            throw new \\InvalidArgumentException('Invalid category channels or mandatory crisis floor.');\n        }\n    }\n}\n"
+      },
+      {
+        "path": "Modules/Notifications/src/Contracts/CategoryKey.php",
+        "sha256": "b7e68588bad3dd9d400645bc15bed1ce9762abd4a5885101af9bd680a8c16213",
+        "source": "<?php\n\ndeclare(strict_types=1);\n\nnamespace Notifications\\Contracts;\n\nfinal readonly class CategoryKey\n{\n    public function __construct(public string $value)\n    {\n        if (! preg_match('/^[a-z][a-z0-9_]{0,29}$/', $value)) {\n            throw new \\InvalidArgumentException('Invalid notification category key.');\n        }\n    }\n}\n"
+      },
+      {
+        "path": "Modules/Notifications/src/Contracts/NotificationChannel.php",
+        "sha256": "f3a7166d7e78923d0dda68ce3e63dd1cad37293792a7f888fbdfe6ba72adaa9e",
+        "source": "<?php\n\ndeclare(strict_types=1);\n\nnamespace Notifications\\Contracts;\n\nenum NotificationChannel: string\n{\n    case InApp = 'inapp';\n    case Push = 'push';\n    case Email = 'email';\n    case Sms = 'sms';\n}\n"
+      },
+      {
+        "path": "Modules/Notifications/src/Contracts/NotificationCategory.php",
+        "sha256": "a1d89626db123ac2d1df350eb0853b5d88d98fcc8d5813c0f6d309f3ac870719",
+        "source": "<?php\n\ndeclare(strict_types=1);\n\nnamespace Notifications\\Contracts;\n\nenum NotificationCategory: string\n{\n    case Grades = 'grades';\n    case Homework = 'homework';\n    case Attendance = 'attendance';\n    case Behavior = 'behavior';\n    case Messages = 'messages';\n    case Social = 'social';\n    case Billing = 'billing';\n    case AiSummaries = 'ai_summaries';\n    case Crisis = 'crisis';\n    case Enrollment = 'enrollment';\n    case Schedule = 'schedule';\n    case Moderation = 'moderation';\n}\n"
+      }
+    ],
+    "generic_purge_trait_exact_kernel_move_proposal": [
+      {
+        "path": "Modules/Platform/src/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+        "sha256": "eebcd5867a8fb36d8731256eb2b7f9c8da3be69ae7b0e03b6adeea5ca12da021",
+        "source": "<?php\n\ndeclare(strict_types=1);\n\nnamespace Platform\\Infrastructure\\Lifecycle\\Concerns;\n\nuse Carbon\\CarbonImmutable;\nuse Illuminate\\Database\\Eloquent\\Builder as EloquentBuilder;\nuse Illuminate\\Database\\Eloquent\\Model;\nuse Platform\\Contracts\\RetentionResult;\n\ntrait PurgesRowsByRetentionDays\n{\n    /** @param class-string<Model> $modelClass @param (callable(EloquentBuilder): void)|null $extraFilter */\n    protected function purgeRows(\n        string $modelClass,\n        int $days,\n        CarbonImmutable $at,\n        string $timestampColumn = 'created_at',\n        ?callable $extraFilter = null,\n    ): RetentionResult {\n        $result = new RetentionResult;\n        $cutoff = $at->subDays($days);\n        $query = $modelClass::query()->where(column: $timestampColumn, operator: '<', value: $cutoff);\n        if ($extraFilter !== null) {\n            $extraFilter($query);\n        }\n        $result->candidates = (clone $query)->count();\n        $deleted = $query->delete();\n        $result->purged = is_int($deleted) ? $deleted : 0;\n\n        return $result;\n    }\n}\n"
+      }
+    ]
+  }
+}

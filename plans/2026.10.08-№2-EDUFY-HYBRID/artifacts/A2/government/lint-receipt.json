@@ -1,0 +1,8 @@
+{
+  "exit": 0,
+  "stdout": "{\"php\":\"8.5.8\",\"files\":5834,\"status\":\"TOKEN_PARSE_PASS_no_autoload\"}\n",
+  "stderr": "",
+  "argv": [
+    "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/government/lint.php"
+  ]
+}

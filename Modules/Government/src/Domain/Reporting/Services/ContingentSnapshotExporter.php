@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Government\Domain\Reporting\Services;
 
+use Government\Infrastructure\Composition\GovernmentAdmission;
+
 use AzGuard\Contracts\PermissionResolverInterface;
 use Government\Application\Ministry\MinistryContextRunner;
 use Government\Authorization\GovPermission;
@@ -20,20 +22,23 @@ use Platform\Contracts\TenantContext;
 final readonly class ContingentSnapshotExporter
 {
     public function __construct(
-        private SettingsPort $settings,
-        private TenantContext $tenant,
-        private MinistryJurisdiction $jurisdiction,
-        private MinistryContextRunner $context,
-        private PermissionResolverInterface $permissions,
-        private AuditPort $audit,
-        private PayloadSchemaValidator $payloadValidator,
-    ) {}
+        private SettingsPort|\Closure|null $settings = null,
+        private TenantContext|\Closure|null $tenant = null,
+        private MinistryJurisdiction|\Closure|null $jurisdiction = null,
+        private MinistryContextRunner|\Closure|null $context = null,
+        private PermissionResolverInterface|\Closure|null $permissions = null,
+        private AuditPort|\Closure|null $audit = null,
+        private PayloadSchemaValidator|\Closure|null $payloadValidator = null,
+    ) {
+        GovernmentAdmission::require('government.contingent.export');
+    }
 
     /**
      * @return list<array<string, mixed>>
      */
     public function exportRows(string $schoolId, string $officialUserId, string $ministryId): array
     {
+        GovernmentAdmission::require('government.contingent.export');
         $rolloutDate = $this->platformString(key: 'gov.contingent_wave_rollout_date');
 
         /** @var list<array<string, mixed>> $rows */
@@ -83,6 +88,7 @@ final readonly class ContingentSnapshotExporter
 
     public function exportDocument(string $schoolId, string $officialUserId, string $ministryId): string
     {
+        GovernmentAdmission::require('government.contingent.export');
         $rows = $this->exportRows(schoolId: $schoolId, officialUserId: $officialUserId, ministryId: $ministryId);
         $format = $this->platformString(key: 'gov.contingent_export_format');
 

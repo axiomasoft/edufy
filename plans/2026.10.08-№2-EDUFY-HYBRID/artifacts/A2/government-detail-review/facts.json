@@ -1,0 +1,757 @@
+{
+  "status": "source_facts_only_no_acceptance_verdict",
+  "scope": "Government detail source inputs; not independent acceptance review",
+  "git_head": "38fc28204f35deb57f3149916111edb298e954f3",
+  "detail_sha256": "be8fb20f8115f4df03c6eec8ef90246a96f832f2ff0b18473c587682b41bf48c",
+  "references": {
+    "guard_constructor": {
+      "path": "Modules/Government/src/Domain/Fsm/Guards/MinistryVettingGuard.php",
+      "sha256": "0b2bd550c9bad3120d0d314eeca736ccce27eaf007ec0dfc11bcce73d49fb26b",
+      "lines": [
+        {
+          "line": 15,
+          "text": "    public function __construct(private SettingsPort $settings, private AccountReader $accounts) {}"
+        },
+        {
+          "line": 20,
+          "text": "    public function basis(array $payload): bool"
+        },
+        {
+          "line": 36,
+          "text": "    public function creation(array $payload): bool"
+        },
+        {
+          "line": 45,
+          "text": "    public function expiry(string $requested): string"
+        },
+        {
+          "line": 59,
+          "text": "    public function approval(array $subject, array $payload): bool"
+        },
+        {
+          "line": 70,
+          "text": "    public function generation(array $subject, array $payload): bool"
+        },
+        {
+          "line": 79,
+          "text": "    public function heldCase(array $subject, array $payload): bool"
+        }
+      ]
+    },
+    "fsm_guard_resolution": {
+      "path": "Modules/Government/src/Domain/Fsm/MinistryVettingMachine.php",
+      "sha256": "feec781fd6bd279327fda8bb4e763a3e7988621df8fe54f85381a87324b3e2d7",
+      "lines": [
+        {
+          "line": 19,
+          "text": "            guard: fn (array $p): bool => app(MinistryVettingGuard::class)->creation($p),"
+        },
+        {
+          "line": 44,
+          "text": "                guard: fn (array $s, array $p): bool => $this->guard(verb: $verb, subject: $s, payload: $p),"
+        },
+        {
+          "line": 62,
+          "text": "        $guard = app(MinistryVettingGuard::class);"
+        },
+        {
+          "line": 67,
+          "text": "            'prescreen_allow' => $guard->generation($subject, $payload) && (($payload['verdict'] ?? null) === 'allow' || ($payload['_incomplete'] ?? false) === true),"
+        },
+        {
+          "line": 70,
+          "text": "            'prescreen_resolved_allow' => $guard->heldCase($subject, $payload) && ($payload['verdict'] ?? null) === 'allow',"
+        },
+        {
+          "line": 88,
+          "text": "                guard: fn (array $s, array $p): bool => $s['expires_at'] < today()->toDateString() && $p['_closed_at'] === $s['expires_at'],"
+        },
+        {
+          "line": 92,
+          "text": "                guard: fn (array $s, array $p): bool => $p['_closed_at'] === today()->toDateString(),"
+        }
+      ]
+    },
+    "policy_constructor": {
+      "path": "Modules/Government/src/Domain/Fsm/Policies/MinistryVettingPolicy.php",
+      "sha256": "ac40e93edb68c81fed1bb86c4892ca228bde15f14480d30d1b9aa417b803e707",
+      "lines": [
+        {
+          "line": 15,
+          "text": "    public function __construct(private AccountReader $accounts, private TenantContext $tenant) {}"
+        },
+        {
+          "line": 37,
+          "text": "    public function applicant(?string $actorId, array $subject): bool"
+        },
+        {
+          "line": 45,
+          "text": "    public function reviewer(?string $actorId, array $subject): bool"
+        },
+        {
+          "line": 51,
+          "text": "    public function system(?string $actorId): bool"
+        }
+      ]
+    },
+    "filter": {
+      "path": "Modules/Government/src/Domain/Showcase/Services/JurisdictionFilter.php",
+      "sha256": "e9fc9babd12a77091437477e1bc768e4c107ca9e4868bf7eb3f2fe2b9b4c6614",
+      "lines": [
+        {
+          "line": 17,
+          "text": "    public function __construct(private TenantContext $tenant) {}"
+        },
+        {
+          "line": 21,
+          "text": "    public function schoolInMinistryOn(string $ministryId, string $schoolId, string $date): bool"
+        },
+        {
+          "line": 27,
+          "text": "                    return SchoolMinistryHistory::query()"
+        },
+        {
+          "line": 32,
+          "text": "                $base = SchoolMinistryHistory::query()"
+        },
+        {
+          "line": 49,
+          "text": "    public function jurisdictionPairsForSchoolOn(string $schoolId, string $date): array"
+        },
+        {
+          "line": 54,
+          "text": "                $open = $this->historyBaseQuery(date: $date, schoolId: $schoolId)->whereNull(columns: 'valid_to')->get(['ministry_id', 'school_id']);"
+        },
+        {
+          "line": 76,
+          "text": "    private function withSchoolContext(string $schoolId, callable $operation): mixed"
+        },
+        {
+          "line": 88,
+          "text": "        return $this->tenant->runForSchool(schoolId: $schoolId, operation: $operation);"
+        }
+      ]
+    },
+    "suppressor": {
+      "path": "Modules/Government/src/Domain/Showcase/Services/AggregateSuppressor.php",
+      "sha256": "63944e1279c8c090e2d2b60d41a046247cb5c9ce8865852da29c6d036b59fab2",
+      "lines": [
+        {
+          "line": 19,
+          "text": "    public function __construct("
+        },
+        {
+          "line": 20,
+          "text": "        private SettingsPort $settings,"
+        },
+        {
+          "line": 25,
+          "text": "    public function effectiveThreshold(): int"
+        },
+        {
+          "line": 27,
+          "text": "        return $this->tenant->runPlatform(function (): int {"
+        },
+        {
+          "line": 28,
+          "text": "            $value = $this->settings->resolve(key: 'gov.aggregate_suppression_k', scopeIds: []);"
+        },
+        {
+          "line": 41,
+          "text": "    public function suppressRow("
+        },
+        {
+          "line": 47,
+          "text": "        $k = $this->effectiveThreshold();"
+        }
+      ]
+    },
+    "publisher": {
+      "path": "Modules/Government/src/Application/Ministry/GovernmentEvents.php",
+      "sha256": "8e03dd61431c582b1e21e5cd5bc2eab690f9420110567274726a078985966e04",
+      "lines": [
+        {
+          "line": 14,
+          "text": "    public function __construct("
+        },
+        {
+          "line": 15,
+          "text": "        private EventBus $events,"
+        },
+        {
+          "line": 16,
+          "text": "        private EventRegistry $registry,"
+        },
+        {
+          "line": 20,
+          "text": "    public function schoolJurisdictionChanged("
+        },
+        {
+          "line": 26,
+          "text": "        $this->events->publish(new SchoolJurisdictionChanged("
+        }
+      ]
+    },
+    "provider": {
+      "path": "Modules/Government/src/GovernmentServiceProvider.php",
+      "sha256": "56eb9eb2ad9310bb386b8fca3e5cd2d5c8d5088895574182ffbc3e4817f77d08",
+      "lines": [
+        {
+          "line": 49,
+          "text": "        $this->app->bind(Contracts\\MinistryVettingProcess::class, Application\\Vetting\\MinistryVettingProcessHandler::class);"
+        },
+        {
+          "line": 53,
+          "text": "        $this->app->bind(abstract: TerritoryReader::class, concrete: EloquentTerritoryReader::class);"
+        },
+        {
+          "line": 56,
+          "text": "        $this->app->scoped(JurisdictionFilter::class);"
+        },
+        {
+          "line": 57,
+          "text": "        $this->app->scoped(AggregateSuppressor::class);"
+        },
+        {
+          "line": 69,
+          "text": "        $machines = $this->app->make(StateMachinePort::class);"
+        },
+        {
+          "line": 71,
+          "text": "        $machines->register(subjectType: 'gov_vetting', modelClass: Domain\\Models\\MinistryStaffVerification::class, edges: $machine->transitions());"
+        },
+        {
+          "line": 72,
+          "text": "        $machines->registerCreation(subjectType: 'gov_vetting', edge: 'gov_vetting.submit', transitionFactory: fn () => $this->app->make(Domain\\Fsm\\MinistryVettingMachine::class)->creation());"
+        },
+        {
+          "line": 73,
+          "text": "        $machines->register(subjectType: 'gov_membership', modelClass: Domain\\Models\\MinistryStaff::class, edges: $machine->membershipTransitions(), carrier: $machine->membershipCarrier());"
+        },
+        {
+          "line": 74,
+          "text": "        $this->app->make(AttachableRegistry::class)->register(attachableType: Domain\\Models\\MinistryStaffVerification::class, visibility: fn () => $this->app->make(Infrastructure\\Files\\MinistryVerificationAttachable::class));"
+        },
+        {
+          "line": 75,
+          "text": "        $this->app->make(Schedule::class)->job(Domain\\Ministry\\Jobs\\ExpireMinistryMembershipsJob::class)->daily()->withoutOverlapping();"
+        },
+        {
+          "line": 82,
+          "text": "        foreach (['country' => Country::class, 'region' => Region::class] as $level => $model) {"
+        },
+        {
+          "line": 84,
+          "text": "                if ($id === null || ! $model::query()->whereKey($id)->exists()) {"
+        },
+        {
+          "line": 91,
+          "text": "                $school = $this->app->make(SchoolReader::class)->get(schoolId: $schoolId);"
+        },
+        {
+          "line": 98,
+          "text": "        $settings->registerParents(level: 'region', parents: function (string $id): array {"
+        },
+        {
+          "line": 107,
+          "text": "        Event::listen(ConnectionEstablished::class, function (ConnectionEstablished $event): void {"
+        },
+        {
+          "line": 110,
+          "text": "        $this->bindSchoolJurisdictionWriteGuard(connection: DB::connection());"
+        },
+        {
+          "line": 118,
+          "text": "        if (is_dir($modulePath.'/database/migrations')) {"
+        },
+        {
+          "line": 122,
+          "text": "        $registry = $this->app->make(DataLifecycleRegistry::class);"
+        },
+        {
+          "line": 123,
+          "text": "        MinistryStaffRetentionHandler::register(registry: $registry);"
+        },
+        {
+          "line": 124,
+          "text": "        $registry->registerErasure(contour: 'gov_staff_verifications', handler: Infrastructure\\Vetting\\MinistryVerificationRetainHandler::class, models: [Domain\\Models\\MinistryStaffVerification::class], retentionBasis: 'FSM-23 / INV-137: preserve the historical documentary basis of government access.');"
+        },
+        {
+          "line": 125,
+          "text": "        GovShowcaseLifecycleVerdict::register(registry: $registry);"
+        },
+        {
+          "line": 130,
+          "text": "        $connection->beforeExecuting(fn (string $sql) => $this->app->make(SchoolJurisdictionWriteGuard::class)->check(sql: $sql));"
+        }
+      ]
+    },
+    "kernel_binding": {
+      "path": "packages/kernel/src/KernelServiceProvider.php",
+      "sha256": "830f5e196e2395ddeb3faaaa68ce251212c6419cbc0668ca23ca28d92ae88fc3",
+      "lines": [
+        {
+          "line": 94,
+          "text": "        $this->app->scoped(TenantContext::class, TenantContextResolver::class);"
+        }
+      ]
+    },
+    "kernel_tenant": {
+      "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantContextResolver.php",
+      "sha256": "28537b73dadeb7813e3144a10cf252af733ea2e3c50fbcbbe932752316ac7a5d",
+      "lines": [
+        {
+          "line": 37,
+          "text": "    public function runForSchool(string $schoolId, callable $operation): mixed"
+        },
+        {
+          "line": 46,
+          "text": "    public function runPlatform(callable $operation): mixed"
+        },
+        {
+          "line": 57,
+          "text": "    private function run(?string $schoolId, bool $platform, callable $operation): mixed"
+        },
+        {
+          "line": 59,
+          "text": "        $previous = [$this->school, $this->platform];"
+        },
+        {
+          "line": 60,
+          "text": "        $this->school = $schoolId;"
+        },
+        {
+          "line": 61,
+          "text": "        $this->platform = $platform;"
+        },
+        {
+          "line": 64,
+          "text": "            return $operation();"
+        },
+        {
+          "line": 66,
+          "text": "            [$this->school, $this->platform] = $previous;"
+        }
+      ]
+    },
+    "retention": {
+      "path": "Modules/Government/src/Domain/Lifecycle/MinistryStaffRetentionHandler.php",
+      "sha256": "7a040c31cdbcd975f564b69307d28b6190b01cd298989119659bf15a1c0c87b8",
+      "lines": [
+        {
+          "line": 20,
+          "text": "    public static function register(DataLifecycleRegistry $registry): void"
+        },
+        {
+          "line": 22,
+          "text": "        $registry->register(model: MinistryStaff::class, policy: MinistryStaffRetentionPolicy::class);"
+        },
+        {
+          "line": 34,
+          "text": "    use PurgesRowsByRetentionDays;"
+        },
+        {
+          "line": 36,
+          "text": "    public function __construct(private RetentionDays $retention) {}"
+        },
+        {
+          "line": 58,
+          "text": "    public function purge(CarbonImmutable $at): RetentionResult"
+        },
+        {
+          "line": 60,
+          "text": "        $days = $this->retention->days(key: $this->settingKey());"
+        },
+        {
+          "line": 61,
+          "text": "        if ($days <= 0) {"
+        },
+        {
+          "line": 69,
+          "text": "            timestampColumn: 'revoked_at',"
+        },
+        {
+          "line": 70,
+          "text": "            extraFilter: static function (EloquentBuilder $query): void {"
+        },
+        {
+          "line": 71,
+          "text": "                $query->whereNotNull('revoked_at');"
+        },
+        {
+          "line": 79,
+          "text": "    public function erase(string $subjectUserId, ?float $deadline = null): ErasureReport"
+        },
+        {
+          "line": 81,
+          "text": "        $deleted = MinistryStaff::query()"
+        }
+      ]
+    },
+    "purge_trait": {
+      "path": "Modules/Platform/src/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+      "sha256": "eebcd5867a8fb36d8731256eb2b7f9c8da3be69ae7b0e03b6adeea5ca12da021",
+      "lines": [
+        {
+          "line": 15,
+          "text": "    protected function purgeRows("
+        },
+        {
+          "line": 23,
+          "text": "        $cutoff = $at->subDays($days);"
+        },
+        {
+          "line": 24,
+          "text": "        $query = $modelClass::query()->where(column: $timestampColumn, operator: '<', value: $cutoff);"
+        },
+        {
+          "line": 25,
+          "text": "        if ($extraFilter !== null) {"
+        },
+        {
+          "line": 28,
+          "text": "        $result->candidates = (clone $query)->count();"
+        },
+        {
+          "line": 29,
+          "text": "        $deleted = $query->delete();"
+        }
+      ]
+    },
+    "local_registry": {
+      "path": "packages/kernel/src/Lifecycle/LocalLifecycleRegistry.php",
+      "sha256": "5467bc902bedb1f806649a874018b76fd351154c9eb8bb377b46d62c07977bfa",
+      "lines": [
+        {
+          "line": 25,
+          "text": "    {"
+        },
+        {
+          "line": 29,
+          "text": "            throw new LogicException('Lifecycle requires a real local model and retention policy.');"
+        }
+      ]
+    },
+    "jurisdiction_authority": {
+      "path": "Modules/Government/src/Application/Ministry/MinistryJurisdictionEvaluator.php",
+      "sha256": "7fd1744aa8d882456d2dbfc8d78bc4a6db592690624931d6e86d127e5be1b2f7",
+      "lines": [
+        {
+          "line": 18,
+          "text": "    public function isSchoolUnderMinistry("
+        },
+        {
+          "line": 25,
+          "text": "        $base = SchoolMinistryHistory::query()"
+        },
+        {
+          "line": 27,
+          "text": "            ->where(column: 'ministry_id', operator: '=', value: $ministryId)"
+        },
+        {
+          "line": 28,
+          "text": "            ->where(column: 'valid_from', operator: '<=', value: $date);"
+        },
+        {
+          "line": 30,
+          "text": "        if ((clone $base)->whereNull('valid_to')->exists()) {"
+        },
+        {
+          "line": 34,
+          "text": "        return (clone $base)->where(column: 'valid_to', operator: '>', value: $date)->exists();"
+        }
+      ]
+    },
+    "jurisdiction_denorm": {
+      "path": "Modules/Government/src/Domain/Ministry/Services/SchoolJurisdictionService.php",
+      "sha256": "11a1adb5cb8ea0dbb88d420ce532d6311a172f2196020043b7004d8d8339702c",
+      "lines": [
+        {
+          "line": 13,
+          "text": "    public function __construct(private SchoolMinistryDenormWriter $schools) {}"
+        },
+        {
+          "line": 24,
+          "text": "        $open = SchoolMinistryHistory::query()"
+        },
+        {
+          "line": 33,
+          "text": "        $history = SchoolMinistryHistory::query()->create(["
+        },
+        {
+          "line": 42,
+          "text": "        $this->schools->updateMinistry(schoolId: $schoolId, ministryId: $newMinistryId);"
+        }
+      ]
+    },
+    "prescreen_signature": {
+      "path": "Modules/Government/src/Application/Vetting/MinistryVettingProcessHandler.php",
+      "sha256": "1040ace64b3f634594e204f1c114198fc0ac68df382940903dc3f1ff3d00125f",
+      "lines": [
+        {
+          "line": 7,
+          "text": "use Contingent\\Contracts\\PrescreenPort;"
+        },
+        {
+          "line": 34,
+          "text": "    public function __construct("
+        },
+        {
+          "line": 35,
+          "text": "        private StateMachinePort $machines, private PrescreenPort $prescreen,"
+        },
+        {
+          "line": 76,
+          "text": "    public function startPrescreen(string $verificationId): string"
+        },
+        {
+          "line": 85,
+          "text": "                'media' => $verification->basis_file_id === null ? [] : [['file_id' => $verification->basis_file_id]],"
+        },
+        {
+          "line": 89,
+          "text": "        }"
+        }
+      ]
+    },
+    "prescreen_adapter": {
+      "path": "Modules/Moderation/src/Application/Ports/PrescreenPortAdapter.php",
+      "sha256": "e9a4bcd0906b61066f6904e76c5d8f147b3ebc3b27b10d901c25165010c87877",
+      "lines": [
+        {
+          "line": 11,
+          "text": "use Contingent\\Contracts\\PrescreenPort;"
+        },
+        {
+          "line": 16,
+          "text": "final readonly class PrescreenPortAdapter implements PrescreenPort"
+        },
+        {
+          "line": 18,
+          "text": "    public function __construct("
+        },
+        {
+          "line": 19,
+          "text": "        private AgentRunner $runner,"
+        },
+        {
+          "line": 20,
+          "text": "        private EntitlementPort $entitlements,"
+        }
+      ]
+    },
+    "attestation_signature": {
+      "path": "Modules/Government/src/Domain/Reporting/Services/ContingentSnapshotBuilder.php",
+      "sha256": "ba98a6712fd8f0ae2f6f01559d95d0b61671843eb0189168c856d1b7b39785cb",
+      "lines": [
+        {
+          "line": 20,
+          "text": "use Platform\\Contracts\\SettingsPort;"
+        },
+        {
+          "line": 28,
+          "text": "        private PayloadSchemaValidator $payloadValidator,"
+        },
+        {
+          "line": 33,
+          "text": "    ) {}"
+        }
+      ]
+    },
+    "file_visibility": {
+      "path": "Modules/Government/src/Infrastructure/Files/MinistryVerificationAttachable.php",
+      "sha256": "64617ba7d9d6d4948efd5979a0871d7eb8228f0a22afb1abc7ed8173117b9900",
+      "lines": [
+        {
+          "line": 13,
+          "text": "final readonly class MinistryVerificationAttachable implements AttachableVisibility"
+        },
+        {
+          "line": 15,
+          "text": "    public function __construct(private MinistryVettingPolicy $policy, private TenantContext $tenant) {}"
+        },
+        {
+          "line": 17,
+          "text": "    public function canView(FileData $file, string $actorId): bool"
+        },
+        {
+          "line": 19,
+          "text": "        $v = $this->verification($file);"
+        },
+        {
+          "line": 25,
+          "text": "    public function canPublish(FileData $file, string $actorId): bool"
+        },
+        {
+          "line": 30,
+          "text": "    public function canAttach(FileData $file, string $actorId): bool"
+        },
+        {
+          "line": 32,
+          "text": "        $v = $this->verification($file);"
+        },
+        {
+          "line": 40,
+          "text": "        if (! $this->tenant->isPlatform() || $file->schoolId !== null || $file->attachableId === null) {"
+        },
+        {
+          "line": 44,
+          "text": "        return MinistryStaffVerification::query()->find($file->attachableId);"
+        }
+      ]
+    },
+    "listener": {
+      "path": "Modules/Government/src/Domain/Showcase/Listeners/RecalculateOnJurisdictionChange.php",
+      "sha256": "e29d12970e5d478cac3b319e4b13d6a380ea9cea3969d655862d608210c37709",
+      "lines": [
+        {
+          "line": 14,
+          "text": "    public function __construct(private RebuildMinistryStatsDailyJob $job) {}"
+        },
+        {
+          "line": 16,
+          "text": "    public function handle(EventEnvelopeData $event): void"
+        },
+        {
+          "line": 18,
+          "text": "        if ($event->name !== 'gov.school.jurisdiction_changed' || $event->schemaVersion !== 1) {"
+        },
+        {
+          "line": 27,
+          "text": "        $today = new DateTimeImmutable('today');"
+        },
+        {
+          "line": 30,
+          "text": "        $this->job->recalculateSchool(schoolId: $schoolId, from: $from, to: $today);"
+        }
+      ]
+    },
+    "expiry": {
+      "path": "Modules/Government/src/Domain/Ministry/Jobs/ExpireMinistryMembershipsJob.php",
+      "sha256": "30fb471904d2dcd39f8a9949fc358b337a5c61f9e07a29c80aac235cc4d4e0aa",
+      "lines": [
+        {
+          "line": 16,
+          "text": "final class ExpireMinistryMembershipsJob implements ShouldQueue"
+        },
+        {
+          "line": 18,
+          "text": "    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;"
+        },
+        {
+          "line": 20,
+          "text": "    public function handle(): void"
+        },
+        {
+          "line": 22,
+          "text": "        app(TenantContext::class)->runPlatform(function (): void {"
+        },
+        {
+          "line": 23,
+          "text": "            MinistryStaff::query()->where('is_active', true)->where('expires_at', '<', today()->toDateString())"
+        },
+        {
+          "line": 26,
+          "text": "                        app(MinistryVettingProcess::class)->expire(membershipId: $membership->id);"
+        }
+      ]
+    }
+  },
+  "runtime_checks_run": false,
+  "acceptance_verdict": null,
+  "inventory_checks": {
+    "owner_php_actual": 78,
+    "owner_php_captured": 78,
+    "owner_hash_mismatches": [],
+    "declaration_mismatches": [],
+    "consumer_mismatches": []
+  },
+  "exact_proposals": {
+    "territory_exact_two_declarations_required_for_local_reader": [
+      {
+        "path": "Modules/SchoolOrg/src/Contracts/TerritoryReader.php",
+        "sha256": "e3de89f85ec2fca5e503bb3dc7fe5af8e3c66a18e39da58864a5079611f6387a"
+      },
+      {
+        "path": "Modules/SchoolOrg/src/Contracts/TerritorySelection.php",
+        "sha256": "da6ed12f3a6ea157bcb0340f9b05826d9b1a4d261d52bb001d801a648321fe8c"
+      }
+    ],
+    "files_visibility_conditional_exact_closure_no_export_requested_now": [
+      {
+        "path": "Modules/Files/src/Contracts/AttachableVisibility.php",
+        "sha256": "b4c2e5bd000caacb2843579d228d33f1b6094b18bc80b05879cb58397a381c70"
+      },
+      {
+        "path": "Modules/Files/src/Contracts/FileData.php",
+        "sha256": "8d2d11a4893fe2946ae5d12021a75e885e5e9f1a462d436107e144350261acec"
+      },
+      {
+        "path": "Modules/Files/src/Contracts/AttachmentKind.php",
+        "sha256": "9491bf9d40fbf235982a339a0f0baa62948548f42f89e4b3db5b8ce2391df5e9"
+      },
+      {
+        "path": "Modules/Files/src/Contracts/ScanStatus.php",
+        "sha256": "3c89e63261588c5d7f471c5747a1042ab7d7b1e51f2e17e1c3279eb5211f1582"
+      },
+      {
+        "path": "Modules/Files/src/Contracts/FileVisibility.php",
+        "sha256": "b843f8470dbd7590935abafa8d11d33efe8e417c488caa0b19ab37a03f534b90"
+      }
+    ],
+    "generic_purge_trait_exact_kernel_move_proposal": [
+      {
+        "path": "Modules/Platform/src/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+        "sha256": "eebcd5867a8fb36d8731256eb2b7f9c8da3be69ae7b0e03b6adeea5ca12da021"
+      }
+    ]
+  },
+  "consumer_production_modules": {
+    "TerritoryReader": [
+      "Government",
+      "SchoolOrg",
+      "app"
+    ],
+    "TerritorySelection": [
+      "Government",
+      "SchoolOrg"
+    ],
+    "AttachableVisibility": [
+      "Clubs",
+      "Contingent",
+      "Files",
+      "Government",
+      "Journal",
+      "Marketplace",
+      "Moderation"
+    ],
+    "FileData": [
+      "Clubs",
+      "Contingent",
+      "Files",
+      "Government",
+      "Journal",
+      "Marketplace",
+      "Moderation"
+    ],
+    "AttachmentKind": [
+      "Files"
+    ],
+    "ScanStatus": [
+      "Files",
+      "Government"
+    ],
+    "FileVisibility": [
+      "Contingent",
+      "Files",
+      "Journal"
+    ],
+    "PurgesRowsByRetentionDays": [
+      "AiCore",
+      "ContentStudio",
+      "Government",
+      "Marketplace",
+      "Platform"
+    ]
+  }
+}

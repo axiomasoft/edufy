@@ -1,0 +1,25 @@
+{
+  "status": "actual_research_SL_D1_correction_no_implementation",
+  "perplexity": {
+    "content": [
+      {
+        "type": "text",
+        "text": "\"Вопрос\",\"Документированное поведение\"\n\"Что делает stream_wrapper_unregister()?\",\"Отключает уже определённый stream wrapper; возвращает true при успехе, false при неудаче. После отключения можно зарегистрировать пользовательский wrapper либо восстановить встроенный через stream_wrapper_restore(). php\"\n\"Является ли file встроенным wrapper для обычных путей?\",\"Да. file:// — default wrapper локальной файловой системы. Manual перечисляет как file:///path/to/file.ext, так и /path/to/file.ext, относительные пути и Windows-пути. php\"\n\"Можно ли заменить существующий wrapper пользовательским?\",\"Да, но stream_wrapper_register() возвращает false, если протокол уже имеет обработчик. Поэтому существующий wrapper предварительно отключают. php\"\n\"Как исполняется auto_prepend_file?\",\"Указанный файл автоматически разбирается перед основным файлом и включается «as if it was called with the require function»; используется include_path. Значение none отключает prepend. php\"\n\"Что возвращает get_included_files()?\",\"Имена файлов, подключённых через include, include_once, require, require_once. Основной, первоначально вызванный скрипт тоже считается included file. Повторные включения одного файла представлены одной записью. php\""
+      }
+    ]
+  },
+  "primary_urls": [
+    "https://www.php.net/manual/en/function.stream-wrapper-unregister.php",
+    "https://www.php.net/manual/en/ini.core.php",
+    "https://www.php.net/manual/en/wrappers.file.php",
+    "https://www.php.net/manual/en/features.commandline.options.php",
+    "https://www.php.net/manual/en/function.get-included-files.php",
+    "https://www.php.net/manual/en/opcache.configuration.php"
+  ],
+  "conclusions": [
+    "file:// is the default local wrapper; unregister/register can replace ordinary require bytes without disk change.",
+    "auto_prepend_file executes before the main script, and get_included_files includes main plus upstream includes.",
+    "Fresh native symbol inventory and stream_get_wrappers membership alone do not identify native wrapper state.",
+    "Only a trusted pinned fresh CLI startup/no-upstream premise plus complete narrow source prefix can justify the first include availability rule; HTTP/FPM and nested includes remain pending."
+  ]
+}

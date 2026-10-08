@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Government\Application\Vetting;
 
+use Government\Infrastructure\Composition\GovernmentAdmission;
+
 use Contingent\Contracts\PrescreenPort;
 use Files\Contracts\ReplaceAttachments;
 use Files\Contracts\ResolveDownload;
@@ -32,19 +34,22 @@ use Throwable;
 final readonly class MinistryVettingProcessHandler implements MinistryVettingProcess
 {
     public function __construct(
-        private StateMachinePort $machines, private PrescreenPort $prescreen,
-        private ReplaceAttachments $files, private ResolveDownload $downloads,
-        private MinistryVettingGuard $guard, private MinistryVettingPolicy $policy,
-        private AuditPort $audit, private EventBus $events, private EventRegistry $registry,
-        private TenantContext $tenant,
-        private PlatformAdministratorDirectory $administrators,
-    ) {}
+        private StateMachinePort|\Closure|null $machines = null, private PrescreenPort|\Closure|null $prescreen = null,
+        private ReplaceAttachments|\Closure|null $files = null, private ResolveDownload|\Closure|null $downloads = null,
+        private MinistryVettingGuard|\Closure|null $guard = null, private MinistryVettingPolicy|\Closure|null $policy = null,
+        private AuditPort|\Closure|null $audit = null, private EventBus|\Closure|null $events = null, private EventRegistry|\Closure|null $registry = null,
+        private TenantContext|\Closure|null $tenant = null,
+        private PlatformAdministratorDirectory|\Closure|null $administrators = null,
+    ) {
+        GovernmentAdmission::require('government.vetting.execute');
+    }
 
     /**
      * @param  array<string, mixed>  $payload
      */
     public function submit(array $payload, string $actorId): string
     {
+        GovernmentAdmission::require('government.vetting.execute');
         return $this->machines->create(edge: 'gov_vetting.submit', subjectType: 'gov_vetting', payload: $payload, actorId: $actorId);
     }
 
@@ -53,6 +58,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
      */
     public function fire(string $edge, string $verificationId, array $payload, string $actorId): string
     {
+        GovernmentAdmission::require('government.vetting.execute');
         if (! in_array($edge, ['gov_vetting.request_changes', 'gov_vetting.resubmit', 'gov_vetting.approve', 'gov_vetting.reject', 'gov_vetting.revoke', 'gov_vetting.withdraw'], true)) {
             throw new LogicException('System transitions are not user commands.');
         }
@@ -75,6 +81,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
 
     public function startPrescreen(string $verificationId): string
     {
+        GovernmentAdmission::require('government.vetting.execute');
         $generation = (string) Str::uuid7();
         $this->machines->fire(edge: 'gov_vetting.start_prescreen', subjectType: 'gov_vetting', subjectId: $verificationId,
             payload: ['request_id' => $generation]);
@@ -104,6 +111,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
      */
     public function applyModerationResolution(string $verificationId, array $resolution): string
     {
+        GovernmentAdmission::require('government.vetting.execute');
         $verb = match ($resolution['verdict'] ?? null) {
             'allow' => 'prescreen_resolved_allow', 'reject' => 'prescreen_resolved_reject',
             default => throw new LogicException('Unrecognized moderation resolution.'),
@@ -114,6 +122,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
 
     public function expire(string $membershipId): string
     {
+        GovernmentAdmission::require('government.vetting.execute');
         return DB::transaction(function () use ($membershipId): string {
             $m = MinistryStaff::query()->lockForUpdate()->findOrFail($membershipId);
             if (! $this->policy->system(actorId: null)) {
@@ -134,6 +143,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
      */
     public function submitAction(array $payload, ?string $actorId): string
     {
+        GovernmentAdmission::require('government.vetting.execute');
         $this->lockPair(userId: $this->requiredString($payload, 'user_id'), ministryId: $this->requiredString($payload, 'ministry_id'));
         if (! $this->guard->creation($payload)) {
             throw new LogicException('A nonterminal verification already exists.');
@@ -154,6 +164,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
      */
     public function transitionAction(string $verb, string $status, array $subject, array $payload): void
     {
+        GovernmentAdmission::require('government.vetting.execute');
         $actor = is_string($payload['_actor_id'] ?? null) ? $payload['_actor_id'] : null;
         $updates = [];
         if ($verb === 'start_prescreen') {
@@ -225,6 +236,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
      */
     public function closeAction(array $subject, array $payload, string $kind): void
     {
+        GovernmentAdmission::require('government.vetting.execute');
         $this->record(membership: $subject, actorId: is_string($payload['_actor_id'] ?? null) ? $payload['_actor_id'] : null, kind: $kind);
     }
 

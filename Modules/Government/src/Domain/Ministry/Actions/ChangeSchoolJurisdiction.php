@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Government\Domain\Ministry\Actions;
 
+use Government\Infrastructure\Composition\GovernmentAdmission;
+
 use Government\Application\Ministry\GovernmentEvents;
 use Government\Domain\Ministry\Services\SchoolJurisdictionService;
 use Government\Domain\Models\SchoolMinistryHistory;
@@ -12,9 +14,11 @@ use Illuminate\Support\Facades\DB;
 final readonly class ChangeSchoolJurisdiction
 {
     public function __construct(
-        private SchoolJurisdictionService $jurisdiction,
-        private GovernmentEvents $events,
-    ) {}
+        private SchoolJurisdictionService|\Closure|null $jurisdiction = null,
+        private GovernmentEvents|\Closure|null $events = null,
+    ) {
+        GovernmentAdmission::require('government.jurisdiction.change');
+    }
 
     public function execute(
         string $schoolId,
@@ -23,6 +27,7 @@ final readonly class ChangeSchoolJurisdiction
         ?string $effectiveFrom = null,
         ?string $reason = null,
     ): SchoolMinistryHistory {
+        GovernmentAdmission::require('government.jurisdiction.change');
         return DB::transaction(function () use ($schoolId, $newMinistryId, $actorId, $effectiveFrom, $reason): SchoolMinistryHistory {
             $history = $this->jurisdiction->transfer(
                 schoolId: $schoolId,

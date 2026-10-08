@@ -1,0 +1,1 @@
+{"role":"scheduler","php":"8.5.8","assertions":309,"pending_cases":113,"callbacks":47,"local":25,"pending":22,"effects":{"foreign_dependency":0,"db":0,"network":0,"dispatch":0,"factory":0,"serialization":0,"failure":0},"foreign_autoload":[]}

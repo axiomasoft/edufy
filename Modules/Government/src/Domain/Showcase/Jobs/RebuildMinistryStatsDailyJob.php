@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Government\Domain\Showcase\Jobs;
 
+use Government\Infrastructure\Composition\GovernmentAdmission;
+
 use Analytics\Application\Daily\IncrementalWindow;
 use DateTimeImmutable;
 use Government\Domain\Models\GovMinistrySchoolStatsDaily;
@@ -16,14 +18,17 @@ use Platform\Contracts\TenantContext;
 final readonly class RebuildMinistryStatsDailyJob
 {
     public function __construct(
-        private LifecycleSchoolDirectory $schools,
-        private MinistryDashboardBuilder $builder,
-        private JurisdictionFilter $jurisdiction,
-        private TenantContext $tenant,
-    ) {}
+        private LifecycleSchoolDirectory|\Closure|null $schools = null,
+        private MinistryDashboardBuilder|\Closure|null $builder = null,
+        private JurisdictionFilter|\Closure|null $jurisdiction = null,
+        private TenantContext|\Closure|null $tenant = null,
+    ) {
+        GovernmentAdmission::require('government.school.daily_projection');
+    }
 
     public function run(DateTimeImmutable $runAt, ?IncrementalWindow $window = null): int
     {
+        GovernmentAdmission::require('government.school.daily_projection');
         $window ??= IncrementalWindow::nightly(runAt: $runAt);
 
         return $this->tenant->runPlatform(function () use ($runAt, $window): int {
@@ -56,6 +61,7 @@ final readonly class RebuildMinistryStatsDailyJob
 
     public function recalculateSchool(string $schoolId, DateTimeImmutable $from, DateTimeImmutable $to): int
     {
+        GovernmentAdmission::require('government.school.daily_projection');
         return $this->tenant->runForSchool(
             schoolId: $schoolId,
             operation: function () use ($schoolId, $from, $to): int {

@@ -1,0 +1,1267 @@
+{
+  "status": "lexical_all_matching_lines_not_AST_authority",
+  "scope": [
+    "Modules",
+    "app",
+    "packages",
+    "config",
+    "routes"
+  ],
+  "sites": {
+    "TerritoryReader": [
+      {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "line": 41,
+        "source_sha256": "56eb9eb2ad9310bb386b8fca3e5cd2d5c8d5088895574182ffbc3e4817f77d08",
+        "text": "use SchoolOrg\\Contracts\\TerritoryReader;",
+        "test": false
+      },
+      {
+        "path": "Modules/Government/src/GovernmentServiceProvider.php",
+        "line": 53,
+        "source_sha256": "56eb9eb2ad9310bb386b8fca3e5cd2d5c8d5088895574182ffbc3e4817f77d08",
+        "text": "        $this->app->bind(abstract: TerritoryReader::class, concrete: EloquentTerritoryReader::class);",
+        "test": false
+      },
+      {
+        "path": "Modules/Government/src/Infrastructure/EloquentTerritoryReader.php",
+        "line": 9,
+        "source_sha256": "c118789a63eb6e4e39a19374a88a8f072241dc8b4c3b1e24aca23e22e538e476",
+        "text": "use SchoolOrg\\Contracts\\TerritoryReader;",
+        "test": false
+      },
+      {
+        "path": "Modules/Government/src/Infrastructure/EloquentTerritoryReader.php",
+        "line": 12,
+        "source_sha256": "c118789a63eb6e4e39a19374a88a8f072241dc8b4c3b1e24aca23e22e538e476",
+        "text": "final class EloquentTerritoryReader implements TerritoryReader",
+        "test": false
+      },
+      {
+        "path": "Modules/SchoolOrg/src/Application/Onboarding/EnsureSchool.php",
+        "line": 17,
+        "source_sha256": "fd2a08af3b82e17f118afbb03593db34bdb6cdd4b1ea447ed63f4ff541d34130",
+        "text": "use SchoolOrg\\Contracts\\TerritoryReader;",
+        "test": false
+      },
+      {
+        "path": "Modules/SchoolOrg/src/Application/Onboarding/EnsureSchool.php",
+        "line": 23,
+        "source_sha256": "fd2a08af3b82e17f118afbb03593db34bdb6cdd4b1ea447ed63f4ff541d34130",
+        "text": "        private TerritoryReader|Closure|null $territories = null,",
+        "test": false
+      },
+      {
+        "path": "Modules/SchoolOrg/src/Application/Onboarding/EnsureSchool.php",
+        "line": 82,
+        "source_sha256": "fd2a08af3b82e17f118afbb03593db34bdb6cdd4b1ea447ed63f4ff541d34130",
+        "text": "    private function resolveTerritories(): TerritoryReader",
+        "test": false
+      },
+      {
+        "path": "Modules/SchoolOrg/src/Application/Onboarding/EnsureSchool.php",
+        "line": 86,
+        "source_sha256": "fd2a08af3b82e17f118afbb03593db34bdb6cdd4b1ea447ed63f4ff541d34130",
+        "text": "        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(TerritoryReader::class));",
+        "test": false
+      },
+      {
+        "path": "Modules/SchoolOrg/src/Contracts/TerritoryReader.php",
+        "line": 7,
+        "source_sha256": "e3de89f85ec2fca5e503bb3dc7fe5af8e3c66a18e39da58864a5079611f6387a",
+        "text": "interface TerritoryReader",
+        "test": false
+      },
+      {
+        "path": "app/Console/Commands/BootstrapCommand.php",
+        "line": 15,
+        "source_sha256": "5c968ce4dadce356c08938d00c405731feff34467153b6fb1039f9abaef45da1",
+        "text": "use SchoolOrg\\Contracts\\TerritoryReader;",
+        "test": false
+      },
+      {
+        "path": "app/Console/Commands/BootstrapCommand.php",
+        "line": 34,
+        "source_sha256": "5c968ce4dadce356c08938d00c405731feff34467153b6fb1039f9abaef45da1",
+        "text": "        TerritoryReader $territories,",
+        "test": false
+      }
+    ],
+    "TerritorySelection": [
+      {
+        "path": "Modules/Government/src/Infrastructure/EloquentTerritoryReader.php",
+        "line": 10,
+        "source_sha256": "c118789a63eb6e4e39a19374a88a8f072241dc8b4c3b1e24aca23e22e538e476",
+        "text": "use SchoolOrg\\Contracts\\TerritorySelection;",
+        "test": false
+      },
+      {
+        "path": "Modules/Government/src/Infrastructure/EloquentTerritoryReader.php",
+        "line": 14,
+        "source_sha256": "c118789a63eb6e4e39a19374a88a8f072241dc8b4c3b1e24aca23e22e538e476",
+        "text": "    public function activePair(string $countryCode, string $regionCode): ?TerritorySelection",
+        "test": false
+      },
+      {
+        "path": "Modules/Government/src/Infrastructure/EloquentTerritoryReader.php",
+        "line": 27,
+        "source_sha256": "c118789a63eb6e4e39a19374a88a8f072241dc8b4c3b1e24aca23e22e538e476",
+        "text": "        return new TerritorySelection(",
+        "test": false
+      },
+      {
+        "path": "Modules/SchoolOrg/src/Contracts/TerritoryReader.php",
+        "line": 9,
+        "source_sha256": "e3de89f85ec2fca5e503bb3dc7fe5af8e3c66a18e39da58864a5079611f6387a",
+        "text": "    public function activePair(string $countryCode, string $regionCode): ?TerritorySelection;",
+        "test": false
+      },
+      {
+        "path": "Modules/SchoolOrg/src/Contracts/TerritorySelection.php",
+        "line": 7,
+        "source_sha256": "da6ed12f3a6ea157bcb0340f9b05826d9b1a4d261d52bb001d801a648321fe8c",
+        "text": "final readonly class TerritorySelection",
+        "test": false
+      }
+    ],
+    "AttachableVisibility": [
+      {
+        "path": "Modules/Clubs/src/Infrastructure/Files/ClubVerificationAttachable.php",
+        "line": 9,
+        "source_sha256": "d941bd9c806dd652ce4a00f0a913e69a51e6cdfaa36201e634a531d9e639043a",
+        "text": "use Files\\Contracts\\AttachableVisibility;",
+        "test": false
+      },
+      {
+        "path": "Modules/Clubs/src/Infrastructure/Files/ClubVerificationAttachable.php",
+        "line": 12,
+        "source_sha256": "d941bd9c806dd652ce4a00f0a913e69a51e6cdfaa36201e634a531d9e639043a",
+        "text": "final readonly class ClubVerificationAttachable implements AttachableVisibility",
+        "test": false
+      },
+      {
+        "path": "Modules/Contingent/src/Application/Documents/ContingentAttachmentVisibility.php",
+        "line": 9,
+        "source_sha256": "22e26a59063ffa710979c20bc69217663b84810276f072c4064358f20043064e",
+        "text": "use Files\\Contracts\\AttachableVisibility;",
+        "test": false
+      },
+      {
+        "path": "Modules/Contingent/src/Application/Documents/ContingentAttachmentVisibility.php",
+        "line": 16,
+        "source_sha256": "22e26a59063ffa710979c20bc69217663b84810276f072c4064358f20043064e",
+        "text": "final readonly class ContingentAttachmentVisibility implements AttachableVisibility",
+        "test": false
+      },
+      {
+        "path": "Modules/Contingent/src/Infrastructure/Files/StaffVerificationAttachable.php",
+        "line": 9,
+        "source_sha256": "8fbc0fccb9c1371a7d58d079c912f7aeeabcdaeaebbbd1aa963e891bebc4f34c",
+        "text": "use Files\\Contracts\\AttachableVisibility;",
+        "test": false
+      },
+      {
+        "path": "Modules/Contingent/src/Infrastructure/Files/StaffVerificationAttachable.php",
+        "line": 12,
+        "source_sha256": "8fbc0fccb9c1371a7d58d079c912f7aeeabcdaeaebbbd1aa963e891bebc4f34c",
+        "text": "final readonly class StaffVerificationAttachable implements AttachableVisibility",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Contracts/AttachableRegistry.php",
+        "line": 12,
+        "source_sha256": "86f6d8bc6b5bd451aadda6b67449dd36b30ab15af63f24f9dde7e379f127e190",
+        "text": "     * @param  AttachableVisibility|Closure(): AttachableVisibility  $visibility",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Contracts/AttachableRegistry.php",
+        "line": 15,
+        "source_sha256": "86f6d8bc6b5bd451aadda6b67449dd36b30ab15af63f24f9dde7e379f127e190",
+        "text": "    public function register(string $attachableType, AttachableVisibility|Closure $visibility, ?AttachmentArchivePolicy $archivePolicy = null, ?Closure $namedFileReferences = null): void;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Contracts/AttachableRegistry.php",
+        "line": 19,
+        "source_sha256": "86f6d8bc6b5bd451aadda6b67449dd36b30ab15af63f24f9dde7e379f127e190",
+        "text": "    public function visibilityFor(string $attachableType): AttachableVisibility;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Contracts/AttachableVisibility.php",
+        "line": 7,
+        "source_sha256": "b4c2e5bd000caacb2843579d228d33f1b6094b18bc80b05879cb58397a381c70",
+        "text": "interface AttachableVisibility",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Infrastructure/Registry/AttachableRegistryImpl.php",
+        "line": 9,
+        "source_sha256": "a1f5d1e47c2c251417740ce7cef1dc2ffeedabb9dbf0ec275ba097cda6839c83",
+        "text": "use Files\\Contracts\\AttachableVisibility;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Infrastructure/Registry/AttachableRegistryImpl.php",
+        "line": 17,
+        "source_sha256": "a1f5d1e47c2c251417740ce7cef1dc2ffeedabb9dbf0ec275ba097cda6839c83",
+        "text": "    /** @var array<string, array{visibility: AttachableVisibility|Closure(): AttachableVisibility, archive_policy: AttachmentArchivePolicy|null, named_file_references: (Closure(): array<int, NamedFileReference>)|null}> */",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Infrastructure/Registry/AttachableRegistryImpl.php",
+        "line": 23,
+        "source_sha256": "a1f5d1e47c2c251417740ce7cef1dc2ffeedabb9dbf0ec275ba097cda6839c83",
+        "text": "     * @param  AttachableVisibility|Closure(): AttachableVisibility  $visibility",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Infrastructure/Registry/AttachableRegistryImpl.php",
+        "line": 26,
+        "source_sha256": "a1f5d1e47c2c251417740ce7cef1dc2ffeedabb9dbf0ec275ba097cda6839c83",
+        "text": "    public function register(string $attachableType, AttachableVisibility|Closure $visibility, ?AttachmentArchivePolicy $archivePolicy = null, ?Closure $namedFileReferences = null): void",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Infrastructure/Registry/AttachableRegistryImpl.php",
+        "line": 58,
+        "source_sha256": "a1f5d1e47c2c251417740ce7cef1dc2ffeedabb9dbf0ec275ba097cda6839c83",
+        "text": "    public function visibilityFor(string $attachableType): AttachableVisibility",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/tests/a2-composition.php",
+        "line": 165,
+        "source_sha256": "b353aea2a05c15f1bd0c155bfdd80faf802ba33a995e24aa3324e9fb2c78c10c",
+        "text": "$visibility = new class implements Files\\Contracts\\AttachableVisibility {",
+        "test": true
+      },
+      {
+        "path": "Modules/Government/src/Infrastructure/Files/MinistryVerificationAttachable.php",
+        "line": 7,
+        "source_sha256": "64617ba7d9d6d4948efd5979a0871d7eb8228f0a22afb1abc7ed8173117b9900",
+        "text": "use Files\\Contracts\\AttachableVisibility;",
+        "test": false
+      },
+      {
+        "path": "Modules/Government/src/Infrastructure/Files/MinistryVerificationAttachable.php",
+        "line": 13,
+        "source_sha256": "64617ba7d9d6d4948efd5979a0871d7eb8228f0a22afb1abc7ed8173117b9900",
+        "text": "final readonly class MinistryVerificationAttachable implements AttachableVisibility",
+        "test": false
+      },
+      {
+        "path": "Modules/Journal/src/Application/Attendance/JournalAttachmentVisibility.php",
+        "line": 7,
+        "source_sha256": "bbaf476af3dd88149a32766c433aac6402af3a37203ca97ccc03d34293b963ce",
+        "text": "use Files\\Contracts\\AttachableVisibility;",
+        "test": false
+      },
+      {
+        "path": "Modules/Journal/src/Application/Attendance/JournalAttachmentVisibility.php",
+        "line": 13,
+        "source_sha256": "bbaf476af3dd88149a32766c433aac6402af3a37203ca97ccc03d34293b963ce",
+        "text": "final class JournalAttachmentVisibility implements AttachableVisibility",
+        "test": false
+      },
+      {
+        "path": "Modules/Journal/src/Application/Finalization/StatementAttachmentPolicy.php",
+        "line": 8,
+        "source_sha256": "71f2381933bfe9a9b878d855c7eec5474f79129e5d9df286d451552248212cf6",
+        "text": "use Files\\Contracts\\AttachableVisibility;",
+        "test": false
+      },
+      {
+        "path": "Modules/Journal/src/Application/Finalization/StatementAttachmentPolicy.php",
+        "line": 14,
+        "source_sha256": "71f2381933bfe9a9b878d855c7eec5474f79129e5d9df286d451552248212cf6",
+        "text": "final readonly class StatementAttachmentPolicy implements AttachableVisibility, AttachmentArchivePolicy",
+        "test": false
+      },
+      {
+        "path": "Modules/Marketplace/src/Infrastructure/Files/LiveSessionRecordingVisibility.php",
+        "line": 7,
+        "source_sha256": "8d2690372c8b531f721bdd699e1f507c6b5a17a7983f25a7eb965a2aad17523a",
+        "text": "use Files\\Contracts\\AttachableVisibility;",
+        "test": false
+      },
+      {
+        "path": "Modules/Marketplace/src/Infrastructure/Files/LiveSessionRecordingVisibility.php",
+        "line": 10,
+        "source_sha256": "8d2690372c8b531f721bdd699e1f507c6b5a17a7983f25a7eb965a2aad17523a",
+        "text": "final readonly class LiveSessionRecordingVisibility implements AttachableVisibility",
+        "test": false
+      },
+      {
+        "path": "Modules/Moderation/src/Infrastructure/Files/ReportAttachmentVisibility.php",
+        "line": 7,
+        "source_sha256": "704382937bf8d32b4ed6a3799856ffe224bb2f4f611bf31eb6f8c38e4558e1a9",
+        "text": "use Files\\Contracts\\AttachableVisibility;",
+        "test": false
+      },
+      {
+        "path": "Modules/Moderation/src/Infrastructure/Files/ReportAttachmentVisibility.php",
+        "line": 10,
+        "source_sha256": "704382937bf8d32b4ed6a3799856ffe224bb2f4f611bf31eb6f8c38e4558e1a9",
+        "text": "final readonly class ReportAttachmentVisibility implements AttachableVisibility",
+        "test": false
+      }
+    ],
+    "FileData": [
+      {
+        "path": "Modules/Clubs/src/Infrastructure/Files/ClubVerificationAttachable.php",
+        "line": 10,
+        "source_sha256": "d941bd9c806dd652ce4a00f0a913e69a51e6cdfaa36201e634a531d9e639043a",
+        "text": "use Files\\Contracts\\FileData;",
+        "test": false
+      },
+      {
+        "path": "Modules/Clubs/src/Infrastructure/Files/ClubVerificationAttachable.php",
+        "line": 16,
+        "source_sha256": "d941bd9c806dd652ce4a00f0a913e69a51e6cdfaa36201e634a531d9e639043a",
+        "text": "    public function canView(FileData $file, string $actorId): bool",
+        "test": false
+      },
+      {
+        "path": "Modules/Clubs/src/Infrastructure/Files/ClubVerificationAttachable.php",
+        "line": 28,
+        "source_sha256": "d941bd9c806dd652ce4a00f0a913e69a51e6cdfaa36201e634a531d9e639043a",
+        "text": "    public function canPublish(FileData $file, string $actorId): bool",
+        "test": false
+      },
+      {
+        "path": "Modules/Clubs/src/Infrastructure/Files/ClubVerificationAttachable.php",
+        "line": 34,
+        "source_sha256": "d941bd9c806dd652ce4a00f0a913e69a51e6cdfaa36201e634a531d9e639043a",
+        "text": "    public function canAttach(FileData $file, string $actorId): bool",
+        "test": false
+      },
+      {
+        "path": "Modules/Clubs/src/Infrastructure/Files/ClubVerificationAttachable.php",
+        "line": 42,
+        "source_sha256": "d941bd9c806dd652ce4a00f0a913e69a51e6cdfaa36201e634a531d9e639043a",
+        "text": "    private function verificationFor(FileData $file): ?ClubStaffVerification",
+        "test": false
+      },
+      {
+        "path": "Modules/Contingent/src/Application/Documents/ContingentAttachmentVisibility.php",
+        "line": 10,
+        "source_sha256": "22e26a59063ffa710979c20bc69217663b84810276f072c4064358f20043064e",
+        "text": "use Files\\Contracts\\FileData;",
+        "test": false
+      },
+      {
+        "path": "Modules/Contingent/src/Application/Documents/ContingentAttachmentVisibility.php",
+        "line": 24,
+        "source_sha256": "22e26a59063ffa710979c20bc69217663b84810276f072c4064358f20043064e",
+        "text": "    public function canView(FileData $file, string $actorId): bool",
+        "test": false
+      },
+      {
+        "path": "Modules/Contingent/src/Application/Documents/ContingentAttachmentVisibility.php",
+        "line": 50,
+        "source_sha256": "22e26a59063ffa710979c20bc69217663b84810276f072c4064358f20043064e",
+        "text": "    public function canPublish(FileData $file, string $actorId): bool",
+        "test": false
+      },
+      {
+        "path": "Modules/Contingent/src/Infrastructure/Files/StaffVerificationAttachable.php",
+        "line": 10,
+        "source_sha256": "8fbc0fccb9c1371a7d58d079c912f7aeeabcdaeaebbbd1aa963e891bebc4f34c",
+        "text": "use Files\\Contracts\\FileData;",
+        "test": false
+      },
+      {
+        "path": "Modules/Contingent/src/Infrastructure/Files/StaffVerificationAttachable.php",
+        "line": 16,
+        "source_sha256": "8fbc0fccb9c1371a7d58d079c912f7aeeabcdaeaebbbd1aa963e891bebc4f34c",
+        "text": "    public function canView(FileData $file, string $actorId): bool",
+        "test": false
+      },
+      {
+        "path": "Modules/Contingent/src/Infrastructure/Files/StaffVerificationAttachable.php",
+        "line": 28,
+        "source_sha256": "8fbc0fccb9c1371a7d58d079c912f7aeeabcdaeaebbbd1aa963e891bebc4f34c",
+        "text": "    public function canPublish(FileData $file, string $actorId): bool",
+        "test": false
+      },
+      {
+        "path": "Modules/Contingent/src/Infrastructure/Files/StaffVerificationAttachable.php",
+        "line": 34,
+        "source_sha256": "8fbc0fccb9c1371a7d58d079c912f7aeeabcdaeaebbbd1aa963e891bebc4f34c",
+        "text": "    public function canAttach(FileData $file, string $actorId): bool",
+        "test": false
+      },
+      {
+        "path": "Modules/Contingent/src/Infrastructure/Files/StaffVerificationAttachable.php",
+        "line": 42,
+        "source_sha256": "8fbc0fccb9c1371a7d58d079c912f7aeeabcdaeaebbbd1aa963e891bebc4f34c",
+        "text": "    private function verificationFor(FileData $file): ?StaffVerification",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Application/AttachFile.php",
+        "line": 10,
+        "source_sha256": "9953c6cff5df75f29e6d9309198681b722990fd5c0fd27fb8d4793dce6b2392e",
+        "text": "use Files\\Contracts\\FileData;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Application/AttachFile.php",
+        "line": 20,
+        "source_sha256": "9953c6cff5df75f29e6d9309198681b722990fd5c0fd27fb8d4793dce6b2392e",
+        "text": "    public function attach(string $fileId, string $attachableType, string $attachableId): FileData",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Application/AttachFile.php",
+        "line": 26,
+        "source_sha256": "9953c6cff5df75f29e6d9309198681b722990fd5c0fd27fb8d4793dce6b2392e",
+        "text": "        return DB::transaction(function () use ($fileId, $attachableType, $attachableId): FileData {",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Application/Hold.php",
+        "line": 8,
+        "source_sha256": "221a86ea128ab4a1a39fb0a6dab4c5c2525ffb10612220e75571f2c811a6e10b",
+        "text": "use Files\\Contracts\\FileData;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Application/Hold.php",
+        "line": 22,
+        "source_sha256": "221a86ea128ab4a1a39fb0a6dab4c5c2525ffb10612220e75571f2c811a6e10b",
+        "text": "    public function hold(string $fileId, DateTimeInterface $until, string $reason): FileData",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Application/Hold.php",
+        "line": 28,
+        "source_sha256": "221a86ea128ab4a1a39fb0a6dab4c5c2525ffb10612220e75571f2c811a6e10b",
+        "text": "        return DB::transaction(callback: function () use ($fileId, $until, $reason): FileData {",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Application/PublishFile.php",
+        "line": 9,
+        "source_sha256": "b138440e19a204fa977fd5cff8a3a3437963325756baca582c42af4ce0023010",
+        "text": "use Files\\Contracts\\FileData;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Application/PublishFile.php",
+        "line": 22,
+        "source_sha256": "b138440e19a204fa977fd5cff8a3a3437963325756baca582c42af4ce0023010",
+        "text": "    public function publish(string $fileId, string $actorId): FileData",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Application/ReleaseHold.php",
+        "line": 8,
+        "source_sha256": "c5a3cb5788dfc2735661b8e84c481d047fee8b54bd5409231d07addabd47f957",
+        "text": "use Files\\Contracts\\FileData;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Application/ReleaseHold.php",
+        "line": 19,
+        "source_sha256": "c5a3cb5788dfc2735661b8e84c481d047fee8b54bd5409231d07addabd47f957",
+        "text": "    public function release(string $fileId): FileData",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Application/ReleaseHold.php",
+        "line": 21,
+        "source_sha256": "c5a3cb5788dfc2735661b8e84c481d047fee8b54bd5409231d07addabd47f957",
+        "text": "        return DB::transaction(callback: function () use ($fileId): FileData {",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Application/ResolveDownload.php",
+        "line": 9,
+        "source_sha256": "2b9edc52c7412b5dc5f51a97aa42be634aabad31d14d4853c785273c9f74db98",
+        "text": "use Files\\Contracts\\FileData;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Application/ResolveDownload.php",
+        "line": 21,
+        "source_sha256": "2b9edc52c7412b5dc5f51a97aa42be634aabad31d14d4853c785273c9f74db98",
+        "text": "    public function resolve(string $fileId, string $actorId): ?FileData",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Application/UploadFile.php",
+        "line": 8,
+        "source_sha256": "d96391aeb46773c875d30cfc8a01cf7cdb4641200559ad55ad8ba82bc90cf9c9",
+        "text": "use Files\\Contracts\\FileData;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Application/UploadFile.php",
+        "line": 20,
+        "source_sha256": "d96391aeb46773c875d30cfc8a01cf7cdb4641200559ad55ad8ba82bc90cf9c9",
+        "text": "    public function upload(string $disk, string $storageKey, string $originalName, string $mime, int $sizeBytes, AttachmentKind $kind, string $uploadedBy, ?string $schoolId = null): FileData",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Contracts/AntivirusScanner.php",
+        "line": 9,
+        "source_sha256": "9edce53e2ea24318be908ff6d074891e1dbc143bd8f163b39ad576abd5695e36",
+        "text": "    public function scan(FileData $file): ScanStatus;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Contracts/AttachFile.php",
+        "line": 9,
+        "source_sha256": "2c9a90603b445e8a9da0fa2648b41ba1ec90b1670adf4a772d2f5ce975ac8120",
+        "text": "    public function attach(string $fileId, string $attachableType, string $attachableId): FileData;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Contracts/AttachableVisibility.php",
+        "line": 9,
+        "source_sha256": "b4c2e5bd000caacb2843579d228d33f1b6094b18bc80b05879cb58397a381c70",
+        "text": "    public function canView(FileData $file, string $actorId): bool;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Contracts/AttachableVisibility.php",
+        "line": 11,
+        "source_sha256": "b4c2e5bd000caacb2843579d228d33f1b6094b18bc80b05879cb58397a381c70",
+        "text": "    public function canPublish(FileData $file, string $actorId): bool;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Contracts/FileData.php",
+        "line": 9,
+        "source_sha256": "8d2d11a4893fe2946ae5d12021a75e885e5e9f1a462d436107e144350261acec",
+        "text": "final readonly class FileData",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Contracts/Hold.php",
+        "line": 11,
+        "source_sha256": "b3663f760effcf4946c4e1ac0e61a63d14a89724350a9504ac0cc435f241fd43",
+        "text": "    public function hold(string $fileId, DateTimeInterface $until, string $reason): FileData;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Contracts/PublishFile.php",
+        "line": 9,
+        "source_sha256": "421b1e468bc931a28b51a0c0cd8e89b6d87266b8d7744a7a9a1172d24db2fe9f",
+        "text": "    public function publish(string $fileId, string $actorId): FileData;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Contracts/ReleaseHold.php",
+        "line": 9,
+        "source_sha256": "e7f89fe6f04b13145b968b68d960ef4bddd162b54e067ee03d039c4e2ca79aa8",
+        "text": "    public function release(string $fileId): FileData;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Contracts/ResolveDownload.php",
+        "line": 9,
+        "source_sha256": "a7a8696f8108b30bc5415e262575257180b36f6f8d0e81a1e2e6d8f3a8e5f08e",
+        "text": "    public function resolve(string $fileId, string $actorId): ?FileData;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Contracts/UploadFile.php",
+        "line": 9,
+        "source_sha256": "5fc5753960f54e6caf8be457b924e99f32e04de1882f12482a52ea71f15f2d0d",
+        "text": "    public function upload(string $disk, string $storageKey, string $originalName, string $mime, int $sizeBytes, AttachmentKind $kind, string $uploadedBy, ?string $schoolId = null): FileData;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Domain/Models/File.php",
+        "line": 9,
+        "source_sha256": "85b71ef26d0a624ad00f6370659711358115327df8885a92373d55cbcb4c3a76",
+        "text": "use Files\\Contracts\\FileData;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Domain/Models/File.php",
+        "line": 70,
+        "source_sha256": "85b71ef26d0a624ad00f6370659711358115327df8885a92373d55cbcb4c3a76",
+        "text": "    public function toData(): FileData",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Domain/Models/File.php",
+        "line": 85,
+        "source_sha256": "85b71ef26d0a624ad00f6370659711358115327df8885a92373d55cbcb4c3a76",
+        "text": "        return new FileData(",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Infrastructure/Scan/PendingByDefaultScanner.php",
+        "line": 8,
+        "source_sha256": "50b972b59faba2126056a8d9a585eb780ffdd4982a857881e12f64d2fffc7fa4",
+        "text": "use Files\\Contracts\\FileData;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Infrastructure/Scan/PendingByDefaultScanner.php",
+        "line": 13,
+        "source_sha256": "50b972b59faba2126056a8d9a585eb780ffdd4982a857881e12f64d2fffc7fa4",
+        "text": "    public function scan(FileData $file): ScanStatus",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/tests/a2-composition.php",
+        "line": 52,
+        "source_sha256": "b353aea2a05c15f1bd0c155bfdd80faf802ba33a995e24aa3324e9fb2c78c10c",
+        "text": "use Files\\Contracts\\FileData;",
+        "test": true
+      },
+      {
+        "path": "Modules/Files/tests/a2-composition.php",
+        "line": 125,
+        "source_sha256": "b353aea2a05c15f1bd0c155bfdd80faf802ba33a995e24aa3324e9fb2c78c10c",
+        "text": "$file = new FileData('file', null, 'actor', 'local', 'key', 'name', 'text/plain', 1,",
+        "test": true
+      },
+      {
+        "path": "Modules/Files/tests/a2-composition.php",
+        "line": 166,
+        "source_sha256": "b353aea2a05c15f1bd0c155bfdd80faf802ba33a995e24aa3324e9fb2c78c10c",
+        "text": "    public function canView(FileData $file, string $actorId): bool { return $actorId === $file->uploadedBy; }",
+        "test": true
+      },
+      {
+        "path": "Modules/Files/tests/a2-composition.php",
+        "line": 167,
+        "source_sha256": "b353aea2a05c15f1bd0c155bfdd80faf802ba33a995e24aa3324e9fb2c78c10c",
+        "text": "    public function canPublish(FileData $file, string $actorId): bool { return false; }",
+        "test": true
+      },
+      {
+        "path": "Modules/Government/src/Infrastructure/Files/MinistryVerificationAttachable.php",
+        "line": 8,
+        "source_sha256": "64617ba7d9d6d4948efd5979a0871d7eb8228f0a22afb1abc7ed8173117b9900",
+        "text": "use Files\\Contracts\\FileData;",
+        "test": false
+      },
+      {
+        "path": "Modules/Government/src/Infrastructure/Files/MinistryVerificationAttachable.php",
+        "line": 17,
+        "source_sha256": "64617ba7d9d6d4948efd5979a0871d7eb8228f0a22afb1abc7ed8173117b9900",
+        "text": "    public function canView(FileData $file, string $actorId): bool",
+        "test": false
+      },
+      {
+        "path": "Modules/Government/src/Infrastructure/Files/MinistryVerificationAttachable.php",
+        "line": 25,
+        "source_sha256": "64617ba7d9d6d4948efd5979a0871d7eb8228f0a22afb1abc7ed8173117b9900",
+        "text": "    public function canPublish(FileData $file, string $actorId): bool",
+        "test": false
+      },
+      {
+        "path": "Modules/Government/src/Infrastructure/Files/MinistryVerificationAttachable.php",
+        "line": 30,
+        "source_sha256": "64617ba7d9d6d4948efd5979a0871d7eb8228f0a22afb1abc7ed8173117b9900",
+        "text": "    public function canAttach(FileData $file, string $actorId): bool",
+        "test": false
+      },
+      {
+        "path": "Modules/Government/src/Infrastructure/Files/MinistryVerificationAttachable.php",
+        "line": 38,
+        "source_sha256": "64617ba7d9d6d4948efd5979a0871d7eb8228f0a22afb1abc7ed8173117b9900",
+        "text": "    private function verification(FileData $file): ?MinistryStaffVerification",
+        "test": false
+      },
+      {
+        "path": "Modules/Journal/src/Application/Attendance/JournalAttachmentVisibility.php",
+        "line": 8,
+        "source_sha256": "bbaf476af3dd88149a32766c433aac6402af3a37203ca97ccc03d34293b963ce",
+        "text": "use Files\\Contracts\\FileData;",
+        "test": false
+      },
+      {
+        "path": "Modules/Journal/src/Application/Attendance/JournalAttachmentVisibility.php",
+        "line": 15,
+        "source_sha256": "bbaf476af3dd88149a32766c433aac6402af3a37203ca97ccc03d34293b963ce",
+        "text": "    public function canView(FileData $file, string $actorId): bool",
+        "test": false
+      },
+      {
+        "path": "Modules/Journal/src/Application/Attendance/JournalAttachmentVisibility.php",
+        "line": 28,
+        "source_sha256": "bbaf476af3dd88149a32766c433aac6402af3a37203ca97ccc03d34293b963ce",
+        "text": "    public function canPublish(FileData $file, string $actorId): bool",
+        "test": false
+      },
+      {
+        "path": "Modules/Journal/src/Application/Attendance/JournalAttachmentVisibility.php",
+        "line": 33,
+        "source_sha256": "bbaf476af3dd88149a32766c433aac6402af3a37203ca97ccc03d34293b963ce",
+        "text": "    private function canViewEpisode(FileData $file, string $actorId): bool",
+        "test": false
+      },
+      {
+        "path": "Modules/Journal/src/Application/Finalization/StatementAttachmentPolicy.php",
+        "line": 10,
+        "source_sha256": "71f2381933bfe9a9b878d855c7eec5474f79129e5d9df286d451552248212cf6",
+        "text": "use Files\\Contracts\\FileData;",
+        "test": false
+      },
+      {
+        "path": "Modules/Journal/src/Application/Finalization/StatementAttachmentPolicy.php",
+        "line": 27,
+        "source_sha256": "71f2381933bfe9a9b878d855c7eec5474f79129e5d9df286d451552248212cf6",
+        "text": "    public function canView(FileData $file, string $actorId): bool",
+        "test": false
+      },
+      {
+        "path": "Modules/Journal/src/Application/Finalization/StatementAttachmentPolicy.php",
+        "line": 32,
+        "source_sha256": "71f2381933bfe9a9b878d855c7eec5474f79129e5d9df286d451552248212cf6",
+        "text": "    public function canPublish(FileData $file, string $actorId): bool",
+        "test": false
+      },
+      {
+        "path": "Modules/Marketplace/src/Infrastructure/Files/LiveSessionRecordingVisibility.php",
+        "line": 8,
+        "source_sha256": "8d2690372c8b531f721bdd699e1f507c6b5a17a7983f25a7eb965a2aad17523a",
+        "text": "use Files\\Contracts\\FileData;",
+        "test": false
+      },
+      {
+        "path": "Modules/Marketplace/src/Infrastructure/Files/LiveSessionRecordingVisibility.php",
+        "line": 12,
+        "source_sha256": "8d2690372c8b531f721bdd699e1f507c6b5a17a7983f25a7eb965a2aad17523a",
+        "text": "    public function canView(FileData $file, string $actorId): bool",
+        "test": false
+      },
+      {
+        "path": "Modules/Marketplace/src/Infrastructure/Files/LiveSessionRecordingVisibility.php",
+        "line": 17,
+        "source_sha256": "8d2690372c8b531f721bdd699e1f507c6b5a17a7983f25a7eb965a2aad17523a",
+        "text": "    public function canPublish(FileData $file, string $actorId): bool",
+        "test": false
+      },
+      {
+        "path": "Modules/Moderation/src/Infrastructure/Files/ReportAttachmentVisibility.php",
+        "line": 8,
+        "source_sha256": "704382937bf8d32b4ed6a3799856ffe224bb2f4f611bf31eb6f8c38e4558e1a9",
+        "text": "use Files\\Contracts\\FileData;",
+        "test": false
+      },
+      {
+        "path": "Modules/Moderation/src/Infrastructure/Files/ReportAttachmentVisibility.php",
+        "line": 12,
+        "source_sha256": "704382937bf8d32b4ed6a3799856ffe224bb2f4f611bf31eb6f8c38e4558e1a9",
+        "text": "    public function canView(FileData $file, string $actorId): bool",
+        "test": false
+      },
+      {
+        "path": "Modules/Moderation/src/Infrastructure/Files/ReportAttachmentVisibility.php",
+        "line": 17,
+        "source_sha256": "704382937bf8d32b4ed6a3799856ffe224bb2f4f611bf31eb6f8c38e4558e1a9",
+        "text": "    public function canPublish(FileData $file, string $actorId): bool",
+        "test": false
+      }
+    ],
+    "AttachmentKind": [
+      {
+        "path": "Modules/Files/database/factories/FileFactory.php",
+        "line": 7,
+        "source_sha256": "21666a3a39437fb0b5d3961d2548d265b1f4063cb1620d29a676ec4ad9464100",
+        "text": "use Files\\Contracts\\AttachmentKind;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/database/factories/FileFactory.php",
+        "line": 30,
+        "source_sha256": "21666a3a39437fb0b5d3961d2548d265b1f4063cb1620d29a676ec4ad9464100",
+        "text": "            'kind' => AttachmentKind::Document,",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Application/UploadFile.php",
+        "line": 7,
+        "source_sha256": "d96391aeb46773c875d30cfc8a01cf7cdb4641200559ad55ad8ba82bc90cf9c9",
+        "text": "use Files\\Contracts\\AttachmentKind;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Application/UploadFile.php",
+        "line": 20,
+        "source_sha256": "d96391aeb46773c875d30cfc8a01cf7cdb4641200559ad55ad8ba82bc90cf9c9",
+        "text": "    public function upload(string $disk, string $storageKey, string $originalName, string $mime, int $sizeBytes, AttachmentKind $kind, string $uploadedBy, ?string $schoolId = null): FileData",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Contracts/AttachmentKind.php",
+        "line": 7,
+        "source_sha256": "9491bf9d40fbf235982a339a0f0baa62948548f42f89e4b3db5b8ce2391df5e9",
+        "text": "enum AttachmentKind: string",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Contracts/FileData.php",
+        "line": 20,
+        "source_sha256": "8d2d11a4893fe2946ae5d12021a75e885e5e9f1a462d436107e144350261acec",
+        "text": "        public AttachmentKind $kind,",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Contracts/UploadFile.php",
+        "line": 9,
+        "source_sha256": "5fc5753960f54e6caf8be457b924e99f32e04de1882f12482a52ea71f15f2d0d",
+        "text": "    public function upload(string $disk, string $storageKey, string $originalName, string $mime, int $sizeBytes, AttachmentKind $kind, string $uploadedBy, ?string $schoolId = null): FileData;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Domain/Models/File.php",
+        "line": 8,
+        "source_sha256": "85b71ef26d0a624ad00f6370659711358115327df8885a92373d55cbcb4c3a76",
+        "text": "use Files\\Contracts\\AttachmentKind;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Domain/Models/File.php",
+        "line": 32,
+        "source_sha256": "85b71ef26d0a624ad00f6370659711358115327df8885a92373d55cbcb4c3a76",
+        "text": " * @property AttachmentKind $kind",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Domain/Models/File.php",
+        "line": 59,
+        "source_sha256": "85b71ef26d0a624ad00f6370659711358115327df8885a92373d55cbcb4c3a76",
+        "text": "            'kind' => AttachmentKind::class,",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Domain/Models/File.php",
+        "line": 72,
+        "source_sha256": "85b71ef26d0a624ad00f6370659711358115327df8885a92373d55cbcb4c3a76",
+        "text": "        $kind = $this->enumValue($this->kind, AttachmentKind::class);",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Domain/Models/File.php",
+        "line": 77,
+        "source_sha256": "85b71ef26d0a624ad00f6370659711358115327df8885a92373d55cbcb4c3a76",
+        "text": "            $kind = $this->enumValue($this->kind, AttachmentKind::class);",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/tests/a2-composition.php",
+        "line": 51,
+        "source_sha256": "b353aea2a05c15f1bd0c155bfdd80faf802ba33a995e24aa3324e9fb2c78c10c",
+        "text": "use Files\\Contracts\\AttachmentKind;",
+        "test": true
+      },
+      {
+        "path": "Modules/Files/tests/a2-composition.php",
+        "line": 126,
+        "source_sha256": "b353aea2a05c15f1bd0c155bfdd80faf802ba33a995e24aa3324e9fb2c78c10c",
+        "text": "    AttachmentKind::Document, ScanStatus::Pending, FileVisibility::Participants, null, null, null, null, null);",
+        "test": true
+      }
+    ],
+    "ScanStatus": [
+      {
+        "path": "Modules/Files/database/factories/FileFactory.php",
+        "line": 9,
+        "source_sha256": "21666a3a39437fb0b5d3961d2548d265b1f4063cb1620d29a676ec4ad9464100",
+        "text": "use Files\\Contracts\\ScanStatus;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/database/factories/FileFactory.php",
+        "line": 38,
+        "source_sha256": "21666a3a39437fb0b5d3961d2548d265b1f4063cb1620d29a676ec4ad9464100",
+        "text": "                'scan_status' => $file->scan_status ?? ScanStatus::Pending,",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Application/ResolveDownload.php",
+        "line": 11,
+        "source_sha256": "2b9edc52c7412b5dc5f51a97aa42be634aabad31d14d4853c785273c9f74db98",
+        "text": "use Files\\Contracts\\ScanStatus;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Application/ResolveDownload.php",
+        "line": 35,
+        "source_sha256": "2b9edc52c7412b5dc5f51a97aa42be634aabad31d14d4853c785273c9f74db98",
+        "text": "        if ($file->scan_status === ScanStatus::Infected) {",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Application/ResolveDownload.php",
+        "line": 39,
+        "source_sha256": "2b9edc52c7412b5dc5f51a97aa42be634aabad31d14d4853c785273c9f74db98",
+        "text": "        if ($file->scan_status === ScanStatus::Pending) {",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Application/UploadFile.php",
+        "line": 10,
+        "source_sha256": "d96391aeb46773c875d30cfc8a01cf7cdb4641200559ad55ad8ba82bc90cf9c9",
+        "text": "use Files\\Contracts\\ScanStatus;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Application/UploadFile.php",
+        "line": 39,
+        "source_sha256": "d96391aeb46773c875d30cfc8a01cf7cdb4641200559ad55ad8ba82bc90cf9c9",
+        "text": "            'scan_status' => ScanStatus::Pending,",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Contracts/AntivirusScanner.php",
+        "line": 9,
+        "source_sha256": "9edce53e2ea24318be908ff6d074891e1dbc143bd8f163b39ad576abd5695e36",
+        "text": "    public function scan(FileData $file): ScanStatus;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Contracts/FileData.php",
+        "line": 21,
+        "source_sha256": "8d2d11a4893fe2946ae5d12021a75e885e5e9f1a462d436107e144350261acec",
+        "text": "        public ScanStatus $scanStatus,",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Contracts/ScanStatus.php",
+        "line": 7,
+        "source_sha256": "3c89e63261588c5d7f471c5747a1042ab7d7b1e51f2e17e1c3279eb5211f1582",
+        "text": "enum ScanStatus: string",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Domain/Models/File.php",
+        "line": 11,
+        "source_sha256": "85b71ef26d0a624ad00f6370659711358115327df8885a92373d55cbcb4c3a76",
+        "text": "use Files\\Contracts\\ScanStatus;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Domain/Models/File.php",
+        "line": 33,
+        "source_sha256": "85b71ef26d0a624ad00f6370659711358115327df8885a92373d55cbcb4c3a76",
+        "text": " * @property ScanStatus $scan_status",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Domain/Models/File.php",
+        "line": 60,
+        "source_sha256": "85b71ef26d0a624ad00f6370659711358115327df8885a92373d55cbcb4c3a76",
+        "text": "            'scan_status' => ScanStatus::class,",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Domain/Models/File.php",
+        "line": 73,
+        "source_sha256": "85b71ef26d0a624ad00f6370659711358115327df8885a92373d55cbcb4c3a76",
+        "text": "        $scanStatus = $this->enumValue($this->scan_status, ScanStatus::class);",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Domain/Models/File.php",
+        "line": 78,
+        "source_sha256": "85b71ef26d0a624ad00f6370659711358115327df8885a92373d55cbcb4c3a76",
+        "text": "            $scanStatus = $this->enumValue($this->scan_status, ScanStatus::class);",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Infrastructure/Scan/PendingByDefaultScanner.php",
+        "line": 9,
+        "source_sha256": "50b972b59faba2126056a8d9a585eb780ffdd4982a857881e12f64d2fffc7fa4",
+        "text": "use Files\\Contracts\\ScanStatus;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Infrastructure/Scan/PendingByDefaultScanner.php",
+        "line": 13,
+        "source_sha256": "50b972b59faba2126056a8d9a585eb780ffdd4982a857881e12f64d2fffc7fa4",
+        "text": "    public function scan(FileData $file): ScanStatus",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Infrastructure/Scan/PendingByDefaultScanner.php",
+        "line": 17,
+        "source_sha256": "50b972b59faba2126056a8d9a585eb780ffdd4982a857881e12f64d2fffc7fa4",
+        "text": "        return is_string($reason) && $reason !== '' ? ScanStatus::Skipped : ScanStatus::Pending;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/tests/a2-composition.php",
+        "line": 54,
+        "source_sha256": "b353aea2a05c15f1bd0c155bfdd80faf802ba33a995e24aa3324e9fb2c78c10c",
+        "text": "use Files\\Contracts\\ScanStatus;",
+        "test": true
+      },
+      {
+        "path": "Modules/Files/tests/a2-composition.php",
+        "line": 126,
+        "source_sha256": "b353aea2a05c15f1bd0c155bfdd80faf802ba33a995e24aa3324e9fb2c78c10c",
+        "text": "    AttachmentKind::Document, ScanStatus::Pending, FileVisibility::Participants, null, null, null, null, null);",
+        "test": true
+      },
+      {
+        "path": "Modules/Files/tests/a2-composition.php",
+        "line": 129,
+        "source_sha256": "b353aea2a05c15f1bd0c155bfdd80faf802ba33a995e24aa3324e9fb2c78c10c",
+        "text": "$check($scanner->scan($file) === ScanStatus::Pending, 'default scanner stays Pending');",
+        "test": true
+      },
+      {
+        "path": "Modules/Files/tests/a2-composition.php",
+        "line": 131,
+        "source_sha256": "b353aea2a05c15f1bd0c155bfdd80faf802ba33a995e24aa3324e9fb2c78c10c",
+        "text": "$check($scanner->scan($file) === ScanStatus::Skipped, 'explicit skipped reason stays Skipped, never Clean');",
+        "test": true
+      },
+      {
+        "path": "Modules/Government/src/Application/Vetting/MinistryVettingProcessHandler.php",
+        "line": 10,
+        "source_sha256": "1040ace64b3f634594e204f1c114198fc0ac68df382940903dc3f1ff3d00125f",
+        "text": "use Files\\Contracts\\ScanStatus;",
+        "test": false
+      },
+      {
+        "path": "Modules/Government/src/Application/Vetting/MinistryVettingProcessHandler.php",
+        "line": 185,
+        "source_sha256": "1040ace64b3f634594e204f1c114198fc0ac68df382940903dc3f1ff3d00125f",
+        "text": "                if ($file === null || $file->scanStatus !== ScanStatus::Clean || $file->attachableId !== $v->id",
+        "test": false
+      }
+    ],
+    "FileVisibility": [
+      {
+        "path": "Modules/Contingent/src/Application/Documents/ContingentAttachmentVisibility.php",
+        "line": 11,
+        "source_sha256": "22e26a59063ffa710979c20bc69217663b84810276f072c4064358f20043064e",
+        "text": "use Files\\Contracts\\FileVisibility;",
+        "test": false
+      },
+      {
+        "path": "Modules/Contingent/src/Application/Documents/ContingentAttachmentVisibility.php",
+        "line": 39,
+        "source_sha256": "22e26a59063ffa710979c20bc69217663b84810276f072c4064358f20043064e",
+        "text": "        if ($file->visibility === FileVisibility::Private && $file->uploadedBy !== $actorId) {",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/database/factories/FileFactory.php",
+        "line": 8,
+        "source_sha256": "21666a3a39437fb0b5d3961d2548d265b1f4063cb1620d29a676ec4ad9464100",
+        "text": "use Files\\Contracts\\FileVisibility;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/database/factories/FileFactory.php",
+        "line": 39,
+        "source_sha256": "21666a3a39437fb0b5d3961d2548d265b1f4063cb1620d29a676ec4ad9464100",
+        "text": "                'visibility' => $file->visibility ?? FileVisibility::Participants,",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Application/PublishFile.php",
+        "line": 10,
+        "source_sha256": "b138440e19a204fa977fd5cff8a3a3437963325756baca582c42af4ce0023010",
+        "text": "use Files\\Contracts\\FileVisibility;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Application/PublishFile.php",
+        "line": 34,
+        "source_sha256": "b138440e19a204fa977fd5cff8a3a3437963325756baca582c42af4ce0023010",
+        "text": "        $file->forceFill(['visibility' => FileVisibility::Public])->save();",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Application/UploadFile.php",
+        "line": 9,
+        "source_sha256": "d96391aeb46773c875d30cfc8a01cf7cdb4641200559ad55ad8ba82bc90cf9c9",
+        "text": "use Files\\Contracts\\FileVisibility;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Application/UploadFile.php",
+        "line": 40,
+        "source_sha256": "d96391aeb46773c875d30cfc8a01cf7cdb4641200559ad55ad8ba82bc90cf9c9",
+        "text": "            'visibility' => FileVisibility::Participants,",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Contracts/FileData.php",
+        "line": 22,
+        "source_sha256": "8d2d11a4893fe2946ae5d12021a75e885e5e9f1a462d436107e144350261acec",
+        "text": "        public FileVisibility $visibility,",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Contracts/FileVisibility.php",
+        "line": 7,
+        "source_sha256": "b843f8470dbd7590935abafa8d11d33efe8e417c488caa0b19ab37a03f534b90",
+        "text": "enum FileVisibility: string",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Domain/Models/File.php",
+        "line": 10,
+        "source_sha256": "85b71ef26d0a624ad00f6370659711358115327df8885a92373d55cbcb4c3a76",
+        "text": "use Files\\Contracts\\FileVisibility;",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Domain/Models/File.php",
+        "line": 34,
+        "source_sha256": "85b71ef26d0a624ad00f6370659711358115327df8885a92373d55cbcb4c3a76",
+        "text": " * @property FileVisibility $visibility",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Domain/Models/File.php",
+        "line": 61,
+        "source_sha256": "85b71ef26d0a624ad00f6370659711358115327df8885a92373d55cbcb4c3a76",
+        "text": "            'visibility' => FileVisibility::class,",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Domain/Models/File.php",
+        "line": 74,
+        "source_sha256": "85b71ef26d0a624ad00f6370659711358115327df8885a92373d55cbcb4c3a76",
+        "text": "        $visibility = $this->enumValue($this->visibility, FileVisibility::class);",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/src/Domain/Models/File.php",
+        "line": 79,
+        "source_sha256": "85b71ef26d0a624ad00f6370659711358115327df8885a92373d55cbcb4c3a76",
+        "text": "            $visibility = $this->enumValue($this->visibility, FileVisibility::class);",
+        "test": false
+      },
+      {
+        "path": "Modules/Files/tests/a2-composition.php",
+        "line": 53,
+        "source_sha256": "b353aea2a05c15f1bd0c155bfdd80faf802ba33a995e24aa3324e9fb2c78c10c",
+        "text": "use Files\\Contracts\\FileVisibility;",
+        "test": true
+      },
+      {
+        "path": "Modules/Files/tests/a2-composition.php",
+        "line": 126,
+        "source_sha256": "b353aea2a05c15f1bd0c155bfdd80faf802ba33a995e24aa3324e9fb2c78c10c",
+        "text": "    AttachmentKind::Document, ScanStatus::Pending, FileVisibility::Participants, null, null, null, null, null);",
+        "test": true
+      },
+      {
+        "path": "Modules/Journal/src/Application/Attendance/JournalAttachmentVisibility.php",
+        "line": 9,
+        "source_sha256": "bbaf476af3dd88149a32766c433aac6402af3a37203ca97ccc03d34293b963ce",
+        "text": "use Files\\Contracts\\FileVisibility;",
+        "test": false
+      },
+      {
+        "path": "Modules/Journal/src/Application/Attendance/JournalAttachmentVisibility.php",
+        "line": 17,
+        "source_sha256": "bbaf476af3dd88149a32766c433aac6402af3a37203ca97ccc03d34293b963ce",
+        "text": "        if ($file->visibility === FileVisibility::Private) {",
+        "test": false
+      }
+    ],
+    "PurgesRowsByRetentionDays": [
+      {
+        "path": "Modules/AiCore/src/Infrastructure/Lifecycle/CrisisRetentionPolicy.php",
+        "line": 12,
+        "source_sha256": "7f7e45d6452b08be9519843eefadfef54922c0d8f2b376de263471c733ab1f86",
+        "text": "use Platform\\Infrastructure\\Lifecycle\\Concerns\\PurgesRowsByRetentionDays;",
+        "test": false
+      },
+      {
+        "path": "Modules/AiCore/src/Infrastructure/Lifecycle/CrisisRetentionPolicy.php",
+        "line": 16,
+        "source_sha256": "7f7e45d6452b08be9519843eefadfef54922c0d8f2b376de263471c733ab1f86",
+        "text": "    use PurgesRowsByRetentionDays;",
+        "test": false
+      },
+      {
+        "path": "Modules/AiCore/src/Infrastructure/Lifecycle/DerivedArtifactsRetentionPolicy.php",
+        "line": 11,
+        "source_sha256": "a12d5bccb8d433bfe7ad263570fb28cce08f949ed097bb13dfc4f8f4902cb43c",
+        "text": "use Platform\\Infrastructure\\Lifecycle\\Concerns\\PurgesRowsByRetentionDays;",
+        "test": false
+      },
+      {
+        "path": "Modules/AiCore/src/Infrastructure/Lifecycle/DerivedArtifactsRetentionPolicy.php",
+        "line": 15,
+        "source_sha256": "a12d5bccb8d433bfe7ad263570fb28cce08f949ed097bb13dfc4f8f4902cb43c",
+        "text": "    use PurgesRowsByRetentionDays;",
+        "test": false
+      },
+      {
+        "path": "Modules/AiCore/src/Infrastructure/Lifecycle/KnowledgeMapRetentionPolicy.php",
+        "line": 12,
+        "source_sha256": "979ade7d38742930d6ec7508845f36fe356ff8b12a346ee5cfab9dfb29e9a7c7",
+        "text": "use Platform\\Infrastructure\\Lifecycle\\Concerns\\PurgesRowsByRetentionDays;",
+        "test": false
+      },
+      {
+        "path": "Modules/AiCore/src/Infrastructure/Lifecycle/KnowledgeMapRetentionPolicy.php",
+        "line": 16,
+        "source_sha256": "979ade7d38742930d6ec7508845f36fe356ff8b12a346ee5cfab9dfb29e9a7c7",
+        "text": "    use PurgesRowsByRetentionDays;",
+        "test": false
+      },
+      {
+        "path": "Modules/ContentStudio/src/Infrastructure/Lifecycle/KbPretrainingCompletionRetentionPolicy.php",
+        "line": 12,
+        "source_sha256": "b3e7252232f24538356c3dc36aa616686b1cc8983836b2f7ff4e063597ebf1e7",
+        "text": "use Platform\\Infrastructure\\Lifecycle\\Concerns\\PurgesRowsByRetentionDays;",
+        "test": false
+      },
+      {
+        "path": "Modules/ContentStudio/src/Infrastructure/Lifecycle/KbPretrainingCompletionRetentionPolicy.php",
+        "line": 16,
+        "source_sha256": "b3e7252232f24538356c3dc36aa616686b1cc8983836b2f7ff4e063597ebf1e7",
+        "text": "    use PurgesRowsByRetentionDays;",
+        "test": false
+      },
+      {
+        "path": "Modules/Government/src/Domain/Lifecycle/MinistryStaffRetentionHandler.php",
+        "line": 16,
+        "source_sha256": "7a040c31cdbcd975f564b69307d28b6190b01cd298989119659bf15a1c0c87b8",
+        "text": "use Platform\\Infrastructure\\Lifecycle\\Concerns\\PurgesRowsByRetentionDays;",
+        "test": false
+      },
+      {
+        "path": "Modules/Government/src/Domain/Lifecycle/MinistryStaffRetentionHandler.php",
+        "line": 34,
+        "source_sha256": "7a040c31cdbcd975f564b69307d28b6190b01cd298989119659bf15a1c0c87b8",
+        "text": "    use PurgesRowsByRetentionDays;",
+        "test": false
+      },
+      {
+        "path": "Modules/Marketplace/src/Domain/Lifecycle/AuthorProfileLifecycleHandler.php",
+        "line": 15,
+        "source_sha256": "c6da41ba03185acb8ca2a215c7e9e35605ae736efd756bdeb7b17f4d1d10d01b",
+        "text": "use Platform\\Infrastructure\\Lifecycle\\Concerns\\PurgesRowsByRetentionDays;",
+        "test": false
+      },
+      {
+        "path": "Modules/Marketplace/src/Domain/Lifecycle/AuthorProfileLifecycleHandler.php",
+        "line": 35,
+        "source_sha256": "c6da41ba03185acb8ca2a215c7e9e35605ae736efd756bdeb7b17f4d1d10d01b",
+        "text": "    use PurgesRowsByRetentionDays;",
+        "test": false
+      },
+      {
+        "path": "Modules/Platform/src/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+        "line": 12,
+        "source_sha256": "eebcd5867a8fb36d8731256eb2b7f9c8da3be69ae7b0e03b6adeea5ca12da021",
+        "text": "trait PurgesRowsByRetentionDays",
+        "test": false
+      }
+    ]
+  }
+}

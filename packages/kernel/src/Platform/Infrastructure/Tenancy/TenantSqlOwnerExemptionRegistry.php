@@ -16,15 +16,45 @@ final class TenantSqlOwnerExemptionRegistry implements TenantSqlOwnerExemptions
     /** @var list<TenantSqlOwnerExemption> */
     private array $exemptions = [];
 
-    public function __construct(private readonly ?Closure $allowsClass = null) {}
+    private bool $registering = false;
+
+    public function __construct(
+        private readonly ?Closure $allowsClass = null,
+        private readonly ?Closure $admitRegistration = null,
+        private readonly ?Closure $onRegistered = null,
+    ) {
+        if (($admitRegistration === null) !== ($onRegistered === null)) {
+            throw new LogicException('SQL admission and publication must be configured together.');
+        }
+    }
 
     public function register(TenantSqlOwnerExemption $exemption): void
     {
         $class = $exemption::class;
-        if ($this->allowsClass === null || ($this->allowsClass)($class) !== true || isset($this->exemptions[$class])) {
+        if (isset($this->exemptions[$class])) {
             throw new LogicException('SQL exemption must be a unique selected-owner class.');
         }
-        $this->exemptions[$class] = $exemption;
+        if ($this->registering) {
+            throw new LogicException('SQL exemption registration reentry.');
+        }
+        $this->registering = true;
+        try {
+            if ($this->allowsClass === null || ($this->allowsClass)($class) !== true) {
+                throw new LogicException('SQL exemption must be a unique selected-owner class.');
+            }
+            $descriptor = $this->admitRegistration === null ? null : ($this->admitRegistration)($class);
+            $this->exemptions[$class] = $exemption;
+            try {
+                if ($this->onRegistered !== null) {
+                    ($this->onRegistered)($this, $descriptor);
+                }
+            } catch (\Throwable $exception) {
+                unset($this->exemptions[$class]);
+                throw $exception;
+            }
+        } finally {
+            $this->registering = false;
+        }
     }
 
     /** Never calls exemptions, some of whose execution methods query owner data. */

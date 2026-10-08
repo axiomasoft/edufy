@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Government\Domain\Reporting\Jobs;
 
+use Government\Infrastructure\Composition\GovernmentAdmission;
+
 use Government\Domain\Reporting\Services\ContingentSnapshotBuilder;
 use Government\Domain\Showcase\Services\JurisdictionFilter;
 use Illuminate\Support\Facades\DB;
@@ -11,12 +13,15 @@ use Illuminate\Support\Facades\DB;
 final readonly class BuildAnnualContingentSnapshotJob
 {
     public function __construct(
-        private ContingentSnapshotBuilder $builder,
-        private JurisdictionFilter $jurisdiction,
-    ) {}
+        private ContingentSnapshotBuilder|\Closure|null $builder = null,
+        private JurisdictionFilter|\Closure|null $jurisdiction = null,
+    ) {
+        GovernmentAdmission::require('government.school.contingent_projection');
+    }
 
     public function handle(string $snapshotDate): int
     {
+        GovernmentAdmission::require('government.school.contingent_projection');
         $schoolIds = DB::table('org_school_ministry_history')
             ->select('school_id')
             ->distinct()

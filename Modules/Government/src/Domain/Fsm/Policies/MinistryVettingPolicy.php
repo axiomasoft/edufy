@@ -7,19 +7,21 @@ namespace Government\Domain\Fsm\Policies;
 use Government\Authorization\MinistryContextualRoleGrantSource;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\MinistryStaff;
+use Government\Infrastructure\Composition\GovernmentAdmission;
 use Identity\Contracts\AccountReader;
 use Platform\Contracts\TenantContext;
 
 final readonly class MinistryVettingPolicy
 {
-    public function __construct(private AccountReader $accounts, private TenantContext $tenant) {}
+    public function __construct(private AccountReader|\Closure|null $accounts = null, private TenantContext|\Closure|null $tenant = null) {}
 
     /**
      * @param  array<array-key, mixed>  $payload
      */
     public function creation(?string $actorId, array $payload): bool
     {
-        if (! $this->tenant->isPlatform() || $actorId === null || ! $this->accounts->exists(userId: $actorId)
+        GovernmentAdmission::require('government.vetting.execute');
+        if (! $this->tenant()->isPlatform() || $actorId === null || ! GovernmentAdmission::resolve($this->accounts, AccountReader::class)->exists(userId: $actorId)
             || ! Ministry::query()->whereKey($payload['ministry_id'])->exists()) {
             return false;
         }
@@ -36,7 +38,7 @@ final readonly class MinistryVettingPolicy
      */
     public function applicant(?string $actorId, array $subject): bool
     {
-        return $this->tenant->isPlatform() && $actorId !== null && $actorId === $subject['user_id'];
+        return $this->tenant()->isPlatform() && $actorId !== null && $actorId === $subject['user_id'];
     }
 
     /**
@@ -44,12 +46,18 @@ final readonly class MinistryVettingPolicy
      */
     public function reviewer(?string $actorId, array $subject): bool
     {
-        return $this->tenant->isPlatform() && $actorId !== null && $actorId !== $subject['user_id']
-            && $this->accounts->isPlatformAdministrator(userId: $actorId);
+        GovernmentAdmission::require('government.vetting.execute');
+        return $this->tenant()->isPlatform() && $actorId !== null && $actorId !== $subject['user_id']
+            && GovernmentAdmission::resolve($this->accounts, AccountReader::class)->isPlatformAdministrator(userId: $actorId);
     }
 
     public function system(?string $actorId): bool
     {
-        return $this->tenant->isPlatform() && $actorId === null;
+        return $this->tenant()->isPlatform() && $actorId === null;
+    }
+
+    private function tenant(): TenantContext
+    {
+        return GovernmentAdmission::resolve($this->tenant, TenantContext::class);
     }
 }

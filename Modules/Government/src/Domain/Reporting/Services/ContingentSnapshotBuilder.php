@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Government\Domain\Reporting\Services;
 
+use Government\Infrastructure\Composition\GovernmentAdmission;
+
 use Contingent\Domain\Enums\EnrollmentEntryBasis;
 use Contingent\Domain\Enums\EnrollmentExitBasis;
 use Contingent\Domain\Models\EducationDocument;
@@ -25,12 +27,14 @@ use SchoolOrg\Domain\Models\SchoolClass;
 final readonly class ContingentSnapshotBuilder
 {
     public function __construct(
-        private PayloadSchemaValidator $payloadValidator,
-        private JurisdictionFilter $jurisdiction,
-        private SettingsPort $settings,
-        private TenantContext $tenant,
-        private SchoolAttestationCountsReader $attestation,
-    ) {}
+        private PayloadSchemaValidator|\Closure|null $payloadValidator = null,
+        private JurisdictionFilter|\Closure|null $jurisdiction = null,
+        private SettingsPort|\Closure|null $settings = null,
+        private TenantContext|\Closure|null $tenant = null,
+        private SchoolAttestationCountsReader|\Closure|null $attestation = null,
+    ) {
+        GovernmentAdmission::require('government.school.contingent_projection');
+    }
 
     /** @param array<string, mixed> $payload */
     public function buildAnnual(
@@ -41,6 +45,7 @@ final readonly class ContingentSnapshotBuilder
         ?ContingentFormRevision $revision = null,
         array $payload = [],
     ): GovSchoolContingentSnapshot {
+        GovernmentAdmission::require('government.school.contingent_projection');
         return $this->tenant->runForSchool(
             schoolId: $schoolId,
             operation: function () use ($schoolId, $snapshotDate, $submittedAt, $ministryId, $revision, $payload): GovSchoolContingentSnapshot {

@@ -1,0 +1,8 @@
+{
+  "argv": [
+    "python3",
+    "scripts/hybrid/test-source-coverage.py"
+  ],
+  "stdout": "",
+  "stderr": ".............\n----------------------------------------------------------------------\nRan 13 tests in 1.172s\n\nOK\n"
+}

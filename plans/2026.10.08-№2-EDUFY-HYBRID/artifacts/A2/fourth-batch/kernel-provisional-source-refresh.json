@@ -1,0 +1,29 @@
+{
+  "status": "provisional_current_worktree_only_implementation_unreviewed",
+  "entries": 49,
+  "updated": [
+    {
+      "class": "Platform\\Infrastructure\\Tenancy\\TenantSqlOwnerExemptionRegistry",
+      "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlOwnerExemptionRegistry.php",
+      "old_sha256": "db44d13c8dddb4ae187a022a62e64fff1d0355de4506e3c8e507815855b2f80f",
+      "sha256": "c3afe97f87791fbbb19e5995bbf8fb1a10a70cf5db82cb1b504869353ef23904",
+      "line": 14
+    },
+    {
+      "class": "Edufy\\Kernel\\KernelServiceProvider",
+      "path": "packages/kernel/src/KernelServiceProvider.php",
+      "old_sha256": "830f5e196e2395ddeb3faaaa68ce251212c6419cbc0668ca23ca28d92ae88fc3",
+      "sha256": "2b03014a47839bb50d3d3f951e4658bcadc83fd2ccf3c3f911ee0645493d4bba",
+      "line": 32
+    },
+    {
+      "class": "Edufy\\Kernel\\Lifecycle\\LocalRetentionReaderRegistry",
+      "path": "packages/kernel/src/Lifecycle/LocalRetentionReaderRegistry.php",
+      "old_sha256": "8b8d00916525122408453c2e3509f011e1d0e2aafcc4324598a6f3f23df6445f",
+      "sha256": "d19e6bd1d25928b6c4e0829a1c808b6ddd50fb6fc1f596576c966c50b8a8e658",
+      "line": 12
+    }
+  ],
+  "kernel_records_refreshed": 1,
+  "source_acceptance": false
+}

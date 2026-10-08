@@ -6,13 +6,14 @@ namespace Government\Domain\Fsm\Guards;
 
 use Carbon\CarbonImmutable;
 use Government\Domain\Models\MinistryStaffVerification;
+use Government\Infrastructure\Composition\GovernmentAdmission;
 use Identity\Contracts\AccountReader;
 use Illuminate\Support\Str;
 use Platform\Contracts\SettingsPort;
 
 final readonly class MinistryVettingGuard
 {
-    public function __construct(private SettingsPort $settings, private AccountReader $accounts) {}
+    public function __construct(private SettingsPort|\Closure|null $settings = null, private AccountReader|\Closure|null $accounts = null) {}
 
     /**
      * @param  array<array-key, mixed>  $payload
@@ -35,16 +36,18 @@ final readonly class MinistryVettingGuard
      */
     public function creation(array $payload): bool
     {
+        GovernmentAdmission::require('government.vetting.execute');
         return $this->basis($payload) && is_string($payload['user_id'] ?? null) && Str::isUuid($payload['user_id'])
             && is_string($payload['ministry_id'] ?? null) && Str::isUuid($payload['ministry_id'])
-            && $this->accounts->exists(userId: $payload['user_id'])
+            && GovernmentAdmission::resolve($this->accounts, AccountReader::class)->exists(userId: $payload['user_id'])
             && ! MinistryStaffVerification::query()->where('user_id', $payload['user_id'])->where('ministry_id', $payload['ministry_id'])
                 ->whereNotIn('status', ['approved', 'rejected', 'withdrawn'])->exists();
     }
 
     public function expiry(string $requested): string
     {
-        $months = $this->settings->resolve(key: 'gov.appointment_max_months');
+        GovernmentAdmission::require('government.vetting.guard_expiry');
+        $months = GovernmentAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'gov.appointment_max_months');
         if (! is_int($months) || $months < 1 || $months > 60) {
             throw new \LogicException('Invalid ministry appointment maximum.');
         }

@@ -1,0 +1,37 @@
+{
+  "cwd": "/home/vostrikov/projects/edufy",
+  "git_root": "/home/vostrikov/projects/edufy",
+  "head": "38fc28204f35deb57f3149916111edb298e954f3",
+  "argv": [
+    "php",
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/registry-detail-review/mechanism-probe.php"
+  ],
+  "exit": 0,
+  "stdout": "{\n    \"php\": \"8.4.1\",\n    \"checks\": {\n        \"sql_scope_snapshots_identical\": true,\n        \"scope_restored_null\": true,\n        \"loader_success_exact_restoration\": true,\n        \"unmapped_reason\": \"Unmapped review request: SelectedReview\\\\Unmapped\",\n        \"loader_exception_exact_restoration\": true,\n        \"loader_nested_restoration\": true,\n        \"loader_outer_restoration\": true,\n        \"foreign_autoload_calls\": 0,\n        \"probe_cleanup_exact_restoration\": true,\n        \"files_builtin_token_parse\": true,\n        \"files_source_sha256\": \"23d1819cbb60f9a5d9d26704116a1ba750e1aa5d13770c1c169347278d843f1b\"\n    },\n    \"scope_snapshots\": {\n        \"Files\\\\FilesServiceProvider\": [\n            \"ReviewExemption\"\n        ],\n        \"Contingent\\\\ContingentServiceProvider\": [\n            \"ReviewExemption\"\n        ],\n        \"null\": [\n            \"ReviewExemption\"\n        ]\n    },\n    \"limits\": \"Sentinel exemption only; no actual owner construction/boot/methods. Loader language experiment only; no witness-parser/class-authority implementation or target execution.\"\n}\n",
+  "stderr": "",
+  "source_sha256": {
+    "AGENTS.md": "433a8fe2ae751912d289141a0822f3336f30025879194777266f7549c96d4624",
+    "plans/ACTIVE.md": "eafeb0da4c65bf3deaf30f750c965343823ad44b88362dc2866e0c04bced4cca",
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/status.json": "26fcb0a73a2636e08fe90a66e21390986c511aa25a177791ec13936277615e61",
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/execution/A2-registry-provenance-detail.md": "e97b9df0c6c9fa2b4da3891764b8704c327eda5ff4fb6aef0ea9b8726c671101",
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/execution/A2-registry-provenance-detail-review.md": "c6643177667bef84173b1176e78b30ad0750c12df42632a83b09effe75a28105",
+    "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlOwnerExemptionRegistry.php": "db44d13c8dddb4ae187a022a62e64fff1d0355de4506e3c8e507815855b2f80f",
+    "packages/kernel/src/Platform/Contracts/TenantSqlOwnerExemption.php": "5ad76d2b211e8eb4d22981ae6f18f1d3b2c2310bf57638df29e5eee05a69579d",
+    "packages/kernel/src/Platform/Contracts/TenantSqlOwnerExemptions.php": "59c3d2a299de544e79f56e072a395f14780c798f5d215f4b3056ad65d7e9650b",
+    "app/Runtime/RegistrationScope.php": "8e54a3a307a591fcd7fe921aec81ad4a1536ff266130f040694c278edcbe3e8e",
+    "packages/kernel/src/KernelServiceProvider.php": "830f5e196e2395ddeb3faaaa68ce251212c6419cbc0668ca23ca28d92ae88fc3",
+    "app/Runtime/CompositionTrace.php": "057bcbbab4519b88142316f9f883912224535773338fffc865f591f11960c243",
+    "Modules/Files/src/FilesServiceProvider.php": "23d1819cbb60f9a5d9d26704116a1ba750e1aa5d13770c1c169347278d843f1b",
+    "Modules/Contingent/src/ContingentServiceProvider.php": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f",
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/registry-detail-review/mechanism-probe.php": "1181b4c591c90bfa5abf7179b2b04885eb0a7ae1984483ffbcc69b7cc460ddff"
+  },
+  "target_php": false,
+  "effects": {
+    "owner_boot": 0,
+    "owner_object_construction": 0,
+    "owner_methods": 0,
+    "db": 0,
+    "product_autoload": 0
+  },
+  "cleanup": "probe restored original autoload callbacks by strict identity/order; no external resources created"
+}

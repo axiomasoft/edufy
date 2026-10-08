@@ -6,8 +6,9 @@ namespace Government\Domain\Lifecycle;
 
 use Carbon\CarbonImmutable;
 use Government\Domain\Models\MinistryStaff;
+use Government\Infrastructure\Composition\GovernmentAdmission;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
-use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\ErasureHandler;
 use Platform\Contracts\ErasureReport;
 use Platform\Contracts\RetentionDays;
@@ -17,7 +18,7 @@ use Platform\Infrastructure\Lifecycle\Concerns\PurgesRowsByRetentionDays;
 
 final class MinistryStaffRetentionHandler
 {
-    public static function register(DataLifecycleRegistry $registry): void
+    public static function register(LifecycleRegistrar $registry): void
     {
         $registry->register(model: MinistryStaff::class, policy: MinistryStaffRetentionPolicy::class);
         $registry->registerErasure(
@@ -33,7 +34,7 @@ final readonly class MinistryStaffRetentionPolicy implements RetentionPolicy
 {
     use PurgesRowsByRetentionDays;
 
-    public function __construct(private RetentionDays $retention) {}
+    public function __construct(private RetentionDays|\Closure|null $retention = null) {}
 
     public function model(): string
     {
@@ -57,7 +58,8 @@ final readonly class MinistryStaffRetentionPolicy implements RetentionPolicy
 
     public function purge(CarbonImmutable $at): RetentionResult
     {
-        $days = $this->retention->days(key: $this->settingKey());
+        GovernmentAdmission::require('government.lifecycle.staff_retention');
+        $days = GovernmentAdmission::resolve($this->retention, RetentionDays::class)->days(key: $this->settingKey());
         if ($days <= 0) {
             return new RetentionResult;
         }
@@ -78,6 +80,7 @@ final readonly class MinistryStaffErasureHandler implements ErasureHandler
 {
     public function erase(string $subjectUserId, ?float $deadline = null): ErasureReport
     {
+        GovernmentAdmission::require('government.lifecycle.staff_erasure');
         $deleted = MinistryStaff::query()
             ->where(column: 'user_id', operator: '=', value: $subjectUserId)
             ->delete();

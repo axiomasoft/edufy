@@ -1,0 +1,68 @@
+{
+  "status": "exact_shared_grant_and_local_authority_bytes_verified",
+  "moves": [
+    {
+      "original": "Modules/SchoolOrg/src/Contracts/TerritoryReader.php",
+      "destination": "packages/contracts/government/src/TerritoryReader.php",
+      "sha256": "e3de89f85ec2fca5e503bb3dc7fe5af8e3c66a18e39da58864a5079611f6387a",
+      "byte_identical_HEAD_original": true,
+      "one_physical_source": true
+    },
+    {
+      "original": "Modules/SchoolOrg/src/Contracts/TerritorySelection.php",
+      "destination": "packages/contracts/government/src/TerritorySelection.php",
+      "sha256": "da6ed12f3a6ea157bcb0340f9b05826d9b1a4d261d52bb001d801a648321fe8c",
+      "byte_identical_HEAD_original": true,
+      "one_physical_source": true
+    },
+    {
+      "original": "Modules/Files/src/Contracts/AttachableVisibility.php",
+      "destination": "packages/contracts/files/src/AttachableVisibility.php",
+      "sha256": "b4c2e5bd000caacb2843579d228d33f1b6094b18bc80b05879cb58397a381c70",
+      "byte_identical_HEAD_original": true,
+      "one_physical_source": true
+    },
+    {
+      "original": "Modules/Files/src/Contracts/FileData.php",
+      "destination": "packages/contracts/files/src/FileData.php",
+      "sha256": "8d2d11a4893fe2946ae5d12021a75e885e5e9f1a462d436107e144350261acec",
+      "byte_identical_HEAD_original": true,
+      "one_physical_source": true
+    },
+    {
+      "original": "Modules/Files/src/Contracts/AttachmentKind.php",
+      "destination": "packages/contracts/files/src/AttachmentKind.php",
+      "sha256": "9491bf9d40fbf235982a339a0f0baa62948548f42f89e4b3db5b8ce2391df5e9",
+      "byte_identical_HEAD_original": true,
+      "one_physical_source": true
+    },
+    {
+      "original": "Modules/Files/src/Contracts/ScanStatus.php",
+      "destination": "packages/contracts/files/src/ScanStatus.php",
+      "sha256": "3c89e63261588c5d7f471c5747a1042ab7d7b1e51f2e17e1c3279eb5211f1582",
+      "byte_identical_HEAD_original": true,
+      "one_physical_source": true
+    },
+    {
+      "original": "Modules/Files/src/Contracts/FileVisibility.php",
+      "destination": "packages/contracts/files/src/FileVisibility.php",
+      "sha256": "b843f8470dbd7590935abafa8d11d33efe8e417c488caa0b19ab37a03f534b90",
+      "byte_identical_HEAD_original": true,
+      "one_physical_source": true
+    },
+    {
+      "original": "Modules/Platform/src/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+      "destination": "packages/kernel/src/Platform/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+      "sha256": "eebcd5867a8fb36d8731256eb2b7f9c8da3be69ae7b0e03b6adeea5ca12da021",
+      "byte_identical_HEAD_original": true,
+      "one_physical_source": true
+    }
+  ],
+  "old9_contracts_unchanged": true,
+  "old48_kernel_entries_append_only_before_root_refresh": "shared-moves-receipt.json; root now owns its authorized3 sourcehash refreshes",
+  "kernel_count": 49,
+  "exact8_composer_classmap_only": true,
+  "lock_unchanged": true,
+  "exact_Opis_condition_only": true,
+  "JurisdictionFilter_original_bytes_unchanged": true
+}

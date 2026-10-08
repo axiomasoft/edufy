@@ -1,0 +1,8 @@
+{
+    "role": "http",
+    "mutation": "callback-stale",
+    "rejection": "Foreign or changed local registration callback.",
+    "php": "8.5.8",
+    "foreign": [],
+    "assertions": 2
+}

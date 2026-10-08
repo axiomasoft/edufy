@@ -1,0 +1,9 @@
+{
+  "argv": [
+    "python3",
+    "scripts/hybrid/composition.py",
+    "--allow-pending"
+  ],
+  "stdout": "{\"a1_attributed\": 197, \"a1_pending\": 1889, \"a1_total\": 2086, \"modules\": 21, \"process_pairs\": 56, \"profiles\": 15, \"records\": 572, \"runtime_trace\": \"not_run\", \"source_closure\": \"pending\"}\n",
+  "stderr": ""
+}

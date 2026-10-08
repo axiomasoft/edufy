@@ -1,0 +1,14 @@
+{
+  "status": "unreviewed_stable_worktree_probe_metadata",
+  "barriers": {
+    "packages/kernel/src/KernelServiceProvider.php": "411d435beb2f2036dbffc4cdde7fa600d5f9cd91d949e70c538de88d21b83a34",
+    "packages/kernel/src/Lifecycle/LocalRetentionReaderRegistry.php": "d19e6bd1d25928b6c4e0829a1c808b6ddd50fb6fc1f596576c966c50b8a8e658",
+    "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlOwnerExemptionRegistry.php": "c3afe97f87791fbbb19e5995bbf8fb1a10a70cf5db82cb1b504869353ef23904",
+    "app/Runtime/CompositionTrace.php": "84741f8b591c1733ecd925ca56d1645fa8112f6e56e797dc8a24fc24338256e3"
+  },
+  "refreshed_entries": [
+    "Edufy\\Kernel\\KernelServiceProvider"
+  ],
+  "kernel_entries": 49,
+  "source_acceptance": false
+}

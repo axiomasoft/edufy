@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Government\Application\Ministry;
 
+use Government\Infrastructure\Composition\GovernmentAdmission;
+
 use AzGuard\Context\AuthorizationContext;
 use AzGuard\Context\AuthorizationContextManager;
 use AzGuard\Contracts\PermissionResolverInterface;
@@ -14,13 +16,16 @@ use Platform\Contracts\TenantContext;
 final readonly class MinistryContextRunner
 {
     public function __construct(
-        private AuthorizationContextManager $contexts,
-        private PermissionResolverInterface $permissions,
-        private TenantContext $tenant,
-    ) {}
+        private AuthorizationContextManager|\Closure|null $contexts = null,
+        private PermissionResolverInterface|\Closure|null $permissions = null,
+        private TenantContext|\Closure|null $tenant = null,
+    ) {
+        GovernmentAdmission::require('government.identity.ministry_context');
+    }
 
     public function runForMinistry(string $userId, string $ministryId, callable $operation): mixed
     {
+        GovernmentAdmission::require('government.identity.ministry_context');
         $execute = function () use ($userId, $ministryId, $operation): mixed {
             $user = User::query()->findOrFail($userId);
             $previous = $this->contexts->current(panelId: 'gov');

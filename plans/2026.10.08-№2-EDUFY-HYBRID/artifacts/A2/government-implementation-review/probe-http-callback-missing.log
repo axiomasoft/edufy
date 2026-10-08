@@ -1,0 +1,8 @@
+{
+    "role": "http",
+    "mutation": "callback-missing",
+    "rejection": "Unknown local registration or callback set: settings scope:country",
+    "php": "8.5.8",
+    "foreign": [],
+    "assertions": 2
+}

@@ -318,8 +318,8 @@
       "class": "Platform\\Infrastructure\\Tenancy\\TenantSqlOwnerExemptionRegistry",
       "source": {
         "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlOwnerExemptionRegistry.php",
-        "line": 1,
-        "sha256": "db44d13c8dddb4ae187a022a62e64fff1d0355de4506e3c8e507815855b2f80f"
+        "line": 14,
+        "sha256": "c3afe97f87791fbbb19e5995bbf8fb1a10a70cf5db82cb1b504869353ef23904"
       },
       "reason": "Local owner callback registration; no callback execution during boot/snapshot.",
       "owner": "kernel",
@@ -688,8 +688,8 @@
       "class": "Edufy\\Kernel\\KernelServiceProvider",
       "source": {
         "path": "packages/kernel/src/KernelServiceProvider.php",
-        "line": 1,
-        "sha256": "830f5e196e2395ddeb3faaaa68ce251212c6419cbc0668ca23ca28d92ae88fc3"
+        "line": 32,
+        "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d"
       },
       "destination": "packages/kernel/src/KernelServiceProvider.php",
       "owner": "kernel",
@@ -733,8 +733,8 @@
       "class": "Edufy\\Kernel\\Lifecycle\\LocalRetentionReaderRegistry",
       "source": {
         "path": "packages/kernel/src/Lifecycle/LocalRetentionReaderRegistry.php",
-        "line": 1,
-        "sha256": "8b8d00916525122408453c2e3509f011e1d0e2aafcc4324598a6f3f23df6445f"
+        "line": 12,
+        "sha256": "d19e6bd1d25928b6c4e0829a1c808b6ddd50fb6fc1f596576c966c50b8a8e658"
       },
       "destination": "packages/kernel/src/Lifecycle/LocalRetentionReaderRegistry.php",
       "owner": "kernel",
@@ -908,6 +908,26 @@
         "sha256": "7cdda791f4504fc7f9da30a4e9e2c42bb71a57ec4cbc85f035b1d778eabebdaf",
         "line": 1
       }
+    },
+    {
+      "class": "Platform\\Infrastructure\\Lifecycle\\Concerns\\PurgesRowsByRetentionDays",
+      "source": {
+        "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+        "line": 1,
+        "sha256": "eebcd5867a8fb36d8731256eb2b7f9c8da3be69ae7b0e03b6adeea5ca12da021"
+      },
+      "original_source": {
+        "path": "Modules/Platform/src/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+        "line": 1,
+        "sha256": "eebcd5867a8fb36d8731256eb2b7f9c8da3be69ae7b0e03b6adeea5ca12da021"
+      },
+      "destination": "packages/kernel/src/Platform/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+      "owner": "kernel",
+      "business_logic_owner": null,
+      "wire_export": false,
+      "reason": "Generic model/time cutoff/count/delete helper; owner supplies setting/filter.",
+      "status": "canonical_physical_move_runtime_verification_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-government-detail-recheck.md"
     }
   ],
   "excluded_examples": [

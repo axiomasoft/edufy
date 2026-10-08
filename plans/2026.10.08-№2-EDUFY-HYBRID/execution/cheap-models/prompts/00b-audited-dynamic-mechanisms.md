@@ -14,13 +14,21 @@ Do not implement that slice again. Its fresh cf9f998 historical candidate has
 5469PHP/141847sites/8791null and stays RED; only two native array_merge callback
 sites were added, with original producer evidence preserved.
 
-Next detail one real missing invocation/load mechanism at a time: exact Composer
-autoload_files/include availability, then selected-provider container invocation
-or FSM/job callbacks as required by an actual owner operation. Pick from current
-source evidence, not old aggregate counts. Save concrete APIs/files/cases and get
-independent detail review before implementation. Variable/method callbacks,
-conditional availability and foreign effects remain pending. No broad Container/
-FSM rewrite, guessed target sets, untrusted runner or namespace-only authority.
+Source load availability already has a revised proposal in
+`execution/A2-source-load-order-detail.md` and original SL-D1 review. The reviewer
+proved file stream wrapper replacement can execute different bytes while disk
+SHA stays unchanged. Anchored include alone is not load authority. Retain that
+RED evidence. The revision proposes a tiny trusted fresh CLI startup collector
+and private authenticated primary public/index first-prefix witness, not a generic
+PHP/artisan/FPM witness. Independent detail re-review is required before a root
+production lease. No such implementation grant exists at this pack revision.
+Do not reopen a broad mechanism survey or silently weaken startup identity.
+
+After this narrow accepted detail, implement only its exact collector/parser
+contract and peer-review real positive/negative target cases. Then detail the
+next missing selected-provider container/FSM/job mechanism from actual source.
+Variable/method/conditional callbacks stay pending. No broad Container/FSM rewrite,
+guessed target sets, untrusted runner or namespace-only authority.
 
 Own only common `scripts/hybrid/source-scan.php`, `source-symbols.php`,
 `source-coverage.py`, exact narrow helper/schema/test/fixtures for this mechanism,

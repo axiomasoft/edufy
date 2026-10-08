@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace Government\Domain\Ministry\Services;
 
+use Government\Infrastructure\Composition\GovernmentAdmission;
+
 use Government\Domain\Models\SchoolMinistryHistory;
 use Illuminate\Support\Carbon;
 use SchoolOrg\Contracts\SchoolMinistryDenormWriter;
 
 final readonly class SchoolJurisdictionService
 {
-    public function __construct(private SchoolMinistryDenormWriter $schools) {}
+    public function __construct(private SchoolMinistryDenormWriter|\Closure|null $schools = null) {
+        GovernmentAdmission::require('government.jurisdiction.change');
+    }
 
     public function transfer(
         string $schoolId,
@@ -19,6 +23,7 @@ final readonly class SchoolJurisdictionService
         ?string $effectiveFrom = null,
         ?string $reason = null,
     ): SchoolMinistryHistory {
+        GovernmentAdmission::require('government.jurisdiction.change');
         $effectiveFrom ??= Carbon::now()->toDateString();
 
         $open = SchoolMinistryHistory::query()

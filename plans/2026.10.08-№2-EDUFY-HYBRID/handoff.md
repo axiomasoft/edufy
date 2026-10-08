@@ -1,4 +1,4 @@
-# Handoff — исполнение, 2026-10-08
+# Handoff — исполнение, 2026-10-09
 
 Новая команда владельца возобновила **всю** программу A → B → C → D.
 Swiss Knife Man workflows/commands/protocols не использовать; Insiders не
@@ -16,19 +16,23 @@ implementation review и исправлений**: [completion](execution/A1-com
 [review](execution/A1-review.md). Текущий исполняемый срез — A2:
 [детализация/Freeze 1](execution/A2-batches-draft.md) и artifact design
 приняты после независимого [review R1–R4](execution/A2-detail-review.md).
-Последний проверенный срез: [third cheaper-model checkpoint](execution/A2-cheap-third-batch-checkpoint.md).
-Identity/Files и прежняя основа сохранены; семь school-owned деклараций вынесены
-byte-for-byte/FQN в exact contract packages, шесть binding records восстановлены.
-Отдельно проверена Identity совместимость. Literal callbacks и exact UTF-8
-capture прошли independent review. Learning/Public/Admin seven-role срез
-проверен; два пропущенных FSM guards исправлены и перепроверены по63callbacks.
-Kernel48, contracts9 (wire_ready=false); draft495records/166A1mapped/1920pending.
-cf9f998 historical learning candidate5469PHP/141847sites/8791null остаётся RED,
-не является новой final artifact. All15source pending;15finaltrees/112boots нет.
-Точный следующий шаг: [копируемый промпт](execution/cheap-models/CONTINUE.md).
-Registry amended detail требует независимого re-review до реализации; schema
-не позволяет добавлятьclass/reader. Дальше remaining dynamic mechanisms,
-actual school foreign operations и непересекающиеся owner lanes дешёвыми моделями.
+Последний проверенный срез: [fourth cheaper-model checkpoint](execution/A2-cheap-fourth-batch-checkpoint.md).
+Сохранены прежние Identity/Files, школьные declarations/bindings, literal callbacks,
+UTF-8 capture и bounded Learning/Public/Admin. Government и четыре Registry
+production paths прошли отдельные implementation reviews и свежие target probes.
+Government fourroles306/306/309/310; independent394/394/397/398,47FSMcallbacks.
+Registry Files130×4 иSchool8×4 host/target; Kernel148/privateparser/tenancy PASS.
+Kernel49,contracts16 (wire_ready=false),draft572records197A1mapped1889pending.
+Семь новых declarations и purge trait перенесены byte-for-byte с одним source;
+composer.lock неизменён. All15sourcepending;15finaltrees/112boots не приняты.
+
+Уточнение владельца: дорогой root закрывает текущую сложную основу и передаёт
+дальнейшие задания дешёвым моделям. Промпт: [CONTINUE](execution/cheap-models/CONTINUE.md),
+отдельные задачи/зависимости: [README](execution/cheap-models/README.md).
+Не повторять completed Registry/declaration/literal work. Первый common source
+шаг — новый независимый review revisedSL-D1 freshCLIstartup/privateindex-prefix
+proposal; original wrapper RED retained, деталь UNACCEPTED/no production grant.
+Далее remaining owner operations/source closure,15trees/112boots→A3–D4.
 
 [Карта исполнения](execution/A2-execution.md): сложное техническое ядро
 сохранено как **ограниченный checkpoint**, а не завершённый A2.

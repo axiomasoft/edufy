@@ -1,0 +1,62 @@
+{
+  "status": "PASS_exact_shared_moves_only_implementation_unreviewed",
+  "baseline": "38fc28204f35deb57f3149916111edb298e954f3",
+  "declaration_moves": [
+    {
+      "class": "SchoolOrg\\Contracts\\TerritoryReader",
+      "original": "Modules/SchoolOrg/src/Contracts/TerritoryReader.php",
+      "destination": "packages/contracts/government/src/TerritoryReader.php",
+      "sha256": "e3de89f85ec2fca5e503bb3dc7fe5af8e3c66a18e39da58864a5079611f6387a",
+      "owner": "government"
+    },
+    {
+      "class": "SchoolOrg\\Contracts\\TerritorySelection",
+      "original": "Modules/SchoolOrg/src/Contracts/TerritorySelection.php",
+      "destination": "packages/contracts/government/src/TerritorySelection.php",
+      "sha256": "da6ed12f3a6ea157bcb0340f9b05826d9b1a4d261d52bb001d801a648321fe8c",
+      "owner": "government"
+    },
+    {
+      "class": "Files\\Contracts\\AttachableVisibility",
+      "original": "Modules/Files/src/Contracts/AttachableVisibility.php",
+      "destination": "packages/contracts/files/src/AttachableVisibility.php",
+      "sha256": "b4c2e5bd000caacb2843579d228d33f1b6094b18bc80b05879cb58397a381c70",
+      "owner": "files"
+    },
+    {
+      "class": "Files\\Contracts\\FileData",
+      "original": "Modules/Files/src/Contracts/FileData.php",
+      "destination": "packages/contracts/files/src/FileData.php",
+      "sha256": "8d2d11a4893fe2946ae5d12021a75e885e5e9f1a462d436107e144350261acec",
+      "owner": "files"
+    },
+    {
+      "class": "Files\\Contracts\\AttachmentKind",
+      "original": "Modules/Files/src/Contracts/AttachmentKind.php",
+      "destination": "packages/contracts/files/src/AttachmentKind.php",
+      "sha256": "9491bf9d40fbf235982a339a0f0baa62948548f42f89e4b3db5b8ce2391df5e9",
+      "owner": "files"
+    },
+    {
+      "class": "Files\\Contracts\\ScanStatus",
+      "original": "Modules/Files/src/Contracts/ScanStatus.php",
+      "destination": "packages/contracts/files/src/ScanStatus.php",
+      "sha256": "3c89e63261588c5d7f471c5747a1042ab7d7b1e51f2e17e1c3279eb5211f1582",
+      "owner": "files"
+    },
+    {
+      "class": "Files\\Contracts\\FileVisibility",
+      "original": "Modules/Files/src/Contracts/FileVisibility.php",
+      "destination": "packages/contracts/files/src/FileVisibility.php",
+      "sha256": "b843f8470dbd7590935abafa8d11d33efe8e417c488caa0b19ab37a03f534b90",
+      "owner": "files"
+    }
+  ],
+  "old_contracts_preserved": 9,
+  "trait_byte_identical": true,
+  "kernel_entries": 49,
+  "composer_exact8paths_only": true,
+  "root_lock_unchanged": true,
+  "artifacts_only_government_Opis_condition": true,
+  "source_acceptance": false
+}

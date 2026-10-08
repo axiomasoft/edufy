@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Government\Infrastructure\Isolation;
 
+use Government\Infrastructure\Composition\GovernmentAdmission;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\File;
 use Platform\Contracts\PersonalData;
@@ -131,6 +132,7 @@ final class GovernmentPerimeterModelList
     /** @return list<class-string> */
     public static function models(): array
     {
+        GovernmentAdmission::require('government.perimeter.discovery');
         if (self::$cached !== null) {
             return self::$cached;
         }

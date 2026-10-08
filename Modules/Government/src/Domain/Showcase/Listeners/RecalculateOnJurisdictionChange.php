@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Government\Domain\Showcase\Listeners;
 
+use Government\Infrastructure\Composition\GovernmentAdmission;
+
 use DateTimeImmutable;
 use Government\Domain\Showcase\Jobs\RebuildMinistryStatsDailyJob;
 use LogicException;
@@ -11,10 +13,13 @@ use Platform\Contracts\EventEnvelopeData;
 
 final readonly class RecalculateOnJurisdictionChange
 {
-    public function __construct(private RebuildMinistryStatsDailyJob $job) {}
+    public function __construct(private RebuildMinistryStatsDailyJob|\Closure|null $job = null) {
+        GovernmentAdmission::require('government.school.daily_projection');
+    }
 
     public function handle(EventEnvelopeData $event): void
     {
+        GovernmentAdmission::require('government.school.daily_projection');
         if ($event->name !== 'gov.school.jurisdiction_changed' || $event->schemaVersion !== 1) {
             throw new LogicException('Unexpected jurisdiction event: '.$event->name);
         }

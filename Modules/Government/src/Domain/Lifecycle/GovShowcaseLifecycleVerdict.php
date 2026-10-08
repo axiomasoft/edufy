@@ -6,7 +6,7 @@ namespace Government\Domain\Lifecycle;
 
 use Government\Domain\Models\GovMinistrySchoolStatsDaily;
 use Government\Domain\Models\GovSchoolContingentSnapshot;
-use Platform\Contracts\DataLifecycleRegistry;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Platform\Contracts\ErasureHandler;
 use Platform\Contracts\ErasureReport;
 
@@ -15,7 +15,7 @@ final readonly class GovShowcaseLifecycleVerdict implements ErasureHandler
 {
     public const RETENTION_BASIS = 'Gov vitrine rows are school-level aggregates and legal contingent snapshots; they are not personal-data carriers and are not erased when a child subject is erased.';
 
-    public static function register(DataLifecycleRegistry $registry): void
+    public static function register(LifecycleRegistrar $registry): void
     {
         $registry->registerErasure(
             contour: 'gov_showcase_vitrine',

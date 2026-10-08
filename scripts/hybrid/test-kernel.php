@@ -157,7 +157,9 @@ namespace {
     $denied(fn () => (new LocalAttachmentRegistry)->register('local', $effect), 'unscoped attachment registry');
 
     $readerCalls = 0;
-    $readers = new LocalRetentionReaderRegistry($allows);
+    $readers = new LocalRetentionReaderRegistry($allows, static function (string $id, string $class, \Closure $factory, ?array $admitted = null): array {
+        return $admitted ?? ['factory' => ['path' => __FILE__, 'line' => (new \ReflectionFunction($factory))->getStartLine()]];
+    });
     $readers->register('owner', Reader::class, static function () use (&$readerCalls): Reader { $readerCalls++; return new Reader; });
     $check($readers->snapshot()['owner']['execution_resolved'] === false && $readerCalls === 0, 'reader factory is not run by snapshot');
     $denied(fn () => $readers->register('owner', Reader::class, fn () => new Reader), 'duplicate hold reader');

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Government\Domain\Showcase\Services;
 
+use Government\Infrastructure\Composition\GovernmentAdmission;
+
 use Analytics\Domain\Models\SchoolAnalyticsDaily;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
@@ -18,17 +20,20 @@ use SchoolOrg\Domain\Models\SchoolClass;
 final readonly class MinistryDashboardBuilder
 {
     public function __construct(
-        private GovSourceRegistry $registry,
-        private JurisdictionFilter $jurisdiction,
-        private AggregateSuppressor $suppressor,
-        private TenantContext $tenant,
-    ) {}
+        private GovSourceRegistry|\Closure|null $registry = null,
+        private JurisdictionFilter|\Closure|null $jurisdiction = null,
+        private AggregateSuppressor|\Closure|null $suppressor = null,
+        private TenantContext|\Closure|null $tenant = null,
+    ) {
+        GovernmentAdmission::require('government.school.daily_projection');
+    }
 
     /**
      * @return array<string, mixed>|null
      */
     public function buildRow(string $ministryId, string $schoolId, DateTimeImmutable $date): ?array
     {
+        GovernmentAdmission::require('government.school.daily_projection');
         $day = $date->format('Y-m-d');
         if (! $this->jurisdiction->schoolInMinistryOn(ministryId: $ministryId, schoolId: $schoolId, date: $day)) {
             return null;

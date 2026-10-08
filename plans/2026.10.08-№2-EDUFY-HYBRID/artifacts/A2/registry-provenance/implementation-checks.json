@@ -1,0 +1,27 @@
+{
+  "production_barrier": {
+    "packages/kernel/src/KernelServiceProvider.php": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
+    "packages/kernel/src/Lifecycle/LocalRetentionReaderRegistry.php": "d19e6bd1d25928b6c4e0829a1c808b6ddd50fb6fc1f596576c966c50b8a8e658",
+    "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlOwnerExemptionRegistry.php": "c3afe97f87791fbbb19e5995bbf8fb1a10a70cf5db82cb1b504869353ef23904",
+    "app/Runtime/CompositionTrace.php": "84741f8b591c1733ecd925ca56d1645fa8112f6e56e797dc8a24fc24338256e3",
+    "scripts/hybrid/test-registry-provenance.php": "b7e679abed7ab3f38e878f5812103e2dba418bcc176272faccbf4045476f1d2b",
+    "scripts/hybrid/test-kernel.php": "fcbc420f1e737fc9de12918125a1dd76174e2af6563cf8234365754bac7989a3",
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/execution/A2-registry-provenance-implementation-report.md": "f8ca43d9ca9b12807ecccffc448d188192cdcf2490395df542fa8880271b1b58"
+  },
+  "receipt_sha256": {
+    "host-receipt.json": "73d8ec88c8f92df50acc9d75d1c200d84c7f4b8ae9ca2f5708adeb07e0426702",
+    "target-receipt.json": "081292b80d8bc3e06b3336569988ef6a595e18b481fd77d76d73fcf7cef6233e",
+    "host-production-parser-receipt.json": "bc09a89c8ecc8e0bbf19561522daddddf377b5a4d2776f906cf9a2b5903f6c10",
+    "target-production-parser-receipt.json": "033831f3f536ea4d785c1670f5721652b8d496839983197d955f12f63357e596",
+    "host-legacy-receipt.json": "c9f4b13d7e8cb0abade321d957f61884a2ceed7ea0e0a0ac1fa62b9abf4c1069",
+    "target-legacy-receipt.json": "cab619eef16da0b9bac91104676c492c42d3243346bf98337be56497bb9a5807"
+  },
+  "diff_check": {
+    "exit": 0,
+    "stderr": ""
+  },
+  "review": "pending",
+  "source_status": "pending",
+  "commit": "not_created",
+  "matrix": "not_run"
+}

@@ -250,7 +250,7 @@ def refresh_manifest():
             require(all(exclusion.get(k) for k in ['path', 'seam_id', 'capability', 'admission_record_ids']), 'Incomplete excluded surface')
             sources.pop(exclusion['path'], None)
         roots = ['laravel/framework']
-        if runtime == 'platform':
+        if runtime in {'platform', 'government'}:
             roots.append('opis/json-schema')
         if runtime in {'identity', 'school', 'government'}:
             roots += ['axioma-studio/azguard-core', 'axioma-studio/azguard-context']

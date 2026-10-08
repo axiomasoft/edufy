@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Government\Application\Ministry;
 
 use Government\Domain\Ministry\Events\SchoolJurisdictionChanged;
+use Government\Infrastructure\Composition\GovernmentAdmission;
 use Platform\Contracts\EventBus;
 use Platform\Contracts\EventRegistry;
 use Platform\Contracts\TenantContext;
@@ -12,9 +13,9 @@ use Platform\Contracts\TenantContext;
 final readonly class GovernmentEvents
 {
     public function __construct(
-        private EventBus $events,
-        private EventRegistry $registry,
-        private TenantContext $tenant,
+        private EventBus|\Closure|null $events = null,
+        private EventRegistry|\Closure|null $registry = null,
+        private TenantContext|\Closure|null $tenant = null,
     ) {}
 
     public function schoolJurisdictionChanged(
@@ -23,9 +24,10 @@ final readonly class GovernmentEvents
         string $historyId,
         string $actorId,
     ): void {
-        $this->events->publish(new SchoolJurisdictionChanged(
-            tenant: $this->tenant,
-            registry: $this->registry,
+        GovernmentAdmission::require('government.jurisdiction.change');
+        GovernmentAdmission::resolve($this->events, EventBus::class)->publish(new SchoolJurisdictionChanged(
+            tenant: GovernmentAdmission::resolve($this->tenant, TenantContext::class),
+            registry: GovernmentAdmission::resolve($this->registry, EventRegistry::class),
             payload: [
                 'school_id' => $schoolId,
                 'ministry_id' => $ministryId,

@@ -1,0 +1,270 @@
+{
+  "head": "38fc28204f35deb57f3149916111edb298e954f3",
+  "actual_immutable_learning_eligibility": [
+    {
+      "path": "public/index.php",
+      "sha256": "c1b004a67533bb66c2257d156c713064ae8f505eafd21757a7144c710c9eb14b",
+      "manifest_pin": {
+        "path": "public/index.php",
+        "sha256": "c1b004a67533bb66c2257d156c713064ae8f505eafd21757a7144c710c9eb14b",
+        "kind": "bootstrap",
+        "owner": "kernel",
+        "reason": "guarded runtime entrypoint"
+      },
+      "matches_pin": true,
+      "matches_revision_bytes": true
+    },
+    {
+      "path": "bootstrap/app.php",
+      "sha256": "eb29ae4b2850a72499f80f90c691025a2a5dcd2e90297fdedc7c71fa863e60a2",
+      "manifest_pin": {
+        "path": "bootstrap/app.php",
+        "sha256": "eb29ae4b2850a72499f80f90c691025a2a5dcd2e90297fdedc7c71fa863e60a2",
+        "kind": "technical",
+        "owner": "kernel",
+        "reason": "reviewed composition bootstrap"
+      },
+      "matches_pin": true,
+      "matches_revision_bytes": true
+    },
+    {
+      "path": "bootstrap/runtime.php",
+      "sha256": "ccc8e89fbca8ce02dc1eb61141011b214cef80b7a68f819ce9f9b18317639b90",
+      "manifest_pin": {
+        "path": "bootstrap/runtime.php",
+        "sha256": "ccc8e89fbca8ce02dc1eb61141011b214cef80b7a68f819ce9f9b18317639b90",
+        "kind": "technical",
+        "owner": "kernel",
+        "reason": "reviewed composition bootstrap"
+      },
+      "matches_pin": true,
+      "matches_revision_bytes": true
+    }
+  ],
+  "historical_candidate_lookup_witnesses_only_no_fresh_counts": [
+    {
+      "site_id": "55db7dffb60add067446325d5e761cb75e4e54975101cf73cc40fbd4486c7beb",
+      "site": {
+        "byte_span": [
+          486,
+          509
+        ],
+        "enclosing_symbol": "<file>",
+        "path": "bootstrap/app.php",
+        "resolved_target": "edufy_runtime_preflight",
+        "token_kind": "function_call"
+      },
+      "lookup": {
+        "candidates": [
+          "edufy_runtime_preflight"
+        ],
+        "selected": null,
+        "status": "exact_name_availability_pending",
+        "symbol_kind": "functions"
+      }
+    },
+    {
+      "site_id": "8108636a22e3f67b1f1b4a9bd9f46490127a114251821bd6127cea96e7198c8b",
+      "site": {
+        "byte_span": [
+          180,
+          203
+        ],
+        "enclosing_symbol": "<file>",
+        "path": "public/index.php",
+        "resolved_target": "edufy_runtime_preflight",
+        "token_kind": "function_call"
+      },
+      "lookup": {
+        "candidates": [
+          "edufy_runtime_preflight"
+        ],
+        "selected": null,
+        "status": "exact_name_availability_pending",
+        "symbol_kind": "functions"
+      }
+    }
+  ],
+  "metadata_hash_checks": {
+    "vendor/autoload.php": true,
+    "vendor/composer/autoload_files.php": true,
+    "vendor/composer/autoload_static.php": true,
+    "vendor/composer/autoload_real.php": true
+  },
+  "ordered_file_hash_checks": [
+    {
+      "id": "0e6d7bf4a5811bfa5cf40c5ccd6fae6a",
+      "index": 0,
+      "path": "vendor/symfony/polyfill-mbstring/bootstrap.php",
+      "hash_matches": true
+    },
+    {
+      "id": "6e3fae29631ef280660b3cdad06f25a8",
+      "index": 1,
+      "path": "vendor/symfony/deprecation-contracts/function.php",
+      "hash_matches": true
+    },
+    {
+      "id": "e69f7f6ee287b969198c3c9d6777bd38",
+      "index": 2,
+      "path": "vendor/symfony/polyfill-intl-normalizer/bootstrap.php",
+      "hash_matches": true
+    },
+    {
+      "id": "a4a119a56e50fbb293281d9a48007e0e",
+      "index": 3,
+      "path": "vendor/symfony/polyfill-php80/bootstrap.php",
+      "hash_matches": true
+    },
+    {
+      "id": "320cde22f66dd4f5d3fd621d3e88b98f",
+      "index": 4,
+      "path": "vendor/symfony/polyfill-ctype/bootstrap.php",
+      "hash_matches": true
+    },
+    {
+      "id": "606a39d89246991a373564698c2d8383",
+      "index": 5,
+      "path": "vendor/symfony/polyfill-php85/bootstrap.php",
+      "hash_matches": true
+    },
+    {
+      "id": "f598d06aa772fa33d905e87be6398fb1",
+      "index": 6,
+      "path": "vendor/symfony/polyfill-intl-idn/bootstrap.php",
+      "hash_matches": true
+    },
+    {
+      "id": "8825ede83f2f289127722d4e842cf7e8",
+      "index": 7,
+      "path": "vendor/symfony/polyfill-intl-grapheme/bootstrap.php",
+      "hash_matches": true
+    },
+    {
+      "id": "5897ea0ac4cccf14d323035e65887801",
+      "index": 8,
+      "path": "vendor/symfony/polyfill-php82/bootstrap.php",
+      "hash_matches": true
+    },
+    {
+      "id": "b6b991a57620e2fb6b2f66f03fe9ddc2",
+      "index": 9,
+      "path": "vendor/symfony/string/Resources/functions.php",
+      "hash_matches": true
+    },
+    {
+      "id": "667aeda72477189d0494fecd327c3641",
+      "index": 10,
+      "path": "vendor/symfony/var-dumper/Resources/functions/dump.php",
+      "hash_matches": true
+    },
+    {
+      "id": "2203a247e6fda86070a5e4e07aed533a",
+      "index": 11,
+      "path": "vendor/symfony/clock/Resources/now.php",
+      "hash_matches": true
+    },
+    {
+      "id": "09f6b20656683369174dd6fa83b7e5fb",
+      "index": 12,
+      "path": "vendor/symfony/polyfill-uuid/bootstrap.php",
+      "hash_matches": true
+    },
+    {
+      "id": "a1105708a18b76903365ca1c4aa61b02",
+      "index": 13,
+      "path": "vendor/symfony/translation/Resources/functions.php",
+      "hash_matches": true
+    },
+    {
+      "id": "47e1160838b5e5a10346ac4084b58c23",
+      "index": 14,
+      "path": "vendor/laravel/prompts/src/helpers.php",
+      "hash_matches": true
+    },
+    {
+      "id": "35a6ad97d21e794e7e22a17d806652e4",
+      "index": 15,
+      "path": "vendor/nunomaduro/termwind/src/Functions.php",
+      "hash_matches": true
+    },
+    {
+      "id": "e39a8b23c42d4e1452234d762b03835a",
+      "index": 16,
+      "path": "vendor/ramsey/uuid/src/functions.php",
+      "hash_matches": true
+    },
+    {
+      "id": "9d2b9fc6db0f153a0a149fefb182415e",
+      "index": 17,
+      "path": "vendor/symfony/polyfill-php84/bootstrap.php",
+      "hash_matches": true
+    },
+    {
+      "id": "2c2415ec15363ede1bff13a287462ba1",
+      "index": 18,
+      "path": "vendor/symfony/polyfill-php86/bootstrap.php",
+      "hash_matches": true
+    },
+    {
+      "id": "476ca15b8d69b04665cd879be9cb4c68",
+      "index": 19,
+      "path": "vendor/laravel/framework/src/Illuminate/Collections/functions.php",
+      "hash_matches": true
+    },
+    {
+      "id": "265b4faa2b3a9766332744949e83bf97",
+      "index": 20,
+      "path": "vendor/laravel/framework/src/Illuminate/Collections/helpers.php",
+      "hash_matches": true
+    },
+    {
+      "id": "c7a3c339e7e14b60e06a2d7fcce9476b",
+      "index": 21,
+      "path": "vendor/laravel/framework/src/Illuminate/Events/functions.php",
+      "hash_matches": true
+    },
+    {
+      "id": "f57d353b41eb2e234b26064d63d8c5dd",
+      "index": 22,
+      "path": "vendor/laravel/framework/src/Illuminate/Filesystem/functions.php",
+      "hash_matches": true
+    },
+    {
+      "id": "f0906e6318348a765ffb6eb24e0d0938",
+      "index": 23,
+      "path": "vendor/laravel/framework/src/Illuminate/Foundation/helpers.php",
+      "hash_matches": true
+    },
+    {
+      "id": "7f7ac2ddea9cc3fb4b2cc201d63dbc10",
+      "index": 24,
+      "path": "vendor/laravel/framework/src/Illuminate/Log/functions.php",
+      "hash_matches": true
+    },
+    {
+      "id": "91892b814db86b8442ad76273bb7aec5",
+      "index": 25,
+      "path": "vendor/laravel/framework/src/Illuminate/Reflection/helpers.php",
+      "hash_matches": true
+    },
+    {
+      "id": "493c6aea52f6009bab023b26c21a386a",
+      "index": 26,
+      "path": "vendor/laravel/framework/src/Illuminate/Support/functions.php",
+      "hash_matches": true
+    },
+    {
+      "id": "58571171fd5812e6e447dce228f52f4d",
+      "index": 27,
+      "path": "vendor/laravel/framework/src/Illuminate/Support/helpers.php",
+      "hash_matches": true
+    }
+  ],
+  "reviewed_code_sha256": {
+    "scripts/hybrid/source-scan.php": "28408f6a2cd726a54c07cd2ff5989df916e90227dce1bb06ad19278b6ca74848",
+    "scripts/hybrid/source-symbols.php": "57e450169036a36bc272bbf8dc43290f5616f2697b5d7f61e4a38ce38f461f1d",
+    "scripts/hybrid/source-coverage.py": "deb28950042ea434ab599e416e3089c239c4ca3c6a0de2cf44c1b0c2474d1d6a",
+    "scripts/hybrid/artifacts.py": "dd2bd1ea78cf27535a6f82683c4d4d2eaead50e7dedc5ad7d61b8d54b054b59c"
+  }
+}

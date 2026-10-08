@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Government\Domain\Showcase\Services;
 
+use Government\Infrastructure\Composition\GovernmentAdmission;
 use Platform\Contracts\SettingsPort;
 use Platform\Contracts\TenantContext;
 
@@ -17,15 +18,16 @@ use Platform\Contracts\TenantContext;
 final class AggregateSuppressor
 {
     public function __construct(
-        private SettingsPort $settings,
-        private TenantContext $tenant,
+        private SettingsPort|\Closure|null $settings = null,
+        private TenantContext|\Closure|null $tenant = null,
         public bool $secondarySuppressionEnabled = true,
     ) {}
 
     public function effectiveThreshold(): int
     {
-        return $this->tenant->runPlatform(function (): int {
-            $value = $this->settings->resolve(key: 'gov.aggregate_suppression_k', scopeIds: []);
+        GovernmentAdmission::require('government.aggregate.settings');
+        return GovernmentAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function (): int {
+            $value = GovernmentAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'gov.aggregate_suppression_k', scopeIds: []);
             if (! is_int($value) && ! (is_string($value) && is_numeric($value))) {
                 return 0;
             }
@@ -44,6 +46,7 @@ final class AggregateSuppressor
         mixed $attendanceRate,
         mixed $avgMark,
     ): array {
+        GovernmentAdmission::require('government.aggregate.settings');
         $k = $this->effectiveThreshold();
 
         $total = $this->primarySuppressCount(value: $studentsActiveCount, threshold: $k);

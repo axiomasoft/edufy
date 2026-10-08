@@ -6,6 +6,24 @@
 
 Close this profile’s actual owner-provider registration and source-closure ledger for Government, feeding A2’s accepted manifests and artifact verifier. Keep own GovPanel/permissions, lazy FSM, own geography/settings callbacks and connection-event SQL guard. School projections and Identity/Files capabilities remain named pending.
 
+## Current continuation state
+
+Owner provider/FSM/admission work is already implemented in the fourth batch.
+First read `A2-government-report.md` and the separate implementation review /
+checkpoint before assigning new work. Author actual target probes across four
+roles:306/306/309/310, all47 FSM callbacks25local22pending plus creation factory.
+Scoped authorization context freshness, finite beforeResolving admission, actual
+scheduler/job/console paths and exact shared moves have evidence. These counts
+are bounded author checks until independent review accepts them, not C2 behavior.
+
+Territory declarations and five Files declarations have exactly one physical
+contract source; generic purge trait is Kernel49. Sixteen exports keep
+wire_ready=false. Do not re-extract or add blanket business exports.
+Continue the remaining semantic source/real operation ledger in small batches;
+81-file/1912-site raw owner inventory is pending, not complete closure. Category/
+event delivery/foreign protocols and G1 workflow need their real dependencies.
+No default success ports or School projection authorization.
+
 ## Owned paths
 
 - `Modules/Government/**`

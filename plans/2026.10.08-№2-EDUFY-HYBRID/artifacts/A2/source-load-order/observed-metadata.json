@@ -1,0 +1,233 @@
+{
+  "status": "observed_authoritative_owner_fixture_metadata_not_latest_immutable_candidate_counts",
+  "fixture": "storage/hybrid/school-contracts/probe-tree",
+  "fixture_package_count": 75,
+  "composer_files_count": 28,
+  "array_and_static_exact_order_equal": true,
+  "metadata_sha256": {
+    "vendor/autoload.php": "be80edc3b64f945d81dc8ef7156e647dc60e3287cde27befbeb068650d7f2592",
+    "vendor/composer/autoload_files.php": "2a04029b4f87a6dbf27a439937321bfae627403205329a758f4eae4ca8bc609a",
+    "vendor/composer/autoload_static.php": "60bd0b8efd525bf1a53a3c6032d455fedd254a2c64e3d591ed80d361edff4392",
+    "vendor/composer/autoload_real.php": "ad2dc1bad2460dd4ac249f903e5caa288e91c64dcd92cf6d227b3f7e507bbc1f"
+  },
+  "ordered_files": [
+    {
+      "index": 0,
+      "id": "0e6d7bf4a5811bfa5cf40c5ccd6fae6a",
+      "path": "vendor/symfony/polyfill-mbstring/bootstrap.php",
+      "sha256": "0449da72338523c51270ddfe84447cd16fc110b7d4fae2bee1c2790d9f113fb0"
+    },
+    {
+      "index": 1,
+      "id": "6e3fae29631ef280660b3cdad06f25a8",
+      "path": "vendor/symfony/deprecation-contracts/function.php",
+      "sha256": "7b613b9e9473ab25c57052225446644319d4cfc18fb757921d827c278feadeb1"
+    },
+    {
+      "index": 2,
+      "id": "e69f7f6ee287b969198c3c9d6777bd38",
+      "path": "vendor/symfony/polyfill-intl-normalizer/bootstrap.php",
+      "sha256": "22d58e117d75904b90c22c692c908d2f1f1cd54f1bcfaf94168a8bcb7a7f6996"
+    },
+    {
+      "index": 3,
+      "id": "a4a119a56e50fbb293281d9a48007e0e",
+      "path": "vendor/symfony/polyfill-php80/bootstrap.php",
+      "sha256": "b4d02a09f7ff5a3bda455bcba0db48e110bcc0cb3aae554f9b1635aa792c757a"
+    },
+    {
+      "index": 4,
+      "id": "320cde22f66dd4f5d3fd621d3e88b98f",
+      "path": "vendor/symfony/polyfill-ctype/bootstrap.php",
+      "sha256": "df3a3ec4b85eb857e59297b6dd6b95245bc30bdb725bf947b20a819256abe052"
+    },
+    {
+      "index": 5,
+      "id": "606a39d89246991a373564698c2d8383",
+      "path": "vendor/symfony/polyfill-php85/bootstrap.php",
+      "sha256": "b40bb89199e8dedcf55ef1597be54216a9bb134647138925b3f43a1fa0001d55"
+    },
+    {
+      "index": 6,
+      "id": "f598d06aa772fa33d905e87be6398fb1",
+      "path": "vendor/symfony/polyfill-intl-idn/bootstrap.php",
+      "sha256": "d1c848be8e40cd932b4c417062a06e344aebe6beefebaf627f4990a05e651653"
+    },
+    {
+      "index": 7,
+      "id": "8825ede83f2f289127722d4e842cf7e8",
+      "path": "vendor/symfony/polyfill-intl-grapheme/bootstrap.php",
+      "sha256": "356c4b7e565eb25919dc31c504bcd91353c0777e7de99809676e11e27db7e076"
+    },
+    {
+      "index": 8,
+      "id": "5897ea0ac4cccf14d323035e65887801",
+      "path": "vendor/symfony/polyfill-php82/bootstrap.php",
+      "sha256": "f4a5641764aaa41b558a156a334c49ad6aaf94b15462323dfe64ff461b89516a"
+    },
+    {
+      "index": 9,
+      "id": "b6b991a57620e2fb6b2f66f03fe9ddc2",
+      "path": "vendor/symfony/string/Resources/functions.php",
+      "sha256": "974e6a19bccfc71615061207a08243311152b4759ce416b8f2bc3390790b1644"
+    },
+    {
+      "index": 10,
+      "id": "667aeda72477189d0494fecd327c3641",
+      "path": "vendor/symfony/var-dumper/Resources/functions/dump.php",
+      "sha256": "b56854286c54a7e648bbb8b5126deb36f673bde888085c4cc0130cb1afbf27eb"
+    },
+    {
+      "index": 11,
+      "id": "2203a247e6fda86070a5e4e07aed533a",
+      "path": "vendor/symfony/clock/Resources/now.php",
+      "sha256": "26423cefde6ed92b0e0d5476a890f91c199546fc23b7c07f6c252c8c8f74934a"
+    },
+    {
+      "index": 12,
+      "id": "09f6b20656683369174dd6fa83b7e5fb",
+      "path": "vendor/symfony/polyfill-uuid/bootstrap.php",
+      "sha256": "971a77f0d03fd33f8ed6cce53010a372b76ffc64aebf1c7ae96bb613002d6b0b"
+    },
+    {
+      "index": 13,
+      "id": "a1105708a18b76903365ca1c4aa61b02",
+      "path": "vendor/symfony/translation/Resources/functions.php",
+      "sha256": "d3d21d3abab120c2488eaf5850182d2a6c64e42c27723500a58c980d658da8b6"
+    },
+    {
+      "index": 14,
+      "id": "47e1160838b5e5a10346ac4084b58c23",
+      "path": "vendor/laravel/prompts/src/helpers.php",
+      "sha256": "7ccc2f3fa7d8d3f8504785839a762028768775a492612a1c88a2f2a72e422e08"
+    },
+    {
+      "index": 15,
+      "id": "35a6ad97d21e794e7e22a17d806652e4",
+      "path": "vendor/nunomaduro/termwind/src/Functions.php",
+      "sha256": "211730f0c2316e6eed107a9523efcf48da5b3413431899947c7c22bfbc3b538f"
+    },
+    {
+      "index": 16,
+      "id": "e39a8b23c42d4e1452234d762b03835a",
+      "path": "vendor/ramsey/uuid/src/functions.php",
+      "sha256": "ca402a0577a7b3235e22fbc2bd6d6d5282900b039debb13a9f9400390668f45e"
+    },
+    {
+      "index": 17,
+      "id": "9d2b9fc6db0f153a0a149fefb182415e",
+      "path": "vendor/symfony/polyfill-php84/bootstrap.php",
+      "sha256": "3d9f616921fe53c928b93fef324736cc82b90dd98b09b06f7c74687b7000586b"
+    },
+    {
+      "index": 18,
+      "id": "2c2415ec15363ede1bff13a287462ba1",
+      "path": "vendor/symfony/polyfill-php86/bootstrap.php",
+      "sha256": "893827e84ece8bd5c4ee5d9441ce02b454baf4816210201858d2847b848a2d1f"
+    },
+    {
+      "index": 19,
+      "id": "476ca15b8d69b04665cd879be9cb4c68",
+      "path": "vendor/laravel/framework/src/Illuminate/Collections/functions.php",
+      "sha256": "8308c0ddc8e20ec2fd6c362632aa4548612135932e255de6837cf30749ee55a8"
+    },
+    {
+      "index": 20,
+      "id": "265b4faa2b3a9766332744949e83bf97",
+      "path": "vendor/laravel/framework/src/Illuminate/Collections/helpers.php",
+      "sha256": "0ab3c32b59702c826377fa2af8246cc11c803f7f69f86c41bfe84ab8fb86a8df"
+    },
+    {
+      "index": 21,
+      "id": "c7a3c339e7e14b60e06a2d7fcce9476b",
+      "path": "vendor/laravel/framework/src/Illuminate/Events/functions.php",
+      "sha256": "a92f9ce9127248e29cb81564de57d9ca664a7fd7beecd460d04dbe9ec32c604f"
+    },
+    {
+      "index": 22,
+      "id": "f57d353b41eb2e234b26064d63d8c5dd",
+      "path": "vendor/laravel/framework/src/Illuminate/Filesystem/functions.php",
+      "sha256": "b73728cc75efbf6254ae79b77ecead9722b85f11abf07b33c5886e6169aec282"
+    },
+    {
+      "index": 23,
+      "id": "f0906e6318348a765ffb6eb24e0d0938",
+      "path": "vendor/laravel/framework/src/Illuminate/Foundation/helpers.php",
+      "sha256": "84a94be4f68fd0f749a87f05a7cb1b78ddc07c7d2121b56c6f05ff6ef80d34c6"
+    },
+    {
+      "index": 24,
+      "id": "7f7ac2ddea9cc3fb4b2cc201d63dbc10",
+      "path": "vendor/laravel/framework/src/Illuminate/Log/functions.php",
+      "sha256": "9e7bd52e145e686ab716fceea81534f81528e339b48c498c8212006779c286da"
+    },
+    {
+      "index": 25,
+      "id": "91892b814db86b8442ad76273bb7aec5",
+      "path": "vendor/laravel/framework/src/Illuminate/Reflection/helpers.php",
+      "sha256": "8d043507570c8113b9f890bcb7ecb3573958d7a6083e48138e7b137bd8a41702"
+    },
+    {
+      "index": 26,
+      "id": "493c6aea52f6009bab023b26c21a386a",
+      "path": "vendor/laravel/framework/src/Illuminate/Support/functions.php",
+      "sha256": "fe246e687097276d36307d934b3fdedf5fd9ea06b2681ed9088f0ea07ddfd9cb"
+    },
+    {
+      "index": 27,
+      "id": "58571171fd5812e6e447dce228f52f4d",
+      "path": "vendor/laravel/framework/src/Illuminate/Support/helpers.php",
+      "sha256": "cf16ec9f74ecbde2bb64a7c4a93e87372f72c9c58daa117998eff4dc42c77fe6"
+    }
+  ],
+  "runtime_guard_semantics": "identifier marked before require; loader cached before eager files loop; loaded-state unproven",
+  "scope": "Regex used only for recording known generated format observations, never proposed gate authority; implementation must use offline AST and hash provenance. No product package executed.",
+  "actual_source_witnesses": [
+    {
+      "path": "public/index.php",
+      "sha256": "c1b004a67533bb66c2257d156c713064ae8f505eafd21757a7144c710c9eb14b",
+      "source_witnesses": [
+        {
+          "line": 8,
+          "text": "require_once __DIR__.'/../bootstrap/runtime.php';"
+        },
+        {
+          "line": 9,
+          "text": "$runtime = edufy_runtime_preflight(dirname(__DIR__));"
+        },
+        {
+          "line": 21,
+          "text": "$app = require_once __DIR__.'/../bootstrap/app.php';"
+        }
+      ]
+    },
+    {
+      "path": "bootstrap/app.php",
+      "sha256": "eb29ae4b2850a72499f80f90c691025a2a5dcd2e90297fdedc7c71fa863e60a2",
+      "source_witnesses": [
+        {
+          "line": 13,
+          "text": "require_once __DIR__.'/runtime.php';"
+        },
+        {
+          "line": 14,
+          "text": "$selection = RuntimeSelection::fromReceipt(edufy_runtime_preflight(dirname(__DIR__)));"
+        }
+      ]
+    },
+    {
+      "path": "bootstrap/runtime.php",
+      "sha256": "ccc8e89fbca8ce02dc1eb61141011b214cef80b7a68f819ce9f9b18317639b90",
+      "source_witnesses": [
+        {
+          "line": 86,
+          "text": "function edufy_runtime_preflight(string $basePath): array"
+        },
+        {
+          "line": 186,
+          "text": "        require_once $basePath.'/app/Runtime/CacheIdentity.php';"
+        }
+      ]
+    }
+  ]
+}

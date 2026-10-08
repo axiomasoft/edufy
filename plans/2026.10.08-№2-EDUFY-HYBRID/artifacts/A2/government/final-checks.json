@@ -1,0 +1,9 @@
+{
+  "git_diff_check_exit": 0,
+  "git_diff_check_output": "",
+  "own_whitespace": [],
+  "all81_owner_php_and_nonphp_sources_match_staged_bytes": true,
+  "all83_fragment_source_hashes_current": true,
+  "source_states_accepted": false,
+  "evidence_index_sha256": "8b9469ce9905c99189d05cdab2fa530364fc0eeb290cd07e67fe954d7b5194ac"
+}

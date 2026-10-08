@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Government\Application\Ministry;
 
+use Government\Infrastructure\Composition\GovernmentAdmission;
+
 use AzGuard\Contracts\PermissionResolverInterface;
 use Government\Authorization\GovPermission;
 use Government\Contracts\MinistryJurisdiction;
@@ -18,18 +20,21 @@ use Platform\Contracts\TenantContext;
 final readonly class MinistrySchoolDashboardReader
 {
     public function __construct(
-        private MinistryJurisdiction $jurisdiction,
-        private MinistryContextRunner $context,
-        private PermissionResolverInterface $permissions,
-        private TenantContext $tenant,
-        private AuditPort $audit,
-    ) {}
+        private MinistryJurisdiction|\Closure|null $jurisdiction = null,
+        private MinistryContextRunner|\Closure|null $context = null,
+        private PermissionResolverInterface|\Closure|null $permissions = null,
+        private TenantContext|\Closure|null $tenant = null,
+        private AuditPort|\Closure|null $audit = null,
+    ) {
+        GovernmentAdmission::require('government.dashboard.read');
+    }
 
     /**
      * @return array<string, mixed>|null
      */
     public function read(string $officialUserId, string $ministryId, string $schoolId): ?array
     {
+        GovernmentAdmission::require('government.dashboard.read');
         /** @var array<string, mixed>|null $dashboard */
         $dashboard = $this->tenant->runForSchool(
             schoolId: $schoolId,

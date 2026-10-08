@@ -1,0 +1,8 @@
+{
+  "argv": [
+    "python3",
+    "scripts/hybrid/composition.py"
+  ],
+  "stdout": "",
+  "stderr": "A1 registration coverage incomplete: 1889/2086\n"
+}

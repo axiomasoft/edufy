@@ -4,29 +4,29 @@ This is ready to dispatch in bounded batches now. Open the coordinator, first-ba
 
 ## Current state
 
-See [third checked batch](../A2-cheap-third-batch-checkpoint.md) and current
-status first. A1 accepted; A2 and the whole program remain incomplete.
-The reviewed common foundation, Identity/Files and school provider/FSM work
-are preserved. Kernel48, nine exact declaration exports (seven school-owned
-legacy-FQN declarations added without changing bytes); all wire readiness pending.
-School's six exact binding registrations are restored, and default permission
-reader make now returns its named unavailable result before foreign resolution.
+Read current `status.json` and its checkpoint first. A1 is accepted; A2 and the
+whole program remain incomplete. The [fourth checked batch](../A2-cheap-fourth-batch-checkpoint.md)
+adds independently reviewed bounded Government and registry provenance. Preserve the checked common foundation,
+Identity/Files, school declarations/providers, literal callbacks and bounded
+Learning/Public/Admin work. Kernel49 and sixteen exact legacy-FQN contract
+exports preserve original bytes; all wire readiness remains pending.
 
-Function/constant/native lookup and bounded literal-function callbacks are
-implemented and independently reviewed. The target scanner now preserves exact
-UTF-8 result bytes through hash/length-checked file capture. At the historical
-cf9f998 learning candidate,5469PHP/141847sites/8791null remain RED; this is not
-measurement of the final current owner artifact. Current composition draft:
-495records/166A1mapped/1920pending. All15source statuses pending. No accepted
-15finaltrees or112cold/cachedownerboots exist. Learning/Public/Admin have a
-bounded seven-role fixture; final review and evidence are in the third checkpoint.
+Current draft:572 records/197 A1 mapped/1889 pending. All fifteen source statuses
+remain pending; fifteen final trees and112 actual cold/cached boots are unaccepted.
+Government has author target checks306/306/309/310 across four roles and all47
+stored FSM callbacks (25 local/22 pending). Separate fresh Government adversarial checks394/394/397/398 also pass.
+These are bounded admission checks, not C2 business or whole-source acceptance. Registry implementation covers four
+existing production paths; use [its continuation](00c-registry-provenance.md),
+not its superseded detail task. Independent implementation reviews and their
+actual scope are the acceptance authority.
 
-Next dispatches: [remaining dynamic mechanisms](prompts/00b-audited-dynamic-mechanisms.md),
-[remaining school operations](prompts/a2-source-school-continuation.md), and
-[registry provenance detail/re-review](00c-registry-provenance.md), with disjoint
-path ownership. The registry proposal is not accepted implementation authority;
-its original MAJOR findings and revised detail must be reviewed before coding.
-Preserve completed mechanisms; do not restart the literal-callback/export tasks.
+Next cheap dispatches: [remaining dynamic mechanisms](prompts/00b-audited-dynamic-mechanisms.md),
+[remaining school operations](prompts/a2-source-school-continuation.md),
+[Government continuation](prompts/a2-source-government.md), and disjoint remaining
+owner lanes below. Source load proposal has the retained SL-D1 wrapper
+counterexample and revised fresh CLI startup/private index-prefix scope; no
+source-load production grant exists until independent detail acceptance.
+Do not restart completed declaration/literal-callback/registry implementation.
 
 The A2 source gate requires every shipped PHP file/hash including zero-reference files, every syntax site with stable ID/byte span/token role/resolved symbol/enclosing symbol, exact staged-source equality, closed declaration/boot/active-resolution dependencies, and real inert operation invocation proof. Proof binds seam/operation/admission record IDs, real entrypoint cases, runner/toolchain hash, noncyclic source/classmap/package/process fingerprint, expected outcomes, and zero foreign autoload/effects. `status=accepted`, a non-empty edge list, or a proof hash does not prove completeness/correctness. Keep all profiles pending until collector and semantic verifier pass. A2 further requires 15 owner trees, 56 process compositions, actual traces, ≥112 cold/cached process receipts, negatives, and independent review.
 

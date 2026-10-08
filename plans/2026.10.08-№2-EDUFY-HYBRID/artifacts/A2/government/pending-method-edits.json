@@ -1,0 +1,83 @@
+{
+  "Application/Vetting/MinistryVettingProcessHandler.php": [
+    "government.vetting.execute",
+    [
+      "submit",
+      "fire",
+      "startPrescreen",
+      "applyModerationResolution",
+      "expire",
+      "submitAction",
+      "transitionAction",
+      "closeAction"
+    ]
+  ],
+  "Domain/Showcase/Services/MinistryDashboardBuilder.php": [
+    "government.school.daily_projection",
+    [
+      "buildRow"
+    ]
+  ],
+  "Domain/Showcase/Jobs/RebuildMinistryStatsDailyJob.php": [
+    "government.school.daily_projection",
+    [
+      "run",
+      "recalculateSchool"
+    ]
+  ],
+  "Domain/Showcase/Listeners/RecalculateOnJurisdictionChange.php": [
+    "government.school.daily_projection",
+    [
+      "handle"
+    ]
+  ],
+  "Domain/Reporting/Services/ContingentSnapshotBuilder.php": [
+    "government.school.contingent_projection",
+    [
+      "buildAnnual"
+    ]
+  ],
+  "Domain/Reporting/Jobs/BuildAnnualContingentSnapshotJob.php": [
+    "government.school.contingent_projection",
+    [
+      "handle"
+    ]
+  ],
+  "Domain/Reporting/Services/ContingentSnapshotExporter.php": [
+    "government.contingent.export",
+    [
+      "exportRows",
+      "exportDocument"
+    ]
+  ],
+  "Application/Ministry/MinistryContextRunner.php": [
+    "government.identity.ministry_context",
+    [
+      "runForMinistry"
+    ]
+  ],
+  "Application/Ministry/MinistrySchoolDashboardReader.php": [
+    "government.dashboard.read",
+    [
+      "read"
+    ]
+  ],
+  "Domain/Ministry/Actions/ChangeSchoolJurisdiction.php": [
+    "government.jurisdiction.change",
+    [
+      "execute"
+    ]
+  ],
+  "Domain/Ministry/Services/SchoolJurisdictionService.php": [
+    "government.jurisdiction.change",
+    [
+      "transfer"
+    ]
+  ],
+  "Domain/Ministry/Actions/RevokeMinistryMembership.php": [
+    "government.membership.expire",
+    [
+      "execute"
+    ]
+  ]
+}
