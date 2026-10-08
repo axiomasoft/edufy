@@ -1542,7 +1542,7 @@
         },
         {
           "path": "Modules/Contingent/src/Infrastructure/CrisisStakeholderEloquentReader.php",
-          "sha256": "5bbc13145686707750c23e3b4edd1625c5ea0343a630139c6e24503310e337b9",
+          "sha256": "eea009a43f9fc931ece22e3ae310e894170e1ceea7eb68eac87d80ac1d80f0f0",
           "kind": "owner",
           "owner": "school",
           "reason": "owning module Contingent"
@@ -1612,7 +1612,7 @@
         },
         {
           "path": "Modules/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php",
-          "sha256": "ec93c9cb013574d271acefd95b62214e3db109c294a2b0b74b8835a25144750c",
+          "sha256": "96d99c4a0a757fb3fe980c954f7f39dee21196e68e71805964e07a452ee43e3e",
           "kind": "owner",
           "owner": "school",
           "reason": "owning module Contingent"
@@ -4138,6 +4138,55 @@
           "reason": "explicit process config"
         },
         {
+          "path": "packages/contracts/ai/src/DictatedBehaviorNotePort.php",
+          "sha256": "bd0a97ea0ec031514389b8e4e878cd2c5ab7fd0be2fc8ca76e66cce6d0c0535d",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export AiCore\\Contracts\\DictatedBehaviorNotePort"
+        },
+        {
+          "path": "packages/contracts/ai/src/HomeworkIntegrityScan.php",
+          "sha256": "81c27db975fb9a3a3e0bd967ed1d5a985c4c74fa922d8979b29a110db5229583",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export AiCore\\Contracts\\HomeworkIntegrityScan"
+        },
+        {
+          "path": "packages/contracts/identity/src/CrisisStakeholderReader.php",
+          "sha256": "99ebf74671f993a51459c9743b17bc0c4ab1aa3af48b52e621c7d5dbf2b6f744",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export Identity\\Contracts\\CrisisStakeholderReader"
+        },
+        {
+          "path": "packages/contracts/identity/src/SchoolMembershipData.php",
+          "sha256": "ca8e436029ea14ee51a42af159b9007057d890f3e5a39c4977dd94e19de0523f",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export Identity\\Contracts\\SchoolMembershipData"
+        },
+        {
+          "path": "packages/contracts/identity/src/SchoolMembershipReader.php",
+          "sha256": "5613ea7b1e84e9ea5d0c6547aa3820d884074103dad95f68127a1e30ae91e911",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export Identity\\Contracts\\SchoolMembershipReader"
+        },
+        {
+          "path": "packages/contracts/identity/src/SchoolPermissionReader.php",
+          "sha256": "44fe71ce368680763af6e94d75f241f54c55a1dc43b839354eeaa4000e928202",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export Identity\\Contracts\\SchoolPermissionReader"
+        },
+        {
+          "path": "packages/contracts/platform/src/LifecycleSchoolDirectory.php",
+          "sha256": "d3673b20c2d3908d47fd52071ff6451ea6504d8eee6f815fb2845d649b541916",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export Platform\\Contracts\\LifecycleSchoolDirectory"
+        },
+        {
           "path": "packages/contracts/platform/src/SettingsPort.php",
           "sha256": "9688020a252ce0db3ef6bb9773ad2beba238690754e6583b58c45ad2d38e54f9",
           "kind": "contract",
@@ -5314,6 +5363,13 @@
           "kind": "config",
           "owner": "government",
           "reason": "explicit process config"
+        },
+        {
+          "path": "packages/contracts/platform/src/LifecycleSchoolDirectory.php",
+          "sha256": "d3673b20c2d3908d47fd52071ff6451ea6504d8eee6f815fb2845d649b541916",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export Platform\\Contracts\\LifecycleSchoolDirectory"
         },
         {
           "path": "packages/contracts/platform/src/RetentionDays.php",
@@ -6574,6 +6630,34 @@
           "kind": "config",
           "owner": "academy",
           "reason": "explicit process config"
+        },
+        {
+          "path": "packages/contracts/identity/src/SchoolMembershipData.php",
+          "sha256": "ca8e436029ea14ee51a42af159b9007057d890f3e5a39c4977dd94e19de0523f",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export Identity\\Contracts\\SchoolMembershipData"
+        },
+        {
+          "path": "packages/contracts/identity/src/SchoolMembershipReader.php",
+          "sha256": "5613ea7b1e84e9ea5d0c6547aa3820d884074103dad95f68127a1e30ae91e911",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export Identity\\Contracts\\SchoolMembershipReader"
+        },
+        {
+          "path": "packages/contracts/identity/src/SchoolPermissionReader.php",
+          "sha256": "44fe71ce368680763af6e94d75f241f54c55a1dc43b839354eeaa4000e928202",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export Identity\\Contracts\\SchoolPermissionReader"
+        },
+        {
+          "path": "packages/contracts/platform/src/LifecycleSchoolDirectory.php",
+          "sha256": "d3673b20c2d3908d47fd52071ff6451ea6504d8eee6f815fb2845d649b541916",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export Platform\\Contracts\\LifecycleSchoolDirectory"
         },
         {
           "path": "packages/contracts/platform/src/SettingsPort.php",
@@ -10807,6 +10891,27 @@
           "reason": "explicit process config"
         },
         {
+          "path": "packages/contracts/identity/src/SchoolMembershipData.php",
+          "sha256": "ca8e436029ea14ee51a42af159b9007057d890f3e5a39c4977dd94e19de0523f",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export Identity\\Contracts\\SchoolMembershipData"
+        },
+        {
+          "path": "packages/contracts/identity/src/SchoolMembershipReader.php",
+          "sha256": "5613ea7b1e84e9ea5d0c6547aa3820d884074103dad95f68127a1e30ae91e911",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export Identity\\Contracts\\SchoolMembershipReader"
+        },
+        {
+          "path": "packages/contracts/platform/src/LifecycleSchoolDirectory.php",
+          "sha256": "d3673b20c2d3908d47fd52071ff6451ea6504d8eee6f815fb2845d649b541916",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export Platform\\Contracts\\LifecycleSchoolDirectory"
+        },
+        {
           "path": "packages/contracts/platform/src/SettingsPort.php",
           "sha256": "9688020a252ce0db3ef6bb9773ad2beba238690754e6583b58c45ad2d38e54f9",
           "kind": "contract",
@@ -11918,6 +12023,13 @@
           "kind": "config",
           "owner": "moderation",
           "reason": "explicit process config"
+        },
+        {
+          "path": "packages/contracts/identity/src/SchoolPermissionReader.php",
+          "sha256": "44fe71ce368680763af6e94d75f241f54c55a1dc43b839354eeaa4000e928202",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export Identity\\Contracts\\SchoolPermissionReader"
         },
         {
           "path": "packages/contracts/platform/src/SettingsPort.php",
@@ -15337,13 +15449,6 @@
           "reason": "owning module AiCore"
         },
         {
-          "path": "Modules/AiCore/src/Contracts/DictatedBehaviorNotePort.php",
-          "sha256": "bd0a97ea0ec031514389b8e4e878cd2c5ab7fd0be2fc8ca76e66cce6d0c0535d",
-          "kind": "owner",
-          "owner": "ai",
-          "reason": "owning module AiCore"
-        },
-        {
           "path": "Modules/AiCore/src/Contracts/Enums/AgentAutonomy.php",
           "sha256": "60a1dd131e9ad2120e5b3b53ffed07e5b6c72156f8e6cae310b7988867058d62",
           "kind": "owner",
@@ -15360,13 +15465,6 @@
         {
           "path": "Modules/AiCore/src/Contracts/Enums/AgentSideEffect.php",
           "sha256": "fffbc2fc4c2044f1b33f51368d77655880ac8cdc75f894ab760a8d49584b8ae1",
-          "kind": "owner",
-          "owner": "ai",
-          "reason": "owning module AiCore"
-        },
-        {
-          "path": "Modules/AiCore/src/Contracts/HomeworkIntegrityScan.php",
-          "sha256": "81c27db975fb9a3a3e0bd967ed1d5a985c4c74fa922d8979b29a110db5229583",
           "kind": "owner",
           "owner": "ai",
           "reason": "owning module AiCore"
@@ -16625,6 +16723,48 @@
           "reason": "explicit process config"
         },
         {
+          "path": "packages/contracts/ai/src/DictatedBehaviorNotePort.php",
+          "sha256": "bd0a97ea0ec031514389b8e4e878cd2c5ab7fd0be2fc8ca76e66cce6d0c0535d",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export AiCore\\Contracts\\DictatedBehaviorNotePort"
+        },
+        {
+          "path": "packages/contracts/ai/src/HomeworkIntegrityScan.php",
+          "sha256": "81c27db975fb9a3a3e0bd967ed1d5a985c4c74fa922d8979b29a110db5229583",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export AiCore\\Contracts\\HomeworkIntegrityScan"
+        },
+        {
+          "path": "packages/contracts/identity/src/CrisisStakeholderReader.php",
+          "sha256": "99ebf74671f993a51459c9743b17bc0c4ab1aa3af48b52e621c7d5dbf2b6f744",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export Identity\\Contracts\\CrisisStakeholderReader"
+        },
+        {
+          "path": "packages/contracts/identity/src/SchoolMembershipData.php",
+          "sha256": "ca8e436029ea14ee51a42af159b9007057d890f3e5a39c4977dd94e19de0523f",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export Identity\\Contracts\\SchoolMembershipData"
+        },
+        {
+          "path": "packages/contracts/identity/src/SchoolMembershipReader.php",
+          "sha256": "5613ea7b1e84e9ea5d0c6547aa3820d884074103dad95f68127a1e30ae91e911",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export Identity\\Contracts\\SchoolMembershipReader"
+        },
+        {
+          "path": "packages/contracts/platform/src/LifecycleSchoolDirectory.php",
+          "sha256": "d3673b20c2d3908d47fd52071ff6451ea6504d8eee6f815fb2845d649b541916",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export Platform\\Contracts\\LifecycleSchoolDirectory"
+        },
+        {
           "path": "packages/contracts/platform/src/RetentionDays.php",
           "sha256": "f5526272a8dcdc3435e801f965668c909ad0502e67d36b8cfe1017a0da02875b",
           "kind": "contract",
@@ -17229,13 +17369,6 @@
           "reason": "owning module Identity"
         },
         {
-          "path": "Modules/Identity/src/Contracts/CrisisStakeholderReader.php",
-          "sha256": "99ebf74671f993a51459c9743b17bc0c4ab1aa3af48b52e621c7d5dbf2b6f744",
-          "kind": "owner",
-          "owner": "identity",
-          "reason": "owning module Identity"
-        },
-        {
           "path": "Modules/Identity/src/Contracts/OnboardingChannel.php",
           "sha256": "cbec004fdca6a63e7777e40f645b1f9640dd5cbf62cbc23edb512f0c50ae4f09",
           "kind": "owner",
@@ -17292,29 +17425,8 @@
           "reason": "owning module Identity"
         },
         {
-          "path": "Modules/Identity/src/Contracts/SchoolMembershipData.php",
-          "sha256": "ca8e436029ea14ee51a42af159b9007057d890f3e5a39c4977dd94e19de0523f",
-          "kind": "owner",
-          "owner": "identity",
-          "reason": "owning module Identity"
-        },
-        {
-          "path": "Modules/Identity/src/Contracts/SchoolMembershipReader.php",
-          "sha256": "5613ea7b1e84e9ea5d0c6547aa3820d884074103dad95f68127a1e30ae91e911",
-          "kind": "owner",
-          "owner": "identity",
-          "reason": "owning module Identity"
-        },
-        {
           "path": "Modules/Identity/src/Contracts/SchoolOnboardingService.php",
           "sha256": "e144b362a3dde52f1dcb01b36931a6f5b2e6429cfbdc746eb793ed59405c52eb",
-          "kind": "owner",
-          "owner": "identity",
-          "reason": "owning module Identity"
-        },
-        {
-          "path": "Modules/Identity/src/Contracts/SchoolPermissionReader.php",
-          "sha256": "44fe71ce368680763af6e94d75f241f54c55a1dc43b839354eeaa4000e928202",
           "kind": "owner",
           "owner": "identity",
           "reason": "owning module Identity"
@@ -17773,6 +17885,34 @@
           "kind": "config",
           "owner": "identity",
           "reason": "explicit process config"
+        },
+        {
+          "path": "packages/contracts/identity/src/CrisisStakeholderReader.php",
+          "sha256": "99ebf74671f993a51459c9743b17bc0c4ab1aa3af48b52e621c7d5dbf2b6f744",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export Identity\\Contracts\\CrisisStakeholderReader"
+        },
+        {
+          "path": "packages/contracts/identity/src/SchoolMembershipData.php",
+          "sha256": "ca8e436029ea14ee51a42af159b9007057d890f3e5a39c4977dd94e19de0523f",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export Identity\\Contracts\\SchoolMembershipData"
+        },
+        {
+          "path": "packages/contracts/identity/src/SchoolMembershipReader.php",
+          "sha256": "5613ea7b1e84e9ea5d0c6547aa3820d884074103dad95f68127a1e30ae91e911",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export Identity\\Contracts\\SchoolMembershipReader"
+        },
+        {
+          "path": "packages/contracts/identity/src/SchoolPermissionReader.php",
+          "sha256": "44fe71ce368680763af6e94d75f241f54c55a1dc43b839354eeaa4000e928202",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export Identity\\Contracts\\SchoolPermissionReader"
         },
         {
           "path": "packages/contracts/platform/src/SettingsPort.php",
@@ -19791,6 +19931,34 @@
           "reason": "explicit process config"
         },
         {
+          "path": "packages/contracts/identity/src/CrisisStakeholderReader.php",
+          "sha256": "99ebf74671f993a51459c9743b17bc0c4ab1aa3af48b52e621c7d5dbf2b6f744",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export Identity\\Contracts\\CrisisStakeholderReader"
+        },
+        {
+          "path": "packages/contracts/identity/src/SchoolMembershipData.php",
+          "sha256": "ca8e436029ea14ee51a42af159b9007057d890f3e5a39c4977dd94e19de0523f",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export Identity\\Contracts\\SchoolMembershipData"
+        },
+        {
+          "path": "packages/contracts/identity/src/SchoolMembershipReader.php",
+          "sha256": "5613ea7b1e84e9ea5d0c6547aa3820d884074103dad95f68127a1e30ae91e911",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export Identity\\Contracts\\SchoolMembershipReader"
+        },
+        {
+          "path": "packages/contracts/platform/src/LifecycleSchoolDirectory.php",
+          "sha256": "d3673b20c2d3908d47fd52071ff6451ea6504d8eee6f815fb2845d649b541916",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export Platform\\Contracts\\LifecycleSchoolDirectory"
+        },
+        {
           "path": "packages/contracts/platform/src/RetentionDays.php",
           "sha256": "f5526272a8dcdc3435e801f965668c909ad0502e67d36b8cfe1017a0da02875b",
           "kind": "contract",
@@ -20204,6 +20372,13 @@
           "reason": "owning module Showcase"
         },
         {
+          "path": "Modules/Showcase/routes.php",
+          "sha256": "a6461b4ab5f79ae5305e8c1279b7a47fe42499750f369f8990de1109707e9c9b",
+          "kind": "route",
+          "owner": "public",
+          "reason": "explicit process route public.route.showcase.public_site"
+        },
+        {
           "path": "Modules/Showcase/src/Application/.gitkeep",
           "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
           "kind": "owner",
@@ -20380,7 +20555,7 @@
         },
         {
           "path": "Modules/Showcase/src/Domain/Fsm/EnrollmentRequestMachine.php",
-          "sha256": "33a3ddfe0096faf88d86fe5ff425b580483bfac28a4eb51ebff6a975ece4ac76",
+          "sha256": "3fa98ec5fea182c441e605eab5c36b9a77f84d08f67f5e4e0df08934673d2062",
           "kind": "owner",
           "owner": "public",
           "reason": "owning module Showcase"
@@ -20394,7 +20569,7 @@
         },
         {
           "path": "Modules/Showcase/src/Domain/Fsm/Policies/EnrollmentRequestPolicy.php",
-          "sha256": "477d8be66034fbdf6f08e311ec4a5820539c6fb583ae96f58695850d027f4b99",
+          "sha256": "9c32e9231d22a35599d27ed5da87be4ef7b1628099bb979b81e33e1e8f6b7544",
           "kind": "owner",
           "owner": "public",
           "reason": "owning module Showcase"
@@ -20435,6 +20610,13 @@
           "reason": "owning module Showcase"
         },
         {
+          "path": "Modules/Showcase/src/Http/Middleware/RequirePrivateSiteLookup.php",
+          "sha256": "d9a598e1ed8bdcef35b74bef10372f977bd18313cb8fc2ff440448eca1a7005f",
+          "kind": "owner",
+          "owner": "public",
+          "reason": "owning module Showcase"
+        },
+        {
           "path": "Modules/Showcase/src/Infrastructure/.gitkeep",
           "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
           "kind": "owner",
@@ -20450,14 +20632,14 @@
         },
         {
           "path": "Modules/Showcase/src/Infrastructure/Erasure/ShowcaseErasureHandler.php",
-          "sha256": "32b5390094ecb558a9e19b34874a0d82d54486bbbe86a9ccb70938536791ef75",
+          "sha256": "6fb0eef9fe9a83e768e1e4bf63cfaabc46a19fa5132315530939c4d3cff7afea",
           "kind": "owner",
           "owner": "public",
           "reason": "owning module Showcase"
         },
         {
           "path": "Modules/Showcase/src/Infrastructure/Lifecycle/EnrollmentRequestRetentionPolicy.php",
-          "sha256": "b4bd1842791d8ff6f1b2cb490b86563c874cec8c0686d5197d9f02425dd72658",
+          "sha256": "a6ee7a151ff016ede2200efddb97b5a6cf63538ef2499ecf4c44b1ea191ae928",
           "kind": "owner",
           "owner": "public",
           "reason": "owning module Showcase"
@@ -20478,7 +20660,7 @@
         },
         {
           "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
-          "sha256": "256e2b8b328244ee4b1af4489bdbda04163f57a94e853d21aa2e6b862a0bcfe8",
+          "sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc",
           "kind": "owner",
           "owner": "public",
           "reason": "owning module Showcase"
@@ -20755,6 +20937,20 @@
           "kind": "config",
           "owner": "public",
           "reason": "explicit process config"
+        },
+        {
+          "path": "packages/contracts/identity/src/SchoolMembershipData.php",
+          "sha256": "ca8e436029ea14ee51a42af159b9007057d890f3e5a39c4977dd94e19de0523f",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export Identity\\Contracts\\SchoolMembershipData"
+        },
+        {
+          "path": "packages/contracts/identity/src/SchoolMembershipReader.php",
+          "sha256": "5613ea7b1e84e9ea5d0c6547aa3820d884074103dad95f68127a1e30ae91e911",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export Identity\\Contracts\\SchoolMembershipReader"
         },
         {
           "path": "packages/kernel/src/Attachments/AttachmentRegistrar.php",
@@ -21355,13 +21551,6 @@
         {
           "path": "Modules/Platform/src/Contracts/ErasureReviewSource.php",
           "sha256": "a93ae0ecb137396c21203d0a330409a05ce503c974ab1d74655c4af540c9d77b",
-          "kind": "owner",
-          "owner": "platform",
-          "reason": "owning module Platform"
-        },
-        {
-          "path": "Modules/Platform/src/Contracts/LifecycleSchoolDirectory.php",
-          "sha256": "d3673b20c2d3908d47fd52071ff6451ea6504d8eee6f815fb2845d649b541916",
           "kind": "owner",
           "owner": "platform",
           "reason": "owning module Platform"
@@ -22072,6 +22261,13 @@
           "kind": "config",
           "owner": "platform",
           "reason": "explicit process config"
+        },
+        {
+          "path": "packages/contracts/platform/src/LifecycleSchoolDirectory.php",
+          "sha256": "d3673b20c2d3908d47fd52071ff6451ea6504d8eee6f815fb2845d649b541916",
+          "kind": "contract",
+          "owner": "school",
+          "reason": "exact contract export Platform\\Contracts\\LifecycleSchoolDirectory"
         },
         {
           "path": "packages/kernel/src/Attachments/AttachmentRegistrar.php",

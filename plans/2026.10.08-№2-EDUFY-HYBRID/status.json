@@ -66,7 +66,8 @@
     "artifacts/A2/third-batch/exact-source-checks.json",
     "artifacts/A2/third-batch/root-integration-checks.json",
     "execution/A2-registry-provenance-detail-review.md",
-    "artifacts/A2/third-batch/post-review-checks.json"
+    "artifacts/A2/third-batch/post-review-checks.json",
+    "artifacts/A2/third-batch/source-pin-refresh.json"
   ],
   "open_findings": [
     "V1",
@@ -89,5 +90,6 @@
   "a2_second_batch": "execution/A2-cheap-second-batch-checkpoint.md",
   "second_batch_source_commit": "d76222e99ce5cd8c1e165b69b5acc72621acbb26",
   "a2_current_batch": "execution/A2-third-batch-map.md",
-  "a2_third_batch": "execution/A2-cheap-third-batch-checkpoint.md"
+  "a2_third_batch": "execution/A2-cheap-third-batch-checkpoint.md",
+  "third_batch_source_commit": "6864725e6cf34b25ab2dbcbe306394a5db575653"
 }

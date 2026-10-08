@@ -75,3 +75,5 @@ re-review. One integrator owns common runtime/kernel/manifests/Composer paths.
 After complete staged source gate and all owner fragments:15 physical trees,
 56 compositions,112 actual cold/cached boots; then A3–A5 and B/C/D dependencies.
 V1–V7 and production SocKit remain open. This checkpoint is not full completion.
+
+Source commit `6864725e6cf34b25ab2dbcbe306394a5db575653`; immutable refreshed pins matched 1957 unique Git blobs in all15profiles. Receipt: `artifacts/A2/third-batch/source-pin-refresh.json`. All source states still pending.
