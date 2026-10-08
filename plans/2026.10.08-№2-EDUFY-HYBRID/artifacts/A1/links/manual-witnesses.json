@@ -1,0 +1,2267 @@
+{
+  "schema_version": 1,
+  "witnesses": [
+    {
+      "id": "W-BOOTSTRAP",
+      "sources": [
+        {
+          "path": "bootstrap/providers.php",
+          "line": 26,
+          "sha256": "4baf47a3aa773ce6dfa715ce2ed6f5e4d0e8205f248e69f5d58a549b2fbd7faf"
+        },
+        {
+          "path": "bootstrap/app.php",
+          "line": 10,
+          "sha256": "11bd3a79ff7bc58f99f98f59d14d6d4ae042a0a1e7c4388d710e66192a3f5e0b"
+        }
+      ],
+      "method": "manual_source_read",
+      "current_mechanism": "Root returns all 21 module providers plus AppServiceProvider; routing and commands globally registered.",
+      "target": "A2 closed composition by runtime/process.",
+      "owning_slices": [
+        "A2"
+      ],
+      "verification": "static_source_only; actual A2 trace/B-C behavior pending",
+      "covered_dynamic_sites": []
+    },
+    {
+      "id": "W-EVENT-CATALOG",
+      "sources": [
+        {
+          "path": "Modules/Platform/src/PlatformServiceProvider.php",
+          "line": 90,
+          "sha256": "19285c3a07cd18301326fc3dfd142253bf7f1ea24df72cf99fef4608c2725b46"
+        },
+        {
+          "path": "Modules/Platform/src/Application/Events/EventRegistryReader.php",
+          "line": 115,
+          "sha256": "6159ba6533295a91decb39cb12b0f4dc0f09700f37a603af105794608d80438b"
+        },
+        {
+          "path": "Modules/Platform/src/Application/Registry/ModuleRegistryReader.php",
+          "line": 39,
+          "sha256": "caae9bac1d3684d48c9fc33006671a437098acfef8e63025070837cbc99f8e89"
+        }
+      ],
+      "method": "manual_source_read",
+      "current_mechanism": "Provider reads every module event JSON; reader autoloads emitter and handler classes and resolves selected subscriber in container. A1 catalog change now makes fromProjectMap read architecture/manifests/modules.json; provider still iterates every module.",
+      "target": "A2 metadata independent of executable classes; B1 fixed recipient snapshot.",
+      "owning_slices": [
+        "A2",
+        "B1",
+        "B4"
+      ],
+      "verification": "static_source_only; actual A2 trace/B-C behavior pending",
+      "covered_dynamic_sites": [
+        {
+          "path": "Modules/Platform/src/Application/Events/EventRegistryReader.php",
+          "line": 57,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "Modules/Platform/src/Application/Events/EventRegistryReader.php",
+          "line": 60,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "Modules/Platform/src/Application/Events/EventRegistryReader.php",
+          "line": 115,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "Modules/Platform/src/Application/Events/EventRegistryReader.php",
+          "line": 144,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "Modules/Platform/src/Application/Events/EventRegistryReader.php",
+          "line": 284,
+          "category": "container_resolution"
+        },
+        {
+          "path": "Modules/Platform/src/Application/Events/EventRegistryReader.php",
+          "line": 294,
+          "category": "dynamic_static_access"
+        }
+      ]
+    },
+    {
+      "id": "W-LIFECYCLE-CATALOG",
+      "sources": [
+        {
+          "path": "Modules/Platform/src/Infrastructure/Lifecycle/PersonalDataCatalog.php",
+          "line": 25,
+          "sha256": "0c3e15a48a35f802de416bbe090654c75c6779893a9b96f1e60f4fe7eb80d869"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/Lifecycle/RegistryImpl.php",
+          "line": 16,
+          "sha256": "3932b82613743156eb5695cd46959065371ab8499d15c9affadcaa30d39bb31b"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/Erasure/RegistryBinding.php",
+          "line": 17,
+          "sha256": "f5d437485663c3ff7e66991ee297726756bc358dde0d234eaf88bc6f5599a3f3"
+        }
+      ],
+      "method": "manual_source_read",
+      "current_mechanism": "Global directory scan derives classes and reflects PersonalData models. Registry stores policy/erasure classes; provider-specific calls are separately enumerated.",
+      "target": "A2 owner-local model/handler inventories; B4 lifecycle commands and acknowledgements.",
+      "owning_slices": [
+        "A2",
+        "B4"
+      ],
+      "verification": "static_source_only; actual A2 trace/B-C behavior pending",
+      "covered_dynamic_sites": [
+        {
+          "path": "Modules/Platform/src/Infrastructure/Lifecycle/PersonalDataCatalog.php",
+          "line": 45,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/Lifecycle/PersonalDataCatalog.php",
+          "line": 45,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/Lifecycle/RegistryImpl.php",
+          "line": 49,
+          "category": "container_resolution"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/Lifecycle/RegistryImpl.php",
+          "line": 83,
+          "category": "container_resolution"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/Lifecycle/RegistryImpl.php",
+          "line": 102,
+          "category": "container_resolution"
+        }
+      ]
+    },
+    {
+      "id": "W-FSM-CALLBACKS",
+      "sources": [
+        {
+          "path": "Modules/Platform/src/Infrastructure/StateMachine/StateMachineRegistry.php",
+          "line": 44,
+          "sha256": "16eb7219c74527441579e549ca5f6537a8578f8f692b7099a90ca104a2f5e534"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/StateMachine/NamedStateMachine.php",
+          "line": 22,
+          "sha256": "bb43f70c93ef953db49cfbcf7a0a46ac69efb8ff5831e450b3c04d455f2cfbe1"
+        }
+      ],
+      "method": "manual_source_read",
+      "current_mechanism": "Registry holds model names, named transitions, closures and creation factories; resolves factories at invocation and instantiates models for table introspection.",
+      "target": "A2 owner-local FSM; A5 wire metadata without closures or foreign models.",
+      "owning_slices": [
+        "A2",
+        "A5"
+      ],
+      "verification": "static_source_only; actual A2 trace/B-C behavior pending",
+      "covered_dynamic_sites": [
+        {
+          "path": "Modules/Platform/src/Infrastructure/StateMachine/NamedStateMachine.php",
+          "line": 36,
+          "category": "fsm_registration"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/StateMachine/NamedStateMachine.php",
+          "line": 41,
+          "category": "fsm_registration"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/StateMachine/NamedStateMachine.php",
+          "line": 80,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/StateMachine/NamedStateMachine.php",
+          "line": 199,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/StateMachine/NamedStateMachine.php",
+          "line": 213,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/StateMachine/NamedStateMachine.php",
+          "line": 220,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/StateMachine/NamedStateMachine.php",
+          "line": 229,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/StateMachine/StateMachineRegistry.php",
+          "line": 69,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/StateMachine/StateMachineRegistry.php",
+          "line": 101,
+          "category": "dynamic_new"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/StateMachine/StateMachineRegistry.php",
+          "line": 112,
+          "category": "dynamic_new"
+        }
+      ]
+    },
+    {
+      "id": "W-SETTINGS-CALLBACKS",
+      "sources": [
+        {
+          "path": "Modules/Identity/src/IdentityServiceProvider.php",
+          "line": 79,
+          "sha256": "8198d7ecf77a2f20b0240abf835e4a4a5c89c541aa3ada6933495740e36f6de9"
+        },
+        {
+          "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
+          "line": 66,
+          "sha256": "4814438bf0e08bc45ca84d16f86a7e035cef944f0e470af92732d3570bf965d5"
+        },
+        {
+          "path": "Modules/Government/src/GovernmentServiceProvider.php",
+          "line": 98,
+          "sha256": "56eb9eb2ad9310bb386b8fca3e5cd2d5c8d5088895574182ffbc3e4817f77d08"
+        },
+        {
+          "path": "Modules/Platform/src/Domain/Settings/SettingsScopeRegistry.php",
+          "line": 14,
+          "sha256": "82e88554c7f81992d57588a17918d2c9695c915bcb95f2584568abd1270b1039"
+        }
+      ],
+      "method": "manual_source_read",
+      "current_mechanism": "Providers register authorization/ancestry closures containing ORM reads into Platform settings registry.",
+      "target": "A2 owner callbacks; B4 versioned settings snapshots and published owner ancestry facts.",
+      "owning_slices": [
+        "A2",
+        "B4",
+        "B2",
+        "C1",
+        "C2"
+      ],
+      "verification": "static_source_only; actual A2 trace/B-C behavior pending",
+      "covered_dynamic_sites": [
+        {
+          "path": "Modules/Government/src/GovernmentServiceProvider.php",
+          "line": 84,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "Modules/Platform/src/Domain/Settings/SettingsScopeRegistry.php",
+          "line": 24,
+          "category": "registry_registration"
+        },
+        {
+          "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
+          "line": 83,
+          "category": "dynamic_static_access"
+        }
+      ]
+    },
+    {
+      "id": "W-AZGUARD-CONFIG",
+      "sources": [
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+          "line": 380,
+          "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+          "line": 57,
+          "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac"
+        },
+        {
+          "path": "config/az-guard.php",
+          "line": 40,
+          "sha256": "8118e0b492198c5b3a1f75b847314c422ae854105a9d85fb87e9a0a1ebc428d9"
+        }
+      ],
+      "method": "manual_source_read",
+      "current_mechanism": "Installed AzGuard provider resolves configured strategy/resolver/matcher/validators and registers configured panel providers. Context provider consumes configurable resolver names. Only installed vendor read.",
+      "target": "A2 explicit providers/panels/config; Principal adapters for identity/school/government grant owners.",
+      "owning_slices": [
+        "A2",
+        "B2",
+        "C1",
+        "C2"
+      ],
+      "verification": "static_source_only; actual A2 trace/B-C behavior pending",
+      "covered_dynamic_sites": [
+        {
+          "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+          "line": 53,
+          "category": "container_resolution"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+          "line": 92,
+          "category": "container_resolution"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+          "line": 149,
+          "category": "container_resolution"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+          "line": 154,
+          "category": "container_resolution"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+          "line": 157,
+          "category": "container_resolution"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+          "line": 160,
+          "category": "container_resolution"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+          "line": 383,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+          "line": 384,
+          "category": "registry_registration"
+        }
+      ]
+    },
+    {
+      "id": "W-CHATOM-CONFIG",
+      "sources": [
+        {
+          "path": "vendor/axioma-studio/chatom/src/ChatomServiceProvider.php",
+          "line": 77,
+          "sha256": "e5a5065665026f49b6d401da389ae757f4996b82c839b363246f0ff51c49906b"
+        },
+        {
+          "path": "config/chatom.php",
+          "line": 49,
+          "sha256": "0cbce1f9bc44f9d150eb956dbb7455755d3d46fde64ac4f4fddbc8504c417d2b"
+        }
+      ],
+      "method": "manual_source_read",
+      "current_mechanism": "Chatom reads panels/channel types/extensions and registers routes/policies. Messenger owns integration configuration.",
+      "target": "A2 community-only package registration; C5 real adapter checks.",
+      "owning_slices": [
+        "A2",
+        "C5"
+      ],
+      "verification": "static_source_only; actual A2 trace/B-C behavior pending",
+      "covered_dynamic_sites": []
+    },
+    {
+      "id": "W-AI-COMMERCE-TX",
+      "sources": [
+        {
+          "path": "Modules/AiCore/src/Application/Run/StartAgentRun.php",
+          "line": 93,
+          "sha256": "a87610372972b06b052e57046b9886dea92097372a83fc7f7fd520007f548c88"
+        },
+        {
+          "path": "Modules/AiCore/src/Application/Run/StartAgentRun.php",
+          "line": 95,
+          "sha256": "a87610372972b06b052e57046b9886dea92097372a83fc7f7fd520007f548c88"
+        }
+      ],
+      "method": "manual_source_read",
+      "current_mechanism": "Billing ReserveCredits or CreditGate::reserve is inside the same DB::transaction closure as AiTask creation; effective connection identity untested.",
+      "target": "W1 commerce reserve/capture/release/status outside AI transaction with durable intent.",
+      "owning_slices": [
+        "C4"
+      ],
+      "verification": "static_source_only; actual A2 trace/B-C behavior pending",
+      "covered_dynamic_sites": []
+    },
+    {
+      "id": "W-FILES-BINDING",
+      "sources": [
+        {
+          "path": "Modules/Files/src/Application/AttachFile.php",
+          "line": 26,
+          "sha256": "7f191b9dd9baec2023d798d5c131ccc1d669ea1889bbfe76af10a712d08ebc10"
+        },
+        {
+          "path": "Modules/Files/src/FilesServiceProvider.php",
+          "line": 40,
+          "sha256": "66c52430e46ecb7dda5f85a96115d632212f557dd1ae9859259d2f6c12e145c4"
+        }
+      ],
+      "method": "manual_source_read",
+      "current_mechanism": "AttachFile locks File within local transaction; provider binds public port to application class and hosts foreign attachable visibility callbacks.",
+      "target": "B3 prepare API and strict K2 commit; owner authorization references replace foreign callbacks.",
+      "owning_slices": [
+        "B3"
+      ],
+      "verification": "static_source_only; actual A2 trace/B-C behavior pending",
+      "covered_dynamic_sites": []
+    },
+    {
+      "id": "W-OWNER-FSM-FACTORIES",
+      "sources": [
+        {
+          "path": "Modules/AiCore/src/AiCoreServiceProvider.php",
+          "line": 219,
+          "sha256": "787fbb9e767fd75de0d1087606fc1f82d89850fa59ca2d81a4a1f5cbe7d2930e"
+        },
+        {
+          "path": "Modules/AiCore/src/AiCoreServiceProvider.php",
+          "line": 230,
+          "sha256": "787fbb9e767fd75de0d1087606fc1f82d89850fa59ca2d81a4a1f5cbe7d2930e"
+        },
+        {
+          "path": "Modules/Marketplace/src/MarketplaceServiceProvider.php",
+          "line": 59,
+          "sha256": "48a9b874e9b3112d4b2cde1e5980e61a072599c3553181fc6f3eb6194fffe27a"
+        },
+        {
+          "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
+          "line": 38,
+          "sha256": "256e2b8b328244ee4b1af4489bdbda04163f57a94e853d21aa2e6b862a0bcfe8"
+        },
+        {
+          "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
+          "line": 43,
+          "sha256": "256e2b8b328244ee4b1af4489bdbda04163f57a94e853d21aa2e6b862a0bcfe8"
+        },
+        {
+          "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
+          "line": 46,
+          "sha256": "256e2b8b328244ee4b1af4489bdbda04163f57a94e853d21aa2e6b862a0bcfe8"
+        }
+      ],
+      "method": "manual_read_of_dynamic_site_and_input_origin",
+      "current_mechanism": "AiCore task/session machines, Marketplace PurchaseMachine and Showcase EnrollmentRequestMachine are assigned by literal container make before named creation closures. Showcase inner registerCreation is a factory method, not another registry.",
+      "target": "A2 local FSM factories only; owner behavior C4/C6.",
+      "owning_slices": [
+        "A2",
+        "C4",
+        "C6"
+      ],
+      "runtime_limit": "Actual execution deferred to A2; static attribution is not readiness.",
+      "verification": "source attribution; independent review and actual trace pending",
+      "covered_dynamic_sites": [
+        {
+          "path": "Modules/AiCore/src/AiCoreServiceProvider.php",
+          "line": 219,
+          "category": "fsm_registration"
+        },
+        {
+          "path": "Modules/AiCore/src/AiCoreServiceProvider.php",
+          "line": 230,
+          "category": "fsm_registration"
+        },
+        {
+          "path": "Modules/Marketplace/src/MarketplaceServiceProvider.php",
+          "line": 59,
+          "category": "fsm_registration"
+        },
+        {
+          "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
+          "line": 38,
+          "category": "fsm_registration"
+        },
+        {
+          "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
+          "line": 43,
+          "category": "fsm_registration"
+        },
+        {
+          "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
+          "line": 46,
+          "category": "fsm_registration"
+        }
+      ]
+    },
+    {
+      "id": "W-AI-DEFINITION-LOOP",
+      "sources": [
+        {
+          "path": "Modules/AiCore/src/Infrastructure/Registry/AgentDefinitions.php",
+          "line": 22,
+          "sha256": "29ab7a864c3754aac63bbf69e65210c97086af31eb75107f7ded8ce767d01942"
+        }
+      ],
+      "method": "manual_read_of_dynamic_site_and_input_origin",
+      "current_mechanism": "registerAll iterates self::definitions() returning local AgentDefinition values; no remote class string is resolved by register.",
+      "target": "Local ai agent catalog; C4 owns definitions.",
+      "owning_slices": [
+        "A2",
+        "C4"
+      ],
+      "runtime_limit": "Actual execution deferred to A2; static attribution is not readiness.",
+      "verification": "source attribution; independent review and actual trace pending",
+      "covered_dynamic_sites": [
+        {
+          "path": "Modules/AiCore/src/Infrastructure/Registry/AgentDefinitions.php",
+          "line": 22,
+          "category": "registry_registration"
+        }
+      ]
+    },
+    {
+      "id": "W-LOCAL-EVENT-FACTORIES",
+      "sources": [
+        {
+          "path": "Modules/AiCore/src/Application/Run/AiTaskEvents.php",
+          "line": 27,
+          "sha256": "be31201ced2e854b74b45ec1e6ac9f281592a6b6888e28c7fead5188abf60db8"
+        },
+        {
+          "path": "Modules/ContentStudio/src/Application/Content/Pipeline/ContentEvents.php",
+          "line": 26,
+          "sha256": "eb6b3a312b8af4ec12280a92908d66d09cb06801667c06fbeea474ce706886e6"
+        },
+        {
+          "path": "Modules/Journal/src/Application/Marks/JournalEvents.php",
+          "line": 22,
+          "sha256": "e546c8adf31628931137656784a329ead7f2e90874975d7aa56b69815f9f11cb"
+        },
+        {
+          "path": "Modules/Messenger/src/Application/MessengerEvents.php",
+          "line": 22,
+          "sha256": "06010c3020c8374dbb0de75021250c325bfac7eecb3129fc8b37e146193bb10d"
+        },
+        {
+          "path": "Modules/Social/src/Application/SocialEvents.php",
+          "line": 22,
+          "sha256": "c8f81130b34eb965f471f38b074c2339d61534ef6c91fbce73f5d7294f4aac4a"
+        }
+      ],
+      "method": "manual_read_of_dynamic_site_and_input_origin",
+      "current_mechanism": "Typed class-string<DomainEvent> factory input constructs emitter event; current callsites and events-registry enumerate the concrete event classes. Registry validates class/name/version. Arbitrary caller strings are not claimed executable contracts.",
+      "target": "Owner-local emitter classes; wire metadata extracted independently; B1 delivery and A5 compatibility.",
+      "owning_slices": [
+        "A2",
+        "B1",
+        "A5",
+        "C1",
+        "C4",
+        "C5"
+      ],
+      "runtime_limit": "Actual execution deferred to A2; static attribution is not readiness.",
+      "verification": "source attribution; independent review and actual trace pending",
+      "covered_dynamic_sites": [
+        {
+          "path": "Modules/AiCore/src/Application/Run/AiTaskEvents.php",
+          "line": 27,
+          "category": "dynamic_new"
+        },
+        {
+          "path": "Modules/ContentStudio/src/Application/Content/Pipeline/ContentEvents.php",
+          "line": 26,
+          "category": "dynamic_new"
+        },
+        {
+          "path": "Modules/Journal/src/Application/Marks/JournalEvents.php",
+          "line": 22,
+          "category": "dynamic_new"
+        },
+        {
+          "path": "Modules/Messenger/src/Application/MessengerEvents.php",
+          "line": 22,
+          "category": "dynamic_new"
+        },
+        {
+          "path": "Modules/Social/src/Application/SocialEvents.php",
+          "line": 22,
+          "category": "dynamic_new"
+        }
+      ]
+    },
+    {
+      "id": "W-LOCAL-MODEL-MAPS",
+      "sources": [
+        {
+          "path": "Modules/AiCore/src/Application/Profile/ConsentExclusionReview.php",
+          "line": 42,
+          "sha256": "23f3739890366012229b49851190e7475b5dbb25220065b6d3ad989ca6521317"
+        },
+        {
+          "path": "Modules/AiCore/src/Application/Profile/ConsentExclusionReview.php",
+          "line": 104,
+          "sha256": "23f3739890366012229b49851190e7475b5dbb25220065b6d3ad989ca6521317"
+        },
+        {
+          "path": "Modules/AiCore/src/Application/Profile/ConsentExclusionReview.php",
+          "line": 175,
+          "sha256": "23f3739890366012229b49851190e7475b5dbb25220065b6d3ad989ca6521317"
+        },
+        {
+          "path": "Modules/AiCore/src/Infrastructure/Erasure/AiErasureHandler.php",
+          "line": 41,
+          "sha256": "2743ea09c866ab946ea8226258c9e1e27932e90999b1792e6e4c5ab1fb63da8e"
+        },
+        {
+          "path": "Modules/Journal/src/Infrastructure/NotificationAudienceReader.php",
+          "line": 28,
+          "sha256": "cf6a0c00d7aa6db285860d8808db224202ebd4c24edfa8c4d7c1f2efb8bd7833"
+        }
+      ],
+      "method": "manual_read_of_dynamic_site_and_input_origin",
+      "current_mechanism": "AI target maps select KnowledgeMapEntry/AiRecommendation/AiLessonSummary; Journal match selects Mark/BehaviorNote. Query class is bounded by local literal class maps, already separately token-attributed.",
+      "target": "Owner-local model maps; no foreign model inclusion from variable name.",
+      "owning_slices": [
+        "A2",
+        "C1",
+        "C4"
+      ],
+      "runtime_limit": "Actual execution deferred to A2; static attribution is not readiness.",
+      "verification": "source attribution; independent review and actual trace pending",
+      "covered_dynamic_sites": [
+        {
+          "path": "Modules/AiCore/src/Application/Profile/ConsentExclusionReview.php",
+          "line": 42,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "Modules/AiCore/src/Application/Profile/ConsentExclusionReview.php",
+          "line": 104,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "Modules/AiCore/src/Application/Profile/ConsentExclusionReview.php",
+          "line": 175,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "Modules/AiCore/src/Infrastructure/Erasure/AiErasureHandler.php",
+          "line": 41,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "Modules/Journal/src/Infrastructure/NotificationAudienceReader.php",
+          "line": 28,
+          "category": "dynamic_static_access"
+        }
+      ]
+    },
+    {
+      "id": "W-MIGRATION-BACKTRACE",
+      "sources": [
+        {
+          "path": "Modules/Contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php",
+          "line": 39,
+          "sha256": "f33692320b1b3677276ce4c93772e6835b3f745808b19336b764da7d90b5583c"
+        },
+        {
+          "path": "Modules/Contingent/src/Infrastructure/Tenancy/ContingentTenantSqlExemption.php",
+          "line": 30,
+          "sha256": "b483e2e94ba30d476193e763d86cabc85f1301b2a6a67eac74f733dd6a971a6e"
+        }
+      ],
+      "method": "manual_read_of_dynamic_site_and_input_origin",
+      "current_mechanism": "Migration-class test inspects current backtrace to gate specific migration SQL exceptions; class name is a runtime stack identity, not a provider to resolve.",
+      "target": "A3 migrator-only exception; runtime roles cannot acquire DDL by class name.",
+      "owning_slices": [
+        "A2",
+        "A3",
+        "C1"
+      ],
+      "runtime_limit": "Actual execution deferred to A2; static attribution is not readiness.",
+      "verification": "source attribution; independent review and actual trace pending",
+      "covered_dynamic_sites": [
+        {
+          "path": "Modules/Contingent/src/Infrastructure/Enrollment/EnrollmentWriteGuard.php",
+          "line": 39,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "Modules/Contingent/src/Infrastructure/Tenancy/ContingentTenantSqlExemption.php",
+          "line": 30,
+          "category": "dynamic_class_probe"
+        }
+      ]
+    },
+    {
+      "id": "W-FILES-ENUM",
+      "sources": [
+        {
+          "path": "Modules/Files/src/Domain/Models/File.php",
+          "line": 117,
+          "sha256": "85b71ef26d0a624ad00f6370659711358115327df8885a92373d55cbcb4c3a76"
+        }
+      ],
+      "method": "manual_read_of_dynamic_site_and_input_origin",
+      "current_mechanism": "enumAttribute accepts a class-string<BackedEnum>; callers supply ScanStatus/FileVisibility/AttachmentKind contracts in Files. tryFrom converts scalar attributes.",
+      "target": "Files-local enum decoding.",
+      "owning_slices": [
+        "A2",
+        "B3"
+      ],
+      "runtime_limit": "Actual execution deferred to A2; static attribution is not readiness.",
+      "verification": "source attribution; independent review and actual trace pending",
+      "covered_dynamic_sites": [
+        {
+          "path": "Modules/Files/src/Domain/Models/File.php",
+          "line": 117,
+          "category": "dynamic_static_access"
+        }
+      ]
+    },
+    {
+      "id": "W-MEMBERSHIP-ROLES",
+      "sources": [
+        {
+          "path": "Modules/Identity/src/Infrastructure/Authorization/MembershipPermissionLayer.php",
+          "line": 47,
+          "sha256": "066d715f33e5644d7df09c1f0e65ecec0f948d27681c99509d0433529c8a3534"
+        },
+        {
+          "path": "Modules/Identity/src/Infrastructure/Authorization/MembershipPermissionReader.php",
+          "line": 32,
+          "sha256": "eda84569ed8ecef47f7a48846eaf942b1714037addb71ea078dae7bb792719ef"
+        },
+        {
+          "path": "Modules/Identity/src/Infrastructure/Authorization/MembershipPermissionReader.php",
+          "line": 56,
+          "sha256": "eda84569ed8ecef47f7a48846eaf942b1714037addb71ea078dae7bb792719ef"
+        }
+      ],
+      "method": "manual_read_of_dynamic_site_and_input_origin",
+      "current_mechanism": "Membership readers instantiate role classes returned by the injected membership role source; these are current Identity authorization role implementations, gated by per-panel permissions.",
+      "target": "B2 Principal/current owner authority; school owns membership grants. Closed role catalog in A2, no arbitrary class string wire value.",
+      "owning_slices": [
+        "A2",
+        "B2",
+        "C1"
+      ],
+      "runtime_limit": "Actual execution deferred to A2; static attribution is not readiness.",
+      "verification": "source attribution; independent review and actual trace pending",
+      "covered_dynamic_sites": [
+        {
+          "path": "Modules/Identity/src/Infrastructure/Authorization/MembershipPermissionLayer.php",
+          "line": 47,
+          "category": "dynamic_new"
+        },
+        {
+          "path": "Modules/Identity/src/Infrastructure/Authorization/MembershipPermissionReader.php",
+          "line": 32,
+          "category": "dynamic_new"
+        },
+        {
+          "path": "Modules/Identity/src/Infrastructure/Authorization/MembershipPermissionReader.php",
+          "line": 56,
+          "category": "dynamic_new"
+        }
+      ]
+    },
+    {
+      "id": "W-NOTIFICATION-CATEGORIES",
+      "sources": [
+        {
+          "path": "Modules/Notifications/src/Application/Categories/ModuleIdentity.php",
+          "line": 22,
+          "sha256": "9d14d62e7d3b499b25add9aea0ce1b78a25c9babd7a5554e1cd27067964341ba"
+        },
+        {
+          "path": "Modules/Notifications/src/Application/Categories/RegisterModuleCategories.php",
+          "line": 19,
+          "sha256": "f827cb587262acaea3b1fc2a9aa04319756fc774c1fc79a48002ffa075785fb3"
+        },
+        {
+          "path": "Modules/Notifications/src/Application/Categories/RegisterModuleCategories.php",
+          "line": 20,
+          "sha256": "f827cb587262acaea3b1fc2a9aa04319756fc774c1fc79a48002ffa075785fb3"
+        },
+        {
+          "path": "Modules/Notifications/src/Application/Categories/RegisterModuleCategories.php",
+          "line": 24,
+          "sha256": "f827cb587262acaea3b1fc2a9aa04319756fc774c1fc79a48002ffa075785fb3"
+        }
+      ],
+      "method": "manual_read_of_dynamic_site_and_input_origin",
+      "current_mechanism": "RegisterModuleCategories constructs <module namespace>Infrastructure\\Notifications\\RegisterCategories from module catalog; ModuleIdentity reflects stack caller and verifies its owned source path. Current registrar files are expanded separately as dynamic_catalog_member links.",
+      "target": "B5 declarative producer category metadata and authorized recipient intent, A2 no foreign executable registrar loading.",
+      "owning_slices": [
+        "A2",
+        "B5"
+      ],
+      "runtime_limit": "Actual execution deferred to A2; static attribution is not readiness.",
+      "verification": "source attribution; independent review and actual trace pending",
+      "covered_dynamic_sites": [
+        {
+          "path": "Modules/Notifications/src/Application/Categories/ModuleIdentity.php",
+          "line": 22,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "Modules/Notifications/src/Application/Categories/RegisterModuleCategories.php",
+          "line": 19,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "Modules/Notifications/src/Application/Categories/RegisterModuleCategories.php",
+          "line": 20,
+          "category": "container_resolution"
+        },
+        {
+          "path": "Modules/Notifications/src/Application/Categories/RegisterModuleCategories.php",
+          "line": 24,
+          "category": "registry_registration"
+        }
+      ]
+    },
+    {
+      "id": "W-PERIMETER-SCANS",
+      "sources": [
+        {
+          "path": "Modules/Billing/src/Infrastructure/Isolation/BillingPerimeterModelList.php",
+          "line": 53,
+          "sha256": "759d9e1a9f5b59ef6279039324ffb4cce4d21a107c2f5fe522cd5e143f885b54"
+        },
+        {
+          "path": "Modules/Government/src/Infrastructure/Isolation/GovernmentPerimeterModelList.php",
+          "line": 84,
+          "sha256": "6110d6571185f60fce9b6d1e7f65e51b9f100c969c221d337eb147ea5d68a27d"
+        },
+        {
+          "path": "Modules/Government/src/Infrastructure/Isolation/GovernmentPerimeterModelList.php",
+          "line": 113,
+          "sha256": "6110d6571185f60fce9b6d1e7f65e51b9f100c969c221d337eb147ea5d68a27d"
+        },
+        {
+          "path": "Modules/Government/src/Infrastructure/Isolation/GovernmentPerimeterModelList.php",
+          "line": 122,
+          "sha256": "6110d6571185f60fce9b6d1e7f65e51b9f100c969c221d337eb147ea5d68a27d"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/Isolation/CommunicationsPerimeterModelList.php",
+          "line": 54,
+          "sha256": "afac52d01353c6ea39bdca03ae82206e31ff6eb50c23725d74f88b990d64dde5"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/Isolation/PerimeterModelList.php",
+          "line": 57,
+          "sha256": "45a899c5d134d92b93d0205cfd28891298f1901104e1652f558490a774f26930"
+        }
+      ],
+      "method": "manual_read_of_dynamic_site_and_input_origin",
+      "current_mechanism": "Billing scans its models; Platform AI perimeter scans AiCore; communications scans Messenger/Social/Moderation/Showcase/Analytics; Government perimeter scans configured model paths and derives tables. All are validation/discovery scanners with reflection, not blanket kernel permissions.",
+      "target": "A2 profile-scoped metadata and A3 owner schema inventories; retain tooling as explicit tooling entrypoints.",
+      "owning_slices": [
+        "A2",
+        "A3",
+        "B4",
+        "C2",
+        "C4",
+        "C5"
+      ],
+      "runtime_limit": "Actual execution deferred to A2; static attribution is not readiness.",
+      "verification": "source attribution; independent review and actual trace pending",
+      "covered_dynamic_sites": [
+        {
+          "path": "Modules/Billing/src/Infrastructure/Isolation/BillingPerimeterModelList.php",
+          "line": 53,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "Modules/Government/src/Infrastructure/Isolation/GovernmentPerimeterModelList.php",
+          "line": 84,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "Modules/Government/src/Infrastructure/Isolation/GovernmentPerimeterModelList.php",
+          "line": 84,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "Modules/Government/src/Infrastructure/Isolation/GovernmentPerimeterModelList.php",
+          "line": 113,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "Modules/Government/src/Infrastructure/Isolation/GovernmentPerimeterModelList.php",
+          "line": 113,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "Modules/Government/src/Infrastructure/Isolation/GovernmentPerimeterModelList.php",
+          "line": 122,
+          "category": "dynamic_new"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/Isolation/CommunicationsPerimeterModelList.php",
+          "line": 54,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/Isolation/PerimeterModelList.php",
+          "line": 57,
+          "category": "dynamic_class_probe"
+        }
+      ]
+    },
+    {
+      "id": "W-SETTINGS-FORWARDERS",
+      "sources": [
+        {
+          "path": "Modules/Platform/src/Application/Settings/SettingsResolver.php",
+          "line": 242,
+          "sha256": "d8ab3465eeba5547a4ef226c103a75fea2f0bc269d2763ee5ebd8c1627ec9bd2"
+        },
+        {
+          "path": "Modules/Platform/src/Application/Settings/SettingsResolver.php",
+          "line": 247,
+          "sha256": "d8ab3465eeba5547a4ef226c103a75fea2f0bc269d2763ee5ebd8c1627ec9bd2"
+        }
+      ],
+      "method": "manual_read_of_dynamic_site_and_input_origin",
+      "current_mechanism": "registerScope/registerParents forward callable inputs to SettingsScopeRegistry; concrete callbacks and consumers are separately captured in provider registrations.",
+      "target": "Owner-local callbacks; B4 snapshots/owner ancestry facts.",
+      "owning_slices": [
+        "A2",
+        "B4"
+      ],
+      "runtime_limit": "Actual execution deferred to A2; static attribution is not readiness.",
+      "verification": "source attribution; independent review and actual trace pending",
+      "covered_dynamic_sites": [
+        {
+          "path": "Modules/Platform/src/Application/Settings/SettingsResolver.php",
+          "line": 242,
+          "category": "registry_registration"
+        },
+        {
+          "path": "Modules/Platform/src/Application/Settings/SettingsResolver.php",
+          "line": 247,
+          "category": "settings_callback"
+        }
+      ]
+    },
+    {
+      "id": "W-LOCAL-TENANCY-PARENT",
+      "sources": [
+        {
+          "path": "Modules/Platform/src/Domain/Models/BelongsToRelatedSchool.php",
+          "line": 30,
+          "sha256": "92f3436fde1a511df7865971c2bdeb6a8f20ff73d77044cd2af0cbb785ec1041"
+        },
+        {
+          "path": "Modules/Platform/src/Domain/Models/BelongsToRelatedSchool.php",
+          "line": 77,
+          "sha256": "92f3436fde1a511df7865971c2bdeb6a8f20ff73d77044cd2af0cbb785ec1041"
+        }
+      ],
+      "method": "manual_read_of_dynamic_site_and_input_origin",
+      "current_mechanism": "Parent model class comes from implementing model schoolRelation(); local trait queries parent for tenancy predicates. Concrete related-model definitions need owning-service restriction and are not permitted by current kernel list.",
+      "target": "A2 local tenancy extraction with parent relation bounded to owning service; cross-service relation becomes owner API.",
+      "owning_slices": [
+        "A2",
+        "B4",
+        "C1",
+        "C4",
+        "C5"
+      ],
+      "runtime_limit": "Actual execution deferred to A2; static attribution is not readiness.",
+      "verification": "source attribution; independent review and actual trace pending",
+      "covered_dynamic_sites": [
+        {
+          "path": "Modules/Platform/src/Domain/Models/BelongsToRelatedSchool.php",
+          "line": 30,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "Modules/Platform/src/Domain/Models/BelongsToRelatedSchool.php",
+          "line": 77,
+          "category": "dynamic_static_access"
+        }
+      ]
+    },
+    {
+      "id": "W-LIFECYCLE-DYNAMIC-MODELS",
+      "sources": [
+        {
+          "path": "Modules/Platform/src/Application/Lifecycle/CompletenessReport.php",
+          "line": 59,
+          "sha256": "e34db80b35aa6dfeb87fbdce4e49e89d6b0838356e63fa1727c1bfaa9f0bade0"
+        },
+        {
+          "path": "Modules/Platform/src/Application/Lifecycle/CompletenessReport.php",
+          "line": 69,
+          "sha256": "e34db80b35aa6dfeb87fbdce4e49e89d6b0838356e63fa1727c1bfaa9f0bade0"
+        },
+        {
+          "path": "Modules/Platform/src/Domain/Detectors/UnhandledRetentionDetector.php",
+          "line": 27,
+          "sha256": "ad49a0404f06363aabaf58839e1ed3b01c580910932ad212a0fa0d42e705135b"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/Lifecycle/CommunicationsRetentionGuard.php",
+          "line": 34,
+          "sha256": "2dfee00bea14c7016da6686cc46c2a2eacd0c94b2b09ce800d54742773120eec"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+          "line": 24,
+          "sha256": "eebcd5867a8fb36d8731256eb2b7f9c8da3be69ae7b0e03b6adeea5ca12da021"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/Lifecycle/ErasureSchoolQuery.php",
+          "line": 24,
+          "sha256": "58311344da337fc39ed91477363bb34a4b1c610618cc8d942196f2c40f1adf22"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/Lifecycle/TombstoneRetentionRunner.php",
+          "line": 87,
+          "sha256": "85960a31bee44ab2edc120ca040a0dd0d2d989534c4491ae43bde7e9b3847c72"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/Lifecycle/TombstoneRetentionRunner.php",
+          "line": 92,
+          "sha256": "85960a31bee44ab2edc120ca040a0dd0d2d989534c4491ae43bde7e9b3847c72"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/Lifecycle/TombstoneRetentionRunner.php",
+          "line": 112,
+          "sha256": "85960a31bee44ab2edc120ca040a0dd0d2d989534c4491ae43bde7e9b3847c72"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/Lifecycle/TombstoneRetentionRunner.php",
+          "line": 126,
+          "sha256": "85960a31bee44ab2edc120ca040a0dd0d2d989534c4491ae43bde7e9b3847c72"
+        }
+      ],
+      "method": "manual_read_of_dynamic_site_and_input_origin",
+      "current_mechanism": "Policies expose model() and retention helpers accept class-string<Model>; current global registry supplies those policies and model classes. Dynamic query/create is owner data access and may run under lifecycle transaction; no foreign model is kernel-authorized. Each PersonalData and lifecycle registration is independently enumerated.",
+      "target": "B4 owner lifecycle commands/acks; A2 local policy/model inventories and A3 owned operations only.",
+      "owning_slices": [
+        "A2",
+        "A3",
+        "B4"
+      ],
+      "runtime_limit": "Actual execution deferred to A2; static attribution is not readiness.",
+      "verification": "source attribution; independent review and actual trace pending",
+      "covered_dynamic_sites": [
+        {
+          "path": "Modules/Platform/src/Application/Lifecycle/CompletenessReport.php",
+          "line": 59,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "Modules/Platform/src/Application/Lifecycle/CompletenessReport.php",
+          "line": 69,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "Modules/Platform/src/Domain/Detectors/UnhandledRetentionDetector.php",
+          "line": 27,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/Lifecycle/CommunicationsRetentionGuard.php",
+          "line": 34,
+          "category": "dynamic_new"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+          "line": 24,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/Lifecycle/ErasureSchoolQuery.php",
+          "line": 24,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/Lifecycle/TombstoneRetentionRunner.php",
+          "line": 87,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/Lifecycle/TombstoneRetentionRunner.php",
+          "line": 92,
+          "category": "dynamic_new"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/Lifecycle/TombstoneRetentionRunner.php",
+          "line": 112,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/Lifecycle/TombstoneRetentionRunner.php",
+          "line": 126,
+          "category": "dynamic_new"
+        }
+      ]
+    },
+    {
+      "id": "W-OUTBOX-EVENT-INPUT",
+      "sources": [
+        {
+          "path": "Modules/Platform/src/Infrastructure/Outbox/OutboxWriter.php",
+          "line": 27,
+          "sha256": "5559f3e6116fa9485013130651c5d5a5be27c467d36dd9bae96a795028c2e1ae"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/Outbox/OutboxWriter.php",
+          "line": 28,
+          "sha256": "5559f3e6116fa9485013130651c5d5a5be27c467d36dd9bae96a795028c2e1ae"
+        }
+      ],
+      "method": "manual_read_of_dynamic_site_and_input_origin",
+      "current_mechanism": "Writer accepts DomainEvent, validates against EventRegistry and reads name/version while inserting outbox; caller transaction is required by code. Event class names are not transported as consumers.",
+      "target": "B1 owner-local outbox append with stable event schema identity and fixed recipient snapshot.",
+      "owning_slices": [
+        "A2",
+        "B1"
+      ],
+      "runtime_limit": "Actual execution deferred to A2; static attribution is not readiness.",
+      "verification": "source attribution; independent review and actual trace pending",
+      "covered_dynamic_sites": [
+        {
+          "path": "Modules/Platform/src/Infrastructure/Outbox/OutboxWriter.php",
+          "line": 27,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "Modules/Platform/src/Infrastructure/Outbox/OutboxWriter.php",
+          "line": 28,
+          "category": "dynamic_static_access"
+        }
+      ]
+    },
+    {
+      "id": "W-AZGUARD-COMMAND-INPUTS",
+      "sources": [
+        {
+          "path": "vendor/axioma-studio/azguard-context/src/Commands/ContextGrantCommand.php",
+          "line": 43,
+          "sha256": "2c564ae7e7d8479a65e65186d6e9c08d1fbe9cfc40d3afcc952baf7f633ad002"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-context/src/Commands/ContextRevokeCommand.php",
+          "line": 50,
+          "sha256": "c16585fde45fb513754d68d47c1b04e3b05618006d7998fc9353a7ca69a37051"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/AbilitiesCommand.php",
+          "line": 44,
+          "sha256": "c47ab5d76de838d9901dd4aa5bf2eba280d67dc1e0a9ffaaa4712db5708de22a"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/ExplainCommand.php",
+          "line": 46,
+          "sha256": "b4df11aadd2fe1c9c2ee4b24e7aad390fa517439c5ee961d42c0fd287876dee7"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/GrantCommand.php",
+          "line": 41,
+          "sha256": "7fd572d66df972aa035c4985fa8504a88dc66c0bf5ffa4f7a0199446c65648c1"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/GrantsListCommand.php",
+          "line": 45,
+          "sha256": "1e6acd52ddeae012e623e5b47a513c8e69d75ec0218d3e473457104b36b3e999"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/ListScopedRolesCommand.php",
+          "line": 41,
+          "sha256": "af9890c882bea2ecf46dd21e07309c95108121cd1719954dac8774c9039efe43"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/ListScopedRolesCommand.php",
+          "line": 42,
+          "sha256": "af9890c882bea2ecf46dd21e07309c95108121cd1719954dac8774c9039efe43"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/ListScopedRolesCommand.php",
+          "line": 52,
+          "sha256": "af9890c882bea2ecf46dd21e07309c95108121cd1719954dac8774c9039efe43"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/MakeGuardRoleCommand.php",
+          "line": 98,
+          "sha256": "e5161bb2d6265864efcec28e43ba80dcaa5ad523b30df2a51f374ecb7149bb7a"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/PruneGrantsCommand.php",
+          "line": 35,
+          "sha256": "60316cd362919d3c8cdfb19e4cd8969ea66b146073e6357655960e52a468479a"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/RevokeGrantCommand.php",
+          "line": 45,
+          "sha256": "4f8748171a1f25de2c8d5f75ce7bdf92baf3974615b30075cb440386ce426901"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/RoleAssignmentCommand.php",
+          "line": 57,
+          "sha256": "b61dc032e3121b6179293d12119996b59d97a1eb2eee3b976a661e1def0eba1d"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/RoleAssignmentCommand.php",
+          "line": 58,
+          "sha256": "b61dc032e3121b6179293d12119996b59d97a1eb2eee3b976a661e1def0eba1d"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/RoleAssignmentCommand.php",
+          "line": 84,
+          "sha256": "b61dc032e3121b6179293d12119996b59d97a1eb2eee3b976a661e1def0eba1d"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/RoleAssignmentCommand.php",
+          "line": 91,
+          "sha256": "b61dc032e3121b6179293d12119996b59d97a1eb2eee3b976a661e1def0eba1d"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/RoleAssignmentCommand.php",
+          "line": 92,
+          "sha256": "b61dc032e3121b6179293d12119996b59d97a1eb2eee3b976a661e1def0eba1d"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/RolePermissionsCommand.php",
+          "line": 43,
+          "sha256": "c03d3f220de7dccc5cc5785999ba372d26be8a7294408cbb26625b3b155ccd06"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/RolePermissionsCommand.php",
+          "line": 44,
+          "sha256": "c03d3f220de7dccc5cc5785999ba372d26be8a7294408cbb26625b3b155ccd06"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/RolePermissionsCommand.php",
+          "line": 120,
+          "sha256": "c03d3f220de7dccc5cc5785999ba372d26be8a7294408cbb26625b3b155ccd06"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/RolePermissionsCommand.php",
+          "line": 215,
+          "sha256": "c03d3f220de7dccc5cc5785999ba372d26be8a7294408cbb26625b3b155ccd06"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/SuperAdminCommand.php",
+          "line": 36,
+          "sha256": "1c8cca4284c89a4aff5e0bd9a8a429aa2b5f63fd739b79e60c62fe776ba366b3"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/SuperAdminCommand.php",
+          "line": 42,
+          "sha256": "1c8cca4284c89a4aff5e0bd9a8a429aa2b5f63fd739b79e60c62fe776ba366b3"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/SuperAdminCommand.php",
+          "line": 64,
+          "sha256": "1c8cca4284c89a4aff5e0bd9a8a429aa2b5f63fd739b79e60c62fe776ba366b3"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/SyncRolesCommand.php",
+          "line": 84,
+          "sha256": "52ea7d57905ce5d74c59db1c3c35413e1c9caeb9deb6f8485757d70d1f6663dd"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/SyncRolesCommand.php",
+          "line": 88,
+          "sha256": "52ea7d57905ce5d74c59db1c3c35413e1c9caeb9deb6f8485757d70d1f6663dd"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/SyncRolesCommand.php",
+          "line": 101,
+          "sha256": "52ea7d57905ce5d74c59db1c3c35413e1c9caeb9deb6f8485757d70d1f6663dd"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/SyncRolesCommand.php",
+          "line": 122,
+          "sha256": "52ea7d57905ce5d74c59db1c3c35413e1c9caeb9deb6f8485757d70d1f6663dd"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/Concerns/ResolvesUserModel.php",
+          "line": 12,
+          "sha256": "051444ef1a109b5a076a9c7d8a6a20b8933653227719da1d1aade2ae1991f705"
+        },
+        {
+          "path": "config/auth.php",
+          "line": 67,
+          "sha256": "94f86c94cf74c11fbadd997573597897aca7100359892e4af9041e0d53dd3ab2"
+        }
+      ],
+      "method": "manual_read_of_dynamic_site_and_input_origin",
+      "current_mechanism": "Commands derive user model from auth config OR arbitrary --model option via ResolvesUserModel; config/auth.php also permits AUTH_MODEL override. Grant/role/scope models come from AzGuard Config; role-sync discovers configured panel role classes; MakeGuardRole inspects loaded panel providers. Current default user is Identity User; arbitrary runtime overrides are a concrete gap, not statically bounded classes.",
+      "target": "A2 explicit owner console commands/panels/models. B2 Identity account/admin, C1 school membership and C2 government grant authority. Package commands unavailable where owner capabilities are absent.",
+      "owning_slices": [
+        "A2",
+        "B2",
+        "C1",
+        "C2"
+      ],
+      "runtime_limit": "CLI --model and AUTH_MODEL can name arbitrary classes in current source; values are not executed/read. A2 must reject overrides outside explicit owner composition before dispatch.",
+      "verification": "source attribution; independent review and actual trace pending",
+      "covered_dynamic_sites": [
+        {
+          "path": "vendor/axioma-studio/azguard-context/src/Commands/ContextGrantCommand.php",
+          "line": 43,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-context/src/Commands/ContextRevokeCommand.php",
+          "line": 50,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/AbilitiesCommand.php",
+          "line": 44,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/ExplainCommand.php",
+          "line": 46,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/GrantCommand.php",
+          "line": 41,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/GrantsListCommand.php",
+          "line": 45,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/ListScopedRolesCommand.php",
+          "line": 41,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/ListScopedRolesCommand.php",
+          "line": 42,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/ListScopedRolesCommand.php",
+          "line": 52,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/MakeGuardRoleCommand.php",
+          "line": 98,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/PruneGrantsCommand.php",
+          "line": 35,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/RevokeGrantCommand.php",
+          "line": 45,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/RoleAssignmentCommand.php",
+          "line": 57,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/RoleAssignmentCommand.php",
+          "line": 58,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/RoleAssignmentCommand.php",
+          "line": 84,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/RoleAssignmentCommand.php",
+          "line": 91,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/RoleAssignmentCommand.php",
+          "line": 92,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/RolePermissionsCommand.php",
+          "line": 43,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/RolePermissionsCommand.php",
+          "line": 44,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/RolePermissionsCommand.php",
+          "line": 120,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/RolePermissionsCommand.php",
+          "line": 215,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/SuperAdminCommand.php",
+          "line": 36,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/SuperAdminCommand.php",
+          "line": 42,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/SuperAdminCommand.php",
+          "line": 64,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/SyncRolesCommand.php",
+          "line": 84,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/SyncRolesCommand.php",
+          "line": 88,
+          "category": "dynamic_new"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/SyncRolesCommand.php",
+          "line": 101,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Commands/SyncRolesCommand.php",
+          "line": 122,
+          "category": "dynamic_static_access"
+        }
+      ]
+    },
+    {
+      "id": "W-AZGUARD-ROLE-INPUTS",
+      "sources": [
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Concerns/HasRoles.php",
+          "line": 66,
+          "sha256": "4bc9f5e5c477872ad7bcacdf377c8813faabeaec3dbe3b274ea809cb85b562c5"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Concerns/HasRoles.php",
+          "line": 67,
+          "sha256": "4bc9f5e5c477872ad7bcacdf377c8813faabeaec3dbe3b274ea809cb85b562c5"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Concerns/HasScopedRoles.php",
+          "line": 116,
+          "sha256": "6deef79924aa794d58aaef19a128187c91229f58dc6724bdbdd5fbe0317ce392"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Concerns/HasScopedRoles.php",
+          "line": 128,
+          "sha256": "6deef79924aa794d58aaef19a128187c91229f58dc6724bdbdd5fbe0317ce392"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Concerns/HasScopedRoles.php",
+          "line": 353,
+          "sha256": "6deef79924aa794d58aaef19a128187c91229f58dc6724bdbdd5fbe0317ce392"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Concerns/ResolvesRole.php",
+          "line": 47,
+          "sha256": "acd691f0b7377ee0719a3e5d39d08f2e6ded065aece368e0aef13bec75276f06"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Concerns/ResolvesRole.php",
+          "line": 48,
+          "sha256": "acd691f0b7377ee0719a3e5d39d08f2e6ded065aece368e0aef13bec75276f06"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Concerns/ResolvesRole.php",
+          "line": 49,
+          "sha256": "acd691f0b7377ee0719a3e5d39d08f2e6ded065aece368e0aef13bec75276f06"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Concerns/ResolvesRole.php",
+          "line": 52,
+          "sha256": "acd691f0b7377ee0719a3e5d39d08f2e6ded065aece368e0aef13bec75276f06"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Models/Role.php",
+          "line": 68,
+          "sha256": "372fe3a14e360d5fcc82dbfe7d55da417a477de7b2676494d619086919fdf2d5"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Models/Role.php",
+          "line": 72,
+          "sha256": "372fe3a14e360d5fcc82dbfe7d55da417a477de7b2676494d619086919fdf2d5"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Registry/Sources/DirectGrantSource.php",
+          "line": 37,
+          "sha256": "1e4fb1e43b666b5381f3bd57e1e532f5180a11fe179bfb7fcc822101bf2358b1"
+        }
+      ],
+      "method": "manual_read_of_dynamic_site_and_input_origin",
+      "current_mechanism": "Role class inputs implement RoleInterface; Config supplies Role/Scope/DirectGrant storage models. Persisted role.class_name and scope.scope_class may activate role logic. Source mechanism and semantic grant owners are identified, while existing DB class values were deliberately not read.",
+      "target": "A2 strict owner role/scope class manifest and rejection of any unlisted persisted string; B2/C1/C2 grant ownership. No arbitrary foreign ORM allowance.",
+      "owning_slices": [
+        "A2",
+        "B2",
+        "C1",
+        "C2"
+      ],
+      "runtime_limit": "Persisted DB class values not inspected. A2 must prove unknown persisted class denial; current source permits dynamic resolution.",
+      "verification": "source attribution; independent review and actual trace pending",
+      "covered_dynamic_sites": [
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Concerns/HasRoles.php",
+          "line": 66,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Concerns/HasRoles.php",
+          "line": 67,
+          "category": "dynamic_new"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Concerns/HasScopedRoles.php",
+          "line": 116,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Concerns/HasScopedRoles.php",
+          "line": 128,
+          "category": "container_resolution"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Concerns/HasScopedRoles.php",
+          "line": 353,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Concerns/ResolvesRole.php",
+          "line": 47,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Concerns/ResolvesRole.php",
+          "line": 48,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Concerns/ResolvesRole.php",
+          "line": 49,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Concerns/ResolvesRole.php",
+          "line": 49,
+          "category": "dynamic_new"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Concerns/ResolvesRole.php",
+          "line": 52,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Models/Role.php",
+          "line": 68,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Models/Role.php",
+          "line": 72,
+          "category": "dynamic_new"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Registry/Sources/DirectGrantSource.php",
+          "line": 37,
+          "category": "dynamic_static_access"
+        }
+      ]
+    },
+    {
+      "id": "W-AZGUARD-DISCOVERY",
+      "sources": [
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Guard/AzGuardDiagnostics.php",
+          "line": 248,
+          "sha256": "772b8f8eaecdf3af21fb0abe7b949708dd109441f693338e000a81efb3cfa373"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Guard/AzGuardDiagnostics.php",
+          "line": 252,
+          "sha256": "772b8f8eaecdf3af21fb0abe7b949708dd109441f693338e000a81efb3cfa373"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Guard/AzGuardDiagnostics.php",
+          "line": 257,
+          "sha256": "772b8f8eaecdf3af21fb0abe7b949708dd109441f693338e000a81efb3cfa373"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Guard/AzGuardDiagnostics.php",
+          "line": 363,
+          "sha256": "772b8f8eaecdf3af21fb0abe7b949708dd109441f693338e000a81efb3cfa373"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Guard/AzGuardDiagnostics.php",
+          "line": 369,
+          "sha256": "772b8f8eaecdf3af21fb0abe7b949708dd109441f693338e000a81efb3cfa373"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Guard/AzGuardDiagnostics.php",
+          "line": 392,
+          "sha256": "772b8f8eaecdf3af21fb0abe7b949708dd109441f693338e000a81efb3cfa373"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Guard/PolicyDiscovery.php",
+          "line": 34,
+          "sha256": "1e8f3410a609a8e3d5d39be656a04b53744e1302d9caa7cd4978f6fc423125c0"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Guard/PolicyDiscovery.php",
+          "line": 75,
+          "sha256": "1e8f3410a609a8e3d5d39be656a04b53744e1302d9caa7cd4978f6fc423125c0"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Guard/PolicyDiscovery.php",
+          "line": 85,
+          "sha256": "1e8f3410a609a8e3d5d39be656a04b53744e1302d9caa7cd4978f6fc423125c0"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Http/Middleware/CheckAccess.php",
+          "line": 66,
+          "sha256": "51e42e10a8b48d8b72d640daadfd36abe1b0b193e519c3179cfcabcc8be8bc59"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Http/Middleware/CheckAccess.php",
+          "line": 73,
+          "sha256": "51e42e10a8b48d8b72d640daadfd36abe1b0b193e519c3179cfcabcc8be8bc59"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Panels/Panel.php",
+          "line": 141,
+          "sha256": "88d5653ce88a0ed25f0c58d75dded90000a5468a17a2edbc58da36606d3cc56a"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Panels/Panel.php",
+          "line": 142,
+          "sha256": "88d5653ce88a0ed25f0c58d75dded90000a5468a17a2edbc58da36606d3cc56a"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Permissions/PermissionName.php",
+          "line": 42,
+          "sha256": "ba4d058209eb62f85dfce90f1f4d8d9aef9b590b1376776746cb5c8bbb35bc2f"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Permissions/PermissionName.php",
+          "line": 52,
+          "sha256": "ba4d058209eb62f85dfce90f1f4d8d9aef9b590b1376776746cb5c8bbb35bc2f"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Registry/Builders/EnumPermissionCatalogBuilder.php",
+          "line": 61,
+          "sha256": "dd9cecf3f95780a0deeaf018051a5cfced2e27383d10441f40dfb3a2873e2b21"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Registry/Builders/EnumPermissionCatalogBuilder.php",
+          "line": 116,
+          "sha256": "dd9cecf3f95780a0deeaf018051a5cfced2e27383d10441f40dfb3a2873e2b21"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Registry/Builders/PolicyAbilityCatalogBuilder.php",
+          "line": 60,
+          "sha256": "069856184140aef393a7499ef420888e2110d3f5c3276b1fb5569aa0314cc344"
+        }
+      ],
+      "method": "manual_read_of_dynamic_site_and_input_origin",
+      "current_mechanism": "Policy/enum builders use explicit panel class lists or configured namespace filesystem discovery; middleware reflects selected route controller attributes; diagnostics checks configured roles and persisted scope names; PermissionName/Panel normalize only Permission classes. Root panels are Identity App/Admin/API and Government Gov.",
+      "target": "A2 disable global discovery; explicit panel/controller/permission/role manifests. Owner registration traces include deferred autoload probes.",
+      "owning_slices": [
+        "A2",
+        "B2",
+        "C1",
+        "C2"
+      ],
+      "runtime_limit": "Filesystem/config input attributed; persisted scope values uninspected and must be denied unless listed by A2.",
+      "verification": "source attribution; independent review and actual trace pending",
+      "covered_dynamic_sites": [
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Guard/AzGuardDiagnostics.php",
+          "line": 248,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Guard/AzGuardDiagnostics.php",
+          "line": 252,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Guard/AzGuardDiagnostics.php",
+          "line": 257,
+          "category": "container_resolution"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Guard/AzGuardDiagnostics.php",
+          "line": 363,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Guard/AzGuardDiagnostics.php",
+          "line": 369,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Guard/AzGuardDiagnostics.php",
+          "line": 392,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Guard/PolicyDiscovery.php",
+          "line": 34,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Guard/PolicyDiscovery.php",
+          "line": 75,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Guard/PolicyDiscovery.php",
+          "line": 85,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Http/Middleware/CheckAccess.php",
+          "line": 66,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Http/Middleware/CheckAccess.php",
+          "line": 73,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Panels/Panel.php",
+          "line": 141,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Panels/Panel.php",
+          "line": 142,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Permissions/PermissionName.php",
+          "line": 42,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Permissions/PermissionName.php",
+          "line": 52,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Registry/Builders/EnumPermissionCatalogBuilder.php",
+          "line": 61,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Registry/Builders/EnumPermissionCatalogBuilder.php",
+          "line": 116,
+          "category": "dynamic_class_probe"
+        },
+        {
+          "path": "vendor/axioma-studio/azguard-core/src/Registry/Builders/PolicyAbilityCatalogBuilder.php",
+          "line": 60,
+          "category": "dynamic_class_probe"
+        }
+      ]
+    },
+    {
+      "id": "W-CHATOM-MODEL-INPUTS",
+      "sources": [
+        {
+          "path": "vendor/axioma-studio/chatom/src/Console/Commands/PruneCommand.php",
+          "line": 42,
+          "sha256": "8a66883f36627b475c73e78cfa8f61f72ba0af0ccc78a2803e35b377a1fc5589"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Console/Commands/PruneCommand.php",
+          "line": 53,
+          "sha256": "8a66883f36627b475c73e78cfa8f61f72ba0af0ccc78a2803e35b377a1fc5589"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Console/Commands/RelayCommand.php",
+          "line": 58,
+          "sha256": "16684dc4560cb9279b53c35a9002c95b787e17590bea27c8b3581f85d92666db"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Drivers/Search/DatabaseSearchDriver.php",
+          "line": 97,
+          "sha256": "8fed5f1eaa1a51514116624cbb7b4f363bd5cba4eb6fff8b28944199fe5a4d4a"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Http/UserResolution/AuthUserResolver.php",
+          "line": 41,
+          "sha256": "adcdf2a6803639176e966e0001e197bc0c7255d571cca1de8e8ca117a96feea8"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Jobs/DeliverWebhook.php",
+          "line": 175,
+          "sha256": "22d585647f5c49cd416637199b30b3cc1f0f37209d9023f3842b294c68447511"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Repositories/Attachments/EloquentAttachmentStoreRepository.php",
+          "line": 74,
+          "sha256": "2c9861f89887968708de42fb3bc8a2bd9f4ea47a6d21a47bcb3336d5bd48e79e"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Repositories/Channels/EloquentChannelRepository.php",
+          "line": 303,
+          "sha256": "c5cd5c338dab37ea97702bb21e29fc6b429790b7f6f0abcf6848b8861822e1e5"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Repositories/Channels/EloquentChannelRepository.php",
+          "line": 311,
+          "sha256": "c5cd5c338dab37ea97702bb21e29fc6b429790b7f6f0abcf6848b8861822e1e5"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Repositories/Mentions/EloquentMentionRepository.php",
+          "line": 74,
+          "sha256": "608b898bdb6476bc0e8c2f87f55174b4b541890aac536ecb5c66034310c3853b"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Repositories/Messages/EloquentMessageRepository.php",
+          "line": 124,
+          "sha256": "1874c3c2313ab5a62c07727924b5357f715f74b1a1523ff8a3a65eda8e70c389"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Repositories/Pins/EloquentPinRepository.php",
+          "line": 80,
+          "sha256": "7e6393bd3044b133c81c2163dc75f893cac3b1c1518790a4e734c64710f32233"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Repositories/Reactions/EloquentReactionRepository.php",
+          "line": 102,
+          "sha256": "3054ffc8b83d6283f8905b0617a7f5c97ef768ca45e01e70a649e6aa95515b38"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Services/Webhooks/OutboxRelay.php",
+          "line": 65,
+          "sha256": "730b0e1205a8b692c8ef5d630d4ec21df9a16df28822cba71b52e614608f69ce"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Services/Webhooks/OutboxRelay.php",
+          "line": 109,
+          "sha256": "730b0e1205a8b692c8ef5d630d4ec21df9a16df28822cba71b52e614608f69ce"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Services/Webhooks/OutboxRelay.php",
+          "line": 121,
+          "sha256": "730b0e1205a8b692c8ef5d630d4ec21df9a16df28822cba71b52e614608f69ce"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Services/Webhooks/WebhookDispatcher.php",
+          "line": 39,
+          "sha256": "72a795a56e4b979398cdc3daf293c1a36222fb18579c083f71d5911892494992"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Services/Webhooks/WebhookDispatcher.php",
+          "line": 43,
+          "sha256": "72a795a56e4b979398cdc3daf293c1a36222fb18579c083f71d5911892494992"
+        }
+      ],
+      "method": "manual_read_of_dynamic_site_and_input_origin",
+      "current_mechanism": "Repositories resolve panel model keys; webhook code resolves Config::model(outbox/webhook_endpoint/webhook_delivery); auth resolver takes configured user model (currently Identity User via config/chatom.php). Current model-key defaults are package-owned community state, while User is explicit foreign Identity coupling.",
+      "target": "C5 community owns chat records, B2 remote Principal/user adapter replaces Identity ORM. A2 closed panel model maps.",
+      "owning_slices": [
+        "A2",
+        "B2",
+        "C5"
+      ],
+      "runtime_limit": "Actual execution deferred to A2; static attribution is not readiness.",
+      "verification": "source attribution; independent review and actual trace pending",
+      "covered_dynamic_sites": [
+        {
+          "path": "vendor/axioma-studio/chatom/src/Console/Commands/PruneCommand.php",
+          "line": 42,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Console/Commands/PruneCommand.php",
+          "line": 53,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Console/Commands/RelayCommand.php",
+          "line": 58,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Drivers/Search/DatabaseSearchDriver.php",
+          "line": 97,
+          "category": "dynamic_new"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Http/UserResolution/AuthUserResolver.php",
+          "line": 41,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Jobs/DeliverWebhook.php",
+          "line": 175,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Repositories/Attachments/EloquentAttachmentStoreRepository.php",
+          "line": 74,
+          "category": "dynamic_new"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Repositories/Channels/EloquentChannelRepository.php",
+          "line": 303,
+          "category": "dynamic_new"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Repositories/Channels/EloquentChannelRepository.php",
+          "line": 311,
+          "category": "dynamic_new"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Repositories/Mentions/EloquentMentionRepository.php",
+          "line": 74,
+          "category": "dynamic_new"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Repositories/Messages/EloquentMessageRepository.php",
+          "line": 124,
+          "category": "dynamic_new"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Repositories/Pins/EloquentPinRepository.php",
+          "line": 80,
+          "category": "dynamic_new"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Repositories/Reactions/EloquentReactionRepository.php",
+          "line": 102,
+          "category": "dynamic_new"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Services/Webhooks/OutboxRelay.php",
+          "line": 65,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Services/Webhooks/OutboxRelay.php",
+          "line": 109,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Services/Webhooks/OutboxRelay.php",
+          "line": 121,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Services/Webhooks/WebhookDispatcher.php",
+          "line": 39,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Services/Webhooks/WebhookDispatcher.php",
+          "line": 43,
+          "category": "dynamic_static_access"
+        }
+      ]
+    },
+    {
+      "id": "W-CHATOM-EXTENSION-INPUTS",
+      "sources": [
+        {
+          "path": "vendor/axioma-studio/chatom/src/Content/DocumentValidator.php",
+          "line": 505,
+          "sha256": "a06453ceebba8694910d831a392e41d4baf190a8c9e7d8398c5a757f17b7056e"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Services/Extensions/ExtensionActionService.php",
+          "line": 254,
+          "sha256": "18c3aae906694c55823834b36db193b695fafe99a16a3015e89b327225b593ab"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Services/Extensions/ExtensionActionService.php",
+          "line": 279,
+          "sha256": "18c3aae906694c55823834b36db193b695fafe99a16a3015e89b327225b593ab"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Services/Extensions/ExtensionChildWriter.php",
+          "line": 86,
+          "sha256": "68eb0d0a0d10a1d58500594d1449b6cec10e57a34f6a4a3c9ef8b260dd12b42a"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Services/Extensions/ExtensionChildWriter.php",
+          "line": 274,
+          "sha256": "68eb0d0a0d10a1d58500594d1449b6cec10e57a34f6a4a3c9ef8b260dd12b42a"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Services/Extensions/MessageExtensionResolver.php",
+          "line": 202,
+          "sha256": "fbf2fed00df5fe7f36f285af11ec332f4d610378acbf1605a3cb0e4664e51f55"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Services/Viewer/ViewerProjection.php",
+          "line": 443,
+          "sha256": "f366a05835f8e8942ce6b33c5a9de5684bf6f86556e3a0934b937d49d4115b25"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Support/ChannelTypeRegistry.php",
+          "line": 38,
+          "sha256": "d87251868e824166e092ec6a2c484937a96bdc0039c6c0fd645e04f61e99fa49"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Support/ExtensionRegistry.php",
+          "line": 50,
+          "sha256": "ad7c51dfb1dfe9926cafc16be6347ab066537b7b2c905c61c2f929ca5a0aac19"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Support/ExtensionTypeDefinition.php",
+          "line": 237,
+          "sha256": "21211b62f27af9222beec20030bc59f6bef2e0d31720c68bb068687964dda989"
+        }
+      ],
+      "method": "manual_read_of_dynamic_site_and_input_origin",
+      "current_mechanism": "Extension registry combines typed built-in presets and config definitions; definitions supply model/payload/handler class strings validated against interfaces. Extension services resolve those fields; channel types likewise combine presets/config. Current root config extends channel grants, with no custom extension class override.",
+      "target": "C5 community-only extension implementations; A2 explicit config/preset class registry and no foreign domain implementation.",
+      "owning_slices": [
+        "A2",
+        "C5"
+      ],
+      "runtime_limit": "Actual execution deferred to A2; static attribution is not readiness.",
+      "verification": "source attribution; independent review and actual trace pending",
+      "covered_dynamic_sites": [
+        {
+          "path": "vendor/axioma-studio/chatom/src/Content/DocumentValidator.php",
+          "line": 505,
+          "category": "dynamic_static_access"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Services/Extensions/ExtensionActionService.php",
+          "line": 254,
+          "category": "dynamic_new"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Services/Extensions/ExtensionActionService.php",
+          "line": 279,
+          "category": "container_resolution"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Services/Extensions/ExtensionChildWriter.php",
+          "line": 86,
+          "category": "dynamic_new"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Services/Extensions/ExtensionChildWriter.php",
+          "line": 274,
+          "category": "dynamic_new"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Services/Extensions/MessageExtensionResolver.php",
+          "line": 202,
+          "category": "dynamic_new"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Services/Viewer/ViewerProjection.php",
+          "line": 443,
+          "category": "container_resolution"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Support/ChannelTypeRegistry.php",
+          "line": 38,
+          "category": "registry_registration"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Support/ExtensionRegistry.php",
+          "line": 50,
+          "category": "registry_registration"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Support/ExtensionTypeDefinition.php",
+          "line": 237,
+          "category": "dynamic_class_probe"
+        }
+      ]
+    },
+    {
+      "id": "W-CHATOM-PANEL-INPUTS",
+      "sources": [
+        {
+          "path": "vendor/axioma-studio/chatom/src/Chatom.php",
+          "line": 104,
+          "sha256": "2c6ba2cf3d5070c7980fb7bce3d3d853c8a00c1e85bafa036d9621c0a71fc1ef"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Http/Controllers/Controller.php",
+          "line": 66,
+          "sha256": "d64c70c95b69996204e79874650bb6f9cffd2ad1b1edd0226b77d8b0cf1b9ca8"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Http/Middleware/ResolveChatomUser.php",
+          "line": 62,
+          "sha256": "170b26a86b01ebdc6321c25fb9fa2693b4ae99bd8dcf75919d249ac720f7bd2d"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Panels/PanelRegistry.php",
+          "line": 29,
+          "sha256": "f23006b90106c02f0cd46cd5e376705f7a3bbbad0d4cdde27024697ff57fbe7b"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Panels/PanelRegistry.php",
+          "line": 43,
+          "sha256": "f23006b90106c02f0cd46cd5e376705f7a3bbbad0d4cdde27024697ff57fbe7b"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Panels/PanelRegistry.php",
+          "line": 46,
+          "sha256": "f23006b90106c02f0cd46cd5e376705f7a3bbbad0d4cdde27024697ff57fbe7b"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Policies/Panels/PanelPolicyResolver.php",
+          "line": 35,
+          "sha256": "d9829d37723a578742a0ed06ff5cd8c36986257bcd4db03201fdae416b1cb6e5"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Policies/Panels/PanelPolicyResolver.php",
+          "line": 45,
+          "sha256": "d9829d37723a578742a0ed06ff5cd8c36986257bcd4db03201fdae416b1cb6e5"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Schema/IdStrategyResolver.php",
+          "line": 30,
+          "sha256": "9ec38a97df6d3402878db3e835117d90663053226b61fc3037c5c6d79126c87a"
+        }
+      ],
+      "method": "manual_read_of_dynamic_site_and_input_origin",
+      "current_mechanism": "PanelRegistry instantiates configured default and additional panel providers; package resolves selected panel policies, configured user resolver and id strategy. Root names SchoolMessengerPanel; defaults remain installed package definitions. Controller denial exception has a bounded exception-class default.",
+      "target": "A2 explicit community package panel/policy/ID/resolver manifest; C5 adapter behavior; B2 replaces Identity User dependency.",
+      "owning_slices": [
+        "A2",
+        "B2",
+        "C5"
+      ],
+      "runtime_limit": "Actual execution deferred to A2; static attribution is not readiness.",
+      "verification": "source attribution; independent review and actual trace pending",
+      "covered_dynamic_sites": [
+        {
+          "path": "vendor/axioma-studio/chatom/src/Chatom.php",
+          "line": 104,
+          "category": "registry_registration"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Http/Controllers/Controller.php",
+          "line": 66,
+          "category": "dynamic_new"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Http/Middleware/ResolveChatomUser.php",
+          "line": 62,
+          "category": "container_resolution"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Panels/PanelRegistry.php",
+          "line": 29,
+          "category": "registry_registration"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Panels/PanelRegistry.php",
+          "line": 43,
+          "category": "dynamic_new"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Panels/PanelRegistry.php",
+          "line": 46,
+          "category": "dynamic_new"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Policies/Panels/PanelPolicyResolver.php",
+          "line": 35,
+          "category": "container_resolution"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Policies/Panels/PanelPolicyResolver.php",
+          "line": 45,
+          "category": "container_resolution"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Schema/IdStrategyResolver.php",
+          "line": 30,
+          "category": "container_resolution"
+        }
+      ]
+    },
+    {
+      "id": "W-SCAFFOLD-NAMESPACE-STRINGS",
+      "sources": [
+        {
+          "path": "vendor/axioma-studio/chatom/src/Console/Commands/MakePanelCommand.php",
+          "line": 139,
+          "sha256": "111aa13db26808e8926484ec141b38bec1715d25286ae2bf7b1920988afd687b"
+        },
+        {
+          "path": "vendor/axioma-studio/chatom/src/Console/Commands/MakePanelCommand.php",
+          "line": 187,
+          "sha256": "111aa13db26808e8926484ec141b38bec1715d25286ae2bf7b1920988afd687b"
+        }
+      ],
+      "method": "manual_source_read",
+      "current_mechanism": "App\\Chatom\\Models and App\\Chatom\\Panels strings are output namespaces for generated model/provider files, not existing class references.",
+      "target": "Explicit development/scaffold command only; no runtime class allowlist entry.",
+      "owning_slices": [
+        "A2",
+        "C5"
+      ],
+      "covered_dynamic_sites": [],
+      "verification": "source checked; command not executed"
+    },
+    {
+      "id": "W-PARENTHESIZED-RETENTION-MODELS",
+      "sources": [
+        {
+          "path": "Modules/Platform/src/Application/Lifecycle/RunRetentionPurge.php",
+          "line": 27,
+          "sha256": "73dd30aefa790379507dd4ce89397209ffae5d677adf12ceeb89db660073cbed"
+        },
+        {
+          "path": "Modules/Platform/src/Application/Lifecycle/RunRetentionPurge.php",
+          "line": 35,
+          "sha256": "73dd30aefa790379507dd4ce89397209ffae5d677adf12ceeb89db660073cbed"
+        }
+      ],
+      "method": "manual_source_read",
+      "current_mechanism": "RunRetentionPurge takes global DataLifecycleRegistry policies, instantiates each policy.model() using parenthesized new to derive the table, then invokes purge in tenant.runPlatform. execute rejects an already active transaction; each policy owns any subsequent transaction. These instantiations currently may load a foreign owner model.",
+      "target": "A2 selects only owner-local registered model/policy classes; B4 issues lifecycle commands to owner services and collects acknowledgements. Current global runner is not kernel-authorized.",
+      "owning_slices": [
+        "A2",
+        "B4"
+      ],
+      "runtime_limit": "No model instantiation, policy execution or DB operation was performed by discovery.",
+      "verification": "source attribution; independent review and actual trace pending",
+      "covered_dynamic_sites": [
+        {
+          "path": "Modules/Platform/src/Application/Lifecycle/RunRetentionPurge.php",
+          "line": 27,
+          "category": "dynamic_new_expression"
+        },
+        {
+          "path": "Modules/Platform/src/Application/Lifecycle/RunRetentionPurge.php",
+          "line": 35,
+          "category": "dynamic_new_expression"
+        }
+      ]
+    }
+  ]
+}

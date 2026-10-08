@@ -1,0 +1,611 @@
+{
+  "schema_version": 1,
+  "review_scope": "A1 manual attribution of bounded source candidates, no DB/runtime proof",
+  "rules": [
+    {
+      "id": "DATA-M01",
+      "path": "Modules/AiCore/database/migrations/2026_09_18_080200_create_ai_task_payloads_table.php",
+      "sha256": "2e51cbe5db747ce6ad42b2fb03c426765602b43edbdd064099e235b9677240e1",
+      "kinds": [
+        "dynamic_table",
+        "raw_sql_table_identifier"
+      ],
+      "target_objects": [
+        "partition_family:ai_task_payloads_y{ISO_YEAR}_w{WEEK}"
+      ],
+      "reason": "sprintf partition name and current ISO week bounds from AiTaskPayload parent; enumerate actual names only in A3 disposable catalog",
+      "owning_slice": "A3",
+      "verification": [
+        "owner maintenance LOGIN allowed; runtime DDL denied; interrupted operation retry/recovery"
+      ],
+      "expressions_by_kind": {
+        "raw_sql_table_identifier": [
+          "%s"
+        ]
+      }
+    },
+    {
+      "id": "DATA-M02",
+      "path": "Modules/Notifications/database/migrations/2026_09_14_050200_create_notifications_table.php",
+      "sha256": "89a7c5f89918343d2640c428bd1f801844b9edbc36b2d0022bf3f3ef6eacd847",
+      "kinds": [
+        "dynamic_table",
+        "raw_sql_table_identifier"
+      ],
+      "target_objects": [
+        "partition_family:notifications_y{YEAR}_m{MONTH}"
+      ],
+      "reason": "sprintf month family belongs to Notifications parent, not caller of maintenance adapter",
+      "owning_slice": "A3",
+      "verification": [
+        "owner maintenance LOGIN allowed; runtime DDL denied; interrupted operation retry/recovery"
+      ],
+      "expressions_by_kind": {
+        "raw_sql_table_identifier": [
+          "%s"
+        ]
+      }
+    },
+    {
+      "id": "DATA-M03",
+      "path": "Modules/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
+      "sha256": "15ba4946a676c63a718e214188bc83b89c9ae17af0c94cbae4b4d72a8d46f7a3",
+      "kinds": [
+        "dynamic_table",
+        "raw_sql_table_identifier"
+      ],
+      "target_objects": [
+        "partition_family:audit_log_y{YEAR}_m{MONTH}"
+      ],
+      "reason": "Current and next UTC month under audit_log; future local audit families instantiated only in owning schemas",
+      "owning_slice": "A3",
+      "verification": [
+        "owner maintenance LOGIN allowed; runtime DDL denied; interrupted operation retry/recovery"
+      ],
+      "expressions_by_kind": {
+        "raw_sql_table_identifier": [
+          "{$partition}"
+        ]
+      }
+    },
+    {
+      "id": "DATA-M04",
+      "path": "Modules/AiCore/src/Application/Maintenance/EnsureTaskPartitions.php",
+      "sha256": "8fea68d5838b466673dcd883f66b786be08899e94cfb4aae1e30c5a2be455804",
+      "kinds": [
+        "runtime_ddl",
+        "raw_sql_table_identifier"
+      ],
+      "target_objects": [
+        "partition_family:ai_task_payloads_y{ISO_YEAR}_w{WEEK}"
+      ],
+      "reason": "Creates current week plus HORIZON_WEEKS=4. Move to ai maintenance/deployment role; regular console is not authorization for DDL",
+      "owning_slice": "A3",
+      "verification": [
+        "owner maintenance LOGIN allowed; runtime DDL denied; interrupted operation retry/recovery"
+      ],
+      "expressions_by_kind": {
+        "raw_sql_table_identifier": [
+          "%s"
+        ]
+      }
+    },
+    {
+      "id": "DATA-M05",
+      "path": "Modules/Billing/src/Application/Ledger/BackfillLedgerSeq.php",
+      "sha256": "f71eb518bbdfd0e609c9e33d214509a9a946832099078c81ebd885bd4141f686",
+      "kinds": [
+        "runtime_ddl"
+      ],
+      "target_objects": [
+        "table:bil_credit_entries",
+        "trigger:bil_credit_entries.bil_credit_entries_append_only_trigger"
+      ],
+      "reason": "Current apply() disables trigger, applies updates, enables in finally without one encompassing transaction. Failure/kill can leave trigger disabled. Separate commerce maintenance command with durable check/recovery, no ordinary runtime DDL",
+      "owning_slice": "A3",
+      "verification": [
+        "tests/Feature/Billing/Ledger/LedgerSeqBackfillTest.php",
+        "runtime disable-trigger denial; interrupted maintenance must restore append-only invariant"
+      ]
+    },
+    {
+      "id": "DATA-M06",
+      "path": "Modules/Platform/src/Infrastructure/Lifecycle/PartitionRetentionRepository.php",
+      "sha256": "40bfcb7fc6eab3c3e532bce15a2bd096f91c607b0d4b738a49c494362feea782",
+      "kinds": [
+        "runtime_ddl",
+        "raw_sql_table_identifier"
+      ],
+      "target_objects": [
+        "partition_family:audit_log_y{YEAR}_m{MONTH}",
+        "partition_family:notifications_y{YEAR}_m{MONTH}",
+        "partition_family:ai_task_payloads_y{ISO_YEAR}_w{WEEK}"
+      ],
+      "reason": "Three verified caller policies: AuditLogRetentionPolicy, NotificationRetentionPolicy, AiTaskPayloadRetentionPolicy. Identifier checks/catalog/OID recovery do not grant Platform foreign DDL. Owner maintenance handles detach concurrent/finalize/reattach/drop with persisted retention_partition_steps; never wrap DETACH CONCURRENTLY in SQL capability",
+      "owning_slice": "A3/B4",
+      "verification": [
+        "tests/Feature/Platform/Retention/RetentionTest.php",
+        "tests/Feature/AiCore/Lifecycle/InteractiveRetentionTest.php",
+        "runtime DDL denial; owner interruption/reattach/finalize recovery"
+      ],
+      "expressions_by_kind": {
+        "raw_sql_table_identifier": [
+          "'.$parent.'",
+          "'.$name.'",
+          "'.$partition.'",
+          "%s"
+        ]
+      }
+    },
+    {
+      "id": "DATA-M07",
+      "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+      "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a",
+      "kinds": [
+        "dynamic_trigger"
+      ],
+      "target_objects": [
+        "function:idt_guard_canonical_reference"
+      ],
+      "reason": "Current pg_constraint FK catalog drives trigger creation. Removing foreign FKs removes discovery coverage; explicit versioned reference registry required. SELECT FOR SHARE checks alias but not NOT FOUND: absent user IDs are caught by FK today except sessions has no FK; K1 must reject absent IDs and coordinate merge locks. Registrations belong to referencing modules, function to Identity. Broad SELECT/UPDATE users forbidden",
+      "owning_slice": "B2",
+      "verification": [
+        "tests/Feature/Identity/CanonicalAccountTest.php",
+        "tests/Feature/Identity/CanonicalAccountConcurrencyTest.php",
+        "absent account insertion including sessions; registration after FK removal; historical alias updates; merge race"
+      ]
+    },
+    {
+      "id": "DATA-M08",
+      "path": "vendor/axioma-studio/azguard-core/database/migrations/2026_01_01_000005_add_unique_constraints_to_model_has_roles_and_scopes.php",
+      "sha256": "a8d698a3b68f03283a6a47b419f43bbf7830d9a48bebc2b45b94b8783bd53308",
+      "kinds": [
+        "query_table_expression",
+        "raw_sql_table_identifier"
+      ],
+      "target_objects": [
+        "table:model_has_roles",
+        "table:model_has_scopes"
+      ],
+      "reason": "Private dedupe helpers receive exactly config table_names.model_has_roles and model_has_scopes in up(); not general runtime table access",
+      "owning_slice": "A3",
+      "verification": [
+        "package owner clean install and duplicate cleanup; context NULL uniqueness"
+      ],
+      "expressions_by_kind": {
+        "raw_sql_table_identifier": [
+          "%s"
+        ]
+      }
+    },
+    {
+      "id": "DATA-M09",
+      "path": "Modules/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php",
+      "sha256": "9b220c10e4b85946735393d80abdc7561f67cad52e6340412fc902ca26032e90",
+      "kinds": [
+        "query_table_expression"
+      ],
+      "target_objects": [
+        "absent_table_reference:crs_courses",
+        "absent_table_reference:crs_steps"
+      ],
+      "reason": "Explicit source literals and Schema::hasTable ternary reference unimplemented Tutoring course tables. 19_MODULE_MAP row 24 assigns Tutoring; absent source migrations confirmed. Current guard returns true when tables/course absent; preserve as blocked capability gap C3/C4, not a ready content model",
+      "owning_slice": "C3/C4",
+      "verification": [
+        "publication must not pass missing required learning course completeness capability"
+      ]
+    },
+    {
+      "id": "DATA-M10",
+      "path": "Modules/AiCore/src/Infrastructure/Lifecycle/AiTaskPayloadRetentionPolicy.php",
+      "sha256": "23a6d9bc029c3564a8e4f421706f192b1951b21ba3ab9b84b62bd6f6e6b6403b",
+      "kinds": [
+        "raw_sql_table_identifier"
+      ],
+      "expressions_by_kind": {
+        "raw_sql_table_identifier": [
+          "{$partition}"
+        ]
+      },
+      "target_objects": [
+        "partition_family:ai_task_payloads_y{ISO_YEAR}_w{WEEK}"
+      ],
+      "reason": "purge passes AiTaskPayload parent into PartitionRetentionPort, callback receives catalog-validated partition of that parent; raw FROM partition and join ai_tasks are AiCore-owned. Preserve family dependency explicitly despite runtime identifier. Owner maintenance/login and retention policy check remain required.",
+      "owning_slice": "A3/B4",
+      "verification": [
+        "tests/Feature/AiCore/Lifecycle/InteractiveRetentionTest.php",
+        "unknown or foreign partition rejected; source family ownership and target LOGIN verified"
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "name": "ai_task_payloads_y{ISO_YEAR}_w{WEEK}",
+      "kind": "partition_family",
+      "owner_module": "AiCore",
+      "source": {
+        "path": "Modules/AiCore/database/migrations/2026_09_18_080200_create_ai_task_payloads_table.php",
+        "line": 32,
+        "sha256": "2e51cbe5db747ce6ad42b2fb03c426765602b43edbdd064099e235b9677240e1"
+      },
+      "parent_object": "table:ai_task_payloads",
+      "name_pattern": "^ai_task_payloads_y[0-9]{4}_w[0-9]{2}$",
+      "status": "dynamic_family_actual_names_require_A3_catalog",
+      "ownership_basis": "reviewed constructor and authoritative parent table; manual family, not finite table count"
+    },
+    {
+      "name": "notifications_y{YEAR}_m{MONTH}",
+      "kind": "partition_family",
+      "owner_module": "Notifications",
+      "source": {
+        "path": "Modules/Notifications/database/migrations/2026_09_14_050200_create_notifications_table.php",
+        "line": 37,
+        "sha256": "89a7c5f89918343d2640c428bd1f801844b9edbc36b2d0022bf3f3ef6eacd847"
+      },
+      "parent_object": "table:notifications",
+      "name_pattern": "^notifications_y[0-9]{4}_m[0-9]{2}$",
+      "status": "dynamic_family_actual_names_require_A3_catalog",
+      "ownership_basis": "reviewed constructor and authoritative parent table; manual family, not finite table count"
+    },
+    {
+      "name": "audit_log_y{YEAR}_m{MONTH}",
+      "kind": "partition_family",
+      "owner_module": "Platform",
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
+        "line": 46,
+        "sha256": "15ba4946a676c63a718e214188bc83b89c9ae17af0c94cbae4b4d72a8d46f7a3"
+      },
+      "parent_object": "table:audit_log",
+      "name_pattern": "^audit_log_y[0-9]{4}_m[0-9]{2}$",
+      "status": "dynamic_family_actual_names_require_A3_catalog",
+      "ownership_basis": "reviewed constructor and authoritative parent table; manual family, not finite table count"
+    },
+    {
+      "name": "audit_log_id_seq",
+      "kind": "sequence",
+      "owner_module": "Platform",
+      "source": {
+        "path": "Modules/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
+        "line": 16,
+        "sha256": "15ba4946a676c63a718e214188bc83b89c9ae17af0c94cbae4b4d72a8d46f7a3"
+      },
+      "parent_object": "table:audit_log",
+      "derivation": "PostgreSQL identity column implicit sequence; A3 verifies catalog name"
+    },
+    {
+      "name": "crs_courses",
+      "kind": "absent_table_reference",
+      "owner_module": "Tutoring",
+      "source": {
+        "path": "Modules/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php",
+        "line": 102,
+        "sha256": "9b220c10e4b85946735393d80abdc7561f67cad52e6340412fc902ca26032e90"
+      },
+      "status": "blocked_missing_implementation",
+      "owning_slice": "C3/C4",
+      "ownership_basis": "docs/03_Dev/design/19_MODULE_MAP.md row 24 / Tutoring skeleton; no migration/model exists",
+      "creator": {
+        "current": "absent",
+        "target_role": "learning_migrator"
+      },
+      "verification": [
+        "missing capability must not produce publication success"
+      ]
+    },
+    {
+      "name": "crs_steps",
+      "kind": "absent_table_reference",
+      "owner_module": "Tutoring",
+      "source": {
+        "path": "Modules/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php",
+        "line": 108,
+        "sha256": "9b220c10e4b85946735393d80abdc7561f67cad52e6340412fc902ca26032e90"
+      },
+      "status": "blocked_missing_implementation",
+      "owning_slice": "C3/C4",
+      "ownership_basis": "docs/03_Dev/design/19_MODULE_MAP.md row 24 / Tutoring skeleton; no migration/model exists",
+      "creator": {
+        "current": "absent",
+        "target_role": "learning_migrator"
+      },
+      "verification": [
+        "missing capability must not produce publication success"
+      ]
+    }
+  ],
+  "model_exclusions": {
+    "Platform\\Domain\\Models\\RelatedSchoolTenancyFixture": {
+      "source": {
+        "path": "Modules/Platform/src/Domain/Models/RelatedSchoolTenancyFixture.php",
+        "line": 16,
+        "sha256": "15c87bf7d4626dd0f3a29925f3f6bb3805674f9dd5f33aa2e396da6d5c84c272"
+      },
+      "reason": "Source @internal explicitly exists only to analyse BelongsToRelatedSchool in Platform-only PHPStan. No caller or migration; not a runtime data object. Keep visible and forbid accidentally making it a production table."
+    }
+  },
+  "links": [
+    {
+      "id": "data-K1-canonical-registration",
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 72,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "consumer_module": "Identity",
+      "owner_module": "Identity",
+      "consumer_service": "identity",
+      "owner_service": "identity",
+      "owner_object": "function:idt_guard_canonical_reference",
+      "current_mechanism": "dynamic_fk_catalog_triggers",
+      "current_atomicity": "Caller transaction locks authoritative users FOR SHARE; merge updates conflicting rows; sessions independently registered",
+      "target": "K1",
+      "contract_version": "planned-v1",
+      "owning_slice": "B2",
+      "verification": [
+        "tests/Feature/Identity/CanonicalAccountTest.php",
+        "tests/Feature/Identity/CanonicalAccountConcurrencyTest.php",
+        "absent ID/session insertion; FK removal retains registry; foreign runtime lacks users DML"
+      ],
+      "status": "blocked_until_B2",
+      "confidence": "manual_source_review",
+      "detail": "Canonical trigger lacks NOT FOUND check. A3 removing FK loses dynamic discovery and FK existence check. New explicit reference registry/function must fix both, preserve historical references, and keep auth separate."
+    },
+    {
+      "id": "data-K2-government",
+      "source": {
+        "path": "Modules/Government/src/Application/Vetting/MinistryVettingProcessHandler.php",
+        "line": 262,
+        "sha256": "1040ace64b3f634594e204f1c114198fc0ac68df382940903dc3f1ff3d00125f"
+      },
+      "consumer_module": "Government",
+      "owner_module": "Files",
+      "consumer_service": "government",
+      "owner_service": "files",
+      "owner_object": "table:att_files",
+      "current_mechanism": "strict_binding",
+      "current_atomicity": "FSM/domain transaction invokes local Files adapter; file binding and domain/audit effects share current connection",
+      "target": "K2",
+      "contract_version": "planned-v1",
+      "owning_slice": "B3",
+      "verification": [
+        "tests/Feature/Files/FilesTest.php",
+        "tests/Feature/Files/ClubVettingAttachmentsTest.php",
+        "tests/Feature/Government/MinistryVettingConcurrencyTest.php",
+        "clean-at-commit/rebind/revoke race, rollback, forged role/operation, expiry/replay"
+      ],
+      "status": "blocked_until_B3",
+      "confidence": "manual_source_review",
+      "detail": "Files commit_binding_v1 is NOT implemented. Prepare over API before transaction, then narrow role-bound function, fixed lock order and current scan/binding recheck. No broad grants; owner object authorization replaces callbacks into foreign ORM."
+    },
+    {
+      "id": "data-K2-clubs",
+      "source": {
+        "path": "Modules/Clubs/src/Application/Vetting/ClubVettingProcessHandler.php",
+        "line": 108,
+        "sha256": "a70f43aa617cd242dd762167e3c0fe346aad6ae969cb843d08a29face77d183a"
+      },
+      "consumer_module": "Clubs",
+      "owner_module": "Files",
+      "consumer_service": "academy",
+      "owner_service": "files",
+      "owner_object": "table:att_files",
+      "current_mechanism": "strict_binding",
+      "current_atomicity": "FSM/domain transaction invokes local Files adapter; file binding and domain/audit effects share current connection",
+      "target": "K2",
+      "contract_version": "planned-v1",
+      "owning_slice": "B3",
+      "verification": [
+        "tests/Feature/Files/FilesTest.php",
+        "tests/Feature/Files/ClubVettingAttachmentsTest.php",
+        "tests/Feature/Government/MinistryVettingConcurrencyTest.php",
+        "clean-at-commit/rebind/revoke race, rollback, forged role/operation, expiry/replay"
+      ],
+      "status": "blocked_until_B3",
+      "confidence": "manual_source_review",
+      "detail": "Files commit_binding_v1 is NOT implemented. Prepare over API before transaction, then narrow role-bound function, fixed lock order and current scan/binding recheck. No broad grants; owner object authorization replaces callbacks into foreign ORM."
+    },
+    {
+      "id": "data-K2-contingent",
+      "source": {
+        "path": "Modules/Contingent/src/Application/Vetting/VettingProcessHandler.php",
+        "line": 164,
+        "sha256": "b6c69ceaa80b4abe6872f6d5cc022cdce48da372ef695c3a0f1df57c8af71744"
+      },
+      "consumer_module": "Contingent",
+      "owner_module": "Files",
+      "consumer_service": "school",
+      "owner_service": "files",
+      "owner_object": "table:att_files",
+      "current_mechanism": "strict_binding",
+      "current_atomicity": "FSM/domain transaction invokes local Files adapter; file binding and domain/audit effects share current connection",
+      "target": "K2",
+      "contract_version": "planned-v1",
+      "owning_slice": "B3",
+      "verification": [
+        "tests/Feature/Files/FilesTest.php",
+        "tests/Feature/Files/ClubVettingAttachmentsTest.php",
+        "tests/Feature/Government/MinistryVettingConcurrencyTest.php",
+        "clean-at-commit/rebind/revoke race, rollback, forged role/operation, expiry/replay"
+      ],
+      "status": "blocked_until_B3",
+      "confidence": "manual_source_review",
+      "detail": "Files commit_binding_v1 is NOT implemented. Prepare over API before transaction, then narrow role-bound function, fixed lock order and current scan/binding recheck. No broad grants; owner object authorization replaces callbacks into foreign ORM."
+    },
+    {
+      "id": "data-DDL-aicore-aicore",
+      "source": {
+        "path": "Modules/AiCore/src/Application/Maintenance/EnsureTaskPartitions.php",
+        "line": 33,
+        "sha256": "8fea68d5838b466673dcd883f66b786be08899e94cfb4aae1e30c5a2be455804"
+      },
+      "consumer_module": "AiCore",
+      "owner_module": "AiCore",
+      "consumer_service": "ai",
+      "owner_service": "ai",
+      "owner_object": "table:ai_task_payloads",
+      "current_mechanism": "runtime_maintenance_ddl",
+      "current_atomicity": "Some steps outside transaction; retention persists checkpoints and locks/revalidates object identity",
+      "target": "local",
+      "contract_version": "planned-v1",
+      "owning_slice": "A3/B4",
+      "verification": [
+        "runtime DDL denied",
+        "owner maintenance kill/retry/recovery; no lost append-only/retention invariant"
+      ],
+      "status": "classified_target_pending",
+      "confidence": "manual_source_review",
+      "detail": "Move mutation to separate owner maintenance/deployment LOGIN. console process alone conveys no DDL; technical coordinator cannot detach foreign tables."
+    },
+    {
+      "id": "data-DDL-billing-billing",
+      "source": {
+        "path": "Modules/Billing/src/Application/Ledger/BackfillLedgerSeq.php",
+        "line": 83,
+        "sha256": "f71eb518bbdfd0e609c9e33d214509a9a946832099078c81ebd885bd4141f686"
+      },
+      "consumer_module": "Billing",
+      "owner_module": "Billing",
+      "consumer_service": "commerce",
+      "owner_service": "commerce",
+      "owner_object": "table:bil_credit_entries",
+      "current_mechanism": "runtime_maintenance_ddl",
+      "current_atomicity": "Some steps outside transaction; retention persists checkpoints and locks/revalidates object identity",
+      "target": "local",
+      "contract_version": "planned-v1",
+      "owning_slice": "A3/B4",
+      "verification": [
+        "runtime DDL denied",
+        "owner maintenance kill/retry/recovery; no lost append-only/retention invariant"
+      ],
+      "status": "classified_target_pending",
+      "confidence": "manual_source_review",
+      "detail": "Move mutation to separate owner maintenance/deployment LOGIN. console process alone conveys no DDL; technical coordinator cannot detach foreign tables."
+    },
+    {
+      "id": "data-DDL-notifications-platform",
+      "source": {
+        "path": "Modules/Platform/src/Infrastructure/Lifecycle/PartitionRetentionRepository.php",
+        "line": 93,
+        "sha256": "40bfcb7fc6eab3c3e532bce15a2bd096f91c607b0d4b738a49c494362feea782"
+      },
+      "consumer_module": "Platform",
+      "owner_module": "Notifications",
+      "consumer_service": "platform",
+      "owner_service": "notifications",
+      "owner_object": "table:notifications",
+      "current_mechanism": "runtime_maintenance_ddl",
+      "current_atomicity": "Some steps outside transaction; retention persists checkpoints and locks/revalidates object identity",
+      "target": "API",
+      "contract_version": "planned-v1",
+      "owning_slice": "A3/B4",
+      "verification": [
+        "runtime DDL denied",
+        "owner maintenance kill/retry/recovery; no lost append-only/retention invariant"
+      ],
+      "status": "classified_target_pending",
+      "confidence": "manual_source_review",
+      "detail": "Move mutation to separate owner maintenance/deployment LOGIN. console process alone conveys no DDL; technical coordinator cannot detach foreign tables."
+    },
+    {
+      "id": "data-DDL-aicore-platform",
+      "source": {
+        "path": "Modules/Platform/src/Infrastructure/Lifecycle/PartitionRetentionRepository.php",
+        "line": 93,
+        "sha256": "40bfcb7fc6eab3c3e532bce15a2bd096f91c607b0d4b738a49c494362feea782"
+      },
+      "consumer_module": "Platform",
+      "owner_module": "AiCore",
+      "consumer_service": "platform",
+      "owner_service": "ai",
+      "owner_object": "table:ai_task_payloads",
+      "current_mechanism": "runtime_maintenance_ddl",
+      "current_atomicity": "Some steps outside transaction; retention persists checkpoints and locks/revalidates object identity",
+      "target": "API",
+      "contract_version": "planned-v1",
+      "owning_slice": "A3/B4",
+      "verification": [
+        "runtime DDL denied",
+        "owner maintenance kill/retry/recovery; no lost append-only/retention invariant"
+      ],
+      "status": "classified_target_pending",
+      "confidence": "manual_source_review",
+      "detail": "Move mutation to separate owner maintenance/deployment LOGIN. console process alone conveys no DDL; technical coordinator cannot detach foreign tables."
+    },
+    {
+      "id": "data-DDL-platform-platform",
+      "source": {
+        "path": "Modules/Platform/src/Infrastructure/Lifecycle/PartitionRetentionRepository.php",
+        "line": 93,
+        "sha256": "40bfcb7fc6eab3c3e532bce15a2bd096f91c607b0d4b738a49c494362feea782"
+      },
+      "consumer_module": "Platform",
+      "owner_module": "Platform",
+      "consumer_service": "platform",
+      "owner_service": "platform",
+      "owner_object": "table:audit_log",
+      "current_mechanism": "runtime_maintenance_ddl",
+      "current_atomicity": "Some steps outside transaction; retention persists checkpoints and locks/revalidates object identity",
+      "target": "local",
+      "contract_version": "planned-v1",
+      "owning_slice": "A3/B4",
+      "verification": [
+        "runtime DDL denied",
+        "owner maintenance kill/retry/recovery; no lost append-only/retention invariant"
+      ],
+      "status": "classified_target_pending",
+      "confidence": "manual_source_review",
+      "detail": "Move mutation to separate owner maintenance/deployment LOGIN. console process alone conveys no DDL; technical coordinator cannot detach foreign tables."
+    },
+    {
+      "id": "data-missing-learning-course",
+      "source": {
+        "path": "Modules/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php",
+        "line": 102,
+        "sha256": "9b220c10e4b85946735393d80abdc7561f67cad52e6340412fc902ca26032e90"
+      },
+      "consumer_module": "Marketplace",
+      "owner_module": "Tutoring",
+      "consumer_service": "commerce",
+      "owner_service": "learning",
+      "owner_object": "absent_table_reference:crs_courses",
+      "current_mechanism": "conditional_direct_SQL_missing_schema",
+      "current_atomicity": "Reads occur in listing guard; absence currently returns success",
+      "target": "API",
+      "contract_version": "planned-v1",
+      "owning_slice": "C3/C4",
+      "verification": [
+        "missing learning capability must not authorize complete-course publication"
+      ],
+      "status": "blocked_missing_implementation",
+      "confidence": "manual_source_review",
+      "detail": "Both course tables absent. Learning is skeleton and must remain capability-unavailable; product completeness integration blocked."
+    },
+    {
+      "id": "data-G1-jurisdiction-school-projection",
+      "source": {
+        "path": "Modules/Government/src/Domain/Ministry/Services/SchoolJurisdictionService.php",
+        "line": 42,
+        "sha256": "11a1adb5cb8ea0dbb88d420ce532d6311a172f2196020043b7004d8d8339702c"
+      },
+      "consumer_module": "Government",
+      "owner_module": "SchoolOrg",
+      "consumer_service": "government",
+      "owner_service": "school",
+      "owner_object": "table:org_schools",
+      "current_mechanism": "synchronous_local_port_foreign_table_update",
+      "current_atomicity": "History and denorm share current DB connection; atomic only when enclosing caller transaction exists, transfer() itself does not open one",
+      "target": "event",
+      "contract_version": "planned-v1",
+      "owning_slice": "C2",
+      "verification": [
+        "tests/Feature/Government/SchoolJurisdictionTest.php",
+        "tests/Feature/Government/Invariants/Inv83JurisdictionHistoryTest.php",
+        "out-of-order revision/tombstone rebuild; current Government jurisdiction authorizes despite stale school projection"
+      ],
+      "status": "classified_target_pending",
+      "confidence": "manual_source_review",
+      "detail": "Government owns current jurisdiction/history. Replace SchoolOrg direct synchronous denorm write with versioned eventual school projection; G1 explicitly changes old shared history+denorm atomicity requirement."
+    }
+  ]
+}

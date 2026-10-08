@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "source_sha256": {
+    "scripts/hybrid/discover-data.py": "28da95c1f52d48509f4c7794579e444dadc9780977a90e079731a540a7984b1d",
+    "scripts/hybrid/data-sql-scan.php": "021d6273fa31a01f67c0c3175e4ea0acfd31199833ba533cb76eecae39aad854",
+    "scripts/hybrid/token-scan.php": "2a102d1a2bfcf9a24bf0b6e410b8b8d1be75e869fc8d2b908faa854d0522d8e3",
+    "scripts/hybrid/test-discover-data.py": "cfab4efe4fabd7492b63ff275546d733a86e985b214d227702c6d40f0091d296",
+    "architecture/manifests/data-ownership.json": "07c2443ba33d3beca9524fed7e0ea8864ce533394f870174b0b51c1e4af2719b",
+    "architecture/ledger/data-links.json": "ac40a699638dab6260b363f7d0855cf4d33059ab220ce193caf9d482df046bb7",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A1/data/manual-attribution.json": "9667462316b8a70b518b4c8c48d14d3462a59b1a4a94dba5f2e8335ff3a7abc2"
+  },
+  "runs": [
+    {
+      "command": [
+        "python3",
+        "scripts/hybrid/discover-data.py",
+        "--check"
+      ],
+      "duration_seconds": 1.438,
+      "exit_status": 0,
+      "stdout": "{\n  \"mode\": \"check\",\n  \"module_migrations\": 207,\n  \"root_migrations\": 2,\n  \"package_migrations\": 19,\n  \"models\": 162,\n  \"module_models\": 147,\n  \"excluded_analysis_fixtures\": 1,\n  \"objects_by_kind\": {\n    \"absent_table_reference\": 2,\n    \"constraint\": 266,\n    \"extension\": 1,\n    \"function\": 15,\n    \"partition_family\": 3,\n    \"sequence\": 12,\n    \"table\": 168,\n    \"trigger\": 99\n  },\n  \"links\": 3805,\n  \"foreign_keys\": 425,\n  \"raw_sql_calls\": 482,\n  \"candidates\": 44,\n  \"unresolved_candidates\": 0,\n  \"errors\": [],\n  \"drift\": []\n}\n",
+      "stderr": "",
+      "scope": "pure parser/tokenizer/source; no Laravel or database",
+      "result": "PASS"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/hybrid/test-discover-data.py"
+      ],
+      "duration_seconds": 6.896,
+      "exit_status": 0,
+      "stdout": "",
+      "stderr": "test_all_installed_migrations_and_package_load_distinction (__main__.ManifestTests.test_all_installed_migrations_and_package_load_distinction) ... ok\ntest_dynamic_trigger_not_misattributed_to_following_sessions_trigger (__main__.ManifestTests.test_dynamic_trigger_not_misattributed_to_following_sessions_trigger) ... ok\ntest_known_sequence_and_dynamic_from_are_reviewable_dependencies (__main__.ManifestTests.test_known_sequence_and_dynamic_from_are_reviewable_dependencies) ... ok\ntest_manual_metadata_cannot_introduce_unknown_semantic_owner (__main__.ManifestTests.test_manual_metadata_cannot_introduce_unknown_semantic_owner) ... ok\ntest_missing_schema_and_analysis_fixture_are_not_real_tables (__main__.ManifestTests.test_missing_schema_and_analysis_fixture_are_not_real_tables) ... ok\ntest_new_dynamic_creation_without_review_fails_closed (__main__.ManifestTests.test_new_dynamic_creation_without_review_fails_closed) ... ok\ntest_ownership_follows_creators_not_historical_prefixes (__main__.ManifestTests.test_ownership_follows_creators_not_historical_prefixes) ... ok\ntest_technical_carriers_do_not_claim_first_domain_as_owner (__main__.ManifestTests.test_technical_carriers_do_not_claim_first_domain_as_owner) ... ok\ntest_unknown_query_table_fails_closed_without_modifying_checkout (__main__.ManifestTests.test_unknown_query_table_fails_closed_without_modifying_checkout) ... ok\ntest_unknown_raw_select_is_retained_and_rejected (__main__.ManifestTests.test_unknown_raw_select_is_retained_and_rejected) ... ok\ntest_balanced_closure_ignores_apostrophe_and_parentheses_in_comments (__main__.ParserTests.test_balanced_closure_ignores_apostrophe_and_parentheses_in_comments) ... ok\ntest_config_table_mapping_and_cast (__main__.ParserTests.test_config_table_mapping_and_cast) ... ok\ntest_group_import_alias_and_nested_helper_resolution (__main__.ParserTests.test_group_import_alias_and_nested_helper_resolution) ... ok\ntest_reachable_helper_after_down_and_down_only_sql (__main__.ParserTests.test_reachable_helper_after_down_and_down_only_sql) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 6.826s\n\nOK\n",
+      "scope": "pure parser/tokenizer/source; no Laravel or database",
+      "result": "PASS"
+    },
+    {
+      "command": [
+        "php",
+        "-l",
+        "scripts/hybrid/data-sql-scan.php"
+      ],
+      "duration_seconds": 0.009,
+      "exit_status": 0,
+      "stdout": "No syntax errors detected in scripts/hybrid/data-sql-scan.php\n",
+      "stderr": "",
+      "scope": "pure parser/tokenizer/source; no Laravel or database",
+      "result": "PASS"
+    }
+  ]
+}

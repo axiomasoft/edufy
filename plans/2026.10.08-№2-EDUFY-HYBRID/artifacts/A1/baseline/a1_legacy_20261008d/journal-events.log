@@ -1,0 +1,89 @@
+Test Runner Configured
+PHPUnit Started (PHPUnit 13.2.6 using PHP 8.5.8 (cli) on Linux)
+Test Runner Configured
+Bootstrap Finished (/var/www/html/tests/bootstrap.php)
+Event Facade Sealed
+Test Suite Loaded (6 tests)
+Test Runner Started
+Test Suite Sorted
+Test Runner Execution Started (6 tests)
+Test Suite Started (Tests\Feature\Journal\FinalizedStatementTest, 6 tests)
+Test Preparation Started (Tests\Feature\Journal\FinalizedStatementTest::test_archive_linkage_failure_rolls_back_marks_events_header_and_entries)
+Test Triggered PHP Warning (Tests\Feature\Journal\FinalizedStatementTest::test_archive_linkage_failure_rolls_back_marks_events_header_and_entries, suppressed using operator) in /var/www/html/vendor/vlucas/phpdotenv/src/Store/File/Reader.php:73
+file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory
+Before Test Method Called (Tests\Feature\Journal\FinalizedStatementTest::setUp)
+Before Test Method Finished:
+- Tests\Feature\Journal\FinalizedStatementTest::setUp
+Test Prepared (Tests\Feature\Journal\FinalizedStatementTest::test_archive_linkage_failure_rolls_back_marks_events_header_and_entries)
+After Test Method Called (Tests\Feature\Journal\FinalizedStatementTest::tearDown)
+After Test Method Finished:
+- Tests\Feature\Journal\FinalizedStatementTest::tearDown
+Test Passed (Tests\Feature\Journal\FinalizedStatementTest::test_archive_linkage_failure_rolls_back_marks_events_header_and_entries)
+Test Finished (Tests\Feature\Journal\FinalizedStatementTest::test_archive_linkage_failure_rolls_back_marks_events_header_and_entries)
+Test Preparation Started (Tests\Feature\Journal\FinalizedStatementTest::test_correction_and_source_retention_preserve_the_original_composition_signer_and_values)
+Test Triggered PHP Warning (Tests\Feature\Journal\FinalizedStatementTest::test_correction_and_source_retention_preserve_the_original_composition_signer_and_values, suppressed using operator) in /var/www/html/vendor/vlucas/phpdotenv/src/Store/File/Reader.php:73
+file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory
+Before Test Method Called (Tests\Feature\Journal\FinalizedStatementTest::setUp)
+Before Test Method Finished:
+- Tests\Feature\Journal\FinalizedStatementTest::setUp
+Test Prepared (Tests\Feature\Journal\FinalizedStatementTest::test_correction_and_source_retention_preserve_the_original_composition_signer_and_values)
+After Test Method Called (Tests\Feature\Journal\FinalizedStatementTest::tearDown)
+After Test Method Finished:
+- Tests\Feature\Journal\FinalizedStatementTest::tearDown
+Test Passed (Tests\Feature\Journal\FinalizedStatementTest::test_correction_and_source_retention_preserve_the_original_composition_signer_and_values)
+Test Finished (Tests\Feature\Journal\FinalizedStatementTest::test_correction_and_source_retention_preserve_the_original_composition_signer_and_values)
+Test Preparation Started (Tests\Feature\Journal\FinalizedStatementTest::test_foreign_tenant_and_non_human_or_unauthorized_finalization_are_denied)
+Test Triggered PHP Warning (Tests\Feature\Journal\FinalizedStatementTest::test_foreign_tenant_and_non_human_or_unauthorized_finalization_are_denied, suppressed using operator) in /var/www/html/vendor/vlucas/phpdotenv/src/Store/File/Reader.php:73
+file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory
+Before Test Method Called (Tests\Feature\Journal\FinalizedStatementTest::setUp)
+Before Test Method Finished:
+- Tests\Feature\Journal\FinalizedStatementTest::setUp
+Test Prepared (Tests\Feature\Journal\FinalizedStatementTest::test_foreign_tenant_and_non_human_or_unauthorized_finalization_are_denied)
+After Test Method Called (Tests\Feature\Journal\FinalizedStatementTest::tearDown)
+After Test Method Finished:
+- Tests\Feature\Journal\FinalizedStatementTest::tearDown
+Test Passed (Tests\Feature\Journal\FinalizedStatementTest::test_foreign_tenant_and_non_human_or_unauthorized_finalization_are_denied)
+Test Finished (Tests\Feature\Journal\FinalizedStatementTest::test_foreign_tenant_and_non_human_or_unauthorized_finalization_are_denied)
+Test Preparation Started (Tests\Feature\Journal\FinalizedStatementTest::test_concurrent_identical_requests_return_one_statement_and_one_set_of_marks)
+Test Triggered PHP Warning (Tests\Feature\Journal\FinalizedStatementTest::test_concurrent_identical_requests_return_one_statement_and_one_set_of_marks, suppressed using operator) in /var/www/html/vendor/vlucas/phpdotenv/src/Store/File/Reader.php:73
+file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory
+Before Test Method Called (Tests\Feature\Journal\FinalizedStatementTest::setUp)
+Before Test Method Finished:
+- Tests\Feature\Journal\FinalizedStatementTest::setUp
+Test Prepared (Tests\Feature\Journal\FinalizedStatementTest::test_concurrent_identical_requests_return_one_statement_and_one_set_of_marks)
+After Test Method Called (Tests\Feature\Journal\FinalizedStatementTest::tearDown)
+After Test Method Finished:
+- Tests\Feature\Journal\FinalizedStatementTest::tearDown
+Test Passed (Tests\Feature\Journal\FinalizedStatementTest::test_concurrent_identical_requests_return_one_statement_and_one_set_of_marks)
+Test Finished (Tests\Feature\Journal\FinalizedStatementTest::test_concurrent_identical_requests_return_one_statement_and_one_set_of_marks)
+Test Preparation Started (Tests\Feature\Journal\FinalizedStatementTest::test_captures_two_students_and_replays_only_the_identical_human_request)
+Test Triggered PHP Warning (Tests\Feature\Journal\FinalizedStatementTest::test_captures_two_students_and_replays_only_the_identical_human_request, suppressed using operator) in /var/www/html/vendor/vlucas/phpdotenv/src/Store/File/Reader.php:73
+file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory
+Before Test Method Called (Tests\Feature\Journal\FinalizedStatementTest::setUp)
+Before Test Method Finished:
+- Tests\Feature\Journal\FinalizedStatementTest::setUp
+Test Prepared (Tests\Feature\Journal\FinalizedStatementTest::test_captures_two_students_and_replays_only_the_identical_human_request)
+After Test Method Called (Tests\Feature\Journal\FinalizedStatementTest::tearDown)
+After Test Method Finished:
+- Tests\Feature\Journal\FinalizedStatementTest::tearDown
+Test Passed (Tests\Feature\Journal\FinalizedStatementTest::test_captures_two_students_and_replays_only_the_identical_human_request)
+Test Finished (Tests\Feature\Journal\FinalizedStatementTest::test_captures_two_students_and_replays_only_the_identical_human_request)
+Test Preparation Started (Tests\Feature\Journal\FinalizedStatementTest::test_sql_updates_deletes_and_late_composition_inserts_are_rejected)
+Test Triggered PHP Warning (Tests\Feature\Journal\FinalizedStatementTest::test_sql_updates_deletes_and_late_composition_inserts_are_rejected, suppressed using operator) in /var/www/html/vendor/vlucas/phpdotenv/src/Store/File/Reader.php:73
+file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory
+Before Test Method Called (Tests\Feature\Journal\FinalizedStatementTest::setUp)
+Before Test Method Finished:
+- Tests\Feature\Journal\FinalizedStatementTest::setUp
+Test Prepared (Tests\Feature\Journal\FinalizedStatementTest::test_sql_updates_deletes_and_late_composition_inserts_are_rejected)
+After Test Method Called (Tests\Feature\Journal\FinalizedStatementTest::tearDown)
+After Test Method Finished:
+- Tests\Feature\Journal\FinalizedStatementTest::tearDown
+Test Passed (Tests\Feature\Journal\FinalizedStatementTest::test_sql_updates_deletes_and_late_composition_inserts_are_rejected)
+Test Finished (Tests\Feature\Journal\FinalizedStatementTest::test_sql_updates_deletes_and_late_composition_inserts_are_rejected)
+After Last Test Method Called (Tests\Feature\Journal\FinalizedStatementTest::tearDownAfterClass)
+After Last Test Method Finished:
+- Tests\Feature\Journal\FinalizedStatementTest::tearDownAfterClass
+Test Suite Finished (Tests\Feature\Journal\FinalizedStatementTest, 6 tests)
+Test Runner Execution Finished
+Test Runner Finished
+PHPUnit Finished (Shell Exit Code: 0)

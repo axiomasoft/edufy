@@ -9,6 +9,13 @@ moved-from: plans/EDUFY-2/root/10_design/domains/DP-10_ministry-contour.md
 
 # DP-10 — Министерский надшкольный контур приватности (§C)
 
+Исполнительная поправка 2026-10-08 (план №2, G1): Government является
+единственным владельцем jurisdiction current/history. `org_schools.ministry_id`
+становится асинхронной revisioned projection school и не используется для
+авторизации Government. Старые cross-service FK/общая history+denorm
+транзакция ниже заменяются owner API/events; агрегатный и privacy объём
+доступа чиновника сохраняется. Реализация и повторные доказательства — C2/D2.
+
 > Доменный проход P2.2 (EDUFY-2). Авторинг: Fable 5, 2026-07-11.
 > Источники: inbox §C т.9–10; `02_DATA_MODEL.md` §1 (as-is `org_ministries`/
 > `org_regions`) + §3.13 (read-models) + §5 (инв. 3, 7 — образцы enforce-правил);
@@ -196,8 +203,11 @@ consent-тип для агрегатов — не нужен (§4.3).
 83. **Подчинение школы министерству — история close+open**
     (`org_school_ministry_history`, паттерн инв. 9): смена подчинения
     закрывает активную строку (`valid_to`) и открывает новую;
-    `org_schools.ministry_id` — денорм текущего состояния (паттерн D-B),
-    источник истины периодов — history. Видимость министерства ограничена
+    Government current/history, audit и outbox фиксируются одной локальной
+    транзакцией. `org_schools.ministry_id` — асинхронная school projection с
+    revision/tombstone/rebuild, не authority для доступа; задержка её
+    обновления не сохраняет старому ведомству права. Источник истины
+    периодов и текущего подчинения — Government. Видимость ограничена
     его периодами: строки `gov_`-витрин несут `ministry_id` периода
     агрегации и при пересборке восстанавливаются по history, не по
     текущему указателю (сц.3).

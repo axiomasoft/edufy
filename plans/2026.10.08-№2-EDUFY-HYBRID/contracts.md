@@ -2,6 +2,11 @@
 
 Редакция 2; все решения здесь — target, не утверждения о текущем runtime. Состав: [boundaries](boundaries.md). Изолированные проверки: [testing-and-agents](testing-and-agents.md).
 
+Исполнительные поправки A от 2026-10-08:
+V1/V2/V3 из `architecture-verification.md` имеют приоритет; конкретная
+декомпозиция и приёмка — `execution/A-detail.md`. Остальные V4–V7 сохраняют
+owner slices и требуют настоящих business/DB/load доказательств B/C/D.
+
 ## R1. Композиция и код
 
 Один Laravel root; `APP_RUNTIME` — один из 15 профилей, `APP_PROCESS` — http/worker/scheduler/console и realtime только для заявленного профиля. Composition manifest перечисляет local providers/routes/commands/handlers/policies, внешние adapters, разрешённые package providers, migration paths и capabilities. Это закрытый список; неизвестные значения дают ошибку до обслуживания запросов. Глобальный fallback «загрузить всё» запрещён.
@@ -11,6 +16,14 @@
 Подписки потребителя объявляет consumer, schemas — producer. Сборка проверяет их совместимость, не делает `class_exists` чужого handler в каждом runtime. Morph map, FSM, настройки, erasure/retention registrations и scheduled commands также выбираются по owner manifest. Импорты, dynamic DI, FQN, raw SQL, trigger/function bodies и package auto-discovery входят в проверку границ.
 
 Kernel — закрытый список из [boundaries](boundaries.md). Изменение kernel запускает composition matrix всех потребителей; shared source из одного checkout не заменяет проверку совместимости разных релизов.
+
+Общая build основа выпускает отдельные конечные artifacts с owner code,
+разрешённым kernel/contracts/package closure; foreign executable code
+отсутствует в final filesystem и доступных final слоях. Composition guard
+не является sandbox. Runtime/process/revision/composition и dependency
+provenance кеша проверяются до исполнения cached PHP; config/routes/events/
+services/packages cache paths разделены. Composer discovery hooks имеют
+явный build/tooling composition context и не обходят manifest.
 
 ## R2. Общая PostgreSQL и схемы
 
@@ -23,6 +36,22 @@ Schema сама по себе не изолирует данные: это об�
 RLS используется адресно для scoped carriers, если нужна строковая граница; наличие `SET LOCAL` не считается удостоверением вызывающего. Service identity определяется реальной DB-role/service credentials, actor/scope проверяется владельцем. Runtime не владеет таблицей; покрываются owner/BYPASSRLS обходы, connection reuse и savepoints. Tenant-контекст очищается в `finally` и не протекает между worker jobs.
 
 Для незапущенного продукта A3 может собрать новую чистую схему/упорядоченные owner migrations без многомесячного dual-write. Существующие незакоммиченные изменения и локальные данные не удаляются автоматически. Fresh install/сверка выполняются на одноразовой БД; перенос нужных dev fixtures — адресная задача. После первого выпуска схемы эволюционируют expand–migrate–contract с окнами совместимости.
+
+Partition/trigger DDL maintenance выполняется отдельным owner-controlled
+job с maintenance credential. Обычные console/worker/scheduler роли не
+получают DDL; вне-транзакционные DETACH CONCURRENTLY/FINALIZE не маскируются
+SQL functions. Recovery/revalidation maintenance сохраняет durable state.
+
+## T1. Модульные и PostgreSQL доказательства (V3)
+
+Unit/application composition одного модуля загружает его код, closed kernel
+и объявленные doubles. PostgreSQL-проверки связанных local данных запускают
+всю необходимую настоящую schema owning service с включёнными FK. Задание
+агенту остаётся ограниченным модулем; состав relational проверки указывается
+явно. Reference fixtures не заменяют реальные FK/invariants соседей внутри
+сервиса и не получают integration GREEN. Contract/integration/DB boundary
+проверки имеют отдельные resources и actual traces. Нулевой discovery и
+skipped-only suite не являются PASS.
 
 ## R3. Аутентификация и авторизация
 

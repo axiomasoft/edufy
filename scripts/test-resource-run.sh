@@ -20,7 +20,18 @@ database="edufy_${id}_test"
 run_root="$root/storage/framework/testing/runs/$id"
 marker="$run_root/.edufy-test-run"
 compose=(docker compose)
-if [[ -f .env.docker ]]; then
+if [[ -n "${TEST_RESOURCE_COMPOSE:-}" ]]; then
+  # A1 uses this existing guarded entrypoint against disposable legacy resources.
+  # No arbitrary Compose file/project override may select the dev stack.
+  if [[ "$TEST_RESOURCE_COMPOSE" != docker/compose.baseline.yaml
+    || -L "$root/$TEST_RESOURCE_COMPOSE" || ! -O "$root/$TEST_RESOURCE_COMPOSE"
+    || "${TEST_RESOURCE_PROJECT:-}" != "edufy-a1-${id//_/-}" ]]; then
+    echo 'Baseline Compose override must be the owned project-relative file and run-specific project.' >&2
+    exit 64
+  fi
+  python3 "$root/scripts/hybrid/run-baseline.py" validate-compose
+  compose=(docker compose --project-directory "$root" --env-file /dev/null -f "$root/$TEST_RESOURCE_COMPOSE" -p "$TEST_RESOURCE_PROJECT")
+elif [[ -f .env.docker ]]; then
   compose=(docker compose --env-file .env --env-file .env.docker)
 fi
 

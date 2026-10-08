@@ -1,0 +1,16 @@
+TEST_RESOURCE_OK edufy_a1_legacy_20261008g_test
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Files\Invariants\FilesDetectorsTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns deliberately corrupted file rows from every operational[39m[90m… [39m [90m3.14s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Files\FilesTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit enforces an absence proof only when the school setting requires[39m[90m… [39m [90m0.29s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit writes and releases retention holds only through the Files contr[39m[90m…[39m [90m0.24s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not let a public file expand a non-public owner visibility[39m[90m… [39m [90m0.24s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit enforces the 4 × 4 scan-status and file-visibility access matrix[39m[90m [39m [90m0.28s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects an unregistered attachable type and isolates a school fi[39m[90m…[39m [90m0.24s[39m  
+
+  [90mTests:[39m    [32;1m6 passed[39;22m[90m (48 assertions)[39m
+  [90mDuration:[39m [39m4.47s[39m
+  [90mRandom Order Seed:[39m [39m20261008[39m
+

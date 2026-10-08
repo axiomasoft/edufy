@@ -1,0 +1,52 @@
+TEST_RESOURCE_OK edufy_a1_legacy_20261008g_test
+{"race":"green","database":"edufy_a1_legacy_20261008g_test","duplicate_initiation_pids":[426,425],"recipient_acceptance_pids":[435,436],"persisted":{"active_recipient_episodes":1,"approved_coordinators":1,"waiting_coordinators":1,"opened_events":1}}
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Contingent\TransferRaceTest[39m
+  [32;1m✓[39;22m[90m [39m[90mtwo real workers leave one recipient episode and one opened event[39m[90m   [39m [90m4.10s[39m  
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Feature\Contingent\Transfer\TransferProcessTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit SC-TRANSFER-003 assigns the first recipient class after completi[39m[90m…[39m [90m3.68s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit notifies normalized mixed-case administrator memberships[39m[90m         [39m [90m0.40s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mit Transfer AC-2 rejects donor acceptance and records the denied at[39m[90m…[39m [90m0.30s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit Transfer notifies a parent who loses the last platform school du[39m[90m…[39m [90m0.33s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit Transfer uses the platform fallback only for donor release[39m[90m       [39m [90m0.35s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit Transfer rolls back every completion write and its outbox events[39m[90m…[39m [90m0.34s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit Transfer denies the platform fallback acceptance and secretary c[39m[90m…[39m [90m0.42s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit Transfer refuses outbound initiation without a declared external[39m[90m…[39m [90m0.24s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit Transfer rejects duplicate active requests and allows a verified[39m[90m…[39m [90m0.36s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit SC-TRANSFER-008 supports an external donor without closing any p[39m[90m…[39m [90m0.33s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit Transfer keeps donor release uncommitted when an enabled channel[39m[90m…[39m [90m0.37s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit Transfer AC-5 rejects with a resolution note and permits a new c[39m[90m…[39m [90m0.32s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit Transfer cancel after acceptance closes only the recipient episo[39m[90m…[39m [90m0.38s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit SC-TRANSFER-009 supports outbound completion and creates no reci[39m[90m…[39m [90m0.31s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit Transfer completes academic leave and preserves the donor order[39m[90m… [39m [90m0.37s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit Transfer AC-3 keeps donor memberships open when the approved coo[39m[90m…[39m [90m0.30s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit Transfer AC-1 and AC-4 preserves two school episodes until compl[39m[90m…[39m [90m0.39s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Contingent\EnrollmentOrderContractTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit INV111 class movement atomically requires orders for both closur[39m[90m…[39m [90m0.08s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit INV111 requires a registry identity at activation and persists i[39m[90m…[39m [90m0.06s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit INV111 school transfer requires recipient and donor registry ord[39m[90m…[39m [90m0.19s[39m  
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Contingent\Transfer\TransferProcessTest[22m [90m>[39m it Transf…   
+[39;1m  Failed asserting that 2 is identical to 1.[39;22m
+
+  at [32mtests/Feature/Contingent/Transfer/TransferProcessTest.php[39m:[32m144[39m
+    140▕     ['a' => $a, 'b' => $b, 'id' => $id] = transferFixture();
+    141▕     app(TenantContext::class)->runForSchool(schoolId: $b['school']->id, operation: function () use ($a, $id): void {
+    142▕         expect(fn () => app(TransferProcess::class)->fire(edge: 'transfer.accept', transferId: $id, payload: EnrollmentOrderFixture::payload([], edge: 'transfer.accept', subjectId: $id), actorId: $a['actor']->id))->toThrow(LogicException::class);
+    143▕         expect(StudentTransfer::query()->findOrFail($id)->status->value)->toBe('pending_recipient')
+  ➜ 144▕             ->and(AuditLog::query()->where(column: 'action', operator: '=', value: 'transfer.accept.denied')->count())->toBe(1);
+    145▕     });
+    146▕ });
+    147▕ 
+    148▕ it('Transfer AC-3 keeps donor memberships open when the approved coordinator has no recipient episode', function (): void {
+
+  [33m1   [39m[39;1mtests/Feature/Contingent/Transfer/TransferProcessTest.php[39;22m:[39;1m144[39;22m
+  [33m2   [39m[39;1mModules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php[39;22m:[39;1m64[39;22m
+
+
+  [90mTests:[39m    [31;1m1 failed[39;22m[90m,[39m[39m [39m[32;1m20 passed[39;22m[90m (152 assertions)[39m
+  [90mDuration:[39m [39m13.65s[39m
+  [90mRandom Order Seed:[39m [39m20261008[39m
+

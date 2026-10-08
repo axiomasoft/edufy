@@ -1,0 +1,1007 @@
+{
+    "composition": "a1-legacy-all-providers",
+    "providers": [
+        "Illuminate\\Events\\EventServiceProvider",
+        "Illuminate\\Log\\LogServiceProvider",
+        "Illuminate\\Log\\Context\\ContextServiceProvider",
+        "Illuminate\\Routing\\RoutingServiceProvider",
+        "Illuminate\\Auth\\AuthServiceProvider",
+        "Illuminate\\Cookie\\CookieServiceProvider",
+        "Illuminate\\Database\\DatabaseServiceProvider",
+        "Illuminate\\Encryption\\EncryptionServiceProvider",
+        "Illuminate\\Filesystem\\FilesystemServiceProvider",
+        "Illuminate\\Foundation\\Providers\\FormRequestServiceProvider",
+        "Illuminate\\Testing\\ParallelTestingServiceProvider",
+        "Illuminate\\Foundation\\Providers\\FoundationServiceProvider",
+        "Illuminate\\Notifications\\NotificationServiceProvider",
+        "Illuminate\\Pagination\\PaginationServiceProvider",
+        "Illuminate\\Session\\SessionServiceProvider",
+        "Illuminate\\View\\ViewServiceProvider",
+        "AzGuard\\Context\\AzGuardContextServiceProvider",
+        "AzGuard\\AzGuardServiceProvider",
+        "Chatom\\ChatomServiceProvider",
+        "Laravel\\Pail\\PailServiceProvider",
+        "Laravel\\Pao\\Laravel\\ServiceProvider",
+        "Carbon\\Laravel\\ServiceProvider",
+        "NunoMaduro\\Collision\\Adapters\\Laravel\\CollisionServiceProvider",
+        "Termwind\\Laravel\\TermwindServiceProvider",
+        "Pest\\Laravel\\PestServiceProvider",
+        "App\\Providers\\AppServiceProvider",
+        "Platform\\PlatformServiceProvider",
+        "Identity\\IdentityServiceProvider",
+        "Files\\FilesServiceProvider",
+        "Billing\\BillingServiceProvider",
+        "SchoolOrg\\SchoolOrgServiceProvider",
+        "AiCore\\AiCoreServiceProvider",
+        "Library\\LibraryServiceProvider",
+        "Contingent\\ContingentServiceProvider",
+        "Timetable\\TimetableServiceProvider",
+        "Moderation\\ModerationServiceProvider",
+        "Tutoring\\TutoringServiceProvider",
+        "Journal\\JournalServiceProvider",
+        "Social\\SocialServiceProvider",
+        "Clubs\\ClubsServiceProvider",
+        "Messenger\\MessengerServiceProvider",
+        "Marketplace\\MarketplaceServiceProvider",
+        "Showcase\\ShowcaseServiceProvider",
+        "ContentStudio\\ContentStudioServiceProvider",
+        "Analytics\\AnalyticsServiceProvider",
+        "Government\\GovernmentServiceProvider",
+        "Notifications\\NotificationsServiceProvider",
+        "Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider",
+        "Illuminate\\Foundation\\Support\\Providers\\RouteServiceProvider",
+        "Identity\\Infrastructure\\Authorization\\AppPanelProvider",
+        "Identity\\Infrastructure\\Authorization\\AdminPanelProvider",
+        "Identity\\Infrastructure\\Authorization\\ApiPanelProvider",
+        "Government\\Authorization\\GovPanelProvider",
+        "Illuminate\\Cache\\CacheServiceProvider",
+        "Illuminate\\Broadcasting\\BroadcastServiceProvider",
+        "Illuminate\\Bus\\BusServiceProvider",
+        "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+        "Illuminate\\Database\\MigrationServiceProvider",
+        "Illuminate\\Foundation\\Providers\\ComposerServiceProvider",
+        "Illuminate\\Foundation\\Providers\\ConsoleSupportServiceProvider",
+        "Illuminate\\Concurrency\\ConcurrencyServiceProvider",
+        "Illuminate\\Image\\ImageServiceProvider",
+        "Illuminate\\Hashing\\HashServiceProvider",
+        "Illuminate\\Mail\\MailServiceProvider",
+        "Illuminate\\Auth\\Passwords\\PasswordResetServiceProvider",
+        "Illuminate\\Pipeline\\PipelineServiceProvider",
+        "Illuminate\\Queue\\QueueServiceProvider",
+        "Illuminate\\Redis\\RedisServiceProvider",
+        "Illuminate\\Translation\\TranslationServiceProvider",
+        "Illuminate\\Validation\\ValidationServiceProvider",
+        "Laravel\\Tinker\\TinkerServiceProvider"
+    ],
+    "migration_paths": [
+        "database\/migrations",
+        "vendor\/axioma-studio\/azguard-core\/src\/..\/database\/migrations",
+        "vendor\/axioma-studio\/chatom\/src\/..\/database\/migrations",
+        "Modules\/Platform\/database\/migrations",
+        "Modules\/Identity\/database\/migrations",
+        "Modules\/Files\/database\/migrations",
+        "Modules\/Billing\/database\/migrations",
+        "Modules\/SchoolOrg\/database\/migrations",
+        "Modules\/AiCore\/database\/migrations",
+        "Modules\/Contingent\/database\/migrations",
+        "Modules\/Timetable\/database\/migrations",
+        "Modules\/Moderation\/database\/migrations",
+        "Modules\/Journal\/database\/migrations",
+        "Modules\/Social\/database\/migrations",
+        "Modules\/Clubs\/database\/migrations",
+        "Modules\/Messenger\/database\/migrations",
+        "Modules\/Marketplace\/database\/migrations",
+        "Modules\/Showcase\/database\/migrations",
+        "Modules\/ContentStudio\/database\/migrations",
+        "Modules\/Analytics\/database\/migrations",
+        "Modules\/Government\/database\/migrations",
+        "Modules\/Notifications\/database\/migrations"
+    ],
+    "migrations": {
+        "0001_01_01_000001_create_cache_table": {
+            "path": "database\/migrations\/0001_01_01_000001_create_cache_table.php",
+            "sha256": "847092fe94c08a194e24c17b972d9cdb8851b942ec0eb8f9556855096c33995f"
+        },
+        "0001_01_01_000002_create_jobs_table": {
+            "path": "database\/migrations\/0001_01_01_000002_create_jobs_table.php",
+            "sha256": "380306a16b5b76f1e16da6d3f4b26a042ac2fb4fbc0c68fcd21cf1b6ccbb8f26"
+        },
+        "2024_01_01_000001_create_chatom_channels_table": {
+            "path": "vendor\/axioma-studio\/chatom\/src\/..\/database\/migrations\/2024_01_01_000001_create_chatom_channels_table.php",
+            "sha256": "e3562d07bc41d996e5944b31a685ea9af938110a721ffa1e70bdefcc8dbca795"
+        },
+        "2024_01_01_000002_create_chatom_members_table": {
+            "path": "vendor\/axioma-studio\/chatom\/src\/..\/database\/migrations\/2024_01_01_000002_create_chatom_members_table.php",
+            "sha256": "f4c03e9ee39c66ecb9ec1cf29fd3ca057d1f928e1e03497b693cc3090abf4f83"
+        },
+        "2024_01_01_000003_create_chatom_messages_table": {
+            "path": "vendor\/axioma-studio\/chatom\/src\/..\/database\/migrations\/2024_01_01_000003_create_chatom_messages_table.php",
+            "sha256": "6fa8cf331367fcc784f20accea90c9b8463987146e8b07f18855741d87d9efdf"
+        },
+        "2024_01_01_000004_create_chatom_reactions_table": {
+            "path": "vendor\/axioma-studio\/chatom\/src\/..\/database\/migrations\/2024_01_01_000004_create_chatom_reactions_table.php",
+            "sha256": "993d3350b3a2578410e238202c550c76b3a946e1467d585f295ba72f2abb758a"
+        },
+        "2024_01_01_000005_create_chatom_attachments_table": {
+            "path": "vendor\/axioma-studio\/chatom\/src\/..\/database\/migrations\/2024_01_01_000005_create_chatom_attachments_table.php",
+            "sha256": "fa61efb8b04d275a0307bd3ce016ba8e33c63ae6b6d4758d06f84dc1ddc7da7d"
+        },
+        "2024_01_01_000006_create_chatom_pins_table": {
+            "path": "vendor\/axioma-studio\/chatom\/src\/..\/database\/migrations\/2024_01_01_000006_create_chatom_pins_table.php",
+            "sha256": "d74215e10d728057b9f59ec2480510f5dec9f0df433567001e7e2058e12128df"
+        },
+        "2024_01_01_000007_create_chatom_mentions_table": {
+            "path": "vendor\/axioma-studio\/chatom\/src\/..\/database\/migrations\/2024_01_01_000007_create_chatom_mentions_table.php",
+            "sha256": "a7caa9630184f230b1da094d62e49f51cfae2d359caf4c7c80d7c7f000fee2c2"
+        },
+        "2024_01_01_000008_create_chatom_outbox_table": {
+            "path": "vendor\/axioma-studio\/chatom\/src\/..\/database\/migrations\/2024_01_01_000008_create_chatom_outbox_table.php",
+            "sha256": "b99d14c6db5f00e2d2aeba54ff6624ba436e2a90372ce2590314e4307988d173"
+        },
+        "2024_01_01_000009_create_chatom_webhook_endpoints_table": {
+            "path": "vendor\/axioma-studio\/chatom\/src\/..\/database\/migrations\/2024_01_01_000009_create_chatom_webhook_endpoints_table.php",
+            "sha256": "93633453115cbd791d07a0dffbaf86fb461e18d56e5bcd25259a87c3608fc646"
+        },
+        "2024_01_01_000010_create_chatom_webhook_deliveries_table": {
+            "path": "vendor\/axioma-studio\/chatom\/src\/..\/database\/migrations\/2024_01_01_000010_create_chatom_webhook_deliveries_table.php",
+            "sha256": "26730b77539cadd7c3299fcc8eac1ae643b8512aab1be1720f9ebbe54afd518c"
+        },
+        "2024_01_01_000011_add_title_and_locked_at_to_chatom_channels_table": {
+            "path": "vendor\/axioma-studio\/chatom\/src\/..\/database\/migrations\/2024_01_01_000011_add_title_and_locked_at_to_chatom_channels_table.php",
+            "sha256": "e516ab76733f0a920e9d92674363b365befdfe6d39f5cefeb783cc07c9d84ad4"
+        },
+        "2026_01_01_000000_create_az_guard_tables": {
+            "path": "vendor\/axioma-studio\/azguard-core\/src\/..\/database\/migrations\/2026_01_01_000000_create_az_guard_tables.php",
+            "sha256": "611702f4027db675b2ee93b04dbf32cd6a8c2a5186747a8e69e3284446dce7d1"
+        },
+        "2026_01_01_000001_add_role_id_to_model_has_scopes": {
+            "path": "vendor\/axioma-studio\/azguard-core\/src\/..\/database\/migrations\/2026_01_01_000001_add_role_id_to_model_has_scopes.php",
+            "sha256": "57f0e4d30f63db94b62c402f5f5608d04b92f2dba942d9237ebedcfb6f30c7c7"
+        },
+        "2026_01_01_000002_create_az_guard_role_permissions_and_direct_grants": {
+            "path": "vendor\/axioma-studio\/azguard-core\/src\/..\/database\/migrations\/2026_01_01_000002_create_az_guard_role_permissions_and_direct_grants.php",
+            "sha256": "1d8b24582c2cf1467df0556a0b74f686d5b1b4999ba9e867a2e1205f07922c9f"
+        },
+        "2026_01_01_000003_add_panel_id_to_model_has_scopes": {
+            "path": "vendor\/axioma-studio\/azguard-core\/src\/..\/database\/migrations\/2026_01_01_000003_add_panel_id_to_model_has_scopes.php",
+            "sha256": "6cfc761ac97d079839d630a5ae74af59f0365fbd2a57cf04c7e28024fc505017"
+        },
+        "2026_01_01_000004_make_scope_class_nullable_on_model_has_scopes": {
+            "path": "vendor\/axioma-studio\/azguard-core\/src\/..\/database\/migrations\/2026_01_01_000004_make_scope_class_nullable_on_model_has_scopes.php",
+            "sha256": "cbeb9f34de7d984729759c780730e862558e0dafb19aca3a77b198062c6944c8"
+        },
+        "2026_01_01_000005_add_unique_constraints_to_model_has_roles_and_scopes": {
+            "path": "vendor\/axioma-studio\/azguard-core\/src\/..\/database\/migrations\/2026_01_01_000005_add_unique_constraints_to_model_has_roles_and_scopes.php",
+            "sha256": "a8d698a3b68f03283a6a47b419f43bbf7830d9a48bebc2b45b94b8783bd53308"
+        },
+        "2026_09_12_010000_create_set_scope_levels_table": {
+            "path": "Modules\/Platform\/database\/migrations\/2026_09_12_010000_create_set_scope_levels_table.php",
+            "sha256": "0ad8d925dd0c37f01b217a5e75cb2acbd598ccfa8430d53827e784efc938b05b"
+        },
+        "2026_09_12_010010_create_set_definitions_table": {
+            "path": "Modules\/Platform\/database\/migrations\/2026_09_12_010010_create_set_definitions_table.php",
+            "sha256": "e74132888dac604196a5e8c92cfafa0c786844c53e1946306475811735284f4d"
+        },
+        "2026_09_12_010020_create_set_values_table": {
+            "path": "Modules\/Platform\/database\/migrations\/2026_09_12_010020_create_set_values_table.php",
+            "sha256": "d50679369b6492a07547dd8f3139aa6d956f5d097c323cf46991a1cf3de3d94e"
+        },
+        "2026_09_12_010030_create_audit_log_table": {
+            "path": "Modules\/Platform\/database\/migrations\/2026_09_12_010030_create_audit_log_table.php",
+            "sha256": "15ba4946a676c63a718e214188bc83b89c9ae17af0c94cbae4b4d72a8d46f7a3"
+        },
+        "2026_09_13_010040_create_domain_event_outbox_table": {
+            "path": "Modules\/Platform\/database\/migrations\/2026_09_13_010040_create_domain_event_outbox_table.php",
+            "sha256": "8a28a234b6d8fe402152428cc7e7c8847cc0184b3762065336c35a151d1214b9"
+        },
+        "2026_09_13_010050_create_domain_event_inbox_table": {
+            "path": "Modules\/Platform\/database\/migrations\/2026_09_13_010050_create_domain_event_inbox_table.php",
+            "sha256": "1949b0a21b66d098662fb1f92f95fabaf3a96b8f46d8acf855d5182e8c6b632b"
+        },
+        "2026_09_13_020000_create_org_school_types_table": {
+            "path": "Modules\/SchoolOrg\/database\/migrations\/2026_09_13_020000_create_org_school_types_table.php",
+            "sha256": "4491b8a7d5c6121d427d9ea16a7f1091ba18bc17fda48a7d9b8ae0377c5e5d4c"
+        },
+        "2026_09_13_020010_create_org_school_networks_table": {
+            "path": "Modules\/SchoolOrg\/database\/migrations\/2026_09_13_020010_create_org_school_networks_table.php",
+            "sha256": "42ca59095444690657772e65e29e2aea75eec90d11feeceac5faccae31a13429"
+        },
+        "2026_09_13_020020_create_org_schools_table": {
+            "path": "Modules\/SchoolOrg\/database\/migrations\/2026_09_13_020020_create_org_schools_table.php",
+            "sha256": "c3d6e8f7263ae7c0101adf06237ac984e28ecce4fed411bb6b596e824439a85b"
+        },
+        "2026_09_13_020030_create_org_academic_years_table": {
+            "path": "Modules\/SchoolOrg\/database\/migrations\/2026_09_13_020030_create_org_academic_years_table.php",
+            "sha256": "8af83ec49ca9f3b3108e806819af618e2940dbd2fbe695abc1946012bf2e58cb"
+        },
+        "2026_09_13_020040_create_org_buildings_table": {
+            "path": "Modules\/SchoolOrg\/database\/migrations\/2026_09_13_020040_create_org_buildings_table.php",
+            "sha256": "03f7c59d46ce21dfb1eebbbdd51368894898529b6f813fc3df818728e4566a50"
+        },
+        "2026_09_13_020050_create_org_rooms_table": {
+            "path": "Modules\/SchoolOrg\/database\/migrations\/2026_09_13_020050_create_org_rooms_table.php",
+            "sha256": "44b63fa50ed5c35ac08f784e6531519c5cb2ec97869971777023bae72e236de8"
+        },
+        "2026_09_13_020060_create_org_classes_table": {
+            "path": "Modules\/SchoolOrg\/database\/migrations\/2026_09_13_020060_create_org_classes_table.php",
+            "sha256": "491c75aebd80d15e2364d5aacc542870e00cbd0398e7b3b7f2c69ab25306d01d"
+        },
+        "2026_09_13_020070_create_org_terms_table": {
+            "path": "Modules\/SchoolOrg\/database\/migrations\/2026_09_13_020070_create_org_terms_table.php",
+            "sha256": "d412fa8ba8ba4f57882e818784a764be26bd17d8085347bdfe4b29c134646b97"
+        },
+        "2026_09_13_020080_create_org_calendar_days_table": {
+            "path": "Modules\/SchoolOrg\/database\/migrations\/2026_09_13_020080_create_org_calendar_days_table.php",
+            "sha256": "6e90ddcc8c857328b2a5f9c902420eec10d4c812206a03c667c3cf4b9f3edafd"
+        },
+        "2026_09_13_020090_create_users_table": {
+            "path": "Modules\/Identity\/database\/migrations\/2026_09_13_020090_create_users_table.php",
+            "sha256": "71b582c4f7a14d01b19afbcba88a66b8c28e76916d33a1771c59ccb3c172fedf"
+        },
+        "2026_09_13_020100_create_idt_memberships_table": {
+            "path": "Modules\/Contingent\/database\/migrations\/2026_09_13_020100_create_idt_memberships_table.php",
+            "sha256": "5744ed3aa38aaae155c711f653615f5ef4a910a711827747dd74afaa282d17b4"
+        },
+        "2026_09_13_020101_create_idt_parent_links_table": {
+            "path": "Modules\/Identity\/database\/migrations\/2026_09_13_020101_create_idt_parent_links_table.php",
+            "sha256": "a3a6c20b00be5dd1ae99dbd455ddb0a807c20a10e94b2bca4df5c9ad2a1716fe"
+        },
+        "2026_09_13_020102_create_idt_consents_table": {
+            "path": "Modules\/Identity\/database\/migrations\/2026_09_13_020102_create_idt_consents_table.php",
+            "sha256": "a576c4de64c835438ae0e75604ff36fdb96fa6e02d483f0e170baec8db3cb673"
+        },
+        "2026_09_13_020103_create_idt_student_enrollments_table": {
+            "path": "Modules\/Contingent\/database\/migrations\/2026_09_13_020103_create_idt_student_enrollments_table.php",
+            "sha256": "6f455b8ee8aa930bbf31b03c4f89da81bd528d3bb5d44e36bedf08c649e650ac"
+        },
+        "2026_09_13_020104_create_idt_school_enrollments_table": {
+            "path": "Modules\/Contingent\/database\/migrations\/2026_09_13_020104_create_idt_school_enrollments_table.php",
+            "sha256": "247ba8c4bada3bbbeb6affa6dcef5a878fcdf39433bbc3775873283d6e6ef2e1"
+        },
+        "2026_09_13_020110_create_idt_transition_coordinators_table": {
+            "path": "Modules\/Contingent\/database\/migrations\/2026_09_13_020110_create_idt_transition_coordinators_table.php",
+            "sha256": "cdb04c79ad109faae21c4b8d61ff1ad3554b89e8feab9db90990960573d3f83f"
+        },
+        "2026_09_13_020111_create_idt_enrollment_leaves_table": {
+            "path": "Modules\/Contingent\/database\/migrations\/2026_09_13_020111_create_idt_enrollment_leaves_table.php",
+            "sha256": "7501ee94e7c0f5838c46cade493d4f581201e3c248845d581d4893063135baad"
+        },
+        "2026_09_13_020120_create_org_school_events_table": {
+            "path": "Modules\/SchoolOrg\/database\/migrations\/2026_09_13_020120_create_org_school_events_table.php",
+            "sha256": "2d78f08816a89f70882dffe615eacb67d85944c380c477f89d0d695cefc30a25"
+        },
+        "2026_09_13_020121_create_org_school_event_participants_table": {
+            "path": "Modules\/SchoolOrg\/database\/migrations\/2026_09_13_020121_create_org_school_event_participants_table.php",
+            "sha256": "e406c22fc4a8f6e52249dd0bc6397651d73f0dc178207fc4ef68af6b146fcc43"
+        },
+        "2026_09_13_020130_add_identity_and_school_foreign_keys": {
+            "path": "Modules\/Platform\/database\/migrations\/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
+            "sha256": "7b85fa5357753b0099d9c7e0bb9461e254d4cc847b35481fb502aff23c61025f"
+        },
+        "2026_09_13_020140_add_homeroom_staff_fk_to_org_classes_table": {
+            "path": "Modules\/SchoolOrg\/database\/migrations\/2026_09_13_020140_add_homeroom_staff_fk_to_org_classes_table.php",
+            "sha256": "e7b035ab7c0d06c652eafcb8f9b941b1ae394a714860dd6c202a413ba0f17b27"
+        },
+        "2026_09_13_030000_create_edu_disciplines_table": {
+            "path": "Modules\/SchoolOrg\/database\/migrations\/2026_09_13_030000_create_edu_disciplines_table.php",
+            "sha256": "acf5abf2661d323c01f8be6f3fd06ed0e3a9573e85c03fba68c738f699343ac3"
+        },
+        "2026_09_13_030010_create_org_class_groups_table": {
+            "path": "Modules\/SchoolOrg\/database\/migrations\/2026_09_13_030010_create_org_class_groups_table.php",
+            "sha256": "59a7e04f9461b6addfbbc411f4f0175ab0303fab88cd52cbc18d44b2a7a25b79"
+        },
+        "2026_09_13_030020_create_org_class_group_members_table": {
+            "path": "Modules\/SchoolOrg\/database\/migrations\/2026_09_13_030020_create_org_class_group_members_table.php",
+            "sha256": "c53ba43de719dbf5a74d1c32db555076bf4cfc18242f6d9b82531c99df15ce92"
+        },
+        "2026_09_13_030030_create_idt_class_subjects_table": {
+            "path": "Modules\/SchoolOrg\/database\/migrations\/2026_09_13_030030_create_idt_class_subjects_table.php",
+            "sha256": "2dafcd99910b490659bf45f2d3284ab2ff8c58227350e00916ab260a0d488a63"
+        },
+        "2026_09_13_030040_create_sch_bell_schedules_table": {
+            "path": "Modules\/Timetable\/database\/migrations\/2026_09_13_030040_create_sch_bell_schedules_table.php",
+            "sha256": "f76cf9fd805380b29fd8515c1c4b3f9ec4280b5c8e8549281afbedc70f71ef9d"
+        },
+        "2026_09_13_030050_create_sch_periods_table": {
+            "path": "Modules\/Timetable\/database\/migrations\/2026_09_13_030050_create_sch_periods_table.php",
+            "sha256": "aa28e597f9070d8d20c1199838800a4c895ebb0ec00d0646c4c14fa8dad7bb55"
+        },
+        "2026_09_13_030060_create_sch_timetable_entries_table": {
+            "path": "Modules\/Timetable\/database\/migrations\/2026_09_13_030060_create_sch_timetable_entries_table.php",
+            "sha256": "cba43e451c8ea77685dca144b543b36a4abbf80729c2e29a8a962a3cb2ce4a96"
+        },
+        "2026_09_13_030070_create_sch_lesson_changes_table": {
+            "path": "Modules\/Timetable\/database\/migrations\/2026_09_13_030070_create_sch_lesson_changes_table.php",
+            "sha256": "aa50032af26ba03ceaf73554639e850e75fdab36c2b0a0be2adc2ab62f7f7b2e"
+        },
+        "2026_09_13_030080_create_jrn_class_sessions_table": {
+            "path": "Modules\/Journal\/database\/migrations\/2026_09_13_030080_create_jrn_class_sessions_table.php",
+            "sha256": "fc7c13db2c56a51c0f91ff47ee9df9770f66cd0c84df3f4c8756513ae055efe4"
+        },
+        "2026_09_13_040100_create_jrn_grade_scales_table": {
+            "path": "Modules\/Journal\/database\/migrations\/2026_09_13_040100_create_jrn_grade_scales_table.php",
+            "sha256": "1b1497d2e50ae80ef0a667281965ae40646ecbd6fbd4f3521ee146c84f02e99d"
+        },
+        "2026_09_13_040101_create_jrn_grade_categories_table": {
+            "path": "Modules\/Journal\/database\/migrations\/2026_09_13_040101_create_jrn_grade_categories_table.php",
+            "sha256": "c2c1e45f285e4e06fdf4e6db7d2a2b0d4cbca17ac2b1019c125faad0cbb6e3c1"
+        },
+        "2026_09_13_040102_create_lsn_assignments_table": {
+            "path": "Modules\/Journal\/database\/migrations\/2026_09_13_040102_create_lsn_assignments_table.php",
+            "sha256": "24368c5e16bed386ca78329106118210e37b0b13bc233eebfd5c944726b71337"
+        },
+        "2026_09_13_040103_create_jrn_submissions_table": {
+            "path": "Modules\/Journal\/database\/migrations\/2026_09_13_040103_create_jrn_submissions_table.php",
+            "sha256": "b4ebfe50f14067f7e8a7175ee6918f60e5cfc877e4f1ae63942630a72d2824bb"
+        },
+        "2026_09_13_040104_create_jrn_marks_table": {
+            "path": "Modules\/Journal\/database\/migrations\/2026_09_13_040104_create_jrn_marks_table.php",
+            "sha256": "63ee80ed8fc33f2a49aa006324f4ebd64f27bf3e347f84cd346d5a8731aa1ed2"
+        },
+        "2026_09_13_040105_create_jrn_mark_disputes_table": {
+            "path": "Modules\/Journal\/database\/migrations\/2026_09_13_040105_create_jrn_mark_disputes_table.php",
+            "sha256": "200f1d963539dab15853a9f47f0ae24eb64dbc7cbca5e38ff65eb4f174566e30"
+        },
+        "2026_09_13_040106_create_jrn_attendance_table": {
+            "path": "Modules\/Journal\/database\/migrations\/2026_09_13_040106_create_jrn_attendance_table.php",
+            "sha256": "817ad9f5e375a27e297d115bdeac30e9c1c2fad8f6c5426468115d61ca2ba18a"
+        },
+        "2026_09_13_040107_create_jrn_behavior_notes_table": {
+            "path": "Modules\/Journal\/database\/migrations\/2026_09_13_040107_create_jrn_behavior_notes_table.php",
+            "sha256": "064a4ba4c13b123cf0c5d6da41170ba815db76e4f18550eb5fa09052bb750979"
+        },
+        "2026_09_13_040108_add_mark_fk_to_jrn_submissions_table": {
+            "path": "Modules\/Journal\/database\/migrations\/2026_09_13_040108_add_mark_fk_to_jrn_submissions_table.php",
+            "sha256": "901c8d859c82e337f92815d909b8a46c8addba0fb65b139eb0d23d4cdffee141"
+        },
+        "2026_09_13_040109_add_scale_fk_to_idt_class_subjects_table": {
+            "path": "Modules\/SchoolOrg\/database\/migrations\/2026_09_13_040109_add_scale_fk_to_idt_class_subjects_table.php",
+            "sha256": "88e4feb5c9beec16cda000c077e2672d6208f0312bd1e401c605b494485ca3b4"
+        },
+        "2026_09_13_040200_fix_jrn_mark_correction_constraints": {
+            "path": "Modules\/Journal\/database\/migrations\/2026_09_13_040200_fix_jrn_mark_correction_constraints.php",
+            "sha256": "d3b6fd31ef66cc7516ab925192bbd0f2ba208fdd0621711b9301f266d23bf26f"
+        },
+        "2026_09_14_000100_add_interval_to_org_class_group_members_table": {
+            "path": "Modules\/SchoolOrg\/database\/migrations\/2026_09_14_000100_add_interval_to_org_class_group_members_table.php",
+            "sha256": "eb0125a3f8da7001df608062278975073b7bd7414faf54e98592e345d9a2bf30"
+        },
+        "2026_09_14_040400_create_jrn_absence_episodes_table": {
+            "path": "Modules\/Journal\/database\/migrations\/2026_09_14_040400_create_jrn_absence_episodes_table.php",
+            "sha256": "2c501730a4c880b7344c2068993e7f9134427732b1f6456737b74b2e877e3021"
+        },
+        "2026_09_14_040500_add_class_subject_to_lsn_assignments_table": {
+            "path": "Modules\/Journal\/database\/migrations\/2026_09_14_040500_add_class_subject_to_lsn_assignments_table.php",
+            "sha256": "e424632451780466d202f5874ac87e7ee0cc3fd13bb3e12887a696371584e231"
+        },
+        "2026_09_14_050100_create_att_files_table": {
+            "path": "Modules\/Files\/database\/migrations\/2026_09_14_050100_create_att_files_table.php",
+            "sha256": "75fb5931e85a081b78993b77a4cb9bae6512d2207e9dc0caee9c3a74e08cfed5"
+        },
+        "2026_09_14_050200_create_notifications_table": {
+            "path": "Modules\/Notifications\/database\/migrations\/2026_09_14_050200_create_notifications_table.php",
+            "sha256": "89a7c5f89918343d2640c428bd1f801844b9edbc36b2d0022bf3f3ef6eacd847"
+        },
+        "2026_09_14_050210_create_ntf_preferences_table": {
+            "path": "Modules\/Notifications\/database\/migrations\/2026_09_14_050210_create_ntf_preferences_table.php",
+            "sha256": "9c249cf8c8fc8a0680eedaab8e680edfd33e1ff506ff442e961e85a69e2ea3e7"
+        },
+        "2026_09_14_051000_extend_settings_value_contracts": {
+            "path": "Modules\/Platform\/database\/migrations\/2026_09_14_051000_extend_settings_value_contracts.php",
+            "sha256": "775eb24058cf40ae8ce61561ed3e7252f6070216c2d80c14679a6477105f77e6"
+        },
+        "2026_09_14_051010_create_settings_territories": {
+            "path": "Modules\/Government\/database\/migrations\/2026_09_14_051010_create_settings_territories.php",
+            "sha256": "e7430ec59affecca8c92fec7887ab83af50cb576bc17b9e8121bb752357ee4ee"
+        },
+        "2026_09_14_051020_add_school_territory": {
+            "path": "Modules\/SchoolOrg\/database\/migrations\/2026_09_14_051020_add_school_territory.php",
+            "sha256": "8e6338c9c19b4a042bffdb582b6337aee78dde80089e5f4327825f50d11ffd88"
+        },
+        "2026_09_14_052000_create_retention_partition_steps": {
+            "path": "Modules\/Platform\/database\/migrations\/2026_09_14_052000_create_retention_partition_steps.php",
+            "sha256": "0f0d8b8e4dd0a33356c5018175d149097b2c11ee445e28fd164df92e8c8a1036"
+        },
+        "2026_09_14_052010_add_file_purge_acknowledgement": {
+            "path": "Modules\/Files\/database\/migrations\/2026_09_14_052010_add_file_purge_acknowledgement.php",
+            "sha256": "7fdff6ffc9df690dd9b2a8b74a43fd04bae57c0b40c2f1a5640fff96d54f7bef"
+        },
+        "2026_09_14_060100_create_idt_student_expulsions_table": {
+            "path": "Modules\/Contingent\/database\/migrations\/2026_09_14_060100_create_idt_student_expulsions_table.php",
+            "sha256": "8224ade309e5c010abd61331015b8534b28297bd0044e0e80653f91eeaccab2c"
+        },
+        "2026_09_14_060101_create_org_class_transfers_table": {
+            "path": "Modules\/Contingent\/database\/migrations\/2026_09_14_060101_create_org_class_transfers_table.php",
+            "sha256": "977a854eaf3ecd2cd29d4940cda1f99155f601d77f1c31bce7f9b5d75bc56133"
+        },
+        "2026_09_14_060102_create_idt_staff_verifications_table": {
+            "path": "Modules\/Contingent\/database\/migrations\/2026_09_14_060102_create_idt_staff_verifications_table.php",
+            "sha256": "4d47bf44c8e8fe6be5e038477205c1de1575c8848b4c9482a13114a372e8d814"
+        },
+        "2026_09_14_060103_add_school_id_and_open_episode_unique_to_idt_enrollment_leaves": {
+            "path": "Modules\/Contingent\/database\/migrations\/2026_09_14_060103_add_school_id_and_open_episode_unique_to_idt_enrollment_leaves.php",
+            "sha256": "1885ba3557ba4d0f2d2db44b04f3f68652417e865bef594ad4ed639e3fe34408"
+        },
+        "2026_09_14_060200_create_idt_enrollment_orders_table": {
+            "path": "Modules\/Contingent\/database\/migrations\/2026_09_14_060200_create_idt_enrollment_orders_table.php",
+            "sha256": "6939726823f36e4eff907bccaa55097ba640b13a89f784bc9290d8cbb4ffafb7"
+        },
+        "2026_09_14_060201_create_idt_education_documents_table": {
+            "path": "Modules\/Contingent\/database\/migrations\/2026_09_14_060201_create_idt_education_documents_table.php",
+            "sha256": "5070588f81eee89257e6cd5d02bf460f20acbc9165dcfe1e9aeab166cbf2df5d"
+        },
+        "2026_09_14_060202_link_order_refs_to_order_registry": {
+            "path": "Modules\/Contingent\/database\/migrations\/2026_09_14_060202_link_order_refs_to_order_registry.php",
+            "sha256": "ce6cdab12bce308f042a6c951c88b5a8857656030fda7ea6c62b27bcd192cc12"
+        },
+        "2026_09_14_060203_create_jrn_academic_debts_table": {
+            "path": "Modules\/Journal\/database\/migrations\/2026_09_14_060203_create_jrn_academic_debts_table.php",
+            "sha256": "0adec07b186f447a4597671402889742f1e0b63614195ae3ad92c17ed7f7bdaf"
+        },
+        "2026_09_14_060204_create_jrn_academic_debt_attempts_table": {
+            "path": "Modules\/Journal\/database\/migrations\/2026_09_14_060204_create_jrn_academic_debt_attempts_table.php",
+            "sha256": "ecfc0fd1c11016259199cee393a0f3dd2e344b515d74529edd8883231a7e7e07"
+        },
+        "2026_09_14_060205_create_jrn_gia_admissions_table": {
+            "path": "Modules\/Journal\/database\/migrations\/2026_09_14_060205_create_jrn_gia_admissions_table.php",
+            "sha256": "b8a4982ba39a7a8df24939cf40ea9737a01369c0ec2bc4fd138ef8b470795fae"
+        },
+        "2026_09_14_060206_create_jrn_gia_results_table": {
+            "path": "Modules\/Journal\/database\/migrations\/2026_09_14_060206_create_jrn_gia_results_table.php",
+            "sha256": "a9010902c1375a1e1becc5a9573de21db0d02108ab24d023d6ee993b3ab4cfab"
+        },
+        "2026_09_14_060400_add_agreed_date_and_resolution_to_idt_student_transfers": {
+            "path": "Modules\/Contingent\/database\/migrations\/2026_09_14_060400_add_agreed_date_and_resolution_to_idt_student_transfers.php",
+            "sha256": "efe89c2f6f85933896e6d766b0f49fc3f2da359dd53edb0e8b6478d6b0937447"
+        },
+        "2026_09_14_070000_add_conditional_promotion_to_idt_student_enrollments_table": {
+            "path": "Modules\/Contingent\/database\/migrations\/2026_09_14_070000_add_conditional_promotion_to_idt_student_enrollments_table.php",
+            "sha256": "97ce8e53cca03b8e7a83fe81103fa7eb1eec0c79ae1f5e2cbc3a0da0d647cf2d"
+        },
+        "2026_09_14_120000_create_erasure_requests_table": {
+            "path": "Modules\/Platform\/database\/migrations\/2026_09_14_120000_create_erasure_requests_table.php",
+            "sha256": "1d798dd5d40437f239751bf6e123b307a561bb1ec85c7fc5d898722affd23225"
+        },
+        "2026_09_15_010000_create_org_clubs_table": {
+            "path": "Modules\/Clubs\/database\/migrations\/2026_09_15_010000_create_org_clubs_table.php",
+            "sha256": "7828f4a46837d8ec11e3a82e0e5120dd77d374ce91f26462cfb15cde06d13b0b"
+        },
+        "2026_09_15_010010_create_org_club_staff_table": {
+            "path": "Modules\/Clubs\/database\/migrations\/2026_09_15_010010_create_org_club_staff_table.php",
+            "sha256": "29334d8e4dc97f88421b20c3aab41b922847c0d7f9a0c4f5e162a141776ad654"
+        },
+        "2026_09_15_010020_create_org_club_members_table": {
+            "path": "Modules\/Clubs\/database\/migrations\/2026_09_15_010020_create_org_club_members_table.php",
+            "sha256": "45d5e8c416b0abfd566a392f75a0eea5cc07af615d1f0b14e3861d1725ccdcf3"
+        },
+        "2026_09_15_010030_create_org_club_schedules_table": {
+            "path": "Modules\/Clubs\/database\/migrations\/2026_09_15_010030_create_org_club_schedules_table.php",
+            "sha256": "9d71c2c9d017c6febfa09933897d80614e8ea4f1b8b66d26ede9f115d9c70e08"
+        },
+        "2026_09_15_010040_create_org_club_sessions_table": {
+            "path": "Modules\/Clubs\/database\/migrations\/2026_09_15_010040_create_org_club_sessions_table.php",
+            "sha256": "0dfc3680cef2a4d6bec8be0fc5e91a3c5cee59a90d8b031c74c649c133b6544a"
+        },
+        "2026_09_15_010050_create_org_club_attendance_table": {
+            "path": "Modules\/Clubs\/database\/migrations\/2026_09_15_010050_create_org_club_attendance_table.php",
+            "sha256": "5382161115c85a90cd213e571d305296e9367cdab228e0b49f5e65964ac50aa5"
+        },
+        "2026_09_15_020000_create_org_club_staff_verifications_table": {
+            "path": "Modules\/Clubs\/database\/migrations\/2026_09_15_020000_create_org_club_staff_verifications_table.php",
+            "sha256": "72901f5945aa626071961cc4b264be45c5e3122e5afcc0011de9916aff727cc7"
+        },
+        "2026_09_15_020010_add_verification_id_to_org_club_staff_table": {
+            "path": "Modules\/Clubs\/database\/migrations\/2026_09_15_020010_add_verification_id_to_org_club_staff_table.php",
+            "sha256": "335217ce19c63cbaf91f27fb9a95b38f7b906268f03448d0f5551b96f6205bad"
+        },
+        "2026_09_15_030000_add_temporal_key_to_org_club_schedules": {
+            "path": "Modules\/Clubs\/database\/migrations\/2026_09_15_030000_add_temporal_key_to_org_club_schedules.php",
+            "sha256": "9fb8aa26206e4df477c0f97dd6e3931af404da97bc3abd20e5e160ad22d2b428"
+        },
+        "2026_09_15_080000_create_idt_promotion_facts_table": {
+            "path": "Modules\/Contingent\/database\/migrations\/2026_09_15_080000_create_idt_promotion_facts_table.php",
+            "sha256": "f3c70c07cac2797faf1b412b580fa0c201be79a88d071418c1c5a976c3a06437"
+        },
+        "2026_09_15_090000_add_final_mark_year_context": {
+            "path": "Modules\/Journal\/database\/migrations\/2026_09_15_090000_add_final_mark_year_context.php",
+            "sha256": "c7a5587158d72eb781ca7d22c0fcd351065818d51f3e673fec69cf6a82a55e83"
+        },
+        "2026_09_15_090010_add_homework_term_context": {
+            "path": "Modules\/Journal\/database\/migrations\/2026_09_15_090010_add_homework_term_context.php",
+            "sha256": "aaf4b6a0f2aee0980d6a1b3e9064966bef765d34d82b9364d5ca28f2f7ecdd7e"
+        },
+        "2026_09_15_100000_add_class_group_membership_history": {
+            "path": "Modules\/SchoolOrg\/database\/migrations\/2026_09_15_100000_add_class_group_membership_history.php",
+            "sha256": "68f79d50ee148ea93d44c0e69fb9e66a1effab9bac35445d924df9642fff26fd"
+        },
+        "2026_09_15_110000_add_prescreen_content_to_idt_staff_verifications": {
+            "path": "Modules\/Contingent\/database\/migrations\/2026_09_15_110000_add_prescreen_content_to_idt_staff_verifications.php",
+            "sha256": "ed9dadde880b64c719cbf72c2c28ad91cfcabe899670efa2fcba81ee8b5016e4"
+        },
+        "2026_09_15_120100_create_notification_delivery_intents_table": {
+            "path": "Modules\/Notifications\/database\/migrations\/2026_09_15_120100_create_notification_delivery_intents_table.php",
+            "sha256": "56eb1d57f038ae941f5df6fa03105217a41bf97b15d0bbe5f2dc4d1c75f7c4f1"
+        },
+        "2026_09_15_120110_add_parent_visibility_to_notification_delivery_intents": {
+            "path": "Modules\/Notifications\/database\/migrations\/2026_09_15_120110_add_parent_visibility_to_notification_delivery_intents.php",
+            "sha256": "5d9bbe9a75fb640c34a167454d9a27e485ec5cb683946564672408ccf6370bd0"
+        },
+        "2026_09_15_140000_harden_notification_delivery_intents": {
+            "path": "Modules\/Notifications\/database\/migrations\/2026_09_15_140000_harden_notification_delivery_intents.php",
+            "sha256": "770cb10c57688ee383a8f32998a3d3f28264e0cd94a387fc2f7d523e38ea6bd3"
+        },
+        "2026_09_18_080000_create_ai_agents_table": {
+            "path": "Modules\/AiCore\/database\/migrations\/2026_09_18_080000_create_ai_agents_table.php",
+            "sha256": "36521644eed02ba522fd43fc03a56ef4d8b66f791622401079bdc0577117511c"
+        },
+        "2026_09_18_080100_create_ai_tasks_table": {
+            "path": "Modules\/AiCore\/database\/migrations\/2026_09_18_080100_create_ai_tasks_table.php",
+            "sha256": "3d287f297c7876cd8c930562661ace5918ace7e69df239af5ca5c80f3dbd298f"
+        },
+        "2026_09_18_080200_create_ai_task_payloads_table": {
+            "path": "Modules\/AiCore\/database\/migrations\/2026_09_18_080200_create_ai_task_payloads_table.php",
+            "sha256": "2e51cbe5db747ce6ad42b2fb03c426765602b43edbdd064099e235b9677240e1"
+        },
+        "2026_09_18_080300_create_ai_lesson_summaries_table": {
+            "path": "Modules\/AiCore\/database\/migrations\/2026_09_18_080300_create_ai_lesson_summaries_table.php",
+            "sha256": "adf5029dd0c6f4a114a5f3754fba9b841e027b048f475039a28f872628b74a33"
+        },
+        "2026_09_18_080400_create_ai_recommendations_table": {
+            "path": "Modules\/AiCore\/database\/migrations\/2026_09_18_080400_create_ai_recommendations_table.php",
+            "sha256": "7a4a6716f341a0f98614ca3f74c51eafdc78f1ced9e97b9c587950f9d8c95923"
+        },
+        "2026_09_18_080500_create_tch_reports_table": {
+            "path": "Modules\/AiCore\/database\/migrations\/2026_09_18_080500_create_tch_reports_table.php",
+            "sha256": "f68e0dca8ac1b4d677fb0992279a9b526ca03ef96351560bc9ab31fb349c2930"
+        },
+        "2026_09_18_080600_create_ai_crisis_events_table": {
+            "path": "Modules\/AiCore\/database\/migrations\/2026_09_18_080600_create_ai_crisis_events_table.php",
+            "sha256": "eed1b1cece67d8d90ceb3d1c614dde059a1304a8fdc979a3602e7d8c5b6a380f"
+        },
+        "2026_09_18_080700_add_ai_task_fk_to_journal_tables": {
+            "path": "Modules\/Journal\/database\/migrations\/2026_09_18_080700_add_ai_task_fk_to_journal_tables.php",
+            "sha256": "01e6d36ae3a1694525aac02f46191c4e95f4de52a135e18126963b1431166fc4"
+        },
+        "2026_09_18_081000_create_idt_knowledge_map_table": {
+            "path": "Modules\/AiCore\/database\/migrations\/2026_09_18_081000_create_idt_knowledge_map_table.php",
+            "sha256": "44f40c0459b1efe18f087607ae07bd845e8612429b2bec58b89b99201752a096"
+        },
+        "2026_09_18_081100_add_student_id_to_ai_task_payloads_table": {
+            "path": "Modules\/AiCore\/database\/migrations\/2026_09_18_081100_add_student_id_to_ai_task_payloads_table.php",
+            "sha256": "1043792b384ddf3724e2c715a52592c6b792d0b19d73a7201b8632ccefeed94f"
+        },
+        "2026_09_18_081200_create_ai_task_slots_table": {
+            "path": "Modules\/AiCore\/database\/migrations\/2026_09_18_081200_create_ai_task_slots_table.php",
+            "sha256": "be970963888db0881fdf1d5af390bd9cdbe7845c3116d1b28ce24579632e5942"
+        },
+        "2026_09_18_090000_create_bil_credit_accounts_table": {
+            "path": "Modules\/Billing\/database\/migrations\/2026_09_18_090000_create_bil_credit_accounts_table.php",
+            "sha256": "bb6a0a7af197a298ab61650c3bf764b96c054b745114154d6bdc0bdc15a28c08"
+        },
+        "2026_09_18_090100_create_bil_credit_entries_table": {
+            "path": "Modules\/Billing\/database\/migrations\/2026_09_18_090100_create_bil_credit_entries_table.php",
+            "sha256": "01a848c6b0cf0fd8d0cce11760b88c06f8ebe81549286e2d678f8c30c8cfbf66"
+        },
+        "2026_09_18_090200_create_bil_invoices_table": {
+            "path": "Modules\/Billing\/database\/migrations\/2026_09_18_090200_create_bil_invoices_table.php",
+            "sha256": "f701a42499c0555d69d79473906b83f74523e7dfea90acb1d150764666a8766e"
+        },
+        "2026_09_18_090300_create_bil_payments_table": {
+            "path": "Modules\/Billing\/database\/migrations\/2026_09_18_090300_create_bil_payments_table.php",
+            "sha256": "4da4c765d16b05fde5f077d1b3813bbe19e8d2eef7b8aecbf743a8c345737ade"
+        },
+        "2026_09_18_090400_create_bil_entitlements_table": {
+            "path": "Modules\/Billing\/database\/migrations\/2026_09_18_090400_create_bil_entitlements_table.php",
+            "sha256": "b2bc3f25543443e8b7a45509564507d4606542831f7ee9219b8f69069e740472"
+        },
+        "2026_09_18_090500_create_bil_balance_checkpoints_table": {
+            "path": "Modules\/Billing\/database\/migrations\/2026_09_18_090500_create_bil_balance_checkpoints_table.php",
+            "sha256": "98beb691f9d543d5804647a16d603c1d42a11f42f44122c36464adfa14806336"
+        },
+        "2026_09_18_090600_create_bil_payment_webhooks_table": {
+            "path": "Modules\/Billing\/database\/migrations\/2026_09_18_090600_create_bil_payment_webhooks_table.php",
+            "sha256": "90c33bd6e6e0c2e35e198b0ec819cd3f0a2cc9235e2c1d484edb77bd3023b2e4"
+        },
+        "2026_09_18_090700_add_credit_fks_to_ai_tasks_table": {
+            "path": "Modules\/AiCore\/database\/migrations\/2026_09_18_090700_add_credit_fks_to_ai_tasks_table.php",
+            "sha256": "1378a31db15b8e78b9b1f53b95c81264e9f788c19542f23897584db326b3a12e"
+        },
+        "2026_09_18_100000_add_append_only_trigger_to_bil_credit_entries": {
+            "path": "Modules\/Billing\/database\/migrations\/2026_09_18_100000_add_append_only_trigger_to_bil_credit_entries.php",
+            "sha256": "36a325b77a46ba1bf8f6cf4f49040f7b03bb0cda6989eaa0804d75107572cc75"
+        },
+        "2026_09_18_100000_create_mod_reportable_types_table": {
+            "path": "Modules\/Moderation\/database\/migrations\/2026_09_18_100000_create_mod_reportable_types_table.php",
+            "sha256": "7017e51d03494d7113772512e3d1d12a62eb918a8d94d8aa361824b4fe9f6a96"
+        },
+        "2026_09_18_100010_create_mod_reports_table": {
+            "path": "Modules\/Moderation\/database\/migrations\/2026_09_18_100010_create_mod_reports_table.php",
+            "sha256": "48438e93a5765b646ce9e49e1691370413640c0a75999efee6b22704b6cdee37"
+        },
+        "2026_09_18_100020_create_mod_sanctions_table": {
+            "path": "Modules\/Moderation\/database\/migrations\/2026_09_18_100020_create_mod_sanctions_table.php",
+            "sha256": "e01faaa25523257182922efb999cf2dc818d640d67121a3e17c0d6a14ecc305f"
+        },
+        "2026_09_18_100030_create_mod_appeals_table": {
+            "path": "Modules\/Moderation\/database\/migrations\/2026_09_18_100030_create_mod_appeals_table.php",
+            "sha256": "24825e72a79a08bff642d3d7c2bccfecb72faaa45954213a67674881647b1e40"
+        },
+        "2026_09_18_100040_create_mod_held_content_table": {
+            "path": "Modules\/Moderation\/database\/migrations\/2026_09_18_100040_create_mod_held_content_table.php",
+            "sha256": "89b77674964d7361c9c71d5443449ed2ccd67e2d35bd0d659909fa85f775fed6"
+        },
+        "2026_09_18_100100_create_msg_policies_table": {
+            "path": "Modules\/Messenger\/database\/migrations\/2026_09_18_100100_create_msg_policies_table.php",
+            "sha256": "49572123f307b97e3ec95edba0fa8cb280c9837b05c278e93c1d42453ae7ef9d"
+        },
+        "2026_09_18_100110_create_msg_channel_meta_table": {
+            "path": "Modules\/Messenger\/database\/migrations\/2026_09_18_100110_create_msg_channel_meta_table.php",
+            "sha256": "30599af4791f0214b881b0446b317f6df61eb677fa54d0e27804583fd5045e72"
+        },
+        "2026_09_18_100120_create_msg_moderation_records_table": {
+            "path": "Modules\/Messenger\/database\/migrations\/2026_09_18_100120_create_msg_moderation_records_table.php",
+            "sha256": "195b752555e6e12fbee6d457a6bebb9d75a55868f4836673d397a7f3d1eca355"
+        },
+        "2026_09_18_100130_create_msg_held_messages_table": {
+            "path": "Modules\/Messenger\/database\/migrations\/2026_09_18_100130_create_msg_held_messages_table.php",
+            "sha256": "ee7348bb2d15d3943e00bd06f59185afb0ccb7856e9fbb4a0c36c98f63222363"
+        },
+        "2026_09_18_100140_create_msg_bridge_events_table": {
+            "path": "Modules\/Messenger\/database\/migrations\/2026_09_18_100140_create_msg_bridge_events_table.php",
+            "sha256": "a6e646b7a8243daf048ecb8628eca1d85be16f6112087ddee0e49594708a7d2b"
+        },
+        "2026_09_18_100200_create_soc_post_meta_table": {
+            "path": "Modules\/Social\/database\/migrations\/2026_09_18_100200_create_soc_post_meta_table.php",
+            "sha256": "91bf870d01f1f73d7a576fb35f6da3984d655c7aa3148bf6edf2231253f8b38d"
+        },
+        "2026_09_18_100210_create_soc_polls_table": {
+            "path": "Modules\/Social\/database\/migrations\/2026_09_18_100210_create_soc_polls_table.php",
+            "sha256": "4201d3a10b2c16ef2bb15786344bb6dded49c30498a55858f37bf49860f8146a"
+        },
+        "2026_09_18_100220_create_soc_poll_votes_table": {
+            "path": "Modules\/Social\/database\/migrations\/2026_09_18_100220_create_soc_poll_votes_table.php",
+            "sha256": "322fa262362a680648ad64deecc65e33793f4fd9270c6dba1fbc1fb68f00cc1e"
+        },
+        "2026_09_18_100300_create_pub_sites_table": {
+            "path": "Modules\/Showcase\/database\/migrations\/2026_09_18_100300_create_pub_sites_table.php",
+            "sha256": "897774b18198f06c56cf1171ae78d81e223b9ec2299493d6bbad152dcf146c4b"
+        },
+        "2026_09_18_100310_create_pub_pages_table": {
+            "path": "Modules\/Showcase\/database\/migrations\/2026_09_18_100310_create_pub_pages_table.php",
+            "sha256": "ce771fdb75149d141f4899c5e749c2d917881de592a2ea3577a719cc01f3d06d"
+        },
+        "2026_09_18_100320_create_pub_enrollment_requests_table": {
+            "path": "Modules\/Showcase\/database\/migrations\/2026_09_18_100320_create_pub_enrollment_requests_table.php",
+            "sha256": "fff49650e32b15aa24783fd96f99893c35ce353f6ec0239ed555941ab6ab1adb"
+        },
+        "2026_09_18_100400_create_jrn_parent_digest_table": {
+            "path": "Modules\/Analytics\/database\/migrations\/2026_09_18_100400_create_jrn_parent_digest_table.php",
+            "sha256": "925ca95145a0d65ac4ece10165d04bcb1433f4507ea371606edc9bc53fea6e50"
+        },
+        "2026_09_18_100410_create_jrn_school_analytics_daily_table": {
+            "path": "Modules\/Analytics\/database\/migrations\/2026_09_18_100410_create_jrn_school_analytics_daily_table.php",
+            "sha256": "218a00244ebd2301afb1f5660ed40fef7b20d4cdf3e302d82efc9ac451c9fecf"
+        },
+        "2026_09_19_100000_create_kb_sources_table": {
+            "path": "Modules\/ContentStudio\/database\/migrations\/2026_09_19_100000_create_kb_sources_table.php",
+            "sha256": "023185995c30424cf4ac022398b19e7571f6b3b03aa206f46a0cd01fb4f03fb3"
+        },
+        "2026_09_19_100010_create_kb_topics_table": {
+            "path": "Modules\/ContentStudio\/database\/migrations\/2026_09_19_100010_create_kb_topics_table.php",
+            "sha256": "66639f66c859ab2177970c78650816d8cfdbb3c5de7a65c75ce5d3670bf10559"
+        },
+        "2026_09_19_100020_create_kb_entries_table": {
+            "path": "Modules\/ContentStudio\/database\/migrations\/2026_09_19_100020_create_kb_entries_table.php",
+            "sha256": "5cf5492d57f8a91b666f0f8170efb640490d33013d9f03f5cf109bd07f209b48"
+        },
+        "2026_09_19_100030_create_kb_pretraining_completions_table": {
+            "path": "Modules\/ContentStudio\/database\/migrations\/2026_09_19_100030_create_kb_pretraining_completions_table.php",
+            "sha256": "ddb9ccfa6f9b1265e86a4e6fdcface419688a0d2aae932293a0a0f0c51edf95a"
+        },
+        "2026_09_19_100040_seed_kb_settings": {
+            "path": "Modules\/ContentStudio\/database\/migrations\/2026_09_19_100040_seed_kb_settings.php",
+            "sha256": "4fa3ed3e4e3d26eb4518e346564e725af0f97822a925b95414f6542c9c274c17"
+        },
+        "2026_09_19_100050_allow_kb_region_scope": {
+            "path": "Modules\/ContentStudio\/database\/migrations\/2026_09_19_100050_allow_kb_region_scope.php",
+            "sha256": "1d39a1772a06a1c068df147424cc48dc5c4c168bf55a04e1d8a759418910cc04"
+        },
+        "2026_09_19_100060_add_rightsholder_fields_to_kb_sources": {
+            "path": "Modules\/ContentStudio\/database\/migrations\/2026_09_19_100060_add_rightsholder_fields_to_kb_sources.php",
+            "sha256": "ec29b85510d505b1eda05fb44aa735985d4629da7e8d23d0d649aea65d986a92"
+        },
+        "2026_09_19_100070_add_moderation_check_to_kb_entries": {
+            "path": "Modules\/ContentStudio\/database\/migrations\/2026_09_19_100070_add_moderation_check_to_kb_entries.php",
+            "sha256": "4cd744726be41d606fb18f8b2812d5a996f280b599d49bba64b4052ca1676c1f"
+        },
+        "2026_09_19_100080_add_kb_topic_id_to_idt_knowledge_map": {
+            "path": "Modules\/AiCore\/database\/migrations\/2026_09_19_100080_add_kb_topic_id_to_idt_knowledge_map.php",
+            "sha256": "e67bc6dca2874bb56d593d0cc299e465c18544694cd7b0791605067cf0134c7a"
+        },
+        "2026_09_19_100100_create_cnt_style_profiles_table": {
+            "path": "Modules\/ContentStudio\/database\/migrations\/2026_09_19_100100_create_cnt_style_profiles_table.php",
+            "sha256": "56bc48c47aecdbdc778653ca83b0147a50ff2199cd994f67483c7e541e771a78"
+        },
+        "2026_09_19_100110_create_cnt_templates_table": {
+            "path": "Modules\/ContentStudio\/database\/migrations\/2026_09_19_100110_create_cnt_templates_table.php",
+            "sha256": "8f371af76ec34a8134b1c3faeab763b541abf8866e5ce7bc75c1f3ccf0feaf8c"
+        },
+        "2026_09_19_100120_create_cnt_courses_table": {
+            "path": "Modules\/ContentStudio\/database\/migrations\/2026_09_19_100120_create_cnt_courses_table.php",
+            "sha256": "ddca9ccd0d7706a0da4753388cdbeeab117775d3c6b93148a491dab0bf3e7de8"
+        },
+        "2026_09_19_100130_create_cnt_modules_table": {
+            "path": "Modules\/ContentStudio\/database\/migrations\/2026_09_19_100130_create_cnt_modules_table.php",
+            "sha256": "6bdfc3dbc6998ee35c852c9a9aef277abc4b138672a72c3d778101b79d5300c6"
+        },
+        "2026_09_19_100140_create_cnt_scripts_table": {
+            "path": "Modules\/ContentStudio\/database\/migrations\/2026_09_19_100140_create_cnt_scripts_table.php",
+            "sha256": "09cacc5cf57a14e31f35786f0f462105016183efdb5c36be0a67fca329d642a6"
+        },
+        "2026_09_19_100150_create_vid_storyboards_table": {
+            "path": "Modules\/ContentStudio\/database\/migrations\/2026_09_19_100150_create_vid_storyboards_table.php",
+            "sha256": "a14f73056f0d4ef044457446c2c723f805aad9a8122e6f52effde6df83833002"
+        },
+        "2026_09_19_100160_create_vid_scenes_table": {
+            "path": "Modules\/ContentStudio\/database\/migrations\/2026_09_19_100160_create_vid_scenes_table.php",
+            "sha256": "aaaa218a2be764abc6b74c7338dbd40aec0d3c5fe948e6c7f0d4c711987280fb"
+        },
+        "2026_09_19_100170_create_vid_generation_jobs_table": {
+            "path": "Modules\/ContentStudio\/database\/migrations\/2026_09_19_100170_create_vid_generation_jobs_table.php",
+            "sha256": "81cbf4d64131b82d75c91cf9036475503a9b86d89b2ecc6a36f294dc8b6811fa"
+        },
+        "2026_09_19_100180_create_vid_assets_table": {
+            "path": "Modules\/ContentStudio\/database\/migrations\/2026_09_19_100180_create_vid_assets_table.php",
+            "sha256": "42a9a67e0382eada97bfdf9ba0d393831ae3c7d0b0612a9364de3d208c68a71e"
+        },
+        "2026_09_19_100190_add_output_asset_fk_to_vid_generation_jobs": {
+            "path": "Modules\/ContentStudio\/database\/migrations\/2026_09_19_100190_add_output_asset_fk_to_vid_generation_jobs.php",
+            "sha256": "8b5b98f6f5692e23ea4866f7a300baa83bd5c5486ec06d86275bffa7a3762b0c"
+        },
+        "2026_09_19_100200_create_cnt_qa_reviews_table": {
+            "path": "Modules\/ContentStudio\/database\/migrations\/2026_09_19_100200_create_cnt_qa_reviews_table.php",
+            "sha256": "55c5594d673c9b4c06aa388461afd0368056b83057b2d9901ffc30d748c81c26"
+        },
+        "2026_09_19_100210_add_video_ref_fk_to_kb_pretraining_completions": {
+            "path": "Modules\/ContentStudio\/database\/migrations\/2026_09_19_100210_add_video_ref_fk_to_kb_pretraining_completions.php",
+            "sha256": "bf9472b83a17127d60dea33f0081d72c29082c1b8f008dcb90df1a5ce3674bee"
+        },
+        "2026_09_19_100220_seed_content_settings": {
+            "path": "Modules\/ContentStudio\/database\/migrations\/2026_09_19_100220_seed_content_settings.php",
+            "sha256": "4fa3ed3e4e3d26eb4518e346564e725af0f97822a925b95414f6542c9c274c17"
+        },
+        "2026_09_19_100230_add_age_rating_to_cnt_modules": {
+            "path": "Modules\/ContentStudio\/database\/migrations\/2026_09_19_100230_add_age_rating_to_cnt_modules.php",
+            "sha256": "52e6ff808579feef044642e8d12ba90bb5a1fa1b71933e5077c925286d8d9bcd"
+        },
+        "2026_09_19_100240_add_production_manifest_to_cnt_modules": {
+            "path": "Modules\/ContentStudio\/database\/migrations\/2026_09_19_100240_add_production_manifest_to_cnt_modules.php",
+            "sha256": "9c01a0a466786672f3ba72e3d475397bd1571e7f1475919cf556f7d5add2c1e6"
+        },
+        "2026_09_19_100250_add_publication_check_to_cnt_modules": {
+            "path": "Modules\/ContentStudio\/database\/migrations\/2026_09_19_100250_add_publication_check_to_cnt_modules.php",
+            "sha256": "bedaf5a7132c229cfa42c4c36a63a71b614538fc943a6b5e392091fa88f24a87"
+        },
+        "2026_09_19_100250_seed_cross_border_setting": {
+            "path": "Modules\/ContentStudio\/database\/migrations\/2026_09_19_100250_seed_cross_border_setting.php",
+            "sha256": "4fa3ed3e4e3d26eb4518e346564e725af0f97822a925b95414f6542c9c274c17"
+        },
+        "2026_09_19_100260_seed_content_retention_setting": {
+            "path": "Modules\/ContentStudio\/database\/migrations\/2026_09_19_100260_seed_content_retention_setting.php",
+            "sha256": "4fa3ed3e4e3d26eb4518e346564e725af0f97822a925b95414f6542c9c274c17"
+        },
+        "2026_09_19_120000_add_seq_to_bil_credit_entries": {
+            "path": "Modules\/Billing\/database\/migrations\/2026_09_19_120000_add_seq_to_bil_credit_entries.php",
+            "sha256": "7967f46ef12df31fb477b0e500e24025860b9aaa6c231e1f8a84b2b1546f2bc4"
+        },
+        "2026_09_19_130110_create_org_ministries_table": {
+            "path": "Modules\/Government\/database\/migrations\/2026_09_19_130110_create_org_ministries_table.php",
+            "sha256": "85b99ce68743bc5d04d16f49fe8260fc7f72bacb9545b6c369b80f914229ff86"
+        },
+        "2026_09_19_130120_add_ministry_fk_to_org_regions_table": {
+            "path": "Modules\/Government\/database\/migrations\/2026_09_19_130120_add_ministry_fk_to_org_regions_table.php",
+            "sha256": "88df4fb9a5bfa6d82737a94386e9af6dbad9bb1757809f297fef80ba2ea97b81"
+        },
+        "2026_09_19_130130_create_org_school_ministry_history_table": {
+            "path": "Modules\/Government\/database\/migrations\/2026_09_19_130130_create_org_school_ministry_history_table.php",
+            "sha256": "8f2a77bbc222a43e5327e169c51cb197c99c34d32c434a50b89c640bf22f26d8"
+        },
+        "2026_09_19_130140_create_idt_ministry_staff_table": {
+            "path": "Modules\/Government\/database\/migrations\/2026_09_19_130140_create_idt_ministry_staff_table.php",
+            "sha256": "178a7bf7906572eb51de7c17e8c26e73d46884e93fdf5a2d8cfd52dabe2cc598"
+        },
+        "2026_09_19_130150_create_gov_ministry_school_stats_daily_table": {
+            "path": "Modules\/Government\/database\/migrations\/2026_09_19_130150_create_gov_ministry_school_stats_daily_table.php",
+            "sha256": "7963288abd5bc3905976b2deb13901f4c01b76294d4fa570c885bb3a8a28c920"
+        },
+        "2026_09_19_130160_create_gov_school_contingent_snapshots_table": {
+            "path": "Modules\/Government\/database\/migrations\/2026_09_19_130160_create_gov_school_contingent_snapshots_table.php",
+            "sha256": "bedd73eaccea66ae8bff597d848021d91cd9c4c91c0d4150d43cd83dd317b359"
+        },
+        "2026_09_19_130170_add_ministry_id_to_org_schools_table": {
+            "path": "Modules\/SchoolOrg\/database\/migrations\/2026_09_19_130170_add_ministry_id_to_org_schools_table.php",
+            "sha256": "eb11ada6a32d7daca0bc69dd98973b530e7eee96fefae021c3e0e3abb8c1c24c"
+        },
+        "2026_09_19_130180_register_region_resolution_level": {
+            "path": "Modules\/Platform\/database\/migrations\/2026_09_19_130180_register_region_resolution_level.php",
+            "sha256": "c73549e13ba619aa78aa4dc881f921db2ce49d4cbc8a531e4fa49b084518a3ea"
+        },
+        "2026_09_19_130190_add_students_active_by_class_to_gov_stats": {
+            "path": "Modules\/Government\/database\/migrations\/2026_09_19_130190_add_students_active_by_class_to_gov_stats.php",
+            "sha256": "a7f0202ac35d0ddb770feae6a078a8fb480d277e1ad9eb8a3e8c3df6e7848b3c"
+        },
+        "2026_09_19_130200_seed_gov_settings": {
+            "path": "Modules\/Government\/database\/migrations\/2026_09_19_130200_seed_gov_settings.php",
+            "sha256": "42051e3252c96d2faa6e92c918ede6ddc8c6da4e1ff31c019a6e990c4116c2a2"
+        },
+        "2026_09_19_180000_add_webhook_retry_fields": {
+            "path": "Modules\/Billing\/database\/migrations\/2026_09_19_180000_add_webhook_retry_fields.php",
+            "sha256": "7aea63c715e9b08a0da1c76b4cba60dae3a8c0a790a16f2daf901e498cb53621"
+        },
+        "2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots": {
+            "path": "Modules\/Government\/database\/migrations\/2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots.php",
+            "sha256": "23884fe5520b182d716c35be1a050431a7612451785998c7b4923ccbf38b785f"
+        },
+        "2026_09_21_100020_seed_gov_reporting_settings": {
+            "path": "Modules\/Government\/database\/migrations\/2026_09_21_100020_seed_gov_reporting_settings.php",
+            "sha256": "b8e94e278d92df4adc6742979ce6fd7d2e67eb2ce7533186723c3e8e62da1587"
+        },
+        "2026_09_21_100030_seed_gov_retention_settings": {
+            "path": "Modules\/Government\/database\/migrations\/2026_09_21_100030_seed_gov_retention_settings.php",
+            "sha256": "c33d9590a08fbf37fa67d232491f33477d03b2ad539509f426c0b4c5b93e0335"
+        },
+        "2026_09_21_150010_create_mkt_author_profiles_table": {
+            "path": "Modules\/Marketplace\/database\/migrations\/2026_09_21_150010_create_mkt_author_profiles_table.php",
+            "sha256": "4f2fce1c4f1c7ea8bc78ad2b0f8e306f7480d80ec52d370fcf74a10adb928bc8"
+        },
+        "2026_09_21_150020_create_mkt_listings_table": {
+            "path": "Modules\/Marketplace\/database\/migrations\/2026_09_21_150020_create_mkt_listings_table.php",
+            "sha256": "3ef86774faf144b55665eb99c296babb1e0355b7ab91e803c2521a1e4a64089f"
+        },
+        "2026_09_21_150030_create_mkt_submissions_table": {
+            "path": "Modules\/Marketplace\/database\/migrations\/2026_09_21_150030_create_mkt_submissions_table.php",
+            "sha256": "bf42547723db3e9bfda1d7d65934110ec4761b55f0ad578eca666c3f5fc04013"
+        },
+        "2026_09_21_150040_create_mkt_purchases_table": {
+            "path": "Modules\/Marketplace\/database\/migrations\/2026_09_21_150040_create_mkt_purchases_table.php",
+            "sha256": "789bd90684de26385e45d9ddeeaa277fb2bf102cf8db115c9ee3194c03537eac"
+        },
+        "2026_09_21_150050_create_mkt_live_sessions_table": {
+            "path": "Modules\/Marketplace\/database\/migrations\/2026_09_21_150050_create_mkt_live_sessions_table.php",
+            "sha256": "67f7b1192eead9d9dcf92fd033fe6fe851087c11f1b286c830c7b353265be2b7"
+        },
+        "2026_09_21_150060_create_mkt_author_ledger_table": {
+            "path": "Modules\/Marketplace\/database\/migrations\/2026_09_21_150060_create_mkt_author_ledger_table.php",
+            "sha256": "9e917a947b15eda2aefbb46947636f60e52a2baad1066d075ab76c5f0cad3511"
+        },
+        "2026_09_21_150070_add_payment_fk_to_mkt_purchases": {
+            "path": "Modules\/Marketplace\/database\/migrations\/2026_09_21_150070_add_payment_fk_to_mkt_purchases.php",
+            "sha256": "0e61a91f441a0ce94b5aa950a748053ec99ee8062b1fc1d6a98a3f5b0fd125b1"
+        },
+        "2026_09_21_150080_register_marketplace_enum_deltas": {
+            "path": "Modules\/Moderation\/database\/migrations\/2026_09_21_150080_register_marketplace_enum_deltas.php",
+            "sha256": "f3530c16b08d93aca9e30a58f28116bfaf8d4c0270749e1e3cb82a32d71246db"
+        },
+        "2026_09_21_150090_create_mkt_partner_agreements_table": {
+            "path": "Modules\/Marketplace\/database\/migrations\/2026_09_21_150090_create_mkt_partner_agreements_table.php",
+            "sha256": "b838c662ce2287fab9fd28c64a8659c468610b779d5d942a32aef13a49d084d1"
+        },
+        "2026_09_21_150100_create_mkt_commission_schedule_table": {
+            "path": "Modules\/Marketplace\/database\/migrations\/2026_09_21_150100_create_mkt_commission_schedule_table.php",
+            "sha256": "dfd56137339c5b24181851efe6e2a84367d357020bfa543a351fbdaa33952cfa"
+        },
+        "2026_09_21_150110_add_tax_status_to_mkt_author_profiles": {
+            "path": "Modules\/Marketplace\/database\/migrations\/2026_09_21_150110_add_tax_status_to_mkt_author_profiles.php",
+            "sha256": "4f91cfae67d634cc224154c9bdf86592779be051944395bfeebabd738e57cb8d"
+        },
+        "2026_09_21_150120_add_operator_disclosure_to_mkt_listings": {
+            "path": "Modules\/Marketplace\/database\/migrations\/2026_09_21_150120_add_operator_disclosure_to_mkt_listings.php",
+            "sha256": "ed0839d529621bb1f77af4edb8885b6fc4735b41da700762f1ddb12648512f67"
+        },
+        "2026_09_21_150130_seed_marketplace_settings": {
+            "path": "Modules\/Marketplace\/database\/migrations\/2026_09_21_150130_seed_marketplace_settings.php",
+            "sha256": "70565a539cfabce03f9db7662e71522fe5c8faedc9f8565057dc6ed1b08c81c1"
+        },
+        "2026_09_21_150140_add_append_only_trigger_to_mkt_author_ledger": {
+            "path": "Modules\/Marketplace\/database\/migrations\/2026_09_21_150140_add_append_only_trigger_to_mkt_author_ledger.php",
+            "sha256": "7b48e4eb33ac074c91dfa06f47c5df0edc0549bf09f13430c03d3d3c31557489"
+        },
+        "2026_09_21_160010_create_mkt_recording_destructions_table": {
+            "path": "Modules\/Marketplace\/database\/migrations\/2026_09_21_160010_create_mkt_recording_destructions_table.php",
+            "sha256": "f58b392c5430c427c6751f0cc8f433e45b792d835b7879d723646d6f4bc09835"
+        },
+        "2026_09_21_160020_seed_marketplace_privacy_settings": {
+            "path": "Modules\/Marketplace\/database\/migrations\/2026_09_21_160020_seed_marketplace_privacy_settings.php",
+            "sha256": "87b3f5cc528fcc0bd26aa54a8d5efaaadb6d32488e7f399883e1538e452d9ced"
+        },
+        "2026_09_21_160030_seed_marketplace_retention_settings": {
+            "path": "Modules\/Marketplace\/database\/migrations\/2026_09_21_160030_seed_marketplace_retention_settings.php",
+            "sha256": "87b3f5cc528fcc0bd26aa54a8d5efaaadb6d32488e7f399883e1538e452d9ced"
+        },
+        "2026_09_21_170010_create_ai_sessions_table": {
+            "path": "Modules\/AiCore\/database\/migrations\/2026_09_21_170010_create_ai_sessions_table.php",
+            "sha256": "0c0d5363ef31151da1c10b4eafbbf25c30ab817220afd751f6a4c97a9135d4ed"
+        },
+        "2026_09_21_170020_create_ai_vlm_results_table": {
+            "path": "Modules\/AiCore\/database\/migrations\/2026_09_21_170020_create_ai_vlm_results_table.php",
+            "sha256": "8f354385c8318364990e4ea2d42510dc8aac18b832b580626770e85faf68218f"
+        },
+        "2026_09_21_170030_add_ai_session_fk_to_ai_crisis_events_table": {
+            "path": "Modules\/AiCore\/database\/migrations\/2026_09_21_170030_add_ai_session_fk_to_ai_crisis_events_table.php",
+            "sha256": "58c01691534703100e984b7e4f89dd40f7c2c06c4d1655e7e4df17e091b8c9f9"
+        },
+        "2026_09_21_170040_seed_interactive_settings": {
+            "path": "Modules\/AiCore\/database\/migrations\/2026_09_21_170040_seed_interactive_settings.php",
+            "sha256": "87b3f5cc528fcc0bd26aa54a8d5efaaadb6d32488e7f399883e1538e452d9ced"
+        },
+        "2026_09_22_080010_add_disclosure_to_ai_sessions_table": {
+            "path": "Modules\/AiCore\/database\/migrations\/2026_09_22_080010_add_disclosure_to_ai_sessions_table.php",
+            "sha256": "963cb25c5bba5686931920f5bdca791a253d817b94f355e234f18b8f90dd6e2b"
+        },
+        "2026_09_22_120010_create_ai_cross_border_recipients_table": {
+            "path": "Modules\/AiCore\/database\/migrations\/2026_09_22_120010_create_ai_cross_border_recipients_table.php",
+            "sha256": "e766f991cdb7f25a384462e1d6d2d2b4e0f2e7f035526deaff3eae73887bc8d0"
+        },
+        "2026_09_22_120020_create_ai_cross_border_notifications_table": {
+            "path": "Modules\/AiCore\/database\/migrations\/2026_09_22_120020_create_ai_cross_border_notifications_table.php",
+            "sha256": "72bd28d13367c9fddef31de3fc71c0bb42c90df533c5c9883a86cb0f3255ddc1"
+        },
+        "2026_09_22_120030_create_ai_primary_collections_table": {
+            "path": "Modules\/AiCore\/database\/migrations\/2026_09_22_120030_create_ai_primary_collections_table.php",
+            "sha256": "f1604b9cd06b5ac098f7b20a0e78732b238266349d3fd63923602a416a74c883"
+        },
+        "2026_09_26_170000_create_ministry_staff_verifications": {
+            "path": "Modules\/Government\/database\/migrations\/2026_09_26_170000_create_ministry_staff_verifications.php",
+            "sha256": "947b825d840fb67c82e4f41e8a053498a83e619fa670ebadc4b1564b9c18351e"
+        },
+        "2026_09_27_090000_create_privacy_review_resolutions": {
+            "path": "Modules\/Social\/database\/migrations\/2026_09_27_090000_create_privacy_review_resolutions.php",
+            "sha256": "204beb6f5ef45b8e468f772cc8aaf64a79d41314d4150d0d0bace2c2f4dac764"
+        },
+        "2026_09_27_090005_create_ai_privacy_review_resolutions": {
+            "path": "Modules\/AiCore\/database\/migrations\/2026_09_27_090005_create_ai_privacy_review_resolutions.php",
+            "sha256": "d531f0cd7f5ceeb70098b19e3123dcde6798b5b54bb1f1b5deb497e505e6c670"
+        },
+        "2026_09_27_090010_add_personal_artifact_review_state": {
+            "path": "Modules\/AiCore\/database\/migrations\/2026_09_27_090010_add_personal_artifact_review_state.php",
+            "sha256": "cbce914cfbc15b26a7db85ba10f529d97770e5be1867ce09dcc107f6f107531e"
+        },
+        "2026_09_27_100000_create_finalized_statements": {
+            "path": "Modules\/Journal\/database\/migrations\/2026_09_27_100000_create_finalized_statements.php",
+            "sha256": "10608244cfee00315d42603e2a40cfb3c27be662e61827c125e4c00856bcb902"
+        },
+        "2026_09_27_100010_add_class_enrollment_orders": {
+            "path": "Modules\/Contingent\/database\/migrations\/2026_09_27_100010_add_class_enrollment_orders.php",
+            "sha256": "7527513919bf3fe277f592ca7de42eda258c8aed81e0d8af42bc9b7356985d0f"
+        },
+        "2026_09_27_120000_add_canonical_account_resolution": {
+            "path": "Modules\/Identity\/database\/migrations\/2026_09_27_120000_add_canonical_account_resolution.php",
+            "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        },
+        "2026_09_27_150000_add_staff_reporting_attributes": {
+            "path": "Modules\/Contingent\/database\/migrations\/2026_09_27_150000_add_staff_reporting_attributes.php",
+            "sha256": "6d09da96ffd977598462a3514e37ab433cf00b2b35223e571a102b6eff3607a8"
+        },
+        "2026_09_27_150010_add_contingent_report_counters": {
+            "path": "Modules\/Government\/database\/migrations\/2026_09_27_150010_add_contingent_report_counters.php",
+            "sha256": "2fa4edf0d5150bb626686cb65c48ddf922282100796010d3bf2b30eb911bf7d2"
+        },
+        "2026_09_27_160000_create_soc_post_promotions_table": {
+            "path": "Modules\/Social\/database\/migrations\/2026_09_27_160000_create_soc_post_promotions_table.php",
+            "sha256": "22de61fdfbbe90631b1602c42c060c54ece3feb5babfea4163e397ac5c8a3886"
+        },
+        "2026_09_27_160010_remove_reverse_credit_entry_from_ai_tasks": {
+            "path": "Modules\/AiCore\/database\/migrations\/2026_09_27_160010_remove_reverse_credit_entry_from_ai_tasks.php",
+            "sha256": "1fc738be39d75aff41f782328005cbbaaef9c23b45b7da9f3ad718159c311505"
+        },
+        "2026_09_27_160020_create_ntf_categories_table": {
+            "path": "Modules\/Notifications\/database\/migrations\/2026_09_27_160020_create_ntf_categories_table.php",
+            "sha256": "99faedc2752524e72ad29805d3721b8bf98359cb0f39fdb29638f8232d5dd286"
+        },
+        "2026_09_27_180000_create_soc_class_surfaces_table": {
+            "path": "Modules\/Social\/database\/migrations\/2026_09_27_180000_create_soc_class_surfaces_table.php",
+            "sha256": "3c31e77289e7c0eb03e52b5dfb8d3fee7882287ff0ecb42d8b2ce2452d4ba1e7"
+        }
+    },
+    "note": "Historical all-provider composition; this is not isolated service\/module proof."
+}

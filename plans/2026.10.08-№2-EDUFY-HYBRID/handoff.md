@@ -1,6 +1,56 @@
-# Handoff — 2026-10-08, редакция 2
+# Handoff — исполнение, 2026-10-08
 
-Подготовлен [план №2](plan.md). Текущий цикл проверки завершён: [результаты и поправки V1–V7](architecture-verification.md). Исполнение не начато. **Работа остановлена по указанию владельца. Следующий шаг по его новой команде — детализация только [фазы A](waves/A-foundation.md), затем определение и выполнение её пунктов.** Не начинать A1 автоматически и не пытаться выполнить всю программу одной задачей.
+Новая команда владельца возобновила **всю** программу A → B → C → D.
+Swiss Knife Man workflows/commands/protocols не использовать; Insiders не
+читать/изменять. Работать только в `/home/vostrikov/projects/edufy`, проверить
+cwd/Git root перед действиями. Повторного разрешения на очередную фазу нет.
+
+Исходное дерево целиком сохранено `94bae3c5a1955a993d90527686206cadb0d3e3ac`
+и успешно отправлено вместе с девятью предыдущими коммитами в origin/main.
+Remote hash проверен `git ls-remote`. Рабочая ветка
+`feat/edufy-hybrid-2026-10-08`. [Статус](status.json) — текущая точка работы.
+
+[Детализация A](execution/A-detail.md) принята после независимого первичного
+и повторного [ревью](execution/A-detail-review.md). **A1 завершён после
+implementation review и исправлений**: [completion](execution/A1-completion.md),
+[review](execution/A1-review.md). Следующий исполняемый срез — A2.
+Завершённые A1 lanes (их reports сохраняют детали):
+
+- `a1_catalog`: modules/profiles/packages канон, generator/validator,
+  ModuleRegistryReader и JSON view. Exact table lookup интегрируется с data.
+- `a1_data`: все module/root/package SQL objects, FK/raw/dynamic SQL/
+  runtime DDL, data ownership и concrete data seam ledger.
+- `a1_links`: PHP token discovery, concrete code/event/container links,
+  registrations, закрытые kernel candidates и dynamic witnesses.
+- `a1_baseline`: bounded existing guard supplement и disposable legacy
+  baseline snapshot `94bae3c`; dev Compose/data не используются.
+- Интегратор: ADR-005 и нормативные переходы, 33 historical obligations,
+  synthetic dataset/connection budget и независимое сведение доказательств.
+
+Подтверждено: 21/15/56; 228 migration inputs,566 objects,3805 data links,
+482 SQL calls,44 attributed SQL candidates;5697 code links,2086 registrations,
+181 exact dynamic sites,388 outside-DAG occurrences. Catalog/data/code/program
+checks и negative regressions проходят. 33/33 FOUNDATION obligations сохраняют
+25 done /1 blocked /7 todo; семь requirement transitions записаны. Бюджет
+121/150 — непроверенная нагрузкой гипотеза. Source-backed discovery не является
+полным runtime call graph; A2/A3/B/C/D подтверждают actual behavior/boundaries.
+
+Canonical baseline `a1_legacy_20261008g`:123/123IDs,121PASS/2historicalRED,
+0warnings/errors/skips/risky; resource identity/negative marker/cleanupPASS.
+BF01 transfer audit→C1;BF02 extra Deptrac registration layer→A2/A5.
+Это legacy all-provider snapshot, не новая composition. Final combined
+commands/output: `artifacts/A1/program/integration-checks.json`.
+Baseline containers/networks удалены; dev data/containers не запускались.
+
+Точный следующий шаг: A2 по принятой детализации — уточнить compact batches
+после A1 ledger; selector/cache identity до cached PHP, explicit kernel,
+owner/process registrations и package closure, final code artifacts;
+разделить ownership paths, независимо проверить реализацию и 56cold/cached
+pairs. A3 использует принятый A2 manifest; broad grants не допускаются.
+Для каждой последующей фазы автоматически повторять detail review →
+implementation → независимое review/fixes → phase acceptance.
+
+## Архитектурный исходный контекст
 
 Основание: проект не запущен, текущая версия нерабочая, FOUNDATION частично выполнен. Все реальные границы готовятся сейчас для отдельного запуска, тестирования и задач одному модулю. Government-only/core сценарий прежней редакции отменён.
 

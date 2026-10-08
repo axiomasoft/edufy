@@ -123,8 +123,8 @@ final class ModuleTestSelection
 
     public static function fromProject(string $projectRoot): self
     {
-        $registry = ModuleRegistryReader::fromMarkdownFile(
-            rtrim($projectRoot, DIRECTORY_SEPARATOR).'/docs/03_Dev/design/19_MODULE_MAP.md',
+        $registry = ModuleRegistryReader::fromJsonFile(
+            rtrim($projectRoot, DIRECTORY_SEPARATOR).'/architecture/manifests/modules.json',
         );
 
         return new self(

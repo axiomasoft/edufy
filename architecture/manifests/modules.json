@@ -1,0 +1,823 @@
+{
+  "schema_version": 1,
+  "catalog_version": 1,
+  "authority": "canonical_module_metadata",
+  "boundary_input": {
+    "path": "plans/2026.10.08-№2-EDUFY-HYBRID/service-catalog.json",
+    "revision": 2,
+    "sha256": "a9bea857dda9730d2451142569ba65796baba7f86c3ef0ec89ddead8b1923cec",
+    "purpose": "boundary_selection_input_only_not_runtime_registry"
+  },
+  "version": 1,
+  "frozen_by": "P0.9",
+  "module_root": "Modules/",
+  "namespace_wrapper": null,
+  "attribution_status": "partial",
+  "modules": [
+    {
+      "name": "Platform",
+      "module_short": "platform",
+      "namespace": "Platform\\",
+      "path": "Modules/Platform/src/",
+      "depends_on": [],
+      "owns_prefixes": [
+        "set_"
+      ],
+      "owns_tables": [
+        "set_definitions",
+        "set_values",
+        "set_scope_levels",
+        "audit_log",
+        "domain_event_outbox",
+        "domain_event_inbox",
+        "retention_partition_steps",
+        "erasure_requests"
+      ],
+      "not_owned": [],
+      "packages": [
+        "statecraft"
+      ],
+      "service": "platform",
+      "schema": "platform",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "Platform\\PlatformServiceProvider",
+        "path": "Modules/Platform/src/PlatformServiceProvider.php"
+      },
+      "passport": "Modules/Platform/CONTEXT.md"
+    },
+    {
+      "name": "Identity",
+      "module_short": "identity",
+      "namespace": "Identity\\",
+      "path": "Modules/Identity/src/",
+      "depends_on": [
+        "Platform"
+      ],
+      "owns_prefixes": [],
+      "owns_tables": [
+        "users",
+        "password_reset_tokens",
+        "sessions",
+        "idt_student_profiles",
+        "idt_parent_links",
+        "idt_consents"
+      ],
+      "not_owned": [],
+      "packages": [
+        "AzGuard"
+      ],
+      "service": "identity",
+      "schema": "identity",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "Identity\\IdentityServiceProvider",
+        "path": "Modules/Identity/src/IdentityServiceProvider.php"
+      },
+      "passport": "Modules/Identity/CONTEXT.md"
+    },
+    {
+      "name": "Files",
+      "module_short": "files",
+      "namespace": "Files\\",
+      "path": "Modules/Files/src/",
+      "depends_on": [
+        "Platform",
+        "Identity"
+      ],
+      "owns_prefixes": [
+        "att_"
+      ],
+      "owns_tables": [],
+      "not_owned": [],
+      "packages": [],
+      "service": "files",
+      "schema": "files",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "Files\\FilesServiceProvider",
+        "path": "Modules/Files/src/FilesServiceProvider.php"
+      },
+      "passport": "Modules/Files/CONTEXT.md"
+    },
+    {
+      "name": "Billing",
+      "module_short": "billing",
+      "namespace": "Billing\\",
+      "path": "Modules/Billing/src/",
+      "depends_on": [
+        "Platform",
+        "Identity"
+      ],
+      "owns_prefixes": [
+        "bil_"
+      ],
+      "owns_tables": [],
+      "not_owned": [],
+      "packages": [
+        "Tariffler"
+      ],
+      "service": "commerce",
+      "schema": "commerce",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "Billing\\BillingServiceProvider",
+        "path": "Modules/Billing/src/BillingServiceProvider.php"
+      },
+      "passport": "Modules/Billing/CONTEXT.md"
+    },
+    {
+      "name": "SchoolOrg",
+      "module_short": "schoolorg",
+      "namespace": "SchoolOrg\\",
+      "path": "Modules/SchoolOrg/src/",
+      "depends_on": [
+        "Platform",
+        "Identity"
+      ],
+      "owns_prefixes": [
+        "org_"
+      ],
+      "owns_tables": [
+        "org_school_types",
+        "org_school_networks",
+        "org_schools",
+        "org_academic_years",
+        "org_buildings",
+        "org_rooms",
+        "org_classes",
+        "org_class_groups",
+        "org_terms",
+        "org_calendar_days",
+        "edu_disciplines",
+        "idt_class_subjects"
+      ],
+      "not_owned": [
+        "org_clubs",
+        "org_club_staff",
+        "org_club_members",
+        "org_club_schedules",
+        "org_club_sessions",
+        "org_club_attendance",
+        "org_club_staff_verifications",
+        "org_countries",
+        "org_ministries",
+        "org_regions",
+        "org_school_ministry_history",
+        "org_class_transfers"
+      ],
+      "packages": [],
+      "service": "school",
+      "schema": "school",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "SchoolOrg\\SchoolOrgServiceProvider",
+        "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php"
+      },
+      "passport": "Modules/SchoolOrg/CONTEXT.md"
+    },
+    {
+      "name": "AiCore",
+      "module_short": "aicore",
+      "namespace": "AiCore\\",
+      "path": "Modules/AiCore/src/",
+      "depends_on": [
+        "Platform",
+        "Identity",
+        "Billing"
+      ],
+      "owns_prefixes": [
+        "tch_"
+      ],
+      "owns_tables": [
+        "ai_privacy_review_resolutions",
+        "ai_agents",
+        "ai_tasks",
+        "ai_task_payloads",
+        "ai_crisis_events",
+        "ai_sessions",
+        "ai_vlm_results",
+        "ai_task_slots",
+        "ai_lesson_summaries",
+        "ai_recommendations",
+        "ai_cross_border_recipients",
+        "ai_cross_border_notifications",
+        "ai_primary_collections",
+        "idt_knowledge_map"
+      ],
+      "not_owned": [],
+      "packages": [
+        "AgenTools",
+        "Loqum",
+        "ControLLM"
+      ],
+      "service": "ai",
+      "schema": "ai",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "AiCore\\AiCoreServiceProvider",
+        "path": "Modules/AiCore/src/AiCoreServiceProvider.php"
+      },
+      "passport": "Modules/AiCore/CONTEXT.md"
+    },
+    {
+      "name": "Library",
+      "module_short": "library",
+      "namespace": "Library\\",
+      "path": "Modules/Library/src/",
+      "depends_on": [
+        "Platform",
+        "Files"
+      ],
+      "owns_prefixes": [
+        "lib_"
+      ],
+      "owns_tables": [],
+      "not_owned": [],
+      "packages": [],
+      "service": "content",
+      "schema": "content",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": true,
+      "provider": {
+        "class": "Library\\LibraryServiceProvider",
+        "path": "Modules/Library/src/LibraryServiceProvider.php"
+      },
+      "passport": "Modules/Library/CONTEXT.md"
+    },
+    {
+      "name": "Contingent",
+      "module_short": "contingent",
+      "namespace": "Contingent\\",
+      "path": "Modules/Contingent/src/",
+      "depends_on": [
+        "Platform",
+        "Identity",
+        "SchoolOrg",
+        "Files"
+      ],
+      "owns_prefixes": [],
+      "owns_tables": [
+        "idt_school_staff",
+        "idt_student_enrollments",
+        "idt_school_enrollments",
+        "idt_student_transfers",
+        "idt_enrollment_leaves",
+        "idt_staff_verifications",
+        "idt_student_expulsions",
+        "idt_enrollment_orders",
+        "idt_education_documents",
+        "idt_promotion_facts",
+        "org_class_transfers"
+      ],
+      "not_owned": [],
+      "packages": [],
+      "service": "school",
+      "schema": "school",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "Contingent\\ContingentServiceProvider",
+        "path": "Modules/Contingent/src/ContingentServiceProvider.php"
+      },
+      "passport": "Modules/Contingent/CONTEXT.md"
+    },
+    {
+      "name": "Timetable",
+      "module_short": "timetable",
+      "namespace": "Timetable\\",
+      "path": "Modules/Timetable/src/",
+      "depends_on": [
+        "Platform",
+        "Identity",
+        "SchoolOrg"
+      ],
+      "owns_prefixes": [
+        "sch_"
+      ],
+      "owns_tables": [],
+      "not_owned": [],
+      "packages": [],
+      "service": "school",
+      "schema": "school",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "Timetable\\TimetableServiceProvider",
+        "path": "Modules/Timetable/src/TimetableServiceProvider.php"
+      },
+      "passport": "Modules/Timetable/CONTEXT.md"
+    },
+    {
+      "name": "Moderation",
+      "module_short": "moderation",
+      "namespace": "Moderation\\",
+      "path": "Modules/Moderation/src/",
+      "depends_on": [
+        "Platform",
+        "Identity",
+        "AiCore",
+        "Files",
+        "Contingent",
+        "Billing"
+      ],
+      "owns_prefixes": [
+        "mod_"
+      ],
+      "owns_tables": [],
+      "not_owned": [],
+      "packages": [
+        "ModKit"
+      ],
+      "service": "moderation",
+      "schema": "moderation",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "Moderation\\ModerationServiceProvider",
+        "path": "Modules/Moderation/src/ModerationServiceProvider.php"
+      },
+      "passport": "Modules/Moderation/CONTEXT.md"
+    },
+    {
+      "name": "Tutoring",
+      "module_short": "tutoring",
+      "namespace": "Tutoring\\",
+      "path": "Modules/Tutoring/src/",
+      "depends_on": [
+        "Platform",
+        "Identity",
+        "Billing",
+        "Library",
+        "AiCore"
+      ],
+      "owns_prefixes": [
+        "tut_",
+        "crs_",
+        "lsn_"
+      ],
+      "owns_tables": [],
+      "not_owned": [
+        "lsn_assignments",
+        "ai_sessions",
+        "ai_vlm_results",
+        "idt_knowledge_map"
+      ],
+      "packages": [],
+      "service": "learning",
+      "schema": "learning",
+      "process_roles": [
+        "http",
+        "console"
+      ],
+      "skeleton": true,
+      "provider": {
+        "class": "Tutoring\\TutoringServiceProvider",
+        "path": "Modules/Tutoring/src/TutoringServiceProvider.php"
+      },
+      "passport": "Modules/Tutoring/CONTEXT.md"
+    },
+    {
+      "name": "Journal",
+      "module_short": "journal",
+      "namespace": "Journal\\",
+      "path": "Modules/Journal/src/",
+      "depends_on": [
+        "Platform",
+        "Identity",
+        "SchoolOrg",
+        "Timetable",
+        "Contingent",
+        "AiCore",
+        "Files"
+      ],
+      "owns_prefixes": [
+        "jrn_"
+      ],
+      "owns_tables": [
+        "lsn_assignments"
+      ],
+      "not_owned": [
+        "jrn_parent_digest",
+        "jrn_school_analytics_daily"
+      ],
+      "packages": [],
+      "service": "school",
+      "schema": "school",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "Journal\\JournalServiceProvider",
+        "path": "Modules/Journal/src/JournalServiceProvider.php"
+      },
+      "passport": "Modules/Journal/CONTEXT.md"
+    },
+    {
+      "name": "Social",
+      "module_short": "social",
+      "namespace": "Social\\",
+      "path": "Modules/Social/src/",
+      "depends_on": [
+        "Platform",
+        "Identity",
+        "SchoolOrg",
+        "Contingent",
+        "Moderation",
+        "AiCore"
+      ],
+      "owns_prefixes": [],
+      "owns_tables": [
+        "soc_consent_review_resolutions",
+        "soc_post_meta",
+        "soc_post_promotions",
+        "soc_polls",
+        "soc_poll_votes",
+        "soc_class_surfaces"
+      ],
+      "not_owned": [],
+      "packages": [
+        "SocKit"
+      ],
+      "service": "community",
+      "schema": "community",
+      "process_roles": [
+        "http",
+        "worker",
+        "realtime",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "Social\\SocialServiceProvider",
+        "path": "Modules/Social/src/SocialServiceProvider.php"
+      },
+      "passport": "Modules/Social/CONTEXT.md"
+    },
+    {
+      "name": "Clubs",
+      "module_short": "clubs",
+      "namespace": "Clubs\\",
+      "path": "Modules/Clubs/src/",
+      "depends_on": [
+        "Platform",
+        "Identity",
+        "SchoolOrg",
+        "Contingent",
+        "Journal",
+        "Social",
+        "Files"
+      ],
+      "owns_prefixes": [],
+      "owns_tables": [
+        "org_clubs",
+        "org_club_staff",
+        "org_club_members",
+        "org_club_schedules",
+        "org_club_sessions",
+        "org_club_attendance",
+        "org_club_staff_verifications"
+      ],
+      "not_owned": [],
+      "packages": [],
+      "service": "academy",
+      "schema": "academy",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "Clubs\\ClubsServiceProvider",
+        "path": "Modules/Clubs/src/ClubsServiceProvider.php"
+      },
+      "passport": "Modules/Clubs/CONTEXT.md"
+    },
+    {
+      "name": "Messenger",
+      "module_short": "messenger",
+      "namespace": "Messenger\\",
+      "path": "Modules/Messenger/src/",
+      "depends_on": [
+        "Platform",
+        "Identity",
+        "SchoolOrg",
+        "Contingent",
+        "Moderation",
+        "Social",
+        "Clubs"
+      ],
+      "owns_prefixes": [
+        "msg_"
+      ],
+      "owns_tables": [],
+      "not_owned": [],
+      "packages": [
+        "Chatom"
+      ],
+      "service": "community",
+      "schema": "community",
+      "process_roles": [
+        "http",
+        "worker",
+        "realtime",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "Messenger\\MessengerServiceProvider",
+        "path": "Modules/Messenger/src/MessengerServiceProvider.php"
+      },
+      "passport": "Modules/Messenger/CONTEXT.md"
+    },
+    {
+      "name": "Marketplace",
+      "module_short": "marketplace",
+      "namespace": "Marketplace\\",
+      "path": "Modules/Marketplace/src/",
+      "depends_on": [
+        "Platform",
+        "Identity",
+        "Tutoring",
+        "Billing",
+        "Moderation",
+        "Contingent",
+        "Files"
+      ],
+      "owns_prefixes": [
+        "mkt_"
+      ],
+      "owns_tables": [],
+      "not_owned": [],
+      "packages": [],
+      "service": "commerce",
+      "schema": "commerce",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "Marketplace\\MarketplaceServiceProvider",
+        "path": "Modules/Marketplace/src/MarketplaceServiceProvider.php"
+      },
+      "passport": "Modules/Marketplace/CONTEXT.md"
+    },
+    {
+      "name": "Showcase",
+      "module_short": "showcase",
+      "namespace": "Showcase\\",
+      "path": "Modules/Showcase/src/",
+      "depends_on": [
+        "Platform",
+        "Identity",
+        "SchoolOrg",
+        "Social",
+        "Contingent",
+        "Files"
+      ],
+      "owns_prefixes": [
+        "pub_"
+      ],
+      "owns_tables": [],
+      "not_owned": [],
+      "packages": [],
+      "service": "public",
+      "schema": "public_portal",
+      "process_roles": [
+        "http",
+        "worker",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "Showcase\\ShowcaseServiceProvider",
+        "path": "Modules/Showcase/src/ShowcaseServiceProvider.php"
+      },
+      "passport": "Modules/Showcase/CONTEXT.md"
+    },
+    {
+      "name": "ContentStudio",
+      "module_short": "studio",
+      "namespace": "ContentStudio\\",
+      "path": "Modules/ContentStudio/src/",
+      "depends_on": [
+        "Platform",
+        "Library",
+        "AiCore",
+        "Files",
+        "Identity",
+        "Billing",
+        "Contingent"
+      ],
+      "owns_prefixes": [
+        "kb_",
+        "cnt_",
+        "vid_"
+      ],
+      "owns_tables": [],
+      "not_owned": [],
+      "packages": [],
+      "service": "content",
+      "schema": "content",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "ContentStudio\\ContentStudioServiceProvider",
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php"
+      },
+      "passport": "Modules/ContentStudio/CONTEXT.md"
+    },
+    {
+      "name": "Analytics",
+      "module_short": "analytics",
+      "namespace": "Analytics\\",
+      "path": "Modules/Analytics/src/",
+      "depends_on": [
+        "Platform",
+        "Identity",
+        "SchoolOrg",
+        "Contingent",
+        "Journal",
+        "Clubs",
+        "Tutoring",
+        "AiCore",
+        "Moderation",
+        "Showcase",
+        "Billing"
+      ],
+      "owns_prefixes": [],
+      "owns_tables": [
+        "jrn_parent_digest",
+        "jrn_school_analytics_daily",
+        "parent_dashboards"
+      ],
+      "not_owned": [],
+      "packages": [],
+      "service": "school",
+      "schema": "school",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "Analytics\\AnalyticsServiceProvider",
+        "path": "Modules/Analytics/src/AnalyticsServiceProvider.php"
+      },
+      "passport": "Modules/Analytics/CONTEXT.md"
+    },
+    {
+      "name": "Government",
+      "module_short": "gov",
+      "namespace": "Government\\",
+      "path": "Modules/Government/src/",
+      "depends_on": [
+        "Journal",
+        "Platform",
+        "Identity",
+        "Files",
+        "SchoolOrg",
+        "Contingent",
+        "Analytics"
+      ],
+      "owns_prefixes": [
+        "gov_"
+      ],
+      "owns_tables": [
+        "org_countries",
+        "org_ministries",
+        "org_regions",
+        "org_school_ministry_history",
+        "idt_ministry_staff",
+        "idt_ministry_staff_verifications"
+      ],
+      "not_owned": [],
+      "packages": [],
+      "service": "government",
+      "schema": "government",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "Government\\GovernmentServiceProvider",
+        "path": "Modules/Government/src/GovernmentServiceProvider.php"
+      },
+      "passport": "Modules/Government/CONTEXT.md"
+    },
+    {
+      "name": "Notifications",
+      "module_short": "notify",
+      "namespace": "Notifications\\",
+      "path": "Modules/Notifications/src/",
+      "depends_on": [
+        "Identity",
+        "Journal",
+        "Platform",
+        "Clubs"
+      ],
+      "owns_prefixes": [
+        "ntf_"
+      ],
+      "owns_tables": [
+        "notifications",
+        "notification_delivery_intents"
+      ],
+      "not_owned": [],
+      "packages": [],
+      "service": "notifications",
+      "schema": "notifications",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "Notifications\\NotificationsServiceProvider",
+        "path": "Modules/Notifications/src/NotificationsServiceProvider.php"
+      },
+      "passport": "Modules/Notifications/CONTEXT.md"
+    }
+  ],
+  "table_access_mode": "explicit",
+  "table_ownership_manifest": "data-ownership.json"
+}

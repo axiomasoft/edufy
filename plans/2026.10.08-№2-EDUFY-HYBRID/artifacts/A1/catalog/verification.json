@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "result": "PASS",
+  "checkout": "/home/vostrikov/projects/edufy",
+  "source_revision": "3f3085ba3112a3a705eb948263a28ce6702f24de",
+  "scope": "catalog_only",
+  "commands": [
+    {
+      "argv": [
+        "python3",
+        "scripts/hybrid/catalog.py",
+        "check"
+      ],
+      "exit_status": 0,
+      "duration_seconds": 0.0819,
+      "stdout": "{\n  \"absent_ecosystem_packages\": 7,\n  \"blocked_behavior_slices\": [\n    \"C5\"\n  ],\n  \"bootstrap_or_behavior_readiness_proven\": false,\n  \"exact_owned_tables\": 168,\n  \"locked_packages\": 137,\n  \"modules\": 21,\n  \"profiles\": 15,\n  \"result\": \"PASS\",\n  \"runtime_process_pairs\": 56,\n  \"schema_version\": 1,\n  \"scope\": \"A1_catalog_consistency_only\",\n  \"skeleton_modules\": [\n    \"Library\",\n    \"Tutoring\"\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "scripts/hybrid/catalog.py",
+        "self-test"
+      ],
+      "exit_status": 0,
+      "duration_seconds": 0.2123,
+      "stdout": "{\n  \"application_booted\": false,\n  \"database_accessed\": false,\n  \"generated_view_roundtrip\": true,\n  \"generator_idempotent\": true,\n  \"markdown_drift_detected\": true,\n  \"negative_checks\": 33,\n  \"rejected\": [\n    \"unsupported schema\",\n    \"boolean schema\",\n    \"unsupported catalog\",\n    \"missing module\",\n    \"duplicate module\",\n    \"unknown dependency\",\n    \"dependency cycle\",\n    \"unknown owner\",\n    \"prefix production authorization\",\n    \"missing source path\",\n    \"escaping source path\",\n    \"duplicate table owner\",\n    \"duplicate prefix owner\",\n    \"duplicate short name\",\n    \"missing profile\",\n    \"unknown profile module\",\n    \"duplicate service owner\",\n    \"unknown process role\",\n    \"duplicate process role\",\n    \"false readiness\",\n    \"skeleton fiction\",\n    \"lock drift\",\n    \"package version drift\",\n    \"unknown package owner\",\n    \"package provider drift\",\n    \"package alias drift\",\n    \"source provenance drift\",\n    \"boundary input drift\",\n    \"Chatom foreign owner\",\n    \"AzGuard blanket Identity owner\",\n    \"AzGuard invented owner\",\n    \"missing SocKit blocker\",\n    \"admin business schema\"\n  ],\n  \"result\": \"PASS\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "php",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A1/catalog/registry-standalone.php"
+      ],
+      "exit_status": 0,
+      "duration_seconds": 0.0236,
+      "stdout": "{\n    \"result\": \"PASS\",\n    \"checks\": 52,\n    \"source\": \"architecture/manifests/modules.json\",\n    \"legacy_module_records_preserved\": 21,\n    \"selection_modules\": [\n        \"Journal\",\n        \"Government\"\n    ],\n    \"application_booted\": false,\n    \"database_accessed\": false\n}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "php",
+        "-l",
+        "Modules/Platform/src/Application/Registry/ModuleRegistryReader.php"
+      ],
+      "exit_status": 0,
+      "duration_seconds": 0.0102,
+      "stdout": "No syntax errors detected in Modules/Platform/src/Application/Registry/ModuleRegistryReader.php\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "php",
+        "-l",
+        "tests/Support/ModuleTestSelection.php"
+      ],
+      "exit_status": 0,
+      "duration_seconds": 0.0094,
+      "stdout": "No syntax errors detected in tests/Support/ModuleTestSelection.php\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "php",
+        "-l",
+        "tests/Unit/Arch/ModuleRegistryReaderTest.php"
+      ],
+      "exit_status": 0,
+      "duration_seconds": 0.0107,
+      "stdout": "No syntax errors detected in tests/Unit/Arch/ModuleRegistryReaderTest.php\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "php",
+        "-l",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A1/catalog/registry-standalone.php"
+      ],
+      "exit_status": 0,
+      "duration_seconds": 0.011,
+      "stdout": "No syntax errors detected in plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A1/catalog/registry-standalone.php\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--check",
+        "--",
+        "Modules/Platform/src/Application/Registry/ModuleRegistryReader.php",
+        "tests/Support/ModuleTestSelection.php",
+        "tests/Unit/Arch/ModuleRegistryReaderTest.php",
+        "docs/03_Dev/design/19_MODULE_MAP.md"
+      ],
+      "exit_status": 0,
+      "duration_seconds": 0.0053,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "input_sha256": {
+    "architecture/manifests/modules.json": "851e7c60cd9107bba19184a2e1bede92d5b6f4494b21ce0f76864baf5cd1f760",
+    "architecture/manifests/profiles.json": "564055fb8fb491ed321d6c57fd63095fd10f5add41024471a968b1bcaa279afd",
+    "architecture/manifests/packages.json": "bc27e1717a3da26f895c5c70124817848670296d912413d0a157e763d34d9c2c",
+    "architecture/manifests/data-ownership.json": "07c2443ba33d3beca9524fed7e0ea8864ce533394f870174b0b51c1e4af2719b",
+    "scripts/hybrid/catalog.py": "625161fafa6865103bc4a25e8dba90919fe4227dfd2da870c8668a8e677dce01",
+    "Modules/Platform/src/Application/Registry/ModuleRegistryReader.php": "caae9bac1d3684d48c9fc33006671a437098acfef8e63025070837cbc99f8e89",
+    "tests/Support/ModuleTestSelection.php": "ee2eb53e2fba7529dc3f5d359f04e89aef490266996de577f97986af37cd7442",
+    "tests/Unit/Arch/ModuleRegistryReaderTest.php": "fb2fbce935c1cda49b87a59d6c52a82c560ea566dcdecabfee25619b0ae64d85",
+    "composer.lock": "ff68bfbd54e4c4890b0fc08488154fc86a40cf7a03a4cb3dbf0e1f5d1d134871",
+    "vendor/composer/installed.json": "013845587fed97c636cab47868ebaa53399a82a9292a5f7b6051b996bdf83e75"
+  },
+  "application_booted": false,
+  "database_accessed": false,
+  "external_package_paths_read": false,
+  "integrator_current_checks": [
+    {
+      "command": "python3 scripts/hybrid/catalog.py check",
+      "chunk_id": "b86fd0",
+      "wall_time_seconds": 1.1731e-05,
+      "exit_code": 0,
+      "original_token_count": 100,
+      "output": "{\n  \"absent_ecosystem_packages\": 7,\n  \"blocked_behavior_slices\": [\n    \"C5\"\n  ],\n  \"bootstrap_or_behavior_readiness_proven\": false,\n  \"exact_owned_tables\": 168,\n  \"locked_packages\": 137,\n  \"modules\": 21,\n  \"profiles\": 15,\n  \"result\": \"PASS\",\n  \"runtime_process_pairs\": 56,\n  \"schema_version\": 1,\n  \"scope\": \"A1_catalog_consistency_only\",\n  \"skeleton_modules\": [\n    \"Library\",\n    \"Tutoring\"\n  ]\n}\n"
+    },
+    {
+      "command": "python3 scripts/hybrid/catalog.py self-test",
+      "chunk_id": "907135",
+      "wall_time_seconds": 0.11756093,
+      "exit_code": 0,
+      "original_token_count": 286,
+      "output": "{\n  \"application_booted\": false,\n  \"database_accessed\": false,\n  \"generated_view_roundtrip\": true,\n  \"generator_idempotent\": true,\n  \"markdown_drift_detected\": true,\n  \"negative_checks\": 33,\n  \"rejected\": [\n    \"unsupported schema\",\n    \"boolean schema\",\n    \"unsupported catalog\",\n    \"missing module\",\n    \"duplicate module\",\n    \"unknown dependency\",\n    \"dependency cycle\",\n    \"unknown owner\",\n    \"prefix production authorization\",\n    \"missing source path\",\n    \"escaping source path\",\n    \"duplicate table owner\",\n    \"duplicate prefix owner\",\n    \"duplicate short name\",\n    \"missing profile\",\n    \"unknown profile module\",\n    \"duplicate service owner\",\n    \"unknown process role\",\n    \"duplicate process role\",\n    \"false readiness\",\n    \"skeleton fiction\",\n    \"lock drift\",\n    \"package version drift\",\n    \"unknown package owner\",\n    \"package provider drift\",\n    \"package alias drift\",\n    \"source provenance drift\",\n    \"boundary input drift\",\n    \"Chatom foreign owner\",\n    \"AzGuard blanket Identity owner\",\n    \"AzGuard invented owner\",\n    \"missing SocKit blocker\",\n    \"admin business schema\"\n  ],\n  \"result\": \"PASS\"\n}\n"
+    },
+    {
+      "command": "php 'plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A1/catalog/registry-standalone.php'",
+      "chunk_id": "3d4031",
+      "wall_time_seconds": 9.576e-06,
+      "exit_code": 0,
+      "original_token_count": 70,
+      "output": "{\n    \"result\": \"PASS\",\n    \"checks\": 52,\n    \"source\": \"architecture/manifests/modules.json\",\n    \"legacy_module_records_preserved\": 21,\n    \"selection_modules\": [\n        \"Journal\",\n        \"Government\"\n    ],\n    \"application_booted\": false,\n    \"database_accessed\": false\n}\n"
+    }
+  ],
+  "previous_input_sha256": {
+    "architecture/manifests/modules.json": "851e7c60cd9107bba19184a2e1bede92d5b6f4494b21ce0f76864baf5cd1f760",
+    "architecture/manifests/profiles.json": "564055fb8fb491ed321d6c57fd63095fd10f5add41024471a968b1bcaa279afd",
+    "architecture/manifests/packages.json": "bc27e1717a3da26f895c5c70124817848670296d912413d0a157e763d34d9c2c",
+    "architecture/manifests/data-ownership.json": "f297ccc5083c8645d29e81c1b5cb34ccdc4a975da34009e271a558150661e037",
+    "scripts/hybrid/catalog.py": "625161fafa6865103bc4a25e8dba90919fe4227dfd2da870c8668a8e677dce01",
+    "Modules/Platform/src/Application/Registry/ModuleRegistryReader.php": "caae9bac1d3684d48c9fc33006671a437098acfef8e63025070837cbc99f8e89",
+    "tests/Support/ModuleTestSelection.php": "ee2eb53e2fba7529dc3f5d359f04e89aef490266996de577f97986af37cd7442",
+    "tests/Unit/Arch/ModuleRegistryReaderTest.php": "fb2fbce935c1cda49b87a59d6c52a82c560ea566dcdecabfee25619b0ae64d85",
+    "composer.lock": "ff68bfbd54e4c4890b0fc08488154fc86a40cf7a03a4cb3dbf0e1f5d1d134871",
+    "vendor/composer/installed.json": "013845587fed97c636cab47868ebaa53399a82a9292a5f7b6051b996bdf83e75"
+  },
+  "receipt_policy": "Original lane command records retained; integrator_current_checks rerun against final input hashes after data integration."
+}

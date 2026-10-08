@@ -1,0 +1,20 @@
+{
+  "status": "RED",
+  "classification": "preliminary environment affected; superseded by final run e",
+  "reason": "PHPUnit suppressed missing .env warnings and Pest cache tried writing read-only vendor. Raw exit0/JUnit success in some batches is not clean acceptance.",
+  "business_failures": [
+    {
+      "batch": "education",
+      "case": "Transfer AC-2 rejects donor acceptance and records the denied attempt",
+      "owner_slice": "C2",
+      "evidence": "education-junit.xml"
+    },
+    {
+      "batch": "module-discovery",
+      "case": "does not leave extra Deptrac product layers outside the registry",
+      "owner_slice": "A1/A2",
+      "evidence": "module-discovery-junit.xml"
+    }
+  ],
+  "cleanup": "PASS"
+}

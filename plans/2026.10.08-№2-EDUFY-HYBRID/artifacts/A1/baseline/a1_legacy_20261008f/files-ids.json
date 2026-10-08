@@ -1,0 +1,26 @@
+{
+    "discovered": [
+        "P\\Tests\\Feature\\Files\\FilesTest::__pest_evaluable_it_enforces_the_4_\u00d7_4_scan_status_and_file_visibility_access_matrix",
+        "P\\Tests\\Feature\\Files\\FilesTest::__pest_evaluable_it_does_not_let_a_public_file_expand_a_non_public_owner_visibility_and_rejects_unauthorized_publication",
+        "P\\Tests\\Feature\\Files\\FilesTest::__pest_evaluable_it_rejects_an_unregistered_attachable_type_and_isolates_a_school_file_from_another_school",
+        "P\\Tests\\Feature\\Files\\FilesTest::__pest_evaluable_it_writes_and_releases_retention_holds_only_through_the_Files_contracts",
+        "P\\Tests\\Feature\\Files\\FilesTest::__pest_evaluable_it_enforces_an_absence_proof_only_when_the_school_setting_requires_it",
+        "P\\Tests\\Feature\\Files\\Invariants\\FilesDetectorsTest::__pest_evaluable_it_returns_deliberately_corrupted_file_rows_from_every_operational_detector"
+    ],
+    "junit": [
+        "Tests\\Feature\\Files\\Invariants\\FilesDetectorsTest::it returns deliberately corrupted file rows from every operational detector",
+        "Tests\\Feature\\Files\\FilesTest::it enforces an absence proof only when the school setting requires it",
+        "Tests\\Feature\\Files\\FilesTest::it writes and releases retention holds only through the Files contracts",
+        "Tests\\Feature\\Files\\FilesTest::it does not let a public file expand a non-public owner visibility and rejects unauthorized publication",
+        "Tests\\Feature\\Files\\FilesTest::it enforces the 4 \u00d7 4 scan-status and file-visibility access matrix",
+        "Tests\\Feature\\Files\\FilesTest::it rejects an unregistered attachable type and isolates a school file from another school"
+    ],
+    "events": [
+        "P\\Tests\\Feature\\Files\\Invariants\\FilesDetectorsTest::__pest_evaluable_it_returns_deliberately_corrupted_file_rows_from_every_operational_detector",
+        "P\\Tests\\Feature\\Files\\FilesTest::__pest_evaluable_it_enforces_an_absence_proof_only_when_the_school_setting_requires_it",
+        "P\\Tests\\Feature\\Files\\FilesTest::__pest_evaluable_it_writes_and_releases_retention_holds_only_through_the_Files_contracts",
+        "P\\Tests\\Feature\\Files\\FilesTest::__pest_evaluable_it_does_not_let_a_public_file_expand_a_non_public_owner_visibility_and_rejects_unauthorized_publication",
+        "P\\Tests\\Feature\\Files\\FilesTest::__pest_evaluable_it_enforces_the_4_\u00d7_4_scan_status_and_file_visibility_access_matrix",
+        "P\\Tests\\Feature\\Files\\FilesTest::__pest_evaluable_it_rejects_an_unregistered_attachable_type_and_isolates_a_school_file_from_another_school"
+    ]
+}

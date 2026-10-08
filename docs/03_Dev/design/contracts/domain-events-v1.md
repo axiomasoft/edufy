@@ -143,18 +143,30 @@ DB::transaction(function () {
 диспатчем есть ровно сценарий отказа F-48 (FSM-02 закоммитился, событие потеряно,
 членство остаётся активным навсегда).
 
-**Relay-sweep — ЕДИНСТВЕННЫЙ владелец ретраев (инв. 119).**
+**Delivery protocol — единственный владелец ретраев (инв. 119,
+поправка плана №2 E1/V6, 2026-10-08).**
 
-1. Фоновый sweep выбирает пачку строк `status='pending' AND next_attempt_at <= now()`,
-   размер — `platform.outbox_relay_batch_size`.
-2. **Claim под блокировкой:** `SELECT ... FOR UPDATE SKIP LOCKED` + перевод в
-   `delivering` с `claimed_at`/`claimed_by` — два воркера не берут одну строку.
-3. Доставка каждому подписчику из реестра (§7) — отдельной queue-job'ой.
-4. Успех → `status='delivered'`, `delivered_at`. Отказ → `attempts+1`,
-   `next_attempt_at = now() + backoff(attempts)`, `last_error`, обратно в `pending`.
-5. **Job НЕ ретраит сам:** ни `release()`, ни `$tries>1`, ни повторный dispatch.
-   Два владельца ретраев гонятся за `attempts` и дают двойную доставку.
-6. `attempts >= platform.outbox_max_attempts` → `status='dead'` (dead-letter).
+1. У владельца собственный transactional outbox; relay идемпотентно
+   публикует его в `integration` через role-bound API. Publication не
+   означает consumer completion или выполнение внешнего эффекта.
+2. Catalog version и required recipient set фиксируются при первой
+   публикации. Новая подписка получает explicit backfill; удаление — drain.
+3. Каждая delivery `(producer,event_id,consumer_key)` имеет отдельные
+   attempts/state/available_at/lease/fence/error. Один consumer не тратит
+   retry бюджет другого. Queue worker не ведёт второй delivery retry.
+4. До эффекта consumer блокирует delivery и проверяет актуальный lease/fence;
+   unique inbox, локальный эффект/intent и ACK — одна короткая транзакция.
+   Reclaim не обходит эту блокировку; stale token проверка лишь в ACK
+   недостаточна. Exception откатывает effect/inbox, retry state обновляется
+   отдельным протоколом.
+5. Unknown version сохраняется в recoverable quarantine/DLQ. delivered
+   означает completion всех первоначально обязательных consumers.
+6. Email/payment/LLM исполняется отдельным durable intent/worker;
+   idempotency либо unknown-outcome reconciliation проверяется у реального
+   adapter. DB inbox не является exactly-once внешнего эффекта.
+
+Эта целевая редакция реализуется B1/B5/C4 и проверяется D2; старый
+event-wide claim не получает соответствующий GREEN без повторного proof.
 
 **Backoff** — экспоненциальный от `platform.outbox_backoff_base_seconds`:
 `base * 2^(attempts-1)`, потолок — 1 час. Детерминирован (не случаен): предсказуемость
@@ -313,6 +325,8 @@ Pre-action события (слушатель вправе отменить де
 - **Внешние контракты пакетов экосистемы** (SocKit→Chatom v1.1 и прочие §3.2
   карты) этим документом НЕ переопределяются: у них своя дисциплина доставки,
   здесь — внутренние стыки 21 модуля.
-- **Транспорт между процессами** (аналог `PubSub` донора) не вводится: Edufy —
-  один монолит и одна БД, outbox + очередь Laravel покрывают все внутренние стыки.
-  Появление второго процесса-потребителя — триггер пересмотра этого раздела.
+- **Транспорт между процессами** в плане №2: PostgreSQL `integration` и
+  versioned role-bound append/claim/ack APIs. Schemas и subscriptions являются
+  wire metadata, чужие handlers/ORM не загружаются ради discovery. Local
+  cancellable/prescreen остаётся до эффекта; remote veto — synchronous owner
+  API, не post-commit событие. `LISTEN/NOTIFY` запрет сохраняется.

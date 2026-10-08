@@ -44,6 +44,7 @@ final class TestResourceGuard
         }
 
         $id = self::runId();
+        self::assertLegacyComposition();
         $queueMode = getenv('TEST_QUEUE_MODE');
         if ($queueMode !== false && ! in_array($queueMode, ['sync', 'database'], true)) {
             throw new RuntimeException('TEST_QUEUE_MODE допускает только sync или database.');
@@ -110,6 +111,10 @@ final class TestResourceGuard
             || $app->storagePath() !== $root) {
             throw new RuntimeException("Тестовое storage должно быть отдельным каталогом {$root}; создайте среду через make test-env-create.");
         }
+        $marker = $root.'/.edufy-test-run';
+        if (! is_file($marker) || is_link($marker) || trim((string) file_get_contents($marker)) !== $id) {
+            throw new RuntimeException('Storage ownership marker не совпадает с TEST_RUN_ID. DDL остановлен.');
+        }
 
         foreach (['testing', 'local', 'public', 's3'] as $disk) {
             $diskConfig = $config->get('filesystems.disks.'.$disk, []);
@@ -144,11 +149,68 @@ final class TestResourceGuard
         if ($connection->getDatabaseName() !== $database) {
             throw new RuntimeException('Laravel выбрал другую БД до test DDL.');
         }
-        $actual = $connection->selectOne('SELECT current_database() AS name, host(inet_server_addr()) AS host, inet_server_port() AS port');
+        $actual = $connection->selectOne(<<<'SQL'
+            SELECT current_database() AS name, host(inet_server_addr()) AS host,
+                inet_server_port() AS port, current_user AS current_role, session_user AS session_role,
+                r.rolcanlogin AS can_login, pg_get_userbyid(d.datdba) AS database_owner,
+                shobj_description(d.oid, 'pg_database') AS ownership_marker
+            FROM pg_database d JOIN pg_roles r ON r.rolname = session_user
+            WHERE d.datname = current_database()
+            SQL);
         $allowedHosts = gethostbynamel('pgsql') ?: [];
         if ($actual === null || $actual->name !== $database || (int) $actual->port !== 5432
             || ! in_array($actual->host, $allowedHosts, true)) {
             throw new RuntimeException('Фактическое PostgreSQL подключение не совпадает с pgsql:5432/'.$database.'. DDL остановлен.');
+        }
+
+        self::assertDatabaseIdentity($actual, (string) ($connectionConfig['username'] ?? ''));
+        self::assertLegacyComposition();
+        if (getenv('TEST_LEGACY_COMPOSITION') !== false) {
+            foreach (['billing.payment.driver', 'aicore.llm.driver', 'aicore.voice.driver', 'social.driver'] as $driver) {
+                if ($config->get($driver) !== 'fake') {
+                    throw new RuntimeException('Legacy baseline requires explicit fake external drivers. DDL остановлен.');
+                }
+            }
+        }
+    }
+
+    /** Read-only preflight result, also exercised by standalone negative fixtures. */
+    public static function assertDatabaseIdentity(object $actual, string $expectedLogin): void
+    {
+        if ($expectedLogin === '' || ($actual->current_role ?? null) !== $expectedLogin
+            || ($actual->session_role ?? null) !== $expectedLogin
+            || ! in_array($actual->can_login ?? null, [true, 1, '1', 't'], true)
+            || ($actual->database_owner ?? null) !== $expectedLogin
+            || ($actual->ownership_marker ?? null) !== 'edufy-test-run:'.self::runId()) {
+            throw new RuntimeException('PostgreSQL LOGIN/current_user/session_user, owner или ownership marker не совпадают с test run. DDL остановлен.');
+        }
+    }
+
+    private static function assertLegacyComposition(): void
+    {
+        $name = getenv('TEST_LEGACY_COMPOSITION');
+        if ($name === false) {
+            return;
+        }
+
+        $path = self::storageRoot().'/.edufy-legacy-composition.json';
+        if ($name !== 'a1-legacy-all-providers' || ! is_file($path) || is_link($path)) {
+            throw new RuntimeException('Named legacy composition evidence is required before baseline boot.');
+        }
+        $evidence = json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
+        $inputs = ['bootstrap/app.php', 'bootstrap/providers.php', 'composer.json', 'composer.lock',
+            'phpunit.xml', 'tests/bootstrap.php', 'tests/Pest.php', 'tests/TestCase.php'];
+        if (($evidence['name'] ?? null) !== $name || ($evidence['run_id'] ?? null) !== self::runId()
+            || ($evidence['source_revision'] ?? null) !== '94bae3c5a1955a993d90527686206cadb0d3e3ac'
+            || ($evidence['guard_sha256'] ?? null) !== hash_file('sha256', __FILE__)
+            || ! is_array($evidence['inputs'] ?? null)
+            || array_keys($evidence['inputs']) !== $inputs) {
+            throw new RuntimeException('Legacy composition identity/digest does not match baseline evidence.');
+        }
+        foreach ($inputs as $input) {
+            if ($evidence['inputs'][$input] !== hash_file('sha256', dirname(__DIR__, 2).'/'.$input)) {
+                throw new RuntimeException('Legacy composition input changed: '.$input);
+            }
         }
     }
 }

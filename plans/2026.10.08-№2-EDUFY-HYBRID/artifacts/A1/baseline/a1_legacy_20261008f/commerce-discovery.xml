@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+<testSuite xmlns="https://xml.phpunit.de/testSuite">
+ <tests>
+  <testClass name="P\Tests\Feature\Billing\Gate\CreditGateTest" file="/var/www/html/vendor/pestphp/pest/src/Factories/TestCaseFactory.php(190) : eval()'d code">
+   <testMethod id="P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__&#x2192;_it_reproduces_canon_A_7__75_balance_and_price_1_0_allow_75_of_120_reserves" name="__pest_evaluable__BillingGate_CreditGate__&#x2192;_it_reproduces_canon_A_7__75_balance_and_price_1_0_allow_75_of_120_reserves"/>
+   <testMethod id="P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__&#x2192;_it_serializes_concurrent_reserves_so_balance_10_and_estimate_8_allow_only_one_slot" name="__pest_evaluable__BillingGate_CreditGate__&#x2192;_it_serializes_concurrent_reserves_so_balance_10_and_estimate_8_allow_only_one_slot"/>
+   <testMethod id="P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__&#x2192;_it_excludes_awaiting__confirmation_tasks_older_than_24_hours_while_preserving_task_and_slot" name="__pest_evaluable__BillingGate_CreditGate__&#x2192;_it_excludes_awaiting__confirmation_tasks_older_than_24_hours_while_preserving_task_and_slot"/>
+   <testMethod id="P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__&#x2192;_it_escalates_expired_reservations_only_once_through_billing_reservations_escalate" name="__pest_evaluable__BillingGate_CreditGate__&#x2192;_it_escalates_expired_reservations_only_once_through_billing_reservations_escalate"/>
+   <testMethod id="P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__&#x2192;_it_reserves_old_queued_and_running_tasks_but_excludes_only_expired_confirmation_and_terminal_tasks" name="__pest_evaluable__BillingGate_CreditGate__&#x2192;_it_reserves_old_queued_and_running_tasks_but_excludes_only_expired_confirmation_and_terminal_tasks"/>
+   <testMethod id="P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__&#x2192;_it_aggregate_explain_plan_uses_the_canonical_ai__tasks_carrier" name="__pest_evaluable__BillingGate_CreditGate__&#x2192;_it_aggregate_explain_plan_uses_the_canonical_ai__tasks_carrier"/>
+   <testMethod id="P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__&#x2192;_it_binds_a_priced_CreditGate_implementation_from_Billing" name="__pest_evaluable__BillingGate_CreditGate__&#x2192;_it_binds_a_priced_CreditGate_implementation_from_Billing"/>
+   <testMethod id="P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__&#x2192;_it_denies_reserve_when_no_paying_account_exists_for_the_subject" name="__pest_evaluable__BillingGate_CreditGate__&#x2192;_it_denies_reserve_when_no_paying_account_exists_for_the_subject"/>
+   <testMethod id="P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__&#x2192;_it_blocks_new_runs_when_overdue_policy_is_block__new__ai" name="__pest_evaluable__BillingGate_CreditGate__&#x2192;_it_blocks_new_runs_when_overdue_policy_is_block__new__ai"/>
+   <testMethod id="P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__&#x2192;_it_rejects_paid_ai__tasks_rows_without_credit__account__id_at_the_database_layer" name="__pest_evaluable__BillingGate_CreditGate__&#x2192;_it_rejects_paid_ai__tasks_rows_without_credit__account__id_at_the_database_layer"/>
+  </testClass>
+  <testClass name="P\Tests\Feature\Marketplace\AuthorPayoutTest" file="/var/www/html/vendor/pestphp/pest/src/Factories/TestCaseFactory.php(190) : eval()'d code">
+   <testMethod id="P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_records_one_confirmed_payout_and_returns_the_same_outcome_on_retry__SC_MARKET_007__INV_105_" name="__pest_evaluable_it_records_one_confirmed_payout_and_returns_the_same_outcome_on_retry__SC_MARKET_007__INV_105_"/>
+   <testMethod id="P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_rejects_a_conflicting_reference_payload_and_every_non_RUB_attempt_without_effects" name="__pest_evaluable_it_rejects_a_conflicting_reference_payload_and_every_non_RUB_attempt_without_effects"/>
+   <testMethod id="P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_requires_platform_authority_and_a_canonical_author_account" name="__pest_evaluable_it_requires_platform_authority_and_a_canonical_author_account"/>
+   <testMethod id="P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_rolls_back_the_payout_when_its_audit_cannot_be_recorded" name="__pest_evaluable_it_rolls_back_the_payout_when_its_audit_cannot_be_recorded"/>
+   <testMethod id="P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_keeps_the_RUB_only_rule_as_a_direct_SQL_constraint" name="__pest_evaluable_it_keeps_the_RUB_only_rule_as_a_direct_SQL_constraint"/>
+  </testClass>
+  <testClass name="Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest" file="/var/www/html/tests/Feature/Marketplace/AuthorPayoutConcurrencyTest.php">
+   <testMethod id="Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::test_concurrent_duplicate_returns_one_payout_outcome" name="test_concurrent_duplicate_returns_one_payout_outcome"/>
+   <testMethod id="Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::test_different_authors_do_not_share_the_serialization_lock" name="test_different_authors_do_not_share_the_serialization_lock"/>
+   <testMethod id="Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::test_payout_sale_and_refund_share_one_author_currency_chain" name="test_payout_sale_and_refund_share_one_author_currency_chain"/>
+  </testClass>
+ </tests>
+ <groups>
+  <group name="BillingGate">
+   <test id="P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__&#x2192;_it_reproduces_canon_A_7__75_balance_and_price_1_0_allow_75_of_120_reserves"/>
+   <test id="P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__&#x2192;_it_serializes_concurrent_reserves_so_balance_10_and_estimate_8_allow_only_one_slot"/>
+   <test id="P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__&#x2192;_it_excludes_awaiting__confirmation_tasks_older_than_24_hours_while_preserving_task_and_slot"/>
+   <test id="P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__&#x2192;_it_escalates_expired_reservations_only_once_through_billing_reservations_escalate"/>
+   <test id="P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__&#x2192;_it_reserves_old_queued_and_running_tasks_but_excludes_only_expired_confirmation_and_terminal_tasks"/>
+   <test id="P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__&#x2192;_it_aggregate_explain_plan_uses_the_canonical_ai__tasks_carrier"/>
+   <test id="P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__&#x2192;_it_binds_a_priced_CreditGate_implementation_from_Billing"/>
+   <test id="P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__&#x2192;_it_denies_reserve_when_no_paying_account_exists_for_the_subject"/>
+   <test id="P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__&#x2192;_it_blocks_new_runs_when_overdue_policy_is_block__new__ai"/>
+   <test id="P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__&#x2192;_it_rejects_paid_ai__tasks_rows_without_credit__account__id_at_the_database_layer"/>
+  </group>
+  <group name="default">
+   <test id="P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_records_one_confirmed_payout_and_returns_the_same_outcome_on_retry__SC_MARKET_007__INV_105_"/>
+   <test id="P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_rejects_a_conflicting_reference_payload_and_every_non_RUB_attempt_without_effects"/>
+   <test id="P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_requires_platform_authority_and_a_canonical_author_account"/>
+   <test id="P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_rolls_back_the_payout_when_its_audit_cannot_be_recorded"/>
+   <test id="P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_keeps_the_RUB_only_rule_as_a_direct_SQL_constraint"/>
+   <test id="Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::test_concurrent_duplicate_returns_one_payout_outcome"/>
+   <test id="Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::test_different_authors_do_not_share_the_serialization_lock"/>
+   <test id="Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::test_payout_sale_and_refund_share_one_author_currency_chain"/>
+  </group>
+ </groups>
+</testSuite>

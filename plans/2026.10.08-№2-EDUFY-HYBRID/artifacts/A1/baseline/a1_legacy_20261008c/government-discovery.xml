@@ -1,0 +1,71 @@
+<?xml version="1.0"?>
+<testSuite xmlns="https://xml.phpunit.de/testSuite">
+ <tests>
+  <testClass name="P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest" file="/var/www/html/vendor/pestphp/pest/src/Factories/TestCaseFactory.php(190) : eval()'d code">
+   <testMethod id="P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__pest_evaluable__GovernmentInvariants_inv_83__&#x2192;_it_detector_finds_a_single_write_path_to_school_ministry_denorm_via_SchoolJurisdictionService" name="__pest_evaluable__GovernmentInvariants_inv_83__&#x2192;_it_detector_finds_a_single_write_path_to_school_ministry_denorm_via_SchoolJurisdictionService"/>
+   <testMethod id="P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__pest_evaluable__GovernmentInvariants_inv_83__&#x2192;_it_change__school__jurisdiction_updates_history_and_denorm_atomically" name="__pest_evaluable__GovernmentInvariants_inv_83__&#x2192;_it_change__school__jurisdiction_updates_history_and_denorm_atomically"/>
+   <testMethod id="P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__pest_evaluable__GovernmentInvariants_inv_83__&#x2192;_it_negative_ritual__direct_denorm_write_outside_the_service_is_blocked" name="__pest_evaluable__GovernmentInvariants_inv_83__&#x2192;_it_negative_ritual__direct_denorm_write_outside_the_service_is_blocked"/>
+   <testMethod id="P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__pest_evaluable__GovernmentInvariants_inv_83__&#x2192;_it_negative_ritual__write_guard_rejects_ministry__id_updates_without_SchoolJurisdictionService_frame" name="__pest_evaluable__GovernmentInvariants_inv_83__&#x2192;_it_negative_ritual__write_guard_rejects_ministry__id_updates_without_SchoolJurisdictionService_frame"/>
+  </testClass>
+  <testClass name="P\Tests\Feature\Government\SchoolJurisdictionTest" file="/var/www/html/vendor/pestphp/pest/src/Factories/TestCaseFactory.php(190) : eval()'d code">
+   <testMethod id="P\Tests\Feature\Government\SchoolJurisdictionTest::__pest_evaluable_it_change__school__jurisdiction__is__atomic__on__rollback" name="__pest_evaluable_it_change__school__jurisdiction__is__atomic__on__rollback"/>
+   <testMethod id="P\Tests\Feature\Government\SchoolJurisdictionTest::__pest_evaluable_it_direct__update__of__org__schools__ministry__id__is__forbidden" name="__pest_evaluable_it_direct__update__of__org__schools__ministry__id__is__forbidden"/>
+   <testMethod id="P\Tests\Feature\Government\SchoolJurisdictionTest::__pest_evaluable_it_forbidden__ministry__denorm__update__on__autocommit__connection__leaves__row__history__and__outbox__unchanged" name="__pest_evaluable_it_forbidden__ministry__denorm__update__on__autocommit__connection__leaves__row__history__and__outbox__unchanged"/>
+   <testMethod id="P\Tests\Feature\Government\SchoolJurisdictionTest::__pest_evaluable_it_forbidden__ministry__denorm__update__still__blocked__after__connection__reconnect" name="__pest_evaluable_it_forbidden__ministry__denorm__update__still__blocked__after__connection__reconnect"/>
+   <testMethod id="P\Tests\Feature\Government\SchoolJurisdictionTest::__pest_evaluable_it_change__school__jurisdiction__updates__history__and__denorm" name="__pest_evaluable_it_change__school__jurisdiction__updates__history__and__denorm"/>
+  </testClass>
+  <testClass name="P\Tests\Feature\Government\MinistryVettingTest" file="/var/www/html/vendor/pestphp/pest/src/Factories/TestCaseFactory.php(190) : eval()'d code">
+   <testMethod id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC1_AC3_approves_bounded_membership_and_correlates_atomic_audit_with_outbox" name="__pest_evaluable_it_SC_GOV_009_AC1_AC3_approves_bounded_membership_and_correlates_atomic_audit_with_outbox"/>
+   <testMethod id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation#(['  '])" name="__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation"/>
+   <testMethod id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation#(['request'])" name="__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation"/>
+   <testMethod id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation#([null])" name="__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation"/>
+   <testMethod id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation#(['2026-02-30'])" name="__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation"/>
+   <testMethod id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation#(['2026-09-25'])" name="__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation"/>
+   <testMethod id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC4_denies_candidate_official_other_users_and_even_platform_self_approval" name="__pest_evaluable_it_SC_GOV_009_AC4_denies_candidate_official_other_users_and_even_platform_self_approval"/>
+   <testMethod id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_blocks_incomplete_provider_responses_and_does_not_let_review_notes_bypass_the_guard" name="__pest_evaluable_it_blocks_incomplete_provider_responses_and_does_not_let_review_notes_bypass_the_guard"/>
+   <testMethod id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_matches_hold_callback_generation_and_supports_changes_resubmit_reject_and_withdraw" name="__pest_evaluable_it_matches_hold_callback_generation_and_supports_changes_resubmit_reject_and_withdraw"/>
+   <testMethod id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_requires_explicit_reviewer_documentary_confirmation_and_a_clean_private_owned_scan" name="__pest_evaluable_it_requires_explicit_reviewer_documentary_confirmation_and_a_clean_private_owned_scan"/>
+   <testMethod id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_rejects_attaching_another_persons_documentary_file" name="__pest_evaluable_it_rejects_attaching_another_persons_documentary_file"/>
+   <testMethod id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_rolls_back_verification_membership_audit_and_intent_when_a_durable_dependency_fails#('Platform\Contracts\EventBus')" name="__pest_evaluable_it_rolls_back_verification_membership_audit_and_intent_when_a_durable_dependency_fails"/>
+   <testMethod id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_rolls_back_verification_membership_audit_and_intent_when_a_durable_dependency_fails#('Platform\Contracts\AuditPort')" name="__pest_evaluable_it_rolls_back_verification_membership_audit_and_intent_when_a_durable_dependency_fails"/>
+   <testMethod id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC6_denies_before_job_and_expires_exactly_once_while_retaining_approved_basis" name="__pest_evaluable_it_SC_GOV_009_AC6_denies_before_job_and_expires_exactly_once_while_retaining_approved_basis"/>
+   <testMethod id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_renewal_closes_the_old_row_opens_a_new_one_and_revoke_closes_only_its_verification" name="__pest_evaluable_it_renewal_closes_the_old_row_opens_a_new_one_and_revoke_closes_only_its_verification"/>
+   <testMethod id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_accepts_a_valid_official_submission_only_for_its_ministry_and_not_approval_by_that_official" name="__pest_evaluable_it_accepts_a_valid_official_submission_only_for_its_ministry_and_not_approval_by_that_official"/>
+   <testMethod id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_rechecks_the_current_appointment_setting_and_requested_range_at_approval" name="__pest_evaluable_it_rechecks_the_current_appointment_setting_and_requested_range_at_approval"/>
+   <testMethod id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_routes_prescreen_rejection_to_changes_and_denies_platform_reviewer_in_a_school_context" name="__pest_evaluable_it_routes_prescreen_rejection_to_changes_and_denies_platform_reviewer_in_a_school_context"/>
+  </testClass>
+ </tests>
+ <groups>
+  <group name="GovernmentInvariants">
+   <test id="P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__pest_evaluable__GovernmentInvariants_inv_83__&#x2192;_it_detector_finds_a_single_write_path_to_school_ministry_denorm_via_SchoolJurisdictionService"/>
+   <test id="P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__pest_evaluable__GovernmentInvariants_inv_83__&#x2192;_it_change__school__jurisdiction_updates_history_and_denorm_atomically"/>
+   <test id="P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__pest_evaluable__GovernmentInvariants_inv_83__&#x2192;_it_negative_ritual__direct_denorm_write_outside_the_service_is_blocked"/>
+   <test id="P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__pest_evaluable__GovernmentInvariants_inv_83__&#x2192;_it_negative_ritual__write_guard_rejects_ministry__id_updates_without_SchoolJurisdictionService_frame"/>
+  </group>
+  <group name="default">
+   <test id="P\Tests\Feature\Government\SchoolJurisdictionTest::__pest_evaluable_it_change__school__jurisdiction__is__atomic__on__rollback"/>
+   <test id="P\Tests\Feature\Government\SchoolJurisdictionTest::__pest_evaluable_it_direct__update__of__org__schools__ministry__id__is__forbidden"/>
+   <test id="P\Tests\Feature\Government\SchoolJurisdictionTest::__pest_evaluable_it_forbidden__ministry__denorm__update__on__autocommit__connection__leaves__row__history__and__outbox__unchanged"/>
+   <test id="P\Tests\Feature\Government\SchoolJurisdictionTest::__pest_evaluable_it_forbidden__ministry__denorm__update__still__blocked__after__connection__reconnect"/>
+   <test id="P\Tests\Feature\Government\SchoolJurisdictionTest::__pest_evaluable_it_change__school__jurisdiction__updates__history__and__denorm"/>
+   <test id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC1_AC3_approves_bounded_membership_and_correlates_atomic_audit_with_outbox"/>
+   <test id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation#(['  '])"/>
+   <test id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation#(['request'])"/>
+   <test id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation#([null])"/>
+   <test id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation#(['2026-02-30'])"/>
+   <test id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation#(['2026-09-25'])"/>
+   <test id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC4_denies_candidate_official_other_users_and_even_platform_self_approval"/>
+   <test id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_blocks_incomplete_provider_responses_and_does_not_let_review_notes_bypass_the_guard"/>
+   <test id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_matches_hold_callback_generation_and_supports_changes_resubmit_reject_and_withdraw"/>
+   <test id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_requires_explicit_reviewer_documentary_confirmation_and_a_clean_private_owned_scan"/>
+   <test id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_rejects_attaching_another_persons_documentary_file"/>
+   <test id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_rolls_back_verification_membership_audit_and_intent_when_a_durable_dependency_fails#('Platform\Contracts\EventBus')"/>
+   <test id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_rolls_back_verification_membership_audit_and_intent_when_a_durable_dependency_fails#('Platform\Contracts\AuditPort')"/>
+   <test id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC6_denies_before_job_and_expires_exactly_once_while_retaining_approved_basis"/>
+   <test id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_renewal_closes_the_old_row_opens_a_new_one_and_revoke_closes_only_its_verification"/>
+   <test id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_accepts_a_valid_official_submission_only_for_its_ministry_and_not_approval_by_that_official"/>
+   <test id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_rechecks_the_current_appointment_setting_and_requested_range_at_approval"/>
+   <test id="P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_routes_prescreen_rejection_to_changes_and_denies_platform_reviewer_in_a_school_context"/>
+  </group>
+ </groups>
+</testSuite>

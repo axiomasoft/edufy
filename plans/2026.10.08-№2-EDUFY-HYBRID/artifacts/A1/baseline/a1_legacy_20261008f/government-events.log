@@ -1,0 +1,400 @@
+Test Runner Configured
+PHPUnit Started (PHPUnit 13.2.6 using PHP 8.5.8 (cli) on Linux)
+Test Runner Triggered PHPUnit Warning (--random-order-seed is only used when execution order is "random" (use --order-by random or --random-order))
+Test Runner Configured
+Bootstrap Finished (/var/www/html/tests/bootstrap.php)
+Event Facade Sealed
+Data Provider Method Called (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation_dataset for test method P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation)
+Data Provider Method Finished for P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation:
+- P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation_dataset
+Data Provider Method Called (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_rolls_back_verification_membership_audit_and_intent_when_a_durable_dependency_fails_dataset for test method P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_rolls_back_verification_membership_audit_and_intent_when_a_durable_dependency_fails)
+Data Provider Method Finished for P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_rolls_back_verification_membership_audit_and_intent_when_a_durable_dependency_fails:
+- P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_rolls_back_verification_membership_audit_and_intent_when_a_durable_dependency_fails_dataset
+Test Suite Loaded (27 tests)
+Test Runner Started
+Test Suite Sorted
+Test Runner Execution Started (27 tests)
+Test Suite Started (CLI Arguments, 27 tests)
+Test Suite Started (P\Tests\Feature\Government\SchoolJurisdictionTest, 5 tests)
+Before First Test Method Called (P\Tests\Feature\Government\SchoolJurisdictionTest::setUpBeforeClass)
+Before First Test Method Finished:
+- P\Tests\Feature\Government\SchoolJurisdictionTest::setUpBeforeClass
+Test Preparation Started (P\Tests\Feature\Government\SchoolJurisdictionTest::__pest_evaluable_it_direct__update__of__org__schools__ministry__id__is__forbidden)
+Before Test Method Called (P\Tests\Feature\Government\SchoolJurisdictionTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Government\SchoolJurisdictionTest::setUp
+Test Prepared (P\Tests\Feature\Government\SchoolJurisdictionTest::__pest_evaluable_it_direct__update__of__org__schools__ministry__id__is__forbidden)
+Post Condition Method Called (P\Tests\Feature\Government\SchoolJurisdictionTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Government\SchoolJurisdictionTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Government\SchoolJurisdictionTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Government\SchoolJurisdictionTest::tearDown
+Test Passed (P\Tests\Feature\Government\SchoolJurisdictionTest::__pest_evaluable_it_direct__update__of__org__schools__ministry__id__is__forbidden)
+Test Finished (P\Tests\Feature\Government\SchoolJurisdictionTest::__pest_evaluable_it_direct__update__of__org__schools__ministry__id__is__forbidden)
+Test Preparation Started (P\Tests\Feature\Government\SchoolJurisdictionTest::__pest_evaluable_it_forbidden__ministry__denorm__update__still__blocked__after__connection__reconnect)
+Before Test Method Called (P\Tests\Feature\Government\SchoolJurisdictionTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Government\SchoolJurisdictionTest::setUp
+Test Prepared (P\Tests\Feature\Government\SchoolJurisdictionTest::__pest_evaluable_it_forbidden__ministry__denorm__update__still__blocked__after__connection__reconnect)
+Post Condition Method Called (P\Tests\Feature\Government\SchoolJurisdictionTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Government\SchoolJurisdictionTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Government\SchoolJurisdictionTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Government\SchoolJurisdictionTest::tearDown
+Test Passed (P\Tests\Feature\Government\SchoolJurisdictionTest::__pest_evaluable_it_forbidden__ministry__denorm__update__still__blocked__after__connection__reconnect)
+Test Finished (P\Tests\Feature\Government\SchoolJurisdictionTest::__pest_evaluable_it_forbidden__ministry__denorm__update__still__blocked__after__connection__reconnect)
+Test Preparation Started (P\Tests\Feature\Government\SchoolJurisdictionTest::__pest_evaluable_it_change__school__jurisdiction__updates__history__and__denorm)
+Before Test Method Called (P\Tests\Feature\Government\SchoolJurisdictionTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Government\SchoolJurisdictionTest::setUp
+Test Prepared (P\Tests\Feature\Government\SchoolJurisdictionTest::__pest_evaluable_it_change__school__jurisdiction__updates__history__and__denorm)
+Post Condition Method Called (P\Tests\Feature\Government\SchoolJurisdictionTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Government\SchoolJurisdictionTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Government\SchoolJurisdictionTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Government\SchoolJurisdictionTest::tearDown
+Test Passed (P\Tests\Feature\Government\SchoolJurisdictionTest::__pest_evaluable_it_change__school__jurisdiction__updates__history__and__denorm)
+Test Finished (P\Tests\Feature\Government\SchoolJurisdictionTest::__pest_evaluable_it_change__school__jurisdiction__updates__history__and__denorm)
+Test Preparation Started (P\Tests\Feature\Government\SchoolJurisdictionTest::__pest_evaluable_it_forbidden__ministry__denorm__update__on__autocommit__connection__leaves__row__history__and__outbox__unchanged)
+Before Test Method Called (P\Tests\Feature\Government\SchoolJurisdictionTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Government\SchoolJurisdictionTest::setUp
+Test Prepared (P\Tests\Feature\Government\SchoolJurisdictionTest::__pest_evaluable_it_forbidden__ministry__denorm__update__on__autocommit__connection__leaves__row__history__and__outbox__unchanged)
+Post Condition Method Called (P\Tests\Feature\Government\SchoolJurisdictionTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Government\SchoolJurisdictionTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Government\SchoolJurisdictionTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Government\SchoolJurisdictionTest::tearDown
+Test Passed (P\Tests\Feature\Government\SchoolJurisdictionTest::__pest_evaluable_it_forbidden__ministry__denorm__update__on__autocommit__connection__leaves__row__history__and__outbox__unchanged)
+Test Finished (P\Tests\Feature\Government\SchoolJurisdictionTest::__pest_evaluable_it_forbidden__ministry__denorm__update__on__autocommit__connection__leaves__row__history__and__outbox__unchanged)
+Test Preparation Started (P\Tests\Feature\Government\SchoolJurisdictionTest::__pest_evaluable_it_change__school__jurisdiction__is__atomic__on__rollback)
+Before Test Method Called (P\Tests\Feature\Government\SchoolJurisdictionTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Government\SchoolJurisdictionTest::setUp
+Test Prepared (P\Tests\Feature\Government\SchoolJurisdictionTest::__pest_evaluable_it_change__school__jurisdiction__is__atomic__on__rollback)
+Post Condition Method Called (P\Tests\Feature\Government\SchoolJurisdictionTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Government\SchoolJurisdictionTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Government\SchoolJurisdictionTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Government\SchoolJurisdictionTest::tearDown
+Test Passed (P\Tests\Feature\Government\SchoolJurisdictionTest::__pest_evaluable_it_change__school__jurisdiction__is__atomic__on__rollback)
+Test Finished (P\Tests\Feature\Government\SchoolJurisdictionTest::__pest_evaluable_it_change__school__jurisdiction__is__atomic__on__rollback)
+After Last Test Method Called (P\Tests\Feature\Government\SchoolJurisdictionTest::tearDownAfterClass)
+After Last Test Method Finished:
+- P\Tests\Feature\Government\SchoolJurisdictionTest::tearDownAfterClass
+Test Suite Finished (P\Tests\Feature\Government\SchoolJurisdictionTest, 5 tests)
+Test Suite Started (P\Tests\Feature\Government\MinistryVettingTest, 18 tests)
+Before First Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::setUpBeforeClass)
+Before First Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::setUpBeforeClass
+Test Preparation Started (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_rejects_attaching_another_persons_documentary_file)
+Before Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::setUp
+Test Prepared (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_rejects_attaching_another_persons_documentary_file)
+Post Condition Method Called (P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::tearDown
+Test Passed (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_rejects_attaching_another_persons_documentary_file)
+Test Finished (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_rejects_attaching_another_persons_documentary_file)
+Test Preparation Started (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_rechecks_the_current_appointment_setting_and_requested_range_at_approval)
+Before Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::setUp
+Test Prepared (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_rechecks_the_current_appointment_setting_and_requested_range_at_approval)
+Post Condition Method Called (P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::tearDown
+Test Passed (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_rechecks_the_current_appointment_setting_and_requested_range_at_approval)
+Test Finished (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_rechecks_the_current_appointment_setting_and_requested_range_at_approval)
+Test Preparation Started (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_renewal_closes_the_old_row_opens_a_new_one_and_revoke_closes_only_its_verification)
+Before Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::setUp
+Test Prepared (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_renewal_closes_the_old_row_opens_a_new_one_and_revoke_closes_only_its_verification)
+Post Condition Method Called (P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::tearDown
+Test Passed (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_renewal_closes_the_old_row_opens_a_new_one_and_revoke_closes_only_its_verification)
+Test Finished (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_renewal_closes_the_old_row_opens_a_new_one_and_revoke_closes_only_its_verification)
+Test Suite Started (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation, 5 tests)
+Test Preparation Started (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation#(['2026-02-30']))
+Before Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::setUp
+Test Prepared (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation#(['2026-02-30']))
+Post Condition Method Called (P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::tearDown
+Test Passed (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation#(['2026-02-30']))
+Test Finished (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation#(['2026-02-30']))
+Test Preparation Started (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation#([null]))
+Before Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::setUp
+Test Prepared (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation#([null]))
+Post Condition Method Called (P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::tearDown
+Test Passed (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation#([null]))
+Test Finished (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation#([null]))
+Test Preparation Started (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation#(['request']))
+Before Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::setUp
+Test Prepared (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation#(['request']))
+Post Condition Method Called (P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::tearDown
+Test Passed (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation#(['request']))
+Test Finished (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation#(['request']))
+Test Preparation Started (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation#(['  ']))
+Before Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::setUp
+Test Prepared (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation#(['  ']))
+Post Condition Method Called (P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::tearDown
+Test Passed (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation#(['  ']))
+Test Finished (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation#(['  ']))
+Test Preparation Started (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation#(['2026-09-25']))
+Before Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::setUp
+Test Prepared (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation#(['2026-09-25']))
+Post Condition Method Called (P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::tearDown
+Test Passed (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation#(['2026-09-25']))
+Test Finished (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation#(['2026-09-25']))
+Test Suite Finished (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC2_rejects_missing_basis_and_invalid_or_elapsed_dates_before_creation, 5 tests)
+Test Suite Started (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_rolls_back_verification_membership_audit_and_intent_when_a_durable_dependency_fails, 2 tests)
+Test Preparation Started (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_rolls_back_verification_membership_audit_and_intent_when_a_durable_dependency_fails#('Platform\Contracts\AuditPort'))
+Before Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::setUp
+Test Prepared (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_rolls_back_verification_membership_audit_and_intent_when_a_durable_dependency_fails#('Platform\Contracts\AuditPort'))
+Post Condition Method Called (P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::tearDown
+Test Passed (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_rolls_back_verification_membership_audit_and_intent_when_a_durable_dependency_fails#('Platform\Contracts\AuditPort'))
+Test Finished (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_rolls_back_verification_membership_audit_and_intent_when_a_durable_dependency_fails#('Platform\Contracts\AuditPort'))
+Test Preparation Started (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_rolls_back_verification_membership_audit_and_intent_when_a_durable_dependency_fails#('Platform\Contracts\EventBus'))
+Before Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::setUp
+Test Prepared (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_rolls_back_verification_membership_audit_and_intent_when_a_durable_dependency_fails#('Platform\Contracts\EventBus'))
+Post Condition Method Called (P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::tearDown
+Test Passed (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_rolls_back_verification_membership_audit_and_intent_when_a_durable_dependency_fails#('Platform\Contracts\EventBus'))
+Test Finished (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_rolls_back_verification_membership_audit_and_intent_when_a_durable_dependency_fails#('Platform\Contracts\EventBus'))
+Test Suite Finished (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_rolls_back_verification_membership_audit_and_intent_when_a_durable_dependency_fails, 2 tests)
+Test Preparation Started (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_accepts_a_valid_official_submission_only_for_its_ministry_and_not_approval_by_that_official)
+Before Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::setUp
+Test Prepared (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_accepts_a_valid_official_submission_only_for_its_ministry_and_not_approval_by_that_official)
+Post Condition Method Called (P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::tearDown
+Test Passed (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_accepts_a_valid_official_submission_only_for_its_ministry_and_not_approval_by_that_official)
+Test Finished (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_accepts_a_valid_official_submission_only_for_its_ministry_and_not_approval_by_that_official)
+Test Preparation Started (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_requires_explicit_reviewer_documentary_confirmation_and_a_clean_private_owned_scan)
+Before Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::setUp
+Test Prepared (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_requires_explicit_reviewer_documentary_confirmation_and_a_clean_private_owned_scan)
+Post Condition Method Called (P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::tearDown
+Test Passed (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_requires_explicit_reviewer_documentary_confirmation_and_a_clean_private_owned_scan)
+Test Finished (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_requires_explicit_reviewer_documentary_confirmation_and_a_clean_private_owned_scan)
+Test Preparation Started (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC1_AC3_approves_bounded_membership_and_correlates_atomic_audit_with_outbox)
+Before Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::setUp
+Test Prepared (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC1_AC3_approves_bounded_membership_and_correlates_atomic_audit_with_outbox)
+Post Condition Method Called (P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::tearDown
+Test Passed (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC1_AC3_approves_bounded_membership_and_correlates_atomic_audit_with_outbox)
+Test Finished (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC1_AC3_approves_bounded_membership_and_correlates_atomic_audit_with_outbox)
+Test Preparation Started (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_blocks_incomplete_provider_responses_and_does_not_let_review_notes_bypass_the_guard)
+Before Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::setUp
+Test Prepared (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_blocks_incomplete_provider_responses_and_does_not_let_review_notes_bypass_the_guard)
+Post Condition Method Called (P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::tearDown
+Test Passed (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_blocks_incomplete_provider_responses_and_does_not_let_review_notes_bypass_the_guard)
+Test Finished (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_blocks_incomplete_provider_responses_and_does_not_let_review_notes_bypass_the_guard)
+Test Preparation Started (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC4_denies_candidate_official_other_users_and_even_platform_self_approval)
+Before Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::setUp
+Test Prepared (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC4_denies_candidate_official_other_users_and_even_platform_self_approval)
+Post Condition Method Called (P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::tearDown
+Test Passed (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC4_denies_candidate_official_other_users_and_even_platform_self_approval)
+Test Finished (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC4_denies_candidate_official_other_users_and_even_platform_self_approval)
+Test Preparation Started (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC6_denies_before_job_and_expires_exactly_once_while_retaining_approved_basis)
+Before Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::setUp
+Test Prepared (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC6_denies_before_job_and_expires_exactly_once_while_retaining_approved_basis)
+Post Condition Method Called (P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::tearDown
+Test Passed (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC6_denies_before_job_and_expires_exactly_once_while_retaining_approved_basis)
+Test Finished (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_SC_GOV_009_AC6_denies_before_job_and_expires_exactly_once_while_retaining_approved_basis)
+Test Preparation Started (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_routes_prescreen_rejection_to_changes_and_denies_platform_reviewer_in_a_school_context)
+Before Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::setUp
+Test Prepared (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_routes_prescreen_rejection_to_changes_and_denies_platform_reviewer_in_a_school_context)
+Post Condition Method Called (P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::tearDown
+Test Passed (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_routes_prescreen_rejection_to_changes_and_denies_platform_reviewer_in_a_school_context)
+Test Finished (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_routes_prescreen_rejection_to_changes_and_denies_platform_reviewer_in_a_school_context)
+Test Preparation Started (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_matches_hold_callback_generation_and_supports_changes_resubmit_reject_and_withdraw)
+Before Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::setUp
+Test Prepared (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_matches_hold_callback_generation_and_supports_changes_resubmit_reject_and_withdraw)
+Post Condition Method Called (P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::tearDown
+Test Passed (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_matches_hold_callback_generation_and_supports_changes_resubmit_reject_and_withdraw)
+Test Finished (P\Tests\Feature\Government\MinistryVettingTest::__pest_evaluable_it_matches_hold_callback_generation_and_supports_changes_resubmit_reject_and_withdraw)
+After Last Test Method Called (P\Tests\Feature\Government\MinistryVettingTest::tearDownAfterClass)
+After Last Test Method Finished:
+- P\Tests\Feature\Government\MinistryVettingTest::tearDownAfterClass
+Test Suite Finished (P\Tests\Feature\Government\MinistryVettingTest, 18 tests)
+Test Suite Started (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest, 4 tests)
+Before First Test Method Called (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::setUpBeforeClass)
+Before First Test Method Finished:
+- P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::setUpBeforeClass
+Test Preparation Started (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__pest_evaluable__GovernmentInvariants_inv_83__→_it_negative_ritual__write_guard_rejects_ministry__id_updates_without_SchoolJurisdictionService_frame)
+Before Test Method Called (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::setUp
+Test Prepared (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__pest_evaluable__GovernmentInvariants_inv_83__→_it_negative_ritual__write_guard_rejects_ministry__id_updates_without_SchoolJurisdictionService_frame)
+Post Condition Method Called (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::tearDown
+Test Passed (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__pest_evaluable__GovernmentInvariants_inv_83__→_it_negative_ritual__write_guard_rejects_ministry__id_updates_without_SchoolJurisdictionService_frame)
+Test Finished (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__pest_evaluable__GovernmentInvariants_inv_83__→_it_negative_ritual__write_guard_rejects_ministry__id_updates_without_SchoolJurisdictionService_frame)
+Test Preparation Started (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__pest_evaluable__GovernmentInvariants_inv_83__→_it_change__school__jurisdiction_updates_history_and_denorm_atomically)
+Before Test Method Called (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::setUp
+Test Prepared (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__pest_evaluable__GovernmentInvariants_inv_83__→_it_change__school__jurisdiction_updates_history_and_denorm_atomically)
+Post Condition Method Called (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::tearDown
+Test Passed (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__pest_evaluable__GovernmentInvariants_inv_83__→_it_change__school__jurisdiction_updates_history_and_denorm_atomically)
+Test Finished (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__pest_evaluable__GovernmentInvariants_inv_83__→_it_change__school__jurisdiction_updates_history_and_denorm_atomically)
+Test Preparation Started (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__pest_evaluable__GovernmentInvariants_inv_83__→_it_negative_ritual__direct_denorm_write_outside_the_service_is_blocked)
+Before Test Method Called (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::setUp
+Test Prepared (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__pest_evaluable__GovernmentInvariants_inv_83__→_it_negative_ritual__direct_denorm_write_outside_the_service_is_blocked)
+Post Condition Method Called (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::tearDown
+Test Passed (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__pest_evaluable__GovernmentInvariants_inv_83__→_it_negative_ritual__direct_denorm_write_outside_the_service_is_blocked)
+Test Finished (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__pest_evaluable__GovernmentInvariants_inv_83__→_it_negative_ritual__direct_denorm_write_outside_the_service_is_blocked)
+Test Preparation Started (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__pest_evaluable__GovernmentInvariants_inv_83__→_it_detector_finds_a_single_write_path_to_school_ministry_denorm_via_SchoolJurisdictionService)
+Before Test Method Called (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::setUp
+Test Prepared (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__pest_evaluable__GovernmentInvariants_inv_83__→_it_detector_finds_a_single_write_path_to_school_ministry_denorm_via_SchoolJurisdictionService)
+Post Condition Method Called (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::tearDown
+Test Passed (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__pest_evaluable__GovernmentInvariants_inv_83__→_it_detector_finds_a_single_write_path_to_school_ministry_denorm_via_SchoolJurisdictionService)
+Test Finished (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::__pest_evaluable__GovernmentInvariants_inv_83__→_it_detector_finds_a_single_write_path_to_school_ministry_denorm_via_SchoolJurisdictionService)
+After Last Test Method Called (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::tearDownAfterClass)
+After Last Test Method Finished:
+- P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest::tearDownAfterClass
+Test Suite Finished (P\Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest, 4 tests)
+Test Suite Finished (CLI Arguments, 27 tests)
+Test Runner Execution Finished
+Test Runner Finished
+PHPUnit Finished (Shell Exit Code: 1)

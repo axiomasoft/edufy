@@ -1,0 +1,432 @@
+{
+  "schema_version": 1,
+  "source_baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
+  "history_policy": "immutable; historical done does not prove hybrid readiness",
+  "obligations": [
+    {
+      "foundation_item": "P0.1",
+      "historical_status": "done",
+      "target_slices": [
+        "A1",
+        "A4"
+      ],
+      "action": "Повторить discovery в новых module/service compositions; сведения о версиях переиспользовать.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P0/P0.1.json",
+      "historical_source_sha256": "b91889cf7f9c709e485095474897ab685ae93dba615a9ed1a988118bc5efe380",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P0.2",
+      "historical_status": "done",
+      "target_slices": [
+        "A1",
+        "D2"
+      ],
+      "action": "Повторить baseline на выбранном dataset и ресурсах; старые timings не доказательство новой архитектуры.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P0/P0.2.json",
+      "historical_source_sha256": "635d7adc2e28311246b4f35188afe633c4607cef1ce2f97cd431a8b94b70d3e4",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P0.3",
+      "historical_status": "done",
+      "target_slices": [
+        "A1"
+      ],
+      "action": "Перераспределить риски по новому ledger.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P0/P0.3.json",
+      "historical_source_sha256": "cf5fa681056a8bce9881f8a889e6f9f52d3d79b236aef796563649f4746e6f90",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P1.1",
+      "historical_status": "done",
+      "target_slices": [
+        "A1",
+        "B2",
+        "C1"
+      ],
+      "action": "Сохранить бизнес-термины/полномочия; отделить identity от domain membership.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P1/P1.1.json",
+      "historical_source_sha256": "8fc50a7b77dafe2651cfab209d12ecdaff1e803aa1948ad41e5f6645e8e679ca",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P1.2",
+      "historical_status": "done",
+      "target_slices": [
+        "C1"
+      ],
+      "action": "Переиспользовать сценарий перевода; учебную атомарность проверить в school.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P1/P1.2.json",
+      "historical_source_sha256": "ce0a18aaa38c19979aee3fff68ada21ff2a2355634decc9bbe60a0b8e84aae4f",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P1.3",
+      "historical_status": "done",
+      "target_slices": [
+        "A4",
+        "A5"
+      ],
+      "action": "Переатрибутировать кейсы и добавить уровни component/contract/integration.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P1/P1.3.json",
+      "historical_source_sha256": "8b4cf173fe0974e4e3cd078aecd0e4ff6b2731b576cd44a8f3683dd86acce993",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P2.1",
+      "historical_status": "done",
+      "target_slices": [
+        "A4"
+      ],
+      "action": "Переиспользовать resource guard; добавить scopes runtime/worker/cache/SQL contracts.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P2/P2.1.json",
+      "historical_source_sha256": "39d69a84b6d05f790eac1d226815501374ac9c8e59f64b4fc4e1ede381f7a4a7",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P2.2",
+      "historical_status": "done",
+      "target_slices": [
+        "A3",
+        "D4"
+      ],
+      "action": "Повторить чистую установку по owner schemas; прежний bootstrap заменяется.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P2/P2.2.json",
+      "historical_source_sha256": "a2be050ee3f8b92f42f8391a1d5a024720a41c91f27f722fbde066b8e2a9c601",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P2.3",
+      "historical_status": "done",
+      "target_slices": [
+        "A4"
+      ],
+      "action": "Переиспользовать маленькие builders; исключить скрытые foreign migrations.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P2/P2.3.json",
+      "historical_source_sha256": "5cdec44beb1cf2850a20c5de555062403c6a0d1398772eedeef40804cfee7eea",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P2.4",
+      "historical_status": "done",
+      "target_slices": [
+        "D3"
+      ],
+      "action": "Расширить готовый immutable build, не создавать заново.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P2/P2.4.json",
+      "historical_source_sha256": "2a1964b58f87c0b98108928cd3d3e1d5c672990a4bfce6da1c3a1e01d51451b8",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P3.1",
+      "historical_status": "done",
+      "target_slices": [
+        "C1"
+      ],
+      "action": "Переиспользовать business cases, выполнить под новой school-role.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P3/P3.1.json",
+      "historical_source_sha256": "75e183b62022f4ddf32611a6043ed712da963b3502dea61ef22853c2ee59196f",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P3.2",
+      "historical_status": "done",
+      "target_slices": [
+        "B1",
+        "D2"
+      ],
+      "action": "Переиспользовать race fixtures; проверить новый per-consumer protocol.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P3/P3.2.json",
+      "historical_source_sha256": "6df7b78525adf0f632c882eab229471c7a842c63b63d78d5c40c94d00ce1ce31",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P3.3",
+      "historical_status": "done",
+      "target_slices": [
+        "A4",
+        "D1"
+      ],
+      "action": "Runner расширяется до реальной изоляции; фильтр suites недостаточен.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P3/P3.3.json",
+      "historical_source_sha256": "3b22b44766a600c48b1ac99a29d5a9c9dc1ae998b4bd1415fbe23896573f9293",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P4.1",
+      "historical_status": "done",
+      "target_slices": [
+        "A1",
+        "A5"
+      ],
+      "action": "Manifest/grants/runtime checks дополняют существующие arch guards.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P4/P4.1.json",
+      "historical_source_sha256": "f83a28437cf1fa1e5648ef268a8d7f5acf96ecf2fd6043f7d1116c92ecdcfdd8",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P4.2",
+      "historical_status": "done",
+      "target_slices": [
+        "A5",
+        "C1"
+      ],
+      "action": "Переиспользовать provider/consumer метод и transfer semantics.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P4/P4.2.json",
+      "historical_source_sha256": "e2301c4d932de935060e941de8e3cbb81e4f95ae451f359c48046ae80f9d3b8a",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P4.3",
+      "historical_status": "done",
+      "target_slices": [
+        "A1",
+        "D4"
+      ],
+      "action": "21 паспорт сохраняется; dependencies и commands актуализировать.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P4/P4.3.json",
+      "historical_source_sha256": "db494bf92ca81b9acfd070a41e29120e64bb53ec562c8e6afea7c024667f48e5",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P5.1",
+      "historical_status": "done",
+      "target_slices": [
+        "C1",
+        "B2"
+      ],
+      "action": "Организационные/контингентные правила сохранить, проверить Identity boundary.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P5/P5.1.json",
+      "historical_source_sha256": "bea32aed94c06a35f38b07e56522d72a40acfe27d4c061fcb5d5d8ba155e5ad6",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P5.2",
+      "historical_status": "done",
+      "target_slices": [
+        "C1",
+        "C3"
+      ],
+      "action": "Учебные сценарии и клубные seams проверять у соответствующих owners.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P5/P5.2.json",
+      "historical_source_sha256": "0cb5c743f44b6e6b7779c224e76c047d86cd4b7f3a75f64c9e67a94c56876512",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P5.3",
+      "historical_status": "done",
+      "target_slices": [
+        "C5",
+        "B5"
+      ],
+      "action": "Повторить с отдельными community/moderation/notifications и реальными packages.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P5/P5.3.json",
+      "historical_source_sha256": "5f42b05c8467de04f7a754cc586e861cb2485335282efaf4afc8226578e7d42b",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P5.4",
+      "historical_status": "done",
+      "target_slices": [
+        "C4"
+      ],
+      "action": "Сохранить денежные/публикационные правила; общие транзакции заменить explicit workflows.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P5/P5.4.json",
+      "historical_source_sha256": "ce727a7efb62c81f2b6735ef25aff481586186c7964e42200fa6f467bd1edf32",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P5.5",
+      "historical_status": "blocked",
+      "target_slices": [
+        "C5",
+        "B4",
+        "D2"
+      ],
+      "action": "SocKit blocker остаётся C5; агрегаты/lifecycle распределены C1/C2/B4. Старый attempt 3 не продолжать под прежним scope.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P5/P5.5.json",
+      "historical_source_sha256": "d2718363c6065a7ef1c200aa7e63ea3fbea9356b4b22fe7aafdf8b0071be0dbc",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P5.6",
+      "historical_status": "done",
+      "target_slices": [
+        "C2",
+        "B2",
+        "B3"
+      ],
+      "action": "Vetting/incomplete/expiry сохранить; Identity/Files/Moderation границы проверить заново.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P5/P5.6.json",
+      "historical_source_sha256": "bd39595661101ca0cc20770eb45d337287af08d4473fd5f1e3b5147da202272c",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P5.7",
+      "historical_status": "done",
+      "target_slices": [
+        "C1",
+        "C4"
+      ],
+      "action": "Сохранить consent/pending snapshot; версии и owner checks через новые APIs.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P5/P5.7.json",
+      "historical_source_sha256": "1f398c115213ddd0e27b8a4f49518edf56cefeadba98ddcbfd0c460e2cc0a0e9",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P5.8",
+      "historical_status": "done",
+      "target_slices": [
+        "C1",
+        "B3"
+      ],
+      "action": "Архивные доказательства сохраняются; Files capabilities проверить.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P5/P5.8.json",
+      "historical_source_sha256": "f3522d620fd59925ea8afb45574c8d9c1ca2c2a947c6c7d9edbd11f145bfd3e4",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P5.9",
+      "historical_status": "done",
+      "target_slices": [
+        "B2",
+        "D2"
+      ],
+      "action": "Canonical merge business invariant сохранить через K1 и race tests.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P5/P5.9.json",
+      "historical_source_sha256": "9fc1734b5cb62b79ec197ea17e21b0f40a67bf3c9ea4c3d08ef3fcf5394a3e63",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P5.10",
+      "historical_status": "done",
+      "target_slices": [
+        "C4",
+        "D2"
+      ],
+      "action": "Payout once сохранить внутри commerce; повторить concurrency/replay.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P5/P5.10.json",
+      "historical_source_sha256": "efa8ca68975cb9b90285a0bb5cb270e8478a25dcde1e39263085114b36da9b0b",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P6.1",
+      "historical_status": "todo",
+      "target_slices": [
+        "B1",
+        "D2"
+      ],
+      "action": "Невыполненное требование перенесено в per-consumer crash/fence proof.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P6/P6.1.json",
+      "historical_source_sha256": "20ccc7dbdc32032a8f7dcf92b0ba842cb51f3b068816f7e3131a72a906d58511",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P6.2",
+      "historical_status": "todo",
+      "target_slices": [
+        "C1",
+        "C4",
+        "D2"
+      ],
+      "action": "Невыполненное требование распределено по owners критичных эффектов.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P6/P6.2.json",
+      "historical_source_sha256": "6d71939073403e188b289ece1274d88ced90b3ebb75bde26f693cff71f724664",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P6.3",
+      "historical_status": "todo",
+      "target_slices": [
+        "B5",
+        "C4",
+        "D2"
+      ],
+      "action": "Невыполненное требование external intents/reconciliation.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P6/P6.3.json",
+      "historical_source_sha256": "600739c5975e8e6f57d970f5625d3ef95ddcbe1c5ebbdc669a5e9d8156632f0c",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P6.4",
+      "historical_status": "todo",
+      "target_slices": [
+        "B1",
+        "D3"
+      ],
+      "action": "Невыполненное требование replay/catalog/pending-version compatibility.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P6/P6.4.json",
+      "historical_source_sha256": "526f1b5e37af6f2e34f9bb38de47d17024a06a373b5cb23293fea40fd6cdf1d5",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P7.1",
+      "historical_status": "todo",
+      "target_slices": [
+        "A5",
+        "D1"
+      ],
+      "action": "Невыполненное требование CI теперь включает все profiles/модульную изоляцию.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P7/P7.1.json",
+      "historical_source_sha256": "e37d0a42b978048d695be13f733c96f466bdd6e313a8a96d708f63e0ad976cdd",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P7.2",
+      "historical_status": "todo",
+      "target_slices": [
+        "D3"
+      ],
+      "action": "Невыполненное требование production artifact по каждому runtime.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P7/P7.2.json",
+      "historical_source_sha256": "2225f953c90976ebe181c50fbe7df85c339adb8678bef8d604fc27b16bc00291",
+      "hybrid_state": "pending",
+      "evidence": []
+    },
+    {
+      "foundation_item": "P7.3",
+      "historical_status": "todo",
+      "target_slices": [
+        "D4"
+      ],
+      "action": "Невыполненное требование install/restore/release rehearsal общей БД.",
+      "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P7/P7.3.json",
+      "historical_source_sha256": "f39737083fafb884e061b6add4f72b2cf79bcf60fb332729e4f27c540470df16",
+      "hybrid_state": "pending",
+      "evidence": []
+    }
+  ]
+}

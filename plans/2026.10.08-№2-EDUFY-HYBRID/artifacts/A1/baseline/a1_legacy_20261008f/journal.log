@@ -1,0 +1,16 @@
+TEST_RESOURCE_OK edufy_a1_legacy_20261008f_test
+
+  [30;43;1m WARN [39;49;22m --random-order-seed is only used when execution order is "random" (use --order-by random or --random-order)
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Journal\FinalizedStatementTest[39m
+  [32;1m✓[39;22m[90m [39m[90mcorrection and source retention preserve the original composition s[39m[90m…[39m [90m4.18s[39m  
+  [32;1m✓[39;22m[90m [39m[90mcaptures two students and replays only the identical human request[39m[90m  [39m [90m3.97s[39m  
+  [32;1m✓[39;22m[90m [39m[90mconcurrent identical requests return one statement and one set of m[39m[90m…[39m [90m4.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mforeign tenant and non human or unauthorized finalization are denie[39m[90m…[39m [90m3.94s[39m  
+  [32;1m✓[39;22m[90m [39m[90marchive linkage failure rolls back marks events header and entries[39m[90m  [39m [90m4.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90msql updates deletes and late composition inserts are rejected[39m[90m       [39m [90m4.11s[39m  
+
+  [90mTests:[39m    [32;1m6 passed[39;22m[90m (45 assertions)[39m
+  [90mDuration:[39m [39m24.37s[39m
+  [90mRandom Order Seed:[39m [39m20261008[39m
+

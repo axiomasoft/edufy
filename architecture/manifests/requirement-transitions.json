@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "requirements": [
+    {
+      "id": "INV-83",
+      "old": "Government history and SchoolOrg ministry denormalization updated in one shared transaction",
+      "preserved": "one coherent close/open history, current jurisdiction authority, immediate revocation of ministry access; aggregate privacy unchanged",
+      "new": "Government current/history/audit/outbox atomic locally; school revisioned eventual projection, never authorization authority",
+      "owner_module": "Government",
+      "slices": [
+        "C2",
+        "D2"
+      ],
+      "existing_tests": [
+        "tests/Feature/Government/Invariants/Inv83JurisdictionHistoryTest.php",
+        "tests/Feature/Government/Invariants/Inv84JurisdictionFilterTest.php",
+        "tests/Feature/Government/SchoolJurisdictionTest.php"
+      ],
+      "target_outcomes": [
+        "history/current rollback with owner outbox",
+        "old ministry denied while school projection stale",
+        "private school invisible",
+        "duplicate/out-of-order projection does not resurrect old jurisdiction",
+        "generation rebuild/catch-up and access recheck at export"
+      ],
+      "status": "defined_implementation_pending",
+      "evidence": []
+    },
+    {
+      "id": "EVENT-RETRY",
+      "old": "event-wide claim/retries against mutable subscriber registry",
+      "preserved": "atomic business outbox, at-least-once, unique inbox, replay payload retained, one retry owner, no LISTEN/NOTIFY",
+      "new": "per-consumer deliveries, pinned first recipient catalog, fence checked under lock before local effect, local inbox/effect/ACK transaction; external intents reconciled",
+      "owner_module": "Platform",
+      "slices": [
+        "B1",
+        "B5",
+        "D2",
+        "D3"
+      ],
+      "existing_tests": [
+        "tests/Feature/AiCore/Lifecycle/AiTaskOutboxTest.php",
+        "tests/Feature/Messenger/BridgeInboxTest.php"
+      ],
+      "target_outcomes": [
+        "independent consumer retry",
+        "crash before/after commit",
+        "stale claim/reclaim block",
+        "unknown-version recoverable quarantine",
+        "new subscriber backfill and retired drain",
+        "unknown external payment/email/LLM effect recovery"
+      ],
+      "status": "defined_implementation_pending",
+      "evidence": []
+    },
+    {
+      "id": "IDENTITY-AUTH",
+      "old": "shared User ORM and local authorization across all-provider runtime",
+      "preserved": "canonical merge/new reference invariant, account revocation, current object memberships and visibility",
+      "new": "central session/audience exchange, Principal DTO, online validation; product owner authorizes typed scope; K1 only canonical references",
+      "owner_module": "Identity",
+      "slices": [
+        "B2",
+        "C1",
+        "C2",
+        "D2"
+      ],
+      "existing_tests": [
+        "tests/Feature/Identity/CanonicalAccountTest.php",
+        "tests/Feature/Identity/CanonicalAccountConcurrencyTest.php"
+      ],
+      "target_outcomes": [
+        "session revoke/merge",
+        "forged/audience/expiry denial",
+        "identity outage unavailable",
+        "delayed command authorization recheck per specified moment",
+        "K1 alias/absent/merge race and session references"
+      ],
+      "status": "defined_implementation_pending",
+      "evidence": []
+    },
+    {
+      "id": "FILES-BINDING",
+      "old": "shared Files provider/ORM callback inside domain transaction",
+      "preserved": "complete attachments clean at approval commit, actor/object access, exclusive binding, approval rollback",
+      "new": "Files upload/scan/prepare owner and versioned role-bound K2 SQL binding with actor/object/revision/expiry/one-shot operation; later revoke blocks new downloads",
+      "owner_module": "Files",
+      "slices": [
+        "B3",
+        "C1",
+        "C2",
+        "C4",
+        "D2"
+      ],
+      "existing_tests": [
+        "tests/Feature/Files/ClubVettingAttachmentsTest.php",
+        "tests/Feature/Government/MinistryVettingTest.php",
+        "tests/Feature/Journal/FinalizedStatementTest.php"
+      ],
+      "target_outcomes": [
+        "real upload/scan/binding/download",
+        "full set actor/target/version denial",
+        "binding vs revoke race",
+        "domain/binding/audit/outbox rollback",
+        "operation replay vs command idempotency",
+        "temp/search_path/caller-role attacks"
+      ],
+      "status": "defined_implementation_pending",
+      "evidence": []
+    },
+    {
+      "id": "MODULE-TESTS",
+      "old": "module filename selection with all providers and global RefreshDatabase",
+      "preserved": "existing business behavior, safe run resources, scoped ownership, zero discovery failure",
+      "new": "module unit/application only owner/kernel; necessary genuine owner service PostgreSQL schema and FK; contract/integration separately traced",
+      "owner_module": "Platform",
+      "slices": [
+        "A4",
+        "A5",
+        "D1"
+      ],
+      "existing_tests": [
+        "tests/Feature/Infrastructure/TestResourceIsolationTest.php",
+        "tests/Unit/Testing/ModuleTestSelectionTest.php"
+      ],
+      "target_outcomes": [
+        "21 module commands with skeleton labels",
+        "Journal and Government isolated parallel",
+        "two runs same module",
+        "real local FK enforced",
+        "foreign DSN/run/cache/provider denial",
+        "contract break makes CI job fail"
+      ],
+      "status": "defined_implementation_pending",
+      "evidence": []
+    },
+    {
+      "id": "RUNTIME-ARTIFACT",
+      "old": "one immutable image, globally reachable PSR-4/package discovery and caches",
+      "preserved": "one repository and common build basis; no business duplication",
+      "new": "15 final owner artifacts, closed kernel/contracts/package closure, pre-require cache identity/digest and process-aware registration",
+      "owner_module": "Platform",
+      "slices": [
+        "A2",
+        "A5",
+        "D3"
+      ],
+      "existing_tests": [],
+      "target_outcomes": [
+        "56 valid process pairs cold/cached",
+        "foreign source/autoload/package/cache denial",
+        "mixed artifact N/N+1 contracts and pending events",
+        "rollback code without destructive DDL"
+      ],
+      "status": "defined_implementation_pending",
+      "evidence": []
+    },
+    {
+      "id": "RUNTIME-DDL",
+      "old": "partitions and trigger maintenance from ordinary runtime classes",
+      "preserved": "retention/backfill recovery and append-only accounting",
+      "new": "owner maintenance/deployment jobs with separate credential and explicit objects/operations; HTTP/worker/scheduler no DDL",
+      "owner_module": "Platform",
+      "slices": [
+        "A3",
+        "B4",
+        "C4",
+        "D4"
+      ],
+      "existing_tests": [
+        "tests/Feature/Platform/Retention/RetentionTest.php",
+        "tests/Feature/Billing/Ledger/LedgerSeqBackfillTest.php"
+      ],
+      "target_outcomes": [
+        "runtime DDL denied",
+        "allowed owner maintenance succeeds",
+        "interrupted detach finalize/revalidation/retry",
+        "backfill does not expose runtime trigger bypass"
+      ],
+      "status": "defined_implementation_pending",
+      "evidence": []
+    }
+  ]
+}

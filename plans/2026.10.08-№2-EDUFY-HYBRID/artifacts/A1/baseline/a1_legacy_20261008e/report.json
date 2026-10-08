@@ -1,0 +1,549 @@
+{
+  "run_id": "a1_legacy_20261008e",
+  "source": {
+    "name": "a1-legacy-all-providers",
+    "run_id": "a1_legacy_20261008e",
+    "source_revision": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
+    "source_archive_sha256": "174e5a1353a5d6076b7f359496bf7e2d4b02a5b1e84a1c79de6aa35473ec0bc5",
+    "extracted_tree_sha256": "ca7d17bbc873839d7cd24dbddea156a215b958ceaac007cbf2bf2245c7929b78",
+    "runtime_tree_sha256": "0566da886006f04101f0f6da16653c9d84b40c6599c0237438c8639980465a1e",
+    "guard_sha256": "a11e77ed351d0ba2a79c68b3eb3376cadf3a64204f63db5effa8b54c9e8a9de0",
+    "inputs": {
+      "bootstrap/app.php": "11bd3a79ff7bc58f99f98f59d14d6d4ae042a0a1e7c4388d710e66192a3f5e0b",
+      "bootstrap/providers.php": "4baf47a3aa773ce6dfa715ce2ed6f5e4d0e8205f248e69f5d58a549b2fbd7faf",
+      "composer.json": "b6efd534f3f976eb7f9098b8f633ce1cefa76605ff169042bad72916b1548f9d",
+      "composer.lock": "ff68bfbd54e4c4890b0fc08488154fc86a40cf7a03a4cb3dbf0e1f5d1d134871",
+      "phpunit.xml": "fcbef0dbc4e3136d3196f59f0341c87d7a2ac3bf31bf8cf3ac1641992672114b",
+      "tests/bootstrap.php": "e7865ab19f673f90b3c493ab9e6e5ad270b98c03c49861afc8f61825786598af",
+      "tests/Pest.php": "a7ac00f2d00aeae72019d2873795dae7278f862ff07e5e14c2c554c1bb6a4fd9",
+      "tests/TestCase.php": "7a997f6d3abfb555735caf5d524578ef896552ed1a3478840937425729b93713"
+    }
+  },
+  "unextracted_development_links": [
+    ".composer-opt/chatom/packages/core"
+  ],
+  "supplement": {
+    "tests/Support/TestResourceGuard.php": "a11e77ed351d0ba2a79c68b3eb3376cadf3a64204f63db5effa8b54c9e8a9de0",
+    "scripts/hybrid/baseline-guard-fixtures.php": "c2a261fe5a5a425a42341eb2b52ebb9c9ac2213d41748b88001111876e36b290",
+    "scripts/hybrid/baseline-evidence.php": "fed29613ce4217542cc9792fad6c49d741e4cf55ddce90a062dca1355cb8daf9"
+  },
+  "generated_environment_files": {
+    ".env": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "tooling": {
+    "scripts/test-resource-run.sh": "fde88694a64c96cbcd7e19c791f7d2ae4caec55e85c227ed6bc83fdf420a4cfc",
+    "docker/compose.baseline.yaml": "5bdaeefe6b02900cc416034dc6efa0a6f567ebf909c2177c624002263ac23680",
+    "scripts/hybrid/run-baseline.py": "e7051b2d89e8e22a0b9ae19c1286d79e7acd863a78d1f30f9c7923fb69eddb5e"
+  },
+  "environment": {
+    "TEST_RESOURCE_COMPOSE": "docker/compose.baseline.yaml",
+    "TEST_RESOURCE_PROJECT": "edufy-a1-a1-legacy-20261008e",
+    "EDUFY_BASELINE_SOURCE": "/home/vostrikov/projects/edufy/storage/framework/testing/baselines/a1_legacy_20261008e/source",
+    "EDUFY_BASELINE_VENDOR": "/home/vostrikov/projects/edufy/vendor",
+    "EDUFY_BASELINE_RUN_ROOT": "/home/vostrikov/projects/edufy/storage/framework/testing/runs/a1_legacy_20261008e",
+    "EDUFY_BASELINE_UID": "1000",
+    "EDUFY_BASELINE_GID": "1000"
+  },
+  "images": {
+    "edufy/dev:p24-check": "sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad",
+    "pgvector/pgvector:pg16": "sha256:8e5355e9ff399a002fa46148399a1ac22fb3e9b2d390f857296e6da6b5559ba1"
+  },
+  "steps": [
+    {
+      "command": [
+        "docker",
+        "compose",
+        "--project-directory",
+        "/home/vostrikov/projects/edufy",
+        "--env-file",
+        "/dev/null",
+        "-f",
+        "/home/vostrikov/projects/edufy/docker/compose.baseline.yaml",
+        "-p",
+        "edufy-a1-a1-legacy-20261008e",
+        "up",
+        "-d",
+        "--wait",
+        "--wait-timeout",
+        "60"
+      ],
+      "exit_status": 0,
+      "duration_seconds": 2.52,
+      "log": "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A1/baseline/a1_legacy_20261008e/compose-up.log"
+    },
+    {
+      "command": [
+        "bash",
+        "scripts/test-resource-run.sh",
+        "create"
+      ],
+      "exit_status": 0,
+      "duration_seconds": 0.515,
+      "log": "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A1/baseline/a1_legacy_20261008e/create.log"
+    },
+    {
+      "command": [
+        "bash",
+        "scripts/test-resource-run.sh",
+        "preflight"
+      ],
+      "exit_status": 0,
+      "duration_seconds": 0.415,
+      "log": "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A1/baseline/a1_legacy_20261008e/preflight.log"
+    },
+    {
+      "command": [
+        "docker",
+        "compose",
+        "--project-directory",
+        "/home/vostrikov/projects/edufy",
+        "--env-file",
+        "/dev/null",
+        "-f",
+        "/home/vostrikov/projects/edufy/docker/compose.baseline.yaml",
+        "-p",
+        "edufy-a1-a1-legacy-20261008e",
+        "exec",
+        "-T",
+        "app",
+        "php",
+        "scripts/hybrid/baseline-guard-fixtures.php"
+      ],
+      "exit_status": 0,
+      "duration_seconds": 0.114,
+      "log": "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A1/baseline/a1_legacy_20261008e/guard-fixtures.log"
+    },
+    {
+      "command": [
+        "bash",
+        "scripts/test-resource-run.sh",
+        "preflight"
+      ],
+      "exit_status": 0,
+      "duration_seconds": 0.465,
+      "log": "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A1/baseline/a1_legacy_20261008e/restored-preflight.log"
+    }
+  ],
+  "batches": {
+    "resource": {
+      "files": [
+        "tests/Feature/Infrastructure/TestResourceIsolationTest.php"
+      ],
+      "status": "RED",
+      "discovered": 1,
+      "executed": 0,
+      "discovery": {
+        "command": [
+          "bash",
+          "scripts/test-resource-run.sh",
+          "test",
+          "tests/Feature/Infrastructure/TestResourceIsolationTest.php",
+          "--list-tests-xml=/var/www/html/storage/framework/testing/runs/a1_legacy_20261008e/reports/resource-discovery.xml"
+        ],
+        "exit_status": 0,
+        "duration_seconds": 0.715,
+        "log": "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A1/baseline/a1_legacy_20261008e/resource-discovery.log"
+      },
+      "execution": {
+        "command": [
+          "bash",
+          "scripts/test-resource-run.sh",
+          "test",
+          "tests/Feature/Infrastructure/TestResourceIsolationTest.php",
+          "--log-junit=/var/www/html/storage/framework/testing/runs/a1_legacy_20261008e/reports/resource-junit.xml",
+          "--log-events-text=/var/www/html/storage/framework/testing/runs/a1_legacy_20261008e/reports/resource-events.log",
+          "--no-coverage",
+          "--do-not-cache-result",
+          "--random-order-seed=20261008"
+        ],
+        "exit_status": 1,
+        "duration_seconds": 0.615,
+        "log": "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A1/baseline/a1_legacy_20261008e/resource.log"
+      }
+    },
+    "identity": {
+      "files": [
+        "tests/Feature/Identity/CanonicalAccountTest.php",
+        "tests/Feature/Identity/CanonicalAccountConcurrencyTest.php"
+      ],
+      "status": "RED",
+      "discovered": 12,
+      "executed": 0,
+      "discovery": {
+        "command": [
+          "bash",
+          "scripts/test-resource-run.sh",
+          "test",
+          "tests/Feature/Identity/CanonicalAccountTest.php",
+          "tests/Feature/Identity/CanonicalAccountConcurrencyTest.php",
+          "--list-tests-xml=/var/www/html/storage/framework/testing/runs/a1_legacy_20261008e/reports/identity-discovery.xml"
+        ],
+        "exit_status": 0,
+        "duration_seconds": 0.665,
+        "log": "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A1/baseline/a1_legacy_20261008e/identity-discovery.log"
+      },
+      "execution": {
+        "command": [
+          "bash",
+          "scripts/test-resource-run.sh",
+          "test",
+          "tests/Feature/Identity/CanonicalAccountTest.php",
+          "tests/Feature/Identity/CanonicalAccountConcurrencyTest.php",
+          "--log-junit=/var/www/html/storage/framework/testing/runs/a1_legacy_20261008e/reports/identity-junit.xml",
+          "--log-events-text=/var/www/html/storage/framework/testing/runs/a1_legacy_20261008e/reports/identity-events.log",
+          "--no-coverage",
+          "--do-not-cache-result",
+          "--random-order-seed=20261008"
+        ],
+        "exit_status": 1,
+        "duration_seconds": 0.615,
+        "log": "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A1/baseline/a1_legacy_20261008e/identity.log"
+      }
+    },
+    "files": {
+      "files": [
+        "tests/Feature/Files/FilesTest.php",
+        "tests/Feature/Files/Invariants/FilesDetectorsTest.php"
+      ],
+      "status": "RED",
+      "discovered": 6,
+      "executed": 0,
+      "discovery": {
+        "command": [
+          "bash",
+          "scripts/test-resource-run.sh",
+          "test",
+          "tests/Feature/Files/FilesTest.php",
+          "tests/Feature/Files/Invariants/FilesDetectorsTest.php",
+          "--list-tests-xml=/var/www/html/storage/framework/testing/runs/a1_legacy_20261008e/reports/files-discovery.xml"
+        ],
+        "exit_status": 0,
+        "duration_seconds": 0.765,
+        "log": "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A1/baseline/a1_legacy_20261008e/files-discovery.log"
+      },
+      "execution": {
+        "command": [
+          "bash",
+          "scripts/test-resource-run.sh",
+          "test",
+          "tests/Feature/Files/FilesTest.php",
+          "tests/Feature/Files/Invariants/FilesDetectorsTest.php",
+          "--log-junit=/var/www/html/storage/framework/testing/runs/a1_legacy_20261008e/reports/files-junit.xml",
+          "--log-events-text=/var/www/html/storage/framework/testing/runs/a1_legacy_20261008e/reports/files-events.log",
+          "--no-coverage",
+          "--do-not-cache-result",
+          "--random-order-seed=20261008"
+        ],
+        "exit_status": 1,
+        "duration_seconds": 0.615,
+        "log": "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A1/baseline/a1_legacy_20261008e/files.log"
+      }
+    },
+    "education": {
+      "files": [
+        "tests/Feature/Contingent/EnrollmentOrderContractTest.php",
+        "tests/Feature/Contingent/Transfer/TransferProcessTest.php",
+        "tests/Integration/Contingent/TransferRaceTest.php"
+      ],
+      "status": "RED",
+      "discovered": 21,
+      "executed": 0,
+      "discovery": {
+        "command": [
+          "bash",
+          "scripts/test-resource-run.sh",
+          "test",
+          "tests/Feature/Contingent/EnrollmentOrderContractTest.php",
+          "tests/Feature/Contingent/Transfer/TransferProcessTest.php",
+          "tests/Integration/Contingent/TransferRaceTest.php",
+          "--list-tests-xml=/var/www/html/storage/framework/testing/runs/a1_legacy_20261008e/reports/education-discovery.xml"
+        ],
+        "exit_status": 0,
+        "duration_seconds": 0.665,
+        "log": "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A1/baseline/a1_legacy_20261008e/education-discovery.log"
+      },
+      "execution": {
+        "command": [
+          "bash",
+          "scripts/test-resource-run.sh",
+          "test",
+          "tests/Feature/Contingent/EnrollmentOrderContractTest.php",
+          "tests/Feature/Contingent/Transfer/TransferProcessTest.php",
+          "tests/Integration/Contingent/TransferRaceTest.php",
+          "--log-junit=/var/www/html/storage/framework/testing/runs/a1_legacy_20261008e/reports/education-junit.xml",
+          "--log-events-text=/var/www/html/storage/framework/testing/runs/a1_legacy_20261008e/reports/education-events.log",
+          "--no-coverage",
+          "--do-not-cache-result",
+          "--random-order-seed=20261008"
+        ],
+        "exit_status": 1,
+        "duration_seconds": 0.615,
+        "log": "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A1/baseline/a1_legacy_20261008e/education.log"
+      }
+    },
+    "government": {
+      "files": [
+        "tests/Feature/Government/Invariants/Inv83JurisdictionHistoryTest.php",
+        "tests/Feature/Government/SchoolJurisdictionTest.php",
+        "tests/Feature/Government/MinistryVettingTest.php"
+      ],
+      "status": "RED",
+      "discovered": 27,
+      "executed": 0,
+      "discovery": {
+        "command": [
+          "bash",
+          "scripts/test-resource-run.sh",
+          "test",
+          "tests/Feature/Government/Invariants/Inv83JurisdictionHistoryTest.php",
+          "tests/Feature/Government/SchoolJurisdictionTest.php",
+          "tests/Feature/Government/MinistryVettingTest.php",
+          "--list-tests-xml=/var/www/html/storage/framework/testing/runs/a1_legacy_20261008e/reports/government-discovery.xml"
+        ],
+        "exit_status": 0,
+        "duration_seconds": 0.615,
+        "log": "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A1/baseline/a1_legacy_20261008e/government-discovery.log"
+      },
+      "execution": {
+        "command": [
+          "bash",
+          "scripts/test-resource-run.sh",
+          "test",
+          "tests/Feature/Government/Invariants/Inv83JurisdictionHistoryTest.php",
+          "tests/Feature/Government/SchoolJurisdictionTest.php",
+          "tests/Feature/Government/MinistryVettingTest.php",
+          "--log-junit=/var/www/html/storage/framework/testing/runs/a1_legacy_20261008e/reports/government-junit.xml",
+          "--log-events-text=/var/www/html/storage/framework/testing/runs/a1_legacy_20261008e/reports/government-events.log",
+          "--no-coverage",
+          "--do-not-cache-result",
+          "--random-order-seed=20261008"
+        ],
+        "exit_status": 1,
+        "duration_seconds": 0.715,
+        "log": "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A1/baseline/a1_legacy_20261008e/government.log"
+      }
+    },
+    "journal": {
+      "files": [
+        "tests/Feature/Journal/FinalizedStatementTest.php"
+      ],
+      "status": "RED",
+      "discovered": 6,
+      "executed": 0,
+      "discovery": {
+        "command": [
+          "bash",
+          "scripts/test-resource-run.sh",
+          "test",
+          "tests/Feature/Journal/FinalizedStatementTest.php",
+          "--list-tests-xml=/var/www/html/storage/framework/testing/runs/a1_legacy_20261008e/reports/journal-discovery.xml"
+        ],
+        "exit_status": 0,
+        "duration_seconds": 0.615,
+        "log": "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A1/baseline/a1_legacy_20261008e/journal-discovery.log"
+      },
+      "execution": {
+        "command": [
+          "bash",
+          "scripts/test-resource-run.sh",
+          "test",
+          "tests/Feature/Journal/FinalizedStatementTest.php",
+          "--log-junit=/var/www/html/storage/framework/testing/runs/a1_legacy_20261008e/reports/journal-junit.xml",
+          "--log-events-text=/var/www/html/storage/framework/testing/runs/a1_legacy_20261008e/reports/journal-events.log",
+          "--no-coverage",
+          "--do-not-cache-result",
+          "--random-order-seed=20261008"
+        ],
+        "exit_status": 1,
+        "duration_seconds": 0.715,
+        "log": "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A1/baseline/a1_legacy_20261008e/journal.log"
+      }
+    },
+    "commerce": {
+      "files": [
+        "tests/Feature/Billing/Gate/CreditGateTest.php",
+        "tests/Feature/Marketplace/AuthorPayoutTest.php",
+        "tests/Feature/Marketplace/AuthorPayoutConcurrencyTest.php"
+      ],
+      "status": "RED",
+      "discovered": 18,
+      "executed": 0,
+      "discovery": {
+        "command": [
+          "bash",
+          "scripts/test-resource-run.sh",
+          "test",
+          "tests/Feature/Billing/Gate/CreditGateTest.php",
+          "tests/Feature/Marketplace/AuthorPayoutTest.php",
+          "tests/Feature/Marketplace/AuthorPayoutConcurrencyTest.php",
+          "--list-tests-xml=/var/www/html/storage/framework/testing/runs/a1_legacy_20261008e/reports/commerce-discovery.xml"
+        ],
+        "exit_status": 0,
+        "duration_seconds": 0.665,
+        "log": "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A1/baseline/a1_legacy_20261008e/commerce-discovery.log"
+      },
+      "execution": {
+        "command": [
+          "bash",
+          "scripts/test-resource-run.sh",
+          "test",
+          "tests/Feature/Billing/Gate/CreditGateTest.php",
+          "tests/Feature/Marketplace/AuthorPayoutTest.php",
+          "tests/Feature/Marketplace/AuthorPayoutConcurrencyTest.php",
+          "--log-junit=/var/www/html/storage/framework/testing/runs/a1_legacy_20261008e/reports/commerce-junit.xml",
+          "--log-events-text=/var/www/html/storage/framework/testing/runs/a1_legacy_20261008e/reports/commerce-events.log",
+          "--no-coverage",
+          "--do-not-cache-result",
+          "--random-order-seed=20261008"
+        ],
+        "exit_status": 1,
+        "duration_seconds": 0.665,
+        "log": "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A1/baseline/a1_legacy_20261008e/commerce.log"
+      }
+    },
+    "delivery": {
+      "files": [
+        "tests/Feature/AiCore/Lifecycle/AiTaskOutboxTest.php",
+        "tests/Feature/Messenger/BridgeInboxTest.php",
+        "tests/Feature/Invariants/Communications/Inv25_PrescreenBeforePersistTest.php",
+        "tests/Feature/Moderation/PrescreenMappingTest.php"
+      ],
+      "status": "RED",
+      "discovered": 22,
+      "executed": 0,
+      "discovery": {
+        "command": [
+          "bash",
+          "scripts/test-resource-run.sh",
+          "test",
+          "tests/Feature/AiCore/Lifecycle/AiTaskOutboxTest.php",
+          "tests/Feature/Messenger/BridgeInboxTest.php",
+          "tests/Feature/Invariants/Communications/Inv25_PrescreenBeforePersistTest.php",
+          "tests/Feature/Moderation/PrescreenMappingTest.php",
+          "--list-tests-xml=/var/www/html/storage/framework/testing/runs/a1_legacy_20261008e/reports/delivery-discovery.xml"
+        ],
+        "exit_status": 0,
+        "duration_seconds": 0.665,
+        "log": "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A1/baseline/a1_legacy_20261008e/delivery-discovery.log"
+      },
+      "execution": {
+        "command": [
+          "bash",
+          "scripts/test-resource-run.sh",
+          "test",
+          "tests/Feature/AiCore/Lifecycle/AiTaskOutboxTest.php",
+          "tests/Feature/Messenger/BridgeInboxTest.php",
+          "tests/Feature/Invariants/Communications/Inv25_PrescreenBeforePersistTest.php",
+          "tests/Feature/Moderation/PrescreenMappingTest.php",
+          "--log-junit=/var/www/html/storage/framework/testing/runs/a1_legacy_20261008e/reports/delivery-junit.xml",
+          "--log-events-text=/var/www/html/storage/framework/testing/runs/a1_legacy_20261008e/reports/delivery-events.log",
+          "--no-coverage",
+          "--do-not-cache-result",
+          "--random-order-seed=20261008"
+        ],
+        "exit_status": 1,
+        "duration_seconds": 0.715,
+        "log": "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A1/baseline/a1_legacy_20261008e/delivery.log"
+      }
+    },
+    "module-discovery": {
+      "files": [
+        "tests/Arch/ModuleRegistryConsistencyTest.php"
+      ],
+      "status": "RED",
+      "discovered": 10,
+      "executed": 0,
+      "discovery": {
+        "command": [
+          "bash",
+          "scripts/test-resource-run.sh",
+          "test",
+          "tests/Arch/ModuleRegistryConsistencyTest.php",
+          "--list-tests-xml=/var/www/html/storage/framework/testing/runs/a1_legacy_20261008e/reports/module-discovery-discovery.xml"
+        ],
+        "exit_status": 0,
+        "duration_seconds": 0.715,
+        "log": "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A1/baseline/a1_legacy_20261008e/module-discovery-discovery.log"
+      },
+      "execution": {
+        "command": [
+          "bash",
+          "scripts/test-resource-run.sh",
+          "test",
+          "tests/Arch/ModuleRegistryConsistencyTest.php",
+          "--log-junit=/var/www/html/storage/framework/testing/runs/a1_legacy_20261008e/reports/module-discovery-junit.xml",
+          "--log-events-text=/var/www/html/storage/framework/testing/runs/a1_legacy_20261008e/reports/module-discovery-events.log",
+          "--no-coverage",
+          "--do-not-cache-result",
+          "--random-order-seed=20261008"
+        ],
+        "exit_status": 1,
+        "duration_seconds": 0.665,
+        "log": "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A1/baseline/a1_legacy_20261008e/module-discovery.log"
+      }
+    }
+  },
+  "status": "RED",
+  "vendor_installed_sha256": "013845587fed97c636cab47868ebaa53399a82a9292a5f7b6051b996bdf83e75",
+  "vendor_tree_sha256": "ecb3db98069e37fe827009e1dcb0df3148bfde14fed89f9ae32747e387834da7",
+  "external_vendor_symlinks_or_autoload_paths": [],
+  "database_preflight": "edufy_a1_legacy_20261008e_test|edufy_baseline|edufy_baseline|t|edufy_baseline|edufy-test-run:a1_legacy_20261008e|5432|0",
+  "negative_database_marker": {
+    "command": [
+      "bash",
+      "scripts/test-resource-run.sh",
+      "preflight"
+    ],
+    "exit_status": 1,
+    "duration_seconds": 0.515,
+    "log": "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A1/baseline/a1_legacy_20261008e/negative-db-marker.log",
+    "expected_rejection": true
+  },
+  "database_after_negative_preflight": "edufy_a1_legacy_20261008e_test|edufy_baseline|edufy_baseline|t|edufy_baseline|edufy-test-run:a1_legacy_20261008e|5432|0",
+  "composition_trace": {
+    "command": [
+      "docker",
+      "compose",
+      "--project-directory",
+      "/home/vostrikov/projects/edufy",
+      "--env-file",
+      "/dev/null",
+      "-f",
+      "/home/vostrikov/projects/edufy/docker/compose.baseline.yaml",
+      "-p",
+      "edufy-a1-a1-legacy-20261008e",
+      "exec",
+      "-T",
+      "app",
+      "php",
+      "scripts/hybrid/baseline-evidence.php",
+      "inspect"
+    ],
+    "exit_status": 0,
+    "duration_seconds": 0.264,
+    "log": "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A1/baseline/a1_legacy_20261008e/legacy-composition-trace.json"
+  },
+  "cleanup": {
+    "command": [
+      "docker",
+      "compose",
+      "--project-directory",
+      "/home/vostrikov/projects/edufy",
+      "--env-file",
+      "/dev/null",
+      "-f",
+      "/home/vostrikov/projects/edufy/docker/compose.baseline.yaml",
+      "-p",
+      "edufy-a1-a1-legacy-20261008e",
+      "down",
+      "--timeout",
+      "10"
+    ],
+    "exit_status": 0,
+    "duration_seconds": 10.384,
+    "log": "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A1/baseline/a1_legacy_20261008e/cleanup.log"
+  },
+  "remaining_containers": [],
+  "remaining_networks": [],
+  "resource_cleanup_status": "PASS"
+}

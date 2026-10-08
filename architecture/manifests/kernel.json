@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "authority": "closed_technical_source_candidate_list",
+  "activation_status": "A2_extraction_required",
+  "selection_rule": "No product policy, foreign product class/model, owner-global catalog, or stateful service access; only explicit generic technical values, scope ports, local FSM descriptors and codecs.",
+  "files": [
+    {
+      "class": "Platform\\Contracts\\AuditKey",
+      "source": {
+        "path": "Modules/Platform/src/Contracts/AuditKey.php",
+        "line": 9,
+        "sha256": "532421e58904855258597343726d6fc26a8a784f124bb52c7faff001bdec0d3f"
+      },
+      "reason": "Value identifying an owner-local audit record; no query or business policy.",
+      "owner": "kernel",
+      "business_logic_owner": null,
+      "wire_export": "schema_review_A5",
+      "status": "closed_source_candidate_A2_extraction_pending"
+    },
+    {
+      "class": "Platform\\Contracts\\AuditRecord",
+      "source": {
+        "path": "Modules/Platform/src/Contracts/AuditRecord.php",
+        "line": 9,
+        "sha256": "7624729918829ddbf59283de1d05c1574903cf39722c98f7a6f23dd82f670e65"
+      },
+      "reason": "Technical audit envelope; no owner policy or database access.",
+      "owner": "kernel",
+      "business_logic_owner": null,
+      "wire_export": "schema_review_A5",
+      "status": "closed_source_candidate_A2_extraction_pending"
+    },
+    {
+      "class": "Platform\\Contracts\\EventEnvelopeData",
+      "source": {
+        "path": "Modules/Platform/src/Contracts/EventEnvelopeData.php",
+        "line": 11,
+        "sha256": "40c8c6ab209a97bb6a44d1b9c0d54f70fe686e91d4cf6f8f1d6035688110d07b"
+      },
+      "reason": "Serializable event envelope without executable domain references.",
+      "owner": "kernel",
+      "business_logic_owner": null,
+      "wire_export": "schema_review_A5",
+      "status": "closed_source_candidate_A2_extraction_pending"
+    },
+    {
+      "class": "Platform\\Contracts\\TenantContext",
+      "source": {
+        "path": "Modules/Platform/src/Contracts/TenantContext.php",
+        "line": 7,
+        "sha256": "45d7b1a5bd381b2841e2a2f0ad6eb7175939b30b36e152b05e877638db09dc1b"
+      },
+      "reason": "Local scope context port; implementation must be profile-local.",
+      "owner": "kernel",
+      "business_logic_owner": null,
+      "wire_export": "schema_review_A5",
+      "status": "closed_source_candidate_A2_extraction_pending"
+    },
+    {
+      "class": "Platform\\Contracts\\NamedTransition",
+      "source": {
+        "path": "Modules/Platform/src/Contracts/NamedTransition.php",
+        "line": 10,
+        "sha256": "577f9b54376553011f5bd71c9d5bd7e03e059278a222e85fee420529a1b4463b"
+      },
+      "reason": "Local FSM transition descriptor; closures are local-only, never wire data.",
+      "owner": "kernel",
+      "business_logic_owner": null,
+      "wire_export": false,
+      "status": "closed_source_candidate_A2_extraction_pending"
+    },
+    {
+      "class": "Platform\\Contracts\\NamedCreationTransition",
+      "source": {
+        "path": "Modules/Platform/src/Contracts/NamedCreationTransition.php",
+        "line": 11,
+        "sha256": "d6f1eff2ccc6bffd834918cc28549c937b72220020f8fe210483ecb1580ee069"
+      },
+      "reason": "Local FSM creation descriptor; closures stay in owner runtime.",
+      "owner": "kernel",
+      "business_logic_owner": null,
+      "wire_export": false,
+      "status": "closed_source_candidate_A2_extraction_pending"
+    },
+    {
+      "class": "Platform\\Contracts\\NamedStateCarrier",
+      "source": {
+        "path": "Modules/Platform/src/Contracts/NamedStateCarrier.php",
+        "line": 11,
+        "sha256": "df693158fc8f2d12e31355fa071fc4bc0bb5cb573be36c74e8305b5232115a1e"
+      },
+      "reason": "Snapshot-based local FSM carrier; no global model catalog.",
+      "owner": "kernel",
+      "business_logic_owner": null,
+      "wire_export": false,
+      "status": "closed_source_candidate_A2_extraction_pending"
+    },
+    {
+      "class": "Platform\\Contracts\\PersonalData",
+      "source": {
+        "path": "Modules/Platform/src/Contracts/PersonalData.php",
+        "line": 10,
+        "sha256": "51ad7c4201d7a543127d62877e0c5bc1802a695804199bea67344be9b44b045e"
+      },
+      "reason": "Technical attribute marking owner-local subject metadata.",
+      "owner": "kernel",
+      "business_logic_owner": null,
+      "wire_export": "schema_review_A5",
+      "status": "closed_source_candidate_A2_extraction_pending"
+    },
+    {
+      "class": "Platform\\Domain\\Models\\ModelSnapshot",
+      "source": {
+        "path": "Modules/Platform/src/Domain/Models/ModelSnapshot.php",
+        "line": 10,
+        "sha256": "a370f3aa6cdb591aaa28954bbc330695698a0c090721418f177390c7f3097b4d"
+      },
+      "reason": "Generic local Eloquent snapshot/scalar codec; never exports an ORM instance.",
+      "owner": "kernel",
+      "business_logic_owner": null,
+      "wire_export": false,
+      "status": "closed_source_candidate_A2_extraction_pending"
+    },
+    {
+      "class": "Platform\\Infrastructure\\StateMachine\\StateMachinePolicyDenied",
+      "source": {
+        "path": "Modules/Platform/src/Infrastructure/StateMachine/StateMachinePolicyDenied.php",
+        "line": 10,
+        "sha256": "7a3949830c26ebf2f111f9c6da26124838034eef4b540d3c0bdb12bc08bab3b0"
+      },
+      "reason": "Technical local FSM exception marker.",
+      "owner": "kernel",
+      "business_logic_owner": null,
+      "wire_export": "schema_review_A5",
+      "status": "closed_source_candidate_A2_extraction_pending"
+    }
+  ],
+  "excluded_examples": [
+    "Platform\\PlatformServiceProvider",
+    "Platform\\Application\\Events\\EventRegistryReader",
+    "Platform\\Infrastructure\\Lifecycle\\PersonalDataCatalog",
+    "Platform\\Infrastructure\\Settings\\EloquentScopeLevelRegistry",
+    "Identity\\Domain\\Models\\User",
+    "Files\\Domain\\Models\\File"
+  ],
+  "future_extractions": [
+    "owner-local outbox/inbox/audit adapters",
+    "owner-local FSM engine and tenancy middleware",
+    "versioned wire codec and principal/scope types"
+  ],
+  "wildcard_permissions": [],
+  "verification": {
+    "dependency_scan": "run_by_discover_links",
+    "runtime": "not_run",
+    "consumer_composition_matrix": "A2_required"
+  }
+}

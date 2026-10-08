@@ -1,0 +1,34 @@
+Test Runner Configured
+PHPUnit Started (PHPUnit 13.2.6 using PHP 8.5.8 (cli) on Linux)
+Test Runner Triggered PHPUnit Warning (--random-order-seed is only used when execution order is "random" (use --order-by random or --random-order))
+Test Runner Configured
+Bootstrap Finished (/var/www/html/tests/bootstrap.php)
+Event Facade Sealed
+Test Suite Loaded (1 test)
+Test Runner Started
+Test Suite Sorted
+Test Runner Execution Started (1 test)
+Test Suite Started (P\Tests\Feature\Infrastructure\TestResourceIsolationTest, 1 test)
+Before First Test Method Called (P\Tests\Feature\Infrastructure\TestResourceIsolationTest::setUpBeforeClass)
+Before First Test Method Finished:
+- P\Tests\Feature\Infrastructure\TestResourceIsolationTest::setUpBeforeClass
+Test Preparation Started (P\Tests\Feature\Infrastructure\TestResourceIsolationTest::__pest_evaluable_it_writes_only_to_the_actual_resources_of_its_test_run)
+Before Test Method Called (P\Tests\Feature\Infrastructure\TestResourceIsolationTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Infrastructure\TestResourceIsolationTest::setUp
+Test Prepared (P\Tests\Feature\Infrastructure\TestResourceIsolationTest::__pest_evaluable_it_writes_only_to_the_actual_resources_of_its_test_run)
+Post Condition Method Called (P\Tests\Feature\Infrastructure\TestResourceIsolationTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Infrastructure\TestResourceIsolationTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Infrastructure\TestResourceIsolationTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Infrastructure\TestResourceIsolationTest::tearDown
+Test Passed (P\Tests\Feature\Infrastructure\TestResourceIsolationTest::__pest_evaluable_it_writes_only_to_the_actual_resources_of_its_test_run)
+Test Finished (P\Tests\Feature\Infrastructure\TestResourceIsolationTest::__pest_evaluable_it_writes_only_to_the_actual_resources_of_its_test_run)
+After Last Test Method Called (P\Tests\Feature\Infrastructure\TestResourceIsolationTest::tearDownAfterClass)
+After Last Test Method Finished:
+- P\Tests\Feature\Infrastructure\TestResourceIsolationTest::tearDownAfterClass
+Test Suite Finished (P\Tests\Feature\Infrastructure\TestResourceIsolationTest, 1 test)
+Test Runner Execution Finished
+Test Runner Finished
+PHPUnit Finished (Shell Exit Code: 1)

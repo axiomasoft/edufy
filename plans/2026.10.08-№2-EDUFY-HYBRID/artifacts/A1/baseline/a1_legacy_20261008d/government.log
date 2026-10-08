@@ -1,0 +1,526 @@
+TEST_RESOURCE_OK edufy_a1_legacy_20261008d_test
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Feature\Government\SchoolJurisdictionTest[39m
+  [33;1m![39;22m[90m [39m[90mit forbidden_ministry_denorm_update_on_autocommit_connection_leaves[39m[90m…[39m [90m3.27s[39m  
+  [33;1m![39;22m[90m [39m[90mit direct_update_of_org_schools_ministry_id_is_forbidden[39m[90m [39m[33m→ file_get[39m[90m…[39m [90m3.09s[39m  
+  [33;1m![39;22m[90m [39m[90mit change_school_jurisdiction_is_atomic_on_rollback[39m[90m [39m[33m→ file_get_cont[39m[90m…[39m [90m0.05s[39m  
+  [33;1m![39;22m[90m [39m[90mit change_school_jurisdiction_updates_history_and_denorm[39m[90m [39m[33m→ file_get[39m[90m…[39m [90m0.05s[39m  
+  [33;1m![39;22m[90m [39m[90mit forbidden_ministry_denorm_update_still_blocked_after_connection_[39m[90m…[39m [90m0.04s[39m  
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Feature\Government\Invariants\Inv83JurisdictionHistoryTest[39m
+  [33;1m![39;22m[90m [39m[37mGovernmentInvariants inv 83[39m[90m → it detector finds a single write path[39m[90m…[39m [90m3.05s[39m  
+  [33;1m![39;22m[90m [39m[37mGovernmentInvariants inv 83[39m[90m → it negative ritual: write guard rejec[39m[90m…[39m [90m0.02s[39m  
+  [33;1m![39;22m[90m [39m[37mGovernmentInvariants inv 83[39m[90m → it negative ritual: direct denorm wri[39m[90m…[39m [90m0.03s[39m  
+  [33;1m![39;22m[90m [39m[37mGovernmentInvariants inv 83[39m[90m → it change_school_jurisdiction updates[39m[90m…[39m [90m0.04s[39m  
+[08-Oct-2026 14:47:42 UTC] PHP Warning:  file_put_contents(/var/www/html/vendor/pestphp/pest/.temp/test-results): Failed to open stream: Permission denied in /var/www/html/vendor/pestphp/pest/overrides/Runner/ResultCache/DefaultResultCache.php on line 192
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Feature\Government\MinistryVettingTest[39m
+  [33;1m![39;22m[90m [39m[90mit matches hold callback generation and supports changes resubmit r[39m[90m…[39m [90m0.09s[39m  
+  [33;1m![39;22m[90m [39m[90mit rechecks the current appointment setting and requested range at[39m[90m… [39m [90m0.08s[39m  
+  [33;1m![39;22m[90m [39m[90mit renewal closes the old row opens a new one and revoke closes onl[39m[90m…[39m [90m0.13s[39m  
+  [33;1m![39;22m[90m [39m[90mit accepts a valid official submission only for its ministry and no[39m[90m…[39m [90m0.07s[39m  
+  [33;1m![39;22m[90m [39m[90mit SC-GOV-009 AC2 rejects missing basis and invalid or elapsed date[39m[90m…[39m [90m0.03s[39m  
+  [33;1m![39;22m[90m [39m[90mit SC-GOV-009 AC2 rejects missing basis and invalid or elapsed date[39m[90m…[39m [90m0.03s[39m  
+  [33;1m![39;22m[90m [39m[90mit SC-GOV-009 AC2 rejects missing basis and invalid or elapsed date[39m[90m…[39m [90m0.04s[39m  
+  [33;1m![39;22m[90m [39m[90mit SC-GOV-009 AC2 rejects missing basis and invalid or elapsed date[39m[90m…[39m [90m0.04s[39m  
+  [33;1m![39;22m[90m [39m[90mit SC-GOV-009 AC2 rejects missing basis and invalid or elapsed date[39m[90m…[39m [90m0.04s[39m  
+  [33;1m![39;22m[90m [39m[90mit blocks incomplete provider responses and does not let review not[39m[90m…[39m [90m0.06s[39m  
+  [33;1m![39;22m[90m [39m[90mit requires explicit reviewer documentary confirmation and a clean[39m[90m… [39m [90m0.09s[39m  
+  [33;1m![39;22m[90m [39m[90mit SC-GOV-009 AC1 AC3 approves bounded membership and correlates at[39m[90m…[39m [90m0.14s[39m  
+  [33;1m![39;22m[90m [39m[90mit rejects attaching another persons documentary file[39m[90m [39m[33m→ file_get_co[39m[90m…[39m [90m0.05s[39m  
+  [33;1m![39;22m[90m [39m[90mit routes prescreen rejection to changes and denies platform review[39m[90m…[39m [90m0.06s[39m  
+  [33;1m![39;22m[90m [39m[90mit SC-GOV-009 AC4 denies candidate official other users and even pl[39m[90m…[39m [90m0.09s[39m  
+  [33;1m![39;22m[90m [39m[90mit rolls back verification membership audit and intent when a durab[39m[90m…[39m [90m0.06s[39m  
+  [33;1m![39;22m[90m [39m[90mit rolls back verification membership audit and intent when a durab[39m[90m…[39m [90m0.07s[39m  
+  [33;1m![39;22m[90m [39m[90mit SC-GOV-009 AC6 denies before job and expires exactly once while[39m[90m… [39m [90m0.09s[39m  
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Government\SchoolJurisdictionTest[22m [90m>[39m it forbidden_…   
+[39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
+
+  at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
+     69▕      */
+     70▕     private static function readFromFile(string $path, ?string $encoding = null)
+     71▕     {
+     72▕         /** @var Option<string> */
+  ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
+     74▕ 
+     75▕         return $content->flatMap(static function (string $content) use ($encoding) {
+     76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
+     77▕                 throw new InvalidEncodingException($error);
+
+      [2m+7 vendor frames [22m
+  [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Government\SchoolJurisdictionTest[22m [90m>[39m it direct_upd…   
+[39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
+
+  at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
+     69▕      */
+     70▕     private static function readFromFile(string $path, ?string $encoding = null)
+     71▕     {
+     72▕         /** @var Option<string> */
+  ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
+     74▕ 
+     75▕         return $content->flatMap(static function (string $content) use ($encoding) {
+     76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
+     77▕                 throw new InvalidEncodingException($error);
+
+      [2m+7 vendor frames [22m
+  [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Government\SchoolJurisdictionTest[22m [90m>[39m it change_sch…   
+[39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
+
+  at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
+     69▕      */
+     70▕     private static function readFromFile(string $path, ?string $encoding = null)
+     71▕     {
+     72▕         /** @var Option<string> */
+  ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
+     74▕ 
+     75▕         return $content->flatMap(static function (string $content) use ($encoding) {
+     76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
+     77▕                 throw new InvalidEncodingException($error);
+
+      [2m+7 vendor frames [22m
+  [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Government\SchoolJurisdictionTest[22m [90m>[39m it change_sch…   
+[39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
+
+  at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
+     69▕      */
+     70▕     private static function readFromFile(string $path, ?string $encoding = null)
+     71▕     {
+     72▕         /** @var Option<string> */
+  ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
+     74▕ 
+     75▕         return $content->flatMap(static function (string $content) use ($encoding) {
+     76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
+     77▕                 throw new InvalidEncodingException($error);
+
+      [2m+7 vendor frames [22m
+  [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Government\SchoolJurisdictionTest[22m [90m>[39m it forbidden_…   
+[39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
+
+  at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
+     69▕      */
+     70▕     private static function readFromFile(string $path, ?string $encoding = null)
+     71▕     {
+     72▕         /** @var Option<string> */
+  ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
+     74▕ 
+     75▕         return $content->flatMap(static function (string $content) use ($encoding) {
+     76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
+     77▕                 throw new InvalidEncodingException($error);
+
+      [2m+7 vendor frames [22m
+  [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Government\Invariants\Inv83JurisdictionHistoryTes[22m…   
+[39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
+
+  at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
+     69▕      */
+     70▕     private static function readFromFile(string $path, ?string $encoding = null)
+     71▕     {
+     72▕         /** @var Option<string> */
+  ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
+     74▕ 
+     75▕         return $content->flatMap(static function (string $content) use ($encoding) {
+     76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
+     77▕                 throw new InvalidEncodingException($error);
+
+      [2m+7 vendor frames [22m
+  [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Government\Invariants\Inv83JurisdictionHistoryTes[22m…   
+[39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
+
+  at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
+     69▕      */
+     70▕     private static function readFromFile(string $path, ?string $encoding = null)
+     71▕     {
+     72▕         /** @var Option<string> */
+  ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
+     74▕ 
+     75▕         return $content->flatMap(static function (string $content) use ($encoding) {
+     76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
+     77▕                 throw new InvalidEncodingException($error);
+
+      [2m+7 vendor frames [22m
+  [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Government\Invariants\Inv83JurisdictionHistoryTes[22m…   
+[39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
+
+  at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
+     69▕      */
+     70▕     private static function readFromFile(string $path, ?string $encoding = null)
+     71▕     {
+     72▕         /** @var Option<string> */
+  ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
+     74▕ 
+     75▕         return $content->flatMap(static function (string $content) use ($encoding) {
+     76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
+     77▕                 throw new InvalidEncodingException($error);
+
+      [2m+7 vendor frames [22m
+  [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Government\Invariants\Inv83JurisdictionHistoryTes[22m…   
+[39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
+
+  at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
+     69▕      */
+     70▕     private static function readFromFile(string $path, ?string $encoding = null)
+     71▕     {
+     72▕         /** @var Option<string> */
+  ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
+     74▕ 
+     75▕         return $content->flatMap(static function (string $content) use ($encoding) {
+     76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
+     77▕                 throw new InvalidEncodingException($error);
+
+      [2m+7 vendor frames [22m
+  [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Government\MinistryVettingTest[22m [90m>[39m it matches hold…    
+[39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
+
+  at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
+     69▕      */
+     70▕     private static function readFromFile(string $path, ?string $encoding = null)
+     71▕     {
+     72▕         /** @var Option<string> */
+  ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
+     74▕ 
+     75▕         return $content->flatMap(static function (string $content) use ($encoding) {
+     76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
+     77▕                 throw new InvalidEncodingException($error);
+
+      [2m+7 vendor frames [22m
+  [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Government\MinistryVettingTest[22m [90m>[39m it rechecks the…    
+[39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
+
+  at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
+     69▕      */
+     70▕     private static function readFromFile(string $path, ?string $encoding = null)
+     71▕     {
+     72▕         /** @var Option<string> */
+  ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
+     74▕ 
+     75▕         return $content->flatMap(static function (string $content) use ($encoding) {
+     76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
+     77▕                 throw new InvalidEncodingException($error);
+
+      [2m+7 vendor frames [22m
+  [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Government\MinistryVettingTest[22m [90m>[39m it renewal close…   
+[39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
+
+  at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
+     69▕      */
+     70▕     private static function readFromFile(string $path, ?string $encoding = null)
+     71▕     {
+     72▕         /** @var Option<string> */
+  ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
+     74▕ 
+     75▕         return $content->flatMap(static function (string $content) use ($encoding) {
+     76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
+     77▕                 throw new InvalidEncodingException($error);
+
+      [2m+7 vendor frames [22m
+  [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Government\MinistryVettingTest[22m [90m>[39m it accepts a val…   
+[39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
+
+  at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
+     69▕      */
+     70▕     private static function readFromFile(string $path, ?string $encoding = null)
+     71▕     {
+     72▕         /** @var Option<string> */
+  ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
+     74▕ 
+     75▕         return $content->flatMap(static function (string $content) use ($encoding) {
+     76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
+     77▕                 throw new InvalidEncodingException($error);
+
+      [2m+7 vendor frames [22m
+  [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Government\MinistryVettingTest[22m [90m>[39m it SC-GOV-009 AC…   
+[39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
+
+  at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
+     69▕      */
+     70▕     private static function readFromFile(string $path, ?string $encoding = null)
+     71▕     {
+     72▕         /** @var Option<string> */
+  ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
+     74▕ 
+     75▕         return $content->flatMap(static function (string $content) use ($encoding) {
+     76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
+     77▕                 throw new InvalidEncodingException($error);
+
+      [2m+7 vendor frames [22m
+  [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Government\MinistryVettingTest[22m [90m>[39m it SC-GOV-009 AC…   
+[39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
+
+  at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
+     69▕      */
+     70▕     private static function readFromFile(string $path, ?string $encoding = null)
+     71▕     {
+     72▕         /** @var Option<string> */
+  ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
+     74▕ 
+     75▕         return $content->flatMap(static function (string $content) use ($encoding) {
+     76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
+     77▕                 throw new InvalidEncodingException($error);
+
+      [2m+7 vendor frames [22m
+  [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Government\MinistryVettingTest[22m [90m>[39m it SC-GOV-009 AC…   
+[39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
+
+  at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
+     69▕      */
+     70▕     private static function readFromFile(string $path, ?string $encoding = null)
+     71▕     {
+     72▕         /** @var Option<string> */
+  ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
+     74▕ 
+     75▕         return $content->flatMap(static function (string $content) use ($encoding) {
+     76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
+     77▕                 throw new InvalidEncodingException($error);
+
+      [2m+7 vendor frames [22m
+  [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Government\MinistryVettingTest[22m [90m>[39m it SC-GOV-009 AC…   
+[39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
+
+  at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
+     69▕      */
+     70▕     private static function readFromFile(string $path, ?string $encoding = null)
+     71▕     {
+     72▕         /** @var Option<string> */
+  ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
+     74▕ 
+     75▕         return $content->flatMap(static function (string $content) use ($encoding) {
+     76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
+     77▕                 throw new InvalidEncodingException($error);
+
+      [2m+7 vendor frames [22m
+  [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Government\MinistryVettingTest[22m [90m>[39m it SC-GOV-009 AC…   
+[39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
+
+  at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
+     69▕      */
+     70▕     private static function readFromFile(string $path, ?string $encoding = null)
+     71▕     {
+     72▕         /** @var Option<string> */
+  ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
+     74▕ 
+     75▕         return $content->flatMap(static function (string $content) use ($encoding) {
+     76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
+     77▕                 throw new InvalidEncodingException($error);
+
+      [2m+7 vendor frames [22m
+  [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Government\MinistryVettingTest[22m [90m>[39m it blocks incomp…   
+[39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
+
+  at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
+     69▕      */
+     70▕     private static function readFromFile(string $path, ?string $encoding = null)
+     71▕     {
+     72▕         /** @var Option<string> */
+  ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
+     74▕ 
+     75▕         return $content->flatMap(static function (string $content) use ($encoding) {
+     76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
+     77▕                 throw new InvalidEncodingException($error);
+
+      [2m+7 vendor frames [22m
+  [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Government\MinistryVettingTest[22m [90m>[39m it requires expl…   
+[39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
+
+  at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
+     69▕      */
+     70▕     private static function readFromFile(string $path, ?string $encoding = null)
+     71▕     {
+     72▕         /** @var Option<string> */
+  ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
+     74▕ 
+     75▕         return $content->flatMap(static function (string $content) use ($encoding) {
+     76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
+     77▕                 throw new InvalidEncodingException($error);
+
+      [2m+7 vendor frames [22m
+  [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Government\MinistryVettingTest[22m [90m>[39m it SC-GOV-009 AC…   
+[39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
+
+  at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
+     69▕      */
+     70▕     private static function readFromFile(string $path, ?string $encoding = null)
+     71▕     {
+     72▕         /** @var Option<string> */
+  ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
+     74▕ 
+     75▕         return $content->flatMap(static function (string $content) use ($encoding) {
+     76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
+     77▕                 throw new InvalidEncodingException($error);
+
+      [2m+7 vendor frames [22m
+  [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Government\MinistryVettingTest[22m [90m>[39m it rejects attac…   
+[39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
+
+  at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
+     69▕      */
+     70▕     private static function readFromFile(string $path, ?string $encoding = null)
+     71▕     {
+     72▕         /** @var Option<string> */
+  ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
+     74▕ 
+     75▕         return $content->flatMap(static function (string $content) use ($encoding) {
+     76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
+     77▕                 throw new InvalidEncodingException($error);
+
+      [2m+7 vendor frames [22m
+  [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Government\MinistryVettingTest[22m [90m>[39m it routes prescr…   
+[39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
+
+  at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
+     69▕      */
+     70▕     private static function readFromFile(string $path, ?string $encoding = null)
+     71▕     {
+     72▕         /** @var Option<string> */
+  ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
+     74▕ 
+     75▕         return $content->flatMap(static function (string $content) use ($encoding) {
+     76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
+     77▕                 throw new InvalidEncodingException($error);
+
+      [2m+7 vendor frames [22m
+  [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Government\MinistryVettingTest[22m [90m>[39m it SC-GOV-009 AC…   
+[39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
+
+  at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
+     69▕      */
+     70▕     private static function readFromFile(string $path, ?string $encoding = null)
+     71▕     {
+     72▕         /** @var Option<string> */
+  ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
+     74▕ 
+     75▕         return $content->flatMap(static function (string $content) use ($encoding) {
+     76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
+     77▕                 throw new InvalidEncodingException($error);
+
+      [2m+7 vendor frames [22m
+  [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Government\MinistryVettingTest[22m [90m>[39m it rolls back ve…   
+[39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
+
+  at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
+     69▕      */
+     70▕     private static function readFromFile(string $path, ?string $encoding = null)
+     71▕     {
+     72▕         /** @var Option<string> */
+  ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
+     74▕ 
+     75▕         return $content->flatMap(static function (string $content) use ($encoding) {
+     76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
+     77▕                 throw new InvalidEncodingException($error);
+
+      [2m+7 vendor frames [22m
+  [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Government\MinistryVettingTest[22m [90m>[39m it rolls back ve…   
+[39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
+
+  at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
+     69▕      */
+     70▕     private static function readFromFile(string $path, ?string $encoding = null)
+     71▕     {
+     72▕         /** @var Option<string> */
+  ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
+     74▕ 
+     75▕         return $content->flatMap(static function (string $content) use ($encoding) {
+     76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
+     77▕                 throw new InvalidEncodingException($error);
+
+      [2m+7 vendor frames [22m
+  [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [30;43;1m WARNINGS [39;49;22m [1mTests\Feature\Government\MinistryVettingTest[22m [90m>[39m it SC-GOV-009 AC…   
+[39;1m  file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory[39;22m
+
+  at [32mvendor/vlucas/phpdotenv/src/Store/File/Reader.php[39m:[32m73[39m
+     69▕      */
+     70▕     private static function readFromFile(string $path, ?string $encoding = null)
+     71▕     {
+     72▕         /** @var Option<string> */
+  ➜  73▕         $content = Option::fromValue(@\file_get_contents($path), false);
+     74▕ 
+     75▕         return $content->flatMap(static function (string $content) use ($encoding) {
+     76▕             return Str::utf8($content, $encoding)->mapError(static function (string $error) {
+     77▕                 throw new InvalidEncodingException($error);
+
+      [2m+7 vendor frames [22m
+  [33m8   [39m[39;1mtests/TestCase.php[39;22m:[39;1m12[39;22m
+
+
+  [90mTests:[39m    [33;1m27 warnings[39;22m[90m (121 assertions)[39m
+  [90mDuration:[39m [39m10.93s[39m
+  [90mRandom Order Seed:[39m [39m1791470851[39m
+

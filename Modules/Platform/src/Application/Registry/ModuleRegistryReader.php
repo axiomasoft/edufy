@@ -10,7 +10,7 @@ use Platform\Contracts\ModuleCatalog;
 use RuntimeException;
 
 /**
- * Validates and exposes the machine-readable block from docs/03_Dev/design/19_MODULE_MAP.md.
+ * Exposes the canonical module manifest; Markdown parsing is fixture compatibility only.
  *
  * @phpstan-type ModuleEntry array{
  *     name: string,
@@ -33,11 +33,63 @@ final class ModuleRegistryReader implements ModuleCatalog
     /** @var array<string, ModuleEntry> */
     private array $modulesByName;
 
+    /** @var null|array<string, string> Exact production ownership; null for legacy fixtures. */
+    private ?array $exactTableOwners = null;
+
     public static function fromProjectMap(): self
     {
-        $path = base_path('docs/03_Dev/design/19_MODULE_MAP.md');
+        return self::fromJsonFile(base_path('architecture/manifests/modules.json'));
+    }
 
-        return self::fromMarkdownFile($path);
+    public static function fromJsonFile(string $path): self
+    {
+        $contents = file_get_contents($path);
+
+        if ($contents === false) {
+            throw new RuntimeException("Module registry: cannot read {$path}.");
+        }
+
+        $document = self::decodeJson($contents);
+        $ownershipJson = null;
+
+        if (($document['table_access_mode'] ?? null) === 'explicit') {
+            if (($document['table_ownership_manifest'] ?? null) !== 'data-ownership.json') {
+                throw new InvalidArgumentException('Module registry: explicit ownership requires data-ownership.json.');
+            }
+
+            $ownershipPath = dirname($path).'/data-ownership.json';
+            $ownershipJson = file_get_contents($ownershipPath);
+
+            if ($ownershipJson === false) {
+                throw new RuntimeException("Module registry: cannot read {$ownershipPath}.");
+            }
+        }
+
+        return self::fromJson($contents, $ownershipJson);
+    }
+
+    public static function fromJson(string $json, ?string $tableOwnershipJson = null): self
+    {
+        $document = self::decodeJson($json);
+
+        if (($document['schema_version'] ?? null) !== 1) {
+            throw new InvalidArgumentException('Module registry: unsupported or missing schema_version.');
+        }
+
+        if (($document['catalog_version'] ?? null) !== 1) {
+            throw new InvalidArgumentException('Module registry: unsupported or missing catalog_version.');
+        }
+
+        if (($document['table_access_mode'] ?? null) !== 'explicit'
+            || ($document['table_ownership_manifest'] ?? null) !== 'data-ownership.json'
+            || $tableOwnershipJson === null) {
+            throw new InvalidArgumentException('Module registry: explicit table ownership document is required.');
+        }
+
+        $reader = new self($document);
+        $reader->loadExactTableOwners($tableOwnershipJson);
+
+        return $reader;
     }
 
     public static function fromMarkdown(string $markdown): self
@@ -46,14 +98,7 @@ final class ModuleRegistryReader implements ModuleCatalog
             throw new InvalidArgumentException('Module registry: fenced JSON block not found.');
         }
 
-        try {
-            /** @var array<string, mixed> $document */
-            $document = json_decode($matches[1], true, flags: JSON_THROW_ON_ERROR);
-        } catch (\JsonException $exception) {
-            throw new InvalidArgumentException('Module registry: invalid JSON — '.$exception->getMessage(), previous: $exception);
-        }
-
-        return new self($document);
+        return new self(self::decodeJson($matches[1]));
     }
 
     public static function fromMarkdownFile(string $path): self
@@ -67,12 +112,68 @@ final class ModuleRegistryReader implements ModuleCatalog
         return self::fromMarkdown($contents);
     }
 
+    /** @return array<string, mixed> */
+    private static function decodeJson(string $json): array
+    {
+        try {
+            $document = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
+        } catch (\JsonException $exception) {
+            throw new InvalidArgumentException('Module registry: invalid JSON — '.$exception->getMessage(), previous: $exception);
+        }
+
+        if (! is_array($document) || array_is_list($document)) {
+            throw new InvalidArgumentException('Module registry: top-level object is required.');
+        }
+
+        return $document;
+    }
+
+    private function loadExactTableOwners(string $json): void
+    {
+        $document = self::decodeJson($json);
+
+        if (($document['schema_version'] ?? null) !== 1 || ! isset($document['objects']) || ! is_array($document['objects']) || ! array_is_list($document['objects'])) {
+            throw new InvalidArgumentException('Module registry: invalid data ownership schema or objects array.');
+        }
+
+        $owners = [];
+
+        foreach ($document['objects'] as $object) {
+            if (! is_array($object) || ! isset($object['kind'])) {
+                throw new InvalidArgumentException('Module registry: invalid data ownership object.');
+            }
+
+            if ($object['kind'] !== 'table') {
+                continue;
+            }
+
+            $name = $object['name'] ?? null;
+            $owner = $object['owner_module'] ?? null;
+
+            if (! is_string($name) || $name === '' || ! is_string($owner) || ! $this->hasModule($owner)) {
+                throw new InvalidArgumentException('Module registry: table requires a name and registered owner.');
+            }
+
+            if (isset($owners[$name])) {
+                throw new InvalidArgumentException("Module registry: duplicate exact table ownership for {$name}.");
+            }
+
+            $owners[$name] = $owner;
+        }
+
+        if ($owners === []) {
+            throw new InvalidArgumentException('Module registry: exact table ownership cannot be empty.');
+        }
+
+        $this->exactTableOwners = $owners;
+    }
+
     /**
      * @param  array<string, mixed>  $document
      */
     private function __construct(array $document)
     {
-        if (! isset($document['modules']) || ! is_array($document['modules'])) {
+        if (! isset($document['modules']) || ! is_array($document['modules']) || ! array_is_list($document['modules'])) {
             throw new InvalidArgumentException('Module registry: top-level "modules" array is required.');
         }
 
@@ -92,8 +193,18 @@ final class ModuleRegistryReader implements ModuleCatalog
             }
 
             foreach (['depends_on', 'owns_prefixes', 'owns_tables', 'not_owned', 'packages'] as $listKey) {
-                if (! isset($module[$listKey]) || ! is_array($module[$listKey])) {
+                if (! isset($module[$listKey]) || ! is_array($module[$listKey]) || ! array_is_list($module[$listKey])) {
                     throw new InvalidArgumentException("Module registry: \"{$module['name']}\" missing list \"{$listKey}\".");
+                }
+
+                foreach ($module[$listKey] as $value) {
+                    if (! is_string($value) || $value === '') {
+                        throw new InvalidArgumentException("Module registry: \"{$module['name']}.{$listKey}\" must contain nonempty strings.");
+                    }
+                }
+
+                if (count($module[$listKey]) !== count(array_unique($module[$listKey]))) {
+                    throw new InvalidArgumentException("Module registry: \"{$module['name']}.{$listKey}\" contains duplicates.");
                 }
             }
 
@@ -144,6 +255,10 @@ final class ModuleRegistryReader implements ModuleCatalog
      */
     public function ownerOfTable(string $table): ?string
     {
+        if ($this->exactTableOwners !== null) {
+            return $this->exactTableOwners[$table] ?? null;
+        }
+
         $owners = [];
 
         foreach ($this->modules as $module) {
@@ -193,7 +308,7 @@ final class ModuleRegistryReader implements ModuleCatalog
 
         $definition = $this->modulesByName[$module];
 
-        if (in_array($table, $definition['not_owned'], true)) {
+        if ($this->exactTableOwners === null && in_array($table, $definition['not_owned'], true)) {
             return "table {$table} is explicitly not owned by {$module}";
         }
 

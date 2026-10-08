@@ -1,0 +1,1 @@
+{"status": "PASS_static_inputs_only", "obligations": 33, "historical_statuses": {"done": 25, "blocked": 1, "todo": 7}, "profiles": 15, "process_pairs": 56, "budgeted_connections": 121, "postgres_max_connections": 150, "requirement_transitions": 7}

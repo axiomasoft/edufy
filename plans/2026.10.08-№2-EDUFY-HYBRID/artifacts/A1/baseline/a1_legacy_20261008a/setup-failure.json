@@ -1,0 +1,15 @@
+{
+  "status": "blocked",
+  "stage": "archive extraction before containers",
+  "command": [
+    "python3",
+    "scripts/hybrid/run-baseline.py",
+    "run",
+    "--run-id",
+    "a1_legacy_20261008a"
+  ],
+  "error": "tarfile.AbsoluteLinkError: '.composer-opt/chatom/packages/core' is a link to an absolute path",
+  "tests_executed": 0,
+  "resources_started": false,
+  "repair": "Preserve complete Git archive, explicitly omit the development-only link from runtime extraction; never follow target."
+}

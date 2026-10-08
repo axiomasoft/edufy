@@ -1,0 +1,6 @@
+{
+  "status": "RED",
+  "classification": "preliminary infrastructure attempt",
+  "reason": "All selected tests executed, but strict warning gate rejects PHPUnit CLI fixed-seed warning. Final command adds explicit --order-by=random; f is preliminary, superseded by g.",
+  "canonical_run": "a1_legacy_20261008g"
+}

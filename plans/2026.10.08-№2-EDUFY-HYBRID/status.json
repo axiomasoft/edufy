@@ -3,18 +3,18 @@
   "updated_at": "2026-10-08",
   "status": "active",
   "phase": "A",
-  "step": "A1_implementation",
+  "step": "A2_composition_implementation",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
   "detail": "execution/A-detail.md",
   "slices": {
-    "A1": "in_progress", "A2": "planned", "A3": "planned", "A4": "planned", "A5": "planned",
+    "A1": "done", "A2": "in_progress", "A3": "planned", "A4": "planned", "A5": "planned",
     "B1": "planned", "B2": "planned", "B3": "planned", "B4": "planned", "B5": "planned",
     "C1": "planned", "C2": "planned", "C3": "planned", "C4": "planned", "C5": "planned", "C6": "planned",
     "D1": "planned", "D2": "planned", "D3": "planned", "D4": "planned"
   },
-  "evidence": ["execution/A-detail-review.md", "research/execution-A-research.md"],
+  "evidence": ["execution/A-detail-review.md", "research/execution-A-research.md", "execution/A1-review.md", "execution/A1-completion.md", "execution/A1-catalog-report.md", "execution/A1-data-report.md", "execution/A1-links-report.md", "execution/A1-baseline-report.md", "artifacts/A1/program/integration-checks.json"],
   "open_findings": ["V1", "V2", "V3", "V4", "V5", "V6", "V7"],
-  "next_step": "Implement A1 canonical manifests, object/link ledgers, normative transitions and guarded legacy baseline in parallel; independently review implementation and acceptance before A2."
+  "next_step": "Implement A2 selector/pre-require cache identity, explicit kernel and closed owner/package/process registration, final artifact code closure; independently review and verify all 56 cold/cached process pairs. A3 follows accepted A2 manifest."
 }

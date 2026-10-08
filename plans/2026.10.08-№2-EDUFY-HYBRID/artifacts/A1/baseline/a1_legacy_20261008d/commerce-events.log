@@ -1,0 +1,296 @@
+Test Runner Configured
+PHPUnit Started (PHPUnit 13.2.6 using PHP 8.5.8 (cli) on Linux)
+Test Runner Configured
+Bootstrap Finished (/var/www/html/tests/bootstrap.php)
+Event Facade Sealed
+Test Suite Loaded (18 tests)
+Test Runner Started
+Test Suite Sorted
+Test Runner Execution Started (18 tests)
+Test Suite Started (CLI Arguments, 18 tests)
+Test Suite Started (Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest, 3 tests)
+Test Preparation Started (Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::test_different_authors_do_not_share_the_serialization_lock)
+Test Triggered PHP Warning (Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::test_different_authors_do_not_share_the_serialization_lock, suppressed using operator) in /var/www/html/vendor/vlucas/phpdotenv/src/Store/File/Reader.php:73
+file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory
+Before Test Method Called (Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::setUp)
+Before Test Method Finished:
+- Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::setUp
+Test Prepared (Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::test_different_authors_do_not_share_the_serialization_lock)
+After Test Method Called (Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::tearDown)
+After Test Method Finished:
+- Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::tearDown
+Test Passed (Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::test_different_authors_do_not_share_the_serialization_lock)
+Test Finished (Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::test_different_authors_do_not_share_the_serialization_lock)
+Test Preparation Started (Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::test_concurrent_duplicate_returns_one_payout_outcome)
+Test Triggered PHP Warning (Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::test_concurrent_duplicate_returns_one_payout_outcome, suppressed using operator) in /var/www/html/vendor/vlucas/phpdotenv/src/Store/File/Reader.php:73
+file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory
+Before Test Method Called (Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::setUp)
+Before Test Method Finished:
+- Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::setUp
+Test Prepared (Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::test_concurrent_duplicate_returns_one_payout_outcome)
+After Test Method Called (Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::tearDown)
+After Test Method Finished:
+- Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::tearDown
+Test Passed (Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::test_concurrent_duplicate_returns_one_payout_outcome)
+Test Finished (Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::test_concurrent_duplicate_returns_one_payout_outcome)
+Test Preparation Started (Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::test_payout_sale_and_refund_share_one_author_currency_chain)
+Test Triggered PHP Warning (Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::test_payout_sale_and_refund_share_one_author_currency_chain, suppressed using operator) in /var/www/html/vendor/vlucas/phpdotenv/src/Store/File/Reader.php:73
+file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory
+Before Test Method Called (Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::setUp)
+Before Test Method Finished:
+- Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::setUp
+Test Prepared (Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::test_payout_sale_and_refund_share_one_author_currency_chain)
+After Test Method Called (Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::tearDown)
+After Test Method Finished:
+- Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::tearDown
+Test Passed (Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::test_payout_sale_and_refund_share_one_author_currency_chain)
+Test Finished (Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::test_payout_sale_and_refund_share_one_author_currency_chain)
+After Last Test Method Called (Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::tearDownAfterClass)
+After Last Test Method Finished:
+- Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest::tearDownAfterClass
+Test Suite Finished (Tests\Feature\Marketplace\AuthorPayoutConcurrencyTest, 3 tests)
+Test Suite Started (P\Tests\Feature\Marketplace\AuthorPayoutTest, 5 tests)
+Before First Test Method Called (P\Tests\Feature\Marketplace\AuthorPayoutTest::setUpBeforeClass)
+Before First Test Method Finished:
+- P\Tests\Feature\Marketplace\AuthorPayoutTest::setUpBeforeClass
+Test Preparation Started (P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_records_one_confirmed_payout_and_returns_the_same_outcome_on_retry__SC_MARKET_007__INV_105_)
+Test Triggered PHP Warning (P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_records_one_confirmed_payout_and_returns_the_same_outcome_on_retry__SC_MARKET_007__INV_105_, suppressed using operator) in /var/www/html/vendor/vlucas/phpdotenv/src/Store/File/Reader.php:73
+file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory
+Before Test Method Called (P\Tests\Feature\Marketplace\AuthorPayoutTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Marketplace\AuthorPayoutTest::setUp
+Test Prepared (P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_records_one_confirmed_payout_and_returns_the_same_outcome_on_retry__SC_MARKET_007__INV_105_)
+Post Condition Method Called (P\Tests\Feature\Marketplace\AuthorPayoutTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Marketplace\AuthorPayoutTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Marketplace\AuthorPayoutTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Marketplace\AuthorPayoutTest::tearDown
+Test Passed (P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_records_one_confirmed_payout_and_returns_the_same_outcome_on_retry__SC_MARKET_007__INV_105_)
+Test Finished (P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_records_one_confirmed_payout_and_returns_the_same_outcome_on_retry__SC_MARKET_007__INV_105_)
+Test Preparation Started (P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_requires_platform_authority_and_a_canonical_author_account)
+Test Triggered PHP Warning (P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_requires_platform_authority_and_a_canonical_author_account, suppressed using operator) in /var/www/html/vendor/vlucas/phpdotenv/src/Store/File/Reader.php:73
+file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory
+Before Test Method Called (P\Tests\Feature\Marketplace\AuthorPayoutTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Marketplace\AuthorPayoutTest::setUp
+Test Prepared (P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_requires_platform_authority_and_a_canonical_author_account)
+Post Condition Method Called (P\Tests\Feature\Marketplace\AuthorPayoutTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Marketplace\AuthorPayoutTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Marketplace\AuthorPayoutTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Marketplace\AuthorPayoutTest::tearDown
+Test Passed (P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_requires_platform_authority_and_a_canonical_author_account)
+Test Finished (P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_requires_platform_authority_and_a_canonical_author_account)
+Test Preparation Started (P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_rolls_back_the_payout_when_its_audit_cannot_be_recorded)
+Test Triggered PHP Warning (P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_rolls_back_the_payout_when_its_audit_cannot_be_recorded, suppressed using operator) in /var/www/html/vendor/vlucas/phpdotenv/src/Store/File/Reader.php:73
+file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory
+Before Test Method Called (P\Tests\Feature\Marketplace\AuthorPayoutTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Marketplace\AuthorPayoutTest::setUp
+Test Prepared (P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_rolls_back_the_payout_when_its_audit_cannot_be_recorded)
+Post Condition Method Called (P\Tests\Feature\Marketplace\AuthorPayoutTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Marketplace\AuthorPayoutTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Marketplace\AuthorPayoutTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Marketplace\AuthorPayoutTest::tearDown
+Test Passed (P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_rolls_back_the_payout_when_its_audit_cannot_be_recorded)
+Test Finished (P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_rolls_back_the_payout_when_its_audit_cannot_be_recorded)
+Test Preparation Started (P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_keeps_the_RUB_only_rule_as_a_direct_SQL_constraint)
+Test Triggered PHP Warning (P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_keeps_the_RUB_only_rule_as_a_direct_SQL_constraint, suppressed using operator) in /var/www/html/vendor/vlucas/phpdotenv/src/Store/File/Reader.php:73
+file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory
+Before Test Method Called (P\Tests\Feature\Marketplace\AuthorPayoutTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Marketplace\AuthorPayoutTest::setUp
+Test Prepared (P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_keeps_the_RUB_only_rule_as_a_direct_SQL_constraint)
+Post Condition Method Called (P\Tests\Feature\Marketplace\AuthorPayoutTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Marketplace\AuthorPayoutTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Marketplace\AuthorPayoutTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Marketplace\AuthorPayoutTest::tearDown
+Test Passed (P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_keeps_the_RUB_only_rule_as_a_direct_SQL_constraint)
+Test Finished (P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_keeps_the_RUB_only_rule_as_a_direct_SQL_constraint)
+Test Preparation Started (P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_rejects_a_conflicting_reference_payload_and_every_non_RUB_attempt_without_effects)
+Test Triggered PHP Warning (P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_rejects_a_conflicting_reference_payload_and_every_non_RUB_attempt_without_effects, suppressed using operator) in /var/www/html/vendor/vlucas/phpdotenv/src/Store/File/Reader.php:73
+file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory
+Before Test Method Called (P\Tests\Feature\Marketplace\AuthorPayoutTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Marketplace\AuthorPayoutTest::setUp
+Test Prepared (P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_rejects_a_conflicting_reference_payload_and_every_non_RUB_attempt_without_effects)
+Post Condition Method Called (P\Tests\Feature\Marketplace\AuthorPayoutTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Marketplace\AuthorPayoutTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Marketplace\AuthorPayoutTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Marketplace\AuthorPayoutTest::tearDown
+Test Passed (P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_rejects_a_conflicting_reference_payload_and_every_non_RUB_attempt_without_effects)
+Test Finished (P\Tests\Feature\Marketplace\AuthorPayoutTest::__pest_evaluable_it_rejects_a_conflicting_reference_payload_and_every_non_RUB_attempt_without_effects)
+After Last Test Method Called (P\Tests\Feature\Marketplace\AuthorPayoutTest::tearDownAfterClass)
+After Last Test Method Finished:
+- P\Tests\Feature\Marketplace\AuthorPayoutTest::tearDownAfterClass
+Test Suite Finished (P\Tests\Feature\Marketplace\AuthorPayoutTest, 5 tests)
+Test Suite Started (P\Tests\Feature\Billing\Gate\CreditGateTest, 10 tests)
+Before First Test Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::setUpBeforeClass)
+Before First Test Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::setUpBeforeClass
+Test Preparation Started (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_denies_reserve_when_no_paying_account_exists_for_the_subject)
+Test Triggered PHP Warning (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_denies_reserve_when_no_paying_account_exists_for_the_subject, suppressed using operator) in /var/www/html/vendor/vlucas/phpdotenv/src/Store/File/Reader.php:73
+file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory
+Before Test Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::setUp
+Test Prepared (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_denies_reserve_when_no_paying_account_exists_for_the_subject)
+Post Condition Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::tearDown
+Test Passed (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_denies_reserve_when_no_paying_account_exists_for_the_subject)
+Test Finished (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_denies_reserve_when_no_paying_account_exists_for_the_subject)
+Test Preparation Started (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_binds_a_priced_CreditGate_implementation_from_Billing)
+Test Triggered PHP Warning (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_binds_a_priced_CreditGate_implementation_from_Billing, suppressed using operator) in /var/www/html/vendor/vlucas/phpdotenv/src/Store/File/Reader.php:73
+file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory
+Before Test Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::setUp
+Test Prepared (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_binds_a_priced_CreditGate_implementation_from_Billing)
+Post Condition Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::tearDown
+Test Passed (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_binds_a_priced_CreditGate_implementation_from_Billing)
+Test Finished (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_binds_a_priced_CreditGate_implementation_from_Billing)
+Test Preparation Started (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_escalates_expired_reservations_only_once_through_billing_reservations_escalate)
+Test Triggered PHP Warning (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_escalates_expired_reservations_only_once_through_billing_reservations_escalate, suppressed using operator) in /var/www/html/vendor/vlucas/phpdotenv/src/Store/File/Reader.php:73
+file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory
+Before Test Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::setUp
+Test Prepared (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_escalates_expired_reservations_only_once_through_billing_reservations_escalate)
+Post Condition Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::tearDown
+Test Passed (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_escalates_expired_reservations_only_once_through_billing_reservations_escalate)
+Test Finished (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_escalates_expired_reservations_only_once_through_billing_reservations_escalate)
+Test Preparation Started (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_blocks_new_runs_when_overdue_policy_is_block__new__ai)
+Test Triggered PHP Warning (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_blocks_new_runs_when_overdue_policy_is_block__new__ai, suppressed using operator) in /var/www/html/vendor/vlucas/phpdotenv/src/Store/File/Reader.php:73
+file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory
+Before Test Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::setUp
+Test Prepared (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_blocks_new_runs_when_overdue_policy_is_block__new__ai)
+Post Condition Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::tearDown
+Test Passed (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_blocks_new_runs_when_overdue_policy_is_block__new__ai)
+Test Finished (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_blocks_new_runs_when_overdue_policy_is_block__new__ai)
+Test Preparation Started (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_rejects_paid_ai__tasks_rows_without_credit__account__id_at_the_database_layer)
+Test Triggered PHP Warning (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_rejects_paid_ai__tasks_rows_without_credit__account__id_at_the_database_layer, suppressed using operator) in /var/www/html/vendor/vlucas/phpdotenv/src/Store/File/Reader.php:73
+file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory
+Before Test Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::setUp
+Test Prepared (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_rejects_paid_ai__tasks_rows_without_credit__account__id_at_the_database_layer)
+Post Condition Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::tearDown
+Test Passed (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_rejects_paid_ai__tasks_rows_without_credit__account__id_at_the_database_layer)
+Test Finished (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_rejects_paid_ai__tasks_rows_without_credit__account__id_at_the_database_layer)
+Test Preparation Started (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_reserves_old_queued_and_running_tasks_but_excludes_only_expired_confirmation_and_terminal_tasks)
+Test Triggered PHP Warning (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_reserves_old_queued_and_running_tasks_but_excludes_only_expired_confirmation_and_terminal_tasks, suppressed using operator) in /var/www/html/vendor/vlucas/phpdotenv/src/Store/File/Reader.php:73
+file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory
+Before Test Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::setUp
+Test Prepared (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_reserves_old_queued_and_running_tasks_but_excludes_only_expired_confirmation_and_terminal_tasks)
+Post Condition Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::tearDown
+Test Passed (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_reserves_old_queued_and_running_tasks_but_excludes_only_expired_confirmation_and_terminal_tasks)
+Test Finished (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_reserves_old_queued_and_running_tasks_but_excludes_only_expired_confirmation_and_terminal_tasks)
+Test Preparation Started (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_serializes_concurrent_reserves_so_balance_10_and_estimate_8_allow_only_one_slot)
+Test Triggered PHP Warning (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_serializes_concurrent_reserves_so_balance_10_and_estimate_8_allow_only_one_slot, suppressed using operator) in /var/www/html/vendor/vlucas/phpdotenv/src/Store/File/Reader.php:73
+file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory
+Before Test Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::setUp
+Test Prepared (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_serializes_concurrent_reserves_so_balance_10_and_estimate_8_allow_only_one_slot)
+Post Condition Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::tearDown
+Test Passed (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_serializes_concurrent_reserves_so_balance_10_and_estimate_8_allow_only_one_slot)
+Test Finished (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_serializes_concurrent_reserves_so_balance_10_and_estimate_8_allow_only_one_slot)
+Test Preparation Started (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_aggregate_explain_plan_uses_the_canonical_ai__tasks_carrier)
+Test Triggered PHP Warning (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_aggregate_explain_plan_uses_the_canonical_ai__tasks_carrier, suppressed using operator) in /var/www/html/vendor/vlucas/phpdotenv/src/Store/File/Reader.php:73
+file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory
+Before Test Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::setUp
+Test Prepared (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_aggregate_explain_plan_uses_the_canonical_ai__tasks_carrier)
+Post Condition Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::tearDown
+Test Passed (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_aggregate_explain_plan_uses_the_canonical_ai__tasks_carrier)
+Test Finished (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_aggregate_explain_plan_uses_the_canonical_ai__tasks_carrier)
+Test Preparation Started (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_excludes_awaiting__confirmation_tasks_older_than_24_hours_while_preserving_task_and_slot)
+Test Triggered PHP Warning (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_excludes_awaiting__confirmation_tasks_older_than_24_hours_while_preserving_task_and_slot, suppressed using operator) in /var/www/html/vendor/vlucas/phpdotenv/src/Store/File/Reader.php:73
+file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory
+Before Test Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::setUp
+Test Prepared (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_excludes_awaiting__confirmation_tasks_older_than_24_hours_while_preserving_task_and_slot)
+Post Condition Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::tearDown
+Test Passed (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_excludes_awaiting__confirmation_tasks_older_than_24_hours_while_preserving_task_and_slot)
+Test Finished (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_excludes_awaiting__confirmation_tasks_older_than_24_hours_while_preserving_task_and_slot)
+Test Preparation Started (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_reproduces_canon_A_7__75_balance_and_price_1_0_allow_75_of_120_reserves)
+Test Triggered PHP Warning (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_reproduces_canon_A_7__75_balance_and_price_1_0_allow_75_of_120_reserves, suppressed using operator) in /var/www/html/vendor/vlucas/phpdotenv/src/Store/File/Reader.php:73
+file_get_contents(/var/www/html/.env): Failed to open stream: No such file or directory
+Before Test Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::setUp)
+Before Test Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::setUp
+Test Prepared (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_reproduces_canon_A_7__75_balance_and_price_1_0_allow_75_of_120_reserves)
+Post Condition Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::__MarkTestIncompleteIfSnapshotHaveChanged)
+Post Condition Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::__MarkTestIncompleteIfSnapshotHaveChanged
+After Test Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::tearDown)
+After Test Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::tearDown
+Test Passed (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_reproduces_canon_A_7__75_balance_and_price_1_0_allow_75_of_120_reserves)
+Test Finished (P\Tests\Feature\Billing\Gate\CreditGateTest::__pest_evaluable__BillingGate_CreditGate__→_it_reproduces_canon_A_7__75_balance_and_price_1_0_allow_75_of_120_reserves)
+After Last Test Method Called (P\Tests\Feature\Billing\Gate\CreditGateTest::tearDownAfterClass)
+After Last Test Method Finished:
+- P\Tests\Feature\Billing\Gate\CreditGateTest::tearDownAfterClass
+Test Suite Finished (P\Tests\Feature\Billing\Gate\CreditGateTest, 10 tests)
+Test Suite Finished (CLI Arguments, 18 tests)
+Test Runner Execution Finished
+Test Runner Finished
+PHPUnit Finished (Shell Exit Code: 0)

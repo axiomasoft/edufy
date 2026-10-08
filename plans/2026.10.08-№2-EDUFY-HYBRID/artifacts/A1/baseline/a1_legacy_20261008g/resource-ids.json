@@ -1,0 +1,11 @@
+{
+    "discovered": [
+        "P\\Tests\\Feature\\Infrastructure\\TestResourceIsolationTest::__pest_evaluable_it_writes_only_to_the_actual_resources_of_its_test_run"
+    ],
+    "junit": [
+        "Tests\\Feature\\Infrastructure\\TestResourceIsolationTest::it writes only to the actual resources of its test run"
+    ],
+    "events": [
+        "P\\Tests\\Feature\\Infrastructure\\TestResourceIsolationTest::__pest_evaluable_it_writes_only_to_the_actual_resources_of_its_test_run"
+    ]
+}

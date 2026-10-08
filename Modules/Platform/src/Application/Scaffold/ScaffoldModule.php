@@ -18,7 +18,8 @@ final readonly class ScaffoldModule
     public static function remainingBootstrapSteps(string $name): array
     {
         return [
-            "Add {$name} to docs/03_Dev/design/19_MODULE_MAP.md (human table + JSON registry)",
+            "Add {$name} to architecture/manifests/modules.json and its owner profile in architecture/manifests/profiles.json",
+            'Run python3 scripts/hybrid/catalog.py generate and update the module map human table',
             "Add {$name} and {$name}Contracts layers and rules to deptrac.yaml",
             'Run composer dump-autoload',
             "Register events-registry.json if {$name} emits domain events",

@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<testSuite xmlns="https://xml.phpunit.de/testSuite">
+ <tests>
+  <testClass name="P\Tests\Arch\ModuleRegistryConsistencyTest" file="/var/www/html/vendor/pestphp/pest/src/Factories/TestCaseFactory.php(190) : eval()'d code">
+   <testMethod id="P\Tests\Arch\ModuleRegistryConsistencyTest::__pest_evaluable_it_keeps_the_module_registry__PSR_4_entries__directories_and_Deptrac_module_layers_aligned" name="__pest_evaluable_it_keeps_the_module_registry__PSR_4_entries__directories_and_Deptrac_module_layers_aligned"/>
+   <testMethod id="P\Tests\Arch\ModuleRegistryConsistencyTest::__pest_evaluable_it_keeps_the_module_dependency_map_topological" name="__pest_evaluable_it_keeps_the_module_dependency_map_topological"/>
+   <testMethod id="P\Tests\Arch\ModuleRegistryConsistencyTest::__pest_evaluable_it_keeps_every_registered_test_attributable_to_one_module_owner_or_one_global_gate" name="__pest_evaluable_it_keeps_every_registered_test_attributable_to_one_module_owner_or_one_global_gate"/>
+   <testMethod id="P\Tests\Arch\ModuleRegistryConsistencyTest::__pest_evaluable_it_keeps_one_registry_bound_context_passport_for_every_module" name="__pest_evaluable_it_keeps_one_registry_bound_context_passport_for_every_module"/>
+   <testMethod id="P\Tests\Arch\ModuleRegistryConsistencyTest::__pest_evaluable_it_keeps_deptrac_module_edges_aligned_with_the_registry_depends__on_plus_documented_shared_layers" name="__pest_evaluable_it_keeps_deptrac_module_edges_aligned_with_the_registry_depends__on_plus_documented_shared_layers"/>
+   <testMethod id="P\Tests\Arch\ModuleRegistryConsistencyTest::__pest_evaluable_it_keeps_the_Billing_to_SchoolOrg_compatibility_edge_narrowed_to_the_exact_School_model" name="__pest_evaluable_it_keeps_the_Billing_to_SchoolOrg_compatibility_edge_narrowed_to_the_exact_School_model"/>
+   <testMethod id="P\Tests\Arch\ModuleRegistryConsistencyTest::__pest_evaluable_it_does_not_leave_composer_PSR_4_module_roots_outside_the_registry" name="__pest_evaluable_it_does_not_leave_composer_PSR_4_module_roots_outside_the_registry"/>
+   <testMethod id="P\Tests\Arch\ModuleRegistryConsistencyTest::__pest_evaluable_it_does_not_leave_Modules_directories_outside_the_registry" name="__pest_evaluable_it_does_not_leave_Modules_directories_outside_the_registry"/>
+   <testMethod id="P\Tests\Arch\ModuleRegistryConsistencyTest::__pest_evaluable_it_does_not_leave_extra_Deptrac_product_layers_outside_the_registry" name="__pest_evaluable_it_does_not_leave_extra_Deptrac_product_layers_outside_the_registry"/>
+   <testMethod id="P\Tests\Arch\ModuleRegistryConsistencyTest::__pest_evaluable_it_keeps_scaffold_provider_headers_aligned_with_ADR_004_and_rejects_the_old_Action_suffix_hint" name="__pest_evaluable_it_keeps_scaffold_provider_headers_aligned_with_ADR_004_and_rejects_the_old_Action_suffix_hint"/>
+  </testClass>
+ </tests>
+ <groups>
+  <group name="default">
+   <test id="P\Tests\Arch\ModuleRegistryConsistencyTest::__pest_evaluable_it_keeps_the_module_registry__PSR_4_entries__directories_and_Deptrac_module_layers_aligned"/>
+   <test id="P\Tests\Arch\ModuleRegistryConsistencyTest::__pest_evaluable_it_keeps_the_module_dependency_map_topological"/>
+   <test id="P\Tests\Arch\ModuleRegistryConsistencyTest::__pest_evaluable_it_keeps_every_registered_test_attributable_to_one_module_owner_or_one_global_gate"/>
+   <test id="P\Tests\Arch\ModuleRegistryConsistencyTest::__pest_evaluable_it_keeps_one_registry_bound_context_passport_for_every_module"/>
+   <test id="P\Tests\Arch\ModuleRegistryConsistencyTest::__pest_evaluable_it_keeps_deptrac_module_edges_aligned_with_the_registry_depends__on_plus_documented_shared_layers"/>
+   <test id="P\Tests\Arch\ModuleRegistryConsistencyTest::__pest_evaluable_it_keeps_the_Billing_to_SchoolOrg_compatibility_edge_narrowed_to_the_exact_School_model"/>
+   <test id="P\Tests\Arch\ModuleRegistryConsistencyTest::__pest_evaluable_it_does_not_leave_composer_PSR_4_module_roots_outside_the_registry"/>
+   <test id="P\Tests\Arch\ModuleRegistryConsistencyTest::__pest_evaluable_it_does_not_leave_Modules_directories_outside_the_registry"/>
+   <test id="P\Tests\Arch\ModuleRegistryConsistencyTest::__pest_evaluable_it_does_not_leave_extra_Deptrac_product_layers_outside_the_registry"/>
+   <test id="P\Tests\Arch\ModuleRegistryConsistencyTest::__pest_evaluable_it_keeps_scaffold_provider_headers_aligned_with_ADR_004_and_rejects_the_old_Action_suffix_hint"/>
+  </group>
+ </groups>
+</testSuite>

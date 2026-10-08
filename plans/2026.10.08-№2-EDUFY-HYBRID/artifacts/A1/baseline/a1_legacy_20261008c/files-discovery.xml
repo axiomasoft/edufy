@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<testSuite xmlns="https://xml.phpunit.de/testSuite">
+ <tests>
+  <testClass name="P\Tests\Feature\Files\FilesTest" file="/var/www/html/vendor/pestphp/pest/src/Factories/TestCaseFactory.php(190) : eval()'d code">
+   <testMethod id="P\Tests\Feature\Files\FilesTest::__pest_evaluable_it_enforces_the_4_&#xD7;_4_scan_status_and_file_visibility_access_matrix" name="__pest_evaluable_it_enforces_the_4_&#xD7;_4_scan_status_and_file_visibility_access_matrix"/>
+   <testMethod id="P\Tests\Feature\Files\FilesTest::__pest_evaluable_it_does_not_let_a_public_file_expand_a_non_public_owner_visibility_and_rejects_unauthorized_publication" name="__pest_evaluable_it_does_not_let_a_public_file_expand_a_non_public_owner_visibility_and_rejects_unauthorized_publication"/>
+   <testMethod id="P\Tests\Feature\Files\FilesTest::__pest_evaluable_it_rejects_an_unregistered_attachable_type_and_isolates_a_school_file_from_another_school" name="__pest_evaluable_it_rejects_an_unregistered_attachable_type_and_isolates_a_school_file_from_another_school"/>
+   <testMethod id="P\Tests\Feature\Files\FilesTest::__pest_evaluable_it_writes_and_releases_retention_holds_only_through_the_Files_contracts" name="__pest_evaluable_it_writes_and_releases_retention_holds_only_through_the_Files_contracts"/>
+   <testMethod id="P\Tests\Feature\Files\FilesTest::__pest_evaluable_it_enforces_an_absence_proof_only_when_the_school_setting_requires_it" name="__pest_evaluable_it_enforces_an_absence_proof_only_when_the_school_setting_requires_it"/>
+  </testClass>
+  <testClass name="P\Tests\Feature\Files\Invariants\FilesDetectorsTest" file="/var/www/html/vendor/pestphp/pest/src/Factories/TestCaseFactory.php(190) : eval()'d code">
+   <testMethod id="P\Tests\Feature\Files\Invariants\FilesDetectorsTest::__pest_evaluable_it_returns_deliberately_corrupted_file_rows_from_every_operational_detector" name="__pest_evaluable_it_returns_deliberately_corrupted_file_rows_from_every_operational_detector"/>
+  </testClass>
+ </tests>
+ <groups>
+  <group name="default">
+   <test id="P\Tests\Feature\Files\FilesTest::__pest_evaluable_it_enforces_the_4_&#xD7;_4_scan_status_and_file_visibility_access_matrix"/>
+   <test id="P\Tests\Feature\Files\FilesTest::__pest_evaluable_it_does_not_let_a_public_file_expand_a_non_public_owner_visibility_and_rejects_unauthorized_publication"/>
+   <test id="P\Tests\Feature\Files\FilesTest::__pest_evaluable_it_rejects_an_unregistered_attachable_type_and_isolates_a_school_file_from_another_school"/>
+   <test id="P\Tests\Feature\Files\FilesTest::__pest_evaluable_it_writes_and_releases_retention_holds_only_through_the_Files_contracts"/>
+   <test id="P\Tests\Feature\Files\FilesTest::__pest_evaluable_it_enforces_an_absence_proof_only_when_the_school_setting_requires_it"/>
+   <test id="P\Tests\Feature\Files\Invariants\FilesDetectorsTest::__pest_evaluable_it_returns_deliberately_corrupted_file_rows_from_every_operational_detector"/>
+  </group>
+ </groups>
+</testSuite>

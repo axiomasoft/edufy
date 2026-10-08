@@ -1,6 +1,8 @@
 # A — Границы всех контуров и рабочая среда
 
-Все срезы `planned`. Вход: [план](../plan.md), [contracts](../contracts.md), [тестирование](../testing-and-agents.md), [FOUNDATION](../foundation-reconciliation.md). Выход: самостоятельная композиция и среда разработки всех 15 profiles. Business readiness проверяется в B/C.
+Текущий статус — [status.json](../status.json); принятая исполняемая
+[детализация](../execution/A-detail.md) и её независимое
+[ревью](../execution/A-detail-review.md). Вход: [план](../plan.md), [contracts](../contracts.md), [тестирование](../testing-and-agents.md), [FOUNDATION](../foundation-reconciliation.md). Выход: самостоятельная композиция и среда разработки всех 15 profiles. Business readiness проверяется в B/C.
 
 ## A1 — Атрибуция и новый канон
 
@@ -40,7 +42,7 @@ Boot не требует работающего соседа. Ещё не пер
 
 **Владелец:** Platform test tooling; fixtures — module owners. **Зависимости:** A2/A3.
 
-Расширить существующий безопасный runner режимами module/service component. Module mode загружает только owning module, service mode — только свой состав. Подготовить owned migration sets, объявленные reference/technical fixtures, contract doubles и actual trace. Существующие тесты переатрибутировать по поведению; сохранить ссылки на FOUNDATION cases.
+Расширить существующий безопасный runner режимами module unit/application и service component. Module mode загружает только owning module и closed kernel; service mode — свой состав. По V3 PostgreSQL cases связанных local данных используют необходимую настоящую схему owning service с включёнными FK. Reference fixtures не заменяют эти доказательства. Подготовить owner migration sets, technical fixtures, contract doubles и actual trace. Существующие тесты переатрибутировать по поведению; сохранить ссылки на FOUNDATION cases.
 
 **Готово:** 21 модуль имеет собственный запуск, Library/Tutoring помечены skeleton. Journal/Government проверяются одновременно без foreign providers/migrations и коллизий ресурсов. Нулевой discovery не даёт PASS.
 

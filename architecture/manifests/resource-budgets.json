@@ -1,0 +1,658 @@
+{
+  "schema_version": 1,
+  "status": "proposed_test_budget_unmeasured",
+  "basis": "synthetic representative validation dataset; no production capacity claim",
+  "postgresql_major": 16,
+  "postgres_max_connections": 150,
+  "total_budgeted_connections": 121,
+  "unallocated_connections": 29,
+  "pooling": "separate service LOGIN direct connections initially; no mixed-service SET ROLE/multiplexing",
+  "process_allocations": [
+    {
+      "runtime": "school",
+      "process": "http",
+      "replicas": 1,
+      "max_concurrent_processes": 2,
+      "connections_per_process": 1,
+      "connection_cap": 2,
+      "php_memory_mb": 128,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "school",
+      "process": "worker",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "school",
+      "process": "scheduler",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "school",
+      "process": "console",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "government",
+      "process": "http",
+      "replicas": 1,
+      "max_concurrent_processes": 2,
+      "connections_per_process": 1,
+      "connection_cap": 2,
+      "php_memory_mb": 128,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "government",
+      "process": "worker",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "government",
+      "process": "scheduler",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "government",
+      "process": "console",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "academy",
+      "process": "http",
+      "replicas": 1,
+      "max_concurrent_processes": 2,
+      "connections_per_process": 1,
+      "connection_cap": 2,
+      "php_memory_mb": 128,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "academy",
+      "process": "worker",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "academy",
+      "process": "scheduler",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "academy",
+      "process": "console",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "learning",
+      "process": "http",
+      "replicas": 1,
+      "max_concurrent_processes": 2,
+      "connections_per_process": 1,
+      "connection_cap": 2,
+      "php_memory_mb": 128,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "learning",
+      "process": "console",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "content",
+      "process": "http",
+      "replicas": 1,
+      "max_concurrent_processes": 2,
+      "connections_per_process": 1,
+      "connection_cap": 2,
+      "php_memory_mb": 128,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "content",
+      "process": "worker",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "content",
+      "process": "scheduler",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "content",
+      "process": "console",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "community",
+      "process": "http",
+      "replicas": 1,
+      "max_concurrent_processes": 2,
+      "connections_per_process": 1,
+      "connection_cap": 2,
+      "php_memory_mb": 128,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "community",
+      "process": "worker",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "community",
+      "process": "realtime",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "community",
+      "process": "scheduler",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "community",
+      "process": "console",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "moderation",
+      "process": "http",
+      "replicas": 1,
+      "max_concurrent_processes": 2,
+      "connections_per_process": 1,
+      "connection_cap": 2,
+      "php_memory_mb": 128,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "moderation",
+      "process": "worker",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "moderation",
+      "process": "scheduler",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "moderation",
+      "process": "console",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "commerce",
+      "process": "http",
+      "replicas": 1,
+      "max_concurrent_processes": 2,
+      "connections_per_process": 1,
+      "connection_cap": 2,
+      "php_memory_mb": 128,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "commerce",
+      "process": "worker",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "commerce",
+      "process": "scheduler",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "commerce",
+      "process": "console",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "ai",
+      "process": "http",
+      "replicas": 1,
+      "max_concurrent_processes": 2,
+      "connections_per_process": 1,
+      "connection_cap": 2,
+      "php_memory_mb": 128,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "ai",
+      "process": "worker",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "ai",
+      "process": "scheduler",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "ai",
+      "process": "console",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "identity",
+      "process": "http",
+      "replicas": 1,
+      "max_concurrent_processes": 2,
+      "connections_per_process": 1,
+      "connection_cap": 2,
+      "php_memory_mb": 128,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "identity",
+      "process": "worker",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "identity",
+      "process": "scheduler",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "identity",
+      "process": "console",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "files",
+      "process": "http",
+      "replicas": 1,
+      "max_concurrent_processes": 2,
+      "connections_per_process": 1,
+      "connection_cap": 2,
+      "php_memory_mb": 128,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "files",
+      "process": "worker",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "files",
+      "process": "scheduler",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "files",
+      "process": "console",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "notifications",
+      "process": "http",
+      "replicas": 1,
+      "max_concurrent_processes": 2,
+      "connections_per_process": 1,
+      "connection_cap": 2,
+      "php_memory_mb": 128,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "notifications",
+      "process": "worker",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "notifications",
+      "process": "scheduler",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "notifications",
+      "process": "console",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "public",
+      "process": "http",
+      "replicas": 1,
+      "max_concurrent_processes": 2,
+      "connections_per_process": 1,
+      "connection_cap": 2,
+      "php_memory_mb": 128,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "public",
+      "process": "worker",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "public",
+      "process": "console",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "platform",
+      "process": "http",
+      "replicas": 1,
+      "max_concurrent_processes": 2,
+      "connections_per_process": 1,
+      "connection_cap": 2,
+      "php_memory_mb": 128,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "platform",
+      "process": "worker",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "platform",
+      "process": "scheduler",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "platform",
+      "process": "console",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 1,
+      "connection_cap": 1,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "admin",
+      "process": "http",
+      "replicas": 1,
+      "max_concurrent_processes": 2,
+      "connections_per_process": 0,
+      "connection_cap": 0,
+      "php_memory_mb": 128,
+      "status": "hypothesis_pending_D3"
+    },
+    {
+      "runtime": "admin",
+      "process": "console",
+      "replicas": 1,
+      "max_concurrent_processes": 1,
+      "connections_per_process": 0,
+      "connection_cap": 0,
+      "php_memory_mb": 256,
+      "status": "hypothesis_pending_D3"
+    }
+  ],
+  "additional_allocations": [
+    {
+      "kind": "relay",
+      "instances": 13,
+      "connections_per_instance": 1
+    },
+    {
+      "kind": "heavy_report_workers",
+      "instances": 5,
+      "connections_per_instance": 1
+    },
+    {
+      "kind": "owner_maintenance",
+      "instances": 14,
+      "connections_per_instance": 1
+    },
+    {
+      "kind": "coordinated_migrator",
+      "instances": 1,
+      "connections_per_instance": 1
+    },
+    {
+      "kind": "operational_reserved",
+      "instances": 20,
+      "connections_per_instance": 1
+    }
+  ],
+  "deadlines_ms": {
+    "runtime_statement": 5000,
+    "runtime_lock": 1000,
+    "short_transaction": 2000,
+    "protected_command": 8000,
+    "http_connect": 500,
+    "http_total": 2000,
+    "heavy_report_statement": 30000,
+    "maintenance_lock": 2000,
+    "maintenance_statement": 60000
+  },
+  "dataset": {
+    "id": "hybrid_validation_v1",
+    "seed": 20261008,
+    "status": "generator_pending_D2",
+    "schools": 20,
+    "students_per_school": 300,
+    "teachers_per_school": 20,
+    "classes_per_school": 12,
+    "ministries": 4,
+    "ministry_staff_per_ministry": 5,
+    "academic_terms_per_school": 3,
+    "marks_per_student": 40,
+    "community_posts": 10000,
+    "messages": 20000,
+    "content_versions": 1000,
+    "file_versions": 10000,
+    "events": 20000,
+    "required_consumers_per_event": 6,
+    "partition_months": 6,
+    "concurrent_protected_commands": 32,
+    "concurrent_K1_K2_operations": 16,
+    "injected_faults": [
+      "identity_unavailable",
+      "consumer_crash_pre_commit",
+      "consumer_crash_post_commit",
+      "stale_claim",
+      "moderation_timeout",
+      "uncertain_external_outcome",
+      "postgres_restart",
+      "connection_budget_exhaustion"
+    ]
+  },
+  "required_measurements": [
+    "host CPU/RAM/storage limits",
+    "dataset generator and materialized digest",
+    "per-process actual connections",
+    "DB CPU/IO/active queries/locks",
+    "command p95 and queue age per consumer",
+    "freshness/completeness",
+    "recovery and external reconciliation"
+  ],
+  "verification_slices": [
+    "A3",
+    "D2",
+    "D3",
+    "D4"
+  ],
+  "limitation": "These are explicit starting limits for experiments; adjust only with measured evidence and retain previous values."
+}

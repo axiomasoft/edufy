@@ -1,0 +1,24 @@
+TEST_RESOURCE_OK edufy_a1_legacy_20261008f_test
+
+  [30;43;1m WARN [39;49;22m --random-order-seed is only used when execution order is "random" (use --order-by random or --random-order)
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Identity\CanonicalAccountTest[39m
+  [32;1m✓[39;22m[90m [39m[90mconflicting pre merge consents fail closed until fresh canonical co[39m[90m…[39m [90m3.37s[39m  
+  [32;1m✓[39;22m[90m [39m[90maudit failure rolls back carrier and alias retargeting[39m[90m              [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mone hop history and idempotent audit preserve raw references[39m[90m        [39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mmerge flattens existing aliases and rejects chain cycle and self[39m[90m    [39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90msql rejects carrier cycles chains and unmerge[39m[90m                       [39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mauthority context and confirmed pair are required[39m[90m                   [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mreal journal and contingent consumers resolve history inside each t[39m[90m…[39m [90m0.50s[39m  
+  [32;1m✓[39;22m[90m [39m[90msql and eloquent reject new alias references but allow unrelated hi[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90malias permissions and consents are not inherited by canonical accou[39m[90m…[39m [90m0.05s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Identity\CanonicalAccountConcurrencyTest[39m
+  [32;1m✓[39;22m[90m [39m[90mmerge waits for prior user reference to commit[39m[90m                      [39m [90m3.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mopposite merges cannot form a cycle[39m[90m                                 [39m [90m3.91s[39m  
+  [32;1m✓[39;22m[90m [39m[90msql insert waits for merge commit then rejects alias[39m[90m                [39m [90m3.61s[39m  
+
+  [90mTests:[39m    [32;1m12 passed[39;22m[90m (84 assertions)[39m
+  [90mDuration:[39m [39m15.60s[39m
+  [90mRandom Order Seed:[39m [39m20261008[39m
+

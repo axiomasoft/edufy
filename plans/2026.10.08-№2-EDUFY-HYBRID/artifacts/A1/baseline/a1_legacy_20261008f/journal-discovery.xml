@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<testSuite xmlns="https://xml.phpunit.de/testSuite">
+ <tests>
+  <testClass name="Tests\Feature\Journal\FinalizedStatementTest" file="/var/www/html/tests/Feature/Journal/FinalizedStatementTest.php">
+   <testMethod id="Tests\Feature\Journal\FinalizedStatementTest::test_captures_two_students_and_replays_only_the_identical_human_request" name="test_captures_two_students_and_replays_only_the_identical_human_request"/>
+   <testMethod id="Tests\Feature\Journal\FinalizedStatementTest::test_correction_and_source_retention_preserve_the_original_composition_signer_and_values" name="test_correction_and_source_retention_preserve_the_original_composition_signer_and_values"/>
+   <testMethod id="Tests\Feature\Journal\FinalizedStatementTest::test_sql_updates_deletes_and_late_composition_inserts_are_rejected" name="test_sql_updates_deletes_and_late_composition_inserts_are_rejected"/>
+   <testMethod id="Tests\Feature\Journal\FinalizedStatementTest::test_archive_linkage_failure_rolls_back_marks_events_header_and_entries" name="test_archive_linkage_failure_rolls_back_marks_events_header_and_entries"/>
+   <testMethod id="Tests\Feature\Journal\FinalizedStatementTest::test_foreign_tenant_and_non_human_or_unauthorized_finalization_are_denied" name="test_foreign_tenant_and_non_human_or_unauthorized_finalization_are_denied"/>
+   <testMethod id="Tests\Feature\Journal\FinalizedStatementTest::test_concurrent_identical_requests_return_one_statement_and_one_set_of_marks" name="test_concurrent_identical_requests_return_one_statement_and_one_set_of_marks"/>
+  </testClass>
+ </tests>
+ <groups>
+  <group name="default">
+   <test id="Tests\Feature\Journal\FinalizedStatementTest::test_captures_two_students_and_replays_only_the_identical_human_request"/>
+   <test id="Tests\Feature\Journal\FinalizedStatementTest::test_correction_and_source_retention_preserve_the_original_composition_signer_and_values"/>
+   <test id="Tests\Feature\Journal\FinalizedStatementTest::test_sql_updates_deletes_and_late_composition_inserts_are_rejected"/>
+   <test id="Tests\Feature\Journal\FinalizedStatementTest::test_archive_linkage_failure_rolls_back_marks_events_header_and_entries"/>
+   <test id="Tests\Feature\Journal\FinalizedStatementTest::test_foreign_tenant_and_non_human_or_unauthorized_finalization_are_denied"/>
+   <test id="Tests\Feature\Journal\FinalizedStatementTest::test_concurrent_identical_requests_return_one_statement_and_one_set_of_marks"/>
+  </group>
+ </groups>
+</testSuite>
