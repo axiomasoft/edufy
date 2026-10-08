@@ -105,7 +105,8 @@
     "artifacts/A2/academy-implementation/terminal-result.json",
     "execution/A2-academy-implementation-review.md",
     "artifacts/A2/academy-implementation-review/terminal-result.json",
-    "artifacts/A2/sixth-batch/root-academy-review-readback.json"
+    "artifacts/A2/sixth-batch/root-academy-review-readback.json",
+    "artifacts/A2/sixth-batch/source-pin-refresh.json"
   ],
   "open_findings": [
     "V1",
@@ -119,7 +120,7 @@
   "a2_detail": "execution/A2-batches-draft.md",
   "a2_detail_review": "execution/A2-detail-review.md",
   "a2_execution": "execution/A2-execution.md",
-  "next_step": "Academy 33 пути и 22 записи приняты независимым implementation review; root сверил 104 хеша и четыре роли, catalog/36 composition tests/structural compiler PASS (592/216/1870). Сохранить принятый source commit, immutable positive pins и push. Native LA-1/LA-2 автор завершает; отдельное implementation/value/hook review обязательно, artifacts.py остаётся без изменений. Notifications ND-D1 исправляет свежая дешёвая модель; далее независимый detail recheck. Все 15 source states pending, полный A2 и A3–D4 незавершены.",
+  "next_step": "Academy source commit сохранён; 1962 immutable positive pins сверены с Git blobs, all15 source pending. Сохранить pin/checkpoint commit и push с remote equality. Native launch independent implementation/value/hook review и Notifications ND-D1 correction выполняют две свежие дешёвые модели. Затем отдельная приёмка и узкие leases; полный A2 и A3–D4 остаются незавершёнными.",
   "execution_mode": "architectural_checkpoint_and_cheaper_continuation",
   "checkpoint": "execution/A2-cheap-sixth-batch-checkpoint.md",
   "prompt_pack": "execution/cheap-models/README.md",
@@ -136,5 +137,7 @@
   "fifth_batch_source_commit": "8f5a6e22fe289976da6ed5d589db5a8cce4fa0f8",
   "fifth_checkpoint_head": "b8ad741f41cf9b648ca96dab173e642fa45d553b",
   "fifth_checkpoint_push_verified": true,
-  "a2_sixth_batch": "execution/A2-cheap-sixth-batch-checkpoint.md"
+  "a2_sixth_batch": "execution/A2-cheap-sixth-batch-checkpoint.md",
+  "sixth_batch_source_commit": "2ac606d2d19beb3126caeb2800249053b381ee17",
+  "sixth_checkpoint_push_verified": false
 }

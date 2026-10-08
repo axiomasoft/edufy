@@ -64,3 +64,7 @@ declaration exports уже приняты и не требуют повторн�
 выполняют свежие gpt-6.1-sol high; механика после фиксации API — gpt-6-luna high.
 Автор не является единственным итоговым reviewer. У каждого один непересекающийся
 набор путей, реальные commands/exits/hash receipts и точное состояние handoff.
+
+Source commit: `2ac606d2d19beb3126caeb2800249053b381ee17`. Positive inventory: 1962 уникальных Git blobs,
+все 15 statuses pending. Receipt: artifacts/A2/sixth-batch/source-pin-refresh.json.
+Pin/checkpoint commit и remote equality проверить перед следующей интеграцией.
