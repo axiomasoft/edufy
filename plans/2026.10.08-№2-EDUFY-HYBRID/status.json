@@ -3,7 +3,7 @@
   "updated_at": "2026-10-09",
   "status": "awaiting_grok_implementation",
   "phase": "A",
-  "step": "grok_A4.1",
+  "step": "grok_A4.2",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -14,7 +14,7 @@
     "A1": "done",
     "A2": "ready_for_review",
     "A3": "ready_for_review",
-    "A4": "planned",
+    "A4": "in_progress",
     "A5": "planned",
     "B1": "planned",
     "B2": "planned",
@@ -32,7 +32,7 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "A4.1",
+  "next_iteration": "A4.2",
   "iteration_count": 40,
   "iteration_documents": [
     "grok/01-A.md",
@@ -91,7 +91,8 @@
     "cross_schema_foreign_keys": 0,
     "db_tool": "tools/bin/db (provision/migrate/catalog/verify)",
     "db_roles": "per schema owner NOLOGIN / migrator / maintenance / runtime LOGIN (tools/bin/db)",
-    "privilege_matrix": "824 checks, 0 miss"
+    "privilege_matrix": "824 checks, 0 miss",
+    "test_runner": "tools/bin/test (module unit|application|integration, service boot|component, ledger); legacy tests: 451 files, moved 12, pending 410, replaced_by 10, obsolete 19"
   },
   "evidence": [
     "grok/cleanup.json"
@@ -245,11 +246,20 @@
     "A3.2": {
       "status": "ready_for_review",
       "base": "6570885d94ba0458800227dc6e692cae1613a75e",
-      "head": null,
+      "head": "a9fff49b5c7d2563cf6cc2f989b9385fcb9c4a55",
       "commit_subject": "feat(hybrid): A3.2 LOGIN roles, grants, maintenance credential, privilege matrix",
       "result": "grok/results/A3.2.json",
       "review_gate": false,
       "summary": "per schema owner/migrator/maintenance/runtime roles (57, 42 LOGIN, caps 96<=121); PUBLIC revoked; matrix under real LOGINs 824/0 miss; maintenance-only DDL; worker connection hygiene; journal purge actor fixed; db-clean-install 36/36"
+    },
+    "A4.1": {
+      "status": "ready_for_review",
+      "base": "a9fff49b5c7d2563cf6cc2f989b9385fcb9c4a55",
+      "head": null,
+      "commit_subject": "feat(hybrid): A4.1 module/service test contours, tools/bin/test, ledger completion",
+      "result": "grok/results/A4.1.json",
+      "review_gate": false,
+      "summary": "tools/bin/test module unit/application/integration + service boot/component + ledger; ServiceTestCase/ServiceComponentTestCase; run-owned DB/storage with markers and refusals; component 15/15 + boot 15/15; runner 16/16; ledger 451 files, 0 violations (moved 12, pending 410); CI job test-contours"
     }
   },
   "wave_A_review": {
@@ -261,6 +271,7 @@
     "deviation": "DEVIATION authorised by owner (Дмитрий, 2026-10-09): the rule 'A3.1 depends on A2.5 accepted' (01-A.md A3.1) is waived; A3.1+ proceed with A2.5 at ready_for_review; A2.5 gate review happens in the owner's wave-A review after A5.2",
     "a2_5_status": "ready_for_review; gate deferred (owner, 2026-10-09)",
     "a3_1_status": "ready_for_review",
-    "a3_2_status": "ready_for_review"
+    "a3_2_status": "ready_for_review",
+    "a4_1_status": "ready_for_review"
   }
 }

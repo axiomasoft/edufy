@@ -33,7 +33,7 @@ help:
 	@echo "  make db-create-test                           — создать edufy_test + pgvector"
 	@echo "  make test-env-create TEST_RUN_ID=<id>         — выделить test DB и storage"
 	@echo "  TEST_RUN_ID=<id> make test | test-preflight   — PHP-тесты / preflight"
-	@echo "  TEST_RUN_ID=<id> make test-module MODULE=<name> [INCLUDE_CONSUMERS=1]"
+	@echo "  TEST_RUN_ID=<id> make test-module MODULE=<name> [SUITE=application]  — tools/bin/test (A4.1)"
 	@echo "  make test-env-destroy TEST_RUN_ID=<id>        — удалить только ресурсы запуска"
 	@echo "  make clear-cache                              — artisan optimize:clear"
 	@echo "  make perms                                    — ACL на storage/ и bootstrap/cache/ для uid 33"
@@ -127,8 +127,9 @@ test-preflight:
 test:
 	@bash scripts/test-resource-run.sh test $(ARGS)
 
+# A4.1: scripts/test-module.php is replaced by tools/bin/test (apps/<service> vendor, disposable PostgreSQL, guarded run).
 test-module:
-	@php scripts/test-module.php $(ARGS)
+	@TEST_RUN_ID=$(TEST_RUN_ID) docker compose -f docker/compose.tools.yaml -p edufy-test-$(TEST_RUN_ID) --profile db run --rm test module $(MODULE) --suite $(or $(SUITE),application) $(ARGS)
 
 test-artisan:
 	@bash scripts/test-resource-run.sh artisan $(ARGS)

@@ -11,12 +11,28 @@ use RuntimeException;
  * Run-scoped test resources for any Edufy application (service app, module package or legacy root):
  * PostgreSQL pgsql:5432/edufy_<TEST_RUN_ID>_test owned by the login role and COMMENTed
  * "edufy-test-run:<id>", storage under <basePath>/storage/framework/testing/runs/<id> with a
- * ".edufy-test-run" marker, array/sync drivers and run-prefixed cache/queue/redis names.
+ * ".edufy-test-run" marker, array/sync drivers and run-prefixed cache/queue/redis names; Laravel bootstrap caches
+ * (services/packages/config/routes/events) live in the run storage too, so parallel runs never share a manifest.
  * Fails closed before any DDL when one of these does not hold.
+ *
+ * Modes (A4.1): `configure(..., database: false)` points DB_HOST at an unresolvable host (unit suites, schema-less
+ * services: any SQL fails); `assertSafe(..., databaseOwner: <role>)` accepts a non-superuser service LOGIN that is NOT
+ * the database owner (component suites run as <schema>_runtime on a database owned by the run's admin login) while
+ * the run marker, host, port and database name stay mandatory.
  */
 final class TestResourceGuard
 {
     public const DEFAULT_DISKS = ['testing', 'local', 'public'];
+
+    /** DB_HOST of runs without a database: never resolves, so every connection attempt fails. */
+    // No-database runs point at a closed local port: the attempt fails at once (an unresolvable name can be answered by
+    // a resolving proxy and hang until the connect timeout) and can never reach a real PostgreSQL.
+    public const DISABLED_DB_HOST = '127.0.0.1';
+
+    public const DISABLED_DB_PORT = '1';
+
+    private const BOOTSTRAP_CACHES = ['APP_SERVICES_CACHE' => 'services.php', 'APP_PACKAGES_CACHE' => 'packages.php',
+        'APP_CONFIG_CACHE' => 'config.php', 'APP_ROUTES_CACHE' => 'routes-v7.php', 'APP_EVENTS_CACHE' => 'events.php'];
 
     private static ?string $basePath = null;
 
@@ -60,7 +76,7 @@ final class TestResourceGuard
      *
      * @param  array<string, string>  $extraEnv  application-specific safe values (e.g. fake external drivers)
      */
-    public static function configure(string $basePath, array $extraEnv = []): void
+    public static function configure(string $basePath, array $extraEnv = [], bool $database = true): void
     {
         self::useBasePath($basePath);
         if (is_file(self::basePath().'/bootstrap/cache/config.php')) {
@@ -104,6 +120,17 @@ final class TestResourceGuard
             'NIGHTWATCH_ENABLED' => 'false',
             ...$extraEnv,
         ];
+        if (! $database) {
+            $values['DB_HOST'] = self::DISABLED_DB_HOST;
+            $values['DB_PORT'] = self::DISABLED_DB_PORT;
+        }
+        foreach (self::BOOTSTRAP_CACHES as $key => $file) {
+            $values[$key] = self::storageRoot().'/bootstrap/cache/'.$file;
+        }
+        // The run storage itself is created by the runner (with its marker); its cache directory is ours to add.
+        if (is_dir(self::storageRoot()) && ! is_dir(self::storageRoot().'/bootstrap/cache')) {
+            mkdir(self::storageRoot().'/bootstrap/cache', 0o777, true);
+        }
 
         foreach ($values as $key => $value) {
             $_SERVER[$key] = $value;
@@ -118,14 +145,15 @@ final class TestResourceGuard
      * @param  array<string, mixed>  $requiredConfig  extra config values that must hold (e.g. fake drivers)
      * @param  list<string>  $disks  filesystem disks that must be local inside the run storage
      */
-    public static function assertSafe(Application $app, array $requiredConfig = [], array $disks = self::DEFAULT_DISKS): void
+    public static function assertSafe(Application $app, array $requiredConfig = [], array $disks = self::DEFAULT_DISKS,
+        bool $withDatabase = true, ?string $databaseOwner = null): void
     {
         $id = self::runId();
         $database = self::databaseName();
         $root = self::storageRoot();
         $config = $app['config'];
 
-        if ($app->configurationIsCached()) {
+        if ($app->configurationIsCached() || is_file($app->basePath('bootstrap/cache/config.php'))) {
             throw new RuntimeException('Тестовый запуск запрещён при bootstrap/cache/config.php; очистите config cache вне тестового входа.');
         }
 
@@ -137,7 +165,13 @@ final class TestResourceGuard
         if (($connectionConfig['url'] ?? null) !== null && ($connectionConfig['url'] ?? '') !== '') {
             throw new RuntimeException('DB_URL перенаправляет тестовую БД; удалите его до preflight.');
         }
-        if (($connectionConfig['host'] ?? null) !== 'pgsql'
+        if (! $withDatabase) {
+            if (($connectionConfig['host'] ?? null) !== self::DISABLED_DB_HOST
+                || (string) ($connectionConfig['port'] ?? '') !== self::DISABLED_DB_PORT
+                || ($connectionConfig['database'] ?? null) !== $database) {
+                throw new RuntimeException('Запуск без БД требует DB_HOST='.self::DISABLED_DB_HOST.', DB_PORT='.self::DISABLED_DB_PORT.' и DB_DATABASE='.self::databaseName().'.');
+            }
+        } elseif (($connectionConfig['host'] ?? null) !== 'pgsql'
             || (string) ($connectionConfig['port'] ?? '') !== '5432'
             || ($connectionConfig['database'] ?? null) !== $database) {
             throw new RuntimeException("Тестовый DSN должен вести в pgsql:5432/{$database}; проверьте DB_HOST, DB_PORT и DB_DATABASE.");
@@ -181,6 +215,15 @@ final class TestResourceGuard
             throw new RuntimeException('Database cache/queue must use the guarded pgsql connection.');
         }
 
+        foreach (self::BOOTSTRAP_CACHES as $key => $file) {
+            if (getenv($key) !== $root.'/bootstrap/cache/'.$file) {
+                throw new RuntimeException("Bootstrap cache {$key} должен лежать в storage запуска {$id}.");
+            }
+        }
+        if (! $withDatabase) {
+            return;
+        }
+
         $connection = $app['db']->connection();
         if ($connection->getDatabaseName() !== $database) {
             throw new RuntimeException('Laravel выбрал другую БД до test DDL.');
@@ -188,7 +231,7 @@ final class TestResourceGuard
         $actual = $connection->selectOne(<<<'SQL'
             SELECT current_database() AS name, host(inet_server_addr()) AS host,
                 inet_server_port() AS port, current_user AS current_role, session_user AS session_role,
-                r.rolcanlogin AS can_login, pg_get_userbyid(d.datdba) AS database_owner,
+                r.rolcanlogin AS can_login, r.rolsuper AS superuser, pg_get_userbyid(d.datdba) AS database_owner,
                 shobj_description(d.oid, 'pg_database') AS ownership_marker
             FROM pg_database d JOIN pg_roles r ON r.rolname = session_user
             WHERE d.datname = current_database()
@@ -199,7 +242,7 @@ final class TestResourceGuard
             throw new RuntimeException('Фактическое PostgreSQL подключение не совпадает с pgsql:5432/'.$database.'. DDL остановлен.');
         }
 
-        self::assertDatabaseIdentity($actual, (string) ($connectionConfig['username'] ?? ''));
+        self::assertDatabaseIdentity($actual, (string) ($connectionConfig['username'] ?? ''), $databaseOwner);
     }
 
     /** Storage must be the run-owned directory carrying the run marker. */
@@ -217,13 +260,19 @@ final class TestResourceGuard
         }
     }
 
-    /** Read-only preflight result, also exercised by standalone negative fixtures. */
-    public static function assertDatabaseIdentity(object $actual, string $expectedLogin): void
+    /**
+     * Read-only preflight result, also exercised by standalone negative fixtures. Without $databaseOwner the login must
+     * own the run database; with it (service-role mode) the login must be a different, non-superuser role.
+     */
+    public static function assertDatabaseIdentity(object $actual, string $expectedLogin, ?string $databaseOwner = null): void
     {
-        if ($expectedLogin === '' || ($actual->current_role ?? null) !== $expectedLogin
+        $owner = $databaseOwner ?? $expectedLogin;
+        $serviceRole = $databaseOwner !== null;
+        if ($expectedLogin === '' || $owner === '' || ($actual->current_role ?? null) !== $expectedLogin
             || ($actual->session_role ?? null) !== $expectedLogin
             || ! in_array($actual->can_login ?? null, [true, 1, '1', 't'], true)
-            || ($actual->database_owner ?? null) !== $expectedLogin
+            || ($actual->database_owner ?? null) !== $owner
+            || ($serviceRole && ($expectedLogin === $owner || ! in_array($actual->superuser ?? null, [false, 0, '0', 'f'], true)))
             || ($actual->ownership_marker ?? null) !== 'edufy-test-run:'.self::runId()) {
             throw new RuntimeException('PostgreSQL LOGIN/current_user/session_user, owner или ownership marker не совпадают с test run. DDL остановлен.');
         }

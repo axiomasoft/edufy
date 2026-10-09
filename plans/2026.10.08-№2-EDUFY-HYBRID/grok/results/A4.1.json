@@ -1,0 +1,149 @@
+{
+  "id": "A4.1",
+  "title": "Module and service test contours: tools/bin/test, run-owned resources, ledger completion",
+  "status": "ready_for_review",
+  "review_gate": false,
+  "base": "a9fff49b5c7d2563cf6cc2f989b9385fcb9c4a55",
+  "head": "see status.json iterations[\"A4.1\"].head / git log",
+  "test_run_id": "a41_1791552349_<suffix> (scratch runs), a41neg3 (runner), r6* (final module re-runs)",
+  "environment": "tools image PHP 8.5.8 (compose service `test`, profile db, --no-deps); disposable pgvector/pg16 on tmpfs (project edufy-a41-db, admin edufy_baseline); dev .env/DB untouched",
+  "approach": {
+    "runner": "tools/bin/test module <M> --suite unit|application|integration; service <s> --suite boot|component; ledger. Exit 0 passed/skeleton, 1 failed/skipped, 3 no-tests, 2 refusal, 64 usage.",
+    "resources": "database edufy_<TEST_RUN_ID>_test (COMMENT edufy-test-run:<id>, owned by the run login), storage apps/<s>/storage/framework/testing/runs/<id> with flock'ed marker; cleanup drops only resources still carrying the run marker",
+    "refusals": "DB_URL/DATABASE_URL set, DB_HOST:DB_PORT != pgsql:5432, DB_DATABASE != run database, existing DB without this run's marker, foreign/live storage marker, module requiring another service's module, component suite on a cluster holding non-test databases",
+    "suites": "unit = tests/Unit without DB (closed port 127.0.0.1:1); application = real apps/<s> composition root narrowed to chassis + module + same-service closure; integration = full service app (all migrations, FKs as installed); boot = phpunit Boot; component = provision + migrate + whole app as <schema>_runtime (ServiceComponentTestCase, 6 tests)",
+    "deferral": "files whose latest test-migration status is pending:*/blocked are excluded from module suites and reported as deferred (never counted as passing)"
+  },
+  "checks": [
+    {
+      "cmd": "tools/tests/test-runner.sh (test service, TEST_RUN_ID=a41neg4)",
+      "exit": 0,
+      "counts": "16/16 (N1-N12 negatives incl. N6 own-storage cleanup on refusal, P1-P4)"
+    },
+    {
+      "cmd": "tools/bin/test service <s> --suite boot x15",
+      "exit": 0,
+      "counts": "15/15 passed, 3 tests each"
+    },
+    {
+      "cmd": "tools/bin/test service <s> --suite component x15",
+      "exit": 0,
+      "counts": "15/15 passed, 6 tests each (first run 12/15: runtime LOGIN connection cap, schema-less admin catalog, platform tenant SQL guard - fixed)"
+    },
+    {
+      "cmd": "service school/admin component + Journal unit after the refusal-cleanup change",
+      "exit": 0,
+      "counts": "6/6, 6/6, 3/3"
+    },
+    {
+      "cmd": "tools/bin/test module x21 x3 suites (r5, ledger deferral partially applied)",
+      "exit": "mixed",
+      "counts": "63 suites: 15 passed, 4 failed, 44 no-tests (all files deferred); 89 tests, 78 passed, 11 failed/errors"
+    },
+    {
+      "cmd": "tools/bin/test module (r6, final ledger): 8 integration + Journal unit + SchoolOrg integration",
+      "exit": 0,
+      "counts": "9 passed (12 moved files, 43 tests), SchoolOrg no-tests (exit 3, all deferred)"
+    },
+    {
+      "cmd": "php tools/bin/test ledger",
+      "exit": 0,
+      "counts": "451 legacy files: moved 12, pending 410, replaced_by 10, obsolete 19; 0 violations"
+    },
+    {
+      "cmd": "packages/testing phpunit (unit) / pgsql suite",
+      "exit": 0,
+      "counts": "11 tests, 25 assertions / 1 test"
+    },
+    {
+      "cmd": "packages/runtime phpunit",
+      "exit": 0,
+      "counts": "11 tests"
+    },
+    {
+      "cmd": "tools/bin/isolation x15",
+      "exit": 0,
+      "counts": "15/15"
+    },
+    {
+      "cmd": "workspace check / workspace manifest --check / workspace-negatives.sh",
+      "exit": 0,
+      "counts": "OK / no changes / 14 pass"
+    },
+    {
+      "cmd": "php -l + pint --test (new/changed PHP)",
+      "exit": 0,
+      "counts": "0 errors (tools/bin/new-service keeps 3 pre-existing pint findings, unchanged from base)"
+    },
+    {
+      "cmd": "composer update (15 apps, container)",
+      "exit": 0,
+      "counts": "mockery 1.6.15, hamcrest 3.0.0, fakerphp/faker 1.24.1 added as dev"
+    }
+  ],
+  "ledger": {
+    "section": "architecture/ledger/test-migration.json a4_1.files (427 entries)",
+    "moved": [
+      "AiCore Inv68Test",
+      "Marketplace MarketplaceSchemaTest",
+      "Social FloorMatrixTest",
+      "ContentStudio ProviderRegistryTest",
+      "Government Inv81RoleCatalogTest",
+      "Identity StudentAgeBoundaryTest",
+      "Identity FirstAdminCommandTest",
+      "Contingent TransferSchemaTest",
+      "Contingent Inv96ContinuityIsDerivedTest",
+      "Timetable WriteFacadeContractTest",
+      "Timetable LessonWindowReaderTest",
+      "Journal Unit TermMarkCalculatorTest"
+    ],
+    "pending": "module files red in their own service (other services' code/data, removed root harness: DatabaseSeeder, Tests\\System fixtures, root settings.definitions) -> owner iteration B/C; 3 fatal-at-load files (Identity PrivacyReviewFixtures trait) -> C4.2/C5.2/C5.1; workspace static arch tests -> A5.2; root tests -> owner iteration",
+    "replaced_obsolete": "root harness files (Pest.php, TestCase, CreatesApplication, root arch helpers) replaced_by tools/bin/test + Edufy\\Testing; obsolete with reason"
+  },
+  "not_run": [
+    "module suites in CI (deferred to A5.2 impact selection, A4.1-5)",
+    "CI job test-contours not executed on GitHub yet (pushed only)",
+    "full 63-suite module re-run after final ledger (only the moved modules re-run in r6)"
+  ],
+  "blocked": [],
+  "decisions_needed": [
+    {
+      "id": "A4.1-1",
+      "q": "Application suite boots the real apps/<s> composition root with narrowed providers (not the Testbench skeleton), because edufy/runtime needs ServiceIdentity and the catalog from the app basePath. ModuleTestCase/Testbench stays for packages. Accept?"
+    },
+    {
+      "id": "A4.1-2",
+      "q": "Module integration suite = all tests except Unit run in the full service app (all service migrations, FKs as installed per V3); unit = tests/Unit with no DB. Accept?"
+    },
+    {
+      "id": "A4.1-3",
+      "q": "Undeclared same-service migration coupling: SchoolOrg migration 2026_09_13_020140 adds an FK to Contingent's idt_school_staff; a Contingent migration references Journal's jrn_grade_scales -> SchoolOrg/Timetable/Contingent application suites cannot migrate alone (integration fine). Move FK migrations to the owning module (data-ownership creator change) or declare (cyclic) module dependencies? Recommended in A4.2."
+    },
+    {
+      "id": "A4.1-4",
+      "q": "'moved' = green in integration (unit for tests/Unit); the application result is recorded per file but does not block 'moved'. Accept?"
+    },
+    {
+      "id": "A4.1-5",
+      "q": "Module suites join CI only in A5.2 (impact-selected); A4.1 CI job covers runner negatives/positives, ledger check, service boot/component for 15 apps. Accept?"
+    },
+    {
+      "id": "A4.1-6",
+      "q": "Component suites provision cluster-global roles -> require a test-only cluster (refused if non-test databases exist) and advisory lock 4106041 (follows A3.2-1). Accept?"
+    },
+    {
+      "id": "A4.1-7",
+      "q": "Workspace-level static architecture tests from root tests/ are pending:A5.2 (tools/tests static checks) instead of module suites. Accept?"
+    }
+  ],
+  "attention": [
+    "Only 12 of 297 module test files are green in their service; the rest stay pending to the owner iterations with assertions kept (honest outcome, not counted as passing).",
+    "ServiceTestCase closes every PDO after each test: runtime LOGIN caps (A3.2) otherwise exhausted after 5 tests.",
+    "No-database runs now point DB at 127.0.0.1:1: the box resolver answers *.invalid with a proxy address (198.18.0.1) and connections hung for the connect timeout. REDIS_HOST still uses test-resources-disabled.invalid (same risk if a test touches Redis).",
+    "Platform TenantSqlGuard throws on raw SQL without explicit tenant context; the component grant probe uses the raw PDO.",
+    "Refusals now unwind through cleanup (exception instead of exit, which skipped `finally`): a refused run removes only the storage/database it created; found by a leftover N6 storage dir."
+  ],
+  "cleanup": "compose projects edufy-a41-db and edufy-a41-tools removed; a41 run storage dirs removed; the probe module of N11 removed by the script trap",
+  "rollback": "git revert of the A4.1 commit; app vendors re-installed from the previous locks",
+  "secrets_in_diff": 0
+}

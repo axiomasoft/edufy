@@ -1,38 +1,24 @@
-# A3.2 — LOGIN-роли, grants, maintenance
-iteration: A3.2  base: 6570885d94ba0458800227dc6e692cae1613a75e  head: (commit A3.2, см. status.json iterations["A3.2"] / git log)  status: ready_for_review
-previous: A3.1 ready_for_review (head 6570885d записан в status.json). A2.5 gate по-прежнему отложен владельцем (DEVIATION).
+# A4.1 — тестовые контуры модуля и сервиса, tools/bin/test, завершение ledger
+iteration: A4.1  base: a9fff49b5c7d2563cf6cc2f989b9385fcb9c4a55  head: (commit A4.1, см. status.json iterations["A4.1"] / git log)  status: ready_for_review
+previous: A3.2 ready_for_review (head a9fff49b записан в status.json). A2.5 gate по-прежнему отложен владельцем (DEVIATION).
 paths:
-  tools/bin/db (provision ролей/схем/default privileges/REVOKE/caps, migrate + grants, grants, maintenance, matrix, roles, verify V6);
-  tools/tests/db-clean-install.sh (C7 матрица + 3 негатива, C8 maintenance-only DDL, C9 hygiene, V6 негатив; пароли генерируются в памяти),
-  tools/tests/db-connection-hygiene.php; .github/workflows/tests.yml (db-clean-install без статических паролей);
-  packages/runtime/{src/Database/ConnectionHygiene.php, src/RuntimeServiceProvider.php (JobProcessing), tests/RuntimeTest.php};
-  modules/school/Journal/database/migrations/2026_10_09_000100_bind_statement_purge_to_maintenance_role.php;
-  modules/ai/AiCore/src/Application/Maintenance/EnsureTaskPartitions.php (поиск партиций только в своей схеме);
-  architecture/manifests/capabilities.json + apps/ai/bootstrap/catalog (ai:ensure-partitions available, maintenance-only);
-  architecture/ledger/{hybrid-progress.json (runtime_links.a3_2), test-migration.json (a3_2)}; grok/{iteration.md,results/A3.2.json}; status.json; handoff.md
-roles: на схему <s>: <s>_owner NOLOGIN (владелец схемы и всех объектов), <s>_migrator и <s>_maintenance LOGIN limit 1 (member owner, SET only,
-  session role = owner), <s>_runtime LOGIN limit = сумма caps процессов (resource-budgets), ни в одной роли; integration_owner (схема integration пустая).
-  57 ролей, 42 LOGIN, caps 96 ≤ 121 ≤ 150. Все NOSUPERUSER/NOCREATEDB/NOCREATEROLE/NOINHERIT/NOREPLICATION/NOBYPASSRLS. Секреты — EDUFY_DB_PASSWORD_<ROLE> из env запуска.
-ledger: runtime_links.a3_2 — data-DDL-aicore-aicore local (maintenance); data-DDL-platform-platform, -aicore-platform, -notifications-platform pending:B4.1
-  (PostgreSQL запрещает); data-DDL-billing-billing blocked (команда требует platform-контекст); K1 pending:B2.2, K2 ×3 pending:B3.2 (заглушки без доступа);
-  новая связь a32-journal-statement-purge-actor local. test-migration a3_2.
-checks (TEST_RUN_ID a32_1791551530; disposable pgvector/pgvector:pg16, tmpfs):
-| команда | exit | counts |
-|---|---|---|
-| tools/tests/db-clean-install.sh (final) | 0 | 36/36 (C1–C9, 8 негативов) |
-| tools/bin/db matrix (реальные LOGIN) | 0 | 824 checks, 0 miss |
-| matrix с прежним purge-триггером (негатив) | 1 | 1 miss: actor — runtime удалял финализированную ведомость через SET LOCAL |
-| db-connection-hygiene.php (school_runtime) | 0 | 7/7 |
-| packages/runtime phpunit | 0 | 11 tests |
-| phpunit Boot ×15 / isolation ×15 + gate | 0 | 15/15 / 15/15 |
-| workspace check / manifest --check / negatives | 0 | OK / no changes / 15 pass |
-| install-rerun.sh (host) | 0 | 18/18 |
-| php -l + pint | 0 | 0 ошибок |
-not_run: GitHub Actions; образы (изменён только listener в packages/runtime; Boot/isolation покрывают); module test suites (A4.1); dev compose/dev DB
-  (не трогались); отдельные http/worker LOGIN роли (не потребовались).
-blocked: billing:ledger:backfill-seq — требует platform-контекст, который ни один CLI-путь не задаёт; capability остаётся unavailable.
-decisions_needed: A3.2-1…7 (results/A3.2.json): имена ролей от схемы/кластер на окружение; maintenance-процесс (retention platform, purge journal,
-  партиции ai, backfill billing); один runtime LOGIN на сервис и migrator limit 1 ×14; источник production-секретов; max_connections=150 в деплое;
-  перевод существующих инсталляций (с A3.1-7); RESET ALL перед каждым job. Плюс открытые A3.1-1…8, A2.5-1…7, A2.4-1…5, A2.3-1…8, A2.1-1…4.
-rollback: git revert <A3.2 commit>; только disposable БД. Локально rm -rf storage/hybrid/A3.2.
-next: A4.1
+  tools/bin/test (module unit|application|integration, service boot|component, ledger), tools/bin/lib/test-ledger.php,
+  tools/tests/test-runner.sh (N1–N12 негативы, P1–P4); packages/testing/src/{ServiceTestCase.php, ServiceComponentTestCase.php,
+  TestResourceGuard.php (режим без БД 127.0.0.1:1, service-role identity, bootstrap caches в run storage)}, packages/testing/tests;
+  tools/bin/new-service (mockery/faker dev, Component suite, tests/Component) → apps/*/{composer.json,composer.lock,phpunit.xml,tests/Component};
+  docker/compose.tools.yaml (service `test`), docker/Makefile, .github/workflows/tests.yml (job test-contours), docs/03_Dev/Test_Strategy.md;
+  architecture/ledger/test-migration.json (a4_1.files, 427); grok/{iteration.md,results/A4.1.json}; status.json; handoff.md
+resources: БД edufy_<TEST_RUN_ID>_test (COMMENT edufy-test-run:<id>, владелец = login запуска), storage apps/<s>/storage/framework/testing/runs/<id>
+  с маркером под flock; cleanup удаляет только ресурсы с маркером своего запуска. Отказ (exit 2): DB_URL/DATABASE_URL, не pgsql:5432,
+  чужой DB_DATABASE, БД без маркера запуска, чужой/живой маркер storage, модуль с зависимостью на модуль другого сервиса,
+  component на кластере с не-тестовыми БД. Пустой discovery = no-tests (exit 3), --allow-empty только для skeleton.
+suites: unit = tests/Unit без БД; application = apps/<s> с providers = chassis + модуль + его closure того же сервиса; integration = весь сервис
+  (все миграции, FK как установлены); boot = phpunit Boot; component = provision + migrate + приложение под <schema>_runtime (6 тестов:
+  providers, чужие модули не загружаемы, роль/схема, установленные таблицы читаются, DDL/migrations → 42501, /up).
+ledger: test-migration a4_1 — 451 legacy файлов: moved 12, pending 410, replaced_by 10, obsolete 19; `tools/bin/test ledger` 0 violations.
+  Файлы со статусом pending:*/blocked исключаются из module suites и выводятся как deferred (не считаются passing).
+checks (exit/counts): test-runner.sh 0 (16/16, a41neg4); service boot ×15 0 (15/15); service component ×15 0 (15/15); module r6 (moved) 0 (9 suites,
+  43 tests) + SchoolOrg integration 3 (no-tests, всё deferred); module r5 63 suites: 15 passed / 4 failed / 44 no-tests; ledger 0;
+  packages/testing 11 + pgsql 1; runtime 11; isolation ×15 0; workspace check/manifest --check/negatives 0 (14 pass); php -l, pint 0.
+not run: module suites в CI (A5.2, A4.1-5); job test-contours на GitHub (только push); полный повтор 63 suites после финального ledger.
+decisions: A4.1-1…7 в results/A4.1.json. next: A4.2.

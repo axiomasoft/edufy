@@ -198,6 +198,18 @@ legacy tooling и удаляются в A2.5. Что из прежних иде�
   now also requires the school_maintenance LOGIN (negative proven). Worker connection hygiene (packages/runtime) resets session state per job.
 - db-clean-install 36/36; Boot 15/15, isolation 15/15, runtime 11/11, workspace OK. Decisions A3.2-1…7 in results/A3.2.json. Next: **A4.1**.
 
+## A4.1 — ready_for_review (2026-10-09)
+
+- Base a9fff49b (A3.2 head, recorded). `tools/bin/test`: module unit/application/integration, service boot/component, ledger. Each run owns
+  `edufy_<id>_test` (marker comment) and `apps/<s>/storage/framework/testing/runs/<id>` (flock'ed marker); refusals exit 2, no-tests exit 3,
+  deferred (ledger pending/blocked) files are reported, never counted as passing. `Edufy\Testing\ServiceTestCase` boots the real app
+  composition root (never reads the app .env); `ServiceComponentTestCase` runs as `<schema>_runtime` after provision + migrate.
+- Runner negatives/positives 16/16; service boot 15/15 and component 15/15; ledger 451 files, 0 violations (moved 12, pending 410,
+  replaced_by 10, obsolete 19). Module suites: only 12 legacy module test files are green in their own service — the rest depend on other
+  services' code/data or the removed root harness and are pending to their owner iterations with assertions kept.
+- CI job `test-contours` (runner, ledger, boot/component ×15; no continue-on-error); module suites join CI in A5.2. Decisions A4.1-1…7
+  in results/A4.1.json. Next: **A4.2**.
+
 ## Wave A notes (collected for the wave-A summary after A5.2)
 
 Owner instruction (2026-10-09): the owner reviews wave A himself after A5.2; A2.5 gate counts as owner-reviewed only if he says so.
@@ -257,3 +269,10 @@ Running list of problems, open decisions and attention points:
 - `billing:ledger:backfill-seq` can never run from the CLI (requires a platform context nobody sets) — legacy defect, kept unavailable.
 - Roles are cluster-global; production needs 42 LOGIN secrets (`EDUFY_DB_PASSWORD_<ROLE>`) and max_connections 150 (stock default 100).
 - Workers now `RESET ALL` + release advisory locks before every job (A3.2-7).
+- **A4.1 additions:** undeclared same-service migration coupling (SchoolOrg FK → Contingent idt_school_staff, Contingent → Journal
+  jrn_grade_scales) — module application suites of SchoolOrg/Timetable/Contingent cannot migrate alone (A4.1-3, proposed for A4.2).
+  Only 12 of 297 module test files green in their service; 3 files fatal at load (Identity PrivacyReviewFixtures trait used by AiCore,
+  Social, Moderation). Runtime LOGIN caps exhausted by tests that keep PDOs — ServiceTestCase now disconnects after each test.
+  The box resolver answers `*.invalid` with a proxy IP (198.18.0.1): "disabled" hosts hang instead of failing — DB moved to 127.0.0.1:1,
+  REDIS_HOST still `.invalid` (attention). Platform TenantSqlGuard throws on raw SQL without explicit context (component probe uses PDO).
+  Component suites need a test-only cluster (cluster-global roles, A4.1-6).

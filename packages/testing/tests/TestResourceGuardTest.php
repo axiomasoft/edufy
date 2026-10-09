@@ -136,6 +136,38 @@ final class TestResourceGuardTest extends TestCase
         TestResourceGuard::assertDatabaseIdentity($valid, '');
     }
 
+    public function test_service_role_identity_requires_a_non_owner_non_superuser_login(): void
+    {
+        $valid = (object) ['current_role' => 'school_runtime', 'session_role' => 'school_runtime', 'can_login' => true,
+            'superuser' => false, 'database_owner' => 'edufy_admin', 'ownership_marker' => 'edufy-test-run:'.$this->runId];
+        TestResourceGuard::assertDatabaseIdentity($valid, 'school_runtime', 'edufy_admin');
+        foreach (['superuser' => true, 'database_owner' => 'postgres', 'ownership_marker' => 'edufy-test-run:other', 'session_role' => 'edufy_admin'] as $field => $bad) {
+            $actual = clone $valid;
+            $actual->{$field} = $bad;
+            try {
+                TestResourceGuard::assertDatabaseIdentity($actual, 'school_runtime', 'edufy_admin');
+                self::fail("service-role mode accepted bad {$field}");
+            } catch (RuntimeException) {
+            }
+        }
+        $owner = clone $valid;
+        $owner->current_role = $owner->session_role = $owner->database_owner = 'edufy_admin';
+        $this->expectException(RuntimeException::class);
+        TestResourceGuard::assertDatabaseIdentity($owner, 'edufy_admin', 'edufy_admin');
+    }
+
+    public function test_configure_without_database_disables_the_host_and_pins_bootstrap_caches(): void
+    {
+        foreach (['DB_HOST', 'APP_SERVICES_CACHE', 'APP_PACKAGES_CACHE', 'APP_CONFIG_CACHE', 'APP_ROUTES_CACHE', 'APP_EVENTS_CACHE'] as $key) {
+            $this->saved[$key] = getenv($key);
+        }
+        TestResourceGuard::configure($this->base, [], false);
+        self::assertSame(TestResourceGuard::DISABLED_DB_HOST, getenv('DB_HOST'));
+        self::assertSame(TestResourceGuard::DISABLED_DB_PORT, getenv('DB_PORT'));
+        self::assertSame(TestResourceGuard::storageRoot().'/bootstrap/cache/services.php', getenv('APP_SERVICES_CACHE'));
+        self::assertSame(TestResourceGuard::storageRoot().'/bootstrap/cache/config.php', getenv('APP_CONFIG_CACHE'));
+    }
+
     public function test_module_test_process_returns_child_exit_code(): void
     {
         $code = ModuleTestProcess::run([PHP_BINARY, '-r', 'fwrite(STDOUT, "out"); fwrite(STDERR, "err"); exit(3);'], $this->base, $this->base.'/o.log', $this->base.'/e.log');

@@ -177,3 +177,46 @@ jobs:
   # A2.5: the legacy root-harness job (php artisan test on the all-module root app, deptrac/phpstan/pint with
   # continue-on-error) was removed together with the root Laravel app. Module tests run per service in app context
   # (tools/tests/module-tests-in-app.sh; CI job per service in A4.1, test-migration ledger).
+
+  test-contours:
+    runs-on: ubuntu-latest
+    name: Test contours (tools/bin/test runner, ledger, service boot/component)
+    # A4.1. Module suites (unit/application/integration per module) join the impact-selected blocking jobs in A5.2.
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Fetch pinned AzGuard
+        run: php tools/bin/fetch-private --only=azguard-private
+
+      - name: Build the tools image (PHP 8.5, pinned base)
+        run: |
+          echo "EDUFY_TOOLS_UID=$(id -u)" >> "$GITHUB_ENV"
+          echo "EDUFY_TOOLS_GID=$(id -g)" >> "$GITHUB_ENV"
+          EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g) docker compose -f docker/compose.tools.yaml build tools
+
+      - name: Install every app (own locks, mirrored path repos)
+        run: |
+          for s in $(ls apps); do
+            docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint composer tools -d apps/$s install --prefer-dist --no-interaction --no-progress
+          done
+
+      - name: Disposable PostgreSQL 16
+        run: docker compose -f docker/compose.tools.yaml -p edufy-ci-test --profile db up -d --wait pgsql
+
+      - name: Test-migration ledger is complete
+        run: docker compose -f docker/compose.tools.yaml -p edufy-ci-test --profile db run --rm --no-deps -T -e TEST_RUN_ID=ci_ledger test ledger
+
+      - name: Runner negatives and positives
+        run: docker compose -f docker/compose.tools.yaml -p edufy-ci-test --profile db run --rm --no-deps -T -e TEST_RUN_ID=ci_runner --entrypoint bash test tools/tests/test-runner.sh
+
+      - name: Service boot and component suites (15 apps)
+        run: |
+          rc=0
+          for s in $(ls apps); do
+            for suite in boot component; do
+              docker compose -f docker/compose.tools.yaml -p edufy-ci-test --profile db run --rm --no-deps -T \
+                -e TEST_RUN_ID=ci_${s}_${suite:0:1} test service $s --suite $suite || rc=1
+            done
+          done
+          exit $rc

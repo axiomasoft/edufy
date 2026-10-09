@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "48fba32e653bb61f93a5b953d0cc707e",
+    "content-hash": "e22750eb225366915a01f29667ea268f",
     "packages": [
         {
             "name": "axiomasoft/azguard",
@@ -9709,7 +9709,10 @@
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
-        "php": "~8.5.0"
+        "php": "~8.5.0",
+        "ext-filter": "*",
+        "ext-mbstring": "*",
+        "ext-posix": "*"
     },
     "platform-dev": {},
     "plugin-api-version": "2.9.0"

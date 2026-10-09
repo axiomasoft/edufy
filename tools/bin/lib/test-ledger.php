@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * `tools/bin/test ledger` (A4.1): completeness of architecture/ledger/test-migration.json.
+ * Every legacy test file — everything under the root tests/ and every modules/<s>/<M>/tests/**\/*Test.php — has a latest
+ * status (sections in file order, later sections override) that is one of:
+ *   moved                       the file exists; module tests additionally carry an A4.1 run result (a4_1.files)
+ *   pending:<iteration>         a known iteration after A4.1
+ *   replaced_by:<test>          non-empty
+ *   obsolete:<requirement>      non-empty
+ * Exit 0 complete, 1 violations.
+ */
+
+namespace EdufyTools;
+
+const ITERATIONS = ['P0', 'A2.1', 'A2.2', 'A2.3', 'A2.4', 'A2.5', 'A3.1', 'A3.2', 'A4.1', 'A4.2', 'A5.1', 'A5.2',
+    'B1.1', 'B1.2', 'B2.1', 'B2.2', 'B3.1', 'B3.2', 'B4.1', 'B4.2', 'B5.1',
+    'C5.1', 'C1.1', 'C1.2', 'C2.1', 'C2.2', 'C3.1', 'C3.2', 'C4.1', 'C4.2', 'C4.3', 'C5.2', 'C6.1', 'C6.2',
+    'D1.1', 'D2.1', 'D2.2', 'D3.1', 'D3.2', 'D4.1'];
+
+/** @return list<string> */
+function legacyTestFiles(): array
+{
+    $out = [];
+    $walk = static function (string $dir, bool $onlyTests) use (&$out): void {
+        if (! is_dir(root().'/'.$dir)) {
+            return;
+        }
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(root().'/'.$dir, \FilesystemIterator::SKIP_DOTS)) as $file) {
+            $rel = substr($file->getPathname(), strlen(root()) + 1);
+            if (! $onlyTests || str_ends_with($rel, 'Test.php')) {
+                $out[] = $rel;
+            }
+        }
+    };
+    $walk('tests', false);
+    foreach (glob(root().'/modules/*/*/tests', GLOB_ONLYDIR) ?: [] as $dir) {
+        $walk(substr($dir, strlen(root()) + 1), true);
+    }
+    sort($out);
+
+    return $out;
+}
+
+function ledgerCheck(array $opts): int
+{
+    $statuses = ledgerStatuses();
+    $ledger = readJson(root().'/'.LEDGER);
+    $verified = [];
+    foreach ($ledger['a4_1']['files'] ?? [] as $entry) {
+        if (isset($entry['result'])) {
+            $verified[$entry['file']] = true;
+        }
+    }
+    $after = array_slice(ITERATIONS, array_search('A4.1', ITERATIONS, true) + 1);
+    $violations = [];
+    $counts = [];
+    foreach (legacyTestFiles() as $file) {
+        $status = $statuses[$file]['status'] ?? null;
+        $kind = $status === null ? 'missing' : explode(':', $status, 2)[0];
+        $counts[$kind] = ($counts[$kind] ?? 0) + 1;
+        $problem = match (true) {
+            $status === null => 'no ledger status',
+            $status === 'moved' => str_starts_with($file, 'modules/') && ! isset($verified[$file]) ? 'moved module test without an A4.1 run result' : null,
+            str_starts_with($status, 'pending:') => in_array(substr($status, 8), $after, true) ? null : "pending on '".substr($status, 8)."' (not an iteration after A4.1)",
+            str_starts_with($status, 'replaced_by:'), str_starts_with($status, 'obsolete:') => trim(explode(':', $status, 2)[1]) === '' ? 'empty target/requirement' : null,
+            default => "unknown status '{$status}'",
+        };
+        if ($problem !== null) {
+            $violations[] = "{$file}: {$problem}";
+        }
+    }
+    ksort($counts);
+    $summary = ['files' => array_sum($counts), 'by_status' => $counts, 'violations' => $violations];
+    printf("test ledger: %d legacy test files, %s; violations %d\n", $summary['files'],
+        implode(', ', array_map(static fn (string $k, int $v): string => "{$k} {$v}", array_keys($counts), $counts)), count($violations));
+    foreach (array_slice($violations, 0, 40) as $v) {
+        fwrite(STDERR, "  {$v}\n");
+    }
+    if (isset($opts['out']) && is_string($opts['out'])) {
+        writeJson($opts['out'], $summary, 2);
+    }
+
+    return $violations === [] ? 0 : 1;
+}

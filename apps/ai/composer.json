@@ -8,12 +8,14 @@
         "edufy/ai-core": "dev-main",
         "edufy/kernel": "dev-main",
         "edufy/runtime": "dev-main",
+        "ext-bcmath": "*",
+        "ext-mbstring": "*",
         "laravel/framework": "^13.8",
         "nesbot/carbon": "^3.13"
     },
     "require-dev": {
         "edufy/testing": "dev-main",
-        "fakerphp/faker": "^1.23",
+        "fakerphp/faker": "^1.24",
         "mockery/mockery": "^1.6",
         "pestphp/pest": "^5.0",
         "phpunit/phpunit": "^13.2.6",

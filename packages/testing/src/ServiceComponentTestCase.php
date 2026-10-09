@@ -1,0 +1,167 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Edufy\Testing;
+
+use Edufy\Runtime\ServiceIdentity;
+use Illuminate\Contracts\Http\Kernel as HttpKernel;
+use Illuminate\Database\QueryException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use PDOException;
+use Throwable;
+
+/**
+ * Component contour of one service (tools/bin/test service <s> --suite component): the whole application from
+ * apps/<s>/bootstrap/app.php on the real schema and LOGIN roles of the service — the runner provisions the roles
+ * (`tools/bin/db provision`), migrates the service as <schema>_migrator and connects these tests as <schema>_runtime.
+ * Chassis-level assertions only (composition, role, schema, privileges, health); business behaviour belongs to the
+ * module suites. Other services are reachable only through doubles (A5.1), never as code.
+ */
+abstract class ServiceComponentTestCase extends ServiceTestCase
+{
+    /** @return array<string, mixed> apps/<s>/service.json */
+    protected function serviceManifest(): array
+    {
+        return json_decode((string) file_get_contents($this->app->basePath('service.json')), true, 512, JSON_THROW_ON_ERROR);
+    }
+
+    protected function schema(): ?string
+    {
+        $schema = $this->serviceManifest()['db']['schema'] ?? null;
+
+        return is_string($schema) && $schema !== '' ? $schema : null;
+    }
+
+    public function test_whole_application_registers_every_declared_provider(): void
+    {
+        $declared = require $this->app->basePath('bootstrap/providers.php');
+        foreach ($declared as $provider) {
+            self::assertNotNull($this->app->getProvider($provider), "provider {$provider} not registered");
+        }
+        self::assertSame($this->serviceManifest()['id'], $this->app->make(ServiceIdentity::class)->id);
+    }
+
+    public function test_modules_of_other_services_are_not_loadable(): void
+    {
+        $id = $this->serviceManifest()['id'];
+        $workspace = dirname($this->app->basePath(), 2);
+        $checked = 0;
+        foreach (glob($workspace.'/modules/*/*/composer.json') ?: [] as $file) {
+            $service = basename(dirname($file, 2));
+            if ($service === $id) {
+                continue;
+            }
+            $composer = json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
+            foreach ($composer['extra']['laravel']['providers'] ?? [] as $provider) {
+                self::assertFalse(class_exists($provider), "{$provider} of service {$service} is loadable in {$id}");
+                $checked++;
+            }
+        }
+        self::assertGreaterThan(0, $checked, 'no foreign module providers found to check');
+    }
+
+    public function test_connects_as_the_service_runtime_role_on_its_own_schema(): void
+    {
+        $schema = $this->schema();
+        if ($schema === null) {
+            // Schema-less service (BFF): it owns no database; every connection attempt fails.
+            $this->expectException(Throwable::class);
+            DB::connection()->getPdo();
+
+            return;
+        }
+        $row = DB::selectOne('SELECT current_user AS role, session_user AS login, current_schema() AS schema,
+            (SELECT rolsuper FROM pg_roles WHERE rolname = current_user) AS superuser');
+        self::assertSame($schema.'_runtime', $row->role);
+        self::assertSame($schema.'_runtime', $row->login);
+        self::assertSame($schema, $row->schema);
+        self::assertFalse((bool) $row->superuser);
+    }
+
+    public function test_owned_tables_are_installed_and_readable_by_runtime(): void
+    {
+        $schema = $this->schema();
+        if ($schema === null) {
+            self::assertSame([], $this->ownedTables(), 'a schema-less service owns no tables');
+
+            return;
+        }
+        $tables = $this->ownedTables();
+        if ($tables === []) {
+            // Only a service whose modules are all declared skeletons may own no installed table yet.
+            $manifest = $this->serviceManifest();
+            self::assertSame([], array_values(array_diff($manifest['modules'] ?? [], $manifest['skeleton_modules'] ?? [])),
+                "no installed tables of {$schema} in bootstrap/catalog/data-ownership.json for non-skeleton modules");
+        }
+        $installed = array_column(DB::select('SELECT tablename FROM pg_tables WHERE schemaname = ?', [$schema]), 'tablename');
+        self::assertNotSame([], $installed, "nothing installed in schema {$schema}");
+        foreach ($tables as $table) {
+            self::assertContains($table, $installed, "owned table {$schema}.{$table} is not installed");
+        }
+        // Every installed table (owned and framework) is readable by runtime, except migrations (revoked, A3.2).
+        // A grant probe on the raw PDO: application query guards (tenant SQL guard) are not what is tested here.
+        $pdo = DB::connection()->getPdo();
+        foreach ($installed as $table) {
+            if ($table !== 'migrations') {
+                $pdo->query('SELECT 1 FROM '.$this->ident($schema).'.'.$this->ident($table).' LIMIT 0');
+            }
+        }
+    }
+
+    public function test_runtime_role_cannot_change_the_schema_or_read_migrations(): void
+    {
+        $schema = $this->schema();
+        if ($schema === null) {
+            self::assertNull($schema);
+
+            return;
+        }
+        foreach (['CREATE TABLE '.$this->ident($schema).'.component_probe (id int)', 'SELECT * FROM '.$this->ident($schema).'.migrations'] as $sql) {
+            try {
+                DB::statement($sql);
+                self::fail("runtime role was allowed: {$sql}");
+            } catch (QueryException $e) {
+                self::assertInstanceOf(PDOException::class, $e->getPrevious());
+                self::assertSame('42501', $e->getPrevious()->getCode(), $e->getMessage());
+            }
+        }
+    }
+
+    public function test_http_health_answers(): void
+    {
+        $response = $this->app->make(HttpKernel::class)->handle(Request::create('/up'));
+
+        self::assertSame(200, $response->getStatusCode(), (string) $response->getContent());
+        self::assertSame(['status' => 'up', 'service' => $this->serviceManifest()['id']], json_decode((string) $response->getContent(), true));
+    }
+
+    /** @return list<string> installed tables owned by this service (bootstrap/catalog/data-ownership.json) */
+    private function ownedTables(): array
+    {
+        $catalog = $this->app->basePath('bootstrap/catalog/data-ownership.json');
+        if ($this->schema() === null && ! is_file($catalog)) {
+            return []; // schema-less service without a data catalog
+        }
+        $data = json_decode((string) file_get_contents($catalog), true, 512, JSON_THROW_ON_ERROR);
+        $id = $this->serviceManifest()['id'];
+        $out = [];
+        foreach ($data['objects'] as $object) {
+            // Framework tables (owner "runtime") are installed into every service schema by edufy/runtime.
+            $owned = $object['owner_service'] === $id || ($object['owner_service'] === 'runtime' && $this->schema() !== null);
+            if ($object['kind'] === 'table' && $owned
+                && in_array($object['status'] ?? '', ['installed_A3.1', 'installed_per_service_schema'], true)) {
+                $out[] = $object['name'];
+            }
+        }
+        sort($out);
+
+        return array_values(array_unique($out));
+    }
+
+    private function ident(string $name): string
+    {
+        return '"'.str_replace('"', '""', $name).'"';
+    }
+}
