@@ -1,0 +1,154 @@
+{
+  "artifact_schema": 0,
+  "artifact_sha256": "fc6eafbde50d97fab9b93a3e17ff9ad1b412a6cf5a38bbbab542ac21bb366697",
+  "composer_sha256": "62f52ce2bb96100f49749581772e4884719f195243a3b74f516afe56aa495f3a",
+  "historical_tree": "storage/hybrid/primary-launch-implementation-review/learning-cold",
+  "image_id": "sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad",
+  "labels": {
+    "org.opencontainers.image.authors": "Jay Rogers (@jaydrogers)",
+    "org.opencontainers.image.description": "Supercharge your PHP experience. Based off the official PHP images, serversideup/php includes pre-configured PHP extensions and settings for enhanced performance and security. Optimized for Laravel and WordPress.",
+    "org.opencontainers.image.documentation": "https://serversideup.net/open-source/docker-php/docs/",
+    "org.opencontainers.image.licenses": "GPL-3.0-or-later",
+    "org.opencontainers.image.source": "https://github.com/serversideup/docker-php",
+    "org.opencontainers.image.title": "serversideup/php (fpm-nginx)",
+    "org.opencontainers.image.url": "https://serversideup.net/open-source/docker-php/",
+    "org.opencontainers.image.vendor": "ServerSideUp",
+    "org.opencontainers.image.version": "v4.5.0-29319337385"
+  },
+  "lock_sha256": "c5e1a195a2bdcadc4ead7326f4a4dda9b75a68eac490a134c13245470f5066a2",
+  "package_count": 73,
+  "platform": {
+    "Architecture": "amd64",
+    "Os": "linux",
+    "Variant": null
+  },
+  "providers": {
+    "symfony/polyfill-ctype": {
+      "ext-ctype": "*"
+    },
+    "symfony/polyfill-mbstring": {
+      "ext-mbstring": "*"
+    },
+    "symfony/polyfill-uuid": {
+      "ext-uuid": "*"
+    }
+  },
+  "repo_digests": [],
+  "repo_tags": [
+    "edufy/dev:p24-check"
+  ],
+  "required_extensions": {
+    "ext-ctype": [
+      {
+        "constraint": "*",
+        "package": "laravel/framework"
+      }
+    ],
+    "ext-dom": [
+      {
+        "constraint": "*",
+        "package": "tijsverkoyen/css-to-inline-styles"
+      }
+    ],
+    "ext-fileinfo": [
+      {
+        "constraint": "*",
+        "package": "league/flysystem-local"
+      },
+      {
+        "constraint": "*",
+        "package": "league/mime-type-detection"
+      }
+    ],
+    "ext-filter": [
+      {
+        "constraint": "*",
+        "package": "laravel/framework"
+      },
+      {
+        "constraint": "*",
+        "package": "league/uri-interfaces"
+      }
+    ],
+    "ext-hash": [
+      {
+        "constraint": "*",
+        "package": "laravel/framework"
+      }
+    ],
+    "ext-iconv": [
+      {
+        "constraint": "*",
+        "package": "symfony/polyfill-mbstring"
+      }
+    ],
+    "ext-json": [
+      {
+        "constraint": "*",
+        "package": "guzzlehttp/guzzle"
+      },
+      {
+        "constraint": "*",
+        "package": "nesbot/carbon"
+      }
+    ],
+    "ext-libxml": [
+      {
+        "constraint": "*",
+        "package": "tijsverkoyen/css-to-inline-styles"
+      }
+    ],
+    "ext-mbstring": [
+      {
+        "constraint": "*",
+        "package": "laravel/framework"
+      },
+      {
+        "constraint": "*",
+        "package": "laravel/prompts"
+      },
+      {
+        "constraint": "*",
+        "package": "league/commonmark"
+      },
+      {
+        "constraint": "*",
+        "package": "nunomaduro/termwind"
+      }
+    ],
+    "ext-openssl": [
+      {
+        "constraint": "*",
+        "package": "laravel/framework"
+      }
+    ],
+    "ext-pcre": [
+      {
+        "constraint": "*",
+        "package": "vlucas/phpdotenv"
+      }
+    ],
+    "ext-session": [
+      {
+        "constraint": "*",
+        "package": "laravel/framework"
+      }
+    ],
+    "ext-tokenizer": [
+      {
+        "constraint": "*",
+        "package": "laravel/framework"
+      }
+    ]
+  },
+  "safety": {
+    "containers_created": 0,
+    "containers_started": 0,
+    "database_access": false,
+    "native_primary_rerun": false,
+    "networked_product_probes": 0,
+    "owner_mounts": 0,
+    "ports": 0,
+    "reason": "unchanged reviewed evidence reused"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "status": "GRANTED_EXACT_DISJOINT_SOURCE_IMPLEMENTATION_AFTER_INDEPENDENT_DETAIL_PASS",
+  "branch": "feat/edufy-hybrid-2026-10-08",
+  "baseline_head": "15a96a37",
+  "detail_sha256": "328f95e022d78d77146db4b12e40b9e03eb2281bbfb5fe76e740097e0afcb7cd",
+  "independent_review_terminal_sha256": "4c9317c2b4e9f9b6b858868fc1dd9b7b1f900cc6c85acb89f07cd2a88f60926f",
+  "owner": "cheap_contextual_di_source_implementation",
+  "paths": {
+    "scripts/hybrid/composition.py": "82e8213ec0ec8fee69f2831d6f0da9291196328c929b7fb594abdcccdcc65f18",
+    "scripts/hybrid/composition.schema.json": "9db84adca723b8e52908371f3016c169ebae8af4457c79d873264da81cdd766b",
+    "scripts/hybrid/test-composition.py": "afe9d9fd34789c744f301a850864c6b786524ed511efffb0d082b9d2e1b8b238",
+    "architecture/composition/runtime-di-bindings.json": null,
+    "scripts/hybrid/runtime-di-bindings.schema.json": null,
+    "scripts/hybrid/source-scan.php": "28408f6a2cd726a54c07cd2ff5989df916e90227dce1bb06ad19278b6ca74848",
+    "scripts/hybrid/source-di.php": null,
+    "scripts/hybrid/source-coverage.py": "deb28950042ea434ab599e416e3089c239c4ca3c6a0de2cf44c1b0c2474d1d6a",
+    "scripts/hybrid/source-coverage.schema.json": "815a155e09fa1513542e4d718908948c692794d6908e9729b0b858711d679459",
+    "scripts/hybrid/source-di.py": null,
+    "scripts/hybrid/source-di.schema.json": null,
+    "scripts/hybrid/test-source-coverage.py": "caadb691b9e4bb804f0bc4efea6631816d61c77357b91550a9f823d782afa436",
+    "scripts/hybrid/test-staged-source-gate.py": "42a6e7692346b25bd9192b357eca3e1bd5dec10e8216efc31c6d91593237876c",
+    "scripts/hybrid/test-source-di.py": null
+  },
+  "mechanical_helper_exception": "source-di.php optional pure AST scanner leaf; no changed source-symbols v1 contract, include new helper hash in scanner identity",
+  "runtime_writer": "cheap_contextual_di_runtime_implementation owns app/bootstrap/Files/test guards; must coordinate exact persisted seam without path overlap",
+  "source_finalization_dependency": "recipe and guard byte/hash witnesses finalize only after runtime stable; not reduced prototype emptyrelays",
+  "integrator_owned": [
+    "scripts/hybrid/artifacts.py",
+    "architecture/manifests/**",
+    "architecture/composition/generated/**",
+    "source inventory/pins/statusdocs",
+    "owner fragments/providers",
+    "composer.*"
+  ],
+  "no_acceptance_granted": [
+    "all15 sourceclosure",
+    "native launchauthority",
+    "112boots",
+    "wholeA2"
+  ],
+  "report": "execution/A2-contextual-di-source-implementation.md",
+  "artifacts": "artifacts/A2/contextual-di-source-implementation/**"
+}

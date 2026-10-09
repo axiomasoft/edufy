@@ -28,12 +28,13 @@ literal callbacks/UTF-8 capture и bounded Learning/Public/Admin.
 1. Helper50326 уже применён после independent v3 PASS и actual postapply PASS:
    38peer/18integration/13failure probes/25actualcalls; root560hashes checked.
    Проверить опубликованный commit поGit/status;00f/00i не повторять.
-2. Fresh cheap DI correction recheck по00k live: detail328f95/terminal34cc1c,
-   author148prototypechecks. CDA-R1/R2 и ND-R1 held до отдельной приёмки.
-   Потом exact common implementation lease→independent review→owner lease.
-   Files fixture writer-key adaptation held, никаких публичных run overloads.
-3. Cheap LA2 knownbuild/startup detail00g live→independent review→exact source
-   authority implementation. Candidate launch/schema0 не успешный boot;
+2. DI corrected detail independentlyPASS4c9317 (20peer/287consistency).
+   Actual runtime00l/exact11paths and source/compiler00m/exact14paths are LIVE. Fixed seam saved inA2-contextual-di-implementation-seam.json.
+   Source author dispatched after native author terminal freedslot; no duplicate. Source and runtime own disjoint files; independent
+   implementation review→rootbuildprojection/integration→ownerNotificationslease.
+   ND-R1 still implementation pending, Files fixture only privateownkey/phases.
+3. LA2 detail00g terminal READY_UNACCEPTED64d02/e0b9; freshdetailreview00n queued
+   →exact sourcefree buildlease→independent implementationreview→rootauthority. Candidate launch/schema0 не успешный boot;
    production authority empty. Sourcev3 detail принят; contextual00e follows.
 4. Remaining owners/source closure→15trees/56compositions/112actual
    cold/cached boots→A3–D4 по зависимостям README и плана.

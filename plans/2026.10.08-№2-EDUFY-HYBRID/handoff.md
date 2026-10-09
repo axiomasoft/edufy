@@ -6,8 +6,9 @@
 [отдельные дешёвые задания](execution/cheap-models/README.md). A1 accepted;
 A2 in_progress; A3–D4 planned. Exact helper50326 independently reviewed,
 postapply PASS (25 actual calls), root560 evidence hashes checked. Whole source /
-boot/product acceptance pending. Два live cheap tasks: corrected DI independent
-recheck00k и LA2 known build/startup detail00g; owner/common source grants held.
+boot/product acceptance pending. Corrected DI detail independentlyPASS4c9317; runtime00l/exact11paths live,
+source00m/exact14paths live; LA2 detail00g terminal, review00n queued. Owner source
+held; common leases exact and disjoint, implementation review still required.
 Не повторять baseline, завершённых авторов00f/00h/00i/00j или live задачи.
 Проверить последнее опубликованное состояние поGit; дальнейший порядок и
 точные evidence links находятся в checkpoint. Нижележащие записи исторические.

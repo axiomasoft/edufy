@@ -133,7 +133,12 @@
     "execution/A2-contextual-di-admission-correction-recheck.md",
     "artifacts/A2/contextual-di-admission-correction-recheck/terminal-result.json",
     "artifacts/A2/sixth-batch/root-contextual-di-correction-review-readback.json",
-    "execution/A2-contextual-di-runtime-source-lease.json"
+    "execution/A2-contextual-di-runtime-source-lease.json",
+    "execution/A2-native-startup-authority-detail.md",
+    "artifacts/A2/native-startup-authority-detail/terminal-result.json",
+    "artifacts/A2/sixth-batch/root-native-authority-detail-readback.json",
+    "execution/A2-contextual-di-source-lease.json",
+    "execution/A2-contextual-di-implementation-seam.json"
   ],
   "open_findings": [
     "V1",
@@ -147,7 +152,7 @@
   "a2_detail": "execution/A2-batches-draft.md",
   "a2_detail_review": "execution/A2-detail-review.md",
   "a2_execution": "execution/A2-execution.md",
-  "next_step": "Runtime actual DI enforcement dispatched with exact11path lease after independentdetailPASS4c9317/root hashreadback. Native LA2 detail live. Next freecheap slot→disjoint compiler/scanner/source consumer lane, then separate implementation reviews and root build-projection integration. Keep15source/LA1-LA2/boots/fullA2pending; preserve helper50326 and all previous accepted work.",
+  "next_step": "Two actual disjoint cheap implementation authors live00l Runtime11paths and00m compiler/source14paths. Coordinate fixed6field audit/canonical rolepolicy/exact parentbuild-call witness, finalizeactualsourcehashes then separate independent implementation reviews. Native detail64d02/e0b9 readyunaccepted;00n freshreview queued, then exact sourcefree nativebuild lease. Root helper50326/source1962pins at prioracceptedcommit unchanged; current Runtime/source edits unaccepted until review/integration. Keep15source/LA1-LA2/boots/fullA2pending.",
   "execution_mode": "architectural_checkpoint_and_cheaper_continuation",
   "checkpoint": "execution/A2-cheap-sixth-batch-checkpoint.md",
   "prompt_pack": "execution/cheap-models/README.md",
@@ -184,21 +189,28 @@
   "live_tasks": [
     {
       "agent": "cheap_contextual_di_runtime_implementation",
-      "scope": "actual runtime guard + exact bootstrap join + Files test-only adaptation; source compiler/owner held",
+      "scope": "actual Runtime guards/bootstrap join+Files test-only exact11paths",
       "prompt": "execution/cheap-models/prompts/00l-contextual-di-runtime-implementation.md",
       "report": "execution/A2-contextual-di-runtime-implementation.md"
     },
     {
-      "agent": "cheap_native_startup_authority_detail",
-      "scope": "LA2 known build/module/startup detail only; source held",
-      "prompt": "execution/cheap-models/prompts/00g-native-startup-build-authority.md",
-      "report": "execution/A2-native-startup-authority-detail.md"
+      "agent": "cheap_contextual_di_source_implementation",
+      "scope": "actual compiler/scanner/DI source consumers exact14 disjoint paths",
+      "prompt": "execution/cheap-models/prompts/00m-contextual-di-source-implementation.md",
+      "report": "execution/A2-contextual-di-source-implementation.md"
     }
   ],
   "queued_tasks": [
     {
-      "task": "DI compiler/source consumer implementation lane",
-      "dependency": "accepted corrected detail; disjoint exact root lease and free cheap slot"
+      "task": "LA2 fresh independent detail review",
+      "prompt": "execution/cheap-models/prompts/00n-native-authority-detail-review.md",
+      "detail_sha256": "64d02e544213d02829d9afda7bf342f492de74b21cd20e490f0c035f10602225",
+      "source_lease": "HELD",
+      "dependency": "next available fresh cheap slot"
+    },
+    {
+      "task": "independent actual Runtime/source implementation reviews",
+      "dependency": "each actual author terminal; source recipe/guard descriptors finalize after Runtime stable"
     }
   ],
   "contextual_di_detail_review": "execution/A2-contextual-di-admission-detail-review.md",
@@ -208,5 +220,9 @@
   "contextual_di_correction_status": "INDEPENDENT_DETAIL_PASS_RUNTIME_IMPLEMENTATION_EXACT_LEASE_GRANTED",
   "last_verified_published_head": "21121a6fb2dccd219423b87c7e2328dfb07e3c55",
   "common_helper_commit": "21121a6fb2dccd219423b87c7e2328dfb07e3c55",
-  "common_helper_push_verified": true
+  "common_helper_push_verified": true,
+  "contextual_di_runtime_lease": "execution/A2-contextual-di-runtime-source-lease.json",
+  "contextual_di_source_lease": "execution/A2-contextual-di-source-lease.json",
+  "contextual_di_fixed_seam": "execution/A2-contextual-di-implementation-seam.json",
+  "native_authority_detail_status": "AUTHOR_READY_UNACCEPTED_FRESH_REVIEW_QUEUED"
 }

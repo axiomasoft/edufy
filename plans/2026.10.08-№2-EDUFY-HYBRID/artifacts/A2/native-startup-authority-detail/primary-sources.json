@@ -1,0 +1,72 @@
+[
+  {
+    "bytes": 657,
+    "http_status": 200,
+    "name": "php-releases",
+    "sha256": "4768275b6c9f86acf6747fcc0bb9e6ee22482df549f3534d1e63426b53928052",
+    "url": "https://www.php.net/releases/index.php?json&version=8.5.8"
+  },
+  {
+    "bytes": 39993,
+    "http_status": 200,
+    "name": "php-cli",
+    "sha256": "d5d00cf2ac2cb2718de12322e827a002ffaf7d0502ae77b95ee4adb6f5a05ac0",
+    "url": "https://raw.githubusercontent.com/php/php-src/php-8.5.8/sapi/cli/php_cli.c"
+  },
+  {
+    "bytes": 84157,
+    "http_status": 200,
+    "name": "php-main",
+    "sha256": "17a807f9cb84516fd5720b349895e21896a1a36c711d201aae1d973386fe982e",
+    "url": "https://raw.githubusercontent.com/php/php-src/php-8.5.8/main/main.c"
+  },
+  {
+    "bytes": 27312,
+    "http_status": 200,
+    "name": "php-ini",
+    "sha256": "2b64deb6af052c04e34b48f14683cf57bf16594e4e68d9d60a17d9b804c092e6",
+    "url": "https://raw.githubusercontent.com/php/php-src/php-8.5.8/main/php_ini.c"
+  },
+  {
+    "bytes": 63909,
+    "http_status": 200,
+    "name": "zend-startup",
+    "sha256": "e9f4ee1daec668bb42cc07063b5b247ed8a63fdff293ceaf08d164d4d306d4b6",
+    "url": "https://raw.githubusercontent.com/php/php-src/php-8.5.8/Zend/zend.c"
+  },
+  {
+    "bytes": 92724,
+    "http_status": 200,
+    "name": "phpredis",
+    "sha256": "e30586fc44f6f69d9adf8514812e8733d0c1ef5bc9ba2d077aa9e8b92766a75f",
+    "url": "https://raw.githubusercontent.com/phpredis/phpredis/6.3.0/redis.c"
+  },
+  {
+    "bytes": 13188,
+    "http_status": 200,
+    "name": "upstream-build-run",
+    "sha256": "e47a8f09ad34ac5d63711a456740fa2741133d8f8a0c8b66cecabdae60b2e212",
+    "url": "https://api.github.com/repos/serversideup/docker-php/actions/runs/29319337385"
+  },
+  {
+    "bytes": 331,
+    "http_status": 200,
+    "name": "official-php-git-tag",
+    "sha256": "c27ca70c4df4f33f4ca1e1582c42b938739257045386f2b9947a3b4f2c926a46",
+    "url": "https://api.github.com/repos/php/php-src/git/ref/tags/php-8.5.8"
+  },
+  {
+    "bytes": 331,
+    "http_status": 200,
+    "name": "phpredis-git-tag",
+    "sha256": "328dbb9c88a50273b50dd048a166051615f27783e5153fa11c70a86c2c4209ae",
+    "url": "https://api.github.com/repos/phpredis/phpredis/git/ref/tags/6.3.0"
+  },
+  {
+    "bytes": 80,
+    "http_status": 200,
+    "name": "composer-checksum",
+    "sha256": "88bfa3adfa275da342d1b4917c89ab3264fb41fa03c0c509e8dc85720c0a94bf",
+    "url": "https://getcomposer.org/download/2.10.2/composer.phar.sha256sum"
+  }
+]

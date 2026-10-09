@@ -9,8 +9,10 @@
 | Native candidate | author + independent reviewer PASS bounded, published |diagnostic only; authority empty, LA1/LA2 pending |
 | Common build helper | root exact50326 source integrated; independent review/postapply PASS |38 peer cases;18 integration/13 failure probes/25 actualcalls;560 hash readbacks; commit/push |
 | Contextual DI correction | author148 prototype checks READY_UNACCEPTED |detail328f95 / terminal34cc1c; source HELD |
-| DI independent recheck | live cheap_contextual_di_correction_recheck |own00k report/evidence; source/member-schema/roles/cache/private permits; exact source lease only after PASS |
-| Native startup authority | live cheap_native_startup_authority_detail |own00g detail/evidence; known immutable build/module/startup premise; then independent detail review |
+| DI independent recheck | terminal PASS corrected detail |20 actualcases/287 consistency; root source+evidence hash readback |
+| DI runtime implementation | live cheap_contextual_di_runtime_implementation |00l/exact11paths; actualguards/bootstrap/Files fixture, then independent implementation review |
+| DI source implementation | live cheap_contextual_di_source_implementation |00m/exact14paths; compiler/scanner/consumer; finalize after runtime source stable |
+| Native startup authority | author terminal READY_UNACCEPTED; review00n queued |64d02/e0b9/56 hashes; exact unbuilt known-input recipe; no authoritygrant |
 | Notifications owner | HELD ND-R1 |exact maps preserved; implementation after common DI readiness |
 | Continuation | cheap coordinator after current reviews |remaining source owners→15trees/56compositions/112boots→A3–D4 |
 

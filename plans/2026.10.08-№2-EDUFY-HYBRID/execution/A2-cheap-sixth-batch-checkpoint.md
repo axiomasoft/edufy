@@ -46,17 +46,22 @@ Receipt: `artifacts/A2/sixth-batch/helper-push-receipt.json`.
 
 ## Текущие независимые дешёвые задачи
 
-1. `cheap_contextual_di_correction_recheck`: fresh review corrected DI detail
-   SHA328f95e0… / author terminal34cc1c8c… по00k. Author148 prototype checks
-   (81ledger+67source-verifier),18 existing binding recipes/private single-use
-   Closure permits и role/cache joins. Это detail, source lease HELD. ND-R1,
-   CDA-R1/R2 не объявлены закрытыми до независимой приёмки. Отдельная адаптация
-   Files composition fixture private writer key/phase явно held; продуктовый
-   Files source не меняется, публичного compatibility run overload не добавлять.
-2. `cheap_native_startup_authority_detail`: bounded LA2 known build/module /
-   pre-main provenance по00g; собственные docs/evidence, source HELD. Проверить
-   первичные источники; отсутствующую attestation не выдумывать. Далее fresh
-   independent detail review. CLI evidence не подменяет HTTP/FPM deployment.
+1. Corrected DI detail independently accepted: detail328f95 / reviewterminal4c9317.
+   Independent20 actual target cases +287 consistency checks, author148 and62
+   retained inputs confirmed; exact cleanup and15 protected source hashes PASS.
+   Root readback: `root-contextual-di-correction-review-readback.json`.
+   Actual enforcement still pending; detail acceptance does not close ND-R1.
+2. `cheap_contextual_di_runtime_implementation` live by00l/exact11path lease:
+   real runtime private writer/registration/resolve-build/attribute guards,
+   bootstrap join and exact Files tests-only adaptation. No owner product edit.
+3. Disjoint compiler/scanner/source consumer lane00m has exact14path lease and
+   fixed implementation seam; fresh cheap source author is now LIVE after native
+   detail became terminal and freed a slot; no duplicate writer.
+   Audit exact6fields/role-neutral, canonical policy separate; resolve_build
+   descriptor uses exact parent build call span, not a method-wide witness.
+4. Native detail00g terminal READY_UNACCEPTED:64d02e54 / e0b9ed80,56 evidence
+   hashes verified by root; official immutable inputs/executable unbuilt recipe.
+   Separate fresh reviewer00n queued for next slot; no authority/build/boot grant.
 
 Пути исполнителей непересекаются. Common source/manifests принадлежат одному
 integrator. Авторы не являются единственными итоговыми reviewers. Не запускать
@@ -65,9 +70,9 @@ integrator. Авторы не являются единственными ито
 ## Следующий шаг и ограничения
 
 Helper/evidence уже сохранены и опубликованы без обхода hooks/force.
-Получить два текущих terminal results; принять только их доказанный scope.
-После DI detail PASS выдать точные common implementation leases и independent
-implementation review; Notifications owner lease только после common readiness.
+Получить actual terminal двух live implementation lanes00l/00m.
+Реализации runtime/source сверить по fixed seam, дать separate implementation
+review, затем integrator build projection; Notifications lease после readiness.
 После LA2 detail/review — exact authority implementation и contextual source
 availability по00e. Затем remaining owners/source closure →15 final trees /
 56 compositions /112 real cold-cached boots →A3–D4 по графу README и плана.
@@ -83,3 +88,8 @@ full staged check exit2 и исправление порядка scoped checks �
 в `artifacts/A2/sixth-batch/whitespace-check-scope.json`; source/docs/structured
 checks PASS, hooks/config не отключались. Для нового helper проверять source /
 docs/structured evidence отдельно, сохранять SHA-pinned raw outputs.
+
+Current Runtime/compiler/source edits are work-in-progress and unaccepted.
+1962 positive pins still bind the prior accepted source commit, not live edits.
+Native detail readback: root-native-authority-detail-readback.json; no newimage
+built and no attestation invented. Fresh review00n precedes any nativebuild lease.

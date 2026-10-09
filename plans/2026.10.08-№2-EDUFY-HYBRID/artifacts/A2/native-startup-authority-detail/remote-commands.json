@@ -1,0 +1,46 @@
+[
+  {
+    "argv": [
+      "docker",
+      "buildx",
+      "imagetools",
+      "inspect",
+      "serversideup/php@sha256:185968e90401e65990a6f822225c46f1c79658e43bdf602f9cd13188f7af6295",
+      "--raw"
+    ],
+    "exit": 0,
+    "name": "parent-index",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "185968e90401e65990a6f822225c46f1c79658e43bdf602f9cd13188f7af6295"
+  },
+  {
+    "argv": [
+      "docker",
+      "buildx",
+      "imagetools",
+      "inspect",
+      "serversideup/php@sha256:185968e90401e65990a6f822225c46f1c79658e43bdf602f9cd13188f7af6295",
+      "--format",
+      "{{json .Provenance}}"
+    ],
+    "exit": 0,
+    "name": "parent-provenance",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "3311ba6425c7fb537b83fcc329c2f0b611707acbeb714c86ea17bc5afca75f08"
+  },
+  {
+    "argv": [
+      "docker",
+      "buildx",
+      "imagetools",
+      "inspect",
+      "serversideup/php@sha256:185968e90401e65990a6f822225c46f1c79658e43bdf602f9cd13188f7af6295",
+      "--format",
+      "{{json .SBOM}}"
+    ],
+    "exit": 0,
+    "name": "parent-sbom",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  }
+]

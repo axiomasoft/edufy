@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.index.v1+json",
+  "manifests": [
+    {
+      "mediaType": "application/vnd.oci.image.manifest.v1+json",
+      "digest": "sha256:2c8e1f5560d8005ee8005b5c1778bfb02e46e9665575851a4e7cf73d02948133",
+      "size": 5594,
+      "platform": {
+        "architecture": "amd64",
+        "os": "linux"
+      }
+    },
+    {
+      "mediaType": "application/vnd.oci.image.manifest.v1+json",
+      "digest": "sha256:47bd9acc5521f4eff0798b2e44cc27d70b378a54552b580d18f91c7dced7e9ab",
+      "size": 568,
+      "annotations": {
+        "vnd.docker.reference.digest": "sha256:2c8e1f5560d8005ee8005b5c1778bfb02e46e9665575851a4e7cf73d02948133",
+        "vnd.docker.reference.type": "attestation-manifest"
+      },
+      "platform": {
+        "architecture": "unknown",
+        "os": "unknown"
+      }
+    },
+    {
+      "mediaType": "application/vnd.oci.image.manifest.v1+json",
+      "digest": "sha256:f35d3043c9ef2b5daa9c885dfa2e9210d4ecc97b02791c9f9f8e87d87434320c",
+      "size": 5594,
+      "platform": {
+        "architecture": "arm64",
+        "os": "linux"
+      }
+    },
+    {
+      "mediaType": "application/vnd.oci.image.manifest.v1+json",
+      "digest": "sha256:1da54d5670dd90586fe95adb89e11fbea546efe5888deee75aea05bfa6a76ff3",
+      "size": 568,
+      "annotations": {
+        "vnd.docker.reference.digest": "sha256:f35d3043c9ef2b5daa9c885dfa2e9210d4ecc97b02791c9f9f8e87d87434320c",
+        "vnd.docker.reference.type": "attestation-manifest"
+      },
+      "platform": {
+        "architecture": "unknown",
+        "os": "unknown"
+      }
+    }
+  ],
+  "annotations": {
+    "org.opencontainers.image.description": "Supercharge your PHP experience with Docker images that are based off the official PHP images but are optimized to be run in production environments for Laravel and WordPress and more"
+  }
+}

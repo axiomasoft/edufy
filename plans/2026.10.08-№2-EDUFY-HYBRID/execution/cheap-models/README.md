@@ -24,14 +24,19 @@ Next tasks, with distinct leases and authors/reviewers:
    target calls; root verified560 evidence hashes. PL-H1 and BS-R1 controls are
    closed for this bounded helper. Do not restart historical00f/00i corrections.
    Native candidate remains diagnostic, with empty authority/schema0 quarantine.
-2. Corrected contextual DI detail328f95 / terminal34cc1c is READY_UNACCEPTED;
-   author148 prototype checks are preserved. Fresh independent
-   [DI correction recheck](prompts/00k-contextual-di-correction-recheck.md) is live.
-   Common/Notifications owner source remains held; exact implementation leases
-   follow separate detail acceptance. Historical00h/00j authors are finished.
+2. Corrected DI detail328f95 independently accepted (reviewterminal4c9317),
+   20 actual peer cases/287 consistency checks, author148 preserved. Runtime
+   implementation [00l](prompts/00l-contextual-di-runtime-implementation.md) is
+   live under exact11path lease. Disjoint source/compiler/consumer implementation
+   [00m](prompts/00m-contextual-di-source-implementation.md) is live after native
+   author terminal; exact14path lease and fixed seam are saved. Do not restart00h/00j/00k.
+   Actual guards and source consumer need separate implementation review before
+   root artifact projection/integration or Notifications owner lease.
 3. [Known native build/startup detail](prompts/00g-native-startup-build-authority.md)
-   is live in a separate cheap context. LA2 remains pending until independent
-   review and exact implementation acceptance. Then contextual availability00e.
+   is terminal READY_UNACCEPTED (64d02/e0b9), with an executable unbuilt recipe
+   and56 hash-linked files. [Fresh detail review00n](prompts/00n-native-authority-detail-review.md)
+   is queued for next slot; then exact sourcefree native build/implementation
+   review. LA2 and contextual availability00e remain pending.
 4. Dispatch remaining owner/source lanes after common readiness; actual source
    acceptance precedes15 final trees/56 compositions/112 cold-cached boots.
    Continue A3–D4 using the phase graph and prompts below.

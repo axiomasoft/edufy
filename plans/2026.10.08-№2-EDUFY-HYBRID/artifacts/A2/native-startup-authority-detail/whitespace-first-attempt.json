@@ -1,0 +1,15 @@
+{
+  "orchestrator_exit": 1,
+  "argv": [
+    "git",
+    "diff",
+    "--no-index",
+    "--check",
+    "/dev/null",
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/execution/A2-native-startup-authority-detail.md"
+  ],
+  "git_exit": 1,
+  "stdout": "",
+  "stderr": "",
+  "cause": "No-index difference status1 was initially mistaken for a whitespace failure. No source change was made; accept difference status with no diagnostics."
+}

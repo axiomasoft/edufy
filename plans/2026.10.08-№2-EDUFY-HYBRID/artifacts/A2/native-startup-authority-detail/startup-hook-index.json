@@ -1,0 +1,636 @@
+[
+  {
+    "file": "Zend/zend_builtin_functions.c",
+    "hooks": [
+      "ZEND_MINIT_FUNCTION(core)"
+    ],
+    "sha256": "0d4477170a78540131893a8cfca2b9d1033c79eab754f9ca3d85e05ae6919505"
+  },
+  {
+    "file": "ext/bcmath/bcmath.c",
+    "hooks": [
+      "PHP_GINIT_FUNCTION(bcmath)",
+      "PHP_MINIT_FUNCTION(bcmath)",
+      "PHP_GINIT_FUNCTION(bcmath)",
+      "PHP_MINIT_FUNCTION(bcmath)"
+    ],
+    "sha256": "4a1e3fa3f97c617b86bff2c8b02fe1d4f697f2690fae129091fd3dc7140e81ac"
+  },
+  {
+    "file": "ext/curl/interface.c",
+    "hooks": [
+      "PHP_GINIT_FUNCTION(curl)",
+      "PHP_MINIT_FUNCTION(curl)"
+    ],
+    "sha256": "6da331ff5df42d070132c1a9b419ffc079e312623bb151e119f7cd507d3ea532"
+  },
+  {
+    "file": "ext/date/php_date.c",
+    "hooks": [
+      "PHP_GINIT_FUNCTION(date)",
+      "PHP_GINIT_FUNCTION(date)",
+      "PHP_RINIT_FUNCTION(date)",
+      "PHP_MINIT_FUNCTION(date)"
+    ],
+    "sha256": "41830edca5ec849ca8fd696ff018b311c5f979fcf5d3d95f04973e6694124ebb"
+  },
+  {
+    "file": "ext/dom/php_dom.c",
+    "hooks": [
+      "PHP_GINIT_FUNCTION(dom)",
+      "PHP_MINIT_FUNCTION(dom)",
+      "PHP_MINIT_FUNCTION(dom)"
+    ],
+    "sha256": "076875707216e31c26898b6cd40963ca08e24721cda7a6541ea667782ef4a9ef"
+  },
+  {
+    "file": "ext/exif/exif.c",
+    "hooks": [
+      "PHP_GINIT_FUNCTION(exif)",
+      "PHP_MINIT_FUNCTION(exif)",
+      "PHP_MINIT_FUNCTION(exif)"
+    ],
+    "sha256": "9347e28c84b461252ff1c4278ab78f9320121a07ae1f0565c6c0d88c83faa9a7"
+  },
+  {
+    "file": "ext/fileinfo/fileinfo.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(finfo)"
+    ],
+    "sha256": "3904458d0842051e0728b69cd935fdcaa490a27dd71b09d6dabc576104d0a767"
+  },
+  {
+    "file": "ext/filter/filter.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(filter)"
+    ],
+    "sha256": "e611c7edeee93e93f678629680d0d57ad11884eba0edf7da6de84581a64dcf59"
+  },
+  {
+    "file": "ext/gd/gd.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(gd)"
+    ],
+    "sha256": "e6df6b142e5e77c170c9e299e58446fbd26ab839318d6591c4c37fec0fbed25e"
+  },
+  {
+    "file": "ext/hash/hash.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(hash)"
+    ],
+    "sha256": "3675783acb7e0e7a3005dca8ddb67da1e4e824f32a2bf3b8b2e4a9ad9867c18b"
+  },
+  {
+    "file": "ext/iconv/iconv.c",
+    "hooks": [
+      "PHP_GINIT_FUNCTION(iconv)",
+      "PHP_GINIT_FUNCTION(iconv)",
+      "PHP_MINIT_FUNCTION(miconv)"
+    ],
+    "sha256": "6f635a9aab1916876dbea128a0287076ed8357163d2d138cf255e4684d9b1a4d"
+  },
+  {
+    "file": "ext/intl/php_intl.c",
+    "hooks": [
+      "PHP_GINIT_FUNCTION(intl)",
+      "PHP_GINIT_FUNCTION(intl)",
+      "PHP_MINIT_FUNCTION( intl )",
+      "PHP_RINIT_FUNCTION( intl )"
+    ],
+    "sha256": "0d5740eeb0836577150744a300003402d178b6a4bed1b1e174739e0498044ff3"
+  },
+  {
+    "file": "ext/json/json.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(json)",
+      "PHP_GINIT_FUNCTION(json)",
+      "PHP_RINIT_FUNCTION(json)"
+    ],
+    "sha256": "5bcfae92d6b5cd1114d11467ae2e64bf10ff6f6b798b00dd6852e651fc1f0541"
+  },
+  {
+    "file": "ext/libxml/libxml.c",
+    "hooks": [
+      "PHP_GINIT_FUNCTION(libxml)",
+      "PHP_MINIT_FUNCTION(libxml)",
+      "PHP_RINIT_FUNCTION(libxml)",
+      "PHP_GINIT_FUNCTION(libxml)",
+      "PHP_MINIT_FUNCTION(libxml)",
+      "PHP_RINIT_FUNCTION(libxml)"
+    ],
+    "sha256": "5dc813708a1e7b12af57e1707d6ffd42204c292682987b7f07b6e2cc987a359b"
+  },
+  {
+    "file": "ext/mbstring/mbstring.c",
+    "hooks": [
+      "PHP_GINIT_FUNCTION(mbstring)",
+      "PHP_GINIT_FUNCTION(mbstring)",
+      "PHP_MINIT_FUNCTION(mbstring)",
+      "PHP_MINIT_FUNCTION(mbstring)",
+      "PHP_RINIT_FUNCTION(mbstring)",
+      "PHP_RINIT_FUNCTION(mbstring)"
+    ],
+    "sha256": "3ff7e869f9e18aaee23f3f370a18d3fc54bed7e6cf215b6c490d11b3e1fa78d3"
+  },
+  {
+    "file": "ext/mbstring/php_mbregex.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(mb_regex)",
+      "PHP_MINIT_FUNCTION(mb_regex)",
+      "PHP_RINIT_FUNCTION(mb_regex)",
+      "PHP_RINIT_FUNCTION(mb_regex)"
+    ],
+    "sha256": "f0121f04887fb83c194fb15b02bbd9dff8e04c416d175d636f95db96f8b0f732"
+  },
+  {
+    "file": "ext/mysqlnd/php_mysqlnd.c",
+    "hooks": [
+      "PHP_GINIT_FUNCTION(mysqlnd)",
+      "PHP_MINIT_FUNCTION(mysqlnd)",
+      "PHP_RINIT_FUNCTION(mysqlnd)"
+    ],
+    "sha256": "b47e27343069d2b7394656f59ab6238e2262c5cc6c8cd2e8076f047709e6e947"
+  },
+  {
+    "file": "ext/opcache/ZendAccelerator.c",
+    "hooks": [
+      "ZEND_RINIT_FUNCTION(zend_accelerator)"
+    ],
+    "sha256": "499fdb103b1797fc5b8f5e564f9753259331f8cc691034738a8ff22321f38195"
+  },
+  {
+    "file": "ext/opcache/zend_accelerator_module.c",
+    "hooks": [
+      "ZEND_MINIT_FUNCTION(zend_accelerator)"
+    ],
+    "sha256": "840375a6bd37003d4098ed0b338fbbfe03408552839cce74cc732f4c8b81956d"
+  },
+  {
+    "file": "ext/openssl/openssl.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(openssl)",
+      "PHP_GINIT_FUNCTION(openssl)"
+    ],
+    "sha256": "c1ca581f5ef7a58f777eca2d8e24f2c32c098941cb5833524b21fe0042deb42a"
+  },
+  {
+    "file": "ext/openssl/openssl_pwhash.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(openssl_pwhash)"
+    ],
+    "sha256": "c6e56f546d34bebad0eee7c4edde7498d34a7c7d1f1ef13309de62a0f4c9631f"
+  },
+  {
+    "file": "ext/pcntl/pcntl.c",
+    "hooks": [
+      "PHP_GINIT_FUNCTION(pcntl)",
+      "PHP_GINIT_FUNCTION(pcntl)",
+      "PHP_RINIT_FUNCTION(pcntl)",
+      "PHP_MINIT_FUNCTION(pcntl)"
+    ],
+    "sha256": "6571b9f77248ee49c95d96ea0bfc23b407ad38b5321e6d0ca06823ab2acff2c8"
+  },
+  {
+    "file": "ext/pcre/php_pcre.c",
+    "hooks": [
+      "PHP_GINIT_FUNCTION(pcre)",
+      "PHP_MINIT_FUNCTION(pcre)",
+      "PHP_MINIT_FUNCTION(pcre)",
+      "PHP_RINIT_FUNCTION(pcre)",
+      "PHP_RINIT_FUNCTION(pcre)"
+    ],
+    "sha256": "f65003589e4209a56da11c80177f406dc8ee6550cb5b438832e6562e70f455e7"
+  },
+  {
+    "file": "ext/pdo/pdo.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(pdo)"
+    ],
+    "sha256": "b08ba907a56aab83653c41dec0067d6e9e892c2e7cded4fc29004c47da1160fc"
+  },
+  {
+    "file": "ext/pdo_mysql/pdo_mysql.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(pdo_mysql)",
+      "PHP_RINIT_FUNCTION(pdo_mysql)",
+      "PHP_GINIT_FUNCTION(pdo_mysql)"
+    ],
+    "sha256": "edff5d34d695ece887f7b9db939f5a45a75eae48aba832a5bf27ec13c96b5068"
+  },
+  {
+    "file": "ext/pdo_pgsql/pdo_pgsql.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(pdo_pgsql)"
+    ],
+    "sha256": "a47e9a7f36418a847c8b05af6f37ffabe7e1caedd1b59ea0a2fa622ccb385f79"
+  },
+  {
+    "file": "ext/pdo_sqlite/pdo_sqlite.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(pdo_sqlite)"
+    ],
+    "sha256": "0a2206a9b5854e0c1c1748d1446a3b564c932ad29517d502762edbc74efe5086"
+  },
+  {
+    "file": "ext/pgsql/pgsql.c",
+    "hooks": [
+      "PHP_GINIT_FUNCTION(pgsql)",
+      "PHP_GINIT_FUNCTION(pgsql)",
+      "PHP_MINIT_FUNCTION(pgsql)",
+      "PHP_RINIT_FUNCTION(pgsql)"
+    ],
+    "sha256": "0bef0b6f13dc377d7571043a345e4cf39470546707e43a6cd6f15df6956e34de"
+  },
+  {
+    "file": "ext/phar/phar.c",
+    "hooks": [
+      "PHP_GINIT_FUNCTION(phar)",
+      "PHP_MINIT_FUNCTION(phar)"
+    ],
+    "sha256": "91c4c6dc4e7b36248dbe6843e864c2338730b92dd52fb534e3dcef93352ef84e"
+  },
+  {
+    "file": "ext/posix/posix.c",
+    "hooks": [
+      "PHP_GINIT_FUNCTION(posix)",
+      "PHP_MINIT_FUNCTION(posix)",
+      "PHP_MINIT_FUNCTION(posix)"
+    ],
+    "sha256": "744a1e55a4ce954d005744ccef4c1a6e6569879a5762ac0ffdb83d7ee69b2d01"
+  },
+  {
+    "file": "ext/random/random.c",
+    "hooks": [
+      "PHP_GINIT_FUNCTION(random)",
+      "PHP_MINIT_FUNCTION(random)",
+      "PHP_RINIT_FUNCTION(random)"
+    ],
+    "sha256": "0146ff432dc90c6221f521281a9cf63dd9a3f055094b722b21337d202b305dd6"
+  },
+  {
+    "file": "ext/readline/readline.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(readline)",
+      "PHP_MINIT_FUNCTION(readline)"
+    ],
+    "sha256": "04b925f77574b746122e154fca999c7891d75d977de3fa9e1e2a481cd4a278f1"
+  },
+  {
+    "file": "ext/readline/readline_cli.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(cli_readline)"
+    ],
+    "sha256": "95fc5aafbac5b53cd7db055a4f869f87078083e500ff2a95ac98414a30d85d55"
+  },
+  {
+    "file": "ext/reflection/php_reflection.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(reflection)"
+    ],
+    "sha256": "5f617a36a5bfef67b84dac3940362db297f9997eab0778657d8528bff1733c6f"
+  },
+  {
+    "file": "ext/session/mod_mm.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(ps_mm)"
+    ],
+    "sha256": "bffb262e87cf4164b24b8911b3355e8aa99e7964c16f000f72b323542ed0b342"
+  },
+  {
+    "file": "ext/session/session.c",
+    "hooks": [
+      "PHP_RINIT_FUNCTION(session)",
+      "PHP_GINIT_FUNCTION(ps)",
+      "PHP_MINIT_FUNCTION(session)"
+    ],
+    "sha256": "b07b15d55c4b435f96a041ba07ae3a740261e2b04c1d69700af80e1fb1f5dad2"
+  },
+  {
+    "file": "ext/simplexml/simplexml.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(simplexml)",
+      "PHP_MINIT_FUNCTION(simplexml)"
+    ],
+    "sha256": "7ee18acc7aaedc9fe822d506a37dec9ea089e2a4033aec2523edaccab9ad4740"
+  },
+  {
+    "file": "ext/sockets/sockets.c",
+    "hooks": [
+      "PHP_GINIT_FUNCTION(sockets)",
+      "PHP_MINIT_FUNCTION(sockets)",
+      "PHP_GINIT_FUNCTION(sockets)",
+      "PHP_MINIT_FUNCTION(sockets)"
+    ],
+    "sha256": "9c04345332fc2ff0ca57efde0de7f3184e40e3226f42f9ceb6ddcef09790ab73"
+  },
+  {
+    "file": "ext/sodium/libsodium.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(sodium)"
+    ],
+    "sha256": "bd4137a98755e0a43f9af68938116702a2f29031e99361d35c62510aaea33c21"
+  },
+  {
+    "file": "ext/sodium/sodium_pwhash.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(sodium_password_hash)"
+    ],
+    "sha256": "1664a2dc85b80458498744c40941996d9cb02a33b207e4b5d0bac6958b91ee11"
+  },
+  {
+    "file": "ext/spl/php_spl.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(spl)",
+      "PHP_MINIT_FUNCTION(spl)",
+      "PHP_RINIT_FUNCTION(spl)"
+    ],
+    "sha256": "a4f614cd6ff74ef27c3d92df12a8743a9dd160e937a1208f8796f1d6b15a6b80"
+  },
+  {
+    "file": "ext/spl/spl_array.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(spl_array)",
+      "PHP_MINIT_FUNCTION(spl_array)"
+    ],
+    "sha256": "22040687d27175f8cf4868294f4faa3ea929d1957d3b5129dd93448f035855fb"
+  },
+  {
+    "file": "ext/spl/spl_directory.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(spl_directory)",
+      "PHP_MINIT_FUNCTION(spl_directory)"
+    ],
+    "sha256": "7fe9a8e1a2c5370833b655f052456289bb32897ea3338eb8cd25a0912fd510c2"
+  },
+  {
+    "file": "ext/spl/spl_dllist.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(spl_dllist)"
+    ],
+    "sha256": "86ace836db37545d73f16a42d30a298e581854cb85e4b3bfadd6dc9148f3c4a7"
+  },
+  {
+    "file": "ext/spl/spl_exceptions.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(spl_exceptions)",
+      "PHP_MINIT_FUNCTION(spl_exceptions)"
+    ],
+    "sha256": "17fac7dabdf5c59eb766d4d49f6f321b0330d21e254f92a4ee43ec34b67d9562"
+  },
+  {
+    "file": "ext/spl/spl_fixedarray.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(spl_fixedarray)"
+    ],
+    "sha256": "b41781b6fc28572512d97cb461df5ff65a993d680f81c03da928ab95347ae09b"
+  },
+  {
+    "file": "ext/spl/spl_heap.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(spl_heap)"
+    ],
+    "sha256": "6fb02d4c6fe9963bff28738ba2dde7f94aac3e2fff13900caa5ea807a90afb4b"
+  },
+  {
+    "file": "ext/spl/spl_iterators.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(spl_iterators)",
+      "PHP_MINIT_FUNCTION(spl_iterators)"
+    ],
+    "sha256": "ce81ce64da240c71474f4b2c1fc28978a8a91708c718e5a0a6840fb7a85ddb48"
+  },
+  {
+    "file": "ext/spl/spl_observer.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(spl_observer)",
+      "PHP_MINIT_FUNCTION(spl_observer)"
+    ],
+    "sha256": "43dacf79972b5ecc8d84253b15a755cb943eae5376d4284bf9027e1cb3edb654"
+  },
+  {
+    "file": "ext/sqlite3/sqlite3.c",
+    "hooks": [
+      "PHP_GINIT_FUNCTION(sqlite3)",
+      "PHP_MINIT_FUNCTION(sqlite3)",
+      "PHP_GINIT_FUNCTION(sqlite3)"
+    ],
+    "sha256": "58f2d06d89212f9bb5f55ec6aff9a5a88d7f6ff6f4a1f3a2d81f74cf2bdcb032"
+  },
+  {
+    "file": "ext/standard/array.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(array)"
+    ],
+    "sha256": "0455a443b7a56d88911153d97ce984acc6398d01deaaa8ff8ac90c84d7550114"
+  },
+  {
+    "file": "ext/standard/assert.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(assert)"
+    ],
+    "sha256": "194b801b47d00a5e22d7280c87b49b751a86a5e1d3cf84b26a953a2f691c5416"
+  },
+  {
+    "file": "ext/standard/base64.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(base64_intrin)"
+    ],
+    "sha256": "0bc0614ea2372240d998683e3e3d598ebceeeb8f2348539f64183a94a6477734"
+  },
+  {
+    "file": "ext/standard/basic_functions.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(basic)",
+      "PHP_RINIT_FUNCTION(basic)"
+    ],
+    "sha256": "6740ee31b026d738fb357afc9054c87b55c2bd2a6980be5838b80272d5c2225d"
+  },
+  {
+    "file": "ext/standard/browscap.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(browscap)"
+    ],
+    "sha256": "82ca731103c8c1cd4a8ce416bb502912a9f6fc00767d5e9593568333bbbef89a"
+  },
+  {
+    "file": "ext/standard/crc32_x86.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(crc32_x86_intrin)"
+    ],
+    "sha256": "405edc42509e6eb132fc52196808285d5262df42a82ac86d0ae72a40e5b628bd"
+  },
+  {
+    "file": "ext/standard/crypt.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(crypt)"
+    ],
+    "sha256": "e914f1684c67a9f5dba7b2e87ea9255eb15cea1f86f7ee83d4519c8f3519fb40"
+  },
+  {
+    "file": "ext/standard/dir.c",
+    "hooks": [
+      "PHP_RINIT_FUNCTION(dir)",
+      "PHP_MINIT_FUNCTION(dir)"
+    ],
+    "sha256": "40bdc8f36d0eb42e13059ddda639a7988695461af9e27d5c4246eadd0432bb73"
+  },
+  {
+    "file": "ext/standard/exec.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(exec)",
+      "PHP_MINIT_FUNCTION(exec)"
+    ],
+    "sha256": "c576be49c810e59bd3a92e8d593f855f09595e57d087d65ad90fbdfbfff2e9c6"
+  },
+  {
+    "file": "ext/standard/file.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(file)"
+    ],
+    "sha256": "4b9d272c44e23f1f09f9c234cc076972f2dd90cb386a5f134076ae5b0ae00516"
+  },
+  {
+    "file": "ext/standard/filestat.c",
+    "hooks": [
+      "PHP_RINIT_FUNCTION(filestat)"
+    ],
+    "sha256": "6ca9c9c7d3e8608fcf4eabaf3d61e71644f65ca5cbdcdb539fb6b39bd6e5474a"
+  },
+  {
+    "file": "ext/standard/filters.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(standard_filters)"
+    ],
+    "sha256": "19e807812026e6ea6a117adbccf0baa9fd193479e3fe6ffd079623547d7a0a91"
+  },
+  {
+    "file": "ext/standard/image.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(image)"
+    ],
+    "sha256": "d0eb80f0566a450886cbbf92f91580814c811c7a81d4afc448e00d89902867f4"
+  },
+  {
+    "file": "ext/standard/password.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(password)"
+    ],
+    "sha256": "1635924c8c0d24a01d537cf40d843e5038287a1cc187077c032437b233fc0f71"
+  },
+  {
+    "file": "ext/standard/proc_open.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(proc_open)",
+      "PHP_MINIT_FUNCTION(proc_open)"
+    ],
+    "sha256": "b4a4a9ab5a7a075c00612051a1b0a6b16349f57d752023dcccc8e57cb1d79e86"
+  },
+  {
+    "file": "ext/standard/string.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(localeconv)",
+      "PHP_MINIT_FUNCTION(string_intrin)"
+    ],
+    "sha256": "da09037887ea4df3487160e3dcec42e2c2be478c4f0e253ca863a6c84a745c90"
+  },
+  {
+    "file": "ext/standard/syslog.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(syslog)"
+    ],
+    "sha256": "941ac4725cb00a4fb13539135cf70855ac11b4ec4bcfca803a518c024c1d7c34"
+  },
+  {
+    "file": "ext/standard/url_scanner_ex.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(url_scanner)",
+      "PHP_RINIT_FUNCTION(url_scanner)"
+    ],
+    "sha256": "f1db130b9adbea13a28a218974c8f7a4f32a435d40463b2d483545bc3fd9f069"
+  },
+  {
+    "file": "ext/standard/user_filters.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(user_filters)"
+    ],
+    "sha256": "aa82460fbe18dca60fa87098e07cd361afda5ff6eb4112161df698c4534d77e1"
+  },
+  {
+    "file": "ext/standard/var.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(var)"
+    ],
+    "sha256": "d6eba6fdf10f30fb38d2b6f8d8d52d534e8c8c7eff7e094d173a4d27553e5ed7"
+  },
+  {
+    "file": "ext/tokenizer/tokenizer.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(tokenizer)"
+    ],
+    "sha256": "ed13631de3ab7a43d9f62abfdb9f9729ba01cdbfad610f74d5c5853125bf5460"
+  },
+  {
+    "file": "ext/uri/php_uri.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(uri)",
+      "PHP_RINIT_FUNCTION(uri)"
+    ],
+    "sha256": "24d8bb623a97cc5c99a8606063cde6ad4030a69c2ad7f4f2998088734c06a282"
+  },
+  {
+    "file": "ext/uri/uri_parser_whatwg.c",
+    "hooks": [
+      "PHP_RINIT_FUNCTION(uri_parser_whatwg)"
+    ],
+    "sha256": "8ec586b3d0465e9970255bde80f74034d5568edfe2d2acce53840cf330f2f7ce"
+  },
+  {
+    "file": "ext/xml/xml.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(xml)",
+      "PHP_GINIT_FUNCTION(xml)",
+      "PHP_GINIT_FUNCTION(xml)",
+      "PHP_MINIT_FUNCTION(xml)"
+    ],
+    "sha256": "26b0652a2659a5367305aaee020c1fd3c45beab87a6275b016dbbb02b57ad4c9"
+  },
+  {
+    "file": "ext/xmlreader/php_xmlreader.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(xmlreader)"
+    ],
+    "sha256": "f9838da703a490763290a6c26a5e24fecfcdd2a9414d2b2ff3b46b7d032afd68"
+  },
+  {
+    "file": "ext/xmlwriter/php_xmlwriter.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(xmlwriter)",
+      "PHP_MINIT_FUNCTION(xmlwriter)"
+    ],
+    "sha256": "6c8771330aca26b8f6611375c1962c1c22277868553edca5cfcda573ba82259a"
+  },
+  {
+    "file": "ext/zip/php_zip.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(zip)",
+      "PHP_MINIT_FUNCTION(zip)"
+    ],
+    "sha256": "43961f6028f54ccf41f6bf7f257b8498b9bb45a9d503e028f59aa2eb9985be6f"
+  },
+  {
+    "file": "ext/zlib/zlib.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(zlib)",
+      "PHP_RINIT_FUNCTION(zlib)",
+      "PHP_GINIT_FUNCTION(zlib)"
+    ],
+    "sha256": "6f7b627b86c06a62b81c633f12a691bef16fc2b1d4730df26643059facc8ec70"
+  },
+  {
+    "file": "main/streams/userspace.c",
+    "hooks": [
+      "PHP_MINIT_FUNCTION(user_streams)"
+    ],
+    "sha256": "e76770391e51537159dd13f9ce2e9a6ffec7a2d59a088cf001a88b0c5f5b7c9c"
+  }
+]
