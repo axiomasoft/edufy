@@ -1,0 +1,416 @@
+[
+  {
+    "label": "E01",
+    "member_id": "096ecea938f29f9a8f50c777477244ff27f5ffa8f4275ef038013b96262811a1",
+    "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+    "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+    "span": [
+      5991,
+      6018
+    ],
+    "site_ids": [
+      "42667e87f8977e3f13c5da6f23c966ce4af76dcbfe5dedd8b893e6ade5069e73",
+      "bc246e7f5f4428f88c7d5621bdc8e71e62d6abebf0066c29f515317b77b027d1"
+    ],
+    "phase_is_design_annotation_not_fresh_ast_authority": "active_resolution",
+    "treatment": "unsupported",
+    "current_availability": false
+  },
+  {
+    "label": "E02",
+    "member_id": "150e1c333f5c73351e4607e1e0de831792280bb6bf0b4fd27784ce928c93887d",
+    "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+    "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+    "span": [
+      29939,
+      29958
+    ],
+    "site_ids": [],
+    "phase_is_design_annotation_not_fresh_ast_authority": "boot",
+    "treatment": "finite_candidate",
+    "current_availability": false
+  },
+  {
+    "label": "E03",
+    "member_id": "158dab9517cd786e71d928c7124fb22fa1a93dd51f507a91ce784e493e5873cd",
+    "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+    "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "span": [
+      32074,
+      32125
+    ],
+    "site_ids": [
+      "49c23c1e360a1c7e74b88d704e019df4f6bdba98ee8f06c804d0758c12a5a703"
+    ],
+    "phase_is_design_annotation_not_fresh_ast_authority": "active_resolution",
+    "treatment": "finite_candidate",
+    "current_availability": false
+  },
+  {
+    "label": "E04",
+    "member_id": "1a74c08888f6fc4d1800d8fe4c7acd818b0c04e94a3d01f03dfbdce4a3ed1f52",
+    "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+    "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+    "span": [
+      5934,
+      5957
+    ],
+    "site_ids": [
+      "317de4e5990dcfff1d14116e1b229ecbd98957d17e0e8bb9a842cced82c496a2"
+    ],
+    "phase_is_design_annotation_not_fresh_ast_authority": "active_resolution",
+    "treatment": "unsupported",
+    "current_availability": false
+  },
+  {
+    "label": "E05",
+    "member_id": "285317198bbb44973fba2b67b63c5b9b05bebcb450b267be930366118731e4a2",
+    "path": "app/Runtime/RuntimeApplication.php",
+    "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+    "span": [
+      9039,
+      9062
+    ],
+    "site_ids": [
+      "7ed14173424bf60f8d61b8bdb34e36f0bd74db69d8f4f2e1934c1b244fac093e"
+    ],
+    "phase_is_design_annotation_not_fresh_ast_authority": "active_resolution",
+    "treatment": "finite_candidate",
+    "current_availability": false
+  },
+  {
+    "label": "E06",
+    "member_id": "2a5db5ccea4bb14d58538d877653c3f9454f7c1df401835e6393447b9ddca505",
+    "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+    "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "span": [
+      14935,
+      14979
+    ],
+    "site_ids": [
+      "93acd1c5f0d86cffdd07c7260a3b8f9898c760ea29745eabbd39117b84559ea7"
+    ],
+    "phase_is_design_annotation_not_fresh_ast_authority": "register",
+    "treatment": "blocked_candidate",
+    "current_availability": false
+  },
+  {
+    "label": "E07",
+    "member_id": "2f22d3d99d96644db495b30dd0bf79c6ceba33a30f8fa85db47763c9a180daa0",
+    "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+    "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "span": [
+      25620,
+      25645
+    ],
+    "site_ids": [
+      "f9013759f16e300f367c98517232143937c6c5cb915bdaa3d7eb2cbb5997989f"
+    ],
+    "phase_is_design_annotation_not_fresh_ast_authority": "active_resolution",
+    "treatment": "finite_candidate",
+    "current_availability": false
+  },
+  {
+    "label": "E08",
+    "member_id": "39e469601c7b35f06272745b380f9a1848bf7662a7cbf457f97a8d29bd440ee1",
+    "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+    "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "span": [
+      51408,
+      51465
+    ],
+    "site_ids": [
+      "4b3a59d730cf33f8286c52619eb19b9bc6775d50816cf8473c11eb0ff32eeafe"
+    ],
+    "phase_is_design_annotation_not_fresh_ast_authority": "active_resolution",
+    "treatment": "unsupported_stage_origin",
+    "current_availability": false
+  },
+  {
+    "label": "E09",
+    "member_id": "3ca5d8d62add82a0b6abda95127a1917d817cdab6170a329d7e62e0d52378d21",
+    "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+    "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "span": [
+      47221,
+      47273
+    ],
+    "site_ids": [
+      "9d163ade11bf400180c39c0289d4f6e5a799c70e387a6bcbfea730ce0ffefc78"
+    ],
+    "phase_is_design_annotation_not_fresh_ast_authority": "active_resolution",
+    "treatment": "blocked_candidate",
+    "current_availability": false
+  },
+  {
+    "label": "E10",
+    "member_id": "47da6429b323b99f8b0b5b07c4541badc8dc60817c60ca729bf650a4d54be135",
+    "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+    "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "span": [
+      41366,
+      41404
+    ],
+    "site_ids": [
+      "42c3ec92e2d752c2bae0f03dd555a163152bd0b858ef59d5f42a901decba9918"
+    ],
+    "phase_is_design_annotation_not_fresh_ast_authority": "active_resolution",
+    "treatment": "blocked_candidate",
+    "current_availability": false
+  },
+  {
+    "label": "E11",
+    "member_id": "506edfd8c5dc4656f479fc8bf30f55c13f40edc855e54f81a16074ea03c2b247",
+    "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+    "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "span": [
+      11624,
+      11688
+    ],
+    "site_ids": [
+      "84c80ca9cf4ac0c97796394d3c8144abbfb1394abfbba05ad2fa604baa69e06c"
+    ],
+    "phase_is_design_annotation_not_fresh_ast_authority": "active_resolution",
+    "treatment": "unsupported",
+    "current_availability": false
+  },
+  {
+    "label": "E12",
+    "member_id": "56eaee2fdf2c8d1ec179dbaea63ada3debc021fcd6a3e98c261153cfed0bd22a",
+    "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+    "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+    "span": [
+      7057,
+      7083
+    ],
+    "site_ids": [
+      "8caade2dcfa81253aa22e4347eb11f869157bc03067d12849a7155e8b76ffeac"
+    ],
+    "phase_is_design_annotation_not_fresh_ast_authority": "base_bindings",
+    "treatment": "finite_candidate",
+    "current_availability": false
+  },
+  {
+    "label": "E13",
+    "member_id": "6828b4ee1fee612d911c9ed1b222c60fdc17ea41a1284676d243aa972b07de8f",
+    "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+    "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "span": [
+      52095,
+      52112
+    ],
+    "site_ids": [
+      "10a9013b37c7fef35ff808345fc814a80be86168dcb438ff11dea1876416833c"
+    ],
+    "phase_is_design_annotation_not_fresh_ast_authority": "active_resolution",
+    "treatment": "unsupported_cold_branch",
+    "current_availability": false
+  },
+  {
+    "label": "E14",
+    "member_id": "86ef32233c69ca03a4f65004e3924f63482143734a29c27a3e415fe8ac67314d",
+    "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+    "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "span": [
+      19331,
+      19358
+    ],
+    "site_ids": [
+      "a6004c5aa1b2fed9ce6e53e5fa2c2a14fa118817469eb894c0462e0042750160"
+    ],
+    "phase_is_design_annotation_not_fresh_ast_authority": "callback",
+    "treatment": "finite_candidate",
+    "current_availability": false
+  },
+  {
+    "label": "E15",
+    "member_id": "90ea5f4c466cb3b2bf470aeb656f8480ab0c7c17174c767aa2ce5af326498a60",
+    "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+    "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+    "span": [
+      6875,
+      6890
+    ],
+    "site_ids": [
+      "c7d5d7b17ece6972efb550c672f36290a3d7e0a64a9b9a96e2369391662c51aa"
+    ],
+    "phase_is_design_annotation_not_fresh_ast_authority": "active_resolution",
+    "treatment": "finite_candidate",
+    "current_availability": false
+  },
+  {
+    "label": "E16",
+    "member_id": "a9cdcd69853acaa3c61ec250f3121650233d4b9aa19e98244d959a36558b2dab",
+    "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+    "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+    "span": [
+      30490,
+      30506
+    ],
+    "site_ids": [
+      "282c3d828bfeb17ae3725501fb270ec1c4ffc10bf1e159ce9f3a28eb361fde15"
+    ],
+    "phase_is_design_annotation_not_fresh_ast_authority": "callback",
+    "treatment": "finite_candidate",
+    "current_availability": false
+  },
+  {
+    "label": "E17",
+    "member_id": "aaede09dfd23b6545c350feda9e42f2762609953eb08f7da6740f5ac8706b861",
+    "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+    "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "span": [
+      52370,
+      52387
+    ],
+    "site_ids": [
+      "77f877f58851f5a1548031e1c4fa1424af00195df791ab84b04954e4dd8b7dff"
+    ],
+    "phase_is_design_annotation_not_fresh_ast_authority": "base_bindings",
+    "treatment": "finite_candidate",
+    "current_availability": false
+  },
+  {
+    "label": "E18",
+    "member_id": "b05f6e7e17e50fa30c75d6082ae21979c2a2c596cd2f662173e3fc00361c41c2",
+    "path": "app/Runtime/ContextualAdmission.php",
+    "sha256": "aab8e6d65e3833606a53f8feeeb087f7bd09aed6d01fce26be5319139e9c3f6b",
+    "span": [
+      3897,
+      3964
+    ],
+    "site_ids": [
+      "1bb8decf56330211013a88e8c3ac1eecebfeb79f010e40bb288837b6c5b4ae65",
+      "e8a6b65b88aa768c2408bbf5af32116d5d38cd83733060e6b19d69056814e600"
+    ],
+    "phase_is_design_annotation_not_fresh_ast_authority": "active_resolution",
+    "treatment": "finite_candidate_zero_current_records",
+    "current_availability": false
+  },
+  {
+    "label": "E19",
+    "member_id": "c0e647e59ddd7504f01fb04a0901836d83448e3055aaa318de1d19f8111fb647",
+    "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+    "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "span": [
+      34963,
+      34989
+    ],
+    "site_ids": [],
+    "phase_is_design_annotation_not_fresh_ast_authority": "active_resolution",
+    "treatment": "blocked_candidate",
+    "current_availability": false
+  },
+  {
+    "label": "E20",
+    "member_id": "dd252f34ed47fd56ec12e21ceb1326aa69e7546b3a5c1bbf0da4bfe7fe6b480a",
+    "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+    "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "span": [
+      45350,
+      45390
+    ],
+    "site_ids": [
+      "9c4408ccdf368b444b228ea7939092cfd45d9e6237cb2361d11dc7ac23befae2"
+    ],
+    "phase_is_design_annotation_not_fresh_ast_authority": "callback",
+    "treatment": "finite_candidate",
+    "current_availability": false
+  },
+  {
+    "label": "E21",
+    "member_id": "ddda89d3116a0538cfdbe578512081462471c0da3afd4961820ba9273d4c5670",
+    "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+    "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "span": [
+      48075,
+      48100
+    ],
+    "site_ids": [
+      "844eded46e200c8e89a2d1a1b335bac79081e589dad6ccf483318b6926896ca2"
+    ],
+    "phase_is_design_annotation_not_fresh_ast_authority": "callback",
+    "treatment": "finite_candidate",
+    "current_availability": false
+  },
+  {
+    "label": "E22",
+    "member_id": "e983b80531f927edf34517be8296605fd7bead3ebc4966fa3324bf997f2387d9",
+    "path": "app/Runtime/RuntimeApplication.php",
+    "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+    "span": [
+      18966,
+      18990
+    ],
+    "site_ids": [
+      "2bc7e0c25ad48018ae3d9b1bff67dc473b2b84026080c89d1ee847c70257ede5"
+    ],
+    "phase_is_design_annotation_not_fresh_ast_authority": "callback",
+    "treatment": "finite_candidate",
+    "current_availability": false
+  },
+  {
+    "label": "E23",
+    "member_id": "f2fb4645d8e18377c0dbcc652de6802a2d592d923a4a9cd0802dc222baba44ec",
+    "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+    "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "span": [
+      21150,
+      21164
+    ],
+    "site_ids": [
+      "49b58591154b29ad5d44006c455fd64eb65cf6e4472d38a19c7b205cc189c1e3"
+    ],
+    "phase_is_design_annotation_not_fresh_ast_authority": "active_resolution",
+    "treatment": "finite_candidate",
+    "current_availability": false
+  },
+  {
+    "label": "E24",
+    "member_id": "f702e1e86536cd3c227649c14ccc0a03f59170ae44b1bcd5af6d60b9d2f0d367",
+    "path": "app/Runtime/RegistrationScope.php",
+    "sha256": "fe7461fc83bb8d755fcdc4dff679a59edacfd84506d18fc1e222162d82357e3b",
+    "span": [
+      863,
+      874
+    ],
+    "site_ids": [
+      "af0474507c031cdbc9fe2031ba937d5708a614c53f444193feeda1701bafc2f4"
+    ],
+    "phase_is_design_annotation_not_fresh_ast_authority": "base_bindings|runtime_init|register|boot|callback",
+    "treatment": "finite_candidate",
+    "current_availability": false
+  },
+  {
+    "label": "E25",
+    "member_id": "f8000c273376d4d0f9476844a8b5d80d1393e626bade2b5a432635d1f0510e93",
+    "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+    "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "span": [
+      29055,
+      29084
+    ],
+    "site_ids": [
+      "6b0176e361b2998f00c8a04c7ba9b29c3c11554d9b9eb9d5a8f960404cace8bc"
+    ],
+    "phase_is_design_annotation_not_fresh_ast_authority": "active_resolution",
+    "treatment": "blocked_candidate",
+    "current_availability": false
+  },
+  {
+    "label": "E26",
+    "member_id": "fd9146332d31ab272a8a97d027ea1c9feb4c4442d2abe125f732a4934de2dc86",
+    "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+    "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+    "span": [
+      30804,
+      30829
+    ],
+    "site_ids": [
+      "52b3d18a8a0466615f9f5d87aab4309afd1ce3353ad7bd32809447314af63fce"
+    ],
+    "phase_is_design_annotation_not_fresh_ast_authority": "callback",
+    "treatment": "finite_candidate",
+    "current_availability": false
+  }
+]

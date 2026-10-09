@@ -3,7 +3,7 @@
   "updated_at": "2026-10-09",
   "status": "active",
   "phase": "A",
-  "step": "A2_availability26_independent_detail_review_native_controls_correction",
+  "step": "A2_native_controls_independent_recheck_and_availability_prerequisite_correction",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -213,7 +213,14 @@
     "artifacts/A2/sixth-batch/source14-push-receipt.json",
     "execution/A2-source-expression-availability-detail.md",
     "artifacts/A2/source-expression-availability-detail/terminal-result.json",
-    "artifacts/A2/sixth-batch/root-availability26-detail-author-readback.json"
+    "artifacts/A2/sixth-batch/root-availability26-detail-author-readback.json",
+    "execution/A2-native-build-controls-correction.md",
+    "artifacts/A2/native-build-controls-correction/terminal-result.json",
+    "artifacts/A2/sixth-batch/root-native-controls-correction-author-readback.json",
+    "execution/A2-source-expression-availability-detail-review.md",
+    "artifacts/A2/source-expression-availability-detail-review/terminal-result.json",
+    "artifacts/A2/sixth-batch/root-availability26-detail-review-readback.json",
+    "execution/cheap-models/prompts/00ah-source-availability26-prerequisite-correction.md"
   ],
   "open_findings": [
     "V1",
@@ -227,7 +234,7 @@
   "a2_detail": "execution/A2-batches-draft.md",
   "a2_detail_review": "execution/A2-detail-review.md",
   "a2_execution": "execution/A2-execution.md",
-  "next_step": "Await native correction freeze→independent controls recheck00af before compile; availability26 detail peer00ag→fix/recheck significant findings before exact code leases. Source14 published9ed; all15source/nativeauthority/112boots/fullA2 pending.",
+  "next_step": "Await native controls peer00af and source detail AV-D1 correction00ah. Recheck significant correction before exact source leases; after accepted native controls resume retained native author for acquisition-only offline experiment. Source14 bounded9ed published; no native/whole source/A2 acceptance.",
   "execution_mode": "architectural_checkpoint_and_cheaper_continuation",
   "checkpoint": "execution/A2-cheap-sixth-batch-checkpoint.md",
   "prompt_pack": "execution/cheap-models/README.md",
@@ -263,35 +270,34 @@
   "common_helper_source_lease": "EXACT_APPLIED_REVIEW_AND_POSTCHECKS_PASS_BOUNDED",
   "live_tasks": [
     {
-      "agent": "cheap_native_sourcefree_build",
-      "scope": "same-author exact4 initial controls correction; actual acquisition joins positive3, focused17groups then freeze; no compile",
-      "prompt": "execution/cheap-models/prompts/00ae-native-initial-controls-correction.md",
-      "report": "execution/A2-native-build-controls-correction.md"
+      "agent": "cheap_native_controls_correction_peer",
+      "scope": "fresh independent frozen4 precompile correction controls; source/acquisition readonly, no compile",
+      "prompt": "execution/cheap-models/prompts/00af-native-controls-correction-independent-recheck.md",
+      "report": "execution/A2-native-build-controls-correction-recheck.md"
     },
     {
-      "agent": "cheap_source_availability26_detail_peer",
-      "scope": "fresh independent detail review of source-backed26 origins/scopes/contracts and executable stage readiness",
-      "prompt": "execution/cheap-models/prompts/00ag-source-availability26-detail-independent-review.md",
-      "report": "execution/A2-source-expression-availability-detail-review.md"
+      "agent": "cheap_source_availability26_detail",
+      "scope": "same-author detail-only AV-D1 finite selected-entry/origin prerequisites correction before source code leases",
+      "prompt": "execution/cheap-models/prompts/00ah-source-availability26-prerequisite-correction.md",
+      "report": "execution/A2-source-expression-availability-detail-correction.md"
     }
   ],
   "queued_tasks": [
     {
-      "task": "native controls correction independent recheck",
-      "dependency": "new frozen4 correction checkpoint; native compile forbidden until accepted",
-      "prompt": "execution/cheap-models/prompts/00af-native-controls-correction-independent-recheck.md"
+      "task": "source prerequisite correction independent detail recheck",
+      "dependency": "new concrete AV-D1 correction contracts/essential origin+noninvoking routes/staging/additional sites/exactleases; no source flags"
     },
     {
-      "task": "source availability26 detail corrections or exact AV-R/S/C implementation leases",
-      "dependency": "independent finite detail accepted; actual canonical-stage readiness and missing origin dependencies resolved, not shape acceptance"
+      "task": "native actual acquisition-only offline experiment then compile/export/repeat",
+      "dependency": "independent correction controls00af accepted; consumed acquisition/current context/live history gate positive before ANY native compile; justified immutable frontend only on actual miss"
     },
     {
-      "task": "native actual offline compile/export/repeat then final independent implementation review",
-      "dependency": "accepted complete signed acquisition/lock/payload/OCI/base/keyring controls"
+      "task": "native final independent implementation review",
+      "dependency": "actual native11joins/ELF/distro/config/features/schema/freshrepeat evidence"
     },
     {
       "task": "root source/projection/native authority join",
-      "dependency": "accepted availability/source/native actual subjects; no acceptance flags"
+      "dependency": "accepted actual source availability/native subject reviews; all15closure/112boots/fullA2 pending"
     }
   ],
   "contextual_di_detail_review": "execution/A2-contextual-di-admission-detail-review.md",
@@ -313,19 +319,20 @@
   "contextual_di_runtime_push_verified": true,
   "source_repair_additional_dependency": "Authentic technical stage reveals genuine Container callback/late-static unsupported execution after false data rows; preserve failclosed and record exact callsite evidence. Exact4 repair closes CDS-R1/R2 only, not whole source14.",
   "native_sourcefree_build_lease": "execution/A2-native-sourcefree-build-source-lease.json",
-  "native_sourcefree_build_status": "SIGNED60_ACQUISITION_INITIAL_PEER_RED_NB_IC1_NB_IC2_SAME_AUTHOR_CONTROLS_REPAIR_NO_COMPILE",
+  "native_sourcefree_build_status": "CONTROLS_CORRECTION_FROZEN682EVIDENCE_VERIFIED_INDEPENDENT_RECHECK_LIVE_NO_OFFLINE_EXPERIMENT_NO_COMPILE",
   "retained_author_checkpoint": {
     "agent": "cheap_native_sourcefree_build",
-    "status": "SAME_AUTHOR_RESUMED_INITIAL_CONTROLS_REPAIR_NO_COMPILE",
-    "report": "execution/A2-native-sourcefree-build-implementation.md",
-    "report_sha256": "f6379aee1acdcb28d61838b5ef47c6ade7cbed762eb36f8432100831e492fe87",
-    "frozen_source": "artifacts/A2/native-sourcefree-build-implementation/frozen-code.json",
-    "helper_sha256": "7bd5bcea6b198f62af79dd41354b27e2b80ec82cd2d05cb397b5f49b1ca6afb3",
-    "resources": "exact owned builder/volume/outputs retained by lease; no native compile",
-    "resume": "sameauthor followup delivered; original224 checkpoint/frozen4 retained, new correction evidence only; no duplicate builder/acquisition"
+    "status": "CONTROLS_CORRECTION_FROZEN_INDEPENDENT_RECHECK_LIVE",
+    "report": "execution/A2-native-build-controls-correction.md",
+    "report_sha256": "0284cc2adb7def7083d3a31c7d391ed00149cf6b2e7878c3876129aff79ca3f2",
+    "terminal_sha256": "2c1e11ae29971a3a384a987a6c9f55ade5f4ae20b4e56f1136e9b490129bccad",
+    "frozen_source": "artifacts/A2/native-build-controls-correction/frozen-code.json",
+    "helper_sha256": "37a9e63969cfba215b030237c8504a4501fbd65e28a9ae37eff3a2b6d1e9cb21",
+    "resources": "exact original builder/image/singlevolume +ownacquisition/fixtures retained; root exactID inspect matches nohostmount/noports",
+    "resume": "same-author after accepted00af; genuine acquisition-only offline experiment first, then gated native compile; no duplicate builder/acquisition"
   },
   "contextual_di_source_commit": "9ed7cda4aba2e6d5ad854613b42867878dc557fb",
   "contextual_di_source_push_verified": true,
-  "source_availability26_detail_status": "AUTHOR_DETAIL_AUTHENTICATED28FILES_577INPUTS_INDEPENDENT_REVIEW_LIVE_CODE_LEASES_HELD",
+  "source_availability26_detail_status": "INDEPENDENT_DETAIL_RED_AV_D1_EXACT_PREREQUISITE_CORRECTION_LIVE_IMPLEMENTATION_HELD",
   "source_availability26_detail": "execution/A2-source-expression-availability-detail.md"
 }

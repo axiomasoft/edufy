@@ -1,0 +1,17 @@
+{
+  "status": "READONLY_CHECKS_PASS_DETAIL_FINDING_AV_D1",
+  "expression_rows": 26,
+  "named_origin_spans": 58,
+  "declaration_spans": 6,
+  "recipes": 18,
+  "replacements": 2,
+  "author_hashes": 28,
+  "peer_hashes": 205,
+  "immutable_inputs": 577,
+  "new_AST_checks": 0,
+  "mandatory_consumer_runs": 0,
+  "runtime_checks": 0,
+  "product_boots": 0,
+  "resources_created": [],
+  "protected_input_differences": []
+}

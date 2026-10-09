@@ -1,5 +1,20 @@
 # Продолжение дешёвыми моделями
 
+Текущие факты: bounded source14 опубликован9ed7cda4 (38 compiler/13 coverage
+и independent expression19 PASS); целый source gate остаётся RED. Detail584672/
+f228b1 получил independent RED AV-D1 (645b764d/ad7a6002); root12 hashes verified.
+Source author00ah исправляет обязательные origin/selected-entry noninvoking
+contracts для E01/E04/E08/E11/E13, staging/new sites и genuine mandatory selected-
+stage positive как prerequisite; AV-R/S/C implementation leases HELD.
+Native controls correction0284cc2a/2c1e11ae frozen: root682 evidence/current4/
+original224 verified; exact same builder/image/volume/nohostmount/noports matches.
+Helper37a9/testsbc4f, recipe86c4/schema1158 unchanged. Fresh controlspeer00af LIVE.
+No offline experiment/native compile. Same author checkpoint/resources retained;
+after controls acceptance acquisition-only offline experiment first, then complete
+consumed input gate before native. All15source/nativeauthority/112boots/A2 pending.
+
+Предыдущие записи ниже — история; live tasks и next step определяет status.json.
+
 Latest actual state: bounded expression independent PASS a78e/09814 (root205
 hashes/current4/all15 exact absence). Source14 integrated/pushed9ed7cda4;
 availability26 detail584672/f228b1 sealed, root28/577 hashes; fresh independent

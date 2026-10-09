@@ -1,0 +1,6 @@
+{
+  "docker/php/Dockerfile.cli-authority": "86c4c557e493ea31c82bede9f49c47c110f56a500471f7d6f6c3e95bc422a78b",
+  "scripts/hybrid/build-native-authority.py": "37a9e63969cfba215b030237c8504a4501fbd65e28a9ae37eff3a2b6d1e9cb21",
+  "scripts/hybrid/native-build-record.schema.json": "1158617124df0db68c4ae4266579833cbd84e090358d0f1df8b9c8a5dc69bb08",
+  "scripts/hybrid/test-native-build-record.py": "bc4f2a44f5a92e986a9a19195fd64952168b043041f4327a3d3f0dd37688d9c7"
+}

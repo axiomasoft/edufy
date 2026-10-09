@@ -1,0 +1,10 @@
+{
+  "source_pins": {
+    "docker/php/Dockerfile.cli-authority": "86c4c557e493ea31c82bede9f49c47c110f56a500471f7d6f6c3e95bc422a78b",
+    "scripts/hybrid/build-native-authority.py": "7bd5bcea6b198f62af79dd41354b27e2b80ec82cd2d05cb397b5f49b1ca6afb3",
+    "scripts/hybrid/native-build-record.schema.json": "1158617124df0db68c4ae4266579833cbd84e090358d0f1df8b9c8a5dc69bb08",
+    "scripts/hybrid/test-native-build-record.py": "bf1f901ef289f7687b2bc38599155bd503a96463230403257273efe0505039b9"
+  },
+  "prior_checkpoint_files_verified": 224,
+  "prior_checkpoint_index_sha256": "76bef7177d70840e6aa17bc9983385a79f4e3899d8e91d13726ba352f0a5cc9c"
+}

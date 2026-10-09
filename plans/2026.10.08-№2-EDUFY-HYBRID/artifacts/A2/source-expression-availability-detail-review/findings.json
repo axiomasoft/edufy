@@ -1,0 +1,34 @@
+{
+  "status": "DETAIL_RED_AV_D1",
+  "findings": [
+    {
+      "id": "AV-D1",
+      "severity": "MAJOR",
+      "blocking": true,
+      "problem": "Essential origin and selected-entry noninvoking dependencies follow source integration, leaving five authentic rows always unavailable.",
+      "rows": [
+        "E01",
+        "E04",
+        "E08",
+        "E11",
+        "E13"
+      ],
+      "source_consumer": "scripts/hybrid/source-di.py:391",
+      "detail_references": [
+        50,
+        53,
+        57,
+        60,
+        62,
+        242,
+        306,
+        308,
+        318,
+        385
+      ],
+      "schema_reference": "proposed-relation.schema.json:926",
+      "minimum_correction": "Make exact finite AV-E origin/selected-entry/callee/receiver/before-effect guard contracts, staged additions, disjoint leases and real selected-stage positive mandatory prerequisites before AV-S integration/source acceptance. Unknown execution must still deny; no suppression/flags/allowlists.",
+      "implementation_chain_granted": false
+    }
+  ]
+}

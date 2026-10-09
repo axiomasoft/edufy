@@ -1,0 +1,10 @@
+{
+  "verified_old_evidence_files": 224,
+  "original_index_sha256": "76bef7177d70840e6aa17bc9983385a79f4e3899d8e91d13726ba352f0a5cc9c",
+  "all_match": true,
+  "accepted_readonly_pins": {
+    "prepare-context.py": "284583db32a2fc696f77ece53f71f04b0e26428994918a8486b906aa7ab2fcde",
+    "Dockerfile.proposed": "96d3d2f91a6dea255be5c742100745a485abf2d6015e22d311c67fca65ff23c0",
+    "build-extensions.sh": "5d86b2320ae1244d802496f45a9f2c7f68a880085f2b46575da9487b7a134cce"
+  }
+}

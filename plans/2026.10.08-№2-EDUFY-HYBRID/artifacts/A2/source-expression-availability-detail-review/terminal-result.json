@@ -1,0 +1,30 @@
+{
+  "status": "INDEPENDENT_DETAIL_RED_AV_D1_IMPLEMENTATION_HELD",
+  "report": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-source-expression-availability-detail-review.md",
+  "report_sha256": "645b764d63b6714530cbecf22a4ba5150cfff99452e032451711fd6fbaab7e7f",
+  "evidence_index_sha256": "ea98c8328684b02bca87f36e15c0ed07aaeb733dc2472e40600ecf467d9aa05a",
+  "indexed_files": 12,
+  "author_report_sha256": "584672cbcd30eee5c942f438bb41ce2fe11a5b55893d1d2bdf662b56a4656ba2",
+  "author_terminal_sha256": "f228b108dc58a6cb67d05f05ad30ff576cf0cf47193ec113f68b9719037529e3",
+  "author_index_sha256": "f1fe03595629a2f59249bbc06257747a20962c8fb4bb93f7cf953c9f1c723730",
+  "author_index_authenticated": 28,
+  "peer_index_authenticated": 205,
+  "protected_inputs_unchanged": 577,
+  "actual_expression_source_joins": 26,
+  "actual_origin_span_joins": 58,
+  "actual_declaration_span_joins": 6,
+  "actual_recipe_joins": 18,
+  "existing_replacements": 2,
+  "retained_bridges": 2,
+  "schema_wellformed_checks": 2,
+  "new_AST_runs": 0,
+  "new_mandatory_consumer_runs": 0,
+  "new_runtime_runs": 0,
+  "product_native_boots": 0,
+  "target_resource_ids": [],
+  "blocking_findings": [
+    "AV-D1"
+  ],
+  "next_dependency": "Author finite origin/noninvoking prerequisite detail correction, then independent detail recheck before full AV-R/S/C implementation chain.",
+  "source_native_all15_112boots_fullA2_accepted": false
+}

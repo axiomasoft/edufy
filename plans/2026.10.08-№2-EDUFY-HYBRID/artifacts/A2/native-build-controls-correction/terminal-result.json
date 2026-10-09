@@ -1,0 +1,18 @@
+{
+  "checks_exit": 0,
+  "evidence_file_count": 682,
+  "evidence_index_sha256": "9ad38b1fdade0262dbddf76be6a121687d113ab789e227e041067eea821190ff",
+  "frozen_sources": {
+    "docker/php/Dockerfile.cli-authority": "86c4c557e493ea31c82bede9f49c47c110f56a500471f7d6f6c3e95bc422a78b",
+    "scripts/hybrid/build-native-authority.py": "37a9e63969cfba215b030237c8504a4501fbd65e28a9ae37eff3a2b6d1e9cb21",
+    "scripts/hybrid/native-build-record.schema.json": "1158617124df0db68c4ae4266579833cbd84e090358d0f1df8b9c8a5dc69bb08",
+    "scripts/hybrid/test-native-build-record.py": "bc4f2a44f5a92e986a9a19195fd64952168b043041f4327a3d3f0dd37688d9c7"
+  },
+  "native_compile_performed": false,
+  "native_implementation_finished": false,
+  "offline_cache_experiment_performed": false,
+  "original224_unchanged": true,
+  "report_sha256": "0284cc2adb7def7083d3a31c7d391ed00149cf6b2e7878c3876129aff79ca3f2",
+  "resources_checkpoint_sha256": "cb3369907616b757049238d4f073cf736c73e772d816c3d1e5041857e9fef474",
+  "status": "CONTROLS_CORRECTION_READY_FOR_INDEPENDENT_RECHECK"
+}

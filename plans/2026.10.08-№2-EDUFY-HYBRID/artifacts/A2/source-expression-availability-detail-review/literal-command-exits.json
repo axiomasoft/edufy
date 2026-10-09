@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "commands": [
+    {
+      "argv": ["bash", "-lc", "pwd; git rev-parse --show-toplevel; cat AGENTS.md plans/ACTIVE.md; cat plans/2026.10.08-№2-EDUFY-HYBRID/status.md"],
+      "exit": 1,
+      "failure": "Read-only context command requested nonexistent status.md; actual status.json read in subsequent command. No admission check performed."
+    },
+    {
+      "argv": ["python3", "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/source-expression-availability-detail-review/review.py"],
+      "environment": {"PYTHONDONTWRITEBYTECODE": "1"},
+      "exit": 0,
+      "stdout": "Readonly detail checks PASS: author28, peer205, invariant577, expression26, origin58, declaration6, recipe18, bridges2. Blocking design finding AV-D1.\n",
+      "stderr": ""
+    }
+  ],
+  "target_resource_ids": [],
+  "cleanup": "No new container or other target resource created."
+}
