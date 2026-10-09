@@ -1,0 +1,306 @@
+[
+  {
+    "descriptor": {
+      "callee": {
+        "byte_span": [
+          20630,
+          20694
+        ],
+        "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+        "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+        "symbol": "Illuminate\\Container\\Container::call"
+      },
+      "entry": {
+        "byte_span": [
+          9974,
+          10237
+        ],
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::call"
+      },
+      "guard_descriptors": [
+        {
+          "byte_span": [
+            3891,
+            4393
+          ],
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+          "symbol": "App\\Runtime\\RuntimeApplication::assertDIIntegrity"
+        },
+        {
+          "byte_span": [
+            6318,
+            7321
+          ],
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+          "symbol": "App\\Runtime\\RuntimeApplication::resolve"
+        },
+        {
+          "byte_span": [
+            7327,
+            8716
+          ],
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+          "symbol": "App\\Runtime\\RuntimeApplication::build"
+        },
+        {
+          "byte_span": [
+            9974,
+            10237
+          ],
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+          "symbol": "App\\Runtime\\RuntimeApplication::call"
+        },
+        {
+          "byte_span": [
+            5687,
+            5982
+          ],
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+          "symbol": "App\\Runtime\\RuntimeApplication::resolveDependencies"
+        },
+        {
+          "byte_span": [
+            5988,
+            6144
+          ],
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+          "symbol": "App\\Runtime\\RuntimeApplication::getContextualConcrete"
+        },
+        {
+          "byte_span": [
+            6150,
+            6312
+          ],
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+          "symbol": "App\\Runtime\\RuntimeApplication::findInContextualBindings"
+        },
+        {
+          "byte_span": [
+            4691,
+            4751
+          ],
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+          "symbol": "App\\Runtime\\RuntimeApplication::when"
+        },
+        {
+          "byte_span": [
+            4756,
+            4860
+          ],
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+          "symbol": "App\\Runtime\\RuntimeApplication::addContextualBinding"
+        },
+        {
+          "byte_span": [
+            4865,
+            4964
+          ],
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+          "symbol": "App\\Runtime\\RuntimeApplication::whenHasAttribute"
+        },
+        {
+          "byte_span": [
+            4969,
+            5076
+          ],
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+          "symbol": "App\\Runtime\\RuntimeApplication::afterResolvingAttribute"
+        },
+        {
+          "byte_span": [
+            5081,
+            5212
+          ],
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+          "symbol": "App\\Runtime\\RuntimeApplication::resolveFromAttribute"
+        },
+        {
+          "byte_span": [
+            5218,
+            5489
+          ],
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+          "symbol": "App\\Runtime\\RuntimeApplication::fireAfterResolvingAttributeCallbacks"
+        },
+        {
+          "byte_span": [
+            5495,
+            5681
+          ],
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+          "symbol": "App\\Runtime\\RuntimeApplication::resolveConcreteFromAttributes"
+        }
+      ],
+      "static_site_id": "7584bcbfbbf35a7ec76cbd5c19b34616151448424c28d603134492c333a57367"
+    },
+    "callee_bytes": "BoundMethod::call($this, $callback, $parameters, $defaultMethod)"
+  },
+  {
+    "descriptor": {
+      "callee": {
+        "byte_span": [
+          25221,
+          25244
+        ],
+        "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+        "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+        "symbol": "Illuminate\\Container\\Container::resolve"
+      },
+      "entry": {
+        "byte_span": [
+          7327,
+          8716
+        ],
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::build"
+      },
+      "guard_descriptors": [
+        {
+          "byte_span": [
+            3891,
+            4393
+          ],
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+          "symbol": "App\\Runtime\\RuntimeApplication::assertDIIntegrity"
+        },
+        {
+          "byte_span": [
+            6318,
+            7321
+          ],
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+          "symbol": "App\\Runtime\\RuntimeApplication::resolve"
+        },
+        {
+          "byte_span": [
+            7327,
+            8716
+          ],
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+          "symbol": "App\\Runtime\\RuntimeApplication::build"
+        },
+        {
+          "byte_span": [
+            9974,
+            10237
+          ],
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+          "symbol": "App\\Runtime\\RuntimeApplication::call"
+        },
+        {
+          "byte_span": [
+            5687,
+            5982
+          ],
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+          "symbol": "App\\Runtime\\RuntimeApplication::resolveDependencies"
+        },
+        {
+          "byte_span": [
+            5988,
+            6144
+          ],
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+          "symbol": "App\\Runtime\\RuntimeApplication::getContextualConcrete"
+        },
+        {
+          "byte_span": [
+            6150,
+            6312
+          ],
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+          "symbol": "App\\Runtime\\RuntimeApplication::findInContextualBindings"
+        },
+        {
+          "byte_span": [
+            4691,
+            4751
+          ],
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+          "symbol": "App\\Runtime\\RuntimeApplication::when"
+        },
+        {
+          "byte_span": [
+            4756,
+            4860
+          ],
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+          "symbol": "App\\Runtime\\RuntimeApplication::addContextualBinding"
+        },
+        {
+          "byte_span": [
+            4865,
+            4964
+          ],
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+          "symbol": "App\\Runtime\\RuntimeApplication::whenHasAttribute"
+        },
+        {
+          "byte_span": [
+            4969,
+            5076
+          ],
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+          "symbol": "App\\Runtime\\RuntimeApplication::afterResolvingAttribute"
+        },
+        {
+          "byte_span": [
+            5081,
+            5212
+          ],
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+          "symbol": "App\\Runtime\\RuntimeApplication::resolveFromAttribute"
+        },
+        {
+          "byte_span": [
+            5218,
+            5489
+          ],
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+          "symbol": "App\\Runtime\\RuntimeApplication::fireAfterResolvingAttributeCallbacks"
+        },
+        {
+          "byte_span": [
+            5495,
+            5681
+          ],
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+          "symbol": "App\\Runtime\\RuntimeApplication::resolveConcreteFromAttributes"
+        }
+      ],
+      "static_site_id": "3d91803714664680bc41e51ccd943618d5f2c2dafcf7add6a5963ee2f9a9497e"
+    },
+    "callee_bytes": "$this->build($concrete)"
+  }
+]

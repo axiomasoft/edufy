@@ -10,7 +10,12 @@ compiler and mandatory consumer integrated/pushed9ed7cda4; original9 paths uncha
 four repaired paths and the reviewed18-recipe runtime witness authenticated.
 This accepts the mechanism, not source closure. Authentic stage remains RED26.
 
-Fresh cheap_source_availability26_detail follows prompt00ad: concrete contracts,
+Detail584672/f228b1/indexf1fe035 sealed:26 rows/58 origins/18 recipes2 replacements;
+root28 evidence/577 availability input hashes verified. New AST/runtime scans0,
+nine schema shapes/45 negatives are design checks only. Fresh independent peer
+cheap_source_availability26_detail_peer00ag LIVE. Check actual selected-stage
+positive reachability; missing origins/unavailable routes cannot be suppressed.
+Exact AV-R/S/C implementation leases remain HELD. Author00ad delivered contracts,
 source/span/origin/phase/scope joins and exact negatives for all26 expression
 sites. Only new detail/evidence are writable. Independent detail review precedes
 any availability implementation; unresolved execution remains unavailable.

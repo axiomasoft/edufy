@@ -1,0 +1,62 @@
+[
+  {
+    "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+    "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "byte_span": [
+      767,
+      824
+    ],
+    "source_bytes": "class Container implements ArrayAccess, ContainerContract",
+    "derivation": "readonly source inspection; no fresh AST"
+  },
+  {
+    "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+    "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "byte_span": [
+      958,
+      985
+    ],
+    "source_bytes": "protected static $instance;",
+    "derivation": "readonly source inspection; no fresh AST"
+  },
+  {
+    "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+    "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+    "byte_span": [
+      1551,
+      1673
+    ],
+    "source_bytes": "class Application extends Container implements ApplicationContract, CachesConfiguration, CachesRoutes, HttpKernelInterface",
+    "derivation": "readonly source inspection; no fresh AST"
+  },
+  {
+    "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+    "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+    "byte_span": [
+      1780,
+      1806
+    ],
+    "source_bytes": "const VERSION = '13.31.0';",
+    "derivation": "readonly source inspection; no fresh AST"
+  },
+  {
+    "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+    "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+    "byte_span": [
+      5043,
+      5129
+    ],
+    "source_bytes": "protected static string $applicationBuilder = Configuration\\ApplicationBuilder::class;",
+    "derivation": "readonly source inspection; no fresh AST"
+  },
+  {
+    "path": "app/Runtime/RuntimeApplication.php",
+    "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+    "byte_span": [
+      196,
+      269
+    ],
+    "source_bytes": "final class RuntimeApplication extends \\Illuminate\\Foundation\\Application",
+    "derivation": "readonly source inspection; no fresh AST"
+  }
+]

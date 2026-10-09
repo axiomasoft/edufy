@@ -2,7 +2,8 @@
 
 Latest actual state: bounded expression independent PASS a78e/09814 (root205
 hashes/current4/all15 exact absence). Source14 integrated/pushed9ed7cda4;
-availability26 detail00ad LIVE before independent review/implementation.
+availability26 detail584672/f228b1 sealed, root28/577 hashes; fresh independent
+peer00ag LIVE before implementation leases.
 Native signed60 acquisition retained, no compile; initial peer f224/8a77 RED
 NB-IC1/NB-IC2, same author repair00ae LIVE then freeze/independent recheck.
 Original frozen helper7bd, not9f. Do not restart builder/acquisition/reviews.

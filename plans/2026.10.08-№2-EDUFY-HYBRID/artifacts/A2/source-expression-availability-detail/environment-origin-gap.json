@@ -1,0 +1,15 @@
+{
+  "source": {
+    "path": "vendor/laravel/framework/src/Illuminate/Foundation/Bootstrap/LoadConfiguration.php",
+    "sha256": "83d3bafe062f219b207993da2425c94ff5d729b774b05c15904a62e706ba51a7",
+    "byte_span": [
+      2230,
+      2283
+    ],
+    "source_bytes": "$app->resolveEnvironmentUsing($app->environment(...))"
+  },
+  "in_authentic_stage_inventory": false,
+  "real_product_path": "LoadRuntimeConfiguration::bootstrap -> parent LoadConfiguration::bootstrap -> environment callable setup",
+  "next_join": "fresh staged AST of ENV plus selected replacement recipe17, exact final app bound method and environment setter/invocation ledger; until then deny",
+  "null_resolver_assumed": false
+}

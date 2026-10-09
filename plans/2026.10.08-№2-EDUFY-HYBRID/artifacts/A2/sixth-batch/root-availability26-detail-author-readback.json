@@ -1,0 +1,17 @@
+{
+  "status": "ROOT_AUTHENTICATED_DETAIL_UNACCEPTED_READY_FOR_INDEPENDENT_REVIEW",
+  "report_sha256": "584672cbcd30eee5c942f438bb41ce2fe11a5b55893d1d2bdf662b56a4656ba2",
+  "terminal_sha256": "f228b108dc58a6cb67d05f05ad30ff576cf0cf47193ec113f68b9719037529e3",
+  "evidence_index_sha256": "f1fe03595629a2f59249bbc06257747a20962c8fb4bb93f7cf953c9f1c723730",
+  "evidence_files_verified": 28,
+  "invariant_inputs_verified": 577,
+  "excluded_exact_native_writer_inputs": [
+    "scripts/hybrid/build-native-authority.py",
+    "scripts/hybrid/test-native-build-record.py",
+    "scripts/hybrid/native-build-record.schema.json"
+  ],
+  "authentic_rows": 26,
+  "actual_new_AST_runtime_consumer_checks": 0,
+  "detail_implementation_source_native_A2_accepted": false,
+  "root_review_focus": "Executable path to canonical staged positive: unavailable variants currently deny all selected audits at verify_di_admission line392; supported route proof and actual-entrypoint coverage cannot be skipped or delegated without a concrete dependency"
+}

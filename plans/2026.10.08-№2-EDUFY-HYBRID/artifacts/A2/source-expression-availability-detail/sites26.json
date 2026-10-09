@@ -1,0 +1,2235 @@
+[
+  {
+    "label": "E01",
+    "member_id": "096ecea938f29f9a8f50c777477244ff27f5ffa8f4275ef038013b96262811a1",
+    "original": {
+      "call_span": [
+        5991,
+        6018
+      ],
+      "dispatch": "dynamic_static",
+      "enclosing_symbol": "Illuminate\\Foundation\\Application::configure",
+      "member": "applicationBuilder",
+      "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+      "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+      "site_ids": [
+        "42667e87f8977e3f13c5da6f23c966ce4af76dcbfe5dedd8b893e6ade5069e73",
+        "bc246e7f5f4428f88c7d5621bdc8e71e62d6abebf0066c29f515317b77b027d1"
+      ],
+      "static_class": null,
+      "source_bytes": "static::$applicationBuilder"
+    },
+    "prior_inventory": "preserved11",
+    "ordinary_site_joins": {
+      "42667e87f8977e3f13c5da6f23c966ce4af76dcbfe5dedd8b893e6ade5069e73": {
+        "byte_span": [
+          5991,
+          6018
+        ],
+        "enclosing_symbol": "Illuminate\\Foundation\\Application::configure",
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+        "resolved_target": null,
+        "token_kind": "dynamic_class"
+      },
+      "bc246e7f5f4428f88c7d5621bdc8e71e62d6abebf0066c29f515317b77b027d1": {
+        "byte_span": [
+          5991,
+          5997
+        ],
+        "enclosing_symbol": "Illuminate\\Foundation\\Application::configure",
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+        "resolved_target": null,
+        "token_kind": "static_access"
+      }
+    },
+    "parent_source_inspection": {
+      "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+      "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+      "byte_span": [
+        5987,
+        6041
+      ],
+      "source_bytes": "new static::$applicationBuilder(new static($basePath))"
+    },
+    "mechanism": "configure_builder",
+    "proposed_treatment": "unsupported",
+    "phase": "active_resolution",
+    "runtime_process_scope": "canonical selected runtime/process; final RuntimeApplication object; no standalone Container grant",
+    "invocation_relation": "mutable late-static builder class; configure not canonical bootstrap runtime entry",
+    "required_origin_symbols": [
+      "Application::configure"
+    ],
+    "authority_now": "unavailable; detail only",
+    "origin_source_descriptors": [
+      {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+        "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+        "symbol": "Illuminate\\Foundation\\Application::configure",
+        "byte_span": [
+          5778,
+          6163
+        ],
+        "source_bytes": "function configure(?string $basePath = null)\n    {\n        $basePath = match (true) {\n            is_string($basePath) => $basePath,\n            default => static::inferBasePath(),\n        };\n\n        return (new static::$applicationBuilder(new static($basePath)))\n            ->withKernels()\n            ->withEvents()\n            ->withCommands()\n            ->withProviders();\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      }
+    ],
+    "recipe_ids": [],
+    "record_join": "selected exact enabled provider/callback records when applicable; unknown origin denies"
+  },
+  {
+    "label": "E02",
+    "member_id": "150e1c333f5c73351e4607e1e0de831792280bb6bf0b4fd27784ce928c93887d",
+    "original": {
+      "call_span": [
+        29939,
+        29958
+      ],
+      "dispatch": "static_callable",
+      "enclosing_symbol": "Illuminate\\Foundation\\Application::bootProvider",
+      "member": "boot",
+      "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+      "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+      "site_ids": [],
+      "static_class": null,
+      "source_bytes": "[$provider, 'boot']"
+    },
+    "prior_inventory": "preserved11",
+    "ordinary_site_joins": {},
+    "parent_source_inspection": {
+      "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+      "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+      "byte_span": [
+        29927,
+        29959
+      ],
+      "source_bytes": "$this->call([$provider, 'boot'])"
+    },
+    "mechanism": "provider_boot",
+    "proposed_treatment": "finite_candidate",
+    "phase": "boot",
+    "runtime_process_scope": "canonical selected runtime/process; final RuntimeApplication object; no standalone Container grant",
+    "invocation_relation": "enabled exact provider object -> actual public instance boot method -> virtual RuntimeApplication::call -> guarded Container::call -> BoundMethod; static declaration rule is inapplicable",
+    "required_origin_symbols": [
+      "RuntimeApplication::bootProvider",
+      "Application::bootProvider",
+      "RuntimeApplication::call"
+    ],
+    "authority_now": "unavailable; detail only",
+    "origin_source_descriptors": [
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::call",
+        "byte_span": [
+          9981,
+          10237
+        ],
+        "source_bytes": "function call($callback, array $parameters = [], $defaultMethod = null)\n    {\n        $this->assertDIIntegrity();\n        $this->sourceDI->beforeCallable($callback, $defaultMethod);\n        return parent::call($callback, $parameters, $defaultMethod);\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::bootProvider",
+        "byte_span": [
+          17763,
+          18106
+        ],
+        "source_bytes": "function bootProvider(ServiceProvider $provider)\n    {\n        $this->registrationScope->run($this->writerKey, $provider::class, 'boot', function () use ($provider): void {\n            parent::bootProvider($provider);\n            $this->compositionTrace->record('providers', ['class' => $provider::class, 'phase' => 'boot']);\n        });\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+        "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+        "symbol": "Illuminate\\Foundation\\Application::bootProvider",
+        "byte_span": [
+          29768,
+          30019
+        ],
+        "source_bytes": "function bootProvider(ServiceProvider $provider)\n    {\n        $provider->callBootingCallbacks();\n\n        if (method_exists($provider, 'boot')) {\n            $this->call([$provider, 'boot']);\n        }\n\n        $provider->callBootedCallbacks();\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      }
+    ],
+    "recipe_ids": [],
+    "record_join": "selected exact enabled provider/callback records when applicable; unknown origin denies"
+  },
+  {
+    "label": "E03",
+    "member_id": "158dab9517cd786e71d928c7124fb22fa1a93dd51f507a91ce784e493e5873cd",
+    "original": {
+      "call_span": [
+        32074,
+        32125
+      ],
+      "dispatch": "dynamic_static",
+      "enclosing_symbol": "Illuminate\\Container\\Container::build",
+      "member": null,
+      "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+      "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+      "site_ids": [
+        "49c23c1e360a1c7e74b88d704e019df4f6bdba98ee8f06c804d0758c12a5a703"
+      ],
+      "static_class": null,
+      "source_bytes": "$concrete($this, $this->getLastParameterOverride())"
+    },
+    "prior_inventory": "new15",
+    "ordinary_site_joins": {
+      "49c23c1e360a1c7e74b88d704e019df4f6bdba98ee8f06c804d0758c12a5a703": {
+        "byte_span": [
+          32074,
+          32083
+        ],
+        "enclosing_symbol": "Illuminate\\Container\\Container::build",
+        "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+        "resolved_target": null,
+        "token_kind": "dynamic_function"
+      }
+    },
+    "parent_source_inspection": {
+      "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+      "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+      "byte_span": [
+        32074,
+        32125
+      ],
+      "source_bytes": "$concrete($this, $this->getLastParameterOverride())"
+    },
+    "mechanism": "binding_factory",
+    "proposed_treatment": "finite_candidate",
+    "phase": "active_resolution",
+    "runtime_process_scope": "canonical selected runtime/process; final RuntimeApplication object; no standalone Container grant",
+    "invocation_relation": "canonical recipe registration -> strict original binding Closure -> entered resolution frame -> consumed one-shot exact resolve/build claim -> parent build invocation",
+    "required_origin_symbols": [
+      "BindingAdmission::prepareRegistration",
+      "BindingAdmission::claimBuild",
+      "RuntimeApplication::build"
+    ],
+    "authority_now": "unavailable; detail only",
+    "origin_source_descriptors": [
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::build",
+        "byte_span": [
+          7334,
+          8716
+        ],
+        "source_bytes": "function build($concrete)\n    {\n        $this->assertDIIntegrity();\n        $stack = $this->buildStack;\n        if ($concrete instanceof \\Closure) {\n            $claim = $this->bindingAdmission->claimBuild($this->writerKey, $this->bindingAdmission->currentFrame(), $concrete,\n                debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1)[0]);\n            try {\n                $value = parent::build($concrete);\n                $this->assertDIIntegrity();\n                if (($frame = $this->bindingAdmission->currentFrame()) !== null) {\n                    $this->bindingAdmission->producedValue($this->writerKey, $frame, $value);\n                }\n                return $value;\n            } finally {\n                $this->buildStack = $stack;\n                $this->bindingAdmission->finishBuild($this->writerKey, $claim);\n            }\n        }\n        if (! is_string($concrete)) { $this->sourceDI->deny('unsupported_build_target'); }\n        $this->sourceDI->beforeClass($concrete);\n        try {\n            $value = parent::build($concrete);\n            $this->assertDIIntegrity();\n            if (($frame = $this->bindingAdmission->currentFrame()) !== null) {\n                $this->bindingAdmission->producedValue($this->writerKey, $frame, $value);\n            }\n            return $value;\n        } finally {\n            $this->buildStack = $stack;\n        }\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "app/Runtime/BindingAdmission.php",
+        "sha256": "4b1654570fdb38dd76324f11bde7d6495f473341255fc56841962a7db905a68f",
+        "symbol": "App\\Runtime\\BindingAdmission::prepareRegistration",
+        "byte_span": [
+          779,
+          4167
+        ],
+        "source_bytes": "function prepareRegistration(object $key, RegistrationScope $scope, mixed $abstract, mixed $concrete,\n        string $lifetime, array $callWitness): object\n    {\n        $this->writer($key);\n        $this->checkTables($this->app->getBindings());\n        if (! is_string($abstract) || (! is_string($concrete) && ! $concrete instanceof Closure && $concrete !== null)) {\n            $this->source->deny('binding_grammar_not_admitted_v1');\n        }\n        $matches = [];\n        foreach ($this->source->recipes() as $recipe) {\n            $provider = $recipe['provider'];\n            if (isset($this->app->selection->receipt['composition']['records'][$provider])) {\n                $provider = $this->app->selection->receipt['composition']['records'][$provider]['target'];\n            }\n            $phase = $recipe['phase'] === 'provider_register' ? 'register' : $recipe['phase'];\n            if ($recipe['abstract'] === $abstract && $recipe['lifetime'] === $lifetime\n                && $provider === $scope->current() && $phase === $scope->phase()\n                && $recipe['api'] === $callWitness['api']\n                && ($recipe['concrete_kind'] === 'closure' ? $concrete instanceof Closure\n                    : ($concrete ?? $abstract) === $recipe['concrete'])) {\n                $matches[] = $recipe;\n            }\n        }\n        if (count($matches) !== 1) {\n            $this->source->deny('binding_recipe_not_admitted');\n        }\n        $recipe = $matches[0];\n        $this->source->witness($recipe['source'], $recipe['call_span'], $callWitness);\n        if ($concrete instanceof Closure) {\n            $reflection = new \\ReflectionFunction($concrete);\n            $witness = $recipe['closure_witness'];\n            $parameters = array_map(static fn (\\ReflectionParameter $p): array => ['name' => $p->getName(), 'ordinal' => $p->getPosition(),\n                'variadic' => $p->isVariadic(), 'by_reference' => $p->isPassedByReference()], $reflection->getParameters());\n            $expectedParameters = array_map(static fn (array $p): array => array_intersect_key($p, array_flip(['name', 'ordinal', 'variadic', 'by_reference'])), $witness['parameters'] ?? []);\n            $captures = array_keys($reflection->getStaticVariables());\n            $expectedCaptures = array_column($witness['captures'] ?? [], 'name');\n            sort($captures); sort($expectedCaptures);\n            if ($parameters !== $expectedParameters || $captures !== $expectedCaptures) {\n                $this->source->deny('binding_closure_parameters_or_captures_mismatch');\n            }\n\n            if (! is_array($witness) || $this->source->relative($reflection->getFileName()) !== $recipe['source']['path']\n                || $reflection->getStartLine() !== $witness['start_line'] || $reflection->getEndLine() !== $witness['end_line']) {\n                $this->source->deny('binding_closure_witness_mismatch');\n            }\n        }\n        $prior = $this->ledger[$abstract] ?? null;\n        if (($prior['recipe']['id'] ?? null) !== $recipe['replaces'] || isset($this->reservations[$abstract])\n            || $this->app->resolved($abstract)) {\n            $this->source->deny('binding_replacement_not_admitted');\n        }\n        $ticket = new \\stdClass;\n        $this->reservations[$abstract] = ['ticket' => $ticket, 'recipe' => $recipe, 'concrete' => $concrete];\n        return $ticket;\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "app/Runtime/BindingAdmission.php",
+        "sha256": "4b1654570fdb38dd76324f11bde7d6495f473341255fc56841962a7db905a68f",
+        "symbol": "App\\Runtime\\BindingAdmission::claimBuild",
+        "byte_span": [
+          10184,
+          10756
+        ],
+        "source_bytes": "function claimBuild(object $key, ?object $frame, Closure $closure, array $callerWitness): object\n    {\n        $this->writer($key);\n        $this->checkTables($this->app->getBindings());\n        if ($frame === null || end($this->frames) !== $frame || $frame->consumed || $frame->closure !== $closure) {\n            $this->source->deny('binding_build_permit_unavailable');\n        }\n        $this->source->guard('resolve_build', $callerWitness);\n        $frame->consumed = true;\n        $claim = new \\stdClass;\n        $this->claims[] = $claim;\n        return $claim;\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      }
+    ],
+    "recipe_ids": [
+      "di.base.recipe.01",
+      "di.base.recipe.02",
+      "di.base.recipe.03",
+      "di.base.recipe.04",
+      "di.base.recipe.05",
+      "di.base.recipe.06",
+      "di.base.recipe.07",
+      "di.base.recipe.08",
+      "di.base.recipe.09",
+      "di.base.recipe.10",
+      "di.base.recipe.11",
+      "di.base.recipe.12",
+      "di.base.recipe.13",
+      "di.base.recipe.14",
+      "di.base.recipe.15",
+      "di.base.recipe.16",
+      "di.base.recipe.17",
+      "di.base.recipe.18"
+    ],
+    "record_join": "selected exact enabled provider/callback records when applicable; unknown origin denies"
+  },
+  {
+    "label": "E04",
+    "member_id": "1a74c08888f6fc4d1800d8fe4c7acd818b0c04e94a3d01f03dfbdce4a3ed1f52",
+    "original": {
+      "call_span": [
+        5934,
+        5957
+      ],
+      "dispatch": "dynamic_static",
+      "enclosing_symbol": "Illuminate\\Foundation\\Application::configure",
+      "member": "inferBasePath",
+      "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+      "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+      "site_ids": [
+        "317de4e5990dcfff1d14116e1b229ecbd98957d17e0e8bb9a842cced82c496a2"
+      ],
+      "static_class": null,
+      "source_bytes": "static::inferBasePath()"
+    },
+    "prior_inventory": "preserved11",
+    "ordinary_site_joins": {
+      "317de4e5990dcfff1d14116e1b229ecbd98957d17e0e8bb9a842cced82c496a2": {
+        "byte_span": [
+          5934,
+          5940
+        ],
+        "enclosing_symbol": "Illuminate\\Foundation\\Application::configure",
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+        "resolved_target": null,
+        "token_kind": "static_access"
+      }
+    },
+    "parent_source_inspection": {
+      "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+      "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+      "byte_span": [
+        5934,
+        5957
+      ],
+      "source_bytes": "static::inferBasePath()"
+    },
+    "mechanism": "configure_infer",
+    "proposed_treatment": "unsupported",
+    "phase": "active_resolution",
+    "runtime_process_scope": "canonical selected runtime/process; final RuntimeApplication object; no standalone Container grant",
+    "invocation_relation": "late-static public configure caller/class not canonically proven; do not infer closed reachability from bootstrap filename",
+    "required_origin_symbols": [
+      "Application::configure"
+    ],
+    "authority_now": "unavailable; detail only",
+    "origin_source_descriptors": [
+      {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+        "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+        "symbol": "Illuminate\\Foundation\\Application::configure",
+        "byte_span": [
+          5778,
+          6163
+        ],
+        "source_bytes": "function configure(?string $basePath = null)\n    {\n        $basePath = match (true) {\n            is_string($basePath) => $basePath,\n            default => static::inferBasePath(),\n        };\n\n        return (new static::$applicationBuilder(new static($basePath)))\n            ->withKernels()\n            ->withEvents()\n            ->withCommands()\n            ->withProviders();\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      }
+    ],
+    "recipe_ids": [],
+    "record_join": "selected exact enabled provider/callback records when applicable; unknown origin denies"
+  },
+  {
+    "label": "E05",
+    "member_id": "285317198bbb44973fba2b67b63c5b9b05bebcb450b267be930366118731e4a2",
+    "original": {
+      "call_span": [
+        9039,
+        9062
+      ],
+      "dispatch": "dynamic_static",
+      "enclosing_symbol": "closure@189",
+      "member": null,
+      "path": "app/Runtime/RuntimeApplication.php",
+      "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+      "site_ids": [
+        "7ed14173424bf60f8d61b8bdb34e36f0bd74db69d8f4f2e1934c1b244fac093e"
+      ],
+      "static_class": null,
+      "source_bytes": "$extender($value, $app)"
+    },
+    "prior_inventory": "new15",
+    "ordinary_site_joins": {
+      "7ed14173424bf60f8d61b8bdb34e36f0bd74db69d8f4f2e1934c1b244fac093e": {
+        "byte_span": [
+          9039,
+          9048
+        ],
+        "enclosing_symbol": "App\\Runtime\\RuntimeApplication::getExtenders::<closure@8890>::<closure@8927>",
+        "path": "app/Runtime/RuntimeApplication.php",
+        "resolved_target": null,
+        "token_kind": "dynamic_function"
+      }
+    },
+    "parent_source_inspection": {
+      "path": "app/Runtime/RuntimeApplication.php",
+      "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+      "byte_span": [
+        9039,
+        9062
+      ],
+      "source_bytes": "$extender($value, $app)"
+    },
+    "mechanism": "extender_original",
+    "proposed_treatment": "finite_candidate",
+    "phase": "active_resolution",
+    "runtime_process_scope": "canonical selected runtime/process; final RuntimeApplication object; no standalone Container grant",
+    "invocation_relation": "exact approved Routing url extender registration -> strict original extender ledger -> runtime wrapper capture -> source-pinned original invocation",
+    "required_origin_symbols": [
+      "RuntimeApplication::extend",
+      "RuntimeApplication::getExtenders",
+      "SourceDIAdmission::callback"
+    ],
+    "authority_now": "unavailable; detail only",
+    "origin_source_descriptors": [
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::getExtenders",
+        "byte_span": [
+          8732,
+          9294
+        ],
+        "source_bytes": "function getExtenders($abstract)\n    {\n        $this->assertDIIntegrity();\n        $frame = $this->bindingAdmission->currentFrame();\n        return array_map(fn (\\Closure $extender): \\Closure => function ($value, $app) use ($extender, $frame) {\n            $this->assertDIIntegrity();\n            $result = $extender($value, $app);\n            $this->assertDIIntegrity();\n            if ($frame !== null) { $this->bindingAdmission->producedValue($this->writerKey, $frame, $result); }\n            return $result;\n        }, parent::getExtenders($abstract));\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::extend",
+        "byte_span": [
+          13487,
+          13994
+        ],
+        "source_bytes": "function extend($abstract, \\Closure $closure)\n    {\n        $this->assertDIIntegrity();\n        if ($abstract !== 'url' || isset($this->extenderLedger[$abstract]) || $this->resolved($abstract)) { $this->sourceDI->deny('extender_replacement_not_admitted'); }\n        $this->sourceDI->callback('extend', $abstract, $closure, $this->registrationScope, debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1)[0]);\n        parent::extend($abstract, $closure);\n        $this->extenderLedger[$abstract] = [$closure];\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "app/Runtime/SourceDIAdmission.php",
+        "sha256": "97e87e3fed3ef37cf98b8446a0da5936b45cceb2c40ec61b4e417ce5ef531215",
+        "symbol": "App\\Runtime\\SourceDIAdmission::callback",
+        "byte_span": [
+          20137,
+          22327
+        ],
+        "source_bytes": "function callback(string $api, string $abstract, \\Closure $closure, RegistrationScope $scope, array $caller): void\n    {\n        if ($scope->phase() !== 'register') { $this->deny('callback_registration_phase_not_admitted'); }\n        $provider = $scope->current();\n        if ($api !== 'extend' || $abstract !== 'url' || $provider !== \\Illuminate\\Routing\\RoutingServiceProvider::class) { $this->deny('extender_not_in_finite_relation'); }\n        $matches = array_values(array_filter($this->audit['registrations'], static fn (array $row): bool => $row['api'] === $api\n            && $row['abstract'] === $abstract && $row['concrete_kind'] === 'closure'));\n        if (count($matches) !== 1) { $this->deny('callback_source_not_admitted'); }\n        $row = $matches[0];\n        $this->witness(['path' => $row['path'], 'sha256' => $row['sha256']], $row['call_span'], $caller);\n        if ($row['enclosing_symbol'] !== 'Illuminate\\\\Routing\\\\RoutingServiceProvider::registerUrlGenerator') { $this->deny('extender_symbol_mismatch'); }\n        $symbolClass = explode('::', $row['enclosing_symbol'], 2)[0];\n        if ($symbolClass !== $provider || ! in_array($provider, $this->selection->composition()['providers'], true)) {\n            $this->deny('callback_provider_mismatch');\n        }\n        $reflection = new \\ReflectionFunction($closure);\n        $witness = $row['closure_witness'];\n        $names = array_map(static fn (\\ReflectionParameter $p): string => $p->getName(), $reflection->getParameters());\n        $captures = array_keys($reflection->getStaticVariables());\n        $expectedCaptures = array_column($witness['captures'] ?? [], 'name');\n        sort($captures); sort($expectedCaptures);\n        if ($names !== array_column($witness['parameters'] ?? [], 'name') || $captures !== $expectedCaptures) {\n            $this->deny('callback_parameters_or_captures_mismatch');\n        }\n        if (! is_array($witness) || $this->relative($reflection->getFileName()) !== $row['path']\n            || $reflection->getStartLine() !== $witness['start_line'] || $reflection->getEndLine() !== $witness['end_line']) {\n            $this->deny('callback_closure_witness_mismatch');\n        }\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      }
+    ],
+    "recipe_ids": [
+      "di.base.recipe.08"
+    ],
+    "record_join": "selected exact enabled provider/callback records when applicable; unknown origin denies"
+  },
+  {
+    "label": "E06",
+    "member_id": "2a5db5ccea4bb14d58538d877653c3f9454f7c1df401835e6393447b9ddca505",
+    "original": {
+      "call_span": [
+        14935,
+        14979
+      ],
+      "dispatch": "dynamic_static",
+      "enclosing_symbol": "Illuminate\\Container\\Container::extend",
+      "member": null,
+      "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+      "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+      "site_ids": [
+        "93acd1c5f0d86cffdd07c7260a3b8f9898c760ea29745eabbd39117b84559ea7"
+      ],
+      "static_class": null,
+      "source_bytes": "$closure($this->instances[$abstract], $this)"
+    },
+    "prior_inventory": "new15",
+    "ordinary_site_joins": {
+      "93acd1c5f0d86cffdd07c7260a3b8f9898c760ea29745eabbd39117b84559ea7": {
+        "byte_span": [
+          14935,
+          14943
+        ],
+        "enclosing_symbol": "Illuminate\\Container\\Container::extend",
+        "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+        "resolved_target": null,
+        "token_kind": "dynamic_function"
+      }
+    },
+    "parent_source_inspection": {
+      "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+      "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+      "byte_span": [
+        14935,
+        14979
+      ],
+      "source_bytes": "$closure($this->instances[$abstract], $this)"
+    },
+    "mechanism": "extender_immediate",
+    "proposed_treatment": "blocked_candidate",
+    "phase": "register",
+    "runtime_process_scope": "canonical selected runtime/process; final RuntimeApplication object; no standalone Container grant",
+    "invocation_relation": "parent immediate branch must be dominated by runtime unresolved/url/canonical-alias/whole-instance checks; resolved or instance-installed url rejected before parent storage/effect",
+    "required_origin_symbols": [
+      "RuntimeApplication::extend",
+      "RuntimeApplication::assertDIIntegrity"
+    ],
+    "authority_now": "unavailable; detail only",
+    "origin_source_descriptors": [
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::assertDIIntegrity",
+        "byte_span": [
+          3898,
+          4393
+        ],
+        "source_bytes": "function assertDIIntegrity(): void\n    {\n        $this->bindingAdmission->checkState($this->instances, $this->aliases);\n        $this->contextualAdmission->check();\n        $this->bindingAdmission->checkTables($this->bindings);\n        if ($this->extenders !== $this->extenderLedger) { $this->sourceDI->deny('extender_table_identity_mismatch'); }\n        if ($this->afterResolvingAttributeCallbacks !== []) {\n            $this->sourceDI->deny('attribute_callback_table_mutated');\n        }\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::extend",
+        "byte_span": [
+          13487,
+          13994
+        ],
+        "source_bytes": "function extend($abstract, \\Closure $closure)\n    {\n        $this->assertDIIntegrity();\n        if ($abstract !== 'url' || isset($this->extenderLedger[$abstract]) || $this->resolved($abstract)) { $this->sourceDI->deny('extender_replacement_not_admitted'); }\n        $this->sourceDI->callback('extend', $abstract, $closure, $this->registrationScope, debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1)[0]);\n        parent::extend($abstract, $closure);\n        $this->extenderLedger[$abstract] = [$closure];\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      }
+    ],
+    "recipe_ids": [
+      "di.base.recipe.08"
+    ],
+    "record_join": "selected exact enabled provider/callback records when applicable; unknown origin denies"
+  },
+  {
+    "label": "E07",
+    "member_id": "2f22d3d99d96644db495b30dd0bf79c6ceba33a30f8fa85db47763c9a180daa0",
+    "original": {
+      "call_span": [
+        25620,
+        25645
+      ],
+      "dispatch": "dynamic_static",
+      "enclosing_symbol": "Illuminate\\Container\\Container::resolve",
+      "member": null,
+      "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+      "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+      "site_ids": [
+        "f9013759f16e300f367c98517232143937c6c5cb915bdaa3d7eb2cbb5997989f"
+      ],
+      "static_class": null,
+      "source_bytes": "$extender($object, $this)"
+    },
+    "prior_inventory": "new15",
+    "ordinary_site_joins": {
+      "f9013759f16e300f367c98517232143937c6c5cb915bdaa3d7eb2cbb5997989f": {
+        "byte_span": [
+          25620,
+          25629
+        ],
+        "enclosing_symbol": "Illuminate\\Container\\Container::resolve",
+        "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+        "resolved_target": null,
+        "token_kind": "dynamic_function"
+      }
+    },
+    "parent_source_inspection": {
+      "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+      "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+      "byte_span": [
+        25620,
+        25645
+      ],
+      "source_bytes": "$extender($object, $this)"
+    },
+    "mechanism": "extender_wrapper",
+    "proposed_treatment": "finite_candidate",
+    "phase": "active_resolution",
+    "runtime_process_scope": "canonical selected runtime/process; final RuntimeApplication object; no standalone Container grant",
+    "invocation_relation": "exact parent resolve -> virtual guarded getExtenders -> privately minted wrapper -> exact original url extender; wrapper is not an extra factory recipe",
+    "required_origin_symbols": [
+      "RuntimeApplication::resolve",
+      "RuntimeApplication::getExtenders"
+    ],
+    "authority_now": "unavailable; detail only",
+    "origin_source_descriptors": [
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::resolve",
+        "byte_span": [
+          6328,
+          7321
+        ],
+        "source_bytes": "function resolve($abstract, $parameters = [], $raiseEvents = true)\n    {\n        $this->assertDIIntegrity();\n        $canonical = $this->getAlias($abstract);\n        $this->loadDeferredProviderIfNeeded($canonical);\n        if (! isset($this->bindings[$canonical]) && ! isset($this->instances[$canonical])) {\n            $this->sourceDI->beforeClass($canonical);\n        }\n        $frame = $this->bindingAdmission->enterResolution($this->writerKey, $canonical, $parameters);\n        $with = $this->with;\n        $stack = $this->buildStack;\n        try {\n            $value = parent::resolve($abstract, $parameters, $raiseEvents);\n            $this->bindingAdmission->captureParentCache($this->writerKey, $frame, $value, $this->instances);\n            $this->assertDIIntegrity();\n            return $value;\n        } finally {\n            $this->with = $with;\n            $this->buildStack = $stack;\n            $this->bindingAdmission->leaveResolution($this->writerKey, $frame);\n        }\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::getExtenders",
+        "byte_span": [
+          8732,
+          9294
+        ],
+        "source_bytes": "function getExtenders($abstract)\n    {\n        $this->assertDIIntegrity();\n        $frame = $this->bindingAdmission->currentFrame();\n        return array_map(fn (\\Closure $extender): \\Closure => function ($value, $app) use ($extender, $frame) {\n            $this->assertDIIntegrity();\n            $result = $extender($value, $app);\n            $this->assertDIIntegrity();\n            if ($frame !== null) { $this->bindingAdmission->producedValue($this->writerKey, $frame, $result); }\n            return $result;\n        }, parent::getExtenders($abstract));\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      }
+    ],
+    "recipe_ids": [
+      "di.base.recipe.08"
+    ],
+    "record_join": "selected exact enabled provider/callback records when applicable; unknown origin denies"
+  },
+  {
+    "label": "E08",
+    "member_id": "39e469601c7b35f06272745b380f9a1848bf7662a7cbf457f97a8d29bd440ee1",
+    "original": {
+      "call_span": [
+        51408,
+        51465
+      ],
+      "dispatch": "dynamic_static",
+      "enclosing_symbol": "Illuminate\\Container\\Container::currentEnvironmentIs",
+      "member": null,
+      "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+      "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+      "site_ids": [
+        "4b3a59d730cf33f8286c52619eb19b9bc6775d50816cf8473c11eb0ff32eeafe"
+      ],
+      "static_class": null,
+      "source_bytes": "call_user_func($this->environmentResolver, $environments)"
+    },
+    "prior_inventory": "preserved11",
+    "ordinary_site_joins": {
+      "4b3a59d730cf33f8286c52619eb19b9bc6775d50816cf8473c11eb0ff32eeafe": {
+        "byte_span": [
+          51408,
+          51422
+        ],
+        "enclosing_symbol": "Illuminate\\Container\\Container::currentEnvironmentIs",
+        "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+        "resolved_target": "call_user_func",
+        "token_kind": "function_call"
+      }
+    },
+    "parent_source_inspection": {
+      "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+      "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+      "byte_span": [
+        51408,
+        51465
+      ],
+      "source_bytes": "call_user_func($this->environmentResolver, $environments)"
+    },
+    "mechanism": "environment",
+    "proposed_treatment": "unsupported_stage_origin",
+    "phase": "active_resolution",
+    "runtime_process_scope": "canonical selected runtime/process; final RuntimeApplication object; no standalone Container grant",
+    "invocation_relation": "real LoadConfiguration::bootstrap supplies $app->environment(...); source absent from technical stage13, inherited public setter accepts arbitrary callable",
+    "required_origin_symbols": [
+      "LoadConfiguration::bootstrap",
+      "RuntimeApplication::call"
+    ],
+    "authority_now": "unavailable; detail only",
+    "origin_source_descriptors": [
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::call",
+        "byte_span": [
+          9981,
+          10237
+        ],
+        "source_bytes": "function call($callback, array $parameters = [], $defaultMethod = null)\n    {\n        $this->assertDIIntegrity();\n        $this->sourceDI->beforeCallable($callback, $defaultMethod);\n        return parent::call($callback, $parameters, $defaultMethod);\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Bootstrap/LoadConfiguration.php",
+        "sha256": "83d3bafe062f219b207993da2425c94ff5d729b774b05c15904a62e706ba51a7",
+        "symbol": "Illuminate\\Foundation\\Bootstrap\\LoadConfiguration::bootstrap",
+        "byte_span": [
+          717,
+          2403
+        ],
+        "source_bytes": "function bootstrap(Application $app)\n    {\n        $items = [];\n\n        // First we will see if we have a cache configuration file. If we do, we'll load\n        // the configuration items from that file so that it is very quick. Otherwise\n        // we will need to spin through every configuration file and load them all.\n        $loadedFromCache = false;\n\n        if (static::$alwaysUseConfig !== null) {\n            $items = $app->call(self::$alwaysUseConfig);\n\n            $loadedFromCache = true;\n        } elseif (file_exists($cached = $app->getCachedConfigPath())) {\n            $items = require $cached;\n\n            $loadedFromCache = true;\n        }\n\n        $app->instance('config_loaded_from_cache', $loadedFromCache);\n\n        // Next we will spin through all of the configuration files in the configuration\n        // directory and load each one into the repository. This will make all of the\n        // options available to the developer for use in various parts of this app.\n        $app->instance('config', $config = new Repository($items));\n\n        if (! $loadedFromCache) {\n            $this->loadConfigurationFiles($app, $config);\n        }\n\n        // Finally, we will set the application's environment based on the configuration\n        // values that were loaded. We will pass a callback which will be used to get\n        // the environment in a web context where an \"--env\" switch is not present.\n        $app->detectEnvironment(fn () => $config->get('app.env', 'production'));\n\n        $app->resolveEnvironmentUsing($app->environment(...));\n\n        date_default_timezone_set($config->get('app.timezone', 'UTC'));\n\n        mb_internal_encoding('UTF-8');\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      }
+    ],
+    "recipe_ids": [
+      "di.base.recipe.17"
+    ],
+    "record_join": "selected exact enabled provider/callback records when applicable; unknown origin denies"
+  },
+  {
+    "label": "E09",
+    "member_id": "3ca5d8d62add82a0b6abda95127a1917d817cdab6170a329d7e62e0d52378d21",
+    "original": {
+      "call_span": [
+        47221,
+        47273
+      ],
+      "dispatch": "dynamic_static",
+      "enclosing_symbol": "Illuminate\\Container\\Container::fireAfterResolvingAttributeCallbacks",
+      "member": null,
+      "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+      "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+      "site_ids": [
+        "9d163ade11bf400180c39c0289d4f6e5a799c70e387a6bcbfea730ce0ffefc78"
+      ],
+      "static_class": null,
+      "source_bytes": "$callback($attribute->newInstance(), $object, $this)"
+    },
+    "prior_inventory": "new15",
+    "ordinary_site_joins": {
+      "9d163ade11bf400180c39c0289d4f6e5a799c70e387a6bcbfea730ce0ffefc78": {
+        "byte_span": [
+          47221,
+          47230
+        ],
+        "enclosing_symbol": "Illuminate\\Container\\Container::fireAfterResolvingAttributeCallbacks",
+        "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+        "resolved_target": null,
+        "token_kind": "dynamic_function"
+      }
+    },
+    "parent_source_inspection": {
+      "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+      "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+      "byte_span": [
+        47221,
+        47273
+      ],
+      "source_bytes": "$callback($attribute->newInstance(), $object, $this)"
+    },
+    "mechanism": "attribute_after",
+    "proposed_treatment": "blocked_candidate",
+    "phase": "active_resolution",
+    "runtime_process_scope": "canonical selected runtime/process; final RuntimeApplication object; no standalone Container grant",
+    "invocation_relation": "final runtime override validates indexed metadata and never calls parent; retain denial before attribute constructors and callbacks",
+    "required_origin_symbols": [
+      "RuntimeApplication::fireAfterResolvingAttributeCallbacks",
+      "RuntimeApplication::resolveDependencies"
+    ],
+    "authority_now": "unavailable; detail only",
+    "origin_source_descriptors": [
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::fireAfterResolvingAttributeCallbacks",
+        "byte_span": [
+          5225,
+          5489
+        ],
+        "source_bytes": "function fireAfterResolvingAttributeCallbacks(array $attributes, $object)\n    {\n        $this->assertDIIntegrity();\n        $this->sourceDI->reflectionAttributes($attributes);\n        // Proven inert metadata has no DI constructor, handler or after callback.\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::resolveDependencies",
+        "byte_span": [
+          5697,
+          5982
+        ],
+        "source_bytes": "function resolveDependencies(array $dependencies)\n    {\n        $this->assertDIIntegrity();\n        if ($dependencies !== []) {\n            $this->sourceDI->parameters($dependencies[0]->getDeclaringFunction());\n        }\n        return parent::resolveDependencies($dependencies);\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      }
+    ],
+    "recipe_ids": [],
+    "record_join": "selected exact enabled provider/callback records when applicable; unknown origin denies"
+  },
+  {
+    "label": "E10",
+    "member_id": "47da6429b323b99f8b0b5b07c4541badc8dc60817c60ca729bf650a4d54be135",
+    "original": {
+      "call_span": [
+        41366,
+        41404
+      ],
+      "dispatch": "dynamic_static",
+      "enclosing_symbol": "Illuminate\\Container\\Container::resolveFromAttribute",
+      "member": null,
+      "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+      "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+      "site_ids": [
+        "42c3ec92e2d752c2bae0f03dd555a163152bd0b858ef59d5f42a901decba9918"
+      ],
+      "static_class": null,
+      "source_bytes": "$handler($instance, $this, $parameter)"
+    },
+    "prior_inventory": "new15",
+    "ordinary_site_joins": {
+      "42c3ec92e2d752c2bae0f03dd555a163152bd0b858ef59d5f42a901decba9918": {
+        "byte_span": [
+          41366,
+          41374
+        ],
+        "enclosing_symbol": "Illuminate\\Container\\Container::resolveFromAttribute",
+        "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+        "resolved_target": null,
+        "token_kind": "dynamic_function"
+      }
+    },
+    "parent_source_inspection": {
+      "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+      "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+      "byte_span": [
+        41366,
+        41404
+      ],
+      "source_bytes": "$handler($instance, $this, $parameter)"
+    },
+    "mechanism": "attribute_resolver",
+    "proposed_treatment": "blocked_candidate",
+    "phase": "active_resolution",
+    "runtime_process_scope": "canonical selected runtime/process; final RuntimeApplication object; no standalone Container grant",
+    "invocation_relation": "final runtime resolveFromAttribute override denies with no parent call; raw BoundMethod guard still mandatory before IS_INSTANCEOF",
+    "required_origin_symbols": [
+      "RuntimeApplication::resolveFromAttribute",
+      "RuntimeApplication::call"
+    ],
+    "authority_now": "unavailable; detail only",
+    "origin_source_descriptors": [
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::call",
+        "byte_span": [
+          9981,
+          10237
+        ],
+        "source_bytes": "function call($callback, array $parameters = [], $defaultMethod = null)\n    {\n        $this->assertDIIntegrity();\n        $this->sourceDI->beforeCallable($callback, $defaultMethod);\n        return parent::call($callback, $parameters, $defaultMethod);\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::resolveFromAttribute",
+        "byte_span": [
+          5088,
+          5212
+        ],
+        "source_bytes": "function resolveFromAttribute(\\ReflectionAttribute $attribute, \\ReflectionParameter $parameter) { $this->sourceDI->deny(); }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      }
+    ],
+    "recipe_ids": [],
+    "record_join": "selected exact enabled provider/callback records when applicable; unknown origin denies"
+  },
+  {
+    "label": "E11",
+    "member_id": "506edfd8c5dc4656f479fc8bf30f55c13f40edc855e54f81a16074ea03c2b247",
+    "original": {
+      "call_span": [
+        11624,
+        11688
+      ],
+      "dispatch": "dynamic_static",
+      "enclosing_symbol": "Illuminate\\Container\\Container::callMethodBinding",
+      "member": null,
+      "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+      "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+      "site_ids": [
+        "84c80ca9cf4ac0c97796394d3c8144abbfb1394abfbba05ad2fa604baa69e06c"
+      ],
+      "static_class": null,
+      "source_bytes": "call_user_func($this->methodBindings[$method], $instance, $this)"
+    },
+    "prior_inventory": "preserved11",
+    "ordinary_site_joins": {
+      "84c80ca9cf4ac0c97796394d3c8144abbfb1394abfbba05ad2fa604baa69e06c": {
+        "byte_span": [
+          11624,
+          11638
+        ],
+        "enclosing_symbol": "Illuminate\\Container\\Container::callMethodBinding",
+        "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+        "resolved_target": "call_user_func",
+        "token_kind": "function_call"
+      }
+    },
+    "parent_source_inspection": {
+      "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+      "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+      "byte_span": [
+        11624,
+        11688
+      ],
+      "source_bytes": "call_user_func($this->methodBindings[$method], $instance, $this)"
+    },
+    "mechanism": "method_binding",
+    "proposed_treatment": "unsupported",
+    "phase": "active_resolution",
+    "runtime_process_scope": "canonical selected runtime/process; final RuntimeApplication object; no standalone Container grant",
+    "invocation_relation": "inherited bindMethod/public callMethodBinding have no finite ledger or authentic technical stage origin; unknown method binding remains denied",
+    "required_origin_symbols": [
+      "Container::bindMethod",
+      "Container::callMethodBinding"
+    ],
+    "authority_now": "unavailable; detail only",
+    "origin_source_descriptors": [
+      {
+        "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+        "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+        "symbol": "Illuminate\\Container\\Container::bindMethod",
+        "byte_span": [
+          10942,
+          11069
+        ],
+        "source_bytes": "function bindMethod($method, $callback)\n    {\n        $this->methodBindings[$this->parseBindMethod($method)] = $callback;\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+        "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+        "symbol": "Illuminate\\Container\\Container::callMethodBinding",
+        "byte_span": [
+          11556,
+          11695
+        ],
+        "source_bytes": "function callMethodBinding($method, $instance)\n    {\n        return call_user_func($this->methodBindings[$method], $instance, $this);\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      }
+    ],
+    "recipe_ids": [],
+    "record_join": "selected exact enabled provider/callback records when applicable; unknown origin denies"
+  },
+  {
+    "label": "E12",
+    "member_id": "56eaee2fdf2c8d1ec179dbaea63ada3debc021fcd6a3e98c261153cfed0bd22a",
+    "original": {
+      "call_span": [
+        7057,
+        7083
+      ],
+      "dispatch": "dynamic_static",
+      "enclosing_symbol": "Illuminate\\Foundation\\Application::registerBaseBindings",
+      "member": "setInstance",
+      "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+      "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+      "site_ids": [
+        "8caade2dcfa81253aa22e4347eb11f869157bc03067d12849a7155e8b76ffeac"
+      ],
+      "static_class": null,
+      "source_bytes": "static::setInstance($this)"
+    },
+    "prior_inventory": "preserved11",
+    "ordinary_site_joins": {
+      "8caade2dcfa81253aa22e4347eb11f869157bc03067d12849a7155e8b76ffeac": {
+        "byte_span": [
+          7057,
+          7063
+        ],
+        "enclosing_symbol": "Illuminate\\Foundation\\Application::registerBaseBindings",
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+        "resolved_target": null,
+        "token_kind": "static_access"
+      }
+    },
+    "parent_source_inspection": {
+      "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+      "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+      "byte_span": [
+        7057,
+        7083
+      ],
+      "source_bytes": "static::setInstance($this)"
+    },
+    "mechanism": "late_set_instance",
+    "proposed_treatment": "finite_candidate",
+    "phase": "base_bindings",
+    "runtime_process_scope": "canonical selected runtime/process; final RuntimeApplication object; no standalone Container grant",
+    "invocation_relation": "final selected RuntimeApplication construction -> scoped parent registerBaseBindings -> inherited exact Container::setInstance declaration; requires construction-frame/caller relation, never arbitrary static class",
+    "required_origin_symbols": [
+      "RuntimeApplication::__construct",
+      "RuntimeApplication::registerBaseBindings",
+      "Container::setInstance"
+    ],
+    "authority_now": "unavailable; detail only",
+    "origin_source_descriptors": [
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::__construct",
+        "byte_span": [
+          796,
+          3668
+        ],
+        "source_bytes": "function __construct(string $basePath, public readonly RuntimeSelection $selection)\n    {\n        $this->composition = new CompositionManifest($selection);\n        $this->cacheIdentity = new CacheIdentity($selection->receipt);\n        $this->writerKey = new \\stdClass;\n        $this->registrationScope = new RegistrationScope($this->writerKey);\n        $this->compositionTrace = new CompositionTrace;\n        $this->sourceDI = new SourceDIAdmission($selection, $this->registrationScope, $this->compositionTrace);\n        $this->bindingAdmission = new BindingAdmission($this->writerKey, $this, $this->sourceDI);\n        $this->contextualAdmission = new ContextualAdmission($this->writerKey, $this, $this->sourceDI);\n        parent::__construct($basePath);\n        $this->useStoragePath($selection->receipt['storage_root']);\n        foreach ([RuntimeSelection::class => $selection, CompositionManifest::class => $this->composition,\n            CacheIdentity::class => $this->cacheIdentity, RegistrationScope::class => $this->registrationScope,\n            CompositionTrace::class => $this->compositionTrace] as $abstract => $instance) {\n            $this->instance($abstract, $instance);\n        }\n        $this->registrationScope->run($this->writerKey, self::class, 'runtime_init', function (): void {\n        $this->singleton(PackageManifest::class, fn () => new ClosedPackageManifest($this->composition, $this->cacheIdentity));\n        $this->singleton('router', fn ($app) => new RuntimeRouter($app['events'], $app));\n        $this->bind(LoadConfiguration::class, LoadRuntimeConfiguration::class);\n        $this->singleton(Auth\\PrincipalResolver::class, Auth\\UnavailablePrincipalResolver::class);\n        });\n        $this->afterResolving('auth', function ($auth): void {\n            $auth->extend('principal', fn () => new Auth\\PrincipalGuard($this->make(Auth\\PrincipalResolver::class)));\n        });\n        foreach (['queue', 'queue.worker', 'queue.listener', 'queue.connection',\n            \\Illuminate\\Queue\\QueueManager::class, \\Illuminate\\Queue\\Worker::class,\n            \\Illuminate\\Queue\\Listener::class, \\Illuminate\\Queue\\SyncQueue::class] as $abstract) {\n            $this->beforeResolving($abstract, function (): never {\n                // Admission precedes payload construction and framework failure callbacks.\n                // B1 replaces this explicit unavailable surface with versioned JSON delivery.\n                throw new CapabilityUnavailable($this->selection->runtime().'.queue.delivery', $this->selection->runtime(), 'B1_JSON_dispatcher_pending');\n            });\n        }\n        $this->afterResolving('view.engine.resolver', function ($resolver): void {\n            foreach (['blade', 'php'] as $engine) {\n                $resolver->register($engine, fn () => UnavailableViewEngine::reject($this->selection));\n            }\n        });\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::registerBaseBindings",
+        "byte_span": [
+          3684,
+          3885
+        ],
+        "source_bytes": "function registerBaseBindings()\n    {\n        $this->registrationScope->run($this->writerKey, \\Illuminate\\Foundation\\Application::class, 'base_bindings', fn () => parent::registerBaseBindings());\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+        "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+        "symbol": "Illuminate\\Container\\Container::setInstance",
+        "byte_span": [
+          52290,
+          52407
+        ],
+        "source_bytes": "function setInstance(?ContainerContract $container = null)\n    {\n        return static::$instance = $container;\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      }
+    ],
+    "recipe_ids": [],
+    "record_join": "selected exact enabled provider/callback records when applicable; unknown origin denies"
+  },
+  {
+    "label": "E13",
+    "member_id": "6828b4ee1fee612d911c9ed1b222c60fdc17ea41a1284676d243aa972b07de8f",
+    "original": {
+      "call_span": [
+        52095,
+        52112
+      ],
+      "dispatch": "dynamic_static",
+      "enclosing_symbol": "Illuminate\\Container\\Container::getInstance",
+      "member": "instance",
+      "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+      "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+      "site_ids": [
+        "10a9013b37c7fef35ff808345fc814a80be86168dcb438ff11dea1876416833c"
+      ],
+      "static_class": null,
+      "source_bytes": "static::$instance"
+    },
+    "prior_inventory": "preserved11",
+    "ordinary_site_joins": {
+      "10a9013b37c7fef35ff808345fc814a80be86168dcb438ff11dea1876416833c": {
+        "byte_span": [
+          52095,
+          52101
+        ],
+        "enclosing_symbol": "Illuminate\\Container\\Container::getInstance",
+        "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+        "resolved_target": null,
+        "token_kind": "static_access"
+      }
+    },
+    "parent_source_inspection": {
+      "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+      "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+      "byte_span": [
+        52095,
+        52127
+      ],
+      "source_bytes": "static::$instance ??= new static"
+    },
+    "mechanism": "late_instance_read",
+    "proposed_treatment": "unsupported_cold_branch",
+    "phase": "active_resolution",
+    "runtime_process_scope": "canonical selected runtime/process; final RuntimeApplication object; no standalone Container grant",
+    "invocation_relation": "warm static field read and cold constructor are different effects; mutable global singleton cannot prove selected app identity from name/hash alone",
+    "required_origin_symbols": [
+      "Container::getInstance",
+      "Container::setInstance"
+    ],
+    "authority_now": "unavailable; detail only",
+    "origin_source_descriptors": [
+      {
+        "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+        "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+        "symbol": "Illuminate\\Container\\Container::getInstance",
+        "byte_span": [
+          52051,
+          52134
+        ],
+        "source_bytes": "function getInstance()\n    {\n        return static::$instance ??= new static;\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+        "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+        "symbol": "Illuminate\\Container\\Container::setInstance",
+        "byte_span": [
+          52290,
+          52407
+        ],
+        "source_bytes": "function setInstance(?ContainerContract $container = null)\n    {\n        return static::$instance = $container;\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      }
+    ],
+    "recipe_ids": [],
+    "record_join": "selected exact enabled provider/callback records when applicable; unknown origin denies"
+  },
+  {
+    "label": "E14",
+    "member_id": "86ef32233c69ca03a4f65004e3924f63482143734a29c27a3e415fe8ac67314d",
+    "original": {
+      "call_span": [
+        19331,
+        19358
+      ],
+      "dispatch": "dynamic_static",
+      "enclosing_symbol": "Illuminate\\Container\\Container::rebound",
+      "member": null,
+      "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+      "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+      "site_ids": [
+        "a6004c5aa1b2fed9ce6e53e5fa2c2a14fa118817469eb894c0462e0042750160"
+      ],
+      "static_class": null,
+      "source_bytes": "$callback($this, $instance)"
+    },
+    "prior_inventory": "new15",
+    "ordinary_site_joins": {
+      "a6004c5aa1b2fed9ce6e53e5fa2c2a14fa118817469eb894c0462e0042750160": {
+        "byte_span": [
+          19331,
+          19340
+        ],
+        "enclosing_symbol": "Illuminate\\Container\\Container::rebound",
+        "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+        "resolved_target": null,
+        "token_kind": "dynamic_function"
+      }
+    },
+    "parent_source_inspection": {
+      "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+      "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+      "byte_span": [
+        19331,
+        19358
+      ],
+      "source_bytes": "$callback($this, $instance)"
+    },
+    "mechanism": "rebinding",
+    "proposed_treatment": "finite_candidate",
+    "phase": "callback",
+    "runtime_process_scope": "canonical selected runtime/process; final RuntimeApplication object; no standalone Container grant",
+    "invocation_relation": "request callback returned by exact requestRebinder during recipe08; routes callback minted by exact approved extender; authenticate active factory/extender frame and private callback table identity",
+    "required_origin_symbols": [
+      "RoutingServiceProvider::requestRebinder",
+      "RoutingServiceProvider::registerUrlGenerator",
+      "Container::rebinding",
+      "Container::rebound"
+    ],
+    "authority_now": "unavailable; detail only",
+    "origin_source_descriptors": [
+      {
+        "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+        "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+        "symbol": "Illuminate\\Container\\Container::rebinding",
+        "byte_span": [
+          18283,
+          18523
+        ],
+        "source_bytes": "function rebinding($abstract, Closure $callback)\n    {\n        $this->reboundCallbacks[$abstract = $this->getAlias($abstract)][] = $callback;\n\n        if ($this->bound($abstract)) {\n            return $this->make($abstract);\n        }\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+        "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+        "symbol": "Illuminate\\Container\\Container::rebound",
+        "byte_span": [
+          19097,
+          19375
+        ],
+        "source_bytes": "function rebound($abstract)\n    {\n        if (! $callbacks = $this->getReboundCallbacks($abstract)) {\n            return;\n        }\n\n        $instance = $this->make($abstract);\n\n        foreach ($callbacks as $callback) {\n            $callback($this, $instance);\n        }\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php",
+        "sha256": "4727903abba49c9840ba9d7eec3936afc935f353fa9f33a46f7cc1620e00ff47",
+        "symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerUrlGenerator",
+        "byte_span": [
+          1566,
+          3319
+        ],
+        "source_bytes": "function registerUrlGenerator()\n    {\n        $this->app->singleton('url', function ($app) {\n            $routes = $app['router']->getRoutes();\n\n            // The URL generator needs the route collection that exists on the router.\n            // Keep in mind this is an object, so we're passing by references here\n            // and all the registered routes will be available to the generator.\n            $app->instance('routes', $routes);\n\n            return new UrlGenerator(\n                $routes, $app->rebinding(\n                    'request', $this->requestRebinder()\n                ), $app['config']['app.asset_url']\n            );\n        });\n\n        $this->app->extend('url', function (UrlGeneratorContract $url, $app) {\n            // Next we will set a few service resolvers on the URL generator so it can\n            // get the information it needs to function. This just provides some of\n            // the convenience features to this URL generator like \"signed\" URLs.\n            $url->setSessionResolver(function () {\n                return $this->app['session'] ?? null;\n            });\n\n            $url->setKeyResolver(function () {\n                $config = $this->app->make('config');\n\n                return [$config->get('app.key'), ...($config->get('app.previous_keys') ?? [])];\n            });\n\n            // If the route collection is \"rebound\", for example, when the routes stay\n            // cached for the application, we will need to rebind the routes on the\n            // URL generator instance so it has the latest version of the routes.\n            $app->rebinding('routes', function ($app, $routes) {\n                $app['url']->setRoutes($routes);\n            });\n\n            return $url;\n        });\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php",
+        "sha256": "4727903abba49c9840ba9d7eec3936afc935f353fa9f33a46f7cc1620e00ff47",
+        "symbol": "Illuminate\\Routing\\RoutingServiceProvider::requestRebinder",
+        "byte_span": [
+          3429,
+          3568
+        ],
+        "source_bytes": "function requestRebinder()\n    {\n        return function ($app, $request) {\n            $app['url']->setRequest($request);\n        };\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      }
+    ],
+    "recipe_ids": [
+      "di.base.recipe.08"
+    ],
+    "record_join": "selected exact enabled provider/callback records when applicable; unknown origin denies"
+  },
+  {
+    "label": "E15",
+    "member_id": "90ea5f4c466cb3b2bf470aeb656f8480ab0c7c17174c767aa2ce5af326498a60",
+    "original": {
+      "call_span": [
+        6875,
+        6890
+      ],
+      "dispatch": "dynamic_static",
+      "enclosing_symbol": "Illuminate\\Foundation\\Application::version",
+      "member": "VERSION",
+      "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+      "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+      "site_ids": [
+        "c7d5d7b17ece6972efb550c672f36290a3d7e0a64a9b9a96e2369391662c51aa"
+      ],
+      "static_class": null,
+      "source_bytes": "static::VERSION"
+    },
+    "prior_inventory": "preserved11",
+    "ordinary_site_joins": {
+      "c7d5d7b17ece6972efb550c672f36290a3d7e0a64a9b9a96e2369391662c51aa": {
+        "byte_span": [
+          6875,
+          6881
+        ],
+        "enclosing_symbol": "Illuminate\\Foundation\\Application::version",
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+        "resolved_target": null,
+        "token_kind": "class_constant"
+      }
+    },
+    "parent_source_inspection": {
+      "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+      "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+      "byte_span": [
+        6875,
+        6890
+      ],
+      "source_bytes": "static::VERSION"
+    },
+    "mechanism": "late_version",
+    "proposed_treatment": "finite_candidate",
+    "phase": "active_resolution",
+    "runtime_process_scope": "canonical selected runtime/process; final RuntimeApplication object; no standalone Container grant",
+    "invocation_relation": "value fetch: exact inherited literal Application::VERSION under final selected RuntimeApplication receiver; no callback/execution grant",
+    "required_origin_symbols": [
+      "Application::version"
+    ],
+    "authority_now": "unavailable; detail only",
+    "origin_source_descriptors": [
+      {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+        "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+        "symbol": "Illuminate\\Foundation\\Application::version",
+        "byte_span": [
+          6835,
+          6897
+        ],
+        "source_bytes": "function version()\n    {\n        return static::VERSION;\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      }
+    ],
+    "recipe_ids": [],
+    "record_join": "selected exact enabled provider/callback records when applicable; unknown origin denies"
+  },
+  {
+    "label": "E16",
+    "member_id": "a9cdcd69853acaa3c61ec250f3121650233d4b9aa19e98244d959a36558b2dab",
+    "original": {
+      "call_span": [
+        30490,
+        30506
+      ],
+      "dispatch": "dynamic_static",
+      "enclosing_symbol": "Illuminate\\Foundation\\Application::booted",
+      "member": null,
+      "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+      "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+      "site_ids": [
+        "282c3d828bfeb17ae3725501fb270ec1c4ffc10bf1e159ce9f3a28eb361fde15"
+      ],
+      "static_class": null,
+      "source_bytes": "$callback($this)"
+    },
+    "prior_inventory": "new15",
+    "ordinary_site_joins": {
+      "282c3d828bfeb17ae3725501fb270ec1c4ffc10bf1e159ce9f3a28eb361fde15": {
+        "byte_span": [
+          30490,
+          30499
+        ],
+        "enclosing_symbol": "Illuminate\\Foundation\\Application::booted",
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+        "resolved_target": null,
+        "token_kind": "dynamic_function"
+      }
+    },
+    "parent_source_inspection": {
+      "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+      "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+      "byte_span": [
+        30490,
+        30506
+      ],
+      "source_bytes": "$callback($this)"
+    },
+    "mechanism": "booted_immediate",
+    "proposed_treatment": "finite_candidate",
+    "phase": "callback",
+    "runtime_process_scope": "canonical selected runtime/process; final RuntimeApplication object; no standalone Container grant",
+    "invocation_relation": "booted registration when already booted executes immediately; registration proof/selected provider/identity/phase must precede parent::booted, then callback permit checks exact original or wrapper",
+    "required_origin_symbols": [
+      "RuntimeApplication::booted",
+      "RuntimeApplication::scopedCallback",
+      "Application::booted"
+    ],
+    "authority_now": "unavailable; detail only",
+    "origin_source_descriptors": [
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::scopedCallback",
+        "byte_span": [
+          18662,
+          18998
+        ],
+        "source_bytes": "function scopedCallback(callable $callback): \\Closure\n    {\n        $provider = $this->registrationScope->current();\n\n        return $provider === null ? \\Closure::fromCallable($callback)\n            : fn (...$arguments) => $this->registrationScope->run($this->writerKey, $provider, 'callback', fn () => $callback(...$arguments));\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::booted",
+        "byte_span": [
+          18230,
+          18326
+        ],
+        "source_bytes": "function booted($callback)\n    {\n        parent::booted($this->scopedCallback($callback));\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+        "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+        "symbol": "Illuminate\\Foundation\\Application::booted",
+        "byte_span": [
+          30365,
+          30523
+        ],
+        "source_bytes": "function booted($callback)\n    {\n        $this->bootedCallbacks[] = $callback;\n\n        if ($this->isBooted()) {\n            $callback($this);\n        }\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      }
+    ],
+    "recipe_ids": [],
+    "record_join": "selected exact enabled provider/callback records when applicable; unknown origin denies"
+  },
+  {
+    "label": "E17",
+    "member_id": "aaede09dfd23b6545c350feda9e42f2762609953eb08f7da6740f5ac8706b861",
+    "original": {
+      "call_span": [
+        52370,
+        52387
+      ],
+      "dispatch": "dynamic_static",
+      "enclosing_symbol": "Illuminate\\Container\\Container::setInstance",
+      "member": "instance",
+      "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+      "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+      "site_ids": [
+        "77f877f58851f5a1548031e1c4fa1424af00195df791ab84b04954e4dd8b7dff"
+      ],
+      "static_class": null,
+      "source_bytes": "static::$instance"
+    },
+    "prior_inventory": "preserved11",
+    "ordinary_site_joins": {
+      "77f877f58851f5a1548031e1c4fa1424af00195df791ab84b04954e4dd8b7dff": {
+        "byte_span": [
+          52370,
+          52376
+        ],
+        "enclosing_symbol": "Illuminate\\Container\\Container::setInstance",
+        "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+        "resolved_target": null,
+        "token_kind": "static_access"
+      }
+    },
+    "parent_source_inspection": {
+      "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+      "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+      "byte_span": [
+        52370,
+        52400
+      ],
+      "source_bytes": "static::$instance = $container"
+    },
+    "mechanism": "late_instance_write",
+    "proposed_treatment": "finite_candidate",
+    "phase": "base_bindings",
+    "runtime_process_scope": "canonical selected runtime/process; final RuntimeApplication object; no standalone Container grant",
+    "invocation_relation": "canonical construction-frame object assignment only; null/foreign/otherapp/cold reset unknowns must deny before mutation; current inherited public setter lacks that guard",
+    "required_origin_symbols": [
+      "Container::setInstance",
+      "Application::registerBaseBindings"
+    ],
+    "authority_now": "unavailable; detail only",
+    "origin_source_descriptors": [
+      {
+        "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+        "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+        "symbol": "Illuminate\\Container\\Container::setInstance",
+        "byte_span": [
+          52290,
+          52407
+        ],
+        "source_bytes": "function setInstance(?ContainerContract $container = null)\n    {\n        return static::$instance = $container;\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+        "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+        "symbol": "Illuminate\\Foundation\\Application::registerBaseBindings",
+        "byte_span": [
+          7011,
+          7389
+        ],
+        "source_bytes": "function registerBaseBindings()\n    {\n        static::setInstance($this);\n\n        $this->instance('app', $this);\n\n        $this->instance(Container::class, $this);\n        $this->singleton(Mix::class);\n\n        $this->singleton(PackageManifest::class, fn () => new PackageManifest(\n            new Filesystem, $this->basePath(), $this->getCachedPackagesPath()\n        ));\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      }
+    ],
+    "recipe_ids": [],
+    "record_join": "selected exact enabled provider/callback records when applicable; unknown origin denies"
+  },
+  {
+    "label": "E18",
+    "member_id": "b05f6e7e17e50fa30c75d6082ae21979c2a2c596cd2f662173e3fc00361c41c2",
+    "original": {
+      "call_span": [
+        3897,
+        3964
+      ],
+      "dispatch": "dynamic_static",
+      "enclosing_symbol": "closure@54",
+      "member": null,
+      "path": "app/Runtime/ContextualAdmission.php",
+      "sha256": "aab8e6d65e3833606a53f8feeeb087f7bd09aed6d01fce26be5319139e9c3f6b",
+      "site_ids": [
+        "1bb8decf56330211013a88e8c3ac1eecebfeb79f010e40bb288837b6c5b4ae65",
+        "e8a6b65b88aa768c2408bbf5af32116d5d38cd83733060e6b19d69056814e600"
+      ],
+      "static_class": null,
+      "source_bytes": "($record['factory']['class'])::{$record['factory']['method']}($app)"
+    },
+    "prior_inventory": "preserved11",
+    "ordinary_site_joins": {
+      "1bb8decf56330211013a88e8c3ac1eecebfeb79f010e40bb288837b6c5b4ae65": {
+        "byte_span": [
+          3929,
+          3957
+        ],
+        "enclosing_symbol": "App\\Runtime\\ContextualAdmission::register::<closure@2534>",
+        "path": "app/Runtime/ContextualAdmission.php",
+        "resolved_target": null,
+        "token_kind": "dynamic_method"
+      },
+      "e8a6b65b88aa768c2408bbf5af32116d5d38cd83733060e6b19d69056814e600": {
+        "byte_span": [
+          3898,
+          3925
+        ],
+        "enclosing_symbol": "App\\Runtime\\ContextualAdmission::register::<closure@2534>",
+        "path": "app/Runtime/ContextualAdmission.php",
+        "resolved_target": null,
+        "token_kind": "dynamic_class"
+      }
+    },
+    "parent_source_inspection": {
+      "path": "app/Runtime/ContextualAdmission.php",
+      "sha256": "aab8e6d65e3833606a53f8feeeb087f7bd09aed6d01fce26be5319139e9c3f6b",
+      "byte_span": [
+        3897,
+        3964
+      ],
+      "source_bytes": "($record['factory']['class'])::{$record['factory']['method']}($app)"
+    },
+    "mechanism": "context_factory",
+    "proposed_treatment": "finite_candidate_zero_current_records",
+    "phase": "active_resolution",
+    "runtime_process_scope": "canonical selected runtime/process; final RuntimeApplication object; no standalone Container grant",
+    "invocation_relation": "selected canonical di_context record -> privately minted wrapper -> current source/provider/parameter joins -> requireOperation -> public static one RuntimeApplication factory; no invented current records",
+    "required_origin_symbols": [
+      "ContextualAdmission::register",
+      "SourceDIAdmission::registration"
+    ],
+    "authority_now": "unavailable; detail only",
+    "origin_source_descriptors": [
+      {
+        "path": "app/Runtime/ContextualAdmission.php",
+        "sha256": "aab8e6d65e3833606a53f8feeeb087f7bd09aed6d01fce26be5319139e9c3f6b",
+        "symbol": "App\\Runtime\\ContextualAdmission::register",
+        "byte_span": [
+          1402,
+          4192
+        ],
+        "source_bytes": "function register(object $key, string $id, array $caller): array\n    {\n        if ($key !== $this->key) {\n            throw new \\LogicException('Contextual writer mismatch.');\n        }\n        $this->check();\n        $matches = array_values(array_filter($this->records, static fn (array $record): bool => $record['id'] === $id));\n        if (count($matches) !== 1 || $this->app->registrationScope->phase() !== 'register') {\n            $this->source->deny();\n        }\n        $record = $matches[0];\n        $provider = $this->app->selection->receipt['composition']['records'][$record['provider']]['target'] ?? null;\n        if ($provider !== $this->app->registrationScope->current() || isset($this->ledger[$record['target']]['$'.$record['parameter']])\n            || $this->app->getAlias($record['target']) !== $record['target']\n            || $this->app->getAlias('$'.$record['parameter']) !== '$'.$record['parameter']) {\n            $this->source->deny();\n        }\n        $site = $this->source->registration($id);\n        $this->source->witness($record['registration_source'], $site['call_span'], $caller);\n        $wrapper = function (RuntimeApplication $app) use ($id, $record): mixed {\n            if ($app !== $this->app || ($this->ledger[$record['target']]['$'.$record['parameter']] ?? null) === null) {\n                $this->source->deny('contextual_application_identity_mismatch');\n            }\n            $this->check();\n            try {\n                $app->composition->requireOperation($record);\n            } catch (CapabilityUnavailable $exception) {\n                $this->trace($record, 'rejection', $exception->reason);\n                throw $exception;\n            }\n            foreach (['target_source', 'registration_source'] as $field) {\n                $this->source->verifySource($record[$field]);\n            }\n            $this->source->verifySource($record['factory']['source']);\n            $this->source->member($record['factory']['class'].'::'.$record['factory']['method']);\n            $method = new \\ReflectionMethod($record['factory']['class'], $record['factory']['method']);\n            if (! $method->isPublic() || ! $method->isStatic() || count($method->getParameters()) !== 1\n                || (string) $method->getParameters()[0]->getType() !== RuntimeApplication::class) {\n                $this->source->deny('contextual_factory_signature_mismatch');\n            }\n            $this->trace($record, 'invocation', 'admitted');\n            return ($record['factory']['class'])::{$record['factory']['method']}($app);\n        };\n        $this->ledger[$record['target']]['$'.$record['parameter']] = $wrapper;\n        $this->trace($record, 'registration', 'admitted');\n        return [$record['target'], '$'.$record['parameter'], $wrapper];\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "app/Runtime/SourceDIAdmission.php",
+        "sha256": "97e87e3fed3ef37cf98b8446a0da5936b45cceb2c40ec61b4e417ce5ef531215",
+        "symbol": "App\\Runtime\\SourceDIAdmission::registration",
+        "byte_span": [
+          22340,
+          22674
+        ],
+        "source_bytes": "function registration(string $id): array\n    {\n        $matches = array_values(array_filter($this->audit['registrations'], static fn (array $site): bool => $site['record_id'] === $id));\n        if (count($matches) !== 1) {\n            $this->deny('missing_contextual_registration_witness');\n        }\n        return $matches[0];\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      }
+    ],
+    "recipe_ids": [],
+    "record_join": "each canonical selected di_context record; currently zero"
+  },
+  {
+    "label": "E19",
+    "member_id": "c0e647e59ddd7504f01fb04a0901836d83448e3055aaa318de1d19f8111fb647",
+    "original": {
+      "call_span": [
+        34963,
+        34989
+      ],
+      "dispatch": "static_callable",
+      "enclosing_symbol": "Illuminate\\Container\\Container::buildSelfBuildingInstance",
+      "member": "newInstance",
+      "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+      "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+      "site_ids": [],
+      "static_class": null,
+      "source_bytes": "[$concrete, 'newInstance']"
+    },
+    "prior_inventory": "preserved11",
+    "ordinary_site_joins": {},
+    "parent_source_inspection": {
+      "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+      "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+      "byte_span": [
+        34951,
+        34990
+      ],
+      "source_bytes": "$this->call([$concrete, 'newInstance'])"
+    },
+    "mechanism": "self_building",
+    "proposed_treatment": "blocked_candidate",
+    "phase": "active_resolution",
+    "runtime_process_scope": "canonical selected runtime/process; final RuntimeApplication object; no standalone Container grant",
+    "invocation_relation": "beforeClass rejects actual SelfBuilding hierarchy before parent build branch; source hierarchy/trait/interface declaration loading still needs ordinary gate proof",
+    "required_origin_symbols": [
+      "RuntimeApplication::build",
+      "SourceDIAdmission::beforeClass"
+    ],
+    "authority_now": "unavailable; detail only",
+    "origin_source_descriptors": [
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::build",
+        "byte_span": [
+          7334,
+          8716
+        ],
+        "source_bytes": "function build($concrete)\n    {\n        $this->assertDIIntegrity();\n        $stack = $this->buildStack;\n        if ($concrete instanceof \\Closure) {\n            $claim = $this->bindingAdmission->claimBuild($this->writerKey, $this->bindingAdmission->currentFrame(), $concrete,\n                debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1)[0]);\n            try {\n                $value = parent::build($concrete);\n                $this->assertDIIntegrity();\n                if (($frame = $this->bindingAdmission->currentFrame()) !== null) {\n                    $this->bindingAdmission->producedValue($this->writerKey, $frame, $value);\n                }\n                return $value;\n            } finally {\n                $this->buildStack = $stack;\n                $this->bindingAdmission->finishBuild($this->writerKey, $claim);\n            }\n        }\n        if (! is_string($concrete)) { $this->sourceDI->deny('unsupported_build_target'); }\n        $this->sourceDI->beforeClass($concrete);\n        try {\n            $value = parent::build($concrete);\n            $this->assertDIIntegrity();\n            if (($frame = $this->bindingAdmission->currentFrame()) !== null) {\n                $this->bindingAdmission->producedValue($this->writerKey, $frame, $value);\n            }\n            return $value;\n        } finally {\n            $this->buildStack = $stack;\n        }\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "app/Runtime/SourceDIAdmission.php",
+        "sha256": "97e87e3fed3ef37cf98b8446a0da5936b45cceb2c40ec61b4e417ce5ef531215",
+        "symbol": "App\\Runtime\\SourceDIAdmission::beforeClass",
+        "byte_span": [
+          6488,
+          6987
+        ],
+        "source_bytes": "function beforeClass(string $class): void\n    {\n        $this->classEntry($class);\n        $reflection = new \\ReflectionClass($class);\n        if ($reflection->implementsInterface(\\Illuminate\\Contracts\\Container\\SelfBuilding::class)) {\n            $this->deny('self_building_not_admitted_v1');\n        }\n        $this->indexedAttributes($reflection, $class, 'class');\n        if (($constructor = $reflection->getConstructor()) !== null) {\n            $this->parameters($constructor);\n        }\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      }
+    ],
+    "recipe_ids": [],
+    "record_join": "selected exact enabled provider/callback records when applicable; unknown origin denies"
+  },
+  {
+    "label": "E20",
+    "member_id": "dd252f34ed47fd56ec12e21ceb1326aa69e7546b3a5c1bbf0da4bfe7fe6b480a",
+    "original": {
+      "call_span": [
+        45350,
+        45390
+      ],
+      "dispatch": "dynamic_static",
+      "enclosing_symbol": "Illuminate\\Container\\Container::fireBeforeCallbackArray",
+      "member": null,
+      "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+      "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+      "site_ids": [
+        "9c4408ccdf368b444b228ea7939092cfd45d9e6237cb2361d11dc7ac23befae2"
+      ],
+      "static_class": null,
+      "source_bytes": "$callback($abstract, $parameters, $this)"
+    },
+    "prior_inventory": "new15",
+    "ordinary_site_joins": {
+      "9c4408ccdf368b444b228ea7939092cfd45d9e6237cb2361d11dc7ac23befae2": {
+        "byte_span": [
+          45350,
+          45359
+        ],
+        "enclosing_symbol": "Illuminate\\Container\\Container::fireBeforeCallbackArray",
+        "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+        "resolved_target": null,
+        "token_kind": "dynamic_function"
+      }
+    },
+    "parent_source_inspection": {
+      "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+      "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+      "byte_span": [
+        45350,
+        45390
+      ],
+      "source_bytes": "$callback($abstract, $parameters, $this)"
+    },
+    "mechanism": "before_callbacks",
+    "proposed_treatment": "finite_candidate",
+    "phase": "callback",
+    "runtime_process_scope": "canonical selected runtime/process; final RuntimeApplication object; no standalone Container grant",
+    "invocation_relation": "eight literal queue keys in exact RuntimeApplication constructor loop share one source closure and reject queue delivery; whole before/global maps need private committed ledger",
+    "required_origin_symbols": [
+      "RuntimeApplication::__construct",
+      "Container::beforeResolving",
+      "Container::fireBeforeCallbackArray"
+    ],
+    "authority_now": "unavailable; detail only",
+    "origin_source_descriptors": [
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::__construct",
+        "byte_span": [
+          796,
+          3668
+        ],
+        "source_bytes": "function __construct(string $basePath, public readonly RuntimeSelection $selection)\n    {\n        $this->composition = new CompositionManifest($selection);\n        $this->cacheIdentity = new CacheIdentity($selection->receipt);\n        $this->writerKey = new \\stdClass;\n        $this->registrationScope = new RegistrationScope($this->writerKey);\n        $this->compositionTrace = new CompositionTrace;\n        $this->sourceDI = new SourceDIAdmission($selection, $this->registrationScope, $this->compositionTrace);\n        $this->bindingAdmission = new BindingAdmission($this->writerKey, $this, $this->sourceDI);\n        $this->contextualAdmission = new ContextualAdmission($this->writerKey, $this, $this->sourceDI);\n        parent::__construct($basePath);\n        $this->useStoragePath($selection->receipt['storage_root']);\n        foreach ([RuntimeSelection::class => $selection, CompositionManifest::class => $this->composition,\n            CacheIdentity::class => $this->cacheIdentity, RegistrationScope::class => $this->registrationScope,\n            CompositionTrace::class => $this->compositionTrace] as $abstract => $instance) {\n            $this->instance($abstract, $instance);\n        }\n        $this->registrationScope->run($this->writerKey, self::class, 'runtime_init', function (): void {\n        $this->singleton(PackageManifest::class, fn () => new ClosedPackageManifest($this->composition, $this->cacheIdentity));\n        $this->singleton('router', fn ($app) => new RuntimeRouter($app['events'], $app));\n        $this->bind(LoadConfiguration::class, LoadRuntimeConfiguration::class);\n        $this->singleton(Auth\\PrincipalResolver::class, Auth\\UnavailablePrincipalResolver::class);\n        });\n        $this->afterResolving('auth', function ($auth): void {\n            $auth->extend('principal', fn () => new Auth\\PrincipalGuard($this->make(Auth\\PrincipalResolver::class)));\n        });\n        foreach (['queue', 'queue.worker', 'queue.listener', 'queue.connection',\n            \\Illuminate\\Queue\\QueueManager::class, \\Illuminate\\Queue\\Worker::class,\n            \\Illuminate\\Queue\\Listener::class, \\Illuminate\\Queue\\SyncQueue::class] as $abstract) {\n            $this->beforeResolving($abstract, function (): never {\n                // Admission precedes payload construction and framework failure callbacks.\n                // B1 replaces this explicit unavailable surface with versioned JSON delivery.\n                throw new CapabilityUnavailable($this->selection->runtime().'.queue.delivery', $this->selection->runtime(), 'B1_JSON_dispatcher_pending');\n            });\n        }\n        $this->afterResolving('view.engine.resolver', function ($resolver): void {\n            foreach (['blade', 'php'] as $engine) {\n                $resolver->register($engine, fn () => UnavailableViewEngine::reject($this->selection));\n            }\n        });\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+        "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+        "symbol": "Illuminate\\Container\\Container::beforeResolving",
+        "byte_span": [
+          42652,
+          43053
+        ],
+        "source_bytes": "function beforeResolving($abstract, ?Closure $callback = null)\n    {\n        if (is_string($abstract)) {\n            $abstract = $this->getAlias($abstract);\n        }\n\n        if ($abstract instanceof Closure && is_null($callback)) {\n            $this->globalBeforeResolvingCallbacks[] = $abstract;\n        } else {\n            $this->beforeResolvingCallbacks[$abstract][] = $callback;\n        }\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+        "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+        "symbol": "Illuminate\\Container\\Container::fireBeforeCallbackArray",
+        "byte_span": [
+          45213,
+          45407
+        ],
+        "source_bytes": "function fireBeforeCallbackArray($abstract, $parameters, array $callbacks)\n    {\n        foreach ($callbacks as $callback) {\n            $callback($abstract, $parameters, $this);\n        }\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      }
+    ],
+    "recipe_ids": [],
+    "record_join": "selected exact enabled provider/callback records when applicable; unknown origin denies"
+  },
+  {
+    "label": "E21",
+    "member_id": "ddda89d3116a0538cfdbe578512081462471c0da3afd4961820ba9273d4c5670",
+    "original": {
+      "call_span": [
+        48075,
+        48100
+      ],
+      "dispatch": "dynamic_static",
+      "enclosing_symbol": "Illuminate\\Container\\Container::fireCallbackArray",
+      "member": null,
+      "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+      "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+      "site_ids": [
+        "844eded46e200c8e89a2d1a1b335bac79081e589dad6ccf483318b6926896ca2"
+      ],
+      "static_class": null,
+      "source_bytes": "$callback($object, $this)"
+    },
+    "prior_inventory": "new15",
+    "ordinary_site_joins": {
+      "844eded46e200c8e89a2d1a1b335bac79081e589dad6ccf483318b6926896ca2": {
+        "byte_span": [
+          48075,
+          48084
+        ],
+        "enclosing_symbol": "Illuminate\\Container\\Container::fireCallbackArray",
+        "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+        "resolved_target": null,
+        "token_kind": "dynamic_function"
+      }
+    },
+    "parent_source_inspection": {
+      "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+      "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+      "byte_span": [
+        48075,
+        48100
+      ],
+      "source_bytes": "$callback($object, $this)"
+    },
+    "mechanism": "resolving_callbacks",
+    "proposed_treatment": "finite_candidate",
+    "phase": "callback",
+    "runtime_process_scope": "canonical selected runtime/process; final RuntimeApplication object; no standalone Container grant",
+    "invocation_relation": "exact runtime auth/view after callbacks plus ContextServiceProvider Repository console hydration callback; resolving/global/after/global tables need separate identity ledgers, empty/global is not a grant",
+    "required_origin_symbols": [
+      "RuntimeApplication::__construct",
+      "ContextServiceProvider::register",
+      "Container::resolving",
+      "RuntimeApplication::afterResolving"
+    ],
+    "authority_now": "unavailable; detail only",
+    "origin_source_descriptors": [
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::__construct",
+        "byte_span": [
+          796,
+          3668
+        ],
+        "source_bytes": "function __construct(string $basePath, public readonly RuntimeSelection $selection)\n    {\n        $this->composition = new CompositionManifest($selection);\n        $this->cacheIdentity = new CacheIdentity($selection->receipt);\n        $this->writerKey = new \\stdClass;\n        $this->registrationScope = new RegistrationScope($this->writerKey);\n        $this->compositionTrace = new CompositionTrace;\n        $this->sourceDI = new SourceDIAdmission($selection, $this->registrationScope, $this->compositionTrace);\n        $this->bindingAdmission = new BindingAdmission($this->writerKey, $this, $this->sourceDI);\n        $this->contextualAdmission = new ContextualAdmission($this->writerKey, $this, $this->sourceDI);\n        parent::__construct($basePath);\n        $this->useStoragePath($selection->receipt['storage_root']);\n        foreach ([RuntimeSelection::class => $selection, CompositionManifest::class => $this->composition,\n            CacheIdentity::class => $this->cacheIdentity, RegistrationScope::class => $this->registrationScope,\n            CompositionTrace::class => $this->compositionTrace] as $abstract => $instance) {\n            $this->instance($abstract, $instance);\n        }\n        $this->registrationScope->run($this->writerKey, self::class, 'runtime_init', function (): void {\n        $this->singleton(PackageManifest::class, fn () => new ClosedPackageManifest($this->composition, $this->cacheIdentity));\n        $this->singleton('router', fn ($app) => new RuntimeRouter($app['events'], $app));\n        $this->bind(LoadConfiguration::class, LoadRuntimeConfiguration::class);\n        $this->singleton(Auth\\PrincipalResolver::class, Auth\\UnavailablePrincipalResolver::class);\n        });\n        $this->afterResolving('auth', function ($auth): void {\n            $auth->extend('principal', fn () => new Auth\\PrincipalGuard($this->make(Auth\\PrincipalResolver::class)));\n        });\n        foreach (['queue', 'queue.worker', 'queue.listener', 'queue.connection',\n            \\Illuminate\\Queue\\QueueManager::class, \\Illuminate\\Queue\\Worker::class,\n            \\Illuminate\\Queue\\Listener::class, \\Illuminate\\Queue\\SyncQueue::class] as $abstract) {\n            $this->beforeResolving($abstract, function (): never {\n                // Admission precedes payload construction and framework failure callbacks.\n                // B1 replaces this explicit unavailable surface with versioned JSON delivery.\n                throw new CapabilityUnavailable($this->selection->runtime().'.queue.delivery', $this->selection->runtime(), 'B1_JSON_dispatcher_pending');\n            });\n        }\n        $this->afterResolving('view.engine.resolver', function ($resolver): void {\n            foreach (['blade', 'php'] as $engine) {\n                $resolver->register($engine, fn () => UnavailableViewEngine::reject($this->selection));\n            }\n        });\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::afterResolving",
+        "byte_span": [
+          18339,
+          18648
+        ],
+        "source_bytes": "function afterResolving($abstract, $callback = null)\n    {\n        if ($abstract instanceof \\Closure && $callback === null) {\n            parent::afterResolving($this->scopedCallback($abstract));\n        } else {\n            parent::afterResolving($abstract, $this->scopedCallback($callback));\n        }\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+        "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+        "symbol": "Illuminate\\Container\\Container::resolving",
+        "byte_span": [
+          43193,
+          43576
+        ],
+        "source_bytes": "function resolving($abstract, ?Closure $callback = null)\n    {\n        if (is_string($abstract)) {\n            $abstract = $this->getAlias($abstract);\n        }\n\n        if (is_null($callback) && $abstract instanceof Closure) {\n            $this->globalResolvingCallbacks[] = $abstract;\n        } else {\n            $this->resolvingCallbacks[$abstract][] = $callback;\n        }\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "vendor/laravel/framework/src/Illuminate/Log/Context/ContextServiceProvider.php",
+        "sha256": "bc0426689d9cdf403ac088afc73ad415e804914862072efe31726cc9609ea011",
+        "symbol": "Illuminate\\Log\\Context\\ContextServiceProvider::register",
+        "byte_span": [
+          450,
+          1005
+        ],
+        "source_bytes": "function register()\n    {\n        $this->app->scoped(Repository::class);\n\n        if ($this->app->runningInConsole()) {\n            $this->app->resolving(Repository::class, function (Repository $repository) {\n                $context = Env::get('__LARAVEL_CONTEXT');\n\n                if ($context && $context = json_decode($context, associative: true)) {\n                    $repository->hydrate($context);\n                }\n            });\n        }\n\n        $this->app->bind(ContextLogProcessorContract::class, fn () => new ContextLogProcessor());\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      }
+    ],
+    "recipe_ids": [],
+    "record_join": "selected exact enabled provider/callback records when applicable; unknown origin denies"
+  },
+  {
+    "label": "E22",
+    "member_id": "e983b80531f927edf34517be8296605fd7bead3ebc4966fa3324bf997f2387d9",
+    "original": {
+      "call_span": [
+        18966,
+        18990
+      ],
+      "dispatch": "dynamic_static",
+      "enclosing_symbol": "closure@396",
+      "member": null,
+      "path": "app/Runtime/RuntimeApplication.php",
+      "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+      "site_ids": [
+        "2bc7e0c25ad48018ae3d9b1bff67dc473b2b84026080c89d1ee847c70257ede5"
+      ],
+      "static_class": null,
+      "source_bytes": "$callback(...$arguments)"
+    },
+    "prior_inventory": "new15",
+    "ordinary_site_joins": {
+      "2bc7e0c25ad48018ae3d9b1bff67dc473b2b84026080c89d1ee847c70257ede5": {
+        "byte_span": [
+          18966,
+          18975
+        ],
+        "enclosing_symbol": "App\\Runtime\\RuntimeApplication::scopedCallback::<closure@18864>::<closure@18957>",
+        "path": "app/Runtime/RuntimeApplication.php",
+        "resolved_target": null,
+        "token_kind": "dynamic_function"
+      }
+    },
+    "parent_source_inspection": {
+      "path": "app/Runtime/RuntimeApplication.php",
+      "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+      "byte_span": [
+        18966,
+        18990
+      ],
+      "source_bytes": "$callback(...$arguments)"
+    },
+    "mechanism": "scoped_callback",
+    "proposed_treatment": "finite_candidate",
+    "phase": "callback",
+    "runtime_process_scope": "canonical selected runtime/process; final RuntimeApplication object; no standalone Container grant",
+    "invocation_relation": "only authenticated finite callback origin -> exact minted scoped wrapper captures original callback/provider -> RegistrationScope::run with writer key; current helper accepts unbounded callable and requires strengthening",
+    "required_origin_symbols": [
+      "RuntimeApplication::scopedCallback",
+      "RegistrationScope::run"
+    ],
+    "authority_now": "unavailable; detail only",
+    "origin_source_descriptors": [
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::scopedCallback",
+        "byte_span": [
+          18662,
+          18998
+        ],
+        "source_bytes": "function scopedCallback(callable $callback): \\Closure\n    {\n        $provider = $this->registrationScope->current();\n\n        return $provider === null ? \\Closure::fromCallable($callback)\n            : fn (...$arguments) => $this->registrationScope->run($this->writerKey, $provider, 'callback', fn () => $callback(...$arguments));\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "app/Runtime/RegistrationScope.php",
+        "sha256": "fe7461fc83bb8d755fcdc4dff679a59edacfd84506d18fc1e222162d82357e3b",
+        "symbol": "App\\Runtime\\RegistrationScope::run",
+        "byte_span": [
+          433,
+          949
+        ],
+        "source_bytes": "function run(object $key, string $identity, string $phase, callable $callback): mixed\n    {\n        if ($key !== $this->writerKey || ! in_array($phase, ['base_bindings', 'runtime_init', 'register', 'boot', 'callback'], true)) {\n            throw new \\LogicException('Registration scope writer or phase mismatch.');\n        }\n        $this->frames[] = ['identity' => $identity, 'phase' => $phase];\n        try {\n            return $callback();\n        } finally {\n            array_pop($this->frames);\n        }\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      }
+    ],
+    "recipe_ids": [],
+    "record_join": "selected exact enabled provider/callback records when applicable; unknown origin denies"
+  },
+  {
+    "label": "E23",
+    "member_id": "f2fb4645d8e18377c0dbcc652de6802a2d592d923a4a9cd0802dc222baba44ec",
+    "original": {
+      "call_span": [
+        21150,
+        21164
+      ],
+      "dispatch": "dynamic_static",
+      "enclosing_symbol": "Illuminate\\Container\\Container::getClassForCallable",
+      "member": null,
+      "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+      "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+      "site_ids": [
+        "49b58591154b29ad5d44006c455fd64eb65cf6e4472d38a19c7b205cc189c1e3"
+      ],
+      "static_class": null,
+      "source_bytes": "$callback(...)"
+    },
+    "prior_inventory": "new15",
+    "ordinary_site_joins": {
+      "49b58591154b29ad5d44006c455fd64eb65cf6e4472d38a19c7b205cc189c1e3": {
+        "byte_span": [
+          21150,
+          21159
+        ],
+        "enclosing_symbol": "Illuminate\\Container\\Container::getClassForCallable",
+        "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+        "resolved_target": null,
+        "token_kind": "dynamic_function"
+      }
+    },
+    "parent_source_inspection": {
+      "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+      "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+      "byte_span": [
+        21127,
+        21165
+      ],
+      "source_bytes": "new ReflectionFunction($callback(...))"
+    },
+    "mechanism": "callable_conversion",
+    "proposed_treatment": "finite_candidate",
+    "phase": "active_resolution",
+    "runtime_process_scope": "canonical selected runtime/process; final RuntimeApplication object; no standalone Container grant",
+    "invocation_relation": "first-class callable conversion, not body invocation; exact guarded RuntimeApplication::call precheck -> parent Container::getClassForCallable; unknown object/__invoke/source still denied",
+    "required_origin_symbols": [
+      "RuntimeApplication::call",
+      "SourceDIAdmission::beforeCallable",
+      "Container::getClassForCallable"
+    ],
+    "authority_now": "unavailable; detail only",
+    "origin_source_descriptors": [
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::call",
+        "byte_span": [
+          9981,
+          10237
+        ],
+        "source_bytes": "function call($callback, array $parameters = [], $defaultMethod = null)\n    {\n        $this->assertDIIntegrity();\n        $this->sourceDI->beforeCallable($callback, $defaultMethod);\n        return parent::call($callback, $parameters, $defaultMethod);\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+        "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+        "symbol": "Illuminate\\Container\\Container::getClassForCallable",
+        "byte_span": [
+          21015,
+          21293
+        ],
+        "source_bytes": "function getClassForCallable($callback)\n    {\n        if (is_callable($callback) &&\n            ! ($reflector = new ReflectionFunction($callback(...)))->isAnonymous()) {\n            return $reflector->getClosureScopeClass()->name ?? false;\n        }\n\n        return false;\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "app/Runtime/SourceDIAdmission.php",
+        "sha256": "97e87e3fed3ef37cf98b8446a0da5936b45cceb2c40ec61b4e417ce5ef531215",
+        "symbol": "App\\Runtime\\SourceDIAdmission::beforeCallable",
+        "byte_span": [
+          9137,
+          10640
+        ],
+        "source_bytes": "function beforeCallable(mixed $callback, ?string $defaultMethod): void\n    {\n        if ($callback instanceof \\Closure) {\n            $this->parameters(new \\ReflectionFunction($callback));\n            return;\n        }\n        if (is_array($callback) && count($callback) === 2) {\n            [$class, $method] = $callback;\n            $class = is_object($class) ? $class::class : $class;\n        } elseif (is_string($callback) && str_contains($callback, '@')) {\n            [$class, $method] = explode('@', $callback, 2);\n        } elseif (is_string($callback) && str_contains($callback, '::')) {\n            [$class, $method] = explode('::', $callback, 2);\n        } elseif (is_string($callback) && $defaultMethod !== null) {\n            $class = $callback;\n            $method = $defaultMethod;\n        } elseif (is_object($callback)) {\n            $class = $callback::class;\n            $method = '__invoke';\n        } elseif (is_string($callback)) {\n            $this->member($callback);\n            $this->parameters(new \\ReflectionFunction($callback));\n            return;\n        } else {\n            $this->deny('unsupported_callable');\n        }\n        if (! is_string($class) || ! is_string($method)) {\n            $this->deny('unsupported_callable');\n        }\n        $this->classEntry($class);\n        // Check the index before Reflection can autoload the declaring class.\n        $this->member($class.'::'.$method);\n        $this->parameters(new \\ReflectionMethod($class, $method));\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      }
+    ],
+    "recipe_ids": [],
+    "record_join": "selected exact enabled provider/callback records when applicable; unknown origin denies"
+  },
+  {
+    "label": "E24",
+    "member_id": "f702e1e86536cd3c227649c14ccc0a03f59170ae44b1bcd5af6d60b9d2f0d367",
+    "original": {
+      "call_span": [
+        863,
+        874
+      ],
+      "dispatch": "dynamic_static",
+      "enclosing_symbol": "App\\Runtime\\RegistrationScope::run",
+      "member": null,
+      "path": "app/Runtime/RegistrationScope.php",
+      "sha256": "fe7461fc83bb8d755fcdc4dff679a59edacfd84506d18fc1e222162d82357e3b",
+      "site_ids": [
+        "af0474507c031cdbc9fe2031ba937d5708a614c53f444193feeda1701bafc2f4"
+      ],
+      "static_class": null,
+      "source_bytes": "$callback()"
+    },
+    "prior_inventory": "new15",
+    "ordinary_site_joins": {
+      "af0474507c031cdbc9fe2031ba937d5708a614c53f444193feeda1701bafc2f4": {
+        "byte_span": [
+          863,
+          872
+        ],
+        "enclosing_symbol": "App\\Runtime\\RegistrationScope::run",
+        "path": "app/Runtime/RegistrationScope.php",
+        "resolved_target": null,
+        "token_kind": "dynamic_function"
+      }
+    },
+    "parent_source_inspection": {
+      "path": "app/Runtime/RegistrationScope.php",
+      "sha256": "fe7461fc83bb8d755fcdc4dff679a59edacfd84506d18fc1e222162d82357e3b",
+      "byte_span": [
+        863,
+        874
+      ],
+      "source_bytes": "$callback()"
+    },
+    "mechanism": "scope_writer",
+    "proposed_treatment": "finite_candidate",
+    "phase": "base_bindings|runtime_init|register|boot|callback",
+    "runtime_process_scope": "canonical selected runtime/process; final RuntimeApplication object; no standalone Container grant",
+    "invocation_relation": "unforgeable writer key -> exact finite runtime run sites/private literal closure or proved callback wrapper -> push phase/identity -> invocation -> finally pop; possession of public RegistrationScope object gives no writer authority",
+    "required_origin_symbols": [
+      "RuntimeApplication::__construct",
+      "RuntimeApplication::registerBaseBindings",
+      "RuntimeApplication::register",
+      "RuntimeApplication::bootProvider",
+      "RuntimeApplication::scopedCallback",
+      "RegistrationScope::run"
+    ],
+    "authority_now": "unavailable; detail only",
+    "origin_source_descriptors": [
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::__construct",
+        "byte_span": [
+          796,
+          3668
+        ],
+        "source_bytes": "function __construct(string $basePath, public readonly RuntimeSelection $selection)\n    {\n        $this->composition = new CompositionManifest($selection);\n        $this->cacheIdentity = new CacheIdentity($selection->receipt);\n        $this->writerKey = new \\stdClass;\n        $this->registrationScope = new RegistrationScope($this->writerKey);\n        $this->compositionTrace = new CompositionTrace;\n        $this->sourceDI = new SourceDIAdmission($selection, $this->registrationScope, $this->compositionTrace);\n        $this->bindingAdmission = new BindingAdmission($this->writerKey, $this, $this->sourceDI);\n        $this->contextualAdmission = new ContextualAdmission($this->writerKey, $this, $this->sourceDI);\n        parent::__construct($basePath);\n        $this->useStoragePath($selection->receipt['storage_root']);\n        foreach ([RuntimeSelection::class => $selection, CompositionManifest::class => $this->composition,\n            CacheIdentity::class => $this->cacheIdentity, RegistrationScope::class => $this->registrationScope,\n            CompositionTrace::class => $this->compositionTrace] as $abstract => $instance) {\n            $this->instance($abstract, $instance);\n        }\n        $this->registrationScope->run($this->writerKey, self::class, 'runtime_init', function (): void {\n        $this->singleton(PackageManifest::class, fn () => new ClosedPackageManifest($this->composition, $this->cacheIdentity));\n        $this->singleton('router', fn ($app) => new RuntimeRouter($app['events'], $app));\n        $this->bind(LoadConfiguration::class, LoadRuntimeConfiguration::class);\n        $this->singleton(Auth\\PrincipalResolver::class, Auth\\UnavailablePrincipalResolver::class);\n        });\n        $this->afterResolving('auth', function ($auth): void {\n            $auth->extend('principal', fn () => new Auth\\PrincipalGuard($this->make(Auth\\PrincipalResolver::class)));\n        });\n        foreach (['queue', 'queue.worker', 'queue.listener', 'queue.connection',\n            \\Illuminate\\Queue\\QueueManager::class, \\Illuminate\\Queue\\Worker::class,\n            \\Illuminate\\Queue\\Listener::class, \\Illuminate\\Queue\\SyncQueue::class] as $abstract) {\n            $this->beforeResolving($abstract, function (): never {\n                // Admission precedes payload construction and framework failure callbacks.\n                // B1 replaces this explicit unavailable surface with versioned JSON delivery.\n                throw new CapabilityUnavailable($this->selection->runtime().'.queue.delivery', $this->selection->runtime(), 'B1_JSON_dispatcher_pending');\n            });\n        }\n        $this->afterResolving('view.engine.resolver', function ($resolver): void {\n            foreach (['blade', 'php'] as $engine) {\n                $resolver->register($engine, fn () => UnavailableViewEngine::reject($this->selection));\n            }\n        });\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::registerBaseBindings",
+        "byte_span": [
+          3684,
+          3885
+        ],
+        "source_bytes": "function registerBaseBindings()\n    {\n        $this->registrationScope->run($this->writerKey, \\Illuminate\\Foundation\\Application::class, 'base_bindings', fn () => parent::registerBaseBindings());\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::register",
+        "byte_span": [
+          17096,
+          17747
+        ],
+        "source_bytes": "function register($provider, $force = false)\n    {\n        if ($force) { $this->sourceDI->deny('forced_provider_registration_not_admitted'); }\n        $class = is_string($provider) ? $provider : $provider::class;\n        $this->composition->requireProvider($class);\n\n        return $this->registrationScope->run($this->writerKey, $class, 'register', function () use ($provider, $class, $force) {\n            $registered = parent::register($provider, $force);\n            $this->assertDIIntegrity();\n            $this->compositionTrace->record('providers', ['class' => $class, 'phase' => 'register']);\n\n            return $registered;\n        });\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::bootProvider",
+        "byte_span": [
+          17763,
+          18106
+        ],
+        "source_bytes": "function bootProvider(ServiceProvider $provider)\n    {\n        $this->registrationScope->run($this->writerKey, $provider::class, 'boot', function () use ($provider): void {\n            parent::bootProvider($provider);\n            $this->compositionTrace->record('providers', ['class' => $provider::class, 'phase' => 'boot']);\n        });\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::scopedCallback",
+        "byte_span": [
+          18662,
+          18998
+        ],
+        "source_bytes": "function scopedCallback(callable $callback): \\Closure\n    {\n        $provider = $this->registrationScope->current();\n\n        return $provider === null ? \\Closure::fromCallable($callback)\n            : fn (...$arguments) => $this->registrationScope->run($this->writerKey, $provider, 'callback', fn () => $callback(...$arguments));\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "app/Runtime/RegistrationScope.php",
+        "sha256": "fe7461fc83bb8d755fcdc4dff679a59edacfd84506d18fc1e222162d82357e3b",
+        "symbol": "App\\Runtime\\RegistrationScope::run",
+        "byte_span": [
+          433,
+          949
+        ],
+        "source_bytes": "function run(object $key, string $identity, string $phase, callable $callback): mixed\n    {\n        if ($key !== $this->writerKey || ! in_array($phase, ['base_bindings', 'runtime_init', 'register', 'boot', 'callback'], true)) {\n            throw new \\LogicException('Registration scope writer or phase mismatch.');\n        }\n        $this->frames[] = ['identity' => $identity, 'phase' => $phase];\n        try {\n            return $callback();\n        } finally {\n            array_pop($this->frames);\n        }\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      }
+    ],
+    "recipe_ids": [],
+    "record_join": "selected exact enabled provider/callback records when applicable; unknown origin denies"
+  },
+  {
+    "label": "E25",
+    "member_id": "f8000c273376d4d0f9476844a8b5d80d1393e626bade2b5a432635d1f0510e93",
+    "original": {
+      "call_span": [
+        29055,
+        29084
+      ],
+      "dispatch": "dynamic_static",
+      "enclosing_symbol": "Illuminate\\Container\\Container::resolveConcreteFromAttributes",
+      "member": null,
+      "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+      "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+      "site_ids": [
+        "6b0176e361b2998f00c8a04c7ba9b29c3c11554d9b9eb9d5a8f960404cace8bc"
+      ],
+      "static_class": null,
+      "source_bytes": "($instance->condition)($this)"
+    },
+    "prior_inventory": "new15",
+    "ordinary_site_joins": {
+      "6b0176e361b2998f00c8a04c7ba9b29c3c11554d9b9eb9d5a8f960404cace8bc": {
+        "byte_span": [
+          29056,
+          29076
+        ],
+        "enclosing_symbol": "Illuminate\\Container\\Container::resolveConcreteFromAttributes",
+        "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+        "resolved_target": null,
+        "token_kind": "dynamic_function"
+      }
+    },
+    "parent_source_inspection": {
+      "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+      "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+      "byte_span": [
+        29055,
+        29084
+      ],
+      "source_bytes": "($instance->condition)($this)"
+    },
+    "mechanism": "conditional_attribute",
+    "proposed_treatment": "blocked_candidate",
+    "phase": "active_resolution",
+    "runtime_process_scope": "canonical selected runtime/process; final RuntimeApplication object; no standalone Container grant",
+    "invocation_relation": "runtime resolveConcreteFromAttributes checks indexed metadata and returns null without parent; Bind/BindWhen deny before constructor/condition",
+    "required_origin_symbols": [
+      "RuntimeApplication::resolveConcreteFromAttributes"
+    ],
+    "authority_now": "unavailable; detail only",
+    "origin_source_descriptors": [
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::resolveConcreteFromAttributes",
+        "byte_span": [
+          5505,
+          5681
+        ],
+        "source_bytes": "function resolveConcreteFromAttributes(\\ReflectionClass $reflected)\n    {\n        $this->sourceDI->reflectionAttributes($reflected->getAttributes());\n        return null;\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      }
+    ],
+    "recipe_ids": [],
+    "record_join": "selected exact enabled provider/callback records when applicable; unknown origin denies"
+  },
+  {
+    "label": "E26",
+    "member_id": "fd9146332d31ab272a8a97d027ea1c9feb4c4442d2abe125f732a4934de2dc86",
+    "original": {
+      "call_span": [
+        30804,
+        30829
+      ],
+      "dispatch": "dynamic_static",
+      "enclosing_symbol": "Illuminate\\Foundation\\Application::fireAppCallbacks",
+      "member": null,
+      "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+      "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+      "site_ids": [
+        "52b3d18a8a0466615f9f5d87aab4309afd1ce3353ad7bd32809447314af63fce"
+      ],
+      "static_class": null,
+      "source_bytes": "$callbacks[$index]($this)"
+    },
+    "prior_inventory": "new15",
+    "ordinary_site_joins": {
+      "52b3d18a8a0466615f9f5d87aab4309afd1ce3353ad7bd32809447314af63fce": {
+        "byte_span": [
+          30804,
+          30822
+        ],
+        "enclosing_symbol": "Illuminate\\Foundation\\Application::fireAppCallbacks",
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+        "resolved_target": null,
+        "token_kind": "dynamic_function"
+      }
+    },
+    "parent_source_inspection": {
+      "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+      "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+      "byte_span": [
+        30804,
+        30829
+      ],
+      "source_bytes": "$callbacks[$index]($this)"
+    },
+    "mechanism": "app_callbacks",
+    "proposed_treatment": "finite_candidate",
+    "phase": "callback",
+    "runtime_process_scope": "canonical selected runtime/process; final RuntimeApplication object; no standalone Container grant",
+    "invocation_relation": "distinct registered/booting/booted arrays; deferred booting literal closure captures enabled provider instance; new owner callbacks require canonical record joins; guard each iteration including newly appended callbacks",
+    "required_origin_symbols": [
+      "RuntimeApplication::registerConfiguredProviders",
+      "Application::registerDeferredProvider",
+      "RuntimeApplication::booting",
+      "RuntimeApplication::booted",
+      "Application::registered",
+      "Application::fireAppCallbacks"
+    ],
+    "authority_now": "unavailable; detail only",
+    "origin_source_descriptors": [
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::booting",
+        "byte_span": [
+          18119,
+          18217
+        ],
+        "source_bytes": "function booting($callback)\n    {\n        parent::booting($this->scopedCallback($callback));\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::booted",
+        "byte_span": [
+          18230,
+          18326
+        ],
+        "source_bytes": "function booted($callback)\n    {\n        parent::booted($this->scopedCallback($callback));\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+        "symbol": "App\\Runtime\\RuntimeApplication::registerConfiguredProviders",
+        "byte_span": [
+          19011,
+          19511
+        ],
+        "source_bytes": "function registerConfiguredProviders()\n    {\n        $providers = $this->composition->configuredProviders();\n        if ($this['config']->get('app.providers') !== $providers) {\n            throw new \\RuntimeException('Configured provider list changed outside the composition.');\n        }\n        $this->make(PackageManifest::class)->providers();\n        (new SealedProviderRepository($this, $this->cacheIdentity))->load($providers);\n        $this->fireAppCallbacks($this->registeredCallbacks);\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+        "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+        "symbol": "Illuminate\\Foundation\\Application::registerDeferredProvider",
+        "byte_span": [
+          26136,
+          26777
+        ],
+        "source_bytes": "function registerDeferredProvider($provider, $service = null)\n    {\n        // Once the provider that provides the deferred service has been registered we\n        // will remove it from our local list of the deferred services with related\n        // providers so that this container does not try to resolve it out again.\n        if ($service) {\n            unset($this->deferredServices[$service]);\n        }\n\n        $this->register($instance = new $provider($this));\n\n        if (! $this->isBooted()) {\n            $this->booting(function () use ($instance) {\n                $this->bootProvider($instance);\n            });\n        }\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+        "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+        "symbol": "Illuminate\\Foundation\\Application::registered",
+        "byte_span": [
+          20666,
+          20758
+        ],
+        "source_bytes": "function registered($callback)\n    {\n        $this->registeredCallbacks[] = $callback;\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      },
+      {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+        "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+        "symbol": "Illuminate\\Foundation\\Application::fireAppCallbacks",
+        "byte_span": [
+          30675,
+          30869
+        ],
+        "source_bytes": "function fireAppCallbacks(array &$callbacks)\n    {\n        $index = 0;\n\n        while ($index < count($callbacks)) {\n            $callbacks[$index]($this);\n\n            $index++;\n        }\n    }",
+        "span_derivation": "readonly lexical inspection; future scanner must validate actual AST descriptor"
+      }
+    ],
+    "recipe_ids": [],
+    "record_join": "selected exact enabled provider/callback records when applicable; unknown origin denies"
+  }
+]

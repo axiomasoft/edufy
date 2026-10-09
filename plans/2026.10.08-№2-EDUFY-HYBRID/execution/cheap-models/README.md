@@ -2,9 +2,10 @@
 
 Latest actual state: expression repair independently PASS a78e/09814; root205
 hashes/current4/all15 exact absence checked. Bounded source14 integrated/pushed9ed7cda4;
-remote equality verified; authentic26 unavailable. Fresh detail writer follows
-[00ad](prompts/00ad-source-expression-availability-detail.md), before independent
-detail review and implementation. Native signed60 acquisition retained, no
+remote equality verified; authentic26 unavailable. Detail [00ad](prompts/00ad-source-expression-availability-detail.md) sealed584672/
+f228b1; root28 evidence/577 inputs verified. Fresh independent detail peer
+[00ag](prompts/00ag-source-availability26-detail-independent-review.md) LIVE;
+implementation leases HELD. Native signed60 acquisition retained, no
 compile. Initial controls peer f224/8a77 RED NB-IC1/NB-IC2; same author resumed
 [00ae](prompts/00ae-native-initial-controls-correction.md), must freeze for
 independent control recheck before compile. Frozen original helper7bd, not9f.
@@ -40,8 +41,8 @@ Next tasks, with distinct leases and authors/reviewers:
    author116 replay; root62 evidence/33 source hashes +5 exact cleanup. Accept
    only bounded runtime mechanism. Source14 and witness refresh completed;
    case/data/executable-expression repairs independently reviewed. Bounded
-   mechanism integrated/pushed9ed7cda4. Availability26 detail00ad is LIVE,
-   then independent detail review/exact implementation lease. Root projection
+   mechanism integrated/pushed9ed7cda4. Availability26 detail00ad sealed584672/f228b1,
+   independent peer00ag LIVE before exact implementation leases. Root projection
    and Notifications need the accepted source joins. Do not repeat old reviews.
 3. Native corrected detail/exact whitelist add658/fecfc8 accepted BUILD ONLY.
    Initial implementation acquired signed60, then peer found NB-IC1/NB-IC2.

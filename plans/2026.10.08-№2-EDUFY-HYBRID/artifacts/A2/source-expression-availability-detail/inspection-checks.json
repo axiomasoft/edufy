@@ -1,0 +1,20 @@
+{
+  "cwd": "/home/vostrikov/projects/edufy",
+  "repository_root": "/home/vostrikov/projects/edufy",
+  "expression_rows": 26,
+  "preserved11": 11,
+  "new15": 15,
+  "source_bytes_sha_spans_all_match": true,
+  "unique_members_and_exact_sites_join": true,
+  "author_peer_di_equal": true,
+  "recipes18_two_replacements": true,
+  "actual_new_php_ast_executions": 0,
+  "actual_new_mandatory_consumer_executions": 0,
+  "new_product_boots": 0,
+  "external_research": false,
+  "retained_peer_consumer_result": "RED Unresolved dynamic static DI dispatch unavailable",
+  "retained_peer_report_sha256": "a78e607c2416334f4a1099881f30c1ae8680fefd0470446632e7684cf3c19623",
+  "retained_peer_terminal_sha256": "09814dec3a5569b1b698135dd322baa835f66c6eee9a84221ff1022bac834981",
+  "resources_created": [],
+  "unexpected_failures": []
+}

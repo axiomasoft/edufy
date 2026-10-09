@@ -1,0 +1,97 @@
+{
+  "cwd": "/home/vostrikov/projects/edufy",
+  "check_invocations": [
+    {
+      "argv": [
+        "python3",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/source-expression-availability-detail/collect.py"
+      ],
+      "environment": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit": 0,
+      "output_summary": "26rows/18recipes/51origins before explicit per-row origin descriptor assertion"
+    },
+    {
+      "argv": [
+        "python3",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/source-expression-availability-detail/collect.py"
+      ],
+      "environment": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit": 1,
+      "output_summary": "E07 missing named resolve origin in collector list"
+    },
+    {
+      "argv": [
+        "python3",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/source-expression-availability-detail/collect.py"
+      ],
+      "environment": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit": 1,
+      "output_summary": "E09 missing named attribute/parameter override origins in collector list"
+    },
+    {
+      "argv": [
+        "python3",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/source-expression-availability-detail/collect.py"
+      ],
+      "environment": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit": 1,
+      "output_summary": "E20 missing named fireBeforeCallbackArray origin in collector list"
+    },
+    {
+      "argv": [
+        "python3",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/source-expression-availability-detail/collect.py"
+      ],
+      "environment": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit": 0,
+      "output_summary": "26rows/18recipes/58origins plus205hash peer readback"
+    },
+    {
+      "argv": [
+        "python3",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/source-expression-availability-detail/validate.py"
+      ],
+      "environment": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit": 1,
+      "output_summary": "overbroad observation mismatch scripts/hybrid/build-native-authority.py; first-readback preserved"
+    },
+    {
+      "argv": [
+        "python3",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/source-expression-availability-detail/validate.py"
+      ],
+      "environment": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit": 1,
+      "output_summary": "overbroad observation mismatch scripts/hybrid/test-native-build-record.py; second-readback preserved"
+    },
+    {
+      "argv": [
+        "python3",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/source-expression-availability-detail/validate.py"
+      ],
+      "environment": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit": 0,
+      "output_summary": "577availability inputs unchanged;2native concurrent observations;9variants/45schema negatives"
+    }
+  ],
+  "source_executions": [],
+  "target_invocations": [],
+  "resource_ids": [],
+  "notes": "Read-only shell inspections omitted from executed-check ledger; all material failed check attempts retained. No PHP, Docker, source consumer or external experiment occurred."
+}
