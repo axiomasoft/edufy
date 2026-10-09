@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--check",
+    "--no-index",
+    "/dev/null",
+    "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/execution/A2-native-build-controls-correction-recheck.md"
+  ],
+  "exit": 1,
+  "stdout": "",
+  "stderr": "",
+  "note": "added-file diff exit1; no whitespace diagnostics"
+}

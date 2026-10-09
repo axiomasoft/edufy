@@ -1,0 +1,6 @@
+{
+  "allowed_artifacts": "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-build-controls-correction-recheck",
+  "allowed_scratch": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d",
+  "docker_network_native_php_db_resources_created": 0,
+  "source_and_author_evidence_readonly": true
+}

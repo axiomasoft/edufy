@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "dpkg-deb",
+    "-f",
+    "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libxdmcp-dev_1%3a1.1.5-1_amd64.deb",
+    "Package",
+    "Version",
+    "Architecture"
+  ],
+  "cwd": "/home/vostrikov/projects/edufy",
+  "environment": {
+    "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+    "LC_ALL": "C",
+    "PATH": "/usr/bin:/bin",
+    "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+  },
+  "exit": 0,
+  "label": "peer-real-missing-prebuild-signed-deb-43",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_sha256": "215e75079a9a6619df0d412c433e233b26a9818769d828a7b1a5d4c79592b0c7"
+}

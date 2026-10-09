@@ -1,0 +1,39 @@
+{
+  "actual_host_commands": 124,
+  "all_host_command_exits": 0,
+  "author682_unchanged": true,
+  "authorized_root_aggregate_update_commit": "1fbe1d8d9cc369092e07cf95a04a66ab9daa5cfa",
+  "checks_exit": 0,
+  "conditional_positive_fixtures_are_actual_proof": false,
+  "evidence_file_count": 416,
+  "evidence_index_sha256": "0a9071b56e24eb78c8e396a5cfd65aeaa87540fb262612b30eb37ed6da4cedef",
+  "frozen_sources": {
+    "docker/php/Dockerfile.cli-authority": "86c4c557e493ea31c82bede9f49c47c110f56a500471f7d6f6c3e95bc422a78b",
+    "scripts/hybrid/build-native-authority.py": "37a9e63969cfba215b030237c8504a4501fbd65e28a9ae37eff3a2b6d1e9cb21",
+    "scripts/hybrid/native-build-record.schema.json": "1158617124df0db68c4ae4266579833cbd84e090358d0f1df8b9c8a5dc69bb08",
+    "scripts/hybrid/test-native-build-record.py": "bc4f2a44f5a92e986a9a19195fd64952168b043041f4327a3d3f0dd37688d9c7"
+  },
+  "initial15_unchanged": true,
+  "native_compile_performed": false,
+  "native_implementation_finished": false,
+  "native_resources_created": 0,
+  "native_startup_source_owner_boot_fullA2_accepted": false,
+  "offline_experiment_performed": false,
+  "old224_unchanged": true,
+  "primary_outcomes": 56,
+  "remaining_dependencies": [
+    "actual acquisition-only offline experiment and consumed proof; justified frontend only on proved miss",
+    "gated native compile/export",
+    "11-module source/config/generated/output joins",
+    "ELF/distro/config/features closure",
+    "complete final build record/schema",
+    "fresh native byte repeat",
+    "independent final implementation review"
+  ],
+  "report_sha256": "86d6d905c77266f743625ca2b735678a0d6d9cfed67bfa860d4422181cf32002",
+  "retained_initial_seal_exit": 1,
+  "reviewer_docker_network_php_db_execution": false,
+  "reviewer_scratch_retained": "storage/hybrid/native-controls-correction-recheck-fab37d",
+  "status": "CONTROLS_PASS_BOUNDED",
+  "supplemental_outcomes": 7
+}

@@ -1,0 +1,53 @@
+{
+  "checks": [
+    {
+      "argv": [
+        "diff",
+        "-u",
+        "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-build-controls-correction/before/docker/php/Dockerfile.cli-authority",
+        "/home/vostrikov/projects/edufy/docker/php/Dockerfile.cli-authority"
+      ],
+      "exit": 0,
+      "output": "docker_php_Dockerfile.cli-authority.diff",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "diff",
+        "-u",
+        "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-build-controls-correction/before/scripts/hybrid/build-native-authority.py",
+        "/home/vostrikov/projects/edufy/scripts/hybrid/build-native-authority.py"
+      ],
+      "exit": 1,
+      "output": "scripts_hybrid_build-native-authority.py.diff",
+      "stdout_sha256": "a50266b0d92c8f2d7ed9ba6f8ea0ca7a2c18584c603dcb19989ff85e90c08dd8",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "diff",
+        "-u",
+        "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-build-controls-correction/before/scripts/hybrid/native-build-record.schema.json",
+        "/home/vostrikov/projects/edufy/scripts/hybrid/native-build-record.schema.json"
+      ],
+      "exit": 0,
+      "output": "scripts_hybrid_native-build-record.schema.json.diff",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "diff",
+        "-u",
+        "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-build-controls-correction/before/scripts/hybrid/test-native-build-record.py",
+        "/home/vostrikov/projects/edufy/scripts/hybrid/test-native-build-record.py"
+      ],
+      "exit": 1,
+      "output": "scripts_hybrid_test-native-build-record.py.diff",
+      "stdout_sha256": "91cfbd1efb54b4e40a7365451f0cc9e6560a606a2cf7d3d50d0bab450198862c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "syntax": "AST parse pass; no bytecode written"
+}

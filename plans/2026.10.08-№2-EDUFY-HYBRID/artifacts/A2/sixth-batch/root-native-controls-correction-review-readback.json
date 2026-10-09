@@ -1,0 +1,18 @@
+{
+  "status": "ROOT_ACCEPTED_BOUNDED_NATIVE_PRECOMPILE_CONTROLS",
+  "report_sha256": "86d6d905c77266f743625ca2b735678a0d6d9cfed67bfa860d4422181cf32002",
+  "terminal_sha256": "0be7aefc50403a89f0372dbbca6560b0b734129fb9db109f2014910830954f5c",
+  "evidence_index_sha256": "0a9071b56e24eb78c8e396a5cfd65aeaa87540fb262612b30eb37ed6da4cedef",
+  "evidence416_hashes_verified": true,
+  "frozen4_current": {
+    "docker/php/Dockerfile.cli-authority": "86c4c557e493ea31c82bede9f49c47c110f56a500471f7d6f6c3e95bc422a78b",
+    "scripts/hybrid/build-native-authority.py": "37a9e63969cfba215b030237c8504a4501fbd65e28a9ae37eff3a2b6d1e9cb21",
+    "scripts/hybrid/native-build-record.schema.json": "1158617124df0db68c4ae4266579833cbd84e090358d0f1df8b9c8a5dc69bb08",
+    "scripts/hybrid/test-native-build-record.py": "bc4f2a44f5a92e986a9a19195fd64952168b043041f4327a3d3f0dd37688d9c7"
+  },
+  "checks63_independent": true,
+  "actual124_host_commands_exit0": true,
+  "conditional_positive_fixtures_are_actual_offline_proof": false,
+  "native_output_startup_source_A2_accepted": false,
+  "next_action": "Same author actual acquisition-only offline experiment, immutable sourcefree frontend only after provedmiss/review ifnecessary, gated native compile/export/joins/features/schema/freshrepeat then independent final review"
+}

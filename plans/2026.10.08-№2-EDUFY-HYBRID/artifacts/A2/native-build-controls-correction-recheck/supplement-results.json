@@ -1,0 +1,60 @@
+{
+  "author682_unchanged": true,
+  "controls": [
+    {
+      "name": "exact-rootfs-extra-file",
+      "reason": "exported rootfs does not match verified OCI layers",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "exact-rootfs-missing-package",
+      "reason": "exported rootfs does not match verified OCI layers",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "exact-rootfs-changed-package",
+      "reason": "exported rootfs does not match verified OCI layers",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "exact-rootfs-extra-exporter-name",
+      "reason": "exported rootfs does not match verified OCI layers",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "real-owned-base-config-byte",
+      "reason": "hash mismatch: /home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-build-controls-correction-recheck/official-base/config.json",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "detail": {
+        "actual_compile": false,
+        "actual_offline_proof": false,
+        "order": [
+          "rederive-acquisition",
+          "verify-exact-builder",
+          "rederive-offline-cache-probe",
+          "verify-consumed-live-history",
+          "inert-native-command"
+        ]
+      },
+      "name": "conditional-full-native-gate-positive",
+      "result": "pass"
+    },
+    {
+      "name": "caller-context-proof",
+      "reason": "current context differs from actually acquired context",
+      "result": "reject",
+      "type": "ValueError"
+    }
+  ],
+  "full_gate_positive_is_synthetic_fixture": true,
+  "initial15_unchanged": true,
+  "new_host_docker_network_native_php_db_commands": 0,
+  "old224_unchanged": true
+}

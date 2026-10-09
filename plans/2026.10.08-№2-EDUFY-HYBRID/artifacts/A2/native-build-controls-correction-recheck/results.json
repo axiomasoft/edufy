@@ -1,0 +1,2988 @@
+{
+  "author682_unchanged": true,
+  "controls": [
+    {
+      "detail": {
+        "base_layers": 11,
+        "context_files": 24,
+        "host_command_count": 62,
+        "ini_files": 16,
+        "layers": 18,
+        "packages": 60,
+        "subjects": 9192
+      },
+      "name": "genuine-complete-acquisition",
+      "result": "pass"
+    },
+    {
+      "name": "native-lock-only-release",
+      "reason": "hash mismatch: /home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/lock-art/acquisition/debian-lock.json",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "native-lock-extra-field",
+      "reason": "hash mismatch: /home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/lock-art/acquisition/debian-lock.json",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "native-lock-no-packages",
+      "reason": "hash mismatch: /home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/lock-art/acquisition/debian-lock.json",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "native-lock-changed-config",
+      "reason": "hash mismatch: /home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/lock-art/acquisition/debian-lock.json",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "native-lock-changed-filename",
+      "reason": "hash mismatch: /home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/lock-art/acquisition/debian-lock.json",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "native-returned-helper-pin",
+      "reason": "consumed build-extensions.sh pin mismatch",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "changed-signed-index",
+      "reason": "signed package index mismatch",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "package-name",
+      "reason": "('peer-missing', '1.5.1-1', 'amd64')",
+      "result": "reject",
+      "type": "KeyError"
+    },
+    {
+      "name": "package-version",
+      "reason": "('libdav1d7', '0:peer', 'amd64')",
+      "result": "reject",
+      "type": "KeyError"
+    },
+    {
+      "name": "package-arch",
+      "reason": "unexpected Debian package architecture",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "package-byte",
+      "reason": "downloaded deb differs from signed index",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "package-signed-size",
+      "reason": "downloaded deb differs from signed index",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "package-signed-hash",
+      "reason": "downloaded deb differs from signed index",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "package-signed-filename",
+      "reason": "unsafe signed package filename",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "provenance-duplicate",
+      "reason": "local provenance subject path/duplicate/hash",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "provenance-path",
+      "reason": "local provenance subject path/duplicate/hash",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "provenance-hash",
+      "reason": "local provenance subjects differ from exact image files",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "provenance-omission",
+      "reason": "local provenance subjects differ from exact image files",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "provenance-protocol",
+      "reason": "provenance statement protocol",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "provenance-arbitrary-predicate",
+      "reason": "unexplained local/OCI provenance predicate difference",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "provenance-extra-layer-exemption",
+      "reason": "unexplained local/OCI provenance predicate difference",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "provenance-derived-layers-order",
+      "reason": "terminal exporter layer metadata differs from image layers",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "oci-diffid-count",
+      "reason": "computed OCI layer count/order/diff_ids mismatch",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "oci-diffid-order",
+      "reason": "computed OCI layer count/order/diff_ids mismatch",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "oci-diffid-hash",
+      "reason": "computed OCI layer count/order/diff_ids mismatch",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "oci-reference",
+      "reason": "OCI attestation reference binding",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "oci-descriptor-size",
+      "reason": "OCI attestation reference binding",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "oci-wrapper-extra",
+      "reason": "OCI exporter wrapper cardinality",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "oci-layer-blob-hash",
+      "reason": "hash mismatch: /home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/blob-fixture/blobs/sha256/f2960e324c5cca86295792a700560a9a8f82fc7bd65e4370d8927236017a5bd8",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "base-uncompressed-prefix",
+      "reason": "acquisition not based on pinned official rootfs",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "base-config-pin",
+      "reason": "independent config byte hash mismatch",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "base-retained-keyring",
+      "reason": "trusted base keyring mismatch",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "base-current-keyring",
+      "reason": "trusted base keyring mismatch",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "base-keyring-path-chain",
+      "reason": "trusted base keyring mismatch",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "detail": {
+        "argv": [
+          "docker",
+          "container",
+          "inspect",
+          "7c573a8f2eac76a6994c4292da59ed6dcd2f9679476a30e870caba65b0f718f2"
+        ],
+        "live_query": false
+      },
+      "name": "retained-inspection-replay-peer-real-missing-prebuild-builder-container",
+      "result": "pass"
+    },
+    {
+      "detail": {
+        "argv": [
+          "docker",
+          "image",
+          "inspect",
+          "sha256:7aa9c01694e3204e29894f401b1a6e65b4d117471dff40a1e240a6bb53d6a0e2"
+        ],
+        "live_query": false
+      },
+      "name": "retained-inspection-replay-peer-real-missing-prebuild-builder-image",
+      "result": "pass"
+    },
+    {
+      "detail": {
+        "argv": [
+          "docker",
+          "buildx",
+          "inspect",
+          "--builder",
+          "edufy-native-authority-a2-20261009-6b4a7d"
+        ],
+        "live_query": false
+      },
+      "name": "retained-inspection-replay-peer-real-missing-prebuild-builder-node",
+      "result": "pass"
+    },
+    {
+      "name": "genuine-native-missing-offline-proof",
+      "reason": "offline acquisition consumption is unresolved; acquisition-only cache probe required",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "entry-native-stage",
+      "reason": "native invocation differs from finite offline recipe/cache contract",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "entry-network",
+      "reason": "native invocation differs from finite offline recipe/cache contract",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "entry-cache-selector",
+      "reason": "caller-supplied build arguments/cache/target selectors are forbidden",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "entry-all-no-cache",
+      "reason": "native invocation differs from finite offline recipe/cache contract",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "entry-unknown-target",
+      "reason": "native invocation differs from finite offline recipe/cache contract",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "copied-networked-export",
+      "reason": "consumed acquisition has a networked RUN; not an offline cache proof",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "detail": {
+        "actual_offline_proof": false,
+        "synthetic_networks": true
+      },
+      "name": "conditional-consumed-history-positive",
+      "result": "pass"
+    },
+    {
+      "name": "history-wrong-target",
+      "reason": "actual offline acquisition build history differs",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "history-wrong-context",
+      "reason": "actual offline acquisition build history differs",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "history-unfinished",
+      "reason": "actual offline acquisition build history differs",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "history-unbound-output",
+      "reason": "live owned cache record does not bind actual consumed OCI output",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "history-duplicated-output",
+      "reason": "live owned cache record does not bind actual consumed OCI output",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "consumed-wrong-wrapper",
+      "reason": "offline cache export metadata/OCI output identity differs",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "name": "consumed-wrong-builder",
+      "reason": "offline cache export came from another owned builder/node",
+      "result": "reject",
+      "type": "ValueError"
+    },
+    {
+      "detail": null,
+      "name": "offline-cli-acquisition-only-inert-routing",
+      "result": "pass"
+    },
+    {
+      "detail": {
+        "actual_compile": false,
+        "actual_offline_proof": false,
+        "order": [
+          "complete-gate",
+          "inert-native-command"
+        ]
+      },
+      "name": "conditional-native-positive-executable",
+      "result": "pass"
+    },
+    {
+      "detail": null,
+      "name": "all-build-command-construction-gated-source-inspection",
+      "result": "pass"
+    }
+  ],
+  "host_commands": [
+    {
+      "argv": [
+        "gpgv",
+        "--keyring",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/usr/local/share/edufy-native-authority/debian-archive-keyring.gpg",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/usr/local/share/edufy-native-authority/apt-lists/snapshot.debian.org_archive_debian_20260716T000000Z_dists_trixie_InRelease"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-gpgv",
+      "stderr_sha256": "cecc13ed2dd5a7debe601370476f9288d53914deed776ecdfc9c7482442f0364",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "/usr/lib/apt/apt-helper",
+        "cat-file",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/usr/local/share/edufy-native-authority/apt-lists/snapshot.debian.org_archive_debian_20260716T000000Z_dists_trixie_main_binary-amd64_Packages.lz4"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-index-decompress",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "be70297f6ea499e8ef0bd93906719298c795bc3dc4ce72560f13e6c9836bfedb"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/icu-devtools_76.1-4_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-0",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "cd3625dd9d6503e0df67533af014aee82c10d96bc9eb85ec2e62575fae610dad"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libabsl20240722_20240722.0-4_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "548b700ef3ad52f7293d46c4d3934667b084eceb556152597ed2ac5838fb3810"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libaom-dev_3.12.1-1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "4a163a9abc72ebfbfe81705550d376f6c9bfec8147f9126d4745f2959943b9b2"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libaom3_3.12.1-1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "d264620005e23aaf28219ec29d10b291ee629e9350b78114c3d945a11c48365f"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libavif-dev_1.2.1-1.2_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-4",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "084a2523a48b611a554bdbcecf09f05d1a95490b656fd99802dee950421d5e71"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libavif16_1.2.1-1.2_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-5",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "f534fbd377e5824d1adf98146156fedc3db3b8257d403162a068eb47c8cf3c61"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libbrotli-dev_1.1.0-2+b7_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-6",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "667e115b2db123baf6703322ed0322d3d77a6eaf41f3f55098f0b1add909952b"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libbz2-dev_1.0.8-6_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-7",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "9bf5a1307a125544704cc0db1804d21e0ac20fa8708c12b3cac3fae2c7e1bc65"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libdav1d-dev_1.5.1-1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-8",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "820c18d78ec1065ebd97ecc15337c3c95b2e7f915420e1283f0d8687a903d5a1"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libdav1d7_1.5.1-1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "6d7858d845db1d2bbfcf3645c8f51e314c6df466ec701917bb7d58c740c10700"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libfreetype-dev_2.13.3+dfsg-1+deb13u1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-10",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "75a20184ec42b1698d46352716f90167ebc740408fdd313cc8bf22812bcd6656"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libfreetype6_2.13.3+dfsg-1+deb13u1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-11",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "b851dea8c38d52c0e72ef16f7b26abb665c8325af393d1dd1364664824df95ce"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libgav1-1_0.19.0-3+b1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-12",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "a13c0ebcb43876e2aed7d8390fd55ffafbf65c0914e99309b37fd7bf3ad633b7"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libicu-dev_76.1-4_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-13",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "a4e9a3dccd944e1d16c5f4f5c498456aa209390825ffbe1b83022b1f55e8a331"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libicu76_76.1-4_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-14",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "7ec19d765471433a8867ebefadf890b34e0a9e77bc74a8d279569347ff220013"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libjpeg62-turbo-dev_1%3a2.1.5-4_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-15",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "6da90b1a8596804e22cb3437cf11ea1aac66ed5d2ddc5def0702bcee04707a9c"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libjpeg62-turbo_1%3a2.1.5-4_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-16",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "a251c3e128e9467fa518e6b8c1a138470498be4d195c2ed08454e1cd51adb72c"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/liblz4-dev_1.10.0-4_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-17",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "c991e4b19ac6de2c9ed4c0d8ac8692b4ae40173ee7691bea0c4c024fe10cfb08"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/liblzf-dev_3.6-4+b3_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e57c61047da318af4f3a3e6e9e3e140432c391c71e60682fa98f8ef99a72c0e3"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/liblzf1_3.6-4+b3_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-19",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "8e65a78c1445369c233fe166e119f6d8344b410e1d299a65a4aef3ce569630ea"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libpng-dev_1.6.48-1+deb13u5_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-20",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "1cbe4770a80c0b7209ca313f37fe282ac3a393021d6739936b46358e861975a5"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libpng16-16t64_1.6.48-1+deb13u5_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-21",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "4b34e7a560121b11f907266bacee374aa5f9be020c32c54e0babc6a8ed182cc8"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libpq-dev_17.10-0+deb13u1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-22",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "57b0bc4990ac1cc19ff65c1640742d7e23903aab3e67605cc0116d68547f303e"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libpq5_17.10-0+deb13u1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-23",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "dcabf1d7890984bc5fa55f58a486b86b2017b4000513cf478e8bfb956b51fae1"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/librav1e-dev_0.7.1-9+b2_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-24",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "0e08187df895285dd49b48f0757f0343457db24347bb661d9a156dba103682ee"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/librav1e0.7_0.7.1-9+b2_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-25",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "ad088d05f19f8038d51a7a49283e6b563a5dc30fac1bee75035921db676dd582"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libsharpyuv-dev_1.5.0-0.1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-26",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "ae5ea72f39455f1aad3768e81a0ccb20ecff2bfb3cad869d9d206e642257ec16"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libsharpyuv0_1.5.0-0.1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-27",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "26bb2e61cc2c0bd86c325abb826efa8a1a5e09cbbf1cfbf557cb48872b7b3359"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libssl-dev_3.5.6-1~deb13u2_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-28",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "51ed9d3de394c8e88daa923ff8b5c559e2ad5bdf9c8b442a693bce3c06881f09"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libsvtav1enc-dev_2.3.0+dfsg-1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-29",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "1ae888427d607d0ab9c4d06eb3f596e5735156e3b8f8abda8484a8b9d7545d81"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libsvtav1enc2_2.3.0+dfsg-1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-30",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "b414cbe1a19018a4ed0a8a2d190faf49eaba74c2eec74a39786901cfbdd15e09"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libwebp-dev_1.5.0-0.1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-31",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "a1eaaa76ffd3c1af9f27c021ecb6d61d1cf3c579c0dab3de77918422a9a02011"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libwebp7_1.5.0-0.1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-32",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "342841fc38cd6030f4cf4962e088eeb5acc208f89c34c58f33716eca5c8c3074"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libwebpdecoder3_1.5.0-0.1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-33",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "79a0d87677b2d8e87a9e5a2333cea270d25037b673bf2223eea30f205073ef06"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libwebpdemux2_1.5.0-0.1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-34",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "212faba777315d9c3fa10ce88e9467a2a7461cd94da19d502debb4443eda367a"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libwebpmux3_1.5.0-0.1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-35",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "d35b8a73df6164293ca74b4afdc970b760682cc8faca497ab6581ea047952e30"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libx11-6_2%3a1.8.12-1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-36",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "6e0d1284529bf40d2a12bb04de210cba771beb7e3520428d95e416297ee998a4"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libx11-data_2%3a1.8.12-1_all.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-37",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e0b645fb326cdbfef58a0f1bda520f3cecb59e787774a6ab56292473937398f9"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libx11-dev_2%3a1.8.12-1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-38",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "35b10af0a0eb2325b898393d359118fe79720b28ca3a1d183cd1d09f1e7b33a0"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libxau-dev_1%3a1.0.11-1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-39",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "496b191ac547d0f7fd3295127d18892c6681eabeb6e8ffbe568a5ad1b6473bf6"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libxau6_1%3a1.0.11-1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-40",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "0c806ba7552049cf0bc1070281d29d7c204c08b74aa4cf1306bde6e5b2d43075"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libxcb1-dev_1.17.0-2+b1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-41",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "3c04f724ed22119e3950ee460c16a3d64e79ec054d83ddcccf168de8b28c9d86"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libxcb1_1.17.0-2+b1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-42",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e3317e2cd59e90af4a91c15922d523be98a5a9ac436d99f79742d2edfcf85166"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libxdmcp-dev_1%3a1.1.5-1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-43",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "215e75079a9a6619df0d412c433e233b26a9818769d828a7b1a5d4c79592b0c7"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libxdmcp6_1%3a1.1.5-1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-44",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "18fd7b8d530e425ef36a6d3e6696b55211e93bdd33162eb55056f12cdc4be08b"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libxpm-dev_1%3a3.5.17-1+deb13u1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-45",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "d5db87fb618f41453efe41ef35d2266183f5c45ede6b3c3f44068c96a7ea2a77"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libxpm4_1%3a3.5.17-1+deb13u1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-46",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "f1a68adf6f345a069ab9c8c1afaaa6ebca1cc655cc740559323eaefd5a4a7d0a"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libxxhash-dev_0.8.3-2_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-47",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "6cae8dce079f40124c3d913b7ddf84ddec805f346e42cf5bdd82d5d987baaad5"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libyuv-dev_0.0.1904.20250204-1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-48",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "bd0b1f11e6a0f1aba4dd5a6800bc3fe648df9f2a656f6aadd41389aa388c7cce"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libyuv0_0.0.1904.20250204-1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-49",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "eb7bc9693929b71d8243df08aa6243b591ccaf4b86c5af2ed5c7d13b4cfcbabc"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libzip-dev_1.11.3-2_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-50",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "f62eb920cda60b52059994a925c7c5c2cd613091f08a3a8da07a9f53959dcd7f"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libzip5_1.11.3-2_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-51",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "b1b30c4fd71124428c506162f8634b35cfc4743127aba03041792c3616140894"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libzstd-dev_1.5.7+dfsg-1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-52",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "f180607707a0e0eb24e4bf2d9108319ddb6dcc6609020ac0b7ad9e01eeb064aa"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/x11proto-dev_2024.1-1_all.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-53",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "845f129f26c679079896a186338a3d7ab562ee0a4c4224070cbb4bb242fa712a"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/xorg-sgml-doctools_1%3a1.11-1.1_all.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-54",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "558ec968ef6748cc14b81f764474c4961d3a959e05b30da1a14257edd9039011"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/xtrans-dev_1.4.0-1_all.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-55",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "5d2abae428ad4adf3161e508d130732f44b49c22fe94686e98b18d3281aff739"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/zipcmp_1.11.3-2_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-56",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "b14c8ee7e4dbe8392ae9ed32592b97da2afe918b4da3fc0e34075d16f0106fc1"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/zipmerge_1.11.3-2_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-57",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e206e087ac8832cdf3bbdea72b63867a7b0e1be013e1d5b150567aca8f52e3fd"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/ziptool_1.11.3-2_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-58",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "8635769abe09de56490cd5e85c988706a678901a20953728a93075b157bbf85c"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/zlib1g-dev_1%3a1.3.dfsg+really1.3.1-1+b1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "independent-positive-deb-59",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "f921b5a2e5e9eac5f61b5aa85828cdee9f0aee3e41a02bced8a4bbd1d3e2fdbd"
+    },
+    {
+      "argv": [
+        "gpgv",
+        "--keyring",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/usr/local/share/edufy-native-authority/debian-archive-keyring.gpg",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/usr/local/share/edufy-native-authority/apt-lists/snapshot.debian.org_archive_debian_20260716T000000Z_dists_trixie_InRelease"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-gpgv",
+      "stderr_sha256": "cecc13ed2dd5a7debe601370476f9288d53914deed776ecdfc9c7482442f0364",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "/usr/lib/apt/apt-helper",
+        "cat-file",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/usr/local/share/edufy-native-authority/apt-lists/snapshot.debian.org_archive_debian_20260716T000000Z_dists_trixie_main_binary-amd64_Packages.lz4"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-index-decompress",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "be70297f6ea499e8ef0bd93906719298c795bc3dc4ce72560f13e6c9836bfedb"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/icu-devtools_76.1-4_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-0",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "cd3625dd9d6503e0df67533af014aee82c10d96bc9eb85ec2e62575fae610dad"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libabsl20240722_20240722.0-4_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "548b700ef3ad52f7293d46c4d3934667b084eceb556152597ed2ac5838fb3810"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libaom-dev_3.12.1-1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "4a163a9abc72ebfbfe81705550d376f6c9bfec8147f9126d4745f2959943b9b2"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libaom3_3.12.1-1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "d264620005e23aaf28219ec29d10b291ee629e9350b78114c3d945a11c48365f"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libavif-dev_1.2.1-1.2_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-4",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "084a2523a48b611a554bdbcecf09f05d1a95490b656fd99802dee950421d5e71"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libavif16_1.2.1-1.2_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-5",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "f534fbd377e5824d1adf98146156fedc3db3b8257d403162a068eb47c8cf3c61"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libbrotli-dev_1.1.0-2+b7_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-6",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "667e115b2db123baf6703322ed0322d3d77a6eaf41f3f55098f0b1add909952b"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libbz2-dev_1.0.8-6_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-7",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "9bf5a1307a125544704cc0db1804d21e0ac20fa8708c12b3cac3fae2c7e1bc65"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libdav1d-dev_1.5.1-1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-8",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "820c18d78ec1065ebd97ecc15337c3c95b2e7f915420e1283f0d8687a903d5a1"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libdav1d7_1.5.1-1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "6d7858d845db1d2bbfcf3645c8f51e314c6df466ec701917bb7d58c740c10700"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libfreetype-dev_2.13.3+dfsg-1+deb13u1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-10",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "75a20184ec42b1698d46352716f90167ebc740408fdd313cc8bf22812bcd6656"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libfreetype6_2.13.3+dfsg-1+deb13u1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-11",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "b851dea8c38d52c0e72ef16f7b26abb665c8325af393d1dd1364664824df95ce"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libgav1-1_0.19.0-3+b1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-12",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "a13c0ebcb43876e2aed7d8390fd55ffafbf65c0914e99309b37fd7bf3ad633b7"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libicu-dev_76.1-4_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-13",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "a4e9a3dccd944e1d16c5f4f5c498456aa209390825ffbe1b83022b1f55e8a331"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libicu76_76.1-4_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-14",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "7ec19d765471433a8867ebefadf890b34e0a9e77bc74a8d279569347ff220013"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libjpeg62-turbo-dev_1%3a2.1.5-4_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-15",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "6da90b1a8596804e22cb3437cf11ea1aac66ed5d2ddc5def0702bcee04707a9c"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libjpeg62-turbo_1%3a2.1.5-4_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-16",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "a251c3e128e9467fa518e6b8c1a138470498be4d195c2ed08454e1cd51adb72c"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/liblz4-dev_1.10.0-4_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-17",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "c991e4b19ac6de2c9ed4c0d8ac8692b4ae40173ee7691bea0c4c024fe10cfb08"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/liblzf-dev_3.6-4+b3_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e57c61047da318af4f3a3e6e9e3e140432c391c71e60682fa98f8ef99a72c0e3"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/liblzf1_3.6-4+b3_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-19",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "8e65a78c1445369c233fe166e119f6d8344b410e1d299a65a4aef3ce569630ea"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libpng-dev_1.6.48-1+deb13u5_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-20",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "1cbe4770a80c0b7209ca313f37fe282ac3a393021d6739936b46358e861975a5"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libpng16-16t64_1.6.48-1+deb13u5_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-21",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "4b34e7a560121b11f907266bacee374aa5f9be020c32c54e0babc6a8ed182cc8"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libpq-dev_17.10-0+deb13u1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-22",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "57b0bc4990ac1cc19ff65c1640742d7e23903aab3e67605cc0116d68547f303e"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libpq5_17.10-0+deb13u1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-23",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "dcabf1d7890984bc5fa55f58a486b86b2017b4000513cf478e8bfb956b51fae1"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/librav1e-dev_0.7.1-9+b2_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-24",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "0e08187df895285dd49b48f0757f0343457db24347bb661d9a156dba103682ee"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/librav1e0.7_0.7.1-9+b2_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-25",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "ad088d05f19f8038d51a7a49283e6b563a5dc30fac1bee75035921db676dd582"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libsharpyuv-dev_1.5.0-0.1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-26",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "ae5ea72f39455f1aad3768e81a0ccb20ecff2bfb3cad869d9d206e642257ec16"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libsharpyuv0_1.5.0-0.1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-27",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "26bb2e61cc2c0bd86c325abb826efa8a1a5e09cbbf1cfbf557cb48872b7b3359"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libssl-dev_3.5.6-1~deb13u2_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-28",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "51ed9d3de394c8e88daa923ff8b5c559e2ad5bdf9c8b442a693bce3c06881f09"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libsvtav1enc-dev_2.3.0+dfsg-1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-29",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "1ae888427d607d0ab9c4d06eb3f596e5735156e3b8f8abda8484a8b9d7545d81"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libsvtav1enc2_2.3.0+dfsg-1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-30",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "b414cbe1a19018a4ed0a8a2d190faf49eaba74c2eec74a39786901cfbdd15e09"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libwebp-dev_1.5.0-0.1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-31",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "a1eaaa76ffd3c1af9f27c021ecb6d61d1cf3c579c0dab3de77918422a9a02011"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libwebp7_1.5.0-0.1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-32",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "342841fc38cd6030f4cf4962e088eeb5acc208f89c34c58f33716eca5c8c3074"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libwebpdecoder3_1.5.0-0.1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-33",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "79a0d87677b2d8e87a9e5a2333cea270d25037b673bf2223eea30f205073ef06"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libwebpdemux2_1.5.0-0.1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-34",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "212faba777315d9c3fa10ce88e9467a2a7461cd94da19d502debb4443eda367a"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libwebpmux3_1.5.0-0.1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-35",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "d35b8a73df6164293ca74b4afdc970b760682cc8faca497ab6581ea047952e30"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libx11-6_2%3a1.8.12-1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-36",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "6e0d1284529bf40d2a12bb04de210cba771beb7e3520428d95e416297ee998a4"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libx11-data_2%3a1.8.12-1_all.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-37",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e0b645fb326cdbfef58a0f1bda520f3cecb59e787774a6ab56292473937398f9"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libx11-dev_2%3a1.8.12-1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-38",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "35b10af0a0eb2325b898393d359118fe79720b28ca3a1d183cd1d09f1e7b33a0"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libxau-dev_1%3a1.0.11-1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-39",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "496b191ac547d0f7fd3295127d18892c6681eabeb6e8ffbe568a5ad1b6473bf6"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libxau6_1%3a1.0.11-1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-40",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "0c806ba7552049cf0bc1070281d29d7c204c08b74aa4cf1306bde6e5b2d43075"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libxcb1-dev_1.17.0-2+b1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-41",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "3c04f724ed22119e3950ee460c16a3d64e79ec054d83ddcccf168de8b28c9d86"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libxcb1_1.17.0-2+b1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-42",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e3317e2cd59e90af4a91c15922d523be98a5a9ac436d99f79742d2edfcf85166"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libxdmcp-dev_1%3a1.1.5-1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-43",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "215e75079a9a6619df0d412c433e233b26a9818769d828a7b1a5d4c79592b0c7"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libxdmcp6_1%3a1.1.5-1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-44",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "18fd7b8d530e425ef36a6d3e6696b55211e93bdd33162eb55056f12cdc4be08b"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libxpm-dev_1%3a3.5.17-1+deb13u1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-45",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "d5db87fb618f41453efe41ef35d2266183f5c45ede6b3c3f44068c96a7ea2a77"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libxpm4_1%3a3.5.17-1+deb13u1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-46",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "f1a68adf6f345a069ab9c8c1afaaa6ebca1cc655cc740559323eaefd5a4a7d0a"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libxxhash-dev_0.8.3-2_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-47",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "6cae8dce079f40124c3d913b7ddf84ddec805f346e42cf5bdd82d5d987baaad5"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libyuv-dev_0.0.1904.20250204-1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-48",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "bd0b1f11e6a0f1aba4dd5a6800bc3fe648df9f2a656f6aadd41389aa388c7cce"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libyuv0_0.0.1904.20250204-1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-49",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "eb7bc9693929b71d8243df08aa6243b591ccaf4b86c5af2ed5c7d13b4cfcbabc"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libzip-dev_1.11.3-2_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-50",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "f62eb920cda60b52059994a925c7c5c2cd613091f08a3a8da07a9f53959dcd7f"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libzip5_1.11.3-2_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-51",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "b1b30c4fd71124428c506162f8634b35cfc4743127aba03041792c3616140894"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/libzstd-dev_1.5.7+dfsg-1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-52",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "f180607707a0e0eb24e4bf2d9108319ddb6dcc6609020ac0b7ad9e01eeb064aa"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/x11proto-dev_2024.1-1_all.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-53",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "845f129f26c679079896a186338a3d7ab562ee0a4c4224070cbb4bb242fa712a"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/xorg-sgml-doctools_1%3a1.11-1.1_all.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-54",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "558ec968ef6748cc14b81f764474c4961d3a959e05b30da1a14257edd9039011"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/xtrans-dev_1.4.0-1_all.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-55",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "5d2abae428ad4adf3161e508d130732f44b49c22fe94686e98b18d3281aff739"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/zipcmp_1.11.3-2_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-56",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "b14c8ee7e4dbe8392ae9ed32592b97da2afe918b4da3fc0e34075d16f0106fc1"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/zipmerge_1.11.3-2_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-57",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e206e087ac8832cdf3bbdea72b63867a7b0e1be013e1d5b150567aca8f52e3fd"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/ziptool_1.11.3-2_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-58",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "8635769abe09de56490cd5e85c988706a678901a20953728a93075b157bbf85c"
+    },
+    {
+      "argv": [
+        "dpkg-deb",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/zlib1g-dev_1%3a1.3.dfsg+really1.3.1-1+b1_amd64.deb",
+        "Package",
+        "Version",
+        "Architecture"
+      ],
+      "cwd": "/home/vostrikov/projects/edufy",
+      "environment": {
+        "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+        "LC_ALL": "C",
+        "PATH": "/usr/bin:/bin",
+        "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+      },
+      "exit": 0,
+      "label": "peer-real-missing-prebuild-signed-deb-59",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "f921b5a2e5e9eac5f61b5aa85828cdee9f0aee3e41a02bced8a4bbd1d3e2fdbd"
+    }
+  ],
+  "native_docker_network_php_db_execution": 0,
+  "old224_unchanged": true,
+  "original_source_sha256": {
+    "docker/php/Dockerfile.cli-authority": "86c4c557e493ea31c82bede9f49c47c110f56a500471f7d6f6c3e95bc422a78b",
+    "scripts/hybrid/build-native-authority.py": "7bd5bcea6b198f62af79dd41354b27e2b80ec82cd2d05cb397b5f49b1ca6afb3",
+    "scripts/hybrid/native-build-record.schema.json": "1158617124df0db68c4ae4266579833cbd84e090358d0f1df8b9c8a5dc69bb08",
+    "scripts/hybrid/test-native-build-record.py": "bf1f901ef289f7687b2bc38599155bd503a96463230403257273efe0505039b9"
+  },
+  "protected_files_verified": 923,
+  "remaining_actual_offline_proof": true,
+  "source_sha256": {
+    "docker/php/Dockerfile.cli-authority": "86c4c557e493ea31c82bede9f49c47c110f56a500471f7d6f6c3e95bc422a78b",
+    "scripts/hybrid/build-native-authority.py": "37a9e63969cfba215b030237c8504a4501fbd65e28a9ae37eff3a2b6d1e9cb21",
+    "scripts/hybrid/native-build-record.schema.json": "1158617124df0db68c4ae4266579833cbd84e090358d0f1df8b9c8a5dc69bb08",
+    "scripts/hybrid/test-native-build-record.py": "bc4f2a44f5a92e986a9a19195fd64952168b043041f4327a3d3f0dd37688d9c7"
+  }
+}

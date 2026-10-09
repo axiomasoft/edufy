@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "dpkg-deb",
+    "-f",
+    "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/rootfs/var/cache/apt/archives/zipcmp_1.11.3-2_amd64.deb",
+    "Package",
+    "Version",
+    "Architecture"
+  ],
+  "cwd": "/home/vostrikov/projects/edufy",
+  "environment": {
+    "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/home",
+    "LC_ALL": "C",
+    "PATH": "/usr/bin:/bin",
+    "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-controls-correction-recheck-fab37d/tmp"
+  },
+  "exit": 0,
+  "label": "peer-real-missing-prebuild-signed-deb-56",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_sha256": "b14c8ee7e4dbe8392ae9ed32592b97da2afe918b4da3fc0e34075d16f0106fc1"
+}

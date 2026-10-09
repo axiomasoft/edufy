@@ -1,0 +1,66 @@
+{
+  "storage/hybrid/native-controls-correction-recheck-fab37d/blob-fixture": {
+    "sha256": null,
+    "type": "directory"
+  },
+  "storage/hybrid/native-controls-correction-recheck-fab37d/blob-fixture/blobs": {
+    "sha256": null,
+    "type": "directory"
+  },
+  "storage/hybrid/native-controls-correction-recheck-fab37d/blob-fixture/blobs/sha256": {
+    "sha256": null,
+    "type": "directory"
+  },
+  "storage/hybrid/native-controls-correction-recheck-fab37d/blob-fixture/blobs/sha256/f2960e324c5cca86295792a700560a9a8f82fc7bd65e4370d8927236017a5bd8": {
+    "sha256": "0b1e8511a764f6a76c151fa83f7b61d5e9ed8d0b2c0692d5d55be31d1622dc6c",
+    "type": "regular_file"
+  },
+  "storage/hybrid/native-controls-correction-recheck-fab37d/home": {
+    "sha256": null,
+    "type": "directory"
+  },
+  "storage/hybrid/native-controls-correction-recheck-fab37d/lock-art": {
+    "sha256": null,
+    "type": "directory"
+  },
+  "storage/hybrid/native-controls-correction-recheck-fab37d/lock-art/acquisition": {
+    "sha256": null,
+    "type": "directory"
+  },
+  "storage/hybrid/native-controls-correction-recheck-fab37d/lock-art/acquisition/debian-lock.json": {
+    "sha256": "92ed78a615285784aeb8c780fb175e29c037ea3d724259e519314c76da00e1f0",
+    "type": "regular_file"
+  },
+  "storage/hybrid/native-controls-correction-recheck-fab37d/offline-cache-probe": {
+    "sha256": null,
+    "type": "directory"
+  },
+  "storage/hybrid/native-controls-correction-recheck-fab37d/offline-cache-probe/metadata.json": {
+    "sha256": "3acd551bac47108bd2a1cda6b8a8c6f8e9ca3c65f6f0953f04e6285d5b5b24df",
+    "type": "regular_file"
+  },
+  "storage/hybrid/native-controls-correction-recheck-fab37d/payload": {
+    "sha256": null,
+    "type": "directory"
+  },
+  "storage/hybrid/native-controls-correction-recheck-fab37d/payload/Dockerfile.proposed": {
+    "sha256": "96d3d2f91a6dea255be5c742100745a485abf2d6015e22d311c67fca65ff23c0",
+    "type": "regular_file"
+  },
+  "storage/hybrid/native-controls-correction-recheck-fab37d/payload/build-extensions.sh": {
+    "sha256": "baf5f95887fab3c31b26850ef72201ea3f599f0f582d1e2f7e9a6568aa159ff5",
+    "type": "regular_file"
+  },
+  "storage/hybrid/native-controls-correction-recheck-fab37d/peer-conditional-full-gate": {
+    "sha256": null,
+    "type": "directory"
+  },
+  "storage/hybrid/native-controls-correction-recheck-fab37d/peer-future-native": {
+    "sha256": null,
+    "type": "directory"
+  },
+  "storage/hybrid/native-controls-correction-recheck-fab37d/tmp": {
+    "sha256": null,
+    "type": "directory"
+  }
+}
