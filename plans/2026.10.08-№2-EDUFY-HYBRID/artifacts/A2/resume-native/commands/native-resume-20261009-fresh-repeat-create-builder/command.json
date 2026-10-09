@@ -1,0 +1,35 @@
+{
+  "argv": [
+    "docker",
+    "buildx",
+    "create",
+    "--name",
+    "edufy-native-authority-a2-20261009-repeat-6b4a7d",
+    "--driver",
+    "docker-container",
+    "--driver-opt",
+    "image=moby/buildkit@sha256:3eea2ed5d1766c44eb4740853abf56ba85ad40b2c8d4a22e047cbacf15f463c8",
+    "--driver-opt",
+    "env.BUILDKIT_STEP_LOG_MAX_SIZE=50000000",
+    "--driver-opt",
+    "env.BUILDKIT_STEP_LOG_MAX_SPEED=50000000",
+    "--platform",
+    "linux/amd64",
+    "unix:///var/run/docker.sock"
+  ],
+  "cwd": "/home/vostrikov/projects/edufy",
+  "environment": {
+    "BUILDX_CONFIG": "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/repeat-owned/buildx",
+    "BUILDX_METADATA_PROVENANCE": "max",
+    "DOCKER_CONFIG": "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/repeat-owned/docker-config",
+    "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/repeat-owned/home",
+    "LC_ALL": "C",
+    "PATH": "/usr/bin:/bin",
+    "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/repeat-owned/tmp"
+  },
+  "exit_code": 0,
+  "finished_at": 1791520812.664326,
+  "started_at": 1791520812.5491486,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_sha256": "478f731bec7b71f849d0e918b45828faf77e67e29cbf0e444eb9148f9127b0ce"
+}

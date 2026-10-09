@@ -1,0 +1,18 @@
+{
+  "scope": "exact two inert task-owned duplicate fixtures only; raw contents/types/modes/hashes preserved in verified deduplicated archives",
+  "method": "non-force recursive cleanup of exact absolute paths",
+  "results": [
+    {
+      "source": "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/correction-controls-1791514769015411867",
+      "archive": "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/fixture-retention/correction-controls-1791514769015411867.tar.gz",
+      "archive_sha256": "1356ee463ca544dde07bfde66f1950ae563903c1ba3af5febf0bac51077e1e52",
+      "source_removed_after_verified_reconstructable_retention": true
+    },
+    {
+      "source": "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/correction-controls-1791514860403964041",
+      "archive": "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/fixture-retention/correction-controls-1791514860403964041.tar.gz",
+      "archive_sha256": "0df09d98127fb61ba7edbbee54051a9364375bc34e0d4e80885ad00d9a97081e",
+      "source_removed_after_verified_reconstructable_retention": true
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "readelf",
+    "-W",
+    "-h",
+    "-l",
+    "-d",
+    "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/native-resume-20261009-attempt3/rootfs/usr/lib/x86_64-linux-gnu/libabsl_utf8_for_code_point.so.20240722.0.0"
+  ],
+  "cwd": "/home/vostrikov/projects/edufy",
+  "environment": {
+    "BUILDX_CONFIG": "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/buildx",
+    "BUILDX_METADATA_PROVENANCE": "max",
+    "DOCKER_CONFIG": "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/docker-config",
+    "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/home",
+    "LC_ALL": "C",
+    "PATH": "/usr/bin:/bin",
+    "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/tmp"
+  },
+  "exit_code": 0,
+  "finished_at": 1791520842.3008544,
+  "started_at": 1791520842.2994606,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_sha256": "b3daccbfb6ab576bc8b98efa55db10f4a2bb499a92e759f3fa56847746103701"
+}

@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "readelf",
+    "-W",
+    "-h",
+    "-l",
+    "-d",
+    "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/native-resume-20261009-attempt3/rootfs/usr/lib/x86_64-linux-gnu/libffi.so.8.1.4"
+  ],
+  "cwd": "/home/vostrikov/projects/edufy",
+  "environment": {
+    "BUILDX_CONFIG": "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/resume-native-review/scratch/buildx",
+    "BUILDX_METADATA_PROVENANCE": "max",
+    "DOCKER_CONFIG": "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/resume-native-review/scratch/docker-config",
+    "HOME": "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/resume-native-review/scratch/home",
+    "LC_ALL": "C",
+    "PATH": "/usr/bin:/bin",
+    "TMPDIR": "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/resume-native-review/scratch/tmp"
+  },
+  "exit_code": 0,
+  "finished_at": 1791523032.0651195,
+  "started_at": 1791523032.0636666,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_sha256": "89061e3131438dc465a3fe92b292183b4d64c692d85ccecfea8dd5620e6939d0"
+}

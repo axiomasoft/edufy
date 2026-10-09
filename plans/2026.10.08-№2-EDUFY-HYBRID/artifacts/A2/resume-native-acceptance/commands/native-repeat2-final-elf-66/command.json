@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "readelf",
+    "-W",
+    "-h",
+    "-l",
+    "-d",
+    "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/native-resume-20261009-fresh-repeat2/rootfs/usr/lib/x86_64-linux-gnu/libxxhash.so.0.8.3"
+  ],
+  "cwd": "/home/vostrikov/projects/edufy",
+  "environment": {
+    "BUILDX_CONFIG": "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/buildx",
+    "BUILDX_METADATA_PROVENANCE": "max",
+    "DOCKER_CONFIG": "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/docker-config",
+    "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/home",
+    "LC_ALL": "C",
+    "PATH": "/usr/bin:/bin",
+    "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/tmp"
+  },
+  "exit_code": 0,
+  "finished_at": 1791523189.3386304,
+  "started_at": 1791523189.3372486,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_sha256": "e77ba6f41ecfd1e1c79e132ff531296757caaa75d4ff6f022edd388524638fc5"
+}

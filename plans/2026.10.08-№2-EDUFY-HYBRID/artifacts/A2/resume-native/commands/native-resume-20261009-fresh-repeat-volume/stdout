@@ -1,0 +1,11 @@
+[
+    {
+        "CreatedAt": "2026-10-09T07:40:14+03:00",
+        "Driver": "local",
+        "Labels": null,
+        "Mountpoint": "/var/lib/docker/volumes/buildx_buildkit_edufy-native-authority-a2-20261009-repeat-6b4a7d0_state/_data",
+        "Name": "buildx_buildkit_edufy-native-authority-a2-20261009-repeat-6b4a7d0_state",
+        "Options": null,
+        "Scope": "local"
+    }
+]

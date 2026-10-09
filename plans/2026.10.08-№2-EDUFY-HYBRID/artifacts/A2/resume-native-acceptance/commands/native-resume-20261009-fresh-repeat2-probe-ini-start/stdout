@@ -1,0 +1,20 @@
+Configuration File (php.ini) Path: "/usr/local/etc/php"
+Loaded Configuration File:         (none)
+Scan for additional .ini files in: "/usr/local/etc/php/conf.d"
+Additional .ini files parsed:      /usr/local/etc/php/conf.d/docker-fpm.ini,
+/usr/local/etc/php/conf.d/docker-php-ext-bcmath.ini,
+/usr/local/etc/php/conf.d/docker-php-ext-exif.ini,
+/usr/local/etc/php/conf.d/docker-php-ext-gd.ini,
+/usr/local/etc/php/conf.d/docker-php-ext-intl.ini,
+/usr/local/etc/php/conf.d/docker-php-ext-pcntl.ini,
+/usr/local/etc/php/conf.d/docker-php-ext-pdo_mysql.ini,
+/usr/local/etc/php/conf.d/docker-php-ext-pdo_pgsql.ini,
+/usr/local/etc/php/conf.d/docker-php-ext-pgsql.ini,
+/usr/local/etc/php/conf.d/docker-php-ext-redis.ini,
+/usr/local/etc/php/conf.d/docker-php-ext-sockets.ini,
+/usr/local/etc/php/conf.d/docker-php-ext-sodium.ini,
+/usr/local/etc/php/conf.d/docker-php-ext-zip.ini,
+/usr/local/etc/php/conf.d/serversideup-docker-php.ini,
+/usr/local/etc/php/conf.d/zzz-serversideup-docker-php-debug.ini,
+/usr/local/etc/php/conf.d/zzz-upload.ini
+

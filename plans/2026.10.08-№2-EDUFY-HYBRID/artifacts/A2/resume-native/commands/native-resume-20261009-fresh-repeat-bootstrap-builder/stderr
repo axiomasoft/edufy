@@ -1,0 +1,6 @@
+#1 [internal] booting buildkit
+#1 pulling image moby/buildkit@sha256:3eea2ed5d1766c44eb4740853abf56ba85ad40b2c8d4a22e047cbacf15f463c8
+#1 pulling image moby/buildkit@sha256:3eea2ed5d1766c44eb4740853abf56ba85ad40b2c8d4a22e047cbacf15f463c8 1.6s done
+#1 creating container buildx_buildkit_edufy-native-authority-a2-20261009-repeat-6b4a7d0
+#1 creating container buildx_buildkit_edufy-native-authority-a2-20261009-repeat-6b4a7d0 0.4s done
+#1 DONE 2.0s

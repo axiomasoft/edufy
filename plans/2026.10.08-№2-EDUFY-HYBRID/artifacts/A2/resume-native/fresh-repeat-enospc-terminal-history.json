@@ -1,0 +1,47 @@
+{
+  "Name": "storage/hybrid/native-sourcefree-build-20261009-6b4a7d/native-system-lzf/build-context (cli-candidate)",
+  "Ref": "1xy4oys8u8bsf88dpg7hc0y1e",
+  "Context": "storage/hybrid/native-sourcefree-build-20261009-6b4a7d/native-system-lzf/build-context",
+  "Dockerfile": "Dockerfile",
+  "VCSRepository": "https://github.com/axiomasoft/edufy.git",
+  "VCSRevision": "d0397ede8d4de17ca40dbb2f8b6dd4a971558b7a",
+  "Target": "cli-candidate",
+  "Platform": [
+    "linux/amd64"
+  ],
+  "NamedContexts": [
+    {
+      "Name": "acquisition-input",
+      "Value": "oci-layout://jihj7vrpin4xcz17cmrpciymb@sha256:645765e56aa072b735e9cdc61f202cc103ae341e718536c423b38b2e9caa6225"
+    }
+  ],
+  "StartedAt": "2026-10-09T07:40:15.070899128+03:00",
+  "CompletedAt": "2026-10-09T07:42:00.666994662+03:00",
+  "Duration": 105596095534,
+  "Status": "failed",
+  "Error": {
+    "Code": 2,
+    "Message": "failed to copy: failed to send write: rpc error: code = Unknown desc = write /home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/native-resume-20261009-fresh-repeat/oci/ingest/1a1256581d3039908e5120da87841aea21cd7851bd0d44e8d955bb68616fa908/data: no space left on device",
+    "Stack": "ZmFpbGVkIHRvIGNvcHk6IGZhaWxlZCB0byBzZW5kIHdyaXRlOiBycGMgZXJyb3I6IGNvZGUgPSBVbmtub3duIGRlc2MgPSB3cml0ZSAvaG9tZS92b3N0cmlrb3YvcHJvamVjdHMvZWR1Znkvc3RvcmFnZS9oeWJyaWQvbmF0aXZlLXNvdXJjZWZyZWUtYnVpbGQtMjAyNjEwMDktNmI0YTdkL25hdGl2ZS1yZXN1bWUtMjAyNjEwMDktZnJlc2gtcmVwZWF0L29jaS9pbmdlc3QvMWExMjU2NTgxZDMwMzk5MDhlNTEyMGRhODc4NDFhZWEyMWNkNzg1MWJkMGQ0NGU4ZDk1NWJiNjg2MTZmYTkwOC9kYXRhOiBubyBzcGFjZSBsZWZ0IG9uIGRldmljZQoyMzQ5OTk1IHYwLjM3LjEgL3Vzci9saWJleGVjL2RvY2tlci9jbGktcGx1Z2lucy9kb2NrZXItYnVpbGR4IGJ1aWxkeCBoaXN0b3J5IGluc3BlY3QgLS1idWlsZGVyIGVkdWZ5LW5hdGl2ZS1hdXRob3JpdHktYTItMjAyNjEwMDktcmVwZWF0LTZiNGE3ZCAtLWZvcm1hdCBqc29uIDF4eTRveXM4dThic2Y4OGRwZzdoYzB5MWUKZ2l0aHViLmNvbS9kb2NrZXIvYnVpbGR4L2NvbW1hbmRzL2hpc3RvcnkucnVuSW5zcGVjdAoJZ2l0aHViLmNvbS9kb2NrZXIvYnVpbGR4L2NvbW1hbmRzL2hpc3RvcnkvaW5zcGVjdC5nbzozMjcKZ2l0aHViLmNvbS9kb2NrZXIvYnVpbGR4L2NvbW1hbmRzL2hpc3RvcnkuaW5zcGVjdENtZC5mdW5jMQoJZ2l0aHViLmNvbS9kb2NrZXIvYnVpbGR4L2NvbW1hbmRzL2hpc3RvcnkvaW5zcGVjdC5nbzo2OTQKZ2l0aHViLmNvbS9kb2NrZXIvY2xpL2NsaS1wbHVnaW5zL3BsdWdpbi5SdW5QbHVnaW4uZnVuYzEuMS4yCglnaXRodWIuY29tL2RvY2tlci9jbGlAdjI5LjcuMitpbmNvbXBhdGlibGUvY2xpLXBsdWdpbnMvcGx1Z2luL3BsdWdpbi5nbzo2NQpnaXRodWIuY29tL3NwZjEzL2NvYnJhLigqQ29tbWFuZCkuZXhlY3V0ZQoJZ2l0aHViLmNvbS9zcGYxMy9jb2JyYUB2MS4xMC4yL2NvbW1hbmQuZ286MTAxNQpnaXRodWIuY29tL3NwZjEzL2NvYnJhLigqQ29tbWFuZCkuRXhlY3V0ZUMKCWdpdGh1Yi5jb20vc3BmMTMvY29icmFAdjEuMTAuMi9jb21tYW5kLmdvOjExNDgKZ2l0aHViLmNvbS9zcGYxMy9jb2JyYS4oKkNvbW1hbmQpLkV4ZWN1dGUKCWdpdGh1Yi5jb20vc3BmMTMvY29icmFAdjEuMTAuMi9jb21tYW5kLmdvOjEwNzEKZ2l0aHViLmNvbS9kb2NrZXIvY2xpL2NsaS1wbHVnaW5zL3BsdWdpbi5SdW5QbHVnaW4KCWdpdGh1Yi5jb20vZG9ja2VyL2NsaUB2MjkuNy4yK2luY29tcGF0aWJsZS9jbGktcGx1Z2lucy9wbHVnaW4vcGx1Z2luLmdvOjgwCm1haW4ucnVuUGx1Z2luCglnaXRodWIuY29tL2RvY2tlci9idWlsZHgvY21kL2J1aWxkeC9tYWluLmdvOjY2Cm1haW4ucnVuCglnaXRodWIuY29tL2RvY2tlci9idWlsZHgvY21kL2J1aWxkeC9tYWluLmdvOjgwCm1haW4ubWFpbgoJZ2l0aHViLmNvbS9kb2NrZXIvYnVpbGR4L2NtZC9idWlsZHgvbWFpbi5nbzo5MApydW50aW1lLm1haW4KCXJ1bnRpbWUvcHJvYy5nbzoyOTAKcnVudGltZS5nb2V4aXQKCXJ1bnRpbWUvYXNtX2FtZDY0LnM6MTc3MQoKNyB2MC4zNC4wIC91c3IvYmluL2J1aWxka2l0ZCAtLWFsbG93LWluc2VjdXJlLWVudGl0bGVtZW50PW5ldHdvcmsuaG9zdApnaXRodWIuY29tL21vYnkvYnVpbGRraXQvdXRpbC9jb250ZW50dXRpbC5jb3B5Q2hhaW4KCS9zcmMvdXRpbC9jb250ZW50dXRpbC9jb3B5LmdvOjExOApnaXRodWIuY29tL21vYnkvYnVpbGRraXQvdXRpbC9jb250ZW50dXRpbC5Db3B5Q2hhaW4KCS9zcmMvdXRpbC9jb250ZW50dXRpbC9jb3B5LmdvOjgwCmdpdGh1Yi5jb20vbW9ieS9idWlsZGtpdC9leHBvcnRlci9vY2kuKCppbWFnZUV4cG9ydGVySW5zdGFuY2UpLkV4cG9ydAoJL3NyYy9leHBvcnRlci9vY2kvZXhwb3J0LmdvOjI5MwpnaXRodWIuY29tL21vYnkvYnVpbGRraXQvc29sdmVyL2xsYnNvbHZlci4oKlNvbHZlcikucnVuRXhwb3J0ZXJzLmZ1bmMxLjEKCS9zcmMvc29sdmVyL2xsYnNvbHZlci9leHBvcnQuZ286MjE5CmdpdGh1Yi5jb20vbW9ieS9idWlsZGtpdC9zb2x2ZXIvbGxic29sdmVyLmluQnVpbGRlckNvbnRleHQuZnVuYzEKCS9zcmMvc29sdmVyL2xsYnNvbHZlci9zb2x2ZXIuZ286NTI0CmdpdGh1Yi5jb20vbW9ieS9idWlsZGtpdC9zb2x2ZXIuKCpKb2IpLkluQ29udGV4dAoJL3NyYy9zb2x2ZXIvam9icy5nbzo5NTAKZ2l0aHViLmNvbS9tb2J5L2J1aWxka2l0L3NvbHZlci9sbGJzb2x2ZXIuaW5CdWlsZGVyQ29udGV4dAoJL3NyYy9zb2x2ZXIvbGxic29sdmVyL3NvbHZlci5nbzo1MjAKZ2l0aHViLmNvbS9tb2J5L2J1aWxka2l0L3NvbHZlci9sbGJzb2x2ZXIuKCpTb2x2ZXIpLnJ1bkV4cG9ydGVycy5mdW5jMQoJL3NyYy9zb2x2ZXIvbGxic29sdmVyL2V4cG9ydC5nbzoxOTYKZ29sYW5nLm9yZy94L3N5bmMvZXJyZ3JvdXAuKCpHcm91cCkuR28uZnVuYzEKCS9zcmMvdmVuZG9yL2dvbGFuZy5vcmcveC9zeW5jL2Vycmdyb3VwL2Vycmdyb3VwLmdvOjkzCnJ1bnRpbWUuZ29leGl0CgkvdXNyL2xvY2FsL2dvL3NyYy9ydW50aW1lL2FzbV9hbWQ2NC5zOjE3NzEKCg=="
+  },
+  "NumCompletedSteps": 26,
+  "NumTotalSteps": 26,
+  "NumCachedSteps": 0,
+  "Config": {
+    "Network": "none"
+  },
+  "Materials": [
+    {
+      "URI": "pkg:oci/acquisition-input?digest=sha256:645765e56aa072b735e9cdc61f202cc103ae341e718536c423b38b2e9caa6225\u0026platform=linux%2Famd64",
+      "Digests": [
+        "sha256:645765e56aa072b735e9cdc61f202cc103ae341e718536c423b38b2e9caa6225"
+      ]
+    }
+  ],
+  "Attachments": [
+    {
+      "Digest": "sha256:2a9c9d059291df3a934a1dfd5a3e6f73cbb56af336552d67aa7fde127fc848fc",
+      "Type": "https://slsa.dev/provenance/v1"
+    }
+  ]
+}

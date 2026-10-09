@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "docker",
+    "volume",
+    "inspect",
+    "buildx_buildkit_edufy-native-authority-a2-20261009-repeat2-6b4a7d0_state"
+  ],
+  "cwd": "/home/vostrikov/projects/edufy",
+  "environment": {
+    "BUILDX_CONFIG": "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/repeat-owned-2/buildx",
+    "BUILDX_METADATA_PROVENANCE": "max",
+    "DOCKER_CONFIG": "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/repeat-owned-2/docker-config",
+    "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/repeat-owned-2/home",
+    "LC_ALL": "C",
+    "PATH": "/usr/bin:/bin",
+    "TMPDIR": "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/repeat-owned-2/tmp"
+  },
+  "exit_code": 0,
+  "finished_at": 1791521924.8193822,
+  "started_at": 1791521924.7864454,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_sha256": "291f02c4d4b97adabb78eb95149a5d052bb839957ca4ec53ce77b97710017fde"
+}

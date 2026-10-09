@@ -1,0 +1,9 @@
+{
+  "correction": "--with-liblzf selects pkg-config system library instead of legacy /usr/include/lzf.h lookup; original archive and system LZF features unchanged",
+  "pins": {
+    "docker/php/Dockerfile.cli-authority": "fe2a308e1bfdb401b86f541defceabe44e460ac5174ee0efc1f0cc8d9e14f913",
+    "docker/php/build-extensions-native.sh": "645fb6c711a372e46002bc8a546fd75d4b13b7398262a0c58cd62de9502a4ccb",
+    "scripts/hybrid/build-native-authority.py": "e888ca571682fe6c47876fec9e02f87dbb13eea80a62af7428388c5444ab7071"
+  },
+  "root_independent_source_review": "minimal diff accepted for actual compile; output acceptance pending"
+}

@@ -1,0 +1,51 @@
+{
+  "Name": "storage/hybrid/native-sourcefree-build-20261009-6b4a7d/native-system-lzf/build-context (cli-candidate)",
+  "Ref": "rfkmnn5tzsv6ur05h77dwskjo",
+  "Context": "storage/hybrid/native-sourcefree-build-20261009-6b4a7d/native-system-lzf/build-context",
+  "Dockerfile": "Dockerfile",
+  "VCSRepository": "https://github.com/axiomasoft/edufy.git",
+  "VCSRevision": "d5d7d51afb340e926c8dbc41fa01a5c782fea043",
+  "Target": "cli-candidate",
+  "Platform": [
+    "linux/amd64"
+  ],
+  "NamedContexts": [
+    {
+      "Name": "acquisition-input",
+      "Value": "oci-layout://vpco3tyfiyvx463rie29qsqrs@sha256:645765e56aa072b735e9cdc61f202cc103ae341e718536c423b38b2e9caa6225"
+    }
+  ],
+  "StartedAt": "2026-10-09T07:34:40.241084255+03:00",
+  "CompletedAt": "2026-10-09T07:36:32.5394981+03:00",
+  "Duration": 112298413845,
+  "Status": "completed",
+  "NumCompletedSteps": 26,
+  "NumTotalSteps": 26,
+  "NumCachedSteps": 1,
+  "Config": {
+    "Network": "none"
+  },
+  "Materials": [
+    {
+      "URI": "pkg:oci/acquisition-input?digest=sha256:645765e56aa072b735e9cdc61f202cc103ae341e718536c423b38b2e9caa6225\u0026platform=linux%2Famd64",
+      "Digests": [
+        "sha256:645765e56aa072b735e9cdc61f202cc103ae341e718536c423b38b2e9caa6225"
+      ]
+    }
+  ],
+  "Attachments": [
+    {
+      "Digest": "sha256:42405ab07b4b5d5ca26b9cd5507ec58a80c21a8c3e7678d6c95848e33410ed35",
+      "Type": "application/vnd.oci.image.index.v1+json"
+    },
+    {
+      "Digest": "sha256:243b8070f44896f0db441f8f061b3831921aec672ca44cb313aded739f616d48",
+      "Type": "https://slsa.dev/provenance/v1"
+    },
+    {
+      "Digest": "sha256:8caa70fcd6321716b066738bab0f236bb9c7c31b0eeb7248c4e54a24a2d5b7b5",
+      "Platform": "linux/amd64",
+      "Type": "application/vnd.oci.image.manifest.v1+json"
+    }
+  ]
+}

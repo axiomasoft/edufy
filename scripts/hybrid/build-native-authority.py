@@ -19,7 +19,7 @@ import urllib.request
 ROOT = Path('/home/vostrikov/projects/edufy')
 PLAN = ROOT / 'plans/2026.10.08-№2-EDUFY-HYBRID'
 ACQUISITION_ART = PLAN / 'artifacts/A2/native-sourcefree-build-implementation'
-ART = PLAN / 'artifacts/A2/native-sourcefree-build-final'
+ART = PLAN / 'artifacts/A2/resume-native-acceptance'
 SCRATCH = ROOT / 'storage/hybrid/native-sourcefree-build-20261009-6b4a7d'
 BUILDER = 'edufy-native-authority-a2-20261009-6b4a7d'
 REVIEWED = PLAN / 'artifacts/A2/native-startup-authority-whitelist-correction'
@@ -42,7 +42,10 @@ MODULES = 'bcmath exif gd intl pcntl pdo_mysql pdo_pgsql pgsql sockets zip redis
 RECIPE = ROOT / 'docker/php/Dockerfile.cli-authority'
 ORIGINAL_RECIPE = ACQUISITION_ART / 'frozen-source/docker/php/Dockerfile.cli-authority'
 ORIGINAL_RECIPE_SHA = '86c4c557e493ea31c82bede9f49c47c110f56a500471f7d6f6c3e95bc422a78b'
-FRONTEND_CONTEXT = SCRATCH / 'frontend/build-context'
+IMPORT_CONTEXT = SCRATCH / 'frontend/build-context'
+FRONTEND_CONTEXT = SCRATCH / 'native-system-lzf/build-context'
+NATIVE_HELPER = ROOT / 'docker/php/build-extensions-native.sh'
+NATIVE_HELPER_SHA = '645fb6c711a372e46002bc8a546fd75d4b13b7398262a0c58cd62de9502a4ccb'
 FRONTEND_PROBE = SCRATCH / 'acquisition-import-probe'
 FRONTEND_INPUT = 'acquisition-input=oci-layout://' + str(SCRATCH / 'acquisition/oci') + '@sha256:' + ACQUISITION_MANIFEST
 ENV = {'PATH': '/usr/bin:/bin', 'HOME': str(SCRATCH / 'home'),
@@ -165,6 +168,8 @@ def expected_files(original=False):
     # bytes actually returned/consumed, not only the reviewed adjacent copy.
     if sha(files['inputs/build-extensions.sh']) != PINS['build-extensions.sh']:
         raise ValueError('consumed build-extensions.sh pin mismatch')
+    if not original:
+        files['inputs/build-extensions.sh'] = read(NATIVE_HELPER, NATIVE_HELPER_SHA)
     files['Dockerfile'] = read(ORIGINAL_RECIPE, ORIGINAL_RECIPE_SHA) if original else read(RECIPE)
     if not original and files['Dockerfile'] != frontend_recipe():
         raise ValueError('frontend recipe differs from exact import plus reviewed native suffix')
@@ -194,6 +199,8 @@ def context(prepare=False, original=False):
     receipt = module.validate(path=module.CONTEXT, files=files)
     receipt['reviewed_pins'] = PINS
     receipt['product_build_performed'] = False
+    if not original:
+        receipt['consumed_native_helper_sha256'] = NATIVE_HELPER_SHA
     return receipt
 
 
@@ -396,7 +403,7 @@ def frontend_source(binding):
             'session': attrs['oci.session'], 'material': material, 'network': 'none'}
 
 
-def local_provenance(raw, projected, binding, import_only=False):
+def local_provenance(raw, projected, binding, import_only=False, native_output=False):
     statement = parse_json(raw)
     attestation = binding['attestation']
     expected_type = {'_type': 'https://in-toto.io/Statement/v1',
@@ -429,18 +436,39 @@ def local_provenance(raw, projected, binding, import_only=False):
         raise ValueError('ambiguous terminal LLB output')
     output = roots[0]['inputs'][0]
     output_step, output_number = output.split(':')
-    expected_output = 'step0:0' if import_only else 'step8:0'
+    expected_output = 'step20:0' if native_output else ('step0:0' if import_only else 'step8:0')
     if output != expected_output or output_number != '0':
         raise ValueError('unreviewed acquisition output metadata step')
     steps = [op for op in definition if op['id'] == output_step]
     if import_only:
         frontend_source(binding)
+    elif native_output:
+        if len(steps) != 1 or 'file' not in steps[0]['op']['Op']:
+            raise ValueError('terminal native step is not reviewed WORKDIR file operation')
     elif len(steps) != 1 or 'exec' not in steps[0]['op']['Op']:
         raise ValueError('terminal acquisition step is not the reviewed exec')
     layers = predicate['runDetails']['metadata']['buildkit_metadata']['layers']
     if layers.get(output) != [binding['manifest']['layers']]:
         raise ValueError('terminal exporter layer metadata differs from image layers')
-    if import_only:
+    if native_output:
+        expected_keys = {'step0:0', *['step' + str(n) + ':0' for n in range(2, 21)]}
+        if set(layers) != expected_keys or len(binding['manifest']['layers']) != 37:
+            raise ValueError('native exporter layer steps/count differ from finite recipe')
+        for number in range(2, 21):
+            if layers['step' + str(number) + ':0'] != [binding['manifest']['layers'][:17 + number]]:
+                raise ValueError('native exporter intermediate layers are not exact image prefixes')
+        if layers['step0:0'] != [binding['manifest']['layers'][:18]]:
+            raise ValueError('native imported acquisition prefix differs')
+        local_layers = statement['predicate']['runDetails']['metadata']['buildkit_metadata']['layers']
+        if set(local_layers) != {'step0:0', 'step2:0'}:
+            raise ValueError('native local exporter layer steps differ')
+        normalized = parse_json(json.dumps(predicate))
+        for number in range(3, 21):
+            del normalized['runDetails']['metadata']['buildkit_metadata']['layers']['step' + str(number) + ':0']
+        if statement['predicate'] != normalized:
+            raise ValueError('unexplained native local/OCI predicate difference')
+        difference = ['/runDetails/metadata/buildkit_metadata/layers/step' + str(n) + ':0' for n in range(3, 21)]
+    elif import_only:
         if statement['predicate'] != predicate:
             raise ValueError('import-only local/OCI predicates must match exactly')
         difference = None
@@ -571,7 +599,7 @@ def verify_rootfs(label, evidence_label=None):
     if 'provenance.json' in projected or actual.get('provenance.json', {}).get('type') != 'regular_file':
         raise ValueError('local exporter provenance is not exactly one separate regular file')
     provenance = local_provenance(read(SCRATCH / label / 'rootfs/provenance.json'), projected, binding,
-                                  import_only=label == 'acquisition-import-probe')
+                                  import_only=label == 'acquisition-import-probe', native_output=label.startswith('native-resume-'))
     # Only a completely validated exporter statement is excluded from the image.
     del actual['provenance.json']
     extra = set(actual) - set(projected)
@@ -837,7 +865,7 @@ def verify_frontend_consumption(consumed, metadata, evidence_label):
         '--builder', BUILDER, '--format', 'json', build_ref.split('/')[-1]])
     history = parse_json(raw)
     if (history.get('Ref') != build_ref.split('/')[-1] or history.get('Target') != 'acquisition-import' or
-        history.get('Context') != str(FRONTEND_CONTEXT.relative_to(ROOT)) or history.get('Dockerfile') != 'Dockerfile' or
+        history.get('Context') != str(IMPORT_CONTEXT.relative_to(ROOT)) or history.get('Dockerfile') != 'Dockerfile' or
         history.get('Platform') != ['linux/amd64'] or history.get('Status') != 'completed' or history.get('Config') != {'Network': 'none'}):
         raise ValueError('actual immutable frontend build history differs')
     source = consumed['frontend_source']
@@ -880,6 +908,813 @@ def verify_consumed_cache(consumed, metadata, evidence_label):
             raise ValueError('live owned cache record does not bind actual consumed OCI output')
     return history, build_ref
 
+
+
+# Output validators are separate from frozen compilation inputs.
+PHP_ARCHIVE = '58910198d19e873048fe87cdfe16bc790025417ede3d1651bfa1c4b533d573f2'
+REDIS_ARCHIVE = '0d5141f634bd1db6c1ddcda053d25ecf2c4fc1c395430d534fd3f8d51dd7f0b5'
+DETAIL = PLAN / 'artifacts/A2/native-startup-authority-detail'
+DETAIL_PACKAGE_SHA = '8bc6958b522206233b8498e22c824c953bb74298f7f5aa4fe999512cec973613'
+
+
+def checksum_manifest(raw):
+    result = {}
+    for line in raw.decode().splitlines():
+        match = re.fullmatch(r'([0-9a-f]{64})  (\./[^\x00]+)', line)
+        if not match:
+            raise ValueError('malformed checksum manifest')
+        name = match[2][2:]
+        if name.startswith('/') or '..' in Path(name).parts or name in result:
+            raise ValueError('unsafe/duplicate checksum member')
+        result[name] = match[1]
+    return result
+
+
+def verify_record_manifest(directory, filename):
+    expected = checksum_manifest(read(directory / filename))
+    actual = root_inventory(directory)
+    regular = {k: v['sha256'] for k, v in actual.items() if v['type'] == 'regular_file' and k != filename}
+    if any(v['type'] == 'symlink' for v in actual.values()) or regular != expected:
+        raise ValueError('retained record manifest/type/exact file set differs')
+    return actual
+
+
+def archive_sources(raw, prefix):
+    result, links = {}, {}
+    with tarfile.open(fileobj=io.BytesIO(raw), mode='r:*') as archive:
+        for member in archive.getmembers():
+            if not member.name.startswith(prefix):
+                continue
+            name = member.name[len(prefix):].rstrip('/')
+            if not name:
+                continue
+            if name.startswith('/') or '..' in Path(name).parts:
+                raise ValueError('unsafe archive source')
+            if member.isfile():
+                if name in result:
+                    raise ValueError('duplicate archive source')
+                result[name] = sha(archive.extractfile(member).read())
+            elif member.issym():
+                links[name] = member.linkname
+            elif not member.isdir():
+                raise ValueError('unsupported source archive member')
+    if not result:
+        raise ValueError('empty archive source closure')
+    return result, links
+
+
+def module_output_join(rootfs, module, php_raw, redis_raw):
+    directory = rootfs / 'usr/local/share/edufy-native-authority/modules' / module
+    inventory = verify_record_manifest(directory, 'records.sha256')
+    digest = REDIS_ARCHIVE if module == 'redis' else PHP_ARCHIVE
+    prefix = 'redis-6.3.0/' if module == 'redis' else 'php-8.5.8/ext/' + module + '/'
+    if (read(directory / 'module-name').decode().strip() != module or
+        read(directory / 'source-archive.sha256').decode().strip() != digest or
+        read(directory / 'source-archive-prefix').decode().strip() != prefix or
+        read(directory / 'toolchain-base-digest').decode().strip() != 'sha256:' + BASE):
+        raise ValueError('module input identity differs')
+    source = checksum_manifest(read(directory / 'source-files.sha256'))
+    archived, links = archive_sources(redis_raw if module == 'redis' else php_raw, prefix)
+    recorded_links = {}
+    for line in read(directory / 'source-symlinks.tsv').decode().splitlines():
+        name, target = line.split('\t', 1)
+        if not name.startswith('./') or name[2:] in recorded_links:
+            raise ValueError('module symlink record differs')
+        recorded_links[name[2:]] = target
+    if source != archived or recorded_links != links or read(directory / 'source-special-files'):
+        raise ValueError('module pre-phpize source differs from pinned archive')
+    installed = read(directory / 'installed-output-path').decode().strip()
+    if not re.fullmatch(r'/usr/local/lib/php/extensions/[^/]+/' + re.escape(module) + r'\.so', installed):
+        raise ValueError('module installed path differs')
+    output, chain = rooted_file(rootfs, installed[1:])
+    if chain[-1]['path'] != installed[1:] or read(directory / 'output' / (module + '.so')) != output:
+        raise ValueError('retained and installed module bytes differ')
+    if read(directory / 'installed-output.sha256').decode() != sha(output) + '  ' + installed + '\n':
+        raise ValueError('module output hash record differs')
+    header_names = read(directory / 'feature-header-paths').decode().splitlines()
+    if len(set(header_names)) != len(header_names) or any(not n.startswith('./') or '..' in Path(n).parts for n in header_names):
+        raise ValueError('feature header path ambiguity')
+    headers = {'generated/headers/' + n[2:] for n in header_names}
+    actual_headers = {n for n, v in inventory.items() if n.startswith('generated/headers/') and v['type'] == 'regular_file'}
+    if headers != actual_headers:
+        raise ValueError('complete feature header set differs')
+    for name in header_names:
+        source_name = name[2:]
+        if source_name in archived and sha(read(directory / 'generated/headers' / source_name)) != archived[source_name]:
+            raise ValueError('retained original feature header differs from pinned source archive')
+    if read(directory / 'generated/headers/config.h') != read(directory / 'generated/config.h'):
+        raise ValueError('generated feature config header copies differ')
+    for name in ['config.log', 'config.status', 'config.h', 'Makefile']:
+        read(directory / 'generated' / name)
+    alternatives = {}
+    for line in read(directory / 'absent-alternatives.tsv').decode().splitlines():
+        name, reason = line.split('\t', 1)
+        if name in alternatives or reason != 'absent in this phpize configure flow':
+            raise ValueError('configuration alternative explanation differs')
+        alternatives[name] = reason
+    for name in ['config.nice', 'config.cache']:
+        if ((directory / 'generated' / name).exists()) == (name in alternatives):
+            raise ValueError('configuration alternative unexplained')
+    if set(alternatives) - {'config.nice', 'config.cache'}:
+        raise ValueError('unknown configuration alternative')
+    configure = ['./configure', '--enable-option-checking=fatal']
+    configure += {'gd': ['--with-freetype', '--with-jpeg', '--with-webp', '--with-avif', '--with-xpm'],
+        'pdo_mysql': ['--with-pdo-mysql=mysqlnd'], 'pdo_pgsql': ['--with-pdo-pgsql=/usr'],
+        'pgsql': ['--with-pgsql=/usr']}.get(module, [])
+    if module == 'redis':
+        configure = ['./configure', '--enable-redis', '--enable-redis-session', '--enable-redis-json',
+          '--disable-redis-igbinary', '--disable-redis-msgpack', '--enable-redis-lzf', '--with-liblzf',
+          '--enable-redis-zstd', '--with-libzstd=/usr', '--enable-redis-lz4', '--with-liblz4=/usr']
+    expected_commands = {'phpize': ['phpize'], 'configure': configure, 'make': ['make', '-j1', 'V=1'],
+         'install': ['make', 'install', 'V=1'], 'enable': ['docker-php-ext-enable', module]}
+    commands = []
+    cwd = '/usr/src/redis' if module == 'redis' else '/usr/src/php/ext/' + module
+    for label, argv in expected_commands.items():
+        environment = read(directory / (label + '.environment')).decode()
+        if (read(directory / (label + '.argv')).decode().splitlines() != argv or
+            read(directory / (label + '.cwd')).decode().strip() != cwd or
+            read(directory / (label + '.exit')) != b'0\n' or
+            'SOURCE_DATE_EPOCH=1784073600\n' not in environment):
+            raise ValueError('recorded module command/configuration/environment differs')
+        commands.append({'label': label, 'argv': argv, 'cwd': cwd, 'exit_code': 0,
+            'environment_sha256': sha(environment.encode()),
+            'log_sha256': sha(read(directory / (label + '.stdout-stderr')))})
+    return {'archive_sha256': digest, 'records_sha256': sha(read(directory / 'records.sha256')),
+        'output_sha256': sha(output), 'installed_path': installed, 'source_file_count': len(source),
+        'generated_file_count': sum(n.startswith('generated/') and v['type'] == 'regular_file' for n, v in inventory.items()),
+        'header_count': len(headers), 'commands': commands,
+        'generated_origin': 'phpize/configure/compile using inherited pinned PHP helpers, headers and Debian toolchain',
+        'configuration_sha256': {n: sha(read(directory / 'generated' / n)) for n in ['config.log', 'config.status', 'config.h', 'Makefile']}}
+
+
+def check_runtime_probe(probe, configuration, shared):
+    if probe.get('php_version') != '8.5.8' or probe.get('sapi') != 'cli' or probe.get('loaded_ini') is not None:
+        raise ValueError('unexpected PHP version/SAPI/primary INI')
+    if probe.get('scanned_ini') != [f['path'] for f in configuration]:
+        raise ValueError('observed ordered INI configuration differs')
+    if sorted(probe.get('shared_modules', [])) != sorted(shared) or len(probe.get('shared_modules', [])) != 12:
+        raise ValueError('actual twelve shared modules differ')
+    gd = probe.get('gd', {})
+    if any(gd.get(k) is not True for k in ['FreeType Support', 'GIF Read Support', 'GIF Create Support',
+            'JPEG Support', 'PNG Support', 'WBMP Support', 'XPM Support', 'XBM Support', 'WebP Support', 'AVIF Support']):
+        raise ValueError('GD feature regression')
+    redis = probe.get('redis', {})
+    if redis.get('version') != '6.3.0' or redis.get('serializers') != ['php', 'json'] or redis.get('compression') != ['lzf', 'zstd', 'lz4']:
+        raise ValueError('Redis feature regression')
+    summary_raw = read(DETAIL / 'local-provenance-summary.json', DETAIL_PACKAGE_SHA)
+    summary = parse_json(summary_raw)
+    if summary['package_count'] != 73:
+        raise ValueError('historical package count differs')
+    modules = {n.lower() for n in probe.get('modules', [])}
+    compatibility = []
+    for ext, packages in sorted(summary['required_extensions'].items()):
+        if ext[4:].lower() not in modules or any(p['constraint'] != '*' for p in packages):
+            raise ValueError('actual historical extension requirement is unsatisfied')
+        compatibility.append({'extension': ext, 'requirements': packages, 'actual_version': probe.get('versions', {}).get(ext[4:])})
+    return {'package_count': 73, 'historical_summary_sha256': sha(summary_raw),
+        'lock_sha256': summary['lock_sha256'], 'required_extensions': compatibility,
+        'providers': summary['providers'], 'actual_lock_closure': historical_package_closure(probe, summary),
+        'scope': 'exact historical 73 locked packages PHP and native extension requirements; providers are recorded separately'}
+
+
+def compare_native_bytes(first, second):
+    keys = ['native_files', 'native_dependencies', 'configuration']
+    differences = []
+    for group in keys:
+        left = {x['path']: (x['type'], x['sha256'], x.get('target')) for x in first[group]}
+        right = {x['path']: (x['type'], x['sha256'], x.get('target')) for x in second[group]}
+        for name in sorted(set(left) | set(right)):
+            if left.get(name) != right.get(name):
+                differences.append({'group': group, 'path': name, 'first': left.get(name), 'second': right.get(name)})
+    for group in ['loader_configuration']:
+        left = {x['path']:(x['type'],x['sha256'],x.get('target')) for x in first.get('evidence',{}).get(group,[])}
+        right = {x['path']:(x['type'],x['sha256'],x.get('target')) for x in second.get('evidence',{}).get(group,[])}
+        for name in sorted(set(left)|set(right)):
+            if left.get(name) != right.get(name):
+                differences.append({'group':group,'path':name,'first':left.get(name),'second':right.get(name)})
+    return {'native_bytes_equal': not differences, 'differences': differences,
+        'scope': 'actual executables/shared modules, recursive linked native files and selected INI bytes; OCI/log timestamp equality is not implied'}
+
+
+
+
+def native_output_provenance(binding, context_receipt, metadata):
+    if metadata['containerimage.descriptor']['digest'] != binding['wrapper_digest']:
+        raise ValueError('native metadata output identity differs from actual OCI')
+    definition = binding['attestation']['predicate']['buildDefinition']
+    operations = definition['internalParameters']['buildConfig']['llbDefinition']
+    if len(operations) != 22 or [op['id'] for op in operations] != ['step'+str(n) for n in range(22)]:
+        raise ValueError('native LLB operation inventory differs from exact finite recipe')
+    files = expected_files()
+    copied_inputs = ['inputs/build-extensions.sh', *sorted(n for n in files if n.startswith('inputs/conf.d/'))]
+    local = operations[1]['op']['Op']['source']
+    expected_local = {'identifier':'local://context', 'attrs':{
+        'local.excludepatterns':json.dumps([line.rstrip('/') for line in files['.dockerignore'].decode().splitlines()],separators=(',',':')),
+        'local.followpaths':json.dumps(copied_inputs,separators=(',',':')), 'local.sharedkeyhint':'context'}}
+    if local != expected_local:
+        raise ValueError('native actual local source whitelist/copy followpaths differ')
+    for number, name in zip([2,*range(4,20)], copied_inputs):
+        destination = ('/usr/local/share/edufy-native-authority/build-extensions.sh' if number == 2 else
+            '/usr/local/etc/php/conf.d/' + name.removeprefix('inputs/conf.d/'))
+        action = {'Action':{'copy':{'allowEmptyWildcard':True,'allowWildcard':True,'createDestPath':True,
+            'dest':destination,'dirCopyContents':True,'followSymlink':True,'mode':-1,'src':'/'+name,'timestamp':-1}},
+            'input':0,'output':0,'secondaryInput':1}
+        previous = 'step0:0' if number == 2 else 'step'+str(number-1)+':0'
+        if operations[number]['inputs'] != [previous,'step1:0'] or operations[number]['op']['Op'] != {'file':{'actions':[action]}}:
+            raise ValueError('native actual COPY operation differs from finite recipe')
+    run = files['Dockerfile'].decode().split('RUN --network=none ',1)[1].split('\n\nFROM native-build',1)[0].replace('\\\n','').rstrip()
+    executable = operations[3]['op']['Op']['exec']
+    acquisition_config = parse_json(read(SCRATCH / 'acquisition/oci/blobs/sha256' / ACQUISITION_CONFIG, ACQUISITION_CONFIG))['config']
+    if (operations[3]['inputs'] != ['step2:0'] or executable.get('mounts') != [{'dest':'/'}] or
+        executable['meta']['args'] != ['/bin/sh','-c',run] or executable['meta']['cwd'] != acquisition_config['WorkingDir'] or
+        executable['meta']['env'] != binding['config']['config']['Env'] or executable['meta']['user'] != 'root'):
+        raise ValueError('native actual installation/compile command/environment/mounts differ')
+    expected_mkdir = {'file':{'actions':[{'Action':{'mkdir':{'makeParents':True,'mode':493,
+        'owner':{'user':{'User':{}}},'path':'/app','timestamp':-1}},'input':0,'output':0,'secondaryInput':-1}]}}
+    if operations[20]['inputs'] != ['step19:0'] or operations[20]['op']['Op'] != expected_mkdir or operations[21]['inputs'] != ['step20:0']:
+        raise ValueError('native terminal WORKDIR/output operation differs')
+    sources = [op['op']['Op']['source'] for op in operations if 'source' in op['op']['Op']]
+    immutable = [s for s in sources if s.get('identifier', '').startswith('oci-layout://')]
+    expected = 'oci-layout://docker.io/library/acquisition-input@sha256:' + ACQUISITION_MANIFEST
+    if len(immutable) != 1 or immutable[0].get('identifier') != expected:
+        raise ValueError('native output did not consume exact immutable acquisition OCI')
+    if any(not s.get('identifier', '').startswith(('oci-layout://', 'local://')) for s in sources):
+        raise ValueError('native output used an additional remote source')
+    execs = [op['op']['Op']['exec'] for op in operations if 'exec' in op['op']['Op']]
+    if len(execs) != 1 or any(op.get('network', 0) != 2 for op in execs):
+        raise ValueError('actual native RUN was not networknone')
+    args = definition['externalParameters']['request']['args']
+    if (args.get('force-network-mode') != 'none' or args.get('target') != 'cli-candidate' or
+        args.get('no-cache') != 'native-build,cli-candidate'):
+        raise ValueError('native frontend selected another network/target')
+    attrs = immutable[0]['attrs']
+    if set(attrs) != {'oci.session','oci.store'} or any(not re.fullmatch('[a-z0-9]{20,40}',v) for v in attrs.values()):
+        raise ValueError('native immutable acquisition store/session differs')
+    named = 'oci-layout://' + attrs['oci.store'] + '@sha256:' + ACQUISITION_MANIFEST
+    if args.get('context:acquisition-input') != named:
+        raise ValueError('native named context/store binding differs')
+    materials = definition['resolvedDependencies']
+    material = {'uri': 'pkg:oci/acquisition-input?digest=sha256:' + ACQUISITION_MANIFEST + '&platform=linux%2Famd64',
+                'digest': {'sha256': ACQUISITION_MANIFEST}}
+    if materials != [material]:
+        raise ValueError('native resolved source materials differ')
+    return {'named_context': named, 'material': material, 'native_exec_count': len(execs),
+        'native_exec_networks': [op['network'] for op in execs],
+        'context_inventory_sha256': context_receipt['inventory_sha256'],
+        'build_ref': metadata['buildx.build.ref'], 'wrapper_digest': binding['wrapper_digest']}
+
+
+def distro_native_closure(rootfs, inventory, paths, inherited):
+    status_raw, _ = rooted_file(rootfs, 'var/lib/dpkg/status')
+    packages = {}
+    for paragraph in status_raw.decode().split('\n\n'):
+        fields = dict(line.split(': ', 1) for line in paragraph.splitlines() if ': ' in line and not line.startswith(' '))
+        if fields.get('Status') == 'install ok installed':
+            packages[fields['Package']] = {'name': fields['Package'], 'version': fields['Version'], 'architecture': fields['Architecture']}
+    recorded = {}
+    evidence = rootfs / 'usr/local/share/edufy-native-authority'
+    for line in read(evidence / 'dpkg-packages').decode().splitlines():
+        name, version, architecture = line.split('\t')
+        recorded[name] = {'name': name, 'version': version, 'architecture': architecture}
+    if recorded != packages:
+        raise ValueError('retained installed distro state differs from image dpkg status')
+    owners = {}
+    for list_path in sorted((rootfs / 'var/lib/dpkg/info').glob('*.list')):
+        package = list_path.name[:-5].split(':')[0]
+        if package not in packages:
+            continue
+        for line in read(list_path).decode().splitlines():
+            owners.setdefault(line.lstrip('/'), []).append(package)
+    lock = parse_json(read(ACQUISITION_ART / 'acquisition/debian-lock.json', ACQUISITION_LOCK_SHA))
+    signed = {p['name']: p for p in lock['packages']}
+    result = []
+    for path in sorted(paths):
+        names = owners.get(path, [])
+        if not names:
+            if inventory[path] != inherited.get(path):
+                raise ValueError('native dependency has neither distro owner nor inherited-base byte binding: ' + path)
+            result.append({'path': '/' + path, 'origin': 'immutable official PHP base', 'base_manifest_sha256': BASE})
+            continue
+        if len(names) != 1:
+            raise ValueError('native dependency distro owner ambiguity')
+        package = packages[names[0]]
+        acquired = signed.get(names[0])
+        if acquired and all(package[k] == acquired[k] for k in ['version', 'architecture']):
+            result.append({'path': '/' + path, 'origin': 'signed acquired Debian package', 'package': package,
+                'deb_sha256': acquired['sha256'], 'signed_filename': acquired['filename'], 'inrelease_sha256': INRELEASE})
+        elif inventory[path] == inherited.get(path):
+            result.append({'path': '/' + path, 'origin': 'inherited Debian package in immutable official PHP base',
+                'package': package, 'base_manifest_sha256': BASE})
+        else:
+            raise ValueError('native dependency lacks signed-acquired or inherited bytes: ' + path)
+    return {'status_sha256': sha(status_raw), 'installed_package_count': len(packages), 'files': result}
+
+
+def recursive_elf_closure(rootfs, inventory, seed_paths, evidence_label):
+    pending, visited, files, edges = list(seed_paths), set(), {}, []
+    search = ['usr/local/lib', 'lib/x86_64-linux-gnu', 'usr/lib/x86_64-linux-gnu', 'lib64', 'lib', 'usr/lib']
+    while pending:
+        requested = pending.pop(0)
+        raw, chain = rooted_file(rootfs, requested)
+        actual = chain[-1]['path']
+        for item in chain:
+            if item['type'] != 'directory':
+                files[item['path']] = dict(item, path='/' + item['path'], source_binding='recursive ELF resolution')
+        if actual in visited:
+            continue
+        visited.add(actual)
+        if not raw.startswith(b'\x7fELF'):
+            raise ValueError('recursive native dependency is not ELF')
+        _, text_raw = command(evidence_label + '-elf-' + str(len(visited)),
+            ['readelf', '-W', '-h', '-l', '-d', str(rootfs / actual)])
+        text = text_raw.decode()
+        if 'Class:                             ELF64' not in text or 'Advanced Micro Devices X86-64' not in text:
+            raise ValueError('native ELF class/machine differs')
+        extra_search = []
+        for value in re.findall(r'\((?:RUNPATH|RPATH)\).*?\[([^]]+)\]', text):
+            for entry in value.split(':'):
+                entry = entry.replace('${ORIGIN}', str(Path(actual).parent)).replace('$ORIGIN', str(Path(actual).parent))
+                entry = entry.lstrip('/')
+                if not entry or '$' in entry or '..' in Path(entry).parts:
+                    raise ValueError('unsupported unsafe/relative ELF loader search path')
+                extra_search.append(entry)
+        dependencies = re.findall(r'\(NEEDED\).*?\[([^]]+)\]', text)
+        interpreter = re.findall(r'Requesting program interpreter: ([^]]+)\]', text)
+        if len(interpreter) > 1:
+            raise ValueError('ELF interpreter ambiguity')
+        for interp in interpreter:
+            if not interp.startswith('/'):
+                raise ValueError('relative ELF interpreter')
+            pending.append(interp[1:]); edges.append({'from': '/' + actual, 'interpreter': interp})
+        for name in dependencies:
+            if '/' in name:
+                raise ValueError('unexpected path-bearing DT_NEEDED')
+            choices = []
+            for directory in [*extra_search, *search]:
+                candidate = directory + '/' + name
+                try:
+                    _, candidate_chain = rooted_file(rootfs, candidate)
+                    choices.append((candidate, candidate_chain[-1]['path']))
+                except FileNotFoundError:
+                    continue
+            if not choices or len({p[1] for p in choices}) != 1:
+                raise ValueError('unresolved or ambiguous ELF dependency: ' + name)
+            selected = choices[0][0]
+            edges.append({'from': '/' + actual, 'needed': name, 'resolved': '/' + selected})
+            pending.append(selected)
+    return {'files': [files[n] for n in sorted(files)], 'edges': edges,
+        'elf_file_count': len(visited), 'loader_scope': 'recorded RPATH/RUNPATH plus finite Debian amd64 standard paths; ambiguous resolutions rejected'}
+
+
+def verify_native_output(label, run_art, evidence_label, probe=None):
+    if not re.fullmatch(r'native-[a-z0-9-]+', label) or not re.fullmatch(r'[a-z0-9-]+', evidence_label):
+        raise ValueError('unsafe native output label')
+    rootfs = SCRATCH / label / 'rootfs'
+    binding, inventory = verify_rootfs(label, evidence_label)
+    metadata = parse_json(read(SCRATCH / label / 'metadata.json'))
+    receipt = parse_json(read(run_art / label / 'context.json'))
+    if receipt != context():
+        raise ValueError('native consumed context differs from immutable compilation inputs')
+    provenance = native_output_provenance(binding, receipt, metadata)
+    live_history = native_live_history(run_art, label, binding, provenance, evidence_label)
+    run = parse_json(read(run_art / 'commands' / label / 'command.json'))
+    argv = run['argv']
+    if (run['exit_code'] != 0 or '--network=none' not in argv or
+        argv[argv.index('--target') + 1] != 'cli-candidate' or
+        argv[argv.index('--no-cache-filter') + 1] != 'native-build,cli-candidate' or
+        argv[argv.index('--build-context') + 1] != FRONTEND_INPUT or argv[-1] != str(FRONTEND_CONTEXT)):
+        raise ValueError('native successful command/cache/context binding differs')
+    for stream in ['stdout', 'stderr']:
+        read(run_art / 'commands' / label / stream, run[stream + '_sha256'])
+    evidence = rootfs / 'usr/local/share/edufy-native-authority'
+    evidence_inventory = verify_record_manifest(evidence, 'build-evidence.sha256')
+    if read(evidence / 'build-extensions.sh', NATIVE_HELPER_SHA) != expected_files()['inputs/build-extensions.sh']:
+        raise ValueError('consumed retention helper differs')
+    files = expected_files()
+    php_raw = files['inputs/php-8.5.8.tar.xz']; redis_raw = files['inputs/redis-6.3.0.tgz']
+    if sha(php_raw) != PHP_ARCHIVE or sha(redis_raw) != REDIS_ARCHIVE:
+        raise ValueError('actual module archive pins differ')
+    modules_dir = evidence / 'modules'
+    if sorted(p.name for p in modules_dir.iterdir()) != sorted(MODULES):
+        raise ValueError('eleven module evidence set differs')
+    modules = {m: module_output_join(rootfs, m, php_raw, redis_raw) for m in MODULES}
+    ini_prefix = 'usr/local/etc/php/conf.d/'
+    ini_names = sorted(n for n in inventory if n.startswith(ini_prefix) and inventory[n]['type'] != 'directory')
+    expected_ini = {ini_prefix + n.removeprefix('inputs/conf.d/'): sha(raw) for n, raw in files.items() if n.startswith('inputs/conf.d/')}
+    if set(ini_names) != set(expected_ini) or any(inventory[n] != {'type': 'regular_file', 'sha256': expected_ini[n]} for n in ini_names):
+        raise ValueError('sixteen configuration file bytes/types/set differs')
+    if any(n in inventory for n in ['usr/local/etc/php/php.ini', 'app/artisan', 'inputs']):
+        raise ValueError('unexpected primary INI/source/application')
+    configuration = [dict(inventory[n], path='/' + n, source_binding='exact reviewed observed INI bytes') for n in ini_names]
+    extension_paths = sorted(n for n in inventory if re.fullmatch(r'usr/local/lib/php/extensions/[^/]+/[^/]+\.so', n))
+    shared = [Path(n).stem for n in extension_paths]
+    if sorted(shared) != sorted([*MODULES, 'sodium']):
+        raise ValueError('exact twelve shared module files differ')
+    base_manifest = parse_json(read(run_art / 'official-base/manifest.json', BASE))
+    inherited = layer_inventory(SCRATCH / label / 'oci', dict(binding['manifest'], layers=binding['manifest']['layers'][:len(base_manifest['layers'])]))
+    for name in ['usr/local/bin/php', 'usr/local/sbin/php-fpm', *[n for n in extension_paths if n.endswith('/sodium.so')]]:
+        if inventory[name] != inherited.get(name):
+            raise ValueError('inherited executable/sodium bytes differ')
+    toolchain_header_bindings = {}
+    for path, item in evidence_inventory.items():
+        prefix = 'toolchain/php-headers/'
+        if path.startswith(prefix) and item['type'] == 'regular_file':
+            inherited_name = 'usr/local/include/php/' + path.removeprefix(prefix)
+            if inherited.get(inherited_name) != item:
+                raise ValueError('retained pre-compilation PHP toolchain header differs from inherited immutable base')
+            toolchain_header_bindings[inherited_name] = item['sha256']
+    if not toolchain_header_bindings:
+        raise ValueError('empty inherited PHP toolchain header closure')
+    seeds = ['usr/local/bin/php', 'usr/local/sbin/php-fpm', *extension_paths]
+    elf = recursive_elf_closure(rootfs, inventory, seeds, evidence_label)
+    native_files = [dict(inventory[n], path='/' + n, source_binding=(
+        'module source/config/output join ' + Path(n).stem if n in extension_paths and not n.endswith('/sodium.so') else 'immutable official PHP base')) for n in seeds]
+    native_files.append(dict(inventory['usr/bin/composer'], path='/usr/bin/composer', source_binding='pinned Composer 2.10.2 input'))
+    if inventory['usr/bin/composer']['sha256'] != sha(files['inputs/composer.phar']):
+        raise ValueError('installed Composer bytes differ')
+    dependency_paths = {f['path'][1:] for f in elf['files']} - set(seeds)
+    distro = distro_native_closure(rootfs, inventory, dependency_paths, inherited)
+    runtime_probes = None
+    if probe is not None:
+        observed, runtime_probes = verified_probe_features(label, binding['image_id'])
+        if observed != probe:
+            raise ValueError('caller probe differs from actual bound diagnostic stdout')
+    loader_configuration = []
+    for name in sorted(n for n in inventory if n in ['etc/ld.so.cache','etc/ld.so.conf'] or n.startswith('etc/ld.so.conf.d/') and inventory[n]['type'] != 'directory'):
+        _, chain = rooted_file(rootfs, name)
+        for item in chain:
+            if item['type'] != 'directory' and not any(f['path'] == '/'+item['path'] for f in loader_configuration):
+                loader_configuration.append(dict(item,path='/'+item['path'],source_binding='actual output loader configuration; complete immutable OCI plus recorded installed distro state'))
+    if not {'/etc/ld.so.cache','/etc/ld.so.conf'} <= {f['path'] for f in loader_configuration}:
+        raise ValueError('missing native loader cache/configuration')
+    compatibility = check_runtime_probe(probe, configuration, shared) if probe is not None else None
+    record = {'schema_version': 1, 'platform': 'linux/amd64',
+        **{k: binding[k] for k in ['oci_index_sha256', 'oci_manifest_sha256', 'oci_config_sha256', 'image_id']},
+        'recipe_sha256': sha(files['Dockerfile']), 'rootfs_inventory_sha256': sha(json.dumps(inventory, sort_keys=True).encode()),
+        'build_inputs': [{'kind': kind, 'url': url, 'sha256': digest, 'revision': revision} for kind, url, digest, revision in [
+          ('official-base', 'docker.io/library/php@sha256:' + BASE, BASE, 'a819a7d09d5597ce6ebfa58b32003e5e052bac37'),
+          ('php-source', 'https://www.php.net/distributions/php-8.5.8.tar.xz', PHP_ARCHIVE, '26b97507444c4fbda072f57dda1820f7b7d5e467'),
+          ('redis-source', 'https://pecl.php.net/get/redis-6.3.0.tgz', REDIS_ARCHIVE, 'df4fab2de7fc327c54c94a13af2b9542e4fbd720'),
+          ('acquisition-oci', FRONTEND_INPUT, ACQUISITION_MANIFEST, None)]],
+        'builder': parse_json(read(run_art / (label + '-prebuild') / 'owned-builder-binding.json')),
+        'deb_packages': parse_json(read(ACQUISITION_ART / 'acquisition/debian-lock.json', ACQUISITION_LOCK_SHA))['packages'],
+        'compiled_features': probe or {}, 'native_files': native_files,
+        'native_dependencies': [f for f in elf['files'] if f['path'][1:] not in seeds],
+        'configuration': configuration, 'source_free_check': receipt, 'commands': [run], 'modules': modules,
+        'evidence': {'build_evidence_sha256': sha(read(evidence / 'build-evidence.sha256')),
+            'debian_lock_sha256': ACQUISITION_LOCK_SHA, 'oci_binding': provenance, 'source_output_joins': modules,
+            'live_native_history': live_history, 'loader_configuration': loader_configuration,
+            'recursive_elf': elf, 'distro': distro, 'package_compatibility': compatibility,
+            'inherited_toolchain_headers': toolchain_header_bindings,
+            'retained_evidence_file_count': sum(v['type'] == 'regular_file' for v in evidence_inventory.values()),
+            'runtime_probes': runtime_probes,
+            'compile_input_context_sha256': receipt['inventory_sha256'],
+            'output_validator_sha256': sha(read(Path(__file__))),
+            'output_schema_sha256': sha(read(ROOT / 'scripts/hybrid/native-build-record.schema.json'))}}
+    import jsonschema
+    if probe is None:
+        save(ART / evidence_label / 'host-output-pending-runtime-probes.json', record)
+        return record
+    jsonschema.Draft202012Validator(parse_json(read(ROOT / 'scripts/hybrid/native-build-record.schema.json'))).validate(record)
+    save(ART / evidence_label / 'native-build-record.json', record)
+    return record
+
+
+
+REPEAT_BUILDER = 'edufy-native-authority-a2-20261009-repeat2-6b4a7d'
+REPEAT_LABEL = 'native-resume-20261009-fresh-repeat2'
+
+
+def fresh_repeat():
+    """Root-authorized finite fresh builder; never alters the acquisition builder."""
+    label = REPEAT_LABEL
+    available = os.statvfs(SCRATCH).f_bavail * os.statvfs(SCRATCH).f_frsize
+    if available < 3_500_000_000:
+        raise ValueError('fresh native repeat needs 3.5GB free task filesystem space; preserve failed exports and perform only exact owned cleanup first')
+    receipt = context()
+    native_gate(label + '-inputgate', receipt)
+    repeat_root = SCRATCH / 'repeat-owned-2'
+    if repeat_root.exists() or (SCRATCH / label).exists():
+        raise ValueError('fresh repeat paths already exist; preserve previous run')
+    owned(repeat_root).mkdir(mode=0o700)
+    original_env = dict(ENV)
+    try:
+        for key, directory in [('HOME', 'home'), ('DOCKER_CONFIG', 'docker-config'), ('BUILDX_CONFIG', 'buildx'), ('TMPDIR', 'tmp')]:
+            path = repeat_root / directory; path.mkdir(mode=0o700)
+            ENV[key] = str(path)
+        save(Path(ENV['DOCKER_CONFIG']) / 'config.json', {'auths': {}})
+        volume = 'buildx_buildkit_' + REPEAT_BUILDER + '0_state'
+        code, raw = command(label + '-absence-volume', ['docker', 'volume', 'inspect', volume], allow_failure=True)
+        if code != 1 or raw.strip() != b'[]':
+            raise ValueError('fresh volume already exists or absence inspection failed')
+        error = read(ART / 'commands' / (label + '-absence-volume') / 'stderr').decode()
+        if 'no such volume' not in error.lower():
+            raise ValueError('fresh volume absence is not established')
+        argv = ['docker', 'buildx', 'create', '--name', REPEAT_BUILDER, '--driver', 'docker-container',
+            '--driver-opt', 'image=moby/buildkit@sha256:' + BUILDKIT_MANIFEST,
+            '--driver-opt', 'env.BUILDKIT_STEP_LOG_MAX_SIZE=50000000',
+            '--driver-opt', 'env.BUILDKIT_STEP_LOG_MAX_SPEED=50000000',
+            '--platform', 'linux/amd64', 'unix:///var/run/docker.sock']
+        command(label + '-create-builder', argv)
+        command(label + '-bootstrap-builder', ['docker', 'buildx', 'inspect', '--builder', REPEAT_BUILDER, '--bootstrap'], timeout=180)
+        _, raw = command(label + '-container', ['docker', 'container', 'inspect', 'buildx_buildkit_' + REPEAT_BUILDER + '0'])
+        containers = parse_json(raw)
+        if len(containers) != 1:
+            raise ValueError('fresh builder container cardinality')
+        container = containers[0]
+        if (not re.fullmatch('[0-9a-f]{64}', container['Id']) or container['Id'] == BUILDER_CONTAINER or
+            container['Image'] != 'sha256:' + BUILDKIT_CONFIG or
+            container['Config']['Image'] != 'moby/buildkit@sha256:' + BUILDKIT_MANIFEST or
+            not container['State']['Running'] or container['HostConfig']['PortBindings'] or container['HostConfig']['Binds'] or
+            len(container['Mounts']) != 1 or container['Mounts'][0]['Type'] != 'volume' or
+            container['Mounts'][0]['Name'] != volume or container['Mounts'][0]['Destination'] != '/var/lib/buildkit'):
+            raise ValueError('actual fresh builder/container/image/mount/state differs')
+        _, raw = command(label + '-volume', ['docker', 'volume', 'inspect', volume])
+        volumes = parse_json(raw)
+        if len(volumes) != 1 or volumes[0]['Name'] != volume:
+            raise ValueError('fresh exact volume identity differs')
+        _, raw = command(label + '-image', ['docker', 'image', 'inspect', 'sha256:' + BUILDKIT_CONFIG])
+        images = parse_json(raw)
+        if len(images) != 1 or images[0]['Id'] != 'sha256:' + BUILDKIT_CONFIG or images[0]['Os'] != 'linux' or images[0]['Architecture'] != 'amd64':
+            raise ValueError('fresh BuildKit image config/platform differs')
+        node = parse_json(read(Path(ENV['BUILDX_CONFIG']) / 'instances' / REPEAT_BUILDER))
+        options = {'image': 'moby/buildkit@sha256:' + BUILDKIT_MANIFEST,
+            'env.BUILDKIT_STEP_LOG_MAX_SIZE': '50000000', 'env.BUILDKIT_STEP_LOG_MAX_SPEED': '50000000'}
+        if (node['Name'] != REPEAT_BUILDER or node['Driver'] != 'docker-container' or len(node['Nodes']) != 1 or
+            node['Nodes'][0]['Name'] != REPEAT_BUILDER + '0' or node['Nodes'][0]['Endpoint'] != 'unix:///var/run/docker.sock' or
+            node['Nodes'][0]['DriverOpts'] != options or
+            node['Nodes'][0]['Platforms'] != [{'architecture': 'amd64', 'os': 'linux'}]):
+            raise ValueError('fresh isolated builder selected unexpected endpoint/options/platform')
+        fresh = {'name': REPEAT_BUILDER, 'image': 'moby/buildkit@sha256:' + BUILDKIT_MANIFEST,
+            'container_id': container['Id'], 'image_id': container['Image'], 'volume': volume,
+            'config_sha256': BUILDKIT_CONFIG, 'platform': 'linux/amd64'}
+        save(ART / (label + '-prebuild') / 'owned-builder-binding.json', fresh)
+        save(ART / (label + '-prebuild') / 'fresh-state-binding.json', {'builder': fresh, 'volume': volumes[0],
+            'volume_absence_command': label + '-absence-volume', 'isolated_instance_sha256': sha(read(Path(ENV['BUILDX_CONFIG']) / 'instances' / REPEAT_BUILDER)),
+            'compile_context': context(), 'old_builder_preserved': BUILDER_CONTAINER,
+            'fresh_no_cache_filter': ['native-build', 'cli-candidate']})
+        if context() != receipt:
+            raise ValueError('compilation input changed during fresh builder preparation')
+        save(ART / label / 'context.json', receipt)
+        out = SCRATCH / label; owned(out).mkdir(mode=0o700)
+        argv = ['docker', 'buildx', 'build', '--builder', REPEAT_BUILDER, '--platform', 'linux/amd64',
+            '--progress=plain', '--network=none', '--target', 'cli-candidate', '--provenance=mode=max',
+            '--output', 'type=oci,tar=false,dest=' + str(out / 'oci'), '--output', 'type=local,dest=' + str(out / 'rootfs'),
+            '--metadata-file', str(out / 'metadata.json'), '--no-cache-filter', 'native-build,cli-candidate',
+            '--build-context', FRONTEND_INPUT, '-f', str(FRONTEND_CONTEXT / 'Dockerfile'), str(FRONTEND_CONTEXT)]
+        code, _ = command(label, argv, timeout=3600, allow_failure=True)
+        save(ART / label / 'result.json', {'exit_code': code, 'fresh_builder': fresh,
+            'compile_input_context_sha256': receipt['inventory_sha256'],
+            'scope': 'actual fresh owned build state; unchanged native inputs; no startup authority'})
+        return code
+    finally:
+        ENV.clear(); ENV.update(original_env)
+
+
+
+PROBE_PROGRAM = r'''$mods=get_loaded_extensions();$versions=[];foreach($mods as $m){$versions[$m]=phpversion($m);}$shared=[];foreach(glob(ini_get('extension_dir').'/*.so') as $p){$n=basename($p,'.so');if(extension_loaded($n)){$shared[]=$n;}}$serializers=[];foreach(['PHP'=>'php','JSON'=>'json','IGBINARY'=>'igbinary','MSGPACK'=>'msgpack'] as $c=>$n){if(defined('Redis::SERIALIZER_'.$c)){$serializers[]=$n;}}$compression=[];foreach(['LZF'=>'lzf','ZSTD'=>'zstd','LZ4'=>'lz4'] as $c=>$n){if(defined('Redis::COMPRESSION_'.$c)){$compression[]=$n;}}echo json_encode(['php_version'=>PHP_VERSION,'sapi'=>PHP_SAPI,'loaded_ini'=>php_ini_loaded_file()?:null,'scanned_ini'=>array_map('trim',explode(',',trim(php_ini_scanned_files()))),'modules'=>$mods,'versions'=>$versions,'shared_modules'=>$shared,'gd'=>gd_info(),'redis'=>['version'=>phpversion('redis'),'serializers'=>$serializers,'compression'=>$compression]],JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT),"\n";'''
+
+
+def make_probe_archive(label):
+    binding = oci(SCRATCH / label / 'oci')
+    directory = SCRATCH / (label + '-probe-owned')
+    if directory.exists():
+        raise ValueError('probe owned directory exists; preserve previous execution')
+    owned(directory).mkdir(mode=0o700)
+    archive_path = directory / 'image.docker.tar.gz'
+    config_name = binding['oci_config_sha256'] + '.json'
+    manifest = [{'Config': config_name, 'RepoTags': [], 'Layers': [d[7:] + '/layer.tar' for d in binding['computed_diff_ids']]}]
+    with tarfile.open(archive_path, 'w:gz') as archive:
+        def add(name, raw):
+            info = tarfile.TarInfo(name); info.size = len(raw); info.mode = 0o600; info.mtime = 1784073600
+            archive.addfile(info, io.BytesIO(raw))
+        add(config_name, blob(SCRATCH / label / 'oci', binding['manifest']['config']))
+        add('manifest.json', json.dumps(manifest, separators=(',', ':')).encode())
+        for descriptor, diff_id in zip(binding['manifest']['layers'], binding['computed_diff_ids']):
+            raw = blob(SCRATCH / label / 'oci', descriptor)
+            if descriptor['mediaType'].endswith('+gzip'):
+                raw = gzip.decompress(raw)
+            if sha(raw) != diff_id[7:]:
+                raise ValueError('Docker archive uncompressed layer differs from actual OCI diff_id')
+            add(diff_id[7:] + '/layer.tar', raw)
+    save(ART / (label + '-probe') / 'import-binding.json', {'archive_path': str(archive_path),
+        'archive_sha256': sha(read(archive_path)), 'config_sha256': binding['oci_config_sha256'],
+        'manifest_sha256': binding['oci_manifest_sha256'], 'diff_ids': binding['computed_diff_ids'],
+        'scope': 'Docker load archive reconstructed only from verified OCI config/layer bytes'})
+    return archive_path, binding
+
+
+def native_probes(label):
+    if label not in ['native-resume-20261009-attempt3', REPEAT_LABEL]:
+        raise ValueError('not an exact owned compiled output probe')
+    archive, binding = make_probe_archive(label)
+    image_id = binding['image_id']
+    prefix = label + '-probe'
+    command(prefix + '-load', ['docker', 'image', 'load', '--input', str(archive)], timeout=180)
+    _, raw = command(prefix + '-image', ['docker', 'image', 'inspect', image_id])
+    images = parse_json(raw)
+    if (len(images) != 1 or images[0]['Id'] != image_id or images[0]['Architecture'] != 'amd64' or images[0]['Os'] != 'linux' or
+        images[0]['RootFS']['Layers'] != binding['computed_diff_ids'] or images[0]['Config'].get('Volumes')):
+        raise ValueError('loaded native image/config/layers/default volumes differ from OCI')
+    # Read only the already reviewed observed environment, never any .env file.
+    environment_raw = read(ROOT / 'architecture/authority/php-cli-startup-v1.json')
+    environment = parse_json(environment_raw)['environment']
+    if any(k in environment for k in ['PHPRC', 'PHP_INI_SCAN_DIR', 'LD_PRELOAD', 'LD_LIBRARY_PATH']):
+        raise ValueError('startup-sensitive declared environment requires separate review')
+    observations = []
+    for operation, args in [('version', ['-v']), ('modules', ['-m']), ('ini', ['--ini']), ('info', ['-i']), ('features', ['-r', PROBE_PROGRAM])]:
+        name = 'edufy-a2-' + label.removeprefix('native-') + '-' + operation
+        argv = ['docker', 'container', 'create', '--name', name, '--network', 'none', '--read-only',
+            '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '--pids-limit', '32',
+            '--entrypoint', '/usr/local/bin/php', '--workdir', '/app']
+        for key, value in sorted(environment.items()):
+            argv += ['--env', key + '=' + value]
+        argv += [image_id, *args]
+        _, raw = command(prefix + '-' + operation + '-create', argv)
+        container_id = raw.decode().strip()
+        if not re.fullmatch('[0-9a-f]{64}', container_id):
+            raise ValueError('probe create did not return exact container ID')
+        _, raw = command(prefix + '-' + operation + '-before', ['docker', 'container', 'inspect', container_id])
+        containers = parse_json(raw)
+        if len(containers) != 1:
+            raise ValueError('probe container cardinality')
+        c = containers[0]; host = c['HostConfig']
+        if (c['Id'] != container_id or c['Image'] != image_id or c['Mounts'] or host['Binds'] or host['PortBindings'] or
+            host['NetworkMode'] != 'none' or not host['ReadonlyRootfs'] or c['Path'] != '/usr/local/bin/php' or c['Args'] != args or
+            host['CapDrop'] != ['ALL'] or 'no-new-privileges' not in host['SecurityOpt'] or c['Config']['WorkingDir'] != '/app'):
+            raise ValueError('probe container image/argv/no-owner/no-DB/no-network/no-ports/read-only constraints differ')
+        effective = dict(x.split('=', 1) for x in c['Config']['Env'])
+        if any(effective.get(k) != v for k, v in environment.items()) or any(k in effective for k in ['PHPRC','PHP_INI_SCAN_DIR','LD_PRELOAD','LD_LIBRARY_PATH']):
+            raise ValueError('probe effective declared environment differs')
+        _, stdout = command(prefix + '-' + operation + '-start', ['docker', 'container', 'start', '--attach', container_id])
+        _, raw = command(prefix + '-' + operation + '-after', ['docker', 'container', 'inspect', container_id])
+        after = parse_json(raw)[0]
+        if after['Id'] != container_id or after['Image'] != image_id or after['State']['Running'] or after['State']['ExitCode'] != 0:
+            raise ValueError('actual bounded sourcefree PHP inspection failed')
+        observations.append({'operation': operation, 'container_id': container_id, 'image_id': image_id,
+            'argv': args, 'effective_environment': effective, 'stdout_sha256': sha(stdout), 'exit_code': after['State']['ExitCode']})
+        if operation == 'features':
+            probe = parse_json(stdout)
+    save(ART / prefix / 'runtime-probes.json', {'image_id': image_id,
+        'declared_environment_source_sha256': sha(environment_raw), 'observations': observations,
+        'features': probe, 'scope': 'fixed PHP native diagnostic only; no application scripts/mounts/DB/ports/network; readonly container'})
+    return probe
+
+
+
+
+def retained_command(art, label, argv=None):
+    record = parse_json(read(art / 'commands' / label / 'command.json'))
+    if record['exit_code'] != 0 or (argv is not None and record['argv'] != argv):
+        raise ValueError('retained command actual exit/argv differs')
+    stdout = read(art / 'commands' / label / 'stdout', record['stdout_sha256'])
+    stderr = read(art / 'commands' / label / 'stderr', record['stderr_sha256'])
+    return record, stdout, stderr
+
+
+def verified_probe_features(label, image_id):
+    prefix = label + '-probe'
+    proof = parse_json(read(ART / prefix / 'runtime-probes.json'))
+    if proof['image_id'] != image_id or [x['operation'] for x in proof['observations']] != ['version','modules','ini','info','features']:
+        raise ValueError('runtime probes do not bind exact native image and finite diagnostics')
+    _, raw, _ = retained_command(ART, prefix + '-image', ['docker','image','inspect',image_id])
+    images = parse_json(raw)
+    if len(images) != 1 or images[0]['Id'] != image_id:
+        raise ValueError('retained probe actual image differs')
+    program_args = {'version':['-v'], 'modules':['-m'], 'ini':['--ini'], 'info':['-i'], 'features':['-r',PROBE_PROGRAM]}
+    for observation in proof['observations']:
+        operation = observation['operation']; container_id = observation['container_id']; expected = program_args[operation]
+        if not re.fullmatch('[0-9a-f]{64}', container_id) or observation['image_id'] != image_id or observation['argv'] != expected:
+            raise ValueError('runtime probe exact container/image/diagnostic differs')
+        create, created, _ = retained_command(ART, prefix + '-' + operation + '-create')
+        if (created.decode().strip() != container_id or create['argv'][-(len(expected)+1):] != [image_id,*expected] or
+            create['argv'][:3] != ['docker','container','create']):
+            raise ValueError('runtime probe actual creation identity differs')
+        _, raw, _ = retained_command(ART, prefix + '-' + operation + '-before', ['docker','container','inspect',container_id])
+        before = parse_json(raw)
+        if len(before) != 1:
+            raise ValueError('retained probe before container cardinality')
+        c = before[0]; host = c['HostConfig']
+        if (c['Id'] != container_id or c['Image'] != image_id or c['Mounts'] or host['Binds'] or host['PortBindings'] or
+            host['NetworkMode'] != 'none' or not host['ReadonlyRootfs'] or c['Path'] != '/usr/local/bin/php' or
+            c['Args'] != expected or host['CapDrop'] != ['ALL'] or 'no-new-privileges' not in host['SecurityOpt']):
+            raise ValueError('retained actual sourcefree probe constraints differ')
+        effective = dict(x.split('=',1) for x in c['Config']['Env'])
+        if effective != observation['effective_environment'] or any(k in effective for k in ['PHPRC','PHP_INI_SCAN_DIR','LD_PRELOAD','LD_LIBRARY_PATH']):
+            raise ValueError('retained probe effective environment differs')
+        _, stdout, _ = retained_command(ART, prefix + '-' + operation + '-start', ['docker','container','start','--attach',container_id])
+        if sha(stdout) != observation['stdout_sha256']:
+            raise ValueError('actual diagnostic output differs')
+        _, raw, _ = retained_command(ART, prefix + '-' + operation + '-after', ['docker','container','inspect',container_id])
+        after = parse_json(raw)
+        if len(after) != 1 or after[0]['Id'] != container_id or after[0]['Image'] != image_id or after[0]['State']['Running'] or after[0]['State']['ExitCode'] != 0:
+            raise ValueError('actual diagnostic terminal state differs')
+        if operation == 'features':
+            features = parse_json(stdout)
+        elif operation == 'info':
+            info = stdout.decode()
+    if features != proof['features']:
+        raise ValueError('observed feature JSON differs from command stdout')
+    for expected in ['Redis Support => enabled','Redis Version => 6.3.0','Available serializers => php, json',
+                     'Available compression => lzf, zstd, lz4']:
+        if expected not in info:
+            raise ValueError('actual phpinfo feature mismatch: ' + expected)
+    return features, {'path': str(ART / prefix / 'runtime-probes.json'),
+        'sha256': sha(read(ART / prefix / 'runtime-probes.json')),
+        'container_ids': [x['container_id'] for x in proof['observations']], 'image_id': image_id,
+        'scope': 'actual sourcefree readonly no-network/no-ports/no-mount PHP diagnostic outputs and terminal inspections'}
+
+
+def finalize_native_record(host_record_path, label, evidence_label):
+    # The prior host record identifies the observed image, but cannot authorize
+    # any output byte: rederive the complete rootfs/OCI/modules/distro closure.
+    record = parse_json(read(host_record_path))
+    probe, _ = verified_probe_features(label, record['image_id'])
+    return verify_native_output(label, PLAN / 'artifacts/A2/resume-native', evidence_label, probe)
+
+
+
+
+
+def historical_php_constraint(version, constraint):
+    actual = tuple(int(x) for x in version.split('.'))
+    for alternative in re.split(r'\s*\|+\s*', constraint):
+        match = re.fullmatch(r'\^(\d+)\.(\d+)(?:\.(\d+))?', alternative)
+        if match:
+            lower = tuple(int(x or 0) for x in match.groups())
+            if lower[0] != 0 and lower <= actual < (lower[0]+1, 0, 0):
+                return True
+            continue
+        match = re.fullmatch(r'>=(\d+)\.(\d+)(?:\.(\d+))?', alternative)
+        if match:
+            if actual >= tuple(int(x or 0) for x in match.groups()):
+                return True
+            continue
+        match = re.fullmatch(r'(\d+)\.(\d+) - (\d+)\.(\d+)', alternative)
+        if match:
+            lo_major, lo_minor, hi_major, hi_minor = map(int, match.groups())
+            if (lo_major,lo_minor,0) <= actual < (hi_major,hi_minor+1,0):
+                return True
+            continue
+        raise ValueError('unsupported historical PHP platform constraint: ' + constraint)
+    return False
+
+
+def historical_package_closure(probe, summary):
+    path = ROOT / summary['historical_tree'] / 'composer.lock'
+    raw = read(path, summary['lock_sha256'])
+    lock = parse_json(raw)
+    packages = lock['packages']
+    if len(packages) != 73 or len({p['name'] for p in packages}) != 73:
+        raise ValueError('actual historical locked package set differs')
+    modules = {n.lower() for n in probe['modules']}
+    results = []
+    for package in [{'name':'root-platform','version':None,'require':lock['platform']},*packages]:
+        requirements = {k:v for k,v in package.get('require',{}).items() if k == 'php' or k.startswith(('ext-','lib-','php-'))}
+        for name, constraint in requirements.items():
+            if name == 'php':
+                if not historical_php_constraint(probe['php_version'], constraint):
+                    raise ValueError('actual PHP version fails locked requirement')
+            elif name.startswith('ext-'):
+                if constraint != '*' or name[4:].lower() not in modules:
+                    raise ValueError('actual loaded extension fails locked requirement')
+            else:
+                raise ValueError('unreviewed locked native platform requirement')
+        results.append({'package':package['name'],'version':package['version'],'platform_requirements':requirements})
+    return {'lock_sha256':sha(raw),'root_platform':results[0],'locked_packages':results[1:]}
+
+
+
+
+def native_live_history(run_art, label, binding, provenance, evidence_label):
+    builder = parse_json(read(run_art / (label+'-prebuild') / 'owned-builder-binding.json'))
+    name = builder['name']
+    if name not in [BUILDER, REPEAT_BUILDER]:
+        raise ValueError('native history came from an unowned builder')
+    expected_prefix = name+'/'+name+'0/'
+    ref = provenance['build_ref']
+    if not ref.startswith(expected_prefix) or not re.fullmatch('[a-z0-9]{20,40}',ref[len(expected_prefix):]):
+        raise ValueError('native output build_ref differs from exact owned builder/node')
+    original = dict(ENV)
+    try:
+        if name == REPEAT_BUILDER:
+            for key,directory in [('DOCKER_CONFIG','docker-config'),('BUILDX_CONFIG','buildx')]:
+                ENV[key] = str(SCRATCH/'repeat-owned-2'/directory)
+        _,raw = command(evidence_label+'-native-history',['docker','buildx','history','inspect','--builder',name,'--format','json',ref[len(expected_prefix):]])
+    finally:
+        ENV.clear();ENV.update(original)
+    history = parse_json(raw)
+    expected = {'Ref':ref[len(expected_prefix):],'Target':'cli-candidate','Context':str(FRONTEND_CONTEXT.relative_to(ROOT)),
+        'Dockerfile':'Dockerfile','Platform':['linux/amd64'],'Status':'completed','Config':{'Network':'none'},
+        'NamedContexts':[{'Name':'acquisition-input','Value':provenance['named_context']}],
+        'Materials':[{'URI':provenance['material']['uri'],'Digests':['sha256:'+ACQUISITION_MANIFEST]}]}
+    if any(history.get(k)!=v for k,v in expected.items()):
+        raise ValueError('actual completed native history/context/network/material differs')
+    for digest,kind in [(binding['wrapper_digest'],'application/vnd.oci.image.index.v1+json'),
+          ('sha256:'+binding['oci_manifest_sha256'],'application/vnd.oci.image.manifest.v1+json')]:
+        if sum(a.get('Digest')==digest and a.get('Type')==kind for a in history.get('Attachments',[]))!=1:
+            raise ValueError('actual native history does not attach exact output OCI')
+    return {'build_ref':ref,'builder':builder,'history':history}
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

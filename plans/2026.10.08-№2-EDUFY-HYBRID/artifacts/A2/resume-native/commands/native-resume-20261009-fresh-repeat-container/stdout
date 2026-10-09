@@ -1,0 +1,195 @@
+[
+    {
+        "Id": "573e455f9cadf8540ff0e8ab4142f799895f217b8973b1b46e77bbfb75d28cfa",
+        "Created": "2026-10-09T04:40:14.484187179Z",
+        "Path": "/usr/bin/buildkitd-entrypoint",
+        "Args": [
+            "--allow-insecure-entitlement=network.host"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 2273866,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-10-09T04:40:14.513859236Z",
+            "FinishedAt": "0001-01-01T00:00:00Z"
+        },
+        "Image": "sha256:7aa9c01694e3204e29894f401b1a6e65b4d117471dff40a1e240a6bb53d6a0e2",
+        "ResolvConfPath": "/var/lib/docker/containers/573e455f9cadf8540ff0e8ab4142f799895f217b8973b1b46e77bbfb75d28cfa/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/573e455f9cadf8540ff0e8ab4142f799895f217b8973b1b46e77bbfb75d28cfa/hostname",
+        "HostsPath": "/var/lib/docker/containers/573e455f9cadf8540ff0e8ab4142f799895f217b8973b1b46e77bbfb75d28cfa/hosts",
+        "LogPath": "/var/lib/docker/containers/573e455f9cadf8540ff0e8ab4142f799895f217b8973b1b46e77bbfb75d28cfa/573e455f9cadf8540ff0e8ab4142f799895f217b8973b1b46e77bbfb75d28cfa-json.log",
+        "Name": "/buildx_buildkit_edufy-native-authority-a2-20261009-repeat-6b4a7d0",
+        "RestartCount": 0,
+        "Driver": "overlay2",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "unconfined",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": null,
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "bridge",
+            "PortBindings": {},
+            "RestartPolicy": {
+                "Name": "unless-stopped",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": null,
+            "DnsOptions": null,
+            "DnsSearch": null,
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": true,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": [
+                "label=disable"
+            ],
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": null,
+            "BlkioDeviceReadBps": null,
+            "BlkioDeviceWriteBps": null,
+            "BlkioDeviceReadIOps": null,
+            "BlkioDeviceWriteIOps": null,
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": null,
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": null,
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "Mounts": [
+                {
+                    "Type": "volume",
+                    "Source": "buildx_buildkit_edufy-native-authority-a2-20261009-repeat-6b4a7d0_state",
+                    "Target": "/var/lib/buildkit"
+                }
+            ],
+            "MaskedPaths": null,
+            "ReadonlyPaths": null,
+            "Init": true
+        },
+        "GraphDriver": {
+            "Data": {
+                "ID": "573e455f9cadf8540ff0e8ab4142f799895f217b8973b1b46e77bbfb75d28cfa",
+                "LowerDir": "/var/lib/docker/overlay2/dff6e891c9124346331ae27e722d3f56c3f5ab490adf1f99076288abf5f37428-init/diff:/var/lib/docker/overlay2/22d257f6c033de529550b38f2bee624d8d688c2516dc3f28a1e3fb0a42f76062/diff:/var/lib/docker/overlay2/c34abf23ff803db5792c2c3972d1b6934bd04873a87c777651ac78f9b62450cb/diff:/var/lib/docker/overlay2/78939b049478e76eb1b412593609a4f630de91422310da11ca6c77e06d5938e3/diff:/var/lib/docker/overlay2/dd6a344eb79f6afb87999ab3052926a39f233d79bfda16bc56e56fa64182f250/diff:/var/lib/docker/overlay2/e58e335542f269ccfa5ce2af030a83f52edf4b7eeaa145b2ad4630044b0606bf/diff:/var/lib/docker/overlay2/3fa117d53def242566bd4e2627b864cdb39b3f978c91ce949978525e224c637d/diff:/var/lib/docker/overlay2/9be9ef500e154bd55fd87ea90350eab8d434fa2c022bb25f2543630024c43da1/diff",
+                "MergedDir": "/var/lib/docker/overlay2/dff6e891c9124346331ae27e722d3f56c3f5ab490adf1f99076288abf5f37428/merged",
+                "UpperDir": "/var/lib/docker/overlay2/dff6e891c9124346331ae27e722d3f56c3f5ab490adf1f99076288abf5f37428/diff",
+                "WorkDir": "/var/lib/docker/overlay2/dff6e891c9124346331ae27e722d3f56c3f5ab490adf1f99076288abf5f37428/work"
+            },
+            "Name": "overlay2"
+        },
+        "Mounts": [
+            {
+                "Type": "volume",
+                "Name": "buildx_buildkit_edufy-native-authority-a2-20261009-repeat-6b4a7d0_state",
+                "Source": "/var/lib/docker/volumes/buildx_buildkit_edufy-native-authority-a2-20261009-repeat-6b4a7d0_state/_data",
+                "Destination": "/var/lib/buildkit",
+                "Driver": "local",
+                "Mode": "z",
+                "RW": true,
+                "Propagation": ""
+            }
+        ],
+        "Config": {
+            "Hostname": "573e455f9cad",
+            "Domainname": "",
+            "User": "",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "BUILDKIT_STEP_LOG_MAX_SIZE=50000000",
+                "BUILDKIT_STEP_LOG_MAX_SPEED=50000000",
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "BUILDKIT_SETUP_CGROUPV2_ROOT=1"
+            ],
+            "Cmd": [
+                "--allow-insecure-entitlement=network.host"
+            ],
+            "Image": "moby/buildkit@sha256:3eea2ed5d1766c44eb4740853abf56ba85ad40b2c8d4a22e047cbacf15f463c8",
+            "Volumes": {
+                "/var/lib/buildkit": {}
+            },
+            "WorkingDir": "/",
+            "Entrypoint": [
+                "/usr/bin/buildkitd-entrypoint"
+            ],
+            "Labels": {}
+        },
+        "NetworkSettings": {
+            "SandboxID": "9a5a64a4f737eebd02f912960b6618d7b621f4059f4de739ef73988631e821d6",
+            "SandboxKey": "/var/run/docker/netns/9a5a64a4f737",
+            "Ports": {},
+            "Networks": {
+                "bridge": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "caa615731976e4f3d03c65ad435902b344d9093bdb036adad3e1678d6f672550",
+                    "EndpointID": "9c70afd0d3dbcf9d597dfd5a17ad62d9052cde9aeaccb0b23b2fdfcd723df36a",
+                    "Gateway": "172.17.0.1",
+                    "IPAddress": "172.17.0.3",
+                    "MacAddress": "d6:ed:92:25:3f:16",
+                    "IPPrefixLen": 16,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": null
+                }
+            }
+        }
+    }
+]

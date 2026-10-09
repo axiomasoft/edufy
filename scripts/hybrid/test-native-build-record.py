@@ -58,7 +58,7 @@ class PreflightControls(unittest.TestCase):
     def test_no_caller_receipt_controls_expected_inputs(self):
         files = build.expected_files()
         self.assertEqual(24, len(files))
-        self.assertEqual(build.PINS['build-extensions.sh'], build.sha(files['inputs/build-extensions.sh']))
+        self.assertEqual(build.NATIVE_HELPER_SHA, build.sha(files['inputs/build-extensions.sh']))
         self.assertEqual(16, sum(name.startswith('inputs/conf.d/') for name in files))
 
     def test_write_scope_and_parent_link_rejected(self):
@@ -450,6 +450,174 @@ class FrontendControls(unittest.TestCase):
             rejected('frontend-caller-context-override', lambda: build.build('control-context-override', 'cli-candidate', 'none', extra=['--build-context', 'acquisition-input=docker-image://php:latest']))
             sentinel.assert_not_called()
 
+
+
+class OutputControls(unittest.TestCase):
+    def test_checksum_manifest_duplicate_traversal_and_format(self):
+        digest = '0' * 64
+        for raw in [f'{digest}  ./x\n{digest}  ./x\n', f'{digest}  ./../x\n', f'{digest}  /x\n', 'bad  ./x\n']:
+            with self.assertRaises(ValueError):
+                build.checksum_manifest(raw.encode())
+        self.assertEqual({'x': digest}, build.checksum_manifest((digest + '  ./x\n').encode()))
+
+    def test_record_manifest_missing_extra_hash_and_symlink(self):
+        fixture = build.SCRATCH / ('output-controls-' + str(time.time_ns()))
+        build.owned(fixture).mkdir()
+        (fixture / 'x').write_bytes(b'bound')
+        (fixture / 'records.sha256').write_text(build.sha(b'bound') + '  ./x\n')
+        self.assertEqual(2, len(build.verify_record_manifest(fixture, 'records.sha256')))
+        (fixture / 'x').write_bytes(b'changed')
+        with self.assertRaises(ValueError):
+            build.verify_record_manifest(fixture, 'records.sha256')
+        (fixture / 'x').write_bytes(b'bound'); (fixture / 'extra').write_bytes(b'inert')
+        with self.assertRaises(ValueError):
+            build.verify_record_manifest(fixture, 'records.sha256')
+        (fixture / 'extra').unlink(); (fixture / 'x').unlink()
+        with self.assertRaises(ValueError):
+            build.verify_record_manifest(fixture, 'records.sha256')
+        (fixture / 'x').symlink_to(fixture / 'records.sha256')
+        with self.assertRaises(ValueError):
+            build.verify_record_manifest(fixture, 'records.sha256')
+
+    def test_single_token_system_lzf_fix_exact(self):
+        original = build.read(build.REVIEWED / 'build-extensions.sh', build.PINS['build-extensions.sh'])
+        corrected = build.read(build.NATIVE_HELPER, build.NATIVE_HELPER_SHA)
+        self.assertEqual(1, original.count(b'--with-liblzf=/usr'))
+        self.assertEqual(original.replace(b'--with-liblzf=/usr', b'--with-liblzf'), corrected)
+        self.assertEqual(build.PINS['build-extensions.sh'], build.sha(build.expected_files(original=True)['inputs/build-extensions.sh']))
+        self.assertEqual(build.NATIVE_HELPER_SHA, build.sha(build.expected_files()['inputs/build-extensions.sh']))
+        self.assertNotEqual(build.IMPORT_CONTEXT, build.FRONTEND_CONTEXT)
+
+    def test_runtime_feature_and_configuration_regressions(self):
+        shared = [*build.MODULES, 'sodium']
+        configuration = [{'path': '/usr/local/etc/php/conf.d/' + str(n) + '.ini'} for n in range(16)]
+        required = build.parse_json(build.read(build.DETAIL / 'local-provenance-summary.json', build.DETAIL_PACKAGE_SHA))['required_extensions']
+        gd = {k: True for k in ['FreeType Support', 'GIF Read Support', 'GIF Create Support', 'JPEG Support',
+                'PNG Support', 'WBMP Support', 'XPM Support', 'XBM Support', 'WebP Support', 'AVIF Support']}
+        probe = {'php_version': '8.5.8', 'sapi': 'cli', 'loaded_ini': None, 'scanned_ini': [x['path'] for x in configuration],
+            'shared_modules': shared, 'modules': [x[4:] for x in required], 'versions': {}, 'gd': gd,
+            'redis': {'version': '6.3.0', 'serializers': ['php', 'json'], 'compression': ['lzf', 'zstd', 'lz4']}}
+        self.assertEqual(73, build.check_runtime_probe(probe, configuration, shared)['package_count'])
+        cases = []
+        for field, value in [('php_version', '8.5.9'), ('loaded_ini', '/other/php.ini'), ('scanned_ini', probe['scanned_ini'][::-1]),
+             ('shared_modules', shared[:-1]), ('modules', probe['modules'][1:])]:
+            changed = copy.deepcopy(probe); changed[field] = value; cases.append(changed)
+        changed = copy.deepcopy(probe); changed['gd']['AVIF Support'] = False; cases.append(changed)
+        changed = copy.deepcopy(probe); changed['redis']['compression'] = ['zstd', 'lz4']; cases.append(changed)
+        for changed in cases:
+            with self.assertRaises(ValueError):
+                build.check_runtime_probe(changed, configuration, shared)
+
+    def test_actual_byte_comparison_detects_one_changed_dependency(self):
+        first = {'native_files': [], 'native_dependencies': [{'path': '/lib/x.so', 'type': 'regular_file', 'sha256': '0' * 64}], 'configuration': []}
+        self.assertTrue(build.compare_native_bytes(first, first)['native_bytes_equal'])
+        second = copy.deepcopy(first); second['native_dependencies'][0]['sha256'] = '1' * 64
+        self.assertFalse(build.compare_native_bytes(first, second)['native_bytes_equal'])
+
+    def test_typed_schema_rejects_missing_feature_and_module_config(self):
+        import jsonschema
+        schema = build.parse_json(build.read(build.ROOT / 'scripts/hybrid/native-build-record.schema.json'))
+        jsonschema.Draft202012Validator.check_schema(schema)
+        for part, value in [('compiled_features', {}), ('module', {'archive_sha256': 'bad'})]:
+            subschema = schema['properties'][part] if part != 'module' else schema['$defs']['module']
+            with self.assertRaises(jsonschema.ValidationError):
+                jsonschema.Draft202012Validator(subschema, resolver=jsonschema.RefResolver.from_schema(schema)).validate(value)
+
+
+class NativeOutputControls(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.label = 'native-resume-20261009-attempt3'
+        layout = build.SCRATCH / cls.label / 'oci'
+        outer = build.parse_json(build.read(layout / 'index.json'))
+        index = build.parse_json(build.blob(layout, outer['manifests'][0]))
+        manifest = build.parse_json(build.blob(layout, index['manifests'][0]))
+        attestation = build.parse_json(build.blob(layout, index['manifests'][1]))
+        cls.binding = {'manifest':manifest, 'config':build.parse_json(build.blob(layout,manifest['config'])),
+            'wrapper_digest':outer['manifests'][0]['digest'], 'attestation':build.parse_json(build.blob(layout,attestation['layers'][0]))}
+        cls.metadata = build.parse_json(build.read(build.SCRATCH / cls.label / 'metadata.json'))
+        cls.receipt = build.context()
+        cls.record = build.parse_json(build.read(build.ART / 'native-first-final-2/native-build-record.json'))
+
+    def test_actual_native_provenance_and_source_output_schema_positive(self):
+        import jsonschema
+        schema = build.parse_json(build.read(build.ROOT / 'scripts/hybrid/native-build-record.schema.json'))
+        jsonschema.Draft202012Validator(schema).validate(self.record)
+        result = build.native_output_provenance(self.binding,self.receipt,self.metadata)
+        self.assertEqual(1,result['native_exec_count'])
+        self.assertEqual([2],result['native_exec_networks'])
+        RESULTS.append({'control':'actual-native-provenance-record-positive','result':'verified','scope':'actual native output binding; host revalidation, no new native execution'})
+
+    def test_actual_native_definition_substitutions_rejected(self):
+        mutations = {
+            'extra-operation':lambda ops:ops.append(copy.deepcopy(ops[3])),
+            'changed-copy-destination':lambda ops:ops[4]['op']['Op']['file']['actions'][0]['Action']['copy'].update(dest='/app/owner.php'),
+            'changed-copy-mode':lambda ops:ops[4]['op']['Op']['file']['actions'][0]['Action']['copy'].update(mode=511),
+            'owner-context-whitelist':lambda ops:ops[1]['op']['Op']['source']['attrs'].update({'local.excludepatterns':'[]'}),
+            'changed-exec-network':lambda ops:ops[3]['op']['Op']['exec'].update(network=0),
+            'changed-compile-command':lambda ops:ops[3]['op']['Op']['exec']['meta']['args'].__setitem__(2,'inert changed command'),
+            'injected-exec-env':lambda ops:ops[3]['op']['Op']['exec']['meta']['env'].append('LD_PRELOAD=/inert'),
+            'added-owner-mount':lambda ops:ops[3]['op']['Op']['exec']['mounts'].append({'dest':'/app'}),
+            'changed-terminal-directory':lambda ops:ops[20]['op']['Op']['file']['actions'][0]['Action']['mkdir'].update(path='/owner')}
+        for name,mutation in mutations.items():
+            changed=copy.deepcopy(self.binding)
+            mutation(changed['attestation']['predicate']['buildDefinition']['internalParameters']['buildConfig']['llbDefinition'])
+            rejected(name,lambda changed=changed:build.native_output_provenance(changed,self.receipt,self.metadata))
+        changed=copy.deepcopy(self.binding)
+        changed['attestation']['predicate']['buildDefinition']['externalParameters']['request']['args']['no-cache']=''
+        rejected('cached-native-stages',lambda:build.native_output_provenance(changed,self.receipt,self.metadata))
+        changed=copy.deepcopy(self.metadata);changed['containerimage.descriptor']['digest']='sha256:'+'0'*64
+        rejected('native-wrapper-output-substitution',lambda:build.native_output_provenance(self.binding,self.receipt,changed))
+
+    def test_actual_record_schema_substitutions_rejected(self):
+        import jsonschema
+        validator=jsonschema.Draft202012Validator(build.parse_json(build.read(build.ROOT/'scripts/hybrid/native-build-record.schema.json')))
+        cases=[]
+        for name,change in [
+            ('missing-redis-join',lambda r:r['modules'].pop('redis')),
+            ('invalid-output-hash',lambda r:r['modules']['gd'].update(output_sha256='invalid')),
+            ('missing-config-h',lambda r:r['modules']['gd']['configuration_sha256'].pop('config.h')),
+            ('missing-gd-avif',lambda r:r['compiled_features']['gd'].pop('AVIF Support')),
+            ('added-startup-acceptance',lambda r:r.update(accepted=True)),
+            ('old-consumer-helper',lambda r:r['source_free_check'].update(consumed_native_helper_sha256=build.PINS['build-extensions.sh'])),
+            ('missing-shared-module',lambda r:r['native_files'].pop(2)),
+            ('invalid-native-path-type',lambda r:r['native_dependencies'][0].update(type='directory'))]:
+            record=copy.deepcopy(self.record);change(record)
+            with self.assertRaises(jsonschema.ValidationError):validator.validate(record)
+            RESULTS.append({'control':name,'result':'rejected','scope':'actual native record mutation; schema only'})
+
+    def test_actual_runtime_probes_and_package_closure(self):
+        probe,evidence=build.verified_probe_features(self.label,self.record['image_id'])
+        self.assertEqual(5,len(evidence['container_ids']))
+        self.assertEqual(73,len(self.record['evidence']['package_compatibility']['actual_lock_closure']['locked_packages']))
+        self.assertEqual('8.5.8',probe['php_version'])
+        self.assertTrue(build.historical_php_constraint('8.5.8','8.2 - 8.5'))
+        self.assertFalse(build.historical_php_constraint('8.5.8','^8.6'))
+        self.assertFalse(build.historical_php_constraint('8.5.8','8.2 - 8.4'))
+        with self.assertRaises(ValueError):build.historical_php_constraint('8.5.8','unreviewed')
+
+    def test_actual_module_source_and_generated_header_substitutions(self):
+        fixture=build.SCRATCH/('native-module-controls-'+str(time.time_ns()))
+        directory=fixture/'usr/local/share/edufy-native-authority/modules/bcmath'
+        original=build.SCRATCH/self.label/'rootfs/usr/local/share/edufy-native-authority/modules/bcmath'
+        shutil.copytree(original,directory)
+        output=self.record['modules']['bcmath']['installed_path']
+        destination=fixture/output[1:];destination.parent.mkdir(parents=True)
+        destination.write_bytes(build.read(build.SCRATCH/self.label/'rootfs'/output[1:]))
+        files=build.expected_files();php=files['inputs/php-8.5.8.tar.xz'];redis=files['inputs/redis-6.3.0.tgz']
+        self.assertEqual(self.record['modules']['bcmath']['output_sha256'],build.module_output_join(fixture,'bcmath',php,redis)['output_sha256'])
+        target=directory/'generated/headers/php_bcmath.h'
+        target.write_bytes(build.read(target)+b'\n/* inert changed header */\n')
+        records=build.checksum_manifest(build.read(directory/'records.sha256'))
+        records['generated/headers/php_bcmath.h']=build.sha(build.read(target))
+        (directory/'records.sha256').write_text(''.join(digest+'  ./'+name+'\n' for name,digest in sorted(records.items())))
+        rejected('self-rehashed-original-header-substitution',lambda:build.module_output_join(fixture,'bcmath',php,redis))
+        target.write_bytes(build.read(original/'generated/headers/php_bcmath.h'))
+        records['generated/headers/php_bcmath.h']=build.sha(build.read(target))
+        (directory/'source-files.sha256').write_text('0'*64+'  ./php_bcmath.h\n')
+        records['source-files.sha256']=build.sha(build.read(directory/'source-files.sha256'))
+        (directory/'records.sha256').write_text(''.join(digest+'  ./'+name+'\n' for name,digest in sorted(records.items())))
+        rejected('self-rehashed-source-closure-substitution',lambda:build.module_output_join(fixture,'bcmath',php,redis))
 
 if __name__ == '__main__':
     module = __import__(__name__)

@@ -1,0 +1,23 @@
+{
+  "record_sha256": "2f4836f2aca42014233f386b0065a7869105b332b56f95d2075fa6b36bcaaa0e",
+  "source_pins": {
+    "scripts/hybrid/build-native-authority.py": "f55370e51cff9686c327cb26db55878dbec27812e03238f8e807d7071be92503",
+    "scripts/hybrid/native-build-record.schema.json": "2ebb7670bfea6ed78cbe598bbe9571525699cbda528c5068a8de52883ac91679",
+    "scripts/hybrid/test-native-build-record.py": "9a7bb313e864d298796c694df08e833da4447f93af4bdf92e8adeefd3de71a9f",
+    "docker/php/build-extensions-native.sh": "645fb6c711a372e46002bc8a546fd75d4b13b7398262a0c58cd62de9502a4ccb",
+    "docker/php/Dockerfile.cli-authority": "fe2a308e1bfdb401b86f541defceabe44e460ac5174ee0efc1f0cc8d9e14f913"
+  },
+  "oci_layers": 37,
+  "rootfs_entries": 15095,
+  "module_joins": 11,
+  "recursive_elf_files": 105,
+  "recursive_dependency_paths": 176,
+  "ini_files": 16,
+  "inherited_php_headers": 328,
+  "installed_distro_packages": 232,
+  "retained_sourcefree_probes": 5,
+  "historical_locked_packages": 73,
+  "actual_host_readelf_commands": 105,
+  "actual_native_builds": 0,
+  "scope": "Actual OCI/layers/rootfs, module archive/config/output joins, inherited headers, ELF/distro and loader file bytes, exact22-op LLB, retained sourcefree diagnostics/history, historical package closure and schema independently rederived; unchanged signed acquisition not repeated"
+}

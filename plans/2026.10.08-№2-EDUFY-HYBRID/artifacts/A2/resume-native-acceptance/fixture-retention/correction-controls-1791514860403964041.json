@@ -1,0 +1,12 @@
+{
+  "all_paths_types_modes_hashes_retained": true,
+  "archive": "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/fixture-retention/correction-controls-1791514860403964041.tar.gz",
+  "archive_sha256": "0df09d98127fb61ba7edbbee54051a9364375bc34e0d4e80885ad00d9a97081e",
+  "cleanup_performed": false,
+  "inventory_sha256": "93ca9e12bb70eb19474f49f2249de6de490e4d6abf9323a2f545e5c06244b118",
+  "restore_rule": "inventory dirs/modes first; each regular path receives exact blobs/sha256/<hash> bytes as a regular file; symlinks receive exact stored target; verify full inventory afterward",
+  "source": "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/correction-controls-1791514860403964041",
+  "source_before_after_equal": true,
+  "source_path_count": 206,
+  "unique_blob_count": 47
+}

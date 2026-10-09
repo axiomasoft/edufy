@@ -4,31 +4,775 @@
   "title": "Source-free candidate evidence; no startup acceptance",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "platform", "oci_index_sha256", "oci_manifest_sha256", "oci_config_sha256", "image_id", "recipe_sha256", "build_inputs", "builder", "deb_packages", "compiled_features", "native_files", "native_dependencies", "configuration", "source_free_check", "commands", "evidence", "modules", "rootfs_inventory_sha256"],
+  "required": [
+    "schema_version",
+    "platform",
+    "oci_index_sha256",
+    "oci_manifest_sha256",
+    "oci_config_sha256",
+    "image_id",
+    "recipe_sha256",
+    "build_inputs",
+    "builder",
+    "deb_packages",
+    "compiled_features",
+    "native_files",
+    "native_dependencies",
+    "configuration",
+    "source_free_check",
+    "commands",
+    "evidence",
+    "modules",
+    "rootfs_inventory_sha256"
+  ],
   "properties": {
-    "schema_version": {"const": 1},
-    "platform": {"const": "linux/amd64"},
-    "oci_index_sha256": {"$ref": "#/$defs/hash"},
-    "oci_manifest_sha256": {"$ref": "#/$defs/hash"},
-    "oci_config_sha256": {"$ref": "#/$defs/hash"},
-    "image_id": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
-    "recipe_sha256": {"$ref": "#/$defs/hash"},
-    "rootfs_inventory_sha256": {"$ref": "#/$defs/hash"},
-    "build_inputs": {"type": "array", "minItems": 4, "items": {"type": "object", "additionalProperties": false, "required": ["kind", "url", "sha256", "revision"], "properties": {"kind": {"type": "string"}, "url": {"type": "string"}, "sha256": {"$ref": "#/$defs/hash"}, "revision": {"type": ["string", "null"]}}}},
-    "builder": {"type": "object", "required": ["name", "image", "container_id", "image_id", "volume", "config_sha256", "platform"], "properties": {"name": {"const": "edufy-native-authority-a2-20261009-6b4a7d"}, "image": {"type": "string", "pattern": "^moby/buildkit@sha256:[0-9a-f]{64}$"}, "container_id": {"$ref": "#/$defs/hash"}, "config_sha256": {"$ref": "#/$defs/hash"}, "platform": {"const": "linux/amd64"}}},
-    "deb_packages": {"type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": false, "required": ["name", "version", "architecture", "filename", "sha256", "local_filename"], "properties": {"name": {"type": "string", "minLength": 1}, "version": {"type": "string", "minLength": 1}, "architecture": {"enum": ["amd64", "all"]}, "filename": {"type": "string", "pattern": "^pool/"}, "sha256": {"$ref": "#/$defs/hash"}, "local_filename": {"type": "string", "pattern": "^[^/]+\\.deb$"}}}},
-    "compiled_features": {"type": "object"},
-    "native_files": {"type": "array", "minItems": 13, "items": {"$ref": "#/$defs/file"}},
-    "native_dependencies": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/file"}},
-    "configuration": {"type": "array", "minItems": 16, "maxItems": 16, "items": {"$ref": "#/$defs/file"}},
-    "source_free_check": {"type": "object", "required": ["source_free", "inventory", "inventory_sha256", "reviewed_pins"], "properties": {"source_free": {"const": true}, "inventory_sha256": {"$ref": "#/$defs/hash"}}},
-    "commands": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["argv", "cwd", "environment", "exit_code", "stdout_sha256", "stderr_sha256"]}},
-    "evidence": {"type": "object", "required": ["build_evidence_sha256", "debian_lock_sha256", "oci_binding", "source_output_joins"]},
-    "modules": {"type": "object", "additionalProperties": false, "required": ["bcmath", "exif", "gd", "intl", "pcntl", "pdo_mysql", "pdo_pgsql", "pgsql", "sockets", "zip", "redis"], "properties": {"bcmath": {"$ref": "#/$defs/module"}, "exif": {"$ref": "#/$defs/module"}, "gd": {"$ref": "#/$defs/module"}, "intl": {"$ref": "#/$defs/module"}, "pcntl": {"$ref": "#/$defs/module"}, "pdo_mysql": {"$ref": "#/$defs/module"}, "pdo_pgsql": {"$ref": "#/$defs/module"}, "pgsql": {"$ref": "#/$defs/module"}, "sockets": {"$ref": "#/$defs/module"}, "zip": {"$ref": "#/$defs/module"}, "redis": {"$ref": "#/$defs/module"}}}
+    "schema_version": {
+      "const": 1
+    },
+    "platform": {
+      "const": "linux/amd64"
+    },
+    "oci_index_sha256": {
+      "$ref": "#/$defs/hash"
+    },
+    "oci_manifest_sha256": {
+      "$ref": "#/$defs/hash"
+    },
+    "oci_config_sha256": {
+      "$ref": "#/$defs/hash"
+    },
+    "image_id": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "recipe_sha256": {
+      "$ref": "#/$defs/hash"
+    },
+    "rootfs_inventory_sha256": {
+      "$ref": "#/$defs/hash"
+    },
+    "build_inputs": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "url",
+          "sha256",
+          "revision"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "sha256": {
+            "$ref": "#/$defs/hash"
+          },
+          "revision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "maxItems": 4
+    },
+    "builder": {
+      "type": "object",
+      "required": [
+        "name",
+        "image",
+        "container_id",
+        "image_id",
+        "volume",
+        "config_sha256",
+        "platform"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^edufy-native-authority-a2-20261009-[a-z0-9-]+$"
+        },
+        "image": {
+          "type": "string",
+          "pattern": "^moby/buildkit@sha256:[0-9a-f]{64}$"
+        },
+        "container_id": {
+          "$ref": "#/$defs/hash"
+        },
+        "config_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "platform": {
+          "const": "linux/amd64"
+        },
+        "image_id": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "volume": {
+          "type": "string",
+          "minLength": 1
+        },
+        "index_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "manifest_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "release": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "deb_packages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "version",
+          "architecture",
+          "filename",
+          "sha256",
+          "local_filename"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "architecture": {
+            "enum": [
+              "amd64",
+              "all"
+            ]
+          },
+          "filename": {
+            "type": "string",
+            "pattern": "^pool/"
+          },
+          "sha256": {
+            "$ref": "#/$defs/hash"
+          },
+          "local_filename": {
+            "type": "string",
+            "pattern": "^[^/]+\\.deb$"
+          }
+        }
+      }
+    },
+    "compiled_features": {
+      "type": "object",
+      "required": [
+        "php_version",
+        "sapi",
+        "loaded_ini",
+        "scanned_ini",
+        "modules",
+        "versions",
+        "gd",
+        "shared_modules",
+        "redis"
+      ],
+      "properties": {
+        "php_version": {
+          "const": "8.5.8"
+        },
+        "sapi": {
+          "const": "cli"
+        },
+        "loaded_ini": {
+          "type": "null"
+        },
+        "scanned_ini": {
+          "type": "array",
+          "minItems": 16,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^/usr/local/etc/php/conf.d/"
+          }
+        },
+        "modules": {
+          "type": "array",
+          "minItems": 13,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "versions": {
+          "type": "object"
+        },
+        "gd": {
+          "type": "object",
+          "required": [
+            "FreeType Support",
+            "GIF Read Support",
+            "GIF Create Support",
+            "JPEG Support",
+            "PNG Support",
+            "WBMP Support",
+            "XPM Support",
+            "XBM Support",
+            "WebP Support",
+            "AVIF Support"
+          ],
+          "properties": {
+            "FreeType Support": {
+              "const": true
+            },
+            "GIF Read Support": {
+              "const": true
+            },
+            "GIF Create Support": {
+              "const": true
+            },
+            "JPEG Support": {
+              "const": true
+            },
+            "PNG Support": {
+              "const": true
+            },
+            "WBMP Support": {
+              "const": true
+            },
+            "XPM Support": {
+              "const": true
+            },
+            "XBM Support": {
+              "const": true
+            },
+            "WebP Support": {
+              "const": true
+            },
+            "AVIF Support": {
+              "const": true
+            }
+          }
+        },
+        "shared_modules": {
+          "type": "array",
+          "minItems": 12,
+          "maxItems": 12,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "bcmath",
+              "exif",
+              "gd",
+              "intl",
+              "pcntl",
+              "pdo_mysql",
+              "pdo_pgsql",
+              "pgsql",
+              "redis",
+              "sockets",
+              "sodium",
+              "zip"
+            ]
+          }
+        },
+        "redis": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "version",
+            "serializers",
+            "compression"
+          ],
+          "properties": {
+            "version": {
+              "const": "6.3.0"
+            },
+            "serializers": {
+              "const": [
+                "php",
+                "json"
+              ]
+            },
+            "compression": {
+              "const": [
+                "lzf",
+                "zstd",
+                "lz4"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "native_files": {
+      "type": "array",
+      "minItems": 15,
+      "items": {
+        "$ref": "#/$defs/file"
+      },
+      "maxItems": 15
+    },
+    "native_dependencies": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/file"
+      }
+    },
+    "configuration": {
+      "type": "array",
+      "minItems": 16,
+      "maxItems": 16,
+      "items": {
+        "$ref": "#/$defs/file"
+      }
+    },
+    "source_free_check": {
+      "type": "object",
+      "required": [
+        "source_free",
+        "inventory",
+        "inventory_sha256",
+        "reviewed_pins",
+        "consumed_native_helper_sha256"
+      ],
+      "properties": {
+        "source_free": {
+          "const": true
+        },
+        "inventory_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "inventory": {
+          "type": "array",
+          "minItems": 26,
+          "maxItems": 26
+        },
+        "reviewed_pins": {
+          "type": "object"
+        },
+        "consumed_native_helper_sha256": {
+          "const": "645fb6c711a372e46002bc8a546fd75d4b13b7398262a0c58cd62de9502a4ccb"
+        }
+      }
+    },
+    "commands": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "argv",
+          "cwd",
+          "environment",
+          "exit_code",
+          "stdout_sha256",
+          "stderr_sha256"
+        ]
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": [
+        "build_evidence_sha256",
+        "debian_lock_sha256",
+        "oci_binding",
+        "source_output_joins",
+        "recursive_elf",
+        "distro",
+        "package_compatibility",
+        "retained_evidence_file_count",
+        "compile_input_context_sha256",
+        "output_validator_sha256",
+        "output_schema_sha256",
+        "runtime_probes",
+        "live_native_history",
+        "inherited_toolchain_headers",
+        "loader_configuration"
+      ],
+      "properties": {
+        "build_evidence_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "debian_lock_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "compile_input_context_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "output_validator_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "output_schema_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "oci_binding": {
+          "type": "object"
+        },
+        "source_output_joins": {
+          "type": "object"
+        },
+        "recursive_elf": {
+          "type": "object",
+          "required": [
+            "files",
+            "edges",
+            "elf_file_count",
+            "loader_scope"
+          ]
+        },
+        "distro": {
+          "type": "object",
+          "required": [
+            "status_sha256",
+            "installed_package_count",
+            "files"
+          ]
+        },
+        "package_compatibility": {
+          "type": "object",
+          "required": [
+            "package_count",
+            "historical_summary_sha256",
+            "lock_sha256",
+            "required_extensions",
+            "providers",
+            "scope"
+          ],
+          "properties": {
+            "package_count": {
+              "const": 73
+            },
+            "historical_summary_sha256": {
+              "$ref": "#/$defs/hash"
+            },
+            "lock_sha256": {
+              "$ref": "#/$defs/hash"
+            }
+          }
+        },
+        "retained_evidence_file_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "runtime_probes": {
+          "type": "object",
+          "required": [
+            "path",
+            "sha256",
+            "container_ids",
+            "image_id",
+            "scope"
+          ],
+          "properties": {
+            "sha256": {
+              "$ref": "#/$defs/hash"
+            },
+            "container_ids": {
+              "type": "array",
+              "minItems": 5,
+              "maxItems": 5,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/hash"
+              }
+            }
+          }
+        },
+        "live_native_history": {
+          "type": "object",
+          "required": [
+            "build_ref",
+            "builder",
+            "history"
+          ]
+        },
+        "inherited_toolchain_headers": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/hash"
+          }
+        },
+        "loader_configuration": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/file"
+          }
+        }
+      }
+    },
+    "modules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bcmath",
+        "exif",
+        "gd",
+        "intl",
+        "pcntl",
+        "pdo_mysql",
+        "pdo_pgsql",
+        "pgsql",
+        "sockets",
+        "zip",
+        "redis"
+      ],
+      "properties": {
+        "bcmath": {
+          "$ref": "#/$defs/module"
+        },
+        "exif": {
+          "$ref": "#/$defs/module"
+        },
+        "gd": {
+          "$ref": "#/$defs/module"
+        },
+        "intl": {
+          "$ref": "#/$defs/module"
+        },
+        "pcntl": {
+          "$ref": "#/$defs/module"
+        },
+        "pdo_mysql": {
+          "$ref": "#/$defs/module"
+        },
+        "pdo_pgsql": {
+          "$ref": "#/$defs/module"
+        },
+        "pgsql": {
+          "$ref": "#/$defs/module"
+        },
+        "sockets": {
+          "$ref": "#/$defs/module"
+        },
+        "zip": {
+          "$ref": "#/$defs/module"
+        },
+        "redis": {
+          "$ref": "#/$defs/module"
+        }
+      }
+    }
   },
   "$defs": {
-    "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-    "file": {"type": "object", "required": ["path", "type", "sha256", "source_binding"], "properties": {"path": {"type": "string", "pattern": "^/"}, "type": {"enum": ["regular_file", "symlink"]}, "sha256": {"oneOf": [{"$ref": "#/$defs/hash"}, {"type": "null"}]}, "source_binding": {"type": "string", "minLength": 1}, "target": {"type": "string"}}},
-    "module": {"type": "object", "required": ["archive_sha256", "records_sha256", "output_sha256", "installed_path", "source_file_count", "generated_file_count", "header_count", "commands"]}
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "file": {
+      "type": "object",
+      "required": [
+        "path",
+        "type",
+        "sha256",
+        "source_binding"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "type": {
+          "enum": [
+            "regular_file",
+            "symlink"
+          ]
+        },
+        "sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_binding": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "regular_file"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "sha256": {
+                "$ref": "#/$defs/hash"
+              }
+            },
+            "not": {
+              "required": [
+                "target"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "symlink"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "target"
+            ],
+            "properties": {
+              "sha256": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "module": {
+      "type": "object",
+      "required": [
+        "archive_sha256",
+        "records_sha256",
+        "output_sha256",
+        "installed_path",
+        "source_file_count",
+        "generated_file_count",
+        "header_count",
+        "commands",
+        "generated_origin",
+        "configuration_sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "archive_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "records_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "output_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "installed_path": {
+          "type": "string",
+          "pattern": "^/usr/local/lib/php/extensions/[^/]+/[a-z_]+\\.so$"
+        },
+        "generated_origin": {
+          "type": "string",
+          "minLength": 1
+        },
+        "configuration_sha256": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "config.log",
+            "config.status",
+            "config.h",
+            "Makefile"
+          ],
+          "properties": {
+            "config.log": {
+              "$ref": "#/$defs/hash"
+            },
+            "config.status": {
+              "$ref": "#/$defs/hash"
+            },
+            "config.h": {
+              "$ref": "#/$defs/hash"
+            },
+            "Makefile": {
+              "$ref": "#/$defs/hash"
+            }
+          }
+        },
+        "source_file_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "generated_file_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "header_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "commands": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "argv",
+              "cwd",
+              "exit_code",
+              "environment_sha256",
+              "log_sha256"
+            ],
+            "properties": {
+              "label": {
+                "enum": [
+                  "phpize",
+                  "configure",
+                  "make",
+                  "install",
+                  "enable"
+                ]
+              },
+              "argv": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "cwd": {
+                "type": "string",
+                "pattern": "^/usr/src/"
+              },
+              "exit_code": {
+                "const": 0
+              },
+              "environment_sha256": {
+                "$ref": "#/$defs/hash"
+              },
+              "log_sha256": {
+                "$ref": "#/$defs/hash"
+              }
+            }
+          }
+        }
+      }
+    }
   }
 }

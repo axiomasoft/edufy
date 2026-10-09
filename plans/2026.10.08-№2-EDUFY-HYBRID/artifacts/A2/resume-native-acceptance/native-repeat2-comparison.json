@@ -1,0 +1,5 @@
+{
+  "differences": [],
+  "native_bytes_equal": true,
+  "scope": "actual executables/shared modules, recursive linked native files and selected INI bytes; OCI/log timestamp equality is not implied"
+}
