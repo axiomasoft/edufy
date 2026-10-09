@@ -1,0 +1,11 @@
+{
+  "status": "bounded_probe_blocked_or_failed",
+  "class": "KeyError",
+  "message": "'sites'",
+  "helper_sha256": "68a52a91213a93e39717a6c233ce6309f69e12227833c2c8f2d333e9701d726b",
+  "original_subject_unchanged": true,
+  "product_or_generated_autoload": false,
+  "db": false,
+  "stage_source_acceptance": false,
+  "cases": []
+}

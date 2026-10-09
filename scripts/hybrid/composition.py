@@ -364,7 +364,7 @@ def validate_fragment(root, fragment, profile, packages, known_modules, capabili
                 class_fields.discard('event')
         if kind in {'provider', 'di_context'}: class_fields.add('target')
         if kind == 'di_context': class_fields.discard('provider')
-        if 'abstract' in record and '\\' in record['abstract']: class_fields.add('abstract')
+        if kind != 'binding' and 'abstract' in record and '\\' in record['abstract']: class_fields.add('abstract')
         require(all(isinstance(record[key], str) and record[key] for key in class_fields), 'Class fields must be nonempty strings')
         class_values = [record[key].split('@')[0] for key in class_fields]
         class_values += [value for key in ('deferred', 'when') for value in record.get(key, []) if '\\' in value]
@@ -409,14 +409,16 @@ def _di_inputs(root, profiles, records=None):
     technical_paths = sorted({row['source']['path'] for row in recipes['recipes']} |
                              set(api._GUARD_SOURCE_HASHES) | set(api.ESSENTIAL_SOURCE_PATHS))
     for record in (records or {}).values():
+        if record['kind'] in {'binding', 'alias'}:
+            technical_paths.append(record['source']['path'])
         if record['kind'] == 'di_context':
             technical_paths.extend([record['target_source']['path'], record['factory']['source']['path'], record['registration_source']['path']])
     technical_paths = sorted(set(technical_paths))
     key = digest(canonical({'files': {path: digest(local(root, path).read_bytes()) for path in technical_paths},
                            'scanner': digest((ROOT / 'scripts/hybrid/source-scan.php').read_bytes()),
-                           'leaf': digest((ROOT / 'scripts/hybrid/source-di.php').read_bytes()), 'recipes': recipes}))
+                           'leaf': digest((ROOT / 'scripts/hybrid/source-di.php').read_bytes()), 'recipes': recipes, 'records': records or {}}))
     if key not in _DI_INPUT_CACHE:
-        analysis = api.scan_inputs(root, technical_paths)
+        analysis = api.scan_inputs(root, technical_paths, records=records)
         api.validate_recipes(recipes, analysis)
         require(len(recipes['recipes']) == 18, 'Exact18 actual technical DI recipes required')
         _DI_INPUT_CACHE[key] = analysis

@@ -1,0 +1,23 @@
+{
+  "status": "COHERENT_COMPILER_SNAPSHOT_PENDING_GENUINE_OUTER_ACCEPTANCE",
+  "source_consumer_acceptance": false,
+  "source_files": {
+    "scripts/hybrid/source-di.php": "3e01b0fa5cf087046550d0dc0fb7409eb452c47d82f3cfd5040c1fe34669e219",
+    "scripts/hybrid/source-scan.php": "b109ba6de61f5ad80e29ea08476fe441e9009f0b0fc5c1a7585d9f04756debf2",
+    "scripts/hybrid/source-di.py": "54b9f5ad79b08004b4382c226d72d63ec07251b1fc78e7f77d9c3a2df26954ab",
+    "scripts/hybrid/source-di.schema.json": "0f7b8cfc5212a9e3f99c3c7308685e009a670cbea41137bc557d90aae795d8a7",
+    "scripts/hybrid/source-coverage.py": "d2584deb167b51cee06778a20cc2b2fb48609f3d6cda04a1a9900f3577ebdfac",
+    "scripts/hybrid/source-coverage.schema.json": "674c9a889aa4a79589c292e4e339d82b9bdebc050b5be640bca6409735ff5509",
+    "scripts/hybrid/test-source-di.py": "af8aa08ec42402dad95a9a6f8b01c274d013520165749041bd8064b86126ea08",
+    "scripts/hybrid/test-source-coverage.py": "334789dcf6df056fd247a5dc215e1b0303c71748db083881cd57f29d10a165bb",
+    "scripts/hybrid/test-staged-source-gate.py": "66007ed511b96f6c6788097bcc32d54fb9e897990b3e6eca2e7ede7050bb6e49",
+    "scripts/hybrid/test-source-expression-availability.py": "0770978e845ce20d4b8d66a8a2a9cecd11b1b35bfbad2b67181fda90db66af46",
+    "scripts/hybrid/composition.py": "5db51d4a7152932c829d30f4040969d23e65aa8748f9e016e24ab685fbc1ab45",
+    "scripts/hybrid/test-composition.py": "d0e9f85770554982aead0d66dd50721f49a0bc97b43c9bd0e6ad3e3352c0889b"
+  },
+  "runtime_freeze_sha256": "0be72ea14a46433be5e77e43ccd37a21aac8f56f68e9bbe29a516ebb9f457eab",
+  "target_helper_file_sha256": "df1176e5ebf7a79d4e2ef806dba6e9db085a9f0147865c5d22e6e3a3ad6c86f6",
+  "target_helper_function_sha256": "1bb3fe0efcbfc5f34ea1530d34aada853acbf603ab4a8859bed981c0fd3204fd",
+  "guard_pins_verified": true,
+  "full_genuine_consumers_pending": true
+}

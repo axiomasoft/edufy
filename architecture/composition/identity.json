@@ -227,7 +227,8 @@
       "target": "Identity\\Contracts\\CanonicalAccountResolver",
       "source": {
         "path": "Modules/Identity/src/IdentityServiceProvider.php",
-        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a",
+        "symbol": "Identity\\IdentityServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -252,7 +253,8 @@
       "target": "Identity\\Contracts\\ConsentHistory",
       "source": {
         "path": "Modules/Identity/src/IdentityServiceProvider.php",
-        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a",
+        "symbol": "Identity\\IdentityServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -277,7 +279,8 @@
       "target": "Identity\\Contracts\\PrivacyReviewAuthority",
       "source": {
         "path": "Modules/Identity/src/IdentityServiceProvider.php",
-        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a",
+        "symbol": "Identity\\IdentityServiceProvider::register"
       },
       "disposition": "pending_capability",
       "capability": "identity.privacy_review",
@@ -302,7 +305,8 @@
       "target": "Identity\\Contracts\\AccountRetentionClock",
       "source": {
         "path": "Modules/Identity/src/IdentityServiceProvider.php",
-        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a",
+        "symbol": "Identity\\IdentityServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -327,7 +331,8 @@
       "target": "Identity\\Contracts\\ParentRelationshipReader",
       "source": {
         "path": "Modules/Identity/src/IdentityServiceProvider.php",
-        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a",
+        "symbol": "Identity\\IdentityServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -352,7 +357,8 @@
       "target": "Identity\\Contracts\\AccountReader",
       "source": {
         "path": "Modules/Identity/src/IdentityServiceProvider.php",
-        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a",
+        "symbol": "Identity\\IdentityServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -377,7 +383,8 @@
       "target": "Identity\\Contracts\\PlatformAdministratorDirectory",
       "source": {
         "path": "Modules/Identity/src/IdentityServiceProvider.php",
-        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a",
+        "symbol": "Identity\\IdentityServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -402,7 +409,8 @@
       "target": "Identity\\Contracts\\BootstrapAdmin",
       "source": {
         "path": "Modules/Identity/src/IdentityServiceProvider.php",
-        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a",
+        "symbol": "Identity\\IdentityServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -427,7 +435,8 @@
       "target": "Identity\\Contracts\\SchoolCreationAuthorizer",
       "source": {
         "path": "Modules/Identity/src/IdentityServiceProvider.php",
-        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a",
+        "symbol": "Identity\\IdentityServiceProvider::register"
       },
       "disposition": "pending_capability",
       "capability": "identity.school_creation",
@@ -452,7 +461,8 @@
       "target": "Identity\\Contracts\\StudentAgeReader",
       "source": {
         "path": "Modules/Identity/src/IdentityServiceProvider.php",
-        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a",
+        "symbol": "Identity\\IdentityServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -477,7 +487,8 @@
       "target": "Identity\\Contracts\\ConsentWriteAuthorizer",
       "source": {
         "path": "Modules/Identity/src/IdentityServiceProvider.php",
-        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a",
+        "symbol": "Identity\\IdentityServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -502,7 +513,8 @@
       "target": "Identity\\Contracts\\ConsentService",
       "source": {
         "path": "Modules/Identity/src/IdentityServiceProvider.php",
-        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a",
+        "symbol": "Identity\\IdentityServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -527,7 +539,8 @@
       "target": "Identity\\Application\\Consents\\AppendOnlyConsentService",
       "source": {
         "path": "Modules/Identity/src/IdentityServiceProvider.php",
-        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a",
+        "symbol": "Identity\\IdentityServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -552,7 +565,8 @@
       "target": "Identity\\Contracts\\SchoolContextResolver",
       "source": {
         "path": "Modules/Identity/src/IdentityServiceProvider.php",
-        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a",
+        "symbol": "Identity\\IdentityServiceProvider::register"
       },
       "disposition": "pending_capability",
       "capability": "identity.school_context",
@@ -577,7 +591,8 @@
       "target": "Identity\\Contracts\\SchoolOnboardingService",
       "source": {
         "path": "Modules/Identity/src/IdentityServiceProvider.php",
-        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a",
+        "symbol": "Identity\\IdentityServiceProvider::register"
       },
       "disposition": "pending_capability",
       "capability": "identity.school_onboarding",
@@ -602,7 +617,8 @@
       "target": "Identity\\Contracts\\SchoolPermissionReader",
       "source": {
         "path": "Modules/Identity/src/IdentityServiceProvider.php",
-        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a",
+        "symbol": "Identity\\IdentityServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -627,7 +643,8 @@
       "target": "AzGuard\\Contracts\\PermissionLayer",
       "source": {
         "path": "Modules/Identity/src/IdentityServiceProvider.php",
-        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a",
+        "symbol": "Identity\\IdentityServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -650,7 +667,8 @@
       "target": "Identity\\Contracts\\SchoolMembershipReader",
       "source": {
         "path": "Modules/Identity/src/IdentityServiceProvider.php",
-        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a",
+        "symbol": "Identity\\IdentityServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -675,7 +693,8 @@
       "target": "Identity\\Application\\Authorization\\ExplicitSchoolContextResolver",
       "source": {
         "path": "Modules/Identity/src/IdentityServiceProvider.php",
-        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a",
+        "symbol": "Identity\\IdentityServiceProvider::register"
       },
       "disposition": "pending_capability",
       "capability": "identity.school_context",
@@ -700,7 +719,8 @@
       "target": "Identity\\Application\\Onboarding\\SettingsSchoolOnboardingService",
       "source": {
         "path": "Modules/Identity/src/IdentityServiceProvider.php",
-        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a",
+        "symbol": "Identity\\IdentityServiceProvider::register"
       },
       "disposition": "pending_capability",
       "capability": "identity.school_onboarding",
@@ -725,7 +745,8 @@
       "target": "Identity\\Application\\Consents\\PrivacyReviewAuthorizer",
       "source": {
         "path": "Modules/Identity/src/IdentityServiceProvider.php",
-        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a",
+        "symbol": "Identity\\IdentityServiceProvider::register"
       },
       "disposition": "pending_capability",
       "capability": "identity.privacy_review",
@@ -750,7 +771,8 @@
       "target": "Identity\\Application\\Bootstrap\\AuthorizeSchoolCreation",
       "source": {
         "path": "Modules/Identity/src/IdentityServiceProvider.php",
-        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a",
+        "symbol": "Identity\\IdentityServiceProvider::register"
       },
       "disposition": "pending_capability",
       "capability": "identity.school_creation",
@@ -773,7 +795,8 @@
       "target": "Identity\\Application\\Users\\MergeDuplicateAccounts",
       "source": {
         "path": "Modules/Identity/src/IdentityServiceProvider.php",
-        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a",
+        "symbol": "Identity\\IdentityServiceProvider::register"
       },
       "disposition": "pending_capability",
       "capability": "identity.account_merge",
@@ -796,7 +819,8 @@
       "target": "Identity\\Application\\Authorization\\AuditedContingentRead",
       "source": {
         "path": "Modules/Identity/src/IdentityServiceProvider.php",
-        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a"
+        "sha256": "8ad1bf17f8647e9edbf2c45a6f407f36186935a0fd6e3ce7552137d9fb5ac97a",
+        "symbol": "Identity\\IdentityServiceProvider::register"
       },
       "disposition": "pending_capability",
       "capability": "identity.audited_school_read",

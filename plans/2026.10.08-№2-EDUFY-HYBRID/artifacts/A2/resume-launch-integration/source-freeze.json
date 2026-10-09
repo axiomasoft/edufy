@@ -1,0 +1,23 @@
+{
+  "actual_owner_boots": 0,
+  "implementation_ast_sha256": "7a5a9509fd45b7ba4c0bb31d57b75ad4c1dee96f97fa858b30e313275f7ff32e",
+  "release_activation": null,
+  "schema_version": 1,
+  "source_pins": {
+    "architecture/authority/php-cli-startup-native-v2.json": "c11a24c873cd54ef4f2f3d5119519a28a02bce614b9879fe791a35c8e65dd65c",
+    "architecture/manifests/launches.json": "4a7578f79946c567db71fd2ae263d2bd5632e64fae2b8cf84f61ac29acfcdca3",
+    "scripts/hybrid/launches.schema.json": "5f2cdeefeacc0f59db0199a61d4dfebed4a3f579c5d581c98028bebe876cd432",
+    "scripts/hybrid/primary-launch.py": "cead436db38db2acea68bdae0ddd9d5be0d85dee25708b1731bd0b75ea6c30db",
+    "scripts/hybrid/test-primary-launch.py": "19d63166558b44ca82021b4a87bde6189a8146fd2c6e3ed090c01ad13615d1c2"
+  },
+  "status": "prepared_for_independent_review",
+  "test_command": [
+    "python3",
+    "-B",
+    "scripts/hybrid/test-primary-launch.py"
+  ],
+  "test_count": 14,
+  "test_exit": 0,
+  "test_stderr_sha256": "9132a87c01255753ec1ddf24df386223d85564d26649968ed26ac7590b256cc9",
+  "test_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

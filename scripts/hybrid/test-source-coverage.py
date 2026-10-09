@@ -159,7 +159,7 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(self.scanned['php_files']['included.php']['sites_digest'], digest(canonical({})))
         self.assertFalse((self.root / 'EXECUTED').exists())
         kinds = {s['token_kind'] for s in self.scanned['sites'].values()}
-        self.assertTrue({'import_only', 'trait', 'inheritance', 'attribute', 'type', 'new',
+        self.assertTrue({'import_only', 'trait', 'inheritance', 'attribute', 'type_metadata_name', 'new',
                          'class_string_literal', 'class_string_consumed', 'resolver_argument', 'include',
                          'declaration_new', 'declaration_class_constant', 'declaration_class_string_literal'} <= kinds)
         self.assertIn('Foreign\\Group\\Helper', {s['resolved_target'] for s in self.scanned['sites'].values()})
@@ -193,7 +193,7 @@ class CoverageTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='dynamic-', dir=self.root.parent) as directory:
             root = Path(directory)
             shutil.copyfile(self.fixture / 'dynamic.php', root / 'dynamic.php')
-            scanned = coverage_api.scan(root, php=self.php)
+            scanned = copy.deepcopy(coverage_api.scan(root, php=self.php))
             kinds = {site['token_kind'] for site in scanned['sites'].values()}
             self.assertTrue({'dynamic_class', 'dynamic_function', 'dynamic_method', 'include', 'resolver_argument'} <= kinds)
             self.assertTrue(all(site['resolved_target'] is None or site['token_kind'] == 'namespace_marker'
@@ -234,6 +234,49 @@ class CoverageTests(unittest.TestCase):
             self.assertTrue(any(s['token_kind'] == 'static_access' and s['resolved_target'] is None for s in sites))
             self.assertTrue(any(s['token_kind'] == 'dynamic_class' and s['resolved_target'] is None for s in sites))
             self.assertTrue(any(s['enclosing_symbol'] == 'Boundary\\Reusable::run' and s['resolved_target'] is None for s in sites))
+
+    def test_signature_metadata_does_not_hide_loading_expressions(self):
+        with tempfile.TemporaryDirectory(prefix='metadata-', dir=self.root.parent) as directory:
+            root = Path(directory)
+            (root / 'metadata.php').write_text(r'''<?php
+                class MetadataSubject extends \UnknownBase implements \UnknownContract {
+                    public \UnknownProperty|false|null $value = null;
+                    public function take(\UnknownArgument|false|null $value = null): \UnknownReturn|false|null { return null; }
+                    public function effect($value = \UnknownDefault::VALUE) { return new \UnknownConstruction; }
+                }
+            ''')
+            scanned = coverage_api.scan(root, php=self.php)
+            sites = list(scanned['sites'].values())
+            metadata = {site['resolved_target'] for site in sites if site['token_kind'] == 'type_metadata_name'}
+            self.assertEqual(metadata, {'UnknownProperty', 'UnknownArgument', 'UnknownReturn'})
+            loading = {site['resolved_target']: site['token_kind'] for site in sites
+                       if site['resolved_target'] in {'UnknownBase', 'UnknownContract', 'UnknownDefault', 'UnknownConstruction'}}
+            self.assertEqual(loading, {'UnknownBase': 'inheritance', 'UnknownContract': 'inheritance',
+                                      'UnknownDefault': 'declaration_class_constant', 'UnknownConstruction': 'new'})
+            for kind in loading.values():
+                self.assertNotIn(kind, coverage_api.NONLOADING)
+
+    def test_private_scan_epoch_rehashes_bytes_and_rejects_mutated_symbols(self):
+        with tempfile.TemporaryDirectory(prefix='scan-epoch-', dir=self.root.parent) as directory:
+            root = Path(directory)
+            source = root / 'epoch.php'
+            source.write_text('<?php class EpochFirst {}')
+            first, symbols, native = coverage_api._analysis(root, php=self.php, _include_native=True)
+            unchanged, _, unchanged_native = coverage_api._analysis(root, php=self.php, _include_native=True)
+            self.assertIs(unchanged, first)
+            self.assertIs(unchanged_native, native)
+            source.write_text('<?php class EpochSecond {}')
+            changed, symbols, _ = coverage_api._analysis(root, php=self.php, _include_native=True)
+            self.assertIsNot(changed, first)
+            self.assertNotEqual(changed['php_files'], first['php_files'])
+            symbols['schema_version'] = 99
+            with self.assertRaisesRegex(ValueError, 'Cached source symbols changed'):
+                coverage_api._analysis(root, php=self.php)
+
+    def test_reuse_requires_a_successful_actual_staged_consumer(self):
+        with self.assertRaisesRegex(ValueError, 'Real successful staged consumer'):
+            coverage_api.verify_reused_staged(self.root, self.good, self.edges, {'profiles': {}, 'records': {}},
+                                             'unissued', 'console', {'classmap': self.classmap}, {}, php=self.php)
 
     def test_event_identifier_has_only_per_site_contextual_nonloading_role(self):
         with tempfile.TemporaryDirectory(prefix='event-', dir=self.root.parent) as directory:

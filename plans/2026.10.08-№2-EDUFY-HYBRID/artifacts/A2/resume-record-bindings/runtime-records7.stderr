@@ -1,0 +1,10 @@
+[09-Oct-2026 05:30:19 UTC] PHP Fatal error:  Uncaught App\Runtime\CapabilityUnavailable: Capability unavailable: runtime.di.contextual.registration (dispatcher_callback_invocation_origin_mismatch). in /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/SourceDIAdmission.php:360
+Stack trace:
+#0 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/CallbackAdmission.php(70): App\Runtime\SourceDIAdmission->deny()
+#1 [internal function]: App\Runtime\CallbackAdmission->{closure:App\Runtime\CallbackAdmission::sealDispatcher():65}()
+#2 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/vendor/laravel/framework/src/Illuminate/Events/Dispatcher.php(853): call_user_func()
+#3 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/vendor/laravel/framework/src/Illuminate/Events/Dispatcher.php(298): Illuminate\Events\Dispatcher->resolveTransactionManager()
+#4 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/tests/Unit/Runtime/SourceExpressionAdmissionTest.php(133): Illuminate\Events\Dispatcher->dispatch()
+#5 /app/tests/Architecture/Runtime/SourceExpressionAvailability/driver.php(281): RuntimeSourceExpressionTests\run()
+#6 {main}
+  thrown in /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/SourceDIAdmission.php on line 360

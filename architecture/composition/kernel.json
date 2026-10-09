@@ -23,6 +23,416 @@
       "capability": null,
       "depends_on": [],
       "registration_mode": "configured"
+    },
+    {
+      "id": "source.alias.57ad66aed33e1f9e2fd3cd95",
+      "a1_ids": [],
+      "kind": "alias",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Edufy\\Kernel\\StateMachine\\StateMachineRegistrar",
+      "source": {
+        "path": "packages/kernel/src/KernelServiceProvider.php",
+        "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
+        "symbol": "Edufy\\Kernel\\KernelServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Edufy\\Kernel\\KernelServiceProvider",
+      "class": "Platform\\Infrastructure\\StateMachine\\StateMachineRegistry"
+    },
+    {
+      "id": "source.alias.8b87b70ad7ffba44d2db38ad",
+      "a1_ids": [],
+      "kind": "alias",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Platform\\Contracts\\SettingsScopeRegistrar",
+      "source": {
+        "path": "packages/kernel/src/KernelServiceProvider.php",
+        "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
+        "symbol": "Edufy\\Kernel\\KernelServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Edufy\\Kernel\\KernelServiceProvider",
+      "class": "Edufy\\Kernel\\Settings\\LocalSettingsScopeRegistry"
+    },
+    {
+      "id": "source.alias.8bcd10823dcef251db306e2b",
+      "a1_ids": [],
+      "kind": "alias",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Edufy\\Kernel\\Attachments\\AttachmentRegistrar",
+      "source": {
+        "path": "packages/kernel/src/KernelServiceProvider.php",
+        "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
+        "symbol": "Edufy\\Kernel\\KernelServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Edufy\\Kernel\\KernelServiceProvider",
+      "class": "Edufy\\Kernel\\Attachments\\LocalAttachmentRegistry"
+    },
+    {
+      "id": "source.alias.9e41310121866033606e1d76",
+      "a1_ids": [],
+      "kind": "alias",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Edufy\\Kernel\\Lifecycle\\RetentionReaderRegistrar",
+      "source": {
+        "path": "packages/kernel/src/KernelServiceProvider.php",
+        "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
+        "symbol": "Edufy\\Kernel\\KernelServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Edufy\\Kernel\\KernelServiceProvider",
+      "class": "Edufy\\Kernel\\Lifecycle\\LocalRetentionReaderRegistry"
+    },
+    {
+      "id": "source.alias.aa3bd59e32aa962c73d2bf03",
+      "a1_ids": [],
+      "kind": "alias",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Edufy\\Kernel\\Lifecycle\\LifecycleRegistrar",
+      "source": {
+        "path": "packages/kernel/src/KernelServiceProvider.php",
+        "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
+        "symbol": "Edufy\\Kernel\\KernelServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Edufy\\Kernel\\KernelServiceProvider",
+      "class": "Edufy\\Kernel\\Lifecycle\\LocalLifecycleRegistry"
+    },
+    {
+      "id": "source.alias.c87e4491087fe90e977c5c19",
+      "a1_ids": [],
+      "kind": "alias",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Platform\\Contracts\\PersonalDataSubjectResolvers",
+      "source": {
+        "path": "packages/kernel/src/KernelServiceProvider.php",
+        "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
+        "symbol": "Edufy\\Kernel\\KernelServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Edufy\\Kernel\\KernelServiceProvider",
+      "class": "Platform\\Infrastructure\\Lifecycle\\PersonalDataSubjectResolverRegistry"
+    },
+    {
+      "id": "source.alias.e7f1164a06b0b84a91490e10",
+      "a1_ids": [],
+      "kind": "alias",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Platform\\Contracts\\TenantSqlOwnerExemptions",
+      "source": {
+        "path": "packages/kernel/src/KernelServiceProvider.php",
+        "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
+        "symbol": "Edufy\\Kernel\\KernelServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Edufy\\Kernel\\KernelServiceProvider",
+      "class": "Platform\\Infrastructure\\Tenancy\\TenantSqlOwnerExemptionRegistry"
+    },
+    {
+      "id": "source.binding.0bbfc126d339dd86203f8ebd",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Platform\\Infrastructure\\StateMachine\\StateMachineRegistry",
+      "source": {
+        "path": "packages/kernel/src/KernelServiceProvider.php",
+        "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
+        "symbol": "Edufy\\Kernel\\KernelServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Edufy\\Kernel\\KernelServiceProvider",
+      "abstract": "Platform\\Infrastructure\\StateMachine\\StateMachineRegistry",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.131f5406e130acd1aee7c9c6",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Platform\\Contracts\\TenantContext",
+      "source": {
+        "path": "packages/kernel/src/KernelServiceProvider.php",
+        "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
+        "symbol": "Edufy\\Kernel\\KernelServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Edufy\\Kernel\\KernelServiceProvider",
+      "abstract": "Platform\\Contracts\\TenantContext",
+      "lifetime": "scoped",
+      "concrete": "Platform\\Infrastructure\\Tenancy\\TenantContextResolver"
+    },
+    {
+      "id": "source.binding.5c82cf2c2e5e078641f03e23",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Platform\\Infrastructure\\Lifecycle\\PersonalDataSubjectResolverRegistry",
+      "source": {
+        "path": "packages/kernel/src/KernelServiceProvider.php",
+        "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
+        "symbol": "Edufy\\Kernel\\KernelServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Edufy\\Kernel\\KernelServiceProvider",
+      "abstract": "Platform\\Infrastructure\\Lifecycle\\PersonalDataSubjectResolverRegistry",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.6dbb39eecff0fc1244c3cc7b",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Edufy\\Kernel\\Lifecycle\\LocalRetentionReaderRegistry",
+      "source": {
+        "path": "packages/kernel/src/KernelServiceProvider.php",
+        "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
+        "symbol": "Edufy\\Kernel\\KernelServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Edufy\\Kernel\\KernelServiceProvider",
+      "abstract": "Edufy\\Kernel\\Lifecycle\\LocalRetentionReaderRegistry",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.8e02ac22757cc7fe818e9da9",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Edufy\\Kernel\\Settings\\LocalSettingsScopeRegistry",
+      "source": {
+        "path": "packages/kernel/src/KernelServiceProvider.php",
+        "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
+        "symbol": "Edufy\\Kernel\\KernelServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Edufy\\Kernel\\KernelServiceProvider",
+      "abstract": "Edufy\\Kernel\\Settings\\LocalSettingsScopeRegistry",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.97172dc2a4187043f579ddbd",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Platform\\Infrastructure\\Tenancy\\TenantSqlWriteOwnerRegistry",
+      "source": {
+        "path": "packages/kernel/src/KernelServiceProvider.php",
+        "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
+        "symbol": "Edufy\\Kernel\\KernelServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Edufy\\Kernel\\KernelServiceProvider",
+      "abstract": "Platform\\Infrastructure\\Tenancy\\TenantSqlWriteOwnerRegistry",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.9f61502fefb8eed982240a47",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Platform\\Infrastructure\\Tenancy\\TenantSqlOwnerExemptionRegistry",
+      "source": {
+        "path": "packages/kernel/src/KernelServiceProvider.php",
+        "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
+        "symbol": "Edufy\\Kernel\\KernelServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Edufy\\Kernel\\KernelServiceProvider",
+      "abstract": "Platform\\Infrastructure\\Tenancy\\TenantSqlOwnerExemptionRegistry",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.ccc3ab7b3a5a5fffdb89ff46",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Edufy\\Kernel\\Attachments\\LocalAttachmentRegistry",
+      "source": {
+        "path": "packages/kernel/src/KernelServiceProvider.php",
+        "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
+        "symbol": "Edufy\\Kernel\\KernelServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Edufy\\Kernel\\KernelServiceProvider",
+      "abstract": "Edufy\\Kernel\\Attachments\\LocalAttachmentRegistry",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.dac6cdbd573c49512b6f711b",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Edufy\\Kernel\\Lifecycle\\LocalLifecycleRegistry",
+      "source": {
+        "path": "packages/kernel/src/KernelServiceProvider.php",
+        "sha256": "81b70889b072585d8788f728b9607d93fef9552ee9f211e864032b9a4e9a4a3d",
+        "symbol": "Edufy\\Kernel\\KernelServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "kernel.registrars"
+      ],
+      "provider": "Edufy\\Kernel\\KernelServiceProvider",
+      "abstract": "Edufy\\Kernel\\Lifecycle\\LocalLifecycleRegistry",
+      "lifetime": "singleton"
     }
   ],
   "capabilities": {}

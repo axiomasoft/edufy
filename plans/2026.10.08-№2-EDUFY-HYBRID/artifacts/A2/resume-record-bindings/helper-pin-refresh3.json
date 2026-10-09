@@ -1,0 +1,8 @@
+{
+  "sha256": "98b6ab326987a19922947602c199e73e1b4c0d56ac25acc6586cdcebdfc08837",
+  "target_transport_ast_unchanged_from_HEAD": true,
+  "functions": [
+    "_target_container",
+    "target_php"
+  ]
+}

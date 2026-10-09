@@ -26,7 +26,7 @@ EVIDENCE = ROOT / 'plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di
 
 def record_target(command, writable_root, *args, **kwargs):
     request_inputs = [Path(arg) for arg in command if isinstance(arg, str) and arg.endswith('/request.json') and Path(arg).is_relative_to(writable_root)]
-    kwargs['readonly_inputs'] = [*kwargs.get('readonly_inputs', []), *request_inputs]
+    kwargs['readonly_inputs'] = list(dict.fromkeys([*kwargs.get('readonly_inputs', []), *request_inputs]))
     result = target_php(command, writable_root, *args, **kwargs)
     invocation = Path(result.args[result.args.index('-f') + 1]).parent
     destination = EVIDENCE / 'target-invocations' / invocation.name
@@ -41,6 +41,126 @@ def record_target(command, writable_root, *args, **kwargs):
     assert not inspection['HostConfig']['PortBindings']
     assert all(mount['RW'] is False for mount in inspection['Mounts'] if mount['Destination'] == '/app')
     return result
+
+
+class SourceExtractionFacts(unittest.TestCase):
+    php = 'php'
+
+    def test_target_language_binding_uses_actual_declaring_scope(self):
+        program = r'''namespace LanguageBinding;
+            class Base {
+                public static function value() { return __CLASS__; }
+                public static function early() { return self::value(); }
+            }
+            final class Child extends Base {
+                public static function value() { return __CLASS__; }
+                public static function routes() { return [self::value(), parent::value(), static::value()]; }
+            }
+            trait Shared {
+                private static function value() { return __CLASS__; }
+                public static function route() { return self::value(); }
+            }
+            final class First { use Shared; }
+            final class Second { use Shared; }
+            echo json_encode([Child::early(), Child::routes(), First::route(), Second::route()], JSON_THROW_ON_ERROR);
+        '''
+        with tempfile.TemporaryDirectory(prefix='target-language-', dir=SCRATCH) as directory:
+            if self.php == 'target':
+                result = c.target_php(['-r', program], Path(directory))
+            else:
+                result = __import__('subprocess').run([self.php, '-r', program], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout), [r'LanguageBinding\Base',
+                [r'LanguageBinding\Child', r'LanguageBinding\Base', r'LanguageBinding\Child'],
+                r'LanguageBinding\First', r'LanguageBinding\Second'])
+
+    def test_finite_language_static_actual_hierarchy_and_unknown_negatives(self):
+        with tempfile.TemporaryDirectory(prefix='language-static-', dir=SCRATCH) as directory:
+            root = Path(directory)
+            source = root / 'language.php'
+            source.write_text(r'''<?php namespace FiniteLanguage;
+                class Base { public static function known() {} }
+                trait ActualTrait { private static function knownTrait() {} public static function traitRoute() { self::knownTrait(); } }
+                final class Selected extends Base {
+                    use ActualTrait;
+                    public static function exact() { self::known(); parent::known(); static::known(); }
+                    public static function missing() { self::absent(); }
+                    public function instanceOnly() {}
+                    public function instanceRoute() { self::instanceOnly(); }
+                    public function staticClosure() { return static fn () => self::instanceOnly(); }
+                }
+                class Open { public static function route() { static::known(); } public static function known() {} }
+                function unknown($class, $method, $object) { $class::known(); $object->$method(); }
+                throw new \RuntimeException('AST fixture must not execute');
+            ''')
+            analysis, _, _ = c._analysis(root, php=self.php, scratch=SCRATCH, _include_native=True)
+            classmap = {'FiniteLanguage\\' + name: 'language.php' for name in ('Base', 'ActualTrait', 'Selected', 'Open')}
+            members = list(analysis['di']['members'].values())
+            exact = [row for row in members if row['enclosing_symbol'] == r'FiniteLanguage\Selected::exact']
+            self.assertEqual(len(exact), 3)
+            for row in exact:
+                family = di.verify_language_static(root, analysis, row, classmap)
+                self.assertEqual(family['targets'][0]['callee']['symbol'], r'FiniteLanguage\Base::known')
+            instance = next(row for row in members if row['enclosing_symbol'] == r'FiniteLanguage\Selected::instanceRoute')
+            di.verify_language_static(root, analysis, instance, classmap)
+            static_closure = next(row for row in members if row['member'] == 'instanceOnly' and row['enclosing_symbol'].startswith('closure@'))
+            with self.assertRaisesRegex(ValueError, 'actual instance scope'):
+                di.verify_language_static(root, analysis, static_closure, classmap)
+            trait = next(row for row in members if row['enclosing_symbol'] == r'FiniteLanguage\ActualTrait::traitRoute')
+            self.assertEqual(di.verify_language_static(root, analysis, trait, classmap)['targets'][0]['target'], r'FiniteLanguage\Selected')
+            for row in members:
+                if row['enclosing_symbol'] in {r'FiniteLanguage\Selected::missing', r'FiniteLanguage\Open::route', r'FiniteLanguage\unknown'}:
+                    with self.assertRaisesRegex(ValueError, 'unknown actual method|extensible/unknown|Only lexical literal'):
+                        di.verify_language_static(root, analysis, row, classmap)
+            with self.assertRaisesRegex(ValueError, 'unknown/unselected'):
+                di.verify_language_static(root, analysis, exact[0], {key: value for key, value in classmap.items() if key != r'FiniteLanguage\Base'})
+            source.write_text(source.read_text() + '\nclass UnknownConsumer { use ActualTrait; }')
+            changed, _, _ = c._analysis(root, php=self.php, scratch=SCRATCH, _include_native=True)
+            trait = next(row for row in changed['di']['members'].values() if row['enclosing_symbol'] == r'FiniteLanguage\ActualTrait::traitRoute')
+            with self.assertRaisesRegex(ValueError, 'unknown/unselected'):
+                di.verify_language_static(root, changed, trait, classmap)
+
+    def test_parent_callable_cannot_escape_direct_call_guard(self):
+        row = {'static_class': r'Illuminate\Foundation\Application', 'member': 'configure',
+               'enclosing_symbol': 'untrusted', 'dispatch': 'static_callable'}
+        with self.assertRaisesRegex(ValueError, 'Direct parent DI bypass'):
+            di._reject_parent_bypass(row)
+        row.update(static_class=r'Illuminate\Container\Container', member='getInstance', enclosing_symbol='app')
+        with self.assertRaisesRegex(ValueError, 'Direct parent DI bypass'):
+            di._reject_parent_bypass(row)
+        row['dispatch'] = 'static_call'
+        di._reject_parent_bypass(row)
+
+    def test_finite_capture_named_arguments_and_unknown_execution(self):
+        SCRATCH.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix='finite-facts-', dir=SCRATCH) as directory:
+            root = Path(directory)
+            (root / 'facts.php').write_text(r'''<?php namespace FiniteFacts;
+                class Provider {
+                    public function register($app) {
+                        $app->bind(concrete: Concrete::class, abstract: Contract::class);
+                        foreach ([Contract::class => Concrete::class] as $abstract => $concrete) {
+                            $app->scoped($abstract, function () use ($concrete) { return $concrete; });
+                        }
+                    }
+                }
+                function bypass($class) { new $class; (new \ReflectionMethod(Provider::class, 'register'))->invoke(null); }
+                throw new \RuntimeException('Source must never execute');
+            ''')
+            analysis, _, _ = c._analysis(root, php=self.php, scratch=SCRATCH, _include_native=True)
+            registrations = list(analysis['di']['registrations'].values())
+            named = next(row for row in registrations if row['api'] == 'bind')
+            self.assertEqual((named['abstract'], named['concrete']), (r'FiniteFacts\Contract', r'FiniteFacts\Concrete'))
+            captured = [row for row in registrations if row['api'] == 'scoped' and row['concrete'] is not None]
+            self.assertEqual(len(captured), 1)
+            self.assertEqual(captured[0]['concrete_kind'], 'closure')
+            self.assertEqual(captured[0]['concrete'], r'FiniteFacts\Concrete')
+            self.assertEqual(captured[0]['closure_witness']['captures'], [{'name': 'concrete', 'by_reference': False}])
+            self.assertEqual(len(captured[0]['relay_sites']), 1)
+            members = list(analysis['di']['members'].values())
+            self.assertTrue(any(row['dispatch'] == 'dynamic_static' and row['member'] == '__construct' for row in members))
+            self.assertTrue(any(row['dispatch'] == 'reflection_execution' and row['member'] == 'invoke' for row in members))
+            self.assertFalse((root / 'EXECUTED').exists())
 
 
 class SourceDITests(unittest.TestCase):
@@ -301,7 +421,7 @@ class SourceDITests(unittest.TestCase):
 
     def test_controlled_container_bridge_joins_exact_call_and_guard_implementation(self):
         _,actual,_=composition._di_inputs(ROOT,{})
-        bridges=list(actual['di']['guard_bridges'].values())
+        bridges=[row for row in actual['di']['guard_bridges'].values() if row.get('kind') != 'source_expression_relation']
         self.assertEqual(len(bridges),2)
         call=next(row for row in bridges if row['callee']['symbol']=='Illuminate\\Container\\Container::call')
         di._verify_guards(ROOT,actual['di'],call)
@@ -329,8 +449,12 @@ class SourceDITests(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('--php',default='php');args,rest=parser.parse_known_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--php',default='php');parser.add_argument('--scratch-root');parser.add_argument('--evidence-root');args,rest=parser.parse_known_args()
+    if args.scratch_root: SCRATCH=artifacts.local(args.scratch_root, exists=False)
+    if args.evidence_root: EVIDENCE=artifacts.local(args.evidence_root, exists=False)
+    EVIDENCE.mkdir(parents=True, exist_ok=True)
     SourceDITests.php=args.php
+    SourceExtractionFacts.php=args.php
     if args.php == 'target':
         c.target_php=record_target
     unittest.main(argv=[__file__,*rest])

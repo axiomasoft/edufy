@@ -146,7 +146,8 @@
       "target": "Government\\Contracts\\MinistryVettingProcess",
       "source": {
         "path": "Modules/Government/src/GovernmentServiceProvider.php",
-        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf",
+        "symbol": "Government\\GovernmentServiceProvider::register"
       },
       "disposition": "pending_capability",
       "capability": "government.vetting.execute",
@@ -171,7 +172,8 @@
       "target": "Government\\Authorization\\MinistryContextualRoleGrantSource",
       "source": {
         "path": "Modules/Government/src/GovernmentServiceProvider.php",
-        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf",
+        "symbol": "Government\\GovernmentServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -196,7 +198,8 @@
       "target": "Government\\Contracts\\MinistryJurisdiction",
       "source": {
         "path": "Modules/Government/src/GovernmentServiceProvider.php",
-        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf",
+        "symbol": "Government\\GovernmentServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -221,7 +224,8 @@
       "target": "SchoolOrg\\Contracts\\TerritoryReader",
       "source": {
         "path": "Modules/Government/src/GovernmentServiceProvider.php",
-        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf",
+        "symbol": "Government\\GovernmentServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -246,7 +250,8 @@
       "target": "Government\\Application\\Ministry\\SchoolJurisdictionWriteGuard",
       "source": {
         "path": "Modules/Government/src/GovernmentServiceProvider.php",
-        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf",
+        "symbol": "Government\\GovernmentServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -271,7 +276,8 @@
       "target": "Government\\Domain\\Showcase\\GovSourceRegistry",
       "source": {
         "path": "Modules/Government/src/GovernmentServiceProvider.php",
-        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf",
+        "symbol": "Government\\GovernmentServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -296,7 +302,8 @@
       "target": "Government\\Domain\\Showcase\\Services\\JurisdictionFilter",
       "source": {
         "path": "Modules/Government/src/GovernmentServiceProvider.php",
-        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf",
+        "symbol": "Government\\GovernmentServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -321,7 +328,8 @@
       "target": "Government\\Domain\\Showcase\\Services\\AggregateSuppressor",
       "source": {
         "path": "Modules/Government/src/GovernmentServiceProvider.php",
-        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf",
+        "symbol": "Government\\GovernmentServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -346,7 +354,8 @@
       "target": "Government\\Domain\\Showcase\\Services\\MinistryDashboardBuilder",
       "source": {
         "path": "Modules/Government/src/GovernmentServiceProvider.php",
-        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf",
+        "symbol": "Government\\GovernmentServiceProvider::register"
       },
       "disposition": "pending_capability",
       "capability": "government.school.daily_projection",
@@ -371,7 +380,8 @@
       "target": "Government\\Domain\\Showcase\\Jobs\\RebuildMinistryStatsDailyJob",
       "source": {
         "path": "Modules/Government/src/GovernmentServiceProvider.php",
-        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf",
+        "symbol": "Government\\GovernmentServiceProvider::register"
       },
       "disposition": "pending_capability",
       "capability": "government.school.daily_projection",
@@ -396,7 +406,8 @@
       "target": "Government\\Domain\\Showcase\\Listeners\\RecalculateOnJurisdictionChange",
       "source": {
         "path": "Modules/Government/src/GovernmentServiceProvider.php",
-        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf",
+        "symbol": "Government\\GovernmentServiceProvider::register"
       },
       "disposition": "pending_capability",
       "capability": "government.school.daily_projection",
@@ -421,7 +432,8 @@
       "target": "Government\\Domain\\Reporting\\Services\\ContingentSnapshotBuilder",
       "source": {
         "path": "Modules/Government/src/GovernmentServiceProvider.php",
-        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf",
+        "symbol": "Government\\GovernmentServiceProvider::register"
       },
       "disposition": "pending_capability",
       "capability": "government.school.contingent_projection",
@@ -446,7 +458,8 @@
       "target": "Government\\Domain\\Reporting\\Services\\ContingentSnapshotExporter",
       "source": {
         "path": "Modules/Government/src/GovernmentServiceProvider.php",
-        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf",
+        "symbol": "Government\\GovernmentServiceProvider::register"
       },
       "disposition": "pending_capability",
       "capability": "government.contingent.export",
@@ -471,7 +484,8 @@
       "target": "Government\\Domain\\Reporting\\Jobs\\BuildAnnualContingentSnapshotJob",
       "source": {
         "path": "Modules/Government/src/GovernmentServiceProvider.php",
-        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf",
+        "symbol": "Government\\GovernmentServiceProvider::register"
       },
       "disposition": "pending_capability",
       "capability": "government.school.contingent_projection",
@@ -496,7 +510,8 @@
       "target": "Government\\Domain\\Reporting\\Schema\\PayloadSchemaValidator",
       "source": {
         "path": "Modules/Government/src/GovernmentServiceProvider.php",
-        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf"
+        "sha256": "ab4310f60fd6f6ef7fbadb1788c0823c408c3e3d052b98d0bd3bac8d3ae68ccf",
+        "symbol": "Government\\GovernmentServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,

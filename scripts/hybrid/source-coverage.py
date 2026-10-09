@@ -25,7 +25,8 @@ STAGES = {'declaration', 'boot', 'active_resolution', 'inert_body'}
 NONLOADING = {'import_only': 'syntactic_import', 'namespace_marker': 'syntactic_namespace',
               'class_string_literal': 'syntactic_class_literal',
               'declaration_class_string_literal': 'syntactic_class_literal',
-              'event_name_literal': 'symbolic_event_identifier'}
+              'event_name_literal': 'symbolic_event_identifier',
+              'type_metadata_name': 'syntactic_signature_type_metadata'}
 RUNNER = ROOT / 'tests/Architecture/Runtime/SourceCoverage/entrypoint-runner.php'
 INTERNAL_COLLECTOR = ROOT / 'tests/Architecture/Runtime/SourceCoverage/internal-symbols.php'
 SYMBOL_HELPER = ROOT / 'scripts/hybrid/source-symbols.php'
@@ -34,6 +35,8 @@ SCRATCH_ROOT = ROOT / 'storage/hybrid/source-coverage'
 IMAGE_DIGEST = 'sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad'
 _SCANNED_SUBJECT = object()
 _FRESH_ANALYSES = {}
+_ANALYSIS_CACHE = {}
+_STAGED_ANALYSES = {}
 
 
 class _FreshAnalysis(dict):
@@ -68,7 +71,7 @@ def _target_scan(request_path, directory):
         '$bytes=ob_get_clean();'
         'if(file_put_contents($output,$bytes)!==strlen($bytes)){throw new RuntimeException("Scanner capture write failed");}'
         'echo json_encode(["sha256"=>hash("sha256",$bytes),"bytes"=>strlen($bytes)],JSON_THROW_ON_ERROR)."\\n";')
-    result = target_php(['-r', capture, '--', str(request_path), str(output_path), str(SCANNER)], directory)
+    result = target_php(['-r', capture, '--', str(request_path), str(output_path), str(SCANNER)], directory, readonly_inputs=[request_path])
     require(result.returncode == 0, 'AST scanner failed: ' + result.stderr[-2000:])
     receipt = json.loads(result.stdout)
     exact(receipt, {'sha256', 'bytes'}, 'scanner capture receipt')
@@ -84,9 +87,28 @@ def _target_scan(request_path, directory):
 
 def _analysis(root, *, php='target', scratch=None, _include_native=False):
     root = local(root)
-    paths = sorted(path for path in file_inventory(root) if path.endswith('.php'))
+    inventory = file_inventory(root)
+    php_inventory = {path: sha256 for path, sha256 in inventory.items() if path.endswith('.php')}
+    paths = sorted(php_inventory)
     native = internal_symbols(php=php, scratch=scratch)
-    request = {'root': str(root), 'paths': paths, 'mode': 'analysis', 'native': native}
+    record_path = next((path for path in [root / 'runtime/composition.json', root / 'architecture/manifests/composition.json'] if path.is_file()), None)
+    structural_records = json.loads(record_path.read_bytes()).get('records', {}) if record_path else {}
+    request = {'root': str(root), 'paths': paths, 'mode': 'analysis', 'native': native, 'records': structural_records}
+    if not (root / source_di.RECIPE_PATH).is_file():
+        request['recipes'] = json.loads((ROOT / source_di.RECIPE_PATH).read_bytes())
+    identity = scanner_identity(native)
+    recipes = json.loads((root / source_di.RECIPE_PATH).read_bytes()) if (root / source_di.RECIPE_PATH).is_file() else request['recipes']
+    cache_key = digest(canonical({'root': str(root), 'php': php, 'files': php_inventory,
+        'scanner': identity, 'native': native, 'records': structural_records, 'recipes': recipes}))
+    cached = _ANALYSIS_CACHE.get(cache_key)
+    if cached is not None:
+        coverage, symbols, issued_native, symbols_hash = cached
+        require(symbols_hash == digest(canonical(symbols)), 'Cached source symbols changed')
+        issued = _FRESH_ANALYSES.get(id(coverage))
+        require(issued is not None and issued[0]() is coverage and issued[1] == digest(canonical(coverage))
+                and issued[2] == id(issued_native) and issued[3] == digest(canonical(issued_native)),
+                'Cached internally issued source analysis changed')
+        return (coverage, symbols, issued_native) if _include_native else (coverage, symbols)
     if php == 'target':
         temporary = local(scratch, exists=False) if scratch is not None else SCRATCH_ROOT
         temporary.mkdir(parents=True, exist_ok=True)
@@ -105,11 +127,15 @@ def _analysis(root, *, php='target', scratch=None, _include_native=False):
     exact(symbols, {'schema_version', 'php_files', 'functions', 'constants', 'runtime_producers', 'lookups', 'callbacks'}, 'source symbols')
     require(type(symbols['schema_version']) is int and symbols['schema_version'] == 1, 'Source symbol schema')
     require(symbols['php_files'] == {p: meta['sha256'] for p, meta in data['php_files'].items()}, 'Source symbol inventory differs')
-    coverage = _FreshAnalysis({'scanner': scanner_identity(native), **data, 'classifications': {}})
+    require(file_inventory(root) == inventory, 'Source inventory changed during AST scan')
+    require(scanner_identity(native) == identity, 'Scanner implementation changed during AST scan')
+    coverage = _FreshAnalysis({'scanner': identity, **data, 'classifications': {}})
     source_di.validate_audit(coverage)
     identity = id(coverage)
     _FRESH_ANALYSES[identity] = (weakref.ref(coverage, lambda _: _FRESH_ANALYSES.pop(identity, None)),
         digest(canonical(coverage)), id(native), digest(canonical(native)))
+    _ANALYSIS_CACHE.clear()  # Retain only one internally issued whole-stage AST epoch.
+    _ANALYSIS_CACHE[cache_key] = (coverage, symbols, native, digest(canonical(symbols)))
     return (coverage, symbols, native) if _include_native else (coverage, symbols)
 
 
@@ -124,6 +150,8 @@ class SourceAdmissionContext:
     selected_sha256: str
     runtime: object
     role: object
+    classmap: object = None
+    classmap_sha256: object = None
 
 
 def _canonical_selection(analysis, runtime, role, supplied=None, root=ROOT):
@@ -142,12 +170,12 @@ def _canonical_selection(analysis, runtime, role, supplied=None, root=ROOT):
     return selected, recipes
 
 
-def _mint_context(root, analysis, native, selected, runtime, role):
+def _mint_context(root, analysis, native, selected, runtime, role, classmap=None):
     issued = _FRESH_ANALYSES.get(id(analysis))
     require(issued is not None and issued[0]() is analysis and issued[1] == digest(canonical(analysis))
             and issued[2] == id(native) and issued[3] == digest(canonical(native)), 'Only unchanged internally fresh analysis can mint DI context')
     context = SourceAdmissionContext(source_di._CONTEXT_KEY, str(root), analysis, digest(canonical(analysis)),
-        digest(canonical(analysis['scanner'])), digest(canonical(native)), digest(canonical(selected)), runtime, role)
+        digest(canonical(analysis['scanner'])), digest(canonical(native)), digest(canonical(selected)), runtime, role, classmap, digest(canonical(classmap)))
     source_di._ISSUED_CONTEXTS[context] = True
     return context
 
@@ -307,7 +335,7 @@ def verify_staged_gate(root, coverage, edges, composition, runtime, inspection, 
     for role, process in composition['profiles'][runtime]['processes'].items():
         selected = {'process': process, 'records': {key: records[key] for key in process['records']}}
         canonical_selected, _ = _canonical_selection(rescanned, runtime, role, selected, root)
-        context = _mint_context(root, rescanned, symbols, canonical_selected, runtime, role)
+        context = _mint_context(root, rescanned, symbols, canonical_selected, runtime, role, classmap)
         results[role] = verify_coverage(root, coverage, edges, classmap, symbols, php=php, packages=packages,
                                       process_composition=selected, records=records,
                                       proof_executor=trusted_execute, staged_composition=composition,
@@ -315,8 +343,30 @@ def verify_staged_gate(root, coverage, edges, composition, runtime, inspection, 
                                       _verified_symbols=source_inventory, _verified_native=symbols,
                                       _verified_di=rescanned['di'], _di_context=context,
                                       _scan_authority=_SCANNED_SUBJECT, scratch=scratch)
+    # Only a successful real staged consumer issues a reusable unchanged tuple.
+    _STAGED_ANALYSES[(str(root), runtime)] = (rescanned, source_inventory, symbols,
+        digest(canonical(coverage)), digest(canonical(edges)), digest(canonical(composition)),
+        digest(canonical(inspection)), digest(canonical(packages)))
     return {'status': 'staged_source_verified', 'processes': results}
 
+
+
+def verify_reused_staged(root, coverage, edges, composition, runtime, role, inspection, packages, *, php='target', scratch=None):
+    root = local(root)
+    issued = _STAGED_ANALYSES.get((str(root), runtime))
+    require(issued is not None, 'Real successful staged consumer required before tuple reuse')
+    analysis, source_inventory, native, *fingerprints = issued
+    require(fingerprints == [digest(canonical(value)) for value in (coverage, edges, composition, inspection, packages)],
+            'Reused staged consumer input fingerprint differs')
+    process = composition['profiles'][runtime]['processes'][role]
+    supplied = {'process': process, 'records': {key: composition['records'][key] for key in process['records']}}
+    selected, _ = _canonical_selection(analysis, runtime, role, supplied, root)
+    context = _mint_context(root, analysis, native, selected, runtime, role, inspection['classmap'])
+    return verify_coverage(root, coverage, edges, inspection['classmap'], native, php=php, packages=packages,
+        process_composition=supplied, records=composition['records'], proof_executor=trusted_execute,
+        staged_composition=composition, runtime=runtime, role=role, _verified_scan=analysis,
+        _verified_symbols=source_inventory, _verified_native=native, _verified_di=analysis['di'],
+        _di_context=context, _scan_authority=_SCANNED_SUBJECT, scratch=scratch)
 
 def verify_accepted_bundle(root, pointer, statuses, canon):
     from artifacts import INPUT_MANIFESTS, build_projection, read_json, selected_composition, verify
@@ -440,8 +490,8 @@ def verify_coverage(root, coverage, edges, classmap, internal_symbols, *, php='t
 
     `classmap` comes from the builder's authoritative offline Composer inspection.
     `internal_symbols` is a map of classes/functions/constants from the target toolchain.
-    Inert acceptance is deliberately unavailable until a trusted actual-entrypoint executor
-    and independently derived exact case requirements are integrated; JSON is no witness.
+    Inert acceptance requires the fixed actual-entrypoint executor and independently
+    derived exact case requirements; stored proof JSON alone is no witness.
     """
     root = local(root)
     exact(coverage, {'scanner', 'php_files', 'sites', 'classifications', 'di'}, 'coverage')
@@ -462,7 +512,7 @@ def verify_coverage(root, coverage, edges, classmap, internal_symbols, *, php='t
             'Supplied internal inventory differs from fresh native symbols')
     selected, recipes = _canonical_selection(current, runtime, role, process_composition, root)
     if _verified_scan is None:
-        context = _mint_context(root, current, native, selected, runtime, role)
+        context = _mint_context(root, current, native, selected, runtime, role, classmap)
     else:
         require(_verified_di is current['di'] and isinstance(_di_context, SourceAdmissionContext)
                 and _di_context.scanner_sha256 == digest(canonical(current['scanner']))
@@ -509,7 +559,7 @@ def verify_coverage(root, coverage, edges, classmap, internal_symbols, *, php='t
         target = site['resolved_target']
         if site_id in callback_companions:
             target = source_inventory['lookups'][site_id]['selected']
-        if kind in {'inheritance', 'trait', 'attribute', 'type'} or kind.startswith('declaration_'):
+        if kind in {'inheritance', 'trait', 'attribute', 'type', 'type_metadata_name'} or kind.startswith('declaration_'):
             require(classification['load_stage'] == 'declaration', 'Declaration dependency cannot hide behind body admission')
         if 'nonloading_reason' in classification:
             exact(classification, {'load_stage', 'resolution', 'nonloading_reason'}, 'nonloading classification')
@@ -525,7 +575,31 @@ def verify_coverage(root, coverage, edges, classmap, internal_symbols, *, php='t
         source = edge['source']
         require(source['path'] == site['path'] and source['sha256'] == current['php_files'][site['path']]['sha256'],
                 'Stale source edge bytes')
-        # Conservative floor: no claimed finite dynamic set without an AST-backed resolver.
+        lookup = source_inventory['lookups'].get(site_id, {})
+        guarded_app = (classification['resolution'] == 'source' and kind == 'function_call'
+                       and lookup.get('status') == 'exact_name_availability_pending'
+                       and bool(lookup.get('candidates')) and lookup['candidates'][-1] == 'app')
+        if guarded_app:
+            target = source_di.verify_guarded_app_lookup(root, current, source_inventory, site_id)
+        if classification['resolution'] == 'language_static':
+            require(kind in {'dynamic_method', 'static_access'}
+                    and classification['load_stage'] == 'active_resolution', 'Only loading literal language-static sites use family proof')
+            rows = [row for row in current['di']['members'].values() if site_id in row['site_ids']]
+            require(len(rows) == 1, 'Language-static exact member/site join required')
+            family = source_di.verify_language_static(root, current, rows[0], classmap)
+            require(edge['target'] == 'language-static:' + digest(canonical(family)), 'Language-static actual finite family differs')
+            continue
+        if classification['resolution'] == 'source_expression':
+            require(target is None and kind in {'dynamic_class', 'dynamic_function', 'dynamic_method', 'static_access'},
+                    'Source-expression classification cannot hide an ordinary loading dependency')
+            candidates = [relation for relation in current['di']['guard_bridges'].values()
+                          if relation.get('kind') == 'source_expression_relation' and relation['mechanism'] != 'unavailable'
+                          and site_id in relation['ordinary_site_ids'] and edge['target'] == 'source-expression:' + relation['member_id']]
+            require(len(candidates) == 1 and classification['load_stage'] == 'active_resolution',
+                    'Exact already-verified selected source-expression/site relation required')
+            # verify_di_admission above has already checked actual runtime pins, AST,
+            # canonical process and every source-origin join, before this attribution.
+            continue
         require(target is not None, 'Unresolved dynamic/name target: ' + site_id)
         if classification['load_stage'] == 'inert_body':
             require(site['enclosing_symbol'] != '<file>', 'Top-level boot dependency cannot be inert')
@@ -565,9 +639,12 @@ def verify_coverage(root, coverage, edges, classmap, internal_symbols, *, php='t
             internal_kind = 'functions' if base_kind in {'function_call', 'dynamic_function', 'literal_function_callback'} or site_id in callback_companions else 'constants' if base_kind == 'constant' else 'classes'
             if classification['resolution'] == 'source':
                 lookup = source_inventory['lookups'].get(site_id, {})
-                require(internal_kind in {'functions', 'constants'}
-                        and lookup.get('status') in {'same_file_function', 'same_file_prior_const'}
-                        and lookup.get('selected') == target, 'Unproven source symbol availability: ' + target)
+                if guarded_app:
+                    require(target == 'app', 'Guarded helper identity differs')
+                else:
+                    require(internal_kind in {'functions', 'constants'}
+                            and lookup.get('status') in {'same_file_function', 'same_file_prior_const'}
+                            and lookup.get('selected') == target, 'Unproven source symbol availability: ' + target)
             elif classification['resolution'] == 'classmap':
                 require(internal_kind == 'classes' and target in classmap, 'Unclosed classmap reference: ' + target)
             else:

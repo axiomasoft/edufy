@@ -20,7 +20,7 @@
       "target": "Moderation\\ModerationServiceProvider",
       "source": {
         "path": "Modules/Moderation/src/ModerationServiceProvider.php",
-        "sha256": "3f676b2fb3929eb421a992b8d9f6ee4f88e176afd147e29d83dbc33609356f8b"
+        "sha256": "aec3e5b991edb424fabfd7902d9aec8b17b8d6b2fa0703443891e405ac90aba3"
       },
       "disposition": "active",
       "capability": null,
@@ -42,12 +42,385 @@
       "target": "Modules/Moderation/database/migrations",
       "source": {
         "path": "Modules/Moderation/src/ModerationServiceProvider.php",
-        "sha256": "3f676b2fb3929eb421a992b8d9f6ee4f88e176afd147e29d83dbc33609356f8b"
+        "sha256": "aec3e5b991edb424fabfd7902d9aec8b17b8d6b2fa0703443891e405ac90aba3"
       },
       "disposition": "active",
       "capability": null,
       "depends_on": [],
       "path": "Modules/Moderation/database/migrations"
+    },
+    {
+      "id": "moderation.binding.Moderation.Contracts.PrescreenGate",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Moderation\\Contracts\\PrescreenGate",
+      "source": {
+        "path": "Modules/Moderation/src/ModerationServiceProvider.php",
+        "sha256": "aec3e5b991edb424fabfd7902d9aec8b17b8d6b2fa0703443891e405ac90aba3",
+        "symbol": "Moderation\\ModerationServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Moderation\\ModerationServiceProvider",
+      "abstract": "Moderation\\Contracts\\PrescreenGate",
+      "lifetime": "scoped",
+      "concrete": "Moderation\\Application\\Prescreen\\PrescreenAdapter"
+    },
+    {
+      "id": "moderation.binding.Moderation.Contracts.ModerationQueue",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Moderation\\Contracts\\ModerationQueue",
+      "source": {
+        "path": "Modules/Moderation/src/ModerationServiceProvider.php",
+        "sha256": "aec3e5b991edb424fabfd7902d9aec8b17b8d6b2fa0703443891e405ac90aba3",
+        "symbol": "Moderation\\ModerationServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Moderation\\ModerationServiceProvider",
+      "abstract": "Moderation\\Contracts\\ModerationQueue",
+      "lifetime": "scoped",
+      "concrete": "Moderation\\Application\\Queue\\ModerationQueueService"
+    },
+    {
+      "id": "moderation.binding.Contingent.Contracts.SanctionGate",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Contingent\\Contracts\\SanctionGate",
+      "source": {
+        "path": "Modules/Moderation/src/ModerationServiceProvider.php",
+        "sha256": "aec3e5b991edb424fabfd7902d9aec8b17b8d6b2fa0703443891e405ac90aba3",
+        "symbol": "Moderation\\ModerationServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Moderation\\ModerationServiceProvider",
+      "abstract": "Contingent\\Contracts\\SanctionGate",
+      "lifetime": "scoped",
+      "concrete": "Moderation\\Application\\Ports\\SanctionGateAdapter"
+    },
+    {
+      "id": "moderation.binding.Contingent.Contracts.PrescreenPort",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Contingent\\Contracts\\PrescreenPort",
+      "source": {
+        "path": "Modules/Moderation/src/ModerationServiceProvider.php",
+        "sha256": "aec3e5b991edb424fabfd7902d9aec8b17b8d6b2fa0703443891e405ac90aba3",
+        "symbol": "Moderation\\ModerationServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Moderation\\ModerationServiceProvider",
+      "abstract": "Contingent\\Contracts\\PrescreenPort",
+      "lifetime": "scoped",
+      "concrete": "Moderation\\Application\\Ports\\PrescreenPortAdapter"
+    },
+    {
+      "id": "moderation.binding.Contingent.Contracts.TeachingSanctionReader",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Contingent\\Contracts\\TeachingSanctionReader",
+      "source": {
+        "path": "Modules/Moderation/src/ModerationServiceProvider.php",
+        "sha256": "aec3e5b991edb424fabfd7902d9aec8b17b8d6b2fa0703443891e405ac90aba3",
+        "symbol": "Moderation\\ModerationServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Moderation\\ModerationServiceProvider",
+      "abstract": "Contingent\\Contracts\\TeachingSanctionReader",
+      "lifetime": "scoped",
+      "concrete": "Moderation\\Application\\Ports\\TeachingSanctionReaderAdapter"
+    },
+    {
+      "id": "moderation.binding.Identity.Contracts.PlatformModerationReader",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Identity\\Contracts\\PlatformModerationReader",
+      "source": {
+        "path": "Modules/Moderation/src/ModerationServiceProvider.php",
+        "sha256": "aec3e5b991edb424fabfd7902d9aec8b17b8d6b2fa0703443891e405ac90aba3",
+        "symbol": "Moderation\\ModerationServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Moderation\\ModerationServiceProvider",
+      "abstract": "Identity\\Contracts\\PlatformModerationReader",
+      "lifetime": "scoped",
+      "concrete": "Moderation\\Application\\Ports\\PlatformModerationReaderAdapter"
+    },
+    {
+      "id": "moderation.binding.Moderation.Contracts.SchoolModerationAnalyticsReader",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Moderation\\Contracts\\SchoolModerationAnalyticsReader",
+      "source": {
+        "path": "Modules/Moderation/src/ModerationServiceProvider.php",
+        "sha256": "aec3e5b991edb424fabfd7902d9aec8b17b8d6b2fa0703443891e405ac90aba3",
+        "symbol": "Moderation\\ModerationServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Moderation\\ModerationServiceProvider",
+      "abstract": "Moderation\\Contracts\\SchoolModerationAnalyticsReader",
+      "lifetime": "bind",
+      "concrete": "Moderation\\Infrastructure\\SchoolModerationAnalyticsEloquentReader"
+    },
+    {
+      "id": "moderation.binding.Moderation.Contracts.ActiveComplaintReader",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Moderation\\Contracts\\ActiveComplaintReader",
+      "source": {
+        "path": "Modules/Moderation/src/ModerationServiceProvider.php",
+        "sha256": "aec3e5b991edb424fabfd7902d9aec8b17b8d6b2fa0703443891e405ac90aba3",
+        "symbol": "Moderation\\ModerationServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Moderation\\ModerationServiceProvider",
+      "abstract": "Moderation\\Contracts\\ActiveComplaintReader",
+      "lifetime": "scoped",
+      "concrete": "Moderation\\Infrastructure\\Lifecycle\\ModerationRetentionHoldReader"
+    },
+    {
+      "id": "moderation.fsm.mod_complaint",
+      "a1_ids": [],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "mod_complaint",
+      "source": {
+        "path": "Modules/Moderation/src/ModerationServiceProvider.php",
+        "sha256": "aec3e5b991edb424fabfd7902d9aec8b17b8d6b2fa0703443891e405ac90aba3",
+        "line": 63
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Moderation\\ModerationServiceProvider",
+      "model": "Moderation\\Domain\\Models\\Report"
+    },
+    {
+      "id": "moderation.fsm.mod_sanction",
+      "a1_ids": [],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "mod_sanction",
+      "source": {
+        "path": "Modules/Moderation/src/ModerationServiceProvider.php",
+        "sha256": "aec3e5b991edb424fabfd7902d9aec8b17b8d6b2fa0703443891e405ac90aba3",
+        "line": 64
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Moderation\\ModerationServiceProvider",
+      "model": "Moderation\\Domain\\Models\\Sanction"
+    },
+    {
+      "id": "moderation.fsm.mod_appeal",
+      "a1_ids": [],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "mod_appeal",
+      "source": {
+        "path": "Modules/Moderation/src/ModerationServiceProvider.php",
+        "sha256": "aec3e5b991edb424fabfd7902d9aec8b17b8d6b2fa0703443891e405ac90aba3",
+        "line": 65
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Moderation\\ModerationServiceProvider",
+      "model": "Moderation\\Domain\\Models\\Appeal"
+    },
+    {
+      "id": "moderation.fsm.sanctions.report",
+      "a1_ids": [],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "sanctions.report",
+      "source": {
+        "path": "Modules/Moderation/src/ModerationServiceProvider.php",
+        "sha256": "aec3e5b991edb424fabfd7902d9aec8b17b8d6b2fa0703443891e405ac90aba3",
+        "line": 66
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Moderation\\ModerationServiceProvider",
+      "model": "Moderation\\Domain\\Models\\Report"
+    },
+    {
+      "id": "moderation.fsm.sanctions.issue",
+      "a1_ids": [],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "sanctions.issue",
+      "source": {
+        "path": "Modules/Moderation/src/ModerationServiceProvider.php",
+        "sha256": "aec3e5b991edb424fabfd7902d9aec8b17b8d6b2fa0703443891e405ac90aba3",
+        "line": 67
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Moderation\\ModerationServiceProvider",
+      "model": "Moderation\\Domain\\Models\\Sanction"
+    },
+    {
+      "id": "moderation.fsm.sanctions.appeal_submit",
+      "a1_ids": [],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "sanctions.appeal_submit",
+      "source": {
+        "path": "Modules/Moderation/src/ModerationServiceProvider.php",
+        "sha256": "aec3e5b991edb424fabfd7902d9aec8b17b8d6b2fa0703443891e405ac90aba3",
+        "line": 68
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Moderation\\ModerationServiceProvider",
+      "model": "Moderation\\Domain\\Models\\Appeal"
+    },
+    {
+      "id": "moderation.lifecycle.moderation.retention_hold",
+      "a1_ids": [],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "moderation.retention_hold",
+      "source": {
+        "path": "Modules/Moderation/src/ModerationServiceProvider.php",
+        "sha256": "aec3e5b991edb424fabfd7902d9aec8b17b8d6b2fa0703443891e405ac90aba3",
+        "line": 81
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Moderation\\ModerationServiceProvider",
+      "callbacks": {
+        "factory": {
+          "path": "Modules/Moderation/src/ModerationServiceProvider.php",
+          "sha256": "aec3e5b991edb424fabfd7902d9aec8b17b8d6b2fa0703443891e405ac90aba3",
+          "line": 81
+        }
+      }
+    },
+    {
+      "id": "moderation.lifecycle.mod_host",
+      "a1_ids": [],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "mod_host",
+      "source": {
+        "path": "Modules/Moderation/src/ModerationServiceProvider.php",
+        "sha256": "aec3e5b991edb424fabfd7902d9aec8b17b8d6b2fa0703443891e405ac90aba3",
+        "line": 82
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Moderation\\ModerationServiceProvider"
     }
   ],
   "capabilities": {
@@ -60,6 +433,271 @@
       "available": false,
       "owner": "moderation",
       "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "moderation.infrastructure.lifecycle.moderationretentionholdreader.skipReason": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.infrastructure.lifecycle.moderationretentionholdreader.isActive": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.infrastructure.erasure.moderationerasurehandler.erase": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.processes.appealprocess.submit": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.processes.appealprocess.fire": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.processes.complaintprocess.report": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.processes.complaintprocess.fire": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.reportAction": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.resolveWithSanctionAction": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.issueAction": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.appealResolveAction": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.appealOverturnAction": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.restoreMembershipIfAllowed": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.processes.sanctionprocess.issue": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.processes.sanctionprocess.fire": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.prescreen.heldwithoutcase.enqueue": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.prescreen.prescreenadapter.screen": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.queue.pendingsnapshotreaddetector.violations": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.queue.queueslametric.snapshot": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.queue.readpendingsnapshot.execute": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.queue.readpendingsnapshot.ttlHours": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.crisis.crisissourceresolver.resolve": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.crisis.manualcrisisescalation.fromDangerReport": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.crisis.manualcrisisescalation.fromModeratorCrisisDecision": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.crisis.manualcrisisescalation.report": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.crisis.crisisfork.maybeForkFromPrescreen": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.crisis.crisisfork.forkFromPrescreen": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.ports.prescreenportadapter.start": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.ports.platformmoderationreaderadapter.canReviewClubVetting": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.ports.platformmoderationreaderadapter.actorIdsForClubVetting": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.domain.fsm.guards.sanctionsguard.reportTargetIsTeacher": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.domain.fsm.guards.sanctionsguard.canSubmitAppeal": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.domain.fsm.policies.sanctionspolicy.platformModerator": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.domain.fsm.policies.sanctionspolicy.permissions": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.migrations.execute": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A3 owner schema and role reconstruction pending; migration execution unavailable."
+    },
+    "moderation.infrastructure.lifecycle.moderationretentionholdreader.hasActiveSanctionForRow": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.infrastructure.ports.activeteachingsanctionlookup.hasBlockingSanction": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.infrastructure.schoolmoderationanalyticseloquentreader.openReportCount": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.dismissAction": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.resolveNoSanctionAction": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.revokeAction": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.appealSubmit": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.requireSanction": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.requireReport": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.application.reports.heldmessagereportwriter.open": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.application.queue.rescreenheldjob.handle": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.application.queue.moderationqueueservice.enqueueHeldWithoutCase": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.application.queue.moderationqueueservice.resolve": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.application.queue.moderationqueueservice.overdueHeldIds": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.application.queue.readpendingsnapshot.validate": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.domain.fsm.guards.sanctionsguard.linkedReportHasSanctionResolution": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.domain.fsm.policies.sanctionspolicy.teacherSubject": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.domain.fsm.policies.sanctionspolicy.appealReviewer": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     }
   }
 }

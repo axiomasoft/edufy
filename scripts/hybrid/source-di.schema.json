@@ -131,7 +131,8 @@
               "singleton",
               "scoped",
               "registerContextual",
-              "extend"
+              "extend",
+              "alias"
             ]
           },
           "receiver": {
@@ -523,12 +524,21 @@
                       "$ref": "#/$defs/descriptor"
                     },
                     "uniqueItems": true
+                  },
+                  "source_record_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "uniqueItems": true
                   }
                 },
                 "required": [
                   "recipe_ids",
                   "bridge_id",
-                  "source_value_origins"
+                  "source_value_origins",
+                  "source_record_ids"
                 ]
               },
               "origins": {
@@ -731,7 +741,9 @@
                         "afterResolvingCallbacks",
                         "registeredCallbacks",
                         "bootingCallbacks",
-                        "bootedCallbacks"
+                        "bootedCallbacks",
+                        "queueResolver",
+                        "transactionManagerResolver"
                       ]
                     },
                     "uniqueItems": true
@@ -1959,7 +1971,11 @@
             "environment_setup",
             "offsetSet",
             "detectEnvironment",
-            "resolveEnvironmentUsing"
+            "resolveEnvironmentUsing",
+            "alias",
+            "initializeBuilder",
+            "setQueueResolver",
+            "setTransactionManagerResolver"
           ]
         },
         "selector": {
@@ -2139,7 +2155,8 @@
             "active_factory",
             "active_extender",
             "configuration_bootstrap",
-            "deferred_registration"
+            "deferred_registration",
+            "builder_init"
           ]
         },
         "value_kind": {
@@ -2170,7 +2187,9 @@
             "scope_stack",
             "environmentResolver",
             null,
-            "environment_value_binding"
+            "environment_value_binding",
+            "queueResolver",
+            "transactionManagerResolver"
           ]
         }
       },

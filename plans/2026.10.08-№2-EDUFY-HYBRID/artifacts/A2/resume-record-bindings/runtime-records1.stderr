@@ -1,0 +1,16 @@
+[09-Oct-2026 05:05:17 UTC] PHP Fatal error:  Uncaught App\Runtime\CapabilityUnavailable: Capability unavailable: runtime.di.contextual.registration (record_binding_private_phase_missing). in /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/SourceDIAdmission.php:360
+Stack trace:
+#0 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/RecordBindingAdmission.php(96): App\Runtime\SourceDIAdmission->deny()
+#1 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/RecordBindingAdmission.php(38): App\Runtime\RecordBindingAdmission->actualOrigin()
+#2 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/BindingAdmission.php(60): App\Runtime\RecordBindingAdmission->match()
+#3 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/RuntimeApplication.php(518): App\Runtime\BindingAdmission->prepareRegistration()
+#4 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/RuntimeApplication.php(494): App\Runtime\RuntimeApplication->installBinding()
+#5 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/vendor/laravel/framework/src/Illuminate/Cache/CacheServiceProvider.php(18): App\Runtime\RuntimeApplication->singleton()
+#6 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(903): Illuminate\Cache\CacheServiceProvider->register()
+#7 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/RuntimeApplication.php(680): Illuminate\Foundation\Application->register()
+#8 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/RegistrationScope.php(23): App\Runtime\RuntimeApplication->{closure:App\Runtime\RuntimeApplication::register():665}()
+#9 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/RuntimeApplication.php(665): App\Runtime\RegistrationScope->run()
+#10 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/tests/Unit/Runtime/SourceExpressionAdmissionTest.php(112): App\Runtime\RuntimeApplication->register()
+#11 /app/tests/Architecture/Runtime/SourceExpressionAvailability/driver.php(265): RuntimeSourceExpressionTests\run()
+#12 {main}
+  thrown in /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/SourceDIAdmission.php on line 360

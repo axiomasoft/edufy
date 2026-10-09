@@ -42,6 +42,9 @@ def build_projection(name, value):
             edge.pop('proof', None)
     if name == 'composition':
         source_spec(projected)
+        for profile in projected.get('profiles', {}).values():
+            for process in profile.get('processes', {}).values():
+                process.pop('di_admission', None)
     elif name == 'artifacts':
         for spec in projected.get('profiles', {}).values():
             source_spec(spec)
@@ -237,6 +240,16 @@ def refresh_manifest():
             add(entry.get('destination') or entry['source']['path'], 'technical', 'kernel', 'accepted exact kernel entry')
         for entry in contracts_entries(contracts):
             if runtime in entry['consumers']:
+                original = entry.get('original_source', {}).get('path')
+                if original and original != entry['source']['path']:
+                    # The canonical header replaces its byte-identical owner copy.
+                    # One FQN has one physical declaration in the owner classmap.
+                    original_path = local(original, exists=False)
+                    canonical_path = local(entry['source']['path'])
+                    if original_path.exists():
+                        require(original_path.read_bytes() == canonical_path.read_bytes(),
+                                'Canonical contract differs from original header: ' + entry['class'])
+                    sources.pop(original, None)
                 add(entry['source']['path'], 'contract', entry['owner'], 'exact contract export ' + entry['class'])
         for role in composition['profiles'][runtime]['processes'].values():
             for path in role['config']:
@@ -488,6 +501,43 @@ def unpack_package(inputs, record, destination):
     require(tree_sha256(destination) == record['tree_sha256'], 'Materialized package tree differs')
 
 
+
+_DI_ANALYSES = {}
+
+
+def derive_di_metadata(root, rev, composition):
+    """Derive sidecar and policies from actual immutable PHP; never load product PHP."""
+    import copy
+    import composition as compiler
+    api = compiler.di_api()
+    recipe_raw = committed(rev, api.RECIPE_PATH)
+    recipe_path = root / api.RECIPE_PATH
+    require(recipe_path.read_bytes() == recipe_raw, 'Committed DI recipes differ')
+    recipes = json.loads(recipe_raw)
+    require(len(recipes['recipes']) == 18 and sum(r['replaces'] is not None for r in recipes['recipes']) == 2,
+            'Exact18 recipes/two replacements required')
+    inventory = {path: value for path, value in file_inventory(root).items() if path.endswith('.php')}
+    tools = {name: digest((ROOT / 'scripts/hybrid' / name).read_bytes()) for name in
+             ['source-scan.php', 'source-di.php', 'source-symbols.php', 'source-di.py', 'source-di.schema.json']}
+    key = digest(canonical({'files': inventory, 'tools': tools, 'recipes': digest(recipe_raw), 'records': composition['records']}))
+    if key not in _DI_ANALYSES:
+        analysis = api.scan_inputs(root, inventory, records=composition['records'])
+        api.validate_recipes(recipes, analysis)
+        _DI_ANALYSES[key] = analysis
+    analysis = _DI_ANALYSES[key]
+    audit_raw = api.audit_bytes(analysis['di'])
+    compiled = copy.deepcopy(composition)
+    for runtime, profile in compiled['profiles'].items():
+        for role, process in profile['processes'].items():
+            selected = {'runtime': runtime, 'role': role, 'process': process,
+                        'records': {key: compiled['records'][key] for key in process['records']}}
+            policy = api.derive_role_policy(analysis, selected, recipes)
+            process['di_admission'] = {'schema_version': 1,
+                'audit': {'path': 'runtime/di-admission.json', 'sha256': digest(audit_raw)},
+                'policy_sha256': digest(canonical(policy)), 'recipes_sha256': digest(recipe_raw)}
+    return compiled, audit_raw
+
+
 def prepare(rev, runtime, inputs_path, output, composer, php, *, candidate=False):
     require(not output.exists() or not any(output.iterdir()), 'Output must be new/empty: ' + str(output))
     output.mkdir(parents=True, exist_ok=True)
@@ -522,6 +572,9 @@ def prepare(rev, runtime, inputs_path, output, composer, php, *, candidate=False
             require(any(entry['source']['path'] == source['path'] and entry['source']['sha256'] == source['sha256']
                 and runtime in entry['consumers'] for entry in contracts_entries(manifests['contracts'])), 'Unapproved contract file')
     write_json(output / 'runtime/composition.json', composition)
+    recipe_path = output / 'architecture/composition/runtime-di-bindings.json'
+    recipe_path.parent.mkdir(parents=True, exist_ok=True)
+    recipe_path.write_bytes(committed(rev, 'architecture/composition/runtime-di-bindings.json'))
     for edge in ([] if candidate else spec['source_edges']):
         if edge.get('load_stage') == 'inert_body':
             proof = edge.get('proof', {})
@@ -573,6 +626,9 @@ def prepare(rev, runtime, inputs_path, output, composer, php, *, candidate=False
     write_json(output / 'runtime/contracts.json', {'schema_version': 1, 'contracts': [c for c in contracts_entries(manifests['contracts']) if runtime in c['consumers']]})
     shutil.rmtree(work)
     shutil.rmtree(output / '.composer-tooling')
+    composition, audit_raw = derive_di_metadata(output, rev, composition)
+    write_json(output / 'runtime/composition.json', composition)
+    (output / 'runtime/di-admission.json').write_bytes(audit_raw)
     inventory = file_inventory(output)
     autoload = {p: h for p, h in inventory.items() if p == 'vendor/autoload.php' or p.startswith('vendor/composer/')}
     process_hashes = {role: digest(canonical({'process': process,
@@ -613,6 +669,12 @@ def _verify_build_integrity(output, composer=None, php=None, *, _candidate=False
     # separately validated by CacheIdentity and must not enter an image implicitly.
     require(inventory == receipt['files'], 'Artifact file inventory mismatch (extra, missing or changed file)')
     composition = read_json(output / receipt['composition_path'])
+    if (output / 'architecture/composition/runtime-di-bindings.json').is_file():
+        derived, audit_raw = derive_di_metadata(output, receipt['revision'], composition)
+        require(derived == composition and (output / 'runtime/di-admission.json').read_bytes() == audit_raw,
+                'Actual AST-derived DI metadata differs')
+    else:
+        require(_candidate, 'Accepted artifact omitted DI recipes/audit')
     require(set(composition['profiles']) == {receipt['runtime']}, 'Foreign runtime composition')
     for role, process in composition['profiles'][receipt['runtime']]['processes'].items():
         require(receipt['process_composition_sha256'][role] == digest(canonical({'process': process,
@@ -747,7 +809,11 @@ def verified_build_subject(root, *, php='target'):
     spec = read_json(root / 'runtime/source.json')
     require(build_projection('source', spec) == build_projection('source', expected), 'Committed source manifest differs')
     composition = selected_composition(manifests['composition'], runtime)
-    require(read_json(root / 'runtime/composition.json') == composition, 'Committed process composition differs')
+    require(build_projection('composition', read_json(root / 'runtime/composition.json')) == build_projection('composition', composition),
+            'Committed process composition differs')
+    recipe_raw = committed(rev, 'architecture/composition/runtime-di-bindings.json')
+    require((root / 'architecture/composition/runtime-di-bindings.json').read_bytes() == recipe_raw,
+            'Committed DI recipe bytes differ')
     profile = next((p for p in manifests['profiles']['profiles'] if p['id'] == runtime), None)
     require(profile and expected['modules'] == profile['modules'], 'Committed runtime module ownership differs')
     roles = profile['process_roles']
@@ -804,6 +870,9 @@ def verified_build_subject(root, *, php='target'):
             target = fresh / path
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
+        recipe_path = fresh / 'architecture/composition/runtime-di-bindings.json'
+        recipe_path.parent.mkdir(parents=True, exist_ok=True)
+        recipe_path.write_bytes(recipe_raw)
         package_catalog = {p['composer_name']: p for p in manifests['packages']['packages'] if p['availability'] == 'installed'}
         readonly = [fresh / path for path in source_bytes] + [fresh / 'composer.json', fresh / 'composer.lock', plan_root]
         for name, record in selected.items():
@@ -829,6 +898,10 @@ def verified_build_subject(root, *, php='target'):
                 'Immutable Composer input changed during replay')
         fresh_generated = generated(fresh_inventory)
         require(generated(inventory) == fresh_generated, 'Fresh Composer generated bytes differ')
+        derived_composition, audit_raw = derive_di_metadata(fresh, rev, composition)
+        require(read_json(root / 'runtime/composition.json') == derived_composition
+            and (root / 'runtime/di-admission.json').read_bytes() == audit_raw,
+            'Fresh AST-derived DI admission differs')
         # Inspection loads only trusted freshly generated metadata, after the raw equality check.
         inspection = _replay_projection('inspect', original / 'input.json', fresh, work, [fresh, original])
         checked = _verify_build_integrity(root, None, php, _candidate=schema == 0, _inspection=inspection)

@@ -1,0 +1,13 @@
+{
+  "subject": "storage/hybrid/a2-resume-stages-20261009/community-preparation-2",
+  "subject_artifact_sha256": "face7548493fdb6111b130e8b709d6e3c1ad09d7844b42b81d4cd9ca294d92c8",
+  "scratch": "storage/hybrid/a2-resume-root-integration-review",
+  "fresh": false,
+  "reuse_existing_task_clone": true,
+  "source_subject_read_only": true,
+  "mutations": "only task-owned copied JSON/receipt files",
+  "no_product_or_generated_autoload": true,
+  "db_or_services": false,
+  "compiler": "actual pure structural AST scanner",
+  "helper_sha256": "df1176e5ebf7a79d4e2ef806dba6e9db085a9f0147865c5d22e6e3a3ad6c86f6"
+}

@@ -1,0 +1,9 @@
+{
+  "scripts/hybrid/artifacts.py": "98b6ab326987a19922947602c199e73e1b4c0d56ac25acc6586cdcebdfc08837",
+  "architecture/manifests/contracts.json": "886e0cff270d193f84e6986e3a779c6601f3585d35bd77e1e46a1b4b0b88f614",
+  "bootstrap/app.php": "930e4df6777921ca09487aa1a71914d90f43c66cb30bdf3afe275075528d537a",
+  "app/Runtime/VerifyCompositionCommand.php": "6f353925558500340b0ed849f7ce5438b7d918c1992bff1fbf8feacb09d9f7e4",
+  "app/Runtime/CompositionObservation.php": "300939fa78d2816ed7986ee705917af315742c6cdea8859d607ea90ca9d19d84",
+  "app/Runtime/HealthController.php": "7bf1b434b4fd25a989b4c64e45e7f09afea6c95cf41c0dc5fd11124889c92792",
+  "architecture/composition/runtime-di-bindings.json": "3288eb71dcee709558559bde5b2c666b4404eee07e46a29cc913d4329dac96f7"
+}

@@ -19,7 +19,7 @@ final class BindingAdmission
     private ?\WeakMap $producedObjects = null;
 
     public function __construct(private readonly object $key, private readonly RuntimeApplication $app,
-        private readonly SourceDIAdmission $source) {}
+        private readonly SourceDIAdmission $source, private readonly RecordBindingAdmission $records) {}
 
     private function writer(object $key): void
     {
@@ -29,7 +29,7 @@ final class BindingAdmission
     }
 
     public function prepareRegistration(object $key, RegistrationScope $scope, mixed $abstract, mixed $concrete,
-        string $lifetime, array $callWitness): object
+        string $lifetime, array $callWitness, ?object $origin = null, ?string $phase = null): object
     {
         $this->writer($key);
         $this->checkTables($this->app->getBindings());
@@ -47,13 +47,28 @@ final class BindingAdmission
             if (isset($this->app->selection->receipt['composition']['records'][$provider])) {
                 $provider = $this->app->selection->receipt['composition']['records'][$provider]['target'];
             }
-            $phase = $recipe['phase'] === 'provider_register' ? 'register' : $recipe['phase'];
+            $recipePhase = $recipe['phase'] === 'provider_register' ? 'register' : $recipe['phase'];
             if ($recipe['abstract'] === $abstract && $recipe['lifetime'] === $lifetime
-                && $provider === $scope->current() && $phase === $scope->phase()
+                && $provider === $scope->current() && $recipePhase === $scope->phase()
                 && $recipe['api'] === $callWitness['api']
                 && ($recipe['concrete_kind'] === 'closure' ? $concrete instanceof Closure
                     : ($concrete ?? $abstract) === $recipe['concrete'])) {
                 $matches[] = $recipe;
+            }
+        }
+        if ($matches === [] && $origin !== null && $phase !== null) {
+            $record = $this->records->match($callWitness['api'], $abstract, $concrete, $lifetime, $origin, $phase, $callWitness);
+            if ($record !== null) {
+                $prior = $this->ledger[$abstract] ?? null;
+                if ($this->app->resolved($abstract) || isset($this->reservations[$abstract])
+                    || ($prior !== null && (($prior['kind'] ?? null) !== 'source_record'
+                        || ($prior['record']['replacement_id'] ?? null) !== $record['record']['id']))) {
+                    $this->source->deny('source_record_replacement_not_admitted');
+                }
+                $ticket = new \stdClass;
+                $this->reservations[$abstract] = ['ticket' => $ticket, 'kind' => 'source_record', 'metadata' => $record,
+                    'lifetime' => $lifetime, 'concrete' => $concrete];
+                return $ticket;
             }
         }
         if (count($matches) !== 1) {
@@ -96,6 +111,19 @@ final class BindingAdmission
         if ($reservation === null || $reservation['ticket'] !== $ticket || $reservation['concrete'] !== $concrete) {
             $this->source->deny('binding_relay_ticket_mismatch');
         }
+        if (($reservation['kind'] ?? null) === 'source_record') {
+            $literal = match ($callerSymbol) {
+                'Illuminate\\Container\\Container::singleton' => '$this->bind($abstract, $concrete, true)',
+                'Illuminate\\Container\\Container::scoped' => '$this->singleton($abstract, $concrete)',
+                default => null,
+            };
+            if ($literal === null || ($callerSymbol === 'Illuminate\\Container\\Container::scoped' && $reservation['lifetime'] !== 'scoped')
+                || ($callerSymbol === 'Illuminate\\Container\\Container::singleton' && $reservation['lifetime'] === 'transient')) {
+                $this->source->deny('source_record_parent_relay_not_admitted');
+            }
+            $this->source->sourceCall($callerSymbol, $literal, $caller);
+            return;
+        }
         $matches = array_values(array_filter($reservation['recipe']['relay_sites'], static fn (array $site): bool => $site['symbol'] === $callerSymbol));
         if (count($matches) !== 1) { $this->source->deny('binding_relay_source_not_admitted'); }
         $site = $matches[0];
@@ -107,7 +135,9 @@ final class BindingAdmission
         $this->writer($key);
         foreach ($this->reservations as $abstract => $reservation) {
             if ($reservation['ticket'] === $ticket) {
-                $this->ledger[$abstract] = ['kind' => 'recipe', 'recipe' => $reservation['recipe'], 'closure' => $originalClosure];
+                $this->ledger[$abstract] = ($reservation['kind'] ?? null) === 'source_record'
+                    ? ['kind' => 'source_record', ...$reservation['metadata'], 'lifetime' => $reservation['lifetime'], 'closure' => $originalClosure]
+                    : ['kind' => 'recipe', 'recipe' => $reservation['recipe'], 'closure' => $originalClosure];
                 unset($this->reservations[$abstract]);
                 return;
             }
@@ -134,7 +164,7 @@ final class BindingAdmission
         foreach ($this->ledger as $abstract => $entry) {
             if (! is_array($bindings[$abstract]) || array_keys($bindings[$abstract]) !== ['concrete', 'shared']
                 || $bindings[$abstract]['concrete'] !== $entry['closure']
-                || $bindings[$abstract]['shared'] !== ($entry['kind'] === 'recipe' && $entry['recipe']['lifetime'] !== 'transient')) {
+                || $bindings[$abstract]['shared'] !== ($entry['kind'] !== 'source_value' && ($entry['lifetime'] ?? $entry['recipe']['lifetime']) !== 'transient')) {
                 $this->source->deny('binding_table_identity_mismatch');
             }
         }
@@ -197,9 +227,9 @@ final class BindingAdmission
         if (($entry['kind'] ?? null) === 'source_value' && $value !== $entry['value']) {
             $this->source->deny('source_value_result_mismatch');
         }
-        if (is_object($value) && ($entry['kind'] ?? null) === 'recipe' && $frame->consumed) {
+        if (is_object($value) && in_array($entry['kind'] ?? null, ['recipe', 'source_record'], true) && $frame->consumed) {
             $this->producedObjects ??= new \WeakMap;
-            $this->producedObjects[$value] = $entry['recipe'];
+            $this->producedObjects[$value] = $entry['kind'] === 'recipe' ? $entry['recipe'] : ['id' => $entry['record']['id'], 'kind' => 'source_record'];
         }
         $frame->produced = true;
         $frame->value = $value;

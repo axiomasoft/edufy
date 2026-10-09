@@ -1,0 +1,6 @@
+{
+  "old_sha256": "50326f83ef74cd1b6ca814bd1eb898da2a99ebe0610505152ece9969b9d52431",
+  "new_sha256": "b98d282205391f9f5742fd10268eb9d48cc8761550dfc80338ba09d57a79fbbe",
+  "tooling_function_AST_unchanged": true,
+  "changed_scope": "refresh_manifest canonical contract duplicate owner source removal"
+}

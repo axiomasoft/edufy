@@ -1,0 +1,35 @@
+{
+  "status": "actual_serialized_metadata_checks_pass",
+  "helper_sha256": "df1176e5ebf7a79d4e2ef806dba6e9db085a9f0147865c5d22e6e3a3ad6c86f6",
+  "revision": "27ca6ab25c717da462acc8f001982d21f1a9e56b",
+  "original_subject_unchanged": true,
+  "product_or_generated_autoload": false,
+  "db": false,
+  "stage_source_acceptance": false,
+  "cases": [
+    {
+      "case": "baseline.actual_staged_source_rederived_metadata",
+      "result": "pass_to_inspection_boundary",
+      "audit_sha256": "860c0865d44f76b0c409ff029d5831f85c1d864dcd35df7e64f8372b6b8e0eba",
+      "source_acceptance": false
+    },
+    {
+      "case": "serialized.audit_whitespace_swap",
+      "result": "rejected_before_inspection",
+      "message": "Actual AST-derived DI metadata differs",
+      "inventory_receipt_rehashed": true
+    },
+    {
+      "case": "serialized.http_policy_swapped_from_console",
+      "result": "rejected_before_inspection",
+      "message": "Actual AST-derived DI metadata differs",
+      "inventory_receipt_rehashed": true
+    },
+    {
+      "case": "serialized.recipe_raw_stale",
+      "result": "rejected_before_inspection",
+      "message": "Committed DI recipes differ",
+      "inventory_receipt_rehashed": true
+    }
+  ]
+}

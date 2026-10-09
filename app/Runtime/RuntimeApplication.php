@@ -20,6 +20,11 @@ final class RuntimeApplication extends \Illuminate\Foundation\Application
     private readonly BindingAdmission $bindingAdmission;
     private readonly ContextualAdmission $contextualAdmission;
     private readonly CallbackAdmission $callbackAdmission;
+    private readonly RecordBindingAdmission $recordBindings;
+    private ?\Illuminate\Foundation\Configuration\ApplicationBuilder $runtimeBuilder = null;
+    private bool $builderActive = false;
+    private ?\WeakMap $providerCallbacks = null;
+    private ?object $activeCallbackFrame = null;
     private ?object $bindingTicket = null;
     private array $extenderLedger = [];
     private ?object $constructorToken = null;
@@ -34,6 +39,7 @@ final class RuntimeApplication extends \Illuminate\Foundation\Application
     private ?ServiceProvider $deferredProvider = null;
     private ?string $deferredClass = null;
     private ?ServiceProvider $activeProvider = null;
+    private array $providerLedger = [];
 
     public function __construct(string $basePath, public readonly RuntimeSelection $selection)
     {
@@ -46,7 +52,8 @@ final class RuntimeApplication extends \Illuminate\Foundation\Application
         $this->registrationScope = new RegistrationScope($this->writerKey);
         $this->compositionTrace = new CompositionTrace;
         $this->sourceDI = new SourceDIAdmission($selection, $this->registrationScope, $this->compositionTrace);
-        $this->bindingAdmission = new BindingAdmission($this->writerKey, $this, $this->sourceDI);
+        $this->recordBindings = new RecordBindingAdmission($this, $this->sourceDI);
+        $this->bindingAdmission = new BindingAdmission($this->writerKey, $this, $this->sourceDI, $this->recordBindings);
         $this->contextualAdmission = new ContextualAdmission($this->writerKey, $this, $this->sourceDI);
         $this->callbackAdmission = new CallbackAdmission($this->writerKey, $this->sourceDI);
         $this->constructorToken = new \stdClass;
@@ -88,6 +95,23 @@ final class RuntimeApplication extends \Illuminate\Foundation\Application
             $this->constructorToken = null;
             $this->constructorActive = false;
         }
+    }
+
+    public function initializeBuilder(\Illuminate\Foundation\Configuration\ApplicationBuilder $builder, \Closure $configure): void
+    {
+        $this->assertHelperReady();
+        if ($this->runtimeBuilder !== null || $this->builderActive || $this->instanceSeal === null) { $this->sourceDI->deny('builder_entry_already_consumed'); }
+        $this->sourceDI->classEntry($builder::class);
+        if ($builder::class !== \Illuminate\Foundation\Configuration\ApplicationBuilder::class
+            || (new \ReflectionProperty($builder, 'app'))->getValue($builder) !== $this
+            || (new \ReflectionFunction($configure))->getClosureThis() !== null
+            || (new \ReflectionFunction($configure))->getStaticVariables() !== ['app' => $this]) {
+            $this->sourceDI->deny('builder_selected_entry_identity_mismatch');
+        }
+        $this->sourceDI->origin('initializeBuilder', null, 'builder_init', debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1)[0], $configure, '<file>');
+        $this->runtimeBuilder = $builder; $this->builderActive = true;
+        try { $configure($builder); $this->assertDIIntegrity(); }
+        finally { $this->builderActive = false; }
     }
 
     public static function configure(?string $basePath = null)
@@ -132,6 +156,15 @@ final class RuntimeApplication extends \Illuminate\Foundation\Application
         if ($this->globalAssigned && (static::$instance !== $this
             || (! $this->constructorActive && $this->instanceSeal === null))) {
             $this->sourceDI->deny('shared_global_instance_identity_mismatch');
+        }
+        if ($this->serviceProviders !== $this->providerLedger) { $this->sourceDI->deny('provider_table_identity_mismatch'); }
+        foreach ($this->providerLedger as $provider) {
+            if ((new \ReflectionProperty(ServiceProvider::class, 'app'))->getValue($provider) !== $this) {
+                $this->sourceDI->deny('registered_provider_application_identity_mismatch');
+            }
+        }
+        if ($this->runtimeBuilder !== null && (new \ReflectionProperty($this->runtimeBuilder, 'app'))->getValue($this->runtimeBuilder) !== $this) {
+            $this->sourceDI->deny('committed_builder_application_identity_mismatch');
         }
         if ($this->methodBindings !== []) { $this->sourceDI->deny('method_binding_table_identity_mismatch'); }
         if ($this->environmentResolver !== $this->committedEnvironmentResolver) { $this->sourceDI->deny('environment_resolver_identity_mismatch'); }
@@ -341,6 +374,10 @@ final class RuntimeApplication extends \Illuminate\Foundation\Application
             try {
                 $this->assertHelperReady();
                 $value = parent::build($concrete);
+                if (($this->bindingAdmission->activeFactoryRecipe()['id'] ?? null) === 'di.base.recipe.03') {
+                    if (! $value instanceof \Illuminate\Events\Dispatcher) { $this->sourceDI->deny('dispatcher_factory_result_mismatch'); }
+                    $this->callbackAdmission->sealDispatcher($this->writerKey, $value, $concrete, fn () => $this->assertHelperReady());
+                }
                 $this->assertDIIntegrity();
                 if (($frame = $this->bindingAdmission->currentFrame()) !== null) {
                     $this->bindingAdmission->producedValue($this->writerKey, $frame, $value);
@@ -400,6 +437,30 @@ final class RuntimeApplication extends \Illuminate\Foundation\Application
     public function call($callback, array $parameters = [], $defaultMethod = null)
     {
         $this->assertDIIntegrity();
+        if ($callback instanceof \Closure && $this->providerCallbacks !== null) {
+            foreach ($this->providerCallbacks as $provider => $tables) {
+                foreach ($tables as $api => $callbacks) {
+                    foreach ($callbacks as $original) {
+                        if (! $this->sourceDI->sameClosureSite($callback, $original)) { continue; }
+                        $trace = debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 2);
+                        if ($callback !== $original || $this->activeProvider !== $provider
+                            || $this->registrationScope->phase() !== 'boot' || ($trace[1]['object'] ?? null) !== $provider) {
+                            $this->sourceDI->deny('provider_local_callback_direct_call_not_admitted');
+                        }
+                        $symbol = 'Illuminate\\Support\\ServiceProvider::call'.($api === 'booting' ? 'Booting' : 'Booted').'Callbacks';
+                        $this->sourceDI->sourceCall($symbol, '$this->app->call($this->'.$api.'Callbacks[$index])', $trace[0]);
+                        if ($this->providerCallbackTables($provider) !== $tables) { $this->sourceDI->deny('provider_local_callback_table_before_call_mismatch'); }
+                        $origin = $this->sourceDI->actualCallbackOrigin($api, null, $callback, $provider);
+                        $previous = $this->activeCallbackFrame;
+                        $this->activeCallbackFrame = (object) ['original' => $callback, 'origin' => $origin, 'receiver' => $provider];
+                        try {
+                            $this->assertHelperReady(); $this->sourceDI->beforeCallable($callback, $defaultMethod);
+                            return $this->registrationScope->run($this->writerKey, $provider::class, 'callback', fn () => parent::call($callback, $parameters, $defaultMethod));
+                        } finally { $this->activeCallbackFrame = $previous; $this->assertDIIntegrity(); }
+                    }
+                }
+            }
+        }
         if ($callback instanceof \Closure) {
             $this->callbackAdmission->assertCallable($callback);
             $this->bindingAdmission->assertCallable($callback);
@@ -434,7 +495,7 @@ final class RuntimeApplication extends \Illuminate\Foundation\Application
                 'Illuminate\\Container\\Container::singleton', debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1)[0]);
             return parent::bind($abstract, $concrete, $shared);
         }
-        $this->installBinding('bind', $abstract, $concrete, $shared ? 'shared' : 'transient', debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1)[0]);
+        $this->installBinding('bind', $abstract, $concrete, $shared ? 'shared' : 'transient', $this->bindingCaller());
     }
 
     public function singleton($abstract, $concrete = null)
@@ -444,12 +505,18 @@ final class RuntimeApplication extends \Illuminate\Foundation\Application
                 'Illuminate\\Container\\Container::scoped', debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1)[0]);
             return parent::singleton($abstract, $concrete);
         }
-        $this->installBinding('singleton', $abstract, $concrete, 'shared', debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1)[0]);
+        $this->installBinding('singleton', $abstract, $concrete, 'shared', $this->bindingCaller());
     }
 
     public function scoped($abstract, $concrete = null)
     {
-        $this->installBinding('scoped', $abstract, $concrete, 'scoped', debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1)[0]);
+        $this->installBinding('scoped', $abstract, $concrete, 'scoped', $this->bindingCaller());
+    }
+
+    private function bindingCaller(): array
+    {
+        $trace = debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 4);
+        return ($trace[1] ?? []) + ['frame' => $trace[2] ?? []];
     }
 
     private function installBinding(string $api, mixed $abstract, mixed $concrete, string $lifetime, array $caller): void
@@ -462,7 +529,8 @@ final class RuntimeApplication extends \Illuminate\Foundation\Application
             if ($concrete instanceof \Closure && ($receiver = (new \ReflectionFunction($concrete))->getClosureThis()) !== null
                 && $receiver !== $this->activeProvider) { $this->sourceDI->deny('binding_provider_receiver_mismatch'); }
         }
-        $ticket = $this->bindingAdmission->prepareRegistration($this->writerKey, $this->registrationScope, $abstract, $concrete, $lifetime, $caller);
+        $ticket = $this->bindingAdmission->prepareRegistration($this->writerKey, $this->registrationScope, $abstract, $concrete, $lifetime, $caller, $this->activeProvider ?? ($this->builderActive ? $this->runtimeBuilder : null),
+            $this->builderActive ? 'builder_init' : $this->registrationScope->phase());
         $bindings = $this->bindings; $scoped = $this->scopedInstances; $instances = $this->instances; $aliases = $this->aliases;
         $this->bindingTicket = $ticket;
         try {
@@ -530,6 +598,11 @@ final class RuntimeApplication extends \Illuminate\Foundation\Application
             $this->sourceDI->deny('contextual_alias_not_admitted');
         }
         if ($this->bindingAdmission->has($alias)) { $this->sourceDI->deny('binding_alias_replacement_not_admitted'); }
+        if (($origin = $this->activeProvider ?? ($this->builderActive ? $this->runtimeBuilder : null)) !== null
+            && $this->recordBindings->match('alias', $abstract, $alias, 'transient', $origin,
+                $this->builderActive ? 'builder_init' : ($this->registrationScope->phase() ?? ''), $this->bindingCaller()) === null) {
+            $this->sourceDI->deny('selected_alias_record_missing');
+        }
         $this->bindingAdmission->prepareAlias($abstract, $alias);
         parent::alias($abstract, $alias);
         $this->bindingAdmission->commitAlias($this->writerKey, $abstract, $alias);
@@ -590,7 +663,15 @@ final class RuntimeApplication extends \Illuminate\Foundation\Application
 
     public function register($provider, $force = false)
     {
-        if ($force) { $this->sourceDI->deny('forced_provider_registration_not_admitted'); }
+        if ($force) {
+            if ($this->activeCallbackFrame === null || $this->activeCallbackFrame->receiver !== $this->runtimeBuilder
+                || ($this->activeCallbackFrame->origin['registration']['symbol'] ?? null) !== 'Illuminate\\Foundation\\Configuration\\ApplicationBuilder::withRouting'
+                || $provider !== \Illuminate\Foundation\Support\Providers\RouteServiceProvider::class) {
+                $this->sourceDI->deny('forced_provider_registration_not_admitted');
+            }
+            $this->sourceDI->sourceCall('Illuminate\\Foundation\\Configuration\\ApplicationBuilder::withRouting',
+                '$this->app->register(AppRouteServiceProvider::class, force: true)', debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1)[0]);
+        }
         $class = is_string($provider) ? $provider : $provider::class;
         $this->composition->requireProvider($class);
         $this->assertHelperReady();
@@ -598,13 +679,21 @@ final class RuntimeApplication extends \Illuminate\Foundation\Application
         return $this->registrationScope->run($this->writerKey, $class, 'register', function () use ($provider, $class, $force) {
             $this->sourceDI->beforeClass($class);
             $this->sourceDI->classEntry(ServiceProvider::class);
-            $actual = $this->getProvider($provider) ?? (is_string($provider) ? $this->resolveProvider($provider) : $provider);
+            $actual = (! $force ? $this->getProvider($provider) : null) ?? (is_string($provider) ? $this->resolveProvider($provider) : $provider);
             if (! $actual instanceof ServiceProvider || (new \ReflectionProperty(ServiceProvider::class, 'app'))->getValue($actual) !== $this) {
                 $this->sourceDI->deny('provider_selected_application_identity_mismatch');
             }
+            $this->recordBindings->providerProperties($actual);
+            $newProvider = $this->getProvider($actual) !== $actual;
+            if ($newProvider && $this->providerCallbackTables($actual) !== ['booting' => [], 'booted' => []]) {
+                $this->sourceDI->deny('provider_callback_state_before_registration_not_empty');
+            }
             $previous = $this->activeProvider;
             $this->activeProvider = $actual;
-            try { $registered = parent::register($actual, $force); }
+            try {
+                $registered = parent::register($actual, $force);
+                $this->captureProviderCallbacks($registered);
+            }
             finally { $this->activeProvider = $previous; }
             if ($class === $this->deferredClass) { $this->deferredProvider = $registered; }
             $this->assertDIIntegrity();
@@ -614,10 +703,55 @@ final class RuntimeApplication extends \Illuminate\Foundation\Application
         });
     }
 
+    protected function markAsRegistered($provider)
+    {
+        if (! $provider instanceof ServiceProvider || $this->activeProvider !== $provider
+            || $this->registrationScope->phase() !== 'register' || $this->registrationScope->current() !== $provider::class) {
+            $this->sourceDI->deny('provider_commit_private_origin_missing');
+        }
+        $this->sourceDI->sourceCall('Illuminate\\Foundation\\Application::register', '$this->markAsRegistered($provider)',
+            debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1)[0]);
+        parent::markAsRegistered($provider);
+        $this->providerLedger[$provider::class] = $provider;
+    }
+
+    private function providerCallbackTables(ServiceProvider $provider): array
+    {
+        return ['booting' => (new \ReflectionProperty(ServiceProvider::class, 'bootingCallbacks'))->getValue($provider),
+            'booted' => (new \ReflectionProperty(ServiceProvider::class, 'bootedCallbacks'))->getValue($provider)];
+    }
+
+    private function captureProviderCallbacks(ServiceProvider $provider): void
+    {
+        $tables = $this->providerCallbackTables($provider);
+        foreach ($tables as $api => $callbacks) {
+            foreach ($callbacks as $callback) {
+                if (! $callback instanceof \Closure || (new \ReflectionFunction($callback))->getClosureThis() !== $provider) {
+                    $this->sourceDI->deny('provider_local_callback_receiver_mismatch');
+                }
+                $this->sourceDI->actualCallbackOrigin($api, null, $callback, $provider);
+            }
+        }
+        $this->providerCallbacks ??= new \WeakMap;
+        if (isset($this->providerCallbacks[$provider]) && $this->providerCallbacks[$provider] !== $tables) {
+            $this->sourceDI->deny('provider_local_callback_table_changed');
+        }
+        $this->providerCallbacks[$provider] = $tables;
+    }
+
     protected function bootProvider(ServiceProvider $provider)
     {
+        if (! isset($this->providerCallbacks[$provider]) && $this->activeProvider === $provider
+            && $this->registrationScope->phase() === 'register' && $this->getProvider($provider) === $provider) {
+            $this->captureProviderCallbacks($provider);
+        }
+        if (! isset($this->providerCallbacks[$provider]) || $this->providerCallbacks[$provider] !== $this->providerCallbackTables($provider)) {
+            $this->sourceDI->deny('provider_local_callback_identity_before_boot_mismatch');
+        }
         $this->registrationScope->run($this->writerKey, $provider::class, 'boot', function () use ($provider): void {
-            parent::bootProvider($provider);
+            $previous = $this->activeProvider; $this->activeProvider = $provider;
+            try { parent::bootProvider($provider); }
+            finally { $this->activeProvider = $previous; }
             $this->compositionTrace->record('providers', ['class' => $provider::class, 'phase' => 'boot']);
         });
     }
@@ -629,10 +763,10 @@ final class RuntimeApplication extends \Illuminate\Foundation\Application
 
     public function booted($callback)
     {
-        $this->sourceDI->deny('booted_callback_origin_not_admitted');
+        $this->installCallback('booted', null, $callback, debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1)[0]);
     }
 
-    public function registered($callback) { $this->sourceDI->deny('registered_callback_origin_not_admitted'); }
+    public function registered($callback) { $this->installCallback('registered', null, $callback, debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1)[0]); }
 
     public function beforeResolving($abstract, ?\Closure $callback = null)
     {
@@ -700,41 +834,69 @@ final class RuntimeApplication extends \Illuminate\Foundation\Application
             $symbol = 'Illuminate\\Routing\\RoutingServiceProvider::registerUrlGenerator';
             $provider = \Illuminate\Routing\RoutingServiceProvider::class; $phase = 'active_extender'; $table = 'reboundCallbacks';
         }
+        $selectedOrigin = null;
+        $genericReceiver = $this->activeProvider ?? ($this->builderActive ? $this->runtimeBuilder : null);
+        if ($symbol === null && $genericReceiver !== null && in_array($api, ['beforeResolving', 'resolving', 'afterResolving', 'rebinding', 'booting', 'booted', 'registered'], true)) {
+            if ((new \ReflectionFunction($callback))->getClosureThis() !== $genericReceiver) { $this->sourceDI->deny('selected_callback_receiver_mismatch'); }
+            $originCaller = $caller;
+            if ($api === 'afterResolving' && $genericReceiver instanceof ServiceProvider
+                && ($caller['file'] ?? null) === $this->basePath().'/vendor/laravel/framework/src/Illuminate/Support/ServiceProvider.php') {
+                $trace = debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 4);
+                if (($trace[2]['object'] ?? null) !== $genericReceiver || ($trace[2]['function'] ?? null) !== 'callAfterResolving') {
+                    $this->sourceDI->deny('provider_callback_helper_actual_receiver_mismatch');
+                }
+                $this->sourceDI->sourceCall('Illuminate\\Support\\ServiceProvider::callAfterResolving', '$this->app->afterResolving($name, $callback)', $caller);
+                $originCaller = $trace[2];
+            }
+            $selectedOrigin = $this->sourceDI->actualCallbackOrigin($api, $abstract, $callback, $genericReceiver, $originCaller);
+            $symbol = $selectedOrigin['registration']['symbol'];
+            $provider = $genericReceiver::class; $phase = $this->builderActive ? 'builder_init' : $this->registrationScope->phase();
+            if ($api === 'rebinding') { $table = 'reboundCallbacks'; }
+        }
         if ($symbol === null || $provider === null || $phase === null) { $this->sourceDI->deny('callback_origin_not_admitted'); }
         $receiver = (new \ReflectionFunction($callback))->getClosureThis();
         $expectedReceiver = match ($phase) {
             'runtime_init', 'deferred_registration' => $this,
-            'register' => $this->activeProvider,
+            'register', 'boot', 'callback' => $this->activeProvider,
+            'builder_init' => $this->runtimeBuilder,
             'active_factory', 'active_extender' => $this->getProvider(\Illuminate\Routing\RoutingServiceProvider::class),
             default => null,
         };
         if ($expectedReceiver === null || $receiver !== $expectedReceiver) { $this->sourceDI->deny('callback_actual_receiver_identity_mismatch'); }
-        $origin = $this->sourceDI->origin($api, $abstract, $phase, $caller, $callback, $symbol);
+        $origin = $selectedOrigin ?? $this->sourceDI->origin($api, $abstract, $phase, $caller, $callback, $symbol);
         if ($phase === 'active_factory' && $origin['recipe_id'] !== 'di.base.recipe.08') {
             $this->sourceDI->deny('callback_factory_recipe_origin_mismatch');
         }
-        $wrapper = function (...$arguments) use ($callback, $provider, $table): mixed {
+        $wrapper = function (...$arguments) use ($callback, $provider, $table, $origin, $receiver): mixed {
             $this->assertHelperReady();
             $caller = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1)[0];
             [$symbol, $literal] = match ($table) {
                 'beforeResolvingCallbacks' => ['Illuminate\\Container\\Container::fireBeforeCallbackArray', '$callback($abstract, $parameters, $this)'],
                 'resolvingCallbacks', 'afterResolvingCallbacks' => ['Illuminate\\Container\\Container::fireCallbackArray', '$callback($object, $this)'],
                 'reboundCallbacks' => ['Illuminate\\Container\\Container::rebound', '$callback($this, $instance)'],
-                'bootingCallbacks' => ['Illuminate\\Foundation\\Application::fireAppCallbacks', '$callbacks[$index]($this)'],
+                'bootingCallbacks', 'registeredCallbacks' => ['Illuminate\\Foundation\\Application::fireAppCallbacks', '$callbacks[$index]($this)'],
+                'bootedCallbacks' => ($this->isBooted() && $this->sourceDI->isSourceCall('Illuminate\\Foundation\\Application::booted', '$callback($this)', $caller))
+                    ? ['Illuminate\\Foundation\\Application::booted', '$callback($this)']
+                    : ['Illuminate\\Foundation\\Application::fireAppCallbacks', '$callbacks[$index]($this)'],
             };
             $this->sourceDI->sourceCall($symbol, $literal, $caller);
             [$count, $appArgument] = match ($table) {
                 'beforeResolvingCallbacks' => [3, 2],
                 'resolvingCallbacks', 'afterResolvingCallbacks' => [2, 1],
                 'reboundCallbacks' => [2, 0],
-                'bootingCallbacks' => [1, 0],
+                'bootingCallbacks', 'bootedCallbacks', 'registeredCallbacks' => [1, 0],
             };
             if (count($arguments) !== $count || $arguments[$appArgument] !== $this) {
                 $this->sourceDI->deny('callback_invocation_selected_app_mismatch');
             }
+            $previousCallback = $this->activeCallbackFrame; $previousProvider = $this->activeProvider;
+            $this->activeCallbackFrame = (object) ['original' => $callback, 'origin' => $origin, 'receiver' => $receiver];
+            if ($receiver instanceof ServiceProvider) { $this->activeProvider = $receiver; }
             try {
                 return $this->registrationScope->run($this->writerKey, $provider, 'callback', fn () => $callback(...$arguments));
-            } finally { $this->assertDIIntegrity(); }
+            } finally {
+                $this->activeCallbackFrame = $previousCallback; $this->activeProvider = $previousProvider; $this->assertDIIntegrity();
+            }
         };
         // Rebinding may resolve immediately. Commit before the parent can make or invoke anything.
         $this->callbackAdmission->append($this->writerKey, $table, $abstract === null ? null : $this->getAlias($abstract), $callback, $wrapper, $origin);
@@ -744,6 +906,8 @@ final class RuntimeApplication extends \Illuminate\Foundation\Application
             'afterResolving' => parent::afterResolving($abstract, $wrapper),
             'rebinding' => parent::rebinding($abstract, $wrapper),
             'booting' => parent::booting($wrapper),
+            'booted' => parent::booted($wrapper),
+            'registered' => parent::registered($wrapper),
         };
     }
 

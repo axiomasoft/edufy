@@ -21,7 +21,7 @@
       "target": "ContentStudio\\ContentStudioServiceProvider",
       "source": {
         "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
-        "sha256": "9cb75cd976ed387751d8e7e56bbbfa92ffd65b02729a6d6065c2b37f3a449f5c"
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814"
       },
       "disposition": "active",
       "capability": null,
@@ -43,7 +43,7 @@
       "target": "Modules/ContentStudio/database/migrations",
       "source": {
         "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
-        "sha256": "9cb75cd976ed387751d8e7e56bbbfa92ffd65b02729a6d6065c2b37f3a449f5c"
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814"
       },
       "disposition": "active",
       "capability": null,
@@ -74,6 +74,1429 @@
       ],
       "provider": "Library\\LibraryServiceProvider",
       "registration_mode": "configured"
+    },
+    {
+      "id": "content.binding.ContentStudio.Infrastructure.Knowledge.KbCacheKey",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Infrastructure\\Knowledge\\KbCacheKey",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Infrastructure\\Knowledge\\KbCacheKey",
+      "lifetime": "singleton",
+      "concrete": "ContentStudio\\Infrastructure\\Knowledge\\KbCacheKey"
+    },
+    {
+      "id": "content.binding.ContentStudio.Infrastructure.Knowledge.KbCacheInvalidator",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Infrastructure\\Knowledge\\KbCacheInvalidator",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Infrastructure\\Knowledge\\KbCacheInvalidator",
+      "lifetime": "singleton",
+      "concrete": "ContentStudio\\Infrastructure\\Knowledge\\KbCacheInvalidator"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Knowledge.KbCandidateQuery",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Knowledge\\KbCandidateQuery",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Knowledge\\KbCandidateQuery",
+      "lifetime": "singleton",
+      "concrete": "ContentStudio\\Application\\Knowledge\\KbCandidateQuery"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Knowledge.KbResolver",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Knowledge\\KbResolver",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Knowledge\\KbResolver",
+      "lifetime": "singleton",
+      "concrete": "ContentStudio\\Application\\Knowledge\\KbResolver"
+    },
+    {
+      "id": "content.binding.ContentStudio.Contracts.KbResolverPort",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Contracts\\KbResolverPort",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Contracts\\KbResolverPort",
+      "lifetime": "scoped"
+    },
+    {
+      "id": "content.binding.ContentStudio.Contracts.LegalPublicationGate",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Contracts\\LegalPublicationGate",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Contracts\\LegalPublicationGate",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Infrastructure\\Knowledge\\LegalPublicationGateImpl"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Knowledge.ResolveTopicByKey",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Knowledge\\ResolveTopicByKey",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Knowledge\\ResolveTopicByKey",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Knowledge\\ResolveTopicByKey"
+    },
+    {
+      "id": "content.binding.AiCore.Contracts.TopicResolutionPort",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AiCore\\Contracts\\TopicResolutionPort",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "AiCore\\Contracts\\TopicResolutionPort",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Infrastructure\\Knowledge\\TopicResolutionAdapter"
+    },
+    {
+      "id": "content.binding.ContentStudio.Contracts.PretrainingGate",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Contracts\\PretrainingGate",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Contracts\\PretrainingGate",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Knowledge\\IsPretrainingSatisfied"
+    },
+    {
+      "id": "content.binding.AiCore.Contracts.PublishedModuleReader",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AiCore\\Contracts\\PublishedModuleReader",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "AiCore\\Contracts\\PublishedModuleReader",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Infrastructure\\Content\\PublishedModuleEloquentReader"
+    },
+    {
+      "id": "content.binding.AiCore.Contracts.SessionKnowledgePort",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AiCore\\Contracts\\SessionKnowledgePort",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "AiCore\\Contracts\\SessionKnowledgePort",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Infrastructure\\Knowledge\\SessionKnowledgeAdapter"
+    },
+    {
+      "id": "content.binding.AiCore.Contracts.LibrarySegmentPort",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AiCore\\Contracts\\LibrarySegmentPort",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "AiCore\\Contracts\\LibrarySegmentPort",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Library\\ResolveLibrarySegment"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Knowledge.RecordPretrainingCompletion",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Knowledge\\RecordPretrainingCompletion",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Knowledge\\RecordPretrainingCompletion",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Knowledge\\RecordPretrainingCompletion"
+    },
+    {
+      "id": "content.binding.ContentStudio.Infrastructure.Moderation.KbPrescreenAdapter",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Infrastructure\\Moderation\\KbPrescreenAdapter",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Infrastructure\\Moderation\\KbPrescreenAdapter",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Infrastructure\\Moderation\\KbPrescreenAdapter"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Knowledge.Publication.KbSubmitPrescreenContext",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Knowledge\\Publication\\KbSubmitPrescreenContext",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Knowledge\\Publication\\KbSubmitPrescreenContext",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Knowledge\\Publication\\KbSubmitPrescreenContext"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Knowledge.Publication.KbPublishContext",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Knowledge\\Publication\\KbPublishContext",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Knowledge\\Publication\\KbPublishContext",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Knowledge\\Publication\\KbPublishContext"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Manifest.CollectModuleProductionSnapshot",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Manifest\\CollectModuleProductionSnapshot",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Manifest\\CollectModuleProductionSnapshot",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Manifest\\CollectModuleProductionSnapshot"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Manifest.BuildProductionManifest",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Manifest\\BuildProductionManifest",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Manifest\\BuildProductionManifest",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Manifest\\BuildProductionManifest"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Manifest.ProductionLogView",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Manifest\\ProductionLogView",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Manifest\\ProductionLogView",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Manifest\\ProductionLogView"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Classification.ClassifyModuleAge",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Classification\\ClassifyModuleAge",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Classification\\ClassifyModuleAge",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Classification\\ClassifyModuleAge"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Classification.CourseAgeRating",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Classification\\CourseAgeRating",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Classification\\CourseAgeRating",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Classification\\CourseAgeRating"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Publication.ModulePublicationContext",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Publication\\ModulePublicationContext",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Publication\\ModulePublicationContext",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Publication\\ModulePublicationContext"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Publication.PublicationGuards",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Publication\\PublicationGuards",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Publication\\PublicationGuards",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Publication\\PublicationGuards"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Publication.ModulePublicationActions",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Publication\\ModulePublicationActions",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Publication\\ModulePublicationActions",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Publication\\ModulePublicationActions"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Publication.PublishModule",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Publication\\PublishModule",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Publication\\PublishModule",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Publication\\PublishModule"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Publication.ArchiveModule",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Publication\\ArchiveModule",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Publication\\ArchiveModule",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Publication\\ArchiveModule"
+    },
+    {
+      "id": "content.binding.ContentStudio.Infrastructure.Providers.ProviderRegistry",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Infrastructure\\Providers\\ProviderRegistry",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Infrastructure\\Providers\\ProviderRegistry",
+      "lifetime": "singleton",
+      "concrete": "ContentStudio\\Infrastructure\\Providers\\ProviderRegistry"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Providers.ResolveProvider",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Providers\\ResolveProvider",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Providers\\ResolveProvider",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Providers\\ResolveProvider"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Providers.CrossBorderTransferGate",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Providers\\CrossBorderTransferGate",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Providers\\CrossBorderTransferGate",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Providers\\CrossBorderTransferGate"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Providers.DispatchVidGenerationJob",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Providers\\DispatchVidGenerationJob",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Providers\\DispatchVidGenerationJob",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Providers\\DispatchVidGenerationJob"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Pipeline.ContentEvents",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Pipeline\\ContentEvents",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Pipeline\\ContentEvents",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Pipeline\\ContentEvents"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Pipeline.ContentModuleGuards",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Pipeline\\ContentModuleGuards",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Pipeline\\ContentModuleGuards",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Pipeline\\ContentModuleGuards"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Pipeline.ContentModulePipelineActions",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Pipeline\\ContentModulePipelineActions",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Pipeline\\ContentModulePipelineActions",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Pipeline\\ContentModulePipelineActions"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Pipeline.ContentModuleStateChanges",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Pipeline\\ContentModuleStateChanges",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Pipeline\\ContentModuleStateChanges",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Pipeline\\ContentModuleStateChanges"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Pipeline.FireContentModuleEdge",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Pipeline\\FireContentModuleEdge",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Pipeline\\FireContentModuleEdge",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Pipeline\\FireContentModuleEdge"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Pipeline.SelectTemplate",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Pipeline\\SelectTemplate",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Pipeline\\SelectTemplate",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Pipeline\\SelectTemplate"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Pipeline.ResolveStyleProfile",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Pipeline\\ResolveStyleProfile",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Pipeline\\ResolveStyleProfile",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Pipeline\\ResolveStyleProfile"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Pipeline.EstimateProductionCost",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Pipeline\\EstimateProductionCost",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Pipeline\\EstimateProductionCost",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Pipeline\\EstimateProductionCost"
+    },
+    {
+      "id": "content.binding.ContentStudio.Infrastructure.Pipeline.AgentRunnerGateway",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Infrastructure\\Pipeline\\AgentRunnerGateway",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Infrastructure\\Pipeline\\AgentRunnerGateway",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Infrastructure\\Pipeline\\AgentRunnerGateway"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Pipeline.DecomposeCourse",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Pipeline\\DecomposeCourse",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Pipeline\\DecomposeCourse",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Pipeline\\DecomposeCourse"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Pipeline.ContentScriptFromAiOutput",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Pipeline\\ContentScriptFromAiOutput",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Pipeline\\ContentScriptFromAiOutput",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Pipeline\\ContentScriptFromAiOutput"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Pipeline.ContentConsistencyFromAiOutput",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Pipeline\\ContentConsistencyFromAiOutput",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Pipeline\\ContentConsistencyFromAiOutput",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Pipeline\\ContentConsistencyFromAiOutput"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Pipeline.ContentAssemblyFromAiOutput",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Pipeline\\ContentAssemblyFromAiOutput",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Pipeline\\ContentAssemblyFromAiOutput",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Pipeline\\ContentAssemblyFromAiOutput"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Pipeline.RequirePipelineActor",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Pipeline\\RequirePipelineActor",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Pipeline\\RequirePipelineActor",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Pipeline\\RequirePipelineActor"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Pipeline.GenerateScript",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Pipeline\\GenerateScript",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Pipeline\\GenerateScript",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Pipeline\\GenerateScript"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Pipeline.GenerateStoryboard",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Pipeline\\GenerateStoryboard",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Pipeline\\GenerateStoryboard",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Pipeline\\GenerateStoryboard"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Pipeline.DispatchGenerationJobs",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Pipeline\\DispatchGenerationJobs",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Pipeline\\DispatchGenerationJobs",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Pipeline\\DispatchGenerationJobs"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Pipeline.RunConsistencyCheck",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Pipeline\\RunConsistencyCheck",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Pipeline\\RunConsistencyCheck",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Pipeline\\RunConsistencyCheck"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Pipeline.AssembleModule",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Pipeline\\AssembleModule",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Pipeline\\AssembleModule",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Pipeline\\AssembleModule"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Pipeline.SubmitForQa",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Pipeline\\SubmitForQa",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Pipeline\\SubmitForQa",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Pipeline\\SubmitForQa"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Pipeline.RejectModule",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Pipeline\\RejectModule",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Pipeline\\RejectModule",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Pipeline\\RejectModule"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Pipeline.RestartModule",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Pipeline\\RestartModule",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Pipeline\\RestartModule",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Pipeline\\RestartModule"
+    },
+    {
+      "id": "content.binding.ContentStudio.Application.Content.Pipeline.RetryGenerationJob",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Application\\Content\\Pipeline\\RetryGenerationJob",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "symbol": "ContentStudio\\ContentStudioServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "abstract": "ContentStudio\\Application\\Content\\Pipeline\\RetryGenerationJob",
+      "lifetime": "scoped",
+      "concrete": "ContentStudio\\Application\\Content\\Pipeline\\RetryGenerationJob"
+    },
+    {
+      "id": "content.fsm.kb_source",
+      "a1_ids": [],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "kb_source",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "line": 194
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "model": "ContentStudio\\Domain\\Knowledge\\Models\\KbSource"
+    },
+    {
+      "id": "content.fsm.kb_entry",
+      "a1_ids": [],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "kb_entry",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "line": 212
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "model": "ContentStudio\\Domain\\Knowledge\\Models\\KbEntry"
+    },
+    {
+      "id": "content.fsm.cnt_module",
+      "a1_ids": [],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "cnt_module",
+      "source": {
+        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php",
+        "sha256": "1e2d1b33a471b9096c522ce119db74acb5c825e395651ce30157e8ca439f3814",
+        "line": 223
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "model": "ContentStudio\\Domain\\Content\\Models\\CntModule"
+    },
+    {
+      "id": "content.lifecycle.ContentStudio.Domain.Knowledge.Models.KbPretrainingCompletion",
+      "a1_ids": [],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Domain\\Knowledge\\Models\\KbPretrainingCompletion",
+      "source": {
+        "path": "Modules/ContentStudio/src/Application/Lifecycle/RetentionHandler.php",
+        "sha256": "fab356a174f010523f588d7bdfe63d2ea61b1c727ec6eea4a41a9a5c8cd5670c",
+        "line": 17
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "model": "ContentStudio\\Domain\\Knowledge\\Models\\KbPretrainingCompletion"
+    },
+    {
+      "id": "content.lifecycle.kb_contour",
+      "a1_ids": [],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "kb_contour",
+      "source": {
+        "path": "Modules/ContentStudio/src/Application/Lifecycle/RetentionHandler.php",
+        "sha256": "fab356a174f010523f588d7bdfe63d2ea61b1c727ec6eea4a41a9a5c8cd5670c",
+        "line": 18
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider"
+    },
+    {
+      "id": "content.lifecycle.ContentStudio.Domain.Content.Models.VidAsset",
+      "a1_ids": [],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "ContentStudio\\Domain\\Content\\Models\\VidAsset",
+      "source": {
+        "path": "Modules/ContentStudio/src/Application/Lifecycle/ContentRetentionHandler.php",
+        "sha256": "7490fac9914c2a81deb0f233c1014382535a44ca118e441575b6cd70efd0b3dd",
+        "line": 20
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider",
+      "model": "ContentStudio\\Domain\\Content\\Models\\VidAsset"
+    },
+    {
+      "id": "content.lifecycle.content_contour",
+      "a1_ids": [],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "content_contour",
+      "source": {
+        "path": "Modules/ContentStudio/src/Application/Lifecycle/ContentRetentionHandler.php",
+        "sha256": "7490fac9914c2a81deb0f233c1014382535a44ca118e441575b6cd70efd0b3dd",
+        "line": 21
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "ContentStudio\\ContentStudioServiceProvider"
     }
   ],
   "capabilities": {
@@ -81,6 +1504,386 @@
       "available": false,
       "owner": "content",
       "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "content.infrastructure.pipeline.agentrunnergateway.runAgent": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.infrastructure.pipeline.agentrunnergateway.dispatchVidJob": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.infrastructure.lifecycle.kbpretrainingcompletionretentionpolicy.purge": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.infrastructure.lifecycle.rejectedvidassetsretentionpolicy.purge": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.infrastructure.detectors.illegalmodulestatustransitiondetector.violationCount": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.infrastructure.moderation.kbprescreenadapter.screen": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.infrastructure.moderation.kbprescreenadapter.resolveSchoolId": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.application.content.pipeline.generatestoryboard.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.application.content.pipeline.contentevents.publish": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.application.content.pipeline.dispatchgenerationjobs.canAfford": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.application.content.pipeline.generatescript.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.application.content.pipeline.assemblemodule.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.application.content.pipeline.runconsistencycheck.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.application.content.pipeline.retrygenerationjob.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.application.content.pipeline.selecttemplate.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.application.content.pipeline.estimateproductioncost.forModule": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.application.content.pipeline.firecontentmoduleedge.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.application.content.providers.resolveprovider.resolveDescriptor": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.application.content.providers.crossbordertransfergate.authorize": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.application.content.manifest.collectmoduleproductionsnapshot.collect": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.application.content.manifest.collectmoduleproductionsnapshot.promptHashesForTasks": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.application.content.publication.publicationguards.entitlementAllowsPublication": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.application.content.classification.classifymoduleage.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.application.content.library.resolvelibrarysegment.resolveForTopic": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.application.knowledge.ispretrainingsatisfied.isSatisfied": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.application.knowledge.legal.submitforlegalreview.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.application.knowledge.legal.rejectsource.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.application.knowledge.legal.approvesource.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.application.knowledge.legal.reopensource.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.application.knowledge.kbresolver.resolve": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.application.knowledge.resolvetopicbykey.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.application.knowledge.resolvetopicbykey.byId": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.application.knowledge.publication.publishentry.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.application.knowledge.publication.rejectentry.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.application.knowledge.publication.archiveentry.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.application.knowledge.publication.submitentry.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.application.lifecycle.erasurehandler.anonymizedActorId": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.application.lifecycle.contenterasurehandler.anonymizedActorId": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "content.migrations.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "A3 owner schema and role reconstruction pending; migration execution unavailable."
+    },
+    "content.infrastructure.pipeline.agentrunnergateway.moduleIdFromSubject": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.infrastructure.content.publishedmoduleeloquentreader.isPublished": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.infrastructure.knowledge.legalpublicationgateimpl.isCleared": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.infrastructure.knowledge.cachedkbresolver.resolve": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.infrastructure.knowledge.kbcacheinvalidator.touchTopic": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.infrastructure.detectors.publishedwithoutagemanifestdetector.violationCount": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.infrastructure.detectors.publishedwithoutmoderationdetector.entryIds": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.infrastructure.detectors.publishedwithoutlegalapprovaldetector.entryIds": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.infrastructure.detectors.vidjobswithoutaitaskdetector.violationCount": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.infrastructure.detectors.publishedcontentwithoutlegalapprovaldetector.moduleIds": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.infrastructure.detectors.vidjobswithoutstyleprofiledetector.violationCount": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.infrastructure.detectors.publishedwithoutapprovedqadetector.moduleIds": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.application.content.pipeline.dispatchgenerationjobs.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.application.content.pipeline.contentmoduleguards.canScript": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.application.content.pipeline.contentmoduleguards.canStoryboard": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.application.content.pipeline.contentmoduleguards.canGenerate": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.application.content.pipeline.contentmoduleguards.canSubmitQa": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.application.content.pipeline.contentmoduleguards.hasActiveOrSucceededJob": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.application.content.pipeline.contentmoduleguards.hasSucceededModuleJob": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.application.content.pipeline.resolvestyleprofile.forModule": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.application.content.pipeline.restartmodule.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.application.content.pipeline.decomposecourse.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.application.content.providers.dispatchvidgenerationjob.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.application.content.publication.publicationguards.canPublish": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.application.content.publication.publicationguards.hasApprovedQaReview": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.application.content.publication.contentpublicationreport.violatingPublishedModuleCount": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.application.content.classification.courseagerating.of": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.application.knowledge.recordpretrainingcompletion.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.application.knowledge.legal.cataloguelegalreport.byLegalStatus": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.application.knowledge.legal.cataloguelegalreport.violatingPublishedEntryCount": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.application.knowledge.publication.publicationguards.canPublish": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.application.knowledge.publication.kbentrypublicationactions.preparePublish": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.application.knowledge.kbcandidatequery.publishedForTopic": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.application.lifecycle.erasurehandler.erase": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.application.lifecycle.contenterasurehandler.erase": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.infrastructure.providers.fakevideogenadapter.generate": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "content.infrastructure.providers.fakettsadapter.generate": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     }
   }
 }

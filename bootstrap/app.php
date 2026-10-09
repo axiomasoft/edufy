@@ -13,7 +13,9 @@ use Illuminate\Http\Request;
 require_once __DIR__.'/runtime.php';
 $selection = RuntimeSelection::fromReceipt(edufy_runtime_preflight(dirname(__DIR__)));
 $app = new RuntimeApplication(dirname(__DIR__), $selection);
-$builder = (new ApplicationBuilder($app))
+$builder = new ApplicationBuilder($app);
+$app->initializeBuilder($builder, static function (ApplicationBuilder $builder) use ($app): void {
+    $builder
     ->withKernels()
     ->withProviders([], withBootstrapProviders: false)
     ->withEvents(discover: false)
@@ -39,5 +41,6 @@ $builder = (new ApplicationBuilder($app))
         $exceptions->render(fn (CapabilityUnavailable $exception) => response()->json($exception->envelope(), 503));
     });
 $app->singleton(ConsoleKernel::class, RuntimeConsoleKernel::class);
+});
 
 return $builder->create();

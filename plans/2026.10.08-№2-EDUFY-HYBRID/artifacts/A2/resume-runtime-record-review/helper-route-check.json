@@ -1,0 +1,13 @@
+{
+  "current_helper_sha256": "392c0a8a32b4294b45ac47eafc97e3448c506522dfe94c254eb619b6744bd186",
+  "accepted_commit": "d0397ede",
+  "unchanged_target_and_dependencies": [
+    "target_php",
+    "_target_container",
+    "local",
+    "file_inventory",
+    "digest",
+    "write_json",
+    "require"
+  ]
+}

@@ -2,6 +2,9 @@
 <?php
 declare(strict_types=1);
 
+// Whole authoritative package inventories need bounded AST/canonicalization memory.
+ini_set('memory_limit', '1024M');
+
 // Offline build tooling: intentionally never load Composer/product autoload.php.
 $project = dirname(__DIR__, 2);
 $parserRoot = $project.'/vendor/nikic/php-parser/lib/PhpParser/';
@@ -146,6 +149,21 @@ final class Sites extends PhpParser\NodeVisitorAbstract
         return null;
     }
 
+    /** Names inside actual signature/property type nodes are metadata only. */
+    private function metadataType(PhpParser\Node\Name $name): bool
+    {
+        $child = $name;
+        foreach (array_reverse($this->stack) as $parent) {
+            if ($parent instanceof PhpParser\Node\NullableType && $parent->type === $child
+                || ($parent instanceof PhpParser\Node\UnionType || $parent instanceof PhpParser\Node\IntersectionType)
+                    && in_array($child, $parent->types, true)) { $child = $parent; continue; }
+            return ($parent instanceof PhpParser\Node\Param || $parent instanceof PhpParser\Node\Stmt\Property) && $parent->type === $child
+                || ($parent instanceof PhpParser\Node\Stmt\ClassMethod || $parent instanceof PhpParser\Node\Stmt\Function_
+                    || $parent instanceof PhpParser\Node\Expr\Closure || $parent instanceof PhpParser\Node\Expr\ArrowFunction) && $parent->returnType === $child;
+        }
+        return false;
+    }
+
     public function enterNode(PhpParser\Node $node)
     {
         $parent = $this->stack ? end($this->stack) : null;
@@ -205,14 +223,14 @@ final class Sites extends PhpParser\NodeVisitorAbstract
                     $target = strtolower((string) $node);
                 }
             } else {
-                $kind = 'type';
+                $kind = $this->metadataType($node) ? 'type_metadata_name' : 'type';
             }
             if (in_array(strtolower((string) $node), ['self', 'static', 'parent'], true)) {
                 // Trait consumers and late static binding are deliberately unresolved.
                 $lexical = $this->lexicalClasses ? end($this->lexicalClasses) : [];
                 $target = $lexical[strtolower((string) $node)] ?? null;
             }
-            if (!in_array($kind, ['inheritance', 'trait', 'attribute', 'type', 'import_only', 'namespace_marker'], true)) {
+            if (!in_array($kind, ['inheritance', 'trait', 'attribute', 'type', 'type_metadata_name', 'import_only', 'namespace_marker'], true)) {
                 foreach ($this->stack as $ancestor) {
                     if ($ancestor instanceof PhpParser\Node\Param || $ancestor instanceof PhpParser\Node\Stmt\Property
                         || $ancestor instanceof PhpParser\Node\Stmt\ClassConst || $ancestor instanceof PhpParser\Node\Attribute) {
@@ -321,7 +339,7 @@ try {
     }
     $parser = (new PhpParser\ParserFactory())->createForVersion(PhpParser\PhpVersion::fromString('8.5'));
     $result = ['php_files' => [], 'sites' => []];
-    $declarations = ['classes' => [], 'symbolic_events' => [], 'di_methods' => [], 'di_origins' => [], 'di_properties' => [], 'di_functions' => [], 'di_branches' => []];
+    $declarations = ['classes' => [], 'symbolic_events' => [], 'di_methods' => [], 'di_origins' => [], 'di_properties' => [], 'di_functions' => [], 'di_branches' => [], 'di_operands' => [], 'di_runs' => [], 'di_assignments' => [], 'di_property_maps' => [], 'file_ast' => [], 'di_closures' => []];
     $di = ['schema_version' => 1, 'files' => [], 'members' => [], 'registrations' => [], 'attributes' => [], 'guard_bridges' => []];
     $diMethods = [];
     $mode = $input['mode'] ?? 'scan';
@@ -377,17 +395,18 @@ try {
             $ast = $resolver->traverse($ast ?? []);
             $traverser = new PhpParser\NodeTraverser();
             $traverser->addVisitor($visitor);
-            $traverser->addVisitor($diVisitor = new SourceDI($path, hash('sha256', $bytes), $bytes));
+            $traverser->addVisitor($diVisitor = new SourceDI($path, hash('sha256', $bytes), $bytes, $mode === 'declarations' && !($input['class_families_only'] ?? false)));
             $traverser->traverse($ast);
             if (($input['mode'] ?? 'scan') === 'declarations') {
                 foreach ((new PhpParser\NodeFinder())->findInstanceOf($ast, PhpParser\Node\Stmt\ClassLike::class) as $class) {
                     if (!isset($class->namespacedName)) { continue; }
                     $methods = [];
                     foreach ($class->getMethods() as $method) {
-                        $methods[strtolower((string) $method->name)] = ['public' => $method->isPublic(), 'abstract' => $method->isAbstract()];
+                        $methods[strtolower((string) $method->name)] = ['public' => $method->isPublic(), 'abstract' => $method->isAbstract(), 'static' => $method->isStatic(), 'private' => $method->isPrivate()];
                     }
                     $traits = [];
                     $aliases = [];
+                    $precedence = [];
                     foreach ($class->stmts as $statement) {
                         if ($statement instanceof PhpParser\Node\Stmt\TraitUse) {
                             foreach ($statement->traits as $trait) { $traits[] = (string) ($trait->getAttribute('resolvedName') ?? $trait); }
@@ -398,7 +417,8 @@ try {
                                         'public' => $adaptation->newModifier === null ? null : $adaptation->newModifier === PhpParser\Modifiers::PUBLIC,
                                         'trait' => $adaptation->trait === null ? null : (string) ($adaptation->trait->getAttribute('resolvedName') ?? $adaptation->trait)];
                                 } else {
-                                    throw new RuntimeException('Unsupported callable trait precedence metadata');
+                                    $precedence[] = ['trait' => (string) ($adaptation->trait->getAttribute('resolvedName') ?? $adaptation->trait),
+                                        'method' => strtolower((string) $adaptation->method), 'instead_of' => array_map(static fn ($name): string => (string) ($name->getAttribute('resolvedName') ?? $name), $adaptation->insteadof)];
                                 }
                             }
                         }
@@ -406,13 +426,15 @@ try {
                     $declarations['classes'][(string) $class->namespacedName] = ['path' => $path,
                         'kind' => $class instanceof PhpParser\Node\Stmt\Class_ ? 'class' : ($class instanceof PhpParser\Node\Stmt\Trait_ ? 'trait' : 'interface'),
                         'abstract' => $class instanceof PhpParser\Node\Stmt\Class_ && $class->isAbstract(),
+                        'final' => $class instanceof PhpParser\Node\Stmt\Class_ && $class->isFinal(),
                         'parent' => $class instanceof PhpParser\Node\Stmt\Class_ && $class->extends !== null
                             ? (string) ($class->extends->getAttribute('resolvedName') ?? $class->extends) : null,
                         'interfaces' => array_map(static fn ($name): string => (string) ($name->getAttribute('resolvedName') ?? $name), $class instanceof PhpParser\Node\Stmt\Class_ ? $class->implements : ($class instanceof PhpParser\Node\Stmt\Interface_ ? $class->extends : [])),
                         'attributes' => SourceDI::fingerprint($class->attrGroups),
-                        'traits' => $traits, 'aliases' => $aliases, 'methods' => (object) $methods];
+                        'traits' => $traits, 'aliases' => $aliases, 'precedence' => $precedence, 'methods' => (object) $methods];
                 }
                 $declarations['symbolic_events'][$path] = $visitor->symbolicEvents;
+                if ($path === 'vendor/composer/autoload_files.php') { $declarations['file_ast'][$path] = SourceDI::fingerprint($ast); }
             }
         } catch (PhpParser\Error $error) {
             if (($input['mode'] ?? 'scan') === 'declarations') { throw $error; }
@@ -433,6 +455,11 @@ try {
             $declarations['di_properties'] += $diVisitor->properties;
             $declarations['di_functions'] += $diVisitor->functions;
             $declarations['di_branches'] = array_merge($declarations['di_branches'], $diVisitor->branches);
+            $declarations['di_operands'] += $diVisitor->operands;
+            $declarations['di_runs'] = array_merge($declarations['di_runs'], $diVisitor->runs);
+            $declarations['di_assignments'] = array_merge($declarations['di_assignments'], $diVisitor->assignments);
+            $declarations['di_property_maps'] += $diVisitor->propertyMaps;
+            $declarations['di_closures'] = array_merge($declarations['di_closures'], $diVisitor->closures);
         }
         $inventory->lookups += $visitor->lookups;
         $inventory->callbacks += $visitor->callbacks;
@@ -444,7 +471,7 @@ try {
     foreach ($diMethods as $symbol => $method) { $diMethodIdentities[strtolower($symbol)] = $method; }
     $container = 'illuminate\\container\\container::';
     foreach ($di['registrations'] as &$registration) {
-        foreach (['singleton' => ['bind'], 'scoped' => ['singleton', 'bind'], 'bind' => [], 'extend' => [], 'registerContextual' => []][$registration['api']] ?? [] as $relay) {
+        foreach (['singleton' => ['bind'], 'scoped' => ['singleton', 'bind'], 'bind' => [], 'extend' => [], 'alias' => [], 'registerContextual' => []][$registration['api']] ?? [] as $relay) {
             foreach ($di['members'] as $member) {
                 $expected = $relay === 'singleton' ? 'scoped' : ($registration['api'] === 'scoped' ? 'singleton' : $registration['api']);
                 if (strtolower($member['enclosing_symbol']) === $container.strtolower($expected) && strtolower($member['member'] ?? '') === $relay) {
@@ -453,6 +480,65 @@ try {
             }
         }
         if ($registration['concrete_kind'] === 'class' && isset($diMethodIdentities[$container.'getclosure'])) { $registration['relay_sites'][] = $diMethodIdentities[$container.'getclosure']['descriptor']; }
+    }
+    unset($registration);
+    $structuralRecords = $input['records'] ?? [];
+    $declarations['records'] = $structuralRecords;
+    $propertyRegistrations = [];
+    foreach ($di['registrations'] as $registration) {
+        if ($registration['enclosing_symbol'] !== 'Illuminate\Foundation\Application::register'
+            || !in_array($registration['api'], ['bind', 'singleton'], true) || $registration['abstract'] !== null
+            || $registration['concrete_kind'] !== null) { continue; }
+        foreach ($structuralRecords as $record) {
+            if ($record['kind'] !== 'provider') { continue; }
+            $field = $registration['api'] === 'bind' ? 'bindings' : 'singletons';
+            $property = $declarations['di_property_maps'][$record['target'].'::$'.$field] ?? null;
+            if ($property === null) { continue; }
+            foreach ($property['items'] as $abstract => $concrete) {
+                $expanded = array_replace($registration, ['abstract' => $abstract, 'concrete' => $concrete, 'concrete_kind' => 'class',
+                    'relay_sites' => [...$registration['relay_sites'], $property['descriptor']]]);
+                $propertyRegistrations[] = $expanded;
+            }
+        }
+    }
+    foreach ($di['registrations'] as $registration) {
+        if ($registration['enclosing_symbol'] !== 'Illuminate\Foundation\Providers\ArtisanServiceProvider::registerCommands'
+            || $registration['api'] !== 'singleton' || $registration['abstract'] !== null) { continue; }
+        foreach (['commands', 'devCommands'] as $field) {
+            $property = $declarations['di_property_maps']['Illuminate\Foundation\Providers\ArtisanServiceProvider::$'.$field] ?? null;
+            if ($property === null) { continue; }
+            foreach ($property['items'] as $name => $class) {
+                if (isset($diMethods['Illuminate\Foundation\Providers\ArtisanServiceProvider::register'.$name.'Command'])) { continue; }
+                $wrapper = $diMethodIdentities['illuminate\container\container::getclosure']['descriptor'] ?? null;
+                if ($wrapper === null) { continue; }
+                $propertyRegistrations[] = array_replace($registration, ['abstract' => $class, 'concrete' => $class, 'concrete_kind' => 'class',
+                    'relay_sites' => [...$registration['relay_sites'], $property['descriptor'], $wrapper]]);
+            }
+        }
+    }
+    $di['registrations'] = [...array_values($di['registrations']), ...$propertyRegistrations];
+    foreach ($di['registrations'] as &$registration) {
+        if ($registration['api'] === 'registerContextual') { continue; }
+        $matches = [];
+        foreach ($structuralRecords as $record) {
+            if (!in_array($record['kind'], ['binding', 'alias'], true)
+                ) { continue; }
+            $sourceMatches = ($record['source']['path'] ?? null) === $registration['path']
+                && ($record['source']['sha256'] ?? null) === $registration['sha256'];
+            foreach ($registration['relay_sites'] as $relay) {
+                if (str_contains($relay['symbol'], '::$') && ($record['source']['path'] ?? null) === $relay['path']
+                    && ($record['source']['sha256'] ?? null) === $relay['sha256']) { $sourceMatches = true; }
+            }
+            if (!$sourceMatches) { continue; }
+            if ($record['kind'] === 'binding'
+                && ($record['abstract'] ?? $record['target']) === $registration['abstract']
+                && ($record['concrete'] ?? null) === $registration['concrete']
+                && ($record['lifetime'] ?? 'bind') === $registration['api']) { $matches[] = $record['id']; }
+            if ($record['kind'] === 'alias' && $registration['api'] === 'alias'
+                && $record['class'] === $registration['abstract'] && $record['target'] === $registration['concrete']) { $matches[] = $record['id']; }
+        }
+        if (count($matches) === 1) { $registration['record_id'] = $matches[0]; }
+        elseif (count($matches) > 1) { throw new RuntimeException('Ambiguous source registration record join'); }
     }
     unset($registration);
     $joinedRegistrations = [];
@@ -472,6 +558,12 @@ try {
             }
         }
     }
+    if (is_file($root.'/architecture/composition/runtime-di-bindings.json') || isset($input['recipes'])) {
+        $recipeData = is_file($root.'/architecture/composition/runtime-di-bindings.json')
+            ? json_decode(file_get_contents($root.'/architecture/composition/runtime-di-bindings.json'), true, 512, JSON_THROW_ON_ERROR)
+            : $input['recipes'];
+        $di['guard_bridges'] += SourceDI::relations($di, $declarations, $diMethods, $recipeData['recipes'] ?? []);
+    }
     foreach (['files', 'members', 'registrations', 'attributes', 'guard_bridges'] as $map) { ksort($di[$map]); $di[$map] = (object) $di[$map]; }
     $result['di'] = $di;
     $declarations['di_methods'] = (object) $diMethods;
@@ -480,7 +572,7 @@ try {
     if (($input['mode'] ?? 'scan') === 'declarations') {
         $declarations['classes'] = (object) $declarations['classes'];
         $declarations['symbolic_events'] = (object) $declarations['symbolic_events'];
-        echo canonical($declarations)."\n";
+        echo canonical(($input['class_families_only'] ?? false) ? ['classes' => $declarations['classes'], 'di_methods' => $declarations['di_methods']] : $declarations)."\n";
     } elseif (in_array($mode, ['symbols', 'analysis'], true)) {
         ksort($inventory->functions);
         ksort($inventory->constants);

@@ -65,7 +65,8 @@
       "target": "Clubs\\Contracts\\ClubVettingProcess",
       "source": {
         "path": "Modules/Clubs/src/ClubsServiceProvider.php",
-        "sha256": "4085653fe37974a2daf67d619312164db8dfd40511f4dcbb19c35baad705c185"
+        "sha256": "4085653fe37974a2daf67d619312164db8dfd40511f4dcbb19c35baad705c185",
+        "symbol": "Clubs\\ClubsServiceProvider::register"
       },
       "disposition": "pending_capability",
       "capability": "academy.vetting.execute",
@@ -90,7 +91,8 @@
       "target": "Clubs\\Contracts\\ClubLeadership",
       "source": {
         "path": "Modules/Clubs/src/ClubsServiceProvider.php",
-        "sha256": "4085653fe37974a2daf67d619312164db8dfd40511f4dcbb19c35baad705c185"
+        "sha256": "4085653fe37974a2daf67d619312164db8dfd40511f4dcbb19c35baad705c185",
+        "symbol": "Clubs\\ClubsServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -115,7 +117,8 @@
       "target": "Clubs\\Contracts\\ClubMembershipReader",
       "source": {
         "path": "Modules/Clubs/src/ClubsServiceProvider.php",
-        "sha256": "4085653fe37974a2daf67d619312164db8dfd40511f4dcbb19c35baad705c185"
+        "sha256": "4085653fe37974a2daf67d619312164db8dfd40511f4dcbb19c35baad705c185",
+        "symbol": "Clubs\\ClubsServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -140,7 +143,8 @@
       "target": "Clubs\\Contracts\\ClubVettingAudienceReader",
       "source": {
         "path": "Modules/Clubs/src/ClubsServiceProvider.php",
-        "sha256": "4085653fe37974a2daf67d619312164db8dfd40511f4dcbb19c35baad705c185"
+        "sha256": "4085653fe37974a2daf67d619312164db8dfd40511f4dcbb19c35baad705c185",
+        "symbol": "Clubs\\ClubsServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -165,7 +169,8 @@
       "target": "Clubs\\Contracts\\ClubMembershipService",
       "source": {
         "path": "Modules/Clubs/src/ClubsServiceProvider.php",
-        "sha256": "4085653fe37974a2daf67d619312164db8dfd40511f4dcbb19c35baad705c185"
+        "sha256": "4085653fe37974a2daf67d619312164db8dfd40511f4dcbb19c35baad705c185",
+        "symbol": "Clubs\\ClubsServiceProvider::register"
       },
       "disposition": "pending_capability",
       "capability": "academy.membership.execute",
@@ -190,7 +195,8 @@
       "target": "Clubs\\Contracts\\ClubScheduleWriter",
       "source": {
         "path": "Modules/Clubs/src/ClubsServiceProvider.php",
-        "sha256": "4085653fe37974a2daf67d619312164db8dfd40511f4dcbb19c35baad705c185"
+        "sha256": "4085653fe37974a2daf67d619312164db8dfd40511f4dcbb19c35baad705c185",
+        "symbol": "Clubs\\ClubsServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -215,7 +221,8 @@
       "target": "Clubs\\Contracts\\ClubAttendanceWriter",
       "source": {
         "path": "Modules/Clubs/src/ClubsServiceProvider.php",
-        "sha256": "4085653fe37974a2daf67d619312164db8dfd40511f4dcbb19c35baad705c185"
+        "sha256": "4085653fe37974a2daf67d619312164db8dfd40511f4dcbb19c35baad705c185",
+        "symbol": "Clubs\\ClubsServiceProvider::register"
       },
       "disposition": "pending_capability",
       "capability": "academy.sessions.attendance",
@@ -267,7 +274,7 @@
       "depends_on": [],
       "provider": "Clubs\\ClubsServiceProvider",
       "class": "Clubs\\Presentation\\Console\\ExpireClubPrescreenHoldCommand",
-      "signature": "clubs:expire-prescreen-holds {schoolId?} {--platform : Только внешкольные заявки}"
+      "signature": "clubs:expire-prescreen-holds {schoolId?} {--platform : \u0422\u043e\u043b\u044c\u043a\u043e \u0432\u043d\u0435\u0448\u043a\u043e\u043b\u044c\u043d\u044b\u0435 \u0437\u0430\u044f\u0432\u043a\u0438}"
     },
     {
       "id": "academy.command.RunClubDetectorsCommand",

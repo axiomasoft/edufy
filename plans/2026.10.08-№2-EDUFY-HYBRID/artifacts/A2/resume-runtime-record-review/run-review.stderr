@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/vostrikov/projects/edufy/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/resume-runtime-record-review/run-review.py", line 12, in <module>
+    helper=R/'scripts/hybrid/artifacts.py';assert sha(helper)==pins['helper_sha256']
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

@@ -1,358 +1,267 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "properties": {
-    "schema_version": {
-      "const": 1
-    },
-    "startup_profiles": {
-      "type": "object",
-      "additionalProperties": {
-        "type": "object",
-        "properties": {
-          "image_digest": {
-            "type": "string",
-            "pattern": "^sha256:[0-9a-f]{64}$"
-          },
-          "php_version": {
-            "type": "string",
-            "minLength": 1
-          },
-          "sapi": {
-            "enum": [
-              "cli"
-            ]
-          },
-          "executable": {
-            "type": "string",
-            "minLength": 1
-          },
-          "executable_sha256": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{64}$"
-          },
-          "ini_selection": {
-            "type": "object",
-            "properties": {
-              "compiled_path": {
-                "type": "string",
-                "minLength": 1
-              },
-              "compiled_scan_dirs": {
-                "type": "string",
-                "minLength": 1
-              },
-              "loaded_file": {
-                "type": [
-                  "null",
-                  "string"
-                ]
-              },
-              "scanned_files": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "uniqueItems": true
-              }
-            },
-            "required": [
-              "compiled_path",
-              "compiled_scan_dirs",
-              "loaded_file",
-              "scanned_files"
-            ],
-            "additionalProperties": false
-          },
-          "ini_files": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{64}$"
-            }
-          },
-          "extensions": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "object",
-              "properties": {
-                "binary_path": {
-                  "type": [
-                    "null",
-                    "string"
-                  ]
-                },
-                "binary_sha256": {
-                  "anyOf": [
-                    {
-                      "type": "null"
-                    },
-                    {
-                      "type": "string",
-                      "pattern": "^[0-9a-f]{64}$"
-                    }
-                  ]
-                }
-              },
-              "required": [
-                "binary_path",
-                "binary_sha256"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "wrappers": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 1
-            },
-            "uniqueItems": true
-          },
-          "initial_state_sha256": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{64}$"
-          },
-          "audit": {
-            "type": "object",
-            "properties": {
-              "path": {
-                "type": "string",
-                "minLength": 1
-              },
-              "sha256": {
-                "type": "string",
-                "pattern": "^[0-9a-f]{64}$"
-              }
-            },
-            "required": [
-              "path",
-              "sha256"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "required": [
-          "image_digest",
-          "php_version",
-          "sapi",
-          "executable",
-          "executable_sha256",
-          "ini_selection",
-          "ini_files",
-          "extensions",
-          "wrappers",
-          "initial_state_sha256",
-          "audit"
-        ],
-        "additionalProperties": false
-      }
-    },
-    "subjects": {
-      "type": "object",
-      "additionalProperties": {
-        "type": "object",
-        "additionalProperties": {
-          "type": "object",
-          "properties": {
-            "source_manifest_sha256": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{64}$"
-            },
-            "root_lock_sha256": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{64}$"
-            },
-            "projected_lock_sha256": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{64}$"
-            },
-            "packages_sha256": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{64}$"
-            },
-            "classmap_sha256": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{64}$"
-            },
-            "autoload_sha256": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{64}$"
-            },
-            "profiles": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "object",
-                "additionalProperties": {
-                  "type": "object",
-                  "properties": {
-                    "startup_profile": {
-                      "type": "string",
-                      "minLength": 1
-                    },
-                    "primary": {
-                      "type": "object",
-                      "properties": {
-                        "path": {
-                          "type": "string",
-                          "minLength": 1
-                        },
-                        "sha256": {
-                          "type": "string",
-                          "pattern": "^[0-9a-f]{64}$"
-                        }
-                      },
-                      "required": [
-                        "path",
-                        "sha256"
-                      ],
-                      "additionalProperties": false
-                    },
-                    "argv": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      },
-                      "minItems": 1
-                    },
-                    "cwd": {
-                      "type": "string",
-                      "minLength": 1
-                    },
-                    "environment": {
-                      "type": "object",
-                      "additionalProperties": {
-                        "type": "string"
-                      },
-                      "propertyNames": {
-                        "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
-                      }
-                    },
-                    "filesystem": {
-                      "type": "object",
-                      "properties": {
-                        "owner_tree_sha256": {
-                          "type": "string",
-                          "pattern": "^[0-9a-f]{64}$"
-                        },
-                        "read_only": {
-                          "const": true
-                        },
-                        "source_free_base_digest": {
-                          "type": "string",
-                          "pattern": "^sha256:[0-9a-f]{64}$"
-                        }
-                      },
-                      "required": [
-                        "owner_tree_sha256",
-                        "read_only",
-                        "source_free_base_digest"
-                      ],
-                      "additionalProperties": false
-                    },
-                    "cache": {
-                      "type": "object",
-                      "properties": {
-                        "mode": {
-                          "enum": [
-                            "cold",
-                            "cached"
-                          ]
-                        },
-                        "identity": {
-                          "type": "object",
-                          "properties": {
-                            "runtime": {
-                              "type": "string",
-                              "minLength": 1
-                            },
-                            "process": {
-                              "type": "string",
-                              "minLength": 1
-                            },
-                            "revision": {
-                              "type": "string",
-                              "pattern": "^[0-9a-f]{40}$"
-                            },
-                            "composition_sha256": {
-                              "type": "string",
-                              "pattern": "^[0-9a-f]{64}$"
-                            },
-                            "packages_sha256": {
-                              "type": "string",
-                              "pattern": "^[0-9a-f]{64}$"
-                            }
-                          },
-                          "required": [
-                            "runtime",
-                            "process",
-                            "revision",
-                            "composition_sha256",
-                            "packages_sha256"
-                          ],
-                          "additionalProperties": false
-                        },
-                        "files": {
-                          "type": "object",
-                          "additionalProperties": {
-                            "type": "string",
-                            "pattern": "^[0-9a-f]{64}$"
-                          }
-                        }
-                      },
-                      "required": [
-                        "mode",
-                        "identity",
-                        "files"
-                      ],
-                      "additionalProperties": false
-                    }
-                  },
-                  "required": [
-                    "startup_profile",
-                    "primary",
-                    "argv",
-                    "cwd",
-                    "environment",
-                    "filesystem",
-                    "cache"
-                  ],
-                  "additionalProperties": false
-                },
-                "propertyNames": {
-                  "pattern": "^(cold|cached)$"
-                }
-              },
-              "propertyNames": {
-                "pattern": "^[a-z][a-z0-9_]*$"
-              }
-            }
-          },
-          "required": [
-            "source_manifest_sha256",
-            "root_lock_sha256",
-            "projected_lock_sha256",
-            "packages_sha256",
-            "classmap_sha256",
-            "autoload_sha256",
-            "profiles"
-          ],
-          "additionalProperties": false
-        },
-        "propertyNames": {
-          "pattern": "^[a-z][a-z0-9_]*$"
-        }
-      },
-      "propertyNames": {
-        "pattern": "^[0-9a-f]{40}$"
-      }
-    }
-  },
+  "additionalProperties": false,
   "required": [
     "schema_version",
-    "startup_profiles",
-    "subjects"
+    "startup_profile",
+    "selected_processes",
+    "variants",
+    "fixed_environment",
+    "primaries"
   ],
-  "additionalProperties": false
+  "properties": {
+    "schema_version": {
+      "const": 2
+    },
+    "startup_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "audit",
+        "image_digest",
+        "executable",
+        "sapi",
+        "initial_state_sha256"
+      ],
+      "properties": {
+        "audit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "properties": {
+            "path": {
+              "const": "architecture/authority/php-cli-startup-native-v2.json"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "image_digest": {
+          "const": "sha256:e1dc131aa6045277f9f8d3a9995e9c7fba5cb0757e84c9ecbcbe90a2013e9702"
+        },
+        "executable": {
+          "const": "/usr/local/bin/php"
+        },
+        "sapi": {
+          "const": "cli"
+        },
+        "initial_state_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "selected_processes": {
+      "type": "object",
+      "minProperties": 15,
+      "maxProperties": 15,
+      "additionalProperties": false,
+      "required": [
+        "school",
+        "government",
+        "academy",
+        "learning",
+        "content",
+        "community",
+        "moderation",
+        "commerce",
+        "ai",
+        "identity",
+        "files",
+        "notifications",
+        "public",
+        "platform",
+        "admin"
+      ],
+      "properties": {
+        "school": {
+          "const": [
+            "http",
+            "worker",
+            "scheduler",
+            "console"
+          ]
+        },
+        "government": {
+          "const": [
+            "http",
+            "worker",
+            "scheduler",
+            "console"
+          ]
+        },
+        "academy": {
+          "const": [
+            "http",
+            "worker",
+            "scheduler",
+            "console"
+          ]
+        },
+        "learning": {
+          "const": [
+            "http",
+            "console"
+          ]
+        },
+        "content": {
+          "const": [
+            "http",
+            "worker",
+            "scheduler",
+            "console"
+          ]
+        },
+        "community": {
+          "const": [
+            "http",
+            "worker",
+            "realtime",
+            "scheduler",
+            "console"
+          ]
+        },
+        "moderation": {
+          "const": [
+            "http",
+            "worker",
+            "scheduler",
+            "console"
+          ]
+        },
+        "commerce": {
+          "const": [
+            "http",
+            "worker",
+            "scheduler",
+            "console"
+          ]
+        },
+        "ai": {
+          "const": [
+            "http",
+            "worker",
+            "scheduler",
+            "console"
+          ]
+        },
+        "identity": {
+          "const": [
+            "http",
+            "worker",
+            "scheduler",
+            "console"
+          ]
+        },
+        "files": {
+          "const": [
+            "http",
+            "worker",
+            "scheduler",
+            "console"
+          ]
+        },
+        "notifications": {
+          "const": [
+            "http",
+            "worker",
+            "scheduler",
+            "console"
+          ]
+        },
+        "public": {
+          "const": [
+            "http",
+            "worker",
+            "console"
+          ]
+        },
+        "platform": {
+          "const": [
+            "http",
+            "worker",
+            "scheduler",
+            "console"
+          ]
+        },
+        "admin": {
+          "const": [
+            "http",
+            "console"
+          ]
+        }
+      }
+    },
+    "variants": {
+      "const": [
+        "cold",
+        "cached"
+      ]
+    },
+    "fixed_environment": {
+      "const": {
+        "EDUFY_A2_TRACE": "1"
+      }
+    },
+    "primaries": {
+      "const": {
+        "http": {
+          "path": "public/index.php",
+          "argv": [
+            "/app/public/index.php"
+          ],
+          "environment": {
+            "REQUEST_METHOD": "GET",
+            "REQUEST_URI": "/up",
+            "SCRIPT_NAME": "/index.php",
+            "SERVER_PROTOCOL": "HTTP/1.1",
+            "HTTP_ACCEPT": "application/json"
+          },
+          "observation": "native CLI HTTP-kernel request; no FPM/server authority"
+        },
+        "console": {
+          "path": "artisan",
+          "argv": [
+            "/app/artisan",
+            "runtime:composition-check"
+          ],
+          "environment": {},
+          "observation": "selected process bootstrap/composition; business delivery execution remains separately gated"
+        },
+        "worker": {
+          "path": "artisan",
+          "argv": [
+            "/app/artisan",
+            "runtime:composition-check"
+          ],
+          "environment": {},
+          "observation": "selected process bootstrap/composition; business delivery execution remains separately gated"
+        },
+        "scheduler": {
+          "path": "artisan",
+          "argv": [
+            "/app/artisan",
+            "runtime:composition-check"
+          ],
+          "environment": {},
+          "observation": "selected process bootstrap/composition; business delivery execution remains separately gated"
+        },
+        "realtime": {
+          "path": "artisan",
+          "argv": [
+            "/app/artisan",
+            "runtime:composition-check"
+          ],
+          "environment": {},
+          "observation": "selected process bootstrap/composition; business delivery execution remains separately gated"
+        }
+      }
+    }
+  }
 }

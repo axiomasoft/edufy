@@ -1,0 +1,19 @@
+{
+  "status": "owner_stopped_A2_incomplete",
+  "all_worker_agents_interrupted": true,
+  "active_product_build_scan_processes_found": false,
+  "native_owned_builders_stopped": true,
+  "accepted_counts": {
+    "source_closures": 0,
+    "final_artifacts": 0,
+    "pairs": 0,
+    "boots": 0
+  },
+  "scope": "A2_only_A3_D4_untouched",
+  "cleanup": {
+    "hybrid_before": "~12GiB",
+    "hybrid_after": "~3.8GiB",
+    "historical_raw_retention": "storage/hybrid-retained/20261009-inactive (~1.5GiB)"
+  },
+  "source_subjects": 171
+}

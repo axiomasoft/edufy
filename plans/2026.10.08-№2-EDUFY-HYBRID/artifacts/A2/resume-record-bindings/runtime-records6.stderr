@@ -1,0 +1,41 @@
+[09-Oct-2026 05:25:46 UTC] PHP Fatal error:  Uncaught UnhandledMatchError: Unhandled match case of type string in /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/RuntimeApplication.php:903
+Stack trace:
+#0 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/RuntimeApplication.php(766): App\Runtime\RuntimeApplication->installCallback()
+#1 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/vendor/laravel/framework/src/Illuminate/Foundation/Support/Providers/RouteServiceProvider.php(61): App\Runtime\RuntimeApplication->booted()
+#2 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(36): Illuminate\Foundation\Support\Providers\RouteServiceProvider->{closure:Illuminate\Foundation\Support\Providers\RouteServiceProvider::register():53}()
+#3 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/vendor/laravel/framework/src/Illuminate/Container/Util.php(43): Illuminate\Container\BoundMethod::{closure:Illuminate\Container\BoundMethod::call():35}()
+#4 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(84): Illuminate\Container\Util::unwrapIfClosure()
+#5 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(35): Illuminate\Container\BoundMethod::callBoundMethod()
+#6 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/vendor/laravel/framework/src/Illuminate/Container/Container.php(803): Illuminate\Container\BoundMethod::call()
+#7 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/RuntimeApplication.php(458): Illuminate\Container\Container->call()
+#8 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/RegistrationScope.php(23): App\Runtime\RuntimeApplication->{closure:App\Runtime\RuntimeApplication::call():458}()
+#9 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/RuntimeApplication.php(458): App\Runtime\RegistrationScope->run()
+#10 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/vendor/laravel/framework/src/Illuminate/Support/ServiceProvider.php(150): App\Runtime\RuntimeApplication->call()
+#11 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1161): Illuminate\Support\ServiceProvider->callBootedCallbacks()
+#12 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/RuntimeApplication.php(753): Illuminate\Foundation\Application->bootProvider()
+#13 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/RegistrationScope.php(23): App\Runtime\RuntimeApplication->{closure:App\Runtime\RuntimeApplication::bootProvider():751}()
+#14 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/RuntimeApplication.php(751): App\Runtime\RegistrationScope->run()
+#15 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1139): App\Runtime\RuntimeApplication->bootProvider()
+#16 [internal function]: Illuminate\Foundation\Application->{closure:Illuminate\Foundation\Application::boot():1138}()
+#17 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1138): array_walk()
+#18 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/tests/Unit/Runtime/SourceExpressionAdmissionTest.php(128): Illuminate\Foundation\Application->boot()
+#19 /app/tests/Architecture/Runtime/SourceExpressionAvailability/driver.php(281): RuntimeSourceExpressionTests\run()
+#20 {main}
+
+Next App\Runtime\CapabilityUnavailable: Capability unavailable: runtime.di.contextual.registration (callback_table_identity_mismatch). in /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/SourceDIAdmission.php:360
+Stack trace:
+#0 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/CallbackAdmission.php(23): App\Runtime\SourceDIAdmission->deny()
+#1 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/RuntimeApplication.php(171): App\Runtime\CallbackAdmission->check()
+#2 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/RuntimeApplication.php(459): App\Runtime\RuntimeApplication->assertDIIntegrity()
+#3 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/vendor/laravel/framework/src/Illuminate/Support/ServiceProvider.php(150): App\Runtime\RuntimeApplication->call()
+#4 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1161): Illuminate\Support\ServiceProvider->callBootedCallbacks()
+#5 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/RuntimeApplication.php(753): Illuminate\Foundation\Application->bootProvider()
+#6 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/RegistrationScope.php(23): App\Runtime\RuntimeApplication->{closure:App\Runtime\RuntimeApplication::bootProvider():751}()
+#7 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/RuntimeApplication.php(751): App\Runtime\RegistrationScope->run()
+#8 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1139): App\Runtime\RuntimeApplication->bootProvider()
+#9 [internal function]: Illuminate\Foundation\Application->{closure:Illuminate\Foundation\Application::boot():1138}()
+#10 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1138): array_walk()
+#11 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/tests/Unit/Runtime/SourceExpressionAdmissionTest.php(128): Illuminate\Foundation\Application->boot()
+#12 /app/tests/Architecture/Runtime/SourceExpressionAvailability/driver.php(281): RuntimeSourceExpressionTests\run()
+#13 {main}
+  thrown in /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/SourceDIAdmission.php on line 360

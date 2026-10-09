@@ -325,7 +325,7 @@
       "source": {
         "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
         "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7",
-        "line": 64
+        "symbol": "SchoolOrg\\SchoolOrgServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -350,7 +350,8 @@
       "target": "SchoolOrg\\Contracts\\JournalSubjectReader",
       "source": {
         "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
-        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7",
+        "symbol": "SchoolOrg\\SchoolOrgServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -375,7 +376,8 @@
       "target": "SchoolOrg\\Contracts\\ScheduleSource",
       "source": {
         "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
-        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7",
+        "symbol": "SchoolOrg\\SchoolOrgServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -400,7 +402,8 @@
       "target": "SchoolOrg\\Contracts\\ClassSubjectStudentReader",
       "source": {
         "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
-        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7",
+        "symbol": "SchoolOrg\\SchoolOrgServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -425,7 +428,8 @@
       "target": "SchoolOrg\\Contracts\\ClassGroupMembershipWriter",
       "source": {
         "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
-        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7",
+        "symbol": "SchoolOrg\\SchoolOrgServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -450,7 +454,8 @@
       "target": "SchoolOrg\\Contracts\\HomeroomClassReader",
       "source": {
         "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
-        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7",
+        "symbol": "SchoolOrg\\SchoolOrgServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -475,7 +480,8 @@
       "target": "SchoolOrg\\Contracts\\ClassTeachingReader",
       "source": {
         "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
-        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7",
+        "symbol": "SchoolOrg\\SchoolOrgServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -500,7 +506,8 @@
       "target": "SchoolOrg\\Contracts\\SchoolReader",
       "source": {
         "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
-        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7",
+        "symbol": "SchoolOrg\\SchoolOrgServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -525,7 +532,8 @@
       "target": "SchoolOrg\\Contracts\\SchoolOnboarder",
       "source": {
         "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
-        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7",
+        "symbol": "SchoolOrg\\SchoolOrgServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -550,7 +558,8 @@
       "target": "SchoolOrg\\Contracts\\SchoolMinistryDenormWriter",
       "source": {
         "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
-        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7",
+        "symbol": "SchoolOrg\\SchoolOrgServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -575,7 +584,8 @@
       "target": "SchoolOrg\\Contracts\\SchoolClassReader",
       "source": {
         "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
-        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7",
+        "symbol": "SchoolOrg\\SchoolOrgServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -600,7 +610,8 @@
       "target": "Contingent\\Contracts\\StudentEducationLifecycle",
       "source": {
         "path": "Modules/Contingent/src/ContingentServiceProvider.php",
-        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f",
+        "symbol": "Contingent\\ContingentServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -625,7 +636,8 @@
       "target": "Contingent\\Contracts\\ApprovedStaffVerificationReader",
       "source": {
         "path": "Modules/Contingent/src/ContingentServiceProvider.php",
-        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f",
+        "symbol": "Contingent\\ContingentServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -650,7 +662,8 @@
       "target": "Contingent\\Contracts\\PlatformBanStaffMembership",
       "source": {
         "path": "Modules/Contingent/src/ContingentServiceProvider.php",
-        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f",
+        "symbol": "Contingent\\ContingentServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -675,7 +688,8 @@
       "target": "Contingent\\Contracts\\JournalStudentReader",
       "source": {
         "path": "Modules/Contingent/src/ContingentServiceProvider.php",
-        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f",
+        "symbol": "Contingent\\ContingentServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -700,7 +714,8 @@
       "target": "SchoolOrg\\Contracts\\ActiveStudentRoster",
       "source": {
         "path": "Modules/Contingent/src/ContingentServiceProvider.php",
-        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f",
+        "symbol": "Contingent\\ContingentServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -725,7 +740,8 @@
       "target": "Contingent\\Contracts\\EnrollmentService",
       "source": {
         "path": "Modules/Contingent/src/ContingentServiceProvider.php",
-        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f",
+        "symbol": "Contingent\\ContingentServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -750,7 +766,8 @@
       "target": "Contingent\\Contracts\\LeaveProcess",
       "source": {
         "path": "Modules/Contingent/src/ContingentServiceProvider.php",
-        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f",
+        "symbol": "Contingent\\ContingentServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -775,7 +792,8 @@
       "target": "Contingent\\Contracts\\PromotionProcess",
       "source": {
         "path": "Modules/Contingent/src/ContingentServiceProvider.php",
-        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f",
+        "symbol": "Contingent\\ContingentServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -800,7 +818,8 @@
       "target": "Contingent\\Contracts\\EducationFormProcess",
       "source": {
         "path": "Modules/Contingent/src/ContingentServiceProvider.php",
-        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f",
+        "symbol": "Contingent\\ContingentServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -825,7 +844,8 @@
       "target": "Contingent\\Contracts\\ClassGroupMembershipProcess",
       "source": {
         "path": "Modules/Contingent/src/ContingentServiceProvider.php",
-        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f",
+        "symbol": "Contingent\\ContingentServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -850,7 +870,8 @@
       "target": "Contingent\\Contracts\\ClassTransferProcess",
       "source": {
         "path": "Modules/Contingent/src/ContingentServiceProvider.php",
-        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f",
+        "symbol": "Contingent\\ContingentServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -875,7 +896,8 @@
       "target": "Contingent\\Contracts\\ExpulsionProcess",
       "source": {
         "path": "Modules/Contingent/src/ContingentServiceProvider.php",
-        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f",
+        "symbol": "Contingent\\ContingentServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -900,7 +922,8 @@
       "target": "Contingent\\Contracts\\TransferProcess",
       "source": {
         "path": "Modules/Contingent/src/ContingentServiceProvider.php",
-        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f",
+        "symbol": "Contingent\\ContingentServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -925,7 +948,8 @@
       "target": "Contingent\\Contracts\\RelocationRouter",
       "source": {
         "path": "Modules/Contingent/src/ContingentServiceProvider.php",
-        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f",
+        "symbol": "Contingent\\ContingentServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -950,7 +974,8 @@
       "target": "Contingent\\Contracts\\StudentFileExport",
       "source": {
         "path": "Modules/Contingent/src/ContingentServiceProvider.php",
-        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f",
+        "symbol": "Contingent\\ContingentServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -975,7 +1000,8 @@
       "target": "Contingent\\Contracts\\VettingProcess",
       "source": {
         "path": "Modules/Contingent/src/ContingentServiceProvider.php",
-        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f",
+        "symbol": "Contingent\\ContingentServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1001,7 +1027,7 @@
       "source": {
         "path": "Modules/Contingent/src/ContingentServiceProvider.php",
         "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f",
-        "line": 97
+        "symbol": "Contingent\\ContingentServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1027,7 +1053,7 @@
       "source": {
         "path": "Modules/Contingent/src/ContingentServiceProvider.php",
         "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f",
-        "line": 98
+        "symbol": "Contingent\\ContingentServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1052,7 +1078,8 @@
       "target": "Contingent\\Contracts\\SchoolStudentReader",
       "source": {
         "path": "Modules/Contingent/src/ContingentServiceProvider.php",
-        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f",
+        "symbol": "Contingent\\ContingentServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1077,7 +1104,8 @@
       "target": "Contingent\\Domain\\Fsm\\MachineRegistry",
       "source": {
         "path": "Modules/Contingent/src/ContingentServiceProvider.php",
-        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f"
+        "sha256": "02f7f454a086f19769679e7ebb7129b65e89e40b08d0f94a4bb2aee501e9062f",
+        "symbol": "Contingent\\ContingentServiceProvider::boot"
       },
       "disposition": "active",
       "capability": null,
@@ -1102,7 +1130,8 @@
       "target": "SchoolOrg\\Contracts\\ScheduleRecalculator",
       "source": {
         "path": "Modules/Timetable/src/TimetableServiceProvider.php",
-        "sha256": "201d995a9c65b5a4154df699f001d351e9ecaaa04b50fd8fa2713cba6e436655"
+        "sha256": "201d995a9c65b5a4154df699f001d351e9ecaaa04b50fd8fa2713cba6e436655",
+        "symbol": "Timetable\\TimetableServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1127,7 +1156,8 @@
       "target": "Timetable\\Contracts\\ScheduleSlots",
       "source": {
         "path": "Modules/Timetable/src/TimetableServiceProvider.php",
-        "sha256": "201d995a9c65b5a4154df699f001d351e9ecaaa04b50fd8fa2713cba6e436655"
+        "sha256": "201d995a9c65b5a4154df699f001d351e9ecaaa04b50fd8fa2713cba6e436655",
+        "symbol": "Timetable\\TimetableServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1152,7 +1182,8 @@
       "target": "Timetable\\Contracts\\TimetableWriter",
       "source": {
         "path": "Modules/Timetable/src/TimetableServiceProvider.php",
-        "sha256": "201d995a9c65b5a4154df699f001d351e9ecaaa04b50fd8fa2713cba6e436655"
+        "sha256": "201d995a9c65b5a4154df699f001d351e9ecaaa04b50fd8fa2713cba6e436655",
+        "symbol": "Timetable\\TimetableServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1177,7 +1208,8 @@
       "target": "Timetable\\Contracts\\LessonWindowReader",
       "source": {
         "path": "Modules/Timetable/src/TimetableServiceProvider.php",
-        "sha256": "201d995a9c65b5a4154df699f001d351e9ecaaa04b50fd8fa2713cba6e436655"
+        "sha256": "201d995a9c65b5a4154df699f001d351e9ecaaa04b50fd8fa2713cba6e436655",
+        "symbol": "Timetable\\TimetableServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1202,7 +1234,8 @@
       "target": "Journal\\Contracts\\SchoolAttestationCountsReader",
       "source": {
         "path": "Modules/Journal/src/JournalServiceProvider.php",
-        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+        "symbol": "Journal\\JournalServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1227,7 +1260,8 @@
       "target": "Journal\\Contracts\\AssignmentWriter",
       "source": {
         "path": "Modules/Journal/src/JournalServiceProvider.php",
-        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+        "symbol": "Journal\\JournalServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1252,7 +1286,8 @@
       "target": "Journal\\Contracts\\AiCheckPort",
       "source": {
         "path": "Modules/Journal/src/JournalServiceProvider.php",
-        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+        "symbol": "Journal\\JournalServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1278,7 +1313,7 @@
       "source": {
         "path": "Modules/Journal/src/JournalServiceProvider.php",
         "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
-        "line": 86
+        "symbol": "Journal\\JournalServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1303,7 +1338,8 @@
       "target": "Journal\\Contracts\\SubmissionWriter",
       "source": {
         "path": "Modules/Journal/src/JournalServiceProvider.php",
-        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+        "symbol": "Journal\\JournalServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1328,7 +1364,8 @@
       "target": "Journal\\Application\\Homework\\RequestAiCheck",
       "source": {
         "path": "Modules/Journal/src/JournalServiceProvider.php",
-        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+        "symbol": "Journal\\JournalServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1353,7 +1390,8 @@
       "target": "Journal\\Application\\Homework\\ConfirmAiCheck",
       "source": {
         "path": "Modules/Journal/src/JournalServiceProvider.php",
-        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+        "symbol": "Journal\\JournalServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1378,7 +1416,8 @@
       "target": "Journal\\Application\\Homework\\RejectAiCheck",
       "source": {
         "path": "Modules/Journal/src/JournalServiceProvider.php",
-        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+        "symbol": "Journal\\JournalServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1403,7 +1442,8 @@
       "target": "Journal\\Application\\Homework\\ResolveSubmissionTerm",
       "source": {
         "path": "Modules/Journal/src/JournalServiceProvider.php",
-        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+        "symbol": "Journal\\JournalServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1428,7 +1468,8 @@
       "target": "Journal\\Application\\Homework\\HomeworkAiCheckObserver",
       "source": {
         "path": "Modules/Journal/src/JournalServiceProvider.php",
-        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+        "symbol": "Journal\\JournalServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1453,7 +1494,8 @@
       "target": "Journal\\Application\\Homework\\CancelAiCheckForSubmission",
       "source": {
         "path": "Modules/Journal/src/JournalServiceProvider.php",
-        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+        "symbol": "Journal\\JournalServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1478,7 +1520,8 @@
       "target": "Journal\\Contracts\\AttendanceWriter",
       "source": {
         "path": "Modules/Journal/src/JournalServiceProvider.php",
-        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+        "symbol": "Journal\\JournalServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1503,7 +1546,8 @@
       "target": "Journal\\Contracts\\ClassSessionWriter",
       "source": {
         "path": "Modules/Journal/src/JournalServiceProvider.php",
-        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+        "symbol": "Journal\\JournalServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1528,7 +1572,8 @@
       "target": "Journal\\Contracts\\MarkWriter",
       "source": {
         "path": "Modules/Journal/src/JournalServiceProvider.php",
-        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+        "symbol": "Journal\\JournalServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1553,7 +1598,8 @@
       "target": "Journal\\Contracts\\BehaviorWriter",
       "source": {
         "path": "Modules/Journal/src/JournalServiceProvider.php",
-        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+        "symbol": "Journal\\JournalServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1579,7 +1625,7 @@
       "source": {
         "path": "Modules/Journal/src/JournalServiceProvider.php",
         "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
-        "line": 98
+        "symbol": "Journal\\JournalServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1604,7 +1650,8 @@
       "target": "Journal\\Contracts\\DisputeWriter",
       "source": {
         "path": "Modules/Journal/src/JournalServiceProvider.php",
-        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+        "symbol": "Journal\\JournalServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1629,7 +1676,8 @@
       "target": "Journal\\Contracts\\DisputeResolver",
       "source": {
         "path": "Modules/Journal/src/JournalServiceProvider.php",
-        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+        "symbol": "Journal\\JournalServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1654,7 +1702,8 @@
       "target": "Journal\\Contracts\\ParentVisibility",
       "source": {
         "path": "Modules/Journal/src/JournalServiceProvider.php",
-        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+        "symbol": "Journal\\JournalServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1679,7 +1728,8 @@
       "target": "Journal\\Contracts\\SchoolJournalAnalyticsReader",
       "source": {
         "path": "Modules/Journal/src/JournalServiceProvider.php",
-        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+        "symbol": "Journal\\JournalServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1704,7 +1754,8 @@
       "target": "Journal\\Contracts\\ParentDigestReader",
       "source": {
         "path": "Modules/Journal/src/JournalServiceProvider.php",
-        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+        "symbol": "Journal\\JournalServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1729,7 +1780,8 @@
       "target": "Journal\\Contracts\\NotificationAudienceReader",
       "source": {
         "path": "Modules/Journal/src/JournalServiceProvider.php",
-        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+        "symbol": "Journal\\JournalServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1754,7 +1806,8 @@
       "target": "Journal\\Contracts\\TermMarkFinalizer",
       "source": {
         "path": "Modules/Journal/src/JournalServiceProvider.php",
-        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+        "symbol": "Journal\\JournalServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1779,7 +1832,8 @@
       "target": "Contingent\\Contracts\\GiaAdmission",
       "source": {
         "path": "Modules/Journal/src/JournalServiceProvider.php",
-        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+        "symbol": "Journal\\JournalServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1804,7 +1858,8 @@
       "target": "Contingent\\Contracts\\StudentAcademicRecordReader",
       "source": {
         "path": "Modules/Journal/src/JournalServiceProvider.php",
-        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+        "symbol": "Journal\\JournalServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1829,7 +1884,8 @@
       "target": "Timetable\\Contracts\\ClassSessionWriter",
       "source": {
         "path": "Modules/Journal/src/JournalServiceProvider.php",
-        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+        "symbol": "Journal\\JournalServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1854,7 +1910,8 @@
       "target": "Journal\\Contracts\\StudentLessonReader",
       "source": {
         "path": "Modules/Journal/src/JournalServiceProvider.php",
-        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113"
+        "sha256": "fbaf2b5f1804b490688da392c12e045bdd18e7ba52070f3b566709521f8aa113",
+        "symbol": "Journal\\JournalServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1879,7 +1936,8 @@
       "target": "Analytics\\Application\\Digest\\ParentDigestProjector",
       "source": {
         "path": "Modules/Analytics/src/AnalyticsServiceProvider.php",
-        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e"
+        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e",
+        "symbol": "Analytics\\AnalyticsServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1904,7 +1962,8 @@
       "target": "Analytics\\Application\\Digest\\DigestSubscriber",
       "source": {
         "path": "Modules/Analytics/src/AnalyticsServiceProvider.php",
-        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e"
+        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e",
+        "symbol": "Analytics\\AnalyticsServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1929,7 +1988,8 @@
       "target": "Analytics\\Application\\Daily\\SchoolAnalyticsJob",
       "source": {
         "path": "Modules/Analytics/src/AnalyticsServiceProvider.php",
-        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e"
+        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e",
+        "symbol": "Analytics\\AnalyticsServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1954,7 +2014,8 @@
       "target": "Analytics\\Application\\Sources\\JournalSource",
       "source": {
         "path": "Modules/Analytics/src/AnalyticsServiceProvider.php",
-        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e"
+        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e",
+        "symbol": "Analytics\\AnalyticsServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -1979,7 +2040,8 @@
       "target": "Analytics\\Application\\Sources\\ModerationSource",
       "source": {
         "path": "Modules/Analytics/src/AnalyticsServiceProvider.php",
-        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e"
+        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e",
+        "symbol": "Analytics\\AnalyticsServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -2004,7 +2066,8 @@
       "target": "Analytics\\Application\\Sources\\BillingSource",
       "source": {
         "path": "Modules/Analytics/src/AnalyticsServiceProvider.php",
-        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e"
+        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e",
+        "symbol": "Analytics\\AnalyticsServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -2029,7 +2092,8 @@
       "target": "Analytics\\Application\\Sources\\ShowcaseSource",
       "source": {
         "path": "Modules/Analytics/src/AnalyticsServiceProvider.php",
-        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e"
+        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e",
+        "symbol": "Analytics\\AnalyticsServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -2054,7 +2118,8 @@
       "target": "Analytics\\Application\\Sources\\AiCoreSource",
       "source": {
         "path": "Modules/Analytics/src/AnalyticsServiceProvider.php",
-        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e"
+        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e",
+        "symbol": "Analytics\\AnalyticsServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -2079,7 +2144,8 @@
       "target": "Analytics\\Domain\\Policies\\ParentDigestPolicy",
       "source": {
         "path": "Modules/Analytics/src/AnalyticsServiceProvider.php",
-        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e"
+        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e",
+        "symbol": "Analytics\\AnalyticsServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -2104,7 +2170,8 @@
       "target": "Analytics\\Domain\\Policies\\SchoolAnalyticsPolicy",
       "source": {
         "path": "Modules/Analytics/src/AnalyticsServiceProvider.php",
-        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e"
+        "sha256": "85b09aa2e24a18bf5aedc1a9028eb0721ce22b798a40bc2df3caccb07b7afa9e",
+        "symbol": "Analytics\\AnalyticsServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -2127,7 +2194,8 @@
       "target": "AzGuard\\Contracts\\PermissionLayer",
       "source": {
         "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
-        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7",
+        "symbol": "SchoolOrg\\SchoolOrgServiceProvider::register"
       },
       "disposition": "pending_capability",
       "capability": "school.identity_account_validation",
@@ -2151,7 +2219,7 @@
       "source": {
         "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
         "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7",
-        "line": 57
+        "symbol": "SchoolOrg\\SchoolOrgServiceProvider::register"
       },
       "disposition": "pending_capability",
       "capability": "school.identity_account_validation",
@@ -2174,7 +2242,8 @@
       "target": "SchoolOrg\\Infrastructure\\Authorization\\MembershipRoleSource",
       "source": {
         "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php",
-        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7"
+        "sha256": "3e801cf6fae3b631512149d710f1b078156764f954e635c7cd8acac97bf18cc7",
+        "symbol": "SchoolOrg\\SchoolOrgServiceProvider::register"
       },
       "disposition": "pending_capability",
       "capability": "school.identity_account_validation",
@@ -2958,7 +3027,7 @@
       "depends_on": [],
       "provider": "Contingent\\ContingentServiceProvider",
       "class": "Contingent\\Presentation\\Console\\ExpirePrescreenHoldCommand",
-      "signature": "contingent:expire-prescreen-holds {schoolId : UUID школы}"
+      "signature": "contingent:expire-prescreen-holds {schoolId : UUID \u0448\u043a\u043e\u043b\u044b}"
     },
     {
       "id": "school.command.RunTransitionDetectorsCommand",
@@ -3875,6 +3944,566 @@
           "line": 121
         }
       }
+    },
+    {
+      "id": "source.alias.e7c80edb2e968d909f26e368",
+      "a1_ids": [],
+      "kind": "alias",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\AzGuardManager",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+        "symbol": "AzGuard\\AzGuardServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "school.provider.AzGuard.AzGuardServiceProvider"
+      ],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "class": "AzGuard\\Contracts\\AzGuardManagerInterface"
+    },
+    {
+      "id": "source.binding.00ad566a36c093c42d64ed22",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Contracts\\PermissionMatcher",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+        "symbol": "AzGuard\\AzGuardServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "school.provider.AzGuard.AzGuardServiceProvider"
+      ],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "abstract": "AzGuard\\Contracts\\PermissionMatcher",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.0cad70de8bd871117171d354",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Context\\AuthorizationContextManager",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+        "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac",
+        "symbol": "AzGuard\\Context\\AzGuardContextServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "school.provider.AzGuard.Context.AzGuardContextServiceProvider"
+      ],
+      "provider": "AzGuard\\Context\\AzGuardContextServiceProvider",
+      "abstract": "AzGuard\\Context\\AuthorizationContextManager",
+      "lifetime": "scoped",
+      "concrete": "AzGuard\\Context\\AuthorizationContextManager"
+    },
+    {
+      "id": "source.binding.1857ffb4305220bf2f5fb3ce",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Contracts\\AzGuardManagerInterface",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+        "symbol": "AzGuard\\AzGuardServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "school.provider.AzGuard.AzGuardServiceProvider"
+      ],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "abstract": "AzGuard\\Contracts\\AzGuardManagerInterface",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.31b852680f085c60edfdc8dc",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Runtime\\ScopedRoleCache",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+        "symbol": "AzGuard\\AzGuardServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "school.provider.AzGuard.AzGuardServiceProvider"
+      ],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "abstract": "AzGuard\\Runtime\\ScopedRoleCache",
+      "lifetime": "scoped",
+      "concrete": "AzGuard\\Runtime\\ScopedRoleCache"
+    },
+    {
+      "id": "source.binding.3af14f4d12c6f584a97b6ec1",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Runtime\\RequestState",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+        "symbol": "AzGuard\\AzGuardServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "school.provider.AzGuard.AzGuardServiceProvider"
+      ],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "abstract": "AzGuard\\Runtime\\RequestState",
+      "lifetime": "scoped",
+      "concrete": "AzGuard\\Runtime\\RequestState"
+    },
+    {
+      "id": "source.binding.59867940c85ef911544cc38b",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Contracts\\PermissionResolverInterface",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+        "symbol": "AzGuard\\AzGuardServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "school.provider.AzGuard.AzGuardServiceProvider"
+      ],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "abstract": "AzGuard\\Contracts\\PermissionResolverInterface",
+      "lifetime": "bind"
+    },
+    {
+      "id": "source.binding.5a799f4071f6dda903dcf71e",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Contracts\\RolePermissionValidator",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+        "symbol": "AzGuard\\AzGuardServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "school.provider.AzGuard.AzGuardServiceProvider"
+      ],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "abstract": "AzGuard\\Contracts\\RolePermissionValidator",
+      "lifetime": "bind"
+    },
+    {
+      "id": "source.binding.68f39144a87f96b922be713d",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Contracts\\ContextGuard",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+        "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac",
+        "symbol": "AzGuard\\Context\\AzGuardContextServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "school.provider.AzGuard.Context.AzGuardContextServiceProvider"
+      ],
+      "provider": "AzGuard\\Context\\AzGuardContextServiceProvider",
+      "abstract": "AzGuard\\Contracts\\ContextGuard",
+      "lifetime": "scoped",
+      "concrete": "AzGuard\\Context\\ContextGuard"
+    },
+    {
+      "id": "source.binding.6c0bcbca186c865e9f64ebec",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Contracts\\PermissionLayer",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+        "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac",
+        "symbol": "AzGuard\\Context\\AzGuardContextServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "school.provider.AzGuard.Context.AzGuardContextServiceProvider"
+      ],
+      "provider": "AzGuard\\Context\\AzGuardContextServiceProvider",
+      "abstract": "AzGuard\\Contracts\\PermissionLayer",
+      "lifetime": "scoped"
+    },
+    {
+      "id": "source.binding.aee352496a07e7cf25cc37b4",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Context\\Contracts\\MergeStrategy",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+        "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac",
+        "symbol": "AzGuard\\Context\\AzGuardContextServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "school.provider.AzGuard.Context.AzGuardContextServiceProvider"
+      ],
+      "provider": "AzGuard\\Context\\AzGuardContextServiceProvider",
+      "abstract": "AzGuard\\Context\\Contracts\\MergeStrategy",
+      "lifetime": "bind"
+    },
+    {
+      "id": "source.binding.b58f1401cd47a699fde53c13",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Guard\\AzGuardDiagnostics",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+        "symbol": "AzGuard\\AzGuardServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "school.provider.AzGuard.AzGuardServiceProvider"
+      ],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "abstract": "AzGuard\\Guard\\AzGuardDiagnostics",
+      "lifetime": "singleton",
+      "concrete": "AzGuard\\Guard\\AzGuardDiagnostics"
+    },
+    {
+      "id": "source.binding.d290c4c514e9da7a0108e012",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Registry\\Resolver\\EffectivePermissionResolver",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+        "symbol": "AzGuard\\AzGuardServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "school.provider.AzGuard.AzGuardServiceProvider"
+      ],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "abstract": "AzGuard\\Registry\\Resolver\\EffectivePermissionResolver",
+      "lifetime": "scoped"
+    },
+    {
+      "id": "source.binding.db59f3b15ac4ac5742dd4dd2",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Auth\\PolicyAttributeRegistrar",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+        "symbol": "AzGuard\\AzGuardServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "school.provider.AzGuard.AzGuardServiceProvider"
+      ],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "abstract": "AzGuard\\Auth\\PolicyAttributeRegistrar",
+      "lifetime": "singleton",
+      "concrete": "AzGuard\\Auth\\PolicyAttributeRegistrar"
+    },
+    {
+      "id": "source.binding.dca7c123744e164a59e1f567",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Registry\\Contracts\\PermissionCatalog",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+        "symbol": "AzGuard\\AzGuardServiceProvider::boot"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "school.provider.AzGuard.AzGuardServiceProvider"
+      ],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "abstract": "AzGuard\\Registry\\Contracts\\PermissionCatalog",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.e10f37293d2b31291f2c42c3",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Contracts\\AbilitiesResolver",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+        "symbol": "AzGuard\\AzGuardServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "school.provider.AzGuard.AzGuardServiceProvider"
+      ],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "abstract": "AzGuard\\Contracts\\AbilitiesResolver",
+      "lifetime": "bind"
+    },
+    {
+      "id": "source.binding.eaf5ee348f0d897dd352a1f7",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Registry\\Sources\\DirectGrantSource",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+        "symbol": "AzGuard\\AzGuardServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "school.provider.AzGuard.AzGuardServiceProvider"
+      ],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "abstract": "AzGuard\\Registry\\Sources\\DirectGrantSource",
+      "lifetime": "singleton",
+      "concrete": "AzGuard\\Registry\\Sources\\DirectGrantSource"
+    },
+    {
+      "id": "source.binding.ef102826ae7275dce559e904",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Registry\\Sources\\ClassRoleGrantSource",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+        "symbol": "AzGuard\\AzGuardServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "school.provider.AzGuard.AzGuardServiceProvider"
+      ],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "abstract": "AzGuard\\Registry\\Sources\\ClassRoleGrantSource",
+      "lifetime": "singleton",
+      "concrete": "AzGuard\\Registry\\Sources\\ClassRoleGrantSource"
+    },
+    {
+      "id": "source.binding.f070a6de20ee682b4358ed84",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Context\\Middleware\\SetAuthorizationContext",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+        "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac",
+        "symbol": "AzGuard\\Context\\AzGuardContextServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "school.provider.AzGuard.Context.AzGuardContextServiceProvider"
+      ],
+      "provider": "AzGuard\\Context\\AzGuardContextServiceProvider",
+      "abstract": "AzGuard\\Context\\Middleware\\SetAuthorizationContext",
+      "lifetime": "bind"
+    },
+    {
+      "id": "source.binding.f0c3f00118e4620bacd77612",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Registry\\Sources\\DatabaseRoleGrantSource",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+        "symbol": "AzGuard\\AzGuardServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "school.provider.AzGuard.AzGuardServiceProvider"
+      ],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "abstract": "AzGuard\\Registry\\Sources\\DatabaseRoleGrantSource",
+      "lifetime": "singleton",
+      "concrete": "AzGuard\\Registry\\Sources\\DatabaseRoleGrantSource"
+    },
+    {
+      "id": "source.binding.f1af670e538b857713e3ae12",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Registry\\Resolver\\PermissionCache",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-core/src/AzGuardServiceProvider.php",
+        "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d",
+        "symbol": "AzGuard\\AzGuardServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "school.provider.AzGuard.AzGuardServiceProvider"
+      ],
+      "provider": "AzGuard\\AzGuardServiceProvider",
+      "abstract": "AzGuard\\Registry\\Resolver\\PermissionCache",
+      "lifetime": "scoped",
+      "concrete": "AzGuard\\Registry\\Resolver\\PermissionCache"
+    },
+    {
+      "id": "source.binding.f66e4e50fa66ebf5bbe498c0",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "AzGuard\\Contracts\\ContextGrantBuilderFactory",
+      "source": {
+        "path": "vendor/axioma-studio/azguard-context/src/AzGuardContextServiceProvider.php",
+        "sha256": "18a16fc85daa227077ca58c0e478c673d3d389bd586ac55dea945e04501aa2ac",
+        "symbol": "AzGuard\\Context\\AzGuardContextServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "school.provider.AzGuard.Context.AzGuardContextServiceProvider"
+      ],
+      "provider": "AzGuard\\Context\\AzGuardContextServiceProvider",
+      "abstract": "AzGuard\\Contracts\\ContextGrantBuilderFactory",
+      "lifetime": "bind",
+      "concrete": "AzGuard\\Context\\ContextGrantBuilderFactory"
     }
   ],
   "capabilities": {

@@ -98,6 +98,16 @@ final readonly class SourceDIAdmission
         return array_values(array_filter($this->recipes['recipes'], fn (array $recipe): bool => in_array($recipe['id'], $this->policy['recipes'], true)));
     }
 
+    public function selectedRecords(string $kind): array
+    {
+        return array_filter($this->selection->receipt['composition']['records'], fn (array $record): bool => $record['kind'] === $kind
+            && in_array($record['id'], $this->policy['records'], true)
+            && in_array($this->selection->process(), $record['processes'], true)
+            && in_array($record['disposition'], ['active', 'pending_capability', 'replaced'], true));
+    }
+
+    public function bindingRegistrations(): array { return $this->audit['registrations']; }
+
     /** Source descriptors are evidence only; callers must also hold a private runtime origin. */
     public function origin(string $api, ?string $selector, string $phase, array $caller,
         ?\Closure $closure, string $symbol): array
@@ -138,6 +148,37 @@ final readonly class SourceDIAdmission
         return $origin;
     }
 
+    public function actualCallbackOrigin(string $api, ?string $selector, \Closure $closure, ?object $provider, ?array $caller = null): array
+    {
+        $matches = [];
+        foreach ($this->audit['guard_bridges'] as $relation) {
+            if (($relation['kind'] ?? null) !== 'source_expression_relation' || ($relation['mechanism'] ?? null) !== 'callback_ledger') { continue; }
+            foreach ($relation['origins'] as $origin) {
+                if ($origin['api'] !== $api || $origin['selector'] !== $selector || $origin['callback'] === null || $origin['witness'] === null) { continue; }
+                if ($origin['provider_record'] !== null) {
+                    $record = $this->selection->receipt['composition']['records'][$origin['provider_record']];
+                    if ($provider === null || $record['target'] !== $provider::class) { continue; }
+                } elseif (! $provider instanceof \Illuminate\Foundation\Configuration\ApplicationBuilder) { continue; }
+                $reflection = new \ReflectionFunction($closure);
+                if ($reflection->getFileName() !== $this->selection->receipt['base_path'].'/'.$origin['callback']['path']
+                    || $reflection->getStartLine() !== $origin['witness']['start_line'] || $reflection->getEndLine() !== $origin['witness']['end_line']) { continue; }
+                if ($caller !== null) {
+                    if (($caller['file'] ?? null) !== $reflection->getFileName()) { continue; }
+                    $bytes = file_get_contents($reflection->getFileName());
+                    $span = $origin['registration']['byte_span'];
+                    $start = substr_count(substr($bytes, 0, $span[0]), "\n") + 1;
+                    $end = substr_count(substr($bytes, 0, $span[1]), "\n") + 1;
+                    if (($caller['line'] ?? 0) < $start || ($caller['line'] ?? 0) > $end) { continue; }
+                    $this->witness($origin['registration'], $span, $caller);
+                }
+                $this->closureWitness($closure, $origin['callback'], $origin['witness']);
+                $matches[edufy_runtime_canonical($origin)] = $origin;
+            }
+        }
+        if (count($matches) !== 1) { $this->deny('selected_actual_callback_origin_not_unique'); }
+        return array_values($matches)[0];
+    }
+
     public function sameClosureSite(\Closure $left, \Closure $right): bool
     {
         $a = new \ReflectionFunction($left); $b = new \ReflectionFunction($right);
@@ -159,6 +200,17 @@ final readonly class SourceDIAdmission
         if ($this->relative($reflection->getFileName()) !== $descriptor['path']
             || $reflection->getStartLine() !== $witness['start_line'] || $reflection->getEndLine() !== $witness['end_line']
             || $parameters !== $expected || $captures !== $names) { $this->deny('closure_origin_identity_mismatch'); }
+    }
+
+    public function isSourceCall(string $symbol, string $literal, array $caller): bool
+    {
+        [$class, $method] = explode('::', $symbol, 2);
+        $this->classEntry($class); $reflection = new \ReflectionMethod($class, $method);
+        if (($caller['file'] ?? null) !== $reflection->getFileName()) { return false; }
+        $lines = explode("\n", file_get_contents($reflection->getFileName()));
+        $body = implode("\n", array_slice($lines, $reflection->getStartLine() - 1, $reflection->getEndLine() - $reflection->getStartLine() + 1));
+        return substr_count($body, $literal) === 1 && ($caller['line'] ?? null) === $reflection->getStartLine()
+            + substr_count(substr($body, 0, strpos($body, $literal)), "\n");
     }
 
     public function sourceCall(string $symbol, string $literal, array $caller): void
@@ -210,7 +262,7 @@ final readonly class SourceDIAdmission
         }
         $expected = ['kind', 'member_id', 'parent', 'operand', 'ordinary_site_ids', 'entry', 'callee',
             'guard_descriptors', 'scope', 'mechanism', 'contract', 'origins']; sort($expected);
-        $contracts = ['binding_factory' => ['recipe_ids', 'bridge_id', 'source_value_origins'],
+        $contracts = ['binding_factory' => ['recipe_ids', 'bridge_id', 'source_value_origins', 'source_record_ids'],
             'context_factory' => ['record_ids'], 'callback_ledger' => ['tables'],
             'provider_boot' => ['provider_record_ids', 'method'], 'scope_writer' => ['writer_callsites'],
             'callable_conversion' => ['parent_bridge_id', 'conversion'],
@@ -237,11 +289,12 @@ final readonly class SourceDIAdmission
             ...$relation['guard_descriptors']] as $descriptor) { $this->descriptor($descriptor); }
         $values = $relation['contract'];
         $valid = match ($relation['mechanism']) {
-            'binding_factory' => array_diff($values['recipe_ids'], $this->policy['recipes']) === [],
+            'binding_factory' => array_diff($values['recipe_ids'], $this->policy['recipes']) === []
+                && array_diff($values['source_record_ids'], array_column($this->selectedRecords('binding'), 'id')) === [],
             'context_factory' => array_diff($values['record_ids'], $this->policy['records']) === [],
             'provider_boot' => $values['method'] === 'boot' && array_diff($values['provider_record_ids'], $this->policy['providers']) === [],
             'callback_ledger' => array_diff($values['tables'], ['extenders', 'reboundCallbacks', 'beforeResolvingCallbacks',
-                'resolvingCallbacks', 'afterResolvingCallbacks', 'registeredCallbacks', 'bootingCallbacks', 'bootedCallbacks']) === [],
+                'resolvingCallbacks', 'afterResolvingCallbacks', 'registeredCallbacks', 'bootingCallbacks', 'bootedCallbacks', 'queueResolver', 'transactionManagerResolver']) === [],
             'callable_conversion' => $values['conversion'] === 'first_class_callable',
             'late_static_value' => in_array($values['member'], ['VERSION', 'instance', 'setInstance'], true)
                 && in_array($values['access'], ['read', 'write', 'method_call'], true),

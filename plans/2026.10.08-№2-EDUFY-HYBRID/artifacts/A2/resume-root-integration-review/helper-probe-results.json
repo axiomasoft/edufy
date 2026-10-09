@@ -1,0 +1,64 @@
+{
+  "test_scope": "synthetic helper metadata, no product/autoload/stage acceptance",
+  "cases": [
+    {
+      "case": "actual.refresh_manifest.43_headers.15_profiles",
+      "result": "pass",
+      "canonical_consumer_pairs": 181,
+      "original_duplicate_paths": 0,
+      "absent_originals_allowed": 23,
+      "di_inputs_preserved": true
+    },
+    {
+      "case": "actual.refresh_manifest.reject_mismatched_original",
+      "result": "pass",
+      "message": "Canonical contract differs from original header: AiCore\\Contracts\\PublishedModuleReader"
+    },
+    {
+      "case": "actual.di_metadata.raw_join.all5_roles",
+      "result": "pass",
+      "recipes": 18,
+      "replacements": 2
+    },
+    {
+      "case": "reject.audit_raw_tamper",
+      "result": "pass",
+      "message": "Committed DI input bytes differ: audit"
+    },
+    {
+      "case": "reject.recipe_raw_tamper",
+      "result": "pass",
+      "message": "Committed DI input bytes differ: recipes"
+    },
+    {
+      "case": "reject.worker_audit_pointer",
+      "result": "pass",
+      "message": "Committed selected process DI metadata differs"
+    },
+    {
+      "case": "reject.realtime_recipe_digest",
+      "result": "pass",
+      "message": "Committed selected process DI metadata differs"
+    },
+    {
+      "case": "reject.extra_descriptor_key",
+      "result": "pass",
+      "message": "Invalid committed DI input descriptor"
+    },
+    {
+      "case": "reject17_recipes",
+      "result": "pass",
+      "message": "Exact18 recipes/two replacements required"
+    },
+    {
+      "case": "reject_one_replacement",
+      "result": "pass",
+      "message": "Exact18 recipes/two replacements required"
+    },
+    {
+      "case": "actual.prepare.materializes_committed_raw_json_before_projection",
+      "result": "pass",
+      "composer_executed": false
+    }
+  ]
+}

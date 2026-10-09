@@ -45,7 +45,7 @@
       "source": {
         "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
         "sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc",
-        "line": 24
+        "symbol": "Showcase\\ShowcaseServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,
@@ -70,7 +70,7 @@
       "source": {
         "path": "Modules/Showcase/src/ShowcaseServiceProvider.php",
         "sha256": "53b6e1bdd167a2b792159567f70fca73866c99c40581e14e09c5b72f19dc4bdc",
-        "line": 25
+        "symbol": "Showcase\\ShowcaseServiceProvider::register"
       },
       "disposition": "active",
       "capability": null,

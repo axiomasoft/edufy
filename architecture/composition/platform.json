@@ -20,7 +20,7 @@
       "target": "Platform\\PlatformServiceProvider",
       "source": {
         "path": "Modules/Platform/src/PlatformServiceProvider.php",
-        "sha256": "c7abeabe86c81b22aa4eb734c7707e292cf70e35bad57a495496d052613ed3a3"
+        "sha256": "478fb39a28166b992aee67e9d8055dda8e815c95512fb83e2fad02b767da41c6"
       },
       "disposition": "active",
       "capability": null,
@@ -42,7 +42,7 @@
       "target": "Modules/Platform/database/migrations",
       "source": {
         "path": "Modules/Platform/src/PlatformServiceProvider.php",
-        "sha256": "c7abeabe86c81b22aa4eb734c7707e292cf70e35bad57a495496d052613ed3a3"
+        "sha256": "478fb39a28166b992aee67e9d8055dda8e815c95512fb83e2fad02b767da41c6"
       },
       "disposition": "active",
       "capability": null,
@@ -68,6 +68,617 @@
       "capability": null,
       "depends_on": [],
       "name": "opis/json-schema"
+    },
+    {
+      "id": "platform.binding.Platform.Contracts.DataLifecycleRegistry",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Platform\\Contracts\\DataLifecycleRegistry",
+      "source": {
+        "path": "Modules/Platform/src/PlatformServiceProvider.php",
+        "sha256": "478fb39a28166b992aee67e9d8055dda8e815c95512fb83e2fad02b767da41c6",
+        "symbol": "Platform\\PlatformServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Platform\\PlatformServiceProvider",
+      "abstract": "Platform\\Contracts\\DataLifecycleRegistry",
+      "lifetime": "singleton",
+      "concrete": "Platform\\Infrastructure\\Lifecycle\\RegistryImpl"
+    },
+    {
+      "id": "platform.binding.Platform.Contracts.RetentionHoldFacts",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Platform\\Contracts\\RetentionHoldFacts",
+      "source": {
+        "path": "Modules/Platform/src/PlatformServiceProvider.php",
+        "sha256": "478fb39a28166b992aee67e9d8055dda8e815c95512fb83e2fad02b767da41c6",
+        "symbol": "Platform\\PlatformServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Platform\\PlatformServiceProvider",
+      "abstract": "Platform\\Contracts\\RetentionHoldFacts",
+      "lifetime": "singleton",
+      "concrete": "Platform\\Infrastructure\\Lifecycle\\CommunicationsRetentionGuard"
+    },
+    {
+      "id": "platform.binding.Platform.Contracts.RetentionDays",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Platform\\Contracts\\RetentionDays",
+      "source": {
+        "path": "Modules/Platform/src/PlatformServiceProvider.php",
+        "sha256": "478fb39a28166b992aee67e9d8055dda8e815c95512fb83e2fad02b767da41c6",
+        "symbol": "Platform\\PlatformServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Platform\\PlatformServiceProvider",
+      "abstract": "Platform\\Contracts\\RetentionDays",
+      "lifetime": "scoped",
+      "concrete": "Platform\\Application\\Lifecycle\\ResolveEffectiveRetention"
+    },
+    {
+      "id": "platform.binding.Platform.Contracts.PartitionRetentionPort",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Platform\\Contracts\\PartitionRetentionPort",
+      "source": {
+        "path": "Modules/Platform/src/PlatformServiceProvider.php",
+        "sha256": "478fb39a28166b992aee67e9d8055dda8e815c95512fb83e2fad02b767da41c6",
+        "symbol": "Platform\\PlatformServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Platform\\PlatformServiceProvider",
+      "abstract": "Platform\\Contracts\\PartitionRetentionPort",
+      "lifetime": "scoped",
+      "concrete": "Platform\\Infrastructure\\Lifecycle\\PartitionRetentionRepository"
+    },
+    {
+      "id": "platform.binding.Platform.Contracts.SettingsPort",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Platform\\Contracts\\SettingsPort",
+      "source": {
+        "path": "Modules/Platform/src/PlatformServiceProvider.php",
+        "sha256": "478fb39a28166b992aee67e9d8055dda8e815c95512fb83e2fad02b767da41c6",
+        "symbol": "Platform\\PlatformServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Platform\\PlatformServiceProvider",
+      "abstract": "Platform\\Contracts\\SettingsPort",
+      "lifetime": "scoped",
+      "concrete": "Platform\\Application\\Settings\\SettingsResolver"
+    },
+    {
+      "id": "platform.binding.Platform.Contracts.ScopeLevelRegistry",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Platform\\Contracts\\ScopeLevelRegistry",
+      "source": {
+        "path": "Modules/Platform/src/PlatformServiceProvider.php",
+        "sha256": "478fb39a28166b992aee67e9d8055dda8e815c95512fb83e2fad02b767da41c6",
+        "symbol": "Platform\\PlatformServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Platform\\PlatformServiceProvider",
+      "abstract": "Platform\\Contracts\\ScopeLevelRegistry",
+      "lifetime": "singleton",
+      "concrete": "Platform\\Infrastructure\\Settings\\EloquentScopeLevelRegistry"
+    },
+    {
+      "id": "platform.binding.Platform.Contracts.StateMachinePort",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Platform\\Contracts\\StateMachinePort",
+      "source": {
+        "path": "Modules/Platform/src/PlatformServiceProvider.php",
+        "sha256": "478fb39a28166b992aee67e9d8055dda8e815c95512fb83e2fad02b767da41c6",
+        "symbol": "Platform\\PlatformServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Platform\\PlatformServiceProvider",
+      "abstract": "Platform\\Contracts\\StateMachinePort",
+      "lifetime": "scoped",
+      "concrete": "Platform\\Infrastructure\\StateMachine\\NamedStateMachine"
+    },
+    {
+      "id": "platform.binding.Platform.Contracts.AuditPort",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Platform\\Contracts\\AuditPort",
+      "source": {
+        "path": "Modules/Platform/src/PlatformServiceProvider.php",
+        "sha256": "478fb39a28166b992aee67e9d8055dda8e815c95512fb83e2fad02b767da41c6",
+        "symbol": "Platform\\PlatformServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Platform\\PlatformServiceProvider",
+      "abstract": "Platform\\Contracts\\AuditPort",
+      "lifetime": "scoped",
+      "concrete": "Platform\\Infrastructure\\Audit\\AuditRepository"
+    },
+    {
+      "id": "platform.binding.Platform.Contracts.AuditReadFeed",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Platform\\Contracts\\AuditReadFeed",
+      "source": {
+        "path": "Modules/Platform/src/PlatformServiceProvider.php",
+        "sha256": "478fb39a28166b992aee67e9d8055dda8e815c95512fb83e2fad02b767da41c6",
+        "symbol": "Platform\\PlatformServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Platform\\PlatformServiceProvider",
+      "abstract": "Platform\\Contracts\\AuditReadFeed",
+      "lifetime": "scoped",
+      "concrete": "Platform\\Infrastructure\\Audit\\AuditReadRepository"
+    },
+    {
+      "id": "platform.binding.Platform.Contracts.ErasureReviewSource",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Platform\\Contracts\\ErasureReviewSource",
+      "source": {
+        "path": "Modules/Platform/src/PlatformServiceProvider.php",
+        "sha256": "478fb39a28166b992aee67e9d8055dda8e815c95512fb83e2fad02b767da41c6",
+        "symbol": "Platform\\PlatformServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Platform\\PlatformServiceProvider",
+      "abstract": "Platform\\Contracts\\ErasureReviewSource",
+      "lifetime": "scoped",
+      "concrete": "Platform\\Infrastructure\\Erasure\\ErasureReviewReader"
+    },
+    {
+      "id": "platform.binding.Platform.Domain.Settings.SettingsScopeRegistry",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Platform\\Domain\\Settings\\SettingsScopeRegistry",
+      "source": {
+        "path": "Modules/Platform/src/PlatformServiceProvider.php",
+        "sha256": "478fb39a28166b992aee67e9d8055dda8e815c95512fb83e2fad02b767da41c6",
+        "symbol": "Platform\\PlatformServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Platform\\PlatformServiceProvider",
+      "abstract": "Platform\\Domain\\Settings\\SettingsScopeRegistry",
+      "lifetime": "singleton",
+      "concrete": "Platform\\Domain\\Settings\\SettingsScopeRegistry"
+    },
+    {
+      "id": "platform.binding.Platform.Infrastructure.Tenancy.TenantSchoolColumnMetadataCache",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Platform\\Infrastructure\\Tenancy\\TenantSchoolColumnMetadataCache",
+      "source": {
+        "path": "Modules/Platform/src/PlatformServiceProvider.php",
+        "sha256": "478fb39a28166b992aee67e9d8055dda8e815c95512fb83e2fad02b767da41c6",
+        "symbol": "Platform\\PlatformServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Platform\\PlatformServiceProvider",
+      "abstract": "Platform\\Infrastructure\\Tenancy\\TenantSchoolColumnMetadataCache",
+      "lifetime": "singleton",
+      "concrete": "Platform\\Infrastructure\\Tenancy\\TenantSchoolColumnMetadataCache"
+    },
+    {
+      "id": "platform.binding.Platform.Infrastructure.Tenancy.TenantSqlGuard",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Platform\\Infrastructure\\Tenancy\\TenantSqlGuard",
+      "source": {
+        "path": "Modules/Platform/src/PlatformServiceProvider.php",
+        "sha256": "478fb39a28166b992aee67e9d8055dda8e815c95512fb83e2fad02b767da41c6",
+        "symbol": "Platform\\PlatformServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Platform\\PlatformServiceProvider",
+      "abstract": "Platform\\Infrastructure\\Tenancy\\TenantSqlGuard",
+      "lifetime": "singleton",
+      "concrete": "Platform\\Infrastructure\\Tenancy\\TenantSqlGuard"
+    },
+    {
+      "id": "platform.binding.Platform.Contracts.ModuleCatalog",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Platform\\Contracts\\ModuleCatalog",
+      "source": {
+        "path": "Modules/Platform/src/PlatformServiceProvider.php",
+        "sha256": "478fb39a28166b992aee67e9d8055dda8e815c95512fb83e2fad02b767da41c6",
+        "symbol": "Platform\\PlatformServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Platform\\PlatformServiceProvider",
+      "abstract": "Platform\\Contracts\\ModuleCatalog",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "platform.binding.Platform.Contracts.EventBus",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Platform\\Contracts\\EventBus",
+      "source": {
+        "path": "Modules/Platform/src/PlatformServiceProvider.php",
+        "sha256": "478fb39a28166b992aee67e9d8055dda8e815c95512fb83e2fad02b767da41c6",
+        "symbol": "Platform\\PlatformServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Platform\\PlatformServiceProvider",
+      "abstract": "Platform\\Contracts\\EventBus",
+      "lifetime": "scoped",
+      "concrete": "Platform\\Application\\Events\\PublishDomainEvent"
+    },
+    {
+      "id": "platform.binding.Platform.Contracts.EventRegistry",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Platform\\Contracts\\EventRegistry",
+      "source": {
+        "path": "Modules/Platform/src/PlatformServiceProvider.php",
+        "sha256": "478fb39a28166b992aee67e9d8055dda8e815c95512fb83e2fad02b767da41c6",
+        "symbol": "Platform\\PlatformServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Platform\\PlatformServiceProvider",
+      "abstract": "Platform\\Contracts\\EventRegistry",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "platform.handler.Illuminate.Database.Events.ConnectionEstablished",
+      "a1_ids": [],
+      "kind": "handler",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Illuminate\\Database\\Events\\ConnectionEstablished",
+      "source": {
+        "path": "Modules/Platform/src/PlatformServiceProvider.php",
+        "sha256": "478fb39a28166b992aee67e9d8055dda8e815c95512fb83e2fad02b767da41c6",
+        "line": 106
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Platform\\PlatformServiceProvider",
+      "event": "Illuminate\\Database\\Events\\ConnectionEstablished",
+      "callbacks": {
+        "listener": {
+          "path": "Modules/Platform/src/PlatformServiceProvider.php",
+          "sha256": "478fb39a28166b992aee67e9d8055dda8e815c95512fb83e2fad02b767da41c6",
+          "line": 106
+        }
+      }
+    },
+    {
+      "id": "platform.handler.Illuminate.Database.Events.MigrationsEnded",
+      "a1_ids": [],
+      "kind": "handler",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Illuminate\\Database\\Events\\MigrationsEnded",
+      "source": {
+        "path": "Modules/Platform/src/PlatformServiceProvider.php",
+        "sha256": "478fb39a28166b992aee67e9d8055dda8e815c95512fb83e2fad02b767da41c6",
+        "line": 128
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Platform\\PlatformServiceProvider",
+      "event": "Illuminate\\Database\\Events\\MigrationsEnded",
+      "callbacks": {
+        "listener": {
+          "path": "Modules/Platform/src/PlatformServiceProvider.php",
+          "sha256": "478fb39a28166b992aee67e9d8055dda8e815c95512fb83e2fad02b767da41c6",
+          "line": 128
+        }
+      }
+    },
+    {
+      "id": "platform.handler.Illuminate.Console.Events.CommandStarting",
+      "a1_ids": [],
+      "kind": "handler",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Illuminate\\Console\\Events\\CommandStarting",
+      "source": {
+        "path": "Modules/Platform/src/PlatformServiceProvider.php",
+        "sha256": "478fb39a28166b992aee67e9d8055dda8e815c95512fb83e2fad02b767da41c6",
+        "line": 131
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Platform\\PlatformServiceProvider",
+      "event": "Illuminate\\Console\\Events\\CommandStarting",
+      "callbacks": {
+        "listener": {
+          "path": "Modules/Platform/src/PlatformServiceProvider.php",
+          "sha256": "478fb39a28166b992aee67e9d8055dda8e815c95512fb83e2fad02b767da41c6",
+          "line": 131
+        }
+      }
+    },
+    {
+      "id": "platform.lifecycle.Platform.Domain.Models.AuditLog",
+      "a1_ids": [],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Platform\\Domain\\Models\\AuditLog",
+      "source": {
+        "path": "Modules/Platform/src/PlatformServiceProvider.php",
+        "sha256": "478fb39a28166b992aee67e9d8055dda8e815c95512fb83e2fad02b767da41c6",
+        "line": 136
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Platform\\PlatformServiceProvider",
+      "model": "Platform\\Domain\\Models\\AuditLog"
+    },
+    {
+      "id": "platform.command.Platform.Presentation.Console.RetentionPurgeCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "scheduler",
+        "console"
+      ],
+      "target": "retention:purge",
+      "source": {
+        "path": "Modules/Platform/src/Presentation/Console/RetentionPurgeCommand.php",
+        "sha256": "a68ba978ef7e8667cf34c37247d28bb1d144de8bfca6018a3731660504fc29cb"
+      },
+      "disposition": "active",
+      "capability": "platform.console.retentionpurgecommand",
+      "depends_on": [],
+      "provider": "Platform\\PlatformServiceProvider",
+      "class": "Platform\\Presentation\\Console\\RetentionPurgeCommand",
+      "signature": "retention:purge {--contour= : att_files, notifications or audit_log}"
+    },
+    {
+      "id": "platform.command.Platform.Presentation.Console.RunErasureCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "scheduler",
+        "console"
+      ],
+      "target": "erasure:run",
+      "source": {
+        "path": "Modules/Platform/src/Presentation/Console/RunErasureCommand.php",
+        "sha256": "eb5cef01a47a27f69fd0fd3621b84cb4d1f5a423eca2bf3be50d1846685b7dfd"
+      },
+      "disposition": "active",
+      "capability": "platform.console.runerasurecommand",
+      "depends_on": [],
+      "provider": "Platform\\PlatformServiceProvider",
+      "class": "Platform\\Presentation\\Console\\RunErasureCommand",
+      "signature": "erasure:run {--limit=50 : Maximum requests per invocation}"
+    },
+    {
+      "id": "platform.schedule.erasure.run",
+      "a1_ids": [],
+      "kind": "schedule",
+      "processes": [
+        "scheduler"
+      ],
+      "target": "erasure:run",
+      "source": {
+        "path": "Modules/Platform/src/PlatformServiceProvider.php",
+        "sha256": "478fb39a28166b992aee67e9d8055dda8e815c95512fb83e2fad02b767da41c6",
+        "line": 142
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Platform\\PlatformServiceProvider",
+      "command": "erasure:run",
+      "expression": "*/5 * * * *"
+    },
+    {
+      "id": "platform.schedule.retention.purge",
+      "a1_ids": [],
+      "kind": "schedule",
+      "processes": [
+        "scheduler"
+      ],
+      "target": "retention:purge",
+      "source": {
+        "path": "Modules/Platform/src/PlatformServiceProvider.php",
+        "sha256": "478fb39a28166b992aee67e9d8055dda8e815c95512fb83e2fad02b767da41c6",
+        "line": 143
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Platform\\PlatformServiceProvider",
+      "command": "retention:purge",
+      "expression": "0 3 * * *"
+    },
+    {
+      "id": "platform.command.Platform.Presentation.Console.MakeModuleCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "scheduler",
+        "console"
+      ],
+      "target": "make:module",
+      "source": {
+        "path": "Modules/Platform/src/Presentation/Console/MakeModuleCommand.php",
+        "sha256": "5a665b395aaa282485e9a1ef8099540cf017c0ec9047b7790c124d76840e133a"
+      },
+      "disposition": "active",
+      "capability": "platform.console.makemodulecommand",
+      "depends_on": [],
+      "provider": "Platform\\PlatformServiceProvider",
+      "class": "Platform\\Presentation\\Console\\MakeModuleCommand",
+      "signature": "make:module {name : PascalCase module name}"
+    },
+    {
+      "id": "platform.command.Platform.Presentation.Console.RelaySweepCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "scheduler",
+        "console"
+      ],
+      "target": "relay:sweep",
+      "source": {
+        "path": "Modules/Platform/src/Presentation/Console/RelaySweepCommand.php",
+        "sha256": "eeb0309b54989fff27ae1b96fa44171d37794d2961434e5c33f3df8228bc147c"
+      },
+      "disposition": "active",
+      "capability": "platform.console.relaysweepcommand",
+      "depends_on": [],
+      "provider": "Platform\\PlatformServiceProvider",
+      "class": "Platform\\Presentation\\Console\\RelaySweepCommand",
+      "signature": "relay:sweep"
     }
   ],
   "capabilities": {
@@ -80,6 +691,36 @@
       "available": false,
       "owner": "platform",
       "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "platform.console.makemodulecommand": {
+      "available": false,
+      "owner": "platform",
+      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+    },
+    "platform.console.relaysweepcommand": {
+      "available": false,
+      "owner": "platform",
+      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+    },
+    "platform.console.runerasurecommand": {
+      "available": false,
+      "owner": "platform",
+      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+    },
+    "platform.console.retentionpurgecommand": {
+      "available": false,
+      "owner": "platform",
+      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+    },
+    "platform.migrations.execute": {
+      "available": false,
+      "owner": "platform",
+      "reason": "A3 owner schema and role reconstruction pending; migration execution unavailable."
+    },
+    "platform.isolation.source_audit": {
+      "available": false,
+      "owner": "platform",
+      "reason": "Closed owner source audit requires explicit admitted artifact inventory."
     }
   }
 }

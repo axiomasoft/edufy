@@ -6,7 +6,7 @@ declare(strict_types=1);
 $root = dirname(__DIR__, 4);
 $base = $argv[2] ?? throw new RuntimeException('Fixture path required.');
 $mode = $argv[1] ?? '';
-if (in_array($mode, ['--extract', '--extract-uncached'], true)) {
+if (in_array($mode, ['--extract', '--extract-uncached', '--extract-records'], true)) {
     spl_autoload_register(static function (string $class) use ($root): void {
         if (str_starts_with($class, 'PhpParser\\')) {
             require $root.'/vendor/nikic/php-parser/lib/'.str_replace('\\', '/', $class).'.php';
@@ -27,6 +27,10 @@ if (in_array($mode, ['--extract', '--extract-uncached'], true)) {
     $parser = (new PhpParser\ParserFactory)->createForNewestSupportedVersion();
     $finder = new PhpParser\NodeFinder;
     $trees = []; $methods = []; $registrations = []; $attributes = []; $members = []; $files = [];
+    $recordMode = $mode === '--extract-records';
+    $rawOrigins = []; $propertyMaps = [];
+    $extraProviders = $recordMode ? ['Filesystem\\FilesystemServiceProvider', 'Cache\\CacheServiceProvider', 'Foundation\\Providers\\FormRequestServiceProvider',
+        'Foundation\\Support\\Providers\\EventServiceProvider', 'Foundation\\Support\\Providers\\RouteServiceProvider'] : [];
     $paths = ['app/Runtime/RuntimeApplication.php', 'app/Runtime/CallbackAdmission.php', 'app/Runtime/BindingAdmission.php',
         'app/Runtime/SourceDIAdmission.php', 'app/Runtime/LoadRuntimeConfiguration.php',
         'tests/Unit/Runtime/SourceExpressionAdmissionTest.php',
@@ -37,6 +41,7 @@ if (in_array($mode, ['--extract', '--extract-uncached'], true)) {
         'vendor/laravel/framework/src/Illuminate/Log/LogServiceProvider.php',
         'vendor/laravel/framework/src/Illuminate/Log/Context/ContextServiceProvider.php',
         'vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php'];
+    foreach ($extraProviders as $provider) { $paths[] = 'vendor/laravel/framework/src/Illuminate/'.str_replace('\\', '/', $provider).'.php'; }
     foreach ($paths as $path) {
         $traverser = new PhpParser\NodeTraverser;
         $traverser->addVisitor(new PhpParser\NodeVisitor\NameResolver);
@@ -45,6 +50,7 @@ if (in_array($mode, ['--extract', '--extract-uncached'], true)) {
         $traverser = new PhpParser\NodeTraverser; $traverser->addVisitor($visitor); $traverser->traverse($nodes);
         $trees[$path] = $nodes; $methods += $visitor->methods; $registrations += $visitor->registrations;
         $attributes = [...$attributes, ...$visitor->attributes]; $members += $visitor->joinedMembers([]);
+        $rawOrigins = [...$rawOrigins, ...$visitor->origins]; $propertyMaps += $visitor->propertyMaps;
     }
     $methodNode = static function (string $symbol) use ($trees, $methods, $finder): PhpParser\Node\Stmt\ClassMethod {
         return $finder->findFirst($trees[$methods[$symbol]['descriptor']['path']], static fn ($node): bool => $node instanceof PhpParser\Node\Stmt\ClassMethod
@@ -107,6 +113,29 @@ if (in_array($mode, ['--extract', '--extract-uncached'], true)) {
     $node = $finder->findFirst($methodNode($callee)->stmts, static fn ($node): bool => $node instanceof PhpParser\Node\Expr\StaticCall);
     $bridges[] = ['entry' => $methods['App\\Runtime\\RuntimeApplication::call']['descriptor'], 'callee' => $descriptor($callee, $node),
         'static_site_id' => hash('sha256', canonical($descriptor($callee, $node))), 'guard_descriptors' => []];
+    $records = [];
+    foreach (['Events\\EventServiceProvider', 'Log\\LogServiceProvider', 'Log\\Context\\ContextServiceProvider', 'Routing\\RoutingServiceProvider', 'Support\\AggregateServiceProvider', ...$extraProviders] as $short) {
+        $id = 'framework.provider.'.str_replace('\\', '.', $short);
+        $providerPath = 'vendor/laravel/framework/src/Illuminate/'.str_replace('\\', '/', $short).'.php';
+        $records[$id] = ['id' => $id, 'kind' => 'provider', 'target' => 'Illuminate\\'.$short, 'processes' => ['console'],
+            'source' => ['path' => $providerPath, 'sha256' => $hash($providerPath)], 'disposition' => 'active', 'capability' => null, 'registration_mode' => 'base'];
+    }
+    if ($recordMode) {
+        $proposals = json_decode(file_get_contents($root.'/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/resume-record-bindings/extract.stdout'), true, flags: JSON_THROW_ON_ERROR)['proposals'];
+        foreach ($proposals as $proposal) {
+            $record = $proposal['record'];
+            if (! in_array($record['provider'], array_map(static fn ($short) => 'Illuminate\\'.$short, $extraProviders), true)) { continue; }
+            $record['processes'] = ['console']; $records[$record['id']] = $record;
+            foreach ($registrations as &$registration) {
+                if ($registration['path'] === $record['source']['path'] && $registration['enclosing_symbol'] === $record['source']['symbol']
+                    && $registration['abstract'] === ($record['abstract'] ?? $record['class'])
+                    && $registration['api'] === ($record['kind'] === 'alias' ? 'alias' : $record['lifetime'])) {
+                    $registration['record_id'] = $record['id'];
+                }
+            }
+            unset($registration);
+        }
+    }
     $origins = [];
     $add = static function (string $api, ?string $selector, string $phase, string $symbol, PhpParser\Node $call,
         ?PhpParser\Node $closure, ?string $provider, ?string $recipe, string $storage, string $valueKind = 'literal_closure')
@@ -144,6 +173,30 @@ if (in_array($mode, ['--extract', '--extract-uncached'], true)) {
     $symbol = 'Illuminate\\Container\\Container::offsetSet';
     $node = $callNode($symbol, 'bind'); $add('bind', 'env', 'configuration_bootstrap', $symbol, $node, $node->args[1]->value->else,
         null, null, 'environment_value_binding', 'source_value_closure');
+    if ($recordMode) {
+        foreach ($rawOrigins as $raw) {
+            foreach ($extraProviders as $short) {
+                $providerClass = 'Illuminate\\'.$short;
+                if (! str_starts_with($raw['registration']['symbol'], $providerClass.'::') || $raw['witness'] === null) { continue; }
+                $phase = str_ends_with($raw['registration']['symbol'], '::boot') ? 'boot' : 'register';
+                foreach ($rawOrigins as $outer) {
+                    if ($outer['callback'] !== null && $outer['registration']['path'] === $raw['registration']['path']
+                        && $outer['callback']['byte_span'][0] <= $raw['registration']['byte_span'][0]
+                        && $raw['registration']['byte_span'][1] <= $outer['callback']['byte_span'][1]) { $phase = 'callback'; break; }
+                }
+                $origins[] = $raw + ['provider_record' => 'framework.provider.'.str_replace('\\', '.', $short), 'recipe_id' => null,
+                    'record_id' => null, 'registration_phase' => $phase, 'value_kind' => 'literal_closure', 'storage' => $raw['api'].'Callbacks'];
+            }
+        }
+    }
+    foreach ($rawOrigins as $raw) {
+        if ($raw['registration']['symbol'] === 'Illuminate\\Events\\EventServiceProvider::register'
+            && in_array($raw['api'], ['setQueueResolver', 'setTransactionManagerResolver'], true)) {
+            $origins[] = $raw + ['provider_record' => 'framework.provider.Events.EventServiceProvider', 'recipe_id' => 'di.base.recipe.03',
+                'record_id' => null, 'registration_phase' => 'active_factory', 'value_kind' => 'literal_closure',
+                'storage' => $raw['api'] === 'setQueueResolver' ? 'queueResolver' : 'transactionManagerResolver'];
+        }
+    }
     // These records authenticate actual runtime origins; ordinary outer coverage is a separate gate.
     $relation = static function (string $parent, string $entry, string $mechanism, array $contract, array $origins)
         use ($members, $methods): array {
@@ -161,7 +214,7 @@ if (in_array($mode, ['--extract', '--extract-uncached'], true)) {
     $bridges[] = $relation('Illuminate\\Container\\Container::rebound', 'App\\Runtime\\RuntimeApplication::installCallback', 'callback_ledger',
         ['tables' => ['beforeResolvingCallbacks', 'resolvingCallbacks', 'afterResolvingCallbacks', 'reboundCallbacks', 'bootingCallbacks']],
         array_values(array_filter($origins, static fn (array $origin): bool => ! in_array($origin['api'], ['bind','detectEnvironment','resolveEnvironmentUsing'], true))));
-    $valueOrigin = $origins[array_key_last($origins)];
+    $valueOrigin = array_values(array_filter($origins, static fn ($origin) => $origin['api'] === 'bind'))[0];
     $assignment = $finder->findFirst($methodNode('Illuminate\\Foundation\\Application::detectEnvironment')->stmts, static fn ($n): bool => $n instanceof PhpParser\Node\Expr\Assign);
     $bridges[] = $relation('Illuminate\\Container\\Container::offsetSet', 'App\\Runtime\\RuntimeApplication::offsetSet', 'source_value_binding',
         ['abstract' => 'env', 'lifetime' => 'transient', 'assignment' => $descriptor('Illuminate\\Foundation\\Application::detectEnvironment', $assignment),
@@ -175,6 +228,7 @@ if (in_array($mode, ['--extract', '--extract-uncached'], true)) {
     $classmap = require $base.'/vendor/composer/autoload_classmap.php';
     foreach (glob($base.'/app/Runtime/*.php') as $path) { $classmap['App\\Runtime\\'.basename($path, '.php')] = $path; }
     foreach (glob($base.'/app/Runtime/Auth/*.php') as $path) { $classmap['App\\Runtime\\Auth\\'.basename($path, '.php')] = $path; }
+    $classmap['RuntimeSourceExpressionTests\\AfterCommitProbe'] = $base.'/tests/Unit/Runtime/SourceExpressionAdmissionTest.php';
     $classmap['RuntimeSourceExpressionTests\\MetadataDefaultTarget'] = $base.'/tests/Unit/Runtime/SourceExpressionAdmissionTest.php';
     file_put_contents($base.'/vendor/composer/autoload_classmap.php', '<?php return '.var_export($classmap, true).';');
     foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($base, FilesystemIterator::SKIP_DOTS)) as $file) {
@@ -184,15 +238,10 @@ if (in_array($mode, ['--extract', '--extract-uncached'], true)) {
     file_put_contents($base.'/runtime/di-admission.json', json_encode($audit, JSON_THROW_ON_ERROR));
     file_put_contents($base.'/architecture/composition/runtime-di-bindings.json', json_encode(['schema_version' => 1, 'recipes' => $recipes], JSON_THROW_ON_ERROR));
     $files['runtime/di-admission.json'] = $hash('runtime/di-admission.json'); $files['architecture/composition/runtime-di-bindings.json'] = $hash('architecture/composition/runtime-di-bindings.json');
-    $records = [];
-    foreach (['Events\\EventServiceProvider', 'Log\\LogServiceProvider', 'Log\\Context\\ContextServiceProvider', 'Routing\\RoutingServiceProvider', 'Support\\AggregateServiceProvider'] as $short) {
-        $id = 'framework.provider.'.str_replace('\\', '.', $short);
-        $records[$id] = ['id' => $id, 'kind' => 'provider', 'target' => 'Illuminate\\'.$short, 'processes' => ['console'],
-            'disposition' => 'active', 'capability' => null, 'registration_mode' => 'base'];
-    }
-    $providerIds = array_keys($records); sort($providerIds); $recordIds = array_keys($records); sort($recordIds); $recipeIds = array_column($recipes, 'id'); sort($recipeIds);
+    $providerRecords = array_filter($records, static fn ($record) => $record['kind'] === 'provider');
+    $providerIds = array_keys($providerRecords); sort($providerIds); $recordIds = array_keys($records); sort($recordIds); $recipeIds = array_column($recipes, 'id'); sort($recipeIds);
     $policy = ['schema_version' => 1, 'runtime' => 'community', 'process' => 'console', 'providers' => $providerIds, 'records' => $recordIds, 'recipes' => $recipeIds];
-    $process = ['records' => array_keys($records), 'providers' => array_column($records, 'target'), 'config' => [], 'aliases' => [],
+    $process = ['records' => array_keys($records), 'providers' => array_column($providerRecords, 'target'), 'config' => [], 'aliases' => [],
         'di_admission' => ['schema_version' => 1, 'audit' => ['path' => 'runtime/di-admission.json', 'sha256' => $files['runtime/di-admission.json']],
             'recipes_sha256' => $files['architecture/composition/runtime-di-bindings.json'], 'policy_sha256' => hash('sha256', canonical($policy))]];
     $receipt = ['base_path' => $base, 'runtime' => 'community', 'process' => 'console', 'context' => 'test',
@@ -206,15 +255,22 @@ if (in_array($mode, ['--extract', '--extract-uncached'], true)) {
     if ($cached) { file_put_contents($cache.'/config.php', $contents); }
     elseif (is_file($cache.'/config.php')) { unlink($cache.'/config.php'); }
     file_put_contents($cache.'/.lock', '');
+    $cacheFiles = $cached ? ['config.php' => hash('sha256', $contents)] : [];
+    $cacheAbsent = $cached ? ['routes-v7.php', 'events.php', 'services.php', 'packages.php'] : ['config.php', 'routes-v7.php', 'events.php', 'services.php', 'packages.php'];
+    if ($recordMode) {
+        $packages = "<?php return ['edufy/composition'=>['providers'=>[],'aliases'=>[]]];";
+        file_put_contents($cache.'/packages.php', $packages); $cacheFiles['packages.php'] = hash('sha256', $packages);
+        $cacheAbsent = array_values(array_diff($cacheAbsent, ['packages.php']));
+    }
     file_put_contents($cache.'/identity.json', json_encode(['schema_version' => 1, ...array_intersect_key($receipt, array_flip(['runtime', 'process', 'revision', 'composition_sha256', 'artifact_sha256'])),
-        'generation' => str_repeat('d', 24), 'files' => $cached ? ['config.php' => hash('sha256', $contents)] : new stdClass,
-        'absent' => $cached ? ['routes-v7.php', 'events.php', 'services.php', 'packages.php'] : ['config.php', 'routes-v7.php', 'events.php', 'services.php', 'packages.php'], 'sealed' => true], JSON_THROW_ON_ERROR));
+        'generation' => str_repeat('d', 24), 'files' => $cacheFiles ?: new stdClass,
+        'absent' => $cacheAbsent, 'sealed' => true], JSON_THROW_ON_ERROR));
     echo json_encode(['mode' => 'pure_ast_mechanism_extraction', 'recipes' => count($recipes), 'origins' => count($origins), 'files' => count($files),
         'product_autoload' => false, 'source_consumer_acceptance' => false], JSON_THROW_ON_ERROR).PHP_EOL;
     exit;
 }
 if ($mode === '--consumers') { throw new RuntimeException('Consumer integration requires the separately reviewed final canonical source projection.'); }
-if (! in_array($mode, ['--runtime', '--runtime-nonconsole', '--runtime-uncached'], true)) { throw new RuntimeException('Unknown mode.'); }
+if (! in_array($mode, ['--runtime', '--runtime-nonconsole', '--runtime-uncached', '--runtime-records'], true)) { throw new RuntimeException('Unknown mode.'); }
 $console = $mode !== '--runtime-nonconsole';
 if (! $console) { putenv('APP_RUNNING_IN_CONSOLE=false'); }
 $loader = require $base.'/vendor/autoload.php';

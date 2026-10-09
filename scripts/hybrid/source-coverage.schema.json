@@ -129,7 +129,8 @@
                   "syntactic_import",
                   "syntactic_namespace",
                   "syntactic_class_literal",
-                  "symbolic_event_identifier"
+                  "symbolic_event_identifier",
+                  "syntactic_signature_type_metadata"
                 ]
               }
             },
@@ -157,7 +158,8 @@
                   "alias",
                   "internal",
                   "source",
-                  "classmap"
+                  "classmap",
+                  "source_expression", "language_static"
                 ]
               },
               "edge_id": {

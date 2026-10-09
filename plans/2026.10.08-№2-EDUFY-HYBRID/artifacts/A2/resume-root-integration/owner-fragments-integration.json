@@ -1,0 +1,35 @@
+{
+  "status": "ACTUAL_OWNER_RECORDS_INTEGRATED_PENDING_COMPILER_AND_RUNTIME_TRACE",
+  "counts": {
+    "content": {
+      "previous": 3,
+      "current": 63
+    },
+    "community": {
+      "previous": 8,
+      "current": 53
+    },
+    "moderation": {
+      "previous": 2,
+      "current": 18
+    },
+    "commerce": {
+      "previous": 5,
+      "current": 90
+    },
+    "ai": {
+      "previous": 3,
+      "current": 96
+    },
+    "notifications": {
+      "previous": 2,
+      "current": 15
+    },
+    "platform": {
+      "previous": 3,
+      "current": 29
+    }
+  },
+  "source_hashes_refreshed": true,
+  "A2_done": false
+}

@@ -1,0 +1,11 @@
+{
+  "test": "pure Python metadata helper probes",
+  "scratch": "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/resume-root-integration-review/fixture",
+  "writes": "only new review artifact directory",
+  "no_product_autoload": true,
+  "no_php_execution": true,
+  "no_db_or_services": true,
+  "no_env_reads": true,
+  "no_git_mutation": true,
+  "inputs": "read-only current source and JSON; synthetic bounded helper metadata fixtures, not accepted owner stages"
+}

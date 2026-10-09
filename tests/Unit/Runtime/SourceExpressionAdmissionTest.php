@@ -17,6 +17,8 @@ final class MetadataDefaultTarget
         public string $label = 'default') {}
 }
 
+final class AfterCommitProbe implements \Illuminate\Contracts\Events\ShouldDispatchAfterCommit {}
+
 function run(array $receipt, bool $console = true, bool $cached = true): void
 {
     $cases = []; $effects = 0;
@@ -107,6 +109,19 @@ function run(array $receipt, bool $console = true, bool $cached = true): void
     $contextCallbacks = $property($app, 'resolvingCallbacks')->getValue($app);
     $check(isset($contextCallbacks[\Illuminate\Log\Context\Repository::class]) === $console, 'context.actual_console_nonconsole_condition');
     $check($app->make(\Illuminate\Log\Context\Repository::class) instanceof \Illuminate\Log\Context\Repository, 'context.real_conditional_repository_resolution');
+    if (in_array(\Illuminate\Cache\CacheServiceProvider::class, $app->selection->composition()['providers'], true)) {
+        (new \Illuminate\Foundation\Bootstrap\RegisterFacades)->bootstrap($app);
+        \Illuminate\Foundation\Support\Providers\EventServiceProvider::disableEventDiscovery();
+        foreach ([\Illuminate\Filesystem\FilesystemServiceProvider::class, \Illuminate\Cache\CacheServiceProvider::class, \Illuminate\Foundation\Providers\FormRequestServiceProvider::class,
+            \Illuminate\Foundation\Support\Providers\EventServiceProvider::class, \Illuminate\Foundation\Support\Providers\RouteServiceProvider::class] as $provider) { $app->register($provider); }
+        $check($app->make('cache') instanceof \Illuminate\Cache\CacheManager && $app->make('cache') === $app->make('cache'), 'source_record.actual_framework_factory_and_shared_identity');
+        $sourceEntries = $property($ledger, 'ledger')->getValue($ledger);
+        $check($sourceEntries['cache']['kind'] === 'source_record' && ! isset($sourceEntries['cache']['recipe']), 'source_record.actual_discriminated_ledger_no_recipe19');
+        $denied('source_record.direct_original_build', fn () => $app->build($app->getBindings()['cache']['concrete']));
+        $denied('source_record.direct_original_call', fn () => $app->call($app->getBindings()['cache']['concrete']));
+        $denied('source_record.cloned_original_call', fn () => $app->call($app->getBindings()['cache']['concrete']->bindTo($app)));
+        $check($ledger->activeFactoryRecipe() === null, 'source_record.no_recipe_permission_after_factory');
+    }
     $denied('deferred.duplicate_provider_is_not_captured_registered_instance', fn () => $app->registerDeferredProvider(\Illuminate\Events\EventServiceProvider::class));
     $app->registerDeferredProvider(\Illuminate\Support\AggregateServiceProvider::class);
     $check(count($property($app, 'bootingCallbacks')->getValue($app)) === 1, 'deferred.actual_captured_registered_provider');
@@ -114,6 +129,19 @@ function run(array $receipt, bool $console = true, bool $cached = true): void
     $check($app->registrationScope->phase() === null && $app->isBooted(), 'deferred.actual_parent_callback_and_scope_cleanup');
     $check($effects === 0, 'denials.zero_supplied_callback_effects');
     $check($app->make('events') === $app->make('events'), 'binding.shared_cache_preserved');
+    $dispatcher = $app->make('events');
+    $check($dispatcher->dispatch(new AfterCommitProbe) === [], 'dispatcher.actual_delayed_transaction_helper_no_database');
+    $dispatcherAdmissions = $property($app, 'callbackAdmission')->getValue($app);
+    $dispatcherEntries = $property($dispatcherAdmissions, 'dispatcherCallbacks')->getValue($dispatcherAdmissions)[$dispatcher];
+    $denied('dispatcher.private_original_call', fn () => $app->call($dispatcherEntries['transactionManagerResolver']['original']));
+    $denied('dispatcher.private_wrapper_direct_call', fn () => $dispatcherEntries['transactionManagerResolver']['wrapper']());
+    $queueSlot = $property($dispatcher, 'queueResolver'); $savedQueue = $queueSlot->getValue($dispatcher);
+    $queueSlot->setValue($dispatcher, $callback);
+    $denied('dispatcher.tampered_field_before_controlled_effect', fn () => $app->make('events'));
+    $queueSlot->setValue($dispatcher, $savedQueue);
+    $next = $fresh();
+    $denied('dispatcher.old_after_genuine_new_constructor_before_helper', fn () => $dispatcher->dispatch(new AfterCommitProbe));
+    $app = $fresh();
     $app->alias('events', 'mechanism.events');
     $check($app->make('mechanism.events') === $app->make('events'), 'binding.alias_shared_identity_preserved');
     $app->assertDIIntegrity();

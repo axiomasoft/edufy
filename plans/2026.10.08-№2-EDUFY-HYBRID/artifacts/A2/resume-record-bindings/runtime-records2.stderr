@@ -1,0 +1,16 @@
+[09-Oct-2026 05:07:45 UTC] PHP Fatal error:  Uncaught ReflectionException: Method Illuminate\Support\ServiceProvider::fireBootingCallbacks() does not exist in /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/SourceDIAdmission.php:220
+Stack trace:
+#0 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/SourceDIAdmission.php(220): ReflectionMethod->__construct()
+#1 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/RuntimeApplication.php(437): App\Runtime\SourceDIAdmission->sourceCall()
+#2 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/vendor/laravel/framework/src/Illuminate/Support/ServiceProvider.php(134): App\Runtime\RuntimeApplication->call()
+#3 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1155): Illuminate\Support\ServiceProvider->callBootingCallbacks()
+#4 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/RuntimeApplication.php(727): Illuminate\Foundation\Application->bootProvider()
+#5 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/RegistrationScope.php(23): App\Runtime\RuntimeApplication->{closure:App\Runtime\RuntimeApplication::bootProvider():725}()
+#6 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/RuntimeApplication.php(725): App\Runtime\RegistrationScope->run()
+#7 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1139): App\Runtime\RuntimeApplication->bootProvider()
+#8 [internal function]: Illuminate\Foundation\Application->{closure:Illuminate\Foundation\Application::boot():1138}()
+#9 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1138): array_walk()
+#10 /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/tests/Unit/Runtime/SourceExpressionAdmissionTest.php(124): Illuminate\Foundation\Application->boot()
+#11 /app/tests/Architecture/Runtime/SourceExpressionAvailability/driver.php(265): RuntimeSourceExpressionTests\run()
+#12 {main}
+  thrown in /app/storage/hybrid/a2-resume-record-bindings-20261009/fixture/app/Runtime/SourceDIAdmission.php on line 220

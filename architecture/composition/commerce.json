@@ -21,7 +21,7 @@
       "target": "Billing\\BillingServiceProvider",
       "source": {
         "path": "Modules/Billing/src/BillingServiceProvider.php",
-        "sha256": "63bbcc95d3e1953a76e66bcc9105b1d549fcea8cf3c74e6ad2f0abce435e3434"
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a"
       },
       "disposition": "active",
       "capability": null,
@@ -63,7 +63,7 @@
       "target": "Modules/Billing/database/migrations",
       "source": {
         "path": "Modules/Billing/src/BillingServiceProvider.php",
-        "sha256": "63bbcc95d3e1953a76e66bcc9105b1d549fcea8cf3c74e6ad2f0abce435e3434"
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a"
       },
       "disposition": "active",
       "capability": null,
@@ -85,7 +85,7 @@
       "target": "Marketplace\\MarketplaceServiceProvider",
       "source": {
         "path": "Modules/Marketplace/src/MarketplaceServiceProvider.php",
-        "sha256": "48a9b874e9b3112d4b2cde1e5980e61a072599c3553181fc6f3eb6194fffe27a"
+        "sha256": "6483510fb3bb4f1fbfab2be162baf0d75ce8679506b30074f53eb5a8414471cb"
       },
       "disposition": "active",
       "capability": null,
@@ -107,12 +107,1964 @@
       "target": "Modules/Marketplace/database/migrations",
       "source": {
         "path": "Modules/Marketplace/src/MarketplaceServiceProvider.php",
-        "sha256": "48a9b874e9b3112d4b2cde1e5980e61a072599c3553181fc6f3eb6194fffe27a"
+        "sha256": "6483510fb3bb4f1fbfab2be162baf0d75ce8679506b30074f53eb5a8414471cb"
       },
       "disposition": "active",
       "capability": null,
       "depends_on": [],
       "path": "Modules/Marketplace/database/migrations"
+    },
+    {
+      "id": "commerce.lifecycle.bil_credit_entries",
+      "a1_ids": [],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "bil_credit_entries",
+      "source": {
+        "path": "Modules/Billing/src/Infrastructure/Lifecycle/BillingLifecycleHandlers.php",
+        "sha256": "2766d54786f06eedefc607dba4e8a2b58945c0bfe26585baa4f975c635b95266",
+        "line": 18
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider"
+    },
+    {
+      "id": "commerce.lifecycle.bil_financial_docs",
+      "a1_ids": [],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "bil_financial_docs",
+      "source": {
+        "path": "Modules/Billing/src/Infrastructure/Lifecycle/BillingLifecycleHandlers.php",
+        "sha256": "2766d54786f06eedefc607dba4e8a2b58945c0bfe26585baa4f975c635b95266",
+        "line": 25
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider"
+    },
+    {
+      "id": "commerce.lifecycle.bil_credit_accounts",
+      "a1_ids": [],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "bil_credit_accounts",
+      "source": {
+        "path": "Modules/Billing/src/Infrastructure/Lifecycle/BillingLifecycleHandlers.php",
+        "sha256": "2766d54786f06eedefc607dba4e8a2b58945c0bfe26585baa4f975c635b95266",
+        "line": 32
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider"
+    },
+    {
+      "id": "commerce.binding.Billing.Contracts.CreditLedger",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Contracts\\CreditLedger",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Contracts\\CreditLedger",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Ledger\\CreditLedgerService"
+    },
+    {
+      "id": "commerce.binding.Billing.Contracts.CreditLedgerQuery",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Contracts\\CreditLedgerQuery",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Contracts\\CreditLedgerQuery",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Infrastructure\\Ledger\\LedgerQueryRepository"
+    },
+    {
+      "id": "commerce.binding.Billing.Infrastructure.Ledger.LedgerTailLocator",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Infrastructure\\Ledger\\LedgerTailLocator",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Infrastructure\\Ledger\\LedgerTailLocator",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Infrastructure\\Ledger\\LedgerTailQuery"
+    },
+    {
+      "id": "commerce.binding.Billing.Application.Ledger.AppendEntry",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Application\\Ledger\\AppendEntry",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Application\\Ledger\\AppendEntry",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Ledger\\AppendEntry"
+    },
+    {
+      "id": "commerce.binding.Billing.Application.Ledger.WriteCheckpoints",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Application\\Ledger\\WriteCheckpoints",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Application\\Ledger\\WriteCheckpoints",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Ledger\\WriteCheckpoints"
+    },
+    {
+      "id": "commerce.binding.Billing.Application.Gate.ComputeAvailableCredits",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Application\\Gate\\ComputeAvailableCredits",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Application\\Gate\\ComputeAvailableCredits",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Gate\\ComputeAvailableCredits"
+    },
+    {
+      "id": "commerce.binding.Billing.Application.Gate.ReserveCredits",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Application\\Gate\\ReserveCredits",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Application\\Gate\\ReserveCredits",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Gate\\ReserveCredits"
+    },
+    {
+      "id": "commerce.binding.Billing.Application.Gate.ReleaseReservation",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Application\\Gate\\ReleaseReservation",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Application\\Gate\\ReleaseReservation",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Gate\\ReleaseReservation"
+    },
+    {
+      "id": "commerce.binding.Billing.Application.Gate.EscalateExpiredReservations",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Application\\Gate\\EscalateExpiredReservations",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Application\\Gate\\EscalateExpiredReservations",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Gate\\EscalateExpiredReservations"
+    },
+    {
+      "id": "commerce.binding.Billing.Contracts.CreditAccountResolver",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Contracts\\CreditAccountResolver",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Contracts\\CreditAccountResolver",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Infrastructure\\Gate\\CreditAccountResolverImpl"
+    },
+    {
+      "id": "commerce.binding.Billing.Infrastructure.Gate.OverdueInvoiceChecker",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Infrastructure\\Gate\\OverdueInvoiceChecker",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Infrastructure\\Gate\\OverdueInvoiceChecker",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Infrastructure\\Gate\\OverdueInvoiceChecker"
+    },
+    {
+      "id": "commerce.binding.Billing.Infrastructure.Gate.GateMetrics",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Infrastructure\\Gate\\GateMetrics",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Infrastructure\\Gate\\GateMetrics",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Infrastructure\\Gate\\GateMetrics"
+    },
+    {
+      "id": "commerce.binding.Billing.Infrastructure.Metrics.BillingMetrics",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Infrastructure\\Metrics\\BillingMetrics",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Infrastructure\\Metrics\\BillingMetrics",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Infrastructure\\Metrics\\BillingMetrics"
+    },
+    {
+      "id": "commerce.binding.Billing.Application.Reconciliation.ChainBreakIncident",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Application\\Reconciliation\\ChainBreakIncident",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Application\\Reconciliation\\ChainBreakIncident",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Reconciliation\\ChainBreakIncident"
+    },
+    {
+      "id": "commerce.binding.Billing.Application.Reconciliation.ReconcileChain",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Application\\Reconciliation\\ReconcileChain",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Application\\Reconciliation\\ReconcileChain",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Reconciliation\\ReconcileChain"
+    },
+    {
+      "id": "commerce.binding.Billing.Application.Alerts.LowBalanceAlerts",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Application\\Alerts\\LowBalanceAlerts",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Application\\Alerts\\LowBalanceAlerts",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Alerts\\LowBalanceAlerts"
+    },
+    {
+      "id": "commerce.binding.Billing.Application.Alerts.BurnRateAlerts",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Application\\Alerts\\BurnRateAlerts",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Application\\Alerts\\BurnRateAlerts",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Alerts\\BurnRateAlerts"
+    },
+    {
+      "id": "commerce.binding.Billing.Contracts.CreditGate",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Contracts\\CreditGate",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Contracts\\CreditGate",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Infrastructure\\Gate\\CreditGateService"
+    },
+    {
+      "id": "commerce.binding.Billing.Infrastructure.Entitlements.EntitlementRepository",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Infrastructure\\Entitlements\\EntitlementRepository",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Infrastructure\\Entitlements\\EntitlementRepository",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Infrastructure\\Entitlements\\EntitlementRepository"
+    },
+    {
+      "id": "commerce.binding.Billing.Contracts.EntitlementPort",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Contracts\\EntitlementPort",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Contracts\\EntitlementPort",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Entitlements\\ResolveEntitlement"
+    },
+    {
+      "id": "commerce.binding.Billing.Application.Entitlements.ResolveEntitlement",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Application\\Entitlements\\ResolveEntitlement",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Application\\Entitlements\\ResolveEntitlement",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Entitlements\\ResolveEntitlement"
+    },
+    {
+      "id": "commerce.binding.Billing.Application.Entitlements.AssignEntitlement",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Application\\Entitlements\\AssignEntitlement",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Application\\Entitlements\\AssignEntitlement",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Entitlements\\AssignEntitlement"
+    },
+    {
+      "id": "commerce.binding.Billing.Application.Grants.ComputeGrantRemainder",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Application\\Grants\\ComputeGrantRemainder",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Application\\Grants\\ComputeGrantRemainder",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Grants\\ComputeGrantRemainder"
+    },
+    {
+      "id": "commerce.binding.Billing.Application.Grants.ResetGrants",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Application\\Grants\\ResetGrants",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Application\\Grants\\ResetGrants",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Grants\\ResetGrants"
+    },
+    {
+      "id": "commerce.binding.Billing.Application.Grants.ApplyPlanChangeGrant",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Application\\Grants\\ApplyPlanChangeGrant",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Application\\Grants\\ApplyPlanChangeGrant",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Grants\\ApplyPlanChangeGrant"
+    },
+    {
+      "id": "commerce.binding.Billing.Application.Invoices.InvoiceTransitionWriter",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Application\\Invoices\\InvoiceTransitionWriter",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Application\\Invoices\\InvoiceTransitionWriter",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Invoices\\InvoiceTransitionWriter"
+    },
+    {
+      "id": "commerce.binding.Billing.Application.Invoices.ResolvePostpaidInvoicing",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Application\\Invoices\\ResolvePostpaidInvoicing",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Application\\Invoices\\ResolvePostpaidInvoicing",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Invoices\\ResolvePostpaidInvoicing"
+    },
+    {
+      "id": "commerce.binding.Billing.Application.Payments.PaymentTransitionWriter",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Application\\Payments\\PaymentTransitionWriter",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Application\\Payments\\PaymentTransitionWriter",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Payments\\PaymentTransitionWriter"
+    },
+    {
+      "id": "commerce.binding.Billing.Application.Invoices.IssueInvoice",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Application\\Invoices\\IssueInvoice",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Application\\Invoices\\IssueInvoice",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Invoices\\IssueInvoice"
+    },
+    {
+      "id": "commerce.binding.Billing.Application.Invoices.CancelInvoice",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Application\\Invoices\\CancelInvoice",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Application\\Invoices\\CancelInvoice",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Invoices\\CancelInvoice"
+    },
+    {
+      "id": "commerce.binding.Billing.Application.Invoices.MarkInvoicePaid",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Application\\Invoices\\MarkInvoicePaid",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Application\\Invoices\\MarkInvoicePaid",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Invoices\\MarkInvoicePaid"
+    },
+    {
+      "id": "commerce.binding.Billing.Application.Invoices.SweepOverdueInvoices",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Application\\Invoices\\SweepOverdueInvoices",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Application\\Invoices\\SweepOverdueInvoices",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Invoices\\SweepOverdueInvoices"
+    },
+    {
+      "id": "commerce.binding.Billing.Application.Payments.RegisterPayment",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Application\\Payments\\RegisterPayment",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Application\\Payments\\RegisterPayment",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Payments\\RegisterPayment"
+    },
+    {
+      "id": "commerce.binding.Billing.Application.Payments.ConfirmPayment",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Application\\Payments\\ConfirmPayment",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Application\\Payments\\ConfirmPayment",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Payments\\ConfirmPayment"
+    },
+    {
+      "id": "commerce.binding.Billing.Application.Payments.RefundPayment",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Application\\Payments\\RefundPayment",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Application\\Payments\\RefundPayment",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Payments\\RefundPayment"
+    },
+    {
+      "id": "commerce.binding.Billing.Application.Webhooks.ReceiveProviderWebhook",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Application\\Webhooks\\ReceiveProviderWebhook",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Application\\Webhooks\\ReceiveProviderWebhook",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Webhooks\\ReceiveProviderWebhook"
+    },
+    {
+      "id": "commerce.binding.Billing.Application.Webhooks.WebhookProcessingObserver",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Application\\Webhooks\\WebhookProcessingObserver",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Application\\Webhooks\\WebhookProcessingObserver",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Webhooks\\WebhookProcessingObserver"
+    },
+    {
+      "id": "commerce.binding.Billing.Application.Webhooks.ProcessWebhookEvent",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Application\\Webhooks\\ProcessWebhookEvent",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Application\\Webhooks\\ProcessWebhookEvent",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Webhooks\\ProcessWebhookEvent"
+    },
+    {
+      "id": "commerce.binding.Billing.Application.Topup.AutoTopupGuard",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Application\\Topup\\AutoTopupGuard",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Application\\Topup\\AutoTopupGuard",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Topup\\AutoTopupGuard"
+    },
+    {
+      "id": "commerce.binding.Billing.Application.Topup.RunAutoTopup",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Application\\Topup\\RunAutoTopup",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Application\\Topup\\RunAutoTopup",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Application\\Topup\\RunAutoTopup"
+    },
+    {
+      "id": "commerce.binding.Billing.Infrastructure.Payments.NullPaymentProvider",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Infrastructure\\Payments\\NullPaymentProvider",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Infrastructure\\Payments\\NullPaymentProvider",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Infrastructure\\Payments\\NullPaymentProvider"
+    },
+    {
+      "id": "commerce.binding.Billing.Infrastructure.Payments.ManualPaymentProvider",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Infrastructure\\Payments\\ManualPaymentProvider",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Infrastructure\\Payments\\ManualPaymentProvider",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Infrastructure\\Payments\\ManualPaymentProvider"
+    },
+    {
+      "id": "commerce.binding.Billing.Infrastructure.Payments.FakePaymentProvider",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Infrastructure\\Payments\\FakePaymentProvider",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Infrastructure\\Payments\\FakePaymentProvider",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Infrastructure\\Payments\\FakePaymentProvider"
+    },
+    {
+      "id": "commerce.binding.Billing.Infrastructure.Payments.PaymentProviderManager",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Infrastructure\\Payments\\PaymentProviderManager",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Infrastructure\\Payments\\PaymentProviderManager",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Infrastructure\\Payments\\PaymentProviderManager"
+    },
+    {
+      "id": "commerce.binding.Billing.Contracts.PaymentProviderPort",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Contracts\\PaymentProviderPort",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Contracts\\PaymentProviderPort",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Infrastructure\\Payments\\PaymentProviderManager"
+    },
+    {
+      "id": "commerce.binding.Billing.Infrastructure.Payments.InvoiceNumberGenerator",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Billing\\Infrastructure\\Payments\\InvoiceNumberGenerator",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "symbol": "Billing\\BillingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "abstract": "Billing\\Infrastructure\\Payments\\InvoiceNumberGenerator",
+      "lifetime": "scoped",
+      "concrete": "Billing\\Infrastructure\\Payments\\InvoiceNumberGenerator"
+    },
+    {
+      "id": "commerce.fsm.invoice",
+      "a1_ids": [],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "invoice",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "line": 144
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "model": "Billing\\Domain\\Models\\Invoice"
+    },
+    {
+      "id": "commerce.fsm.payment",
+      "a1_ids": [],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "payment",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "line": 152
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "model": "Billing\\Domain\\Models\\Payment"
+    },
+    {
+      "id": "commerce.command.Billing.Presentation.Console.WriteBalanceCheckpointsCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "scheduler",
+        "console"
+      ],
+      "target": "billing:checkpoints",
+      "source": {
+        "path": "Modules/Billing/src/Presentation/Console/WriteBalanceCheckpointsCommand.php",
+        "sha256": "a374cf1a8c62dc83c4aa811f1a7f2304028906f3a486f0b053b662bf8eb196eb"
+      },
+      "disposition": "active",
+      "capability": "commerce.console.writebalancecheckpointscommand",
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "class": "Billing\\Presentation\\Console\\WriteBalanceCheckpointsCommand",
+      "signature": "billing:checkpoints"
+    },
+    {
+      "id": "commerce.command.Billing.Presentation.Console.BackfillLedgerSeqCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "scheduler",
+        "console"
+      ],
+      "target": "billing:ledger:backfill-seq",
+      "source": {
+        "path": "Modules/Billing/src/Presentation/Console/BackfillLedgerSeqCommand.php",
+        "sha256": "d79d3f99cc5f1b45b2361756a6a77e93bcbefcb11f1d4be18b3edcef0b449898"
+      },
+      "disposition": "active",
+      "capability": "commerce.console.backfillledgerseqcommand",
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "class": "Billing\\Presentation\\Console\\BackfillLedgerSeqCommand",
+      "signature": "billing:ledger:backfill-seq {--apply : Write NULL seq from the prev_entry_id walk}"
+    },
+    {
+      "id": "commerce.command.Billing.Presentation.Console.EscalateReservationsCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "scheduler",
+        "console"
+      ],
+      "target": "billing:reservations:escalate",
+      "source": {
+        "path": "Modules/Billing/src/Presentation/Console/EscalateReservationsCommand.php",
+        "sha256": "e38b9f3be83e5a1939ce9b5cf48bc15fc2010e8a2bb97e71a1402344425e3c0a"
+      },
+      "disposition": "active",
+      "capability": "commerce.console.escalatereservationscommand",
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "class": "Billing\\Presentation\\Console\\EscalateReservationsCommand",
+      "signature": "billing:reservations:escalate"
+    },
+    {
+      "id": "commerce.command.Billing.Presentation.Console.ResetGrantsCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "scheduler",
+        "console"
+      ],
+      "target": "billing:grants:reset",
+      "source": {
+        "path": "Modules/Billing/src/Presentation/Console/ResetGrantsCommand.php",
+        "sha256": "900b4201aa7dadb1c879500542f533ae71f925fe07be028a79ecb58d542c45d4"
+      },
+      "disposition": "active",
+      "capability": "commerce.console.resetgrantscommand",
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "class": "Billing\\Presentation\\Console\\ResetGrantsCommand",
+      "signature": "billing:grants:reset {--period= : Target period key (YYYY-MM)}"
+    },
+    {
+      "id": "commerce.command.Billing.Presentation.Console.AssignEntitlementCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "scheduler",
+        "console"
+      ],
+      "target": "billing:entitlements:assign",
+      "source": {
+        "path": "Modules/Billing/src/Presentation/Console/AssignEntitlementCommand.php",
+        "sha256": "385d8ef3906e17fcc6d0b0a3b4d1ca8cf9b48ccdf4e5a250d574168a75a8b641"
+      },
+      "disposition": "active",
+      "capability": "commerce.console.assignentitlementcommand",
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "class": "Billing\\Presentation\\Console\\AssignEntitlementCommand",
+      "signature": "billing:entitlements:assign\n        {accountId : Credit account UUID}\n        {featureCode : Entitlement feature code (e.g. ai_credits, agent:homework_check)}\n        {--enabled=1 : Whether the entitlement is enabled}\n        {--value= : Numeric grant value for ai_credits}\n        {--reset-interval=month : Reset interval for grant entitlements}\n        {--actor= : Actor user UUID for audit}"
+    },
+    {
+      "id": "commerce.command.Billing.Presentation.Console.SweepOverdueCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "scheduler",
+        "console"
+      ],
+      "target": "billing:invoices:sweep-overdue",
+      "source": {
+        "path": "Modules/Billing/src/Presentation/Console/SweepOverdueCommand.php",
+        "sha256": "3c055193098b223318893c58543766ba0e10f3d6b3668ede921ca77bfef281c4"
+      },
+      "disposition": "active",
+      "capability": "commerce.console.sweepoverduecommand",
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "class": "Billing\\Presentation\\Console\\SweepOverdueCommand",
+      "signature": "billing:invoices:sweep-overdue"
+    },
+    {
+      "id": "commerce.command.Billing.Presentation.Console.ProcessWebhooksCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "scheduler",
+        "console"
+      ],
+      "target": "billing:webhooks:process",
+      "source": {
+        "path": "Modules/Billing/src/Presentation/Console/ProcessWebhooksCommand.php",
+        "sha256": "bbbfa8eb49c5a9897b39d69a1643f842c05f3ae889cece91832f2fd908b00158"
+      },
+      "disposition": "active",
+      "capability": "commerce.console.processwebhookscommand",
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "class": "Billing\\Presentation\\Console\\ProcessWebhooksCommand",
+      "signature": "billing:webhooks:process {--limit=100}"
+    },
+    {
+      "id": "commerce.command.Billing.Presentation.Console.ReconcileChainCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "scheduler",
+        "console"
+      ],
+      "target": "billing:reconcile:chain",
+      "source": {
+        "path": "Modules/Billing/src/Presentation/Console/ReconcileChainCommand.php",
+        "sha256": "aec8027a6a9bce44a71e26c0559b658bb73cf8c3c62d38b14fa1731179b84b7f"
+      },
+      "disposition": "active",
+      "capability": "commerce.console.reconcilechaincommand",
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "class": "Billing\\Presentation\\Console\\ReconcileChainCommand",
+      "signature": "billing:reconcile:chain {--full : Replay the full ledger history instead of the checkpoint tail}"
+    },
+    {
+      "id": "commerce.command.Billing.Presentation.Console.RunBillingDetectorsCommand",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "scheduler",
+        "console"
+      ],
+      "target": "billing:detectors",
+      "source": {
+        "path": "Modules/Billing/src/Presentation/Console/RunBillingDetectorsCommand.php",
+        "sha256": "07ae41c0a585bc0fc899e16b9294479fbb6147e2edf6f98bc5d0e2aa7534c0c5"
+      },
+      "disposition": "active",
+      "capability": "commerce.console.runbillingdetectorscommand",
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "class": "Billing\\Presentation\\Console\\RunBillingDetectorsCommand",
+      "signature": "billing:detectors {--dry-run : Execute every detector and emit its findings without changing data}"
+    },
+    {
+      "id": "commerce.schedule.billing.checkpoints",
+      "a1_ids": [],
+      "kind": "schedule",
+      "processes": [
+        "scheduler"
+      ],
+      "target": "billing:checkpoints",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "line": 175
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "command": "billing:checkpoints",
+      "expression": "0 0 * * *"
+    },
+    {
+      "id": "commerce.schedule.billing.reconcile.chain",
+      "a1_ids": [],
+      "kind": "schedule",
+      "processes": [
+        "scheduler"
+      ],
+      "target": "billing:reconcile:chain",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "line": 176
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "command": "billing:reconcile:chain",
+      "expression": "30 2 * * *"
+    },
+    {
+      "id": "commerce.schedule.billing.reservations.escalate",
+      "a1_ids": [],
+      "kind": "schedule",
+      "processes": [
+        "scheduler"
+      ],
+      "target": "billing:reservations:escalate",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "line": 177
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "command": "billing:reservations:escalate",
+      "expression": "*/5 * * * *"
+    },
+    {
+      "id": "commerce.schedule.billing.grants.reset",
+      "a1_ids": [],
+      "kind": "schedule",
+      "processes": [
+        "scheduler"
+      ],
+      "target": "billing:grants:reset",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "line": 178
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "command": "billing:grants:reset",
+      "expression": "5 0 1 * *"
+    },
+    {
+      "id": "commerce.schedule.billing.invoices.sweep.overdue",
+      "a1_ids": [],
+      "kind": "schedule",
+      "processes": [
+        "scheduler"
+      ],
+      "target": "billing:invoices:sweep-overdue",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "line": 179
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "command": "billing:invoices:sweep-overdue",
+      "expression": "0 0 * * *"
+    },
+    {
+      "id": "commerce.schedule.billing.webhooks.process",
+      "a1_ids": [],
+      "kind": "schedule",
+      "processes": [
+        "scheduler"
+      ],
+      "target": "billing:webhooks:process",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "line": 180
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "command": "billing:webhooks:process",
+      "expression": "* * * * *"
+    },
+    {
+      "id": "commerce.lifecycle.bil_ledger",
+      "a1_ids": [],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "bil_ledger",
+      "source": {
+        "path": "Modules/Billing/src/BillingServiceProvider.php",
+        "sha256": "8dc6439a5b1179c0738384e1460b3047e62bb716ab7720f397a258842335583a",
+        "line": 183
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider"
+    },
+    {
+      "id": "commerce.binding.Marketplace.Contracts.AuthorStanding",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Marketplace\\Contracts\\AuthorStanding",
+      "source": {
+        "path": "Modules/Marketplace/src/MarketplaceServiceProvider.php",
+        "sha256": "6483510fb3bb4f1fbfab2be162baf0d75ce8679506b30074f53eb5a8414471cb",
+        "symbol": "Marketplace\\MarketplaceServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Marketplace\\MarketplaceServiceProvider",
+      "abstract": "Marketplace\\Contracts\\AuthorStanding",
+      "lifetime": "scoped",
+      "concrete": "Marketplace\\Infrastructure\\Market\\AuthorStandingReader"
+    },
+    {
+      "id": "commerce.binding.Marketplace.Contracts.MarketplaceSettlement",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Marketplace\\Contracts\\MarketplaceSettlement",
+      "source": {
+        "path": "Modules/Marketplace/src/MarketplaceServiceProvider.php",
+        "sha256": "6483510fb3bb4f1fbfab2be162baf0d75ce8679506b30074f53eb5a8414471cb",
+        "symbol": "Marketplace\\MarketplaceServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Marketplace\\MarketplaceServiceProvider",
+      "abstract": "Marketplace\\Contracts\\MarketplaceSettlement",
+      "lifetime": "scoped",
+      "concrete": "Marketplace\\Infrastructure\\Market\\SettlementStatementReader"
+    },
+    {
+      "id": "commerce.binding.Marketplace.Contracts.RecordAuthorPayout",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Marketplace\\Contracts\\RecordAuthorPayout",
+      "source": {
+        "path": "Modules/Marketplace/src/MarketplaceServiceProvider.php",
+        "sha256": "6483510fb3bb4f1fbfab2be162baf0d75ce8679506b30074f53eb5a8414471cb",
+        "symbol": "Marketplace\\MarketplaceServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Marketplace\\MarketplaceServiceProvider",
+      "abstract": "Marketplace\\Contracts\\RecordAuthorPayout",
+      "lifetime": "scoped",
+      "concrete": "Marketplace\\Domain\\Market\\Actions\\RecordAuthorPayout"
+    },
+    {
+      "id": "commerce.binding.Marketplace.Contracts.LiveConferenceProvider",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Marketplace\\Contracts\\LiveConferenceProvider",
+      "source": {
+        "path": "Modules/Marketplace/src/MarketplaceServiceProvider.php",
+        "sha256": "6483510fb3bb4f1fbfab2be162baf0d75ce8679506b30074f53eb5a8414471cb",
+        "symbol": "Marketplace\\MarketplaceServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Marketplace\\MarketplaceServiceProvider",
+      "abstract": "Marketplace\\Contracts\\LiveConferenceProvider",
+      "lifetime": "scoped",
+      "concrete": "Marketplace\\Infrastructure\\Live\\NullLiveConferenceProvider"
+    },
+    {
+      "id": "commerce.fsm.mkt_author_profile",
+      "a1_ids": [],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "mkt_author_profile",
+      "source": {
+        "path": "Modules/Marketplace/src/MarketplaceServiceProvider.php",
+        "sha256": "6483510fb3bb4f1fbfab2be162baf0d75ce8679506b30074f53eb5a8414471cb",
+        "line": 58
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Marketplace\\MarketplaceServiceProvider",
+      "model": "Marketplace\\Domain\\Market\\Models\\MktAuthorProfile"
+    },
+    {
+      "id": "commerce.fsm.mkt_submission",
+      "a1_ids": [],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "mkt_submission",
+      "source": {
+        "path": "Modules/Marketplace/src/MarketplaceServiceProvider.php",
+        "sha256": "6483510fb3bb4f1fbfab2be162baf0d75ce8679506b30074f53eb5a8414471cb",
+        "line": 59
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Marketplace\\MarketplaceServiceProvider",
+      "model": "Marketplace\\Domain\\Market\\Models\\MktSubmission"
+    },
+    {
+      "id": "commerce.fsm.mkt_listing",
+      "a1_ids": [],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "mkt_listing",
+      "source": {
+        "path": "Modules/Marketplace/src/MarketplaceServiceProvider.php",
+        "sha256": "6483510fb3bb4f1fbfab2be162baf0d75ce8679506b30074f53eb5a8414471cb",
+        "line": 60
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Marketplace\\MarketplaceServiceProvider",
+      "model": "Marketplace\\Domain\\Market\\Models\\MktListing"
+    },
+    {
+      "id": "commerce.fsm.course.purchase",
+      "a1_ids": [],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "course.purchase",
+      "source": {
+        "path": "Modules/Marketplace/src/MarketplaceServiceProvider.php",
+        "sha256": "6483510fb3bb4f1fbfab2be162baf0d75ce8679506b30074f53eb5a8414471cb",
+        "line": 61
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Marketplace\\MarketplaceServiceProvider",
+      "model": "Marketplace\\Domain\\Market\\Models\\MktPurchase"
+    },
+    {
+      "id": "commerce.fsm.mkt_purchase",
+      "a1_ids": [],
+      "kind": "fsm",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "mkt_purchase",
+      "source": {
+        "path": "Modules/Marketplace/src/MarketplaceServiceProvider.php",
+        "sha256": "6483510fb3bb4f1fbfab2be162baf0d75ce8679506b30074f53eb5a8414471cb",
+        "line": 62
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Marketplace\\MarketplaceServiceProvider",
+      "model": "Marketplace\\Domain\\Market\\Models\\MktPurchase"
+    },
+    {
+      "id": "commerce.lifecycle.mkt_live_sessions",
+      "a1_ids": [],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "mkt_live_sessions",
+      "source": {
+        "path": "Modules/Marketplace/src/Domain/Lifecycle/LiveRecordingLifecycleHandler.php",
+        "sha256": "1aa4731c53bda5f90d1f27bd83822860227a001a0f7c1ebdd851c9a460704d18",
+        "line": 22
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Marketplace\\MarketplaceServiceProvider"
+    },
+    {
+      "id": "commerce.lifecycle.Marketplace.Domain.Market.Models.MktAuthorProfile",
+      "a1_ids": [],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Marketplace\\Domain\\Market\\Models\\MktAuthorProfile",
+      "source": {
+        "path": "Modules/Marketplace/src/Domain/Lifecycle/AuthorProfileLifecycleHandler.php",
+        "sha256": "1f45431daeec3d485e8ad2c879e75b90d8ade5adc4eaf11196c5ceebf1fbac8a",
+        "line": 23
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Marketplace\\MarketplaceServiceProvider",
+      "model": "Marketplace\\Domain\\Market\\Models\\MktAuthorProfile"
+    },
+    {
+      "id": "commerce.lifecycle.mkt_author_profiles",
+      "a1_ids": [],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "mkt_author_profiles",
+      "source": {
+        "path": "Modules/Marketplace/src/Domain/Lifecycle/AuthorProfileLifecycleHandler.php",
+        "sha256": "1f45431daeec3d485e8ad2c879e75b90d8ade5adc4eaf11196c5ceebf1fbac8a",
+        "line": 24
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Marketplace\\MarketplaceServiceProvider"
+    },
+    {
+      "id": "commerce.lifecycle.mkt_author_ledger",
+      "a1_ids": [],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "mkt_author_ledger",
+      "source": {
+        "path": "Modules/Marketplace/src/Domain/Lifecycle/LedgerRetentionVerdict.php",
+        "sha256": "1539d7d8039a5151bab99e41db3143cdf7ddc49ca2b31caefe02193f0f2f0f44",
+        "line": 19
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Marketplace\\MarketplaceServiceProvider"
+    },
+    {
+      "id": "commerce.lifecycle.mkt_partner_agreements",
+      "a1_ids": [],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "mkt_partner_agreements",
+      "source": {
+        "path": "Modules/Marketplace/src/Domain/Lifecycle/LedgerRetentionVerdict.php",
+        "sha256": "1539d7d8039a5151bab99e41db3143cdf7ddc49ca2b31caefe02193f0f2f0f44",
+        "line": 26
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Marketplace\\MarketplaceServiceProvider"
+    },
+    {
+      "id": "commerce.lifecycle.mkt_listings",
+      "a1_ids": [],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "mkt_listings",
+      "source": {
+        "path": "Modules/Marketplace/src/Domain/Lifecycle/LedgerRetentionVerdict.php",
+        "sha256": "1539d7d8039a5151bab99e41db3143cdf7ddc49ca2b31caefe02193f0f2f0f44",
+        "line": 33
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Marketplace\\MarketplaceServiceProvider"
+    },
+    {
+      "id": "commerce.lifecycle.mkt_submissions",
+      "a1_ids": [],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "mkt_submissions",
+      "source": {
+        "path": "Modules/Marketplace/src/Domain/Lifecycle/LedgerRetentionVerdict.php",
+        "sha256": "1539d7d8039a5151bab99e41db3143cdf7ddc49ca2b31caefe02193f0f2f0f44",
+        "line": 40
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Marketplace\\MarketplaceServiceProvider"
+    },
+    {
+      "id": "commerce.lifecycle.Marketplace.Domain.Market.Models.MktPurchase",
+      "a1_ids": [],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "Marketplace\\Domain\\Market\\Models\\MktPurchase",
+      "source": {
+        "path": "Modules/Marketplace/src/Domain/Lifecycle/PurchaseLifecycleHandler.php",
+        "sha256": "b88d567635ae48cfc9eaa17b0b614768edded1637f249344b86f19dacb818819",
+        "line": 22
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Marketplace\\MarketplaceServiceProvider",
+      "model": "Marketplace\\Domain\\Market\\Models\\MktPurchase"
+    },
+    {
+      "id": "commerce.lifecycle.mkt_purchases",
+      "a1_ids": [],
+      "kind": "lifecycle",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "target": "mkt_purchases",
+      "source": {
+        "path": "Modules/Marketplace/src/Domain/Lifecycle/PurchaseLifecycleHandler.php",
+        "sha256": "b88d567635ae48cfc9eaa17b0b614768edded1637f249344b86f19dacb818819",
+        "line": 23
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Marketplace\\MarketplaceServiceProvider"
+    },
+    {
+      "id": "commerce.route.billing_webhooks_receive",
+      "a1_ids": [],
+      "kind": "route",
+      "processes": [
+        "http"
+      ],
+      "target": "billing.webhooks.receive",
+      "source": {
+        "path": "Modules/Billing/routes.php",
+        "sha256": "92c74bad4eed6f1a8278864dd6f59b5ff76d6ff5b2ce7e9ae8db631304602bae"
+      },
+      "disposition": "pending_capability",
+      "capability": "commerce.billing.receive_webhook",
+      "depends_on": [],
+      "provider": "Billing\\BillingServiceProvider",
+      "methods": [
+        "POST"
+      ],
+      "uri": "billing/webhooks/{provider}",
+      "action": "Billing\\Presentation\\Http\\PaymentWebhookController",
+      "middleware": []
     }
   ],
   "capabilities": {
@@ -125,6 +2077,951 @@
       "available": false,
       "owner": "commerce",
       "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "commerce.infrastructure.gate.overdueinvoicechecker.blocksNewAi": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.infrastructure.isolation.billingperimetermodellist.models": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.ledger.manualledgerauthority.assertPlatformActor": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.ledger.appendentry.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.ledger.appendentry.insert": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.ledger.writecheckpoints.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.invoices.cancelinvoice.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.invoices.resolvepostpaidinvoicing.payloadForSchool": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.invoices.resolvepostpaidinvoicing.schoolIdFromCustomer": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.invoices.issueinvoice.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.invoices.sweepoverdueinvoices.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.invoices.markinvoicepaid.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.gate.computeavailablecredits.available": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.gate.escalateexpiredreservations.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.grants.applyplanchangegrant.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.grants.resetgrants.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.alerts.burnratealerts.afterConsume": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.alerts.lowbalancealerts.evaluate": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.topup.autotopupguard.allows": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.topup.autotopupguard.blocksTopup": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.topup.runautotopup.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.reconciliation.chainbreakincident.record": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.entitlements.resolveentitlement.isAgentEnabled": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.entitlements.assignentitlement.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.payments.refundpayment.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.payments.confirmpayment.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.payments.registerpayment.executeForSchool": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.infrastructure.market.marketplacepaymentregistrar.registerPending": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.infrastructure.lifecycle.mktliverecordingretentionpolicy.purge": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.infrastructure.detectors.marketplaceinvariantdetectors.invalidBuyerPurchases": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.run.composecoursetransition.publish": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.run.composecoursetransition.returnToDraft": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.policies.marketpolicy.moderator": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.policies.marketpolicy.moderatorIds": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.models.mktpurchase.buyer": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.models.mktpurchase.student": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.models.mktsubmission.submitter": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.models.mktauthorprofile.user": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.services.purchaseguard.forCreate": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.services.purchaseguard.isBuyerAdult": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.services.purchaseguard.adultThresholdYears": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.services.purchaseguard.buyerLinkedToStudent": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.services.marketnotice.authorVerified": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.services.marketnotice.authorSuspended": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.services.marketnotice.listingPublished": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.services.marketnotice.moderators": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.services.marketnotice.authorStatus": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.services.marketnotice.publish": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.services.listingpublicationguard.hasOpenReport": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.services.listingpublicationguard.hasConfirmedViolation": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.services.livepurchaseconsentgate.allows": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.services.marketprescreenrunner.run": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.services.marketprescreenrunner.recordStart": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.confirmpurchasepayment.handleByPaymentId": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.submitauthorforverification.handle": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.submitauthorforverification.archive": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.sendlistingtomoderation.resubmit": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.sendlistingtomoderation.withdraw": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.sendlistingtomoderation.fire": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.approvesubmission.handle": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.relistlisting.handle": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.rejectsubmission.handle": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.rejectsubmission.requestChanges": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.revokepurchaseaccess.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.refundpurchase.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.removelisting.edge": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.withdrawlisting.handle": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.recordauthorpayout.recordConfirmed": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.verifyauthor.transition": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.suspendauthor.handle": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.purchaselisting.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.lifecycle.authorprofileretentionpolicy.purge": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.lifecycle.purchaseerasurehandler.ensureTombstone": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.live.services.livesessionguard.assertCanStart": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.live.services.livesessionguard.requiresRecording": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.console.processwebhookscommand": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+    },
+    "commerce.console.reconcilechaincommand": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+    },
+    "commerce.console.runbillingdetectorscommand": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+    },
+    "commerce.console.assignentitlementcommand": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+    },
+    "commerce.console.resetgrantscommand": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+    },
+    "commerce.console.writebalancecheckpointscommand": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+    },
+    "commerce.console.escalatereservationscommand": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+    },
+    "commerce.console.sweepoverduecommand": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+    },
+    "commerce.console.backfillledgerseqcommand": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+    },
+    "commerce.migrations.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A3 owner schema and role reconstruction pending; migration execution unavailable."
+    },
+    "commerce.infrastructure.ledger.ledgerqueryrepository.entriesFor": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.ledger.ledgerqueryrepository.balanceAt": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.ledger.ledgerqueryrepository.lastCheckpoint": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.ledger.ledgerqueryrepository.entriesAfterCheckpoint": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.ledger.ledgerqueryrepository.tailEntryCount": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.ledger.ledgerqueryrepository.consumeEntryId": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.ledger.ledgerqueryrepository.chunkConsumeEntriesByReferenceType": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.ledger.ledgerqueryrepository.schoolHolderId": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.ledger.ledgertailquery.tail": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.ledger.accountrowlock.lock": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.gate.creditaccountresolverimpl.accountId": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.detectors.duplicateplangrantdetector.entryIds": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.detectors.manualentryviolationdetector.entryIds": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.detectors.refundedpaymentwithoutledgerdetector.paymentIds": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.detectors.b2cbillingholderexposuredetector.accountIds": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.detectors.duplicatewebhookinboxdetector.webhookIds": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.detectors.grantexpiryoverburndetector.entryIds": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.detectors.issuedpurchasewhenprepaiddetector.invoiceIds": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.detectors.orphanconsumeentrydetector.entryIds": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.detectors.consumewithoutreferencedetector.entryIds": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.detectors.accountbalancemismatchdetector.accountIds": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.detectors.chainbreakdetector.accountIds": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.detectors.chainbreakdetector.hasChainBreak": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.entitlements.entitlementrepository.findForAccount": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.entitlements.entitlementrepository.accountIdForSchool": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.entitlements.entitlementrepository.enabledAiCreditsEntitlements": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.entitlements.entitlementrepository.accountIdsWithoutAiCreditsEntitlement": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.entitlements.entitlementrepository.upsert": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.payments.invoicenumbergenerator.assertAssigned": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.ledger.backfillledgerseq.inspect": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.ledger.backfillledgerseq.apply": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.ledger.backfillledgerseq.planForAccount": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.ledger.writecheckpoints.writeForAccount": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.ledger.creditledgerservice.inTransaction": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.invoices.invoicetransitionwriter.onIssue": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.invoices.invoicetransitionwriter.onPaid": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.invoices.invoicetransitionwriter.onCancel": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.invoices.invoicetransitionwriter.resolveAccount": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.gate.escalateexpiredreservations.schoolIdForSlot": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.gate.reservecredits.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.grants.computegrantremainder.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.topup.autotopupguard.hasInflightAutoTopup": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.reconciliation.reconcilechain.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.reconciliation.reconcilechain.reconcileAccount": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.reconciliation.reconcilechain.anchor": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.webhooks.receiveproviderwebhook.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.webhooks.processwebhookevent.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.webhooks.processwebhookevent.dispatch": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.webhooks.processwebhookevent.settleInvoice": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.webhooks.processwebhookevent.recordFailure": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.payments.registerpayment.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.payments.registerpayment.executeForBuyer": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.payments.paymenttransitionwriter.transitionAction": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.payments.paymenttransitionwriter.resolveAccount": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.payments.paymenttransitionwriter.resolveCreditsForPayment": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.market.mktpurchasereadrepository.idForPayment": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.market.mktpurchasereadrepository.find": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.market.mktpurchasestorerepository.insertPending": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.market.mktpurchasestorerepository.markPaidAt": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.market.mktpartneragreementstorerepository.insert": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.market.mktpartneragreementstorerepository.recordAcceptance": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.market.mktpartneragreementstorerepository.findVersion": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.market.mktcommissionschedulestorerepository.insert": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.market.authorstandingreader.isVerified": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.lifecycle.livesessionstudentsubjectresolver.subjectUserIds": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.detectors.marketplaceinvariantdetectors.duplicateSaleIncomePurchaseIds": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.detectors.marketplaceinvariantdetectors.listingsWithMultipleOpenSubmissions": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.detectors.marketplaceinvariantdetectors.publishedWithoutApprovedSubmission": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.policies.marketpolicy.ownerId": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.machines.authorverificationmachine.profileIsComplete": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.services.listingpublicationguard.readyForModeration": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.services.listingpublicationguard.listingIsComplete": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.services.listingpublicationguard.authorVerified": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.services.listingpublicationguard.latest": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.services.commissionresolver.assertAnnouncedRate": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.services.commissionresolver.applyListingCommissionRate": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.services.commissionresolver.resolveRate": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.services.authorledger.appendIdempotent": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.services.authorledger.existing": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.services.settlementstatement.entriesForAuthor": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.services.settlementstatement.closingBalance": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.actions.confirmpurchasepayment.recorded": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.actions.publishlisting.recorded": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.actions.sendlistingtomoderation.openSubmission": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.actions.sendlistingtomoderation.withdrawRecorded": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.actions.approvesubmission.recorded": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.actions.relistlisting.openSubmission": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.actions.rejectsubmission.rejected": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.actions.rejectsubmission.notes": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.actions.refundpurchase.recorded": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.actions.verifyauthor.recorded": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.actions.purchaselistingwriter.createFromPayload": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.lifecycle.livesessionerasurehandler.erase": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.lifecycle.authorprofileerasurehandler.erase": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.lifecycle.purchaseerasurehandler.erase": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.live.services.recordingretentionhandler.recordDestruction": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.live.services.recordingretentionhandler.purgeSessionRecording": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.live.services.liveparticipantresolver.studentIdsForListing": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.live.actions.cancellivesession.handle": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.live.actions.startlivesession.handle": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.live.actions.schedulelivesession.handle": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.live.actions.completelivesession.handle": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.billing.receive_webhook": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Owner payment-provider and webhook integration pending C4."
+    },
+    "commerce.application.topup.autotopupguard.disableAfterFailures": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     }
   }
 }

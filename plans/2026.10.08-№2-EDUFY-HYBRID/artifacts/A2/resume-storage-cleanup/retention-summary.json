@@ -1,0 +1,203 @@
+{
+  "subjects_archive": "storage/hybrid-retained/20261009-inactive/subjects.json.gz",
+  "subjects_archive_sha256": "0d6975948fa1d57d370c57fa49e2922da1a2965e964ed8b03d1c0ed705ec02d3",
+  "subjects_raw_sha256": "8067c963f129e7fdfb1e896c57da3a0366ae6364dbbe88809fba9bb6a60ead9f",
+  "archives": [
+    {
+      "directory": "storage/hybrid/a2-resume-record-bindings-20261009",
+      "archive": "storage/hybrid-retained/20261009-inactive/a2-resume-record-bindings-20261009.tar.gz",
+      "archive_sha256": "5fb6dbfd51f58be7aa58d996f2affffc6cee2e2184d9b82b7a5dace861e41bcd",
+      "raw_bytes": 71167673,
+      "archive_bytes": 17538383
+    },
+    {
+      "directory": "storage/hybrid/a2-resume-runtime-20261009",
+      "archive": "storage/hybrid-retained/20261009-inactive/a2-resume-runtime-20261009.tar.gz",
+      "archive_sha256": "c52f69ece9a655eb4e8c1cadd41c430b8244e5abe76a4d5b5432b233333e6b61",
+      "raw_bytes": 142064961,
+      "archive_bytes": 35018006
+    },
+    {
+      "directory": "storage/hybrid/a2-source-expression-runtime-20261009-d391",
+      "archive": "storage/hybrid-retained/20261009-inactive/a2-source-expression-runtime-20261009-d391.tar.gz",
+      "archive_sha256": "a38974a62c87cc4ed05570a9bf6714a09855416f6817ff7ee4716f8e9f1ef95e",
+      "raw_bytes": 71129128,
+      "archive_bytes": 17515140
+    },
+    {
+      "directory": "storage/hybrid/a2-tooling",
+      "archive": "storage/hybrid-retained/20261009-inactive/a2-tooling.tar.gz",
+      "archive_sha256": "9ae05626c777e40102db93e51263e51262ab8ddb0b8ae1ba7fe748eb039bab74",
+      "raw_bytes": 1908395763,
+      "archive_bytes": 663443517
+    },
+    {
+      "directory": "storage/hybrid/academy-implementation",
+      "archive": "storage/hybrid-retained/20261009-inactive/academy-implementation.tar.gz",
+      "archive_sha256": "4fbe20e87663435c5f2e5d30ea8028cb8f8bbc8f27e0c60859e2603dfc5a9a72",
+      "raw_bytes": 82260333,
+      "archive_bytes": 26655788
+    },
+    {
+      "directory": "storage/hybrid/academy-implementation-review",
+      "archive": "storage/hybrid-retained/20261009-inactive/academy-implementation-review.tar.gz",
+      "archive_sha256": "cb36a0d375a20cb9f1e90e4df234ec021ad117b8e3de4d6fe7fdaf1ed3a55f7e",
+      "raw_bytes": 82300175,
+      "archive_bytes": 26665035
+    },
+    {
+      "directory": "storage/hybrid/build-subject-provenance-correction",
+      "archive": "storage/hybrid-retained/20261009-inactive/build-subject-provenance-correction.tar.gz",
+      "archive_sha256": "d7ac831d2bd3be01dfd50540734da5de30a6353bcc5b42f11eac73ffca50d3df",
+      "raw_bytes": 60847113,
+      "archive_bytes": 10796835
+    },
+    {
+      "directory": "storage/hybrid/build-subject-provenance-recheck",
+      "archive": "storage/hybrid-retained/20261009-inactive/build-subject-provenance-recheck.tar.gz",
+      "archive_sha256": "38d03fa8814e8957b258390eefe355fcb49c5866b4a4a2f5da648f79794cdaf8",
+      "raw_bytes": 4195845,
+      "archive_bytes": 502336
+    },
+    {
+      "directory": "storage/hybrid/contextual-di-runtime-correctness-fix",
+      "archive": "storage/hybrid-retained/20261009-inactive/contextual-di-runtime-correctness-fix.tar.gz",
+      "archive_sha256": "4e39e8408b0fce4e092936ccc0a7203f3637ee767698e710996d4180f25ecf01",
+      "raw_bytes": 212422157,
+      "archive_bytes": 75389647
+    },
+    {
+      "directory": "storage/hybrid/contextual-di-runtime-correctness-recheck",
+      "archive": "storage/hybrid-retained/20261009-inactive/contextual-di-runtime-correctness-recheck.tar.gz",
+      "archive_sha256": "d7f3c45f483e818ec07d4c372e3dcd24cc8c51b5936898c56b7c88cde05569bf",
+      "raw_bytes": 212356317,
+      "archive_bytes": 75391680
+    },
+    {
+      "directory": "storage/hybrid/contextual-di-runtime-implementation",
+      "archive": "storage/hybrid-retained/20261009-inactive/contextual-di-runtime-implementation.tar.gz",
+      "archive_sha256": "1bf326c994e70bdb194cfd668631089cc4cf33e3bcce743f64e1ba09a2c0c11c",
+      "raw_bytes": 492060663,
+      "archive_bytes": 350125062
+    },
+    {
+      "directory": "storage/hybrid/contextual-di-runtime-implementation-review",
+      "archive": "storage/hybrid-retained/20261009-inactive/contextual-di-runtime-implementation-review.tar.gz",
+      "archive_sha256": "989713fc971718ee9ac7849345c2b5afa3d5740c383db4aa6b6bdb88562dd283",
+      "raw_bytes": 212290138,
+      "archive_bytes": 75388583
+    },
+    {
+      "directory": "storage/hybrid/contextual-di-source-correctness-fix-20261009",
+      "archive": "storage/hybrid-retained/20261009-inactive/contextual-di-source-correctness-fix-20261009.tar.gz",
+      "archive_sha256": "53c83ea2489f5322327239f901cfed6fff2dc513d94207b6b30b351c0ea1eb48",
+      "raw_bytes": 1723845,
+      "archive_bytes": 468227
+    },
+    {
+      "directory": "storage/hybrid/contextual-di-source-correctness-peer-20261009-bd17",
+      "archive": "storage/hybrid-retained/20261009-inactive/contextual-di-source-correctness-peer-20261009-bd17.tar.gz",
+      "archive_sha256": "3bd7e7e25038ab9ddc94eb402fbe2ec112ef426ff3f556d363d40d583d0dca55",
+      "raw_bytes": 1723971,
+      "archive_bytes": 468760
+    },
+    {
+      "directory": "storage/hybrid/government",
+      "archive": "storage/hybrid-retained/20261009-inactive/government.tar.gz",
+      "archive_sha256": "d797011d5674615bb656492b89b7433f632666e6d8b75708ea5d35f27a870b21",
+      "raw_bytes": 27199408,
+      "archive_bytes": 6496406
+    },
+    {
+      "directory": "storage/hybrid/government-implementation-review",
+      "archive": "storage/hybrid-retained/20261009-inactive/government-implementation-review.tar.gz",
+      "archive_sha256": "d4dd98b9495eaee2d66172f8155cf5d6157947f0831b5bd55ee13449d95b1b00",
+      "raw_bytes": 27199408,
+      "archive_bytes": 6525379
+    },
+    {
+      "directory": "storage/hybrid/identity-contract-compatibility",
+      "archive": "storage/hybrid-retained/20261009-inactive/identity-contract-compatibility.tar.gz",
+      "archive_sha256": "f9142d35d74a9eb09e229c6f8c5d17acc3348255c88c2ed51e4ae995de0b0519",
+      "raw_bytes": 27329562,
+      "archive_bytes": 6490517
+    },
+    {
+      "directory": "storage/hybrid/identity-implementation-review",
+      "archive": "storage/hybrid-retained/20261009-inactive/identity-implementation-review.tar.gz",
+      "archive_sha256": "d6498ab1099b1a8f1e2d83ec58a2152728ce861f7f04481d421b453cc6fbd3d2",
+      "raw_bytes": 58471698,
+      "archive_bytes": 14528439
+    },
+    {
+      "directory": "storage/hybrid/native-startup-authority-detail",
+      "archive": "storage/hybrid-retained/20261009-inactive/native-startup-authority-detail.tar.gz",
+      "archive_sha256": "f16c0418284b7525db064a2edbda887d15422b87bc522d0e90e62ae31e24433d",
+      "raw_bytes": 37117851,
+      "archive_bytes": 31754964
+    },
+    {
+      "directory": "storage/hybrid/primary-launch-implementation",
+      "archive": "storage/hybrid-retained/20261009-inactive/primary-launch-implementation.tar.gz",
+      "archive_sha256": "e0f034b6fed6a7360fbc2c7a1d977aa452d704eb2c4aee9895e0aa7ce2ee6121",
+      "raw_bytes": 30744261,
+      "archive_bytes": 7293859
+    },
+    {
+      "directory": "storage/hybrid/primary-launch-implementation-review",
+      "archive": "storage/hybrid-retained/20261009-inactive/primary-launch-implementation-review.tar.gz",
+      "archive_sha256": "94a375672e30b15411a6a1d1ad519d72977c70475b191d746bc034bfc0ed4ef0",
+      "raw_bytes": 35609787,
+      "archive_bytes": 7863652
+    },
+    {
+      "directory": "storage/hybrid/registry-provenance",
+      "archive": "storage/hybrid-retained/20261009-inactive/registry-provenance.tar.gz",
+      "archive_sha256": "fa4755de646f21cc6202706f547be0b679b8bf8cd89e8b2335fe9b64557a3479",
+      "raw_bytes": 55375714,
+      "archive_bytes": 13457060
+    },
+    {
+      "directory": "storage/hybrid/registry-provenance-review",
+      "archive": "storage/hybrid-retained/20261009-inactive/registry-provenance-review.tar.gz",
+      "archive_sha256": "8bd50db39c270361d77e76ab097d937833418aa9349cec11365025306def9447",
+      "raw_bytes": 55331952,
+      "archive_bytes": 13467827
+    },
+    {
+      "directory": "storage/hybrid/school-contracts",
+      "archive": "storage/hybrid-retained/20261009-inactive/school-contracts.tar.gz",
+      "archive_sha256": "882e2dbecab54ba8a381ccbab72449d0553926bfe6a38763f2b772343a7a8306",
+      "raw_bytes": 27207128,
+      "archive_bytes": 6553924
+    },
+    {
+      "directory": "storage/hybrid/school-owner",
+      "archive": "storage/hybrid-retained/20261009-inactive/school-owner.tar.gz",
+      "archive_sha256": "718a4fbade4c5497cb0e1311aad3138b6803a28f311088c72ff2656aa6c13e85",
+      "raw_bytes": 28655081,
+      "archive_bytes": 7120154
+    },
+    {
+      "directory": "storage/hybrid/small-profiles",
+      "archive": "storage/hybrid-retained/20261009-inactive/small-profiles.tar.gz",
+      "archive_sha256": "ecf7cfea563b0f5b7aadbab2a3cfafbb5acce42a04ca04aec4e8d93f62dc95fe",
+      "raw_bytes": 25709350,
+      "archive_bytes": 6155787
+    },
+    {
+      "directory": "storage/hybrid/source-symbol-resolver",
+      "archive": "storage/hybrid-retained/20261009-inactive/source-symbol-resolver.tar.gz",
+      "archive_sha256": "44b6d0e300106def43c3a36c8090143afb448cd14234c3f7a86adf58f485edf6",
+      "raw_bytes": 192704804,
+      "archive_bytes": 74175957
+    },
+    {
+      "directory": "storage/hybrid/target-helper-controls-correction",
+      "archive": "storage/hybrid-retained/20261009-inactive/target-helper-controls-correction.tar.gz",
+      "archive_sha256": "d351a97bf8df3be7aa88dff70e93ca30432ff3486e9bae75bcce8aebd9cfcea2",
+      "raw_bytes": 8537128,
+      "archive_bytes": 1268146
+    }
+  ]
+}

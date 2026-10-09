@@ -1,17 +1,10 @@
-**Работа остановлена владельцем. A2 не завершена; автоматическое продолжение запрещено.**
-[A2 stop checkpoint](2026.10.08-№2-EDUFY-HYBRID/execution/A2-STOP-CHECKPOINT.md).
-
 # ACTIVE
 
-**Текущий объём:** довести A2, зафиксировать результат и остановиться по последней команде владельца. A3–D4 вне текущего запуска. [Готовность A2](2026.10.08-№2-EDUFY-HYBRID/execution/A2-PROGRESS.md).
+Владелец остановил A2 2026-10-09. A2 incomplete; не продолжать автоматически. A3–D4 не выполнять.
 
-**Текущее направление:** [№2 — Изолированные контуры Edufy с общей PostgreSQL](2026.10.08-№2-EDUFY-HYBRID/plan.md).
-**Обновлено:** 2026-10-09, bounded runtime и source expression repairs независимо приняты; дешёвые модели детализируют availability26 и исправляют native build controls перед компиляцией.
-**Статус:** исполнение всей программы возобновлено новой командой владельца от 2026-10-08. Исходное дерево сохранено в `94bae3c` и отправлено в origin/main. Ветка `feat/edufy-hybrid-2026-10-08`; детализация A принята, [A1 выполнен после независимого review](2026.10.08-№2-EDUFY-HYBRID/execution/A1-completion.md), текущий срез A2 — [проверенный Academy checkpoint](2026.10.08-№2-EDUFY-HYBRID/execution/A2-cheap-sixth-batch-checkpoint.md) и [передача на дешёвые модели](2026.10.08-№2-EDUFY-HYBRID/execution/cheap-models/CONTINUE.md). Весь A2 и программа ещё не завершены. [Фактический статус](2026.10.08-№2-EDUFY-HYBRID/status.json). Фазы автоматически проходят детализацию → независимое ревью → реализацию → независимые проверки; завершение A не завершает задачу.
-[Результат проверки и открытые поправки](2026.10.08-№2-EDUFY-HYBRID/architecture-verification.md).
-[Handoff](2026.10.08-№2-EDUFY-HYBRID/handoff.md) · [Перепланирование FOUNDATION](2026.10.08-№2-EDUFY-HYBRID/foundation-reconciliation.md).
+[План](2026.10.08-№2-EDUFY-HYBRID/plan.md) · [Текущий STOP](2026.10.08-№2-EDUFY-HYBRID/execution/A2-STOP-2026-10-09.md) · [Dashboard](2026.10.08-№2-EDUFY-HYBRID/execution/A2-PROGRESS.md) · [Промпт возобновления](2026.10.08-№2-EDUFY-HYBRID/execution/A2-RESUME-PROMPT.md).
 
-Проект не запущен: все реальные профили и изоляция модулей готовятся сейчас, без промежуточной цели core + Government. Не требуется сначала завершить старую архитектуру. История FOUNDATION сохранена ниже; её старые next-step указания относятся к прежнему плану, а не заменяют A1. Canonical статусы старого плана не объявлены complete/paused.
+Native output/repeat и bounded runtime/owner/root integrations приняты; compiler/launch/full source+boots pending. Counts0/15 closures,0/15 accepted artifacts,0/56 pairs,0/112 boots. История LIVE задач не является назначением.
 
 ## Исторический контекст FOUNDATION
 

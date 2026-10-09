@@ -1,32 +1,20 @@
 {
-  "schema_version": 1,
   "recipes": [
     {
-      "id": "di.base.recipe.01",
       "abstract": "Illuminate\\Foundation\\Mix",
       "api": "singleton",
-      "concrete_kind": "class",
-      "concrete": "Illuminate\\Foundation\\Mix",
-      "lifetime": "shared",
-      "provider": "Illuminate\\Foundation\\Application",
-      "phase": "base_bindings",
-      "roles": [
-        "console",
-        "http",
-        "realtime",
-        "scheduler",
-        "worker"
-      ],
-      "source": {
-        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
-        "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba"
-      },
       "call_span": [
         7184,
         7212
       ],
-      "enclosing_symbol": "Illuminate\\Foundation\\Application::registerBaseBindings",
       "closure_witness": null,
+      "concrete": "Illuminate\\Foundation\\Mix",
+      "concrete_kind": "class",
+      "enclosing_symbol": "Illuminate\\Foundation\\Application::registerBaseBindings",
+      "id": "di.base.recipe.01",
+      "lifetime": "shared",
+      "phase": "base_bindings",
+      "provider": "Illuminate\\Foundation\\Application",
       "relay_sites": [
         {
           "byte_span": [
@@ -47,17 +35,7 @@
           "symbol": "Illuminate\\Container\\Container::getClosure"
         }
       ],
-      "replaces": null
-    },
-    {
-      "id": "di.base.recipe.02",
-      "abstract": "Illuminate\\Foundation\\PackageManifest",
-      "api": "singleton",
-      "concrete_kind": "closure",
-      "concrete": null,
-      "lifetime": "shared",
-      "provider": "Illuminate\\Foundation\\Application",
-      "phase": "base_bindings",
+      "replaces": null,
       "roles": [
         "console",
         "http",
@@ -68,12 +46,15 @@
       "source": {
         "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
         "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba"
-      },
+      }
+    },
+    {
+      "abstract": "Illuminate\\Foundation\\PackageManifest",
+      "api": "singleton",
       "call_span": [
         7223,
         7382
       ],
-      "enclosing_symbol": "Illuminate\\Foundation\\Application::registerBaseBindings",
       "closure_witness": {
         "ast_sha256": "c18ee3123e4c1bd9d21393ab9e8cf011b03d4ef4730ac9d854b5da9c932be39b",
         "byte_span": [
@@ -86,6 +67,13 @@
         "parameters": [],
         "start_line": 296
       },
+      "concrete": null,
+      "concrete_kind": "closure",
+      "enclosing_symbol": "Illuminate\\Foundation\\Application::registerBaseBindings",
+      "id": "di.base.recipe.02",
+      "lifetime": "shared",
+      "phase": "base_bindings",
+      "provider": "Illuminate\\Foundation\\Application",
       "relay_sites": [
         {
           "byte_span": [
@@ -97,17 +85,7 @@
           "symbol": "Illuminate\\Container\\Container::singleton"
         }
       ],
-      "replaces": null
-    },
-    {
-      "id": "di.base.recipe.03",
-      "abstract": "events",
-      "api": "singleton",
-      "concrete_kind": "closure",
-      "concrete": null,
-      "lifetime": "shared",
-      "provider": "framework.provider.Events.EventServiceProvider",
-      "phase": "provider_register",
+      "replaces": null,
       "roles": [
         "console",
         "http",
@@ -116,14 +94,17 @@
         "worker"
       ],
       "source": {
-        "path": "vendor/laravel/framework/src/Illuminate/Events/EventServiceProvider.php",
-        "sha256": "ea3581fc74feb8adbc23461131b69ecd323ce5007ce92dbc8e131b83049d58f6"
-      },
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+        "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba"
+      }
+    },
+    {
+      "abstract": "events",
+      "api": "singleton",
       "call_span": [
         321,
         716
       ],
-      "enclosing_symbol": "Illuminate\\Events\\EventServiceProvider::register",
       "closure_witness": {
         "ast_sha256": "24c2c8f4e8c853ac9064fa2fa3a4da7cc420d27b612f06e80b9ca583f51e914a",
         "byte_span": [
@@ -146,6 +127,13 @@
         ],
         "start_line": 17
       },
+      "concrete": null,
+      "concrete_kind": "closure",
+      "enclosing_symbol": "Illuminate\\Events\\EventServiceProvider::register",
+      "id": "di.base.recipe.03",
+      "lifetime": "shared",
+      "phase": "provider_register",
+      "provider": "framework.provider.Events.EventServiceProvider",
       "relay_sites": [
         {
           "byte_span": [
@@ -157,17 +145,7 @@
           "symbol": "Illuminate\\Container\\Container::singleton"
         }
       ],
-      "replaces": null
-    },
-    {
-      "id": "di.base.recipe.04",
-      "abstract": "log",
-      "api": "singleton",
-      "concrete_kind": "closure",
-      "concrete": null,
-      "lifetime": "shared",
-      "provider": "framework.provider.Log.LogServiceProvider",
-      "phase": "provider_register",
+      "replaces": null,
       "roles": [
         "console",
         "http",
@@ -176,14 +154,17 @@
         "worker"
       ],
       "source": {
-        "path": "vendor/laravel/framework/src/Illuminate/Log/LogServiceProvider.php",
-        "sha256": "babc436db498c1f3c78618938af6970f188e4c35e8064583d7e8fdf2f12c217d"
-      },
+        "path": "vendor/laravel/framework/src/Illuminate/Events/EventServiceProvider.php",
+        "sha256": "ea3581fc74feb8adbc23461131b69ecd323ce5007ce92dbc8e131b83049d58f6"
+      }
+    },
+    {
+      "abstract": "log",
+      "api": "singleton",
       "call_span": [
         252,
         315
       ],
-      "enclosing_symbol": "Illuminate\\Log\\LogServiceProvider::register",
       "closure_witness": {
         "ast_sha256": "5357454af4b7b1b6905437b1852e5518119d1f82545f527744d41c7323ef2e3e",
         "byte_span": [
@@ -206,6 +187,13 @@
         ],
         "start_line": 16
       },
+      "concrete": null,
+      "concrete_kind": "closure",
+      "enclosing_symbol": "Illuminate\\Log\\LogServiceProvider::register",
+      "id": "di.base.recipe.04",
+      "lifetime": "shared",
+      "phase": "provider_register",
+      "provider": "framework.provider.Log.LogServiceProvider",
       "relay_sites": [
         {
           "byte_span": [
@@ -217,17 +205,7 @@
           "symbol": "Illuminate\\Container\\Container::singleton"
         }
       ],
-      "replaces": null
-    },
-    {
-      "id": "di.base.recipe.05",
-      "abstract": "Illuminate\\Log\\Context\\Repository",
-      "api": "scoped",
-      "concrete_kind": "class",
-      "concrete": "Illuminate\\Log\\Context\\Repository",
-      "lifetime": "scoped",
-      "provider": "framework.provider.Log.Context.ContextServiceProvider",
-      "phase": "provider_register",
+      "replaces": null,
       "roles": [
         "console",
         "http",
@@ -236,15 +214,25 @@
         "worker"
       ],
       "source": {
-        "path": "vendor/laravel/framework/src/Illuminate/Log/Context/ContextServiceProvider.php",
-        "sha256": "bc0426689d9cdf403ac088afc73ad415e804914862072efe31726cc9609ea011"
-      },
+        "path": "vendor/laravel/framework/src/Illuminate/Log/LogServiceProvider.php",
+        "sha256": "babc436db498c1f3c78618938af6970f188e4c35e8064583d7e8fdf2f12c217d"
+      }
+    },
+    {
+      "abstract": "Illuminate\\Log\\Context\\Repository",
+      "api": "scoped",
       "call_span": [
         484,
         521
       ],
-      "enclosing_symbol": "Illuminate\\Log\\Context\\ContextServiceProvider::register",
       "closure_witness": null,
+      "concrete": "Illuminate\\Log\\Context\\Repository",
+      "concrete_kind": "class",
+      "enclosing_symbol": "Illuminate\\Log\\Context\\ContextServiceProvider::register",
+      "id": "di.base.recipe.05",
+      "lifetime": "scoped",
+      "phase": "provider_register",
+      "provider": "framework.provider.Log.Context.ContextServiceProvider",
       "relay_sites": [
         {
           "byte_span": [
@@ -274,17 +262,7 @@
           "symbol": "Illuminate\\Container\\Container::getClosure"
         }
       ],
-      "replaces": null
-    },
-    {
-      "id": "di.base.recipe.06",
-      "abstract": "Illuminate\\Contracts\\Log\\ContextLogProcessor",
-      "api": "bind",
-      "concrete_kind": "closure",
-      "concrete": null,
-      "lifetime": "transient",
-      "provider": "framework.provider.Log.Context.ContextServiceProvider",
-      "phase": "provider_register",
+      "replaces": null,
       "roles": [
         "console",
         "http",
@@ -295,12 +273,15 @@
       "source": {
         "path": "vendor/laravel/framework/src/Illuminate/Log/Context/ContextServiceProvider.php",
         "sha256": "bc0426689d9cdf403ac088afc73ad415e804914862072efe31726cc9609ea011"
-      },
+      }
+    },
+    {
+      "abstract": "Illuminate\\Contracts\\Log\\ContextLogProcessor",
+      "api": "bind",
       "call_span": [
         910,
         998
       ],
-      "enclosing_symbol": "Illuminate\\Log\\Context\\ContextServiceProvider::register",
       "closure_witness": {
         "ast_sha256": "3ecf22f26c03a3c96a18f951d15d8f78a8fa2018a6ce87d54b8877ddddd42507",
         "byte_span": [
@@ -313,18 +294,15 @@
         "parameters": [],
         "start_line": 33
       },
-      "relay_sites": [],
-      "replaces": null
-    },
-    {
-      "id": "di.base.recipe.07",
-      "abstract": "router",
-      "api": "singleton",
-      "concrete_kind": "closure",
       "concrete": null,
-      "lifetime": "shared",
-      "provider": "framework.provider.Routing.RoutingServiceProvider",
+      "concrete_kind": "closure",
+      "enclosing_symbol": "Illuminate\\Log\\Context\\ContextServiceProvider::register",
+      "id": "di.base.recipe.06",
+      "lifetime": "transient",
       "phase": "provider_register",
+      "provider": "framework.provider.Log.Context.ContextServiceProvider",
+      "relay_sites": [],
+      "replaces": null,
       "roles": [
         "console",
         "http",
@@ -333,14 +311,17 @@
         "worker"
       ],
       "source": {
-        "path": "vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php",
-        "sha256": "4727903abba49c9840ba9d7eec3936afc935f353fa9f33a46f7cc1620e00ff47"
-      },
+        "path": "vendor/laravel/framework/src/Illuminate/Log/Context/ContextServiceProvider.php",
+        "sha256": "bc0426689d9cdf403ac088afc73ad415e804914862072efe31726cc9609ea011"
+      }
+    },
+    {
+      "abstract": "router",
+      "api": "singleton",
       "call_span": [
         1344,
         1457
       ],
-      "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerRouter",
       "closure_witness": {
         "ast_sha256": "800400bed94ea8414d4882b4f6a974e8d4edb7d946271fde9e05b23bcca14312",
         "byte_span": [
@@ -363,6 +344,13 @@
         ],
         "start_line": 43
       },
+      "concrete": null,
+      "concrete_kind": "closure",
+      "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerRouter",
+      "id": "di.base.recipe.07",
+      "lifetime": "shared",
+      "phase": "provider_register",
+      "provider": "framework.provider.Routing.RoutingServiceProvider",
       "relay_sites": [
         {
           "byte_span": [
@@ -374,17 +362,7 @@
           "symbol": "Illuminate\\Container\\Container::singleton"
         }
       ],
-      "replaces": null
-    },
-    {
-      "id": "di.base.recipe.08",
-      "abstract": "url",
-      "api": "singleton",
-      "concrete_kind": "closure",
-      "concrete": null,
-      "lifetime": "shared",
-      "provider": "framework.provider.Routing.RoutingServiceProvider",
-      "phase": "provider_register",
+      "replaces": null,
       "roles": [
         "console",
         "http",
@@ -395,12 +373,15 @@
       "source": {
         "path": "vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php",
         "sha256": "4727903abba49c9840ba9d7eec3936afc935f353fa9f33a46f7cc1620e00ff47"
-      },
+      }
+    },
+    {
+      "abstract": "url",
+      "api": "singleton",
       "call_span": [
         1612,
         2221
       ],
-      "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerUrlGenerator",
       "closure_witness": {
         "ast_sha256": "f1f6bfa5817fcfa55ae06194dc5099f9b4956d7034c9d10b0f7fa25ab3a48fb6",
         "byte_span": [
@@ -423,6 +404,13 @@
         ],
         "start_line": 55
       },
+      "concrete": null,
+      "concrete_kind": "closure",
+      "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerUrlGenerator",
+      "id": "di.base.recipe.08",
+      "lifetime": "shared",
+      "phase": "provider_register",
+      "provider": "framework.provider.Routing.RoutingServiceProvider",
       "relay_sites": [
         {
           "byte_span": [
@@ -434,17 +422,7 @@
           "symbol": "Illuminate\\Container\\Container::singleton"
         }
       ],
-      "replaces": null
-    },
-    {
-      "id": "di.base.recipe.09",
-      "abstract": "redirect",
-      "api": "singleton",
-      "concrete_kind": "closure",
-      "concrete": null,
-      "lifetime": "shared",
-      "provider": "framework.provider.Routing.RoutingServiceProvider",
-      "phase": "provider_register",
+      "replaces": null,
       "roles": [
         "console",
         "http",
@@ -455,12 +433,15 @@
       "source": {
         "path": "vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php",
         "sha256": "4727903abba49c9840ba9d7eec3936afc935f353fa9f33a46f7cc1620e00ff47"
-      },
+      }
+    },
+    {
+      "abstract": "redirect",
+      "api": "singleton",
       "call_span": [
         3711,
         4241
       ],
-      "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerRedirector",
       "closure_witness": {
         "ast_sha256": "44fb882b27c5ab99d780e63dca002337d9f3ae21d81c1b2ff02415f5316a1e51",
         "byte_span": [
@@ -483,6 +464,13 @@
         ],
         "start_line": 114
       },
+      "concrete": null,
+      "concrete_kind": "closure",
+      "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerRedirector",
+      "id": "di.base.recipe.09",
+      "lifetime": "shared",
+      "phase": "provider_register",
+      "provider": "framework.provider.Routing.RoutingServiceProvider",
       "relay_sites": [
         {
           "byte_span": [
@@ -494,17 +482,7 @@
           "symbol": "Illuminate\\Container\\Container::singleton"
         }
       ],
-      "replaces": null
-    },
-    {
-      "id": "di.base.recipe.10",
-      "abstract": "Psr\\Http\\Message\\ServerRequestInterface",
-      "api": "bind",
-      "concrete_kind": "closure",
-      "concrete": null,
-      "lifetime": "transient",
-      "provider": "framework.provider.Routing.RoutingServiceProvider",
-      "phase": "provider_register",
+      "replaces": null,
       "roles": [
         "console",
         "http",
@@ -515,12 +493,15 @@
       "source": {
         "path": "vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php",
         "sha256": "4727903abba49c9840ba9d7eec3936afc935f353fa9f33a46f7cc1620e00ff47"
-      },
+      }
+    },
+    {
+      "abstract": "Psr\\Http\\Message\\ServerRequestInterface",
+      "api": "bind",
       "call_span": [
         4496,
         5286
       ],
-      "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerPsrRequest",
       "closure_witness": {
         "ast_sha256": "e8fd99e9a7d768164869119da9b98985a5ad16975e3c99110a775576f4ca70fb",
         "byte_span": [
@@ -543,18 +524,15 @@
         ],
         "start_line": 137
       },
-      "relay_sites": [],
-      "replaces": null
-    },
-    {
-      "id": "di.base.recipe.11",
-      "abstract": "Psr\\Http\\Message\\ResponseInterface",
-      "api": "bind",
-      "concrete_kind": "closure",
       "concrete": null,
+      "concrete_kind": "closure",
+      "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerPsrRequest",
+      "id": "di.base.recipe.10",
       "lifetime": "transient",
-      "provider": "framework.provider.Routing.RoutingServiceProvider",
       "phase": "provider_register",
+      "provider": "framework.provider.Routing.RoutingServiceProvider",
+      "relay_sites": [],
+      "replaces": null,
       "roles": [
         "console",
         "http",
@@ -565,12 +543,15 @@
       "source": {
         "path": "vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php",
         "sha256": "4727903abba49c9840ba9d7eec3936afc935f353fa9f33a46f7cc1620e00ff47"
-      },
+      }
+    },
+    {
+      "abstract": "Psr\\Http\\Message\\ResponseInterface",
+      "api": "bind",
       "call_span": [
         5543,
         5902
       ],
-      "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerPsrResponse",
       "closure_witness": {
         "ast_sha256": "37311249859306ffb3a96c976b390da6054aabe4808597a8fdd48e4a9ec40405",
         "byte_span": [
@@ -583,18 +564,15 @@
         "parameters": [],
         "start_line": 164
       },
-      "relay_sites": [],
-      "replaces": null
-    },
-    {
-      "id": "di.base.recipe.12",
-      "abstract": "Illuminate\\Contracts\\Routing\\ResponseFactory",
-      "api": "singleton",
-      "concrete_kind": "closure",
       "concrete": null,
-      "lifetime": "shared",
-      "provider": "framework.provider.Routing.RoutingServiceProvider",
+      "concrete_kind": "closure",
+      "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerPsrResponse",
+      "id": "di.base.recipe.11",
+      "lifetime": "transient",
       "phase": "provider_register",
+      "provider": "framework.provider.Routing.RoutingServiceProvider",
+      "relay_sites": [],
+      "replaces": null,
       "roles": [
         "console",
         "http",
@@ -605,12 +583,15 @@
       "source": {
         "path": "vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php",
         "sha256": "4727903abba49c9840ba9d7eec3936afc935f353fa9f33a46f7cc1620e00ff47"
-      },
+      }
+    },
+    {
+      "abstract": "Illuminate\\Contracts\\Routing\\ResponseFactory",
+      "api": "singleton",
       "call_span": [
         6070,
         6244
       ],
-      "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerResponseFactory",
       "closure_witness": {
         "ast_sha256": "45070d8a254ef05200616dba7957b13cebae8a2da369b3827843a1489169e04e",
         "byte_span": [
@@ -633,6 +614,13 @@
         ],
         "start_line": 180
       },
+      "concrete": null,
+      "concrete_kind": "closure",
+      "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerResponseFactory",
+      "id": "di.base.recipe.12",
+      "lifetime": "shared",
+      "phase": "provider_register",
+      "provider": "framework.provider.Routing.RoutingServiceProvider",
       "relay_sites": [
         {
           "byte_span": [
@@ -644,17 +632,7 @@
           "symbol": "Illuminate\\Container\\Container::singleton"
         }
       ],
-      "replaces": null
-    },
-    {
-      "id": "di.base.recipe.13",
-      "abstract": "Illuminate\\Routing\\Contracts\\CallableDispatcher",
-      "api": "singleton",
-      "concrete_kind": "closure",
-      "concrete": null,
-      "lifetime": "shared",
-      "provider": "framework.provider.Routing.RoutingServiceProvider",
-      "phase": "provider_register",
+      "replaces": null,
       "roles": [
         "console",
         "http",
@@ -665,12 +643,15 @@
       "source": {
         "path": "vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php",
         "sha256": "4727903abba49c9840ba9d7eec3936afc935f353fa9f33a46f7cc1620e00ff47"
-      },
+      }
+    },
+    {
+      "abstract": "Illuminate\\Routing\\Contracts\\CallableDispatcher",
+      "api": "singleton",
       "call_span": [
         6403,
         6537
       ],
-      "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerCallableDispatcher",
       "closure_witness": {
         "ast_sha256": "b8230115212cd61c63f1ee73e0dfb406310f2e2d7dc4a86deaf7841c28fd08ad",
         "byte_span": [
@@ -693,6 +674,13 @@
         ],
         "start_line": 192
       },
+      "concrete": null,
+      "concrete_kind": "closure",
+      "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerCallableDispatcher",
+      "id": "di.base.recipe.13",
+      "lifetime": "shared",
+      "phase": "provider_register",
+      "provider": "framework.provider.Routing.RoutingServiceProvider",
       "relay_sites": [
         {
           "byte_span": [
@@ -704,17 +692,7 @@
           "symbol": "Illuminate\\Container\\Container::singleton"
         }
       ],
-      "replaces": null
-    },
-    {
-      "id": "di.base.recipe.14",
-      "abstract": "Illuminate\\Routing\\Contracts\\ControllerDispatcher",
-      "api": "singleton",
-      "concrete_kind": "closure",
-      "concrete": null,
-      "lifetime": "shared",
-      "provider": "framework.provider.Routing.RoutingServiceProvider",
-      "phase": "provider_register",
+      "replaces": null,
       "roles": [
         "console",
         "http",
@@ -725,12 +703,15 @@
       "source": {
         "path": "vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php",
         "sha256": "4727903abba49c9840ba9d7eec3936afc935f353fa9f33a46f7cc1620e00ff47"
-      },
+      }
+    },
+    {
+      "abstract": "Illuminate\\Routing\\Contracts\\ControllerDispatcher",
+      "api": "singleton",
       "call_span": [
         6700,
         6838
       ],
-      "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerControllerDispatcher",
       "closure_witness": {
         "ast_sha256": "ec9faf415b414731aad93ff4253d71433f0314a3c1abcca21a3864d4c75c969f",
         "byte_span": [
@@ -753,6 +734,13 @@
         ],
         "start_line": 204
       },
+      "concrete": null,
+      "concrete_kind": "closure",
+      "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerControllerDispatcher",
+      "id": "di.base.recipe.14",
+      "lifetime": "shared",
+      "phase": "provider_register",
+      "provider": "framework.provider.Routing.RoutingServiceProvider",
       "relay_sites": [
         {
           "byte_span": [
@@ -764,17 +752,7 @@
           "symbol": "Illuminate\\Container\\Container::singleton"
         }
       ],
-      "replaces": null
-    },
-    {
-      "id": "di.base.recipe.15",
-      "abstract": "Illuminate\\Foundation\\PackageManifest",
-      "api": "singleton",
-      "concrete_kind": "closure",
-      "concrete": null,
-      "lifetime": "shared",
-      "provider": "App\\Runtime\\RuntimeApplication",
-      "phase": "runtime_init",
+      "replaces": null,
       "roles": [
         "console",
         "http",
@@ -783,26 +761,36 @@
         "worker"
       ],
       "source": {
-        "path": "app/Runtime/RuntimeApplication.php",
-        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08"
-      },
+        "path": "vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php",
+        "sha256": "4727903abba49c9840ba9d7eec3936afc935f353fa9f33a46f7cc1620e00ff47"
+      }
+    },
+    {
+      "abstract": "Illuminate\\Foundation\\PackageManifest",
+      "api": "singleton",
       "call_span": [
-        2105,
-        2223
+        3632,
+        3750
       ],
-      "enclosing_symbol": "App\\Runtime\\RuntimeApplication::__construct",
       "closure_witness": {
         "ast_sha256": "5305b16432ba742e794d9a78a1c1ad0d7df068a898110d4861f131964a81919c",
         "byte_span": [
-          2146,
-          2222
+          3673,
+          3749
         ],
         "captures": [],
         "enclosing_symbol": "App\\Runtime\\RuntimeApplication::__construct",
-        "end_line": 43,
+        "end_line": 70,
         "parameters": [],
-        "start_line": 43
+        "start_line": 70
       },
+      "concrete": null,
+      "concrete_kind": "closure",
+      "enclosing_symbol": "App\\Runtime\\RuntimeApplication::__construct",
+      "id": "di.base.recipe.15",
+      "lifetime": "shared",
+      "phase": "runtime_init",
+      "provider": "App\\Runtime\\RuntimeApplication",
       "relay_sites": [
         {
           "byte_span": [
@@ -814,17 +802,7 @@
           "symbol": "Illuminate\\Container\\Container::singleton"
         }
       ],
-      "replaces": "di.base.recipe.02"
-    },
-    {
-      "id": "di.base.recipe.16",
-      "abstract": "router",
-      "api": "singleton",
-      "concrete_kind": "closure",
-      "concrete": null,
-      "lifetime": "shared",
-      "provider": "App\\Runtime\\RuntimeApplication",
-      "phase": "runtime_init",
+      "replaces": "di.base.recipe.02",
       "roles": [
         "console",
         "http",
@@ -834,22 +812,25 @@
       ],
       "source": {
         "path": "app/Runtime/RuntimeApplication.php",
-        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08"
-      },
+        "sha256": "fb493fa3ea25fd8edbff04b798f263b19ce9b8437ca84cec5237f47c1812d8b0"
+      }
+    },
+    {
+      "abstract": "router",
+      "api": "singleton",
       "call_span": [
-        2233,
-        2313
+        3768,
+        3848
       ],
-      "enclosing_symbol": "App\\Runtime\\RuntimeApplication::__construct",
       "closure_witness": {
         "ast_sha256": "be99408581ade8d6bdb88b5c5f05b505c1589d14868b2a2868a79e84ac4069a8",
         "byte_span": [
-          2260,
-          2312
+          3795,
+          3847
         ],
         "captures": [],
         "enclosing_symbol": "App\\Runtime\\RuntimeApplication::__construct",
-        "end_line": 44,
+        "end_line": 71,
         "parameters": [
           {
             "attributes": [],
@@ -861,8 +842,15 @@
             "variadic": false
           }
         ],
-        "start_line": 44
+        "start_line": 71
       },
+      "concrete": null,
+      "concrete_kind": "closure",
+      "enclosing_symbol": "App\\Runtime\\RuntimeApplication::__construct",
+      "id": "di.base.recipe.16",
+      "lifetime": "shared",
+      "phase": "runtime_init",
+      "provider": "App\\Runtime\\RuntimeApplication",
       "relay_sites": [
         {
           "byte_span": [
@@ -874,17 +862,7 @@
           "symbol": "Illuminate\\Container\\Container::singleton"
         }
       ],
-      "replaces": "di.base.recipe.07"
-    },
-    {
-      "id": "di.base.recipe.17",
-      "abstract": "Illuminate\\Foundation\\Bootstrap\\LoadConfiguration",
-      "api": "bind",
-      "concrete_kind": "class",
-      "concrete": "App\\Runtime\\LoadRuntimeConfiguration",
-      "lifetime": "transient",
-      "provider": "App\\Runtime\\RuntimeApplication",
-      "phase": "runtime_init",
+      "replaces": "di.base.recipe.07",
       "roles": [
         "console",
         "http",
@@ -894,14 +872,24 @@
       ],
       "source": {
         "path": "app/Runtime/RuntimeApplication.php",
-        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08"
-      },
+        "sha256": "fb493fa3ea25fd8edbff04b798f263b19ce9b8437ca84cec5237f47c1812d8b0"
+      }
+    },
+    {
+      "abstract": "Illuminate\\Foundation\\Bootstrap\\LoadConfiguration",
+      "api": "bind",
       "call_span": [
-        2323,
-        2393
+        3866,
+        3936
       ],
-      "enclosing_symbol": "App\\Runtime\\RuntimeApplication::__construct",
       "closure_witness": null,
+      "concrete": "App\\Runtime\\LoadRuntimeConfiguration",
+      "concrete_kind": "class",
+      "enclosing_symbol": "App\\Runtime\\RuntimeApplication::__construct",
+      "id": "di.base.recipe.17",
+      "lifetime": "transient",
+      "phase": "runtime_init",
+      "provider": "App\\Runtime\\RuntimeApplication",
       "relay_sites": [
         {
           "byte_span": [
@@ -913,17 +901,7 @@
           "symbol": "Illuminate\\Container\\Container::getClosure"
         }
       ],
-      "replaces": null
-    },
-    {
-      "id": "di.base.recipe.18",
-      "abstract": "App\\Runtime\\Auth\\PrincipalResolver",
-      "api": "singleton",
-      "concrete_kind": "class",
-      "concrete": "App\\Runtime\\Auth\\UnavailablePrincipalResolver",
-      "lifetime": "shared",
-      "provider": "App\\Runtime\\RuntimeApplication",
-      "phase": "runtime_init",
+      "replaces": null,
       "roles": [
         "console",
         "http",
@@ -933,14 +911,24 @@
       ],
       "source": {
         "path": "app/Runtime/RuntimeApplication.php",
-        "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08"
-      },
+        "sha256": "fb493fa3ea25fd8edbff04b798f263b19ce9b8437ca84cec5237f47c1812d8b0"
+      }
+    },
+    {
+      "abstract": "App\\Runtime\\Auth\\PrincipalResolver",
+      "api": "singleton",
       "call_span": [
-        2403,
-        2492
+        3954,
+        4043
       ],
-      "enclosing_symbol": "App\\Runtime\\RuntimeApplication::__construct",
       "closure_witness": null,
+      "concrete": "App\\Runtime\\Auth\\UnavailablePrincipalResolver",
+      "concrete_kind": "class",
+      "enclosing_symbol": "App\\Runtime\\RuntimeApplication::__construct",
+      "id": "di.base.recipe.18",
+      "lifetime": "shared",
+      "phase": "runtime_init",
+      "provider": "App\\Runtime\\RuntimeApplication",
       "relay_sites": [
         {
           "byte_span": [
@@ -961,7 +949,19 @@
           "symbol": "Illuminate\\Container\\Container::getClosure"
         }
       ],
-      "replaces": null
+      "replaces": null,
+      "roles": [
+        "console",
+        "http",
+        "realtime",
+        "scheduler",
+        "worker"
+      ],
+      "source": {
+        "path": "app/Runtime/RuntimeApplication.php",
+        "sha256": "fb493fa3ea25fd8edbff04b798f263b19ce9b8437ca84cec5237f47c1812d8b0"
+      }
     }
-  ]
+  ],
+  "schema_version": 1
 }

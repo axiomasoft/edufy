@@ -1,0 +1,74 @@
+{
+  "name": "edufy_hybrid_a2_invocation_d0e3b8b8800b",
+  "services": {
+    "tooling": {
+      "command": [
+        "-r",
+        "$$request=$$argv[1];$$output=$$argv[2];$$scanner=$$argv[3];$$argv=[$$scanner,\"--input\",$$request];ob_start();require $$scanner;$$bytes=ob_get_clean();if(file_put_contents($$output,$$bytes)!==strlen($$bytes)){throw new RuntimeException(\"Scanner capture write failed\");}echo json_encode([\"sha256\"=\u003ehash(\"sha256\",$$bytes),\"bytes\"=\u003estrlen($$bytes)],JSON_THROW_ON_ERROR).\"\\n\";",
+        "--",
+        "/app/storage/hybrid/a2-resume-compiler-20261009/language-static-tests-v2/scan-ekbx08j9/request.json",
+        "/app/storage/hybrid/a2-resume-compiler-20261009/language-static-tests-v2/scan-ekbx08j9/result.json",
+        "/app/scripts/hybrid/source-scan.php"
+      ],
+      "entrypoint": [
+        "php"
+      ],
+      "environment": {
+        "APP_ENV": "testing",
+        "COMPOSER_CACHE_DIR": "/app/storage/hybrid/a2-tooling/composer-cache",
+        "COMPOSER_DISABLE_NETWORK": "1",
+        "COMPOSER_HOME": "/app/storage/hybrid/a2-tooling/composer-home"
+      },
+      "healthcheck": {
+        "disable": true
+      },
+      "image": "sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad",
+      "labels": {
+        "net.edufy.purpose": "hybrid-a2-tooling"
+      },
+      "network_mode": "none",
+      "pull_policy": "never",
+      "read_only": true,
+      "tmpfs": [
+        "/tmp:mode=1777"
+      ],
+      "user": "1000:1000",
+      "volumes": [
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy",
+          "target": "/app",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-d0e3b8b8800b",
+          "target": "/app/storage/hybrid/a2-tooling",
+          "type": "bind"
+        },
+        {
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-d0e3b8b8800b/composer-home",
+          "target": "/app/storage/hybrid/a2-tooling/composer-home",
+          "type": "bind"
+        },
+        {
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-d0e3b8b8800b/composer-cache",
+          "target": "/app/storage/hybrid/a2-tooling/composer-cache",
+          "type": "bind"
+        },
+        {
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/a2-resume-compiler-20261009/language-static-tests-v2/scan-ekbx08j9",
+          "target": "/app/storage/hybrid/a2-resume-compiler-20261009/language-static-tests-v2/scan-ekbx08j9",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/a2-resume-compiler-20261009/language-static-tests-v2/scan-ekbx08j9/request.json",
+          "target": "/app/storage/hybrid/a2-resume-compiler-20261009/language-static-tests-v2/scan-ekbx08j9/request.json",
+          "type": "bind"
+        }
+      ],
+      "working_dir": "/app"
+    }
+  }
+}

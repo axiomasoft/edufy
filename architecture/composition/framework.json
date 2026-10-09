@@ -4395,6 +4395,5361 @@
       "class": "Illuminate\\Database\\Console\\Migrations\\MigrateMakeCommand",
       "provider": "Illuminate\\Database\\MigrationServiceProvider",
       "reason": "Explicit native declaration; enable a reviewed role/capability before command admission."
+    },
+    {
+      "id": "framework.command.runtime_composition_check",
+      "a1_ids": [],
+      "kind": "command",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "runtime:composition-check",
+      "source": {
+        "path": "app/Runtime/VerifyCompositionCommand.php",
+        "sha256": "6f353925558500340b0ed849f7ce5438b7d918c1992bff1fbf8feacb09d9f7e4"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "class": "App\\Runtime\\VerifyCompositionCommand",
+      "signature": "runtime:composition-check"
+    },
+    {
+      "id": "source.alias.238d8c87f7a09694395e55cb",
+      "a1_ids": [],
+      "kind": "alias",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Contracts\\Notifications\\Dispatcher",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Notifications/NotificationServiceProvider.php",
+        "sha256": "229ec35412b9491011cbe014e4b2fac76558e5daffde078844a2199b863e740a",
+        "symbol": "Illuminate\\Notifications\\NotificationServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Notifications.NotificationServiceProvider"
+      ],
+      "provider": "Illuminate\\Notifications\\NotificationServiceProvider",
+      "class": "Illuminate\\Notifications\\ChannelManager"
+    },
+    {
+      "id": "source.alias.50c724493c95dc00ee627bf6",
+      "a1_ids": [],
+      "kind": "alias",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Contracts\\Bus\\Dispatcher",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Bus/BusServiceProvider.php",
+        "sha256": "ae40fb541cd3c6895ddcb8cb2b5905f3149d89e10b90010fdffca06e148961d9",
+        "symbol": "Illuminate\\Bus\\BusServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Bus.BusServiceProvider"
+      ],
+      "provider": "Illuminate\\Bus\\BusServiceProvider",
+      "class": "Illuminate\\Bus\\Dispatcher"
+    },
+    {
+      "id": "source.alias.7b6a2859f5cd9354e4ba4582",
+      "a1_ids": [],
+      "kind": "alias",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Contracts\\Bus\\QueueingDispatcher",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Bus/BusServiceProvider.php",
+        "sha256": "ae40fb541cd3c6895ddcb8cb2b5905f3149d89e10b90010fdffca06e148961d9",
+        "symbol": "Illuminate\\Bus\\BusServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Bus.BusServiceProvider"
+      ],
+      "provider": "Illuminate\\Bus\\BusServiceProvider",
+      "class": "Illuminate\\Contracts\\Bus\\Dispatcher"
+    },
+    {
+      "id": "source.alias.7f5cbb0b4d15c21967656935",
+      "a1_ids": [],
+      "kind": "alias",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Contracts\\Broadcasting\\Factory",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Broadcasting/BroadcastServiceProvider.php",
+        "sha256": "a8f5f1bb06b8ecd5d9513e7df5851e5fb90144efdb930e76fe0904e7b00c0973",
+        "symbol": "Illuminate\\Broadcasting\\BroadcastServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Broadcasting.BroadcastServiceProvider"
+      ],
+      "provider": "Illuminate\\Broadcasting\\BroadcastServiceProvider",
+      "class": "Illuminate\\Broadcasting\\BroadcastManager"
+    },
+    {
+      "id": "source.alias.d103c227a408078a202624f9",
+      "a1_ids": [],
+      "kind": "alias",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Contracts\\Notifications\\Factory",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Notifications/NotificationServiceProvider.php",
+        "sha256": "229ec35412b9491011cbe014e4b2fac76558e5daffde078844a2199b863e740a",
+        "symbol": "Illuminate\\Notifications\\NotificationServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Notifications.NotificationServiceProvider"
+      ],
+      "provider": "Illuminate\\Notifications\\NotificationServiceProvider",
+      "class": "Illuminate\\Notifications\\ChannelManager"
+    },
+    {
+      "id": "source.binding.030afd8d0802cb6d636b0c22",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\MailMakeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerMailMakeCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\MailMakeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.04ae7e53890016bc23772f12",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\LangPublishCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$devCommands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\LangPublishCommand",
+      "concrete": "Illuminate\\Foundation\\Console\\LangPublishCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.05bafa453fa6689654ebbb03",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\ProviderMakeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerProviderMakeCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\ProviderMakeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.060ff29038c818e845e28038",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\RouteListCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerRouteListCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\RouteListCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.06aee3c4d91c7c277fafbc36",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "blade.compiler",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/View/ViewServiceProvider.php",
+        "sha256": "132caa09c988853303c3cd7660fb93fe257d250b0a0df32b6f733f0610e23c89",
+        "symbol": "Illuminate\\View\\ViewServiceProvider::registerBladeCompiler"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.View.ViewServiceProvider"
+      ],
+      "provider": "Illuminate\\View\\ViewServiceProvider",
+      "abstract": "blade.compiler",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.070ab1464366ae3412da93cb",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\ConfigMakeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerConfigMakeCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\ConfigMakeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.0797d331d60d7574189c84d8",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Contracts\\Database\\LostConnectionDetector",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/DatabaseServiceProvider.php",
+        "sha256": "834a7ad0dd5f3ce41735fd02afaa69d85589e64cc7c5ca095f9816e1fc55b87d",
+        "symbol": "Illuminate\\Database\\DatabaseServiceProvider::registerConnectionServices"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Database.DatabaseServiceProvider"
+      ],
+      "provider": "Illuminate\\Database\\DatabaseServiceProvider",
+      "abstract": "Illuminate\\Contracts\\Database\\LostConnectionDetector",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.09760100900c9e7ec08a44a6",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\EnvironmentCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\EnvironmentCommand",
+      "concrete": "Illuminate\\Foundation\\Console\\EnvironmentCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.0b5a13d2f3d3bba12848ee5f",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Console\\Scheduling\\ScheduleInterruptCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Console\\Scheduling\\ScheduleInterruptCommand",
+      "concrete": "Illuminate\\Console\\Scheduling\\ScheduleInterruptCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.0bd51f3976820fa17656b51e",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "session.store",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Session/SessionServiceProvider.php",
+        "sha256": "aaebe0aabf4faf6c7049cb706f321f27808e454d4b9ca404cbdb9e562f9d6b39",
+        "symbol": "Illuminate\\Session\\SessionServiceProvider::registerSessionDriver"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Session.SessionServiceProvider"
+      ],
+      "provider": "Illuminate\\Session\\SessionServiceProvider",
+      "abstract": "session.store",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.106479811744504386f882e4",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\StorageUnlinkCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\StorageUnlinkCommand",
+      "concrete": "Illuminate\\Foundation\\Console\\StorageUnlinkCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.11401fad7733c47463c05810",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Database\\Migrations\\Migrator",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/MigrationServiceProvider.php",
+        "sha256": "01ca039d7a4192ea660f5cd959ad63ea5d569dba907579a57255ac80e17e912a",
+        "symbol": "Illuminate\\Database\\MigrationServiceProvider::registerMigrator"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Database.MigrationServiceProvider"
+      ],
+      "provider": "Illuminate\\Database\\MigrationServiceProvider",
+      "abstract": "Illuminate\\Database\\Migrations\\Migrator",
+      "lifetime": "bind"
+    },
+    {
+      "id": "source.binding.1182d4c0b02d6b261bcb59ad",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Notifications\\ChannelManager",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Notifications/NotificationServiceProvider.php",
+        "sha256": "229ec35412b9491011cbe014e4b2fac76558e5daffde078844a2199b863e740a",
+        "symbol": "Illuminate\\Notifications\\NotificationServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Notifications.NotificationServiceProvider"
+      ],
+      "provider": "Illuminate\\Notifications\\NotificationServiceProvider",
+      "abstract": "Illuminate\\Notifications\\ChannelManager",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.12854f11bc671b6625f30c9a",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\ListenerMakeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerListenerMakeCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\ListenerMakeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.14c32aa3c26e2ad6408998b0",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Console\\Scheduling\\ScheduleResumeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Console\\Scheduling\\ScheduleResumeCommand",
+      "concrete": "Illuminate\\Console\\Scheduling\\ScheduleResumeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.1629f3d3fde7021c12085e87",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Console\\Scheduling\\ScheduleListCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Console\\Scheduling\\ScheduleListCommand",
+      "concrete": "Illuminate\\Console\\Scheduling\\ScheduleListCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.1b061de949f54ca859c0055c",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "migrator",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/MigrationServiceProvider.php",
+        "sha256": "01ca039d7a4192ea660f5cd959ad63ea5d569dba907579a57255ac80e17e912a",
+        "symbol": "Illuminate\\Database\\MigrationServiceProvider::registerMigrator"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Database.MigrationServiceProvider"
+      ],
+      "provider": "Illuminate\\Database\\MigrationServiceProvider",
+      "abstract": "migrator",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.1e247c05a487199b34934a79",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Contracts\\Console\\Kernel",
+      "source": {
+        "path": "bootstrap/app.php",
+        "sha256": "930e4df6777921ca09487aa1a71914d90f43c66cb30bdf3afe275075528d537a",
+        "symbol": "<file>"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Illuminate\\Foundation\\Configuration\\ApplicationBuilder",
+      "abstract": "Illuminate\\Contracts\\Console\\Kernel",
+      "lifetime": "singleton",
+      "concrete": "Illuminate\\Foundation\\Console\\Kernel"
+    },
+    {
+      "id": "source.binding.1e93bafea0077ff43ab47d11",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "queue.worker",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Queue/QueueServiceProvider.php",
+        "sha256": "814a8d616c84060a5643958b6c2f8cb1c4fd23e013e65e5dc1b3a4100eaa007c",
+        "symbol": "Illuminate\\Queue\\QueueServiceProvider::registerWorker"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Queue.QueueServiceProvider"
+      ],
+      "provider": "Illuminate\\Queue\\QueueServiceProvider",
+      "abstract": "queue.worker",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.1f1e43140d9cc112730064b9",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\ChannelMakeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerChannelMakeCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\ChannelMakeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.1f3b5c5bb12a3c8a2627a544",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\ReloadCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\ReloadCommand",
+      "concrete": "Illuminate\\Foundation\\Console\\ReloadCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.2151161b8bf69396a307aa75",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Database\\Console\\Factories\\FactoryMakeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerFactoryMakeCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Database\\Console\\Factories\\FactoryMakeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.2695aaf07b62870084b3badc",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "auth.password.broker",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Auth/Passwords/PasswordResetServiceProvider.php",
+        "sha256": "ea7596c58dbd26defb13f4daf201cc3a4f4de41702cf41cb26363f83c33977da",
+        "symbol": "Illuminate\\Auth\\Passwords\\PasswordResetServiceProvider::registerPasswordBroker"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Auth.Passwords.PasswordResetServiceProvider"
+      ],
+      "provider": "Illuminate\\Auth\\Passwords\\PasswordResetServiceProvider",
+      "abstract": "auth.password.broker",
+      "lifetime": "bind"
+    },
+    {
+      "id": "source.binding.26b88e0dbf2ddb2a7d5f4d93",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "filesystem",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Filesystem/FilesystemServiceProvider.php",
+        "sha256": "5de16d1417c42b0350929ab2c02fccb80b66b5e478c72df45c142528f83b4c3c",
+        "symbol": "Illuminate\\Filesystem\\FilesystemServiceProvider::registerManager"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Filesystem.FilesystemServiceProvider"
+      ],
+      "provider": "Illuminate\\Filesystem\\FilesystemServiceProvider",
+      "abstract": "filesystem",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.26e13899bde15eab95e58932",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Database\\Console\\TableCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Database\\Console\\TableCommand",
+      "concrete": "Illuminate\\Database\\Console\\TableCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.2715c2ecb5524e17069452e2",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Session\\Console\\SessionTableCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerSessionTableCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Session\\Console\\SessionTableCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.28951382ddd1a41ad225d34b",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Database\\Console\\ShowCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Database\\Console\\ShowCommand",
+      "concrete": "Illuminate\\Database\\Console\\ShowCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.28bda7b148d0b7f0c1d68844",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "migration.repository",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/MigrationServiceProvider.php",
+        "sha256": "01ca039d7a4192ea660f5cd959ad63ea5d569dba907579a57255ac80e17e912a",
+        "symbol": "Illuminate\\Database\\MigrationServiceProvider::registerRepository"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Database.MigrationServiceProvider"
+      ],
+      "provider": "Illuminate\\Database\\MigrationServiceProvider",
+      "abstract": "migration.repository",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.29bbd39f1fd1c3dca43db0e9",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\ScopeMakeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerScopeMakeCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\ScopeMakeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.29fc3a1f75cbc8137261c2a4",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "cache.psr6",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Cache/CacheServiceProvider.php",
+        "sha256": "8dca04071c1e46f7010d80823d973e10f2d01959ea8387c66b1e4cecf551ffe2",
+        "symbol": "Illuminate\\Cache\\CacheServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Cache.CacheServiceProvider"
+      ],
+      "provider": "Illuminate\\Cache\\CacheServiceProvider",
+      "abstract": "cache.psr6",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.2df83a31fe1225ac3da2e5de",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\PolicyMakeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerPolicyMakeCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\PolicyMakeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.332c966e062ed05e70c9d7b7",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\ClassMakeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerClassMakeCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\ClassMakeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.3399f60ec1a7a8e0a0931bdf",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Console\\Scheduling\\ScheduleRunCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Console\\Scheduling\\ScheduleRunCommand",
+      "concrete": "Illuminate\\Console\\Scheduling\\ScheduleRunCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.349db5de93ff385f94abb9bf",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "queue",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Queue/QueueServiceProvider.php",
+        "sha256": "814a8d616c84060a5643958b6c2f8cb1c4fd23e013e65e5dc1b3a4100eaa007c",
+        "symbol": "Illuminate\\Queue\\QueueServiceProvider::registerManager"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Queue.QueueServiceProvider"
+      ],
+      "provider": "Illuminate\\Queue\\QueueServiceProvider",
+      "abstract": "queue",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.36475c1ee6e8b7f6ef693b9f",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\ResourceMakeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerResourceMakeCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\ResourceMakeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.3a6b21c34fc093e56b49d5df",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Queue\\Console\\WorkCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerQueueWorkCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Queue\\Console\\WorkCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.3a7b782aa3db2950a5139e91",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "db",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/DatabaseServiceProvider.php",
+        "sha256": "834a7ad0dd5f3ce41735fd02afaa69d85589e64cc7c5ca095f9816e1fc55b87d",
+        "symbol": "Illuminate\\Database\\DatabaseServiceProvider::registerConnectionServices"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Database.DatabaseServiceProvider"
+      ],
+      "provider": "Illuminate\\Database\\DatabaseServiceProvider",
+      "abstract": "db",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.3c2e20ba1aa83556f5f05c7b",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Concurrency\\ConcurrencyManager",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Concurrency/ConcurrencyServiceProvider.php",
+        "sha256": "64ac20d11ad6d63d5f1ad77b256ba8e3cc7c75014f66af4d831d497b9163962f",
+        "symbol": "Illuminate\\Concurrency\\ConcurrencyServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Concurrency.ConcurrencyServiceProvider"
+      ],
+      "provider": "Illuminate\\Concurrency\\ConcurrencyServiceProvider",
+      "abstract": "Illuminate\\Concurrency\\ConcurrencyManager",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.3d66615a4a3856bb7bb65828",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Notifications\\Console\\NotificationTableCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerNotificationTableCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Notifications\\Console\\NotificationTableCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.402e8956a6cab58969837a70",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\CastMakeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerCastMakeCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\CastMakeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.4099bd2a7166e47734480492",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Contracts\\Auth\\Authenticatable",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Auth/AuthServiceProvider.php",
+        "sha256": "9eef160064a9e461fc00fee0ee19a4f925617921b0fb4fbaf57465664c89e8ac",
+        "symbol": "Illuminate\\Auth\\AuthServiceProvider::registerUserResolver"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Auth.AuthServiceProvider"
+      ],
+      "provider": "Illuminate\\Auth\\AuthServiceProvider",
+      "abstract": "Illuminate\\Contracts\\Auth\\Authenticatable",
+      "lifetime": "bind"
+    },
+    {
+      "id": "source.binding.41414be9fd5257bdc85e8897",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Console\\Scheduling\\ScheduleFinishCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Console\\Scheduling\\ScheduleFinishCommand",
+      "concrete": "Illuminate\\Console\\Scheduling\\ScheduleFinishCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.422a68e027e42790bb563242",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Http\\Client\\Factory",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/FoundationServiceProvider.php",
+        "sha256": "3998bda507e5d54d9970a949eb316a521243517993216dc2436d7800bad424be",
+        "symbol": "Illuminate\\Foundation\\Providers\\FoundationServiceProvider::$singletons"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.FoundationServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\FoundationServiceProvider",
+      "abstract": "Illuminate\\Http\\Client\\Factory",
+      "concrete": "Illuminate\\Http\\Client\\Factory",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.442e8d1bcdd4ae08c5bccc9d",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "files",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Filesystem/FilesystemServiceProvider.php",
+        "sha256": "5de16d1417c42b0350929ab2c02fccb80b66b5e478c72df45c142528f83b4c3c",
+        "symbol": "Illuminate\\Filesystem\\FilesystemServiceProvider::registerNativeFilesystem"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Filesystem.FilesystemServiceProvider"
+      ],
+      "provider": "Illuminate\\Filesystem\\FilesystemServiceProvider",
+      "abstract": "files",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.463cccfc7991634473a44b01",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\ViewCacheCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\ViewCacheCommand",
+      "concrete": "Illuminate\\Foundation\\Console\\ViewCacheCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.4756d858ce4b34fe050bc8d2",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Console\\Scheduling\\Schedule",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/FoundationServiceProvider.php",
+        "sha256": "3998bda507e5d54d9970a949eb316a521243517993216dc2436d7800bad424be",
+        "symbol": "Illuminate\\Foundation\\Providers\\FoundationServiceProvider::registerConsoleSchedule"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.FoundationServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\FoundationServiceProvider",
+      "abstract": "Illuminate\\Console\\Scheduling\\Schedule",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.47e4edb3d473d2ecd8d8b394",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Database\\Console\\Migrations\\ResetCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/MigrationServiceProvider.php",
+        "sha256": "01ca039d7a4192ea660f5cd959ad63ea5d569dba907579a57255ac80e17e912a",
+        "symbol": "Illuminate\\Database\\MigrationServiceProvider::registerMigrateResetCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Database.MigrationServiceProvider"
+      ],
+      "provider": "Illuminate\\Database\\MigrationServiceProvider",
+      "abstract": "Illuminate\\Database\\Console\\Migrations\\ResetCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.4894ba928b7c715e3286790e",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\ApiInstallCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$devCommands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\ApiInstallCommand",
+      "concrete": "Illuminate\\Foundation\\Console\\ApiInstallCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.49dc31a5fffad10a9b81cf3e",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Faker\\Generator",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/DatabaseServiceProvider.php",
+        "sha256": "834a7ad0dd5f3ce41735fd02afaa69d85589e64cc7c5ca095f9816e1fc55b87d",
+        "symbol": "Illuminate\\Database\\DatabaseServiceProvider::registerFakerGenerator"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Database.DatabaseServiceProvider"
+      ],
+      "provider": "Illuminate\\Database\\DatabaseServiceProvider",
+      "abstract": "Faker\\Generator",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.4a51e8b4c622c8d42779e4ea",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Bus\\DynamoBatchRepository",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Bus/BusServiceProvider.php",
+        "sha256": "ae40fb541cd3c6895ddcb8cb2b5905f3149d89e10b90010fdffca06e148961d9",
+        "symbol": "Illuminate\\Bus\\BusServiceProvider::registerBatchServices"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Bus.BusServiceProvider"
+      ],
+      "provider": "Illuminate\\Bus\\BusServiceProvider",
+      "abstract": "Illuminate\\Bus\\DynamoBatchRepository",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.4b34b9e89513a00b52ece0c1",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\ViewMakeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$devCommands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\ViewMakeCommand",
+      "concrete": "Illuminate\\Foundation\\Console\\ViewMakeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.4d5477167782ee44b386fc0f",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "image",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Image/ImageServiceProvider.php",
+        "sha256": "4a2b79ac6a783cd532dd4c88ce07a7ca4c9e61a3ed8c92df042532e490629945",
+        "symbol": "Illuminate\\Image\\ImageServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Image.ImageServiceProvider"
+      ],
+      "provider": "Illuminate\\Image\\ImageServiceProvider",
+      "abstract": "image",
+      "lifetime": "scoped"
+    },
+    {
+      "id": "source.binding.4ed56b9a526bcd8e6331039c",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\RuleMakeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerRuleMakeCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\RuleMakeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.50d46394b6800e74c22cb7d7",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "validation.presence",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Validation/ValidationServiceProvider.php",
+        "sha256": "6858962d00fd9e2b367aa16e1a9eb65cdda5648264c12438c3e6ff7e2e4df70d",
+        "symbol": "Illuminate\\Validation\\ValidationServiceProvider::registerPresenceVerifier"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Validation.ValidationServiceProvider"
+      ],
+      "provider": "Illuminate\\Validation\\ValidationServiceProvider",
+      "abstract": "validation.presence",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.51fcb9633a13f2bc4f26b57d",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "view.engine.resolver",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/View/ViewServiceProvider.php",
+        "sha256": "132caa09c988853303c3cd7660fb93fe257d250b0a0df32b6f733f0610e23c89",
+        "symbol": "Illuminate\\View\\ViewServiceProvider::registerEngineResolver"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.View.ViewServiceProvider"
+      ],
+      "provider": "Illuminate\\View\\ViewServiceProvider",
+      "abstract": "view.engine.resolver",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.548f7ac45a41f80e4451fda3",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\DevListCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$devCommands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\DevListCommand",
+      "concrete": "Illuminate\\Foundation\\Console\\DevListCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.54fb0fbf70ca0800138632b8",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\DevCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$devCommands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\DevCommand",
+      "concrete": "Illuminate\\Foundation\\Console\\DevCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.5738e18809059a2a0579526d",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Contracts\\Http\\Kernel",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Configuration/ApplicationBuilder.php",
+        "sha256": "efa47f6eeb906833631fe643024036380e9b2c24b1c5ff4e7f3c4733da761830",
+        "symbol": "Illuminate\\Foundation\\Configuration\\ApplicationBuilder::withKernels"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Illuminate\\Foundation\\Configuration\\ApplicationBuilder",
+      "abstract": "Illuminate\\Contracts\\Http\\Kernel",
+      "lifetime": "singleton",
+      "concrete": "Illuminate\\Foundation\\Http\\Kernel"
+    },
+    {
+      "id": "source.binding.5748bbf67a9d3ef588d8f080",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\ComponentMakeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerComponentMakeCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\ComponentMakeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.595fa9590f3ccdd363b90857",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\InterfaceMakeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerInterfaceMakeCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\InterfaceMakeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.59f7dd30ee7b04b697c09d93",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "redis",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Redis/RedisServiceProvider.php",
+        "sha256": "e5b8a3e0f905db35f43f66c1dd37aa31741892b356e79fc8ae89afed6be12263",
+        "symbol": "Illuminate\\Redis\\RedisServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Redis.RedisServiceProvider"
+      ],
+      "provider": "Illuminate\\Redis\\RedisServiceProvider",
+      "abstract": "redis",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.5bdc587e2392067c4de44619",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "db.schema",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/DatabaseServiceProvider.php",
+        "sha256": "834a7ad0dd5f3ce41735fd02afaa69d85589e64cc7c5ca095f9816e1fc55b87d",
+        "symbol": "Illuminate\\Database\\DatabaseServiceProvider::registerConnectionServices"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Database.DatabaseServiceProvider"
+      ],
+      "provider": "Illuminate\\Database\\DatabaseServiceProvider",
+      "abstract": "db.schema",
+      "lifetime": "bind"
+    },
+    {
+      "id": "source.binding.5be0ec376fafebe48f8a2874",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Database\\Console\\Migrations\\RollbackCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/MigrationServiceProvider.php",
+        "sha256": "01ca039d7a4192ea660f5cd959ad63ea5d569dba907579a57255ac80e17e912a",
+        "symbol": "Illuminate\\Database\\MigrationServiceProvider::registerMigrateRollbackCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Database.MigrationServiceProvider"
+      ],
+      "provider": "Illuminate\\Database\\MigrationServiceProvider",
+      "abstract": "Illuminate\\Database\\Console\\Migrations\\RollbackCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.5c42a92538d63b8974bc203c",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "memcached.connector",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Cache/CacheServiceProvider.php",
+        "sha256": "8dca04071c1e46f7010d80823d973e10f2d01959ea8387c66b1e4cecf551ffe2",
+        "symbol": "Illuminate\\Cache\\CacheServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Cache.CacheServiceProvider"
+      ],
+      "provider": "Illuminate\\Cache\\CacheServiceProvider",
+      "abstract": "memcached.connector",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.5e5e56762409edf1c5b3b567",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Database\\Console\\Migrations\\FreshCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/MigrationServiceProvider.php",
+        "sha256": "01ca039d7a4192ea660f5cd959ad63ea5d569dba907579a57255ac80e17e912a",
+        "symbol": "Illuminate\\Database\\MigrationServiceProvider::registerMigrateFreshCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Database.MigrationServiceProvider"
+      ],
+      "provider": "Illuminate\\Database\\MigrationServiceProvider",
+      "abstract": "Illuminate\\Database\\Console\\Migrations\\FreshCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.6015d9b2d7bcac94d769b016",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\ModelMakeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerModelMakeCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\ModelMakeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.6031650ec55a9a913c5e67da",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\ConfigPublishCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerConfigPublishCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\ConfigPublishCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.60ad043d66bd25e06d40f35f",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\KeyGenerateCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\KeyGenerateCommand",
+      "concrete": "Illuminate\\Foundation\\Console\\KeyGenerateCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.6232e2ebe567ee515eb459d8",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Bus\\BatchRepository",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Bus/BusServiceProvider.php",
+        "sha256": "ae40fb541cd3c6895ddcb8cb2b5905f3149d89e10b90010fdffca06e148961d9",
+        "symbol": "Illuminate\\Bus\\BusServiceProvider::registerBatchServices"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Bus.BusServiceProvider"
+      ],
+      "provider": "Illuminate\\Bus\\BusServiceProvider",
+      "abstract": "Illuminate\\Bus\\BatchRepository",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.63ca384170b8fa3c6cf605f8",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Console\\Scheduling\\ScheduleWorkCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Console\\Scheduling\\ScheduleWorkCommand",
+      "concrete": "Illuminate\\Console\\Scheduling\\ScheduleWorkCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.65e54636772c3446b32b6cca",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\ExceptionMakeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerExceptionMakeCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\ExceptionMakeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.66cad4aa7f228eb7ac454387",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Database\\Console\\Migrations\\InstallCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/MigrationServiceProvider.php",
+        "sha256": "01ca039d7a4192ea660f5cd959ad63ea5d569dba907579a57255ac80e17e912a",
+        "symbol": "Illuminate\\Database\\MigrationServiceProvider::registerMigrateInstallCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Database.MigrationServiceProvider"
+      ],
+      "provider": "Illuminate\\Database\\MigrationServiceProvider",
+      "abstract": "Illuminate\\Database\\Console\\Migrations\\InstallCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.670e8a260a42d5e9bd48f82a",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\ServeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$devCommands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\ServeCommand",
+      "concrete": "Illuminate\\Foundation\\Console\\ServeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.67cb72ff8c5d0340a23f8ff3",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Database\\Console\\Migrations\\RefreshCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/MigrationServiceProvider.php",
+        "sha256": "01ca039d7a4192ea660f5cd959ad63ea5d569dba907579a57255ac80e17e912a",
+        "symbol": "Illuminate\\Database\\MigrationServiceProvider::registerMigrateRefreshCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Database.MigrationServiceProvider"
+      ],
+      "provider": "Illuminate\\Database\\MigrationServiceProvider",
+      "abstract": "Illuminate\\Database\\Console\\Migrations\\RefreshCommand",
+      "lifetime": "singleton",
+      "concrete": "Illuminate\\Database\\Console\\Migrations\\RefreshCommand"
+    },
+    {
+      "id": "source.binding.6b925543d1e0ae219c6b021f",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Database\\Console\\Migrations\\MigrateCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/MigrationServiceProvider.php",
+        "sha256": "01ca039d7a4192ea660f5cd959ad63ea5d569dba907579a57255ac80e17e912a",
+        "symbol": "Illuminate\\Database\\MigrationServiceProvider::registerMigrateCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Database.MigrationServiceProvider"
+      ],
+      "provider": "Illuminate\\Database\\MigrationServiceProvider",
+      "abstract": "Illuminate\\Database\\Console\\Migrations\\MigrateCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.6d9f3307e76bb795ded3f00b",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Queue\\Console\\ClearCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Queue\\Console\\ClearCommand",
+      "concrete": "Illuminate\\Queue\\Console\\ClearCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.6dac917e34785077ede4d70f",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "cache.store",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Cache/CacheServiceProvider.php",
+        "sha256": "8dca04071c1e46f7010d80823d973e10f2d01959ea8387c66b1e4cecf551ffe2",
+        "symbol": "Illuminate\\Cache\\CacheServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Cache.CacheServiceProvider"
+      ],
+      "provider": "Illuminate\\Cache\\CacheServiceProvider",
+      "abstract": "cache.store",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.6e0679f089c11f1973dec709",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Auth\\Console\\ClearResetsCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Auth\\Console\\ClearResetsCommand",
+      "concrete": "Illuminate\\Auth\\Console\\ClearResetsCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.6e3f9475e2603732cd8642c5",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Queue\\Console\\FlushFailedCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Queue\\Console\\FlushFailedCommand",
+      "concrete": "Illuminate\\Queue\\Console\\FlushFailedCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.6fa07dd230b699533075bfbb",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "auth",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Auth/AuthServiceProvider.php",
+        "sha256": "9eef160064a9e461fc00fee0ee19a4f925617921b0fb4fbaf57465664c89e8ac",
+        "symbol": "Illuminate\\Auth\\AuthServiceProvider::registerAuthenticator"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Auth.AuthServiceProvider"
+      ],
+      "provider": "Illuminate\\Auth\\AuthServiceProvider",
+      "abstract": "auth",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.6fb2c3299b13f6f7be18ccb7",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "db.factory",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/DatabaseServiceProvider.php",
+        "sha256": "834a7ad0dd5f3ce41735fd02afaa69d85589e64cc7c5ca095f9816e1fc55b87d",
+        "symbol": "Illuminate\\Database\\DatabaseServiceProvider::registerConnectionServices"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Database.DatabaseServiceProvider"
+      ],
+      "provider": "Illuminate\\Database\\DatabaseServiceProvider",
+      "abstract": "db.factory",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.6fb581db6ae7fcfe88c02bce",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "composer",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ComposerServiceProvider.php",
+        "sha256": "23a7da9fb929e2a2a6fd26591bfaf1fca0d37c4ffb0575cb13c136440fa81a12",
+        "symbol": "Illuminate\\Foundation\\Providers\\ComposerServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ComposerServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ComposerServiceProvider",
+      "abstract": "composer",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.703043d9249a7062c03630be",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Queue\\Console\\RetryBatchCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Queue\\Console\\RetryBatchCommand",
+      "concrete": "Illuminate\\Queue\\Console\\RetryBatchCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.7277cd5cdf7e84d63fd547d1",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\PackageDiscoverCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\PackageDiscoverCommand",
+      "concrete": "Illuminate\\Foundation\\Console\\PackageDiscoverCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.73fb6a47d8ad70d510cae157",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "mailer",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Mail/MailServiceProvider.php",
+        "sha256": "25bbf8b6c2ca1ff7db7ff57c3fe9e3688672b9aff36aceabdd7ebd6105f2e306",
+        "symbol": "Illuminate\\Mail\\MailServiceProvider::registerIlluminateMailer"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Mail.MailServiceProvider"
+      ],
+      "provider": "Illuminate\\Mail\\MailServiceProvider",
+      "abstract": "mailer",
+      "lifetime": "bind"
+    },
+    {
+      "id": "source.binding.740e45a1cf2bc14785b69fc0",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\EnvironmentEncryptCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\EnvironmentEncryptCommand",
+      "concrete": "Illuminate\\Foundation\\Console\\EnvironmentEncryptCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.74ccea6c04f49317a6d9a525",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\AboutCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerAboutCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\AboutCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.75c243522a360a40cb033cb3",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "mail.manager",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Mail/MailServiceProvider.php",
+        "sha256": "25bbf8b6c2ca1ff7db7ff57c3fe9e3688672b9aff36aceabdd7ebd6105f2e306",
+        "symbol": "Illuminate\\Mail\\MailServiceProvider::registerIlluminateMailer"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Mail.MailServiceProvider"
+      ],
+      "provider": "Illuminate\\Mail\\MailServiceProvider",
+      "abstract": "mail.manager",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.767254605900fb843d14aa74",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\OptimizeClearCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\OptimizeClearCommand",
+      "concrete": "Illuminate\\Foundation\\Console\\OptimizeClearCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.7a7d73acdc32d1fb6da9d4cb",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "session",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Session/SessionServiceProvider.php",
+        "sha256": "aaebe0aabf4faf6c7049cb706f321f27808e454d4b9ca404cbdb9e562f9d6b39",
+        "symbol": "Illuminate\\Session\\SessionServiceProvider::registerSessionManager"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Session.SessionServiceProvider"
+      ],
+      "provider": "Illuminate\\Session\\SessionServiceProvider",
+      "abstract": "session",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.7b46a33855fb66e2eadf010b",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Console\\Scheduling\\SchedulePauseCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Console\\Scheduling\\SchedulePauseCommand",
+      "concrete": "Illuminate\\Console\\Scheduling\\SchedulePauseCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.7f20384716185ab079cbbd3e",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "cookie",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Cookie/CookieServiceProvider.php",
+        "sha256": "4aef7d874dae3713b52d632990d790fd8f0a67a1dc1c60a48c4edb54ff426994",
+        "symbol": "Illuminate\\Cookie\\CookieServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Cookie.CookieServiceProvider"
+      ],
+      "provider": "Illuminate\\Cookie\\CookieServiceProvider",
+      "abstract": "cookie",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.7f9c77860e6f2af9d2ed8722",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "queue.connection",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Queue/QueueServiceProvider.php",
+        "sha256": "814a8d616c84060a5643958b6c2f8cb1c4fd23e013e65e5dc1b3a4100eaa007c",
+        "symbol": "Illuminate\\Queue\\QueueServiceProvider::registerConnection"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Queue.QueueServiceProvider"
+      ],
+      "provider": "Illuminate\\Queue\\QueueServiceProvider",
+      "abstract": "queue.connection",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.7fce5f7b922dccf3ebb427c3",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Contracts\\Debug\\ExceptionHandler",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Configuration/ApplicationBuilder.php",
+        "sha256": "efa47f6eeb906833631fe643024036380e9b2c24b1c5ff4e7f3c4733da761830",
+        "symbol": "Illuminate\\Foundation\\Configuration\\ApplicationBuilder::withExceptions"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [],
+      "provider": "Illuminate\\Foundation\\Configuration\\ApplicationBuilder",
+      "abstract": "Illuminate\\Contracts\\Debug\\ExceptionHandler",
+      "lifetime": "singleton",
+      "concrete": "Illuminate\\Foundation\\Exceptions\\Handler"
+    },
+    {
+      "id": "source.binding.809f9c004959b91eae4e4069",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\EventGenerateCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$devCommands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\EventGenerateCommand",
+      "concrete": "Illuminate\\Foundation\\Console\\EventGenerateCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.81e3b95385cc63ea77682ea0",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\TraitMakeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerTraitMakeCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\TraitMakeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.82a093138f4b708263232789",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "auth.driver",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Auth/AuthServiceProvider.php",
+        "sha256": "9eef160064a9e461fc00fee0ee19a4f925617921b0fb4fbaf57465664c89e8ac",
+        "symbol": "Illuminate\\Auth\\AuthServiceProvider::registerAuthenticator"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Auth.AuthServiceProvider"
+      ],
+      "provider": "Illuminate\\Auth\\AuthServiceProvider",
+      "abstract": "auth.driver",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.836bc7782dd62195a68997c8",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "queue.failer",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Queue/QueueServiceProvider.php",
+        "sha256": "814a8d616c84060a5643958b6c2f8cb1c4fd23e013e65e5dc1b3a4100eaa007c",
+        "symbol": "Illuminate\\Queue\\QueueServiceProvider::registerFailedJobServices"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Queue.QueueServiceProvider"
+      ],
+      "provider": "Illuminate\\Queue\\QueueServiceProvider",
+      "abstract": "queue.failer",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.8509f666c1097287c546882b",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\BroadcastingInstallCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$devCommands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\BroadcastingInstallCommand",
+      "concrete": "Illuminate\\Foundation\\Console\\BroadcastingInstallCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.869f95cec21871120d9bcbea",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\ClearCompiledCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\ClearCompiledCommand",
+      "concrete": "Illuminate\\Foundation\\Console\\ClearCompiledCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.8775abfe26bdc8c4a4a08c7d",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Contracts\\Pipeline\\Hub",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Pipeline/PipelineServiceProvider.php",
+        "sha256": "2fb537aca1e59b3685910eefb5940828b7712709b29170c2e2a2e5252bf74649",
+        "symbol": "Illuminate\\Pipeline\\PipelineServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Pipeline.PipelineServiceProvider"
+      ],
+      "provider": "Illuminate\\Pipeline\\PipelineServiceProvider",
+      "abstract": "Illuminate\\Contracts\\Pipeline\\Hub",
+      "lifetime": "singleton",
+      "concrete": "Illuminate\\Pipeline\\Hub"
+    },
+    {
+      "id": "source.binding.8831f381dcf9b900d4b8bfe7",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "queue.listener",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Queue/QueueServiceProvider.php",
+        "sha256": "814a8d616c84060a5643958b6c2f8cb1c4fd23e013e65e5dc1b3a4100eaa007c",
+        "symbol": "Illuminate\\Queue\\QueueServiceProvider::registerListener"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Queue.QueueServiceProvider"
+      ],
+      "provider": "Illuminate\\Queue\\QueueServiceProvider",
+      "abstract": "queue.listener",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.88c18019941fcf52a3abf980",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Console\\Scheduling\\ScheduleTestCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Console\\Scheduling\\ScheduleTestCommand",
+      "concrete": "Illuminate\\Console\\Scheduling\\ScheduleTestCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.88cfb0fd5034fa955af679f7",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Database\\Console\\Migrations\\MigrateMakeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/MigrationServiceProvider.php",
+        "sha256": "01ca039d7a4192ea660f5cd959ad63ea5d569dba907579a57255ac80e17e912a",
+        "symbol": "Illuminate\\Database\\MigrationServiceProvider::registerMigrateMakeCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Database.MigrationServiceProvider"
+      ],
+      "provider": "Illuminate\\Database\\MigrationServiceProvider",
+      "abstract": "Illuminate\\Database\\Console\\Migrations\\MigrateMakeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.892d4da4cde48a34d53bde4f",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\JobMiddlewareMakeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerJobMiddlewareMakeCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\JobMiddlewareMakeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.8bf9391126879ce116e70f00",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Queue\\Console\\ResumeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Queue\\Console\\ResumeCommand",
+      "concrete": "Illuminate\\Queue\\Console\\ResumeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.8c6250a068c028459e1e06dd",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Cache\\Console\\ClearCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerCacheClearCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Cache\\Console\\ClearCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.8cb4ecf6f5b952bb7af00ab2",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "queue.routes",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Queue/QueueServiceProvider.php",
+        "sha256": "814a8d616c84060a5643958b6c2f8cb1c4fd23e013e65e5dc1b3a4100eaa007c",
+        "symbol": "Illuminate\\Queue\\QueueServiceProvider::registerRoutes"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Queue.QueueServiceProvider"
+      ],
+      "provider": "Illuminate\\Queue\\QueueServiceProvider",
+      "abstract": "queue.routes",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.8dafdfe525b5b551e3c17382",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Exceptions\\Renderer\\Listener",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/FoundationServiceProvider.php",
+        "sha256": "3998bda507e5d54d9970a949eb316a521243517993216dc2436d7800bad424be",
+        "symbol": "Illuminate\\Foundation\\Providers\\FoundationServiceProvider::registerExceptionRenderer"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.FoundationServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\FoundationServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Exceptions\\Renderer\\Listener",
+      "lifetime": "singleton",
+      "concrete": "Illuminate\\Foundation\\Exceptions\\Renderer\\Listener"
+    },
+    {
+      "id": "source.binding.8db5000c56f1e05d78be7778",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Cache\\Console\\ForgetCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerCacheForgetCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Cache\\Console\\ForgetCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.8dc8915b47294aa6645d5996",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Console\\Scheduling\\ScheduleClearCacheCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Console\\Scheduling\\ScheduleClearCacheCommand",
+      "concrete": "Illuminate\\Console\\Scheduling\\ScheduleClearCacheCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.8fdcb506bbc92ab6a73ba3a5",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "hash",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Hashing/HashServiceProvider.php",
+        "sha256": "a6a6d967f09348f891402727f936c3e6451022a496f68812ab1c50eafdd7cfb6",
+        "symbol": "Illuminate\\Hashing\\HashServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Hashing.HashServiceProvider"
+      ],
+      "provider": "Illuminate\\Hashing\\HashServiceProvider",
+      "abstract": "hash",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.94673d4ffc324fc6abaf55dd",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Contracts\\Queue\\EntityResolver",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/DatabaseServiceProvider.php",
+        "sha256": "834a7ad0dd5f3ce41735fd02afaa69d85589e64cc7c5ca095f9816e1fc55b87d",
+        "symbol": "Illuminate\\Database\\DatabaseServiceProvider::registerQueueableEntityResolver"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Database.DatabaseServiceProvider"
+      ],
+      "provider": "Illuminate\\Database\\DatabaseServiceProvider",
+      "abstract": "Illuminate\\Contracts\\Queue\\EntityResolver",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.958aed042ae63aa63c5c20bd",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "translator",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Translation/TranslationServiceProvider.php",
+        "sha256": "bf578710aece02d98c0d5443ac5dbb634b94bc5cffdc5fbbc2cbf1deab169215",
+        "symbol": "Illuminate\\Translation\\TranslationServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Translation.TranslationServiceProvider"
+      ],
+      "provider": "Illuminate\\Translation\\TranslationServiceProvider",
+      "abstract": "translator",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.96b77cb3188e8d70d5b07ad1",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Queue\\Console\\ListFailedCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Queue\\Console\\ListFailedCommand",
+      "concrete": "Illuminate\\Queue\\Console\\ListFailedCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.96b780b09e0fce8b5460b80c",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\DownCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\DownCommand",
+      "concrete": "Illuminate\\Foundation\\Console\\DownCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.9be37669293e7d4f87c17c18",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "migration.creator",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/MigrationServiceProvider.php",
+        "sha256": "01ca039d7a4192ea660f5cd959ad63ea5d569dba907579a57255ac80e17e912a",
+        "symbol": "Illuminate\\Database\\MigrationServiceProvider::registerCreator"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Database.MigrationServiceProvider"
+      ],
+      "provider": "Illuminate\\Database\\MigrationServiceProvider",
+      "abstract": "migration.creator",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.9e015709040ad8959f5a0f91",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Queue\\Console\\MonitorCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerQueueMonitorCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Queue\\Console\\MonitorCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.9f49327d4879271b8ecaff27",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "redis.connection",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Redis/RedisServiceProvider.php",
+        "sha256": "e5b8a3e0f905db35f43f66c1dd37aa31741892b356e79fc8ae89afed6be12263",
+        "symbol": "Illuminate\\Redis\\RedisServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Redis.RedisServiceProvider"
+      ],
+      "provider": "Illuminate\\Redis\\RedisServiceProvider",
+      "abstract": "redis.connection",
+      "lifetime": "bind"
+    },
+    {
+      "id": "source.binding.a0cbf0788ac0d9dcddcf27f2",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Database\\Console\\Seeds\\SeederMakeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerSeederMakeCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Database\\Console\\Seeds\\SeederMakeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.a21bc31aecf7d772c58b69ac",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Contracts\\Database\\ConcurrencyErrorDetector",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/DatabaseServiceProvider.php",
+        "sha256": "834a7ad0dd5f3ce41735fd02afaa69d85589e64cc7c5ca095f9816e1fc55b87d",
+        "symbol": "Illuminate\\Database\\DatabaseServiceProvider::registerConnectionServices"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Database.DatabaseServiceProvider"
+      ],
+      "provider": "Illuminate\\Database\\DatabaseServiceProvider",
+      "abstract": "Illuminate\\Contracts\\Database\\ConcurrencyErrorDetector",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.a3c77e2e5aa531d9dfc6d407",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Queue\\Console\\BatchesTableCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerQueueBatchesTableCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Queue\\Console\\BatchesTableCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.a90853d92c0243b4782399b8",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Queue\\Console\\RetryCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Queue\\Console\\RetryCommand",
+      "concrete": "Illuminate\\Queue\\Console\\RetryCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.aab85760ccf89496f9eac2c5",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Testing\\ParallelTesting",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Testing/ParallelTestingServiceProvider.php",
+        "sha256": "62b4773decbc5c4169e3a066218a62fac785a684c3bb727f03dedb0cd6a108b4",
+        "symbol": "Illuminate\\Testing\\ParallelTestingServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Testing.ParallelTestingServiceProvider"
+      ],
+      "provider": "Illuminate\\Testing\\ParallelTestingServiceProvider",
+      "abstract": "Illuminate\\Testing\\ParallelTesting",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.ae49a64043aa590b0ba30e3c",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Cache\\Console\\CacheTableCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerCacheTableCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Cache\\Console\\CacheTableCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.ae94c701acb8c614098337a8",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "filesystem.cloud",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Filesystem/FilesystemServiceProvider.php",
+        "sha256": "5de16d1417c42b0350929ab2c02fccb80b66b5e478c72df45c142528f83b4c3c",
+        "symbol": "Illuminate\\Filesystem\\FilesystemServiceProvider::registerFlysystem"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Filesystem.FilesystemServiceProvider"
+      ],
+      "provider": "Illuminate\\Filesystem\\FilesystemServiceProvider",
+      "abstract": "filesystem.cloud",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.af1d76ea63764e0f2d4c7c62",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Routing\\Console\\MiddlewareMakeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerMiddlewareMakeCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Routing\\Console\\MiddlewareMakeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.af3fca7e73f8a658f8c58f4f",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\RequestMakeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerRequestMakeCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\RequestMakeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.afd0e15e48652904896d0d08",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\TestMakeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerTestMakeCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\TestMakeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.b0264e9191f58e94744a9eab",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\EventMakeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerEventMakeCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\EventMakeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.b0fa4619e537ae4fdb556c2b",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\RouteCacheCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerRouteCacheCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\RouteCacheCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.b14c28c5cf2ca81ebbcf39b2",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Database\\Console\\WipeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Database\\Console\\WipeCommand",
+      "concrete": "Illuminate\\Database\\Console\\WipeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.b266ba4c58d305aef9c290c8",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Exceptions\\Renderer\\Renderer",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/FoundationServiceProvider.php",
+        "sha256": "3998bda507e5d54d9970a949eb316a521243517993216dc2436d7800bad424be",
+        "symbol": "Illuminate\\Foundation\\Providers\\FoundationServiceProvider::registerExceptionRenderer"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.FoundationServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\FoundationServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Exceptions\\Renderer\\Renderer",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.b3910ca17ec725b09f2b3e8f",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\ConsoleMakeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerConsoleMakeCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\ConsoleMakeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.b436f183510943ee9cf4bbdc",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\UpCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\UpCommand",
+      "concrete": "Illuminate\\Foundation\\Console\\UpCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.b4b5664e9027153599b6b362",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Contracts\\Broadcasting\\Broadcaster",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Broadcasting/BroadcastServiceProvider.php",
+        "sha256": "a8f5f1bb06b8ecd5d9513e7df5851e5fb90144efdb930e76fe0904e7b00c0973",
+        "symbol": "Illuminate\\Broadcasting\\BroadcastServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Broadcasting.BroadcastServiceProvider"
+      ],
+      "provider": "Illuminate\\Broadcasting\\BroadcastServiceProvider",
+      "abstract": "Illuminate\\Contracts\\Broadcasting\\Broadcaster",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.b65aeef0f833cbcb85009e3a",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\ViewClearCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerViewClearCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\ViewClearCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.b7bbfce1ab8ce01791d1eb81",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\RouteClearCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerRouteClearCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\RouteClearCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.b83f4e90735682ea2b7de812",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\StubPublishCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$devCommands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\StubPublishCommand",
+      "concrete": "Illuminate\\Foundation\\Console\\StubPublishCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.b8e518967efa35063b3ffa5c",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\MaintenanceModeManager",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/FoundationServiceProvider.php",
+        "sha256": "3998bda507e5d54d9970a949eb316a521243517993216dc2436d7800bad424be",
+        "symbol": "Illuminate\\Foundation\\Providers\\FoundationServiceProvider::registerMaintenanceModeManager"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.FoundationServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\FoundationServiceProvider",
+      "abstract": "Illuminate\\Foundation\\MaintenanceModeManager",
+      "lifetime": "singleton",
+      "concrete": "Illuminate\\Foundation\\MaintenanceModeManager"
+    },
+    {
+      "id": "source.binding.b971bae6c1048758b13e719b",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Database\\Console\\DbCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Database\\Console\\DbCommand",
+      "concrete": "Illuminate\\Database\\Console\\DbCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.b9fb67bdc90406ee46b8d869",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "encrypter",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Encryption/EncryptionServiceProvider.php",
+        "sha256": "208096ec3803ca90981bcf717e1c3413229369fe9fd1b78eebd0bf15d8fb74ea",
+        "symbol": "Illuminate\\Encryption\\EncryptionServiceProvider::registerEncrypter"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Encryption.EncryptionServiceProvider"
+      ],
+      "provider": "Illuminate\\Encryption\\EncryptionServiceProvider",
+      "abstract": "encrypter",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.bc083f66d4bba31e9a4651e1",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Queue\\Console\\ForgetFailedCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerQueueForgetCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Queue\\Console\\ForgetFailedCommand",
+      "lifetime": "singleton",
+      "concrete": "Illuminate\\Queue\\Console\\ForgetFailedCommand"
+    },
+    {
+      "id": "source.binding.be2c6b1294ce5a7777b14fa8",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "db.connection",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/DatabaseServiceProvider.php",
+        "sha256": "834a7ad0dd5f3ce41735fd02afaa69d85589e64cc7c5ca095f9816e1fc55b87d",
+        "symbol": "Illuminate\\Database\\DatabaseServiceProvider::registerConnectionServices"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Database.DatabaseServiceProvider"
+      ],
+      "provider": "Illuminate\\Database\\DatabaseServiceProvider",
+      "abstract": "db.connection",
+      "lifetime": "bind"
+    },
+    {
+      "id": "source.binding.c0990ea6d9db2ec455bceef9",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Queue\\Console\\PruneFailedJobsCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerQueuePruneFailedJobsCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Queue\\Console\\PruneFailedJobsCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.c1c63d5c2577a5785f27f2ad",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "db.transactions",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/DatabaseServiceProvider.php",
+        "sha256": "834a7ad0dd5f3ce41735fd02afaa69d85589e64cc7c5ca095f9816e1fc55b87d",
+        "symbol": "Illuminate\\Database\\DatabaseServiceProvider::registerConnectionServices"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Database.DatabaseServiceProvider"
+      ],
+      "provider": "Illuminate\\Database\\DatabaseServiceProvider",
+      "abstract": "db.transactions",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.c4ed5a968f5887acefcf319d",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Vite",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/FoundationServiceProvider.php",
+        "sha256": "3998bda507e5d54d9970a949eb316a521243517993216dc2436d7800bad424be",
+        "symbol": "Illuminate\\Foundation\\Providers\\FoundationServiceProvider::$singletons"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.FoundationServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\FoundationServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Vite",
+      "concrete": "Illuminate\\Foundation\\Vite",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.c50f9f738711a5562d7f993b",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Database\\Console\\DumpCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Database\\Console\\DumpCommand",
+      "concrete": "Illuminate\\Database\\Console\\DumpCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.c55ba878f7add2b021f2ed36",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "view.finder",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/View/ViewServiceProvider.php",
+        "sha256": "132caa09c988853303c3cd7660fb93fe257d250b0a0df32b6f733f0610e23c89",
+        "symbol": "Illuminate\\View\\ViewServiceProvider::registerViewFinder"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.View.ViewServiceProvider"
+      ],
+      "provider": "Illuminate\\View\\ViewServiceProvider",
+      "abstract": "view.finder",
+      "lifetime": "bind"
+    },
+    {
+      "id": "source.binding.c596cd8df9ea83ba328ed762",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\DocsCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$devCommands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\DocsCommand",
+      "concrete": "Illuminate\\Foundation\\Console\\DocsCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.c85b87bf43b4dc1442946f10",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Bus\\Dispatcher",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Bus/BusServiceProvider.php",
+        "sha256": "ae40fb541cd3c6895ddcb8cb2b5905f3149d89e10b90010fdffca06e148961d9",
+        "symbol": "Illuminate\\Bus\\BusServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Bus.BusServiceProvider"
+      ],
+      "provider": "Illuminate\\Bus\\BusServiceProvider",
+      "abstract": "Illuminate\\Bus\\Dispatcher",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.c8857c015b7d27e4570f632c",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Mail\\Markdown",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Mail/MailServiceProvider.php",
+        "sha256": "25bbf8b6c2ca1ff7db7ff57c3fe9e3688672b9aff36aceabdd7ebd6105f2e306",
+        "symbol": "Illuminate\\Mail\\MailServiceProvider::registerMarkdownRenderer"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Mail.MailServiceProvider"
+      ],
+      "provider": "Illuminate\\Mail\\MailServiceProvider",
+      "abstract": "Illuminate\\Mail\\Markdown",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.ca0860a851e99f780648ace1",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\EventListCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\EventListCommand",
+      "concrete": "Illuminate\\Foundation\\Console\\EventListCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.cc5f8d13018a7bd7ad595744",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Concurrency\\Console\\InvokeSerializedClosureCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Concurrency\\Console\\InvokeSerializedClosureCommand",
+      "concrete": "Illuminate\\Concurrency\\Console\\InvokeSerializedClosureCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.cd7fa4942b9509d1e0bf5c64",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Cache\\RateLimiter",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Cache/CacheServiceProvider.php",
+        "sha256": "8dca04071c1e46f7010d80823d973e10f2d01959ea8387c66b1e4cecf551ffe2",
+        "symbol": "Illuminate\\Cache\\CacheServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Cache.CacheServiceProvider"
+      ],
+      "provider": "Illuminate\\Cache\\CacheServiceProvider",
+      "abstract": "Illuminate\\Cache\\RateLimiter",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.ce083c7536871298c737464a",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\VendorPublishCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerVendorPublishCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\VendorPublishCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.ceab6d963695ca171bb3a26f",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "auth.password",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Auth/Passwords/PasswordResetServiceProvider.php",
+        "sha256": "ea7596c58dbd26defb13f4daf201cc3a4f4de41702cf41cb26363f83c33977da",
+        "symbol": "Illuminate\\Auth\\Passwords\\PasswordResetServiceProvider::registerPasswordBroker"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Auth.Passwords.PasswordResetServiceProvider"
+      ],
+      "provider": "Illuminate\\Auth\\Passwords\\PasswordResetServiceProvider",
+      "abstract": "auth.password",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.ced04308739db275fd9cd2c6",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Database\\Console\\PruneCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Database\\Console\\PruneCommand",
+      "concrete": "Illuminate\\Database\\Console\\PruneCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.d17deae4d301a92a38ebb6b7",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Contracts\\Foundation\\MaintenanceMode",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/FoundationServiceProvider.php",
+        "sha256": "3998bda507e5d54d9970a949eb316a521243517993216dc2436d7800bad424be",
+        "symbol": "Illuminate\\Foundation\\Providers\\FoundationServiceProvider::registerMaintenanceModeManager"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.FoundationServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\FoundationServiceProvider",
+      "abstract": "Illuminate\\Contracts\\Foundation\\MaintenanceMode",
+      "lifetime": "bind"
+    },
+    {
+      "id": "source.binding.d680b63433e3b8a8e5a6013c",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\EventCacheCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\EventCacheCommand",
+      "concrete": "Illuminate\\Foundation\\Console\\EventCacheCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.d74d192af2c22f36d500b60f",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Queue\\Console\\PruneBatchesCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerQueuePruneBatchesCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Queue\\Console\\PruneBatchesCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.d856114e99621826e5470916",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Broadcasting\\BroadcastManager",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Broadcasting/BroadcastServiceProvider.php",
+        "sha256": "a8f5f1bb06b8ecd5d9513e7df5851e5fb90144efdb930e76fe0904e7b00c0973",
+        "symbol": "Illuminate\\Broadcasting\\BroadcastServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Broadcasting.BroadcastServiceProvider"
+      ],
+      "provider": "Illuminate\\Broadcasting\\BroadcastServiceProvider",
+      "abstract": "Illuminate\\Broadcasting\\BroadcastManager",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.d8853b528cb5f74d5b968693",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "pipeline",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Pipeline/PipelineServiceProvider.php",
+        "sha256": "2fb537aca1e59b3685910eefb5940828b7712709b29170c2e2a2e5252bf74649",
+        "symbol": "Illuminate\\Pipeline\\PipelineServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Pipeline.PipelineServiceProvider"
+      ],
+      "provider": "Illuminate\\Pipeline\\PipelineServiceProvider",
+      "abstract": "pipeline",
+      "lifetime": "bind"
+    },
+    {
+      "id": "source.binding.d938f5d4d3411b6eeae61e49",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\ObserverMakeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerObserverMakeCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\ObserverMakeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.d93fb446519944be6136d70c",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\ChannelListCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$devCommands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\ChannelListCommand",
+      "concrete": "Illuminate\\Foundation\\Console\\ChannelListCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.da40db42449a855428232d35",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Database\\Console\\Migrations\\StatusCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Database/MigrationServiceProvider.php",
+        "sha256": "01ca039d7a4192ea660f5cd959ad63ea5d569dba907579a57255ac80e17e912a",
+        "symbol": "Illuminate\\Database\\MigrationServiceProvider::registerMigrateStatusCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Database.MigrationServiceProvider"
+      ],
+      "provider": "Illuminate\\Database\\MigrationServiceProvider",
+      "abstract": "Illuminate\\Database\\Console\\Migrations\\StatusCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.dadf2632b9f9a0a905b3d974",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Queue\\Console\\ListenCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerQueueListenCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Queue\\Console\\ListenCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.db7a4bf450c0709eb2838725",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\OptimizeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\OptimizeCommand",
+      "concrete": "Illuminate\\Foundation\\Console\\OptimizeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.dd305704921d024b20dcebd1",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Cache\\Console\\PruneStaleTagsCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Cache\\Console\\PruneStaleTagsCommand",
+      "concrete": "Illuminate\\Cache\\Console\\PruneStaleTagsCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.ddc8dd24bc239f7554f94659",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Queue\\Console\\PauseCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Queue\\Console\\PauseCommand",
+      "concrete": "Illuminate\\Queue\\Console\\PauseCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.de8162fe330193b46adf2292",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Queue\\Console\\FailedTableCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerQueueFailedTableCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Queue\\Console\\FailedTableCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.def66e273078fe706ffc9d7d",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Queue\\Console\\RestartCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerQueueRestartCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Queue\\Console\\RestartCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.e213ba4a672c796b4653bea8",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\EnumMakeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerEnumMakeCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\EnumMakeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.e3f6484c162f203683129301",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "filesystem.disk",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Filesystem/FilesystemServiceProvider.php",
+        "sha256": "5de16d1417c42b0350929ab2c02fccb80b66b5e478c72df45c142528f83b4c3c",
+        "symbol": "Illuminate\\Filesystem\\FilesystemServiceProvider::registerFlysystem"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Filesystem.FilesystemServiceProvider"
+      ],
+      "provider": "Illuminate\\Filesystem\\FilesystemServiceProvider",
+      "abstract": "filesystem.disk",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.e4b516b632b361111ee67616",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Bus\\DatabaseBatchRepository",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Bus/BusServiceProvider.php",
+        "sha256": "ae40fb541cd3c6895ddcb8cb2b5905f3149d89e10b90010fdffca06e148961d9",
+        "symbol": "Illuminate\\Bus\\BusServiceProvider::registerBatchServices"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Bus.BusServiceProvider"
+      ],
+      "provider": "Illuminate\\Bus\\BusServiceProvider",
+      "abstract": "Illuminate\\Bus\\DatabaseBatchRepository",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.e717ef85f73d94f6841d3dbb",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\JobMakeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerJobMakeCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\JobMakeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.e8e00dd8141488de1efb0f67",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\ConfigCacheCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerConfigCacheCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\ConfigCacheCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.e96c3ff4957a6d20b24e7328",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Routing\\Console\\ControllerMakeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerControllerMakeCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Routing\\Console\\ControllerMakeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.e9a693ce7eeec0bf6c8a5241",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Queue\\Console\\TableCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerQueueTableCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Queue\\Console\\TableCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.ea28c12987b6dd4f891e3b88",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "hash.driver",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Hashing/HashServiceProvider.php",
+        "sha256": "a6a6d967f09348f891402727f936c3e6451022a496f68812ab1c50eafdd7cfb6",
+        "symbol": "Illuminate\\Hashing\\HashServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Hashing.HashServiceProvider"
+      ],
+      "provider": "Illuminate\\Hashing\\HashServiceProvider",
+      "abstract": "hash.driver",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.eb54b33b52d5d5874cb04933",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\StorageLinkCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\StorageLinkCommand",
+      "concrete": "Illuminate\\Foundation\\Console\\StorageLinkCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.ebe0d5681d6c53416ccb533f",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Database\\Console\\Seeds\\SeedCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerSeedCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Database\\Console\\Seeds\\SeedCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.ecc9318f4c717166921d6220",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "cache",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Cache/CacheServiceProvider.php",
+        "sha256": "8dca04071c1e46f7010d80823d973e10f2d01959ea8387c66b1e4cecf551ffe2",
+        "symbol": "Illuminate\\Cache\\CacheServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Cache.CacheServiceProvider"
+      ],
+      "provider": "Illuminate\\Cache\\CacheServiceProvider",
+      "abstract": "cache",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.ed4c045bcd2b186ccecb604c",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Database\\Console\\MonitorCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Database\\Console\\MonitorCommand",
+      "concrete": "Illuminate\\Database\\Console\\MonitorCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.edd281b85c930496dc85531a",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "translation.loader",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Translation/TranslationServiceProvider.php",
+        "sha256": "bf578710aece02d98c0d5443ac5dbb634b94bc5cffdc5fbbc2cbf1deab169215",
+        "symbol": "Illuminate\\Translation\\TranslationServiceProvider::registerLoader"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Translation.TranslationServiceProvider"
+      ],
+      "provider": "Illuminate\\Translation\\TranslationServiceProvider",
+      "abstract": "translation.loader",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.ee860f2b4cd5a3290bc116db",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Support\\Defer\\DeferredCallbackCollection",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/FoundationServiceProvider.php",
+        "sha256": "3998bda507e5d54d9970a949eb316a521243517993216dc2436d7800bad424be",
+        "symbol": "Illuminate\\Foundation\\Providers\\FoundationServiceProvider::registerDeferHandler"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.FoundationServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\FoundationServiceProvider",
+      "abstract": "Illuminate\\Support\\Defer\\DeferredCallbackCollection",
+      "lifetime": "scoped",
+      "concrete": "Illuminate\\Support\\Defer\\DeferredCallbackCollection"
+    },
+    {
+      "id": "source.binding.f0eb0fabde574c80e5e9a089",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "view",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/View/ViewServiceProvider.php",
+        "sha256": "132caa09c988853303c3cd7660fb93fe257d250b0a0df32b6f733f0610e23c89",
+        "symbol": "Illuminate\\View\\ViewServiceProvider::registerFactory"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.View.ViewServiceProvider"
+      ],
+      "provider": "Illuminate\\View\\ViewServiceProvider",
+      "abstract": "view",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.f1074ae16334ede3ca9eaf02",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\EnvironmentDecryptCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\EnvironmentDecryptCommand",
+      "concrete": "Illuminate\\Foundation\\Console\\EnvironmentDecryptCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.f18ead19757a4d9f88238922",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Database\\Console\\ShowModelCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Database\\Console\\ShowModelCommand",
+      "concrete": "Illuminate\\Database\\Console\\ShowModelCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.f21be2f181adfa19b32d0629",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\EventClearCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerEventClearCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\EventClearCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.f32a8ba136c6b03ad810e459",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Contracts\\Validation\\UncompromisedVerifier",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Validation/ValidationServiceProvider.php",
+        "sha256": "6858962d00fd9e2b367aa16e1a9eb65cdda5648264c12438c3e6ff7e2e4df70d",
+        "symbol": "Illuminate\\Validation\\ValidationServiceProvider::registerUncompromisedVerifier"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Validation.ValidationServiceProvider"
+      ],
+      "provider": "Illuminate\\Validation\\ValidationServiceProvider",
+      "abstract": "Illuminate\\Contracts\\Validation\\UncompromisedVerifier",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.f33031586228da09bc384b2b",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\ConfigClearCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerConfigClearCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\ConfigClearCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.f5f65893f15b5c115570eb18",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\NotificationMakeCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::registerNotificationMakeCommand"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\NotificationMakeCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.f69ea26296cb5a3ec01d3ece",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "validator",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Validation/ValidationServiceProvider.php",
+        "sha256": "6858962d00fd9e2b367aa16e1a9eb65cdda5648264c12438c3e6ff7e2e4df70d",
+        "symbol": "Illuminate\\Validation\\ValidationServiceProvider::registerValidationFactory"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Validation.ValidationServiceProvider"
+      ],
+      "provider": "Illuminate\\Validation\\ValidationServiceProvider",
+      "abstract": "validator",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.f9e4d7fc397128e1e8472f07",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Contracts\\Auth\\Access\\Gate",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Auth/AuthServiceProvider.php",
+        "sha256": "9eef160064a9e461fc00fee0ee19a4f925617921b0fb4fbaf57465664c89e8ac",
+        "symbol": "Illuminate\\Auth\\AuthServiceProvider::registerAccessGate"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Auth.AuthServiceProvider"
+      ],
+      "provider": "Illuminate\\Auth\\AuthServiceProvider",
+      "abstract": "Illuminate\\Contracts\\Auth\\Access\\Gate",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.fabe133637868ddf998d677f",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Auth\\Middleware\\RequirePassword",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Auth/AuthServiceProvider.php",
+        "sha256": "9eef160064a9e461fc00fee0ee19a4f925617921b0fb4fbaf57465664c89e8ac",
+        "symbol": "Illuminate\\Auth\\AuthServiceProvider::registerRequirePassword"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Auth.AuthServiceProvider"
+      ],
+      "provider": "Illuminate\\Auth\\AuthServiceProvider",
+      "abstract": "Illuminate\\Auth\\Middleware\\RequirePassword",
+      "lifetime": "bind"
+    },
+    {
+      "id": "source.binding.fb81fb4f57c191798dac31a8",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Foundation\\Console\\ConfigShowCommand",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php",
+        "sha256": "2338bce68662f9523bcb22ae904d06f0391d377f5800de3781c58ac2399877f9",
+        "symbol": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider::$commands"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Foundation.Providers.ArtisanServiceProvider"
+      ],
+      "provider": "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+      "abstract": "Illuminate\\Foundation\\Console\\ConfigShowCommand",
+      "concrete": "Illuminate\\Foundation\\Console\\ConfigShowCommand",
+      "lifetime": "singleton"
+    },
+    {
+      "id": "source.binding.ff7e021cffe0e3d0cc73ebba",
+      "a1_ids": [],
+      "kind": "binding",
+      "processes": [
+        "http",
+        "worker",
+        "scheduler",
+        "console",
+        "realtime"
+      ],
+      "target": "Illuminate\\Session\\Middleware\\StartSession",
+      "source": {
+        "path": "vendor/laravel/framework/src/Illuminate/Session/SessionServiceProvider.php",
+        "sha256": "aaebe0aabf4faf6c7049cb706f321f27808e454d4b9ca404cbdb9e562f9d6b39",
+        "symbol": "Illuminate\\Session\\SessionServiceProvider::register"
+      },
+      "disposition": "active",
+      "capability": null,
+      "depends_on": [
+        "framework.provider.Session.SessionServiceProvider"
+      ],
+      "provider": "Illuminate\\Session\\SessionServiceProvider",
+      "abstract": "Illuminate\\Session\\Middleware\\StartSession",
+      "lifetime": "singleton"
     }
   ],
   "capabilities": {

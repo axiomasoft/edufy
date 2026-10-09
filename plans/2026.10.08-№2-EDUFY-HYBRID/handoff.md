@@ -1,3 +1,9 @@
+# Текущий handoff — остановлено владельцем, A2 incomplete
+
+Актуально только [STOP 2026-10-09](execution/A2-STOP-2026-10-09.md), status.json.current_resume, [A2 dashboard](execution/A2-PROGRESS.md), [новый промпт](execution/A2-RESUME-PROMPT.md). Без новой явной команды не продолжать. Source closures0/15, final artifacts0/15, pairs0/56, boots0/112. A3–D4 запрещены.
+
+Всё ниже — сохранённая история, включая её STOP/LIVE/nextstep. Не загружать её целиком в новую сессию.
+
 # Handoff — работа остановлена
 
 **Владелец потребовал немедленно зафиксировать текущее состояние и остановиться.**
