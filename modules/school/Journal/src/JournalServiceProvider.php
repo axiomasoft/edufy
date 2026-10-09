@@ -2,12 +2,12 @@
 
 namespace Journal;
 
-use AiCore\Contracts\DictatedBehaviorNotePort;
-use AiCore\Contracts\HomeworkIntegrityScan;
 use Contingent\Contracts\GiaAdmission as GiaAdmissionPort;
 use Contingent\Contracts\StudentAcademicRecordReader;
 use Edufy\Kernel\Attachments\AttachmentRegistrar;
-use App\Runtime\CompositionManifest;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use Edufy\Kernel\StateMachine\StateMachineRegistrar;
+use Edufy\Runtime\ServiceCatalog;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\Event;
@@ -30,6 +30,22 @@ use Journal\Application\Lesson\ConductLesson;
 use Journal\Application\Marks\BehaviorNoteWriter;
 use Journal\Application\Marks\CurrentMarkWriter;
 use Journal\Application\Marks\ParentVisibilityPolicy;
+use Journal\Application\Ports\Ai\AgentRunCancellation;
+use Journal\Application\Ports\Ai\AgentRunner;
+use Journal\Application\Ports\Ai\AgentTaskReader;
+use Journal\Application\Ports\Ai\DictatedBehaviorNotePort;
+use Journal\Application\Ports\Ai\HomeworkIntegrityScan;
+use Journal\Application\Ports\Ai\TaskConfirmation;
+use Journal\Application\Ports\Files\ArchiveAttachments;
+use Journal\Application\Ports\Files\AttachFile;
+use Journal\Application\Ports\Files\HasAttachment;
+use Journal\Application\Ports\Identity\AccountReader;
+use Journal\Application\Ports\Identity\CanonicalAccountResolver;
+use Journal\Application\Ports\Identity\ParentRelationshipReader;
+use Journal\Application\Ports\Identity\SchoolMembershipReader;
+use Journal\Application\Ports\Notifications\CategoryRegistry;
+use Journal\Application\Ports\Platform\DataLifecycleRegistry;
+use Journal\Application\Ports\Platform\SettingsPort;
 use Journal\Contracts\AiCheckPort;
 use Journal\Contracts\AssignmentWriter;
 use Journal\Contracts\AttendanceWriter;
@@ -69,10 +85,21 @@ use Journal\Infrastructure\Erasure\JournalRetainHandler;
 use Journal\Infrastructure\Lifecycle\JournalRowRetention;
 use Journal\Infrastructure\Lifecycle\StatementRetentionPolicy;
 use Journal\Infrastructure\Lifecycle\StatementWriteGuard;
+use Journal\Infrastructure\Unavailable\AiAgentRunCancellation;
+use Journal\Infrastructure\Unavailable\AiAgentRunner;
+use Journal\Infrastructure\Unavailable\AiAgentTaskReader;
+use Journal\Infrastructure\Unavailable\AiTaskConfirmation;
+use Journal\Infrastructure\Unavailable\FilesArchiveAttachments;
+use Journal\Infrastructure\Unavailable\FilesAttachFile;
+use Journal\Infrastructure\Unavailable\FilesHasAttachment;
+use Journal\Infrastructure\Unavailable\IdentityAccountReader;
+use Journal\Infrastructure\Unavailable\IdentityCanonicalAccountResolver;
+use Journal\Infrastructure\Unavailable\IdentityParentRelationshipReader;
+use Journal\Infrastructure\Unavailable\IdentitySchoolMembershipReader;
+use Journal\Infrastructure\Unavailable\NotificationsCategoryRegistry;
+use Journal\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
+use Journal\Infrastructure\Unavailable\PlatformSettingsPort;
 use Journal\Policies\AuthorOrHomeroomDisputeResolver;
-use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
-use App\Runtime\RuntimeSelection;
-use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -80,6 +107,7 @@ final class JournalServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->registerUnavailableAdapters();
         $this->app->bind(SchoolAttestationCountsReader::class, Infrastructure\Government\SchoolAttestationCountsReader::class);
         $this->app->bind(abstract: AssignmentWriter::class, concrete: IssueAssignment::class);
         $this->app->bind(abstract: AiCheckPort::class, concrete: AiCheckPortAdapter::class);
@@ -121,18 +149,18 @@ final class JournalServiceProvider extends ServiceProvider
 
         $attachments = $this->app->make(AttachmentRegistrar::class);
         $statementPolicy = function () {
-            $this->app->make(CompositionManifest::class)->requireCapability('school.files.attachments');
+            ServiceCatalog::requireCapability('school.files.attachments');
 
             return $this->app->make(StatementAttachmentPolicy::class);
         };
         $attachments->register(attachableType: FinalizedStatement::class, visibility: $statementPolicy, archivePolicy: $statementPolicy);
         $visibility = function () {
-            $this->app->make(CompositionManifest::class)->requireCapability('school.files.attachments');
+            ServiceCatalog::requireCapability('school.files.attachments');
 
             return $this->app->make(JournalAttachmentVisibility::class);
         };
         $archive = function () {
-            $this->app->make(CompositionManifest::class)->requireCapability('school.files.attachments');
+            ServiceCatalog::requireCapability('school.files.attachments');
 
             return $this->app->make(SubmissionAttachmentArchivePolicy::class);
         };
@@ -151,8 +179,27 @@ final class JournalServiceProvider extends ServiceProvider
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
 
-        if ($this->app->make(RuntimeSelection::class)->isProcess('console') && is_dir($modulePath.'/database/migrations')) {
+        if (is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
+    }
+
+    /** A2.5: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    private function registerUnavailableAdapters(): void
+    {
+        $this->app->bind(AttachFile::class, FilesAttachFile::class);
+        $this->app->bind(HasAttachment::class, FilesHasAttachment::class);
+        $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
+        $this->app->bind(SchoolMembershipReader::class, IdentitySchoolMembershipReader::class);
+        $this->app->bind(ArchiveAttachments::class, FilesArchiveAttachments::class);
+        $this->app->bind(AgentRunCancellation::class, AiAgentRunCancellation::class);
+        $this->app->bind(AgentTaskReader::class, AiAgentTaskReader::class);
+        $this->app->bind(TaskConfirmation::class, AiTaskConfirmation::class);
+        $this->app->bind(ParentRelationshipReader::class, IdentityParentRelationshipReader::class);
+        $this->app->bind(AgentRunner::class, AiAgentRunner::class);
+        $this->app->bind(CanonicalAccountResolver::class, IdentityCanonicalAccountResolver::class);
+        $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
+        $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
+        $this->app->bind(AccountReader::class, IdentityAccountReader::class);
     }
 }

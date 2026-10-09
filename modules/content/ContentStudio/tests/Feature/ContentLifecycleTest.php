@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use ContentStudio\Application\Lifecycle\ContentErasureHandler;
+use ContentStudio\Application\Ports\Platform\DataLifecycleRegistry;
+use ContentStudio\Application\Ports\Platform\SettingsPort;
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Content\Models\CntQaReview;
@@ -12,12 +14,10 @@ use ContentStudio\Domain\Content\Models\VidAsset;
 use ContentStudio\Domain\Content\ValueObjects\ProductionManifest;
 use ContentStudio\Infrastructure\Lifecycle\RejectedVidAssetsRetentionPolicy;
 use Database\Seeders\SetDefinitionsSeeder;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Platform\Application\Lifecycle\CompletenessReport;
-use Platform\Contracts\DataLifecycleRegistry;
-use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 
 uses(RefreshDatabase::class)->group('ContentLifecycle');

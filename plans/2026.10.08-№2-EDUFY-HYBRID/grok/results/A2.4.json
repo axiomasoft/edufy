@@ -4,7 +4,7 @@
  "status": "ready_for_review",
  "review_gate": false,
  "base": "8562b7fc3340deb78ac581aab02242ca1966ea4f",
- "head": "see status.json iterations[\"A2.4\"].head / git log",
+ "head": "d276c8dd63f8eebd7e8fd14eea7348e3031cfa02",
  "a2_3_acceptance_recorded": {
   "review": "accepted",
   "reviewer": "Дмитрий (owner)",

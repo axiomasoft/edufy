@@ -8,9 +8,8 @@ use ContentStudio\Domain\Knowledge\Enums\KbEntryMode;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
-use Identity\Database\Factories\UserRecords;
-use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 /** @extends Factory<KbEntry> */
 final class KbEntryFactory extends Factory
@@ -28,14 +27,19 @@ final class KbEntryFactory extends Factory
             'version' => 1,
             'content' => ['schema_version' => 1, 'sections' => [['kind' => 'method', 'body' => ['text' => fake()->sentence()]]]],
             'status' => KbEntryStatus::Draft->value,
-            'created_by' => User::factory(),
+            'created_by' => (string) Str::uuid7(),
         ];
     }
 
-    public function published(?User $moderator = null): static
+    /** @param  object|string|null  $moderator  moderator account (model with ->id) or account ID; defaults to a fresh UUIDv7 */
+    public function published(object|string|null $moderator = null): static
     {
         return $this->state(function (array $attributes) use ($moderator): array {
-            $moderatorId = $moderator !== null ? $moderator->id : UserRecords::create()->id;
+            $moderatorId = match (true) {
+                is_string($moderator) => $moderator,
+                is_object($moderator) => (string) $moderator->id,
+                default => (string) Str::uuid7(),
+            };
 
             return [
                 'status' => KbEntryStatus::Published->value,

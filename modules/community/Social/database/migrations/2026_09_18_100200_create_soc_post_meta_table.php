@@ -6,19 +6,19 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use SchoolOrg\Domain\Models\School;
 use Social\Domain\Enums\PostMetaKind;
 use Social\Domain\Models\PostMeta;
+use Social\Infrastructure\Composition\OwnerAdmission;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        \Social\Infrastructure\Composition\OwnerAdmission::require('community.migrations.execute');
+        OwnerAdmission::require('community.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->string('sockit_post_ref', 40)->unique();
-            $table->foreignUuid('school_id')->nullable()->constrained(table: (new School)->getTable())->nullOnDelete();
+            $table->foreignUuid('school_id')->nullable()->constrained(table: 'org_schools')->nullOnDelete();
             $table->string('kind', 15)->default(PostMetaKind::Post->value);
             $table->foreignUuid('about_student_id')->nullable()->constrained(table: 'users')->restrictOnDelete();
             $table->jsonb('depicted_student_ids')->nullable();
@@ -35,7 +35,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \Social\Infrastructure\Composition\OwnerAdmission::require('community.migrations.execute');
+        OwnerAdmission::require('community.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

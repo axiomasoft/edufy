@@ -6,13 +6,13 @@ namespace Journal\Infrastructure\Lifecycle;
 
 use Carbon\CarbonImmutable;
 use Contingent\Contracts\StudentEducationLifecycle;
-use Files\Contracts\ArchiveAttachments;
-use Illuminate\Support\Facades\DB;
-use Journal\Domain\Models\FinalizedStatement;
-use Journal\Domain\Models\FinalizedStatementEntry;
-use Platform\Contracts\DataLifecycleRegistry;
 use Edufy\Kernel\Lifecycle\RetentionPolicy;
 use Edufy\Kernel\Lifecycle\RetentionResult;
+use Illuminate\Support\Facades\DB;
+use Journal\Application\Ports\Files\ArchiveAttachments;
+use Journal\Application\Ports\Platform\DataLifecycleRegistry;
+use Journal\Domain\Models\FinalizedStatement;
+use Journal\Domain\Models\FinalizedStatementEntry;
 
 /** Personal-file statements: 50 years after education ends, independently of source journal rows. */
 final readonly class StatementRetentionPolicy implements RetentionPolicy

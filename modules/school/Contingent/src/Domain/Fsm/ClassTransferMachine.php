@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace Contingent\Domain\Fsm;
 
 use Closure;
-use App\Runtime\CompositionManifest;
-
 use Contingent\Application\ClassTransfer\ClassTransferProcessHandler;
 use Contingent\Domain\Fsm\Policies\CanManageSchoolTransition;
 use Edufy\Kernel\StateMachine\NamedCreationTransition;
 use Edufy\Kernel\StateMachine\NamedTransition;
+use Edufy\Runtime\ServiceCatalog;
 
 final readonly class ClassTransferMachine
 {
@@ -68,7 +67,7 @@ final readonly class ClassTransferMachine
 
     private function handler(): ClassTransferProcessHandler
     {
-        app(CompositionManifest::class)->requireCapability('school.contingent.class_transfer');
+        ServiceCatalog::requireCapability('school.contingent.class_transfer');
         $dependency = $this->handler;
 
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(ClassTransferProcessHandler::class));
@@ -76,7 +75,7 @@ final readonly class ClassTransferMachine
 
     private function policy(): CanManageSchoolTransition
     {
-        app(CompositionManifest::class)->requireCapability('school.contingent.class_transfer');
+        ServiceCatalog::requireCapability('school.contingent.class_transfer');
         $dependency = $this->policy;
 
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(CanManageSchoolTransition::class));

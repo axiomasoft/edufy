@@ -5,14 +5,15 @@ declare(strict_types=1);
 namespace Social\Infrastructure\Lifecycle;
 
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Model;
 use Edufy\Kernel\Lifecycle\RetentionPolicy;
 use Edufy\Kernel\Lifecycle\RetentionResult;
-use Platform\Infrastructure\Lifecycle\TombstoneRetentionRunner;
+use Illuminate\Database\Eloquent\Model;
+use Social\Application\Ports\Platform\TombstoneRetention;
+use Social\Infrastructure\Composition\OwnerAdmission;
 
 abstract readonly class AbstractSocialRetentionPolicy implements RetentionPolicy
 {
-    public function __construct(protected TombstoneRetentionRunner|false|null $runner = null) {}
+    public function __construct(protected TombstoneRetention|false|null $runner = null) {}
 
     /** @return class-string<Model> */
     abstract protected function modelClass(): string;
@@ -43,8 +44,9 @@ abstract readonly class AbstractSocialRetentionPolicy implements RetentionPolicy
 
     public function purge(CarbonImmutable $at): RetentionResult
     {
-        \Social\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.lifecycle.abstractsocialretentionpolicy.purge');
-        return \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->runner, \Platform\Infrastructure\Lifecycle\TombstoneRetentionRunner::class)->purge(
+        OwnerAdmission::require('community.infrastructure.lifecycle.abstractsocialretentionpolicy.purge');
+
+        return OwnerAdmission::resolve($this->runner, TombstoneRetention::class)->purge(
             modelClass: $this->modelClass(),
             settingKey: $this->settingKey(),
             clearColumns: $this->clearColumns(),

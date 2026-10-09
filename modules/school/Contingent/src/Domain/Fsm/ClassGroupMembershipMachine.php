@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace Contingent\Domain\Fsm;
 
 use Closure;
-use App\Runtime\CompositionManifest;
-
 use Contingent\Application\ClassTransfer\ClassGroupMembershipProcessHandler;
 use Contingent\Domain\Fsm\Policies\CanManageClassGroupMembership;
 use Edufy\Kernel\StateMachine\NamedCreationTransition;
 use Edufy\Kernel\StateMachine\NamedTransition;
+use Edufy\Runtime\ServiceCatalog;
 
 final readonly class ClassGroupMembershipMachine
 {
@@ -35,7 +34,7 @@ final readonly class ClassGroupMembershipMachine
 
     private function handler(): ClassGroupMembershipProcessHandler
     {
-        app(CompositionManifest::class)->requireCapability('school.contingent.class_group_membership');
+        ServiceCatalog::requireCapability('school.contingent.class_group_membership');
         $dependency = $this->handler;
 
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(ClassGroupMembershipProcessHandler::class));
@@ -43,7 +42,7 @@ final readonly class ClassGroupMembershipMachine
 
     private function policy(): CanManageClassGroupMembership
     {
-        app(CompositionManifest::class)->requireCapability('school.contingent.class_group_membership');
+        ServiceCatalog::requireCapability('school.contingent.class_group_membership');
         $dependency = $this->policy;
 
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(CanManageClassGroupMembership::class));

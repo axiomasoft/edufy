@@ -1,44 +1,43 @@
-# A2.4 — изоляция platform, identity, files, notifications, moderation, ai, commerce
-iteration: A2.4  base: 8562b7fc3340deb78ac581aab02242ca1966ea4f  head: (commit A2.4, см. status.json iterations["A2.4"] / git log)  status: ready_for_review
-previous: A2.3 — **accepted** владельцем (Дмитрий (owner), 2026-10-09, «A2.3 принимаю, продолжай с A2.4»), head 8562b7fc…, status done;
-  записано в status.json/handoff.md этим коммитом. Решения A2.1-1…4 и A2.3-1…8 остаются открытыми.
-review point: не gate; изоляция 0 чужих классов в 7 сервисах, все роли стартуют, различия регистраций объяснены, образы проходят inventory.
+# A2.5 — изоляция school, government, academy, learning, content, community, public, admin; закрытие A2
+iteration: A2.5  base: d276c8dd63f8eebd7e8fd14eea7348e3031cfa02  head: (commit A2.5, см. status.json iterations["A2.5"] / git log)  status: ready_for_review
+previous: A2.4 ready_for_review, head d276c8dd63f8eebd7e8fd14eea7348e3031cfa02 (поле head исправлено в status.json и results/A2.4.json).
+review point: **gate A2.5 отложен** — по указанию владельца (Дмитрий, 2026-10-09) review A2.5 выполняется в его общем review волны A
+  после A5.2; A3.1+ идут при A2.5 = ready_for_review. Это явное **отступление (DEVIATION)** от правила «A3.1 зависит от принятого A2.5»
+  (01-A.md), санкционированное владельцем.
 changed paths:
-  modules/{platform,identity,files,notifications,moderation,ai,commerce}/**: Application/Ports/<Owner>/* (локальные копии + узкие порты),
-    Infrastructure/Unavailable/<Owner><Capability> (CapabilityUnavailable до SQL/IO, pending:<B/C>), провайдеры (только свой surface,
-    registerUnavailableAdapters()), factories на ID, миграции без чужих классов, composer.json (edufy/runtime, ext-*)
-  identity: AuthorizationEngine (fail-closed, pending:B2.1), удалены интеграционные файлы AzGuard 0.5; ai: config aicore.api_capabilities;
-  commerce: Billing\Domain\LegacyMorphTypes; moderation: без axiomasoft/azguard
-  apps/{platform,identity,files,notifications,moderation,ai,commerce}/{composer.json,composer.lock (mirror),bootstrap/providers.php};
-  apps/*/bootstrap/catalog/*.json (ServiceCatalog slices); packages/runtime (ServiceCatalog, CapabilityUnavailable, PrincipalResolver binding)
-  tools/bin/isolation (cda: self-package shadow ignored), tools/tests/module-tests-in-app.sh (MODULE_TESTS_EXCLUDE),
-  tools/tests/workspace-negatives.sh (copy list: capabilities/data-ownership/catalogs)
-  architecture/ledger/{hybrid-progress.json (runtime_links.a2_4), test-migration.json (a2_4_app_context)},
-  architecture/composition/runtime-di-bindings.json (a2_4_disposition); grok/{iteration.md,results/A2.4.json}; status.json; handoff.md
-ledger: runtime_links.a2_4 = 708 ссылок → pending:B2.1 142, pending:B4.2 106, removed 103, local 61, pending:C4.2 59, event 54,
-  pending:A3.1 43, pending:C4.1 38, pending:B4.1 30, pending:C1.1 29, kernel 27, pending:C5.1 6, pending:B2.2 4, pending:C3.1 4, pending:C5.2 2;
-  pending:A2.4 = 0. DI recipes 18: 14 framework default, 3 removed (App\Runtime), 1 explicit binding (PrincipalResolver).
-  test-migration: per-file a2_4_app_context — blocked (чужие фикстуры/классы, исключены) 118, failed 25 файлов, passed 1 файл.
-checks (TEST_RUN_ID a24_540351_<s>; tools container PHP 8.5.8 / Composer 2.10.2):
+  modules/{school,government,academy,learning,content,community,public}/**: Application/Ports/<Owner>/*, Infrastructure/Unavailable/*,
+    провайдеры (registerUnavailableAdapters, App\Runtime → ServiceCatalog), миграции (чужие классы → имена таблиц), factories (Str::uuid7),
+    composer.json (edufy/runtime, ext-*, factories в autoload, без чужих модулей/chatom);
+  school: Analytics\Contracts\GovernmentSchoolFacts (+ adapter), SchoolOrg school:onboard; government: Contracts TerritoryReader/Selection,
+    AzGuard 0.5 интеграция удалена (fail-closed, B2.1); community: Chatom-адаптер удалён, ChatomMessengerDriver fail-closed (C5.2);
+  identity: identity:first-admin; tools/bin/install, tools/tests/{install-rerun.sh,isolation-gate.php}, tools/bin/{isolation,image};
+  packages/runtime (кеш маршрутов), packages/contracts удалён; tests/System/Fixtures (3 demo seeders);
+  apps/{school,government,academy,learning,content,community,public,admin}/{composer.json,composer.lock,bootstrap/providers.php};
+  .github/workflows/tests.yml (isolation gate блокирующий, install-rerun, legacy root job удалён); docker/{Makefile,README.md};
+  **legacy удалён:** app/, bootstrap/, config/, routes/, public/, artisan, composer.json/lock, scripts/hybrid, architecture/{composition,authority},
+    manifests activation|artifacts|launches|composition|registrations, docker/{build-application.py,application-sources.json,
+    tests/owner-artifact-contract.py,tests/application-image-contract.sh,php/Dockerfile.cli-authority,php/build-extensions-native.sh},
+    plans/…/artifacts/A2, grok/retained-inputs.json, modules/files/Files/tests/a2-composition.php;
+  architecture/ledger/{hybrid-progress.json (runtime_links.a2_5), test-migration.json (a2_5)}; grok/{iteration.md,results/A2.5*.json}; status.json; handoff.md
+ledger: runtime_links.a2_5 — pending:A2.5 = 0 (132 owner-default dispositions); pending:B2.1 166, A3.1 139, C4.2 82, C1.1 81, B4.2 74,
+  C1.2 64, B3.1 61, B2.2 42, B4.1 39, C4.1 25, C5.2 22, C5.1 19, kernel 9, C3.1 7, C6.1 6, C4.3 5, C2.1 4, A5.1 3, B1.1/B5.1/C3.2 по 2.
+  test-migration: cross_cutting pending:A2.5 → 17 obsolete, CleanInstall replaced_by, остальные pending:A4.1; a2-composition removed; 0 orphans.
+checks (TEST_RUN_ID a25_543602; tools PHP 8.5.8 / Composer 2.10.2):
 | команда | exit | counts |
 |---|---|---|
-| composer update (mirror) identity/moderation/ai/commerce | 0 | только edufy/* + dev faker/mockery; moderation без azguard |
-| tools/bin/workspace check / manifest --check | 0 / 0 | W1–W8 OK / no changes |
-| workspace-negatives.sh host / COMPOSER_NEGATIVE=1 | 0 / 0 | 14/14, 15/15 (copy list исправлен) |
-| fetch-private --check (host) | 0 | pins fb89b1b3, 8d6b2ac0 |
-| tools/bin/isolation ×7 | 0 | phpstan 0 errors / 0 unknown refs; cda exit 0 (8 модулей); негатив: найдено 1+2 |
-| phpunit Boot ×7 | 0 | 7/7 OK |
-| роли ×7: about, route/event/schedule:list, list, /up, queue:work --once, scheduler, console | 0 | 7/7, /up 200 |
-| сравнение регистраций ×7 | — | всё present, кроме no_routes_file (legacy no-op) и commerce 2× in-process observer (объяснено) |
-| module-tests-in-app ×7 | 2/1 | тесты падают честно: <svc>.migrations.execute (A3), чужие таблицы, root paths; ничего не засчитано |
-| image build --boot-probe=strict + inventory ×7 | 0 | package:discover ok; 76–79 пакетов, 0 violations |
-| php -l / pint (новые файлы) | 0 | 420 / 198 файлов |
-not_run: GitHub Actions; исключённые тесты (blocked, A4.1); DB-тесты (миграции недоступны до A3); запуск ролей из образов; A2.5-сервисы;
-  pint по изменённым legacy-файлам.
-blocked: нет
-decisions_needed: A2.4-1 AzGuard 0.6 fail-closed до B2.1 vs pin 0.5; A2.4-2 размещение FSM (NamedStateMachine → packages/runtime?);
-  A2.4-3 миграции, зовущие чужие capability (SettingsCatalogSync, DataLifecycleRegistry); A2.4-4 legacy morph-значения;
-  A2.4-5 тесты с чужими фикстурами (A4.1 переписать vs tests/System); плюс открытые A2.1-1…4, A2.3-1…8.
-rollback: по сервису — revert хунков modules/<s>/, apps/<s>/ и записей ledger; Unavailable-адаптеры не удалять без замены.
-  Целиком: git revert <A2.4 commit>. БД не менялась. Локально: rm -rf apps/*/vendor storage/hybrid/A2.4 storage/hybrid/module-tests.
-next: A2.5
+| tools/bin/isolation ×15 + isolation-gate.php | 0 | unknown_class_refs 0, other 0, cda 0 (admin без модулей); негатив gate → exit 1 |
+| refs.php ×8 | 0 | 0 чужих классов |
+| phpunit Boot ×8 (после pint) | 0 | 8/8 OK |
+| workspace check / manifest --check / negatives (после удаления legacy) | 0/0/0 | OK / no changes / 14 pass |
+| install-rerun.sh | 0 | 18/18; мутация ловится (2 fail) |
+| image build + inventory ×15 | 0 | 15/15, 75–81 пакетов, 0 violations |
+| роли из образов ×15 (nginx+php-fpm /up, worker --once, schedule:list, list) | 0 (community 1) | **55/56**; /up 200 15/15; boot SQL 0; start→up 6.2–7.2 s |
+| cached roles в tools-контейнере ×8 | 0 (community 1) | 27/28 |
+| registration snapshot+compare ×8 | 0 | все отличия объяснены (results/A2.5.json) |
+not_run: GitHub Actions; module tests в app context (DB-тесты требуют owner migrations, A3.1); FirstAdmin/OnboardSchool command tests
+  (pending:A3.1); повтор isolation после удаления legacy (пути apps/modules не менялись, кроме строки в ScaffoldModule); роль realtime.
+blocked: community/realtime — нет realtime-сервера (Chatom pending:C5.2, Reverb не установлен) → 55/56.
+decisions_needed: A2.5-1…7 (results/A2.5.json): Chatom до C5.2; root compose/Makefile; root tests/**и конфиги; contracts.json; пустые
+  seeders psr-4; fail-closed authorization school/government (= A2.4-1); vfs/prune build cache. Плюс открытые A2.4-1…5, A2.3-1…8, A2.1-1…4.
+rollback: git revert <A2.5 commit> (возвращает legacy root app и перемещённые файлы); БД не менялась. Локально: rm -rf storage/hybrid/A2.5 apps/*/vendor.
+next: A3.1

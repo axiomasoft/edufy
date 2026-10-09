@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Social\Infrastructure\Drivers;
 
 use LogicException;
-use Platform\Contracts\ErasurePortResult;
+use Social\Application\Ports\Platform\ErasurePortResult;
 use Social\Contracts\PostPublicationStatus;
 use Social\Contracts\PrivacyDescriptor;
 use Social\Contracts\SocialGroupRef;
 use Social\Contracts\SocialPort;
 use Social\Contracts\SocialPostRef;
 use Social\Contracts\SocialSurface;
+use Social\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class SocialDriverManager implements SocialPort
 {
@@ -65,7 +66,7 @@ final readonly class SocialDriverManager implements SocialPort
 
     public function erase(string $subjectUserId): ErasurePortResult
     {
-        \Social\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.drivers.socialdrivermanager.erase');
+        OwnerAdmission::require('community.infrastructure.drivers.socialdrivermanager.erase');
         $driver = config(key: 'social.driver');
         $driverName = is_string($driver) ? $driver : '';
         if ($driverName === '') {
@@ -85,7 +86,7 @@ final readonly class SocialDriverManager implements SocialPort
         $driverName = is_string($driver) ? $driver : '';
 
         return match ($driverName) {
-            'fake' => \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->fake, \Social\Infrastructure\Drivers\FakeSocialDriver::class),
+            'fake' => OwnerAdmission::resolve($this->fake, FakeSocialDriver::class),
             '' => throw new LogicException('Social contour driver is not configured. Production rollout of social surfaces is blocked until a real driver is registered.'),
             default => throw new LogicException("Social driver [{$driverName}] is not registered."),
         };

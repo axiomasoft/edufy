@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace ContentStudio\Application\Content\Providers;
 
+use ContentStudio\Application\Ports\Platform\SettingsPort;
 use ContentStudio\Contracts\ProviderDescriptor;
 use ContentStudio\Contracts\ProviderDispatchDenyReason;
 use ContentStudio\Contracts\ProviderGateDecision;
 use ContentStudio\Contracts\ProviderResidency;
-use Platform\Contracts\SettingsPort;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class CrossBorderTransferGate
 {
@@ -19,12 +20,12 @@ final readonly class CrossBorderTransferGate
      */
     public function authorize(ProviderDescriptor $descriptor, array $scopeIds): ProviderGateDecision
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.providers.crossbordertransfergate.authorize');
+        OwnerAdmission::require('content.application.content.providers.crossbordertransfergate.authorize');
         if ($descriptor->residency !== ProviderResidency::Foreign) {
             return ProviderGateDecision::allow();
         }
 
-        $allowed = (bool) \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(
+        $allowed = (bool) OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(
             key: 'content.allow_cross_border_generation',
             scopeIds: $scopeIds,
         );

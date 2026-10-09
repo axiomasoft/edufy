@@ -2,12 +2,10 @@
 
 declare(strict_types=1);
 
-use Contingent\Domain\Models\SchoolEnrollment;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use SchoolOrg\Domain\Models\School;
 use Showcase\Domain\Enums\EnrollmentRequestStatus;
 use Showcase\Domain\Models\EnrollmentRequest;
 use Showcase\Domain\Models\Site;
@@ -19,7 +17,7 @@ return new class extends Migration
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('site_id')->constrained(table: (new Site)->getTable())->restrictOnDelete();
-            $table->foreignUuid('school_id')->constrained(table: (new School)->getTable())->restrictOnDelete();
+            $table->foreignUuid('school_id')->constrained(table: 'org_schools')->restrictOnDelete();
             $table->string('parent_name');
             $table->string('phone', 20);
             $table->string('email')->nullable();
@@ -27,7 +25,7 @@ return new class extends Migration
             $table->text('comment')->nullable();
             $table->string('status', 15)->default(EnrollmentRequestStatus::New->value);
             $table->foreignUuid('processed_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
-            $table->foreignUuid('enrollment_id')->nullable()->constrained(table: (new SchoolEnrollment)->getTable())->restrictOnDelete();
+            $table->foreignUuid('enrollment_id')->nullable()->constrained(table: 'idt_school_enrollments')->restrictOnDelete();
             $table->foreignUuid('student_user_id')->nullable()->constrained(table: 'users')->restrictOnDelete();
             $table->timestampsTz();
             $table->index(['school_id', 'status']);

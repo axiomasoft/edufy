@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f8a5489b59218dd02caccc1c8a9631be",
+    "content-hash": "f3bce6a283661dcdae21b8d9ec7fb09c",
     "packages": [
         {
             "name": "axiomasoft/azguard",
@@ -518,13 +518,15 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/Analytics",
-                "reference": "76334d332a5e177d097c6a24701c9325b2c63aff"
+                "reference": "f143bd5338eba759fdfae8196db803cb24445de5"
             },
             "require": {
                 "edufy/contingent": "dev-main",
                 "edufy/journal": "dev-main",
                 "edufy/kernel": "dev-main",
+                "edufy/runtime": "dev-main",
                 "edufy/school-org": "dev-main",
+                "ext-bcmath": "*",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
                 "php": "^8.4"
@@ -561,12 +563,12 @@
             },
             "autoload": {
                 "psr-4": {
-                    "Analytics\\": "src/"
+                    "Analytics\\": "src/",
+                    "Analytics\\Database\\Factories\\": "database/factories/"
                 }
             },
             "autoload-dev": {
                 "psr-4": {
-                    "Analytics\\Database\\Factories\\": "database/factories/",
                     "Analytics\\Tests\\": "tests/"
                 }
             },
@@ -584,13 +586,14 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/Contingent",
-                "reference": "41571f2d7319a4ce04d1924103d4582ec8179492"
+                "reference": "9cb6dcac226ef05e8df597e09899cf8ef5d9c3e7"
             },
             "require": {
                 "edufy/kernel": "dev-main",
+                "edufy/runtime": "dev-main",
                 "edufy/school-org": "dev-main",
+                "ext-mbstring": "*",
                 "laravel/framework": "^13.8",
-                "nesbot/carbon": "^3.13",
                 "php": "^8.4"
             },
             "require-dev": {
@@ -621,12 +624,12 @@
             },
             "autoload": {
                 "psr-4": {
-                    "Contingent\\": "src/"
+                    "Contingent\\": "src/",
+                    "Contingent\\Database\\Factories\\": "database/factories/"
                 }
             },
             "autoload-dev": {
                 "psr-4": {
-                    "Contingent\\Database\\Factories\\": "database/factories/",
                     "Contingent\\Tests\\": "tests/"
                 }
             },
@@ -644,13 +647,15 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/Journal",
-                "reference": "4b31a8c78d7f9785c67e3c8f840d301517af37e1"
+                "reference": "55915c75f1d4e0b4cad1e728b15f59d95d99be96"
             },
             "require": {
                 "edufy/contingent": "dev-main",
                 "edufy/kernel": "dev-main",
+                "edufy/runtime": "dev-main",
                 "edufy/school-org": "dev-main",
                 "edufy/timetable": "dev-main",
+                "ext-mbstring": "*",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
                 "php": "^8.4"
@@ -684,12 +689,12 @@
             },
             "autoload": {
                 "psr-4": {
-                    "Journal\\": "src/"
+                    "Journal\\": "src/",
+                    "Journal\\Database\\Factories\\": "database/factories/"
                 }
             },
             "autoload-dev": {
                 "psr-4": {
-                    "Journal\\Database\\Factories\\": "database/factories/",
                     "Journal\\Database\\Seeders\\": "database/seeders/",
                     "Journal\\Tests\\": "tests/"
                 }
@@ -786,13 +791,13 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/SchoolOrg",
-                "reference": "f34c30225a4010851a63a73ae2439c57e0f08572"
+                "reference": "f62d1df3ff7db0121788a7c510e4070bbef53a9f"
             },
             "require": {
                 "axiomasoft/azguard": "dev-main",
                 "edufy/kernel": "dev-main",
+                "edufy/runtime": "dev-main",
                 "laravel/framework": "^13.8",
-                "nesbot/carbon": "^3.13",
                 "php": "^8.4"
             },
             "require-dev": {
@@ -821,12 +826,12 @@
             "autoload": {
                 "psr-4": {
                     "SchoolOrg\\": "src/",
-                    "SchoolOrg\\Database\\Seeders\\": "database/seeders/"
+                    "SchoolOrg\\Database\\Seeders\\": "database/seeders/",
+                    "SchoolOrg\\Database\\Factories\\": "database/factories/"
                 }
             },
             "autoload-dev": {
                 "psr-4": {
-                    "SchoolOrg\\Database\\Factories\\": "database/factories/",
                     "SchoolOrg\\Tests\\": "tests/"
                 }
             },
@@ -844,11 +849,13 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/Timetable",
-                "reference": "f2d1990d19ec0c0e3d202046711ce4171d2c6c81"
+                "reference": "852d5c60dd56061b36b2be76d2de0c4726e3f5ba"
             },
             "require": {
                 "edufy/kernel": "dev-main",
+                "edufy/runtime": "dev-main",
                 "edufy/school-org": "dev-main",
+                "ext-ctype": "*",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
                 "php": "^8.4"
@@ -879,12 +886,12 @@
             },
             "autoload": {
                 "psr-4": {
-                    "Timetable\\": "src/"
+                    "Timetable\\": "src/",
+                    "Timetable\\Database\\Factories\\": "database/factories/"
                 }
             },
             "autoload-dev": {
                 "psr-4": {
-                    "Timetable\\Database\\Factories\\": "database/factories/",
                     "Timetable\\Tests\\": "tests/"
                 }
             },
@@ -9756,7 +9763,10 @@
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
-        "php": "~8.5.0"
+        "php": "~8.5.0",
+        "ext-bcmath": "*",
+        "ext-ctype": "*",
+        "ext-mbstring": "*"
     },
     "platform-dev": {},
     "plugin-api-version": "2.9.0"

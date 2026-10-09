@@ -2,14 +2,13 @@
 
 declare(strict_types=1);
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\SetScopeLevel;
-use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
 use SchoolOrg\Domain\Models\AcademicTerm;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\Building;
@@ -19,6 +18,7 @@ use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
 use SchoolOrg\Domain\Models\SchoolNetwork;
 use SchoolOrg\Domain\Models\SchoolType;
+use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 
 it('rejects invalid moved study weekdays at the calendar write boundary', function (string $type, ?int $weekday): void {
     $school = School::factory()->create();

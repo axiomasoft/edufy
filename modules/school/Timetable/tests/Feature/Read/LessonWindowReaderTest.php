@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Platform\Contracts\SettingsPort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use SchoolOrg\Contracts\ScheduleSource;
 use SchoolOrg\Contracts\SchoolReader;
 use SchoolOrg\Domain\Models\School;
 use Timetable\Application\Materialization\BuildSessionCandidates;
 use Timetable\Application\Materialization\CalendarPolicy;
+use Timetable\Application\Ports\Platform\SettingsPort;
 use Timetable\Infrastructure\LessonWindowReader;
 
 uses(RefreshDatabase::class);

@@ -7,8 +7,6 @@ use Government\Domain\Models\Ministry;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use SchoolOrg\Domain\Models\AcademicYear;
-use SchoolOrg\Domain\Models\School;
 
 return new class extends Migration
 {
@@ -16,9 +14,9 @@ return new class extends Migration
     {
         Schema::create((new GovSchoolContingentSnapshot)->getTable(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('school_id')->index()->constrained(table: (new School)->getTable())->restrictOnDelete();
+            $table->foreignUuid('school_id')->index()->constrained(table: 'org_schools')->restrictOnDelete();
             $table->foreignUuid('ministry_id')->nullable()->index()->constrained(table: (new Ministry)->getTable())->nullOnDelete();
-            $table->foreignUuid('academic_year_id')->index()->constrained(table: (new AcademicYear)->getTable())->restrictOnDelete();
+            $table->foreignUuid('academic_year_id')->index()->constrained(table: 'org_academic_years')->restrictOnDelete();
             $table->date('snapshot_date');
             $table->integer('students_total');
             $table->jsonb('students_by_grade');

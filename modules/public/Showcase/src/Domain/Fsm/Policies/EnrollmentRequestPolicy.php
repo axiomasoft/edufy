@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Showcase\Domain\Fsm\Policies;
 
-use App\Runtime\CompositionManifest;
 use Closure;
+use Edufy\Runtime\ServiceCatalog;
+use Showcase\Application\Ports\Identity\ParentRelationshipReader;
+use Showcase\Application\Ports\Identity\SchoolMembershipReader;
 use Showcase\Domain\Models\Site;
 
 final readonly class EnrollmentRequestPolicy
@@ -16,8 +18,8 @@ final readonly class EnrollmentRequestPolicy
 
     public function __construct(?Closure $membershipsResolver = null, ?Closure $parentsResolver = null)
     {
-        $this->membershipsResolver = $membershipsResolver ?? static fn () => app()->make(\Identity\Contracts\SchoolMembershipReader::class);
-        $this->parentsResolver = $parentsResolver ?? static fn () => app()->make(\Identity\Contracts\ParentRelationshipReader::class);
+        $this->membershipsResolver = $membershipsResolver ?? static fn () => app()->make(SchoolMembershipReader::class);
+        $this->parentsResolver = $parentsResolver ?? static fn () => app()->make(ParentRelationshipReader::class);
     }
 
     /** @param array<string, mixed> $payload */
@@ -117,6 +119,6 @@ final readonly class EnrollmentRequestPolicy
 
     private function requirePrivateEnrollmentAuthorization(): void
     {
-        app(CompositionManifest::class)->requireCapability('public.showcase.enrollment_authorization');
+        ServiceCatalog::requireCapability('public.showcase.enrollment_authorization');
     }
 }

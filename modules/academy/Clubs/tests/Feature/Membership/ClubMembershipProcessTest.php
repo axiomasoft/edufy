@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
+use Clubs\Application\Ports\Identity\StudentAgeReader;
+use Clubs\Application\Ports\Platform\SettingsPort;
 use Clubs\Contracts\ClubLeadership;
 use Clubs\Contracts\ClubMembershipService;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubMember;
 use Clubs\Infrastructure\Listeners\SchoolEnrollmentClosedListener;
-use Identity\Contracts\StudentAgeReader;
+use Edufy\Kernel\Events\EventEnvelopeData;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
-use Edufy\Kernel\Events\EventEnvelopeData;
-use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\StateMachine\StateMachinePort;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\DomainEventOutbox;
 use SchoolOrg\Domain\Models\School;
 

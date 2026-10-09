@@ -6,21 +6,21 @@ use Carbon\CarbonImmutable;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
+use Journal\Application\Ports\Platform\SettingsPort;
 use Journal\Contracts\FinalMarkInput;
 use Journal\Contracts\JournalException;
 use Journal\Contracts\MarkWriter;
 use Journal\Contracts\TermMarkFinalizer;
 use Journal\Domain\Calculation\TermMarkCalculator;
 use Journal\Domain\Models\Mark;
-use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
+use Journal\Tests\Feature\Marks\JournalFixture;
 use SchoolOrg\Domain\Models\AcademicTerm;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\ClassSubject;
 use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
-use Journal\Tests\Feature\Marks\JournalFixture;
 use Tests\Support\EnrollmentFixture;
 
 it('rejects an ambiguous applicable period instead of selecting the first one', function (): void {

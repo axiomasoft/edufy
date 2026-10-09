@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-use Clubs\Contracts\ClubLeadership;
-use Clubs\Contracts\ClubMembershipReader;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubMember;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
-use Identity\Contracts\AgeBand;
-use Identity\Contracts\StudentAgeReader;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Messenger\Application\Gate\MessengerGate;
 use Messenger\Application\Policies\ConnectionPolicyResolver;
+use Messenger\Application\Ports\Academy\ClubLeadership;
+use Messenger\Application\Ports\Academy\ClubMembershipReader;
+use Messenger\Application\Ports\Identity\AgeBand;
+use Messenger\Application\Ports\Identity\StudentAgeReader;
+use Messenger\Application\Ports\Platform\SettingsPort;
+use Messenger\Application\Ports\School\ClassTeachingReader;
 use Messenger\Contracts\MessengerPort;
 use Messenger\Database\Seeders\MessengerPolicySeeder;
-use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
-use SchoolOrg\Contracts\ClassTeachingReader;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\ClassSubject;
 use SchoolOrg\Domain\Models\Discipline;

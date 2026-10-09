@@ -4,15 +4,29 @@ declare(strict_types=1);
 
 namespace Government;
 
-use AzGuard\AzGuardManager;
-use App\Runtime\RuntimeSelection;
 use Edufy\Kernel\Attachments\AttachmentRegistrar;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use Edufy\Kernel\Settings\SettingsScopeRegistrar;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 use Government\Application\Ministry\MinistryJurisdictionEvaluator;
 use Government\Application\Ministry\SchoolJurisdictionWriteGuard;
+use Government\Application\Ports\Files\ReplaceAttachments;
+use Government\Application\Ports\Files\ResolveDownload;
+use Government\Application\Ports\Identity\AccountReader;
+use Government\Application\Ports\Identity\MinistryAuthorization;
+use Government\Application\Ports\Identity\PlatformAdministratorDirectory;
+use Government\Application\Ports\Notifications\CategoryRegistry;
+use Government\Application\Ports\Platform\LifecycleSchoolDirectory;
+use Government\Application\Ports\Platform\RetentionDays;
+use Government\Application\Ports\Platform\SettingsPort;
+use Government\Application\Ports\School\GovernmentSchoolFacts;
+use Government\Application\Ports\School\PrescreenPort;
+use Government\Application\Ports\School\SchoolAttestationCountsReader;
+use Government\Application\Ports\School\SchoolMinistryDenormWriter;
+use Government\Application\Ports\School\SchoolReader;
 use Government\Authorization\MinistryContextualRoleGrantSource;
 use Government\Contracts\MinistryJurisdiction;
+use Government\Contracts\TerritoryReader;
 use Government\Domain\Lifecycle\GovShowcaseLifecycleVerdict;
 use Government\Domain\Lifecycle\MinistryStaffRetentionHandler;
 use Government\Domain\Models\Country;
@@ -28,9 +42,22 @@ use Government\Domain\Showcase\Listeners\RecalculateOnJurisdictionChange;
 use Government\Domain\Showcase\Services\AggregateSuppressor;
 use Government\Domain\Showcase\Services\JurisdictionFilter;
 use Government\Domain\Showcase\Services\MinistryDashboardBuilder;
-use Government\Infrastructure\EloquentTerritoryReader;
 use Government\Infrastructure\Composition\GovernmentAdmission;
 use Government\Infrastructure\Composition\GovernmentOperations;
+use Government\Infrastructure\EloquentTerritoryReader;
+use Government\Infrastructure\Unavailable\FilesReplaceAttachments;
+use Government\Infrastructure\Unavailable\FilesResolveDownload;
+use Government\Infrastructure\Unavailable\IdentityAccountReader;
+use Government\Infrastructure\Unavailable\IdentityMinistryAuthorization;
+use Government\Infrastructure\Unavailable\IdentityPlatformAdministratorDirectory;
+use Government\Infrastructure\Unavailable\NotificationsCategoryRegistry;
+use Government\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
+use Government\Infrastructure\Unavailable\PlatformRetentionDays;
+use Government\Infrastructure\Unavailable\PlatformSettingsPort;
+use Government\Infrastructure\Unavailable\SchoolGovernmentSchoolFacts;
+use Government\Infrastructure\Unavailable\SchoolPrescreenPort;
+use Government\Infrastructure\Unavailable\SchoolSchoolAttestationCountsReader;
+use Government\Infrastructure\Unavailable\SchoolSchoolMinistryDenormWriter;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -39,9 +66,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Opis\JsonSchema\Validator;
-use Edufy\Kernel\Settings\SettingsScopeRegistrar;
-use SchoolOrg\Contracts\SchoolReader;
-use SchoolOrg\Contracts\TerritoryReader;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -51,6 +75,7 @@ final class GovernmentServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        $this->registerUnavailableAdapters();
         $pending = GovernmentOperations::pending();
         // Global callbacks run before Laravel's typed callback is_subclass_of lookup.
         $this->app->beforeResolving(static function (string $target) use ($pending): void {
@@ -60,7 +85,6 @@ final class GovernmentServiceProvider extends ServiceProvider
         });
         $this->app->bind(Contracts\MinistryVettingProcess::class, Application\Vetting\MinistryVettingProcessHandler::class);
         $this->app->singleton(MinistryContextualRoleGrantSource::class);
-        $this->app->tag([MinistryContextualRoleGrantSource::class], AzGuardManager::GRANT_SOURCES_TAG);
         $this->app->bind(abstract: MinistryJurisdiction::class, concrete: MinistryJurisdictionEvaluator::class);
         $this->app->bind(abstract: TerritoryReader::class, concrete: EloquentTerritoryReader::class);
         $this->app->scoped(SchoolJurisdictionWriteGuard::class);
@@ -78,9 +102,6 @@ final class GovernmentServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        if ($this->app['config']->get('az-guard.panels') !== [Authorization\GovPanelProvider::class]) {
-            throw new \LogicException('Foreign Government authorization panel.');
-        }
         $machines = $this->app->make(StateMachineRegistrar::class);
         $machine = $this->app->make(Domain\Fsm\MinistryVettingMachine::class);
         $machines->register(subjectType: 'gov_vetting', modelClass: Domain\Models\MinistryStaffVerification::class, edges: $machine->transitions());
@@ -88,11 +109,12 @@ final class GovernmentServiceProvider extends ServiceProvider
         $machines->register(subjectType: 'gov_membership', modelClass: Domain\Models\MinistryStaff::class, edges: $machine->membershipTransitions(), carrier: $machine->membershipCarrier());
         $this->app->make(AttachmentRegistrar::class)->register(attachableType: Domain\Models\MinistryStaffVerification::class, visibility: function () {
             GovernmentAdmission::require('government.files.verification_visibility');
+
             return $this->app->make(Infrastructure\Files\MinistryVerificationAttachable::class);
         });
-        if ($this->app->make(RuntimeSelection::class)->isProcess('scheduler')) {
-            $this->app->make(Schedule::class)->job(Domain\Ministry\Jobs\ExpireMinistryMembershipsJob::class)->daily()->withoutOverlapping();
-        }
+        $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            $schedule->job(Domain\Ministry\Jobs\ExpireMinistryMembershipsJob::class)->daily()->withoutOverlapping();
+        });
         Relation::morphMap([
             'org_countries' => Country::class,
             'org_ministries' => Ministry::class,
@@ -140,8 +162,7 @@ final class GovernmentServiceProvider extends ServiceProvider
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
 
-        if ($this->app->make(RuntimeSelection::class)->isProcess('console')
-            && is_dir($modulePath.'/database/migrations')) {
+        if (is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
 
@@ -159,5 +180,23 @@ final class GovernmentServiceProvider extends ServiceProvider
         }
         $connection->beforeExecuting(fn (string $sql) => $this->app->make(SchoolJurisdictionWriteGuard::class)->check(sql: $sql));
         $this->guardedConnections[$connection] = true;
+    }
+
+    /** A2.5: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    private function registerUnavailableAdapters(): void
+    {
+        $this->app->bind(PrescreenPort::class, SchoolPrescreenPort::class);
+        $this->app->bind(ReplaceAttachments::class, FilesReplaceAttachments::class);
+        $this->app->bind(ResolveDownload::class, FilesResolveDownload::class);
+        $this->app->bind(PlatformAdministratorDirectory::class, IdentityPlatformAdministratorDirectory::class);
+        $this->app->bind(AccountReader::class, IdentityAccountReader::class);
+        $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
+        $this->app->bind(RetentionDays::class, PlatformRetentionDays::class);
+        $this->app->bind(SchoolMinistryDenormWriter::class, SchoolSchoolMinistryDenormWriter::class);
+        $this->app->bind(SchoolAttestationCountsReader::class, SchoolSchoolAttestationCountsReader::class);
+        $this->app->bind(LifecycleSchoolDirectory::class, PlatformLifecycleSchoolDirectory::class);
+        $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
+        $this->app->bind(MinistryAuthorization::class, IdentityMinistryAuthorization::class);
+        $this->app->bind(GovernmentSchoolFacts::class, SchoolGovernmentSchoolFacts::class);
     }
 }

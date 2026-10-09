@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Journal\Infrastructure\Lifecycle;
 
 use Carbon\CarbonImmutable;
-use Illuminate\Database\QueryException;
-use Illuminate\Support\Facades\DB;
-use Journal\Domain\Models\Mark;
-use Platform\Contracts\DataLifecycleRegistry;
 use Edufy\Kernel\Lifecycle\RetentionPolicy;
 use Edufy\Kernel\Lifecycle\RetentionResult;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
+use Journal\Application\Ports\Platform\DataLifecycleRegistry;
+use Journal\Domain\Models\Mark;
 
 /** Journal marks retain at least five calendar years; archival snapshots are independent. */
 final readonly class JournalRowRetention implements RetentionPolicy

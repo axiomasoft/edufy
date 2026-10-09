@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Clubs\Domain\Fsm\Guards;
 
-use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Clubs\Application\Membership\ClubMembershipWriter;
+use Clubs\Application\Ports\Identity\ParentRelationshipReader;
+use Clubs\Application\Ports\Platform\SettingsPort;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubMember;
 use Clubs\Domain\Predicates\IsMinorStudent;
-use Identity\Contracts\ParentRelationshipReader;
-use Platform\Contracts\SettingsPort;
+use Clubs\Infrastructure\Composition\AcademyAdmission;
+use Edufy\Runtime\CapabilityUnavailable;
 use Throwable;
 
 final readonly class ClubMembershipGuard
@@ -59,7 +60,7 @@ final readonly class ClubMembershipGuard
         }
         try {
             $requiresApproval = AcademyAdmission::resolve($this->settings, SettingsPort::class)->resolve('clubs.enrollment_parent_approval', $schoolId === null ? [] : ['school' => $schoolId]) === true;
-        } catch (\App\Runtime\CapabilityUnavailable $exception) {
+        } catch (CapabilityUnavailable $exception) {
             throw $exception;
         } catch (Throwable) {
             return false;

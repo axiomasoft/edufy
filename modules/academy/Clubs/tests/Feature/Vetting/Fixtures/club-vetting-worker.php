@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
+use Clubs\Application\Ports\Files\ReplaceAttachments;
+use Clubs\Application\Ports\Identity\PlatformModerationReader;
+use Clubs\Application\Ports\School\SanctionGate;
+use Clubs\Application\Ports\School\TeachingSanctionReader;
 use Clubs\Contracts\ClubVettingProcess;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubStaffVerification;
-use Contingent\Contracts\SanctionGate;
-use Contingent\Contracts\TeachingSanctionReader;
 use Contingent\Domain\Models\SchoolStaff;
-use Files\Contracts\ReplaceAttachments;
-use Identity\Contracts\PlatformModerationReader;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Tests\Support\TestResourceGuard;
 
 $root = dirname(__DIR__, 7);

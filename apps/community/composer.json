@@ -5,7 +5,6 @@
     "license": "proprietary",
     "require": {
         "php": "~8.5.0",
-        "axiomasoft/chatom": "dev-main",
         "edufy/kernel": "dev-main",
         "edufy/messenger": "dev-main",
         "edufy/runtime": "dev-main",
@@ -45,16 +44,6 @@
                 "versions": {
                     "edufy/messenger": "dev-main",
                     "edufy/social": "dev-main"
-                }
-            }
-        },
-        {
-            "type": "path",
-            "url": "../../.private/chatom/packages/core",
-            "options": {
-                "reference": "config",
-                "versions": {
-                    "axiomasoft/chatom": "dev-main"
                 }
             }
         }

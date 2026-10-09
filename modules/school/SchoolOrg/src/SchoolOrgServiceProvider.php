@@ -2,21 +2,20 @@
 
 namespace SchoolOrg;
 
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use Edufy\Kernel\Settings\SettingsScopeRegistrar;
+use Edufy\Runtime\ServiceCatalog;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
-use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
-use App\Runtime\CompositionManifest;
-use AzGuard\Contracts\PermissionLayer;
-use Identity\Contracts\SchoolPermissionReader;
-use SchoolOrg\Infrastructure\Authorization\MembershipPermissionLayer;
-use SchoolOrg\Infrastructure\Authorization\MembershipPermissionReader;
-use SchoolOrg\Infrastructure\Authorization\MembershipRoleSource;
-use App\Runtime\RuntimeSelection;
-use Platform\Contracts\LifecycleSchoolDirectory;
-use Edufy\Kernel\Settings\SettingsScopeRegistrar;
 use SchoolOrg\Application\Onboarding\EnsureSchool;
+use SchoolOrg\Application\Ports\Government\TerritoryReader;
+use SchoolOrg\Application\Ports\Identity\AccountGrants;
+use SchoolOrg\Application\Ports\Identity\SchoolCreationAuthorizer;
+use SchoolOrg\Application\Ports\Identity\SchoolMembershipReader;
+use SchoolOrg\Application\Ports\Identity\SchoolPermissionReader;
+use SchoolOrg\Application\Ports\Platform\LifecycleSchoolDirectory;
 use SchoolOrg\Contracts\ClassGroupMembershipWriter;
 use SchoolOrg\Contracts\ClassSubjectStudentReader;
 use SchoolOrg\Contracts\ClassTeachingReader;
@@ -36,6 +35,8 @@ use SchoolOrg\Domain\Models\SchoolClass;
 use SchoolOrg\Domain\Models\SchoolEventParticipant;
 use SchoolOrg\Domain\Models\SchoolNetwork;
 use SchoolOrg\Domain\Models\SchoolType;
+use SchoolOrg\Infrastructure\Authorization\MembershipPermissionReader;
+use SchoolOrg\Infrastructure\Authorization\MembershipRoleSource;
 use SchoolOrg\Infrastructure\ClassGroupMembershipEloquentWriter;
 use SchoolOrg\Infrastructure\ClassSubjectStudentEloquentReader;
 use SchoolOrg\Infrastructure\ClassTeachingEloquentReader;
@@ -46,6 +47,10 @@ use SchoolOrg\Infrastructure\ScheduleSourceReader;
 use SchoolOrg\Infrastructure\SchoolClassEloquentReader;
 use SchoolOrg\Infrastructure\SchoolEloquentReader;
 use SchoolOrg\Infrastructure\SchoolMinistryDenormEloquentWriter;
+use SchoolOrg\Infrastructure\Unavailable\GovernmentTerritoryReader;
+use SchoolOrg\Infrastructure\Unavailable\IdentityAccountGrants;
+use SchoolOrg\Infrastructure\Unavailable\IdentitySchoolCreationAuthorizer;
+use SchoolOrg\Infrastructure\Unavailable\IdentitySchoolMembershipReader;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -53,10 +58,10 @@ final class SchoolOrgServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->mergeConfigFrom(dirname(__DIR__).'/config/az-guard.php', 'az-guard');
-        foreach ([PermissionLayer::class => MembershipPermissionLayer::class, SchoolPermissionReader::class => MembershipPermissionReader::class, MembershipRoleSource::class => MembershipRoleSource::class] as $abstract => $concrete) {
+        $this->registerUnavailableAdapters();
+        foreach ([SchoolPermissionReader::class => MembershipPermissionReader::class, MembershipRoleSource::class => MembershipRoleSource::class] as $abstract => $concrete) {
             $this->app->scoped($abstract, function () use ($concrete) {
-                $this->app->make(CompositionManifest::class)->requireCapability('school.identity_account_validation');
+                ServiceCatalog::requireCapability('school.identity_account_validation');
 
                 return $this->app->build($concrete);
             });
@@ -76,13 +81,10 @@ final class SchoolOrgServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // AzGuard Context installs its default layer after owner register().
-        $this->app->forgetInstance(PermissionLayer::class);
-        $this->app->scoped(PermissionLayer::class, function () {
-            $this->app->make(CompositionManifest::class)->requireCapability('school.identity_account_validation');
+        if ($this->app->runningInConsole()) {
+            $this->commands([Presentation\Console\OnboardSchoolCommand::class]);
+        }
 
-            return $this->app->build(MembershipPermissionLayer::class);
-        });
         $this->app->make(LifecycleRegistrar::class)->registerErasure(contour: 'org_archive', handler: SchoolOrgRetainHandler::class, models: [ClassSubject::class, ClassGroupMember::class, SchoolEventParticipant::class], retentionBasis: 'DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён.');
 
         $this->app->make(SettingsScopeRegistrar::class)->registerParents(
@@ -131,8 +133,17 @@ final class SchoolOrgServiceProvider extends ServiceProvider
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
 
-        if ($this->app->make(RuntimeSelection::class)->isProcess('console') && is_dir($modulePath.'/database/migrations')) {
+        if (is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
+    }
+
+    /** A2.5: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    private function registerUnavailableAdapters(): void
+    {
+        $this->app->bind(SchoolCreationAuthorizer::class, IdentitySchoolCreationAuthorizer::class);
+        $this->app->bind(TerritoryReader::class, GovernmentTerritoryReader::class);
+        $this->app->bind(SchoolMembershipReader::class, IdentitySchoolMembershipReader::class);
+        $this->app->bind(AccountGrants::class, IdentityAccountGrants::class);
     }
 }

@@ -8,13 +8,13 @@ use Chatom\Models\Channels\Channel;
 use Chatom\Models\Messages\Message;
 use Identity\Domain\Models\User;
 use Messenger\Application\Holding\ReleaseHeldMessage;
+use Messenger\Application\Ports\Moderation\PrescreenGate;
 use Messenger\Contracts\ChannelKind;
 use Messenger\Contracts\MessengerPort;
 use Messenger\Domain\Models\HeldMessage;
 use Messenger\Domain\Models\ModerationRecord;
 use Messenger\Infrastructure\Chatom\HostChatomChannelTypeMapper;
 use Messenger\Infrastructure\Persistence\ModerationRecordStoreRepository;
-use Moderation\Contracts\PrescreenGate;
 
 require_once __DIR__.'/support.php';
 

@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Contracts\Console\Kernel;
 use Journal\Contracts\MarkWriter;
 use Journal\Contracts\TermMarkFinalizer;
-use Edufy\Kernel\Tenancy\TenantContext;
+use Journal\Tests\Feature\Marks\JournalFixture;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\SetDefinition;
-use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
-use Journal\Tests\Feature\Marks\JournalFixture;
 use Tests\Support\TestResourceGuard;
+use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 
 $root = dirname(__DIR__, 6);
 require $root.'/tests/bootstrap.php';

@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
+use Contingent\Application\Ports\Files\FileVisibility;
+use Contingent\Application\Ports\Files\ScanStatus;
 use Contingent\Contracts\StudentAcademicRecordReader;
 use Contingent\Contracts\StudentFileExport;
 use Contingent\Domain\Models\EducationDocument;
 use Contingent\Domain\Models\EnrollmentOrder;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
-use Files\Contracts\FileVisibility;
 use Files\Contracts\PublishFile;
 use Files\Contracts\ResolveDownload;
-use Files\Contracts\ScanStatus;
 use Files\Domain\Models\File;
 use Identity\Contracts\ConsentScope;
 use Identity\Contracts\ConsentService;
@@ -20,9 +20,9 @@ use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Journal\Tests\Feature\Marks\JournalFixture;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Platform\Domain\Models\AuditLog;
-use Journal\Tests\Feature\Marks\JournalFixture;
 use Tests\TestCase;
 
 final class DocumentAuthorizationTest extends TestCase

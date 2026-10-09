@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace ContentStudio\Infrastructure\Lifecycle;
 
 use Carbon\CarbonImmutable;
+use ContentStudio\Application\Ports\Platform\RetentionDays;
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use ContentStudio\Domain\Content\Models\VidAsset;
-use Illuminate\Support\Facades\DB;
-use Platform\Contracts\RetentionDays;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Lifecycle\RetentionPolicy;
 use Edufy\Kernel\Lifecycle\RetentionResult;
+use Illuminate\Support\Facades\DB;
 
 final readonly class RejectedVidAssetsRetentionPolicy implements RetentionPolicy
 {
@@ -38,8 +39,8 @@ final readonly class RejectedVidAssetsRetentionPolicy implements RetentionPolicy
 
     public function purge(CarbonImmutable $at): RetentionResult
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.infrastructure.lifecycle.rejectedvidassetsretentionpolicy.purge');
-        $days = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->retention, \Platform\Contracts\RetentionDays::class)->days(key: $this->settingKey());
+        OwnerAdmission::require('content.infrastructure.lifecycle.rejectedvidassetsretentionpolicy.purge');
+        $days = OwnerAdmission::resolve($this->retention, RetentionDays::class)->days(key: $this->settingKey());
         $cutoff = $at->subDays($days);
         $result = new RetentionResult;
         $query = DB::table('vid_assets as a')

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5a4d5856fb9e172c5b5ead3ae9fe4b8f",
+    "content-hash": "8485498e48e8aae4f0abf80514794378",
     "packages": [
         {
             "name": "brick/math",
@@ -450,10 +450,13 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/content/ContentStudio",
-                "reference": "12d8ddf28378d15b956e3f5784570244f74ab7cf"
+                "reference": "b70457092e735573e0a7010f520e7d84be7e1b85"
             },
             "require": {
                 "edufy/kernel": "dev-main",
+                "edufy/runtime": "dev-main",
+                "ext-bcmath": "*",
+                "ext-ctype": "*",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
                 "php": "^8.4"
@@ -486,12 +489,12 @@
             },
             "autoload": {
                 "psr-4": {
-                    "ContentStudio\\": "src/"
+                    "ContentStudio\\": "src/",
+                    "ContentStudio\\Database\\Factories\\": "database/factories/"
                 }
             },
             "autoload-dev": {
                 "psr-4": {
-                    "ContentStudio\\Database\\Factories\\": "database/factories/",
                     "ContentStudio\\Database\\Seeders\\": "database/seeders/",
                     "ContentStudio\\Tests\\": "tests/"
                 }
@@ -9491,7 +9494,9 @@
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
-        "php": "~8.5.0"
+        "php": "~8.5.0",
+        "ext-bcmath": "*",
+        "ext-ctype": "*"
     },
     "platform-dev": {},
     "plugin-api-version": "2.9.0"

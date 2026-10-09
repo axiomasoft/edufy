@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Analytics\Domain\Policies;
 
+use Analytics\Application\Ports\Identity\SchoolMembershipReader;
 use Analytics\Domain\Models\SchoolAnalyticsDaily;
-use Identity\Contracts\SchoolMembershipReader;
 use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class SchoolAnalyticsPolicy

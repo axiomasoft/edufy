@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Contingent\Infrastructure\Notifications;
 
-use Notifications\Contracts\CategoryDefinition;
-use Notifications\Contracts\CategoryKey;
-use Notifications\Contracts\CategoryRegistrar;
-use Notifications\Contracts\CategoryRegistry;
-use Notifications\Contracts\NotificationChannel;
+use Contingent\Application\Ports\Notifications\CategoryDefinition;
+use Contingent\Application\Ports\Notifications\CategoryKey;
+use Contingent\Application\Ports\Notifications\CategoryRegistrar;
+use Contingent\Application\Ports\Notifications\CategoryRegistry;
+use Contingent\Application\Ports\Notifications\NotificationChannel;
 
 final readonly class RegisterCategories implements CategoryRegistrar
 {

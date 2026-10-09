@@ -75,13 +75,24 @@ foreach ($service['modules'] as $module) {
     if (is_dir($src)) {
         $paths[] = $src;
     }
+    // A2.5: every other production autoload root of the module (database/factories, database/seeders) is part of
+    // what the app loads, so it is analysed too (classes outside src/ were invisible before).
+    $manifest = json_decode((string) @file_get_contents($app.'/vendor/'.$modules[$module]['name'].'/composer.json'), true);
+    foreach ((array) ($manifest['autoload']['psr-4'] ?? []) as $dirs) {
+        foreach ((array) $dirs as $dir) {
+            $extra = rtrim($app.'/vendor/'.$modules[$module]['name'].'/'.trim((string) $dir, '/'), '/');
+            if ($extra !== $src && is_dir($extra) && ! in_array($extra, $paths, true)) {
+                $paths[] = $extra;
+            }
+        }
+    }
 }
 if ($paths !== []) {
     // Module code is analysed statically only (scanDirectories): executing it would fatal at include time when it
     // implements an interface of another service. The bootstrap shim loads the app autoloader without the module
     // prefixes/classmap entries, so third-party and chassis classes come from the app vendor exactly as installed.
     $shim = "<?php\n\$loader = require ".var_export($app.'/vendor/autoload.php', true).";\n"
-        ."\$skip = ".var_export(array_map(static fn (string $p): string => dirname($p).'/', $paths), true).";\n"
+        ."\$skip = ".var_export(array_values(array_unique(array_map(static fn (string $m): string => $app.'/vendor/'.$modules[$m]['name'].'/', $service['modules']))), true).";\n"
         ."\$clean = new Composer\\Autoload\\ClassLoader(".var_export($app.'/vendor', true).");\n"
         ."\$keep = static fn (string \$f): bool => ! array_filter(\$skip, static fn (string \$s): bool => str_starts_with(realpath(\$f) ?: \$f, \$s) || str_starts_with(\$f, \$s));\n"
         ."\$clean->addClassMap(array_filter(\$loader->getClassMap(), \$keep));\n"
@@ -154,11 +165,24 @@ foreach ($service['modules'] as $module) {
     writeJson($tmp.'/composer.json', $relocated);
     // The module's own classes are scanned from its app-vendor copy, which the analyser attributes to the
     // installed package of the same name; a package can never depend on itself, so self "shadow" findings are ignored.
-    file_put_contents($tmp.'/config.php', "<?php\n\nuse ShipMonk\\ComposerDependencyAnalyser\\Config\\Configuration;\nuse ShipMonk\\ComposerDependencyAnalyser\\Config\\ErrorType;\n\nreturn (new Configuration())->ignoreErrorsOnPackage(".var_export($m['name'], true).", [ErrorType::SHADOW_DEPENDENCY]);\n");
+    // A2.5: the self ignore is dropped (and the module re-analysed) only when the analyser reports it as never
+    // applied, i.e. a skeleton module whose classes never reference each other; every real finding still fails.
+    $cfg = static fn (bool $self): string => "<?php\n\nuse ShipMonk\\ComposerDependencyAnalyser\\Config\\Configuration;\nuse ShipMonk\\ComposerDependencyAnalyser\\Config\\ErrorType;\n\nreturn (new Configuration())"
+        .($self ? "->ignoreErrorsOnPackage(".var_export($m['name'], true).", [ErrorType::SHADOW_DEPENDENCY])" : '').";\n";
     $cmd = 'php -d memory_limit=2G '.escapeshellarg($root.'/tools/vendor/bin/composer-dependency-analyser').' --composer-json='.escapeshellarg($tmp.'/composer.json')
         .' --config='.escapeshellarg($tmp.'/config.php')
         .' --format=junit 2>'.escapeshellarg($tmp.'/stderr.txt');
+    file_put_contents($tmp.'/config.php', $cfg(true));
+    $lines2 = [];
     exec($cmd, $lines2, $code2);
+    $first = implode("\n", $lines2);
+    if (preg_match('/<testsuite name="unused-ignore"[^>]*failures="1"/', $first) === 1
+        && preg_match('/<testsuite name="(?!unused-ignore)/', $first) !== 1
+        && str_contains($first, "'shadow-dependency' was ignored for package '".$m['name']."'")) {
+        file_put_contents($tmp.'/config.php', $cfg(false));
+        $lines2 = [];
+        exec($cmd, $lines2, $code2);
+    }
     $xml = implode("\n", $lines2);
     $lines2 = [];
     file_put_contents($tmp.'/report.xml', $xml);

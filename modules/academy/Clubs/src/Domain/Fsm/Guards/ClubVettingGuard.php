@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Clubs\Domain\Fsm\Guards;
 
-use Clubs\Infrastructure\Composition\AcademyAdmission;
+use Clubs\Application\Ports\School\SanctionGate;
+use Clubs\Application\Ports\School\TeachingSanctionReader;
 use Clubs\Domain\Models\ClubStaff;
-use Contingent\Contracts\SanctionGate;
-use Contingent\Contracts\TeachingSanctionReader;
+use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Illuminate\Support\Str;
 
 final readonly class ClubVettingGuard

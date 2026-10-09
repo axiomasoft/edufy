@@ -5,20 +5,21 @@ declare(strict_types=1);
 namespace Messenger\Application\Policies;
 
 use Carbon\CarbonImmutable;
-use Identity\Domain\Models\User;
+use Messenger\Application\Ports\Identity\AccountFacts;
 use Messenger\Contracts\GateDecision;
 use Messenger\Contracts\GateDenyCode;
+use Messenger\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class AgeGate
 {
     public function check(?int $minTargetAge, string $targetUserId): GateDecision
     {
-        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.application.policies.agegate.check');
+        OwnerAdmission::require('community.application.policies.agegate.check');
         if ($minTargetAge === null) {
             return GateDecision::allow();
         }
 
-        $birthDate = User::query()->whereKey($targetUserId)->value('birth_date');
+        $birthDate = app(AccountFacts::class)->birthDate($targetUserId);
 
         if ($birthDate === null) {
             return GateDecision::deny(code: GateDenyCode::AgeUnknown);

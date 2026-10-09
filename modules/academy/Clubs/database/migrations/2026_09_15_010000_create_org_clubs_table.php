@@ -9,7 +9,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use SchoolOrg\Domain\Models\School;
 
 return new class extends Migration
 {
@@ -18,7 +17,7 @@ return new class extends Migration
         AcademyAdmission::require('academy.migrations.cross_owner_fk');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('school_id')->nullable()->index()->constrained(table: (new School)->getTable())->nullOnDelete();
+            $table->foreignUuid('school_id')->nullable()->index()->constrained(table: 'org_schools')->nullOnDelete();
             $table->string('name', 150);
             $table->text('description')->nullable();
             $table->string('club_kind', 20);

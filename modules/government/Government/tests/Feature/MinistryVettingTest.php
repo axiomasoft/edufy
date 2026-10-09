@@ -2,10 +2,14 @@
 
 declare(strict_types=1);
 
-use Contingent\Contracts\PrescreenPort;
-use Files\Contracts\ResolveDownload;
-use Files\Contracts\ScanStatus;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Files\Domain\Models\File;
+use Government\Application\Ports\Files\ResolveDownload;
+use Government\Application\Ports\Files\ScanStatus;
+use Government\Application\Ports\Platform\SettingsPort;
+use Government\Application\Ports\School\PrescreenPort;
 use Government\Authorization\MinistryContextualRoleGrantSource;
 use Government\Contracts\MinistryVettingProcess;
 use Government\Domain\Ministry\Jobs\ExpireMinistryMembershipsJob;
@@ -14,10 +18,6 @@ use Government\Domain\Models\MinistryStaff;
 use Government\Domain\Models\MinistryStaffVerification;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Edufy\Kernel\Audit\AuditPort;
-use Edufy\Kernel\Events\EventBus;
-use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\AuditLog;
 use Platform\Domain\Models\DomainEventOutbox;
 use SchoolOrg\Domain\Models\School;

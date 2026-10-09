@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use AiCore\Application\Run\StartAgentRun;
-use AiCore\Contracts\AgentRunner;
 use AiCore\Contracts\LlmPort;
 use AiCore\Contracts\LlmResult;
 use AiCore\Infrastructure\Llm\FakeLlmDriver;
@@ -16,6 +15,7 @@ use ContentStudio\Application\Content\Pipeline\RestartModule;
 use ContentStudio\Application\Content\Pipeline\RunConsistencyCheck;
 use ContentStudio\Application\Content\Pipeline\SubmitForQa;
 use ContentStudio\Application\Content\Publication\ArchiveModule;
+use ContentStudio\Application\Ports\Ai\AgentRunner;
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use ContentStudio\Domain\Content\Enums\VidJobStatus;
 use ContentStudio\Domain\Content\Enums\VidJobType;
@@ -25,14 +25,14 @@ use ContentStudio\Domain\Content\Models\VidAsset;
 use ContentStudio\Domain\Content\Models\VidGenerationJob;
 use ContentStudio\Domain\Content\Models\VidScene;
 use ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Edufy\Kernel\Audit\AuditKey;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 require_once __DIR__.'/support/PipelineSupport.php';
 require_once __DIR__.'/support/PublicationSupport.php';

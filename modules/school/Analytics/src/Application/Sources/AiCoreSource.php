@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Analytics\Application\Sources;
 
-use AiCore\Contracts\AtRiskStudentsReader;
+use Analytics\Application\Ports\Ai\AtRiskStudentsReader;
 use Contingent\Contracts\SchoolStudentReader;
 use DateTimeImmutable;
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use Database\Seeders\SetDefinitionsSeeder;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Journal\Application\Ports\Platform\SettingsPort;
 use Journal\Contracts\JournalException;
 use Journal\Contracts\MarkInput;
 use Journal\Contracts\MarkWriter;
@@ -11,12 +13,10 @@ use Journal\Contracts\TermMarkFinalizer;
 use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\Submission;
-use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
+use Journal\Tests\Feature\Marks\JournalFixture;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\DomainEventOutbox;
-use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
-use Journal\Tests\Feature\Marks\JournalFixture;
+use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 
 beforeEach(function (): void {
     $this->travelTo(CarbonImmutable::parse('2026-09-14 10:00:00', 'UTC'));

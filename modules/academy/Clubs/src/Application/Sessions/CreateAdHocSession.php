@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Clubs\Application\Sessions;
 
-use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Clubs\Application\Overlap\LessonOverlapCheck;
+use Clubs\Application\Ports\School\SchoolReader;
 use Clubs\Contracts\ClubLeadership;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubMember;
 use Clubs\Domain\Models\ClubSession;
+use Clubs\Infrastructure\Composition\AcademyAdmission;
 use DateTimeImmutable;
 use DateTimeZone;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use LogicException;
-use Edufy\Kernel\Tenancy\TenantContext;
-use SchoolOrg\Contracts\SchoolReader;
 
 final readonly class CreateAdHocSession
 {
@@ -30,6 +30,7 @@ final readonly class CreateAdHocSession
     public function create(string $clubId, string $actorId, string $date, string $startsAt, string $endsAt, ?string $roomId = null): array
     {
         AcademyAdmission::require('academy.sessions.ad_hoc');
+
         return DB::transaction(function () use ($clubId, $actorId, $date, $startsAt, $endsAt, $roomId): array {
             $club = Club::query()->lockForUpdate()->findOrFail($clubId);
             $schoolId = $club->getAttribute('school_id');

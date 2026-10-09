@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Government\Domain\Ministry\Services;
 
-use Government\Infrastructure\Composition\GovernmentAdmission;
-
+use Government\Application\Ports\School\SchoolMinistryDenormWriter;
 use Government\Domain\Models\SchoolMinistryHistory;
+use Government\Infrastructure\Composition\GovernmentAdmission;
 use Illuminate\Support\Carbon;
-use SchoolOrg\Contracts\SchoolMinistryDenormWriter;
 
 final readonly class SchoolJurisdictionService
 {
-    public function __construct(private SchoolMinistryDenormWriter|\Closure|null $schools = null) {
+    public function __construct(private SchoolMinistryDenormWriter|\Closure|null $schools = null)
+    {
         GovernmentAdmission::require('government.jurisdiction.change');
     }
 

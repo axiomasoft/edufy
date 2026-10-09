@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-use Contingent\Contracts\EnrollmentData;
-use Contingent\Contracts\EnrollmentService;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\DomainEventOutbox;
 use SchoolOrg\Domain\Models\School;
+use Showcase\Application\Ports\School\EnrollmentData;
+use Showcase\Application\Ports\School\EnrollmentService;
 use Showcase\Contracts\ShowcaseWriter;
 use Showcase\Domain\Enums\EnrollmentRequestStatus;
 use Showcase\Domain\Models\EnrollmentRequest;

@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace ContentStudio\Application\Content\Publication;
 
-use Billing\Contracts\EntitlementPort;
+use ContentStudio\Application\Ports\Commerce\EntitlementPort;
 use ContentStudio\Contracts\LegalPublicationGate;
 use ContentStudio\Domain\Content\Enums\QaReviewVerdict;
 use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Content\Models\CntQaReview;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -30,7 +31,7 @@ final readonly class PublicationGuards
      */
     public function canPublish(array $snapshot, array $payload): bool
     {
-        $report = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->context, \ContentStudio\Application\Content\Publication\ModulePublicationContext::class)->report;
+        $report = OwnerAdmission::resolve($this->context, ModulePublicationContext::class)->report;
         $moduleId = $snapshot['id'] ?? null;
         if (! is_string($moduleId) || $moduleId === '') {
             $report->blockingGuard = 'legal';
@@ -39,7 +40,7 @@ final readonly class PublicationGuards
             return false;
         }
 
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.publication.publicationguards.canPublish');
+        OwnerAdmission::require('content.application.content.publication.publicationguards.canPublish');
         $module = CntModule::query()
             ->with(['course.kbEntry.source'])
             ->whereKey($moduleId)
@@ -67,7 +68,7 @@ final readonly class PublicationGuards
 
             return false;
         }
-        $legal = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->legalGate, \ContentStudio\Contracts\LegalPublicationGate::class)->isCleared(kbEntryId: $kbEntryId);
+        $legal = OwnerAdmission::resolve($this->legalGate, LegalPublicationGate::class)->isCleared(kbEntryId: $kbEntryId);
         if (! $legal->cleared) {
             $report->blockingGuard = 'legal';
             $report->legalOutcome = 'blocked: '.($legal->reason ?? 'legal_gate');
@@ -105,7 +106,8 @@ final readonly class PublicationGuards
 
     private function hasApprovedQaReview(string $moduleId): bool
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.publication.publicationguards.hasApprovedQaReview');
+        OwnerAdmission::require('content.application.content.publication.publicationguards.hasApprovedQaReview');
+
         return CntQaReview::query()
             ->where('module_id', $moduleId)
             ->where('verdict', QaReviewVerdict::Approved->value)
@@ -114,14 +116,14 @@ final readonly class PublicationGuards
 
     private function entitlementAllowsPublication(KbEntry $entry, string $moduleId, PublicationReport $report): bool
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.publication.publicationguards.entitlementAllowsPublication');
+        OwnerAdmission::require('content.application.content.publication.publicationguards.entitlementAllowsPublication');
         $schoolId = $this->resolveHolderSchoolId(entry: $entry);
         if ($schoolId === null) {
             $line = 'инв. 45 — n/a (platform-scope, держателя нет)';
             $report->entitlementOutcome = $line;
-            \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Edufy\Kernel\Audit\AuditPort::class)->write(new AuditRecord(
+            OwnerAdmission::resolve($this->audit, AuditPort::class)->write(new AuditRecord(
                 action: 'content.module.publication.entitlement_na',
-                schoolId: \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId(),
+                schoolId: OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId(),
                 objectType: 'cnt_module',
                 objectId: $moduleId,
                 payload: ['line' => $line],
@@ -130,7 +132,7 @@ final readonly class PublicationGuards
             return true;
         }
 
-        if (\ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->entitlements, \Billing\Contracts\EntitlementPort::class)->creditGrant(schoolId: $schoolId) === null) {
+        if (OwnerAdmission::resolve($this->entitlements, EntitlementPort::class)->creditGrant(schoolId: $schoolId) === null) {
             $report->entitlementOutcome = 'blocked: entitlement_missing_for_holder';
 
             return false;

@@ -18,10 +18,10 @@ use Journal\Domain\Detectors\MarkScaleMismatchDetector;
 use Journal\Domain\Models\Attendance;
 use Journal\Domain\Models\GradeScale;
 use Journal\Domain\Models\Mark;
+use Journal\Tests\Feature\Marks\JournalFixture;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\SetDefinition;
-use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
-use Journal\Tests\Feature\Marks\JournalFixture;
+use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 
 require_once dirname(__DIR__, 6).'/modules/ai/AiCore/tests/Feature/Lifecycle/support.php';
 

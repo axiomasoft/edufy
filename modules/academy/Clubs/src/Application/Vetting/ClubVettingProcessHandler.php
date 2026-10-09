@@ -4,23 +4,24 @@ declare(strict_types=1);
 
 namespace Clubs\Application\Vetting;
 
-use Clubs\Infrastructure\Composition\AcademyAdmission;
+use Clubs\Application\Ports\Files\ReplaceAttachments;
+use Clubs\Application\Ports\School\ApprovedStaffVerificationReader;
+use Clubs\Application\Ports\School\PrescreenPort;
 use Clubs\Contracts\ClubVettingProcess;
 use Clubs\Domain\Events\ClubStaffVerificationResolved;
 use Clubs\Domain\Events\ClubStaffVerificationUpdated;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubStaff;
 use Clubs\Domain\Models\ClubStaffVerification;
+use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Clubs\Infrastructure\Vetting\ApprovedClubVerificationReader;
-use Contingent\Contracts\ApprovedStaffVerificationReader;
-use Contingent\Contracts\PrescreenPort;
-use Files\Contracts\ReplaceAttachments;
-use Illuminate\Support\Str;
-use LogicException;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\CapabilityUnavailable;
+use Illuminate\Support\Str;
+use LogicException;
 use Throwable;
 
 final readonly class ClubVettingProcessHandler implements ClubVettingProcess
@@ -42,6 +43,7 @@ final readonly class ClubVettingProcessHandler implements ClubVettingProcess
     public function submit(array $payload, string $actorId): string
     {
         AcademyAdmission::require('academy.vetting.execute');
+
         return AcademyAdmission::resolve($this->machines, StateMachinePort::class)->create(edge: 'club_vetting.submit', subjectType: 'club_vetting', payload: $payload, actorId: $actorId);
     }
 
@@ -52,6 +54,7 @@ final readonly class ClubVettingProcessHandler implements ClubVettingProcess
     {
         AcademyAdmission::require('academy.vetting.execute');
         AcademyAdmission::require('academy.vetting.school_sanctions');
+
         return AcademyAdmission::resolve($this->machines, StateMachinePort::class)->create(edge: 'club_vetting.fast_track_from_existing', subjectType: 'club_vetting', payload: $payload, actorId: $actorId);
     }
 
@@ -66,7 +69,7 @@ final readonly class ClubVettingProcessHandler implements ClubVettingProcess
         $verification = ClubStaffVerification::query()->findOrFail($verificationId);
         try {
             $result = AcademyAdmission::resolve($this->prescreen, PrescreenPort::class)->start(verification: $verification->attributesToArray());
-        } catch (\App\Runtime\CapabilityUnavailable $exception) {
+        } catch (CapabilityUnavailable $exception) {
             throw $exception;
         } catch (Throwable) {
             $result = ['unconfigured' => true];
@@ -93,6 +96,7 @@ final readonly class ClubVettingProcessHandler implements ClubVettingProcess
     {
         AcademyAdmission::require('academy.vetting.execute');
         AcademyAdmission::require('academy.vetting.prescreen');
+
         return match ($resolution['verdict'] ?? null) {
             'allow' => $this->fire(edge: 'club_vetting.prescreen_resolved_allow', verificationId: $verificationId, payload: $resolution, actorId: null),
             'reject' => $this->fire(edge: 'club_vetting.prescreen_resolved_reject', verificationId: $verificationId, payload: $resolution, actorId: null),
@@ -106,6 +110,7 @@ final readonly class ClubVettingProcessHandler implements ClubVettingProcess
     public function fire(string $edge, string $verificationId, array $payload, ?string $actorId): string
     {
         AcademyAdmission::require('academy.vetting.execute');
+
         return AcademyAdmission::resolve($this->machines, StateMachinePort::class)->fire(edge: $edge, subjectType: 'club_vetting', subjectId: $verificationId, actorId: $actorId, payload: [...$payload, '_actor_id' => $actorId]);
     }
 

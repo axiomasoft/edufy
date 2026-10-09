@@ -6,24 +6,24 @@ use Carbon\CarbonImmutable;
 use Contingent\Contracts\GiaAdmission as GiaAdmissionPort;
 use Contingent\Domain\Models\EnrollmentLeave;
 use Contingent\Domain\Models\SchoolEnrollment;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Journal\Application\Attestation\RecordDebtAttempt;
+use Journal\Application\Ports\Platform\DataLifecycleRegistry;
 use Journal\Contracts\JournalException;
 use Journal\Domain\Models\AbsenceEpisode;
 use Journal\Domain\Models\AcademicDebt;
 use Journal\Domain\Models\AcademicDebtAttempt;
 use Journal\Domain\Models\GiaAdmission;
 use Journal\Domain\Models\GiaResult;
-use Platform\Contracts\DataLifecycleRegistry;
-use Edufy\Kernel\Tenancy\TenantContext;
+use Journal\Tests\Feature\Marks\JournalFixture;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\ClassGroup;
 use SchoolOrg\Domain\Models\ClassSubject;
 use SchoolOrg\Domain\Models\Discipline;
 use SchoolOrg\Domain\Models\School;
-use Journal\Tests\Feature\Marks\JournalFixture;
 use Tests\TestCase;
 
 it('publishes a fail-closed GIA admission predicate backed by journal rows', function (): void {

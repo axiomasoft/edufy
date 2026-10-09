@@ -5,13 +5,13 @@ declare(strict_types=1);
 require_once __DIR__.'/TimetableInvariantFixtures.php';
 
 use Database\Seeders\SetDefinitionsSeeder;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
-use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\SetScopeLevel;
 use SchoolOrg\Domain\Models\School;
+use Timetable\Application\Ports\Platform\SettingsPort;
 use Timetable\Domain\Models\BellSchedule;
 use Timetable\Domain\Models\Period;
 

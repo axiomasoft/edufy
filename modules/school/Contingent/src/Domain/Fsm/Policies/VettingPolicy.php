@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Contingent\Domain\Fsm\Policies;
 
+use Contingent\Application\Ports\Identity\SchoolPermissionReader;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StaffVerification;
-use Identity\Contracts\SchoolPermissionReader;
 use Illuminate\Contracts\Container\Container;
 
 final readonly class VettingPolicy

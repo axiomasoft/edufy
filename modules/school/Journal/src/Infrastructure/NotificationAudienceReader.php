@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Journal\Infrastructure;
 
 use DateTimeImmutable;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Journal\Application\Ports\Platform\SettingsPort;
 use Journal\Contracts\NotificationAudienceReader as Reader;
 use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\BehaviorNote;
 use Journal\Domain\Models\ClassSession;
 use Journal\Domain\Models\Mark;
-use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Contracts\ClassSubjectStudentReader;
 
 final readonly class NotificationAudienceReader implements Reader

@@ -10,15 +10,17 @@
   "notes": [
     "moved = file relocated by A2.2; verified=false until it runs green in A4.1 (root harness cannot boot since P0).",
     "Cross-cutting classification is provisional (by referenced module namespaces); A4.1 completes the ledger.",
-    "A2.4: per-file app-context results (tools/tests/module-tests-in-app.sh with MODULE_TESTS_EXCLUDE) for platform, identity, files, notifications, moderation, ai, commerce in moved[].a2_4_app_context. blocked = excluded (foreign test dependency), never counted as passing; failed causes are recorded (mostly <svc>.migrations.execute unavailable until A3)."
+    "A2.4: per-file app-context results (tools/tests/module-tests-in-app.sh with MODULE_TESTS_EXCLUDE) for platform, identity, files, notifications, moderation, ai, commerce in moved[].a2_4_app_context. blocked = excluded (foreign test dependency), never counted as passing; failed causes are recorded (mostly <svc>.migrations.execute unavailable until A3).",
+    "A2.5: cross_cutting pending:A2.5 resolved (App\\Runtime tests obsolete, CleanInstallTest replaced_by owner command tests + install re-run check, root harness support pending:A4.1); physical removal of legacy files blocked (approval) - see grok/results/A2.5.json blocked."
   ],
   "summary": {
     "moved": 345,
     "moved_tests": 301,
     "cross_cutting": 145,
     "cross_cutting_by_status": {
-      "pending:A4.1": 106,
-      "pending:A2.5": 39
+      "pending:A4.1": 127,
+      "obsolete": 17,
+      "replaced_by": 1
     },
     "cross_cutting_by_target_kind": {
       "tests": 82,
@@ -55,7 +57,8 @@
         "blocked_excluded": 38,
         "failed": 10
       }
-    }
+    },
+    "a2_5_new_or_changed": 9
   },
   "moved": [
     {
@@ -284,9 +287,9 @@
       "target": "modules/files/Files/tests/a2-composition.php",
       "module": "Files",
       "service": "files",
-      "status": "moved",
+      "status": "removed",
       "verified": false,
-      "note": "moved in A2.2 with module dir; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "A2.5: legacy A2 composition harness (app/Runtime, architecture/composition/files.json, packages/contracts) — mechanism retired by ADR-006 and deleted with it; coverage: apps/files Boot suite + tools/bin/isolation"
     },
     {
       "file": "Modules/Identity/tests/Feature/Consents/AppendOnlyConsentServiceTest.php",
@@ -4999,127 +5002,141 @@
       "file": "tests/Architecture/Runtime/Bootstrap/cache-bundle.php",
       "kind": "support",
       "target": null,
-      "status": "pending:A2.5",
+      "status": "obsolete:App\\Runtime composition admission (retired with the root app; per-service guarantees: apps/<s>/tests/Boot, tools/bin/isolation + isolation-gate, image inventory I1-I4)",
       "referenced_modules": [],
       "services": [],
-      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5"
+      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5",
+      "a2_5": "legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present; delete together with app/Runtime"
     },
     {
       "file": "tests/Architecture/Runtime/Bootstrap/concurrency.php",
       "kind": "support",
       "target": null,
-      "status": "pending:A2.5",
+      "status": "obsolete:App\\Runtime composition admission (retired with the root app; per-service guarantees: apps/<s>/tests/Boot, tools/bin/isolation + isolation-gate, image inventory I1-I4)",
       "referenced_modules": [],
       "services": [],
-      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5"
+      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5",
+      "a2_5": "legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present; delete together with app/Runtime"
     },
     {
       "file": "tests/Architecture/Runtime/Bootstrap/framework.php",
       "kind": "support",
       "target": null,
-      "status": "pending:A2.5",
+      "status": "obsolete:App\\Runtime composition admission (retired with the root app; per-service guarantees: apps/<s>/tests/Boot, tools/bin/isolation + isolation-gate, image inventory I1-I4)",
       "referenced_modules": [],
       "services": [],
-      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5"
+      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5",
+      "a2_5": "legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present; delete together with app/Runtime"
     },
     {
       "file": "tests/Architecture/Runtime/Bootstrap/preflight.php",
       "kind": "support",
       "target": null,
-      "status": "pending:A2.5",
+      "status": "obsolete:App\\Runtime composition admission (retired with the root app; per-service guarantees: apps/<s>/tests/Boot, tools/bin/isolation + isolation-gate, image inventory I1-I4)",
       "referenced_modules": [],
       "services": [],
-      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5"
+      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5",
+      "a2_5": "legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present; delete together with app/Runtime"
     },
     {
       "file": "tests/Architecture/Runtime/Bootstrap/run.php",
       "kind": "support",
       "target": null,
-      "status": "pending:A2.5",
+      "status": "obsolete:App\\Runtime composition admission (retired with the root app; per-service guarantees: apps/<s>/tests/Boot, tools/bin/isolation + isolation-gate, image inventory I1-I4)",
       "referenced_modules": [],
       "services": [],
-      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5"
+      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5",
+      "a2_5": "legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present; delete together with app/Runtime"
     },
     {
       "file": "tests/Architecture/Runtime/SourceCoverage/dynamic.php",
       "kind": "support",
       "target": null,
-      "status": "pending:A2.5",
+      "status": "obsolete:App\\Runtime composition admission (retired with the root app; per-service guarantees: apps/<s>/tests/Boot, tools/bin/isolation + isolation-gate, image inventory I1-I4)",
       "referenced_modules": [],
       "services": [],
-      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5"
+      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5",
+      "a2_5": "legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present; delete together with app/Runtime"
     },
     {
       "file": "tests/Architecture/Runtime/SourceCoverage/entrypoint-runner.php",
       "kind": "support",
       "target": null,
-      "status": "pending:A2.5",
+      "status": "obsolete:App\\Runtime composition admission (retired with the root app; per-service guarantees: apps/<s>/tests/Boot, tools/bin/isolation + isolation-gate, image inventory I1-I4)",
       "referenced_modules": [],
       "services": [],
-      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5"
+      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5",
+      "a2_5": "legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present; delete together with app/Runtime"
     },
     {
       "file": "tests/Architecture/Runtime/SourceCoverage/framework/ConsoleCommand.php",
       "kind": "support",
       "target": null,
-      "status": "pending:A2.5",
+      "status": "obsolete:App\\Runtime composition admission (retired with the root app; per-service guarantees: apps/<s>/tests/Boot, tools/bin/isolation + isolation-gate, image inventory I1-I4)",
       "referenced_modules": [],
       "services": [],
-      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5"
+      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5",
+      "a2_5": "legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present; delete together with app/Runtime"
     },
     {
       "file": "tests/Architecture/Runtime/SourceCoverage/framework/Controller.php",
       "kind": "support",
       "target": null,
-      "status": "pending:A2.5",
+      "status": "obsolete:App\\Runtime composition admission (retired with the root app; per-service guarantees: apps/<s>/tests/Boot, tools/bin/isolation + isolation-gate, image inventory I1-I4)",
       "referenced_modules": [],
       "services": [],
-      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5"
+      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5",
+      "a2_5": "legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present; delete together with app/Runtime"
     },
     {
       "file": "tests/Architecture/Runtime/SourceCoverage/framework/OwnerProvider.php",
       "kind": "support",
       "target": null,
-      "status": "pending:A2.5",
+      "status": "obsolete:App\\Runtime composition admission (retired with the root app; per-service guarantees: apps/<s>/tests/Boot, tools/bin/isolation + isolation-gate, image inventory I1-I4)",
       "referenced_modules": [],
       "services": [],
-      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5"
+      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5",
+      "a2_5": "legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present; delete together with app/Runtime"
     },
     {
       "file": "tests/Architecture/Runtime/SourceCoverage/included.php",
       "kind": "support",
       "target": null,
-      "status": "pending:A2.5",
+      "status": "obsolete:App\\Runtime composition admission (retired with the root app; per-service guarantees: apps/<s>/tests/Boot, tools/bin/isolation + isolation-gate, image inventory I1-I4)",
       "referenced_modules": [],
       "services": [],
-      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5"
+      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5",
+      "a2_5": "legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present; delete together with app/Runtime"
     },
     {
       "file": "tests/Architecture/Runtime/SourceCoverage/internal-symbols.php",
       "kind": "support",
       "target": null,
-      "status": "pending:A2.5",
+      "status": "obsolete:App\\Runtime composition admission (retired with the root app; per-service guarantees: apps/<s>/tests/Boot, tools/bin/isolation + isolation-gate, image inventory I1-I4)",
       "referenced_modules": [],
       "services": [],
-      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5"
+      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5",
+      "a2_5": "legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present; delete together with app/Runtime"
     },
     {
       "file": "tests/Architecture/Runtime/SourceCoverage/syntax.php",
       "kind": "support",
       "target": null,
-      "status": "pending:A2.5",
+      "status": "obsolete:App\\Runtime composition admission (retired with the root app; per-service guarantees: apps/<s>/tests/Boot, tools/bin/isolation + isolation-gate, image inventory I1-I4)",
       "referenced_modules": [],
       "services": [],
-      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5"
+      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5",
+      "a2_5": "legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present; delete together with app/Runtime"
     },
     {
       "file": "tests/Architecture/Runtime/SourceExpressionAvailability/driver.php",
       "kind": "support",
       "target": null,
-      "status": "pending:A2.5",
+      "status": "obsolete:App\\Runtime composition admission (retired with the root app; per-service guarantees: apps/<s>/tests/Boot, tools/bin/isolation + isolation-gate, image inventory I1-I4)",
       "referenced_modules": [],
       "services": [],
-      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5"
+      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5",
+      "a2_5": "legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present; delete together with app/Runtime"
     },
     {
       "file": "tests/Feature/Crisis/CrisisDetectionParserTest.php",
@@ -5232,7 +5249,7 @@
       "file": "tests/Feature/Installation/CleanInstallTest.php",
       "kind": "test",
       "target": "apps/identity/tests/Component + apps/school/tests/Component (tools/bin/install)",
-      "status": "pending:A2.5",
+      "status": "replaced_by:modules/identity/Identity/tests/Feature/Installation/FirstAdminCommandTest.php + modules/school/SchoolOrg/tests/Feature/Installation/OnboardSchoolCommandTest.php + tools/tests/install-rerun.sh",
       "referenced_modules": [
         "Government",
         "Identity",
@@ -5245,13 +5262,14 @@
         "platform",
         "school"
       ],
-      "note": "edufy:bootstrap split into owner commands in A2.5"
+      "note": "edufy:bootstrap split into owner commands in A2.5",
+      "a2_5": "edufy:bootstrap split into identity:first-admin / school:onboard + tools/bin/install; fault points are a re-run check (install-rerun.sh 18/18). The repeated-seed scenario (government/platform reference data) stays pending:A4.1 in this file. legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present"
     },
     {
       "file": "tests/Feature/Installation/TransferWorldTest.php",
       "kind": "test",
       "target": "apps/identity/tests/Component + apps/school/tests/Component (tools/bin/install)",
-      "status": "pending:A2.5",
+      "status": "pending:A4.1",
       "referenced_modules": [
         "Contingent",
         "Identity",
@@ -5263,7 +5281,8 @@
         "platform",
         "school"
       ],
-      "note": "edufy:bootstrap split into owner commands in A2.5"
+      "note": "edufy:bootstrap split into owner commands in A2.5",
+      "a2_5": "does not use edufy:bootstrap; cross-service scenario (system contour)"
     },
     {
       "file": "tests/Feature/Invariants/Communications/Inv03_MessengerGatePolicyTest.php",
@@ -5995,7 +6014,7 @@
       "file": "tests/Fixtures/Arch/module-boundary-exceptions.php",
       "kind": "fixture",
       "target": "packages/testing or owning module tests",
-      "status": "pending:A2.5",
+      "status": "pending:A4.1",
       "referenced_modules": [
         "AiCore",
         "Analytics",
@@ -6016,26 +6035,28 @@
         "platform",
         "school"
       ],
-      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)"
+      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)",
+      "a2_5": "root harness support; removed with the root app (legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present); module tests in app context alias Tests\\TestCase to tools/tests/module-tests-in-app.sh AppTestCase"
     },
     {
       "file": "tests/Fixtures/Arch/module-boundary-invalid-group.php",
       "kind": "fixture",
       "target": "packages/testing or owning module tests",
-      "status": "pending:A2.5",
+      "status": "pending:A4.1",
       "referenced_modules": [
         "Contingent"
       ],
       "services": [
         "school"
       ],
-      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)"
+      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)",
+      "a2_5": "root harness support; removed with the root app (legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present); module tests in app context alias Tests\\TestCase to tools/tests/module-tests-in-app.sh AppTestCase"
     },
     {
       "file": "tests/Fixtures/Arch/module-boundary-invalid-internal.php",
       "kind": "fixture",
       "target": "packages/testing or owning module tests",
-      "status": "pending:A2.5",
+      "status": "pending:A4.1",
       "referenced_modules": [
         "Contingent",
         "Journal"
@@ -6043,13 +6064,14 @@
       "services": [
         "school"
       ],
-      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)"
+      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)",
+      "a2_5": "root harness support; removed with the root app (legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present); module tests in app context alias Tests\\TestCase to tools/tests/module-tests-in-app.sh AppTestCase"
     },
     {
       "file": "tests/Fixtures/Arch/module-boundary-valid-contract.php",
       "kind": "fixture",
       "target": "packages/testing or owning module tests",
-      "status": "pending:A2.5",
+      "status": "pending:A4.1",
       "referenced_modules": [
         "Contingent",
         "Journal"
@@ -6057,60 +6079,66 @@
       "services": [
         "school"
       ],
-      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)"
+      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)",
+      "a2_5": "root harness support; removed with the root app (legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present); module tests in app context alias Tests\\TestCase to tools/tests/module-tests-in-app.sh AppTestCase"
     },
     {
       "file": "tests/Fixtures/Arch/table-ownership-foreign-write.php",
       "kind": "fixture",
       "target": "packages/testing or owning module tests",
-      "status": "pending:A2.5",
+      "status": "pending:A4.1",
       "referenced_modules": [
         "Journal"
       ],
       "services": [
         "school"
       ],
-      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)"
+      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)",
+      "a2_5": "root harness support; removed with the root app (legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present); module tests in app context alias Tests\\TestCase to tools/tests/module-tests-in-app.sh AppTestCase"
     },
     {
       "file": "tests/Fixtures/Arch/table-ownership-owner-fk.php",
       "kind": "fixture",
       "target": "packages/testing or owning module tests",
-      "status": "pending:A2.5",
+      "status": "pending:A4.1",
       "referenced_modules": [
         "Journal"
       ],
       "services": [
         "school"
       ],
-      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)"
+      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)",
+      "a2_5": "root harness support; removed with the root app (legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present); module tests in app context alias Tests\\TestCase to tools/tests/module-tests-in-app.sh AppTestCase"
     },
     {
       "file": "tests/Fixtures/Eval/tutor/code_complete.json",
       "kind": "fixture",
       "target": "packages/testing or owning module tests",
-      "status": "pending:A2.5",
+      "status": "pending:A4.1",
       "referenced_modules": [],
       "services": [],
-      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)"
+      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)",
+      "a2_5": "root harness support; removed with the root app (legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present); module tests in app context alias Tests\\TestCase to tools/tests/module-tests-in-app.sh AppTestCase"
     },
     {
       "file": "tests/Fixtures/Eval/tutor/essay_complete.json",
       "kind": "fixture",
       "target": "packages/testing or owning module tests",
-      "status": "pending:A2.5",
+      "status": "pending:A4.1",
       "referenced_modules": [],
       "services": [],
-      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)"
+      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)",
+      "a2_5": "root harness support; removed with the root app (legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present); module tests in app context alias Tests\\TestCase to tools/tests/module-tests-in-app.sh AppTestCase"
     },
     {
       "file": "tests/Fixtures/Eval/tutor/math_complete.json",
       "kind": "fixture",
       "target": "packages/testing or owning module tests",
-      "status": "pending:A2.5",
+      "status": "pending:A4.1",
       "referenced_modules": [],
       "services": [],
-      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)"
+      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)",
+      "a2_5": "root harness support; removed with the root app (legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present); module tests in app context alias Tests\\TestCase to tools/tests/module-tests-in-app.sh AppTestCase"
     },
     {
       "file": "tests/Integration/Contingent/TransferBoundaryTest.php",
@@ -6145,38 +6173,41 @@
       "file": "tests/Pest.php",
       "kind": "support",
       "target": "packages/testing or owning module tests",
-      "status": "pending:A2.5",
+      "status": "pending:A4.1",
       "referenced_modules": [],
       "services": [],
-      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)"
+      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)",
+      "a2_5": "root harness support; removed with the root app (legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present); module tests in app context alias Tests\\TestCase to tools/tests/module-tests-in-app.sh AppTestCase"
     },
     {
       "file": "tests/Support/EnrollmentFixture.php",
       "kind": "support",
       "target": "packages/testing or owning module tests",
-      "status": "pending:A2.5",
+      "status": "pending:A4.1",
       "referenced_modules": [],
       "services": [],
-      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)"
+      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)",
+      "a2_5": "root harness support; removed with the root app (legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present); module tests in app context alias Tests\\TestCase to tools/tests/module-tests-in-app.sh AppTestCase"
     },
     {
       "file": "tests/Support/EnrollmentOrderFixture.php",
       "kind": "support",
       "target": "packages/testing or owning module tests",
-      "status": "pending:A2.5",
+      "status": "pending:A4.1",
       "referenced_modules": [
         "Contingent"
       ],
       "services": [
         "school"
       ],
-      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)"
+      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)",
+      "a2_5": "root harness support; removed with the root app (legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present); module tests in app context alias Tests\\TestCase to tools/tests/module-tests-in-app.sh AppTestCase"
     },
     {
       "file": "tests/Support/EnrollmentWorker.php",
       "kind": "support",
       "target": "packages/testing or owning module tests",
-      "status": "pending:A2.5",
+      "status": "pending:A4.1",
       "referenced_modules": [
         "Contingent",
         "Identity"
@@ -6185,26 +6216,28 @@
         "identity",
         "school"
       ],
-      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)"
+      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)",
+      "a2_5": "root harness support; removed with the root app (legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present); module tests in app context alias Tests\\TestCase to tools/tests/module-tests-in-app.sh AppTestCase"
     },
     {
       "file": "tests/Support/ModuleTestSelection.php",
       "kind": "support",
       "target": "packages/testing or owning module tests",
-      "status": "pending:A2.5",
+      "status": "pending:A4.1",
       "referenced_modules": [
         "Platform"
       ],
       "services": [
         "platform"
       ],
-      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)"
+      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)",
+      "a2_5": "root harness support; removed with the root app (legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present); module tests in app context alias Tests\\TestCase to tools/tests/module-tests-in-app.sh AppTestCase"
     },
     {
       "file": "tests/Support/NotificationFixtures.php",
       "kind": "support",
       "target": "packages/testing or owning module tests",
-      "status": "pending:A2.5",
+      "status": "pending:A4.1",
       "referenced_modules": [
         "Identity",
         "Journal",
@@ -6217,26 +6250,28 @@
         "platform",
         "school"
       ],
-      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)"
+      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)",
+      "a2_5": "root harness support; removed with the root app (legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present); module tests in app context alias Tests\\TestCase to tools/tests/module-tests-in-app.sh AppTestCase"
     },
     {
       "file": "tests/Support/ReadOnlySettings.php",
       "kind": "support",
       "target": "packages/testing or owning module tests",
-      "status": "pending:A2.5",
+      "status": "pending:A4.1",
       "referenced_modules": [
         "Platform"
       ],
       "services": [
         "platform"
       ],
-      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)"
+      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)",
+      "a2_5": "root harness support; removed with the root app (legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present); module tests in app context alias Tests\\TestCase to tools/tests/module-tests-in-app.sh AppTestCase"
     },
     {
       "file": "tests/Support/Scenarios/TransferWorld.php",
       "kind": "support",
       "target": "packages/testing or owning module tests",
-      "status": "pending:A2.5",
+      "status": "pending:A4.1",
       "referenced_modules": [
         "Contingent",
         "Government",
@@ -6248,22 +6283,24 @@
         "identity",
         "school"
       ],
-      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)"
+      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)",
+      "a2_5": "root harness support; removed with the root app (legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present); module tests in app context alias Tests\\TestCase to tools/tests/module-tests-in-app.sh AppTestCase"
     },
     {
       "file": "tests/Support/TestResourceGuard.php",
       "kind": "support",
       "target": "packages/testing or owning module tests",
-      "status": "pending:A2.5",
+      "status": "pending:A4.1",
       "referenced_modules": [],
       "services": [],
-      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)"
+      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)",
+      "a2_5": "root harness support; removed with the root app (legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present); module tests in app context alias Tests\\TestCase to tools/tests/module-tests-in-app.sh AppTestCase"
     },
     {
       "file": "tests/Support/ai-voice-fixtures.php",
       "kind": "support",
       "target": "packages/testing or owning module tests",
-      "status": "pending:A2.5",
+      "status": "pending:A4.1",
       "referenced_modules": [
         "AiCore",
         "ContentStudio",
@@ -6277,16 +6314,18 @@
         "identity",
         "school"
       ],
-      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)"
+      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)",
+      "a2_5": "root harness support; removed with the root app (legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present); module tests in app context alias Tests\\TestCase to tools/tests/module-tests-in-app.sh AppTestCase"
     },
     {
       "file": "tests/TestCase.php",
       "kind": "support",
       "target": "packages/testing or owning module tests",
-      "status": "pending:A2.5",
+      "status": "pending:A4.1",
       "referenced_modules": [],
       "services": [],
-      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)"
+      "note": "root harness support; split when the root harness is removed (ModuleTestSelection stays in root until A2.5)",
+      "a2_5": "root harness support; removed with the root app (legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present); module tests in app context alias Tests\\TestCase to tools/tests/module-tests-in-app.sh AppTestCase"
     },
     {
       "file": "tests/Unit/.gitkeep",
@@ -6409,16 +6448,17 @@
       "file": "tests/Unit/Runtime/BindingAdmissionTest.php",
       "kind": "test",
       "target": null,
-      "status": "pending:A2.5",
+      "status": "obsolete:App\\Runtime composition admission (retired with the root app; per-service guarantees: apps/<s>/tests/Boot, tools/bin/isolation + isolation-gate, image inventory I1-I4)",
       "referenced_modules": [],
       "services": [],
-      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5"
+      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5",
+      "a2_5": "legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present; delete together with app/Runtime"
     },
     {
       "file": "tests/Unit/Runtime/ContextualAdmissionTest.php",
       "kind": "test",
       "target": null,
-      "status": "pending:A2.5",
+      "status": "obsolete:App\\Runtime composition admission (retired with the root app; per-service guarantees: apps/<s>/tests/Boot, tools/bin/isolation + isolation-gate, image inventory I1-I4)",
       "referenced_modules": [
         "Clubs",
         "Government",
@@ -6431,16 +6471,18 @@
         "identity",
         "platform"
       ],
-      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5"
+      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5",
+      "a2_5": "legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present; delete together with app/Runtime"
     },
     {
       "file": "tests/Unit/Runtime/SourceExpressionAdmissionTest.php",
       "kind": "test",
       "target": null,
-      "status": "pending:A2.5",
+      "status": "obsolete:App\\Runtime composition admission (retired with the root app; per-service guarantees: apps/<s>/tests/Boot, tools/bin/isolation + isolation-gate, image inventory I1-I4)",
       "referenced_modules": [],
       "services": [],
-      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5"
+      "note": "exercises legacy app/Runtime (deleted in A2.5); candidate obsolete:<requirement> or replaced_by per-service runtime tests; decision recorded in A2.5",
+      "a2_5": "legacy decommission (A2.5 step 3) blocked: bulk git rm not approved (Auto-review); file still present; delete together with app/Runtime"
     },
     {
       "file": "tests/Unit/Testing/ModuleTestSelectionTest.php",
@@ -6464,5 +6506,114 @@
       "services": [],
       "note": "no module symbol referenced; workspace/system level"
     }
-  ]
+  ],
+  "a2_5": {
+    "iteration": "A2.5",
+    "new_or_changed": [
+      {
+        "file": "modules/identity/Identity/tests/Feature/Installation/FirstAdminCommandTest.php",
+        "kind": "test",
+        "service": "identity",
+        "status": "pending:A3.1",
+        "note": "new in A2.5 (replaces CleanInstallTest identity half); needs identity migrations (identity.migrations.execute unavailable until A3.1)"
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Feature/Installation/OnboardSchoolCommandTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "pending:A3.1",
+        "note": "new in A2.5 (replaces CleanInstallTest school half, SC-ONBOARD-001/002, SC-GOV-004 with own-port doubles); needs school migrations"
+      },
+      {
+        "file": "tools/tests/install-rerun.sh",
+        "kind": "check",
+        "service": "workspace",
+        "status": "passed",
+        "note": "18/18 assertions; mutation (no step skipping) detected (2 failures); runs in CI workspace job"
+      },
+      {
+        "file": "modules/community/Messenger/tests/Feature/ChatomDriverTest.php",
+        "kind": "test",
+        "service": "community",
+        "status": "pending:C5.2",
+        "note": "Chatom adapter removed (pre-rewrite API); driver is fail-closed until C5.2"
+      },
+      {
+        "file": "modules/community/Messenger/tests/Feature/PipelineCompositionTest.php",
+        "kind": "test",
+        "service": "community",
+        "status": "pending:C5.2",
+        "note": "tests removed Chatom pipes"
+      },
+      {
+        "file": "modules/community/Messenger/tests/Feature/PrescreenAgeBandTest.php",
+        "kind": "test",
+        "service": "community",
+        "status": "pending:C5.2",
+        "note": "tests removed PrescreenGatePipe"
+      },
+      {
+        "file": "tests/System/Fixtures/SchoolOrgScopeLevelsSeeder.php",
+        "kind": "support",
+        "service": "system",
+        "status": "pending:A5.1",
+        "note": "moved from modules/school/SchoolOrg/database/seeders (cross-service: Platform SetScopeLevelsSeeder)"
+      },
+      {
+        "file": "tests/System/Fixtures/KbDemoCorpusSeeder.php",
+        "kind": "support",
+        "service": "system",
+        "status": "pending:A5.1",
+        "note": "moved from modules/content/ContentStudio/database/seeders (cross-service: Contingent PrescreenPort mock, Identity/SchoolOrg records)"
+      },
+      {
+        "file": "tests/System/Fixtures/ContentDemoCourseSeeder.php",
+        "kind": "support",
+        "service": "system",
+        "status": "pending:A5.1",
+        "note": "moved in A2.5 from modules/content/ContentStudio/database/seeders (cross-service demo course)"
+      },
+      {
+        "file": "modules/files/Files/tests/a2-composition.php",
+        "kind": "support",
+        "service": "files",
+        "status": "removed",
+        "note": "deleted in A2.5 with the legacy composition mechanism"
+      }
+    ],
+    "app_context_runs": "not run in A2.5: the shared box disk was exhausted (0 bytes available) while running per-service checks; module-test app-context results for the 7 A2.5 services are recorded as not_run (A2.4 shows the expected pattern: <svc>.migrations.execute unavailable until A3.1).",
+    "test_files_referencing_other_services": {
+      "school": 65,
+      "government": 15,
+      "academy": 24,
+      "learning": 1,
+      "content": 26,
+      "community": 15,
+      "public": 3
+    },
+    "legacy_removal": {
+      "removed": [
+        "app/",
+        "bootstrap/",
+        "config/",
+        "routes/",
+        "public/",
+        "artisan",
+        "composer.json",
+        "composer.lock",
+        "scripts/hybrid/",
+        "architecture/composition/",
+        "architecture/authority/",
+        "architecture/manifests/{activation,artifacts,launches,composition,registrations}.json",
+        "docker/build-application.py",
+        "docker/application-sources.json",
+        "docker/tests/{owner-artifact-contract.py,application-image-contract.sh}",
+        "docker/php/{Dockerfile.cli-authority,build-extensions-native.sh}",
+        "plans/…/artifacts/A2/",
+        "grok/retained-inputs.json"
+      ],
+      "kept_root_tests": "tests/** stays as the source of cross_cutting entries (pending:A4.1); not runnable (root harness gone, already unbootable since P0)",
+      "scripts_hybrid_tests": "scripts/hybrid/test-* were legacy-tooling self-tests of the retired mechanism (01-A.md P0 step 6: not repaired) — removed with it"
+    }
+  }
 }

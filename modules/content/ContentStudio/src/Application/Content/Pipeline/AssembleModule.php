@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace ContentStudio\Application\Content\Pipeline;
 
-use AiCore\Contracts\AgentTaskReader;
+use ContentStudio\Application\Ports\Ai\AgentTaskReader;
 use ContentStudio\Contracts\GenerationRequest;
 use ContentStudio\Domain\Content\Enums\VidAssetType;
 use ContentStudio\Domain\Content\Enums\VidJobStatus;
 use ContentStudio\Domain\Content\Enums\VidJobType;
 use ContentStudio\Domain\Content\Models\VidAsset;
 use ContentStudio\Domain\Content\Models\VidGenerationJob;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -30,8 +31,8 @@ final readonly class AssembleModule
      */
     public function execute(string $moduleId, string $schoolId, array $scopeIds, ?string $actorId = null): ?string
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.pipeline.assemblemodule.execute');
-        $outcome = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->agentRunner, \ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway::class)->dispatchVidJob(
+        OwnerAdmission::require('content.application.content.pipeline.assemblemodule.execute');
+        $outcome = OwnerAdmission::resolve($this->agentRunner, AgentRunnerGateway::class)->dispatchVidJob(
             jobType: VidJobType::Assembly,
             moduleId: $moduleId,
             sceneId: null,
@@ -52,7 +53,7 @@ final readonly class AssembleModule
         $jobRef = $outcome->job;
         $taskId = $jobRef->aiTaskId;
 
-        if (! \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->tasks, \AiCore\Contracts\AgentTaskReader::class)->isAttested(taskId: $taskId)) {
+        if (! OwnerAdmission::resolve($this->tasks, AgentTaskReader::class)->isAttested(taskId: $taskId)) {
             VidGenerationJob::query()->whereKey($jobRef->jobId)->update([
                 'status' => VidJobStatus::Failed->value,
                 'error' => 'Прогон сборки не завершён.',
@@ -61,7 +62,7 @@ final readonly class AssembleModule
             return null;
         }
 
-        $output = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->tasks, \AiCore\Contracts\AgentTaskReader::class)->output(taskId: $taskId);
+        $output = OwnerAdmission::resolve($this->tasks, AgentTaskReader::class)->output(taskId: $taskId);
         if ($output === null) {
             VidGenerationJob::query()->whereKey($jobRef->jobId)->update([
                 'status' => VidJobStatus::Failed->value,
@@ -72,7 +73,7 @@ final readonly class AssembleModule
         }
 
         try {
-            $storageRef = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->assemblyOutput, \ContentStudio\Application\Content\Pipeline\ContentAssemblyFromAiOutput::class)->storageRef(output: $output);
+            $storageRef = OwnerAdmission::resolve($this->assemblyOutput, ContentAssemblyFromAiOutput::class)->storageRef(output: $output);
         } catch (LogicException $exception) {
             VidGenerationJob::query()->whereKey($jobRef->jobId)->update([
                 'status' => VidJobStatus::Failed->value,
@@ -115,6 +116,6 @@ final readonly class AssembleModule
             ]);
         });
 
-        return \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->edges, \ContentStudio\Application\Content\Pipeline\FireContentModuleEdge::class)->execute(edge: 'module.assemble', moduleId: $moduleId, actorId: $actorId);
+        return OwnerAdmission::resolve($this->edges, FireContentModuleEdge::class)->execute(edge: 'module.assemble', moduleId: $moduleId, actorId: $actorId);
     }
 }

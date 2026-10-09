@@ -5,24 +5,25 @@ declare(strict_types=1);
 namespace ContentStudio\Infrastructure\Moderation;
 
 use ContentStudio\Application\Knowledge\Publication\KbPrescreenOutcome;
+use ContentStudio\Application\Ports\Moderation\HeldPrescreenQueue;
+use ContentStudio\Application\Ports\School\ClassDirectory;
+use ContentStudio\Application\Ports\School\PrescreenPort;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
-use Contingent\Contracts\PrescreenPort;
-use Illuminate\Support\Str;
-use Moderation\Application\Prescreen\HeldWithoutCase;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Support\ModelSnapshot;
-use SchoolOrg\Domain\Models\SchoolClass;
+use Illuminate\Support\Str;
 
 final readonly class KbPrescreenAdapter
 {
     public function __construct(
         private PrescreenPort|false|null $prescreen = null,
-        private HeldWithoutCase|false|null $heldWithoutCase = null,
+        private HeldPrescreenQueue|false|null $heldWithoutCase = null,
     ) {}
 
     /** @param array<string, mixed> $snapshot */
     public function screen(string $entryId, array $snapshot): KbPrescreenOutcome
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.infrastructure.moderation.kbprescreenadapter.screen');
+        OwnerAdmission::require('content.infrastructure.moderation.kbprescreenadapter.screen');
         $entry = KbEntry::query()->find($entryId);
         if ($entry === null) {
             return KbPrescreenOutcome::reject(reasons: ['kb_entry_missing']);
@@ -47,7 +48,7 @@ final readonly class KbPrescreenAdapter
             'minor_surface' => true,
         ];
 
-        $result = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->prescreen, \Contingent\Contracts\PrescreenPort::class)->start(verification: $verification);
+        $result = OwnerAdmission::resolve($this->prescreen, PrescreenPort::class)->start(verification: $verification);
         $verdict = is_string($result['verdict'] ?? null) ? $result['verdict'] : 'hold';
 
         if ($verdict === 'reject') {
@@ -57,7 +58,7 @@ final readonly class KbPrescreenAdapter
         }
 
         if (($result['unconfigured'] ?? false) === true || $verdict === 'hold' && (! is_string($result['case_id'] ?? null) || $result['case_id'] === '')) {
-            $held = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->heldWithoutCase, \Moderation\Application\Prescreen\HeldWithoutCase::class)->enqueue(request: [
+            $held = OwnerAdmission::resolve($this->heldWithoutCase, HeldPrescreenQueue::class)->enqueue(request: [
                 ...$verification,
                 'request_id' => is_string($result['request_id'] ?? null) ? $result['request_id'] : (string) Str::uuid7(),
             ]);
@@ -74,10 +75,10 @@ final readonly class KbPrescreenAdapter
     /** @param array<string, mixed> $snapshot */
     private function resolveSchoolId(array $snapshot): ?string
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.infrastructure.moderation.kbprescreenadapter.resolveSchoolId');
+        OwnerAdmission::require('content.infrastructure.moderation.kbprescreenadapter.resolveSchoolId');
         $schoolId = match ($snapshot['scope_type'] ?? null) {
             'org_schools' => is_string($snapshot['scope_id'] ?? null) ? $snapshot['scope_id'] : null,
-            'org_classes' => SchoolClass::query()->whereKey($snapshot['scope_id'] ?? null)->value('school_id'),
+            'org_classes' => is_string($snapshot['scope_id'] ?? null) ? app(ClassDirectory::class)->schoolIdOfClass($snapshot['scope_id']) : null,
             default => null,
         };
 

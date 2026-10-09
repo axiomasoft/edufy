@@ -4,24 +4,24 @@ declare(strict_types=1);
 
 namespace Clubs\Application\Materialization;
 
-use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Clubs\Application\Overlap\LessonOverlapCheck;
+use Clubs\Application\Ports\Platform\SettingsPort;
+use Clubs\Application\Ports\School\SchoolReader;
 use Clubs\Domain\Events\ClubSessionsMaterialized;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubMember;
 use Clubs\Domain\Models\ClubSchedule;
+use Clubs\Infrastructure\Composition\AcademyAdmission;
 use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
-use Illuminate\Support\Facades\DB;
-use LogicException;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
-use Platform\Contracts\SettingsPort;
 use Edufy\Kernel\Tenancy\TenantContext;
-use SchoolOrg\Contracts\SchoolReader;
+use Illuminate\Support\Facades\DB;
+use LogicException;
 
 final readonly class MaterializeClubSessionsJob
 {
@@ -42,6 +42,7 @@ final readonly class MaterializeClubSessionsJob
     public function materialize(string $clubId, ?string $from = null, ?string $to = null): array
     {
         AcademyAdmission::require('academy.sessions.materialize');
+
         return DB::transaction(function () use ($clubId, $from, $to): array {
             $club = Club::query()->lockForUpdate()->findOrFail($clubId);
             $schoolId = $club->school_id;

@@ -7,8 +7,8 @@ namespace Government\Database\Factories;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\MinistryStaff;
 use Government\Domain\Models\MinistryStaffVerification;
-use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 /** @extends Factory<MinistryStaff> */
 final class MinistryStaffFactory extends Factory
@@ -18,7 +18,7 @@ final class MinistryStaffFactory extends Factory
     public function definition(): array
     {
         return [
-            'user_id' => User::factory(),
+            'user_id' => (string) Str::uuid7(),
             'ministry_id' => Ministry::factory(),
             'position' => fake()->jobTitle(),
             'expires_at' => now()->addMonthsNoOverflow(6)->toDateString(),

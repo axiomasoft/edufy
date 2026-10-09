@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Contingent\Application\Documents;
 
+use Contingent\Application\Ports\Files\AttachableVisibility;
+use Contingent\Application\Ports\Files\FileData;
+use Contingent\Application\Ports\Files\FileVisibility;
+use Contingent\Application\Ports\Identity\AccountReader;
+use Contingent\Application\Ports\Identity\ParentRelationshipReader;
+use Contingent\Application\Ports\Identity\SchoolPermissionReader;
 use Contingent\Domain\Models\EducationDocument;
 use Contingent\Domain\Models\EnrollmentOrder;
-use Files\Contracts\AttachableVisibility;
-use Files\Contracts\FileData;
-use Files\Contracts\FileVisibility;
-use Identity\Contracts\AccountReader;
-use Identity\Contracts\ParentRelationshipReader;
-use Identity\Contracts\SchoolPermissionReader;
 
 final readonly class ContingentAttachmentVisibility implements AttachableVisibility
 {

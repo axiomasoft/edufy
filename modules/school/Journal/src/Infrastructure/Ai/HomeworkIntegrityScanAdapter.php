@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Journal\Infrastructure\Ai;
 
-use AiCore\Contracts\HomeworkIntegrityScan;
+use Edufy\Kernel\Support\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
-use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Kernel\Support\ModelSnapshot;
+use Journal\Application\Ports\Ai\HomeworkIntegrityScan;
 
 final readonly class HomeworkIntegrityScanAdapter implements HomeworkIntegrityScan
 {

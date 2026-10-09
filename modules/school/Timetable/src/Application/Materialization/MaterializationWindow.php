@@ -6,8 +6,8 @@ namespace Timetable\Application\Materialization;
 
 use Carbon\CarbonImmutable;
 use LogicException;
-use Platform\Contracts\SettingsPort;
 use SchoolOrg\Contracts\SchoolReader;
+use Timetable\Application\Ports\Platform\SettingsPort;
 
 final readonly class MaterializationWindow
 {

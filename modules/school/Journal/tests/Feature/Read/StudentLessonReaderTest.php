@@ -3,13 +3,13 @@
 declare(strict_types=1);
 
 use Contingent\Contracts\JournalStudentReader;
-use Identity\Contracts\AccountReader;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Journal\Application\Ports\Identity\AccountReader;
 use Journal\Contracts\StudentLessonReadState;
 use Journal\Domain\Models\ClassSession;
 use Journal\Infrastructure\StudentLessonReader;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Contracts\JournalSubjectReader;
 use SchoolOrg\Contracts\SchoolData;
 use SchoolOrg\Contracts\SchoolReader;

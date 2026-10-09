@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace Showcase\Application\News;
 
-use LogicException;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Support\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
+use LogicException;
+use Showcase\Application\Ports\Community\NewsFeed;
+use Showcase\Application\Ports\Community\SocialPort;
 use Showcase\Domain\Events\SocialDriverUnavailable;
-use Social\Contracts\SocialPort;
-use Social\Domain\Enums\PostMetaKind;
-use Social\Domain\Models\PostMeta;
 
 final readonly class PublicNewsReader
 {
@@ -35,15 +34,7 @@ final readonly class PublicNewsReader
     /** @return list<array{ref: string, body: ?string, status: string}> */
     private function hydrateForSchool(string $schoolId): array
     {
-        $query = PostMeta::query();
-        $table = $query->getModel()->getTable();
-
-        $refs = ModelSnapshot::stringList($query
-            ->where(column: "{$table}.school_id", operator: '=', value: $schoolId)
-            ->where(column: "{$table}.kind", operator: '=', value: PostMetaKind::News->value)
-            ->orderByDesc("{$table}.id")
-            ->pluck("{$table}.sockit_post_ref")
-            ->all());
+        $refs = ModelSnapshot::stringList(app(NewsFeed::class)->newsPostRefs($schoolId));
 
         if ($refs === []) {
             return [];

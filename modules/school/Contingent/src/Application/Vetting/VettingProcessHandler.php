@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Contingent\Application\Vetting;
 
+use Contingent\Application\Ports\Files\AttachFile;
+use Contingent\Application\Ports\Files\ReplaceAttachments;
 use Contingent\Application\Support\TypedArray;
 use Contingent\Contracts\PrescreenPort;
 use Contingent\Contracts\VettingProcess;
@@ -11,14 +13,12 @@ use Contingent\Domain\Events\StaffVerificationResolved;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StaffVerification;
 use Contingent\Infrastructure\Vetting\ApprovedVettingReader;
-use Files\Contracts\AttachFile;
-use Files\Contracts\ReplaceAttachments;
-use Illuminate\Support\Facades\DB;
-use LogicException;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Support\Facades\DB;
+use LogicException;
 
 final readonly class VettingProcessHandler implements VettingProcess
 {

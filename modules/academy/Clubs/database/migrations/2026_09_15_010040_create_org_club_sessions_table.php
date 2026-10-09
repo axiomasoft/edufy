@@ -6,14 +6,11 @@ use Clubs\Domain\Enums\ClubSessionStatus;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubSchedule;
 use Clubs\Domain\Models\ClubSession;
-use Identity\Domain\Models\User;
 use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use SchoolOrg\Domain\Models\Room;
-use SchoolOrg\Domain\Models\School;
 
 return new class extends Migration
 {
@@ -24,13 +21,13 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('club_id')->index()->constrained(table: (new Club)->getTable())->restrictOnDelete();
             $table->foreignUuid('schedule_id')->nullable()->constrained(table: (new ClubSchedule)->getTable())->nullOnDelete();
-            $table->foreignUuid('school_id')->nullable()->index()->constrained(table: (new School)->getTable())->nullOnDelete();
+            $table->foreignUuid('school_id')->nullable()->index()->constrained(table: 'org_schools')->nullOnDelete();
             $table->date('date');
             $table->time('starts_at');
             $table->time('ends_at');
-            $table->foreignUuid('room_id')->nullable()->constrained(table: (new Room)->getTable())->nullOnDelete();
+            $table->foreignUuid('room_id')->nullable()->constrained(table: 'org_rooms')->nullOnDelete();
             $table->string('topic')->nullable();
-            $table->foreignUuid('conducted_by')->nullable()->constrained(table: (new User)->getTable())->nullOnDelete();
+            $table->foreignUuid('conducted_by')->nullable()->constrained(table: 'users')->nullOnDelete();
             $table->string('status', 20)->default('planned');
             $table->text('notes')->nullable();
             $table->timestampsTz();

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Journal\Application\Marks;
 
-use AiCore\Contracts\AgentTaskReader;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Journal\Application\Ports\Ai\AgentTaskReader;
 use Journal\Contracts\JournalException;
 use Journal\Contracts\MarkData;
 use Journal\Contracts\MarkInput;

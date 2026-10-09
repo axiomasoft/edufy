@@ -3,13 +3,13 @@
 declare(strict_types=1);
 
 use Analytics\Application\Daily\SchoolAnalyticsJob;
+use Analytics\Application\Ports\Commerce\CreditLedgerQuery;
 use Analytics\Application\Sources\BillingSource;
-use Billing\Contracts\CreditLedgerQuery;
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Artisan;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\SetDefinition;
 use SchoolOrg\Domain\Models\School;

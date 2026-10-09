@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Messenger\Infrastructure\Drivers;
 
 use Illuminate\Support\Str;
+use Messenger\Application\Ports\Platform\ErasurePortResult;
 use Messenger\Contracts\ChannelKind;
 use Messenger\Contracts\MessengerChannelRef;
 use Messenger\Contracts\MessengerHistoryResult;
 use Messenger\Contracts\MessengerMessageRef;
 use Messenger\Contracts\MessengerPort;
-use Platform\Contracts\ErasurePortResult;
+use Messenger\Infrastructure\Composition\OwnerAdmission;
 
 final class FakeMessengerDriver implements MessengerPort
 {
@@ -150,7 +151,7 @@ final class FakeMessengerDriver implements MessengerPort
 
     public function erase(string $subjectUserId): ErasurePortResult
     {
-        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.drivers.fakemessengerdriver.erase');
+        OwnerAdmission::require('community.infrastructure.drivers.fakemessengerdriver.erase');
         unset($subjectUserId);
 
         return new ErasurePortResult(

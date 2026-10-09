@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Journal\Infrastructure\Ai;
 
-use AiCore\Contracts\AgentRunner;
-use AiCore\Contracts\AgentRunRequest;
-use AiCore\Contracts\AgentTaskReader;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Journal\Application\Ports\Ai\AgentRunner;
+use Journal\Application\Ports\Ai\AgentRunRequest;
+use Journal\Application\Ports\Ai\AgentTaskReader;
 use Journal\Contracts\AiCheckPort;
 use Journal\Contracts\JournalException;
 use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Submission;
-use Edufy\Kernel\StateMachine\StateMachinePort;
 
 final readonly class AiCheckPortAdapter implements AiCheckPort
 {

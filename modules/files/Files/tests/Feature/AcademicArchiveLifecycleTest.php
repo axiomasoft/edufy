@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
 use Database\Seeders\SetDefinitionsSeeder;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Files\Contracts\AttachFile;
 use Files\Contracts\Hold;
 use Files\Contracts\ReleaseHold;
@@ -26,13 +27,12 @@ use Journal\Contracts\SubmissionWriter;
 use Journal\Domain\Models\FinalizedStatementEntry;
 use Journal\Domain\Models\Submission;
 use Journal\Infrastructure\Lifecycle\StatementRetentionPolicy;
+use Journal\Tests\Feature\Marks\JournalFixture;
 use Platform\Application\Lifecycle\RunRetentionPurge;
 use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
-use Journal\Tests\Feature\Marks\JournalFixture;
 use Tests\Support\EnrollmentFixture;
+use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 use Tests\TestCase;
 
 final class AcademicArchiveLifecycleTest extends TestCase

@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace ContentStudio\Infrastructure\Lifecycle;
 
 use Carbon\CarbonImmutable;
+use ContentStudio\Application\Ports\Platform\RetentionDays;
 use ContentStudio\Domain\Knowledge\Models\KbPretrainingCompletion;
-use Platform\Contracts\RetentionDays;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Kernel\Lifecycle\Concerns\PurgesRowsByRetentionDays;
 use Edufy\Kernel\Lifecycle\RetentionPolicy;
 use Edufy\Kernel\Lifecycle\RetentionResult;
-use Edufy\Kernel\Lifecycle\Concerns\PurgesRowsByRetentionDays;
 
 final readonly class KbPretrainingCompletionRetentionPolicy implements RetentionPolicy
 {
@@ -39,10 +40,11 @@ final readonly class KbPretrainingCompletionRetentionPolicy implements Retention
 
     public function purge(CarbonImmutable $at): RetentionResult
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.infrastructure.lifecycle.kbpretrainingcompletionretentionpolicy.purge');
+        OwnerAdmission::require('content.infrastructure.lifecycle.kbpretrainingcompletionretentionpolicy.purge');
+
         return $this->purgeRows(
             modelClass: KbPretrainingCompletion::class,
-            days: \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->retention, \Platform\Contracts\RetentionDays::class)->days(key: $this->settingKey()),
+            days: OwnerAdmission::resolve($this->retention, RetentionDays::class)->days(key: $this->settingKey()),
             at: $at,
             timestampColumn: 'completed_at',
         );

@@ -15,12 +15,12 @@ use Billing\Domain\Models\CreditEntry;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Database\Seeders\SetDefinitionsSeeder;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\User;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
 use SchoolOrg\Domain\Models\School;
+use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 
 beforeEach(function (): void {
     $this->seed(SetScopeLevelsSeeder::class);

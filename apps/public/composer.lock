@@ -528,10 +528,11 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/public/Showcase",
-                "reference": "8a841029b171d579c5c8c63cac156d57528b52f6"
+                "reference": "c80accbaec0b8d6092b31572c4ee502ab0ef1269"
             },
             "require": {
                 "edufy/kernel": "dev-main",
+                "edufy/runtime": "dev-main",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
                 "php": "^8.4",
@@ -564,12 +565,12 @@
             },
             "autoload": {
                 "psr-4": {
-                    "Showcase\\": "src/"
+                    "Showcase\\": "src/",
+                    "Showcase\\Database\\Factories\\": "database/factories/"
                 }
             },
             "autoload-dev": {
                 "psr-4": {
-                    "Showcase\\Database\\Factories\\": "database/factories/",
                     "Showcase\\Tests\\": "tests/"
                 }
             },

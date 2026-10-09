@@ -6,8 +6,8 @@ namespace Government\Database\Factories;
 
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\MinistryStaffVerification;
-use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 /** @extends Factory<MinistryStaffVerification> */
 final class MinistryStaffVerificationFactory extends Factory
@@ -16,7 +16,7 @@ final class MinistryStaffVerificationFactory extends Factory
 
     public function definition(): array
     {
-        return ['user_id' => User::factory(), 'ministry_id' => Ministry::factory(),
+        return ['user_id' => (string) Str::uuid7(), 'ministry_id' => Ministry::factory(),
             'submitted_by' => fn (array $a) => $a['user_id'], 'status' => 'submitted',
             'basis_kind' => 'order', 'basis_reference' => 'Order '.fake()->uuid(),
             'requested_until' => now()->addMonthsNoOverflow(6)->toDateString(), 'submitted_at' => now()];
@@ -27,6 +27,6 @@ final class MinistryStaffVerificationFactory extends Factory
     {
         return $this->state(fn () => ['status' => 'approved', 'prescreen_completed' => true,
             'basis_verified_offline' => true, 'basis_verified_at' => now(),
-            'reviewed_by' => User::factory()->state(['is_platform_admin' => true]), 'resolved_at' => now()]);
+            'reviewed_by' => (string) Str::uuid7(), 'resolved_at' => now()]);
     }
 }

@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace Clubs\Application\Membership;
 
-use Clubs\Infrastructure\Composition\AcademyAdmission;
+use Clubs\Application\Ports\Identity\ParentRelationshipReader;
 use Clubs\Contracts\ClubMembershipService;
 use Clubs\Domain\Events\ClubMembershipChanged;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubMember;
-use Identity\Contracts\ParentRelationshipReader;
-use Illuminate\Support\Facades\DB;
-use LogicException;
+use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\StateMachine\StateMachinePort;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Support\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Support\Facades\DB;
+use LogicException;
 
 final readonly class ClubMembershipWriter implements ClubMembershipService
 {
@@ -27,6 +27,7 @@ final readonly class ClubMembershipWriter implements ClubMembershipService
     public function request(string $clubId, string $studentId, string $createdBy): string
     {
         AcademyAdmission::require('academy.membership.execute');
+
         return AcademyAdmission::resolve($this->machines, StateMachinePort::class)->create(edge: 'club.request', subjectType: 'club', payload: ['club_id' => $clubId, 'student_id' => $studentId, 'created_by' => $createdBy], actorId: $createdBy);
     }
 

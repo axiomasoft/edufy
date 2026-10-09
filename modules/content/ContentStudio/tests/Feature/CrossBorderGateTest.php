@@ -5,6 +5,7 @@ declare(strict_types=1);
 use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiTask;
 use ContentStudio\Application\Content\Providers\DispatchVidGenerationJob;
+use ContentStudio\Application\Ports\Platform\SettingsPort;
 use ContentStudio\Contracts\GenerationRequest;
 use ContentStudio\Contracts\ProviderDispatchDenyReason;
 use ContentStudio\Domain\Content\Enums\VidJobType;
@@ -14,15 +15,14 @@ use ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway;
 use ContentStudio\Infrastructure\Providers\FakeTtsAdapter;
 use ContentStudio\Infrastructure\Providers\FakeVideoGenAdapter;
 use Database\Seeders\SetDefinitionsSeeder;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Edufy\Kernel\Audit\AuditKey;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
-use Platform\Contracts\SettingsPort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
 use SchoolOrg\Domain\Models\School;
+use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 
 require_once __DIR__.'/support/PipelineSupport.php';
 

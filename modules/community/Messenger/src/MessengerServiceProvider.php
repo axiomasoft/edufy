@@ -4,10 +4,26 @@ declare(strict_types=1);
 
 namespace Messenger;
 
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use Edufy\Kernel\Lifecycle\RetentionReaderRegistrar;
 use Illuminate\Contracts\Routing\Registrar;
 use Illuminate\Support\ServiceProvider;
-use App\Runtime\RuntimeSelection;
-use Messenger\Infrastructure\Composition\OwnerAdmission;
+use Messenger\Application\Ports\Academy\ClubLeadership;
+use Messenger\Application\Ports\Academy\ClubMembershipReader;
+use Messenger\Application\Ports\Identity\AccountFacts;
+use Messenger\Application\Ports\Identity\ParentRelationshipReader;
+use Messenger\Application\Ports\Identity\SchoolMembershipReader;
+use Messenger\Application\Ports\Identity\StudentAgeReader;
+use Messenger\Application\Ports\Moderation\ActiveComplaintReader;
+use Messenger\Application\Ports\Moderation\HeldMessageReports;
+use Messenger\Application\Ports\Moderation\PrescreenGate;
+use Messenger\Application\Ports\Notifications\CategoryRegistry;
+use Messenger\Application\Ports\Platform\LifecycleSchoolDirectory;
+use Messenger\Application\Ports\Platform\SettingsPort;
+use Messenger\Application\Ports\Platform\TombstoneRetention;
+use Messenger\Application\Ports\School\ClassTeachingReader;
+use Messenger\Application\Ports\School\JournalStudentReader;
+use Messenger\Application\Ports\School\SchoolClassReader;
 use Messenger\Domain\Models\BridgeEvent;
 use Messenger\Domain\Models\ChannelMeta;
 use Messenger\Domain\Models\HeldMessage;
@@ -19,9 +35,23 @@ use Messenger\Infrastructure\Lifecycle\HeldMessageRetentionPolicy;
 use Messenger\Infrastructure\Lifecycle\MessengerRetentionHoldReader;
 use Messenger\Infrastructure\Lifecycle\ModerationRecordRetentionPolicy;
 use Messenger\Infrastructure\MessengerServiceBindings;
+use Messenger\Infrastructure\Unavailable\AcademyClubLeadership;
+use Messenger\Infrastructure\Unavailable\AcademyClubMembershipReader;
+use Messenger\Infrastructure\Unavailable\IdentityAccountFacts;
+use Messenger\Infrastructure\Unavailable\IdentityParentRelationshipReader;
+use Messenger\Infrastructure\Unavailable\IdentitySchoolMembershipReader;
+use Messenger\Infrastructure\Unavailable\IdentityStudentAgeReader;
+use Messenger\Infrastructure\Unavailable\ModerationActiveComplaintReader;
+use Messenger\Infrastructure\Unavailable\ModerationHeldMessageReports;
+use Messenger\Infrastructure\Unavailable\ModerationPrescreenGate;
+use Messenger\Infrastructure\Unavailable\NotificationsCategoryRegistry;
+use Messenger\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
+use Messenger\Infrastructure\Unavailable\PlatformSettingsPort;
+use Messenger\Infrastructure\Unavailable\PlatformTombstoneRetention;
+use Messenger\Infrastructure\Unavailable\SchoolClassTeachingReader;
+use Messenger\Infrastructure\Unavailable\SchoolJournalStudentReader;
+use Messenger\Infrastructure\Unavailable\SchoolSchoolClassReader;
 use Messenger\Presentation\Http\Middleware\BlockPackageRoutes;
-use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
-use Edufy\Kernel\Lifecycle\RetentionReaderRegistrar;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -29,6 +59,7 @@ final class MessengerServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->registerUnavailableAdapters();
         $modulePath = dirname(__DIR__);
         $this->mergeConfigFrom(path: $modulePath.'/config/messenger.php', key: 'messenger');
         $this->mergeConfigFrom(path: $modulePath.'/config/chatom.php', key: 'chatom');
@@ -40,11 +71,11 @@ final class MessengerServiceProvider extends ServiceProvider
     {
         $modulePath = dirname(__DIR__);
 
-        if ($this->app->make(RuntimeSelection::class)->isProcess('http') && is_file($modulePath.'/routes.php')) {
+        if (is_file($modulePath.'/routes.php')) {
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
 
-        if ($this->app->make(RuntimeSelection::class)->isProcess('console') && is_dir($modulePath.'/database/migrations')) {
+        if (is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
 
@@ -62,5 +93,26 @@ final class MessengerServiceProvider extends ServiceProvider
             handler: MessengerErasureHandler::class,
             models: [ChannelMeta::class, HeldMessage::class, ModerationRecord::class, BridgeEvent::class],
         );
+    }
+
+    /** A2.5: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    private function registerUnavailableAdapters(): void
+    {
+        $this->app->bind(ClubLeadership::class, AcademyClubLeadership::class);
+        $this->app->bind(ClubMembershipReader::class, AcademyClubMembershipReader::class);
+        $this->app->bind(JournalStudentReader::class, SchoolJournalStudentReader::class);
+        $this->app->bind(ParentRelationshipReader::class, IdentityParentRelationshipReader::class);
+        $this->app->bind(SchoolMembershipReader::class, IdentitySchoolMembershipReader::class);
+        $this->app->bind(StudentAgeReader::class, IdentityStudentAgeReader::class);
+        $this->app->bind(ClassTeachingReader::class, SchoolClassTeachingReader::class);
+        $this->app->bind(SchoolClassReader::class, SchoolSchoolClassReader::class);
+        $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
+        $this->app->bind(PrescreenGate::class, ModerationPrescreenGate::class);
+        $this->app->bind(LifecycleSchoolDirectory::class, PlatformLifecycleSchoolDirectory::class);
+        $this->app->bind(ActiveComplaintReader::class, ModerationActiveComplaintReader::class);
+        $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
+        $this->app->bind(TombstoneRetention::class, PlatformTombstoneRetention::class);
+        $this->app->bind(AccountFacts::class, IdentityAccountFacts::class);
+        $this->app->bind(HeldMessageReports::class, ModerationHeldMessageReports::class);
     }
 }

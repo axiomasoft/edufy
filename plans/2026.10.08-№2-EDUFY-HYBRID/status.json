@@ -3,7 +3,7 @@
   "updated_at": "2026-10-09",
   "status": "awaiting_grok_implementation",
   "phase": "A",
-  "step": "grok_A2.5",
+  "step": "grok_A3.1",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -12,7 +12,7 @@
   "current_instruction": "grok/README.md",
   "slices": {
     "A1": "done",
-    "A2": "in_progress",
+    "A2": "ready_for_review",
     "A3": "planned",
     "A4": "planned",
     "A5": "planned",
@@ -32,7 +32,7 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "A2.5",
+  "next_iteration": "A3.1",
   "iteration_count": 40,
   "iteration_documents": [
     "grok/01-A.md",
@@ -53,13 +53,13 @@
     "V7"
   ],
   "current_resume": {
-    "services_isolated": 7,
+    "services_isolated": 15,
     "services_total": 15,
     "modules_in_service_dirs": 21,
     "modules_total": 21,
-    "roles_started_from_images": 0,
+    "roles_started_from_images": 55,
     "roles_total": 56,
-    "legacy_mechanism": "retired_by_ADR-006_delete_in_A2.5",
+    "legacy_mechanism": "removed_in_A2.5",
     "legacy_numbers_historical": {
       "source_closures": 0,
       "final_artifacts": 0,
@@ -69,7 +69,7 @@
     "private_packages": "pinned in architecture/manifests/private-packages.json (azguard-private@fb89b1b3, chatom@8d6b2ac0 = HEAD 2026-10-09); fetched by tools/bin/fetch-private; consumed by apps/<s> path repos (.private, reference=config); SocKit not implemented (C5.2)",
     "phase_transition": "Codex independent acceptance at review gates before next wave",
     "apps_created": 15,
-    "services_booting": 9,
+    "services_booting": 15,
     "images_built": [
       "platform",
       "identity",
@@ -78,12 +78,18 @@
       "moderation",
       "ai",
       "commerce",
-      "government"
+      "school",
+      "government",
+      "academy",
+      "learning",
+      "content",
+      "community",
+      "public",
+      "admin"
     ]
   },
   "evidence": [
-    "grok/cleanup.json",
-    "grok/retained-inputs.json (read only by legacy tooling; delete in A2.5)"
+    "grok/cleanup.json"
   ],
   "historical_stop": "execution/A2-STOP-2026-10-09.md",
   "history_note": "Revision 3 fields (A2 compiler/launch/native) and earlier live tasks/leases are historical Git context, not current assignments.",
@@ -179,7 +185,7 @@
     "A2.4": {
       "status": "ready_for_review",
       "base": "8562b7fc3340deb78ac581aab02242ca1966ea4f",
-      "head": "commit 'feat(hybrid): A2.4 …' (git log; SHA reported to owner)",
+      "head": "d276c8dd63f8eebd7e8fd14eea7348e3031cfa02",
       "commit_subject": "feat(hybrid): A2.4 isolate platform, identity, files, notifications, moderation, ai, commerce",
       "result": "grok/results/A2.4.json",
       "review_gate": false,
@@ -191,12 +197,44 @@
         "A2.4-4",
         "A2.4-5"
       ]
+    },
+    "A2.5": {
+      "status": "ready_for_review",
+      "base": "d276c8dd63f8eebd7e8fd14eea7348e3031cfa02",
+      "head": null,
+      "commit_subject": "feat(hybrid): A2.5 isolate product owners, owner install commands, remove legacy root app",
+      "result": "grok/results/A2.5.json",
+      "boot_result": "grok/results/A2.5-boot.json",
+      "review_gate": true,
+      "review": "deferred_to_owner_wave_A_review",
+      "review_note": "Per owner instruction (Дмитрий, 2026-10-09) the A2.5 gate review is deferred to the owner's wave-A review after A5.2; A3.1+ proceed with A2.5 at ready_for_review.",
+      "deviation": "DEVIATION authorised by the owner (2026-10-09) from 01-A.md 'A3.1 depends on A2.5 accepted'.",
+      "summary": "15/15 isolation 0 (phpstan+cda, blocking CI gate); 15 images 0 inventory violations; 55/56 roles from images (/up 200 15/15, boot SQL 0; community realtime not startable until C5.2); legacy root app + A2 mechanism removed; edufy:bootstrap split into identity:first-admin + school:onboard + resumable tools/bin/install",
+      "blocked": [
+        "community/realtime role (Chatom pending:C5.2)"
+      ],
+      "not_run": [
+        "GitHub Actions",
+        "module tests in app context (A3.1/A4.1)"
+      ],
+      "decisions_needed": [
+        "A2.5-1",
+        "A2.5-2",
+        "A2.5-3",
+        "A2.5-4",
+        "A2.5-5",
+        "A2.5-6",
+        "A2.5-7"
+      ]
     }
   },
   "wave_A_review": {
     "mode": "owner reviews wave A on his machine after A5.2",
     "intermediate_gate_A2.5": "treated as owner-reviewed at end of wave A only if the owner says so",
     "summary_doc_required_after": "A5.2",
-    "notes": "handoff.md § Wave A notes"
+    "notes": "handoff.md § Wave A notes",
+    "a2_5_gate": "deferred to the owner's wave-A review after A5.2 (owner instruction 2026-10-09)",
+    "deviation": "DEVIATION authorised by owner (Дмитрий, 2026-10-09): the rule 'A3.1 depends on A2.5 accepted' (01-A.md A3.1) is waived; A3.1+ proceed with A2.5 at ready_for_review; A2.5 gate review happens in the owner's wave-A review after A5.2",
+    "a2_5_status": "ready_for_review; gate deferred (owner, 2026-10-09)"
   }
 }

@@ -4,59 +4,16 @@ declare(strict_types=1);
 
 namespace Government\Authorization;
 
-use AzGuard\Context\AuthorizationContextManager;
-use AzGuard\Registry\Contracts\GrantPriority;
-use AzGuard\Registry\Contracts\GrantSource;
-use AzGuard\Registry\Sources\ClassRoleGrantSource;
-use AzGuard\Registry\Values\PermissionSet;
 use Government\Domain\Models\MinistryStaff;
 use Government\Domain\Models\MinistryStaffVerification;
-use Government\Infrastructure\Composition\GovernmentAdmission;
-use Illuminate\Contracts\Auth\Authenticatable;
-use Override;
 
-final readonly class MinistryContextualRoleGrantSource implements GrantSource
+/**
+ * Ministry-owned rule "an active, unexpired, verified membership grants the ministry official role".
+ * A2.5: the AzGuard 0.5 GrantSource integration (permissionsFor/priority via Context + ClassRoleGrantSource) was removed —
+ * AzGuard 0.6 (pinned HEAD) has no such API; the gov panel grant wiring is rebuilt in B2.1 (MinistryAuthorization port, fail-closed now).
+ */
+final readonly class MinistryContextualRoleGrantSource
 {
-    public function __construct(
-        private AuthorizationContextManager|\Closure|null $contexts = null,
-        private ClassRoleGrantSource|\Closure|null $classRoles = null,
-    ) {}
-
-    #[Override]
-    public function permissionsFor(Authenticatable $user, string $panelId): PermissionSet
-    {
-        if ($panelId !== 'gov') {
-            return PermissionSet::empty();
-        }
-
-        // The registered source is a singleton; context belongs to the current scope.
-        $context = GovernmentAdmission::resolve($this->contexts, AuthorizationContextManager::class)->current(panelId: 'gov');
-        if ($context === null || $context->contextType !== 'ministry') {
-            return PermissionSet::empty();
-        }
-
-        $membership = MinistryStaff::query()
-            ->where(column: 'user_id', operator: '=', value: $user->getAuthIdentifier())
-            ->where(column: 'ministry_id', operator: '=', value: (string) $context->contextId)
-            ->where('is_active', true)
-            ->first();
-
-        if ($membership === null || ! $this->membershipGrantsRole(membership: $membership)) {
-            return PermissionSet::empty();
-        }
-
-        $role = new MinistryOfficialRole;
-        $keys = GovernmentAdmission::resolve($this->classRoles, ClassRoleGrantSource::class)->resolveFor(roleLogic: $role, panelId: 'gov');
-
-        return PermissionSet::fromKeys($keys);
-    }
-
-    #[Override]
-    public function priority(): int
-    {
-        return GrantPriority::ContextualRole->value;
-    }
-
     public function membershipGrantsRole(MinistryStaff $membership): bool
     {
         $membership = MinistryStaff::query()->find($membership->id);

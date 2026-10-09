@@ -10,19 +10,19 @@ use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiTask;
 use Carbon\CarbonImmutable;
 use Database\Seeders\SetDefinitionsSeeder;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Str;
+use Journal\Application\Ports\Platform\SettingsPort;
 use Journal\Contracts\AssignmentInput;
 use Journal\Contracts\AssignmentWriter;
 use Journal\Contracts\SubmissionWriter;
 use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\Submission;
-use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
-use Symfony\Component\Process\Process;
 use Journal\Tests\Feature\Marks\JournalFixture;
+use Platform\Database\Seeders\SetScopeLevelsSeeder;
+use Symfony\Component\Process\Process;
+use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 use Tests\TestCase;
 
 final class HomeworkAiCheckConcurrencyTest extends TestCase

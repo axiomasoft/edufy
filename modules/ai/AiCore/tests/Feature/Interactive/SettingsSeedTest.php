@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-use Database\Seeders\SetDefinitionsSeeder;
 use AiCore\Application\Ports\Identity\ConsentService;
+use AiCore\Application\Ports\Platform\SettingsPort;
+use Database\Seeders\SetDefinitionsSeeder;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use AiCore\Application\Ports\Platform\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
 use SchoolOrg\Domain\Models\School;
+use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 
 uses(RefreshDatabase::class);
 

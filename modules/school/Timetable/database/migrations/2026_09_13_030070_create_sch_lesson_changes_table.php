@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Identity\Domain\Models\User;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -25,12 +24,12 @@ return new class extends Migration
             $table->foreignUuid('timetable_entry_id')->nullable()->index()->constrained(table: (new TimetableEntry)->getTable())->restrictOnDelete();
             $table->string('change_type', 20);
             $table->date('moved_to_date')->nullable();
-            $table->foreignUuid('substitute_teacher_id')->nullable()->index()->constrained(table: (new User)->getTable())->nullOnDelete();
+            $table->foreignUuid('substitute_teacher_id')->nullable()->index()->constrained(table: 'users')->nullOnDelete();
             $table->foreignUuid('room_id')->nullable()->index()->constrained(table: (new Room)->getTable())->nullOnDelete();
             $table->foreignUuid('period_id')->nullable()->index()->constrained(table: (new Period)->getTable())->nullOnDelete();
             $table->foreignUuid('class_subject_id')->nullable()->index()->constrained(table: (new ClassSubject)->getTable())->restrictOnDelete();
             $table->text('comment')->nullable();
-            $table->foreignUuid('created_by')->constrained(table: (new User)->getTable())->restrictOnDelete();
+            $table->foreignUuid('created_by')->constrained(table: 'users')->restrictOnDelete();
             $table->timestampsTz();
             $table->index(['school_id', 'date']);
         });

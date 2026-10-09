@@ -5,8 +5,8 @@
     "license": "proprietary",
     "require": {
         "php": "^8.4",
-        "axiomasoft/chatom": "dev-main",
         "edufy/kernel": "dev-main",
+        "edufy/runtime": "dev-main",
         "laravel/framework": "^13.8",
         "nesbot/carbon": "^3.13",
         "symfony/http-foundation": "^8.1"
@@ -17,12 +17,12 @@
     },
     "autoload": {
         "psr-4": {
-            "Messenger\\": "src/"
+            "Messenger\\": "src/",
+            "Messenger\\Database\\Factories\\": "database/factories/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Messenger\\Database\\Factories\\": "database/factories/",
             "Messenger\\Database\\Seeders\\": "database/seeders/",
             "Messenger\\Tests\\": "tests/"
         }

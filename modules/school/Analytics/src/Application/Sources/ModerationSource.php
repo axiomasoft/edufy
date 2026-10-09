@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Analytics\Application\Sources;
 
-use Moderation\Contracts\SchoolModerationAnalyticsReader;
+use Analytics\Application\Ports\Moderation\SchoolModerationAnalyticsReader;
 
 final readonly class ModerationSource
 {

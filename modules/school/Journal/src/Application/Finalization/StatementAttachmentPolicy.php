@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Journal\Application\Finalization;
 
 use Carbon\CarbonImmutable;
-use Files\Contracts\AttachableVisibility;
-use Files\Contracts\AttachmentArchivePolicy;
-use Files\Contracts\FileData;
+use Journal\Application\Ports\Files\AttachableVisibility;
+use Journal\Application\Ports\Files\AttachmentArchivePolicy;
+use Journal\Application\Ports\Files\FileData;
 use Journal\Domain\Models\FinalizedStatement;
 use Journal\Infrastructure\Lifecycle\StatementRetentionPolicy;
 

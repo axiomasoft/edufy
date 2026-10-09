@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace Contingent\Domain\Fsm;
 
 use Closure;
-use App\Runtime\CompositionManifest;
-
 use Contingent\Application\Leave\LeaveProcessHandler;
 use Contingent\Domain\Fsm\Guards\LeaveGuard;
 use Contingent\Domain\Fsm\Policies\LeavePolicy;
 use Edufy\Kernel\StateMachine\NamedTransition;
+use Edufy\Runtime\ServiceCatalog;
 
 final readonly class LeaveMachine
 {
@@ -31,7 +30,7 @@ final readonly class LeaveMachine
 
     private function actions(): LeaveProcessHandler
     {
-        app(CompositionManifest::class)->requireCapability('school.contingent.leave');
+        ServiceCatalog::requireCapability('school.contingent.leave');
         $dependency = $this->actions;
 
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(LeaveProcessHandler::class));
@@ -46,7 +45,7 @@ final readonly class LeaveMachine
 
     private function policy(): LeavePolicy
     {
-        app(CompositionManifest::class)->requireCapability('school.contingent.leave');
+        ServiceCatalog::requireCapability('school.contingent.leave');
         $dependency = $this->policy;
 
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(LeavePolicy::class));

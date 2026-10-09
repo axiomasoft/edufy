@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Journal\Application\Homework;
 
-use Files\Contracts\ArchiveAttachments;
+use Edufy\Kernel\StateMachine\StateMachinePort;
 use Illuminate\Support\Facades\DB;
+use Journal\Application\Ports\Files\ArchiveAttachments;
 use Journal\Contracts\JournalException;
 use Journal\Contracts\MarkInput;
 use Journal\Contracts\MarkWriter;
 use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Submission;
 use Journal\Policies\JournalPolicy;
-use Edufy\Kernel\StateMachine\StateMachinePort;
 
 final readonly class ReviewAndReturn
 {

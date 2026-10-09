@@ -4,18 +4,12 @@ declare(strict_types=1);
 
 namespace Government\Domain\Showcase\Services;
 
-use Government\Infrastructure\Composition\GovernmentAdmission;
-
-use Analytics\Domain\Models\SchoolAnalyticsDaily;
-use Contingent\Domain\Models\SchoolStaff;
-use Contingent\Domain\Models\StudentEnrollment;
 use DateTimeImmutable;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Government\Application\Ports\School\GovernmentSchoolFacts;
 use Government\Domain\Showcase\GovColumnAllowlist;
 use Government\Domain\Showcase\GovSourceRegistry;
-use Illuminate\Support\Facades\DB;
-use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Kernel\Support\ModelSnapshot;
-use SchoolOrg\Domain\Models\SchoolClass;
+use Government\Infrastructure\Composition\GovernmentAdmission;
 
 final readonly class MinistryDashboardBuilder
 {
@@ -24,6 +18,7 @@ final readonly class MinistryDashboardBuilder
         private JurisdictionFilter|\Closure|null $jurisdiction = null,
         private AggregateSuppressor|\Closure|null $suppressor = null,
         private TenantContext|\Closure|null $tenant = null,
+        private GovernmentSchoolFacts|\Closure|null $schoolFacts = null,
     ) {
         GovernmentAdmission::require('government.school.daily_projection');
     }
@@ -40,40 +35,21 @@ final readonly class MinistryDashboardBuilder
         }
 
         $build = function () use ($ministryId, $schoolId, $day): array {
-            $this->registry->assertRegisterable(modelClass: SchoolAnalyticsDaily::class);
-            $this->registry->assertRegisterable(modelClass: StudentEnrollment::class);
-            $this->registry->assertRegisterable(modelClass: SchoolClass::class);
-            $this->registry->assertRegisterable(modelClass: SchoolStaff::class);
+            foreach (GovSourceRegistry::DAILY_SOURCES as $source) {
+                $this->registry->assertRegisterable(modelClass: $source);
+            }
 
-            $analytics = SchoolAnalyticsDaily::query()
-                ->where(column: 'school_id', operator: '=', value: $schoolId)
-                ->whereDate(column: 'date', operator: '=', value: $day)
-                ->first();
-
-            $byClass = StudentEnrollment::query()
-                ->select(columns: ['class_id', DB::raw('COUNT(*) AS active_count')])
-                ->where(column: 'school_id', operator: '=', value: $schoolId)
-                ->where(column: 'is_active', operator: '=', value: true)
-                ->groupBy('class_id')
-                ->get()
-                ->mapWithKeys(static fn (StudentEnrollment $row): array => [(string) $row->class_id => ModelSnapshot::intFromScalar($row->getAttribute('active_count'), message: 'Active class count must be numeric.')])
-                ->all();
-
+            $facts = GovernmentAdmission::resolve($this->schoolFacts, GovernmentSchoolFacts::class)->dailyFacts(schoolId: $schoolId, day: $day);
+            $byClass = $facts['students_active_by_class'];
             $studentsActive = array_sum($byClass);
-            $classesCount = SchoolClass::query()
-                ->where(column: 'school_id', operator: '=', value: $schoolId)
-                ->where(column: 'is_active', operator: '=', value: true)
-                ->count();
-            $staffActive = SchoolStaff::query()
-                ->where(column: 'school_id', operator: '=', value: $schoolId)
-                ->where(column: 'is_active', operator: '=', value: true)
-                ->count();
+            $classesCount = $facts['classes_count'];
+            $staffActive = $facts['staff_active_count'];
 
             $suppressed = $this->suppressor->suppressRow(
                 studentsActiveCount: $studentsActive,
                 byClass: $byClass,
-                attendanceRate: $analytics?->attendance_rate,
-                avgMark: $analytics?->avg_mark,
+                attendanceRate: $facts['attendance_rate'],
+                avgMark: $facts['avg_mark'],
             );
 
             $payload = GovColumnAllowlist::filterPayload([

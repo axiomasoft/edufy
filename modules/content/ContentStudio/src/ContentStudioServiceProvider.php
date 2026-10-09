@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace ContentStudio;
 
-use AiCore\Contracts\LibrarySegmentPort;
-use AiCore\Contracts\PublishedModuleReader;
-use AiCore\Contracts\SessionKnowledgePort;
-use AiCore\Contracts\TopicResolutionPort;
 use BackedEnum;
 use ContentStudio\Application\Content\Classification\ClassifyModuleAge;
 use ContentStudio\Application\Content\Classification\CourseAgeRating;
@@ -58,6 +54,25 @@ use ContentStudio\Application\Lifecycle\ContentErasureHandler;
 use ContentStudio\Application\Lifecycle\ContentRetentionHandler;
 use ContentStudio\Application\Lifecycle\ErasureHandler;
 use ContentStudio\Application\Lifecycle\RetentionHandler;
+use ContentStudio\Application\Ports\Ai\AgentRunner;
+use ContentStudio\Application\Ports\Ai\AgentTaskReader;
+use ContentStudio\Application\Ports\Ai\LibrarySegmentPort;
+use ContentStudio\Application\Ports\Ai\ProductionProvenance;
+use ContentStudio\Application\Ports\Ai\PublishedModuleReader;
+use ContentStudio\Application\Ports\Ai\SessionKnowledgePort;
+use ContentStudio\Application\Ports\Ai\TopicResolutionPort;
+use ContentStudio\Application\Ports\Commerce\CreditReservations;
+use ContentStudio\Application\Ports\Commerce\EntitlementPort;
+use ContentStudio\Application\Ports\Identity\AnonymizedActors;
+use ContentStudio\Application\Ports\Moderation\HeldPrescreenQueue;
+use ContentStudio\Application\Ports\Platform\DataLifecycleRegistry;
+use ContentStudio\Application\Ports\Platform\EventOutboxReader;
+use ContentStudio\Application\Ports\Platform\RetentionDays;
+use ContentStudio\Application\Ports\Platform\ScopeLevelRegistry;
+use ContentStudio\Application\Ports\Platform\SettingsCatalogSync;
+use ContentStudio\Application\Ports\Platform\SettingsPort;
+use ContentStudio\Application\Ports\School\ClassDirectory;
+use ContentStudio\Application\Ports\School\PrescreenPort;
 use ContentStudio\Contracts\KbResolverPort;
 use ContentStudio\Contracts\LegalPublicationGate;
 use ContentStudio\Contracts\PretrainingGate;
@@ -66,6 +81,7 @@ use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use ContentStudio\Infrastructure\Content\PublishedModuleEloquentReader;
 use ContentStudio\Infrastructure\Knowledge\CachedKbResolver;
 use ContentStudio\Infrastructure\Knowledge\KbCacheInvalidator;
@@ -80,18 +96,30 @@ use ContentStudio\Infrastructure\Providers\ContentProviderBootstrap;
 use ContentStudio\Infrastructure\Providers\ProviderRegistry;
 use ContentStudio\Infrastructure\StateMachine\KbEntryStatusMachine;
 use ContentStudio\Infrastructure\StateMachine\KbSourceLegalMachine;
-use Illuminate\Contracts\Cache\Repository;
-use Illuminate\Contracts\Foundation\Application;
-use Illuminate\Database\Eloquent\Relations\Relation;
-use Illuminate\Support\ServiceProvider;
-use App\Runtime\RuntimeSelection;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
-use LogicException;
+use ContentStudio\Infrastructure\Unavailable\AiAgentRunner;
+use ContentStudio\Infrastructure\Unavailable\AiAgentTaskReader;
+use ContentStudio\Infrastructure\Unavailable\AiProductionProvenance;
+use ContentStudio\Infrastructure\Unavailable\CommerceCreditReservations;
+use ContentStudio\Infrastructure\Unavailable\CommerceEntitlementPort;
+use ContentStudio\Infrastructure\Unavailable\IdentityAnonymizedActors;
+use ContentStudio\Infrastructure\Unavailable\ModerationHeldPrescreenQueue;
+use ContentStudio\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
+use ContentStudio\Infrastructure\Unavailable\PlatformEventOutboxReader;
+use ContentStudio\Infrastructure\Unavailable\PlatformRetentionDays;
+use ContentStudio\Infrastructure\Unavailable\PlatformScopeLevelRegistry;
+use ContentStudio\Infrastructure\Unavailable\PlatformSettingsCatalogSync;
+use ContentStudio\Infrastructure\Unavailable\PlatformSettingsPort;
+use ContentStudio\Infrastructure\Unavailable\SchoolClassDirectory;
+use ContentStudio\Infrastructure\Unavailable\SchoolPrescreenPort;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
-use Edufy\Kernel\StateMachine\NamedStateCarrier;
 use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolvers;
+use Edufy\Kernel\StateMachine\NamedStateCarrier;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 use Edufy\Kernel\StateMachine\StateMachineRegistry;
+use Illuminate\Contracts\Cache\Repository;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Support\ServiceProvider;
+use LogicException;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -99,6 +127,7 @@ final class ContentStudioServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->registerUnavailableAdapters();
         $this->app->singleton(KbCacheKey::class);
         $this->app->singleton(KbCacheInvalidator::class);
         $this->app->singleton(KbCandidateQuery::class);
@@ -178,11 +207,11 @@ final class ContentStudioServiceProvider extends ServiceProvider
             }
         });
 
-        if ($this->app->make(RuntimeSelection::class)->isProcess('http') && is_file($modulePath.'/routes.php')) {
+        if (is_file($modulePath.'/routes.php')) {
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
 
-        if ($this->app->make(RuntimeSelection::class)->isProcess('console') && is_dir($modulePath.'/database/migrations')) {
+        if (is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
 
@@ -229,6 +258,7 @@ final class ContentStudioServiceProvider extends ServiceProvider
                 read: static fn (array $snapshot): string => self::stateString($snapshot['status'] ?? null),
                 changes: static function (string $target, array $payload): array {
                     OwnerAdmission::require('content.publication.state_changes');
+
                     return app(ContentModuleStateChanges::class)->apply(target: $target, payload: $payload);
                 },
             ),
@@ -245,5 +275,25 @@ final class ContentStudioServiceProvider extends ServiceProvider
         }
 
         return $status;
+    }
+
+    /** A2.5: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    private function registerUnavailableAdapters(): void
+    {
+        $this->app->bind(AgentTaskReader::class, AiAgentTaskReader::class);
+        $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
+        $this->app->bind(EntitlementPort::class, CommerceEntitlementPort::class);
+        $this->app->bind(ScopeLevelRegistry::class, PlatformScopeLevelRegistry::class);
+        $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
+        $this->app->bind(RetentionDays::class, PlatformRetentionDays::class);
+        $this->app->bind(PrescreenPort::class, SchoolPrescreenPort::class);
+        $this->app->bind(AgentRunner::class, AiAgentRunner::class);
+        $this->app->bind(CreditReservations::class, CommerceCreditReservations::class);
+        $this->app->bind(ProductionProvenance::class, AiProductionProvenance::class);
+        $this->app->bind(AnonymizedActors::class, IdentityAnonymizedActors::class);
+        $this->app->bind(HeldPrescreenQueue::class, ModerationHeldPrescreenQueue::class);
+        $this->app->bind(ClassDirectory::class, SchoolClassDirectory::class);
+        $this->app->bind(EventOutboxReader::class, PlatformEventOutboxReader::class);
+        $this->app->bind(SettingsCatalogSync::class, PlatformSettingsCatalogSync::class);
     }
 }

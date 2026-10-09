@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace Contingent\Domain\Fsm;
 
 use Closure;
-use App\Runtime\CompositionManifest;
-
 use Contingent\Application\Promotion\PromotionProcessHandler;
 use Contingent\Domain\Fsm\Guards\PromotionGuard;
 use Contingent\Domain\Fsm\Policies\PromotionPolicy;
 use Edufy\Kernel\StateMachine\NamedTransition;
+use Edufy\Runtime\ServiceCatalog;
 
 final readonly class PromotionMachine
 {
@@ -36,7 +35,7 @@ final readonly class PromotionMachine
 
     private function actions(): PromotionProcessHandler
     {
-        app(CompositionManifest::class)->requireCapability('school.contingent.promotion');
+        ServiceCatalog::requireCapability('school.contingent.promotion');
         $dependency = $this->actions;
 
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(PromotionProcessHandler::class));
@@ -44,7 +43,7 @@ final readonly class PromotionMachine
 
     private function guard(): PromotionGuard
     {
-        app(CompositionManifest::class)->requireCapability('school.contingent.promotion');
+        ServiceCatalog::requireCapability('school.contingent.promotion');
         $dependency = $this->guard;
 
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(PromotionGuard::class));
@@ -52,7 +51,7 @@ final readonly class PromotionMachine
 
     private function policy(): PromotionPolicy
     {
-        app(CompositionManifest::class)->requireCapability('school.contingent.promotion');
+        ServiceCatalog::requireCapability('school.contingent.promotion');
         $dependency = $this->policy;
 
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(PromotionPolicy::class));

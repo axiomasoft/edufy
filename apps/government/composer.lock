@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e0e464b7bc8b549cdf1ccc5999fa0aa1",
+    "content-hash": "efdf8aae1d40c1a14abb03e9e2245998",
     "packages": [
         {
             "name": "axiomasoft/azguard",
@@ -518,11 +518,13 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/government/Government",
-                "reference": "0efbef1961642bd956783872d0d324fc8da6cd8e"
+                "reference": "5047e030e99a2b62cb92a6611cb8f01225b2a526"
             },
             "require": {
                 "axiomasoft/azguard": "dev-main",
                 "edufy/kernel": "dev-main",
+                "edufy/runtime": "dev-main",
+                "ext-mbstring": "*",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
                 "opis/json-schema": "^2.4.1",
@@ -558,12 +560,12 @@
             "autoload": {
                 "psr-4": {
                     "Government\\": "src/",
-                    "Government\\Database\\Seeders\\": "database/seeders/"
+                    "Government\\Database\\Seeders\\": "database/seeders/",
+                    "Government\\Database\\Factories\\": "database/factories/"
                 }
             },
             "autoload-dev": {
                 "psr-4": {
-                    "Government\\Database\\Factories\\": "database/factories/",
                     "Government\\Tests\\": "tests/"
                 }
             },
@@ -9699,7 +9701,8 @@
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
-        "php": "~8.5.0"
+        "php": "~8.5.0",
+        "ext-mbstring": "*"
     },
     "platform-dev": {},
     "plugin-api-version": "2.9.0"

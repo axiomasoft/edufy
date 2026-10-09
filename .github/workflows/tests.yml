@@ -47,14 +47,17 @@ jobs:
           COMPOSER_NEGATIVE: '1'
         run: bash tools/tests/workspace-negatives.sh
 
+      - name: tools/bin/install re-run check (owner commands, resumable)
+        run: bash tools/tests/install-rerun.sh
+
       - name: Locks independent of the Git branch (government, admin)
         run: |
           bash tools/tests/lock-branch-independence.sh government
           bash tools/tests/lock-branch-independence.sh admin
 
-  # A2.3: per-service isolation probe. Informational until A2.5: tools/bin/isolation is a report
-  # (exit 0 whenever the probe ran; 1 only if it could not run), so no continue-on-error is used.
-  # The JSON report is the artifact; A2.5 turns unknown_class_refs > 0 into a failure.
+  # Per-service isolation (A2.3 report, blocking since A2.5): tools/bin/isolation writes the JSON report,
+  # tools/tests/isolation-gate.php fails the job on any unknown class reference, other PHPStan error or
+  # composer-dependency-analyser finding. No continue-on-error.
   isolation:
     runs-on: ubuntu-latest
     name: Isolation ${{ matrix.service }}
@@ -80,7 +83,6 @@ jobs:
         run: |
           case "${{ matrix.service }}" in
             identity|school|government|moderation) php tools/bin/fetch-private --only=azguard-private ;;
-            community) php tools/bin/fetch-private --only=chatom ;;
             *) echo "no private packages" ;;
           esac
 
@@ -95,95 +97,16 @@ jobs:
       - name: Isolation report
         run: php tools/bin/isolation ${{ matrix.service }} --out=isolation-report
 
+      - name: Isolation gate (blocking)
+        run: php tools/tests/isolation-gate.php isolation-report/${{ matrix.service }}.json
+
       - name: Upload report
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: isolation-${{ matrix.service }}
           path: isolation-report/
 
-  tests:
-    runs-on: ubuntu-latest
-
-    strategy:
-      fail-fast: true
-      matrix:
-        php: [8.4, 8.5]
-
-    name: PHP ${{ matrix.php }}
-
-    services:
-      postgres:
-        # pgvector/pgvector:pg16, не postgres:16-alpine — миграция enable_pgvector_extension
-        # делает CREATE EXTENSION vector (таблица lib_embeddings). В alpine расширения нет → CI падал.
-        image: pgvector/pgvector:pg16
-        env:
-          POSTGRES_DB: edufy_test
-          POSTGRES_USER: edufy
-          POSTGRES_PASSWORD: secret
-        ports:
-          - 5440:5432
-        options: >-
-          --health-cmd "pg_isready -U edufy -d edufy_test"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-
-      - name: Mark workspace as safe for Git
-        run: git config --global --add safe.directory "${{ github.workspace }}"
-
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ matrix.php }}
-          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, pgsql, pdo_pgsql
-          coverage: none
-
-      # Private sources at exact commits from architecture/manifests/private-packages.json
-      # (default-branch HEADs pinned by `fetch-private --bump`). Same script as locally; no floating
-      # branches. Secrets: CHATOM_TOKEN (required, axiomasoft/chatom); AZGUARD_TOKEN is optional —
-      # axiomasoft/azguard-private is public and fetched anonymously. Missing required token -> exit 2
-      # with a precise diagnostic before any clone.
-      - name: Fetch pinned private packages
-        env:
-          AZGUARD_TOKEN: ${{ secrets.AZGUARD_TOKEN }}
-          CHATOM_TOKEN: ${{ secrets.CHATOM_TOKEN }}
-        run: |
-          php tools/bin/fetch-private
-          php tools/bin/fetch-private --check
-          # Legacy root composer.lock records path-dist /opt/<repo> of the superseded P0 pins
-          # (axioma-studio/* names); it no longer matches the A2.1 pins. Per-app locks: A2.3; root removed: A2.5.
-          sudo ln -sfn "$GITHUB_WORKSPACE/.private/azguard-private" /opt/azguard
-          sudo ln -sfn "$GITHUB_WORKSPACE/.private/chatom" /opt/chatom
-
-      - name: Install QA tools (tools/composer.lock)
-        run: composer -d tools install --prefer-dist --no-interaction --no-progress
-
-      - name: Install Composer dependencies
-        run: composer install --prefer-dist --no-interaction --no-progress
-
-      - name: Copy environment file
-        run: cp .env.example .env
-
-      - name: Generate app key
-        run: php artisan key:generate
-
-      - name: Execute tests
-        run: php artisan test
-
-      - name: Deptrac (architecture gate)
-        continue-on-error: true
-        run: php vendor/bin/deptrac analyse --report-uncovered --fail-on-uncovered --no-cache --no-progress
-
-      - name: PHPStan (static gate)
-        continue-on-error: true
-        run: php vendor/bin/phpstan analyse --no-progress --memory-limit=1G
-
-      - name: Pint (format gate)
-        continue-on-error: true
-        run: php vendor/bin/pint --test modules app tests config database routes scripts bootstrap/app.php bootstrap/providers.php
+  # A2.5: the legacy root-harness job (php artisan test on the all-module root app, deptrac/phpstan/pint with
+  # continue-on-error) was removed together with the root Laravel app. Module tests run per service in app context
+  # (tools/tests/module-tests-in-app.sh; CI job per service in A4.1, test-migration ledger).

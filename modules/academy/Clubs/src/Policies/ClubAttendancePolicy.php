@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Clubs\Policies;
 
-use Clubs\Infrastructure\Composition\AcademyAdmission;
+use Clubs\Application\Ports\Identity\SchoolMembershipReader;
+use Clubs\Application\Ports\School\SchoolReader;
 use Clubs\Contracts\ClubLeadership;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubMember;
 use Clubs\Domain\Models\ClubSession;
+use Clubs\Infrastructure\Composition\AcademyAdmission;
 use DateTimeImmutable;
 use DateTimeZone;
-use Identity\Contracts\SchoolMembershipReader;
-use LogicException;
 use Edufy\Kernel\Tenancy\TenantContext;
-use SchoolOrg\Contracts\SchoolReader;
+use LogicException;
 
 final readonly class ClubAttendancePolicy
 {

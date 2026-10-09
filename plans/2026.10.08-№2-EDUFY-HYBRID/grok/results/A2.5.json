@@ -1,0 +1,488 @@
+{
+ "id": "A2.5",
+ "title": "isolation of school, government, academy, learning, content, community, public, admin; close A2",
+ "status": "ready_for_review",
+ "review_gate": true,
+ "review": "deferred — per owner instruction (Дмитрий, 2026-10-09) the A2.5 gate review is deferred to the owner's wave-A review after A5.2",
+ "deviation": "DEVIATION authorised by the owner (2026-10-09): the rule 'A3.1 depends on A2.5 accepted' (01-A.md) is waived; A3.1+ proceed with A2.5 at ready_for_review.",
+ "base": "d276c8dd63f8eebd7e8fd14eea7348e3031cfa02",
+ "head": "see status.json iterations['A2.5'].head / git log (commit contains this file)",
+ "a2_4_head_fixed": "d276c8dd63f8eebd7e8fd14eea7348e3031cfa02 (status.json + results/A2.4.json)",
+ "test_run_id": "a25_543602 (tools/phpunit), a25-1791543602-2641403 (docker labels)",
+ "environment": {
+  "tools": "edufy/tools:local PHP 8.5.8, Composer 2.10.2",
+  "images": "serversideup/php 8.5 fpm-nginx base edufy/base (local, pinned upstream digest)",
+  "docker_storage": "vfs"
+ },
+ "services": [
+  "school",
+  "government",
+  "academy",
+  "learning",
+  "content",
+  "community",
+  "public",
+  "admin"
+ ],
+ "approach": {
+  "ports": "consumer ports <M>\\Application\\Ports\\<Owner>\\<X> + Infrastructure\\Unavailable\\* adapters (CapabilityUnavailable before SQL/IO, pending:<iter>) bound in registerUnavailableAdapters(); App\\Runtime -> Edufy\\Runtime\\ServiceCatalog",
+  "school_internal": "SchoolOrg/Contingent/Timetable/Journal/Analytics local FKs/contracts kept; Government reads of school tables -> school-owned Analytics\\Contracts\\GovernmentSchoolFacts (+ Unavailable copy in Government, pending:C1.2)",
+  "azguard": "school/government AzGuard 0.5 integration (panel providers, permission layer, config/az-guard.php) removed -> fail-closed ports pending:B2.1",
+  "chatom": "Messenger Chatom adapter written against the pre-rewrite API removed; ChatomMessengerDriver fail-closed (community.chatom.messenger_driver.*, pending:C5.2); axiomasoft/chatom dropped from community until C5.2",
+  "migrations_factories": "foreign (new X)->getTable() -> table-name strings (FK ownership A3.1); factories produce owner IDs (Str::uuid7) instead of foreign factories",
+  "seeders": "SchoolOrgScopeLevelsSeeder, KbDemoCorpusSeeder, ContentDemoCourseSeeder -> tests/System/Fixtures (pending:A5.1)",
+  "contracts": "packages/contracts removed: TransferNotifier -> Contingent\\Contracts, TerritoryReader/TerritorySelection -> Government\\Contracts, 3 unused duplicates deleted",
+  "bootstrap_split": "edufy:bootstrap (one cross-service transaction) -> identity:first-admin + school:onboard owner commands + resumable tools/bin/install (0600 state file); fault points -> tools/tests/install-rerun.sh",
+  "runtime_fix": "packages/runtime RuntimeServiceProvider loads the compiled route cache (no withRouting()) — before the fix cached /up returned 404",
+  "tooling": "tools/bin/isolation analyses module autoload roots outside src; tools/tests/isolation-gate.php (blocking CI step); tools/bin/image handles services without modules (admin)",
+  "legacy_removal": "root Laravel app (app, bootstrap, config, routes, public, artisan, composer.json/lock), scripts/hybrid, architecture/{composition,authority}, manifests activation/artifacts/launches/composition/registrations, docker legacy builder files, plans/…/artifacts/A2, grok/retained-inputs.json, Files a2-composition.php; CI legacy root job removed; docker/Makefile image target -> tools/bin/image"
+ },
+ "ledger": {
+  "runtime_links_a2_5": {
+   "pending:A3.1": 139,
+   "pending:B2.1": 166,
+   "pending:B4.1": 39,
+   "pending:B4.2": 74,
+   "pending:C5.1": 19,
+   "pending:C1.1": 81,
+   "pending:B2.2": 42,
+   "pending:B3.1": 61,
+   "pending:C4.2": 82,
+   "pending:C4.1": 25,
+   "pending:C2.1": 4,
+   "pending:A5.1": 3,
+   "pending:C1.2": 64,
+   "pending:C5.2": 22,
+   "pending:B1.1": 2,
+   "pending:C6.1": 6,
+   "pending:C3.1": 7,
+   "pending:C4.3": 5,
+   "kernel": 9,
+   "pending:B5.1": 2,
+   "pending:C3.2": 2
+  },
+  "owner_default_dispositions": 132,
+  "pending_A2_5_remaining": 0,
+  "test_migration": "cross_cutting pending:A2.5 resolved (17 obsolete Runtime tests, CleanInstall replaced_by owner command tests + install-rerun, rest pending:A4.1); a2_5.new_or_changed 10 entries; a2-composition removed; 0 orphans"
+ },
+ "isolation": {
+  "academy": {
+   "modules": 1,
+   "phpstan_exit": 0,
+   "unknown_class_refs": 0,
+   "other_errors": 0,
+   "cda_exit": [
+    0
+   ],
+   "gate_exit": 0
+  },
+  "admin": {
+   "modules": 0,
+   "phpstan_exit": null,
+   "unknown_class_refs": null,
+   "other_errors": null,
+   "cda_exit": [],
+   "gate_exit": 0
+  },
+  "ai": {
+   "modules": 1,
+   "phpstan_exit": 0,
+   "unknown_class_refs": 0,
+   "other_errors": 0,
+   "cda_exit": [
+    0
+   ],
+   "gate_exit": 0
+  },
+  "commerce": {
+   "modules": 2,
+   "phpstan_exit": 0,
+   "unknown_class_refs": 0,
+   "other_errors": 0,
+   "cda_exit": [
+    0
+   ],
+   "gate_exit": 0
+  },
+  "community": {
+   "modules": 2,
+   "phpstan_exit": 0,
+   "unknown_class_refs": 0,
+   "other_errors": 0,
+   "cda_exit": [
+    0
+   ],
+   "gate_exit": 0
+  },
+  "content": {
+   "modules": 2,
+   "phpstan_exit": 0,
+   "unknown_class_refs": 0,
+   "other_errors": 0,
+   "cda_exit": [
+    0
+   ],
+   "gate_exit": 0
+  },
+  "files": {
+   "modules": 1,
+   "phpstan_exit": 0,
+   "unknown_class_refs": 0,
+   "other_errors": 0,
+   "cda_exit": [
+    0
+   ],
+   "gate_exit": 0
+  },
+  "government": {
+   "modules": 1,
+   "phpstan_exit": 0,
+   "unknown_class_refs": 0,
+   "other_errors": 0,
+   "cda_exit": [
+    0
+   ],
+   "gate_exit": 0
+  },
+  "identity": {
+   "modules": 1,
+   "phpstan_exit": 0,
+   "unknown_class_refs": 0,
+   "other_errors": 0,
+   "cda_exit": [
+    0
+   ],
+   "gate_exit": 0
+  },
+  "learning": {
+   "modules": 1,
+   "phpstan_exit": 0,
+   "unknown_class_refs": 0,
+   "other_errors": 0,
+   "cda_exit": [
+    0
+   ],
+   "gate_exit": 0
+  },
+  "moderation": {
+   "modules": 1,
+   "phpstan_exit": 0,
+   "unknown_class_refs": 0,
+   "other_errors": 0,
+   "cda_exit": [
+    0
+   ],
+   "gate_exit": 0
+  },
+  "notifications": {
+   "modules": 1,
+   "phpstan_exit": 0,
+   "unknown_class_refs": 0,
+   "other_errors": 0,
+   "cda_exit": [
+    0
+   ],
+   "gate_exit": 0
+  },
+  "platform": {
+   "modules": 1,
+   "phpstan_exit": 0,
+   "unknown_class_refs": 0,
+   "other_errors": 0,
+   "cda_exit": [
+    0
+   ],
+   "gate_exit": 0
+  },
+  "public": {
+   "modules": 1,
+   "phpstan_exit": 0,
+   "unknown_class_refs": 0,
+   "other_errors": 0,
+   "cda_exit": [
+    0
+   ],
+   "gate_exit": 0
+  },
+  "school": {
+   "modules": 5,
+   "phpstan_exit": 0,
+   "unknown_class_refs": 0,
+   "other_errors": 0,
+   "cda_exit": [
+    0
+   ],
+   "gate_exit": 0
+  }
+ },
+ "isolation_note": "phpstan 'files' in reports = files WITH errors (0); negative runs of isolation-gate exit 1. Reports were produced before the legacy deletion (which touches no app/module path); not re-run after it.",
+ "refs_scan": {
+  "tool": "storage/hybrid/A2.5/refs.php over whole module dirs",
+  "foreign_refs": {
+   "school": 0,
+   "government": 0,
+   "academy": 0,
+   "learning": 0,
+   "content": 0,
+   "community": 0,
+   "public": 0,
+   "admin": 0
+  }
+ },
+ "boot": {
+  "school": "OK 3 tests",
+  "government": "OK 3 tests",
+  "academy": "OK 3 tests",
+  "learning": "OK 3 tests",
+  "content": "OK 3 tests",
+  "community": "OK 3 tests",
+  "public": "OK 3 tests",
+  "admin": "OK 3 tests"
+ },
+ "roles": "see results/A2.5-boot.json: 55/56 roles started from images (/up 200 via nginx+php-fpm on 15/15); community realtime not startable",
+ "registration_compare": {
+  "method": "snapshot of the booted app vs static legacy registrations.json (copy kept in storage/hybrid/A2.5)",
+  "counts": {
+   "school": {
+    "command_class:present": 3,
+    "composition_commands:present": 2,
+    "composition_loadRoutesFrom:no_routes_file": 5,
+    "event_listener:missing": 3,
+    "event_listener:present": 2
+   },
+   "government": {
+    "composition_loadRoutesFrom:no_routes_file": 1,
+    "event_listener:present": 1,
+    "morph_map:present": 1,
+    "schedule:missing": 1
+   },
+   "academy": {
+    "command_class:present": 3,
+    "composition_commands:present": 1,
+    "composition_loadRoutesFrom:no_routes_file": 1,
+    "event_listener:present": 1,
+    "schedule:present": 1
+   },
+   "learning": {
+    "composition_loadRoutesFrom:no_routes_file": 1
+   },
+   "content": {
+    "composition_loadRoutesFrom:no_routes_file": 2,
+    "morph_map:missing": 1
+   },
+   "community": {
+    "command_class:missing": 6,
+    "composition_commands:present": 1,
+    "composition_loadRoutesFrom:no_routes_file": 3,
+    "event_listener:missing": 1,
+    "gate_policy:missing": 2
+   },
+   "public": {
+    "composition_loadRoutesFrom:present": 1,
+    "event_listener:present": 1
+   },
+   "admin": {}
+  },
+  "explained": [
+   "no_routes_file: legacy loadRoutesFrom no-ops (no routes file)",
+   "school 3 event_listener 'missing': dynamic names — SchoolOrg/Timetable eloquent.saved/deleted listeners ARE registered (snapshot shows 6), Journal HomeworkAiCheckObserver listen() is a per-call test helper, not a boot registration",
+   "government schedule ExpireMinistryMembershipsJob present (schedule:list shows the job with empty description)",
+   "content morph_map org_schools/org_classes removed: maps school-owned models (foreign) — school owns its morph aliases",
+   "community 6 commands + 2 policies + 1 subscriber from vendor Chatom: Chatom removed until C5.2"
+  ]
+ },
+ "images": {
+  "built": 15,
+  "inventory": {
+   "academy": {
+    "packages": 76,
+    "classes": 4305,
+    "violations": 0
+   },
+   "admin": {
+    "packages": 75,
+    "classes": 4173,
+    "violations": 0
+   },
+   "ai": {
+    "packages": 76,
+    "classes": 4456,
+    "violations": 0
+   },
+   "commerce": {
+    "packages": 77,
+    "classes": 4453,
+    "violations": 0
+   },
+   "community": {
+    "packages": 77,
+    "classes": 4368,
+    "violations": 0
+   },
+   "content": {
+    "packages": 77,
+    "classes": 4379,
+    "violations": 0
+   },
+   "files": {
+    "packages": 76,
+    "classes": 4220,
+    "violations": 0
+   },
+   "government": {
+    "packages": 80,
+    "classes": 4900,
+    "violations": 0
+   },
+   "identity": {
+    "packages": 77,
+    "classes": 4654,
+    "violations": 0
+   },
+   "learning": {
+    "packages": 76,
+    "classes": 4174,
+    "violations": 0
+   },
+   "moderation": {
+    "packages": 76,
+    "classes": 4279,
+    "violations": 0
+   },
+   "notifications": {
+    "packages": 76,
+    "classes": 4247,
+    "violations": 0
+   },
+   "platform": {
+    "packages": 79,
+    "classes": 4465,
+    "violations": 0
+   },
+   "public": {
+    "packages": 76,
+    "classes": 4243,
+    "violations": 0
+   },
+   "school": {
+    "packages": 81,
+    "classes": 5156,
+    "violations": 0
+   }
+  },
+  "total_violations": 0,
+  "removed_after_run": true
+ },
+ "checks": [
+  {
+   "cmd": "tools/bin/isolation <s> x15 + tools/tests/isolation-gate.php",
+   "exit": 0,
+   "counts": "15/15 unknown_class_refs 0, other 0, cda exit 0 (admin: no modules)"
+  },
+  {
+   "cmd": "refs.php x8",
+   "exit": 0,
+   "counts": "0 foreign refs"
+  },
+  {
+   "cmd": "phpunit --testsuite Boot x8 (after pint)",
+   "exit": 0,
+   "counts": "8/8 OK (3 tests each)"
+  },
+  {
+   "cmd": "tools/bin/workspace check / manifest --check",
+   "exit": 0,
+   "counts": "OK / no changes (after legacy deletion)"
+  },
+  {
+   "cmd": "tools/tests/workspace-negatives.sh",
+   "exit": 0,
+   "counts": "14 pass, 0 fail (after legacy deletion)"
+  },
+  {
+   "cmd": "tools/tests/install-rerun.sh",
+   "exit": 0,
+   "counts": "18/18; mutation detected 2 failures"
+  },
+  {
+   "cmd": "tools/bin/image build + inventory x15",
+   "exit": 0,
+   "counts": "15/15 built, 0 violations"
+  },
+  {
+   "cmd": "image-roles.sh x15",
+   "exit": "0 (community 1: realtime)",
+   "counts": "55/56 roles; /up 200 15/15; boot SQL 0"
+  },
+  {
+   "cmd": "cached-roles (tools container, php -S) x8",
+   "exit": "0 (community 1: realtime)",
+   "counts": "27/28 roles; /up 200 8/8"
+  },
+  {
+   "cmd": "registration snapshot + compare x8",
+   "exit": 0,
+   "counts": "all non-present explained"
+  },
+  {
+   "cmd": "php -l changed/new php files; pint on changed files",
+   "exit": 0,
+   "counts": "0 lint errors"
+  }
+ ],
+ "not_run": [
+  "GitHub Actions (no push-triggered run checked)",
+  "module tests in app context for the 8 services (DB-dependent tests need owner migrations, A3.1; not counted)",
+  "new owner command tests FirstAdminCommandTest/OnboardSchoolCommandTest (need owner schemas, pending:A3.1)",
+  "isolation re-run after legacy deletion (no app/module path changed except a string in ScaffoldModule)",
+  "realtime role (no server until C5.2)"
+ ],
+ "blocked": [],
+ "decisions_needed": [
+  {
+   "id": "A2.5-1",
+   "question": "Chatom: community runs without axiomasoft/chatom until C5.2 (driver fail-closed, realtime role not startable) — confirm, or pin the pre-rewrite Chatom commit meanwhile?"
+  },
+  {
+   "id": "A2.5-2",
+   "question": "Root dev/prod Docker compose (compose.yaml, compose.prod.yaml, root Makefile, docker/Makefile dev targets) still describe the single root app that A2.5 removed — rewrite per service now (A5) or in D3?"
+  },
+  {
+   "id": "A2.5-3",
+   "question": "Root tests/** kept as source for cross_cutting test-migration entries (pending:A4.1) although the root harness is gone; also root phpunit.xml/phpstan.neon/deptrac.yaml/database/resources/package.json kept — delete in A4.1/A5?"
+  },
+  {
+   "id": "A2.5-4",
+   "question": "architecture/manifests/contracts.json is stale after packages/contracts removal — regenerate in A5.1?"
+  },
+  {
+   "id": "A2.5-5",
+   "question": "Modules whose Database\\Seeders psr-4 dirs are now empty after moving demo seeders — drop the mapping?"
+  },
+  {
+   "id": "A2.5-6",
+   "question": "school/government authorization is fail-closed until B2.1 (AzGuard 0.6) — same question as A2.4-1, security relevant."
+  },
+  {
+   "id": "A2.5-7",
+   "question": "Docker host uses the vfs storage driver (~6 GB per service image build); builder cache had filled the disk — accept periodic edufy build-cache prune as part of the image cycle?"
+  }
+ ],
+ "attention": [
+  "Disk was full (vfs build cache). Freed by owner-allowed 'docker builder prune -af' (edufy build cache only) + removal of 7 dangling edufy base-rebuild images + own scratch/vendor; 3 new edufy/base image ids were created by base rebuilds and kept.",
+  "Runtime route-cache bug fixed in packages/runtime (affects all 15 services).",
+  "Legacy deletion previously blocked by Auto-review; executed after the owner was present (2026-10-09)."
+ ],
+ "cleanup": {
+  "containers_A2_5": 0,
+  "images_A2_5_removed": 15,
+  "build_cache": "pruned (edufy only)",
+  "kept": [
+   "edufy/base:*",
+   "edufy/tools:*",
+   "3 BuildKit containers/volumes listed in grok/cleanup.json (untouched)"
+  ]
+ },
+ "rollback": "git revert <A2.5 commit> restores the legacy root app and all moved/deleted files; no DB changes. Locally: rm -rf storage/hybrid/A2.5 apps/*/vendor.",
+ "secrets_in_diff": 0
+}

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Clubs\Domain\Detectors;
 
+use Clubs\Application\Ports\Platform\SettingsPort;
 use Clubs\Infrastructure\Composition\AcademyAdmission;
+use Edufy\Kernel\Support\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;
-use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class SessionOnExcludedDayDetector
 {

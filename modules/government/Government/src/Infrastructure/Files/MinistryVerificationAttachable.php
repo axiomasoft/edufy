@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Government\Infrastructure\Files;
 
-use Files\Contracts\AttachableVisibility;
-use Files\Contracts\FileData;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Government\Application\Ports\Files\AttachableVisibility;
+use Government\Application\Ports\Files\FileData;
 use Government\Domain\Fsm\Policies\MinistryVettingPolicy;
 use Government\Domain\Models\MinistryStaffVerification;
 use Government\Infrastructure\Composition\GovernmentAdmission;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class MinistryVerificationAttachable implements AttachableVisibility
 {

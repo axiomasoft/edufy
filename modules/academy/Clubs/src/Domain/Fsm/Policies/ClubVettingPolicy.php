@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Clubs\Domain\Fsm\Policies;
 
-use Clubs\Infrastructure\Composition\AcademyAdmission;
+use Clubs\Application\Ports\Identity\PlatformModerationReader;
+use Clubs\Application\Ports\Identity\SchoolPermissionReader;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubStaff;
-use Identity\Contracts\PlatformModerationReader;
-use Identity\Contracts\SchoolPermissionReader;
-use Illuminate\Contracts\Container\Container;
+use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Contracts\Container\Container;
 
 final readonly class ClubVettingPolicy
 {

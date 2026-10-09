@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Journal\Application\Homework;
 
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\StateMachine\StateMachinePort;
 use Illuminate\Support\Facades\DB;
 use Journal\Application\Marks\JournalEvents;
+use Journal\Application\Ports\Platform\SettingsPort;
 use Journal\Contracts\AiCheckPort;
 use Journal\Contracts\JournalException;
 use Journal\Contracts\SubmissionWriter;
@@ -13,10 +17,6 @@ use Journal\Domain\Events\HomeworkSubmitted;
 use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Submission;
 use Journal\Policies\JournalPolicy;
-use Edufy\Kernel\Audit\AuditPort;
-use Edufy\Kernel\Audit\AuditRecord;
-use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\StateMachine\StateMachinePort;
 
 final readonly class Submit implements SubmissionWriter
 {

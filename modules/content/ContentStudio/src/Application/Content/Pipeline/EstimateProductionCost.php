@@ -4,17 +4,18 @@ declare(strict_types=1);
 
 namespace ContentStudio\Application\Content\Pipeline;
 
-use AiCore\Domain\Enums\AgentCode;
-use AiCore\Domain\Models\AiAgent;
+use ContentStudio\Application\Ports\Ai\AgentCode;
+use ContentStudio\Application\Ports\Ai\ProductionProvenance;
 use ContentStudio\Domain\Content\Models\VidScene;
 use ContentStudio\Domain\Content\Models\VidStoryboard;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class EstimateProductionCost
 {
     /** @return array{total: string, per_agent: array<string, string>} */
     public function forModule(string $moduleId): array
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.pipeline.estimateproductioncost.forModule');
+        OwnerAdmission::require('content.application.content.pipeline.estimateproductioncost.forModule');
         $sceneCount = VidScene::query()
             ->whereIn('storyboard_id', VidStoryboard::query()->where('module_id', $moduleId)->pluck('id'))
             ->count();
@@ -29,8 +30,8 @@ final readonly class EstimateProductionCost
         $perAgent = [];
         $total = '0.0000';
         foreach ($counts as $code => $runs) {
-            $agent = AiAgent::query()->where('code', $code)->first();
-            $price = $agent !== null ? number_format((float) $agent->credit_price, 4, '.', '') : '0.0000';
+            $creditPrice = app(ProductionProvenance::class)->agentCreditPrice($code);
+            $price = $creditPrice !== null ? number_format((float) $creditPrice, 4, '.', '') : '0.0000';
             $line = bcmul($price, (string) $runs, 4);
             $perAgent[$code] = $line;
             $total = bcadd($total, $line, 4);

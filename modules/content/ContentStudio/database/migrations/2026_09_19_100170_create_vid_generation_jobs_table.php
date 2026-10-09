@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use AiCore\Domain\Models\AiTask;
 use ContentStudio\Domain\Content\Enums\VidJobStatus;
 use ContentStudio\Domain\Content\Enums\VidJobType;
 use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Content\Models\VidGenerationJob;
 use ContentStudio\Domain\Content\Models\VidScene;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +17,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.migrations.execute');
+        OwnerAdmission::require('content.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('module_id')->constrained(table: (new CntModule)->getTable())->restrictOnDelete();
@@ -26,7 +26,7 @@ return new class extends Migration
             $table->string('provider_adapter', 40);
             $table->string('status', 15)->default(VidJobStatus::Queued->value);
             $table->smallInteger('attempt')->default(1);
-            $table->foreignUuid('ai_task_id')->constrained(table: (new AiTask)->getTable())->restrictOnDelete();
+            $table->foreignUuid('ai_task_id')->constrained(table: 'ai_tasks')->restrictOnDelete();
             $table->uuid('output_asset_id')->nullable();
             $table->text('error')->nullable();
             $table->timestampTz('started_at')->nullable();
@@ -44,7 +44,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.migrations.execute');
+        OwnerAdmission::require('content.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

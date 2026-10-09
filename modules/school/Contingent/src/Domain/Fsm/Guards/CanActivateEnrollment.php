@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Contingent\Domain\Fsm\Guards;
 
+use Contingent\Application\Ports\Identity\AccountReader;
 use Contingent\Application\Support\TypedArray;
 use Contingent\Contracts\EnrollmentException;
 use Contingent\Domain\Enums\EducationForm;
 use Contingent\Domain\Models\SchoolEnrollment;
 use DateTimeImmutable;
-use Identity\Contracts\AccountReader;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Contracts\SchoolClassReader;
 
 final readonly class CanActivateEnrollment

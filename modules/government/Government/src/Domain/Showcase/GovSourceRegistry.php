@@ -4,34 +4,34 @@ declare(strict_types=1);
 
 namespace Government\Domain\Showcase;
 
-use Analytics\Domain\Models\SchoolAnalyticsDaily;
-use Contingent\Domain\Models\SchoolStaff;
-use Contingent\Domain\Models\StudentEnrollment;
 use InvalidArgumentException;
-use SchoolOrg\Domain\Models\SchoolClass;
 
 /**
  * Single read path for gov vitrine construction (inv. 80a).
+ * A2.5: sources are logical school read-model ids (the school-owned GovernmentSchoolFacts capability), not school model classes.
  *
  * @phpstan-type SourceDefinition array{columns: list<string>, kind: 'daily_row'|'aggregate'}
  */
 final class GovSourceRegistry
 {
-    /** @var array<class-string, SourceDefinition> */
+    /** Logical sources read by the daily dashboard row. */
+    public const DAILY_SOURCES = ['school.analytics_daily', 'school.student_enrollment', 'school.class', 'school.staff'];
+
+    /** @var array<string, SourceDefinition> */
     private const SOURCES = [
-        SchoolAnalyticsDaily::class => [
+        'school.analytics_daily' => [
             'columns' => ['attendance_rate', 'avg_mark'],
             'kind' => 'daily_row',
         ],
-        StudentEnrollment::class => [
+        'school.student_enrollment' => [
             'columns' => ['students_active_count', 'students_active_by_class'],
             'kind' => 'aggregate',
         ],
-        SchoolClass::class => [
+        'school.class' => [
             'columns' => ['classes_count'],
             'kind' => 'aggregate',
         ],
-        SchoolStaff::class => [
+        'school.staff' => [
             'columns' => ['staff_active_count'],
             'kind' => 'aggregate',
         ],
@@ -39,7 +39,7 @@ final class GovSourceRegistry
 
     private const PERIMETER_PREFIX = 'AiCore\\Domain\\Models\\';
 
-    /** @return array<class-string, SourceDefinition> */
+    /** @return array<string, SourceDefinition> */
     public function sources(): array
     {
         return self::SOURCES;

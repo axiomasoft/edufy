@@ -8,7 +8,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use SchoolOrg\Domain\Models\School;
 
 return new class extends Migration
 {
@@ -17,7 +16,7 @@ return new class extends Migration
         Schema::create((new GovMinistrySchoolStatsDaily)->getTable(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('ministry_id')->index()->constrained(table: (new Ministry)->getTable())->restrictOnDelete();
-            $table->foreignUuid('school_id')->index()->constrained(table: (new School)->getTable())->restrictOnDelete();
+            $table->foreignUuid('school_id')->index()->constrained(table: 'org_schools')->restrictOnDelete();
             $table->date('date');
             $table->decimal('attendance_rate', 5, 4)->nullable();
             $table->decimal('avg_mark', 5, 2)->nullable();

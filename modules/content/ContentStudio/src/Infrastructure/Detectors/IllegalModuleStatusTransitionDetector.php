@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace ContentStudio\Infrastructure\Detectors;
 
+use ContentStudio\Application\Ports\Platform\EventOutboxReader;
 use ContentStudio\Domain\Content\Events\ModuleStatusChanged;
-use Platform\Domain\Models\DomainEventOutbox;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 
 /** Invariant 66 — audit tail for module status transitions outside FSM topology. */
 final readonly class IllegalModuleStatusTransitionDetector
@@ -32,14 +33,9 @@ final readonly class IllegalModuleStatusTransitionDetector
 
     public function violationCount(): int
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.infrastructure.detectors.illegalmodulestatustransitiondetector.violationCount');
-        $rows = DomainEventOutbox::query()
-            ->where('name', ModuleStatusChanged::name())
-            ->get(['payload']);
-
+        OwnerAdmission::require('content.infrastructure.detectors.illegalmodulestatustransitiondetector.violationCount');
         $violations = 0;
-        foreach ($rows as $row) {
-            $payload = $row->payload;
+        foreach (app(EventOutboxReader::class)->payloadsByName(ModuleStatusChanged::name()) as $payload) {
             $fromValue = $payload['from_status'] ?? null;
             $toValue = $payload['to_status'] ?? null;
             if (! is_string($fromValue) || ! is_string($toValue)) {

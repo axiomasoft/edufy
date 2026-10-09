@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Contingent\Application\Transfer;
 
+use Contingent\Application\Ports\Identity\SchoolPermissionReader;
 use Contingent\Application\Support\TypedArray;
 use Contingent\Contracts\EnrollmentService;
 use Contingent\Contracts\TransferNotifier;
@@ -18,17 +19,16 @@ use Contingent\Domain\Models\EnrollmentOrder;
 use Contingent\Domain\Models\StudentEnrollment;
 use Contingent\Domain\Models\StudentTransfer;
 use DateTimeImmutable;
-use Identity\Contracts\SchoolPermissionReader;
-use Illuminate\Contracts\Container\Container;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
-use LogicException;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Contracts\Container\Container;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use LogicException;
 
 /**
  * @phpstan-type TransferSubject array{id: string, student_id: string, from_school_id: string|null, to_school_id: string|null, from_enrollment_id: string|null, to_enrollment_id: string|null, initiated_by: string, agreed_exit_date: string|null, exit_order_id: string|null}

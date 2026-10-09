@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Showcase\Infrastructure\Notifications;
 
-use Notifications\Contracts\CategoryDefinition;
-use Notifications\Contracts\CategoryKey;
-use Notifications\Contracts\CategoryRegistrar;
-use Notifications\Contracts\CategoryRegistry;
-use Notifications\Contracts\NotificationChannel;
+use Showcase\Application\Ports\Notifications\CategoryDefinition;
+use Showcase\Application\Ports\Notifications\CategoryKey;
+use Showcase\Application\Ports\Notifications\CategoryRegistrar;
+use Showcase\Application\Ports\Notifications\CategoryRegistry;
+use Showcase\Application\Ports\Notifications\NotificationChannel;
 
 final readonly class RegisterCategories implements CategoryRegistrar
 {

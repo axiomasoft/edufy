@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Social\Application\Resolvers;
 
-use Identity\Contracts\SchoolMembershipReader;
-use Identity\Contracts\StudentAgeReader;
-use Identity\Domain\Models\User;
 use InvalidArgumentException;
+use Social\Application\Ports\Identity\AccountFacts;
+use Social\Application\Ports\Identity\SchoolMembershipReader;
+use Social\Application\Ports\Identity\StudentAgeReader;
 use Social\Domain\Enums\AgeBand;
+use Social\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class ActorResolver
 {
@@ -22,8 +23,8 @@ final readonly class ActorResolver
 
     public function resolve(string $userId, ?string $schoolId = null, bool $asServiceActor = false): ResolvedActor
     {
-        \Social\Infrastructure\Composition\OwnerAdmission::require('community.application.resolvers.actorresolver.resolve');
-        if (! User::query()->whereKey($userId)->exists()) {
+        OwnerAdmission::require('community.application.resolvers.actorresolver.resolve');
+        if (! app(AccountFacts::class)->exists($userId)) {
             throw new InvalidArgumentException('Actor user does not exist.');
         }
 
@@ -47,18 +48,19 @@ final readonly class ActorResolver
 
     private function ageBand(string $userId): AgeBand
     {
-        \Social\Infrastructure\Composition\OwnerAdmission::require('community.application.resolvers.actorresolver.ageBand');
-        return AgeBand::from(\Social\Infrastructure\Composition\OwnerAdmission::resolve($this->studentAge, \Identity\Contracts\StudentAgeReader::class)->ageBand(userId: $userId)->value);
+        OwnerAdmission::require('community.application.resolvers.actorresolver.ageBand');
+
+        return AgeBand::from(OwnerAdmission::resolve($this->studentAge, StudentAgeReader::class)->ageBand(userId: $userId)->value);
     }
 
     private function assertServiceActorGrant(string $userId, ?string $schoolId): void
     {
-        \Social\Infrastructure\Composition\OwnerAdmission::require('community.application.resolvers.actorresolver.assertServiceActorGrant');
+        OwnerAdmission::require('community.application.resolvers.actorresolver.assertServiceActorGrant');
         if ($schoolId === null) {
             throw new InvalidArgumentException('Service actor requires a school context.');
         }
 
-        $membership = \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->memberships, \Identity\Contracts\SchoolMembershipReader::class)->inSchool(userId: $userId, schoolId: $schoolId);
+        $membership = OwnerAdmission::resolve($this->memberships, SchoolMembershipReader::class)->inSchool(userId: $userId, schoolId: $schoolId);
         $allowed = array_intersect($membership->positions, self::SERVICE_ACTOR_ROLES);
 
         if ($allowed === []) {

@@ -9,8 +9,8 @@ use ContentStudio\Domain\Knowledge\Enums\KbLegalStatus;
 use ContentStudio\Domain\Knowledge\Enums\KbSourceType;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
 use ContentStudio\Domain\Knowledge\ValueObjects\ExtractionChecklist;
-use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 /** @extends Factory<KbSource> */
 final class KbSourceFactory extends Factory
@@ -32,7 +32,7 @@ final class KbSourceFactory extends Factory
                 multiSourceSynthesis: true,
                 noSourceStructureReproduction: true,
             ))->toArray(),
-            'created_by' => User::factory(),
+            'created_by' => (string) Str::uuid7(),
         ];
     }
 }

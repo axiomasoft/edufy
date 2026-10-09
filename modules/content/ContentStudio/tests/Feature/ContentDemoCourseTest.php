@@ -3,13 +3,13 @@
 declare(strict_types=1);
 
 use ContentStudio\Application\Content\Publication\ContentAcceptanceCheck;
-use ContentStudio\Database\Seeders\ContentDemoCourseSeeder;
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use ContentStudio\Domain\Content\Models\CntCourse;
 use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Knowledge\Enums\KbSourceType;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\System\Fixtures\ContentDemoCourseSeeder;
 
 uses(RefreshDatabase::class);
 

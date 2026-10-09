@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Analytics\Application\Digest;
 
-use AiCore\Contracts\ParentDigestArtifactReader;
+use Analytics\Application\Ports\Ai\ParentDigestArtifactReader;
+use Analytics\Application\Ports\Identity\ParentRelationshipReader;
 use Analytics\Domain\Models\ParentDigest;
 use DateTimeImmutable;
-use Identity\Contracts\ParentRelationshipReader;
+use Edufy\Kernel\Support\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Support\Str;
 use Journal\Contracts\ParentDigestReader;
 use Journal\Contracts\ParentVisibility;
-use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class ParentDigestProjector
 {

@@ -4,6 +4,22 @@ namespace Clubs;
 
 use Clubs\Application\Membership\ClubMembershipWriteGuard;
 use Clubs\Application\Membership\ClubMembershipWriter;
+use Clubs\Application\Ports\Files\ReplaceAttachments;
+use Clubs\Application\Ports\Identity\ParentRelationshipReader;
+use Clubs\Application\Ports\Identity\PlatformModerationReader;
+use Clubs\Application\Ports\Identity\SchoolMembershipReader;
+use Clubs\Application\Ports\Identity\SchoolPermissionReader;
+use Clubs\Application\Ports\Identity\StudentAgeReader;
+use Clubs\Application\Ports\Notifications\CategoryRegistry;
+use Clubs\Application\Ports\Platform\LifecycleSchoolDirectory;
+use Clubs\Application\Ports\Platform\SettingsPort;
+use Clubs\Application\Ports\School\ApprovedStaffVerificationReader;
+use Clubs\Application\Ports\School\PrescreenPort;
+use Clubs\Application\Ports\School\SanctionGate;
+use Clubs\Application\Ports\School\ScheduleSource;
+use Clubs\Application\Ports\School\SchoolReader;
+use Clubs\Application\Ports\School\StudentLessonReader;
+use Clubs\Application\Ports\School\TeachingSanctionReader;
 use Clubs\Contracts\ClubAttendanceWriter;
 use Clubs\Contracts\ClubMembershipReader;
 use Clubs\Contracts\ClubMembershipService;
@@ -14,17 +30,32 @@ use Clubs\Domain\Models\ClubMember;
 use Clubs\Domain\Models\ClubSchedule;
 use Clubs\Domain\Models\ClubSession;
 use Clubs\Domain\Models\ClubStaff;
-use Clubs\Infrastructure\Erasure\ClubRetainHandler;
-use App\Runtime\RuntimeSelection;
 use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Clubs\Infrastructure\Composition\AcademyOperations;
+use Clubs\Infrastructure\Erasure\ClubRetainHandler;
+use Clubs\Infrastructure\Unavailable\FilesReplaceAttachments;
+use Clubs\Infrastructure\Unavailable\IdentityParentRelationshipReader;
+use Clubs\Infrastructure\Unavailable\IdentityPlatformModerationReader;
+use Clubs\Infrastructure\Unavailable\IdentitySchoolMembershipReader;
+use Clubs\Infrastructure\Unavailable\IdentitySchoolPermissionReader;
+use Clubs\Infrastructure\Unavailable\IdentityStudentAgeReader;
+use Clubs\Infrastructure\Unavailable\NotificationsCategoryRegistry;
+use Clubs\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
+use Clubs\Infrastructure\Unavailable\PlatformSettingsPort;
+use Clubs\Infrastructure\Unavailable\SchoolApprovedStaffVerificationReader;
+use Clubs\Infrastructure\Unavailable\SchoolPrescreenPort;
+use Clubs\Infrastructure\Unavailable\SchoolSanctionGate;
+use Clubs\Infrastructure\Unavailable\SchoolScheduleSource;
+use Clubs\Infrastructure\Unavailable\SchoolSchoolReader;
+use Clubs\Infrastructure\Unavailable\SchoolStudentLessonReader;
+use Clubs\Infrastructure\Unavailable\SchoolTeachingSanctionReader;
 use Edufy\Kernel\Attachments\AttachmentRegistrar;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
-use Illuminate\Database\Connection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Database\Connection;
 use Illuminate\Database\Events\ConnectionEstablished;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
@@ -36,6 +67,7 @@ final class ClubsServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        $this->registerUnavailableAdapters();
         $pending = AcademyOperations::pending();
         $this->app->beforeResolving(static function (string $target) use ($pending): void {
             if (isset($pending[$target])) {
@@ -53,18 +85,17 @@ final class ClubsServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        $selection = $this->app->make(RuntimeSelection::class);
-        if (in_array($selection->process(), ['console', 'scheduler'], true)) {
+        if ($this->app->runningInConsole()) {
             $this->commands([
                 Presentation\Console\MaterializeClubSessionsCommand::class,
                 Presentation\Console\ExpireClubPrescreenHoldCommand::class,
                 Presentation\Console\RunClubDetectorsCommand::class,
             ]);
         }
-        if ($selection->isProcess('scheduler')) {
-            $this->app->make(Schedule::class)->command('clubs:expire-prescreen-holds')->everyMinute()->withoutOverlapping()
+        $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            $schedule->command('clubs:expire-prescreen-holds')->everyMinute()->withoutOverlapping()
                 ->before(fn () => AcademyAdmission::require('academy.vetting.expire_holds'));
-        }
+        });
         $machines = $this->app->make(StateMachineRegistrar::class);
         $machines->register(subjectType: 'club_vetting', modelClass: Domain\Models\ClubStaffVerification::class, edges: $this->app->make(Domain\Fsm\ClubVettingMachine::class)->transitions());
         $machines->registerCreation(subjectType: 'club_vetting', edge: 'club_vetting.submit', transitionFactory: fn () => $this->app->make(Domain\Fsm\ClubVettingMachine::class)->creation());
@@ -98,7 +129,7 @@ final class ClubsServiceProvider extends ServiceProvider
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
 
-        if ($selection->isProcess('console') && is_dir($modulePath.'/database/migrations')) {
+        if (is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
     }
@@ -111,5 +142,26 @@ final class ClubsServiceProvider extends ServiceProvider
         }
         $connection->beforeExecuting(fn (string $sql) => $this->app->make(ClubMembershipWriteGuard::class)->check(sql: $sql, connection: $connection));
         $this->guardedConnections[$connection] = true;
+    }
+
+    /** A2.5: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    private function registerUnavailableAdapters(): void
+    {
+        $this->app->bind(ScheduleSource::class, SchoolScheduleSource::class);
+        $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
+        $this->app->bind(SchoolReader::class, SchoolSchoolReader::class);
+        $this->app->bind(ParentRelationshipReader::class, IdentityParentRelationshipReader::class);
+        $this->app->bind(StudentLessonReader::class, SchoolStudentLessonReader::class);
+        $this->app->bind(ApprovedStaffVerificationReader::class, SchoolApprovedStaffVerificationReader::class);
+        $this->app->bind(PrescreenPort::class, SchoolPrescreenPort::class);
+        $this->app->bind(ReplaceAttachments::class, FilesReplaceAttachments::class);
+        $this->app->bind(SanctionGate::class, SchoolSanctionGate::class);
+        $this->app->bind(TeachingSanctionReader::class, SchoolTeachingSanctionReader::class);
+        $this->app->bind(PlatformModerationReader::class, IdentityPlatformModerationReader::class);
+        $this->app->bind(SchoolPermissionReader::class, IdentitySchoolPermissionReader::class);
+        $this->app->bind(StudentAgeReader::class, IdentityStudentAgeReader::class);
+        $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
+        $this->app->bind(SchoolMembershipReader::class, IdentitySchoolMembershipReader::class);
+        $this->app->bind(LifecycleSchoolDirectory::class, PlatformLifecycleSchoolDirectory::class);
     }
 }

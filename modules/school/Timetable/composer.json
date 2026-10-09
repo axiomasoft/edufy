@@ -5,7 +5,9 @@
     "license": "proprietary",
     "require": {
         "php": "^8.4",
+        "ext-ctype": "*",
         "edufy/kernel": "dev-main",
+        "edufy/runtime": "dev-main",
         "edufy/school-org": "dev-main",
         "laravel/framework": "^13.8",
         "nesbot/carbon": "^3.13"
@@ -17,12 +19,12 @@
     },
     "autoload": {
         "psr-4": {
-            "Timetable\\": "src/"
+            "Timetable\\": "src/",
+            "Timetable\\Database\\Factories\\": "database/factories/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Timetable\\Database\\Factories\\": "database/factories/",
             "Timetable\\Tests\\": "tests/"
         }
     },

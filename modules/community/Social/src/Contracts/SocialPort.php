@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Social\Contracts;
 
-use Platform\Contracts\ErasurePortResult;
+use Social\Application\Ports\Platform\ErasurePortResult;
 
 interface SocialPort
 {

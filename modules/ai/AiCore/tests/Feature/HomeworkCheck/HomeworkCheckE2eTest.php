@@ -2,12 +2,14 @@
 
 declare(strict_types=1);
 
+use AiCore\Application\Ports\Platform\SettingsPort;
 use AiCore\Application\Run\RejectAgentRun;
 use AiCore\Contracts\AgentTaskReader;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiTask;
 use Carbon\CarbonImmutable;
 use Database\Seeders\SetDefinitionsSeeder;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Journal\Application\Homework\CancelAiCheckForSubmission;
 use Journal\Application\Homework\ConfirmAiCheck;
 use Journal\Application\Homework\HomeworkAiCheckObserver;
@@ -25,12 +27,10 @@ use Journal\Domain\Enums\MarkSource;
 use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\Submission;
-use AiCore\Application\Ports\Platform\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
-use SchoolOrg\Domain\Models\AcademicTerm;
 use Journal\Tests\Feature\Marks\JournalFixture;
+use Platform\Database\Seeders\SetScopeLevelsSeeder;
+use SchoolOrg\Domain\Models\AcademicTerm;
+use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 
 require_once __DIR__.'/../Lifecycle/support.php';
 

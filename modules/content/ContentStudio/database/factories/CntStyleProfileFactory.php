@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace ContentStudio\Database\Factories;
 
 use ContentStudio\Domain\Content\Models\CntStyleProfile;
-use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 /** @extends Factory<CntStyleProfile> */
 final class CntStyleProfileFactory extends Factory
@@ -18,7 +18,7 @@ final class CntStyleProfileFactory extends Factory
         return [
             'title' => fake()->sentence(3),
             'description' => fake()->optional()->paragraph(),
-            'created_by' => User::factory(),
+            'created_by' => (string) Str::uuid7(),
         ];
     }
 }

@@ -5,16 +5,15 @@ declare(strict_types=1);
 namespace SchoolOrg\Application\Onboarding;
 
 use Closure;
-use App\Runtime\CompositionManifest;
-
-use Identity\Contracts\SchoolCreationAuthorizer;
-use Illuminate\Support\Facades\DB;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\ServiceCatalog;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
+use SchoolOrg\Application\Ports\Government\TerritoryReader;
+use SchoolOrg\Application\Ports\Identity\SchoolCreationAuthorizer;
 use SchoolOrg\Contracts\SchoolOnboarder;
-use SchoolOrg\Contracts\TerritoryReader;
 use SchoolOrg\Domain\Models\School;
 
 final readonly class EnsureSchool implements SchoolOnboarder
@@ -28,7 +27,7 @@ final readonly class EnsureSchool implements SchoolOnboarder
 
     public function ensure(string $actorId, string $countryCode, string $regionCode, string $schoolKey, ?string $name = null): string
     {
-        app(CompositionManifest::class)->requireCapability('school.onboarding.create');
+        ServiceCatalog::requireCapability('school.onboarding.create');
         if (preg_match('/^[a-z0-9][a-z0-9-]{2,63}$/D', $schoolKey) !== 1) {
             throw new RuntimeException('School key must use 3–64 lowercase letters, digits or hyphens.');
         }
@@ -79,24 +78,28 @@ final readonly class EnsureSchool implements SchoolOnboarder
             return $school->id;
         });
     }
+
     private function resolveTerritories(): TerritoryReader
     {
         $dependency = $this->territories;
 
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(TerritoryReader::class));
     }
+
     private function resolveAuthorizer(): SchoolCreationAuthorizer
     {
         $dependency = $this->authorizer;
 
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(SchoolCreationAuthorizer::class));
     }
+
     private function resolveAudit(): AuditPort
     {
         $dependency = $this->audit;
 
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(AuditPort::class));
     }
+
     private function resolveTenant(): TenantContext
     {
         $dependency = $this->tenant;

@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Clubs\Application\Ports\Identity;
+
+/** Local consumer copy of Identity/Contracts/AgeBand (owner: identity); disposition pending:B2.1 (A2.5). */
+enum AgeBand: string
+{
+    case Child = 'child';
+    case Teen = 'teen';
+    case Adult = 'adult';
+    case Unknown = 'unknown';
+
+    public function isMinor(): bool
+    {
+        return $this !== self::Adult;
+    }
+}

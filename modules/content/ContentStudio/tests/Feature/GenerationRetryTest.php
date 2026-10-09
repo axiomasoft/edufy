@@ -8,15 +8,15 @@ use Billing\Contracts\CreditEntryType;
 use Billing\Domain\Models\CreditEntry;
 use ContentStudio\Application\Content\Pipeline\ResolveStyleProfile;
 use ContentStudio\Application\Content\Pipeline\RetryGenerationJob;
+use ContentStudio\Application\Ports\Platform\SettingsPort;
 use ContentStudio\Domain\Content\Enums\VidJobStatus;
 use ContentStudio\Domain\Content\Models\VidGenerationJob;
 use ContentStudio\Infrastructure\Providers\FakeVideoGenAdapter;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Edufy\Kernel\Audit\AuditKey;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
-use Platform\Contracts\SettingsPort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Platform\Domain\Models\DomainEventOutbox;
 use SchoolOrg\Domain\Models\School;
 

@@ -9,6 +9,8 @@
         "edufy/kernel": "dev-main",
         "edufy/library": "dev-main",
         "edufy/runtime": "dev-main",
+        "ext-bcmath": "*",
+        "ext-ctype": "*",
         "laravel/framework": "^13.8",
         "nesbot/carbon": "^3.13"
     },

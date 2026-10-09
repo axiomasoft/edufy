@@ -11,12 +11,12 @@ use AiCore\Domain\Enums\AgentCode;
 use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiTask;
 use Database\Seeders\SetDefinitionsSeeder;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Support\Str;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
 use SchoolOrg\Domain\Models\School;
+use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 
 function seedAiTaskLifecycle(): void
 {

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Contingent\Infrastructure\Files;
 
+use Contingent\Application\Ports\Files\AttachableVisibility;
+use Contingent\Application\Ports\Files\FileData;
 use Contingent\Domain\Fsm\Policies\VettingPolicy;
 use Contingent\Domain\Models\StaffVerification;
-use Files\Contracts\AttachableVisibility;
-use Files\Contracts\FileData;
 
 final readonly class StaffVerificationAttachable implements AttachableVisibility
 {

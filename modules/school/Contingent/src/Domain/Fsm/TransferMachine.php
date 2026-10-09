@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace Contingent\Domain\Fsm;
 
 use Closure;
-use App\Runtime\CompositionManifest;
-
 use Contingent\Application\Transfer\TransferProcessHandler;
 use Contingent\Domain\Fsm\Guards\TransferGuard;
 use Contingent\Domain\Fsm\Policies\TransferPolicy;
 use Edufy\Kernel\StateMachine\NamedCreationTransition;
 use Edufy\Kernel\StateMachine\NamedTransition;
+use Edufy\Runtime\ServiceCatalog;
 
 /** @phpstan-import-type TransferSubject from \Contingent\Application\Transfer\TransferProcessHandler */
 final readonly class TransferMachine
@@ -50,7 +49,7 @@ final readonly class TransferMachine
 
     private function actions(): TransferProcessHandler
     {
-        app(CompositionManifest::class)->requireCapability('school.contingent.transfer');
+        ServiceCatalog::requireCapability('school.contingent.transfer');
         $dependency = $this->actions;
 
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(TransferProcessHandler::class));
@@ -65,7 +64,7 @@ final readonly class TransferMachine
 
     private function policy(): TransferPolicy
     {
-        app(CompositionManifest::class)->requireCapability('school.contingent.transfer');
+        ServiceCatalog::requireCapability('school.contingent.transfer');
         $dependency = $this->policy;
 
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(TransferPolicy::class));

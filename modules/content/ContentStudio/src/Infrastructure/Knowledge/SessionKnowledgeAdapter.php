@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace ContentStudio\Infrastructure\Knowledge;
 
-use AiCore\Contracts\SessionKnowledgePort;
+use ContentStudio\Application\Ports\Ai\SessionKnowledgePort;
 use ContentStudio\Contracts\KbContext;
 use ContentStudio\Contracts\KbResolverPort;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class SessionKnowledgeAdapter implements SessionKnowledgePort
 {
@@ -14,7 +15,7 @@ final readonly class SessionKnowledgeAdapter implements SessionKnowledgePort
 
     public function forTopic(string $topicId, ?string $schoolId, ?string $classId): array
     {
-        $resolution = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->resolver, \ContentStudio\Contracts\KbResolverPort::class)->resolve(
+        $resolution = OwnerAdmission::resolve($this->resolver, KbResolverPort::class)->resolve(
             topicId: $topicId,
             context: new KbContext(scopeIds: array_filter([
                 'school' => $schoolId,

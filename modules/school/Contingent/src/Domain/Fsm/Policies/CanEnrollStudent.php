@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Contingent\Domain\Fsm\Policies;
 
+use Contingent\Application\Ports\Identity\SchoolMembershipReader;
 use Contingent\Application\Support\TypedArray;
 use Contingent\Contracts\EnrollmentException;
-use Identity\Contracts\SchoolMembershipReader;
-use Illuminate\Support\Str;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Support\Str;
 
 final readonly class CanEnrollStudent
 {

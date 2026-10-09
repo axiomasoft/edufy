@@ -4,16 +4,17 @@ declare(strict_types=1);
 
 namespace ContentStudio\Application\Knowledge;
 
+use ContentStudio\Application\Ports\Platform\ScopeLevelDescriptor;
+use ContentStudio\Application\Ports\Platform\ScopeLevelRegistry;
 use ContentStudio\Contracts\KbContext;
 use ContentStudio\Contracts\KbResolution;
 use ContentStudio\Contracts\KbResolvedEntry;
 use ContentStudio\Contracts\KbResolverPort;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryMode;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Database\Eloquent\Collection;
 use LogicException;
-use Platform\Contracts\ScopeLevelDescriptor;
-use Platform\Contracts\ScopeLevelRegistry;
 
 final readonly class KbResolver implements KbResolverPort
 {
@@ -24,12 +25,12 @@ final readonly class KbResolver implements KbResolverPort
 
     public function resolve(string $topicId, KbContext $context): KbResolution
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.knowledge.kbresolver.resolve');
-        $levels = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->scopeLevels, \Platform\Contracts\ScopeLevelRegistry::class)->activeLevelsFor(resolver: 'kb');
+        OwnerAdmission::require('content.application.knowledge.kbresolver.resolve');
+        $levels = OwnerAdmission::resolve($this->scopeLevels, ScopeLevelRegistry::class)->activeLevelsFor(resolver: 'kb');
         $carrierToLevel = $this->carrierIndex(levels: $levels);
         $platformKey = $this->platformKey(levels: $levels);
         $contextScopes = $this->contextScopes(levels: $levels, scopeIds: $context->scopeIds);
-        $published = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->candidates, \ContentStudio\Application\Knowledge\KbCandidateQuery::class)->publishedForTopic(topicId: $topicId, studentAge: $context->studentAge);
+        $published = OwnerAdmission::resolve($this->candidates, KbCandidateQuery::class)->publishedForTopic(topicId: $topicId, studentAge: $context->studentAge);
         $applicable = $published
             ->filter(fn (KbEntry $entry): bool => $this->matchesGeo(entry: $entry, contextScopes: $contextScopes))
             ->values();

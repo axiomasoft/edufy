@@ -5,10 +5,11 @@
     "license": "proprietary",
     "require": {
         "php": "^8.4",
+        "ext-mbstring": "*",
         "edufy/kernel": "dev-main",
+        "edufy/runtime": "dev-main",
         "edufy/school-org": "dev-main",
-        "laravel/framework": "^13.8",
-        "nesbot/carbon": "^3.13"
+        "laravel/framework": "^13.8"
     },
     "require-dev": {
         "edufy/journal": "dev-main",
@@ -18,12 +19,12 @@
     },
     "autoload": {
         "psr-4": {
-            "Contingent\\": "src/"
+            "Contingent\\": "src/",
+            "Contingent\\Database\\Factories\\": "database/factories/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Contingent\\Database\\Factories\\": "database/factories/",
             "Contingent\\Tests\\": "tests/"
         }
     },

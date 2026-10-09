@@ -3,22 +3,22 @@
 declare(strict_types=1);
 
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use SchoolOrg\Domain\Models\Discipline;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.migrations.execute');
+        OwnerAdmission::require('content.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->string('topic_key', 120)->unique();
             $table->string('title', 255);
-            $table->foreignUuid('discipline_id')->nullable()->constrained(table: (new Discipline)->getTable())->nullOnDelete();
+            $table->foreignUuid('discipline_id')->nullable()->constrained(table: 'edu_disciplines')->nullOnDelete();
             $table->text('description')->nullable();
             $table->smallInteger('default_age_min')->nullable();
             $table->smallInteger('default_age_max')->nullable();
@@ -35,7 +35,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.migrations.execute');
+        OwnerAdmission::require('content.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Journal\Application\Attendance;
 
-use Files\Contracts\AttachFile;
-use Files\Contracts\HasAttachment;
+use Journal\Application\Ports\Files\AttachFile;
+use Journal\Application\Ports\Files\HasAttachment;
+use Journal\Application\Ports\Platform\SettingsPort;
 use Journal\Contracts\JournalException;
 use Journal\Domain\Models\AbsenceEpisode;
-use Platform\Contracts\SettingsPort;
 
 final readonly class AbsenceProofGate
 {

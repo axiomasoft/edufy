@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Journal\Infrastructure\Notifications;
 
-use Notifications\Contracts\CategoryDefinition;
-use Notifications\Contracts\CategoryKey;
-use Notifications\Contracts\CategoryRegistrar;
-use Notifications\Contracts\CategoryRegistry;
-use Notifications\Contracts\NotificationChannel;
+use Journal\Application\Ports\Notifications\CategoryDefinition;
+use Journal\Application\Ports\Notifications\CategoryKey;
+use Journal\Application\Ports\Notifications\CategoryRegistrar;
+use Journal\Application\Ports\Notifications\CategoryRegistry;
+use Journal\Application\Ports\Notifications\NotificationChannel;
 
 final readonly class RegisterCategories implements CategoryRegistrar
 {

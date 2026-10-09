@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use AiCore\Application\Ports\Commerce\EntitlementPort;
+use AiCore\Application\Ports\Platform\SettingsPort;
 use AiCore\Contracts\AgentDefinition;
 use AiCore\Contracts\AgentRegistry;
 use AiCore\Contracts\Enums\AgentAutonomy;
@@ -9,16 +11,14 @@ use AiCore\Database\Seeders\AiAgentsSeeder;
 use AiCore\Domain\Enums\AgentCode;
 use AiCore\Domain\Models\AiAgent;
 use AiCore\Infrastructure\Registry\AgentDefinitions;
-use AiCore\Application\Ports\Commerce\EntitlementPort;
 use Database\Seeders\SetDefinitionsSeeder;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
-use AiCore\Application\Ports\Platform\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\AuditLog;
-use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
 use SchoolOrg\Domain\Models\School;
+use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 
 uses(RefreshDatabase::class);
 

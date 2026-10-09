@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Analytics\Application\Daily;
 
+use Analytics\Application\Ports\Platform\LifecycleSchoolDirectory;
+use Analytics\Application\Ports\Platform\SettingsPort;
 use Analytics\Application\Sources\AiCoreSource;
 use Analytics\Application\Sources\BillingSource;
 use Analytics\Application\Sources\JournalSource;
@@ -11,11 +13,9 @@ use Analytics\Application\Sources\ModerationSource;
 use Analytics\Application\Sources\ShowcaseSource;
 use Analytics\Domain\Models\SchoolAnalyticsDaily;
 use DateTimeImmutable;
-use Illuminate\Support\Facades\Log;
-use Platform\Contracts\LifecycleSchoolDirectory;
-use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Support\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Support\Facades\Log;
 
 final readonly class SchoolAnalyticsJob
 {

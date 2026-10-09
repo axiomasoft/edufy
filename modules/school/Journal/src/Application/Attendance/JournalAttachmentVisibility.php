@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Journal\Application\Attendance;
 
-use Files\Contracts\AttachableVisibility;
-use Files\Contracts\FileData;
-use Files\Contracts\FileVisibility;
+use Journal\Application\Ports\Files\AttachableVisibility;
+use Journal\Application\Ports\Files\FileData;
+use Journal\Application\Ports\Files\FileVisibility;
 use Journal\Domain\Models\AbsenceEpisode;
 use Journal\Domain\Models\Submission;
 

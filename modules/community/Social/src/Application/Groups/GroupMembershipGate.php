@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Social\Application\Groups;
 
-use Identity\Contracts\ConsentScope;
-use Identity\Contracts\ConsentService;
+use Social\Application\Ports\Identity\ConsentScope;
+use Social\Application\Ports\Identity\ConsentService;
 use Social\Application\Resolvers\ActorResolver;
 use Social\Application\SocialGateException;
+use Social\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class GroupMembershipGate
 {
@@ -18,14 +19,14 @@ final readonly class GroupMembershipGate
 
     public function authorizeJoin(string $userId, ?string $schoolId): void
     {
-        \Social\Infrastructure\Composition\OwnerAdmission::require('community.application.groups.groupmembershipgate.authorizeJoin');
-        $actor = \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->actors, \Social\Application\Resolvers\ActorResolver::class)->resolve(userId: $userId, schoolId: $schoolId);
+        OwnerAdmission::require('community.application.groups.groupmembershipgate.authorizeJoin');
+        $actor = OwnerAdmission::resolve($this->actors, ActorResolver::class)->resolve(userId: $userId, schoolId: $schoolId);
 
         if (! $actor->isMinor()) {
             return;
         }
 
-        $consent = \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->consents, \Identity\Contracts\ConsentService::class)->current(
+        $consent = OwnerAdmission::resolve($this->consents, ConsentService::class)->current(
             studentId: $userId,
             type: 'social_participation',
             scope: ConsentScope::School,

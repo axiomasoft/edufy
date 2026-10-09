@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Government\Domain\Fsm\Policies;
 
+use Edufy\Kernel\Tenancy\TenantContext;
+use Government\Application\Ports\Identity\AccountReader;
 use Government\Authorization\MinistryContextualRoleGrantSource;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\MinistryStaff;
 use Government\Infrastructure\Composition\GovernmentAdmission;
-use Identity\Contracts\AccountReader;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class MinistryVettingPolicy
 {
@@ -47,6 +47,7 @@ final readonly class MinistryVettingPolicy
     public function reviewer(?string $actorId, array $subject): bool
     {
         GovernmentAdmission::require('government.vetting.execute');
+
         return $this->tenant()->isPlatform() && $actorId !== null && $actorId !== $subject['user_id']
             && GovernmentAdmission::resolve($this->accounts, AccountReader::class)->isPlatformAdministrator(userId: $actorId);
     }

@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Timetable\Application;
 
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Support\ModelSnapshot;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
-use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\Support\ModelSnapshot;
 use SchoolOrg\Domain\Models\ClassSubject;
 use SchoolOrg\Domain\Models\School;
+use Timetable\Application\Ports\Platform\SettingsPort;
 use Timetable\Contracts\LessonChangeInput;
 use Timetable\Contracts\SubstitutionInput;
 use Timetable\Contracts\TimetableEntryInput;

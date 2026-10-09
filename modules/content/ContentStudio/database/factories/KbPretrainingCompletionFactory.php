@@ -6,8 +6,8 @@ namespace ContentStudio\Database\Factories;
 
 use ContentStudio\Domain\Knowledge\Models\KbPretrainingCompletion;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
-use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 /** @extends Factory<KbPretrainingCompletion> */
 final class KbPretrainingCompletionFactory extends Factory
@@ -17,7 +17,7 @@ final class KbPretrainingCompletionFactory extends Factory
     public function definition(): array
     {
         return [
-            'student_id' => User::factory(),
+            'student_id' => (string) Str::uuid7(),
             'topic_id' => KbTopic::factory(),
             'video_ref' => null,
             'completed_at' => now(),

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Clubs\Domain\Fsm\Policies;
 
-use Clubs\Infrastructure\Composition\AcademyAdmission;
+use Clubs\Application\Ports\Identity\ParentRelationshipReader;
+use Clubs\Application\Ports\Platform\SettingsPort;
 use Clubs\Contracts\ClubLeadership;
 use Clubs\Domain\Models\Club;
-use Identity\Contracts\ParentRelationshipReader;
-use Platform\Contracts\SettingsPort;
+use Clubs\Infrastructure\Composition\AcademyAdmission;
 
 final readonly class ClubMembershipPolicy
 {

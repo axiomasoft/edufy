@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Timetable;
 
 use Carbon\CarbonInterface;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
-use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
-use App\Runtime\RuntimeSelection;
 use SchoolOrg\Contracts\ScheduleRecalculator;
 use Timetable\Application\Materialization\RecalculateSchedule;
 use Timetable\Application\Materialization\ScheduleSlotReader;
+use Timetable\Application\Ports\Platform\SettingsPort;
 use Timetable\Application\TimetableWriter;
 use Timetable\Contracts\LessonWindowReader;
 use Timetable\Contracts\ScheduleSlots;
@@ -19,6 +19,7 @@ use Timetable\Contracts\TimetableWriter as TimetableWriterContract;
 use Timetable\Domain\Models\LessonChange;
 use Timetable\Domain\Models\TimetableEntry;
 use Timetable\Infrastructure\Erasure\TimetableRetainHandler;
+use Timetable\Infrastructure\Unavailable\PlatformSettingsPort;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -26,6 +27,7 @@ final class TimetableServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->registerUnavailableAdapters();
         $this->app->bind(abstract: ScheduleRecalculator::class, concrete: RecalculateSchedule::class);
         $this->app->bind(abstract: ScheduleSlots::class, concrete: ScheduleSlotReader::class);
         $this->app->scoped(abstract: TimetableWriterContract::class, concrete: TimetableWriter::class);
@@ -67,8 +69,14 @@ final class TimetableServiceProvider extends ServiceProvider
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
 
-        if ($this->app->make(RuntimeSelection::class)->isProcess('console') && is_dir($modulePath.'/database/migrations')) {
+        if (is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
+    }
+
+    /** A2.5: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    private function registerUnavailableAdapters(): void
+    {
+        $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
     }
 }

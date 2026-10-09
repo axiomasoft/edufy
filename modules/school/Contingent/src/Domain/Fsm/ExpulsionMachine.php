@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace Contingent\Domain\Fsm;
 
 use Closure;
-use App\Runtime\CompositionManifest;
-
 use Contingent\Application\Expulsion\ExpulsionProcessHandler;
 use Contingent\Domain\Fsm\Policies\CanManageSchoolTransition;
 use Edufy\Kernel\StateMachine\NamedCreationTransition;
 use Edufy\Kernel\StateMachine\NamedTransition;
+use Edufy\Runtime\ServiceCatalog;
 
 final readonly class ExpulsionMachine
 {
@@ -48,7 +47,7 @@ final readonly class ExpulsionMachine
 
     private function handler(): ExpulsionProcessHandler
     {
-        app(CompositionManifest::class)->requireCapability('school.contingent.expulsion');
+        ServiceCatalog::requireCapability('school.contingent.expulsion');
         $dependency = $this->handler;
 
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(ExpulsionProcessHandler::class));
@@ -56,7 +55,7 @@ final readonly class ExpulsionMachine
 
     private function policy(): CanManageSchoolTransition
     {
-        app(CompositionManifest::class)->requireCapability('school.contingent.expulsion');
+        ServiceCatalog::requireCapability('school.contingent.expulsion');
         $dependency = $this->policy;
 
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(CanManageSchoolTransition::class));

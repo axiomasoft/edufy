@@ -3,13 +3,13 @@
 declare(strict_types=1);
 
 use ContentStudio\Application\Content\Pipeline\SelectTemplate;
+use ContentStudio\Application\Ports\Platform\SettingsPort;
 use ContentStudio\Domain\Content\Models\CntCourse;
 use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Content\Models\CntScript;
 use ContentStudio\Domain\Content\Models\CntTemplate;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Platform\Contracts\SettingsPort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use SchoolOrg\Domain\Models\Discipline;
 
 require_once __DIR__.'/support/PipelineSupport.php';

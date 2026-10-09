@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# tools/bin/install --admin-email=E --credential-file=F --country=CC --region=CC-RRR --school-key=K [--school-name=N]
+#                   [--state=FILE] [--restart] [--fail-after=admin|school]
+#
+# A2.5 replacement of the root `edufy:bootstrap`: calls the owner commands in order
+#   1. identity:first-admin  (apps/identity)  -> admin_id
+#   2. school:onboard        (apps/school)    -> school_id
+# Idempotent and resumable: each completed step is recorded in the state file (default
+# storage/install/state.env, mode 0600, holds IDs only — never the credential); a re-run skips completed steps
+# and continues from the first incomplete one. Both owner commands are themselves idempotent, so a lost state
+# file only costs a repeated (no-op) call. --restart ignores recorded steps.
+# The way each service is invoked is configurable (a running container, an image, a host checkout):
+#   EDUFY_IDENTITY_ARTISAN (default: "php apps/identity/artisan")
+#   EDUFY_SCHOOL_ARTISAN   (default: "php apps/school/artisan")
+# --fail-after is a test-only fault point forwarded to the owner command (they accept it only in APP_ENV=testing);
+# tools/tests/install-rerun.sh drives it as the re-run check.
+# Exit: 0 done, 1 step failed (state keeps completed steps), 64 usage.
+set -euo pipefail
+
+usage() { sed -n '2,3p' "$0" | sed 's/^# //' >&2; exit 64; }
+
+admin_email='' credential_file='' country='' region='' school_key='' school_name='' fail_after='' restart=0
+state='storage/install/state.env'
+for arg in "$@"; do
+    case "$arg" in
+        --admin-email=*) admin_email="${arg#*=}" ;;
+        --credential-file=*) credential_file="${arg#*=}" ;;
+        --country=*) country="${arg#*=}" ;;
+        --region=*) region="${arg#*=}" ;;
+        --school-key=*) school_key="${arg#*=}" ;;
+        --school-name=*) school_name="${arg#*=}" ;;
+        --state=*) state="${arg#*=}" ;;
+        --fail-after=*) fail_after="${arg#*=}" ;;
+        --restart) restart=1 ;;
+        -h|--help) usage ;;
+        *) echo "install: unknown argument ${arg%%=*}" >&2; usage ;;
+    esac
+done
+for v in admin_email credential_file country region school_key; do
+    [[ -n "${!v}" ]] || { echo "install: --${v//_/-} is required" >&2; exit 64; }
+done
+case "$fail_after" in ''|admin|school) ;; *) echo "install: --fail-after must be admin or school" >&2; exit 64 ;; esac
+
+read -r -a identity_artisan <<< "${EDUFY_IDENTITY_ARTISAN:-php apps/identity/artisan}"
+read -r -a school_artisan <<< "${EDUFY_SCHOOL_ARTISAN:-php apps/school/artisan}"
+
+mkdir -p "$(dirname "$state")"
+admin_id='' school_id=''
+if [[ $restart -eq 0 && -f "$state" ]]; then
+    while IFS='=' read -r key value; do
+        case "$key" in
+            admin_id) admin_id="$value" ;;
+            school_id) school_id="$value" ;;
+        esac
+    done < "$state"
+fi
+write_state() {
+    (umask 077; printf 'admin_id=%s\nschool_id=%s\n' "$admin_id" "$school_id" > "$state.tmp")
+    mv "$state.tmp" "$state"
+}
+# extract `key=<value>` printed by an owner command
+pick() { sed -n "s/^$1=\\([0-9a-fA-F-]\\{36\\}\\)\$/\\1/p" | tail -1; }
+
+if [[ -n "$admin_id" ]]; then
+    echo "install: step 1/2 identity:first-admin already done (admin_id=$admin_id)"
+else
+    echo "install: step 1/2 identity:first-admin"
+    args=(identity:first-admin "--email=$admin_email" "--credential-file=$credential_file" --no-interaction)
+    [[ "$fail_after" == admin ]] && args+=(--fail-after=admin)
+    if ! out="$("${identity_artisan[@]}" "${args[@]}" 2>&1)"; then
+        printf '%s\n' "$out" >&2; echo "install: step 1/2 failed; re-run to resume" >&2; exit 1
+    fi
+    admin_id="$(printf '%s\n' "$out" | pick admin_id)"
+    [[ -n "$admin_id" ]] || { echo "install: identity:first-admin printed no admin_id" >&2; exit 1; }
+    write_state
+fi
+
+if [[ -n "$school_id" ]]; then
+    echo "install: step 2/2 school:onboard already done (school_id=$school_id)"
+else
+    echo "install: step 2/2 school:onboard"
+    args=(school:onboard "--actor-id=$admin_id" "--country=$country" "--region=$region" "--school-key=$school_key" --no-interaction)
+    [[ -n "$school_name" ]] && args+=("--school-name=$school_name")
+    [[ "$fail_after" == school ]] && args+=(--fail-after=school)
+    if ! out="$("${school_artisan[@]}" "${args[@]}" 2>&1)"; then
+        printf '%s\n' "$out" >&2; echo "install: step 2/2 failed; re-run to resume" >&2; exit 1
+    fi
+    school_id="$(printf '%s\n' "$out" | pick school_id)"
+    [[ -n "$school_id" ]] || { echo "install: school:onboard printed no school_id" >&2; exit 1; }
+    write_state
+fi
+echo "install: done (admin_id=$admin_id school_id=$school_id)"

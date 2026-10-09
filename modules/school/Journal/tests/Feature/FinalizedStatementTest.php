@@ -7,23 +7,23 @@ namespace Journal\Tests\Feature;
 use Carbon\CarbonImmutable;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
-use Files\Contracts\ArchiveAttachments;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use Journal\Application\Finalization\FinalizeTerm;
+use Journal\Application\Ports\Files\ArchiveAttachments;
 use Journal\Contracts\JournalException;
 use Journal\Contracts\MarkWriter;
 use Journal\Domain\Models\FinalizedStatement;
 use Journal\Domain\Models\FinalizedStatementEntry;
 use Journal\Domain\Models\Mark;
 use Journal\Infrastructure\Lifecycle\JournalRowRetention;
-use Edufy\Kernel\Tenancy\TenantContext;
+use Journal\Tests\Feature\Marks\JournalFixture;
 use Platform\Domain\Models\DomainEventOutbox;
 use SchoolOrg\Domain\Models\School;
 use Symfony\Component\Process\Process;
-use Journal\Tests\Feature\Marks\JournalFixture;
 use Tests\TestCase;
 
 /** @phpstan-type StatementFixture array{school: \SchoolOrg\Domain\Models\School, year: \SchoolOrg\Domain\Models\AcademicYear, class: \SchoolOrg\Domain\Models\SchoolClass, teacher: User, student: User, parent: User, scale: \Journal\Domain\Models\GradeScale, subject: \SchoolOrg\Domain\Models\ClassSubject, term: \SchoolOrg\Domain\Models\AcademicTerm, session: \Journal\Domain\Models\ClassSession, second: User, composition: non-empty-list<array{student_id:string,class_subject_id:string}>} */

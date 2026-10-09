@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Government\Tests\Feature;
 
-use Contingent\Contracts\PrescreenPort;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Government\Application\Ports\School\PrescreenPort;
 use Government\Contracts\MinistryVettingProcess;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\MinistryStaff;
@@ -12,7 +13,6 @@ use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\AuditLog;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;

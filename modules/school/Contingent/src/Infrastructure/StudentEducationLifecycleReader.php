@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Contingent\Infrastructure;
 
+use Contingent\Application\Ports\Identity\CanonicalAccountResolver;
 use Contingent\Contracts\StudentEducationLifecycle;
 use Contingent\Domain\Models\EnrollmentLeave;
 use Contingent\Domain\Models\SchoolEnrollment;
-use Identity\Contracts\CanonicalAccountResolver;
 
 final readonly class StudentEducationLifecycleReader implements StudentEducationLifecycle
 {

@@ -5,8 +5,10 @@
     "license": "proprietary",
     "require": {
         "php": "^8.4",
+        "ext-mbstring": "*",
         "axiomasoft/azguard": "dev-main",
         "edufy/kernel": "dev-main",
+        "edufy/runtime": "dev-main",
         "laravel/framework": "^13.8",
         "nesbot/carbon": "^3.13",
         "opis/json-schema": "^2.4.1"
@@ -18,12 +20,12 @@
     "autoload": {
         "psr-4": {
             "Government\\": "src/",
-            "Government\\Database\\Seeders\\": "database/seeders/"
+            "Government\\Database\\Seeders\\": "database/seeders/",
+            "Government\\Database\\Factories\\": "database/factories/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Government\\Database\\Factories\\": "database/factories/",
             "Government\\Tests\\": "tests/"
         }
     },

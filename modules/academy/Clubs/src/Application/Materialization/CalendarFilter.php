@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Clubs\Application\Materialization;
 
+use Clubs\Application\Ports\School\ScheduleSource;
 use Clubs\Infrastructure\Composition\AcademyAdmission;
-use SchoolOrg\Contracts\ScheduleSource;
 
 final readonly class CalendarFilter
 {

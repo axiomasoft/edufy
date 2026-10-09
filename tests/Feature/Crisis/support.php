@@ -14,6 +14,9 @@ use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\SetDefinitionsSeeder;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Events\EventEnvelopeData;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Contracts\AccountReader;
 use Identity\Contracts\SchoolMembershipReader;
 use Identity\Domain\Models\ParentLink;
@@ -30,17 +33,14 @@ use Notifications\Contracts\NotificationChannel;
 use Notifications\Contracts\NotificationDeliveryData;
 use Notifications\Infrastructure\Listeners\RouteDomainEventListener;
 use Notifications\Infrastructure\Policy\ChannelAllowlist;
-use Edufy\Kernel\Audit\AuditPort;
-use Edufy\Kernel\Events\EventEnvelopeData;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\DomainEventOutbox;
-use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
 use Tests\Support\EnrollmentFixture;
 use Tests\Support\ReadOnlySettings;
+use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 
 function crisisP10Seed(): void
 {

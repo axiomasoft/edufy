@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Clubs\Infrastructure\Files;
 
-use Clubs\Infrastructure\Composition\AcademyAdmission;
+use Clubs\Application\Ports\Files\AttachableVisibility;
+use Clubs\Application\Ports\Files\FileData;
 use Clubs\Domain\Fsm\Policies\ClubVettingPolicy;
 use Clubs\Domain\Models\ClubStaffVerification;
-use Files\Contracts\AttachableVisibility;
-use Files\Contracts\FileData;
+use Clubs\Infrastructure\Composition\AcademyAdmission;
 
 final readonly class ClubVerificationAttachable implements AttachableVisibility
 {

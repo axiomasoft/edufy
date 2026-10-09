@@ -6,8 +6,8 @@
     "require": {
         "php": "^8.4",
         "edufy/kernel": "dev-main",
-        "laravel/framework": "^13.8",
-        "nesbot/carbon": "^3.13"
+        "edufy/runtime": "dev-main",
+        "laravel/framework": "^13.8"
     },
     "require-dev": {
         "mockery/mockery": "^1.6",
@@ -17,12 +17,12 @@
     },
     "autoload": {
         "psr-4": {
-            "Clubs\\": "src/"
+            "Clubs\\": "src/",
+            "Clubs\\Database\\Factories\\": "database/factories/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Clubs\\Database\\Factories\\": "database/factories/",
             "Clubs\\Tests\\": "tests/"
         }
     },

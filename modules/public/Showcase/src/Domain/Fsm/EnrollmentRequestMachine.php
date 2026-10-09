@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Showcase\Domain\Fsm;
 
-use App\Runtime\CompositionManifest;
 use Edufy\Kernel\StateMachine\NamedCreationTransition;
 use Edufy\Kernel\StateMachine\NamedTransition;
+use Edufy\Runtime\ServiceCatalog;
 use Showcase\Application\ShowcaseWriter;
 use Showcase\Domain\Enums\EnrollmentRequestStatus;
 use Showcase\Domain\Fsm\Guards\EnrollmentRequestGuard;
@@ -264,6 +264,6 @@ final readonly class EnrollmentRequestMachine
 
     private function requireExecutionAdmission(): void
     {
-        app(CompositionManifest::class)->requireCapability('public.showcase.state_machine_execution');
+        ServiceCatalog::requireCapability('public.showcase.state_machine_execution');
     }
 }

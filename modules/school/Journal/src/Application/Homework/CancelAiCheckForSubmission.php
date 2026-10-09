@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Journal\Application\Homework;
 
-use AiCore\Contracts\AgentRunCancellation;
-use AiCore\Contracts\AgentTaskReader;
+use Journal\Application\Ports\Ai\AgentRunCancellation;
+use Journal\Application\Ports\Ai\AgentTaskReader;
 use Journal\Contracts\JournalException;
 use Journal\Domain\Models\Submission;
 

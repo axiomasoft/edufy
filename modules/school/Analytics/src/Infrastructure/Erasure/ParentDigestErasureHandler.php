@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Analytics\Infrastructure\Erasure;
 
+use Analytics\Application\Ports\Platform\DataLifecycleRegistry;
 use Analytics\Domain\Models\ParentDigest;
-use Platform\Contracts\DataLifecycleRegistry;
 use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Lifecycle\ErasureReport;
 use Edufy\Kernel\Support\ModelSnapshot;

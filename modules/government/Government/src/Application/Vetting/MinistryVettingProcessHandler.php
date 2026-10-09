@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace Government\Application\Vetting;
 
-use Government\Infrastructure\Composition\GovernmentAdmission;
-
-use Contingent\Contracts\PrescreenPort;
-use Files\Contracts\ReplaceAttachments;
-use Files\Contracts\ResolveDownload;
-use Files\Contracts\ScanStatus;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Government\Application\Ports\Files\ReplaceAttachments;
+use Government\Application\Ports\Files\ResolveDownload;
+use Government\Application\Ports\Files\ScanStatus;
+use Government\Application\Ports\Identity\PlatformAdministratorDirectory;
+use Government\Application\Ports\School\PrescreenPort;
 use Government\Authorization\MinistryContextualRoleGrantSource;
 use Government\Contracts\MinistryVettingProcess;
 use Government\Domain\Events\MinistryStaffChanged;
@@ -19,16 +24,10 @@ use Government\Domain\Fsm\Guards\MinistryVettingGuard;
 use Government\Domain\Fsm\Policies\MinistryVettingPolicy;
 use Government\Domain\Models\MinistryStaff;
 use Government\Domain\Models\MinistryStaffVerification;
-use Identity\Contracts\PlatformAdministratorDirectory;
+use Government\Infrastructure\Composition\GovernmentAdmission;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
-use Edufy\Kernel\Audit\AuditPort;
-use Edufy\Kernel\Audit\AuditRecord;
-use Edufy\Kernel\Events\EventBus;
-use Edufy\Kernel\Events\EventRegistry;
-use Edufy\Kernel\StateMachine\StateMachinePort;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Throwable;
 
 final readonly class MinistryVettingProcessHandler implements MinistryVettingProcess
@@ -50,6 +49,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
     public function submit(array $payload, string $actorId): string
     {
         GovernmentAdmission::require('government.vetting.execute');
+
         return $this->machines->create(edge: 'gov_vetting.submit', subjectType: 'gov_vetting', payload: $payload, actorId: $actorId);
     }
 
@@ -123,6 +123,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
     public function expire(string $membershipId): string
     {
         GovernmentAdmission::require('government.vetting.execute');
+
         return DB::transaction(function () use ($membershipId): string {
             $m = MinistryStaff::query()->lockForUpdate()->findOrFail($membershipId);
             if (! $this->policy->system(actorId: null)) {

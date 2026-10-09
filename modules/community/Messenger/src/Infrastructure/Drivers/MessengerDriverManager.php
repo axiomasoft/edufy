@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Messenger\Infrastructure\Drivers;
 
 use LogicException;
+use Messenger\Application\Ports\Platform\ErasurePortResult;
 use Messenger\Contracts\ChannelKind;
 use Messenger\Contracts\MessengerChannelRef;
 use Messenger\Contracts\MessengerHistoryResult;
 use Messenger\Contracts\MessengerMessageRef;
 use Messenger\Contracts\MessengerPort;
 use Messenger\Infrastructure\Chatom\ChatomMessengerDriver;
-use Platform\Contracts\ErasurePortResult;
+use Messenger\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class MessengerDriverManager implements MessengerPort
 {
@@ -96,7 +97,7 @@ final readonly class MessengerDriverManager implements MessengerPort
 
     public function erase(string $subjectUserId): ErasurePortResult
     {
-        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.drivers.messengerdrivermanager.erase');
+        OwnerAdmission::require('community.infrastructure.drivers.messengerdrivermanager.erase');
         $driver = config(key: 'messenger.driver');
         $driverName = is_string($driver) ? $driver : '';
         if ($driverName === '') {
@@ -116,8 +117,8 @@ final readonly class MessengerDriverManager implements MessengerPort
         $driverName = is_string($driver) ? $driver : '';
 
         return match ($driverName) {
-            'fake' => \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->fake, \Messenger\Infrastructure\Drivers\FakeMessengerDriver::class),
-            'chatom' => \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->chatom, \Messenger\Infrastructure\Chatom\ChatomMessengerDriver::class),
+            'fake' => OwnerAdmission::resolve($this->fake, FakeMessengerDriver::class),
+            'chatom' => OwnerAdmission::resolve($this->chatom, ChatomMessengerDriver::class),
             '' => throw new LogicException('Messenger driver is not configured.'),
             default => throw new LogicException("Messenger driver [{$driverName}] is not registered."),
         };

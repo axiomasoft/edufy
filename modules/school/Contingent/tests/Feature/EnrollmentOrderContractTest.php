@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
+use Contingent\Application\Ports\Notifications\NotificationChannel;
 use Contingent\Contracts\ClassTransferProcess;
 use Contingent\Contracts\EnrollmentService;
 use Contingent\Contracts\TransferProcess;
 use Contingent\Domain\Models\EnrollmentOrder;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Contracts\SchoolContextResolver;
 use Identity\Domain\Models\User;
 use Illuminate\Support\Facades\Schema;
-use Notifications\Contracts\NotificationChannel;
 use Notifications\Domain\Models\NotificationPreference;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\SchoolClass;
 
 require_once dirname(__DIR__, 5).'/modules/school/Contingent/tests/Feature/Enrollment/bootstrap.php';

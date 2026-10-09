@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace Contingent\Domain\Fsm;
 
 use Closure;
-use App\Runtime\CompositionManifest;
-
 use Contingent\Application\Vetting\VettingProcessHandler;
 use Contingent\Domain\Fsm\Guards\VettingGuard;
 use Contingent\Domain\Fsm\Policies\VettingPolicy;
 use Edufy\Kernel\StateMachine\NamedCreationTransition;
 use Edufy\Kernel\StateMachine\NamedTransition;
+use Edufy\Runtime\ServiceCatalog;
 
 final readonly class VettingMachine
 {
@@ -96,7 +95,7 @@ final readonly class VettingMachine
 
     private function actions(): VettingProcessHandler
     {
-        app(CompositionManifest::class)->requireCapability('school.contingent.vetting');
+        ServiceCatalog::requireCapability('school.contingent.vetting');
         $dependency = $this->actions;
 
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(VettingProcessHandler::class));

@@ -2,30 +2,27 @@
 
 declare(strict_types=1);
 
-use Clubs\Domain\Models\Club;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Messenger\Contracts\ChannelKind;
 use Messenger\Domain\Models\ChannelMeta;
-use SchoolOrg\Domain\Models\ClassSubject;
-use SchoolOrg\Domain\Models\School;
-use SchoolOrg\Domain\Models\SchoolClass;
+use Messenger\Infrastructure\Composition\OwnerAdmission;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.migrations.execute');
+        OwnerAdmission::require('community.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->string('chatom_channel_ref', 40)->unique();
-            $table->foreignUuid('school_id')->nullable()->constrained(table: (new School)->getTable())->nullOnDelete();
+            $table->foreignUuid('school_id')->nullable()->constrained(table: 'org_schools')->nullOnDelete();
             $table->string('kind', 15);
-            $table->foreignUuid('class_id')->nullable()->constrained(table: (new SchoolClass)->getTable())->restrictOnDelete();
-            $table->foreignUuid('class_subject_id')->nullable()->constrained(table: (new ClassSubject)->getTable())->restrictOnDelete();
-            $table->foreignUuid('club_id')->nullable()->constrained(table: (new Club)->getTable())->restrictOnDelete();
+            $table->foreignUuid('class_id')->nullable()->constrained(table: 'org_classes')->restrictOnDelete();
+            $table->foreignUuid('class_subject_id')->nullable()->constrained(table: 'idt_class_subjects')->restrictOnDelete();
+            $table->foreignUuid('club_id')->nullable()->constrained(table: 'org_clubs')->restrictOnDelete();
             $table->foreignUuid('provisioned_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
             $table->timestampsTz();
             $table->index(['school_id', 'kind']);
@@ -38,7 +35,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.migrations.execute');
+        OwnerAdmission::require('community.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

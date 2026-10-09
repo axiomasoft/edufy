@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace SchoolOrg\Infrastructure\Authorization;
 
-use Closure;
-
-use App\Runtime\CompositionManifest;
 use AzGuard\Roles\BaseRole;
-use Identity\Contracts\SchoolMembershipReader;
-use Identity\Domain\Models\User;
+use Closure;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\ServiceCatalog;
+use SchoolOrg\Application\Ports\Identity\AccountGrants;
+use SchoolOrg\Application\Ports\Identity\SchoolMembershipReader;
 
 final readonly class MembershipRoleSource
 {
@@ -22,9 +21,9 @@ final readonly class MembershipRoleSource
     /** @return list<class-string<BaseRole>> */
     public function roles(string $userId, ?string $classId = null): array
     {
-        app(CompositionManifest::class)->requireCapability('school.identity_account_validation');
+        ServiceCatalog::requireCapability('school.identity_account_validation');
 
-        if (User::query()->whereKey($userId)->whereNotNull('merged_into_id')->exists()) {
+        if (app(AccountGrants::class)->isMerged($userId)) {
             return [];
         }
         $school = $this->resolveTenant()->schoolId();
@@ -57,16 +56,18 @@ final readonly class MembershipRoleSource
     /** @return list<string> */
     public function activeStaffUserIds(): array
     {
-        app(CompositionManifest::class)->requireCapability('school.identity_account_validation');
+        ServiceCatalog::requireCapability('school.identity_account_validation');
 
         return $this->resolveMemberships()->activeStaffUserIds();
     }
+
     private function resolveMemberships(): SchoolMembershipReader
     {
         $dependency = $this->memberships;
 
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(SchoolMembershipReader::class));
     }
+
     private function resolveTenant(): TenantContext
     {
         $dependency = $this->tenant;

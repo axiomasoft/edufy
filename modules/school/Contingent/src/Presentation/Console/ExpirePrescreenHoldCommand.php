@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Contingent\Presentation\Console;
 
+use Contingent\Application\Ports\Platform\SettingsPort;
 use Contingent\Domain\Models\StaffVerification;
-use Illuminate\Console\Command;
-use Platform\Contracts\SettingsPort;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Console\Command;
 
 final class ExpirePrescreenHoldCommand extends Command
 {

@@ -19,7 +19,7 @@ final readonly class ScaffoldModule
     {
         return [
             "Add {$name} to architecture/manifests/modules.json and its owner profile in architecture/manifests/profiles.json",
-            'Run python3 scripts/hybrid/catalog.py generate and update the module map human table',
+            'Run php tools/bin/workspace manifest --write and update the module map human table',
             "Add {$name} and {$name}Contracts layers and rules to deptrac.yaml",
             'Run composer dump-autoload',
             "Register events-registry.json if {$name} emits domain events",

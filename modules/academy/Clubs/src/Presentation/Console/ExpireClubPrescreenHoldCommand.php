@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Clubs\Presentation\Console;
 
-use Clubs\Infrastructure\Composition\AcademyAdmission;
+use Clubs\Application\Ports\Platform\LifecycleSchoolDirectory;
+use Clubs\Application\Ports\Platform\SettingsPort;
 use Clubs\Contracts\ClubVettingProcess;
 use Clubs\Domain\Models\ClubStaffVerification;
+use Clubs\Infrastructure\Composition\AcademyAdmission;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use LogicException;
-use Platform\Contracts\LifecycleSchoolDirectory;
-use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 final class ExpireClubPrescreenHoldCommand extends Command
 {

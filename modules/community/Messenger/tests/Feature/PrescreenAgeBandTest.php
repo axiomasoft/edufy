@@ -3,17 +3,17 @@
 declare(strict_types=1);
 
 use Chatom\Data\Messages\SendMessageData;
-use Identity\Contracts\AgeBand;
-use Identity\Contracts\StudentAgeReader;
 use Identity\Domain\Models\User;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Messenger\Application\Holding\HoldingQueue;
+use Messenger\Application\Ports\Identity\AgeBand;
+use Messenger\Application\Ports\Identity\StudentAgeReader;
+use Messenger\Application\Ports\Moderation\PrescreenGate;
 use Messenger\Infrastructure\Chatom\HostChatomAttachmentMapper;
 use Messenger\Infrastructure\Chatom\Pipes\PrescreenGatePipe;
 use Messenger\Infrastructure\Persistence\ChannelMetaStoreRepository;
 use Moderation\Application\Prescreen\PrescreenAdapter;
-use Moderation\Contracts\PrescreenGate;
 
 require_once __DIR__.'/support.php';
 

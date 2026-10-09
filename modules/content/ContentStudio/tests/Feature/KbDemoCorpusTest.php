@@ -3,13 +3,13 @@
 declare(strict_types=1);
 
 use ContentStudio\Application\Knowledge\Legal\CatalogueAcceptanceCheck;
-use ContentStudio\Database\Seeders\KbDemoCorpusSeeder;
+use ContentStudio\Application\Ports\School\PrescreenPort;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Enums\KbSourceType;
-use Contingent\Contracts\PrescreenPort;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Edufy\Kernel\Tenancy\TenantContext;
+use Tests\System\Fixtures\KbDemoCorpusSeeder;
 
 uses(RefreshDatabase::class);
 

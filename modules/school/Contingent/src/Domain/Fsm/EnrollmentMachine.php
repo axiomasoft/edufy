@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace Contingent\Domain\Fsm;
 
 use Closure;
-use App\Runtime\CompositionManifest;
-
 use Contingent\Application\Enrollment\ActivateEnrollment;
 use Contingent\Domain\Fsm\Guards\CanActivateEnrollment;
 use Contingent\Domain\Fsm\Policies\CanEnrollStudent;
 use Edufy\Kernel\StateMachine\NamedCreationTransition;
+use Edufy\Runtime\ServiceCatalog;
 
 final readonly class EnrollmentMachine
 {
@@ -34,7 +33,7 @@ final readonly class EnrollmentMachine
 
     private function guard(): CanActivateEnrollment
     {
-        app(CompositionManifest::class)->requireCapability('school.contingent.enrollment');
+        ServiceCatalog::requireCapability('school.contingent.enrollment');
         $dependency = $this->guard;
 
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(CanActivateEnrollment::class));
@@ -42,7 +41,7 @@ final readonly class EnrollmentMachine
 
     private function policy(): CanEnrollStudent
     {
-        app(CompositionManifest::class)->requireCapability('school.contingent.enrollment');
+        ServiceCatalog::requireCapability('school.contingent.enrollment');
         $dependency = $this->policy;
 
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(CanEnrollStudent::class));
@@ -50,7 +49,7 @@ final readonly class EnrollmentMachine
 
     private function action(): ActivateEnrollment
     {
-        app(CompositionManifest::class)->requireCapability('school.contingent.enrollment');
+        ServiceCatalog::requireCapability('school.contingent.enrollment');
         $dependency = $this->action;
 
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(ActivateEnrollment::class));

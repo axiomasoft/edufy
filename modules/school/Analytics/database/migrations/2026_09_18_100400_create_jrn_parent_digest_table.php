@@ -2,8 +2,6 @@
 
 declare(strict_types=1);
 
-use AiCore\Domain\Models\AiLessonSummary;
-use AiCore\Domain\Models\AiRecommendation;
 use Analytics\Domain\Models\ParentDigest;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -24,8 +22,8 @@ return new class extends Migration
             $table->integer('unread_summaries_count')->default(0);
             $table->integer('open_disputes_count')->default(0);
             $table->integer('pending_homework_count')->default(0);
-            $table->foreignUuid('latest_summary_id')->nullable()->constrained(table: (new AiLessonSummary)->getTable())->restrictOnDelete();
-            $table->foreignUuid('latest_recommendation_id')->nullable()->constrained(table: (new AiRecommendation)->getTable())->restrictOnDelete();
+            $table->foreignUuid('latest_summary_id')->nullable()->constrained(table: 'ai_lesson_summaries')->restrictOnDelete();
+            $table->foreignUuid('latest_recommendation_id')->nullable()->constrained(table: 'ai_recommendations')->restrictOnDelete();
             $table->timestampTz('updated_at');
         });
 

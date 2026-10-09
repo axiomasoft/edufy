@@ -6,9 +6,8 @@ namespace Government\Database\Factories;
 
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\SchoolMinistryHistory;
-use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use SchoolOrg\Domain\Models\School;
+use Illuminate\Support\Str;
 
 /** @extends Factory<SchoolMinistryHistory> */
 final class SchoolMinistryHistoryFactory extends Factory
@@ -18,12 +17,12 @@ final class SchoolMinistryHistoryFactory extends Factory
     public function definition(): array
     {
         return [
-            'school_id' => School::factory(),
+            'school_id' => (string) Str::uuid7(),
             'ministry_id' => Ministry::factory(),
             'valid_from' => now('UTC')->toDateString(),
             'valid_to' => null,
             'reason' => 'initial',
-            'created_by' => User::factory(),
+            'created_by' => (string) Str::uuid7(),
         ];
     }
 }

@@ -92,7 +92,11 @@ function build(string $service, string $tag, array $opts): int
     if (is_dir("{$root}/contracts/{$service}")) {
         $copy("contracts/{$service}");
     }
-    $copy("modules/{$service}");
+    if (is_dir("{$root}/modules/{$service}")) {
+        $copy("modules/{$service}");
+    } else {
+        @mkdir("{$ctx}/modules/{$service}", 0777, true); // service without modules (admin skeleton); COPY needs the dir
+    }
     $copy("apps/{$service}");
     // apps/<s>/storage skeleton (directories + .gitignore only)
     sh(['rsync', '-a', '--include=*/', '--include=.gitignore', '--exclude=*', "{$root}/apps/{$service}/storage/", "{$ctx}/apps/{$service}/storage/"]);

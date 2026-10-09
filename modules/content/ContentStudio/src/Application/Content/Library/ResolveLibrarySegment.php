@@ -4,17 +4,18 @@ declare(strict_types=1);
 
 namespace ContentStudio\Application\Content\Library;
 
-use AiCore\Contracts\LibrarySegment;
-use AiCore\Contracts\LibrarySegmentPort;
+use ContentStudio\Application\Ports\Ai\LibrarySegment;
+use ContentStudio\Application\Ports\Ai\LibrarySegmentPort;
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use ContentStudio\Domain\Content\Enums\VidAssetType;
 use ContentStudio\Domain\Content\Models\VidAsset;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class ResolveLibrarySegment implements LibrarySegmentPort
 {
     public function resolveForTopic(string $topicId): ?LibrarySegment
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.library.resolvelibrarysegment.resolveForTopic');
+        OwnerAdmission::require('content.application.content.library.resolvelibrarysegment.resolveForTopic');
         $asset = VidAsset::query()
             ->select('vid_assets.*')
             ->join('cnt_modules', 'cnt_modules.id', '=', 'vid_assets.module_id')

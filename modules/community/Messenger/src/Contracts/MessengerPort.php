@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Messenger\Contracts;
 
-use Platform\Contracts\ErasurePortResult;
+use Messenger\Application\Ports\Platform\ErasurePortResult;
 
 interface MessengerPort
 {

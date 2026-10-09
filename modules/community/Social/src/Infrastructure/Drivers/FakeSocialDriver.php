@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Social\Infrastructure\Drivers;
 
 use Illuminate\Support\Str;
-use Platform\Contracts\ErasurePortResult;
+use Social\Application\Ports\Platform\ErasurePortResult;
 use Social\Contracts\PostPublicationStatus;
 use Social\Contracts\PrivacyDescriptor;
 use Social\Contracts\SocialGroupRef;
 use Social\Contracts\SocialPort;
 use Social\Contracts\SocialPostRef;
 use Social\Contracts\SocialSurface;
+use Social\Infrastructure\Composition\OwnerAdmission;
 
 final class FakeSocialDriver implements SocialPort
 {
@@ -94,7 +95,7 @@ final class FakeSocialDriver implements SocialPort
 
     public function erase(string $subjectUserId): ErasurePortResult
     {
-        \Social\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.drivers.fakesocialdriver.erase');
+        OwnerAdmission::require('community.infrastructure.drivers.fakesocialdriver.erase');
         unset($subjectUserId);
 
         return new ErasurePortResult(

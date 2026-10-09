@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
+use Clubs\Application\Ports\Identity\SchoolMembershipReader;
+use Clubs\Application\Ports\School\SchoolReader;
 use Clubs\Contracts\ClubLeadership;
 use Clubs\Domain\Models\ClubAttendance;
 use Clubs\Domain\Models\ClubMember;
 use Clubs\Domain\Models\ClubSession;
 use Clubs\Policies\ClubAttendancePolicy;
-use Identity\Contracts\SchoolMembershipReader;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Database\Factories\UserRecords;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
-use Edufy\Kernel\Tenancy\TenantContext;
-use SchoolOrg\Contracts\SchoolReader;
 
 require_once __DIR__.'/bootstrap.php';
 

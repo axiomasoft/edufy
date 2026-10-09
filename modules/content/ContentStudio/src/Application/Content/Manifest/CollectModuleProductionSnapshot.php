@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace ContentStudio\Application\Content\Manifest;
 
-use AiCore\Domain\Models\AiTask;
-use AiCore\Domain\Models\AiTaskPayload;
+use ContentStudio\Application\Ports\Ai\ProductionProvenance;
 use ContentStudio\Domain\Content\Enums\HumanContributionRole;
 use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Content\Models\CntQaReview;
@@ -13,9 +12,10 @@ use ContentStudio\Domain\Content\Models\CntScript;
 use ContentStudio\Domain\Content\Models\VidGenerationJob;
 use ContentStudio\Domain\Content\Models\VidStoryboard;
 use ContentStudio\Domain\Content\ValueObjects\ProductionManifest;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use DateTimeImmutable;
-use Illuminate\Support\Collection;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Support\Collection;
 
 final readonly class CollectModuleProductionSnapshot
 {
@@ -25,7 +25,7 @@ final readonly class CollectModuleProductionSnapshot
 
     public function collect(string $moduleId, ?DateTimeImmutable $builtAt = null): ProductionManifest
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.manifest.collectmoduleproductionsnapshot.collect');
+        OwnerAdmission::require('content.application.content.manifest.collectmoduleproductionsnapshot.collect');
         $module = CntModule::query()->whereKey($moduleId)->firstOrFail();
         $builtAt ??= new DateTimeImmutable('now', new \DateTimeZone('UTC'));
 
@@ -35,10 +35,8 @@ final readonly class CollectModuleProductionSnapshot
         $qaReview = CntQaReview::query()->where('module_id', $moduleId)->first();
 
         $taskIds = $this->collectTaskIds(scripts: $scripts, storyboards: $storyboards, jobs: $jobs);
-        /** @var Collection<string, AiTask> $tasks */
-        $tasks = $this->tenant->runPlatform(
-            fn (): Collection => AiTask::query()->whereIn('id', $taskIds)->get()->keyBy('id'),
-        );
+        /** @var Collection<string, array{agent_code: ?string, model: ?string}> $tasks */
+        $tasks = collect(app(ProductionProvenance::class)->taskSummaries($taskIds));
         $payloadHashes = $this->promptHashesForTasks(taskIds: $taskIds);
 
         $models = $this->collectModels(jobs: $jobs, tasks: $tasks);
@@ -97,22 +95,12 @@ final readonly class CollectModuleProductionSnapshot
      */
     private function promptHashesForTasks(array $taskIds): array
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.manifest.collectmoduleproductionsnapshot.promptHashesForTasks');
+        OwnerAdmission::require('content.application.content.manifest.collectmoduleproductionsnapshot.promptHashesForTasks');
         if ($taskIds === []) {
             return [];
         }
 
-        $rows = $this->tenant->runPlatform(
-            fn (): Collection => AiTaskPayload::query()
-                ->whereIn('ai_task_id', $taskIds)
-                ->orderBy('created_at')
-                ->get(),
-        );
-
-        $hashes = [];
-        foreach ($rows as $row) {
-            $hashes[$row->ai_task_id] = hash('sha256', json_encode($row->input, JSON_THROW_ON_ERROR));
-        }
+        $hashes = app(ProductionProvenance::class)->promptHashes($taskIds);
 
         foreach ($taskIds as $taskId) {
             $hashes[$taskId] ??= hash('sha256', 'missing-payload:'.$taskId);
@@ -123,7 +111,7 @@ final readonly class CollectModuleProductionSnapshot
 
     /**
      * @param  Collection<int, VidGenerationJob>  $jobs
-     * @param  Collection<string, AiTask>  $tasks
+     * @param  Collection<string, array{agent_code: ?string, model: ?string}>  $tasks
      * @return list<array{provider_adapter: string, model: string, version: string, job_type: string}>
      */
     private function collectModels(Collection $jobs, Collection $tasks): array
@@ -137,8 +125,8 @@ final readonly class CollectModuleProductionSnapshot
                 $modelName = 'unknown';
                 $version = 'unknown';
             } else {
-                $modelName = $task->model ?? $task->agent_code ?? 'unknown';
-                $version = $task->agent_code ?? 'unknown';
+                $modelName = $task['model'] ?? $task['agent_code'] ?? 'unknown';
+                $version = $task['agent_code'] ?? 'unknown';
             }
             $key = implode('|', [$job->provider_adapter, $modelName, $version, $job->job_type->value]);
 
@@ -160,7 +148,7 @@ final readonly class CollectModuleProductionSnapshot
 
     /**
      * @param  list<string>  $taskIds
-     * @param  Collection<string, AiTask>  $tasks
+     * @param  Collection<string, array{agent_code: ?string, model: ?string}>  $tasks
      * @param  array<string, string>  $payloadHashes
      * @return list<array{ai_task_id: string, prompt_hash: string, agent_code: string|null, model: string|null}>
      */
@@ -172,8 +160,8 @@ final readonly class CollectModuleProductionSnapshot
             $refs[] = [
                 'ai_task_id' => $taskId,
                 'prompt_hash' => $payloadHashes[$taskId],
-                'agent_code' => $task?->agent_code,
-                'model' => $task?->model,
+                'agent_code' => $task['agent_code'] ?? null,
+                'model' => $task['model'] ?? null,
             ];
         }
 

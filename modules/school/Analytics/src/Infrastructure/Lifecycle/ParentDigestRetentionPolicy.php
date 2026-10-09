@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Analytics\Infrastructure\Lifecycle;
 
+use Analytics\Application\Ports\Platform\TombstoneRetention;
 use Analytics\Domain\Models\ParentDigest;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Lifecycle\RetentionPolicy;
 use Edufy\Kernel\Lifecycle\RetentionResult;
-use Platform\Infrastructure\Lifecycle\TombstoneRetentionRunner;
 
 final readonly class ParentDigestRetentionPolicy implements RetentionPolicy
 {
-    public function __construct(private TombstoneRetentionRunner $runner) {}
+    public function __construct(private TombstoneRetention $runner) {}
 
     public function model(): string
     {

@@ -147,6 +147,24 @@ legacy tooling и удаляются в A2.5. Что из прежних иде�
 - Ledger: runtime_links.a2_4 708 dispositions (pending:A2.4 = 0); DI recipes dispositioned (14 framework, 3 removed, 1 explicit).
 - Decisions: A2.4-1…5 (results/A2.4.json) + A2.1-1…4, A2.3-1…8 open. Next: **A2.5**.
 
+## A2.5 — ready_for_review (gate deferred by owner)
+
+- **Gate deferral (owner instruction 2026-10-09):** A2.5 ends at `ready_for_review`; its gate review is deferred to the owner's wave-A
+  review after A5.2, and A3.1+ proceed on that basis — an explicit, owner-authorised **DEVIATION** from "A3.1 depends on A2.5 accepted".
+- A2.4 head recorded: d276c8dd63f8eebd7e8fd14eea7348e3031cfa02 (status.json, results/A2.4.json).
+- Result: isolation 0 for 15/15 apps (phpstan + cda; `tools/tests/isolation-gate.php` is a blocking CI step); 15 images built,
+  0 inventory violations; **55/56 roles start from images** (real nginx+php-fpm `/up` 200 on 15/15, worker/scheduler/console exit 0,
+  boot SQL 0) — community `realtime` is not startable (no realtime server: Chatom pending:C5.2). Boot metrics vs P0: results/A2.5-boot.json.
+- Ports/adapters for the 8 services; school/government AzGuard 0.5 integration → fail-closed (B2.1); Chatom adapter → fail-closed driver,
+  chatom dropped from community (C5.2); packages/contracts removed; demo seeders → tests/System/Fixtures (A5.1).
+- `edufy:bootstrap` split: `identity:first-admin`, `school:onboard`, resumable `tools/bin/install`; fault points → `tools/tests/install-rerun.sh` (18/18).
+- **Legacy removed:** root Laravel app (app, bootstrap, config, routes, public, artisan, root composer.json/lock), scripts/hybrid,
+  architecture/{composition,authority}, 5 legacy manifests, docker legacy builder files, plans/…/artifacts/A2, grok/retained-inputs.json;
+  CI legacy root job removed; `make image` → tools/bin/image. Root `tests/**` kept as source for pending:A4.1 test-migration entries.
+- Fixed on the way: packages/runtime did not load the compiled route cache (cached `/up` 404 in images); tools/bin/image failed for a
+  service without modules (admin).
+- Decisions: A2.5-1…7 in results/A2.5.json. Next: **A3.1**.
+
 ## Wave A notes (collected for the wave-A summary after A5.2)
 
 Owner instruction (2026-10-09): the owner reviews wave A himself after A5.2; A2.5 gate counts as owner-reviewed only if he says so.
@@ -177,3 +195,11 @@ Running list of problems, open decisions and attention points:
 - **Tooling found stale**: `tools/tests/workspace-negatives.sh` did not copy capabilities/data-ownership manifests and app catalogs
   (all 14 negatives errored) — fixed in A2.4; the A2.3 "14 pass" was likely recorded before those manifests were added. cda self-shadow artefact fixed in tools/bin/isolation.
 - **Identity authorization is fail-closed** until B2.1 (any AzGuard-gated action throws `identity.authorization.*`) — security-relevant, decision A2.4-1.
+- **A2.5 additions:** disk on the shared box was filled by the Docker vfs build cache (each service image ≈6 GB on vfs); freed with
+  owner-allowed `docker builder prune -af` (edufy build cache only) — future image cycles must prune or budget disk (A2.5-7).
+- **Runtime route-cache bug** (packages/runtime) hid every route incl. `/up` when routes were cached — found only by running real
+  images; the A2.4 role runs did not catch it. Image runs are now the reference for roles.
+- **Realtime role** of community has no server until C5.2 (Chatom rewrite / Reverb) → roles 55/56.
+- **Authorization fail-closed** now also in school and government (AzGuard 0.6 port pending B2.1) — security relevant (A2.5-6 = A2.4-1).
+- **Root dev/prod compose and Makefile** still describe the removed root app (A2.5-2); root tests/** not runnable until A4.1 (A2.5-3).
+- Legacy deletion was first blocked by Auto-review (approval card interrupted); executed once the owner was present (2026-10-09).

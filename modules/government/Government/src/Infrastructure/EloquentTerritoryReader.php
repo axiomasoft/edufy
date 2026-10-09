@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Government\Infrastructure;
 
+use Government\Contracts\TerritoryReader;
+use Government\Contracts\TerritorySelection;
 use Government\Domain\Models\Country;
 use Government\Domain\Models\Region;
-use SchoolOrg\Contracts\TerritoryReader;
-use SchoolOrg\Contracts\TerritorySelection;
 
 final class EloquentTerritoryReader implements TerritoryReader
 {

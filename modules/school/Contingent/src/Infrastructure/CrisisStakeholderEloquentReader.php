@@ -4,16 +4,15 @@ declare(strict_types=1);
 
 namespace Contingent\Infrastructure;
 
-use App\Runtime\CompositionManifest;
 use Closure;
-
+use Contingent\Application\Ports\Identity\CrisisStakeholderReader;
+use Contingent\Application\Ports\Identity\ParentRelationshipReader;
 use Contingent\Application\Support\TypedArray;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
-use Identity\Contracts\CrisisStakeholderReader;
-use Identity\Contracts\ParentRelationshipReader;
-use Illuminate\Support\Facades\DB;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\ServiceCatalog;
+use Illuminate\Support\Facades\DB;
 use SchoolOrg\Domain\Models\SchoolClass;
 
 final readonly class CrisisStakeholderEloquentReader implements CrisisStakeholderReader
@@ -27,7 +26,7 @@ final readonly class CrisisStakeholderEloquentReader implements CrisisStakeholde
     public function recipientUserIds(string $studentId, array $roles): array
     {
         if (in_array('legal_representative', $roles, true)) {
-            app(CompositionManifest::class)->requireCapability('school.identity.parent_relationships');
+            ServiceCatalog::requireCapability('school.identity.parent_relationships');
         }
 
         $schoolId = $this->resolveTenant()->schoolId() ?? throw new \LogicException('Кризисные получатели требуют школьного контекста.');

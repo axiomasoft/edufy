@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Showcase\Infrastructure\Lifecycle;
 
-use App\Runtime\CompositionManifest;
 use Carbon\CarbonImmutable;
 use Closure;
 use Edufy\Kernel\Lifecycle\RetentionPolicy;
 use Edufy\Kernel\Lifecycle\RetentionResult;
-use Platform\Infrastructure\Lifecycle\TombstoneRetentionRunner;
+use Edufy\Runtime\ServiceCatalog;
+use Showcase\Application\Ports\Platform\TombstoneRetention;
 use Showcase\Domain\Models\EnrollmentRequest;
 
 final readonly class EnrollmentRequestRetentionPolicy implements RetentionPolicy
@@ -18,7 +18,7 @@ final readonly class EnrollmentRequestRetentionPolicy implements RetentionPolicy
 
     public function __construct(?Closure $runnerResolver = null)
     {
-        $this->runnerResolver = $runnerResolver ?? static fn () => app()->make(TombstoneRetentionRunner::class);
+        $this->runnerResolver = $runnerResolver ?? static fn () => app()->make(TombstoneRetention::class);
     }
 
     public function model(): string
@@ -43,7 +43,7 @@ final readonly class EnrollmentRequestRetentionPolicy implements RetentionPolicy
 
     public function purge(CarbonImmutable $at): RetentionResult
     {
-        app(CompositionManifest::class)->requireCapability('public.showcase.retention_execution');
+        ServiceCatalog::requireCapability('public.showcase.retention_execution');
 
         return ($this->runnerResolver)()->purge(
             modelClass: EnrollmentRequest::class,

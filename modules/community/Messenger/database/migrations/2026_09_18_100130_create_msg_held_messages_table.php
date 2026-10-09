@@ -9,13 +9,13 @@ use Illuminate\Support\Facades\Schema;
 use Messenger\Domain\Enums\HeldMessageStatus;
 use Messenger\Domain\Enums\HeldMessageVerdict;
 use Messenger\Domain\Models\HeldMessage;
-use Moderation\Domain\Models\Report;
+use Messenger\Infrastructure\Composition\OwnerAdmission;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.migrations.execute');
+        OwnerAdmission::require('community.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->string('chatom_channel_ref', 40);
@@ -26,7 +26,7 @@ return new class extends Migration
             $table->string('status', 10)->default(HeldMessageStatus::Held->value);
             $table->string('verdict', 15);
             $table->foreignUuid('ai_task_id')->nullable()->constrained(table: 'ai_tasks')->restrictOnDelete();
-            $table->foreignUuid('report_id')->constrained(table: (new Report)->getTable())->restrictOnDelete();
+            $table->foreignUuid('report_id')->constrained(table: 'mod_reports')->restrictOnDelete();
             $table->string('released_message_ref', 40)->nullable();
             $table->timestampsTz();
             $table->index(['chatom_channel_ref', 'status']);
@@ -41,7 +41,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.migrations.execute');
+        OwnerAdmission::require('community.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

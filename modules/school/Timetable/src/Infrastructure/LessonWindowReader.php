@@ -6,11 +6,11 @@ namespace Timetable\Infrastructure;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use LogicException;
-use Platform\Contracts\SettingsPort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use LogicException;
 use SchoolOrg\Contracts\SchoolReader;
 use Timetable\Application\Materialization\BuildSessionCandidates;
+use Timetable\Application\Ports\Platform\SettingsPort;
 use Timetable\Contracts\LessonPeriodRequest;
 use Timetable\Contracts\LessonWindowData;
 use Timetable\Contracts\LessonWindowReader as LessonWindowReaderContract;

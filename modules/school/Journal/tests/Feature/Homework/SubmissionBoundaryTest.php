@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use Contingent\Domain\Models\SchoolStaff;
+use Edufy\Kernel\Events\DomainEvent;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\StateMachine\StateMachinePort;
 use Identity\Domain\Models\User;
 use Journal\Application\Homework\ReviewAndReturn;
+use Journal\Application\Ports\Platform\SettingsPort;
 use Journal\Contracts\JournalException;
 use Journal\Contracts\MarkInput;
 use Journal\Contracts\MarkWriter;
@@ -14,13 +18,9 @@ use Journal\Domain\Events\HomeworkReturned;
 use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\Submission;
-use Edufy\Kernel\Events\DomainEvent;
-use Edufy\Kernel\Events\EventBus;
-use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\StateMachine\StateMachinePort;
+use Journal\Tests\Feature\Marks\JournalFixture;
 use Platform\Domain\Models\AuditLog;
 use Platform\Domain\Models\DomainEventOutbox;
-use Journal\Tests\Feature\Marks\JournalFixture;
 
 beforeEach(function (): void {
     $this->travelTo(CarbonImmutable::parse('2026-09-14 10:00:00 UTC'));

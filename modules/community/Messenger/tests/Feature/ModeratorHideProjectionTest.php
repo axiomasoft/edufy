@@ -7,12 +7,12 @@ use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Messenger\Application\Moderation\HideMessage;
 use Messenger\Application\Moderation\ReviewHistory;
+use Messenger\Application\Ports\Moderation\PrescreenGate;
 use Messenger\Contracts\ChannelKind;
 use Messenger\Contracts\MessengerPort;
 use Messenger\Domain\Enums\ModerationRecordStatus;
 use Messenger\Domain\Models\ModerationRecord;
 use Messenger\Infrastructure\Detectors\HiddenWithoutModeratorDetector;
-use Moderation\Contracts\PrescreenGate;
 use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/support.php';

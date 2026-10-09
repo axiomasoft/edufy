@@ -7,21 +7,21 @@ use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiLessonSummary;
 use AiCore\Domain\Models\AiTask;
 use Analytics\Application\Digest\DigestSubscriber;
+use Analytics\Application\Ports\Platform\SettingsPort;
 use Analytics\Domain\Models\ParentDigest;
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Events\EventEnvelopeData;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Journal\Contracts\DisputeWriter;
 use Journal\Contracts\MarkWriter;
 use Journal\Contracts\ParentVisibility;
-use Edufy\Kernel\Events\EventEnvelopeData;
-use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
+use Journal\Tests\Feature\Marks\JournalFixture;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\SetDefinition;
-use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
 use SchoolOrg\Domain\Models\School;
-use Journal\Tests\Feature\Marks\JournalFixture;
+use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 
 uses(RefreshDatabase::class)->group('Analytics');
 

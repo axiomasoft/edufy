@@ -6,9 +6,9 @@ use Chatom\Models\Messages\Message;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Messenger\Application\Ports\Moderation\PrescreenGate;
 use Messenger\Contracts\ChannelKind;
 use Messenger\Contracts\MessengerPort;
-use Moderation\Contracts\PrescreenGate;
 
 require_once __DIR__.'/support.php';
 

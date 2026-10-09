@@ -7,7 +7,7 @@ namespace Government\Database\Factories;
 use Government\Domain\Models\GovMinistrySchoolStatsDaily;
 use Government\Domain\Models\Ministry;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use SchoolOrg\Domain\Models\School;
+use Illuminate\Support\Str;
 
 /** @extends Factory<GovMinistrySchoolStatsDaily> */
 final class GovMinistrySchoolStatsDailyFactory extends Factory
@@ -18,7 +18,7 @@ final class GovMinistrySchoolStatsDailyFactory extends Factory
     {
         return [
             'ministry_id' => Ministry::factory(),
-            'school_id' => School::factory(),
+            'school_id' => (string) Str::uuid7(),
             'date' => now('UTC')->toDateString(),
             'avg_mark' => null,
             'students_active_count' => 0,

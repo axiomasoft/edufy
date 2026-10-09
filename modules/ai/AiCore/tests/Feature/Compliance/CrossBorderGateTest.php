@@ -14,12 +14,12 @@ use AiCore\Domain\Compliance\RussianProductionCalendar;
 use AiCore\Infrastructure\Compliance\RecordingInteractiveTransfer;
 use Database\Seeders\SetDefinitionsSeeder;
 use DateTimeImmutable;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
 use SchoolOrg\Domain\Models\School;
+use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 
 require_once __DIR__.'/support.php';
 

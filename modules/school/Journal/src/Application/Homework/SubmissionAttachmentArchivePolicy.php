@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Journal\Application\Homework;
 
-use Files\Contracts\AttachmentArchivePolicy;
+use Journal\Application\Ports\Files\AttachmentArchivePolicy;
 use Journal\Domain\Models\Submission;
 
 final readonly class SubmissionAttachmentArchivePolicy implements AttachmentArchivePolicy

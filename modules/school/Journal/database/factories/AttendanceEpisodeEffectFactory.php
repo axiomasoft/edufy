@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Journal\Database\Factories;
 
-use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 use Journal\Domain\Models\AbsenceEpisode;
 use Journal\Domain\Models\AttendanceEpisodeEffect;
 use Journal\Domain\Models\ClassSession;
@@ -26,7 +26,7 @@ final class AttendanceEpisodeEffectFactory extends Factory
             'class_session_id' => ClassSession::factory(),
             'previous' => null,
             'overridden' => false,
-            'applied_by' => User::factory(),
+            'applied_by' => (string) Str::uuid7(),
         ];
     }
 

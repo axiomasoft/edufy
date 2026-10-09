@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Journal\Infrastructure\Dictation;
 
-use AiCore\Contracts\DictatedBehaviorNotePort;
 use Illuminate\Validation\ValidationException;
+use Journal\Application\Ports\Ai\DictatedBehaviorNotePort;
 use Journal\Domain\Enums\BehaviorNoteKind;
 use Journal\Domain\Models\BehaviorNote;
 use LogicException;

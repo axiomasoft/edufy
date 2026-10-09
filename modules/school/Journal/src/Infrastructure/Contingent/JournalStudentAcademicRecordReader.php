@@ -6,7 +6,7 @@ namespace Journal\Infrastructure\Contingent;
 
 use Contingent\Contracts\StudentAcademicRecord;
 use Contingent\Contracts\StudentAcademicRecordReader;
-use Identity\Contracts\CanonicalAccountResolver;
+use Journal\Application\Ports\Identity\CanonicalAccountResolver;
 use Journal\Domain\Models\AcademicDebt;
 use Journal\Domain\Models\GiaAdmission;
 use Journal\Domain\Models\GiaResult;

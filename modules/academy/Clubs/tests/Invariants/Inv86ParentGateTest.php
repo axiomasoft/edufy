@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
+use Clubs\Application\Ports\Identity\StudentAgeReader;
+use Clubs\Application\Ports\Platform\SettingsPort;
 use Clubs\Contracts\ClubLeadership;
 use Clubs\Contracts\ClubMembershipService;
 use Clubs\Domain\Models\ClubMember;
-use Identity\Contracts\StudentAgeReader;
 use Identity\Database\Factories\UserRecords;
-use Platform\Contracts\SettingsPort;
 
 require_once __DIR__.'/bootstrap.php';
 

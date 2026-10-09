@@ -4,20 +4,15 @@ declare(strict_types=1);
 
 namespace Government\Application\Ministry;
 
-use Government\Infrastructure\Composition\GovernmentAdmission;
-
-use AzGuard\Context\AuthorizationContext;
-use AzGuard\Context\AuthorizationContextManager;
-use AzGuard\Contracts\PermissionResolverInterface;
-use Identity\Domain\Models\User;
-use LogicException;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Government\Application\Ports\Identity\MinistryAuthorization;
+use Government\Infrastructure\Composition\GovernmentAdmission;
+use LogicException;
 
 final readonly class MinistryContextRunner
 {
     public function __construct(
-        private AuthorizationContextManager|\Closure|null $contexts = null,
-        private PermissionResolverInterface|\Closure|null $permissions = null,
+        private MinistryAuthorization|\Closure|null $authorization = null,
         private TenantContext|\Closure|null $tenant = null,
     ) {
         GovernmentAdmission::require('government.identity.ministry_context');
@@ -27,21 +22,8 @@ final readonly class MinistryContextRunner
     {
         GovernmentAdmission::require('government.identity.ministry_context');
         $execute = function () use ($userId, $ministryId, $operation): mixed {
-            $user = User::query()->findOrFail($userId);
-            $previous = $this->contexts->current(panelId: 'gov');
-            $this->permissions->forgetForUser(user: $user, panelId: 'gov');
-            $this->contexts->set(new AuthorizationContext(
-                panelId: 'gov',
-                contextType: 'ministry',
-                contextId: $ministryId,
-            ));
-
-            try {
-                return $operation();
-            } finally {
-                $previous === null ? $this->contexts->clear(panelId: 'gov') : $this->contexts->set($previous);
-                $this->permissions->forgetForUser(user: $user, panelId: 'gov');
-            }
+            return GovernmentAdmission::resolve($this->authorization, MinistryAuthorization::class)
+                ->withinContext(userId: $userId, panelId: 'gov', type: 'ministry', id: $ministryId, operation: $operation);
         };
 
         if ($this->tenant->isPlatform() || $this->hasSchoolTenant()) {

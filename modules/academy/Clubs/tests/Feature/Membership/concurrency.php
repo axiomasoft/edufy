@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
+use Clubs\Application\Ports\Platform\SettingsPort;
 use Clubs\Contracts\ClubLeadership;
 use Clubs\Contracts\ClubMembershipService;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubMember;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
-use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Tests\Support\TestResourceGuard;
 
 $root = dirname(__DIR__, 6);

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Contingent\Domain\Fsm\Policies;
 
-use Identity\Contracts\ParentRelationshipReader;
-use Identity\Contracts\SchoolMembershipReader;
+use Contingent\Application\Ports\Identity\ParentRelationshipReader;
+use Contingent\Application\Ports\Identity\SchoolMembershipReader;
 use Illuminate\Support\Str;
 
 final readonly class CanManageSchoolTransition

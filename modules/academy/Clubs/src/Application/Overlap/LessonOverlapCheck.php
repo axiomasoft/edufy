@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Clubs\Application\Overlap;
 
-use Clubs\Infrastructure\Composition\AcademyAdmission;
+use Clubs\Application\Ports\Platform\SettingsPort;
+use Clubs\Application\Ports\School\StudentLessonReader;
+use Clubs\Application\Ports\School\StudentLessonReadState;
 use Clubs\Contracts\ClubOverlapResult;
+use Clubs\Infrastructure\Composition\AcademyAdmission;
 use DateTimeImmutable;
-use Journal\Contracts\StudentLessonReader;
-use Journal\Contracts\StudentLessonReadState;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
-use Platform\Contracts\SettingsPort;
 
 final readonly class LessonOverlapCheck
 {

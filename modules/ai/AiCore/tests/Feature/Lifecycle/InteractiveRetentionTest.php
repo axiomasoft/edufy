@@ -6,6 +6,8 @@ namespace AiCore\Tests\Feature\Lifecycle;
 
 use AiCore\Application\Lifecycle\InteractiveErasureHandler;
 use AiCore\Application\Maintenance\EnsureTaskPartitions;
+use AiCore\Application\Ports\Platform\DataLifecycleRegistry;
+use AiCore\Application\Ports\Platform\SettingsPort;
 use AiCore\Database\Seeders\AiAgentsSeeder;
 use AiCore\Domain\Compliance\Enums\AdequacyStatus;
 use AiCore\Domain\Compliance\Enums\RknVerdict;
@@ -25,16 +27,14 @@ use Billing\Domain\Models\CreditAccount;
 use Carbon\CarbonImmutable;
 use Database\Seeders\SetDefinitionsSeeder;
 use DateTimeImmutable;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use PHPUnit\Framework\Attributes\Test;
 use Platform\Application\Lifecycle\RunRetentionPurge;
-use AiCore\Application\Ports\Platform\DataLifecycleRegistry;
-use AiCore\Application\Ports\Platform\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Infrastructure\Isolation\PerimeterModelList;
-use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
+use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 use Tests\TestCase;
 
 require_once __DIR__.'/support.php';

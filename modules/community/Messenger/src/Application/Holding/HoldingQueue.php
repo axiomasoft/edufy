@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Messenger\Application\Holding;
 
+use Messenger\Application\Ports\Platform\SettingsPort;
 use Messenger\Domain\Enums\HeldMessageStatus;
 use Messenger\Domain\Enums\HeldMessageVerdict;
 use Messenger\Domain\Models\HeldMessage;
+use Messenger\Infrastructure\Composition\OwnerAdmission;
 use Messenger\Infrastructure\Persistence\HeldMessageStoreRepository;
-use Platform\Contracts\SettingsPort;
 
 final readonly class HoldingQueue
 {
@@ -25,7 +26,7 @@ final readonly class HoldingQueue
         ?string $clientMessageId = null,
         ?string $schoolId = null,
     ): HeldMessage {
-        return \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->store, \Messenger\Infrastructure\Persistence\HeldMessageStoreRepository::class)->createHeldWithReport(
+        return OwnerAdmission::resolve($this->store, HeldMessageStoreRepository::class)->createHeldWithReport(
             channelRef: $channelRef,
             senderId: $senderId,
             verdict: HeldMessageVerdict::HardBlock,
@@ -48,14 +49,14 @@ final readonly class HoldingQueue
         ?string $clientMessageId = null,
         ?string $schoolId = null,
     ): ?HeldMessage {
-        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.application.holding.holdingqueue.enqueueForHumanReview');
-        $hideContent = (bool) \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: 'msg.pending_review_hides_content', scopeIds: []);
+        OwnerAdmission::require('community.application.holding.holdingqueue.enqueueForHumanReview');
+        $hideContent = (bool) OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'msg.pending_review_hides_content', scopeIds: []);
 
         if (! $hideContent) {
             return null;
         }
 
-        return \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->store, \Messenger\Infrastructure\Persistence\HeldMessageStoreRepository::class)->createHeldWithReport(
+        return OwnerAdmission::resolve($this->store, HeldMessageStoreRepository::class)->createHeldWithReport(
             channelRef: $channelRef,
             senderId: $senderId,
             verdict: HeldMessageVerdict::QueueToHuman,

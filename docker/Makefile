@@ -2,7 +2,7 @@ export TEST_RUN_ID
 export TEST_QUEUE_MODE
 export TEST_CACHE_MODE
 export EDUFY_IMAGE
-export EDUFY_ARTIFACT
+export EDUFY_SERVICE
 export APP_REVISION
 export MODULE
 export INCLUDE_CONSUMERS
@@ -10,7 +10,7 @@ export INCLUDE_CONSUMERS
 .PHONY: help up down build restart ps logs logs-core shell artisan composer npm perms \
         workers-up workers-down \
         db-migrate db-fresh db-seed db-create-test test-env-create test-env-destroy test test-module test-preflight test-artisan clear-cache \
-        queue-restart scheduler-restart image image-contract \
+        queue-restart scheduler-restart image \
         prod-up prod-down prod-restart prod-artisan prod-db-migrate prod-deploy-code prod-doctor
 
 # Dev compose читает .env (приложение) и .env.docker (порты/uid/gid).
@@ -38,7 +38,7 @@ help:
 	@echo "  make clear-cache                              — artisan optimize:clear"
 	@echo "  make perms                                    — ACL на storage/ и bootstrap/cache/ для uid 33"
 	@echo "  make workers-up | workers-down                — queue+scheduler (профиль workers, после миграций)"
-	@echo "  make image EDUFY_ARTIFACT=<tree> EDUFY_IMAGE=<tag> — собрать проверенный owner artifact"
+	@echo "  make image EDUFY_SERVICE=<service>              — образ сервиса (tools/bin/image, A2.5)"
 	@echo "PROD (compose.prod.yaml):"
 	@echo "  make prod-up | prod-down | prod-restart"
 	@echo "  make prod-artisan ARGS=\"...\" | prod-db-migrate | prod-deploy-code | prod-doctor"
@@ -150,11 +150,9 @@ queue-restart:
 scheduler-restart:
 	$(DOCKER_COMPOSE_DEV) --profile workers restart scheduler
 
+# A2.5: per-service images are built by tools/bin/image (docker/app.Dockerfile); the legacy artifact builder was removed.
 image:
-	python3 docker/build-application.py --artifact "$(EDUFY_ARTIFACT)" --tag "$(EDUFY_IMAGE)"
-
-image-contract:
-	bash docker/tests/application-image-contract.sh $(if $(EDUFY_ARTIFACT),--artifact "$(EDUFY_ARTIFACT)")
+	php tools/bin/image build $(EDUFY_SERVICE)
 
 # --- PROD (compose.prod.yaml) ---
 prod-up:

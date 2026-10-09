@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Clubs\Application\Materialization\CalendarFilter;
-use SchoolOrg\Contracts\ScheduleCalendarDay;
-use SchoolOrg\Contracts\ScheduleSource;
+use Clubs\Application\Ports\School\ScheduleCalendarDay;
+use Clubs\Application\Ports\School\ScheduleSource;
 
 afterEach(function (): void {
     Mockery::close();

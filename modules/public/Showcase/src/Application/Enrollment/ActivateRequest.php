@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Showcase\Application\Enrollment;
 
-use Contingent\Contracts\EnrollmentService;
 use LogicException;
+use Showcase\Application\Ports\School\EnrollmentService;
 use Showcase\Application\ShowcaseWriter;
 use Showcase\Domain\Enums\EnrollmentRequestStatus;
 use Showcase\Domain\Models\EnrollmentRequest;

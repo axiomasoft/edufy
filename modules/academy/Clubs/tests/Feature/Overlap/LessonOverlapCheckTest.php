@@ -3,13 +3,13 @@
 declare(strict_types=1);
 
 use Clubs\Application\Overlap\LessonOverlapCheck;
-use Journal\Contracts\StudentLessonData;
-use Journal\Contracts\StudentLessonReader;
-use Journal\Contracts\StudentLessonReadResult;
-use Journal\Contracts\StudentLessonReadState;
+use Clubs\Application\Ports\Platform\SettingsPort;
+use Clubs\Application\Ports\School\StudentLessonData;
+use Clubs\Application\Ports\School\StudentLessonReader;
+use Clubs\Application\Ports\School\StudentLessonReadResult;
+use Clubs\Application\Ports\School\StudentLessonReadState;
 use Edufy\Kernel\Audit\AuditKey;
 use Edufy\Kernel\Audit\AuditPort;
-use Platform\Contracts\SettingsPort;
 
 afterEach(function (): void {
     Mockery::close();

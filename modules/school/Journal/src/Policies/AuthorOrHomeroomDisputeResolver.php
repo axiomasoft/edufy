@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Journal\Policies;
 
-use Identity\Contracts\SchoolMembershipReader;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Journal\Application\Ports\Identity\SchoolMembershipReader;
 use Journal\Contracts\DisputeResolver;
 use Journal\Contracts\JournalException;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class AuthorOrHomeroomDisputeResolver implements DisputeResolver
 {

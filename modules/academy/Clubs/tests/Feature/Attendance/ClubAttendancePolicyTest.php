@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
+use Clubs\Application\Ports\Identity\SchoolMembershipData;
+use Clubs\Application\Ports\Identity\SchoolMembershipReader;
+use Clubs\Application\Ports\School\SchoolReader;
 use Clubs\Contracts\ClubLeadership;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubAttendance;
 use Clubs\Domain\Models\ClubMember;
 use Clubs\Domain\Models\ClubSession;
 use Clubs\Policies\ClubAttendancePolicy;
-use Identity\Contracts\SchoolMembershipData;
-use Identity\Contracts\SchoolMembershipReader;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Edufy\Kernel\Tenancy\TenantContext;
-use SchoolOrg\Contracts\SchoolReader;
 use SchoolOrg\Domain\Models\School;
 
 uses(RefreshDatabase::class);

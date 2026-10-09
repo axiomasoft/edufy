@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Contingent\Application\Documents;
 
+use Contingent\Application\Ports\Identity\SchoolPermissionReader;
 use Contingent\Contracts\StudentAcademicRecordReader;
 use Contingent\Contracts\StudentFile;
 use Contingent\Contracts\StudentFileExport;
 use Contingent\Domain\Models\EducationDocument;
 use Contingent\Domain\Models\SchoolEnrollment;
-use Identity\Contracts\SchoolPermissionReader;
-use LogicException;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
+use LogicException;
 
 final readonly class ExportStudentFile implements StudentFileExport
 {

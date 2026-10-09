@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Clubs\Infrastructure\Notifications;
 
+use Clubs\Application\Ports\Notifications\CategoryDefinition;
+use Clubs\Application\Ports\Notifications\CategoryKey;
+use Clubs\Application\Ports\Notifications\CategoryRegistrar;
+use Clubs\Application\Ports\Notifications\CategoryRegistry;
+use Clubs\Application\Ports\Notifications\NotificationChannel;
 use Clubs\Infrastructure\Composition\AcademyAdmission;
-use Notifications\Contracts\CategoryDefinition;
-use Notifications\Contracts\CategoryKey;
-use Notifications\Contracts\CategoryRegistrar;
-use Notifications\Contracts\CategoryRegistry;
-use Notifications\Contracts\NotificationChannel;
 
 final readonly class RegisterCategories implements CategoryRegistrar
 {

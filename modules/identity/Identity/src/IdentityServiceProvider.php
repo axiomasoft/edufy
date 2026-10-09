@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Identity;
 
-use Edufy\Runtime\ServiceCatalog;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use Edufy\Kernel\Settings\SettingsScopeRegistrar;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\ServiceCatalog;
 use Identity\Application\Authorization\ExplicitSchoolContextResolver;
 use Identity\Application\Bootstrap\AuthorizeSchoolCreation;
 use Identity\Application\Bootstrap\EnsureBootstrapAdmin;
@@ -14,6 +16,7 @@ use Identity\Application\Consents\ConsentHistoryReader;
 use Identity\Application\Consents\ParentOrEligibleStudentConsentAuthorizer;
 use Identity\Application\Consents\PrivacyReviewAuthorizer;
 use Identity\Application\Onboarding\SettingsSchoolOnboardingService;
+use Identity\Application\Ports\Platform\SettingsPort;
 use Identity\Contracts\AccountReader;
 use Identity\Contracts\AccountRetentionClock;
 use Identity\Contracts\BootstrapAdmin;
@@ -39,9 +42,8 @@ use Identity\Infrastructure\Composition\UnavailableSchoolMembershipReader;
 use Identity\Infrastructure\Composition\UnavailableSchoolPermissionReader;
 use Identity\Infrastructure\Erasure\IdentityErasureHandler;
 use Identity\Infrastructure\StudentAgeReader as EloquentStudentAgeReader;
+use Identity\Infrastructure\Unavailable\PlatformSettingsPort;
 use Illuminate\Support\ServiceProvider;
-use Edufy\Kernel\Settings\SettingsScopeRegistrar;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -146,6 +148,10 @@ final class IdentityServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        if ($this->app->runningInConsole()) {
+            $this->commands([Presentation\Console\FirstAdminCommand::class]);
+        }
+
         $this->app->make(LifecycleRegistrar::class)->registerErasure(contour: 'identity', handler: IdentityErasureHandler::class, models: [AuthSession::class, PasswordResetToken::class, User::class, Consent::class, ParentLink::class], retentionBasis: 'DP-08 §2.3: каркас учётной записи и доказательства явной заявки на удаление.');
 
         $this->app->make(SettingsScopeRegistrar::class)->registerScope(level: 'user', authorize: function (?string $id, ?string $schoolId, bool $platform): bool {
@@ -166,6 +172,6 @@ final class IdentityServiceProvider extends ServiceProvider
     /** A2.4: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
     private function registerUnavailableAdapters(): void
     {
-        $this->app->bind(\Identity\Application\Ports\Platform\SettingsPort::class, \Identity\Infrastructure\Unavailable\PlatformSettingsPort::class);
+        $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
     }
 }

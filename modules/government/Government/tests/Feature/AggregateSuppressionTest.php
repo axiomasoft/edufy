@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use Database\Seeders\SetDefinitionsSeeder;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Government\Application\Ports\Platform\SettingsPort;
 use Government\Domain\Showcase\Services\AggregateSuppressor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 
 uses(RefreshDatabase::class);

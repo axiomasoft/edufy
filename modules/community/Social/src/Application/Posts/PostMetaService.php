@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Social\Application\Posts;
 
-use Contingent\Domain\Models\SchoolEnrollment;
-use Contingent\Domain\Models\StudentEnrollment;
-use Identity\Contracts\ConsentScope;
-use Identity\Contracts\ConsentService;
+use Social\Application\Ports\Identity\ConsentScope;
+use Social\Application\Ports\Identity\ConsentService;
+use Social\Application\Ports\School\SchoolAudience;
 use Social\Application\SocialGateException;
 use Social\Domain\Enums\PostMetaKind;
 use Social\Domain\Models\PostMeta;
+use Social\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class PostMetaService
 {
@@ -33,7 +33,8 @@ final readonly class PostMetaService
             depictedStudentIds: $depictedStudentIds,
         );
 
-        \Social\Infrastructure\Composition\OwnerAdmission::require('community.application.posts.postmetaservice.createWithPost');
+        OwnerAdmission::require('community.application.posts.postmetaservice.createWithPost');
+
         return PostMeta::query()->create([
             'sockit_post_ref' => $sockitPostRef,
             'school_id' => $schoolId,
@@ -71,9 +72,9 @@ final readonly class PostMetaService
      */
     public function assertMediaPublicationConsents(array $studentIds, ?string $schoolId): void
     {
-        \Social\Infrastructure\Composition\OwnerAdmission::require('community.application.posts.postmetaservice.assertMediaPublicationConsents');
+        OwnerAdmission::require('community.application.posts.postmetaservice.assertMediaPublicationConsents');
         foreach ($studentIds as $studentId) {
-            $consent = \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->consents, \Identity\Contracts\ConsentService::class)->current(
+            $consent = OwnerAdmission::resolve($this->consents, ConsentService::class)->current(
                 studentId: $studentId,
                 type: 'media_publication',
                 scope: ConsentScope::School,
@@ -88,21 +89,12 @@ final readonly class PostMetaService
 
     public function assertAboutStudentMembership(string $aboutStudentId, ?string $schoolId): void
     {
-        \Social\Infrastructure\Composition\OwnerAdmission::require('community.application.posts.postmetaservice.assertAboutStudentMembership');
+        OwnerAdmission::require('community.application.posts.postmetaservice.assertAboutStudentMembership');
         if ($schoolId === null) {
             throw new SocialGateException('about_student_id requires a school context.');
         }
 
-        $enrolled = SchoolEnrollment::query()
-            ->where(column: 'student_id', operator: '=', value: $aboutStudentId)
-            ->where(column: 'school_id', operator: '=', value: $schoolId)
-            ->whereIn(column: 'status', values: ['active', 'academic_leave'])
-            ->exists()
-            || StudentEnrollment::query()
-                ->where(column: 'student_id', operator: '=', value: $aboutStudentId)
-                ->where(column: 'school_id', operator: '=', value: $schoolId)
-                ->where(column: 'is_active', operator: '=', value: true)
-                ->exists();
+        $enrolled = app(SchoolAudience::class)->isStudentEnrolled(studentId: $aboutStudentId, schoolId: $schoolId);
 
         if (! $enrolled) {
             throw new SocialGateException('about_student_id must belong to the surface school.');

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Journal\Database\Factories;
 
-use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 use Journal\Domain\Models\GiaAdmission;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\School;
@@ -17,7 +17,7 @@ final class GiaAdmissionFactory extends Factory
 
     public function definition(): array
     {
-        return ['school_id' => School::factory(), 'student_id' => User::factory(), 'academic_year_id' => AcademicYear::factory(), 'level' => 'basic_general', 'status' => 'pending'];
+        return ['school_id' => School::factory(), 'student_id' => (string) Str::uuid7(), 'academic_year_id' => AcademicYear::factory(), 'level' => 'basic_general', 'status' => 'pending'];
     }
 
     public function admitted(): self

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Journal\Database\Factories;
 
-use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 use Journal\Domain\Models\Assignment;
 use SchoolOrg\Domain\Models\Discipline;
 use SchoolOrg\Domain\Models\School;
@@ -22,10 +22,10 @@ final class AssignmentFactory extends Factory
             'class_subject_id' => null,
             'discipline_id' => Discipline::factory(),
             'source' => 'teacher',
-            'created_by' => User::factory(),
+            'created_by' => (string) Str::uuid7(),
             'class_id' => null,
             'study_group_id' => null,
-            'student_id' => User::factory(),
+            'student_id' => (string) Str::uuid7(),
             'class_session_id' => null,
             'title' => 'Homework',
             'description' => 'Complete the assignment.',

@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Journal\Application\Marks;
 
 use DateTimeImmutable;
-use Identity\Contracts\ParentRelationshipReader;
+use Edufy\Kernel\Support\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Journal\Application\Ports\Identity\ParentRelationshipReader;
+use Journal\Application\Ports\Platform\SettingsPort;
 use Journal\Contracts\ParentVisibility;
 use Journal\Domain\Models\BehaviorNote;
 use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\MarkDispute;
 use Journal\Domain\Queries\EffectiveMarkQuery;
-use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class ParentVisibilityPolicy implements ParentVisibility
 {

@@ -8,11 +8,11 @@ use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbPretrainingCompletion;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
 use ContentStudio\Infrastructure\Lifecycle\KbPretrainingCompletionRetentionPolicy;
-use Platform\Contracts\DataLifecycleRegistry;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 
 final class RetentionHandler
 {
-    public static function register(\Edufy\Kernel\Lifecycle\LifecycleRegistrar $registry): void
+    public static function register(LifecycleRegistrar $registry): void
     {
         $registry->register(model: KbPretrainingCompletion::class, policy: KbPretrainingCompletionRetentionPolicy::class);
         $registry->registerErasure(

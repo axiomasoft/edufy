@@ -7,8 +7,8 @@ namespace ContentStudio\Database\Factories;
 use ContentStudio\Domain\Content\Enums\QaReviewVerdict;
 use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Content\Models\CntQaReview;
-use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 /** @extends Factory<CntQaReview> */
 final class CntQaReviewFactory extends Factory
@@ -19,7 +19,7 @@ final class CntQaReviewFactory extends Factory
     {
         return [
             'module_id' => CntModule::factory(),
-            'reviewed_by' => User::factory(),
+            'reviewed_by' => (string) Str::uuid7(),
             'verdict' => QaReviewVerdict::Approved->value,
             'consistency_ok' => true,
             'reviewed_at' => now('UTC'),

@@ -9,13 +9,13 @@ use AiCore\Domain\Compliance\Enums\RknVerdict;
 use AiCore\Domain\Models\AiPrimaryCollection;
 use Database\Seeders\SetDefinitionsSeeder;
 use DateTimeImmutable;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use RuntimeException;
-use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
 use SchoolOrg\Domain\Models\School;
+use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 
 require_once __DIR__.'/support.php';
 

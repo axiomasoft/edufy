@@ -2,11 +2,9 @@
 
 declare(strict_types=1);
 
-use Files\Domain\Models\File;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\MinistryStaff;
 use Government\Domain\Models\MinistryStaffVerification;
-use Identity\Domain\Models\User;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -20,13 +18,13 @@ return new class extends Migration
         $staff = (new MinistryStaff)->getTable();
         Schema::create($verifications, function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('user_id')->constrained(table: (new User)->getTable())->restrictOnDelete();
+            $table->foreignUuid('user_id')->constrained(table: 'users')->restrictOnDelete();
             $table->foreignUuid('ministry_id')->constrained(table: (new Ministry)->getTable())->restrictOnDelete();
-            $table->foreignUuid('submitted_by')->constrained(table: (new User)->getTable())->restrictOnDelete();
+            $table->foreignUuid('submitted_by')->constrained(table: 'users')->restrictOnDelete();
             $table->string('status', 20)->default('submitted');
             $table->string('basis_kind', 20);
             $table->string('basis_reference', 200);
-            $table->foreignUuid('basis_file_id')->nullable()->constrained(table: (new File)->getTable())->restrictOnDelete();
+            $table->foreignUuid('basis_file_id')->nullable()->constrained(table: 'att_files')->restrictOnDelete();
             $table->date('requested_until');
             $table->string('position', 100)->nullable();
             $table->boolean('basis_verified_offline')->default(false);
@@ -34,7 +32,7 @@ return new class extends Migration
             $table->string('request_id', 100)->nullable();
             $table->string('case_id', 100)->nullable();
             $table->boolean('prescreen_completed')->default(false);
-            $table->foreignUuid('reviewed_by')->nullable()->constrained(table: (new User)->getTable())->restrictOnDelete();
+            $table->foreignUuid('reviewed_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
             $table->text('review_notes')->nullable();
             $table->timestampTz('submitted_at');
             $table->timestampTz('prescreen_started_at')->nullable();

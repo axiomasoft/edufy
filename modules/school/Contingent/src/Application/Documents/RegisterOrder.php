@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Contingent\Application\Documents;
 
+use Contingent\Application\Ports\Files\AttachFile;
 use Contingent\Domain\Models\EnrollmentOrder;
-use Files\Contracts\AttachFile;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class RegisterOrder
 {

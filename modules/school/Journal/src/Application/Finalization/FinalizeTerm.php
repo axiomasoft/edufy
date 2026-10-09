@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Journal\Application\Finalization;
 
+use Edufy\Kernel\Support\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Journal\Application\Marks\JournalEvents;
 use Journal\Application\Marks\MarkValueValidator;
+use Journal\Application\Ports\Platform\SettingsPort;
 use Journal\Contracts\FinalMarkInput;
 use Journal\Contracts\JournalException;
 use Journal\Contracts\MarkData;
@@ -27,9 +30,6 @@ use Journal\Domain\Models\Submission;
 use Journal\Domain\Queries\ActiveTeachingsQuery;
 use Journal\Domain\Queries\EffectiveMarkQuery;
 use Journal\Policies\JournalPolicy;
-use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Kernel\Support\ModelSnapshot;
 use SchoolOrg\Contracts\JournalSubjectReader;
 
 final readonly class FinalizeTerm implements TermMarkFinalizer

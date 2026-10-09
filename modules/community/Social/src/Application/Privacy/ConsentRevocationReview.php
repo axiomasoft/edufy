@@ -5,18 +5,19 @@ declare(strict_types=1);
 namespace Social\Application\Privacy;
 
 use Carbon\CarbonImmutable;
-use Identity\Contracts\ConsentHistory;
-use Identity\Contracts\PrivacyReviewAuthority;
-use Illuminate\Validation\ValidationException;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
-use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Support\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Validation\ValidationException;
+use Social\Application\Ports\Identity\ConsentHistory;
+use Social\Application\Ports\Identity\PrivacyReviewAuthority;
+use Social\Application\Ports\Platform\SettingsPort;
 use Social\Contracts\SocialPort;
 use Social\Contracts\SocialPostRef;
 use Social\Domain\Models\ConsentReviewResolution;
 use Social\Domain\Models\PostMeta;
+use Social\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class ConsentRevocationReview
 {
@@ -27,10 +28,10 @@ final readonly class ConsentRevocationReview
     /** @return list<array{student_id: string, episode_id: string, target_id: string, post_ref: string, revoked_at: string}> */
     public function queue(string $actorId, bool $overdueOnly = false): array
     {
-        \Social\Infrastructure\Composition\OwnerAdmission::require('community.application.privacy.consentrevocationreview.queue');
-        \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->authority, \Identity\Contracts\PrivacyReviewAuthority::class)->authorize(actorId: $actorId);
+        OwnerAdmission::require('community.application.privacy.consentrevocationreview.queue');
+        OwnerAdmission::resolve($this->authority, PrivacyReviewAuthority::class)->authorize(actorId: $actorId);
         $students = [];
-        foreach (PostMeta::query()->where('school_id', \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId())->get() as $post) {
+        foreach (PostMeta::query()->where('school_id', OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId())->get() as $post) {
             array_push($students, ...($post->depicted_student_ids ?? []));
             if ($post->about_student_id !== null) {
                 $students[] = $post->about_student_id;
@@ -50,16 +51,16 @@ final readonly class ConsentRevocationReview
     /** @return list<array{episode_id: string, target_id: string, post_ref: string, revoked_at: string}> */
     public function pending(string $studentId, string $actorId): array
     {
-        \Social\Infrastructure\Composition\OwnerAdmission::require('community.application.privacy.consentrevocationreview.pending');
-        \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->authority, \Identity\Contracts\PrivacyReviewAuthority::class)->authorize(actorId: $actorId);
-        $school = \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId();
-        $episodes = \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->history, \Identity\Contracts\ConsentHistory::class)->revocations(studentId: $studentId, type: 'media_publication', schoolId: $school);
+        OwnerAdmission::require('community.application.privacy.consentrevocationreview.pending');
+        OwnerAdmission::resolve($this->authority, PrivacyReviewAuthority::class)->authorize(actorId: $actorId);
+        $school = OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId();
+        $episodes = OwnerAdmission::resolve($this->history, ConsentHistory::class)->revocations(studentId: $studentId, type: 'media_publication', schoolId: $school);
         if ($school !== null) {
-            array_push($episodes, ...\Social\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(operation: fn (): array => \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->history, \Identity\Contracts\ConsentHistory::class)->revocations(studentId: $studentId, type: 'media_publication', schoolId: null)));
+            array_push($episodes, ...OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(operation: fn (): array => OwnerAdmission::resolve($this->history, ConsentHistory::class)->revocations(studentId: $studentId, type: 'media_publication', schoolId: null)));
         }
         $targets = PostMeta::query()->where('school_id', $school)
             ->where(fn ($query) => $query->where('about_student_id', $studentId)->orWhereJsonContains('depicted_student_ids', $studentId))->get();
-        $public = \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->social, \Social\Contracts\SocialPort::class)->publicPostRefs(postRefs: ModelSnapshot::stringList($targets->pluck('sockit_post_ref')->all()));
+        $public = OwnerAdmission::resolve($this->social, SocialPort::class)->publicPostRefs(postRefs: ModelSnapshot::stringList($targets->pluck('sockit_post_ref')->all()));
         $pending = [];
         foreach ($episodes as $episode) {
             foreach ($targets as $target) {
@@ -79,13 +80,13 @@ final readonly class ConsentRevocationReview
     public function resolve(string $studentId, string $episodeId, string $targetId, string $actorId,
         string $decision, string $reason): ConsentReviewResolution
     {
-        \Social\Infrastructure\Composition\OwnerAdmission::require('community.application.privacy.consentrevocationreview.resolve');
-        $role = \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->authority, \Identity\Contracts\PrivacyReviewAuthority::class)->authorize(actorId: $actorId);
+        OwnerAdmission::require('community.application.privacy.consentrevocationreview.resolve');
+        $role = OwnerAdmission::resolve($this->authority, PrivacyReviewAuthority::class)->authorize(actorId: $actorId);
         if (! in_array($decision, ['hide', 'retain'], true) || trim($reason) === '') {
             throw ValidationException::withMessages(['decision' => 'A human decision and reason are required.']);
         }
 
-        return \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->history, \Identity\Contracts\ConsentHistory::class)->synchronized(studentId: $studentId, operation: function () use ($studentId, $episodeId, $targetId, $actorId, $decision, $reason, $role): ConsentReviewResolution {
+        return OwnerAdmission::resolve($this->history, ConsentHistory::class)->synchronized(studentId: $studentId, operation: function () use ($studentId, $episodeId, $targetId, $actorId, $decision, $reason, $role): ConsentReviewResolution {
             $existing = ConsentReviewResolution::query()->where('student_id', $studentId)->where('episode_id', $episodeId)->where('target_id', $targetId)->first();
             if ($existing !== null) {
                 if ($existing->decision !== $decision || $existing->reason !== $reason) {
@@ -100,15 +101,15 @@ final readonly class ConsentRevocationReview
                 throw ValidationException::withMessages(['target' => 'No pending review in this contour.']);
             }
             $resolution = ConsentReviewResolution::query()->create([
-                'student_id' => $studentId, 'school_id' => \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId(), 'episode_id' => $episodeId,
+                'student_id' => $studentId, 'school_id' => OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId(), 'episode_id' => $episodeId,
                 'episode_kind' => 'consent', 'target_type' => 'post', 'target_id' => $targetId,
                 'actor_id' => $actorId, 'actor_role' => $role, 'decision' => $decision, 'reason' => $reason, 'resolved_at' => now(),
             ]);
-            \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Edufy\Kernel\Audit\AuditPort::class)->write(new AuditRecord(action: 'social.consent_review.resolved', actorId: $actorId,
-                actorRole: $role, schoolId: \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId(), objectType: 'soc_consent_review_resolution',
+            OwnerAdmission::resolve($this->audit, AuditPort::class)->write(new AuditRecord(action: 'social.consent_review.resolved', actorId: $actorId,
+                actorRole: $role, schoolId: OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId(), objectType: 'soc_consent_review_resolution',
                 objectId: $resolution->id, payload: ['episode_id' => $episodeId, 'target_id' => $targetId, 'decision' => $decision]));
             if ($decision === 'hide') {
-                \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->social, \Social\Contracts\SocialPort::class)->hide(postRef: new SocialPostRef(ref: $target['post_ref']));
+                OwnerAdmission::resolve($this->social, SocialPort::class)->hide(postRef: new SocialPostRef(ref: $target['post_ref']));
             }
 
             return $resolution;
@@ -118,9 +119,9 @@ final readonly class ConsentRevocationReview
     /** @return list<array{episode_id: string, target_id: string, post_ref: string, revoked_at: string}> */
     public function overdue(string $studentId, string $actorId): array
     {
-        \Social\Infrastructure\Composition\OwnerAdmission::require('community.application.privacy.consentrevocationreview.overdue');
-        $school = \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId();
-        $hours = \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: 'soc.consent_revocation_review_sla_hours', scopeIds: $school === null ? [] : ['school' => $school]);
+        OwnerAdmission::require('community.application.privacy.consentrevocationreview.overdue');
+        $school = OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId();
+        $hours = OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'soc.consent_revocation_review_sla_hours', scopeIds: $school === null ? [] : ['school' => $school]);
         $threshold = CarbonImmutable::now()->subHours(is_numeric($hours) ? (int) $hours : 72);
 
         return array_values(array_filter($this->pending(studentId: $studentId, actorId: $actorId),

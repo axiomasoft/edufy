@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Identity\Domain\Models\User;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -30,8 +29,8 @@ return new class extends Migration
             $table->smallInteger('weekday');
             $table->foreignUuid('period_id')->index()->constrained(table: (new Period)->getTable())->restrictOnDelete();
             $table->foreignUuid('room_id')->nullable()->index()->constrained(table: (new Room)->getTable())->nullOnDelete();
-            $table->foreignUuid('teacher_id')->nullable()->index()->constrained(table: (new User)->getTable())->nullOnDelete();
-            $table->foreignUuid('substitution_for_teacher_id')->nullable()->index()->constrained(table: (new User)->getTable())->nullOnDelete();
+            $table->foreignUuid('teacher_id')->nullable()->index()->constrained(table: 'users')->nullOnDelete();
+            $table->foreignUuid('substitution_for_teacher_id')->nullable()->index()->constrained(table: 'users')->nullOnDelete();
             $table->string('substitution_reason', 100)->nullable();
             $table->string('week_parity', 10)->default('any');
             $table->date('valid_from');

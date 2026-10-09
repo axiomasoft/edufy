@@ -47,7 +47,13 @@ final class RuntimeServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Auth::extend('principal', fn ($app): PrincipalGuard => new PrincipalGuard($app->make(PrincipalResolver::class)));
-        if (! ($this->app instanceof CachesRoutes && $this->app->routesAreCached())) {
+        if ($this->app instanceof CachesRoutes && $this->app->routesAreCached()) {
+            // A2.5: services are built without withRouting(), so no RouteServiceProvider loads the compiled cache
+            // (route:cache at container start); without this the cached /up and module routes were never registered.
+            $this->app->booted(function (): void {
+                require $this->app->getCachedRoutesPath();
+            });
+        } else {
             Route::get('/up', HealthController::class)->name('runtime.health');
         }
     }

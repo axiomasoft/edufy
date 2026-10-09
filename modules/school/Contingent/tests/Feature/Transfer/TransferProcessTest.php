@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Contingent\Application\Ports\Identity\SchoolMembershipReader;
+use Contingent\Application\Ports\Notifications\NotificationChannel;
 use Contingent\Contracts\ClassTransferProcess;
 use Contingent\Contracts\EnrollmentData;
 use Contingent\Contracts\TransferProcess;
@@ -12,13 +14,11 @@ use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
 use Contingent\Domain\Models\StudentTransfer;
 use Database\Seeders\DatabaseSeeder;
-use Identity\Contracts\SchoolMembershipReader;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
-use Notifications\Contracts\NotificationChannel;
 use Notifications\Domain\Models\Notification;
 use Notifications\Domain\Models\NotificationPreference;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\AuditLog;
 use Platform\Domain\Models\DomainEventOutbox;
 use SchoolOrg\Domain\Models\School;

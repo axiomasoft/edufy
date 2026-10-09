@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ff17d04d601e5798ba60332a788c76a0",
+    "content-hash": "3ce6e4974f8b366f6fce3c7a2e90d4be",
     "packages": [
         {
             "name": "brick/math",
@@ -450,12 +450,12 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/academy/Clubs",
-                "reference": "c13b001bb167713bdebe0e376c6672b3a2793e42"
+                "reference": "b5bd4c589cc112523ad131d91005a79c6a46c673"
             },
             "require": {
                 "edufy/kernel": "dev-main",
+                "edufy/runtime": "dev-main",
                 "laravel/framework": "^13.8",
-                "nesbot/carbon": "^3.13",
                 "php": "^8.4"
             },
             "require-dev": {
@@ -489,12 +489,12 @@
             },
             "autoload": {
                 "psr-4": {
-                    "Clubs\\": "src/"
+                    "Clubs\\": "src/",
+                    "Clubs\\Database\\Factories\\": "database/factories/"
                 }
             },
             "autoload-dev": {
                 "psr-4": {
-                    "Clubs\\Database\\Factories\\": "database/factories/",
                     "Clubs\\Tests\\": "tests/"
                 }
             },

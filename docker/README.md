@@ -59,29 +59,14 @@ pgvector. Расширение включается автоматически:
 
 ## Прод
 
-Hybrid A2 собирает отдельный закрытый source tree на runtime из immutable
-Git revision и явного package receipt внутри Edufy. Сначала принимаются
-composition/source/admission manifests, затем выполняются:
+A2.5 (ADR-006): каждый сервис собирается отдельно из `apps/<service>` —
+`php tools/bin/image build <service>` (`docker/app.Dockerfile`), затем
+`php tools/bin/image inventory <service>`. Прежний builder owner-artifact
+(`scripts/hybrid`, `docker/build-application.py`) удалён в A2.5.
 
-```bash
-python3 scripts/hybrid/artifacts.py snapshot-packages --revision <commit> --output storage/hybrid/package-inputs
-python3 scripts/hybrid/build-owner-artifact.py --revision <commit> --runtime school --package-inputs <receipt.json> --output storage/hybrid/A2/school
-make image-contract EDUFY_ARTIFACT=storage/hybrid/A2/school
-make image EDUFY_ARTIFACT=storage/hybrid/A2/school EDUFY_IMAGE=edufy/school:<revision>
-```
-
-Package archives остаются локальными build inputs; новый checkout должен
-получить соответствующие проверенные bytes и receipt. Builder не обращается
-к соседним checkout или historical `dist.url` path packages. Final Docker
-stage наследует source-free PHP basis и копирует только owner artifact.
-Текущий `compose.prod.yaml` сохраняет прежний single-image deployment layout;
-hybrid rollout, окончательные образы/слои и release proof выполняются в D3.
-Статические A2 image-contract checks не запускают БД или миграции.
-
-`docker/compose.hybrid-tooling.yaml` использует уже установленный image ID
-PHP 8.5.8 без сети. `EDUFY_A2_UID/GID` задают владельца; `EDUFY_A2_OUTPUT` —
-отдельный output внутри Edufy. Исходники подключены readonly в `/app`, output
-в `/app/storage/hybrid/a2-tooling`; unique Compose project завершается `down`.
+Текущий `compose.prod.yaml` сохраняет прежний single-image deployment layout
+(решение A2.5: переписать на per-service образы — D3). Инструменты (QA, isolation)
+запускаются через `docker/compose.tools.yaml`.
 
 ## Офлайн-оговорка
 

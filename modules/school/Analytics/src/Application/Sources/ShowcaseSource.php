@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Analytics\Application\Sources;
 
-use Showcase\Contracts\EnrollmentFunnelReader;
+use Analytics\Application\Ports\Public\EnrollmentFunnelReader;
 
 final readonly class ShowcaseSource
 {

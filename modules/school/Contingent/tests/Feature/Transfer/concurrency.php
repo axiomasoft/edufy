@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
+use Contingent\Application\Ports\Notifications\NotificationChannel;
 use Contingent\Contracts\TransferProcess;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentTransfer;
 use Database\Seeders\DatabaseSeeder;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Connection;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;
-use Notifications\Contracts\NotificationChannel;
 use Notifications\Domain\Models\NotificationPreference;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\DomainEventOutbox;
 use SchoolOrg\Domain\Models\School;
 use Tests\Support\EnrollmentOrderFixture;

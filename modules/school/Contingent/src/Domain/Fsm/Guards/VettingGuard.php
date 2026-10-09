@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace Contingent\Domain\Fsm\Guards;
 
 use Closure;
-use App\Runtime\CompositionManifest;
-
 use Contingent\Contracts\SanctionGate;
 use Contingent\Infrastructure\Vetting\ApprovedVettingReader;
+use Edufy\Runtime\ServiceCatalog;
 
 final readonly class VettingGuard
 {
@@ -17,7 +16,7 @@ final readonly class VettingGuard
     /** @param array<string, mixed> $payload */
     public function canFastTrack(array $payload): bool
     {
-        app(CompositionManifest::class)->requireCapability('school.contingent.vetting.fast_track');
+        ServiceCatalog::requireCapability('school.contingent.vetting.fast_track');
         $userId = $payload['user_id'] ?? null;
         $schoolId = $payload['school_id'] ?? null;
 
@@ -49,12 +48,14 @@ final readonly class VettingGuard
             && $subject['case_id'] !== ''
             && $subject['case_id'] === ($payload['case_id'] ?? null);
     }
+
     private function sanctions(): SanctionGate
     {
         $dependency = $this->sanctions;
 
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(SanctionGate::class));
     }
+
     private function approvedVetting(): ApprovedVettingReader
     {
         $dependency = $this->approvedVetting;

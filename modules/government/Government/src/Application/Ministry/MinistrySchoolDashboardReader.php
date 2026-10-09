@@ -4,25 +4,23 @@ declare(strict_types=1);
 
 namespace Government\Application\Ministry;
 
-use Government\Infrastructure\Composition\GovernmentAdmission;
-
-use AzGuard\Contracts\PermissionResolverInterface;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Government\Application\Ports\Identity\MinistryAuthorization;
 use Government\Authorization\GovPermission;
 use Government\Contracts\MinistryJurisdiction;
 use Government\Contracts\MinistrySeeLevel;
 use Government\Contracts\MinistryVisibilityTarget;
 use Government\Domain\Models\GovMinistrySchoolStatsDaily;
-use Identity\Domain\Models\User;
-use Edufy\Kernel\Audit\AuditPort;
-use Edufy\Kernel\Audit\AuditRecord;
-use Edufy\Kernel\Tenancy\TenantContext;
+use Government\Infrastructure\Composition\GovernmentAdmission;
 
 final readonly class MinistrySchoolDashboardReader
 {
     public function __construct(
         private MinistryJurisdiction|\Closure|null $jurisdiction = null,
         private MinistryContextRunner|\Closure|null $context = null,
-        private PermissionResolverInterface|\Closure|null $permissions = null,
+        private MinistryAuthorization|\Closure|null $permissions = null,
         private TenantContext|\Closure|null $tenant = null,
         private AuditPort|\Closure|null $audit = null,
     ) {
@@ -54,11 +52,8 @@ final readonly class MinistrySchoolDashboardReader
                 $ministryDashboard = $this->context->runForMinistry(
                     userId: $officialUserId,
                     ministryId: $ministryId,
-                    operation: function () use ($officialUserId, $ministryId, $schoolId): array|null {
-                        $user = User::query()->findOrFail($officialUserId);
-                        if (! $this->permissions
-                            ->forUser(user: $user, panelId: 'gov')
-                            ->grants('gov.'.GovPermission::SchoolsDashboardView->value)) {
+                    operation: function () use ($officialUserId, $ministryId, $schoolId): ?array {
+                        if (! $this->permissions->grants(userId: $officialUserId, panelId: 'gov', permission: 'gov.'.GovPermission::SchoolsDashboardView->value)) {
                             return null;
                         }
 
@@ -67,7 +62,7 @@ final readonly class MinistrySchoolDashboardReader
                             record: new AuditRecord(
                                 action: 'gov.school_dashboard.read',
                                 actorId: $officialUserId,
-                                actorRole: $user->is_platform_admin ? 'platform_admin' : 'ministry_official',
+                                actorRole: $this->permissions->isPlatformAdmin($officialUserId) ? 'platform_admin' : 'ministry_official',
                                 panel: 'gov',
                                 schoolId: $schoolId,
                                 accessKind: 'read',

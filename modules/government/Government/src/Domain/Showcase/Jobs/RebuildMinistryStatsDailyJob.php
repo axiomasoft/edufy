@@ -4,16 +4,15 @@ declare(strict_types=1);
 
 namespace Government\Domain\Showcase\Jobs;
 
-use Government\Infrastructure\Composition\GovernmentAdmission;
-
-use Analytics\Application\Daily\IncrementalWindow;
 use DateTimeImmutable;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Government\Application\Ports\Platform\LifecycleSchoolDirectory;
 use Government\Domain\Models\GovMinistrySchoolStatsDaily;
+use Government\Domain\Showcase\IncrementalWindow;
 use Government\Domain\Showcase\Services\JurisdictionFilter;
 use Government\Domain\Showcase\Services\MinistryDashboardBuilder;
+use Government\Infrastructure\Composition\GovernmentAdmission;
 use Illuminate\Support\Facades\Log;
-use Platform\Contracts\LifecycleSchoolDirectory;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class RebuildMinistryStatsDailyJob
 {
@@ -62,6 +61,7 @@ final readonly class RebuildMinistryStatsDailyJob
     public function recalculateSchool(string $schoolId, DateTimeImmutable $from, DateTimeImmutable $to): int
     {
         GovernmentAdmission::require('government.school.daily_projection');
+
         return $this->tenant->runForSchool(
             schoolId: $schoolId,
             operation: function () use ($schoolId, $from, $to): int {

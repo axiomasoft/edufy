@@ -3,23 +3,23 @@
 declare(strict_types=1);
 
 use Clubs\Application\Overlap\LessonOverlapCheck;
+use Clubs\Application\Ports\Platform\SettingsPort;
+use Clubs\Application\Ports\School\SchoolData;
+use Clubs\Application\Ports\School\SchoolReader;
+use Clubs\Application\Ports\School\StudentLessonData;
+use Clubs\Application\Ports\School\StudentLessonReader;
+use Clubs\Application\Ports\School\StudentLessonReadResult;
+use Clubs\Application\Ports\School\StudentLessonReadState;
 use Clubs\Application\Sessions\CreateAdHocSession;
 use Clubs\Contracts\ClubLeadership;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubMember;
 use Clubs\Domain\Models\ClubSession;
-use Identity\Domain\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Journal\Contracts\StudentLessonData;
-use Journal\Contracts\StudentLessonReader;
-use Journal\Contracts\StudentLessonReadResult;
-use Journal\Contracts\StudentLessonReadState;
 use Edufy\Kernel\Audit\AuditKey;
 use Edufy\Kernel\Audit\AuditPort;
-use Platform\Contracts\SettingsPort;
 use Edufy\Kernel\Tenancy\TenantContext;
-use SchoolOrg\Contracts\SchoolData;
-use SchoolOrg\Contracts\SchoolReader;
+use Identity\Domain\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use SchoolOrg\Domain\Models\School;
 
 uses(RefreshDatabase::class);

@@ -6,11 +6,11 @@ namespace Contingent\Infrastructure\Enrollment;
 
 use Contingent\Application\Enrollment\ActivateEnrollment;
 use Contingent\Application\Enrollment\EnrollmentWriter;
+use Edufy\Kernel\StateMachine\StateMachinePort;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 use LogicException;
-use Platform\Infrastructure\StateMachine\NamedStateMachine;
 
 final class EnrollmentWriteGuard
 {
@@ -65,7 +65,7 @@ final class EnrollmentWriteGuard
         foreach (debug_backtrace() as $frame) {
             $class = $frame['class'] ?? '';
             $method = $frame['function'];
-            if ($fixtures && getenv('APP_ENV') === 'testing' && str_ends_with(DB::connection()->getDatabaseName(), '_test') && (($class === 'Tests\Support\EnrollmentFixture' && $method === 'run') || ($insert && is_a($class, Factory::class, true)))) {
+            if ($fixtures && getenv('APP_ENV') === 'testing' && str_ends_with(DB::connection()->getDatabaseName(), '_test') && $insert && is_a($class, Factory::class, true)) {
                 return;
             }
             if ($class === EnrollmentWriter::class && isset(self::EDGES[$method])) {
@@ -74,17 +74,17 @@ final class EnrollmentWriteGuard
             if ($class === ActivateEnrollment::class && $method === 'persist' && $insert) {
                 $writer ??= 'activate';
             }
-            if ($class === NamedStateMachine::class && $method === 'runAction') {
+            if (is_a($class, StateMachinePort::class, true) && $method === 'runAction') {
                 $action = true;
             }
-            if ($class === NamedStateMachine::class && $method === 'writeStatus') {
+            if (is_a($class, StateMachinePort::class, true) && $method === 'writeStatus') {
                 $edge = $this->edgeFromMachineFrame();
                 if ($edge !== null && in_array($edge, ['leave.grant', 'leave.return'], true)) {
                     return;
                 }
             }
             // Stop at the nearest engine invocation: an inner Guard cannot inherit the outer Action.
-            if ($class === NamedStateMachine::class && in_array($method, ['fire', 'create'], true)) {
+            if (is_a($class, StateMachinePort::class, true) && in_array($method, ['fire', 'create'], true)) {
                 $edge = $frame['args'][0] ?? null;
                 $allowed = $writer === 'activate' ? ['enrollment.activate'] : (self::EDGES[$writer ?? ''] ?? []);
                 if ($action && $writer !== null && ($operation === null || $writer === $operation) && in_array($edge, $allowed, true)) {
@@ -99,7 +99,7 @@ final class EnrollmentWriteGuard
     private function edgeFromMachineFrame(): ?string
     {
         foreach (debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT) as $frame) {
-            if (! array_key_exists('class', $frame) || $frame['class'] !== NamedStateMachine::class) {
+            if (! array_key_exists('class', $frame) || ! is_a($frame['class'], StateMachinePort::class, true)) {
                 continue;
             }
             if ($frame['function'] !== 'fire') {

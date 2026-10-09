@@ -4,17 +4,13 @@ declare(strict_types=1);
 
 namespace ContentStudio\Infrastructure\Composition;
 
-use App\Runtime\CapabilityUnavailable;
-use App\Runtime\CompositionManifest;
+use Edufy\Runtime\ServiceCatalog;
 
 final class OwnerAdmission
 {
     public static function require(string $capability): void
     {
-        if (! app()->bound(CompositionManifest::class)) {
-            throw new CapabilityUnavailable($capability, 'content', 'runtime_selection_missing');
-        }
-        app(CompositionManifest::class)->requireCapability($capability);
+        ServiceCatalog::requireCapability($capability, 'content');
     }
 
     public static function resolve(object|false|null $dependency, string $contract): object

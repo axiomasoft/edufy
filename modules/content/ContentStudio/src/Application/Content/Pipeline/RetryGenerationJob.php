@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace ContentStudio\Application\Content\Pipeline;
 
+use ContentStudio\Application\Ports\Platform\SettingsPort;
 use ContentStudio\Contracts\GenerationRequest;
 use ContentStudio\Domain\Content\Enums\VidJobStatus;
 use ContentStudio\Domain\Content\Events\JobFailed;
 use ContentStudio\Domain\Content\Models\VidGenerationJob;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway;
 use LogicException;
-use Platform\Contracts\SettingsPort;
 
 final readonly class RetryGenerationJob
 {
@@ -25,9 +26,9 @@ final readonly class RetryGenerationJob
      */
     public function execute(string $jobId, string $schoolId, array $scopeIds, ?string $actorId = null): VidGenerationJob
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.pipeline.retrygenerationjob.execute');
+        OwnerAdmission::require('content.application.content.pipeline.retrygenerationjob.execute');
         $previous = VidGenerationJob::query()->whereKey($jobId)->firstOrFail();
-        $maxAttemptsValue = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: 'content.max_job_attempts', scopeIds: $scopeIds);
+        $maxAttemptsValue = OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'content.max_job_attempts', scopeIds: $scopeIds);
         if (! is_int($maxAttemptsValue) && (! is_string($maxAttemptsValue) || ! ctype_digit($maxAttemptsValue))) {
             throw new LogicException('Maximum job attempts must be an integer.');
         }
@@ -36,7 +37,7 @@ final readonly class RetryGenerationJob
 
         if ($nextAttempt > $maxAttempts) {
             $previous->update(['status' => VidJobStatus::Failed->value]);
-            \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \ContentStudio\Application\Content\Pipeline\ContentEvents::class)->publish(
+            OwnerAdmission::resolve($this->events, ContentEvents::class)->publish(
                 class: JobFailed::class,
                 payload: ['job_id' => (string) $previous->id, 'module_id' => (string) $previous->module_id, 'attempt' => (int) $previous->attempt],
                 actorId: $actorId,
@@ -45,7 +46,7 @@ final readonly class RetryGenerationJob
             return $previous->fresh() ?? $previous;
         }
 
-        $gate = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->agentRunner, \ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway::class)->authorizeVidJob(
+        $gate = OwnerAdmission::resolve($this->agentRunner, AgentRunnerGateway::class)->authorizeVidJob(
             jobType: $previous->job_type,
             moduleId: $previous->module_id,
             scopeIds: $scopeIds,
@@ -62,7 +63,7 @@ final readonly class RetryGenerationJob
             promptPayload: ['retry' => (string) $previous->id],
         );
 
-        $outcome = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->agentRunner, \ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway::class)->dispatchVidJob(
+        $outcome = OwnerAdmission::resolve($this->agentRunner, AgentRunnerGateway::class)->dispatchVidJob(
             jobType: $previous->job_type,
             moduleId: $previous->module_id,
             sceneId: $previous->scene_id,

@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
+use Contingent\Application\Ports\Identity\SchoolPermissionReader;
+use Contingent\Application\Ports\Platform\SettingsPort;
 use Contingent\Contracts\PrescreenPort;
 use Contingent\Contracts\SanctionGate;
 use Contingent\Contracts\VettingProcess;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StaffVerification;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Files\Domain\Models\File;
 use Identity\Contracts\SchoolContextResolver;
-use Identity\Contracts\SchoolPermissionReader;
 use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Artisan;
-use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Contracts\ScheduleSource;
 use SchoolOrg\Domain\Models\School;
 

@@ -10,6 +10,17 @@ use Contingent\Application\EducationForm\EducationFormProcessHandler;
 use Contingent\Application\Enrollment\EnrollmentWriter;
 use Contingent\Application\Expulsion\ExpulsionProcessHandler;
 use Contingent\Application\Leave\LeaveProcessHandler;
+use Contingent\Application\Ports\Files\AttachFile;
+use Contingent\Application\Ports\Files\NamedFileReference;
+use Contingent\Application\Ports\Files\ReplaceAttachments;
+use Contingent\Application\Ports\Identity\AccountReader;
+use Contingent\Application\Ports\Identity\CanonicalAccountResolver;
+use Contingent\Application\Ports\Identity\CrisisStakeholderReader;
+use Contingent\Application\Ports\Identity\ParentRelationshipReader;
+use Contingent\Application\Ports\Identity\SchoolMembershipReader;
+use Contingent\Application\Ports\Identity\SchoolPermissionReader;
+use Contingent\Application\Ports\Notifications\CategoryRegistry;
+use Contingent\Application\Ports\Platform\SettingsPort;
 use Contingent\Application\Promotion\PromotionProcessHandler;
 use Contingent\Application\Vetting\VettingProcessHandler;
 use Contingent\Contracts\ClassGroupMembershipProcess;
@@ -54,21 +65,25 @@ use Contingent\Infrastructure\Erasure\ContingentRetainHandler;
 use Contingent\Infrastructure\SchoolMembershipEloquentReader;
 use Contingent\Infrastructure\StudentEducationLifecycleReader;
 use Contingent\Infrastructure\Tenancy\ContingentTenantSqlExemption;
+use Contingent\Infrastructure\Unavailable\FilesAttachFile;
+use Contingent\Infrastructure\Unavailable\FilesReplaceAttachments;
+use Contingent\Infrastructure\Unavailable\IdentityAccountReader;
+use Contingent\Infrastructure\Unavailable\IdentityCanonicalAccountResolver;
+use Contingent\Infrastructure\Unavailable\IdentityParentRelationshipReader;
+use Contingent\Infrastructure\Unavailable\IdentitySchoolPermissionReader;
+use Contingent\Infrastructure\Unavailable\NotificationsCategoryRegistry;
+use Contingent\Infrastructure\Unavailable\PlatformSettingsPort;
 use Edufy\Kernel\Attachments\AttachmentRegistrar;
-use App\Runtime\CompositionManifest;
-use Files\Contracts\NamedFileReference;
-use Identity\Contracts\CrisisStakeholderReader;
-use Identity\Contracts\SchoolMembershipReader;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use Edufy\Kernel\StateMachine\NamedStateCarrier;
+use Edufy\Kernel\StateMachine\StateMachineRegistrar;
+use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
+use Edufy\Runtime\ServiceCatalog;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use LogicException;
-use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
-use App\Runtime\RuntimeSelection;
-use Edufy\Kernel\StateMachine\NamedStateCarrier;
-use Edufy\Kernel\StateMachine\StateMachineRegistrar;
-use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 use SchoolOrg\Contracts\ActiveStudentRoster;
 use SchoolOrg\Domain\Models\ClassGroupMember;
 
@@ -78,6 +93,7 @@ final class ContingentServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->registerUnavailableAdapters();
         $this->app->bind(abstract: StudentEducationLifecycle::class, concrete: StudentEducationLifecycleReader::class);
         $this->app->scoped(abstract: Contracts\ApprovedStaffVerificationReader::class, concrete: Infrastructure\Vetting\ApprovedStaffVerificationReaderImpl::class);
         $this->app->bind(abstract: PlatformBanStaffMembership::class, concrete: Infrastructure\Moderation\PlatformBanStaffMembershipWriter::class);
@@ -133,7 +149,7 @@ final class ContingentServiceProvider extends ServiceProvider
 
         $attachments = $this->app->make(AttachmentRegistrar::class);
         $visibility = function () {
-            $this->app->make(CompositionManifest::class)->requireCapability('school.files.attachments');
+            ServiceCatalog::requireCapability('school.files.attachments');
 
             return $this->app->make(ContingentAttachmentVisibility::class);
         };
@@ -141,33 +157,33 @@ final class ContingentServiceProvider extends ServiceProvider
             attachableType: EnrollmentOrder::class,
             visibility: $visibility,
             namedFileReferences: function (): array {
-                $this->app->make(CompositionManifest::class)->requireCapability('school.files.named_references');
+                ServiceCatalog::requireCapability('school.files.named_references');
 
                 return EnrollmentOrder::query()
-                ->whereNotNull('file_id')
-                ->get(columns: ['id', 'file_id'])
-                ->map(function (EnrollmentOrder $order): NamedFileReference {
-                    $orderId = $order->getKey();
-                    $fileId = $order->getAttribute(key: 'file_id');
+                    ->whereNotNull('file_id')
+                    ->get(columns: ['id', 'file_id'])
+                    ->map(function (EnrollmentOrder $order): NamedFileReference {
+                        $orderId = $order->getKey();
+                        $fileId = $order->getAttribute(key: 'file_id');
 
-                    if (! is_string($orderId) || ! is_string($fileId)) {
-                        throw new LogicException('Именованная ссылка приказа должна содержать UUID приказа и файла.');
-                    }
+                        if (! is_string($orderId) || ! is_string($fileId)) {
+                            throw new LogicException('Именованная ссылка приказа должна содержать UUID приказа и файла.');
+                        }
 
-                    return new NamedFileReference(
-                        attachableType: EnrollmentOrder::class,
-                        attachableId: $orderId,
-                        fileId: $fileId,
-                    );
-                })
-                ->all();
+                        return new NamedFileReference(
+                            attachableType: EnrollmentOrder::class,
+                            attachableId: $orderId,
+                            fileId: $fileId,
+                        );
+                    })
+                    ->all();
             },
         );
         $attachments->register(attachableType: EducationDocument::class, visibility: $visibility);
         $attachments->register(
             attachableType: StaffVerification::class,
             visibility: function () {
-                $this->app->make(CompositionManifest::class)->requireCapability('school.files.attachments');
+                ServiceCatalog::requireCapability('school.files.attachments');
 
                 return $this->app->make(Infrastructure\Files\StaffVerificationAttachable::class);
             },
@@ -191,7 +207,7 @@ final class ContingentServiceProvider extends ServiceProvider
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
 
-        if ($this->app->make(RuntimeSelection::class)->isProcess('console') && is_dir($modulePath.'/database/migrations')) {
+        if (is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
     }
@@ -199,5 +215,18 @@ final class ContingentServiceProvider extends ServiceProvider
     private function bindEnrollmentWriteGuard(Connection $connection): void
     {
         $connection->beforeExecuting(fn (string $sql) => $this->app->make(EnrollmentWriteGuard::class)->check($sql));
+    }
+
+    /** A2.5: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    private function registerUnavailableAdapters(): void
+    {
+        $this->app->bind(AccountReader::class, IdentityAccountReader::class);
+        $this->app->bind(ParentRelationshipReader::class, IdentityParentRelationshipReader::class);
+        $this->app->bind(SchoolPermissionReader::class, IdentitySchoolPermissionReader::class);
+        $this->app->bind(AttachFile::class, FilesAttachFile::class);
+        $this->app->bind(ReplaceAttachments::class, FilesReplaceAttachments::class);
+        $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
+        $this->app->bind(CanonicalAccountResolver::class, IdentityCanonicalAccountResolver::class);
+        $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
     }
 }

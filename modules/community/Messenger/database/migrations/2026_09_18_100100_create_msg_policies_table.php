@@ -8,16 +8,16 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Messenger\Domain\Enums\MessagePermission;
 use Messenger\Domain\Models\MessagePolicy;
-use SchoolOrg\Domain\Models\School;
+use Messenger\Infrastructure\Composition\OwnerAdmission;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.migrations.execute');
+        OwnerAdmission::require('community.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('school_id')->nullable()->constrained(table: (new School)->getTable())->nullOnDelete();
+            $table->foreignUuid('school_id')->nullable()->constrained(table: 'org_schools')->nullOnDelete();
             $table->string('actor_role', 20);
             $table->string('target_role', 20);
             $table->string('permission', 15);
@@ -33,7 +33,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.migrations.execute');
+        OwnerAdmission::require('community.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

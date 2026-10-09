@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Government\Domain\Showcase\Services;
 
-use Government\Infrastructure\Composition\GovernmentAdmission;
-use Platform\Contracts\SettingsPort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Government\Application\Ports\Platform\SettingsPort;
+use Government\Infrastructure\Composition\GovernmentAdmission;
 
 /**
  * Two-level aggregate suppression for gov vitrine (internal platform risk measure, not a legal norm).
@@ -26,6 +26,7 @@ final class AggregateSuppressor
     public function effectiveThreshold(): int
     {
         GovernmentAdmission::require('government.aggregate.settings');
+
         return GovernmentAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function (): int {
             $value = GovernmentAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'gov.aggregate_suppression_k', scopeIds: []);
             if (! is_int($value) && ! (is_string($value) && is_numeric($value))) {

@@ -1,0 +1,1066 @@
+{
+ "id": "A2.5-boot",
+ "method": "image roles: 15 images edufy-a25/<s>:local built by tools/bin/image (docker/app.Dockerfile, serversideup php 8.5 fpm-nginx), run with --network none, no volumes, production env, AUTORUN caches built at container start (config/route/event cache, migrations off), DB/cache/broker unreachable; http = real s6 nginx+php-fpm, curl :8080/up inside the container; boot probe = 5 fresh php processes per mode via docker exec (storage/hybrid/A2.5/probe.php).",
+ "baseline": {
+  "source": "grok/results/P0-legacy-baseline.json pre_hybrid.boot (root all-module app, tools container, opcache CLI off)",
+  "console": {
+   "median_ms": 182.2,
+   "peak_memory_bytes": 31457280,
+   "providers": [
+    71
+   ],
+   "boot_sql": [
+    0
+   ]
+  },
+  "http": {
+   "median_ms": 174.7,
+   "peak_memory_bytes": 33554432,
+   "providers": [
+    54
+   ],
+   "boot_sql": [
+    0
+   ],
+   "status": [
+    200
+   ]
+  }
+ },
+ "comparability_note": "Image probes run with opcache CLI ON (image php.ini) and inside docker exec; P0 ran in the tools container with opcache off. Wall time is indicative only; providers and boot SQL are directly comparable; peak memory with opcache on is not comparable to opcache-off numbers. A second, opcache-off series (tools container, php -S, cached config/routes/events) is given for the 8 A2.5 services under cached_roles_tools_container.",
+ "image_roles": {
+  "roles_total": 56,
+  "roles_started": 55,
+  "services": {
+   "platform": {
+    "roles": {
+     "http": {
+      "ok": true,
+      "detail": "/up=200 start_to_up_ms=6452 server=[Server: nginx 2 9 ] bootstrap_cache=[config.php events.php packages.php routes-v7.php services.php ] container_mem=[37.22MiB / 15.64GiB]"
+     },
+     "worker": {
+      "ok": true,
+      "detail": "exit=0"
+     },
+     "scheduler": {
+      "ok": true,
+      "detail": "exit=0"
+     },
+     "console": {
+      "ok": true,
+      "detail": "exit=0"
+     }
+    },
+    "probe_console": {
+     "n": 5,
+     "median_ms": 127.3,
+     "min_ms": 121.8,
+     "max_ms": 129.7,
+     "peak_memory_bytes_median": 6291456,
+     "boot_sql_max": 0,
+     "providers": [
+      37
+     ],
+     "http_status": [],
+     "config_cached": true,
+     "routes_cached": true,
+     "opcache_cli": true,
+     "errors": 0
+    },
+    "probe_http": {
+     "n": 5,
+     "median_ms": 168.4,
+     "min_ms": 166,
+     "max_ms": 172,
+     "peak_memory_bytes_median": 8388608,
+     "boot_sql_max": 0,
+     "providers": [
+      20
+     ],
+     "http_status": [
+      200
+     ],
+     "config_cached": true,
+     "routes_cached": true,
+     "opcache_cli": true,
+     "errors": 0
+    }
+   },
+   "identity": {
+    "roles": {
+     "http": {
+      "ok": true,
+      "detail": "/up=200 start_to_up_ms=6263 server=[Server: nginx 3 9 ] bootstrap_cache=[config.php events.php packages.php routes-v7.php services.php ] container_mem=[40.98MiB / 15.64GiB]"
+     },
+     "worker": {
+      "ok": true,
+      "detail": "exit=0"
+     },
+     "scheduler": {
+      "ok": true,
+      "detail": "exit=0"
+     },
+     "console": {
+      "ok": true,
+      "detail": "exit=0"
+     }
+    },
+    "probe_console": {
+     "n": 5,
+     "median_ms": 151.6,
+     "min_ms": 143.9,
+     "max_ms": 195,
+     "peak_memory_bytes_median": 6291456,
+     "boot_sql_max": 0,
+     "providers": [
+      38
+     ],
+     "http_status": [],
+     "config_cached": true,
+     "routes_cached": true,
+     "opcache_cli": true,
+     "errors": 0
+    },
+    "probe_http": {
+     "n": 5,
+     "median_ms": 213.5,
+     "min_ms": 181.8,
+     "max_ms": 215.8,
+     "peak_memory_bytes_median": 8388608,
+     "boot_sql_max": 0,
+     "providers": [
+      21
+     ],
+     "http_status": [
+      200
+     ],
+     "config_cached": true,
+     "routes_cached": true,
+     "opcache_cli": true,
+     "errors": 0
+    }
+   },
+   "files": {
+    "roles": {
+     "http": {
+      "ok": true,
+      "detail": "/up=200 start_to_up_ms=6273 server=[Server: nginx 2 9 ] bootstrap_cache=[config.php events.php packages.php routes-v7.php services.php ] container_mem=[37.48MiB / 15.64GiB]"
+     },
+     "worker": {
+      "ok": true,
+      "detail": "exit=0"
+     },
+     "scheduler": {
+      "ok": true,
+      "detail": "exit=0"
+     },
+     "console": {
+      "ok": true,
+      "detail": "exit=0"
+     }
+    },
+    "probe_console": {
+     "n": 5,
+     "median_ms": 132.6,
+     "min_ms": 123.7,
+     "max_ms": 145.5,
+     "peak_memory_bytes_median": 6291456,
+     "boot_sql_max": 0,
+     "providers": [
+      37
+     ],
+     "http_status": [],
+     "config_cached": true,
+     "routes_cached": true,
+     "opcache_cli": true,
+     "errors": 0
+    },
+    "probe_http": {
+     "n": 5,
+     "median_ms": 162.9,
+     "min_ms": 160.1,
+     "max_ms": 185.8,
+     "peak_memory_bytes_median": 8388608,
+     "boot_sql_max": 0,
+     "providers": [
+      20
+     ],
+     "http_status": [
+      200
+     ],
+     "config_cached": true,
+     "routes_cached": true,
+     "opcache_cli": true,
+     "errors": 0
+    }
+   },
+   "notifications": {
+    "roles": {
+     "http": {
+      "ok": true,
+      "detail": "/up=200 start_to_up_ms=7246 server=[Server: nginx 2 9 ] bootstrap_cache=[config.php events.php packages.php routes-v7.php services.php ] container_mem=[37.16MiB / 15.64GiB]"
+     },
+     "worker": {
+      "ok": true,
+      "detail": "exit=0"
+     },
+     "scheduler": {
+      "ok": true,
+      "detail": "exit=0"
+     },
+     "console": {
+      "ok": true,
+      "detail": "exit=0"
+     }
+    },
+    "probe_console": {
+     "n": 5,
+     "median_ms": 136,
+     "min_ms": 122,
+     "max_ms": 152.8,
+     "peak_memory_bytes_median": 6291456,
+     "boot_sql_max": 0,
+     "providers": [
+      37
+     ],
+     "http_status": [],
+     "config_cached": true,
+     "routes_cached": true,
+     "opcache_cli": true,
+     "errors": 0
+    },
+    "probe_http": {
+     "n": 5,
+     "median_ms": 202.6,
+     "min_ms": 159.5,
+     "max_ms": 211.6,
+     "peak_memory_bytes_median": 8388608,
+     "boot_sql_max": 0,
+     "providers": [
+      20
+     ],
+     "http_status": [
+      200
+     ],
+     "config_cached": true,
+     "routes_cached": true,
+     "opcache_cli": true,
+     "errors": 0
+    }
+   },
+   "moderation": {
+    "roles": {
+     "http": {
+      "ok": true,
+      "detail": "/up=200 start_to_up_ms=6866 server=[Server: nginx 2 9 ] bootstrap_cache=[config.php events.php packages.php routes-v7.php services.php ] container_mem=[37.31MiB / 15.64GiB]"
+     },
+     "worker": {
+      "ok": true,
+      "detail": "exit=0"
+     },
+     "scheduler": {
+      "ok": true,
+      "detail": "exit=0"
+     },
+     "console": {
+      "ok": true,
+      "detail": "exit=0"
+     }
+    },
+    "probe_console": {
+     "n": 5,
+     "median_ms": 134.3,
+     "min_ms": 122.6,
+     "max_ms": 150.7,
+     "peak_memory_bytes_median": 6291456,
+     "boot_sql_max": 0,
+     "providers": [
+      37
+     ],
+     "http_status": [],
+     "config_cached": true,
+     "routes_cached": true,
+     "opcache_cli": true,
+     "errors": 0
+    },
+    "probe_http": {
+     "n": 5,
+     "median_ms": 167.3,
+     "min_ms": 161.3,
+     "max_ms": 206.8,
+     "peak_memory_bytes_median": 8388608,
+     "boot_sql_max": 0,
+     "providers": [
+      20
+     ],
+     "http_status": [
+      200
+     ],
+     "config_cached": true,
+     "routes_cached": true,
+     "opcache_cli": true,
+     "errors": 0
+    }
+   },
+   "ai": {
+    "roles": {
+     "http": {
+      "ok": true,
+      "detail": "/up=200 start_to_up_ms=6865 server=[Server: nginx 2 9 ] bootstrap_cache=[config.php events.php packages.php routes-v7.php services.php ] container_mem=[37.98MiB / 15.64GiB]"
+     },
+     "worker": {
+      "ok": true,
+      "detail": "exit=0"
+     },
+     "scheduler": {
+      "ok": true,
+      "detail": "exit=0"
+     },
+     "console": {
+      "ok": true,
+      "detail": "exit=0"
+     }
+    },
+    "probe_console": {
+     "n": 5,
+     "median_ms": 137.1,
+     "min_ms": 126.9,
+     "max_ms": 143.3,
+     "peak_memory_bytes_median": 6291456,
+     "boot_sql_max": 0,
+     "providers": [
+      37
+     ],
+     "http_status": [],
+     "config_cached": true,
+     "routes_cached": true,
+     "opcache_cli": true,
+     "errors": 0
+    },
+    "probe_http": {
+     "n": 5,
+     "median_ms": 175.5,
+     "min_ms": 170.7,
+     "max_ms": 208.6,
+     "peak_memory_bytes_median": 8388608,
+     "boot_sql_max": 0,
+     "providers": [
+      20
+     ],
+     "http_status": [
+      200
+     ],
+     "config_cached": true,
+     "routes_cached": true,
+     "opcache_cli": true,
+     "errors": 0
+    }
+   },
+   "commerce": {
+    "roles": {
+     "http": {
+      "ok": true,
+      "detail": "/up=200 start_to_up_ms=6226 server=[Server: nginx 2 9 ] bootstrap_cache=[config.php events.php packages.php routes-v7.php services.php ] container_mem=[38MiB / 15.64GiB]"
+     },
+     "worker": {
+      "ok": true,
+      "detail": "exit=0"
+     },
+     "scheduler": {
+      "ok": true,
+      "detail": "exit=0"
+     },
+     "console": {
+      "ok": true,
+      "detail": "exit=0"
+     }
+    },
+    "probe_console": {
+     "n": 5,
+     "median_ms": 141.3,
+     "min_ms": 128.9,
+     "max_ms": 164.2,
+     "peak_memory_bytes_median": 6291456,
+     "boot_sql_max": 0,
+     "providers": [
+      38
+     ],
+     "http_status": [],
+     "config_cached": true,
+     "routes_cached": true,
+     "opcache_cli": true,
+     "errors": 0
+    },
+    "probe_http": {
+     "n": 5,
+     "median_ms": 191.3,
+     "min_ms": 179.1,
+     "max_ms": 270,
+     "peak_memory_bytes_median": 8388608,
+     "boot_sql_max": 0,
+     "providers": [
+      21
+     ],
+     "http_status": [
+      200
+     ],
+     "config_cached": true,
+     "routes_cached": true,
+     "opcache_cli": true,
+     "errors": 0
+    }
+   },
+   "school": {
+    "roles": {
+     "http": {
+      "ok": true,
+      "detail": "/up=200 start_to_up_ms=6914 server=[Server: nginx 2 9 ] bootstrap_cache=[config.php events.php packages.php routes-v7.php services.php ] container_mem=[40.47MiB / 15.64GiB]"
+     },
+     "worker": {
+      "ok": true,
+      "detail": "exit=0"
+     },
+     "scheduler": {
+      "ok": true,
+      "detail": "exit=0"
+     },
+     "console": {
+      "ok": true,
+      "detail": "exit=0"
+     }
+    },
+    "probe_console": {
+     "n": 5,
+     "median_ms": 151.1,
+     "min_ms": 149.1,
+     "max_ms": 220.9,
+     "peak_memory_bytes_median": 8388608,
+     "boot_sql_max": 0,
+     "providers": [
+      42
+     ],
+     "http_status": [],
+     "config_cached": true,
+     "routes_cached": true,
+     "opcache_cli": true,
+     "errors": 0
+    },
+    "probe_http": {
+     "n": 5,
+     "median_ms": 244.8,
+     "min_ms": 204.4,
+     "max_ms": 282.5,
+     "peak_memory_bytes_median": 8388608,
+     "boot_sql_max": 0,
+     "providers": [
+      25
+     ],
+     "http_status": [
+      200
+     ],
+     "config_cached": true,
+     "routes_cached": true,
+     "opcache_cli": true,
+     "errors": 0
+    }
+   },
+   "government": {
+    "roles": {
+     "http": {
+      "ok": true,
+      "detail": "/up=200 start_to_up_ms=6416 server=[Server: nginx 2 9 ] bootstrap_cache=[config.php events.php packages.php routes-v7.php services.php ] container_mem=[38.73MiB / 15.64GiB]"
+     },
+     "worker": {
+      "ok": true,
+      "detail": "exit=0"
+     },
+     "scheduler": {
+      "ok": true,
+      "detail": "exit=0"
+     },
+     "console": {
+      "ok": true,
+      "detail": "exit=0"
+     }
+    },
+    "probe_console": {
+     "n": 5,
+     "median_ms": 152.8,
+     "min_ms": 148.7,
+     "max_ms": 170.3,
+     "peak_memory_bytes_median": 6291456,
+     "boot_sql_max": 0,
+     "providers": [
+      38
+     ],
+     "http_status": [],
+     "config_cached": true,
+     "routes_cached": true,
+     "opcache_cli": true,
+     "errors": 0
+    },
+    "probe_http": {
+     "n": 5,
+     "median_ms": 186.2,
+     "min_ms": 180.5,
+     "max_ms": 226.4,
+     "peak_memory_bytes_median": 8388608,
+     "boot_sql_max": 0,
+     "providers": [
+      21
+     ],
+     "http_status": [
+      200
+     ],
+     "config_cached": true,
+     "routes_cached": true,
+     "opcache_cli": true,
+     "errors": 0
+    }
+   },
+   "academy": {
+    "roles": {
+     "http": {
+      "ok": true,
+      "detail": "/up=200 start_to_up_ms=7084 server=[Server: nginx 2 9 ] bootstrap_cache=[config.php events.php packages.php routes-v7.php services.php ] container_mem=[37.82MiB / 15.64GiB]"
+     },
+     "worker": {
+      "ok": true,
+      "detail": "exit=0"
+     },
+     "scheduler": {
+      "ok": true,
+      "detail": "exit=0"
+     },
+     "console": {
+      "ok": true,
+      "detail": "exit=0"
+     }
+    },
+    "probe_console": {
+     "n": 5,
+     "median_ms": 132,
+     "min_ms": 122.7,
+     "max_ms": 137.9,
+     "peak_memory_bytes_median": 6291456,
+     "boot_sql_max": 0,
+     "providers": [
+      37
+     ],
+     "http_status": [],
+     "config_cached": true,
+     "routes_cached": true,
+     "opcache_cli": true,
+     "errors": 0
+    },
+    "probe_http": {
+     "n": 5,
+     "median_ms": 173.5,
+     "min_ms": 160.1,
+     "max_ms": 189.7,
+     "peak_memory_bytes_median": 8388608,
+     "boot_sql_max": 0,
+     "providers": [
+      20
+     ],
+     "http_status": [
+      200
+     ],
+     "config_cached": true,
+     "routes_cached": true,
+     "opcache_cli": true,
+     "errors": 0
+    }
+   },
+   "learning": {
+    "roles": {
+     "http": {
+      "ok": true,
+      "detail": "/up=200 start_to_up_ms=6389 server=[Server: nginx 2 9 ] bootstrap_cache=[config.php events.php packages.php routes-v7.php services.php ] container_mem=[37.23MiB / 15.64GiB]"
+     },
+     "console": {
+      "ok": true,
+      "detail": "exit=0"
+     }
+    },
+    "probe_console": {
+     "n": 5,
+     "median_ms": 121.6,
+     "min_ms": 120.3,
+     "max_ms": 148,
+     "peak_memory_bytes_median": 6291456,
+     "boot_sql_max": 0,
+     "providers": [
+      37
+     ],
+     "http_status": [],
+     "config_cached": true,
+     "routes_cached": true,
+     "opcache_cli": true,
+     "errors": 0
+    },
+    "probe_http": {
+     "n": 5,
+     "median_ms": 165.6,
+     "min_ms": 156.3,
+     "max_ms": 193.7,
+     "peak_memory_bytes_median": 8388608,
+     "boot_sql_max": 0,
+     "providers": [
+      20
+     ],
+     "http_status": [
+      200
+     ],
+     "config_cached": true,
+     "routes_cached": true,
+     "opcache_cli": true,
+     "errors": 0
+    }
+   },
+   "content": {
+    "roles": {
+     "http": {
+      "ok": true,
+      "detail": "/up=200 start_to_up_ms=6633 server=[Server: nginx 2 9 ] bootstrap_cache=[config.php events.php packages.php routes-v7.php services.php ] container_mem=[38.33MiB / 15.64GiB]"
+     },
+     "worker": {
+      "ok": true,
+      "detail": "exit=0"
+     },
+     "scheduler": {
+      "ok": true,
+      "detail": "exit=0"
+     },
+     "console": {
+      "ok": true,
+      "detail": "exit=0"
+     }
+    },
+    "probe_console": {
+     "n": 5,
+     "median_ms": 129.8,
+     "min_ms": 125.3,
+     "max_ms": 141.3,
+     "peak_memory_bytes_median": 6291456,
+     "boot_sql_max": 0,
+     "providers": [
+      38
+     ],
+     "http_status": [],
+     "config_cached": true,
+     "routes_cached": true,
+     "opcache_cli": true,
+     "errors": 0
+    },
+    "probe_http": {
+     "n": 5,
+     "median_ms": 168.2,
+     "min_ms": 166.7,
+     "max_ms": 171.1,
+     "peak_memory_bytes_median": 8388608,
+     "boot_sql_max": 0,
+     "providers": [
+      21
+     ],
+     "http_status": [
+      200
+     ],
+     "config_cached": true,
+     "routes_cached": true,
+     "opcache_cli": true,
+     "errors": 0
+    }
+   },
+   "community": {
+    "roles": {
+     "http": {
+      "ok": true,
+      "detail": "/up=200 start_to_up_ms=6542 server=[Server: nginx 2 9 ] bootstrap_cache=[config.php events.php packages.php routes-v7.php services.php ] container_mem=[37.71MiB / 15.64GiB]"
+     },
+     "worker": {
+      "ok": true,
+      "detail": "exit=0"
+     },
+     "realtime": {
+      "ok": false,
+      "detail": "not-startable: no realtime server in the image (Chatom adapter pending:C5.2, Reverb not installed)"
+     },
+     "scheduler": {
+      "ok": true,
+      "detail": "exit=0"
+     },
+     "console": {
+      "ok": true,
+      "detail": "exit=0"
+     }
+    },
+    "probe_console": {
+     "n": 5,
+     "median_ms": 126.5,
+     "min_ms": 122.6,
+     "max_ms": 139.1,
+     "peak_memory_bytes_median": 6291456,
+     "boot_sql_max": 0,
+     "providers": [
+      38
+     ],
+     "http_status": [],
+     "config_cached": true,
+     "routes_cached": true,
+     "opcache_cli": true,
+     "errors": 0
+    },
+    "probe_http": {
+     "n": 5,
+     "median_ms": 176.6,
+     "min_ms": 161,
+     "max_ms": 213.5,
+     "peak_memory_bytes_median": 8388608,
+     "boot_sql_max": 0,
+     "providers": [
+      21
+     ],
+     "http_status": [
+      200
+     ],
+     "config_cached": true,
+     "routes_cached": true,
+     "opcache_cli": true,
+     "errors": 0
+    }
+   },
+   "public": {
+    "roles": {
+     "http": {
+      "ok": true,
+      "detail": "/up=200 start_to_up_ms=6294 server=[Server: nginx 2 9 ] bootstrap_cache=[config.php events.php packages.php routes-v7.php services.php ] container_mem=[37.56MiB / 15.64GiB]"
+     },
+     "worker": {
+      "ok": true,
+      "detail": "exit=0"
+     },
+     "console": {
+      "ok": true,
+      "detail": "exit=0"
+     }
+    },
+    "probe_console": {
+     "n": 5,
+     "median_ms": 130.4,
+     "min_ms": 123,
+     "max_ms": 150.8,
+     "peak_memory_bytes_median": 6291456,
+     "boot_sql_max": 0,
+     "providers": [
+      37
+     ],
+     "http_status": [],
+     "config_cached": true,
+     "routes_cached": true,
+     "opcache_cli": true,
+     "errors": 0
+    },
+    "probe_http": {
+     "n": 5,
+     "median_ms": 163.1,
+     "min_ms": 158.1,
+     "max_ms": 165.6,
+     "peak_memory_bytes_median": 8388608,
+     "boot_sql_max": 0,
+     "providers": [
+      20
+     ],
+     "http_status": [
+      200
+     ],
+     "config_cached": true,
+     "routes_cached": true,
+     "opcache_cli": true,
+     "errors": 0
+    }
+   },
+   "admin": {
+    "roles": {
+     "http": {
+      "ok": true,
+      "detail": "/up=200 start_to_up_ms=6747 server=[Server: nginx 2 9 ] bootstrap_cache=[config.php events.php packages.php routes-v7.php services.php ] container_mem=[37.18MiB / 15.64GiB]"
+     },
+     "console": {
+      "ok": true,
+      "detail": "exit=0"
+     }
+    },
+    "probe_console": {
+     "n": 5,
+     "median_ms": 123.9,
+     "min_ms": 119.2,
+     "max_ms": 126.7,
+     "peak_memory_bytes_median": 6291456,
+     "boot_sql_max": 0,
+     "providers": [
+      35
+     ],
+     "http_status": [],
+     "config_cached": true,
+     "routes_cached": true,
+     "opcache_cli": true,
+     "errors": 0
+    },
+    "probe_http": {
+     "n": 5,
+     "median_ms": 158,
+     "min_ms": 151.7,
+     "max_ms": 184.3,
+     "peak_memory_bytes_median": 8388608,
+     "boot_sql_max": 0,
+     "providers": [
+      18
+     ],
+     "http_status": [
+      200
+     ],
+     "config_cached": true,
+     "routes_cached": true,
+     "opcache_cli": true,
+     "errors": 0
+    }
+   }
+  }
+ },
+ "cached_roles_tools_container": {
+  "school": {
+   "console": {
+    "n": 5,
+    "median_ms": 76.7,
+    "peak_memory_bytes": 18874368,
+    "boot_sql": 0,
+    "providers": 42,
+    "http_status": null,
+    "errors": 0
+   },
+   "http": {
+    "n": 5,
+    "median_ms": 94.6,
+    "peak_memory_bytes": 23068672,
+    "boot_sql": 0,
+    "providers": 25,
+    "http_status": 200,
+    "errors": 0
+   },
+   "roles": {
+    "http": "200",
+    "worker": "0",
+    "scheduler": "0",
+    "console": "0"
+   }
+  },
+  "government": {
+   "console": {
+    "n": 5,
+    "median_ms": 73.7,
+    "peak_memory_bytes": 16777216,
+    "boot_sql": 0,
+    "providers": 38,
+    "http_status": null,
+    "errors": 0
+   },
+   "http": {
+    "n": 5,
+    "median_ms": 101.1,
+    "peak_memory_bytes": 20971520,
+    "boot_sql": 0,
+    "providers": 21,
+    "http_status": 200,
+    "errors": 0
+   },
+   "roles": {
+    "http": "200",
+    "worker": "0",
+    "scheduler": "0",
+    "console": "0"
+   }
+  },
+  "academy": {
+   "console": {
+    "n": 5,
+    "median_ms": 69.3,
+    "peak_memory_bytes": 14680064,
+    "boot_sql": 0,
+    "providers": 37,
+    "http_status": null,
+    "errors": 0
+   },
+   "http": {
+    "n": 5,
+    "median_ms": 95.4,
+    "peak_memory_bytes": 20971520,
+    "boot_sql": 0,
+    "providers": 20,
+    "http_status": 200,
+    "errors": 0
+   },
+   "roles": {
+    "http": "200",
+    "worker": "0",
+    "scheduler": "0",
+    "console": "0"
+   }
+  },
+  "learning": {
+   "console": {
+    "n": 5,
+    "median_ms": 63.6,
+    "peak_memory_bytes": 14680064,
+    "boot_sql": 0,
+    "providers": 37,
+    "http_status": null,
+    "errors": 0
+   },
+   "http": {
+    "n": 5,
+    "median_ms": 87,
+    "peak_memory_bytes": 18874368,
+    "boot_sql": 0,
+    "providers": 20,
+    "http_status": 200,
+    "errors": 0
+   },
+   "roles": {
+    "http": "200",
+    "console": "0"
+   }
+  },
+  "content": {
+   "console": {
+    "n": 5,
+    "median_ms": 66.5,
+    "peak_memory_bytes": 14680064,
+    "boot_sql": 0,
+    "providers": 38,
+    "http_status": null,
+    "errors": 0
+   },
+   "http": {
+    "n": 5,
+    "median_ms": 83.3,
+    "peak_memory_bytes": 18874368,
+    "boot_sql": 0,
+    "providers": 21,
+    "http_status": 200,
+    "errors": 0
+   },
+   "roles": {
+    "http": "200",
+    "worker": "0",
+    "scheduler": "0",
+    "console": "0"
+   }
+  },
+  "community": {
+   "console": {
+    "n": 5,
+    "median_ms": 67.3,
+    "peak_memory_bytes": 14680064,
+    "boot_sql": 0,
+    "providers": 38,
+    "http_status": null,
+    "errors": 0
+   },
+   "http": {
+    "n": 5,
+    "median_ms": 109.2,
+    "peak_memory_bytes": 18874368,
+    "boot_sql": 0,
+    "providers": 21,
+    "http_status": 200,
+    "errors": 0
+   },
+   "roles": {
+    "http": "200",
+    "worker": "0",
+    "realtime": "not-startable",
+    "scheduler": "0",
+    "console": "0"
+   }
+  },
+  "public": {
+   "console": {
+    "n": 5,
+    "median_ms": 62,
+    "peak_memory_bytes": 14680064,
+    "boot_sql": 0,
+    "providers": 37,
+    "http_status": null,
+    "errors": 0
+   },
+   "http": {
+    "n": 5,
+    "median_ms": 76.7,
+    "peak_memory_bytes": 18874368,
+    "boot_sql": 0,
+    "providers": 20,
+    "http_status": 200,
+    "errors": 0
+   },
+   "roles": {
+    "http": "200",
+    "worker": "0",
+    "console": "0"
+   }
+  },
+  "admin": {
+   "console": {
+    "n": 5,
+    "median_ms": 63.1,
+    "peak_memory_bytes": 12582912,
+    "boot_sql": 0,
+    "providers": 35,
+    "http_status": null,
+    "errors": 0
+   },
+   "http": {
+    "n": 5,
+    "median_ms": 76,
+    "peak_memory_bytes": 16777216,
+    "boot_sql": 0,
+    "providers": 18,
+    "http_status": 200,
+    "errors": 0
+   },
+   "roles": {
+    "http": "200",
+    "console": "0"
+   }
+  }
+ },
+ "summary": {
+  "roles_total": 56,
+  "roles_started": 55,
+  "not_started": [
+   "community/realtime (no realtime server: Chatom adapter pending:C5.2, Reverb not installed)"
+  ],
+  "boot_sql_max": 0,
+  "http_up_200": 15,
+  "providers_console_range": [
+   35,
+   42
+  ],
+  "providers_http_range": [
+   18,
+   25
+  ],
+  "console_median_ms_range": [
+   121.6,
+   152.8
+  ],
+  "http_median_ms_range": [
+   158,
+   244.8
+  ],
+  "start_to_up_ms_range": [
+   6226,
+   7246
+  ]
+ }
+}

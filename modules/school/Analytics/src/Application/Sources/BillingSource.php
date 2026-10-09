@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Analytics\Application\Sources;
 
-use Billing\Contracts\CreditAccountResolver;
-use Billing\Contracts\CreditEntryType;
-use Billing\Contracts\CreditGateSubject;
-use Billing\Contracts\CreditLedgerQuery;
+use Analytics\Application\Ports\Commerce\CreditAccountResolver;
+use Analytics\Application\Ports\Commerce\CreditEntryType;
+use Analytics\Application\Ports\Commerce\CreditGateSubject;
+use Analytics\Application\Ports\Commerce\CreditLedgerQuery;
 use DateTimeImmutable;
 use Edufy\Kernel\Support\ModelSnapshot;
 

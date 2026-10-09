@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Clubs\Application\Membership;
 
+use Edufy\Kernel\StateMachine\StateMachinePort;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use LogicException;
-use Platform\Infrastructure\StateMachine\NamedStateMachine;
 
 final class ClubMembershipWriteGuard
 {
@@ -32,7 +32,7 @@ final class ClubMembershipWriteGuard
             if ($class === ClubMembershipWriter::class && in_array($frame['function'], ['requestAction', 'transitionAction', 'recordParentApproval'], true)) {
                 return;
             }
-            if ($class === NamedStateMachine::class && $frame['function'] === 'writeStatus' && ! $insert) {
+            if (is_a($class, StateMachinePort::class, true) && $frame['function'] === 'writeStatus' && ! $insert) {
                 return;
             }
 

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Platform\Domain\Models\DomainEventOutbox;
 use SchoolOrg\Domain\Models\School;
+use Showcase\Application\Ports\Community\PostMetaKind;
 use Showcase\Domain\Models\Site;
-use Social\Domain\Enums\PostMetaKind;
 use Social\Domain\Models\PostMeta;
 
 uses(RefreshDatabase::class);

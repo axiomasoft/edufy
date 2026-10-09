@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Journal\Infrastructure;
 
 use DateTimeImmutable;
-use Identity\Contracts\CanonicalAccountResolver;
+use Edufy\Kernel\Support\ModelSnapshot;
+use Journal\Application\Ports\Identity\CanonicalAccountResolver;
 use Journal\Contracts\ParentDigestReader;
 use Journal\Domain\Enums\MarkDisputeStatus;
 use Journal\Domain\Enums\SubmissionStatus;
 use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\MarkDispute;
 use Journal\Domain\Models\Submission;
-use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class ParentDigestEloquentReader implements ParentDigestReader
 {

@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace Contingent\Domain\Fsm;
 
 use Closure;
-use App\Runtime\CompositionManifest;
-
 use Contingent\Application\EducationForm\EducationFormProcessHandler;
 use Contingent\Domain\Fsm\Guards\FormGuard;
 use Contingent\Domain\Fsm\Policies\FormPolicy;
 use Edufy\Kernel\StateMachine\NamedTransition;
+use Edufy\Runtime\ServiceCatalog;
 
 final readonly class EducationFormMachine
 {
@@ -32,7 +31,7 @@ final readonly class EducationFormMachine
 
     private function actions(): EducationFormProcessHandler
     {
-        app(CompositionManifest::class)->requireCapability('school.contingent.education_form');
+        ServiceCatalog::requireCapability('school.contingent.education_form');
         $dependency = $this->actions;
 
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(EducationFormProcessHandler::class));
@@ -47,7 +46,7 @@ final readonly class EducationFormMachine
 
     private function policy(): FormPolicy
     {
-        app(CompositionManifest::class)->requireCapability('school.contingent.education_form');
+        ServiceCatalog::requireCapability('school.contingent.education_form');
         $dependency = $this->policy;
 
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(FormPolicy::class));

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Showcase\Infrastructure\Erasure;
 
-use App\Runtime\CompositionManifest;
 use Closure;
-use Platform\Contracts\DataLifecycleRegistry;
 use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Lifecycle\ErasureReport;
+use Edufy\Runtime\ServiceCatalog;
+use Showcase\Application\Ports\Platform\DataLifecycleRegistry;
 use Showcase\Domain\Models\EnrollmentRequest;
 
 final readonly class ShowcaseErasureHandler implements ErasureHandler
@@ -22,7 +22,7 @@ final readonly class ShowcaseErasureHandler implements ErasureHandler
 
     public function erase(string $subjectUserId, ?float $deadline = null): ErasureReport
     {
-        app(CompositionManifest::class)->requireCapability('public.showcase.erasure_execution');
+        ServiceCatalog::requireCapability('public.showcase.erasure_execution');
 
         $registry = ($this->registryResolver)();
         $counts = ['anonymized' => 0];

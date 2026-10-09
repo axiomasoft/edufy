@@ -5,7 +5,6 @@ declare(strict_types=1);
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use SchoolOrg\Domain\Models\School;
 use Showcase\Domain\Models\Site;
 
 return new class extends Migration
@@ -14,7 +13,7 @@ return new class extends Migration
     {
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('school_id')->unique()->constrained(table: (new School)->getTable())->restrictOnDelete();
+            $table->foreignUuid('school_id')->unique()->constrained(table: 'org_schools')->restrictOnDelete();
             $table->string('slug', 60)->unique();
             $table->string('custom_domain')->nullable()->unique();
             $table->string('title');

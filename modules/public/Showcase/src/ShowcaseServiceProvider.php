@@ -4,11 +4,19 @@ declare(strict_types=1);
 
 namespace Showcase;
 
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
-use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
-use Edufy\Kernel\StateMachine\StateMachineRegistrar;
+use Showcase\Application\Ports\Community\NewsFeed;
+use Showcase\Application\Ports\Community\SocialPort;
+use Showcase\Application\Ports\Identity\ParentRelationshipReader;
+use Showcase\Application\Ports\Identity\SchoolMembershipReader;
+use Showcase\Application\Ports\Notifications\CategoryRegistry;
+use Showcase\Application\Ports\Platform\DataLifecycleRegistry;
+use Showcase\Application\Ports\Platform\TombstoneRetention;
+use Showcase\Application\Ports\School\EnrollmentService;
 use Showcase\Application\ShowcaseWriteGuard;
 use Showcase\Application\ShowcaseWriter;
 use Showcase\Contracts\EnrollmentFunnelReader;
@@ -16,11 +24,20 @@ use Showcase\Contracts\ShowcaseWriter as ShowcaseWriterContract;
 use Showcase\Domain\Models\EnrollmentRequest;
 use Showcase\Infrastructure\Erasure\ShowcaseErasureHandler;
 use Showcase\Infrastructure\Lifecycle\EnrollmentRequestRetentionPolicy;
+use Showcase\Infrastructure\Unavailable\CommunityNewsFeed;
+use Showcase\Infrastructure\Unavailable\CommunitySocialPort;
+use Showcase\Infrastructure\Unavailable\IdentityParentRelationshipReader;
+use Showcase\Infrastructure\Unavailable\IdentitySchoolMembershipReader;
+use Showcase\Infrastructure\Unavailable\NotificationsCategoryRegistry;
+use Showcase\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
+use Showcase\Infrastructure\Unavailable\PlatformTombstoneRetention;
+use Showcase\Infrastructure\Unavailable\SchoolEnrollmentService;
 
 final class ShowcaseServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->registerUnavailableAdapters();
         $this->app->bind(abstract: ShowcaseWriterContract::class, concrete: ShowcaseWriter::class);
         $this->app->bind(abstract: EnrollmentFunnelReader::class, concrete: Infrastructure\EnrollmentFunnelEloquentReader::class);
     }
@@ -61,8 +78,7 @@ final class ShowcaseServiceProvider extends ServiceProvider
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
 
-        if ($this->app->make(\App\Runtime\RuntimeSelection::class)->isProcess('console')
-            && is_dir($modulePath.'/database/migrations')) {
+        if (is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
 
@@ -75,5 +91,18 @@ final class ShowcaseServiceProvider extends ServiceProvider
             handler: ShowcaseErasureHandler::class,
             models: [EnrollmentRequest::class],
         );
+    }
+
+    /** A2.5: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    private function registerUnavailableAdapters(): void
+    {
+        $this->app->bind(EnrollmentService::class, SchoolEnrollmentService::class);
+        $this->app->bind(SocialPort::class, CommunitySocialPort::class);
+        $this->app->bind(SchoolMembershipReader::class, IdentitySchoolMembershipReader::class);
+        $this->app->bind(ParentRelationshipReader::class, IdentityParentRelationshipReader::class);
+        $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
+        $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
+        $this->app->bind(TombstoneRetention::class, PlatformTombstoneRetention::class);
+        $this->app->bind(NewsFeed::class, CommunityNewsFeed::class);
     }
 }

@@ -5,14 +5,15 @@ declare(strict_types=1);
 namespace Messenger\Infrastructure\Persistence;
 
 use Illuminate\Support\Facades\DB;
+use Messenger\Application\Ports\Moderation\HeldMessageReports;
 use Messenger\Domain\Enums\HeldMessageStatus;
 use Messenger\Domain\Enums\HeldMessageVerdict;
 use Messenger\Domain\Models\HeldMessage;
-use Moderation\Application\Reports\HeldMessageReportWriter;
+use Messenger\Infrastructure\Composition\OwnerAdmission;
 
 final class HeldMessageStoreRepository
 {
-    public function __construct(private readonly HeldMessageReportWriter|false|null $reports = null) {}
+    public function __construct(private readonly HeldMessageReports|false|null $reports = null) {}
 
     /**
      * @param  array<int, array<string, mixed>>|null  $attachments
@@ -27,9 +28,10 @@ final class HeldMessageStoreRepository
         ?string $clientMessageId = null,
         ?string $schoolId = null,
     ): HeldMessage {
-        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.persistence.heldmessagestorerepository.createHeldWithReport');
+        OwnerAdmission::require('community.infrastructure.persistence.heldmessagestorerepository.createHeldWithReport');
+
         return DB::transaction(function () use ($channelRef, $senderId, $verdict, $status, $body, $attachments, $clientMessageId, $schoolId): HeldMessage {
-            $reportId = \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->reports, \Moderation\Application\Reports\HeldMessageReportWriter::class)->open(schoolId: $schoolId, senderId: $senderId);
+            $reportId = OwnerAdmission::resolve($this->reports, HeldMessageReports::class)->open(schoolId: $schoolId, senderId: $senderId);
 
             return HeldMessage::query()->create([
                 'chatom_channel_ref' => $channelRef,
@@ -46,7 +48,7 @@ final class HeldMessageStoreRepository
 
     public function markReleased(HeldMessage $held, string $releasedMessageRef): HeldMessage
     {
-        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.persistence.heldmessagestorerepository.markReleased');
+        OwnerAdmission::require('community.infrastructure.persistence.heldmessagestorerepository.markReleased');
         $held->forceFill([
             'status' => HeldMessageStatus::Released,
             'released_message_ref' => $releasedMessageRef,

@@ -5,32 +5,29 @@ declare(strict_types=1);
 namespace SchoolOrg\Infrastructure\Authorization;
 
 use Closure;
-
-use App\Runtime\CompositionManifest;
-use AzGuard\Contracts\PermissionResolverInterface;
-use Identity\Contracts\SchoolPermissionReader;
-use Identity\Domain\Models\User;
-use LogicException;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\ServiceCatalog;
+use LogicException;
+use SchoolOrg\Application\Ports\Identity\AccountGrants;
+use SchoolOrg\Application\Ports\Identity\SchoolPermissionReader;
 
 final readonly class MembershipPermissionReader implements SchoolPermissionReader
 {
     public function __construct(
         private TenantContext|Closure|null $tenant = null,
         private MembershipRoleSource|Closure|null $roles = null,
-        private PermissionResolverInterface|Closure|null $permissions = null,
+        private AccountGrants|Closure|null $permissions = null,
     ) {}
 
     public function roleFor(string $actorId, string $permission): ?string
     {
-        app(CompositionManifest::class)->requireCapability('school.identity_account_validation');
+        ServiceCatalog::requireCapability('school.identity_account_validation');
 
         if (! $this->hasSchoolContext() || ! str_starts_with($permission, 'app.')) {
             return null;
         }
-        $user = User::query()->find($actorId);
         $roles = $this->resolveRoles()->roles($actorId);
-        if ($user === null || $roles === [] || ! $this->resolvePermissions()->forUser(user: $user, panelId: 'app')->grants($permission)) {
+        if ($roles === [] || ! $this->resolvePermissions()->grants(userId: $actorId, panelId: 'app', permission: $permission)) {
             return null;
         }
         foreach ($roles as $roleClass) {
@@ -45,7 +42,7 @@ final readonly class MembershipPermissionReader implements SchoolPermissionReade
 
     public function actorIdsFor(string $permission): array
     {
-        app(CompositionManifest::class)->requireCapability('school.identity_account_validation');
+        ServiceCatalog::requireCapability('school.identity_account_validation');
 
         if (! $this->hasSchoolContext() || ! str_starts_with($permission, 'app.')) {
             return [];
@@ -77,22 +74,25 @@ final readonly class MembershipPermissionReader implements SchoolPermissionReade
             return false;
         }
     }
+
     private function resolveTenant(): TenantContext
     {
         $dependency = $this->tenant;
 
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(TenantContext::class));
     }
+
     private function resolveRoles(): MembershipRoleSource
     {
         $dependency = $this->roles;
 
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(MembershipRoleSource::class));
     }
-    private function resolvePermissions(): PermissionResolverInterface
+
+    private function resolvePermissions(): AccountGrants
     {
         $dependency = $this->permissions;
 
-        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(PermissionResolverInterface::class));
+        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(AccountGrants::class));
     }
 }

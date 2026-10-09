@@ -11,11 +11,11 @@ use ContentStudio\Domain\Content\Models\CntStyleProfile;
 use ContentStudio\Domain\Content\Models\VidAsset;
 use ContentStudio\Domain\Content\Models\VidStoryboard;
 use ContentStudio\Infrastructure\Lifecycle\RejectedVidAssetsRetentionPolicy;
-use Platform\Contracts\DataLifecycleRegistry;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 
 final class ContentRetentionHandler
 {
-    public static function register(\Edufy\Kernel\Lifecycle\LifecycleRegistrar $registry): void
+    public static function register(LifecycleRegistrar $registry): void
     {
         $registry->register(model: VidAsset::class, policy: RejectedVidAssetsRetentionPolicy::class);
         $registry->registerErasure(

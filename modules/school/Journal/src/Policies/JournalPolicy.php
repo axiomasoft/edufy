@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Journal\Policies;
 
-use Identity\Contracts\ParentRelationshipReader;
-use Identity\Contracts\SchoolMembershipReader;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Journal\Application\Ports\Identity\ParentRelationshipReader;
+use Journal\Application\Ports\Identity\SchoolMembershipReader;
 use Journal\Contracts\JournalException;
 use Journal\Domain\Models\ClassSession;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Contracts\JournalSubjectData;
 use SchoolOrg\Contracts\JournalSubjectReader;
 

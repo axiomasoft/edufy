@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace ContentStudio\Infrastructure\Knowledge;
 
-use AiCore\Contracts\TopicRef;
-use AiCore\Contracts\TopicResolutionPort;
 use ContentStudio\Application\Knowledge\ResolveTopicByKey;
+use ContentStudio\Application\Ports\Ai\TopicRef;
+use ContentStudio\Application\Ports\Ai\TopicResolutionPort;
 
 final readonly class TopicResolutionAdapter implements TopicResolutionPort
 {

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Showcase\Application;
 
+use Edufy\Kernel\StateMachine\StateMachinePort;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use LogicException;
-use Platform\Infrastructure\StateMachine\NamedStateMachine;
 use Showcase\Infrastructure\Erasure\ShowcaseErasureHandler;
 
 final class ShowcaseWriteGuard
@@ -34,7 +34,7 @@ final class ShowcaseWriteGuard
                 return;
             }
 
-            if ($class === NamedStateMachine::class && $frame['function'] === 'writeStatus' && ! $insert) {
+            if (is_a($class, StateMachinePort::class, true) && $frame['function'] === 'writeStatus' && ! $insert) {
                 return;
             }
 

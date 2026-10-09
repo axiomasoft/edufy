@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\MinistryStaff;
-use Identity\Domain\Models\User;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +15,7 @@ return new class extends Migration
     {
         Schema::create((new MinistryStaff)->getTable(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('user_id')->index()->constrained(table: (new User)->getTable())->restrictOnDelete();
+            $table->foreignUuid('user_id')->index()->constrained(table: 'users')->restrictOnDelete();
             $table->foreignUuid('ministry_id')->index()->constrained(table: (new Ministry)->getTable())->restrictOnDelete();
             $table->string('position', 100)->nullable();
             $table->date('appointed_at')->nullable();

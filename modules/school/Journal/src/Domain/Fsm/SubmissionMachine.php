@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Journal\Domain\Fsm;
 
 use Closure;
-use App\Runtime\CompositionManifest;
+use Edufy\Kernel\StateMachine\NamedTransition;
+use Edufy\Runtime\ServiceCatalog;
 use Journal\Application\Marks\JournalEvents;
 use Journal\Domain\Events\HomeworkReturned;
 use Journal\Domain\Models\Assignment;
@@ -13,7 +14,6 @@ use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\Submission;
 use Journal\Policies\JournalPolicy;
 use LogicException;
-use Edufy\Kernel\StateMachine\NamedTransition;
 
 final readonly class SubmissionMachine
 {
@@ -28,7 +28,7 @@ final readonly class SubmissionMachine
         $allow = static fn (): bool => true;
         $isSubmissionStudent = static fn (?string $actorId, array $snapshot): bool => $actorId !== null && $actorId === $snapshot['student_id'];
         $canReview = static function (?string $actorId, array $snapshot) use ($resolve): bool {
-            app(CompositionManifest::class)->requireCapability('school.journal.submission.policy');
+            ServiceCatalog::requireCapability('school.journal.submission.policy');
 
             return $resolve()->canReview(actorId: $actorId, snapshot: $snapshot);
         };
@@ -42,7 +42,7 @@ final readonly class SubmissionMachine
             new NamedTransition(name: 'submission.review_without_ai', from: ['submitted'], to: 'teacher_reviewed', guard: $allow, policy: $canReview, action: $allow),
             new NamedTransition(name: 'submission.review_ai', from: ['ai_checked'], to: 'teacher_reviewed', guard: $allow, policy: $canReview, action: $allow),
             new NamedTransition(name: 'submission.return', from: ['late', 'teacher_reviewed'], to: 'returned', guard: static fn (array $snapshot): bool => $resolve()->hasReturnMark($snapshot), policy: static fn (?string $actorId, array $snapshot): bool => $actorId === $snapshot['reviewed_by'] && $canReview($actorId, $snapshot), action: static function (array $snapshot) use ($resolve): void {
-                app(CompositionManifest::class)->requireCapability('school.journal.submission.events');
+                ServiceCatalog::requireCapability('school.journal.submission.events');
                 $resolve()->publishReturn($snapshot);
             }),
         ];
@@ -57,7 +57,7 @@ final readonly class SubmissionMachine
     /** @param array<array-key, mixed> $snapshot */
     private function canReview(?string $actorId, array $snapshot): bool
     {
-        app(CompositionManifest::class)->requireCapability('school.journal.submission.policy');
+        ServiceCatalog::requireCapability('school.journal.submission.policy');
         $assignment = Assignment::query()->whereKey($snapshot['assignment_id'])->first();
         if ($actorId === null || $assignment === null || $assignment->school_id !== $snapshot['school_id'] || ! is_string($assignment->getAttribute('class_subject_id'))) {
             return false;
@@ -101,22 +101,24 @@ final readonly class SubmissionMachine
     /** @param array<array-key, mixed> $snapshot */
     private function publishReturn(array $snapshot): void
     {
-        app(CompositionManifest::class)->requireCapability('school.journal.submission.events');
+        ServiceCatalog::requireCapability('school.journal.submission.events');
         if (! is_string($snapshot['reviewed_by'])) {
             throw new LogicException('Возврат требует проверившего сотрудника.');
         }
         $this->events()->publish(class: HomeworkReturned::class, payload: ['submission_id' => $snapshot['id'], 'assignment_id' => $snapshot['assignment_id'], 'mark_id' => $snapshot['mark_id'], 'student_id' => $snapshot['student_id']], actorId: $snapshot['reviewed_by']);
     }
+
     private function policy(): JournalPolicy
     {
-        app(CompositionManifest::class)->requireCapability('school.journal.submission.policy');
+        ServiceCatalog::requireCapability('school.journal.submission.policy');
         $dependency = $this->policy;
 
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(JournalPolicy::class));
     }
+
     private function events(): JournalEvents
     {
-        app(CompositionManifest::class)->requireCapability('school.journal.submission.events');
+        ServiceCatalog::requireCapability('school.journal.submission.events');
         $dependency = $this->events;
 
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(JournalEvents::class));

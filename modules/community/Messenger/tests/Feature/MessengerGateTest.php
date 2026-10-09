@@ -8,12 +8,12 @@ use Messenger\Application\Gate\GateConnectionContext;
 use Messenger\Application\Gate\MessengerGate;
 use Messenger\Application\Gate\MessengerGateException;
 use Messenger\Application\Policies\ConnectionPolicyResolver;
+use Messenger\Application\Ports\School\ClassTeachingReader;
 use Messenger\Contracts\ChannelKind;
 use Messenger\Contracts\GateDenyCode;
 use Messenger\Contracts\MessengerChannelRef;
 use Messenger\Contracts\MessengerPort;
 use Messenger\Domain\Models\MessagePolicy;
-use SchoolOrg\Contracts\ClassTeachingReader;
 use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/support.php';

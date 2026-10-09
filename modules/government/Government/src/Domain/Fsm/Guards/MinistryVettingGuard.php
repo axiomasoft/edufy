@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Government\Domain\Fsm\Guards;
 
 use Carbon\CarbonImmutable;
+use Government\Application\Ports\Identity\AccountReader;
+use Government\Application\Ports\Platform\SettingsPort;
 use Government\Domain\Models\MinistryStaffVerification;
 use Government\Infrastructure\Composition\GovernmentAdmission;
-use Identity\Contracts\AccountReader;
 use Illuminate\Support\Str;
-use Platform\Contracts\SettingsPort;
 
 final readonly class MinistryVettingGuard
 {
@@ -37,6 +37,7 @@ final readonly class MinistryVettingGuard
     public function creation(array $payload): bool
     {
         GovernmentAdmission::require('government.vetting.execute');
+
         return $this->basis($payload) && is_string($payload['user_id'] ?? null) && Str::isUuid($payload['user_id'])
             && is_string($payload['ministry_id'] ?? null) && Str::isUuid($payload['ministry_id'])
             && GovernmentAdmission::resolve($this->accounts, AccountReader::class)->exists(userId: $payload['user_id'])

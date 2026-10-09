@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Identity\Contracts\ConsentRequest;
-use Identity\Contracts\ConsentScope;
-use Identity\Contracts\ConsentService;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Social\Application\Ports\Identity\ConsentRequest;
+use Social\Application\Ports\Identity\ConsentScope;
+use Social\Application\Ports\Identity\ConsentService;
 
 function socialUseFakeDriver(): void
 {

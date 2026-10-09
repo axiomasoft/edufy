@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace SchoolOrg\Infrastructure\Erasure;
 
-use Platform\Contracts\LifecycleSchoolDirectory;
+use SchoolOrg\Application\Ports\Platform\LifecycleSchoolDirectory;
 use SchoolOrg\Domain\Models\School;
 
 final readonly class SchoolLifecycleDirectory implements LifecycleSchoolDirectory

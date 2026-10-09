@@ -4,18 +4,17 @@ declare(strict_types=1);
 
 namespace Contingent\Infrastructure;
 
-use App\Runtime\CompositionManifest;
 use Closure;
-
+use Contingent\Application\Ports\Identity\ParentRelationshipReader;
+use Contingent\Application\Ports\Identity\SchoolMembershipData;
+use Contingent\Application\Ports\Identity\SchoolMembershipReader;
 use Contingent\Application\Support\TypedArray;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
-use Identity\Contracts\ParentRelationshipReader;
-use Identity\Contracts\SchoolMembershipData;
-use Identity\Contracts\SchoolMembershipReader;
-use Illuminate\Support\Facades\DB;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\ServiceCatalog;
+use Illuminate\Support\Facades\DB;
 use SchoolOrg\Contracts\HomeroomClassReader;
 
 final readonly class SchoolMembershipEloquentReader implements SchoolMembershipReader
@@ -29,7 +28,7 @@ final readonly class SchoolMembershipEloquentReader implements SchoolMembershipR
     /** @return list<string> */
     public function schoolIds(string $userId): array
     {
-        app(CompositionManifest::class)->requireCapability('school.identity.parent_relationships');
+        ServiceCatalog::requireCapability('school.identity.parent_relationships');
 
         // Поимённое исключение TenantSqlGuard: только каталог школ данного аккаунта,
         // фиксированные SELECT без строк ПДн. Этот список никогда не резолвит контекст.
@@ -47,7 +46,7 @@ final readonly class SchoolMembershipEloquentReader implements SchoolMembershipR
 
     public function inSchool(string $userId, string $schoolId): SchoolMembershipData
     {
-        app(CompositionManifest::class)->requireCapability('school.identity.parent_relationships');
+        ServiceCatalog::requireCapability('school.identity.parent_relationships');
 
         $this->resolveTenant()->assertSchool($schoolId);
         $student = SchoolEnrollment::query()->where(column: 'student_id', operator: '=', value: $userId)->whereIn(column: 'status', values: ['active', 'academic_leave'])->exists()

@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace ContentStudio\Application\Content\Pipeline;
 
+use ContentStudio\Application\Ports\Platform\SettingsPort;
 use ContentStudio\Domain\Content\Models\CntCourse;
 use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Content\Models\CntScript;
 use ContentStudio\Domain\Content\Models\CntTemplate;
-use Platform\Contracts\SettingsPort;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class SelectTemplate
 {
@@ -17,7 +18,7 @@ final readonly class SelectTemplate
     /** @param array<string, string> $scopeIds */
     public function execute(string $courseId, string $moduleId, array $scopeIds, ?int $rotationSeed = null): CntTemplate
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.pipeline.selecttemplate.execute');
+        OwnerAdmission::require('content.application.content.pipeline.selecttemplate.execute');
         $course = CntCourse::query()->whereKey($courseId)->firstOrFail();
         $module = CntModule::query()->whereKey($moduleId)->where('course_id', $courseId)->firstOrFail();
 
@@ -30,7 +31,7 @@ final readonly class SelectTemplate
             throw new \LogicException('Нет активных шаблонов для модуля.');
         }
 
-        $windowValue = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: 'content.template_rotation_window', scopeIds: $scopeIds);
+        $windowValue = OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'content.template_rotation_window', scopeIds: $scopeIds);
         if (! is_int($windowValue) && (! is_string($windowValue) || ! ctype_digit($windowValue))) {
             throw new \LogicException('Template rotation window must be a positive integer.');
         }

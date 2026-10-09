@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Contingent\Domain\Fsm\Policies;
 
-use Identity\Contracts\AccountReader;
-use Identity\Contracts\ParentRelationshipReader;
-use Identity\Contracts\SchoolMembershipReader;
-use Illuminate\Support\Str;
+use Contingent\Application\Ports\Identity\AccountReader;
+use Contingent\Application\Ports\Identity\ParentRelationshipReader;
+use Contingent\Application\Ports\Identity\SchoolMembershipReader;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Support\Str;
 
 /** @phpstan-import-type TransferSubject from \Contingent\Application\Transfer\TransferProcessHandler */
 final readonly class TransferPolicy

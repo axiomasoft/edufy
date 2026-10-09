@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use ContentStudio\Application\Lifecycle\ErasureHandler;
+use ContentStudio\Application\Ports\Platform\DataLifecycleRegistry;
+use ContentStudio\Application\Ports\Platform\SettingsPort;
+use ContentStudio\Application\Ports\School\PrescreenPort;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbPretrainingCompletion;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
 use ContentStudio\Infrastructure\Lifecycle\KbPretrainingCompletionRetentionPolicy;
-use Contingent\Contracts\PrescreenPort;
 use Database\Seeders\SetDefinitionsSeeder;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Platform\Application\Lifecycle\CompletenessReport;
-use Platform\Contracts\DataLifecycleRegistry;
-use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 
 uses(RefreshDatabase::class)->group('KbLifecycle');

@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace ContentStudio\Application\Content\Pipeline;
 
-use AiCore\Domain\Enums\AgentCode;
-use Billing\Application\Gate\ReserveCredits;
-use Billing\Contracts\CreditGateSubject;
+use ContentStudio\Application\Ports\Ai\AgentCode;
+use ContentStudio\Application\Ports\Commerce\CreditGateSubject;
+use ContentStudio\Application\Ports\Commerce\CreditReservations;
 use ContentStudio\Contracts\GenerationRequest;
 use ContentStudio\Domain\Content\Enums\VidJobType;
 use ContentStudio\Domain\Content\Events\ProductionBlockedByCredits;
 use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Content\Models\VidScene;
 use ContentStudio\Domain\Content\Models\VidStoryboard;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway;
 use Illuminate\Support\Facades\DB;
 use LogicException;
@@ -21,7 +22,7 @@ final readonly class DispatchGenerationJobs
 {
     public function __construct(
         private EstimateProductionCost|false|null $estimate = null,
-        private ReserveCredits|false|null $reserveCredits = null,
+        private CreditReservations|false|null $reserveCredits = null,
         private AgentRunnerGateway|false|null $agentRunner = null,
         private FireContentModuleEdge|false|null $edges = null,
         private ContentEvents|false|null $events = null,
@@ -32,7 +33,7 @@ final readonly class DispatchGenerationJobs
      */
     public function execute(string $moduleId, string $schoolId, array $scopeIds, ?string $actorId = null): ?string
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.pipeline.dispatchgenerationjobs.execute');
+        OwnerAdmission::require('content.application.content.pipeline.dispatchgenerationjobs.execute');
         CntModule::query()->whereKey($moduleId)->firstOrFail();
         $sceneIds = VidScene::query()
             ->whereIn('storyboard_id', VidStoryboard::query()->where('module_id', $moduleId)->pluck('id'))
@@ -53,7 +54,7 @@ final readonly class DispatchGenerationJobs
         }
 
         foreach ($planned as $item) {
-            $gate = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->agentRunner, \ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway::class)->authorizeVidJob(
+            $gate = OwnerAdmission::resolve($this->agentRunner, AgentRunnerGateway::class)->authorizeVidJob(
                 jobType: $item['jobType'],
                 moduleId: $moduleId,
                 scopeIds: $scopeIds,
@@ -63,9 +64,9 @@ final readonly class DispatchGenerationJobs
             }
         }
 
-        $cost = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->estimate, \ContentStudio\Application\Content\Pipeline\EstimateProductionCost::class)->forModule(moduleId: $moduleId);
+        $cost = OwnerAdmission::resolve($this->estimate, EstimateProductionCost::class)->forModule(moduleId: $moduleId);
         if (! $this->canAfford(schoolId: $schoolId, estimate: $cost['total'])) {
-            \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \ContentStudio\Application\Content\Pipeline\ContentEvents::class)->publish(
+            OwnerAdmission::resolve($this->events, ContentEvents::class)->publish(
                 class: ProductionBlockedByCredits::class,
                 payload: ['module_id' => $moduleId, 'estimate' => (float) $cost['total']],
                 actorId: $actorId,
@@ -75,7 +76,7 @@ final readonly class DispatchGenerationJobs
         }
 
         foreach ($planned as $item) {
-            $outcome = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->agentRunner, \ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway::class)->dispatchVidJob(
+            $outcome = OwnerAdmission::resolve($this->agentRunner, AgentRunnerGateway::class)->dispatchVidJob(
                 jobType: $item['jobType'],
                 moduleId: $moduleId,
                 sceneId: $item['sceneId'],
@@ -89,12 +90,12 @@ final readonly class DispatchGenerationJobs
             }
         }
 
-        return \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->edges, \ContentStudio\Application\Content\Pipeline\FireContentModuleEdge::class)->execute(edge: 'module.generate', moduleId: $moduleId, actorId: $actorId);
+        return OwnerAdmission::resolve($this->edges, FireContentModuleEdge::class)->execute(edge: 'module.generate', moduleId: $moduleId, actorId: $actorId);
     }
 
     private function canAfford(string $schoolId, string $estimate): bool
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.pipeline.dispatchgenerationjobs.canAfford');
+        OwnerAdmission::require('content.application.content.pipeline.dispatchgenerationjobs.canAfford');
         if (! is_numeric($estimate)) {
             throw new LogicException('Production estimate must be numeric.');
         }
@@ -106,7 +107,7 @@ final readonly class DispatchGenerationJobs
         $subject = new CreditGateSubject(schoolId: $schoolId);
         try {
             DB::transaction(function () use ($subject, $estimate): void {
-                $decision = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->reserveCredits, \Billing\Application\Gate\ReserveCredits::class)->execute(
+                $decision = OwnerAdmission::resolve($this->reserveCredits, CreditReservations::class)->reserve(
                     subject: $subject,
                     agentCode: AgentCode::ContentVideoGen->value,
                     estimate: $estimate,

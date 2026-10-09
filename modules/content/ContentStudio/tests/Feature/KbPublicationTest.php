@@ -5,6 +5,7 @@ declare(strict_types=1);
 use ContentStudio\Application\Knowledge\Legal\ApproveSource;
 use ContentStudio\Application\Knowledge\Publication\PublishEntry;
 use ContentStudio\Application\Knowledge\Publication\SubmitEntry;
+use ContentStudio\Application\Ports\School\PrescreenPort;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Enums\KbLegalStatus;
 use ContentStudio\Domain\Knowledge\Enums\KbSourceType;
@@ -13,14 +14,13 @@ use ContentStudio\Domain\Knowledge\Models\KbSource;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use ContentStudio\Infrastructure\Knowledge\KbCacheInvalidator;
 use ContentStudio\Infrastructure\Knowledge\KbCacheKey;
-use Contingent\Contracts\PrescreenPort;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Cache\CacheManager;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Moderation\Domain\Models\HeldContent;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 uses(RefreshDatabase::class);
 

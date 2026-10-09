@@ -6,6 +6,7 @@ use AiCore\Application\Maintenance\EnsureTaskPartitions;
 use AiCore\Database\Seeders\AiAgentsSeeder;
 use ContentStudio\Application\Content\Pipeline\GenerateScript;
 use ContentStudio\Application\Content\Pipeline\GenerateStoryboard;
+use ContentStudio\Application\Ports\Platform\SettingsPort;
 use ContentStudio\Domain\Content\Models\CntCourse;
 use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Content\Models\CntTemplate;
@@ -13,13 +14,12 @@ use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Infrastructure\Providers\FakeTtsAdapter;
 use ContentStudio\Infrastructure\Providers\FakeVideoGenAdapter;
 use Database\Seeders\SetDefinitionsSeeder;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Support\Facades\Storage;
-use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
 use SchoolOrg\Domain\Models\School;
+use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 
 require_once dirname(__DIR__, 6).'/modules/commerce/Billing/tests/Feature/Gate/support.php';
 

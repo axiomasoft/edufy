@@ -9,22 +9,21 @@ use Illuminate\Support\Facades\Schema;
 use Messenger\Domain\Enums\ModerationRecordStatus;
 use Messenger\Domain\Enums\ModerationVerdict;
 use Messenger\Domain\Models\ModerationRecord;
-use Moderation\Domain\Models\Report;
-use SchoolOrg\Domain\Models\School;
+use Messenger\Infrastructure\Composition\OwnerAdmission;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.migrations.execute');
+        OwnerAdmission::require('community.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->string('chatom_message_ref', 40)->unique();
-            $table->foreignUuid('school_id')->nullable()->constrained(table: (new School)->getTable())->nullOnDelete();
+            $table->foreignUuid('school_id')->nullable()->constrained(table: 'org_schools')->nullOnDelete();
             $table->string('status', 10);
             $table->string('verdict', 15)->nullable();
             $table->foreignUuid('ai_task_id')->nullable()->constrained(table: 'ai_tasks')->restrictOnDelete();
-            $table->foreignUuid('report_id')->nullable()->constrained(table: (new Report)->getTable())->restrictOnDelete();
+            $table->foreignUuid('report_id')->nullable()->constrained(table: 'mod_reports')->restrictOnDelete();
             $table->foreignUuid('hidden_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
             $table->timestampTz('hidden_at')->nullable();
             $table->timestampsTz();
@@ -39,7 +38,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.migrations.execute');
+        OwnerAdmission::require('community.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

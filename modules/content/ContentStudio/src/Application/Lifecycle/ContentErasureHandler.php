@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace ContentStudio\Application\Lifecycle;
 
+use ContentStudio\Application\Ports\Identity\AnonymizedActors;
 use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Content\Models\CntQaReview;
 use ContentStudio\Domain\Content\Models\CntScript;
 use ContentStudio\Domain\Content\Models\CntStyleProfile;
 use ContentStudio\Domain\Content\Models\VidStoryboard;
-use Identity\Application\Users\UserRecordWriter;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Lifecycle\ErasureHandler as ErasureHandlerContract;
 use Edufy\Kernel\Lifecycle\ErasureReport;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -18,7 +19,7 @@ final readonly class ContentErasureHandler implements ErasureHandlerContract
 {
     public function __construct(
         private TenantContext $tenant,
-        private UserRecordWriter|false|null $users = null,
+        private AnonymizedActors|false|null $users = null,
     ) {}
 
     public function erase(string $subjectUserId, ?float $deadline = null): ErasureReport
@@ -32,7 +33,7 @@ final readonly class ContentErasureHandler implements ErasureHandlerContract
             'manifest_human_refs_anonymized' => 0,
         ];
 
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.lifecycle.contenterasurehandler.erase');
+        OwnerAdmission::require('content.application.lifecycle.contenterasurehandler.erase');
         $this->tenant->runPlatform(operation: function () use ($subjectUserId, &$counts): void {
             $replacementId = $this->anonymizedActorId();
 
@@ -94,8 +95,9 @@ final readonly class ContentErasureHandler implements ErasureHandlerContract
 
     private function anonymizedActorId(): string
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.lifecycle.contenterasurehandler.anonymizedActorId');
-        return \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->users, \Identity\Application\Users\UserRecordWriter::class)->firstOrCreateByEmail(
+        OwnerAdmission::require('content.application.lifecycle.contenterasurehandler.anonymizedActorId');
+
+        return OwnerAdmission::resolve($this->users, AnonymizedActors::class)->firstOrCreateByEmail(
             email: 'content-erasure-anonymized@invalid.example',
             name: 'Anonymized content actor',
         );

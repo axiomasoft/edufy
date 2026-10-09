@@ -4,20 +4,18 @@ declare(strict_types=1);
 
 namespace Government\Domain\Reporting\Services;
 
-use Government\Infrastructure\Composition\GovernmentAdmission;
-
-use AzGuard\Contracts\PermissionResolverInterface;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Government\Application\Ministry\MinistryContextRunner;
+use Government\Application\Ports\Identity\MinistryAuthorization;
+use Government\Application\Ports\Platform\SettingsPort;
 use Government\Authorization\GovPermission;
 use Government\Contracts\MinistryJurisdiction;
 use Government\Domain\Models\GovSchoolContingentSnapshot;
 use Government\Domain\Reporting\Schema\PayloadSchemaValidator;
-use Identity\Domain\Models\User;
+use Government\Infrastructure\Composition\GovernmentAdmission;
 use Illuminate\Auth\Access\AuthorizationException;
-use Edufy\Kernel\Audit\AuditPort;
-use Edufy\Kernel\Audit\AuditRecord;
-use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ContingentSnapshotExporter
 {
@@ -26,7 +24,7 @@ final readonly class ContingentSnapshotExporter
         private TenantContext|\Closure|null $tenant = null,
         private MinistryJurisdiction|\Closure|null $jurisdiction = null,
         private MinistryContextRunner|\Closure|null $context = null,
-        private PermissionResolverInterface|\Closure|null $permissions = null,
+        private MinistryAuthorization|\Closure|null $permissions = null,
         private AuditPort|\Closure|null $audit = null,
         private PayloadSchemaValidator|\Closure|null $payloadValidator = null,
     ) {
@@ -51,15 +49,14 @@ final readonly class ContingentSnapshotExporter
 
                 /** @var list<array<string, mixed>> $authorizedRows */
                 $authorizedRows = $this->context->runForMinistry(userId: $officialUserId, ministryId: $ministryId, operation: function () use ($schoolId, $rolloutDate, $officialUserId, $ministryId): array {
-                    $user = User::query()->findOrFail($officialUserId);
-                    if (! $this->permissions->forUser(user: $user, panelId: 'gov')->grants('gov.'.GovPermission::SchoolsDashboardView->value)) {
+                    if (! $this->permissions->grants(userId: $officialUserId, panelId: 'gov', permission: 'gov.'.GovPermission::SchoolsDashboardView->value)) {
                         throw new AuthorizationException('Ministry export permission required.');
                     }
 
                     /** @var list<array<string, mixed>> $auditedRows */
                     $auditedRows = $this->audit->sensitiveRead(record: new AuditRecord(
                         action: 'gov.contingent_snapshot.export', actorId: $officialUserId,
-                        actorRole: $user->is_platform_admin ? 'platform_admin' : 'ministry_official',
+                        actorRole: $this->permissions->isPlatformAdmin($officialUserId) ? 'platform_admin' : 'ministry_official',
                         panel: 'gov', schoolId: $schoolId, accessKind: 'read',
                         objectType: 'gov_school_contingent_snapshots', objectId: $schoolId,
                         scopeType: 'ministry', scopeId: $ministryId,
