@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// LEGACY (ADR-006, P0 marker): retired single-root runtime preflight; deleted in A2.5. Do not extend.
+
 /** This file deliberately has no Composer or Laravel dependency. */
 function edufy_runtime_environment(string $name): ?string
 {

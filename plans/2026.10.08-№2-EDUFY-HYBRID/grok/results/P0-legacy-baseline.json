@@ -1,0 +1,3154 @@
+{
+ "id": "P0-legacy-baseline",
+ "status": "partial",
+ "summary": "Root suite at branch HEAD cannot boot (retired APP_RUNTIME artifact preflight); the pre-hybrid baseline commit 94bae3c5 (status.json baseline_commit) ran in full through TestResourceGuard on disposable PostgreSQL 16.",
+ "runner": "TEST_RUN_ID=<id> php tools/bin/legacy-baseline --out=<file> --samples=5 (docker/compose.tools.yaml, profile baseline)",
+ "head": {
+  "source_head": "2e1250848d6334b6a54bf018114cfb4698684a85",
+  "note": "local pre-commit of P0 on top of e1fe53d9, second checkout /workspace/p0second",
+  "test_run_id": "p0_head_0843",
+  "exit_code": 1,
+  "steps": {
+   "private-check": {
+    "exit": 0,
+    "seconds": 0.2
+   },
+   "build": {
+    "exit": 0,
+    "seconds": 0.4
+   },
+   "pgsql-up": {
+    "exit": 0,
+    "seconds": 5
+   },
+   "db-create": {
+    "exit": 0,
+    "seconds": 0.4
+   },
+   "root-install": {
+    "exit": 0,
+    "seconds": 10
+   },
+   "preflight": {
+    "exit": 1,
+    "seconds": 4.4
+   },
+   "teardown": {
+    "exit": 0,
+    "seconds": 1.2
+   }
+  },
+  "runnable": false,
+  "reason": "bootstrap/app.php (since 55c650f9) calls edufy_runtime_preflight(): 'APP_RUNTIME is required and must be explicit.'; with APP_RUNTIME set it additionally needs artifact.json + runtime/composition.json produced by the retired compiler (removed in c144021b). Not repaired per P0 step 4 / README §2.7."
+ },
+ "pre_hybrid": {
+  "source_head": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
+  "test_run_id": "p0_base_0809",
+  "private_pins": {
+   "azguard-private": "de09959e238c92c1f5fdf974cfbc3202a69fbd8e",
+   "chatom": "2c453552eee95b1d01cf5a3f509f4e13cc68f02f"
+  },
+  "environment": {
+   "image": "edufy/tools:local (docker/php/Dockerfile target runtime, serversideup/php:8.5-fpm-nginx@sha256:185968e9…)",
+   "postgres": "pgvector/pgvector:pg16@sha256:7b822b0a… (tmpfs, compose project edufy-p0-p0-base-0809)",
+   "guard": "tests/Support/TestResourceGuard.php (pgsql:5432/edufy_p0_base_0809_test, owner + marker edufy-test-run:p0_base_0809)"
+  },
+  "steps": {
+   "private-check": {
+    "exit": 0,
+    "seconds": 0.2
+   },
+   "build": {
+    "exit": 0,
+    "seconds": 0.4
+   },
+   "pgsql-up": {
+    "exit": 0,
+    "seconds": 4.2
+   },
+   "db-create": {
+    "exit": 0,
+    "seconds": 0.4
+   },
+   "root-install": {
+    "exit": 0,
+    "seconds": 7
+   },
+   "preflight": {
+    "exit": 0,
+    "seconds": 4.8
+   },
+   "suite": {
+    "exit": 2,
+    "seconds": 2628.2
+   },
+   "teardown": {
+    "exit": 0,
+    "seconds": 1.4
+   }
+  },
+  "suite": {
+   "command": "php scripts/test-artisan.php --no-tia --log-junit=… (artisan test via TestResourceGuard; --no-tia = full suite, no Pest impact selection)",
+   "exit_code": 2,
+   "seconds": 2628.2,
+   "junit_sha256": "0d9a32cd9b45c87848616ddb29815a858a99e7a5ea3e056cae7b8f4673ea4f75",
+   "totals": {
+    "files": 393,
+    "tests": 1826,
+    "pass": 1785,
+    "fail": 11,
+    "error": 30,
+    "skip": 0
+   }
+  },
+  "pest_summary": "Tests: 41 failed, 1785 warnings (8653 assertions); Duration 2618.69s",
+  "warnings_note": "All 1785 passing tests carry one PHP warning 'file_get_contents(/app/.env): Failed to open stream' from phpdotenv: the disposable checkout intentionally has no .env (dev .env is never used). phpunit.xml failOnWarning=true therefore also makes the run non-green; counted here as pass_with_warning, not as clean PASS.",
+  "failure_categories": {
+   "assertion_or_domain_failure": 16,
+   "notifications_partition_missing_for_current_date": 24,
+   "git_absent_in_tools_image": 1
+  },
+  "failures": [
+   {
+    "file": "tests/Arch/DataLifecycleCoverageTest.php",
+    "test": "it covers every current personal-data model with an erasure handler and a real subject carrier",
+    "status": "error",
+    "excerpt": "it covers every current personal-data model with an erasure handler and a real subject carrierLogicException: Missing erasure handler: Social\\Domain\\Models\\ClassSurface at Modules/Platform/src/Infrastructure/Lifecycle/RegistryImpl.php:99 at tests/Arch/DataLifecycleCoverageTest.php:52"
+   },
+   {
+    "file": "tests/Arch/DataLifecycleCoverageTest.php",
+    "test": "it fails coverage when any actual personal-data policy is removed",
+    "status": "error",
+    "excerpt": "it fails coverage when any actual personal-data policy is removedLogicException: Missing retention policy: Social\\Domain\\Models\\ClassSurface at Modules/Platform/src/Infrastructure/Lifecycle/RegistryImpl.php:49 at tests/Arch/DataLifecycleCoverageTest.php:44"
+   },
+   {
+    "file": "tests/Arch/DataLifecycleCoverageTest.php",
+    "test": "it covers every current personal-data model with its registered retention policy",
+    "status": "error",
+    "excerpt": "it covers every current personal-data model with its registered retention policyLogicException: Missing retention policy: Social\\Domain\\Models\\ClassSurface at Modules/Platform/src/Infrastructure/Lifecycle/RegistryImpl.php:49 at tests/Arch/DataLifecycleCoverageTest.php:36"
+   },
+   {
+    "file": "tests/Arch/ModuleRegistryConsistencyTest.php",
+    "test": "it does not leave extra Deptrac product layers outside the registry",
+    "status": "fail",
+    "excerpt": "it does not leave extra Deptrac product layers outside the registryFailed asserting that an array is empty. at tests/Arch/ModuleRegistryConsistencyTest.php:153"
+   },
+   {
+    "file": "Identity Parent Consent Ownership (Tests\\Arch\\IdentityParentConsentOwnership)",
+    "test": "Every user foreign key has an enabled alias write guard",
+    "status": "fail",
+    "excerpt": "Every user foreign key has an enabled alias write guardFailed asserting that two arrays are identical. at tests/Arch/IdentityParentConsentOwnershipTest.php:69"
+   },
+   {
+    "file": "tests/Arch/ClubMembershipContractsTest.php",
+    "test": "it declares the membership notification event as a stable enrollment route",
+    "status": "fail",
+    "excerpt": "it declares the membership notification event as a stable enrollment routeFailed asserting that two arrays are identical. at tests/Arch/ClubMembershipContractsTest.php:21"
+   },
+   {
+    "file": "tests/Arch/TenantBypassTest.php",
+    "test": "it allows tenancy bypass and raw settings access only at named Platform write sites",
+    "status": "fail",
+    "excerpt": "it allows tenancy bypass and raw settings access only at named Platform write sitesFailed asserting that two arrays are identical. at tests/Arch/TenantBypassTest.php:51"
+   },
+   {
+    "file": "tests/Unit/Arch/ModuleBoundaryGuardTest.php",
+    "test": "it pins every current cross-module internal import to an exact reviewed symbol",
+    "status": "fail",
+    "excerpt": "it pins every current cross-module internal import to an exact reviewed symbolFailed asserting that an array is empty. at tests/Unit/Arch/ModuleBoundaryGuardTest.php:71"
+   },
+   {
+    "file": "tests/Feature/Contingent/Transfer/TransferProcessTest.php",
+    "test": "it Transfer AC-2 rejects donor acceptance and records the denied attempt",
+    "status": "fail",
+    "excerpt": "it Transfer AC-2 rejects donor acceptance and records the denied attemptFailed asserting that 2 is identical to 1. at tests/Feature/Contingent/Transfer/TransferProcessTest.php:144 at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:64 at Modules/Platform/src/Infrastructure/Tenan"
+   },
+   {
+    "file": "tests/Feature/Clubs/Membership/TransferClosureConsumerTest.php",
+    "test": "it SC-TRANSFER-014 closes only the donor school club through the registered consumer",
+    "status": "error",
+    "excerpt": "it SC-TRANSFER-014 closes only the donor school club through the registered consumerIlluminate\\Database\\QueryException: SQLSTATE[23514]: Check violation: 7 ERROR: no partition of relation \"notifications\" found for row DETAIL: Partition key of the failing row contains (created_at) = (2026-09-15 06:00"
+   },
+   {
+    "file": "tests/Feature/Platform/Invariants/P5DetectorsTest.php",
+    "test": "it returns expired notifications if their retention policy is not registered",
+    "status": "error",
+    "excerpt": "it returns expired notifications if their retention policy is not registeredIlluminate\\Database\\QueryException: SQLSTATE[23514]: Check violation: 7 ERROR: no partition of relation \"notifications\" found for row DETAIL: Partition key of the failing row contains (created_at) = (2026-09-14 12:00:00+00)."
+   },
+   {
+    "file": "tests/Feature/Journal/TransferLearningFactsTest.php",
+    "test": "it SC-TRANSFER-013 preserves marks attendance and submissions in A without copying them to B or changing C",
+    "status": "error",
+    "excerpt": "it SC-TRANSFER-013 preserves marks attendance and submissions in A without copying them to B or changing CIlluminate\\Database\\QueryException: SQLSTATE[23514]: Check violation: 7 ERROR: no partition of relation \"notifications\" found for row DETAIL: Partition key of the failing row contains (created_a"
+   },
+   {
+    "file": "tests/Feature/Contingent/Transfer/TransferMatrixTest.php",
+    "test": "it SC-TRANSFER-011 denies school C acceptance without changing A B or C",
+    "status": "error",
+    "excerpt": "it SC-TRANSFER-011 denies school C acceptance without changing A B or CIlluminate\\Database\\QueryException: SQLSTATE[23514]: Check violation: 7 ERROR: no partition of relation \"notifications\" found for row DETAIL: Partition key of the failing row contains (created_at) = (2026-09-15 06:00:00+00). (Con"
+   },
+   {
+    "file": "tests/Feature/Contingent/Transfer/TransferMatrixTest.php",
+    "test": "it SC-TRANSFER-004 cancels only B after accept and a terminal retry preserves A B and C",
+    "status": "error",
+    "excerpt": "it SC-TRANSFER-004 cancels only B after accept and a terminal retry preserves A B and CIlluminate\\Database\\QueryException: SQLSTATE[23514]: Check violation: 7 ERROR: no partition of relation \"notifications\" found for row DETAIL: Partition key of the failing row contains (created_at) = (2026-09-15 06"
+   },
+   {
+    "file": "tests/Feature/Contingent/Transfer/TransferMatrixTest.php",
+    "test": "it SC-TRANSFER-001 002 003 and 013 preserve C, A history, person data and B2C data through completion",
+    "status": "error",
+    "excerpt": "it SC-TRANSFER-001 002 003 and 013 preserve C, A history, person data and B2C data through completionIlluminate\\Database\\QueryException: SQLSTATE[23514]: Check violation: 7 ERROR: no partition of relation \"notifications\" found for row DETAIL: Partition key of the failing row contains (created_at) = "
+   },
+   {
+    "file": "tests/Feature/Contingent/Transfer/TransferMatrixTest.php",
+    "test": "it SC-TRANSFER-006 allows independent A to B and C to B coordinators",
+    "status": "error",
+    "excerpt": "it SC-TRANSFER-006 allows independent A to B and C to B coordinatorsIlluminate\\Database\\QueryException: SQLSTATE[23514]: Check violation: 7 ERROR: no partition of relation \"notifications\" found for row DETAIL: Partition key of the failing row contains (created_at) = (2026-09-15 06:00:00+00). (Connec"
+   },
+   {
+    "file": "tests/Feature/Platform/SettingsSeedTest.php",
+    "test": "it seeds every resolvable canonical definition exactly once",
+    "status": "fail",
+    "excerpt": "it seeds every resolvable canonical definition exactly onceFailed asserting that actual size 128 matches expected size 127. at tests/Feature/Platform/SettingsSeedTest.php:24"
+   },
+   {
+    "file": "Digest Concurrency (Tests\\Feature\\Notifications\\DigestConcurrency)",
+    "test": "Two real workers serialize one window and commit one digest and channel intent",
+    "status": "error",
+    "excerpt": "Two real workers serialize one window and commit one digest and channel intentIlluminate\\Database\\QueryException: SQLSTATE[23514]: Check violation: 7 ERROR: no partition of relation \"notifications\" found for row DETAIL: Partition key of the failing row contains (created_at) = (2026-09-15 07:00:00+00"
+   },
+   {
+    "file": "tests/Feature/Contingent/Foundation/ContingentFoundationTest.php",
+    "test": "it ContingentFoundation declares eight processes and ten validated event envelopes with all route categories",
+    "status": "fail",
+    "excerpt": "it ContingentFoundation declares eight processes and ten validated event envelopes with all route categoriesFailed asserting that two arrays are equal. at tests/Feature/Contingent/Foundation/ContingentFoundationTest.php:298 at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:64 "
+   },
+   {
+    "file": "tests/Feature/Notifications/Digest/DigestWindowTest.php",
+    "test": "it marks source notifications only when it atomically creates a digest",
+    "status": "error",
+    "excerpt": "it marks source notifications only when it atomically creates a digestIlluminate\\Database\\QueryException: SQLSTATE[23514]: Check violation: 7 ERROR: no partition of relation \"notifications\" found for row DETAIL: Partition key of the failing row contains (created_at) = (2026-09-14 07:30:00+00). (Conn"
+   },
+   {
+    "file": "Event Registry Integrity (Tests\\Feature\\Platform\\Events\\EventRegistryIntegrity)",
+    "test": "Compiles product declarations against committed history and covers all event classes",
+    "status": "error",
+    "excerpt": "Compiles product declarations against committed history and covers all event classesSymfony\\Component\\Process\\Exception\\ProcessFailedException: The command \"'git' '-c' 'safe.directory=/app' 'ls-tree' '-r' '--name-only' 'HEAD' 'Modules'\" failed. Exit Code: 127(Command not found) Working directory: /a"
+   },
+   {
+    "file": "tests/Feature/Messenger/TransferCommunicationsTest.php",
+    "test": "it SC-COMMS-001 closes donor access, keeps history, and routes transfer notice only to the student and parent",
+    "status": "error",
+    "excerpt": "it SC-COMMS-001 closes donor access, keeps history, and routes transfer notice only to the student and parentIlluminate\\Database\\QueryException: SQLSTATE[23514]: Check violation: 7 ERROR: no partition of relation \"notifications\" found for row DETAIL: Partition key of the failing row contains (create"
+   },
+   {
+    "file": "Durable Delivery (Tests\\Feature\\Notifications\\DurableDelivery)",
+    "test": "Legacy parent migration and same event replay preserve one delivery key",
+    "status": "error",
+    "excerpt": "Legacy parent migration and same event replay preserve one delivery keyIlluminate\\Database\\QueryException: SQLSTATE[23514]: Check violation: 7 ERROR: no partition of relation \"notifications\" found for row DETAIL: Partition key of the failing row contains (created_at) = (2026-09-15 08:00:00+00). (Con"
+   },
+   {
+    "file": "Durable Delivery (Tests\\Feature\\Notifications\\DurableDelivery)",
+    "test": "Erasure and historical membership with real settings do not stop other recipients",
+    "status": "error",
+    "excerpt": "Erasure and historical membership with real settings do not stop other recipientsIlluminate\\Database\\QueryException: SQLSTATE[23514]: Check violation: 7 ERROR: no partition of relation \"notifications\" found for row DETAIL: Partition key of the failing row contains (created_at) = (2026-09-15 07:00:00"
+   },
+   {
+    "file": "Durable Delivery (Tests\\Feature\\Notifications\\DurableDelivery)",
+    "test": "Disabled old batch does not starve new eligible source and categories use their own preferences",
+    "status": "error",
+    "excerpt": "Disabled old batch does not starve new eligible source and categories use their own preferencesIlluminate\\Database\\QueryException: SQLSTATE[23514]: Check violation: 7 ERROR: no partition of relation \"notifications\" found for row DETAIL: Partition key of the failing row contains (created_at) = (2026-"
+   },
+   {
+    "file": "Durable Delivery (Tests\\Feature\\Notifications\\DurableDelivery)",
+    "test": "Parent 24h intent survives early relay then sends once with historical event unchanged",
+    "status": "error",
+    "excerpt": "Parent 24h intent survives early relay then sends once with historical event unchangedIlluminate\\Database\\QueryException: SQLSTATE[23514]: Check violation: 7 ERROR: no partition of relation \"notifications\" found for row DETAIL: Partition key of the failing row contains (created_at) = (2026-09-15 08:"
+   },
+   {
+    "file": "Durable Delivery (Tests\\Feature\\Notifications\\DurableDelivery)",
+    "test": "Stale claim after external acceptance reuses key and acknowledges once",
+    "status": "error",
+    "excerpt": "Stale claim after external acceptance reuses key and acknowledges onceIlluminate\\Database\\QueryException: SQLSTATE[23514]: Check violation: 7 ERROR: no partition of relation \"notifications\" found for row DETAIL: Partition key of the failing row contains (created_at) = (2026-09-15 07:00:00+00). (Conn"
+   },
+   {
+    "file": "Durable Delivery (Tests\\Feature\\Notifications\\DurableDelivery)",
+    "test": "Driver failure records backoff and second recipient still runs",
+    "status": "error",
+    "excerpt": "Driver failure records backoff and second recipient still runsIlluminate\\Database\\QueryException: SQLSTATE[23514]: Check violation: 7 ERROR: no partition of relation \"notifications\" found for row DETAIL: Partition key of the failing row contains (created_at) = (2026-09-15 07:00:00+00). (Connection: "
+   },
+   {
+    "file": "Durable Delivery (Tests\\Feature\\Notifications\\DurableDelivery)",
+    "test": "Current hiding or lost kinship denies parent without early inbox or digest leak",
+    "status": "error",
+    "excerpt": "Current hiding or lost kinship denies parent without early inbox or digest leakIlluminate\\Database\\QueryException: SQLSTATE[23514]: Check violation: 7 ERROR: no partition of relation \"notifications\" found for row DETAIL: Partition key of the failing row contains (created_at) = (2026-09-15 08:00:00+0"
+   },
+   {
+    "file": "Durable Delivery (Tests\\Feature\\Notifications\\DurableDelivery)",
+    "test": "Legacy parent carrier in digest keeps current policy after original intent completes",
+    "status": "error",
+    "excerpt": "Legacy parent carrier in digest keeps current policy after original intent completesIlluminate\\Database\\QueryException: SQLSTATE[23514]: Check violation: 7 ERROR: no partition of relation \"notifications\" found for row DETAIL: Partition key of the failing row contains (created_at) = (2026-09-15 07:00"
+   },
+   {
+    "file": "Durable Delivery (Tests\\Feature\\Notifications\\DurableDelivery)",
+    "test": "Legacy prepared digest rechecks category channel before delivery",
+    "status": "error",
+    "excerpt": "Legacy prepared digest rechecks category channel before deliveryIlluminate\\Database\\QueryException: SQLSTATE[23514]: Check violation: 7 ERROR: no partition of relation \"notifications\" found for row DETAIL: Partition key of the failing row contains (created_at) = (2026-09-15 07:00:00+00). (Connection"
+   },
+   {
+    "file": "Durable Delivery (Tests\\Feature\\Notifications\\DurableDelivery)",
+    "test": "Parent mark dispute at send time keeps the notification unavailable",
+    "status": "error",
+    "excerpt": "Parent mark dispute at send time keeps the notification unavailableIlluminate\\Database\\QueryException: SQLSTATE[23514]: Check violation: 7 ERROR: no partition of relation \"notifications\" found for row DETAIL: Partition key of the failing row contains (created_at) = (2026-09-15 08:00:00+00). (Connect"
+   },
+   {
+    "file": "Durable Delivery (Tests\\Feature\\Notifications\\DurableDelivery)",
+    "test": "Digest enqueue failure rolls back intent digest and full partition source key",
+    "status": "error",
+    "excerpt": "Digest enqueue failure rolls back intent digest and full partition source keyIlluminate\\Database\\QueryException: SQLSTATE[23514]: Check violation: 7 ERROR: no partition of relation \"notifications\" found for row DETAIL: Partition key of the failing row contains (created_at) = (2026-09-15 07:00:00+00)"
+   },
+   {
+    "file": "Durable Delivery (Tests\\Feature\\Notifications\\DurableDelivery)",
+    "test": "Platform user override is resolved and erasure cancels existing intents",
+    "status": "error",
+    "excerpt": "Platform user override is resolved and erasure cancels existing intentsIlluminate\\Database\\QueryException: SQLSTATE[23514]: Check violation: 7 ERROR: no partition of relation \"notifications\" found for row DETAIL: Partition key of the failing row contains (created_at) = (2026-09-15 07:00:00+00). (Con"
+   },
+   {
+    "file": "tests/Feature/Messenger/DenyByDefaultTest.php",
+    "test": "`Deny by default messenger policies` → it detects no direct MessengerPort usage outside the gate layer",
+    "status": "fail",
+    "excerpt": "`Deny by default messenger policies` → it detects no direct MessengerPort usage outside the gate layerFailed asserting that 1 is identical to 0. at tests/Feature/Messenger/DenyByDefaultTest.php:87"
+   },
+   {
+    "file": "Club Vetting Concurrency (Tests\\Feature\\Clubs\\Vetting\\ClubVettingConcurrency)",
+    "test": "Committed owner events are relayed once and duplicate job does not repeat delivery",
+    "status": "fail",
+    "excerpt": "Committed owner events are relayed once and duplicate job does not repeat deliveryFailed asserting that 0 is identical to 9. at tests/Feature/Clubs/Vetting/ClubVettingConcurrencyTest.php:142 at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:64 at Modules/Platform/src/Infrastru"
+   },
+   {
+    "file": "Platform Core (Tests\\Feature\\Platform\\PlatformCore)",
+    "test": "Fsm guard and policy reject without side effects",
+    "status": "fail",
+    "excerpt": "Fsm guard and policy reject without side effectsFailed asserting that 1 is identical to 0. at tests/Feature/Platform/PlatformCoreTest.php:277 at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:64 at Modules/Platform/src/Infrastructure/Tenancy/TenantContextResolver.php:43 at tes"
+   },
+   {
+    "file": "tests/Feature/ContentStudio/GenerationRetryTest.php",
+    "test": "it consumes exactly one video price on an allowed fake retry and keeps consume idempotent for the new task",
+    "status": "error",
+    "excerpt": "it consumes exactly one video price on an allowed fake retry and keeps consume idempotent for the new taskIlluminate\\Database\\QueryException: SQLSTATE[42703]: Undefined column: 7 ERROR: column \"credit_entry_id\" does not exist LINE 1: select \"credit_entry_id\" from \"ai_tasks\" where \"ai_tasks\".\"i... ^ "
+   },
+   {
+    "file": "tests/Feature/Marketplace/TransferAccessRetentionTest.php",
+    "test": "it SC-MARKET-002 keeps paid marketplace access after a real school transfer",
+    "status": "error",
+    "excerpt": "it SC-MARKET-002 keeps paid marketplace access after a real school transferIlluminate\\Database\\QueryException: SQLSTATE[23514]: Check violation: 7 ERROR: no partition of relation \"notifications\" found for row DETAIL: Partition key of the failing row contains (created_at) = (2026-09-15 06:00:00+00). "
+   },
+   {
+    "file": "tests/Feature/Tutoring/TutorSessionEconomyTest.php",
+    "test": "it SC-TUTOR-001 closes one paid interactive session with one completed run and one consume",
+    "status": "error",
+    "excerpt": "it SC-TUTOR-001 closes one paid interactive session with one completed run and one consumeIlluminate\\Database\\Eloquent\\ModelNotFoundException: No query results for model [Billing\\Domain\\Models\\CreditEntry]. at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Builder.php:850 at tests/Feature"
+   },
+   {
+    "file": "Erasure (Tests\\Feature\\Platform\\Erasure\\Erasure)",
+    "test": "Erasure removes preferences and anonymizes full notification partition keys without touching others",
+    "status": "error",
+    "excerpt": "Erasure removes preferences and anonymizes full notification partition keys without touching othersIlluminate\\Database\\QueryException: SQLSTATE[23514]: Check violation: 7 ERROR: no partition of relation \"notifications\" found for row DETAIL: Partition key of the failing row contains (created_at) = (2"
+   }
+  ],
+  "boot": {
+   "console": {
+    "samples": 5,
+    "ok": 5,
+    "wall_ms_median": 182.2,
+    "wall_ms_min": 159.3,
+    "wall_ms_max": 229.6,
+    "peak_memory_bytes_median": 31457280,
+    "boot_sql_statements": [
+     0
+    ],
+    "http_status": [],
+    "providers_loaded": [
+     71
+    ],
+    "php": "8.5.8",
+    "opcache_cli": false,
+    "errors": []
+   },
+   "http": {
+    "samples": 5,
+    "ok": 5,
+    "wall_ms_median": 174.7,
+    "wall_ms_min": 167.7,
+    "wall_ms_max": 176.9,
+    "peak_memory_bytes_median": 33554432,
+    "boot_sql_statements": [
+     0
+    ],
+    "http_status": [
+     200
+    ],
+    "providers_loaded": [
+     54
+    ],
+    "php": "8.5.8",
+    "opcache_cli": false,
+    "errors": []
+   }
+  },
+  "boot_note": "median of 5 fresh processes, PHP 8.5.8 CLI without opcache, after the suite (schema migrated, empty); console = Kernel::bootstrap, http = GET /up through Http Kernel; SQL counted via QueryExecuted listener registered before bootstrap.",
+  "files": {
+   "Academic Archive Lifecycle (Tests\\Feature\\Files\\AcademicArchiveLifecycle)": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Ai Personal Data Lifecycle (Tests\\Feature\\AiCore\\PersonalData\\AiPersonalDataLifecycle)": {
+    "pass": 5,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Append Only Consent Service (Identity\\Tests\\Feature\\Consents\\AppendOnlyConsentService)": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Audited Contingent Read (Tests\\Feature\\Identity\\AuditedContingentRead)": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Author Payout Concurrency (Tests\\Feature\\Marketplace\\AuthorPayoutConcurrency)": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Billing Ai Content Contracts Surface (Tests\\Arch\\BillingAiContentContractsSurface)": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Canonical Account (Tests\\Feature\\Identity\\CanonicalAccount)": {
+    "pass": 9,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Canonical Account Concurrency (Tests\\Feature\\Identity\\CanonicalAccountConcurrency)": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Class Group Membership Concurrency (Tests\\Feature\\SchoolOrg\\ClassGroupMembershipConcurrency)": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Club Journal Contracts (Tests\\Arch\\ClubJournalContracts)": {
+    "pass": 5,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Club Vetting Attachments (Tests\\Feature\\Files\\ClubVettingAttachments)": {
+    "pass": 8,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Club Vetting Concurrency (Tests\\Feature\\Clubs\\Vetting\\ClubVettingConcurrency)": {
+    "pass": 5,
+    "fail": 1,
+    "error": 0,
+    "skip": 0,
+    "status": "fail"
+   },
+   "Club Vetting Contracts (Tests\\Arch\\ClubVettingContracts)": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Club Vetting Drivers (Tests\\Feature\\Moderation\\ClubVettingDrivers)": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Club Vetting Process (Tests\\Feature\\Clubs\\Vetting\\ClubVettingProcess)": {
+    "pass": 17,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Club Vetting Routing (Tests\\Feature\\Notifications\\ClubVettingRouting)": {
+    "pass": 16,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Communications Lifecycle (Tests\\Feature\\Lifecycle\\CommunicationsLifecycle)": {
+    "pass": 6,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Completed Transfer Detector Query (Tests\\Arch\\CompletedTransferDetectorQuery)": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Concurrent Enrollment (Tests\\Feature\\Enrollment\\ConcurrentEnrollment)": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Consent Exclusion Review (Tests\\Feature\\AiCore\\PersonalData\\ConsentExclusionReview)": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Consent Revocation Review (Tests\\Feature\\Social\\ConsentRevocationReview)": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Contingent Documents (Tests\\Feature\\Contingent\\Documents\\ContingentDocuments)": {
+    "pass": 6,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Contingent Snapshot (Tests\\Feature\\Government\\ContingentSnapshot)": {
+    "pass": 7,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Contingent Snapshot Counts (Tests\\Feature\\Government\\ContingentSnapshotCounts)": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Digest Concurrency (Tests\\Feature\\Notifications\\DigestConcurrency)": {
+    "pass": 0,
+    "fail": 0,
+    "error": 1,
+    "skip": 0,
+    "status": "error"
+   },
+   "Document Authorization": {
+    "pass": 14,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Domain Events (Tests\\Feature\\Platform\\Events\\DomainEvents)": {
+    "pass": 20,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Durable Delivery (Tests\\Feature\\Notifications\\DurableDelivery)": {
+    "pass": 0,
+    "fail": 0,
+    "error": 12,
+    "skip": 0,
+    "status": "error"
+   },
+   "Enrollment Acceptance (Tests\\Feature\\Notifications\\EnrollmentAcceptance)": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Erasure (Tests\\Feature\\Platform\\Erasure\\Erasure)": {
+    "pass": 9,
+    "fail": 0,
+    "error": 1,
+    "skip": 0,
+    "status": "error"
+   },
+   "Event Registry Integrity (Tests\\Feature\\Platform\\Events\\EventRegistryIntegrity)": {
+    "pass": 1,
+    "fail": 0,
+    "error": 1,
+    "skip": 0,
+    "status": "error"
+   },
+   "Finalized Statement (Tests\\Feature\\Journal\\FinalizedStatement)": {
+    "pass": 6,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Foundation Contracts Surface (Tests\\Arch\\FoundationContractsSurface)": {
+    "pass": 6,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Fsm21Appeal (Tests\\Feature\\Moderation\\Fsm21Appeal)": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Fsm21Complaint (Tests\\Feature\\Moderation\\Fsm21Complaint)": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Fsm21Sanction (Tests\\Feature\\Moderation\\Fsm21Sanction)": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Held Queue (Tests\\Feature\\Moderation\\HeldQueue)": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Homework Ai Check Concurrency (Tests\\Feature\\Journal\\Homework\\HomeworkAiCheckConcurrency)": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Identity Parent Consent Ownership (Tests\\Arch\\IdentityParentConsentOwnership)": {
+    "pass": 2,
+    "fail": 1,
+    "error": 0,
+    "skip": 0,
+    "status": "fail"
+   },
+   "Interactive Retention (Tests\\Feature\\AiCore\\Lifecycle\\InteractiveRetention)": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Ledger Concurrency (Tests\\Feature\\Billing\\Ledger\\LedgerConcurrency)": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Ministry Access (Tests\\Feature\\Government\\MinistryAccess)": {
+    "pass": 14,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Ministry Vetting Concurrency (Tests\\Feature\\Government\\MinistryVettingConcurrency)": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Modules/Clubs/tests/Invariants/Inv01HumanMarkedTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Modules/Clubs/tests/Invariants/Inv07TenancyClubsTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Modules/Clubs/tests/Invariants/Inv09CloseOpenTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Modules/Clubs/tests/Invariants/Inv85MembershipCloseOpenTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Modules/Clubs/tests/Invariants/Inv86ParentGateTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Modules/Clubs/tests/Invariants/Inv87LeadershipFromVettedMembershipTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Modules/Clubs/tests/Invariants/Inv88IdempotentMaterializationTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Modules/Clubs/tests/Invariants/Inv89SocialPerimeterTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Modules/Clubs/tests/Invariants/Inv90NamingAndMappingTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Modules/Contingent/tests/Feature/Enrollment/ActivateEnrollmentTest.php": {
+    "pass": 25,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Modules/Contingent/tests/Invariants/Inv09CloseOpenTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Modules/Contingent/tests/Invariants/Inv74MultiSchoolTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Modules/Contingent/tests/Invariants/Inv75ActiveClassEnrollmentTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Modules/Contingent/tests/Invariants/Inv91GrainConsistencyTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Modules/Contingent/tests/Invariants/Inv92ActiveSchoolEpisodeTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Modules/Contingent/tests/Invariants/Inv93AcademicLeaveStructureTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Modules/Contingent/tests/Invariants/Inv95SingleWritePathTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Modules/Contingent/tests/Invariants/Inv96ContinuityIsDerivedTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "No Auto Escalation (Tests\\Feature\\Moderation\\NoAutoEscalation)": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Notification Routing (Tests\\Feature\\Moderation\\NotificationRouting)": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Parent Consent Ownership (Tests\\Feature\\Identity\\ParentConsentOwnership)": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Pending Snapshot Access (Tests\\Feature\\Moderation\\PendingSnapshotAccess)": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Platform Core (Tests\\Feature\\Platform\\PlatformCore)": {
+    "pass": 21,
+    "fail": 1,
+    "error": 0,
+    "skip": 0,
+    "status": "fail"
+   },
+   "Prescreen Mapping (Tests\\Feature\\Moderation\\PrescreenMapping)": {
+    "pass": 14,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Remaining Contracts Surface (Tests\\Arch\\RemainingContractsSurface)": {
+    "pass": 5,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Retention (Tests\\Feature\\Platform\\Retention\\Retention)": {
+    "pass": 15,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Settings Concurrency (Tests\\Feature\\Platform\\SettingsConcurrency)": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Settings Migration (Tests\\Feature\\Platform\\SettingsMigration)": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Settings School Onboarding Service (Identity\\Tests\\Feature\\Onboarding\\SettingsSchoolOnboardingService)": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Temporal Schedule Migration (Tests\\Feature\\Clubs\\Schedule\\TemporalScheduleMigration)": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Transfer Boundary (Tests\\Integration\\Contingent\\TransferBoundary)": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Transfer Consumer Contract (Tests\\Feature\\Notifications\\Routing\\TransferConsumerContract)": {
+    "pass": 5,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Transfer Race (Tests\\Integration\\Contingent\\TransferRace)": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "Webhook Concurrency (Tests\\Feature\\Billing\\Webhooks\\WebhookConcurrency)": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Arch/AgentRegistryCoverageTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Arch/AiCoreBiometricBoundaryTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Arch/AiCoreForeignModelsTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Arch/AiCoreLlmBoundaryTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Arch/AiCoreNoGenerativeVideoTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Arch/AiCoreVoiceBoundaryTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Arch/AppIsBootstrapOnlyTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Arch/BillingAiCoreBoundaryTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Arch/BillingPerimeterTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Arch/ClubMembershipContractsTest.php": {
+    "pass": 0,
+    "fail": 1,
+    "error": 0,
+    "skip": 0,
+    "status": "fail"
+   },
+   "tests/Arch/ConsentAppendOnlyTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Arch/ContentStudioProviderBoundaryTest.php": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Arch/DataLifecycleCoverageTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 3,
+    "skip": 0,
+    "status": "error"
+   },
+   "tests/Arch/ExecutionDiscoveryContractTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Arch/Inv07TenancyAllowlistTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Arch/Inv95CoordinatorIsNotMembershipTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Arch/IsolationPerimeterTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Arch/LedgerWritePathTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Arch/ModuleRegistryConsistencyTest.php": {
+    "pass": 9,
+    "fail": 1,
+    "error": 0,
+    "skip": 0,
+    "status": "fail"
+   },
+   "tests/Arch/NoImplicitSchoolResolutionTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Arch/SingleWritePathTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Arch/TenantBypassTest.php": {
+    "pass": 0,
+    "fail": 1,
+    "error": 0,
+    "skip": 0,
+    "status": "fail"
+   },
+   "tests/Arch/TenantScopeCoverageTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Arch/TenantSqlGuardMetadataSeamTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Architecture/MarketplaceBiometricBoundaryTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Acceptance/InteractiveEndToEndTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Compliance/CrossBorderGateTest.php": {
+    "pass": 13,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Compliance/LocalizationOrderTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Crisis/CrisisContourTest.php": {
+    "pass": 7,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/HomeworkCheck/HomeworkCheckE2eTest.php": {
+    "pass": 17,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Interactive/ConsentCeilingTest.php": {
+    "pass": 6,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Interactive/CrisisForkOrderTest.php": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Interactive/CrisisReadAuditTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Interactive/MediaLadderTest.php": {
+    "pass": 10,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Interactive/OutputSafetyFilterTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Interactive/ProviderIdentificationRejectionTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Interactive/SchemaTest.php": {
+    "pass": 6,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Interactive/SessionBillingTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Interactive/SessionLifecycleTest.php": {
+    "pass": 6,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Interactive/SettingsSeedTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Interactive/SocraticGateTest.php": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Invariants/Inv01_05_AiCannotWriteMarksTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Invariants/Inv20_AtomicHomeworkMarkTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Invariants/Inv39_CrisisFailOpenTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Invariants/Inv40_SingleActiveRunTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Invariants/Inv41_42_ConsumeAndAtomicityTest.php": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Invariants/Inv43_SweepNoTtlTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Invariants/Inv44_SubjectWithdrawalTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Invariants/Inv45_EntitlementOnPublishTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Invariants/Inv46_48_CreditGateContractTest.php": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Invariants/Inv60Test.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Invariants/Inv68Test.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Invariants/Inv69Test.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Invariants/Inv70Test.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Invariants/Inv71Test.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Invariants/Inv72Test.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Invariants/Inv73Test.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Invariants/Inv77_78_PayingContextAndAggregateTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Invariants/Inv80_PerimeterTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Invariants/LifecycleRegistryCoverageTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Invariants/SlotEquivalenceTest.php": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/KnowledgeMapMaterialBindingTest.php": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Lifecycle/AgentRunnerLifecycleTest.php": {
+    "pass": 7,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Lifecycle/AiTaskFsmTest.php": {
+    "pass": 17,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Lifecycle/AiTaskOutboxTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Lifecycle/AiTaskWriteGuardTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Lifecycle/SweepStaleRunsTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Reconciliation/CreditBijectionTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Reconciliation/CreditSpendReportTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Registry/AgentRegistryTest.php": {
+    "pass": 7,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Schema/AiCoreSchemaTest.php": {
+    "pass": 11,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Voice/DictationFlowTest.php": {
+    "pass": 5,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/AiCore/Voice/DisclosureCadenceTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Analytics/ParentDigestTest.php": {
+    "pass": 5,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Analytics/SchoolAnalyticsIncrementalTest.php": {
+    "pass": 7,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Analytics/SourceContractsTest.php": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Billing/Gate/CreditGateTest.php": {
+    "pass": 10,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Billing/Grants/GrantsTest.php": {
+    "pass": 9,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Billing/Invariants/EquationCWaiverTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Billing/Invariants/Inv02_AppendOnlyChainTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Billing/Invariants/Inv06_46_SingleConsumePerRunTest.php": {
+    "pass": 5,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Billing/Invariants/Inv41_ConsumeInCompletionTransactionTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Billing/Invariants/Inv45_EntitlementRecheckPortTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Billing/Invariants/Inv47_GrantBurnsFirstTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Billing/Invariants/Inv48_BalanceGateTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Billing/Invariants/Inv49_ResetIdempotencyTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Billing/Invariants/Inv50_NoAutoOverageTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Billing/Invariants/Inv51_PostpaidRulesTest.php": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Billing/Invariants/Inv52_ManualEntryAuthorityTest.php": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Billing/Invariants/Inv53_OneWayRepairTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Billing/Invariants/Inv78_PayingContextTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Billing/Invariants/LifecycleRegistryCoverageTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Billing/Invariants/RefundEntryRuleTest.php": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Billing/Invariants/WebhookIdempotencyTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Billing/Ledger/LedgerAppendTest.php": {
+    "pass": 6,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Billing/Ledger/LedgerCheckpointTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Billing/Ledger/LedgerConsumeAtomicityTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Billing/Ledger/LedgerSeqBackfillTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Billing/Payments/PaymentsTest.php": {
+    "pass": 11,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Billing/Reconciliation/BurnRateAlertsTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Billing/Reconciliation/ChainReconciliationTest.php": {
+    "pass": 8,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Billing/Schema/BillingSchemaTest.php": {
+    "pass": 15,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Billing/Webhooks/WebhooksTest.php": {
+    "pass": 11,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Clubs/Attendance/ClubAttendancePolicyTest.php": {
+    "pass": 15,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Clubs/Invariants/ClubDetectorsTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Clubs/Invariants/JournalPerimeterContractTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Clubs/Invariants/LeadershipResolverContractTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Clubs/Invariants/MembershipWritePathContractTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Clubs/Invariants/ModerationPerimeterContractTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Clubs/Materialization/CalendarFilterTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Clubs/Materialization/MaterializeClubSessionsJobTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Clubs/Materialization/SessionUpsertTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Clubs/Membership/ClubMembershipProcessTest.php": {
+    "pass": 8,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Clubs/Membership/TransferClosureConsumerTest.php": {
+    "pass": 0,
+    "fail": 0,
+    "error": 1,
+    "skip": 0,
+    "status": "error"
+   },
+   "tests/Feature/Clubs/Overlap/LessonOverlapCheckTest.php": {
+    "pass": 5,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Clubs/Schedule/TemporalScheduleTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Clubs/Schema/ClubsSchemaTest.php": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Clubs/Schema/ClubsTenancyIsolationTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Clubs/Sessions/CreateAdHocSessionTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Clubs/Sessions/HoldCancelSessionTest.php": {
+    "pass": 5,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/ContentStudio/AgeClassificationTest.php": {
+    "pass": 5,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/ContentStudio/ContentDemoCourseTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/ContentStudio/ContentLifecycleTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/ContentStudio/ContentPipelineTest.php": {
+    "pass": 8,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/ContentStudio/ContentSchemaTest.php": {
+    "pass": 7,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/ContentStudio/CrossBorderGateTest.php": {
+    "pass": 7,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/ContentStudio/GenerationRetryTest.php": {
+    "pass": 4,
+    "fail": 0,
+    "error": 1,
+    "skip": 0,
+    "status": "error"
+   },
+   "tests/Feature/ContentStudio/KbDemoCorpusTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/ContentStudio/KbLegalGateTest.php": {
+    "pass": 5,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/ContentStudio/KbLegalWorkflowTest.php": {
+    "pass": 5,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/ContentStudio/KbLifecycleTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/ContentStudio/KbOverrideGateTest.php": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/ContentStudio/KbPublicationTest.php": {
+    "pass": 8,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/ContentStudio/KbResolverCacheTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/ContentStudio/KbResolverIsolationTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/ContentStudio/KbResolverTest.php": {
+    "pass": 5,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/ContentStudio/KbSchemaTest.php": {
+    "pass": 6,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/ContentStudio/ModulePublicationTest.php": {
+    "pass": 9,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/ContentStudio/PretrainingGateTest.php": {
+    "pass": 6,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/ContentStudio/ProductionCreditsTest.php": {
+    "pass": 5,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/ContentStudio/ProductionManifestTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/ContentStudio/ProviderRegistryTest.php": {
+    "pass": 5,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/ContentStudio/PublicationGatesTest.php": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/ContentStudio/TemplateRotationTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Contingent/ContingentSchemaTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Contingent/EnrollmentOrderContractTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Contingent/Foundation/ContingentFoundationTest.php": {
+    "pass": 13,
+    "fail": 1,
+    "error": 0,
+    "skip": 0,
+    "status": "fail"
+   },
+   "tests/Feature/Contingent/Invariants/Inv07TenancyAllowlistTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Contingent/Invariants/Inv94FutureOnlyTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Contingent/Invariants/TransitionDetectorsTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Contingent/Invariants/WritePathContractTest.php": {
+    "pass": 5,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Contingent/Relocation/RelocationTransferTest.php": {
+    "pass": 5,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Contingent/TenantIsolationTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Contingent/Transfer/TransferMatrixTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 4,
+    "skip": 0,
+    "status": "error"
+   },
+   "tests/Feature/Contingent/Transfer/TransferProcessTest.php": {
+    "pass": 16,
+    "fail": 1,
+    "error": 0,
+    "skip": 0,
+    "status": "fail"
+   },
+   "tests/Feature/Contingent/Transfer/TransferSchemaTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Contingent/Transitions/ClassTransferTransitionTest.php": {
+    "pass": 6,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Contingent/Transitions/EducationFormTransitionTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Contingent/Transitions/ExpulsionTransitionTest.php": {
+    "pass": 5,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Contingent/Transitions/LeaveFormRegressionTest.php": {
+    "pass": 6,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Contingent/Transitions/LeaveTransitionTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Contingent/Transitions/PromotionRegressionTest.php": {
+    "pass": 46,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Contingent/Transitions/PromotionTransitionTest.php": {
+    "pass": 5,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Contingent/Vetting/VettingProcessTest.php": {
+    "pass": 11,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Crisis/CrisisDetectionParserTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Crisis/CrisisForkTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Crisis/CrisisIndependenceTest.php": {
+    "pass": 6,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Crisis/CrisisReadAuditTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Files/FilesTest.php": {
+    "pass": 5,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Files/Invariants/FilesDetectorsTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Government/AggregateSuppressionTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Government/GovernmentAcceptanceTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Government/GovernmentSchemaTest.php": {
+    "pass": 13,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Government/Invariants/Inv80PerimeterTest.php": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Government/Invariants/Inv81RoleCatalogTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Government/Invariants/Inv82NoPiiTest.php": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Government/Invariants/Inv83JurisdictionHistoryTest.php": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Government/Invariants/Inv84JurisdictionFilterTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Government/MinistryDashboardTest.php": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Government/MinistryVettingTest.php": {
+    "pass": 18,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Government/RegionResolutionLevelTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Government/SchoolJurisdictionTest.php": {
+    "pass": 5,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/HealthCheckTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Identity/SchoolContextTest.php": {
+    "pass": 6,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Identity/StudentAgeBoundaryTest.php": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Identity/UserSchemaTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Infrastructure/TestResourceIsolationTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Installation/CleanInstallTest.php": {
+    "pass": 5,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Installation/TransferWorldTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/Communications/Inv03_MessengerGatePolicyTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/Communications/Inv25_PrescreenBeforePersistTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/Communications/Inv26_HeldReportAtomicityTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/Communications/Inv27_CrisisIndependenceTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/Communications/Inv28_MinTargetAgeOnTargetTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/Communications/Inv29_TombstoneHideIndependenceTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/Communications/Inv30_ParentMembershipLinkTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/Communications/Inv31_MediaPublicationConsentTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/Communications/Inv32_AboutStudentMembershipTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/Communications/Inv33_OfficialServiceActorTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/Communications/Inv34_AiNeverSelfPublishesTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/Communications/Inv35_ArchivedContourHistoryTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/Communications/Inv36_PromotionStagingTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/Communications/Inv37_GroupMembershipConsentTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/Communications/Inv38_InheritedHidePortTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/Communications/Inv45_EntitlementOnPublishTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/Communications/Inv58_DigestBatchWriterTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/Communications/Inv80_PerimeterTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/Communications/Inv89_PackageEmbedForbiddenTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/Communications/LifecycleRegistryCoverageTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/Communications/NoAutoEscalationTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/Communications/RetroactiveCascadeForbiddenTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/CommunicationsPerimeterTest.php": {
+    "pass": 6,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/ContentEngine/Inv436fz_AgeManifestGateTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/ContentEngine/Inv45_EntitlementOnPublishTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/ContentEngine/Inv63_VidJobsRequireAiTaskTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/ContentEngine/Inv64_QaBeforePublishTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/ContentEngine/Inv65_StyleProfileOnDispatchTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/ContentEngine/Inv66_ModuleFsmTopologyTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/ContentEngine/Inv67_LegalPublicationGateTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/ContentEngine/LifecycleRegistryCoverageTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/ContentEngineIsolationTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/KnowledgeBase/Inv07_ResolverTenancyBoundaryTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/KnowledgeBase/Inv59_LegalPublicationGateTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/KnowledgeBase/Inv60_OutOfWaveScopeTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/KnowledgeBase/Inv61_ModerationBeforePublishTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/KnowledgeBase/Inv62_ClassOverrideSameGatesTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/KnowledgeBase/Inv77_KnowledgeAggregateOnlyTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/KnowledgeBase/LifecycleRegistryCoverageTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Invariants/KnowledgeBasePerimeterTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Journal/Attendance/AttendanceTest.php": {
+    "pass": 14,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Journal/Attestation/AttestationTest.php": {
+    "pass": 9,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Journal/Homework/HomeworkWorkflowTest.php": {
+    "pass": 16,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Journal/Homework/SubmissionBoundaryTest.php": {
+    "pass": 28,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Journal/Invariants/JournalDetectorsTest.php": {
+    "pass": 5,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Journal/Invariants/WriteFacadeContractTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Journal/Marks/JournalWorkflowTest.php": {
+    "pass": 11,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Journal/Read/StudentLessonReaderTest.php": {
+    "pass": 8,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Journal/Schema/JournalSchemaTest.php": {
+    "pass": 13,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Journal/Schema/MarkCorrectionConstraintsTest.php": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Journal/TermMark/ActiveTeachingsQueryTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Journal/TermMark/FinalMarkBoundaryTest.php": {
+    "pass": 9,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Journal/TermMark/FinalizeTermTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Journal/TransferLearningFactsTest.php": {
+    "pass": 0,
+    "fail": 0,
+    "error": 1,
+    "skip": 0,
+    "status": "error"
+   },
+   "tests/Feature/Library/LibrarySegmentContractTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Marketplace/AuthorLedgerTest.php": {
+    "pass": 5,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Marketplace/AuthorPayoutTest.php": {
+    "pass": 5,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Marketplace/AuthorVerificationTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Marketplace/Invariants/Inv100PremoderationTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Marketplace/Invariants/Inv101LiveSafetyTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Marketplace/Invariants/Inv102AccessSurvivesTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Marketplace/Invariants/Inv97NoSchoolScopeTest.php": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Marketplace/Invariants/Inv98AdultBuyerTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Marketplace/Invariants/Inv99AppendOnlyMoneyTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Marketplace/Invariants/LifecycleRegistryCoverageTest.php": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Marketplace/ListingModerationTest.php": {
+    "pass": 5,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Marketplace/LiveRecordingRetentionTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Marketplace/LiveSessionGuardTest.php": {
+    "pass": 12,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Marketplace/MarketplaceAcceptanceTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Marketplace/MarketplaceSchemaTest.php": {
+    "pass": 8,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Marketplace/PlatformEconomyComplianceTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Marketplace/PurchaseGuardTest.php": {
+    "pass": 9,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Marketplace/TransferAccessRetentionTest.php": {
+    "pass": 0,
+    "fail": 0,
+    "error": 1,
+    "skip": 0,
+    "status": "error"
+   },
+   "tests/Feature/Messenger/AuthorTombstoneProjectionTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Messenger/BridgeInboxTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Messenger/ChatomDriverTest.php": {
+    "pass": 15,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Messenger/DenyByDefaultTest.php": {
+    "pass": 46,
+    "fail": 1,
+    "error": 0,
+    "skip": 0,
+    "status": "fail"
+   },
+   "tests/Feature/Messenger/HoldingQueueTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Messenger/MessengerGateTest.php": {
+    "pass": 16,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Messenger/ModeratorHideProjectionTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Messenger/PackageRoutesClosedTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Messenger/PipelineCompositionTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Messenger/PrescreenAgeBandTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Messenger/TransferCommunicationsTest.php": {
+    "pass": 0,
+    "fail": 0,
+    "error": 1,
+    "skip": 0,
+    "status": "error"
+   },
+   "tests/Feature/Notifications/CategoryRegistryTest.php": {
+    "pass": 9,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Notifications/Digest/DigestWindowTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 1,
+    "skip": 0,
+    "status": "error"
+   },
+   "tests/Feature/Notifications/GovernmentVettingRoutingTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Notifications/Invariants/Inv54CrisisFloorTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Notifications/NotificationsTest.php": {
+    "pass": 6,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Notifications/Routing/EventRoutingRegistryTest.php": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Platform/CreationTransitionTest.php": {
+    "pass": 6,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Platform/Invariants/P5DetectorsTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 1,
+    "skip": 0,
+    "status": "error"
+   },
+   "tests/Feature/Platform/SettingsHierarchyTest.php": {
+    "pass": 16,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Platform/SettingsSeedTest.php": {
+    "pass": 1,
+    "fail": 1,
+    "error": 0,
+    "skip": 0,
+    "status": "fail"
+   },
+   "tests/Feature/Platform/Tenancy/TenantSqlGuardMetadataTest.php": {
+    "pass": 9,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Schema/CommunicationsSchemaTest.php": {
+    "pass": 12,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/SchoolOrg/Models/SchoolOrgSchemaTest.php": {
+    "pass": 8,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/SchoolOrg/SchoolEventsTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Showcase/EnrollmentRequestFsmTest.php": {
+    "pass": 21,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Showcase/PublicNewsTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Showcase/ShowcaseWriterTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Social/ClassSurfaceArchiveTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Social/CommunicationActorBoundaryTest.php": {
+    "pass": 5,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Social/ContourResolutionTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Social/FloorMatrixTest.php": {
+    "pass": 8,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Social/PerimeterLintTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Social/PostMetaGatesTest.php": {
+    "pass": 14,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Timetable/Invariants/Inv13TeacherOverlapTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Timetable/Invariants/Inv14StudentOverlapTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Timetable/Invariants/LessonChangeOverlapTest.php": {
+    "pass": 6,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Timetable/Invariants/RoomOverlapModeTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Timetable/Invariants/WriteFacadeContractTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Timetable/Materialization/MaterializationTest.php": {
+    "pass": 25,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Timetable/Prerequisites/ClassSubjectPrerequisitesTest.php": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Timetable/Read/LessonWindowReaderTest.php": {
+    "pass": 4,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Timetable/TimetableWriterTest.php": {
+    "pass": 8,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Feature/Tutoring/TutorSessionEconomyTest.php": {
+    "pass": 0,
+    "fail": 0,
+    "error": 1,
+    "skip": 0,
+    "status": "error"
+   },
+   "tests/Unit/Arch/ModuleBoundaryGuardTest.php": {
+    "pass": 1,
+    "fail": 1,
+    "error": 0,
+    "skip": 0,
+    "status": "fail"
+   },
+   "tests/Unit/Arch/ModuleRegistryReaderTest.php": {
+    "pass": 5,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Unit/Arch/ModuleTreeConsistencyTest.php": {
+    "pass": 5,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Unit/Arch/ScaffoldModuleTest.php": {
+    "pass": 6,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Unit/Arch/SqlTableReferenceTest.php": {
+    "pass": 2,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Unit/Arch/TableOwnershipResolverTest.php": {
+    "pass": 5,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Unit/Arch/TableOwnershipRuleTest.php": {
+    "pass": 5,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Unit/ContentStudio/KbCacheResolverTest.php": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Unit/Journal/Calculation/TermMarkCalculatorTest.php": {
+    "pass": 3,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   },
+   "tests/Unit/Testing/ModuleTestSelectionTest.php": {
+    "pass": 10,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "status": "pass"
+   }
+  }
+ }
+}

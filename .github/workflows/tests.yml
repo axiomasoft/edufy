@@ -56,41 +56,23 @@ jobs:
           extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, pgsql, pdo_pgsql
           coverage: none
 
-      # Приватный пакет AzGuard подключён как composer path-repo (/opt/azguard/packages/core,
-      # см. composer.json) и на чистом раннере отсутствует — клонируем его ДО composer install.
-      # Нужен секрет AZGUARD_TOKEN (PAT / fine-grained token с read-доступом к
-      # axioma-studio/azguard-private). Ветку azguard можно переопределить переменной AZGUARD_REF.
-      - name: Vendor private AzGuard package
+      # Private sources at exact commits from architecture/manifests/private-packages.json (P0).
+      # Same script as locally; no floating branches. Secrets: AZGUARD_TOKEN, CHATOM_TOKEN
+      # (read access to axiomasoft/azguard-private and axiomasoft/chatom). Missing token -> exit 2
+      # with a precise diagnostic before any clone.
+      - name: Fetch pinned private packages
         env:
           AZGUARD_TOKEN: ${{ secrets.AZGUARD_TOKEN }}
-          AZGUARD_REF: ${{ vars.AZGUARD_REF || 'feat/core-morph-type' }}
-        run: |
-          if [ -z "${AZGUARD_TOKEN}" ]; then
-            echo "::error::Секрет AZGUARD_TOKEN не задан. Settings → Secrets and variables → Actions → New repository secret: AZGUARD_TOKEN = PAT с read-доступом к axioma-studio/azguard-private."
-            exit 1
-          fi
-          sudo mkdir -p /opt/azguard
-          sudo chown "$(id -un)" /opt/azguard
-          git clone --depth 1 --branch "${AZGUARD_REF}" \
-            "https://x-access-token:${AZGUARD_TOKEN}@github.com/axioma-studio/azguard-private.git" /opt/azguard
-          test -f /opt/azguard/packages/core/composer.json \
-            || { echo "::error::/opt/azguard/packages/core не найден после клона (проверь AZGUARD_REF=${AZGUARD_REF})"; exit 1; }
-
-      - name: Vendor private Chatom package
-        env:
           CHATOM_TOKEN: ${{ secrets.CHATOM_TOKEN }}
-          CHATOM_REF: ${{ vars.CHATOM_REF || 'main' }}
         run: |
-          if [ -z "${CHATOM_TOKEN}" ]; then
-            echo "::error::Секрет CHATOM_TOKEN не задан (PAT с read-доступом к axioma-studio/chatom)."
-            exit 1
-          fi
-          sudo mkdir -p /opt/chatom
-          sudo chown "$(id -un)" /opt/chatom
-          git clone --depth 1 --branch "${CHATOM_REF}" \
-            "https://x-access-token:${CHATOM_TOKEN}@github.com/axioma-studio/chatom.git" /opt/chatom
-          test -f /opt/chatom/packages/core/composer.json \
-            || { echo "::error::/opt/chatom/packages/core не найден после клона (проверь CHATOM_REF=${CHATOM_REF})"; exit 1; }
+          php tools/bin/fetch-private
+          php tools/bin/fetch-private --check
+          # Legacy root composer.lock records path-dist /opt/<repo> until A2.3 regenerates locks.
+          sudo ln -sfn "$GITHUB_WORKSPACE/.private/azguard-private" /opt/azguard
+          sudo ln -sfn "$GITHUB_WORKSPACE/.private/chatom" /opt/chatom
+
+      - name: Install QA tools (tools/composer.lock)
+        run: composer -d tools install --prefer-dist --no-interaction --no-progress
 
       - name: Install Composer dependencies
         run: composer install --prefer-dist --no-interaction --no-progress

@@ -46,3 +46,13 @@ Thumbs.db
 # Hybrid generated build/scan subjects stay local; keep only curated tracked inputs.
 /storage/hybrid*/
 /plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/**
+
+# Service monorepo workspace (ADR-006, P0): private sources, per-project vendors and caches.
+/.private/
+/tools/vendor/
+/apps/*/vendor/
+/apps/*/bootstrap/cache/*.php
+/apps/*/storage/**
+!/apps/*/storage/**/
+!/apps/*/storage/**/.gitignore
+/modules/*/*/vendor/

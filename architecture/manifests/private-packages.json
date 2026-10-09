@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "iteration": "P0",
+  "verified_at": "2026-10-09",
+  "checkout_root": ".private",
+  "policy": "Exact commit per repository; floating branches and paths outside the repository are not inputs. Tokens only from env; tools/bin/fetch-private clones exactly these commits and verifies SHA and package names.",
+  "lock_references": {
+    "kind": "composer_path_dist_reference_not_a_commit",
+    "evidence": "Full fetch of all refs of axiomasoft/azguard-private (762 commits, 11 branches) and axiomasoft/chatom (533 commits, 11 branches): git cat-file -t on bc51b4dd…, 541444cc…, 73fac310… -> 'could not get object info' in both repositories; sha1(composer.json . serialize(options)) of every revision of each package composer.json does not match either.",
+    "selection_rule": "Newest commit on the default branch whose package composer.json (name, require, autoload, extra) is identical to the entry in the root composer.lock; compatibility confirmed by the P0 legacy baseline.",
+    "regenerate_in": "A2.3",
+    "note": "Root composer.lock still records path-dist /opt/azguard/packages/{core,context} and /opt/chatom/packages/core with these references; A2.3 regenerates per-app locks against .private/<repo>/<subdir>."
+  },
+  "repositories": [
+    {
+      "id": "azguard-private",
+      "url": "https://github.com/axiomasoft/azguard-private.git",
+      "aliases": [
+        "https://github.com/axioma-studio/azguard-private.git"
+      ],
+      "commit": "de09959e238c92c1f5fdf974cfbc3202a69fbd8e",
+      "commit_date": "2026-10-01T22:14:51+03:00",
+      "commit_note": "last commit of the 0.3 line on main before f5f369d6 froze it into legacy/0.3 and removed packages/context; azguard lock entries were written by edufy d07bfaa8 (2026-09-13) from the unpublished branch feat/core-morph-type (absent on the remote)",
+      "token_env": "AZGUARD_TOKEN",
+      "legacy_lock_root": "/opt/azguard",
+      "consumers": [
+        "identity",
+        "school",
+        "government",
+        "moderation"
+      ],
+      "packages": [
+        {
+          "name": "axioma-studio/azguard-core",
+          "subdir": "packages/core",
+          "lock_reference": "bc51b4ddf136847b9f585e6bbc368e6abcc273ce",
+          "branch_alias": "0.3.x-dev"
+        },
+        {
+          "name": "axioma-studio/azguard-context",
+          "subdir": "packages/context",
+          "lock_reference": "541444cc9d130f0851247d76a55c8eb08c00f25e",
+          "branch_alias": "0.3.x-dev"
+        }
+      ]
+    },
+    {
+      "id": "chatom",
+      "url": "https://github.com/axiomasoft/chatom.git",
+      "aliases": [
+        "https://github.com/axioma-studio/chatom.git"
+      ],
+      "commit": "2c453552eee95b1d01cf5a3f509f4e13cc68f02f",
+      "commit_date": "2026-09-19T08:54:02+03:00",
+      "commit_note": "newest chatom commit before edufy 69e8ef5e (2026-09-19T09:21, wrote the chatom lock entry) whose packages/core/composer.json equals the lock entry; newer metadata-identical commits from 1281b975 (2026-09-24) add the ConfigurationCompiler check 'Panel [school_messenger] shares storage with [default]' that rejects edufy's current panel config (P0 baseline preflight at 5975bf4d)",
+      "token_env": "CHATOM_TOKEN",
+      "legacy_lock_root": "/opt/chatom",
+      "consumers": [
+        "community"
+      ],
+      "packages": [
+        {
+          "name": "axioma-studio/chatom",
+          "subdir": "packages/core",
+          "lock_reference": "73fac310af7721f39cf51b65bde91671375075b8",
+          "branch_alias": null
+        }
+      ]
+    }
+  ],
+  "not_yet_required": [
+    {
+      "id": "sockit",
+      "package": "axioma-studio/sockit",
+      "needed_by": "C5.2 (community)",
+      "status": "not_found",
+      "evidence": "2026-10-09 with the provided token: git ls-remote https://github.com/axioma-studio/sockit.git and https://github.com/axiomasoft/sockit.git -> 'remote: Repository not found.'; the token's accessible repositories (31, user+orgs) contain no sockit repository."
+    }
+  ]
+}

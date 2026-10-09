@@ -15,7 +15,7 @@ php vendor/bin/deptrac analyse --fail-on-uncovered --no-cache
 php vendor/bin/phpstan analyse --memory-limit=1G
 php vendor/bin/pint --test
 bash scripts/check-psr4-uniqueness.sh
-docker compose -f docker/compose.hybrid-tooling.yaml ...   # база tooling, переименовать в P0
+docker compose -f docker/compose.tools.yaml run --rm tools ...   # tooling-контейнер (P0)
 ```
 
 `scripts/hybrid/*`, `app/Runtime` preflight, `primary-launch.py`,

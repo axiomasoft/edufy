@@ -3,7 +3,7 @@
   "updated_at": "2026-10-09",
   "status": "awaiting_grok_implementation",
   "phase": "A",
-  "step": "grok_P0",
+  "step": "grok_A2.1",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -12,7 +12,7 @@
   "current_instruction": "grok/README.md",
   "slices": {
     "A1": "done",
-    "A2": "planned",
+    "A2": "in_progress",
     "A3": "planned",
     "A4": "planned",
     "A5": "planned",
@@ -32,7 +32,7 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "P0",
+  "next_iteration": "A2.1",
   "iteration_count": 40,
   "iteration_documents": [
     "grok/01-A.md",
@@ -66,7 +66,7 @@
       "process_pairs": 0,
       "cold_cached_boots": 0
     },
-    "private_packages": "unpinned: lock path-dist references not verified as commits; CI clones floating branches; Grok has access to all third-party/private packages (owner 2026-10-09); pin exact commits in P0",
+    "private_packages": "pinned in architecture/manifests/private-packages.json (azguard-private@de09959e, chatom@2c453552); fetched by tools/bin/fetch-private; root lock references are not commits -> regenerate per-app locks in A2.3; SocKit repository not found with the provided token (C5.2)",
     "phase_transition": "Codex independent acceptance at review gates before next wave"
   },
   "evidence": [
@@ -128,5 +128,14 @@
     "C6.2",
     "D4.1"
   ],
-  "start_prompt": "grok/PROMPT.md"
+  "start_prompt": "grok/PROMPT.md",
+  "iterations": {
+    "P0": {
+      "status": "done",
+      "base": "e1fe53d9170e38c903527a31139023c9a9f8bce6",
+      "head": null,
+      "commit_subject": "feat(hybrid): P0 pinned private sources, tools project and legacy baseline",
+      "result": "grok/results/P0.json"
+    }
+  }
 }

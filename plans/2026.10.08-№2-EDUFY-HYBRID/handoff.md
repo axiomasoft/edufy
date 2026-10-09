@@ -43,3 +43,23 @@ A3–D4 не выполнялись.
 legacy tooling и удаляются в A2.5. Что из прежних идей переносится, а что
 отменено — [unfinished-notes](grok/unfinished-notes.md). История Git не
 переписывалась; три остановленных BuildKit-контейнера не трогать.
+
+## P0 — done (2026-10-09)
+
+- Private sources pinned: `architecture/manifests/private-packages.json` —
+  `axiomasoft/azguard-private@de09959e` (core+context, 0.3 line), `axiomasoft/chatom@2c453552`.
+  Lock references `bc51b4dd…/541444cc…/73fac310…` are not commits (full fetch); per-app locks are
+  regenerated in A2.3. CI now uses `php tools/bin/fetch-private` (secrets `AZGUARD_TOKEN`,
+  `CHATOM_TOKEN`) instead of the floating `feat/core-morph-type` (absent on the remote).
+- Tooling: `tools/composer.json`+lock (phpstan/larastan, deptrac, pint, rector,
+  composer-dependency-analyser, testbench 11, opis); container `docker/compose.tools.yaml`
+  (`tools`, profile `baseline` = `legacy` + disposable `pgsql`). fetch-private runs on host/CI (needs git).
+- Legacy baseline (`grok/results/P0-legacy-baseline.json`): root at HEAD does not boot
+  («APP_RUNTIME is required and must be explicit.»); pre-hybrid `94bae3c5`: 1826 tests,
+  1785 pass (each with a missing-.env warning) / 11 fail / 30 error; 24 errors are
+  `no partition of relation "notifications"` for the current date. Boot: console 182 ms, http 175 ms, 0 SQL.
+- Legacy marked (`LEGACY.md` in app/Runtime, scripts/hybrid, architecture/{composition,authority};
+  comment in bootstrap/runtime.php); `scripts/hybrid/artifacts.py` still refers to the renamed
+  compose file — legacy, removed in A2.5.
+- Open for later: SocKit repository not reachable with the provided token (C5.2).
+- Next: **A2.1** (chassis packages kernel/runtime/testing).
