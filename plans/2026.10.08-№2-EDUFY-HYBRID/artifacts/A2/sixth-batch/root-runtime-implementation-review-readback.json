@@ -1,0 +1,19 @@
+{
+  "status": "NEEDS_REPAIR_VERIFIED_INDEPENDENT_REPORT",
+  "report_sha256": "ec09aadb3d53b231e2120bac464bbc1eb202fac55197897250dc2a527ecedb28",
+  "terminal_sha256": "d3464ab2a9c02fbc632447e4654c501e7ba15eea96213a7f59de9d57e2df42d6",
+  "review_artifact_hashes_verified": 16,
+  "source_hashes_verified": 11,
+  "independent_observations": 17,
+  "review_consistency_checks": 398,
+  "own_cleanup_verified": true,
+  "all14_author_resources_absent_verified_by_peer": true,
+  "findings": [
+    "RDI-I1",
+    "RDI-I2",
+    "RDI-I3",
+    "strict binding row shape"
+  ],
+  "accepted": false,
+  "next": "exact5path runtimecorrectness repair, source witness refresh then fresh independent recheck"
+}

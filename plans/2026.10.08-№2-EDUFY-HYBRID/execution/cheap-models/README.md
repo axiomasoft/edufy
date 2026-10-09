@@ -24,14 +24,14 @@ Next tasks, with distinct leases and authors/reviewers:
    target calls; root verified560 evidence hashes. PL-H1 and BS-R1 controls are
    closed for this bounded helper. Do not restart historical00f/00i corrections.
    Native candidate remains diagnostic, with empty authority/schema0 quarantine.
-2. Corrected DI detail328f95 independently accepted (reviewterminal4c9317),
-   20 actual peer cases/287 consistency checks, author148 preserved. Runtime
-   implementation [00l](prompts/00l-contextual-di-runtime-implementation.md) is
-   live under exact11path lease. Disjoint source/compiler/consumer implementation
-   [00m](prompts/00m-contextual-di-source-implementation.md) is live after native
-   author terminal; exact14path lease and fixed seam are saved. Do not restart00h/00j/00k.
-   Actual guards and source consumer need separate implementation review before
-   root artifact projection/integration or Notifications owner lease.
+2. Corrected DI detail328f95 independently accepted (reviewterminal4c9317).
+   Actual runtime author76checks/97Files; independent actual reviewd3464ab
+   requires cachedinstance/aliasgraph/finiteordinarymetadata corrections. Fresh
+   [runtime correctness00p](prompts/00p-contextual-di-runtime-correctness-fix.md)
+   is LIVE exact5paths; original11source capsule and actualfailedreview preserved.
+   Source/compiler [00m](prompts/00m-contextual-di-source-implementation.md) LIVE
+   exact14paths, witnesses PRE_REPAIR. Stablefix→freshrecheck→limitedsourcepins
+   refresh→independent source review→rootprojection; no Notifications lease yet.
 3. [Known native build/startup detail](prompts/00g-native-startup-build-authority.md)
    is terminal READY_UNACCEPTED (64d02/e0b9), with an executable unbuilt recipe
    and56 hash-linked files. [Fresh detail review00n](prompts/00n-native-authority-detail-review.md)

@@ -1,0 +1,93 @@
+{
+    "php": "8.5.8",
+    "fixture_only": true,
+    "actual_current_runtime_sha256": "f5397c410adc11cd5dd55bb53b286fce5d7bd2e2f7aa918b0f0ea316f18e1bd1",
+    "fixture_runtime_sha256": "f5397c410adc11cd5dd55bb53b286fce5d7bd2e2f7aa918b0f0ea316f18e1bd1",
+    "cases": {
+        "positive_events_factory": {
+            "result": "returned",
+            "value": true
+        },
+        "positive_scoped_reuse": {
+            "result": "returned",
+            "value": true
+        },
+        "direct_recorded_instance_negative_control": {
+            "result": "threw",
+            "class": "App\\Runtime\\CapabilityUnavailable",
+            "reason": "Capability unavailable: runtime.di.contextual.registration (recorded_binding_instance_requires_source_provenance)."
+        },
+        "instance_via_existing_alias": {
+            "result": "returned",
+            "value": {
+                "replacement_returned": true,
+                "original_recipe_unchanged": true
+            }
+        },
+        "shared_cached_instance_substitution": {
+            "result": "returned",
+            "value": {
+                "replacement_returned": true,
+                "original_cached_identity_lost": true
+            }
+        },
+        "instance_substitution_before_factory_first_call": {
+            "result": "returned",
+            "value": true
+        },
+        "contextual_target_cached_instance_bypass": {
+            "result": "returned",
+            "value": true
+        },
+        "ordinary_alias_retarget": {
+            "result": "returned",
+            "value": true
+        },
+        "ordinary_alias_indirect_cycle_install": {
+            "result": "returned",
+            "value": {
+                "cycle_present": true,
+                "make_omitted_to_avoid_unbounded_recursion": true
+            }
+        },
+        "binding_row_extra_key_mutation": {
+            "result": "returned",
+            "value": true
+        },
+        "binding_closure_swap_negative_control": {
+            "result": "threw",
+            "class": "App\\Runtime\\CapabilityUnavailable",
+            "reason": "Capability unavailable: runtime.di.contextual.registration (binding_table_identity_mismatch)."
+        },
+        "direct_original_closure_negative_control": {
+            "result": "threw",
+            "class": "App\\Runtime\\CapabilityUnavailable",
+            "reason": "Capability unavailable: runtime.di.contextual.registration (binding_build_permit_unavailable)."
+        },
+        "unknown_metadata_before_autoload_negative_control": {
+            "result": "threw",
+            "class": "App\\Runtime\\CapabilityUnavailable",
+            "reason": "Capability unavailable: runtime.di.contextual.registration (attribute_not_admitted_v1)."
+        },
+        "raw_contextual_negative_control": {
+            "result": "threw",
+            "class": "App\\Runtime\\CapabilityUnavailable",
+            "reason": "Capability unavailable: runtime.di.contextual.registration (contextual_path_not_admitted_v1)."
+        },
+        "conditional_existing_early_noop_negative_control": {
+            "result": "threw",
+            "class": "App\\Runtime\\CapabilityUnavailable",
+            "reason": "Capability unavailable: runtime.di.contextual.registration (contextual_path_not_admitted_v1)."
+        },
+        "extender_whole_table_mutation_negative_control": {
+            "result": "threw",
+            "class": "App\\Runtime\\CapabilityUnavailable",
+            "reason": "Capability unavailable: runtime.di.contextual.registration (extender_table_identity_mismatch)."
+        },
+        "beforeResolving_original_closure_theft_negative_control": {
+            "result": "threw",
+            "class": "App\\Runtime\\CapabilityUnavailable",
+            "reason": "Capability unavailable: runtime.di.contextual.registration (foreign_di_source)."
+        }
+    }
+}

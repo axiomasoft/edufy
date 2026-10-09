@@ -1,0 +1,20 @@
+{
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-implementation-review/prepare-review.py": "5004a077388cf653263beeeec41261ea2cd92fb903f1b708c4167ae6f27fc4bc",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-implementation-review/cleanup.json": "691bd6dc98fa1bfc07e503c15bcfcf84526bfa1af6a0c1bde771e9c0b628e9d0",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-implementation-review/before-inspect.json": "59a648359ae09a68de2ba23a98e99a6863715b703346074c99ec10586cc5a8c4",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-implementation-review/target.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-implementation-review/after-inspect.json": "a4a643c042cec1186fa7b4fb9749cbe4380e7a24904b58a119f6e7b9fc942cb4",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-implementation-review/evidence-audit.json": "bd00cfc7d619fcd8716d42bcd31e21dbecc042bdc25dfd195fd131db687a6e47",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-implementation-review/audit-evidence.py": "db6070bb3dff7abce468ff9b19be9c3e24d7f926ba6e3ee38080d592e5546f1d",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-implementation-review/prepared-inputs.json": "042e5ab0d297bb951d4eddb6d131afe2e11d2a4b5d27ddce55a68f3c7d18cdff",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-implementation-review/precreate-isolation.json": "a86e4495c10e7a0779feb228baa321e288b41b0b34d35e9d90152e52c4f9c64e",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-implementation-review/target-receipt.json": "36a8db2181ca86e1fa36b3631da0b1d497b9cbf6899d6b25a4e3f54caaadd53f",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-implementation-review/run-review.py": "4e99c6855e5e63158abe1c036eae66df34e729be4dcff5334dba61d07303b0e4",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-implementation-review/execution.json": "e98279f621781f9c6ea8d1a615c9cc8866d739dc2b5b425729160cd378026391",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-implementation-review/probe.php": "5ea25b6d23a78a337a71011bd60b1ac8f8d98fa09778e8d4c366900e57976162",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-implementation-review/immutable-after.json": "9ba96e01e1891acba95a539a23cf79e946312d1381e999bcce89adb0a6072ebb",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-implementation-review/rendered-config.json": "2e55fa9fe954debb6c21206dbaa32e862fc47afc2aaed020af67ece7c86fc468",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-implementation-review/target.stdout": "cb1000304c588b524fa06107c64d09dfcd4e68ba1fa70e9b52d85914aa047e7f",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-implementation-review/terminal-result.json": "d3464ab2a9c02fbc632447e4654c501e7ba15eea96213a7f59de9d57e2df42d6",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-contextual-di-runtime-implementation-review.md": "ec09aadb3d53b231e2120bac464bbc1eb202fac55197897250dc2a527ecedb28"
+}

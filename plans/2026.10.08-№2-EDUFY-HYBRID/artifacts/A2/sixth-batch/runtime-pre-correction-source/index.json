@@ -1,0 +1,62 @@
+{
+  "status": "IMMUTABLE_PRE_CORRECTION_SOURCE_FOR_FAILED_REVIEW",
+  "review_terminal_sha256": "d3464ab2a9c02fbc632447e4654c501e7ba15eea96213a7f59de9d57e2df42d6",
+  "accepted": false,
+  "files": {
+    "app/Runtime/RuntimeApplication.php": {
+      "snapshot": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/sixth-batch/runtime-pre-correction-source/app/Runtime/RuntimeApplication.php.snapshot",
+      "sha256": "f5397c410adc11cd5dd55bb53b286fce5d7bd2e2f7aa918b0f0ea316f18e1bd1",
+      "source": "storage/hybrid/contextual-di-runtime-implementation-review/fixture/app/Runtime/RuntimeApplication.php"
+    },
+    "app/Runtime/CompositionManifest.php": {
+      "snapshot": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/sixth-batch/runtime-pre-correction-source/app/Runtime/CompositionManifest.php.snapshot",
+      "sha256": "8ef97ecb40cb06f804ea50bf23dc10c515d383f0a0648179d3e3f6e59856e5d2",
+      "source": "storage/hybrid/contextual-di-runtime-implementation-review/fixture/app/Runtime/CompositionManifest.php"
+    },
+    "app/Runtime/RegistrationScope.php": {
+      "snapshot": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/sixth-batch/runtime-pre-correction-source/app/Runtime/RegistrationScope.php.snapshot",
+      "sha256": "fe7461fc83bb8d755fcdc4dff679a59edacfd84506d18fc1e222162d82357e3b",
+      "source": "storage/hybrid/contextual-di-runtime-implementation-review/fixture/app/Runtime/RegistrationScope.php"
+    },
+    "app/Runtime/CompositionTrace.php": {
+      "snapshot": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/sixth-batch/runtime-pre-correction-source/app/Runtime/CompositionTrace.php.snapshot",
+      "sha256": "cbfaf9752998054509dbe22b1e032f9ad060a03dc7e94f39cb0949bc3031cefa",
+      "source": "storage/hybrid/contextual-di-runtime-implementation-review/fixture/app/Runtime/CompositionTrace.php"
+    },
+    "app/Runtime/ContextualAdmission.php": {
+      "snapshot": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/sixth-batch/runtime-pre-correction-source/app/Runtime/ContextualAdmission.php.snapshot",
+      "sha256": "aab8e6d65e3833606a53f8feeeb087f7bd09aed6d01fce26be5319139e9c3f6b",
+      "source": "storage/hybrid/contextual-di-runtime-implementation-review/fixture/app/Runtime/ContextualAdmission.php"
+    },
+    "app/Runtime/BindingAdmission.php": {
+      "snapshot": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/sixth-batch/runtime-pre-correction-source/app/Runtime/BindingAdmission.php.snapshot",
+      "sha256": "b772f8bd33df5900d6d9d8449987a9621b3744b07eff1ed4738be80ae15a5bba",
+      "source": "storage/hybrid/contextual-di-runtime-implementation-review/fixture/app/Runtime/BindingAdmission.php"
+    },
+    "app/Runtime/SourceDIAdmission.php": {
+      "snapshot": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/sixth-batch/runtime-pre-correction-source/app/Runtime/SourceDIAdmission.php.snapshot",
+      "sha256": "dcbef54a6c6b34292bfc42f5655e79f686a9f4e013ca057184b1fc34e47fa347",
+      "source": "storage/hybrid/contextual-di-runtime-implementation-review/fixture/app/Runtime/SourceDIAdmission.php"
+    },
+    "bootstrap/runtime.php": {
+      "snapshot": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/sixth-batch/runtime-pre-correction-source/bootstrap/runtime.php.snapshot",
+      "sha256": "3d2ee5106e743167dd4a331a2004b1827b1ed945d500c424aeed01f4511301bf",
+      "source": "storage/hybrid/contextual-di-runtime-implementation-review/fixture/bootstrap/runtime.php"
+    },
+    "tests/Unit/Runtime/ContextualAdmissionTest.php": {
+      "snapshot": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/sixth-batch/runtime-pre-correction-source/tests/Unit/Runtime/ContextualAdmissionTest.php.snapshot",
+      "sha256": "0a5a86196877dda22b3c801de1a144f2452be0fe39fd25847dfe7dcbfdebd507",
+      "source": "storage/hybrid/contextual-di-runtime-implementation-review/fixture/tests/Unit/Runtime/ContextualAdmissionTest.php"
+    },
+    "tests/Unit/Runtime/BindingAdmissionTest.php": {
+      "snapshot": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/sixth-batch/runtime-pre-correction-source/tests/Unit/Runtime/BindingAdmissionTest.php.snapshot",
+      "sha256": "04f1340e9343904f9b402974ae9fd4eb8a194c82a8a570002839a7c7e492f36d",
+      "source": "storage/hybrid/contextual-di-runtime-implementation-review/fixture/tests/Unit/Runtime/BindingAdmissionTest.php"
+    },
+    "Modules/Files/tests/a2-composition.php": {
+      "snapshot": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/sixth-batch/runtime-pre-correction-source/Modules/Files/tests/a2-composition.php.snapshot",
+      "sha256": "ef81a3aad64bdefb8f27cfb9298815e46972eaf411110902298e497b2f595591",
+      "source": "Modules/Files/tests/a2-composition.php"
+    }
+  }
+}

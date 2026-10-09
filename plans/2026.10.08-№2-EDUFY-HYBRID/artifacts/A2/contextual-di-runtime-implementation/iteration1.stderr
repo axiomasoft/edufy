@@ -1,0 +1,17 @@
+[09-Oct-2026 00:44:26 UTC] PHP Fatal error:  Uncaught App\Runtime\CapabilityUnavailable: Capability unavailable: runtime.di.contextual.registration (contextual_path_not_admitted_v1). in /app/storage/hybrid/contextual-di-runtime-implementation/fixture/app/Runtime/SourceDIAdmission.php:94
+Stack trace:
+#0 /app/storage/hybrid/contextual-di-runtime-implementation/fixture/app/Runtime/RuntimeApplication.php(222): App\Runtime\SourceDIAdmission->deny()
+#1 /app/storage/hybrid/contextual-di-runtime-implementation/fixture/vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php(70): App\Runtime\RuntimeApplication->extend()
+#2 /app/storage/hybrid/contextual-di-runtime-implementation/fixture/vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php(27): Illuminate\Routing\RoutingServiceProvider->registerUrlGenerator()
+#3 /app/storage/hybrid/contextual-di-runtime-implementation/fixture/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(903): Illuminate\Routing\RoutingServiceProvider->register()
+#4 /app/storage/hybrid/contextual-di-runtime-implementation/fixture/app/Runtime/RuntimeApplication.php(250): Illuminate\Foundation\Application->register()
+#5 /app/storage/hybrid/contextual-di-runtime-implementation/fixture/app/Runtime/RegistrationScope.php(23): App\Runtime\RuntimeApplication->{closure:App\Runtime\RuntimeApplication::register():249}()
+#6 /app/storage/hybrid/contextual-di-runtime-implementation/fixture/app/Runtime/RuntimeApplication.php(249): App\Runtime\RegistrationScope->run()
+#7 /app/storage/hybrid/contextual-di-runtime-implementation/fixture/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(311): App\Runtime\RuntimeApplication->register()
+#8 /app/storage/hybrid/contextual-di-runtime-implementation/fixture/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(230): Illuminate\Foundation\Application->registerBaseServiceProviders()
+#9 /app/storage/hybrid/contextual-di-runtime-implementation/fixture/app/Runtime/RuntimeApplication.php(34): Illuminate\Foundation\Application->__construct()
+#10 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-implementation/probe.php(125): App\Runtime\RuntimeApplication->__construct()
+#11 /app/storage/hybrid/contextual-di-runtime-implementation/fixture/tests/Unit/Runtime/BindingAdmissionTest.php(15): {closure:/app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-implementation/probe.php:123}()
+#12 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-implementation/probe.php(129): RuntimeAdmissionTests\bindingCases()
+#13 {main}
+  thrown in /app/storage/hybrid/contextual-di-runtime-implementation/fixture/app/Runtime/SourceDIAdmission.php on line 94

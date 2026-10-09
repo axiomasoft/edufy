@@ -10,8 +10,9 @@
 | Common build helper | root exact50326 source integrated; independent review/postapply PASS |38 peer cases;18 integration/13 failure probes/25 actualcalls;560 hash readbacks; commit/push |
 | Contextual DI correction | author148 prototype checks READY_UNACCEPTED |detail328f95 / terminal34cc1c; source HELD |
 | DI independent recheck | terminal PASS corrected detail |20 actualcases/287 consistency; root source+evidence hash readback |
-| DI runtime implementation | live cheap_contextual_di_runtime_implementation |00l/exact11paths; actualguards/bootstrap/Files fixture, then independent implementation review |
-| DI source implementation | live cheap_contextual_di_source_implementation |00m/exact14paths; compiler/scanner/consumer; finalize after runtime source stable |
+| DI runtime implementation | author terminal76guard/97Files; independent NEEDS_REPAIR |RDI-I1/I2/I3 + strictrowshape; source/evidence preserved |
+| DI runtime correctness | live cheap_contextual_di_runtime_correctness_fix |00p/exact5paths; instances/aliasgraph/finite metadata; then fresh recheck |
+| DI source implementation | live cheap_contextual_di_source_implementation |00m/exact14paths;14targettests; guardpins PRE_REPAIR pending targetedrefresh |
 | Native startup authority | author terminal READY_UNACCEPTED; review00n queued |64d02/e0b9/56 hashes; exact unbuilt known-input recipe; no authoritygrant |
 | Notifications owner | HELD ND-R1 |exact maps preserved; implementation after common DI readiness |
 | Continuation | cheap coordinator after current reviews |remaining source owners→15trees/56compositions/112boots→A3–D4 |

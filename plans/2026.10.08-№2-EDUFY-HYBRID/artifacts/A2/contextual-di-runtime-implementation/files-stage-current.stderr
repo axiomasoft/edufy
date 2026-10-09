@@ -1,0 +1,13 @@
+[09-Oct-2026 00:53:45 UTC] PHP Warning:  Undefined array key "providers" in /app/storage/hybrid/contextual-di-runtime-implementation/files-stage/packages/kernel/src/KernelServiceProvider.php on line 121
+[09-Oct-2026 00:53:45 UTC] PHP Fatal error:  Uncaught TypeError: in_array(): Argument #2 ($haystack) must be of type array, null given in /app/storage/hybrid/contextual-di-runtime-implementation/files-stage/packages/kernel/src/KernelServiceProvider.php:121
+Stack trace:
+#0 /app/storage/hybrid/contextual-di-runtime-implementation/files-stage/packages/kernel/src/KernelServiceProvider.php(121): in_array()
+#1 /app/storage/hybrid/contextual-di-runtime-implementation/files-stage/packages/kernel/src/KernelServiceProvider.php(402): Edufy\Kernel\KernelServiceProvider->registryContext()
+#2 /app/storage/hybrid/contextual-di-runtime-implementation/files-stage/packages/kernel/src/Lifecycle/LocalRetentionReaderRegistry.php(26): Edufy\Kernel\KernelServiceProvider->admitRetention()
+#3 /app/storage/hybrid/contextual-di-runtime-implementation/files-stage/Modules/Files/src/FilesServiceProvider.php(71): Edufy\Kernel\Lifecycle\LocalRetentionReaderRegistry->register()
+#4 /app/storage/hybrid/contextual-di-runtime-implementation/files-stage/Modules/Files/tests/a2-composition.php(222): Files\FilesServiceProvider->boot()
+#5 /app/storage/hybrid/contextual-di-runtime-implementation/files-stage/app/Runtime/RegistrationScope.php(23): {closure:/app/storage/hybrid/contextual-di-runtime-implementation/files-stage/Modules/Files/tests/a2-composition.php:222}()
+#6 /app/storage/hybrid/contextual-di-runtime-implementation/files-stage/Modules/Files/tests/a2-composition.php(222): App\Runtime\RegistrationScope->run()
+#7 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-implementation/files-probe.php(5): require('...')
+#8 {main}
+  thrown in /app/storage/hybrid/contextual-di-runtime-implementation/files-stage/packages/kernel/src/KernelServiceProvider.php on line 121

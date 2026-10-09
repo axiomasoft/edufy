@@ -105,3 +105,28 @@ selected Routing provider/register/unresolved once URL. Existing18 factory recip
 unchanged; all other extend variants unavailable. Amendment and required negatives:
 execution/A2-contextual-di-existing-url-extender-amendment.json. Separate final
 implementation review remains required; no product/source/boot gate is closed.
+
+## Actual runtime review and current repair — latest state
+
+Runtime author terminal5bf845/report8304b28:76 actualguard checks and97 exact
+Files mechanical fixture assertions;14 owned invocations cleaned up. Root11
+source/53evidence hashreadback passed. Author results do not imply acceptance.
+Independent reportec09aadb/terminald3464ab: NEEDS_REPAIR,17 observations and398
+source/evidence checks. Cachedinstances/publicinstance canonical/contextual
+checks, ordinaryalias retarget/cycle, finiteTable/PersonalData metadata mismatch
+are concrete RDI-I1/I2/I3; exactbindingrowshape also needs tightening. Aliascycle
+causes later LogicException, no hang claimed. Reviewer checked currentabsence
+of all14 author resources; owncontainer removed and readonlyfixture unchanged.
+Initial reviewer turn ended toolerror; resumed ordinaryreport finalized existing
+functional evidence with no additional experiments, not relabelled as success.
+
+Fresh cheap runtimecorrectnessfix00p exact5path lease LIVE. Original eleven
+pre-correction source bytes preserved as hash-verified `.snapshot` capsule:
+artifacts/A2/sixth-batch/runtime-pre-correction-source/index.json. Do not rewrite
+original author/reviewer proofs. Sourcecompiler00m stillLIVE; its guardpins are
+explicitly PRE_REPAIR and unaccepted. Final14targettests passed; finalpersisted
+stageauditbytejoin change is being checked, not inferred from in-memory data.
+
+Next: fixstablehashes→fresh independent runtime recheck→limited sourcewitness
+refresh and independent source review→rootprojection. Native detail00n reviewer
+stillqueued. All15 source states/nativeauthority/112boots/fullA2 remainpending.

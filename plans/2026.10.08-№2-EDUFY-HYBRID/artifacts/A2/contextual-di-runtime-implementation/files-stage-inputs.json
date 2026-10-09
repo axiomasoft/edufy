@@ -1,0 +1,547 @@
+[
+  {
+    "path": "packages/contracts/platform/src/RetentionDays.php",
+    "current": "packages/contracts/platform/src/RetentionDays.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/KernelServiceProvider.php",
+    "current": "packages/kernel/src/KernelServiceProvider.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/StateMachine/StateMachineRegistrar.php",
+    "current": "packages/kernel/src/StateMachine/StateMachineRegistrar.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Lifecycle/RetentionReaderRegistrar.php",
+    "current": "packages/kernel/src/Lifecycle/RetentionReaderRegistrar.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Lifecycle/LocalLifecycleRegistry.php",
+    "current": "packages/kernel/src/Lifecycle/LocalLifecycleRegistry.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Lifecycle/LocalRetentionReaderRegistry.php",
+    "current": "packages/kernel/src/Lifecycle/LocalRetentionReaderRegistry.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Lifecycle/LifecycleRegistrar.php",
+    "current": "packages/kernel/src/Lifecycle/LifecycleRegistrar.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Settings/LocalSettingsScopeRegistry.php",
+    "current": "packages/kernel/src/Settings/LocalSettingsScopeRegistry.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Attachments/LocalAttachmentRegistry.php",
+    "current": "packages/kernel/src/Attachments/LocalAttachmentRegistry.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Attachments/AttachmentRegistrar.php",
+    "current": "packages/kernel/src/Attachments/AttachmentRegistrar.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Contracts/RetentionPolicy.php",
+    "current": "packages/kernel/src/Platform/Contracts/RetentionPolicy.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Contracts/AuditPort.php",
+    "current": "packages/kernel/src/Platform/Contracts/AuditPort.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Contracts/SettingsScopeRegistrar.php",
+    "current": "packages/kernel/src/Platform/Contracts/SettingsScopeRegistrar.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Contracts/NamedStateCarrier.php",
+    "current": "packages/kernel/src/Platform/Contracts/NamedStateCarrier.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Contracts/AuditKey.php",
+    "current": "packages/kernel/src/Platform/Contracts/AuditKey.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Contracts/ErasureReport.php",
+    "current": "packages/kernel/src/Platform/Contracts/ErasureReport.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Contracts/PersonalDataSubjectResolvers.php",
+    "current": "packages/kernel/src/Platform/Contracts/PersonalDataSubjectResolvers.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Contracts/NamedTransition.php",
+    "current": "packages/kernel/src/Platform/Contracts/NamedTransition.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Contracts/TenantSqlOwnerExemptions.php",
+    "current": "packages/kernel/src/Platform/Contracts/TenantSqlOwnerExemptions.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Contracts/NamedCreationTransition.php",
+    "current": "packages/kernel/src/Platform/Contracts/NamedCreationTransition.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Contracts/PersonalDataSubjectResolver.php",
+    "current": "packages/kernel/src/Platform/Contracts/PersonalDataSubjectResolver.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Contracts/PersonalData.php",
+    "current": "packages/kernel/src/Platform/Contracts/PersonalData.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Contracts/TenantSqlOwnerExemption.php",
+    "current": "packages/kernel/src/Platform/Contracts/TenantSqlOwnerExemption.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Contracts/DomainEvent.php",
+    "current": "packages/kernel/src/Platform/Contracts/DomainEvent.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Contracts/ErasureHandler.php",
+    "current": "packages/kernel/src/Platform/Contracts/ErasureHandler.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Contracts/EventEnvelopeData.php",
+    "current": "packages/kernel/src/Platform/Contracts/EventEnvelopeData.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Contracts/AuditRecord.php",
+    "current": "packages/kernel/src/Platform/Contracts/AuditRecord.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Contracts/StateMachinePort.php",
+    "current": "packages/kernel/src/Platform/Contracts/StateMachinePort.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Contracts/RetentionResult.php",
+    "current": "packages/kernel/src/Platform/Contracts/RetentionResult.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Contracts/EventRegistry.php",
+    "current": "packages/kernel/src/Platform/Contracts/EventRegistry.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Contracts/EventBus.php",
+    "current": "packages/kernel/src/Platform/Contracts/EventBus.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Contracts/RetentionHoldReader.php",
+    "current": "packages/kernel/src/Platform/Contracts/RetentionHoldReader.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Contracts/RetentionHoldLookupFailed.php",
+    "current": "packages/kernel/src/Platform/Contracts/RetentionHoldLookupFailed.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Contracts/TenantContext.php",
+    "current": "packages/kernel/src/Platform/Contracts/TenantContext.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachineSqlGuard.php",
+    "current": "packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachineSqlGuard.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachineRegistry.php",
+    "current": "packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachineRegistry.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachinePolicyDenied.php",
+    "current": "packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachinePolicyDenied.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Infrastructure/StateMachine/HasStateMachine.php",
+    "current": "packages/kernel/src/Platform/Infrastructure/StateMachine/HasStateMachine.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/PersonalDataSubjectResolverRegistry.php",
+    "current": "packages/kernel/src/Platform/Infrastructure/Lifecycle/PersonalDataSubjectResolverRegistry.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlOwnerExemptionRegistry.php",
+    "current": "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlOwnerExemptionRegistry.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlWriteOwnerRegistry.php",
+    "current": "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlWriteOwnerRegistry.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantContextResolver.php",
+    "current": "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantContextResolver.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Infrastructure/Tenancy/BelongsToSchoolScope.php",
+    "current": "packages/kernel/src/Platform/Infrastructure/Tenancy/BelongsToSchoolScope.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+    "current": "packages/kernel/src/Platform/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Domain/Models/BelongsToSchool.php",
+    "current": "packages/kernel/src/Platform/Domain/Models/BelongsToSchool.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Domain/Models/ModelSnapshot.php",
+    "current": "packages/kernel/src/Platform/Domain/Models/ModelSnapshot.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Domain/Models/RelatedSchoolQueryBuilder.php",
+    "current": "packages/kernel/src/Platform/Domain/Models/RelatedSchoolQueryBuilder.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Domain/Models/SchoolQueryBuilder.php",
+    "current": "packages/kernel/src/Platform/Domain/Models/SchoolQueryBuilder.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Domain/Models/RelatedSchoolRecord.php",
+    "current": "packages/kernel/src/Platform/Domain/Models/RelatedSchoolRecord.php",
+    "same": true
+  },
+  {
+    "path": "packages/kernel/src/Platform/Domain/Models/BelongsToRelatedSchool.php",
+    "current": "packages/kernel/src/Platform/Domain/Models/BelongsToRelatedSchool.php",
+    "same": true
+  },
+  {
+    "path": "app/Runtime/RuntimeApplication.php",
+    "current": "app/Runtime/RuntimeApplication.php",
+    "same": true
+  },
+  {
+    "path": "app/Runtime/UnavailableAction.php",
+    "current": "app/Runtime/UnavailableAction.php",
+    "same": true
+  },
+  {
+    "path": "app/Runtime/CompositionManifest.php",
+    "current": "app/Runtime/CompositionManifest.php",
+    "same": true
+  },
+  {
+    "path": "app/Runtime/ClosedPackageManifest.php",
+    "current": "app/Runtime/ClosedPackageManifest.php",
+    "same": true
+  },
+  {
+    "path": "app/Runtime/SealedProviderRepository.php",
+    "current": "app/Runtime/SealedProviderRepository.php",
+    "same": true
+  },
+  {
+    "path": "app/Runtime/LoadRuntimeConfiguration.php",
+    "current": "app/Runtime/LoadRuntimeConfiguration.php",
+    "same": true
+  },
+  {
+    "path": "app/Runtime/SourceDIAdmission.php",
+    "current": "app/Runtime/SourceDIAdmission.php",
+    "same": true
+  },
+  {
+    "path": "app/Runtime/CompileEventCache.php",
+    "current": "app/Runtime/CompileEventCache.php",
+    "same": true
+  },
+  {
+    "path": "app/Runtime/RuntimeSelection.php",
+    "current": "app/Runtime/RuntimeSelection.php",
+    "same": true
+  },
+  {
+    "path": "app/Runtime/CompositionTrace.php",
+    "current": "app/Runtime/CompositionTrace.php",
+    "same": true
+  },
+  {
+    "path": "app/Runtime/RuntimeConsoleApplication.php",
+    "current": "app/Runtime/RuntimeConsoleApplication.php",
+    "same": true
+  },
+  {
+    "path": "app/Runtime/UnavailableViewEngine.php",
+    "current": "app/Runtime/UnavailableViewEngine.php",
+    "same": true
+  },
+  {
+    "path": "app/Runtime/CapabilityUnavailable.php",
+    "current": "app/Runtime/CapabilityUnavailable.php",
+    "same": true
+  },
+  {
+    "path": "app/Runtime/ContextualAdmission.php",
+    "current": "app/Runtime/ContextualAdmission.php",
+    "same": true
+  },
+  {
+    "path": "app/Runtime/CompileConfigCache.php",
+    "current": "app/Runtime/CompileConfigCache.php",
+    "same": true
+  },
+  {
+    "path": "app/Runtime/RuntimeRouter.php",
+    "current": "app/Runtime/RuntimeRouter.php",
+    "same": true
+  },
+  {
+    "path": "app/Runtime/BindingAdmission.php",
+    "current": "app/Runtime/BindingAdmission.php",
+    "same": true
+  },
+  {
+    "path": "app/Runtime/RuntimeConsoleKernel.php",
+    "current": "app/Runtime/RuntimeConsoleKernel.php",
+    "same": true
+  },
+  {
+    "path": "app/Runtime/RegistrationScope.php",
+    "current": "app/Runtime/RegistrationScope.php",
+    "same": true
+  },
+  {
+    "path": "app/Runtime/HealthController.php",
+    "current": "app/Runtime/HealthController.php",
+    "same": true
+  },
+  {
+    "path": "app/Runtime/CacheIdentity.php",
+    "current": "app/Runtime/CacheIdentity.php",
+    "same": true
+  },
+  {
+    "path": "app/Runtime/CompileRouteCache.php",
+    "current": "app/Runtime/CompileRouteCache.php",
+    "same": true
+  },
+  {
+    "path": "app/Runtime/UnavailableCommand.php",
+    "current": "app/Runtime/UnavailableCommand.php",
+    "same": true
+  },
+  {
+    "path": "app/Runtime/Auth/UnavailablePrincipalResolver.php",
+    "current": "app/Runtime/Auth/UnavailablePrincipalResolver.php",
+    "same": true
+  },
+  {
+    "path": "app/Runtime/Auth/PrincipalResolver.php",
+    "current": "app/Runtime/Auth/PrincipalResolver.php",
+    "same": true
+  },
+  {
+    "path": "app/Runtime/Auth/PrincipalGuard.php",
+    "current": "app/Runtime/Auth/PrincipalGuard.php",
+    "same": true
+  },
+  {
+    "path": "app/Runtime/Auth/PrincipalUser.php",
+    "current": "app/Runtime/Auth/PrincipalUser.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/src/FilesServiceProvider.php",
+    "current": "Modules/Files/src/FilesServiceProvider.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/tests/a2-composition.php",
+    "current": "Modules/Files/tests/a2-composition.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/src/Application/UploadFile.php",
+    "current": "Modules/Files/src/Application/UploadFile.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/src/Application/ResolveDownload.php",
+    "current": "Modules/Files/src/Application/ResolveDownload.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/src/Application/ReleaseHold.php",
+    "current": "Modules/Files/src/Application/ReleaseHold.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/src/Application/Hold.php",
+    "current": "Modules/Files/src/Application/Hold.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/src/Application/ArchiveAttachments.php",
+    "current": "Modules/Files/src/Application/ArchiveAttachments.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/src/Application/PublishFile.php",
+    "current": "Modules/Files/src/Application/PublishFile.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/src/Application/AttachFile.php",
+    "current": "Modules/Files/src/Application/AttachFile.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/src/Application/ReplaceAttachments.php",
+    "current": "Modules/Files/src/Application/ReplaceAttachments.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/src/Contracts/FileVisibility.php",
+    "current": "packages/contracts/files/src/FileVisibility.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/src/Contracts/ScanStatus.php",
+    "current": "packages/contracts/files/src/ScanStatus.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/src/Contracts/AttachmentKind.php",
+    "current": "packages/contracts/files/src/AttachmentKind.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/src/Contracts/AttachableVisibility.php",
+    "current": "packages/contracts/files/src/AttachableVisibility.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/src/Contracts/FileData.php",
+    "current": "packages/contracts/files/src/FileData.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/src/Infrastructure/Composition/RegisterFileSqlGuard.php",
+    "current": "Modules/Files/src/Infrastructure/Composition/RegisterFileSqlGuard.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/src/Infrastructure/Composition/AttachmentOwnerAdmission.php",
+    "current": "Modules/Files/src/Infrastructure/Composition/AttachmentOwnerAdmission.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/src/Infrastructure/Lifecycle/FileRetentionPolicy.php",
+    "current": "Modules/Files/src/Infrastructure/Lifecycle/FileRetentionPolicy.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/src/Infrastructure/Lifecycle/FileRetentionSqlGuard.php",
+    "current": "Modules/Files/src/Infrastructure/Lifecycle/FileRetentionSqlGuard.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/src/Infrastructure/Lifecycle/AttachmentRetentionHoldReader.php",
+    "current": "Modules/Files/src/Infrastructure/Lifecycle/AttachmentRetentionHoldReader.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/src/Infrastructure/Lifecycle/FileRetentionLock.php",
+    "current": "Modules/Files/src/Infrastructure/Lifecycle/FileRetentionLock.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/src/Infrastructure/Tenancy/FilesTenantSqlExemption.php",
+    "current": "Modules/Files/src/Infrastructure/Tenancy/FilesTenantSqlExemption.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/src/Infrastructure/Registry/AttachableRegistryImpl.php",
+    "current": "Modules/Files/src/Infrastructure/Registry/AttachableRegistryImpl.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/src/Infrastructure/Erasure/FileErasureHandler.php",
+    "current": "Modules/Files/src/Infrastructure/Erasure/FileErasureHandler.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/src/Infrastructure/Scan/PendingByDefaultScanner.php",
+    "current": "Modules/Files/src/Infrastructure/Scan/PendingByDefaultScanner.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/src/Domain/Detectors/MorphlessFkDetector.php",
+    "current": "Modules/Files/src/Domain/Detectors/MorphlessFkDetector.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/src/Domain/Detectors/HeldPurgeCandidatesDetector.php",
+    "current": "Modules/Files/src/Domain/Detectors/HeldPurgeCandidatesDetector.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/src/Domain/Detectors/OrphanFilesDetector.php",
+    "current": "Modules/Files/src/Domain/Detectors/OrphanFilesDetector.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/src/Domain/Models/File.php",
+    "current": "Modules/Files/src/Domain/Models/File.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/database/factories/FileFactory.php",
+    "current": "Modules/Files/database/factories/FileFactory.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/database/migrations/2026_09_14_052010_add_file_purge_acknowledgement.php",
+    "current": "Modules/Files/database/migrations/2026_09_14_052010_add_file_purge_acknowledgement.php",
+    "same": true
+  },
+  {
+    "path": "Modules/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
+    "current": "Modules/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
+    "same": true
+  }
+]

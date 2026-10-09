@@ -1,0 +1,858 @@
+{
+    "status": "PASS",
+    "scope": "A2_Files_owner_provider_probe_not_full_artifact_matrix",
+    "php": "8.5.8",
+    "process": "http",
+    "assertions": 97,
+    "provider": "Files\\FilesServiceProvider",
+    "register": "invoked_actual_provider",
+    "boot": "invoked_actual_provider",
+    "binding_targets": [
+        "migrator",
+        "db",
+        "db.schema",
+        "Illuminate\\Contracts\\Filesystem\\Factory",
+        "Platform\\Infrastructure\\StateMachine\\StateMachineRegistry",
+        "Edufy\\Kernel\\Lifecycle\\LocalLifecycleRegistry",
+        "Edufy\\Kernel\\Settings\\LocalSettingsScopeRegistry",
+        "Edufy\\Kernel\\Attachments\\LocalAttachmentRegistry",
+        "Edufy\\Kernel\\Lifecycle\\LocalRetentionReaderRegistry",
+        "Platform\\Contracts\\TenantContext",
+        "Platform\\Infrastructure\\Lifecycle\\PersonalDataSubjectResolverRegistry",
+        "Platform\\Infrastructure\\Tenancy\\TenantSqlOwnerExemptionRegistry",
+        "Platform\\Infrastructure\\Tenancy\\TenantSqlWriteOwnerRegistry",
+        "Files\\Contracts\\ReplaceAttachments",
+        "Files\\Contracts\\AttachableRegistry",
+        "Files\\Contracts\\AntivirusScanner",
+        "Files\\Contracts\\UploadFile",
+        "Files\\Contracts\\AttachFile",
+        "Files\\Contracts\\ArchiveAttachments",
+        "Files\\Contracts\\ResolveDownload",
+        "Files\\Contracts\\PublishFile",
+        "Files\\Contracts\\Hold",
+        "Files\\Contracts\\ReleaseHold",
+        "Files\\Contracts\\HasAttachment",
+        "Files\\Contracts\\AttachmentRetentionFacts",
+        "Files\\Application\\ResolveDownload",
+        "Files\\Application\\PublishFile",
+        "Files\\Infrastructure\\Lifecycle\\FileRetentionPolicy",
+        "Files\\Infrastructure\\Erasure\\FileErasureHandler",
+        "files.test.nested-download"
+    ],
+    "registries": {
+        "lifecycle": {
+            "policies": {
+                "Files\\Domain\\Models\\File": "Files\\Infrastructure\\Lifecycle\\FileRetentionPolicy"
+            },
+            "erasures": {
+                "att_files": {
+                    "handler": "Files\\Infrastructure\\Erasure\\FileErasureHandler",
+                    "models": [
+                        "Files\\Domain\\Models\\File"
+                    ],
+                    "retention_basis": null,
+                    "policies_present_at_registration": {
+                        "Files\\Domain\\Models\\File": true
+                    }
+                }
+            }
+        },
+        "retention_readers": {
+            "files.retention.attachment-holds": {
+                "class": "Files\\Infrastructure\\Lifecycle\\AttachmentRetentionHoldReader",
+                "factory": {
+                    "path": "/app/storage/hybrid/contextual-di-runtime-implementation/files-stage/Modules/Files/src/FilesServiceProvider.php",
+                    "line": 74
+                },
+                "execution_resolved": false
+            }
+        }
+    },
+    "migration_paths": [],
+    "cases": {
+        "container.make.Files\\Contracts\\ResolveDownload": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.attachments.owner-contract",
+                    "owner": "files",
+                    "reason": "B3 owner object authorization and K2 binding protocol pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "container.make.Files\\Application\\ResolveDownload": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.attachments.owner-contract",
+                    "owner": "files",
+                    "reason": "B3 owner object authorization and K2 binding protocol pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "container.build.Files\\Application\\ResolveDownload": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.attachments.owner-contract",
+                    "owner": "files",
+                    "reason": "B3 owner object authorization and K2 binding protocol pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "container.make.Files\\Contracts\\PublishFile": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.attachments.owner-contract",
+                    "owner": "files",
+                    "reason": "B3 owner object authorization and K2 binding protocol pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "container.make.Files\\Application\\PublishFile": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.attachments.owner-contract",
+                    "owner": "files",
+                    "reason": "B3 owner object authorization and K2 binding protocol pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "container.build.Files\\Application\\PublishFile": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.attachments.owner-contract",
+                    "owner": "files",
+                    "reason": "B3 owner object authorization and K2 binding protocol pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "container.make.Files\\Infrastructure\\Lifecycle\\FileRetentionPolicy": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.retention.settings",
+                    "owner": "files",
+                    "reason": "B4 retention settings owner contract pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "container.build.Files\\Infrastructure\\Lifecycle\\FileRetentionPolicy": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.retention.settings",
+                    "owner": "files",
+                    "reason": "B4 retention settings owner contract pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "container.make.Files\\Infrastructure\\Erasure\\FileErasureHandler": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.erasure.coordinator",
+                    "owner": "files",
+                    "reason": "B4 lifecycle context coordinator owner contract pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "container.build.Files\\Infrastructure\\Erasure\\FileErasureHandler": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.erasure.coordinator",
+                    "owner": "files",
+                    "reason": "B4 lifecycle context coordinator owner contract pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "direct.resolve-constructor": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.attachments.owner-contract",
+                    "owner": "files",
+                    "reason": "B3 owner object authorization and K2 binding protocol pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "direct.publish-constructor": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.attachments.owner-contract",
+                    "owner": "files",
+                    "reason": "B3 owner object authorization and K2 binding protocol pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "direct.retention-constructor": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.retention.settings",
+                    "owner": "files",
+                    "reason": "B4 retention settings owner contract pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "direct.erasure-constructor": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.erasure.coordinator",
+                    "owner": "files",
+                    "reason": "B4 lifecycle context coordinator owner contract pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "container.alias.download": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.attachments.owner-contract",
+                    "owner": "files",
+                    "reason": "B3 owner object authorization and K2 binding protocol pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "container.nested.download": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.attachments.owner-contract",
+                    "owner": "files",
+                    "reason": "B3 owner object authorization and K2 binding protocol pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "method.constructor-bypass.resolve": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.attachments.owner-contract",
+                    "owner": "files",
+                    "reason": "B3 owner object authorization and K2 binding protocol pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "method.constructor-bypass.publish": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.attachments.owner-contract",
+                    "owner": "files",
+                    "reason": "B3 owner object authorization and K2 binding protocol pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "method.constructor-bypass.purge": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.retention.settings",
+                    "owner": "files",
+                    "reason": "B4 retention settings owner contract pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "method.constructor-bypass.erase": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.erasure.coordinator",
+                    "owner": "files",
+                    "reason": "B4 lifecycle context coordinator owner contract pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "registry.callback.unowned-internal": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.attachments.owner-contract",
+                    "owner": "files",
+                    "reason": "B3 owner object authorization and K2 binding protocol pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "registry.callback.stale-source-hash": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.attachments.owner-contract",
+                    "owner": "files",
+                    "reason": "B3 owner object authorization and K2 binding protocol pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "registry.register.foreign": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.attachments.owner-contract",
+                    "owner": "files",
+                    "reason": "B3 owner object authorization and K2 binding protocol pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "registry.has.foreign": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.attachments.owner-contract",
+                    "owner": "files",
+                    "reason": "B3 owner object authorization and K2 binding protocol pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "registry.visibility.foreign": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.attachments.owner-contract",
+                    "owner": "files",
+                    "reason": "B3 owner object authorization and K2 binding protocol pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "registry.archive.foreign": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.attachments.owner-contract",
+                    "owner": "files",
+                    "reason": "B3 owner object authorization and K2 binding protocol pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "actual.attach": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.attachments.owner-contract",
+                    "owner": "files",
+                    "reason": "B3 owner object authorization and K2 binding protocol pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "actual.has-attachment": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.attachments.owner-contract",
+                    "owner": "files",
+                    "reason": "B3 owner object authorization and K2 binding protocol pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "actual.replace": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.attachments.owner-contract",
+                    "owner": "files",
+                    "reason": "B3 owner object authorization and K2 binding protocol pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "actual.archive": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.attachments.owner-contract",
+                    "owner": "files",
+                    "reason": "B3 owner object authorization and K2 binding protocol pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "actual.archive-single": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.attachments.owner-contract",
+                    "owner": "files",
+                    "reason": "B3 owner object authorization and K2 binding protocol pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "actual.archive-release": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.attachments.owner-contract",
+                    "owner": "files",
+                    "reason": "B3 owner object authorization and K2 binding protocol pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "actual.retention-hold": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.attachments.owner-contract",
+                    "owner": "files",
+                    "reason": "B3 owner object authorization and K2 binding protocol pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "actual.retention-finalized": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.attachments.owner-contract",
+                    "owner": "files",
+                    "reason": "B3 owner object authorization and K2 binding protocol pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        },
+        "actual.retention-skip": {
+            "exception": "App\\Runtime\\CapabilityUnavailable",
+            "envelope": {
+                "error": {
+                    "code": "capability_unavailable",
+                    "operation": "files.attachments.owner-contract",
+                    "owner": "files",
+                    "reason": "B3 owner object authorization and K2 binding protocol pending."
+                }
+            },
+            "foreign_autoload_attempts": 0,
+            "effects": {
+                "constructor": 0,
+                "callback": 0,
+                "serialize": 0,
+                "unserialize": 0,
+                "failed": 0,
+                "db": 0,
+                "network": 0,
+                "dispatch": 0
+            }
+        }
+    },
+    "foreign_autoload_attempts": [],
+    "effects": {
+        "constructor": 0,
+        "callback": 0,
+        "serialize": 0,
+        "unserialize": 0,
+        "failed": 0,
+        "db": 0,
+        "network": 0,
+        "dispatch": 0
+    },
+    "foreign_source_absent": true,
+    "effect_observation_limit": "Callback and execution-dependency resolution traps; generic source-harness full effect instrumentation pending.",
+    "db_tests": "not_run"
+}

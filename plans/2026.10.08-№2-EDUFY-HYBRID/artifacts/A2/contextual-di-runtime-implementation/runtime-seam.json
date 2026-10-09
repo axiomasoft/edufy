@@ -1,0 +1,12 @@
+{
+  "audit_exact_keys": ["schema_version", "files", "members", "registrations", "attributes", "guard_bridges"],
+  "recipe_path": "architecture/composition/runtime-di-bindings.json",
+  "classmap_path": "vendor/composer/autoload_classmap.php",
+  "role_policy": {"schema_version": 1, "runtime": "selected runtime", "process": "selected process", "providers": "sorted enabled provider IDs", "records": "sorted selected record IDs", "recipes": "sorted applicable recipe IDs"},
+  "guard_bridges": {
+    "resolve_build": {"entry": {"path": "app/Runtime/RuntimeApplication.php", "sha256": "final runtime hash", "symbol": "App\\Runtime\\RuntimeApplication::build", "byte_span": "exact override span"}, "callee": {"path": "vendor/laravel/framework/src/Illuminate/Container/Container.php", "sha256": "actual Container hash", "symbol": "Illuminate\\Container\\Container::resolve", "byte_span": "exact $this->build($concrete) call span"}, "static_site_id": "canonical member identity for exact build call", "guard_descriptors": "all mandatory actual implemented overrides"}
+  },
+  "attributes": "Raw getAttributes() names/order must equal source audit identity rows keyed symbol/scope/parameter/ordinal; no IS_INSTANCEOF or attribute construction",
+  "inert_metadata_v1": ["SensitiveParameter", "Deprecated", "Override", "ReturnTypeWillChange", "AllowDynamicProperties"],
+  "fixture_authority": "Explicit test-owned indexes only; zero production source/native authority"
+}

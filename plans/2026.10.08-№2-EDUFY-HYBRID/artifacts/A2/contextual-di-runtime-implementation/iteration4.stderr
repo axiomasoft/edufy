@@ -1,0 +1,14 @@
+[09-Oct-2026 00:47:42 UTC] PHP Fatal error:  Uncaught App\Runtime\CapabilityUnavailable: Capability unavailable: notifications.value.factory (test.unavailable). in /app/storage/hybrid/contextual-di-runtime-implementation/fixture/app/Runtime/CompositionManifest.php:72
+Stack trace:
+#0 /app/storage/hybrid/contextual-di-runtime-implementation/fixture/app/Runtime/CompositionManifest.php(99): App\Runtime\CompositionManifest->requireCapability()
+#1 /app/storage/hybrid/contextual-di-runtime-implementation/fixture/app/Runtime/ContextualAdmission.php(59): App\Runtime\CompositionManifest->requireOperation()
+#2 /app/storage/hybrid/contextual-di-runtime-implementation/fixture/vendor/laravel/framework/src/Illuminate/Container/Util.php(43): App\Runtime\ContextualAdmission->{closure:App\Runtime\ContextualAdmission::register():54}()
+#3 /app/storage/hybrid/contextual-di-runtime-implementation/fixture/vendor/laravel/framework/src/Illuminate/Container/Container.php(1322): Illuminate\Container\Util::unwrapIfClosure()
+#4 /app/storage/hybrid/contextual-di-runtime-implementation/fixture/vendor/laravel/framework/src/Illuminate/Container/Container.php(1263): Illuminate\Container\Container->resolvePrimitive()
+#5 /app/storage/hybrid/contextual-di-runtime-implementation/fixture/app/Runtime/RuntimeApplication.php(113): Illuminate\Container\Container->resolveDependencies()
+#6 /app/storage/hybrid/contextual-di-runtime-implementation/fixture/vendor/laravel/framework/src/Illuminate/Container/Container.php(1187): App\Runtime\RuntimeApplication->resolveDependencies()
+#7 /app/storage/hybrid/contextual-di-runtime-implementation/fixture/app/Runtime/RuntimeApplication.php(165): Illuminate\Container\Container->build()
+#8 /app/storage/hybrid/contextual-di-runtime-implementation/fixture/tests/Unit/Runtime/BindingAdmissionTest.php(49): App\Runtime\RuntimeApplication->build()
+#9 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-implementation/probe.php(134): RuntimeAdmissionTests\bindingCases()
+#10 {main}
+  thrown in /app/storage/hybrid/contextual-di-runtime-implementation/fixture/app/Runtime/CompositionManifest.php on line 72

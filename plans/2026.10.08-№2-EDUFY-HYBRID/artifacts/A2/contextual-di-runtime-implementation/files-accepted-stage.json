@@ -1,0 +1,126 @@
+[
+  {
+    "path": "app/Runtime/RegistrationScope.php",
+    "oldsha": "8e54a3a307a591fcd7fe921aec81ad4a1536ff266130f040694c278edcbe3e8e",
+    "newsha": "fe7461fc83bb8d755fcdc4dff679a59edacfd84506d18fc1e222162d82357e3b"
+  },
+  {
+    "path": "Modules/Files/tests/a2-composition.php",
+    "oldsha": "b353aea2a05c15f1bd0c155bfdd80faf802ba33a995e24aa3324e9fb2c78c10c",
+    "newsha": "ef81a3aad64bdefb8f27cfb9298815e46972eaf411110902298e497b2f595591"
+  },
+  {
+    "path": "Modules/Files/src/Contracts/FileVisibility.php",
+    "currentpath": "packages/contracts/files/src/FileVisibility.php",
+    "sha256": "b843f8470dbd7590935abafa8d11d33efe8e417c488caa0b19ab37a03f534b90",
+    "identical": true
+  },
+  {
+    "path": "Modules/Files/src/Contracts/ScanStatus.php",
+    "currentpath": "packages/contracts/files/src/ScanStatus.php",
+    "sha256": "3c89e63261588c5d7f471c5747a1042ab7d7b1e51f2e17e1c3279eb5211f1582",
+    "identical": true
+  },
+  {
+    "path": "Modules/Files/src/Contracts/UploadFile.php",
+    "currentpath": "Modules/Files/src/Contracts/UploadFile.php",
+    "sha256": "5fc5753960f54e6caf8be457b924e99f32e04de1882f12482a52ea71f15f2d0d",
+    "identical": true
+  },
+  {
+    "path": "Modules/Files/src/Contracts/ResolveDownload.php",
+    "currentpath": "Modules/Files/src/Contracts/ResolveDownload.php",
+    "sha256": "a7a8696f8108b30bc5415e262575257180b36f6f8d0e81a1e2e6d8f3a8e5f08e",
+    "identical": true
+  },
+  {
+    "path": "Modules/Files/src/Contracts/AttachmentKind.php",
+    "currentpath": "packages/contracts/files/src/AttachmentKind.php",
+    "sha256": "9491bf9d40fbf235982a339a0f0baa62948548f42f89e4b3db5b8ce2391df5e9",
+    "identical": true
+  },
+  {
+    "path": "Modules/Files/src/Contracts/ReleaseHold.php",
+    "currentpath": "Modules/Files/src/Contracts/ReleaseHold.php",
+    "sha256": "e7f89fe6f04b13145b968b68d960ef4bddd162b54e067ee03d039c4e2ca79aa8",
+    "identical": true
+  },
+  {
+    "path": "Modules/Files/src/Contracts/Hold.php",
+    "currentpath": "Modules/Files/src/Contracts/Hold.php",
+    "sha256": "b3663f760effcf4946c4e1ac0e61a63d14a89724350a9504ac0cc435f241fd43",
+    "identical": true
+  },
+  {
+    "path": "Modules/Files/src/Contracts/HasAttachment.php",
+    "currentpath": "Modules/Files/src/Contracts/HasAttachment.php",
+    "sha256": "b6b2c57cc54e333aff49fb1d6f597873ce1354eaa6338faf9f6290e381226273",
+    "identical": true
+  },
+  {
+    "path": "Modules/Files/src/Contracts/ArchiveAttachments.php",
+    "currentpath": "Modules/Files/src/Contracts/ArchiveAttachments.php",
+    "sha256": "46b6a4e85afa753297ebf08c035fa4503129d9db29bb62b04823f75531c907d1",
+    "identical": true
+  },
+  {
+    "path": "Modules/Files/src/Contracts/AttachmentRetentionFacts.php",
+    "currentpath": "Modules/Files/src/Contracts/AttachmentRetentionFacts.php",
+    "sha256": "ce7344f882e85733be953af43bbb218239ae257c3d3433caea5a7b359d713dca",
+    "identical": true
+  },
+  {
+    "path": "Modules/Files/src/Contracts/AttachableRegistry.php",
+    "currentpath": "Modules/Files/src/Contracts/AttachableRegistry.php",
+    "sha256": "86f6d8bc6b5bd451aadda6b67449dd36b30ab15af63f24f9dde7e379f127e190",
+    "identical": true
+  },
+  {
+    "path": "Modules/Files/src/Contracts/PublishFile.php",
+    "currentpath": "Modules/Files/src/Contracts/PublishFile.php",
+    "sha256": "421b1e468bc931a28b51a0c0cd8e89b6d87266b8d7744a7a9a1172d24db2fe9f",
+    "identical": true
+  },
+  {
+    "path": "Modules/Files/src/Contracts/AttachFile.php",
+    "currentpath": "Modules/Files/src/Contracts/AttachFile.php",
+    "sha256": "2c9a90603b445e8a9da0fa2648b41ba1ec90b1670adf4a772d2f5ce975ac8120",
+    "identical": true
+  },
+  {
+    "path": "Modules/Files/src/Contracts/NamedFileReference.php",
+    "currentpath": "Modules/Files/src/Contracts/NamedFileReference.php",
+    "sha256": "f42143696c5b88b4e3338e7ebcd256c3bfaa19fa0681879a6c399d97a23c8741",
+    "identical": true
+  },
+  {
+    "path": "Modules/Files/src/Contracts/AttachableVisibility.php",
+    "currentpath": "packages/contracts/files/src/AttachableVisibility.php",
+    "sha256": "b4c2e5bd000caacb2843579d228d33f1b6094b18bc80b05879cb58397a381c70",
+    "identical": true
+  },
+  {
+    "path": "Modules/Files/src/Contracts/FileData.php",
+    "currentpath": "packages/contracts/files/src/FileData.php",
+    "sha256": "8d2d11a4893fe2946ae5d12021a75e885e5e9f1a462d436107e144350261acec",
+    "identical": true
+  },
+  {
+    "path": "Modules/Files/src/Contracts/AntivirusScanner.php",
+    "currentpath": "Modules/Files/src/Contracts/AntivirusScanner.php",
+    "sha256": "9edce53e2ea24318be908ff6d074891e1dbc143bd8f163b39ad576abd5695e36",
+    "identical": true
+  },
+  {
+    "path": "Modules/Files/src/Contracts/ReplaceAttachments.php",
+    "currentpath": "Modules/Files/src/Contracts/ReplaceAttachments.php",
+    "sha256": "ccf28c28395adad97022bf9c632e5f59143df9dcb7b8984bbc187dcc2808d74e",
+    "identical": true
+  },
+  {
+    "path": "Modules/Files/src/Contracts/AttachmentArchivePolicy.php",
+    "currentpath": "Modules/Files/src/Contracts/AttachmentArchivePolicy.php",
+    "sha256": "10633c5cf939ec9c056a18f776759bf05d5fd92484cc378b013d6f9e6f9c04c2",
+    "identical": true
+  }
+]
